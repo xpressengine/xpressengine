@@ -74,6 +74,13 @@ class MenuItem extends CategoryItem
     public $incrementing = false;
 
     /**
+     * Keep eight-character menu item IDs intact during eager loading.
+     *
+     * @var string
+     */
+    protected $keyType = 'string';
+
+    /**
      * Indicates if the model should be timestamped.
      *
      * @var bool

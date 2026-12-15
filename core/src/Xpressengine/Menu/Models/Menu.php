@@ -49,6 +49,13 @@ class Menu extends Category
     public $incrementing = false;
 
     /**
+     * Keep eight-character menu IDs such as "5e97ab97" intact during eager loading.
+     *
+     * @var string
+     */
+    protected $keyType = 'string';
+
+    /**
      * Indicates if the model should be timestamped.
      *
      * @var bool
