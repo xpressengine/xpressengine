@@ -39,11 +39,10 @@ class PluginMigrator extends Migrator
      */
     public function rollbackForPlugin($paths = [], array $options = [], array $fileList = [])
     {
-        $this->notes = [];
         $migrations = $this->getMigrationsForRollback($options);
 
-        // 플러그인 폴더에 있는 마이그레이션 파일만 찾음
-        $migrations = collect($migrations)->intersect($fileList)->all();
+        // Keep Laravel's repository rows intact for rollbackMigrations.
+        $migrations = collect($migrations)->whereInStrict('migration', $fileList)->all();
 
         if (count($migrations) === 0) {
             $this->note('<info>Nothing to rollback.</info>');
@@ -63,7 +62,6 @@ class PluginMigrator extends Migrator
      */
     public function resetForPlugin($paths = [], bool $pretend = false, array $fileList = [])
     {
-        $this->notes = [];
         $migrations = array_reverse($this->repository->getRan());
 
         // 플러그인 폴더에 있는 마이그레이션 파일만 찾음
