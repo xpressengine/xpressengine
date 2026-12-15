@@ -71,6 +71,7 @@ PHP,
             }
 
             $db->table('pages')->insert(['title' => 'Home']);
+            $pageBatch = $repository->getMigrationBatches()[$page];
 
             $expected = [
                 "{$directory}/{$post}.php",
@@ -93,7 +94,7 @@ PHP,
             $this->assertSame($expected, $migrator->rollbackForPlugin($directory, [], $pluginFiles));
             $this->assertFalse($schema->hasTable('boards'));
             $this->assertFalse($schema->hasTable('posts'));
-            $this->assertSame([$page => 1], $repository->getMigrationBatches());
+            $this->assertSame([$page => $pageBatch], $repository->getMigrationBatches());
             $this->assertSame(['Home'], $db->table('pages')->pluck('title')->all());
         } finally {
             Facade::setFacadeApplication($previous);
