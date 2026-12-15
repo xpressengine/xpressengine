@@ -78,8 +78,34 @@ class LoadConfiguration extends BaseLoadConfiguration
             $key = substr($key, $ignoreCount);
             $origin = $repository->get($key, []);
 
-            $repository->set($key, array_replace_recursive($origin, require $path));
+            $overrides = require $path;
+
+            if ($key === 'mail') {
+                $overrides = $this->normalizeMailConfig($overrides);
+            }
+
+            $repository->set($key, array_replace_recursive($origin, $overrides));
         }
     }
 
+    // 기존 사이트의 mail.php도 전송 방식별 설정으로 읽는다.
+    private function normalizeMailConfig(array $config): array
+    {
+        if (isset($config['driver'])) {
+            $config['default'] ??= $config['driver'];
+            unset($config['driver']);
+        }
+
+        foreach (['host', 'port', 'encryption', 'username', 'password', 'timeout', 'local_domain'] as $key) {
+            if (array_key_exists($key, $config) && ! array_key_exists($key, $config['mailers']['smtp'] ?? [])) {
+                $config['mailers']['smtp'][$key] = $config[$key];
+            }
+        }
+
+        if (isset($config['sendmail'])) {
+            $config['mailers']['sendmail']['path'] ??= $config['sendmail'];
+        }
+
+        return $config;
+    }
 }
