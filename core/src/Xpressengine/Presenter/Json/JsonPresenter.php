@@ -90,8 +90,6 @@ class JsonPresenter implements Presentable, Jsonable, Arrayable
 
         if (is_object($data)) {
             return $this->getObjectToArray($data);
-        } elseif (method_exists($data, 'getAttributes')) {
-            return json_decode(json_encode($data->getAttributes()));
         }
 
         return $data;
