@@ -325,7 +325,7 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
      *
      * @return int
      */
-    public function count()
+    public function count(): int
     {
         return count($this->plugins);
     }
@@ -335,7 +335,7 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
      *
      * @return Traversable An instance of an object implementing Iterator Traversable
      */
-    public function getIterator()
+    public function getIterator(): Traversable
     {
         return new ArrayIterator($this->plugins);
     }
