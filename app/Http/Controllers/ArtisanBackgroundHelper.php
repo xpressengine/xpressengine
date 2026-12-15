@@ -14,13 +14,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Console\Application;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Support\Arr;
-use Illuminate\Support\ProcessUtils;
-use Illuminate\Support\Str;
-use Symfony\Component\Process\Exception\ProcessTimedOutException;
-use Symfony\Component\Process\Process;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Process;
+use Symfony\Component\Process\Exception\ProcessTimedOutException as SymfonyTimeoutException;
+use Symfony\Component\Process\PhpExecutableFinder;
+use Xpressengine\Foundation\Operator;
 
 /**
  * Trait ArtisanBackgroundHelper
@@ -41,24 +42,34 @@ trait ArtisanBackgroundHelper
      */
     public function availableProcess(): bool
     {
-        return $this->hasPhpBinary()
-            && $this->allowsConsoleUrlFopen();
+        return config('xe.console_allow_url_fopen')
+            && (new PhpExecutableFinder())->find(false) !== false;
     }
 
     /**
-     * Artisan 백그라운드 실행에 사용할 PHP 바이너리 탐색 결과를 확인한다.
+     * 시작에 실패한 대기 작업만 종료하고 자식 프로세스가 잡은 잠금은 유지한다.
      */
-    private function hasPhpBinary(): bool
+    private function runArtisanOperation(Operator $operator, string $command, array $parameters): void
     {
-        return Application::phpBinary() != false;
-    }
+        $operator->save();
+        $type = $operator->getType();
 
-    /**
-     * 콘솔 명령의 url_fopen 기반 프로세스 실행 허용 여부를 설정에서 조회한다.
-     */
-    private function allowsConsoleUrlFopen(): bool
-    {
-        return (bool) config('xe.console_allow_url_fopen');
+        $this->runArtisan($command, $parameters, function (int $result) use ($operator, $type, $command) {
+            if ($result === 0) {
+                return;
+            }
+
+            $operator->load();
+
+            if ($operator->isLocked() || $operator->getType() !== $type || !$operator->isReady()) {
+                return;
+            }
+
+            $logFile = 'logs/operation-'.now()->format('YmdHis-u').'.log';
+            $operator->log($logFile);
+            $operator->unlock();
+            file_put_contents(storage_path($logFile), "Unable to start Artisan command [$command] (exit $result).\n");
+        });
     }
 
     /**
@@ -132,89 +143,82 @@ trait ArtisanBackgroundHelper
      */
     protected function runByProcess(string $command, array $parameters): int
     {
-        $commandLine = $this->buildBackgroundCommandLine(
-            $command,
-            $parameters
-        );
+        $php = (new PhpExecutableFinder())->find(false);
+        $artisan = defined('ARTISAN_BINARY') ? ARTISAN_BINARY : 'artisan';
+
+        if (!preg_match('~^(?:[A-Za-z]:)?[/\\\\]~', $artisan)) {
+            $artisan = base_path($artisan);
+        }
+
+        if (!$php || !is_file($artisan) || !is_readable($artisan)) {
+            Log::error('Artisan executable unavailable.', ['command' => $command]);
+
+            return 1;
+        }
 
         try {
-            // 백그라운드 명령 시작 여부만 확인하므로 Symfony Process 대기 시간은 짧게 제한한다.
-            return Process::fromShellCommandline($commandLine, base_path(), getenv(), null, 3)->run();
-        } catch (ProcessTimedOutException $e) {
-            // 백그라운드 실행 타임아웃은 호출자에게 예외로 전파하지 않는다.
-            return 0;
+            // 입출력을 분리하고 요청 종료 시 Symfony가 자식 프로세스를 중단하지 않도록 한다.
+            $process = Process::path(base_path())
+                ->quietly()
+                ->options(['create_new_console' => true])
+                ->timeout(3)
+                ->start($this->buildProcessArguments($php, $artisan, $command, $parameters));
+
+            if ($process->running()) {
+                return 0;
+            }
+
+            // 이미 종료된 프로세스의 결과만 수집한다.
+            $result = $process->wait()->exitCode() ?? 1;
+
+            if ($result !== 0) {
+                Log::error('Artisan exited at startup.', ['command' => $command, 'exit' => $result]);
+            }
+
+            return $result;
+        } catch (ProcessTimedOutException | SymfonyTimeoutException $e) {
+            // start()는 Symfony 예외를 직접 던진다. 시작 여부가 불확실하므로 재시도하지 않는다.
+            Log::warning('Artisan startup timed out.', ['command' => $command]);
+
+            return 124;
+        } catch (\RuntimeException | \LogicException | \ValueError $e) {
+            Log::error('Unable to start Artisan.', ['command' => $command, 'error' => $e::class]);
+
+            return 1;
         }
     }
 
     /**
-     * OS별 백그라운드 실행 형식을 적용한 Artisan 명령 문자열을 구성한다.
+     * 셸을 거치지 않고 빈 문자열과 0을 포함한 인자를 그대로 전달한다.
      */
-    private function buildBackgroundCommandLine(string $command, array $parameters): string
+    private function buildProcessArguments(string $php, string $artisan, string $command, array $parameters): array
     {
-        $commandLine = $this->buildArtisanCommandLine($command, $parameters);
-
-        if (windows_os()) {
-            // Windows에서는 start 명령으로 새 프로세스에서 Artisan을 실행한다.
-            return 'start "" '.$commandLine;
-        }
-
-        // Unix 계열에서는 출력을 병합하고 백그라운드로 실행한다.
-        return $commandLine.' 2>&1 &';
-    }
-
-    /**
-     * Artisan 실행 파일과 인자를 하나의 셸 명령 문자열로 조합한다.
-     */
-    private function buildArtisanCommandLine(string $command, array $parameters): string
-    {
-        $processArguments = array_filter(
-            $this->buildProcessArguments($command, $parameters)
-        );
-
-        return Application::formatCommandString(
-            implode(' ', $processArguments)
-        );
-    }
-
-    /**
-     * Artisan 명령과 파라미터 목록을 셸 인자 배열로 펼친다.
-     */
-    private function buildProcessArguments(string $command, array $parameters): array
-    {
-        $arguments = [$command];
+        $arguments = [$php, $artisan, $command];
+        $trailing = [];
 
         foreach ($parameters as $key => $value) {
             foreach (Arr::wrap($value) as $item) {
-                $arguments[] = $this->buildProcessParameter($key, $item);
+                if ($item === false) {
+                    continue;
+                }
+
+                if ($item === true) {
+                    $arguments[] = $key;
+                } elseif (str_starts_with($key, '-')) {
+                    $arguments[] = $key.'='.$item;
+                } elseif ($trailing || str_starts_with($item, '-')) {
+                    // 대시로 시작하는 위치 인자부터는 모든 옵션 뒤로 보낸다.
+                    $trailing[] = (string) $item;
+                } else {
+                    $arguments[] = (string) $item;
+                }
             }
         }
 
+        if ($trailing) {
+            array_push($arguments, '--', ...$trailing);
+        }
+
         return $arguments;
-    }
-
-    /**
-     * Build the parameter for the process
-     *
-     * @param string $key   parameter key
-     * @param mixed  $value parameter value
-     * @return int|null|string
-     */
-    private function buildProcessParameter(string $key, $value)
-    {
-        if (is_bool($value)) {
-            return $value === true ? $key : null;
-        }
-
-        // 숫자 인자는 그대로 유지하고 문자열 인자만 셸 실행에 맞게 이스케이프한다.
-        $escapedValue = is_int($value)
-            ? $value
-            : ProcessUtils::escapeArgument($value);
-
-        // 옵션 키가 아니면 값을 위치 인자로 전달한다.
-        if (!Str::startsWith($key, '-')) {
-            return $escapedValue;
-        }
-
-        return $key.'='.$escapedValue;
     }
 }

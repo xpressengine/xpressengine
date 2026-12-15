@@ -237,9 +237,9 @@ class PluginController extends Controller
             throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
         }
 
-        $plugins = $request->get('plugin');
+        $plugins = [];
 
-        foreach ($plugins as $id => $info) {
+        foreach ($request->get('plugin', []) as $id => $info) {
             if(array_get($info, 'update', false)) {
                 if (!$handler->getPlugin($id)) {
                     return back()->with('alert', [
@@ -259,9 +259,7 @@ class PluginController extends Controller
             ]);
         }
 
-        $operator->setPluginMode(false)->save();
-
-        $this->runArtisan('plugin:update', [
+        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:update', [
             'plugin' => $plugins,
             '--no-interaction' => true,
         ]);
@@ -301,9 +299,7 @@ class PluginController extends Controller
 
         $pluginIds = array_pluck($pluginsData, 'plugin_id');
 
-        $operator->setPluginMode(false)->save();
-
-        $this->runArtisan('plugin:install', [
+        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:install', [
             'plugin' => $pluginIds,
             '--no-interaction' => true,
         ]);
@@ -367,9 +363,7 @@ class PluginController extends Controller
             }
         }
 
-        $operator->setPluginMode(false)->save();
-
-        $this->runArtisan('plugin:uninstall', [
+        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:uninstall', [
             'plugin' => $pluginIds,
             '--force' => !!$force,
             '--no-interaction' => true,
@@ -538,9 +532,7 @@ class PluginController extends Controller
             ]);
         }
 
-        $operator->setPrivateMode(false)->save();
-
-        $this->runArtisan('private:update', ['name' => $pluginId]);
+        $this->runArtisanOperation($operator->setPrivateMode(false), 'private:update', ['name' => $pluginId]);
 
         return redirect()->route('settings.operation.index')
             ->with('alert', ['type' => 'success', 'message' => xe_trans('xe::startingOperation')]);
