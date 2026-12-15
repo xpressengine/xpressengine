@@ -14,9 +14,10 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Route;
 
 /**
  * Class InstallServiceProvider
@@ -31,36 +32,33 @@ use Illuminate\Support\Facades\Route;
 class InstallServiceProvider extends ServiceProvider
 {
     /**
-     * Service Provider Boot
-     *
-     * @return void
-     */
-    public function boot()
-    {
-        Route::get('/', function() {
-            return redirect()->route('install.index');
-        });
-
-        Route::prefix('install')
-            ->middleware('safe')
-            ->namespace('App\Http\Controllers')
-            ->group(base_path('routes/install.php'));
-
-        app('config')->set('app.debug', true);
-
-        // 실제 키 생성전 임시
-        // .env 를 생성하지 않기 때문에 설치 전 encrypt key 값이 존재하지 않음
-        app('config')->set('app.key', Str::random(32));
-        \App\Http\Middleware\ExceptAppendableVerifyCsrfToken::setExcept('/install/post');
-    }
-
-    /**
-     * Register the service provider.
+     * 설치 전에는 암호화 서비스가 부팅되기 전에 임시 키를 설정한다.
      *
      * @return void
      */
     public function register()
     {
+        $this->app['config']->set([
+            'app.debug' => true,
+            'app.key' => Str::random(32),
+        ]);
+    }
 
+    /**
+     * 설치 화면에 필요한 라우트와 CSRF 예외를 등록한다.
+     *
+     * @return void
+     */
+    public function boot()
+    {
+        Route::get('/', function () {
+            return redirect()->route('install.index');
+        });
+
+        Route::prefix('install')
+            ->middleware('safe')
+            ->group(base_path('routes/install.php'));
+
+        VerifyCsrfToken::setExcept('/install/post');
     }
 }

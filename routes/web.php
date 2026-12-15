@@ -9,6 +9,8 @@
  * @link        https://laravel.com
  */
 
+use App\Http\Controllers;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -36,7 +38,7 @@ Route::group(['prefix' => '/api/category-items'], static function () {
          */
         Route::get('/children', [
             'as' => 'category_items.children',
-            'uses' => 'CategoryItemController@getChildren'
+            'uses' => Controllers\CategoryItemController::class . '@getChildren'
         ]);
     });
 });
@@ -44,7 +46,7 @@ Route::group(['prefix' => '/api/category-items'], static function () {
 Route::settings(
     '/',
     function () {
-        Route::get('/', ['as' => 'settings', 'uses' => 'DashboardController@redirect']);
+        Route::get('/', ['as' => 'settings', 'uses' => Controllers\DashboardController::class . '@redirect']);
     }
 );
 
@@ -53,29 +55,29 @@ Route::settings(
     function () {
         Route::get(
             '/',
-            ['as' => 'settings.dashboard', 'uses' => 'DashboardController@index', 'settings_menu' => ['dashboard.home']]
+            ['as' => 'settings.dashboard', 'uses' => Controllers\DashboardController::class . '@index', 'settings_menu' => ['dashboard.home']]
         );
     }
 );
 
 Route::settings('lang', function () {
-    Route::put('save', ['as' => 'settings.lang.save', 'uses' => 'LangController@save']);
+    Route::put('save', ['as' => 'settings.lang.save', 'uses' => Controllers\LangController::class . '@save']);
     Route::get('/', [
         'as' => 'settings.lang.index',
-        'uses' => 'LangController@index',
+        'uses' => Controllers\LangController::class . '@index',
         'settings_menu' => ['setting.lang']
     ]);
 
-    Route::get('import', ['as' => 'settings.lang.import', 'uses' => 'LangController@getImport']);
-    Route::post('import', ['as' => 'settings.lang.import', 'uses' => 'LangController@import']);
+    Route::get('import', ['as' => 'settings.lang.import', 'uses' => Controllers\LangController::class . '@getImport']);
+    Route::post('import', ['as' => 'settings.lang.import', 'uses' => Controllers\LangController::class . '@import']);
 });
 
 Route::group(
     ['prefix' => 'lang'],
     function() {
-        Route::match(array('GET', 'POST'),'lines/many', ['as' => 'lang.lines.many', 'uses' => 'LangController@getLinesMany']);
-        Route::get('lines/{key?}', ['as' => 'lang.lines.key', 'uses' => 'LangController@getLinesWithKey']);
-        Route::get('search/{locale}', ['as' => 'lang.search', 'uses' => 'LangController@searchKeyword']);
+        Route::match(array('GET', 'POST'),'lines/many', ['as' => 'lang.lines.many', 'uses' => Controllers\LangController::class . '@getLinesMany']);
+        Route::get('lines/{key?}', ['as' => 'lang.lines.key', 'uses' => Controllers\LangController::class . '@getLinesWithKey']);
+        Route::get('search/{locale}', ['as' => 'lang.search', 'uses' => Controllers\LangController::class . '@searchKeyword']);
     }
 );
 
@@ -88,54 +90,54 @@ Route::group(
     ['prefix' => 'auth'],
     function () {
         // login
-        Route::get('login', ['as' => 'login', 'uses' => 'Auth\AuthController@getLogin']);
-        Route::post('login', ['as' => 'login', 'uses' => 'Auth\AuthController@postLogin']);
+        Route::get('login', ['as' => 'login', 'uses' => Controllers\Auth\AuthController::class . '@getLogin']);
+        Route::post('login', ['as' => 'login', 'uses' => Controllers\Auth\AuthController::class . '@postLogin']);
 
         // register
-        Route::get('register', ['as' => 'auth.register', 'uses' => 'Auth\RegisterController@getRegister']); // for select method to confirm user
-        Route::post('term_agree', ['as' => 'auth.register.term_agree', 'uses' => 'Auth\RegisterController@postTermAgree']);
+        Route::get('register', ['as' => 'auth.register', 'uses' => Controllers\Auth\RegisterController::class . '@getRegister']); // for select method to confirm user
+        Route::post('term_agree', ['as' => 'auth.register.term_agree', 'uses' => Controllers\Auth\RegisterController::class . '@postTermAgree']);
 
         //deprecated 회원 가입 전 이메일 인증 기능 삭제됨
-        Route::post('register/confirm', ['as' => 'auth.register.confirm', 'uses' => 'Auth\RegisterController@postRegisterConfirm']); // 인증 이메일 입력, 인증 코드 입력
+        Route::post('register/confirm', ['as' => 'auth.register.confirm', 'uses' => Controllers\Auth\RegisterController::class . '@postRegisterConfirm']); // 인증 이메일 입력, 인증 코드 입력
 
-        // Route::get('register/create', ['as' => 'auth.register.create', 'uses' => 'Auth\RegisterController@getRegisterForm']); // for create form
-        Route::post('register', ['as' => 'auth.register.store', 'uses' => 'Auth\RegisterController@postRegister']); // for store
+        // Route::get('register/create', ['as' => 'auth.register.create', 'uses' => Controllers\Auth\RegisterController::class . '@getRegisterForm']); // for create form
+        Route::post('register', ['as' => 'auth.register.store', 'uses' => Controllers\Auth\RegisterController::class . '@postRegister']); // for store
 
         //pending_email approve
-        Route::post('send_approve_email', ['as' => 'auth.send_approve_email', 'uses' => 'Auth\RegisterController@getSendApproveEmail']);
-        Route::get('approve_email', ['as' => 'auth.approve_email', 'uses' => 'Auth\RegisterController@postApproveEmail']);
+        Route::post('send_approve_email', ['as' => 'auth.send_approve_email', 'uses' => Controllers\Auth\RegisterController::class . '@getSendApproveEmail']);
+        Route::get('approve_email', ['as' => 'auth.approve_email', 'uses' => Controllers\Auth\RegisterController::class . '@postApproveEmail']);
 
-        Route::get('register/add', ['as' => 'auth.register.add', 'uses' => 'Auth\RegisterController@getRegisterAddInfo']);
-        Route::post('register/add', ['as' => 'auth.register.add', 'uses' => 'Auth\RegisterController@postRegisterAddInfo']);
+        Route::get('register/add', ['as' => 'auth.register.add', 'uses' => Controllers\Auth\RegisterController::class . '@getRegisterAddInfo']);
+        Route::post('register/add', ['as' => 'auth.register.add', 'uses' => Controllers\Auth\RegisterController::class . '@postRegisterAddInfo']);
 
-        Route::post('register/check/email', ['as' => 'auth.register.check.email', 'uses' => 'Auth\RegisterController@validateEmail']);
-        Route::post('register/check/name', ['as' => 'auth.register.check.name', 'uses' => 'Auth\RegisterController@validateDisplayName']);
-        Route::post('register/check/login_id', ['as' => 'auth.register.check.login_id', 'uses' => 'Auth\RegisterController@validateLoginId']);
+        Route::post('register/check/email', ['as' => 'auth.register.check.email', 'uses' => Controllers\Auth\RegisterController::class . '@validateEmail']);
+        Route::post('register/check/name', ['as' => 'auth.register.check.name', 'uses' => Controllers\Auth\RegisterController::class . '@validateDisplayName']);
+        Route::post('register/check/login_id', ['as' => 'auth.register.check.login_id', 'uses' => Controllers\Auth\RegisterController::class . '@validateLoginId']);
 
         // email confirm
-        Route::get('confirm', ['as' => 'auth.confirm', 'uses' => 'Auth\AuthController@getConfirm']); // confirm email
+        Route::get('confirm', ['as' => 'auth.confirm', 'uses' => Controllers\Auth\AuthController::class . '@getConfirm']); // confirm email
 
         // logout
-        Route::get('logout', ['as' => 'logout', 'uses' => 'Auth\AuthController@getLogout']);
+        Route::get('logout', ['as' => 'logout', 'uses' => Controllers\Auth\AuthController::class . '@getLogout']);
 
         // password reset request
-        Route::get('reset', ['as' => 'auth.reset', 'uses' => 'Auth\PasswordController@getReset']);
-        Route::post('reset', ['as' => 'auth.reset', 'uses' => 'Auth\PasswordController@postReset']);
+        Route::get('reset', ['as' => 'auth.reset', 'uses' => Controllers\Auth\PasswordController::class . '@getReset']);
+        Route::post('reset', ['as' => 'auth.reset', 'uses' => Controllers\Auth\PasswordController::class . '@postReset']);
 
         // password reset
-        Route::get('password', ['as' => 'auth.password', 'uses' => 'Auth\PasswordController@getPassword']);
-        Route::post('password', ['as' => 'auth.password', 'uses' => 'Auth\PasswordController@postPassword']);
+        Route::get('password', ['as' => 'auth.password', 'uses' => Controllers\Auth\PasswordController::class . '@getPassword']);
+        Route::post('password', ['as' => 'auth.password', 'uses' => Controllers\Auth\PasswordController::class . '@postPassword']);
 
         // terms
-        Route::get('terms/{id}', ['as' => 'auth.terms', 'uses' => 'Auth\AuthController@terms']);
+        Route::get('terms/{id}', ['as' => 'auth.terms', 'uses' => Controllers\Auth\AuthController::class . '@terms']);
 
         // admin auth
-        Route::get('admin', ['as' => 'auth.admin', 'uses' => 'Auth\AuthController@getAdminAuth']);
-        Route::post('admin', ['as' => 'auth.admin', 'uses' => 'Auth\AuthController@postAdminAuth']);
+        Route::get('admin', ['as' => 'auth.admin', 'uses' => Controllers\Auth\AuthController::class . '@getAdminAuth']);
+        Route::post('admin', ['as' => 'auth.admin', 'uses' => Controllers\Auth\AuthController::class . '@postAdminAuth']);
 
         // pending user
-        Route::get('/pending_admin', ['as' => 'auth.pending_admin', 'uses' => 'Auth\AuthController@pendingAdmin']);
-        Route::get('/pending_email', ['as' => 'auth.pending_email', 'uses' => 'Auth\AuthController@pendingEmail']);
+        Route::get('/pending_admin', ['as' => 'auth.pending_admin', 'uses' => Controllers\Auth\AuthController::class . '@pendingAdmin']);
+        Route::get('/pending_email', ['as' => 'auth.pending_email', 'uses' => Controllers\Auth\AuthController::class . '@pendingEmail']);
     }
 );
 
@@ -146,8 +148,8 @@ Route::group(
     ['prefix' => '@{user}'],
     function () {
         // profile
-        Route::get('/', ['as' => 'user.profile', 'uses' => 'User\ProfileController@index']);
-        Route::post('/', ['as' => 'user.profile.update', 'uses' => 'User\ProfileController@update']);
+        Route::get('/', ['as' => 'user.profile', 'uses' => Controllers\User\ProfileController::class . '@index']);
+        Route::post('/', ['as' => 'user.profile.update', 'uses' => Controllers\User\ProfileController::class . '@update']);
     }
 );
 
@@ -158,7 +160,7 @@ Route::group(
     ['prefix' => 'user'],
     function () {
 
-        Route::get('/{section?}', ['as' => 'user.settings', 'uses' => 'User\UserController@show']);
+        Route::get('/{section?}', ['as' => 'user.settings', 'uses' => Controllers\User\UserController::class . '@show']);
 
         // settings secton
         Route::group(
@@ -171,7 +173,7 @@ Route::group(
                             '/',
                             [
                                 'as' => 'user.settings.name.update',
-                                'uses' => 'User\UserController@updateDisplayName'
+                                'uses' => Controllers\User\UserController::class . '@updateDisplayName'
                             ]
                         );
 
@@ -180,7 +182,7 @@ Route::group(
                             'check',
                             [
                                 'as' => 'user.settings.name.check',
-                                'uses' => 'User\UserController@validateDisplayName'
+                                'uses' => Controllers\User\UserController::class . '@validateDisplayName'
                             ]
                         );
                     }
@@ -193,7 +195,7 @@ Route::group(
                             '/',
                             [
                                 'as' => 'user.settings.password.update',
-                                'uses' => 'User\UserController@updatePassword'
+                                'uses' => Controllers\User\UserController::class . '@updatePassword'
                             ]
                         );
                         // check password is valid
@@ -201,7 +203,7 @@ Route::group(
                             'check',
                             [
                                 'as' => 'user.settings.password.check',
-                                'uses' => 'User\UserController@validatePassword'
+                                'uses' => Controllers\User\UserController::class . '@validatePassword'
                             ]
                         );
                     }
@@ -213,23 +215,23 @@ Route::group(
                     function () {
                         Route::get(
                             'list',
-                            ['as' => 'user.settings.mail.list', 'uses' => 'User\UserController@getMailList']
+                            ['as' => 'user.settings.mail.list', 'uses' => Controllers\User\UserController::class . '@getMailList']
                         );
                         Route::post(
                             'add',
-                            ['as' => 'user.settings.mail.add', 'uses' => 'User\UserController@addMail']
+                            ['as' => 'user.settings.mail.add', 'uses' => Controllers\User\UserController::class . '@addMail']
                         );
                         Route::post(
                             'update',
-                            ['as' => 'user.settings.mail.update', 'uses' => 'User\UserController@updateMainMail']
+                            ['as' => 'user.settings.mail.update', 'uses' => Controllers\User\UserController::class . '@updateMainMail']
                         );
                         Route::post(
                             'confirm',
-                            ['as' => 'user.settings.mail.confirm', 'uses' => 'User\UserController@confirmMail']
+                            ['as' => 'user.settings.mail.confirm', 'uses' => Controllers\User\UserController::class . '@confirmMail']
                         );
                         Route::post(
                             'delete',
-                            ['as' => 'user.settings.mail.delete', 'uses' => 'User\UserController@deleteMail']
+                            ['as' => 'user.settings.mail.delete', 'uses' => Controllers\User\UserController::class . '@deleteMail']
                         );
                     }
                 );
@@ -241,14 +243,14 @@ Route::group(
                             'delete',
                             [
                                 'as' => 'user.settings.pending_mail.delete',
-                                'uses' => 'User\UserController@deletePendingMail'
+                                'uses' => Controllers\User\UserController::class . '@deletePendingMail'
                             ]
                         );
                         Route::post(
                             'resend',
                             [
                                 'as' => 'user.settings.pending_mail.resend',
-                                'uses' => 'User\UserController@resendPendingMail'
+                                'uses' => Controllers\User\UserController::class . '@resendPendingMail'
                             ]
                         );
                     }
@@ -260,15 +262,15 @@ Route::group(
                     function () {
                         Route::get(
                             '/',
-                            ['as' => 'user.settings.additions.show', 'uses' => 'User\UserController@showAdditionField']
+                            ['as' => 'user.settings.additions.show', 'uses' => Controllers\User\UserController::class . '@showAdditionField']
                         );
                         Route::get(
                             '/edit',
-                            ['as' => 'user.settings.additions.edit', 'uses' => 'User\UserController@editAdditionField']
+                            ['as' => 'user.settings.additions.edit', 'uses' => Controllers\User\UserController::class . '@editAdditionField']
                         );
                         Route::put(
                             '/',
-                            ['as' => 'user.settings.additions.update', 'uses' => 'User\UserController@updateAdditionField']
+                            ['as' => 'user.settings.additions.update', 'uses' => Controllers\User\UserController::class . '@updateAdditionField']
                         );
                     }
                 );
@@ -280,7 +282,7 @@ Route::group(
                             '/',
                             [
                                 'as' => 'user.settings.leave',
-                                'uses' => 'User\UserController@leave'
+                                'uses' => Controllers\User\UserController::class . '@leave'
                             ]
                         );
                     }
@@ -293,7 +295,7 @@ Route::group(
 /*
  * terms
  * */
-Route::get('terms/{id}', ['as' => 'terms', 'uses' => 'User\TermsController@index']);
+Route::get('terms/{id}', ['as' => 'terms', 'uses' => Controllers\User\TermsController::class . '@index']);
 
 /*
  * settings/user
@@ -308,7 +310,7 @@ Route::settings(
                 '/',
                 [
                     'as' => 'settings.user.index',
-                    'uses' => 'User\Settings\UserController@index',
+                    'uses' => Controllers\User\Settings\UserController::class . '@index',
                     'settings_menu' => 'user.list',
                     'permission' => 'user.list'
                 ]
@@ -319,57 +321,57 @@ Route::settings(
                 'create',
                 [
                     'as' => 'settings.user.create',
-                    'uses' => 'User\Settings\UserController@create',
+                    'uses' => Controllers\User\Settings\UserController::class . '@create',
                     'settings_menu' => 'user.create'
                 ]
             );
 
             Route::post(
                 '/',
-                ['as' => 'settings.user.store', 'uses' => 'User\Settings\UserController@store']
+                ['as' => 'settings.user.store', 'uses' => Controllers\User\Settings\UserController::class . '@store']
             );
 
             // mail action at edit
             Route::get(
                 'mail/list',
-                ['as' => 'settings.user.mail.list', 'uses' => 'User\Settings\UserController@getMailList']
+                ['as' => 'settings.user.mail.list', 'uses' => Controllers\User\Settings\UserController::class . '@getMailList']
             );
             Route::post(
                 'mail/add',
-                ['as' => 'settings.user.mail.add', 'uses' => 'User\Settings\UserController@postAddMail']
+                ['as' => 'settings.user.mail.add', 'uses' => Controllers\User\Settings\UserController::class . '@postAddMail']
             );
             Route::post(
                 'mail/delete',
-                ['as' => 'settings.user.mail.delete', 'uses' => 'User\Settings\UserController@postDeleteMail']
+                ['as' => 'settings.user.mail.delete', 'uses' => Controllers\User\Settings\UserController::class . '@postDeleteMail']
             );
             Route::post(
                 'mail/confirm',
-                ['as' => 'settings.user.mail.confirm', 'uses' => 'User\Settings\UserController@postConfirmMail']
+                ['as' => 'settings.user.mail.confirm', 'uses' => Controllers\User\Settings\UserController::class . '@postConfirmMail']
             );
 
             // page to delete users
             Route::get(
                 'delete',
-                ['as' => 'settings.user.delete', 'uses' => 'User\Settings\UserController@deletePage']
+                ['as' => 'settings.user.delete', 'uses' => Controllers\User\Settings\UserController::class . '@deletePage']
             );
 
             // delete users
             Route::delete(
                 '/',
-                ['as' => 'settings.user.destroy', 'uses' => 'User\Settings\UserController@destroy']
+                ['as' => 'settings.user.destroy', 'uses' => Controllers\User\Settings\UserController::class . '@destroy']
             );
             Route::get(
                 '{id}/edit',
                 [
                     'as' => 'settings.user.edit',
-                    'uses' => 'User\Settings\UserController@edit',
+                    'uses' => Controllers\User\Settings\UserController::class . '@edit',
                     'settings_menu' => 'user.edit',
                     'permission' => 'user.edit',
 
                 ]
             );
             // update user
-            Route::put('{id}', ['as' => 'settings.user.update', 'uses' => 'User\Settings\UserController@update']);
+            Route::put('{id}', ['as' => 'settings.user.update', 'uses' => Controllers\User\Settings\UserController::class . '@update']);
         });
 
         // setting
@@ -379,51 +381,51 @@ Route::settings(
                 Route::group(['prefix' => 'terms', 'settings_menu' => 'setting.terms'], function () {
                     Route::get('create', [
                         'as' => 'settings.user.setting.terms.create',
-                        'uses' => 'User\Settings\TermsController@create'
+                        'uses' => Controllers\User\Settings\TermsController::class . '@create'
                     ]);
                     Route::post('/', [
                         'as' => 'settings.user.setting.terms.store',
-                        'uses' => 'User\Settings\TermsController@store'
+                        'uses' => Controllers\User\Settings\TermsController::class . '@store'
                     ]);
                     Route::get('{id}/edit', [
                         'as' => 'settings.user.setting.terms.edit',
-                        'uses' => 'User\Settings\TermsController@edit'
+                        'uses' => Controllers\User\Settings\TermsController::class . '@edit'
                     ]);
                     Route::put('{id}', [
                         'as' => 'settings.user.setting.terms.update',
-                        'uses' => 'User\Settings\TermsController@update'
+                        'uses' => Controllers\User\Settings\TermsController::class . '@update'
                     ]);
                     Route::delete('/', [
                         'as' => 'settings.user.setting.terms.destroies',
-                        'uses' => 'User\Settings\TermsController@destroies'
+                        'uses' => Controllers\User\Settings\TermsController::class . '@destroies'
                     ]);
                     Route::post('enable', [
                         'as' => 'settings.user.setting.terms.enable',
-                        'uses' => 'User\Settings\TermsController@enable'
+                        'uses' => Controllers\User\Settings\TermsController::class . '@enable'
                     ]);
 
                     Route::get('/', [
                         'as' => 'settings.user.setting.terms.index',
-                        'uses' => 'User\Settings\TermsController@index',
+                        'uses' => Controllers\User\Settings\TermsController::class . '@index',
                     ]);
                 });
 
                 //TODO 컨트롤러 역할 정리 필요
                 Route::get('skin', [
                     'as' => 'settings.user.setting.skin',
-                    'uses' => 'User\Settings\SettingController@editSkin',
+                    'uses' => Controllers\User\Settings\SettingController::class . '@editSkin',
                     'settings_menu' => 'theme.globalSkin',
                 ]);
                 Route::get('togglemenu', [
                     'as' => 'settings.user.setting.menu',
-                    'uses' => 'User\Settings\SettingController@editToggleMenu',
+                    'uses' => Controllers\User\Settings\SettingController::class . '@editToggleMenu',
                     'settings_menu' => 'user.menu',
                 ]);
             }
         );
 
         Route::get('search/{keyword?}', [
-            'as' => 'settings.user.search', 'uses' => 'User\Settings\UserController@search'
+            'as' => 'settings.user.search', 'uses' => Controllers\User\Settings\UserController::class . '@search'
         ]);
     }
 );
@@ -437,7 +439,7 @@ Route::settings(
 
         Route::get(
             'searchGroup/{keyword?}',
-            ['as' => 'manage.group.search', 'uses' => 'User\Settings\GroupController@search']
+            ['as' => 'manage.group.search', 'uses' => Controllers\User\Settings\GroupController::class . '@search']
         );
 
         // list
@@ -445,34 +447,34 @@ Route::settings(
             '/',
             [
                 'as' => 'manage.group.index',
-                'uses' => 'User\Settings\GroupController@index',
+                'uses' => Controllers\User\Settings\GroupController::class . '@index',
                 'settings_menu' => ['user.group']
             ]
         );
 
         // create
-        Route::get('create', ['as' => 'manage.group.create', 'uses' => 'User\Settings\GroupController@create', 'settings_menu' => ['user.group.create']]);
-        Route::post('create', ['as' => 'manage.group.create', 'uses' => 'User\Settings\GroupController@store']);
+        Route::get('create', ['as' => 'manage.group.create', 'uses' => Controllers\User\Settings\GroupController::class . '@create', 'settings_menu' => ['user.group.create']]);
+        Route::post('create', ['as' => 'manage.group.create', 'uses' => Controllers\User\Settings\GroupController::class . '@store']);
 
         // edit
         Route::get(
             '{id}/edit',
             [
                 'as' => 'manage.group.edit',
-                'uses' => 'User\Settings\GroupController@edit',
+                'uses' => Controllers\User\Settings\GroupController::class . '@edit',
                 'settings_menu' => ['user.group.edit']
             ]
         )->where('id', '[0-9a-z\-]+');
-        Route::post('{id}/edit', ['as' => 'manage.group.edit', 'uses' => 'User\Settings\GroupController@update'])
+        Route::post('{id}/edit', ['as' => 'manage.group.edit', 'uses' => Controllers\User\Settings\GroupController::class . '@update'])
             ->where('id', '[0-9a-z\-]+');
 
-        Route::post('update/join', ['as' => 'manage.group.update.join', 'uses' => 'User\Settings\GroupController@updateJoinGroup'])
+        Route::post('update/join', ['as' => 'manage.group.update.join', 'uses' => Controllers\User\Settings\GroupController::class . '@updateJoinGroup'])
             ->where('id', '[0-9a-z\-]+');
 
         // delete
         Route::delete(
             'destroy',
-            ['as' => 'manage.group.destroy', 'uses' => 'User\Settings\GroupController@destroy']
+            ['as' => 'manage.group.destroy', 'uses' => Controllers\User\Settings\GroupController::class . '@destroy']
         );
     }
 );
@@ -481,62 +483,62 @@ Route::settings(
 Route::settings('setting', function () {
     Route::get('/', [
         'as' => 'settings.setting.edit',
-        'uses' => 'SettingsController@editSetting',
+        'uses' => Controllers\SettingsController::class . '@editSetting',
         'settings_menu' => ['setting.default']
     ]);
-    Route::post('store', ['as' => 'settings.setting.update', 'uses' => 'SettingsController@updateSetting']);
+    Route::post('store', ['as' => 'settings.setting.update', 'uses' => Controllers\SettingsController::class . '@updateSetting']);
 
     Route::get('permissions', [
         'as' => 'settings.setting.permissions',
-        'uses' => 'SettingsController@editPermissions',
+        'uses' => Controllers\SettingsController::class . '@editPermissions',
         'settings_menu' => ['setting.permission']
     ]);
 
     Route::post('permissions/{permissionId}', [
         'as' => 'settings.setting.update.permission',
-        'uses' => 'SettingsController@updatePermission'
+        'uses' => Controllers\SettingsController::class . '@updatePermission'
     ]);
 
     Route::get('logs', [
         'as' => 'settings.setting.log.index',
-        'uses' => 'SettingsController@indexLog',
+        'uses' => Controllers\SettingsController::class . '@indexLog',
         'settings_menu' => 'setting.admin-log',
         'middleware' => 'admin'
     ]);
 
     Route::get('saveLog', [
         'as' => 'settings.setting.log.save',
-        'uses' => 'SettingsController@saveLog',
+        'uses' => Controllers\SettingsController::class . '@saveLog',
         'middleware' => 'admin'
     ]);
 
     Route::get('logs/{id}', [
         'as' => 'settings.setting.log.show',
-        'uses' => 'SettingsController@showLog',
+        'uses' => Controllers\SettingsController::class . '@showLog',
         'middleware' => 'admin'
     ]);
 
     Route::get('cache/clear', [
         'as' => 'settings.setting.cache.clear',
-        'uses' => 'SettingsController@cacheClear',
+        'uses' => Controllers\SettingsController::class . '@cacheClear',
         'middleware' => 'admin'
     ]);
 
     Route::get('/admin', [
         'as' => 'settings.auth.admin',
-        'uses' => 'SettingsController@getAdminAuth',
+        'uses' => Controllers\SettingsController::class . '@getAdminAuth',
     ]);
 
     Route::post('/admin', [
         'as' => 'settings.auth.admin',
-        'uses' => 'SettingsController@postAdminAuth'
+        'uses' => Controllers\SettingsController::class . '@postAdminAuth'
     ]);
 
     //TOGETHER 호환성 문제로 유지
     //@deprecated
     Route::get('theme', [
         'as' => 'settings.setting.theme',
-        'uses' => 'Plugin\ThemeSettingsController@editSetting',
+        'uses' => Controllers\Plugin\ThemeSettingsController::class . '@editSetting',
         'settings_menu' => 'theme.setting'
     ]);
 });
@@ -549,76 +551,76 @@ Route::settings(
             '/',
             [
                 'as' => 'settings.menu.index',
-                'uses' => 'MenuController@index',
+                'uses' => Controllers\MenuController::class . '@index',
                 'settings_menu' => ['sitemap.default'],
             ]
         );
 
         // ajax 로 전체 menu list 가져오기
-        Route::get('list', ['as' => 'settings.menu.list', 'uses' => 'MenuController@menuList']);
+        Route::get('list', ['as' => 'settings.menu.list', 'uses' => Controllers\MenuController::class . '@menuList']);
 
         // ajax 로 move Item
-        Route::put('moveItem', ['as' => 'settings.menu.move.item', 'uses' => 'MenuController@moveItem']);
+        Route::put('moveItem', ['as' => 'settings.menu.move.item', 'uses' => Controllers\MenuController::class . '@moveItem']);
 
         // ajax 로 home 으로 지정
-        Route::put('setHome', ['as' => 'settings.menu.setHome.item', 'uses' => 'MenuController@setHome']);
+        Route::put('setHome', ['as' => 'settings.menu.setHome.item', 'uses' => Controllers\MenuController::class . '@setHome']);
 
 
-        Route::get('menus', ['as' => 'settings.menu.create.menu', 'uses' => 'MenuController@create']);
-        Route::post('menus', ['as' => 'settings.menu.store.menu', 'uses' => 'MenuController@store']);
+        Route::get('menus', ['as' => 'settings.menu.create.menu', 'uses' => Controllers\MenuController::class . '@create']);
+        Route::post('menus', ['as' => 'settings.menu.store.menu', 'uses' => Controllers\MenuController::class . '@store']);
 
-        Route::get('menus/{menuId}', ['as' => 'settings.menu.edit.menu', 'uses' => 'MenuController@edit']);
-        Route::put('menus/{menuId}', ['as' => 'settings.menu.update.menu', 'uses' => 'MenuController@update']);
+        Route::get('menus/{menuId}', ['as' => 'settings.menu.edit.menu', 'uses' => Controllers\MenuController::class . '@edit']);
+        Route::put('menus/{menuId}', ['as' => 'settings.menu.update.menu', 'uses' => Controllers\MenuController::class . '@update']);
 
-        Route::get('menus/{menuId}/permit', ['as' => 'settings.menu.permit.menu', 'uses' => 'MenuController@permit']);
-        Route::delete('menus/{menuId}', ['as' => 'settings.menu.delete.menu', 'uses' => 'MenuController@destroy']);
+        Route::get('menus/{menuId}/permit', ['as' => 'settings.menu.permit.menu', 'uses' => Controllers\MenuController::class . '@permit']);
+        Route::delete('menus/{menuId}', ['as' => 'settings.menu.delete.menu', 'uses' => Controllers\MenuController::class . '@destroy']);
 
         Route::get(
             'menus/{menuId}/permission',
-            ['as' => 'settings.menu.edit.permission.menu', 'uses' => 'MenuController@editMenuPermission']
+            ['as' => 'settings.menu.edit.permission.menu', 'uses' => Controllers\MenuController::class . '@editMenuPermission']
         );
         Route::put(
             'menus/{menuId}/permission',
-            ['as' => 'settings.menu.update.permission.menu', 'uses' => 'MenuController@updateMenuPermission']
+            ['as' => 'settings.menu.update.permission.menu', 'uses' => Controllers\MenuController::class . '@updateMenuPermission']
         );
 
         Route::get(
             'menus/{menuId}/types',
-            ['as' => 'settings.menu.select.types', 'uses' => 'MenuController@selectType']
+            ['as' => 'settings.menu.select.types', 'uses' => Controllers\MenuController::class . '@selectType']
         );
         Route::get(
             'menus/{menuId}/items',
-            ['as' => 'settings.menu.create.item', 'uses' => 'MenuController@createItem']
+            ['as' => 'settings.menu.create.item', 'uses' => Controllers\MenuController::class . '@createItem']
         );
         Route::post(
             'menus/{menuId}/items',
-            ['as' => 'settings.menu.store.item', 'uses' => 'MenuController@storeItem']
+            ['as' => 'settings.menu.store.item', 'uses' => Controllers\MenuController::class . '@storeItem']
         );
         Route::get(
             'menus/{menuId}/items/{itemId}',
-            ['as' => 'settings.menu.edit.item', 'uses' => 'MenuController@editItem']
+            ['as' => 'settings.menu.edit.item', 'uses' => Controllers\MenuController::class . '@editItem']
         );
         Route::put(
             'menus/{menuId}/items/{itemId}',
-            ['as' => 'settings.menu.update.item', 'uses' => 'MenuController@updateItem']
+            ['as' => 'settings.menu.update.item', 'uses' => Controllers\MenuController::class . '@updateItem']
         );
 
         Route::get(
             'menus/{menuId}/items/{itemId}/permit',
-            ['as' => 'settings.menu.permit.item', 'uses' => 'MenuController@permitItem']
+            ['as' => 'settings.menu.permit.item', 'uses' => Controllers\MenuController::class . '@permitItem']
         );
         Route::delete(
             'menus/{menuId}/items/{itemId}',
-            ['as' => 'settings.menu.delete.item', 'uses' => 'MenuController@destroyItem']
+            ['as' => 'settings.menu.delete.item', 'uses' => Controllers\MenuController::class . '@destroyItem']
         );
 
         Route::get(
             'menus/{menuId}/items/{itemId}/permission',
-            ['as' => 'settings.menu.edit.permission.item', 'uses' => 'MenuController@editItemPermission']
+            ['as' => 'settings.menu.edit.permission.item', 'uses' => Controllers\MenuController::class . '@editItemPermission']
         );
         Route::put(
             'menus/{menuId}/items/{itemId}/permission',
-            ['as' => 'settings.menu.update.permission.item', 'uses' => 'MenuController@updateItemPermission']
+            ['as' => 'settings.menu.update.permission.item', 'uses' => Controllers\MenuController::class . '@updateItemPermission']
         );
     }
 );
@@ -629,51 +631,51 @@ Route::settings(
     function () {
         Route::get('installed', [
             'as' => 'settings.theme.installed',
-            'uses' => 'Plugin\ThemeSettingsController@installed',
+            'uses' => Controllers\Plugin\ThemeSettingsController::class . '@installed',
             'settings_menu' => 'theme.installed'
         ]);
 
         Route::get('install', [
             'as' => 'settings.theme.install',
-            'uses' => 'Plugin\ThemeSettingsController@install',
+            'uses' => Controllers\Plugin\ThemeSettingsController::class . '@install',
             'settings_menu' => 'theme.install'
         ]);
 
         Route::get('test', [
             'as' => 'settings.theme.test',
-            'uses' => 'Plugin\ThemeSettingsController@test'
+            'uses' => Controllers\Plugin\ThemeSettingsController::class . '@test'
         ]);
 
         Route::get('setting', [
             'as' => 'settings.edit.theme',
-            'uses' => 'Plugin\ThemeSettingsController@editSetting',
+            'uses' => Controllers\Plugin\ThemeSettingsController::class . '@editSetting',
             'settings_menu' => 'theme.setting'
         ]);
         Route::post(
             'setting',
-            ['as' => 'settings.update.theme', 'uses' => 'Plugin\ThemeSettingsController@updateSetting']
+            ['as' => 'settings.update.theme', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@updateSetting']
         );
 
         Route::group(['prefix' => 'config'], function () {
-            Route::get('/', ['as' => 'settings.theme.config', 'uses' => 'Plugin\ThemeSettingsController@editConfig']);
-            Route::put('/', ['as' => 'settings.theme.config', 'uses' => 'Plugin\ThemeSettingsController@updateConfig']);
+            Route::get('/', ['as' => 'settings.theme.config', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@editConfig']);
+            Route::put('/', ['as' => 'settings.theme.config', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@updateConfig']);
             Route::delete(
                 '/',
-                ['as' => 'settings.theme.config', 'uses' => 'Plugin\ThemeSettingsController@deleteConfig']
+                ['as' => 'settings.theme.config', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@deleteConfig']
             );
             Route::post(
                 '/',
-                ['as' => 'settings.theme.config', 'uses' => 'Plugin\ThemeSettingsController@createConfig']
+                ['as' => 'settings.theme.config', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@createConfig']
             );
         });
 
         Route::get(
             'set_preview',
-            ['as' => 'settings.theme.set_preview', 'uses' => 'Plugin\ThemeSettingsController@setStartPreview']
+            ['as' => 'settings.theme.set_preview', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@setStartPreview']
         );
         Route::get(
             'stop_preview',
-            ['as' => 'settings.theme.stop_preview', 'uses' => 'Plugin\ThemeSettingsController@setStopPreview']
+            ['as' => 'settings.theme.stop_preview', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@setStopPreview']
         );
 
         Route::group(
@@ -683,11 +685,11 @@ Route::settings(
                     'edit',
                     [
                         'as' => 'settings.theme.edit',
-                        'uses' => 'Plugin\ThemeSettingsController@edit',
+                        'uses' => Controllers\Plugin\ThemeSettingsController::class . '@edit',
                         'settings_menu' => 'theme.editor',
                     ]
                 );
-                Route::post('edit', ['as' => 'settings.theme.edit', 'uses' => 'Plugin\ThemeSettingsController@update']);
+                Route::post('edit', ['as' => 'settings.theme.edit', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@update']);
             }
         );
     }
@@ -696,12 +698,12 @@ Route::settings(
 Route::settings('extension', function () {
     Route::get('/installed', [
         'as' => 'settings.extension.installed',
-        'uses' => 'Plugin\ExtensionSettingsController@installed',
+        'uses' => Controllers\Plugin\ExtensionSettingsController::class . '@installed',
         'settings_menu' => 'extension.installed']);
 
     Route::get('/install', [
         'as' => 'settings.extension.install',
-        'uses' => 'Plugin\ExtensionSettingsController@install',
+        'uses' => Controllers\Plugin\ExtensionSettingsController::class . '@install',
         'settings_menu' => 'extension.install']);
 });
 
@@ -710,25 +712,25 @@ Route::settings('update', function(){
 
     Route::get('/', [
         'as' => 'settings.coreupdate.show',
-        'uses' => 'UpdateController@show',
+        'uses' => Controllers\UpdateController::class . '@show',
         'settings_menu' => 'dashboard.updates'
     ]);
     Route::put('/', [
         'as' => 'settings.coreupdate.update',
-        'uses' => 'UpdateController@update'
+        'uses' => Controllers\UpdateController::class . '@update'
     ]);
 });
 
 Route::settings('operation', function(){
     Route::get('/', [
         'as' => 'settings.operation.index',
-        'uses' => 'UpdateController@showOperation',
+        'uses' => Controllers\UpdateController::class . '@showOperation',
         'settings_menu' => 'dashboard.operation'
     ]);
 
     Route::get('progress', [
         'as' => 'settings.operation.progress',
-        'uses' => 'UpdateController@progress'
+        'uses' => Controllers\UpdateController::class . '@progress'
     ]);
 });
 
@@ -742,7 +744,7 @@ Route::settings(
                 '/',
                 [
                     'as' => 'settings.plugins',
-                    'uses' => 'PluginController@index',
+                    'uses' => Controllers\PluginController::class . '@index',
                 ]
             );
 
@@ -751,7 +753,7 @@ Route::settings(
                     '/',
                     [
                         'as' => 'settings.plugins',
-                        'uses' => 'PluginController@index',
+                        'uses' => Controllers\PluginController::class . '@index',
                     ]
                 );
             });
@@ -761,72 +763,72 @@ Route::settings(
             Route::group(['prefix' => 'manage'], function () {
                 Route::get('delete', [
                     'as' => 'settings.plugins.manage.delete',
-                    'uses' => 'Plugin\PluginManageController@getDelete'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@getDelete'
                 ]);
 
                 Route::post('delete', [
                     'as' => 'settings.plugins.manage.delete',
-                    'uses' => 'Plugin\PluginManageController@delete'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@delete'
                 ]);
 
                 Route::post('update', [
                     'as' => 'settings.plugins.manage.update',
-                    'uses' => 'Plugin\PluginManageController@download'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@download'
                 ]);
 
                 Route::get('activate', [
                     'as' => 'settings.plugins.manage.activate',
-                    'uses' => 'Plugin\PluginManageController@getActivate'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@getActivate'
                 ]);
 
                 Route::post('activate', [
                     'as' => 'settings.plugins.manage.activate',
-                    'uses' => 'Plugin\PluginManageController@activate'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@activate'
                 ]);
 
                 Route::get('deactivate', [
                     'as' => 'settings.plugins.manage.deactivate',
-                    'uses' => 'Plugin\PluginManageController@getDeactivate'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@getDeactivate'
                 ]);
 
                 Route::post('deactivate', [
                     'as' => 'settings.plugins.manage.deactivate',
-                    'uses' => 'Plugin\PluginManageController@deactivate'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@deactivate'
                 ]);
 
                 Route::get('upload', [
                     'as' => 'settings.plugins.manage.upload',
-                    'uses' => 'Plugin\PluginManageController@getUpload'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@getUpload'
                 ]);
                 Route::post('upload', [
                     'as' => 'settings.plugins.manage.upload',
-                    'uses' => 'Plugin\PluginManageController@postUpload'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@postUpload'
                 ]);
 
                 Route::group(['prefix' => 'make'], function () {
                     Route::get('plugin', [
                         'as' => 'settings.plugins.manage.make.plugin',
-                        'uses' => 'Plugin\PluginManageController@getMakePlugin'
+                        'uses' => Controllers\Plugin\PluginManageController::class . '@getMakePlugin'
                     ]);
                     Route::post('plugin', [
                         'as' => 'settings.plugins.manage.make.plugin',
-                        'uses' => 'Plugin\PluginManageController@makePlugin'
+                        'uses' => Controllers\Plugin\PluginManageController::class . '@makePlugin'
                     ]);
                     Route::get('theme', [
                         'as' => 'settings.plugins.manage.make.theme',
-                        'uses' => 'Plugin\PluginManageController@getMakeTheme'
+                        'uses' => Controllers\Plugin\PluginManageController::class . '@getMakeTheme'
                     ]);
                     Route::post('theme', [
                         'as' => 'settings.plugins.manage.make.theme',
-                        'uses' => 'Plugin\PluginManageController@makeTheme'
+                        'uses' => Controllers\Plugin\PluginManageController::class . '@makeTheme'
                     ]);
                     Route::get('skin', [
                         'as' => 'settings.plugins.manage.make.skin',
-                        'uses' => 'Plugin\PluginManageController@getMakeSkin'
+                        'uses' => Controllers\Plugin\PluginManageController::class . '@getMakeSkin'
                     ]);
                     Route::post('skin', [
                         'as' => 'settings.plugins.manage.make.skin',
-                        'uses' => 'Plugin\PluginManageController@makeSkin'
+                        'uses' => Controllers\Plugin\PluginManageController::class . '@makeSkin'
                     ]);
                 });
 
@@ -835,27 +837,27 @@ Route::settings(
             Route::group(['prefix' => '{pluginId?}'], function () {
                 Route::get('/', [
                     'as' => 'settings.plugins.show',
-                    'uses' => 'Plugin\PluginManageController@show',
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@show',
                 ]);
                 Route::get(
                     'detail',
-                    ['as' => 'settings.plugins.detail', 'uses' => 'Plugin\PluginManageController@getDetailPopup']
+                    ['as' => 'settings.plugins.detail', 'uses' => Controllers\Plugin\PluginManageController::class . '@getDetailPopup']
                 );
                 Route::put('activate', [
                     'as' => 'settings.plugins.activate',
-                    'uses' => 'Plugin\PluginManageController@putActivatePlugin'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@putActivatePlugin'
                 ]);
                 Route::put('deactivate', [
                     'as' => 'settings.plugins.deactivate',
-                    'uses' => 'Plugin\PluginManageController@putDeactivatePlugin'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@putDeactivatePlugin'
                 ]);
                 Route::put('update', [
                     'as' => 'settings.plugins.update',
-                    'uses' => 'Plugin\PluginManageController@putUpdatePlugin'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@putUpdatePlugin'
                 ]);
                 Route::put('renew', [
                     'as' => 'settings.plugins.renew',
-                    'uses' => 'Plugin\PluginManageController@renewPlugin'
+                    'uses' => Controllers\Plugin\PluginManageController::class . '@renewPlugin'
                 ]);
             });
         });
@@ -867,21 +869,21 @@ Route::settings(
                     'items',
                     [
                         'as' => 'settings.plugins.install.items',
-                        'uses' => 'PluginInstallController@items'
+                        'uses' => Controllers\PluginInstallController::class . '@items'
                     ]
                 );
                 Route::get(
                     '/',
                     [
                         'as' => 'settings.plugins.install.index',
-                        'uses' => 'PluginInstallController@index',
+                        'uses' => Controllers\PluginInstallController::class . '@index',
                     ]
                 );
                 Route::post(
                     '/',
                     [
                         'as' => 'settings.plugins.install',
-                        'uses' => 'PluginController@install'
+                        'uses' => Controllers\PluginController::class . '@install'
                     ]
                 );
             });
@@ -893,66 +895,66 @@ Route::settings('category', function () {
     // 전체 카테고리
     Route::get('/', [
         'as' => 'manage.category.index',
-        'uses' => 'CategoryController@index',
+        'uses' => Controllers\CategoryController::class . '@index',
         'settings_menu' => 'contents.category'
     ]);
 
     // 이하 신규
     Route::group(['prefix' => '{id?}', 'where' => ['id' => '[0-9]+']], function () {
-        Route::get('/', ['as' => 'manage.category.show', 'uses' => 'CategoryController@show']);
+        Route::get('/', ['as' => 'manage.category.show', 'uses' => Controllers\CategoryController::class . '@show']);
         Route::post('item/store', [
             'as' => 'manage.category.edit.item.store',
-            'uses' => 'CategoryController@storeItem'
+            'uses' => Controllers\CategoryController::class . '@storeItem'
         ]);
         Route::post('item/update', [
             'as' => 'manage.category.edit.item.update',
-            'uses' => 'CategoryController@updateItem'
+            'uses' => Controllers\CategoryController::class . '@updateItem'
         ]);
         Route::post('item/destroy/{force?}', [
             'as' => 'manage.category.edit.item.destroy',
-            'uses' => 'CategoryController@destroyItem'
+            'uses' => Controllers\CategoryController::class . '@destroyItem'
         ]);
         Route::post('item/move', [
             'as' => 'manage.category.edit.item.move',
-            'uses' => 'CategoryController@moveItem'
+            'uses' => Controllers\CategoryController::class . '@moveItem'
         ]);
         Route::get('item/roots', [
             'as' => 'manage.category.edit.item.roots',
-            'uses' => 'CategoryController@roots'
+            'uses' => Controllers\CategoryController::class . '@roots'
         ]);
         Route::get('item/children', [
             'as' => 'manage.category.edit.item.children',
-            'uses' => 'CategoryController@children'
+            'uses' => Controllers\CategoryController::class . '@children'
         ]);
     });
 });
 
 Route::group(['prefix' => 'tag'], function () {
-    Route::get('autoComplete', ['as' => 'tag.autoComplete', 'uses' => 'TagController@autoComplete']);
+    Route::get('autoComplete', ['as' => 'tag.autoComplete', 'uses' => Controllers\TagController::class . '@autoComplete']);
 });
 
-Route::get('file/{id}', ['as' => 'file.path', 'uses' => 'StorageController@file'])->where('id', '[0-9a-z\-]+');
+Route::get('file/{id}', ['as' => 'file.path', 'uses' => Controllers\StorageController::class . '@file'])->where('id', '[0-9a-z\-]+');
 
 Route::settings('mediaLibrary', function () {
     Route::get('/', [
         'as' => 'settings.mediaLibrary.index',
-        'uses' => 'MediaLibrary\Settings\MediaLibrarySettingsController@index',
+        'uses' => Controllers\MediaLibrary\Settings\MediaLibrarySettingsController::class . '@index',
         'settings_menu' => 'setting.media_library'
     ]);
 
     Route::post('/fileSetting', [
         'as' => 'settings.mediaLibrary.storeFileSetting',
-        'uses' => 'MediaLibrary\Settings\MediaLibrarySettingsController@storeFileSetting'
+        'uses' => Controllers\MediaLibrary\Settings\MediaLibrarySettingsController::class . '@storeFileSetting'
     ]);
 
     Route::post('/containerSetting', [
         'as' => 'settings.mediaLibrary.storeContainerSetting',
-        'uses' => 'MediaLibrary\Settings\MediaLibrarySettingsController@storeContrainerSetting'
+        'uses' => Controllers\MediaLibrary\Settings\MediaLibrarySettingsController::class . '@storeContainerSetting'
     ]);
 
     Route::get('/contents', [
         'as' => 'settings.mediaLibrary.contents',
-        'uses' => 'MediaLibrary\Settings\MediaLibrarySettingsController@contents',
+        'uses' => Controllers\MediaLibrary\Settings\MediaLibrarySettingsController::class . '@contents',
         'settings_menu' => 'contents.media_library'
     ]);
 });
@@ -960,191 +962,191 @@ Route::settings('mediaLibrary', function () {
 Route::group(['prefix' => 'media_library'], function () {
     Route::get('/', [
         'as' => 'media_library.index',
-        'uses' => 'MediaLibrary\MediaLibraryController@index'
+        'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@index'
     ]);
     Route::delete('/', [
         'as' => 'media_library.drop',
-        'uses' => 'MediaLibrary\MediaLibraryController@drop'
+        'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@drop'
     ]);
 
     Route::group(['prefix' => 'folder'], function () {
         Route::get('/{folder_id}', [
             'as' => 'media_library.get_folder',
-            'uses' => 'MediaLibrary\MediaLibraryController@getFolder'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@getFolder'
         ]);
         Route::post('/', [
             'as' => 'media_library.store_folder',
-            'uses' => 'MediaLibrary\MediaLibraryController@createFolder'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@createFolder'
         ]);
         Route::put('/{folder_id}', [
             'as' => 'media_library.update_folder',
-            'uses' => 'MediaLibrary\MediaLibraryController@updateFolder'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@updateFolder'
         ]);
         Route::post('/{folder_id}/move', [
             'as' => 'media_library.move_folder',
-            'uses' => 'MediaLibrary\MediaLibraryController@moveFolder'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@moveFolder'
         ]);
     });
 
     Route::group(['prefix' => 'file'], function () {
         Route::get('/{mediaLibraryFileId}', [
             'as' => 'media_library.get_file',
-            'uses' => 'MediaLibrary\MediaLibraryController@getFile'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@getFile'
         ]);
         Route::put('/{mediaLibraryFileId}', [
             'as' => 'media_library.update_file',
-            'uses' => 'MediaLibrary\MediaLibraryController@updateFile'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@updateFile'
         ]);
         Route::post('/{mediaLibraryFileId}/modify', [
             'as' => 'media_library.modify_file',
-            'uses' => 'MediaLibrary\MediaLibraryController@modifyFile'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@modifyFile'
         ]);
         Route::post('/', [
             'as' => 'media_library.upload',
-            'uses' => 'MediaLibrary\MediaLibraryController@upload'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@upload'
         ]);
         Route::post('/move', [
             'as' => 'media_library.move_file',
-            'uses' => 'MediaLibrary\MediaLibraryController@moveFile'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@moveFile'
         ]);
         Route::get('/{mediaLibraryFileId?}/download', [
             'as' => 'media_library.download_file',
-            'uses' => 'MediaLibrary\MediaLibraryController@download'
+            'uses' => Controllers\MediaLibrary\MediaLibraryController::class . '@download'
         ]);
     });
 });
 
 Route::settings('dynamicField', function () {
-    Route::get('/', ['as' => 'manage.dynamicField.index', 'uses' => 'DynamicFieldController@index']);
-    Route::get('getSkinOption', ['as' => 'manage.dynamicField.getSkinOption', 'uses' => 'DynamicFieldController@getSkinOption']);
-    Route::get('getAdditionalConfigure', ['as' => 'manage.dynamicField.getAdditionalConfigure', 'uses' => 'DynamicFieldController@getAdditionalConfigure']);
-    Route::post('store', ['as' => 'manage.dynamicField.store', 'uses' => 'DynamicFieldController@store']);
-    Route::get('getEditInfo', ['as' => 'manage.dynamicField.getEditInfo', 'uses' => 'DynamicFieldController@getEditInfo']);
-    Route::post('update', ['as' => 'manage.dynamicField.update', 'uses' => 'DynamicFieldController@update']);
-    Route::post('destroy', ['as' => 'manage.dynamicField.destroy', 'uses' => 'DynamicFieldController@destroy']);
+    Route::get('/', ['as' => 'manage.dynamicField.index', 'uses' => Controllers\DynamicFieldController::class . '@index']);
+    Route::get('getSkinOption', ['as' => 'manage.dynamicField.getSkinOption', 'uses' => Controllers\DynamicFieldController::class . '@getSkinOption']);
+    Route::get('getAdditionalConfigure', ['as' => 'manage.dynamicField.getAdditionalConfigure', 'uses' => Controllers\DynamicFieldController::class . '@getAdditionalConfigure']);
+    Route::post('store', ['as' => 'manage.dynamicField.store', 'uses' => Controllers\DynamicFieldController::class . '@store']);
+    Route::get('getEditInfo', ['as' => 'manage.dynamicField.getEditInfo', 'uses' => Controllers\DynamicFieldController::class . '@getEditInfo']);
+    Route::post('update', ['as' => 'manage.dynamicField.update', 'uses' => Controllers\DynamicFieldController::class . '@update']);
+    Route::post('destroy', ['as' => 'manage.dynamicField.destroy', 'uses' => Controllers\DynamicFieldController::class . '@destroy']);
 });
 
 Route::group(['prefix' => 'fieldType'], function () {
-    Route::post('/storeCategory', ['as' => 'fieldType.storeCategory', 'uses' => 'FieldTypeController@storeCategory']);
+    Route::post('/storeCategory', ['as' => 'fieldType.storeCategory', 'uses' => Controllers\FieldTypeController::class . '@storeCategory']);
 });
 
 Route::group(['prefix' => 'draft'], function () {
-    Route::get('/', ['as' => 'draft.index', 'uses' => 'DraftController@index']);
-    Route::post('store', ['as' => 'draft.store', 'uses' => 'DraftController@store']);
-    Route::post('update/{draftId}', ['as' => 'draft.update', 'uses' => 'DraftController@update'])
+    Route::get('/', ['as' => 'draft.index', 'uses' => Controllers\DraftController::class . '@index']);
+    Route::post('store', ['as' => 'draft.store', 'uses' => Controllers\DraftController::class . '@store']);
+    Route::post('update/{draftId}', ['as' => 'draft.update', 'uses' => Controllers\DraftController::class . '@update'])
         ->where('draftId', '[0-9a-z\-]+');
-    Route::post('destroy/{draftId}', ['as' => 'draft.destroy', 'uses' => 'DraftController@destroy'])
+    Route::post('destroy/{draftId}', ['as' => 'draft.destroy', 'uses' => Controllers\DraftController::class . '@destroy'])
         ->where('draftId', '[0-9a-z\-]+');
 
-    Route::post('setAuto', ['as' => 'draft.setAuto', 'uses' => 'DraftController@setAuto']);
-    Route::post('destroyAuto', ['as' => 'draft.destroyAuto', 'uses' => 'DraftController@destroyAuto']);
+    Route::post('setAuto', ['as' => 'draft.setAuto', 'uses' => Controllers\DraftController::class . '@setAuto']);
+    Route::post('destroyAuto', ['as' => 'draft.destroyAuto', 'uses' => Controllers\DraftController::class . '@destroyAuto']);
 });
 
 Route::settings('widget', function () {
-    Route::get('list', ['as' => 'settings.widget.list', 'uses' => 'WidgetController@index']);
-    Route::get('skin', ['as' => 'settings.widget.skin', 'uses' => 'WidgetController@skin']);
-    Route::get('form', ['as' => 'settings.widget.form', 'uses' => 'WidgetController@form']);
-    Route::post('setup', ['as' => 'settings.widget.setup', 'uses' => 'WidgetController@setup']);
+    Route::get('list', ['as' => 'settings.widget.list', 'uses' => Controllers\WidgetController::class . '@index']);
+    Route::get('skin', ['as' => 'settings.widget.skin', 'uses' => Controllers\WidgetController::class . '@skin']);
+    Route::get('form', ['as' => 'settings.widget.form', 'uses' => Controllers\WidgetController::class . '@form']);
+    Route::post('setup', ['as' => 'settings.widget.setup', 'uses' => Controllers\WidgetController::class . '@setup']);
 
-    Route::get('render', ['as' => 'settings.widget.render', 'uses' => 'WidgetController@render']);
-    Route::post('generate', ['as' => 'settings.widget.generate', 'uses' => 'WidgetController@generate']);
+    Route::get('render', ['as' => 'settings.widget.render', 'uses' => Controllers\WidgetController::class . '@render']);
+    Route::post('generate', ['as' => 'settings.widget.generate', 'uses' => Controllers\WidgetController::class . '@generate']);
 });
 
 /* deprecated */
 Route::fixed('toggleMenu', function () {
-    Route::get('/', ['as' => 'fixed.toggleMenu', 'uses' => 'ToggleMenuController@get']);
+    Route::get('/', ['as' => 'fixed.toggleMenu', 'uses' => Controllers\ToggleMenuController::class . '@get']);
 });
 
-Route::get('toggleMenu', ['as' => 'toggleMenu', 'uses' => 'ToggleMenuController@get']);
-Route::get('toggleMenuPage', ['as' => 'toggleMenuPage', 'uses' => 'ToggleMenuController@getPage']);
+Route::get('toggleMenu', ['as' => 'toggleMenu', 'uses' => Controllers\ToggleMenuController::class . '@get']);
+Route::get('toggleMenuPage', ['as' => 'toggleMenuPage', 'uses' => Controllers\ToggleMenuController::class . '@getPage']);
 
 Route::settings('toggleMenu', function () {
-    Route::post('setting', ['as' => 'manage.toggleMenu.setting', 'uses' => 'ToggleMenuController@postSetting']);
+    Route::post('setting', ['as' => 'manage.toggleMenu.setting', 'uses' => Controllers\ToggleMenuController::class . '@postSetting']);
 });
 
 Route::settings('trash', function () {
-    Route::get('/', ['as' => 'manage.trash.index', 'uses' => 'TrashController@index']);
-    Route::post('/clean', ['as' => 'manage.trash.clean', 'uses' => 'TrashController@clean']);
+    Route::get('/', ['as' => 'manage.trash.index', 'uses' => Controllers\TrashController::class . '@index']);
+    Route::post('/clean', ['as' => 'manage.trash.clean', 'uses' => Controllers\TrashController::class . '@clean']);
 });
 
 /* skin  */
 Route::settings(
     'skin',
     function () {
-        Route::get('/section', ['as' => 'settings.skin.section.setting', 'uses' => 'SkinController@getSetting']);
-        Route::post('/section', ['as' => 'settings.skin.section.setting', 'uses' => 'SkinController@postSetting']);
-        Route::put('/assign', ['as' => 'settings.skin.section.assign', 'uses' => 'SkinController@putAssign']);
+        Route::get('/section', ['as' => 'settings.skin.section.setting', 'uses' => Controllers\SkinController::class . '@getSetting']);
+        Route::post('/section', ['as' => 'settings.skin.section.setting', 'uses' => Controllers\SkinController::class . '@postSetting']);
+        Route::put('/assign', ['as' => 'settings.skin.section.assign', 'uses' => Controllers\SkinController::class . '@putAssign']);
     }
 );
 
 Route::settings('editor', function () {
     Route::group(['prefix' => 'global', 'settings_menu' => 'setting.editor'], function () {
-        Route::get('detail', ['as' => 'settings.editor.global.detail', 'uses' => 'EditorController@getGlobalDetailSetting']);
-        Route::post('detail', ['as' => 'settings.editor.global.detail', 'uses' => 'EditorController@postGlobalDetailSetting']);
-        Route::get('perm', ['as' => 'settings.editor.global.perm', 'uses' => 'EditorController@getGlobalPermSetting']);
-        Route::post('perm', ['as' => 'settings.editor.global.perm', 'uses' => 'EditorController@postGlobalPermSetting']);
-        Route::get('tool', ['as' => 'settings.editor.global.tool', 'uses' => 'EditorController@getGlobalToolSetting']);
-        Route::post('tool', ['as' => 'settings.editor.global.tool', 'uses' => 'EditorController@postGlobalToolSetting']);
+        Route::get('detail', ['as' => 'settings.editor.global.detail', 'uses' => Controllers\EditorController::class . '@getGlobalDetailSetting']);
+        Route::post('detail', ['as' => 'settings.editor.global.detail', 'uses' => Controllers\EditorController::class . '@postGlobalDetailSetting']);
+        Route::get('perm', ['as' => 'settings.editor.global.perm', 'uses' => Controllers\EditorController::class . '@getGlobalPermSetting']);
+        Route::post('perm', ['as' => 'settings.editor.global.perm', 'uses' => Controllers\EditorController::class . '@postGlobalPermSetting']);
+        Route::get('tool', ['as' => 'settings.editor.global.tool', 'uses' => Controllers\EditorController::class . '@getGlobalToolSetting']);
+        Route::post('tool', ['as' => 'settings.editor.global.tool', 'uses' => Controllers\EditorController::class . '@postGlobalToolSetting']);
 
-        Route::get('/', ['as' => 'settings.editor.global.redirect', 'uses' => 'EditorController@redirectGlobalSetting']);
+        Route::get('/', ['as' => 'settings.editor.global.redirect', 'uses' => Controllers\EditorController::class . '@redirectGlobalSetting']);
     });
     Route::group(['prefix' => 'setting'], function () {
-        Route::post('{instanceId}', ['as' => 'settings.editor.setting', 'uses' => 'EditorController@setting']);
-        Route::get('{instanceId}/detail', ['as' => 'settings.editor.setting.detail', 'uses' => 'EditorController@getDetailSetting']);
-        Route::post('{instanceId}/detail', ['as' => 'settings.editor.setting.detail', 'uses' => 'EditorController@postDetailSetting']);
+        Route::post('{instanceId}', ['as' => 'settings.editor.setting', 'uses' => Controllers\EditorController::class . '@setting']);
+        Route::get('{instanceId}/detail', ['as' => 'settings.editor.setting.detail', 'uses' => Controllers\EditorController::class . '@getDetailSetting']);
+        Route::post('{instanceId}/detail', ['as' => 'settings.editor.setting.detail', 'uses' => Controllers\EditorController::class . '@postDetailSetting']);
 
-        Route::get('{instanceId}/perm', ['as' => 'settings.editor.setting.perm', 'uses' => 'EditorController@getPermSetting']);
-        Route::post('{instanceId}/perm', ['as' => 'settings.editor.setting.perm', 'uses' => 'EditorController@postPermSetting']);
+        Route::get('{instanceId}/perm', ['as' => 'settings.editor.setting.perm', 'uses' => Controllers\EditorController::class . '@getPermSetting']);
+        Route::post('{instanceId}/perm', ['as' => 'settings.editor.setting.perm', 'uses' => Controllers\EditorController::class . '@postPermSetting']);
 
-        Route::get('{instanceId}/tool', ['as' => 'settings.editor.setting.tool', 'uses' => 'EditorController@getToolSetting']);
-        Route::post('{instanceId}/tool', ['as' => 'settings.editor.setting.tool', 'uses' => 'EditorController@postToolSetting']);
+        Route::get('{instanceId}/tool', ['as' => 'settings.editor.setting.tool', 'uses' => Controllers\EditorController::class . '@getToolSetting']);
+        Route::post('{instanceId}/tool', ['as' => 'settings.editor.setting.tool', 'uses' => Controllers\EditorController::class . '@postToolSetting']);
     });
 });
 
 Route::group(['prefix' => 'editor'], function () {
-    Route::post('file/{instanceId}/upload', ['as' => 'editor.file.upload', 'uses' => 'EditorController@fileUpload']);
-    Route::get('file/{instanceId}/source/{id?}', ['as' => 'editor.file.source', 'uses' => 'EditorController@fileSource']);
-    Route::get('file/{instanceId}/download/{id?}', ['as' => 'editor.file.download', 'uses' => 'EditorController@fileDownload']);
-    Route::post('file/{instanceId}/destroy/{id?}', ['as' => 'editor.file.destroy', 'uses' => 'EditorController@fileDestroy']);
-    Route::get('hashTag', ['as' => 'editor.hashTag', 'uses' => 'EditorController@hashTag']);
-    Route::get('mention', ['as' => 'editor.mention', 'uses' => 'EditorController@mention']);
+    Route::post('file/{instanceId}/upload', ['as' => 'editor.file.upload', 'uses' => Controllers\EditorController::class . '@fileUpload']);
+    Route::get('file/{instanceId}/source/{id?}', ['as' => 'editor.file.source', 'uses' => Controllers\EditorController::class . '@fileSource']);
+    Route::get('file/{instanceId}/download/{id?}', ['as' => 'editor.file.download', 'uses' => Controllers\EditorController::class . '@fileDownload']);
+    Route::post('file/{instanceId}/destroy/{id?}', ['as' => 'editor.file.destroy', 'uses' => Controllers\EditorController::class . '@fileDestroy']);
+    Route::get('hashTag', ['as' => 'editor.hashTag', 'uses' => Controllers\EditorController::class . '@hashTag']);
+    Route::get('mention', ['as' => 'editor.mention', 'uses' => Controllers\EditorController::class . '@mention']);
 });
 
 Route::group(['prefix'=>'widgetbox'], function() {
 
-    Route::get('create', ['as' => 'widgetbox.create', 'uses' => 'WidgetBoxController@create']);
-    Route::post('/', ['as' => 'widgetbox.store', 'uses' => 'WidgetBoxController@store']);
+    Route::get('create', ['as' => 'widgetbox.create', 'uses' => Controllers\WidgetBoxController::class . '@create']);
+    Route::post('/', ['as' => 'widgetbox.store', 'uses' => Controllers\WidgetBoxController::class . '@store']);
 
-    Route::get('{id}/edit', ['as' => 'widgetbox.edit', 'uses' => 'WidgetBoxController@edit']);
-    Route::put('{id}', ['as' => 'widgetbox.update', 'uses' => 'WidgetBoxController@update']);
+    Route::get('{id}/edit', ['as' => 'widgetbox.edit', 'uses' => Controllers\WidgetBoxController::class . '@edit']);
+    Route::put('{id}', ['as' => 'widgetbox.update', 'uses' => Controllers\WidgetBoxController::class . '@update']);
 
-    Route::post('{id}/preview', ['as' => 'widgetbox.preview', 'uses' => 'WidgetBoxController@preview']);
-    Route::get('{id}/code', ['as' => 'widgetbox.code', 'uses' => 'WidgetBoxController@code']);
+    Route::post('{id}/preview', ['as' => 'widgetbox.preview', 'uses' => Controllers\WidgetBoxController::class . '@preview']);
+    Route::get('{id}/code', ['as' => 'widgetbox.code', 'uses' => Controllers\WidgetBoxController::class . '@code']);
 
-    Route::get('{id}/histories', ['as' => 'widgetbox.histories', 'uses' => 'WidgetBoxHistoryController@index']);
+    Route::get('{id}/histories', ['as' => 'widgetbox.histories', 'uses' => Controllers\WidgetBoxHistoryController::class . '@index']);
 
-    Route::get('/histories/{historyId}/code', ['as' => 'widgetbox.histories.code', 'uses' => 'WidgetBoxHistoryController@code']);
+    Route::get('/histories/{historyId}/code', ['as' => 'widgetbox.histories.code', 'uses' => Controllers\WidgetBoxHistoryController::class . '@code']);
 
-    Route::post('{id}/permission', ['as' => 'widgetbox.permission', 'uses' => 'WidgetBoxController@storePermission']);
+    Route::post('{id}/permission', ['as' => 'widgetbox.permission', 'uses' => Controllers\WidgetBoxController::class . '@storePermission']);
 });
 
 Route::group(['prefix'=>'spotlights'], function() {
-    Route::get('/', ['as' => 'spotlights.index', 'uses' => 'SpotlightController@index']);
-    Route::get('/{id}', ['as' => 'spotlights.show', 'uses' => 'SpotlightController@show']);
+    Route::get('/', ['as' => 'spotlights.index', 'uses' => Controllers\SpotlightController::class . '@index']);
+    Route::get('/{id}', ['as' => 'spotlights.show', 'uses' => Controllers\SpotlightController::class . '@show']);
 });
 
 Route::group(['prefix' => 'captcha'], function () {
-    Route::get('naver/reissue', ['as' => 'captcha.naver.reissue', 'uses' => 'CaptchaController@naverReissue']);
+    Route::get('naver/reissue', ['as' => 'captcha.naver.reissue', 'uses' => Controllers\CaptchaController::class . '@naverReissue']);
 });
 
 Route::settings('register', function () {
     Route::get('/', [
         'as' => 'settings.register.getSetting',
-        'uses' => 'RegisterSettingsController@editSetting',
+        'uses' => Controllers\RegisterSettingsController::class . '@editSetting',
         'settings_menu' => 'setting.register'
     ]);
     Route::post('/', [
         'as' => 'settings.register.postSetting',
-        'uses' => 'RegisterSettingsController@updateSetting'
+        'uses' => Controllers\RegisterSettingsController::class . '@updateSetting'
     ]);
 });
