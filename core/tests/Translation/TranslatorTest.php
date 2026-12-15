@@ -65,6 +65,9 @@ class TranslatorTest extends TranslationTestCase
                         'en' => '{0} There is none|[1,19] There are some|[20,Inf] There are many',
                         'ko' => '{0} 없습니다|[1,19] 조금 있습니다|[20,Inf] 많이 있습니다',
                     ],
+                    'limits' => [
+                        'en' => '[-Inf,0] Information: :count|[1,+Inf] Infinite: :count',
+                    ],
                     'replacements' => [
                         'en' => ':long! :longer!',
                         'ko' => ':long! :longer!',
@@ -107,6 +110,15 @@ class TranslatorTest extends TranslationTestCase
         $this->assertEquals('There are some', $this->t->transChoice('test::choice', 19));
         $this->assertEquals('There are many', $this->t->transChoice('test::choice', 20));
         $this->assertEquals('There are many', $this->t->transChoice('test::choice', 9999));
+    }
+
+    public function testPluralBoundsPreserveTextAndCount()
+    {
+        $this->assertSame('Information: -1', $this->t->transChoice('test::limits', -1));
+        $this->assertSame('Information: 0', $this->t->transChoice('test::limits', 0));
+        $this->assertSame('Infinite: 1', $this->t->transChoice('test::limits', 1));
+        $this->assertSame('Infinite: 2', $this->t->transChoice('test::limits', ['a', 'b']));
+        $this->assertSame('많이 있습니다', $this->t->transChoice('test::choice', 20, [], 'ko'));
     }
 
     public function testLocales()

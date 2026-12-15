@@ -16,7 +16,7 @@ namespace Xpressengine\Translation;
 
 use Illuminate\Contracts\Translation\Translator as TranslatorContract;
 use Illuminate\Support\Collection;
-use Symfony\Component\Translation\MessageSelector;
+use Illuminate\Translation\MessageSelector;
 use Xpressengine\Keygen\Keygen;
 use Xpressengine\Translation\Exceptions\EmptyLocaleException;
 use Xpressengine\Translation\Loaders\LoaderInterface;
@@ -265,7 +265,8 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
      */
     public function choice($key, $number, array $replace = [], $locale = null)
     {
-        $line = $this->get($key, $replace, $locale = $locale ?: $this->getLocale());
+        $locale = $locale ?: $this->getLocale();
+        $line = $this->normalizePluralLine((string) $this->get($key, $replace, $locale));
 
         // @see \Illuminate\Translation\Translator@choice
         if (is_array($number) || $number instanceof Countable) {
@@ -275,6 +276,27 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $replace['count'] = $number;
 
         return $this->makeReplacements($this->getSelector()->choose($line, $number, $locale), $replace);
+    }
+
+    /**
+     * XE의 무한 구간 경계만 Laravel의 와일드카드로 변환한다.
+     */
+    private function normalizePluralLine(string $line): string
+    {
+        if (strpos($line, 'Inf') === false) {
+            return $line;
+        }
+
+        return preg_replace_callback(
+            '/(^|\|)\[\s*(-Inf|-?\d+(?:\.\d+)?)\s*,\s*(\+?Inf|-?\d+(?:\.\d+)?)\s*\]/',
+            static function ($bounds) {
+                $from = $bounds[2] === '-Inf' ? '*' : $bounds[2];
+                $to = $bounds[3] === 'Inf' || $bounds[3] === '+Inf' ? '*' : $bounds[3];
+
+                return $bounds[1].'['.$from.','.$to.']';
+            },
+            $line
+        );
     }
 
     /**
