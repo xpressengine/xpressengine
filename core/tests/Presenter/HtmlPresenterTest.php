@@ -42,7 +42,7 @@ class HtmlPresenterTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -52,7 +52,7 @@ class HtmlPresenterTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $presenter = m::mock('Xpressengine\Presenter\Presenter');
         $seo = m::mock('Xpressengine\Seo\SeoHandler');

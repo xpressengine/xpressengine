@@ -25,11 +25,14 @@ namespace Xpressengine\Support\Exceptions {
 
 namespace Xpressengine\Tests\Widget {
 
+    use Illuminate\Container\Container;
+    use Illuminate\Contracts\Debug\ExceptionHandler;
     use PHPUnit\Framework\TestCase;
     use Mockery as m;
 
     use Xpressengine\User\Rating;
     use Xpressengine\Widget\AbstractWidget;
+    use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
     use Xpressengine\Widget\WidgetHandler;
 
     /**
@@ -131,7 +134,7 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function tearDown()
+        public function tearDown(): void
         {
             m::close();
         }
@@ -206,6 +209,21 @@ namespace Xpressengine\Tests\Widget {
             $this->assertEquals('', $fakeWidgetRenderString);
         }
 
+        private function renderMissingWidget(WidgetHandler $widgetHandler)
+        {
+            $reporter = m::mock(ExceptionHandler::class);
+            $reporter->shouldReceive('report')->once()->with(m::type(NotFoundWidgetException::class));
+            $container = new Container();
+            $container->instance(ExceptionHandler::class, $reporter);
+            $previous = Container::getInstance();
+            Container::setInstance($container);
+            try {
+                return $widgetHandler->render('testWidgetId', []);
+            } finally {
+                Container::setInstance($previous);
+            }
+        }
+
         /**
          * testRenderExceptionOccurOnSuper
          *
@@ -228,9 +246,7 @@ namespace Xpressengine\Tests\Widget {
             $view->shouldReceive('make')->andReturn($view);
             $view->shouldReceive('render')->andReturn('widget error occur!');
 
-            $fakeWidgetRenderString = $widgetHandler->render('testWidgetId', []);
-
-            $this->assertEquals('widget error occur!', $fakeWidgetRenderString);
+            $this->assertEquals('widget error occur!', $this->renderMissingWidget($widgetHandler));
         }
 
         /**
@@ -251,9 +267,7 @@ namespace Xpressengine\Tests\Widget {
             $guard = $this->guard;
             $guard->shouldReceive('user')->andReturn($mockUser);
 
-            $fakeWidgetRenderString = $widgetHandler->render('testWidgetId', []);
-
-            $this->assertEquals('', $fakeWidgetRenderString);
+            $this->assertEquals('', $this->renderMissingWidget($widgetHandler));
         }
 
         /**
@@ -279,10 +293,10 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          *
-         * @expectedException \XpressEngine\Widget\Exceptions\NotFoundWidgetException
          */
         public function testSetUpFail()
         {
+            $this->expectException(\Xpressengine\Widget\Exceptions\NotFoundWidgetException::class);
             $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
 
             $register = $this->register;
@@ -359,7 +373,7 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function setUp()
+        public function setUp(): void
         {
             $registerMock = m::mock('Xpressengine\Plugin\PluginRegister');
             $guardMock = m::mock('Xpressengine\User\GuardInterface');

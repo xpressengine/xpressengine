@@ -19,7 +19,7 @@ class MetaTest extends \PHPUnit\Framework\TestCase
      */
     protected $meta;
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
@@ -41,9 +41,9 @@ class MetaTest extends \PHPUnit\Framework\TestCase
 
         $output = Meta::output();
 
-        $this->assertContains('<meta http-equiv="httpEquiv" content="cc">', $output);
-        $this->assertContains('<meta http-equiv="httpEquiv" content="bb">', $output);
-        $this->assertNotContains('<meta http-equiv="httpEquiv" content="aa">', $output);
+        $this->assertStringContainsString('<meta http-equiv="httpEquiv" content="cc">', $output);
+        $this->assertStringContainsString('<meta http-equiv="httpEquiv" content="bb">', $output);
+        $this->assertStringNotContainsString('<meta http-equiv="httpEquiv" content="aa">', $output);
     }
 
     public function testUnload()
@@ -60,9 +60,9 @@ class MetaTest extends \PHPUnit\Framework\TestCase
 
         $output = Meta::output();
 
-        $this->assertContains('<meta http-equiv="httpEquiv" content="cc">', $output);
-        $this->assertContains('<meta http-equiv="httpEquiv" content="bb">', $output);
-        $this->assertNotContains('<meta http-equiv="httpEquiv" content="aa">', $output);
+        $this->assertStringContainsString('<meta http-equiv="httpEquiv" content="cc">', $output);
+        $this->assertStringContainsString('<meta http-equiv="httpEquiv" content="bb">', $output);
+        $this->assertStringNotContainsString('<meta http-equiv="httpEquiv" content="aa">', $output);
     }
 
     public function testName()
@@ -129,7 +129,7 @@ class MetaTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    protected function setUp()
+    protected function setUp(): void
     {
         Meta::init();
         $this->meta = new Meta();

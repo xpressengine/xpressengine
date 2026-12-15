@@ -16,7 +16,7 @@ use Xpressengine\User\Repositories\PendingEmailRepository;
 class PendingEmailRepositoryTest extends \PHPUnit\Framework\TestCase
 {
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();

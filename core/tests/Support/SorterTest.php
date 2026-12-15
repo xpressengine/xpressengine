@@ -152,11 +152,9 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @expectedException \Xpressengine\Support\InfiniteRecursionException
-     */
     public function testSortRecursionException()
     {
+        $this->expectException(\Xpressengine\Support\InfiniteRecursionException::class);
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::BEFORE, '1');
         $this->sorter->add('3', Sorter::BEFORE, '2');
@@ -242,7 +240,7 @@ class SorterTest extends \PHPUnit\Framework\TestCase
 
 
 
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->sorter = new SorterStub();
         parent::setUp();

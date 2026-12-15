@@ -14,7 +14,7 @@ use Xpressengine\Config\Repositories\DatabaseRepository;
 
 class DatabaseRepositoryTest extends TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -48,8 +48,7 @@ class DatabaseRepositoryTest extends TestCase
 
         $conn->shouldReceive('table')->once()->withAnyArgs()->andReturn($conn);
         $conn->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($conn);
-        $conn->shouldReceive('whereRaw')->once()->with("'board.instance1' like concat(`name`, '.', '%')")->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', '<>', 'board.instance1')->andReturn($conn);
+        $conn->shouldReceive('whereIn')->once()->with('name', ['board'])->andReturn($conn);
         $conn->shouldReceive('get')->once()->withNoArgs()->andReturn([
             (object)[
                 'name' => 'board',

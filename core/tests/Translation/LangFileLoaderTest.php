@@ -15,7 +15,7 @@ use Xpressengine\Translation\Loaders\LangFileLoader;
 
 class LangFileLoaderTest extends TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -23,10 +23,13 @@ class LangFileLoaderTest extends TestCase
     public function testFileLoad()
     {
         $fileSystem = $this->getFileSystem();
-        $fileSystem->shouldReceive('getRequire')->with('groupKey')->andReturn(['xe' => 'cms']);
+        $fileSystem->shouldReceive('isFile')->once()->with('groupKey.php')->andReturn(true);
+        $fileSystem->shouldReceive('getRequire')->once()->with('groupKey.php')->andReturn(['xe' => ['en' => 'cms']]);
 
         $loader = new LangFileLoader($fileSystem);
-        $this->assertNotNull($loader->load('groupKey'));
+        $expected = new LangData();
+        $expected->setLine('xe', 'en', 'cms');
+        $this->assertEquals($expected, $loader->load('groupKey.php'));
     }
 
     protected function getFileSystem()

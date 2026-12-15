@@ -13,7 +13,7 @@ use Xpressengine\Permission\Repositories\DatabaseRepository;
 
 class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -127,8 +127,7 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $conn->shouldReceive('table')->andReturn($query);
         $query->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($query);
-        $query->shouldReceive('whereRaw')->once()->with("'board.notice.b1' like concat(`name`, '.', '%')")->andReturn($query);
-        $query->shouldReceive('where')->once()->with('name', '<>', 'board.notice.b1')->andReturn($query);
+        $query->shouldReceive('whereIn')->once()->with('name', ['board', 'board.notice'])->andReturn($query);
         $query->shouldReceive('get')->once()->withNoArgs()->andReturn((object)[
             [
                 'id' => 1,

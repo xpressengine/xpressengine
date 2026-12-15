@@ -56,7 +56,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -66,7 +66,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
@@ -174,11 +174,11 @@ class DynamicFieldHandlerTest extends TestCase
     /**
      * test create invalid config
      *
-     * @expectedException \Xpressengine\DynamicField\Exceptions\InvalidConfigException
      * @return void
      */
     public function testCreateInvalidConfig()
     {
+        $this->expectException(\Xpressengine\DynamicField\Exceptions\InvalidConfigException::class);
         $conn = $this->conn;
         $configHandler = $this->configHandler;
         $registerHandler = $this->registerHandler;
@@ -197,11 +197,11 @@ class DynamicFieldHandlerTest extends TestCase
     /**
      * test create invalid config
      *
-     * @expectedException \Xpressengine\DynamicField\Exceptions\AlreadyExistException
      * @return void
      */
     public function testCreateAlreadyExist()
     {
+        $this->expectException(\Xpressengine\DynamicField\Exceptions\AlreadyExistException::class);
         $conn = $this->conn;
         $configHandler = $this->configHandler;
         $registerHandler = $this->registerHandler;

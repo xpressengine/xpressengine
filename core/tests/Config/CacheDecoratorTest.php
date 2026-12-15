@@ -14,7 +14,7 @@ use Xpressengine\Config\Repositories\CacheDecorator;
 
 class CacheDecoratorTest extends TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -30,15 +30,12 @@ class CacheDecoratorTest extends TestCase
         $mockItem1->name = 'foo';
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
-        $instance->expects($this->at(0))->method('getData')->with('default', 'foo')->willReturn([
-            $mockItem1, $mockItem2
-        ]);
 
         $mockItem3 = new \stdClass;
         $mockItem3->name = 'baz';
-        $instance->expects($this->at(1))->method('getData')->with('default', 'baz')->willReturn([
-            $mockItem3
-        ]);
+        $instance->expects($this->exactly(2))->method('getData')
+            ->withConsecutive(['default', 'foo'], ['default', 'baz'])
+            ->willReturnOnConsecutiveCalls([$mockItem1, $mockItem2], [$mockItem3]);
 
         $config = $instance->find('default', 'foo.bar');
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);

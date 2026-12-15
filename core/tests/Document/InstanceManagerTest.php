@@ -33,7 +33,7 @@ class InstanceManagerTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -43,7 +43,7 @@ class InstanceManagerTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $conn->shouldReceive('beginTransaction');
@@ -124,10 +124,10 @@ class InstanceManagerTest extends TestCase
     /**
      * test add instance
      *
-     * @expectedException \Xpressengine\Document\Exceptions\DivisionTableAlreadyExistsException
      */
     public function testAddFailDivisionTableExist()
     {
+        $this->expectException(\Xpressengine\Document\Exceptions\DivisionTableAlreadyExistsException::class);
         $instanceId = 'instance-id';
 
         $configHandler = $this->configHandler;

@@ -27,7 +27,7 @@ class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -62,7 +62,7 @@ class ConfigHandlerTest extends TestCase
     {
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('add');
+        $configManager->shouldReceive('add')->once()->with(ConfigHandler::CONFIG_NAME . '.group.id', [], 'site-a');
 
         $handler = new ConfigHandler($conn, $configManager);
 
@@ -71,7 +71,7 @@ class ConfigHandlerTest extends TestCase
         $config->shouldReceive('get')->with('id')->andReturn('id');
         $config->shouldReceive('getPureAll')->andReturn([]);
 
-        $handler->add($config);
+        $handler->add($config, 'site-a');
     }
 
     /**
@@ -83,7 +83,8 @@ class ConfigHandlerTest extends TestCase
     {
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('put');
+        $configManager->shouldReceive('put')->once()
+            ->with(ConfigHandler::CONFIG_NAME . '.group.id', [], false, null, 'site-a');
 
         $handler = new ConfigHandler($conn, $configManager);
 
@@ -92,7 +93,7 @@ class ConfigHandlerTest extends TestCase
         $config->shouldReceive('get')->with('id')->andReturn('id');
         $config->shouldReceive('getPureAll')->andReturn([]);
 
-        $handler->put($config);
+        $handler->put($config, 'site-a');
     }
 
     /**
@@ -128,22 +129,22 @@ class ConfigHandlerTest extends TestCase
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
         $configManager->shouldReceive('get')->with(
-            sprintf('%s.%s.%s', ConfigHandler::CONFIG_NAME, 'group', 'id')
+            sprintf('%s.%s.%s', ConfigHandler::CONFIG_NAME, 'group', 'id'), false, 'site-a'
         )->andReturn($config1);
         $configManager->shouldReceive('get')->with(
-            sprintf('%s.%s', ConfigHandler::CONFIG_NAME, 'group')
+            sprintf('%s.%s', ConfigHandler::CONFIG_NAME, 'group'), 'site-a'
         )->andReturn($parent);
         $configManager->shouldReceive('get')->with(
-            sprintf('%s.%s', ConfigHandler::CONFIG_NAME, 'group_null')
+            sprintf('%s.%s', ConfigHandler::CONFIG_NAME, 'group_null'), 'site-a'
         )->andReturn(null);
         $configManager->shouldReceive('children')->andReturn([$config1]);
 
         $handler = new ConfigHandler($conn, $configManager);
 
-        $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $handler->get('group', 'id'));
+        $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $handler->get('group', 'id', 'site-a'));
 
-        $this->assertEquals(1, count($handler->gets('group')));
-        $this->assertEquals(0, count($handler->gets('group_null')));
+        $this->assertEquals(1, count($handler->gets('group', 'site-a')));
+        $this->assertEquals(0, count($handler->gets('group_null', 'site-a')));
     }
 
     /**
@@ -155,11 +156,11 @@ class ConfigHandlerTest extends TestCase
     {
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('add');
+        $configManager->shouldReceive('add')->once()->with(ConfigHandler::CONFIG_NAME . '.group', [], 'site-a');
 
         $handler = new ConfigHandler($conn, $configManager);
 
-        $handler->setParent('group');
+        $handler->setParent('group', 'site-a');
     }
 
     /**

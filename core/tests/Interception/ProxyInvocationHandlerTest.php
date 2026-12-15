@@ -16,7 +16,7 @@ use Xpressengine\Interception\ProxyInvocationHandler;
 class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
 {
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
@@ -75,7 +75,7 @@ class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
         ];
 
         /** @var MockInterface $advisorList */
-        $advisorList->shouldReceive('next')->andReturnValues($advisorArr);
+        $advisorList->shouldReceive('next')->andReturnValues(array_values($advisorArr));
 
         $handler = $this->getHandler(null, 'origin', $advisorList);
 

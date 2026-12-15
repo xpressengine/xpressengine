@@ -58,7 +58,7 @@ class PresenterTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -68,7 +68,7 @@ class PresenterTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $request = m::mock('Illuminate\Http\Request');
         $view = m::mock('Illuminate\View\Factory');
@@ -401,11 +401,11 @@ class PresenterTest extends TestCase
     /**
      * test get not found format
      *
-     * @expectedException \Xpressengine\Presenter\Exceptions\NotFoundFormatException
      * @return void
      */
     public function testGetNotFoundFormat()
     {
+        $this->expectException(\Xpressengine\Presenter\Exceptions\NotFoundFormatException::class);
         $request = $this->request;
         $view = $this->view;
         $theme = $this->theme;
@@ -425,11 +425,11 @@ class PresenterTest extends TestCase
     /**
      * test get invalid renderer
      *
-     * @expectedException \Xpressengine\Presenter\Exceptions\InvalidPresenterException
      * @return void
      */
     public function testGetInvalidPresenter()
     {
+        $this->expectException(\Xpressengine\Presenter\Exceptions\InvalidPresenterException::class);
         $request = $this->request;
         $view = $this->view;
         $theme = $this->theme;

@@ -19,11 +19,12 @@ namespace Xpressengine\Tests\User {
     use Illuminate\Contracts\Hashing\Hasher;
     use Illuminate\Contracts\Validation\Factory;
     use Illuminate\Contracts\Validation\Validator;
+    use Illuminate\Events\Dispatcher;
     use Illuminate\Support\Fluent;
     use Illuminate\Support\MessageBag;
     use Mockery;
     use Xpressengine\Config\ConfigManager;
-    use Xpressengine\Register\Container;
+    use Illuminate\Container\Container;
     use Xpressengine\User\Models\User;
     use Xpressengine\User\Rating;
     use Xpressengine\User\Repositories\PendingEmailRepositoryInterface;
@@ -41,10 +42,26 @@ namespace Xpressengine\Tests\User {
          * Tears down the fixture, for example, close a network connection.
          * This method is called after a test is executed.
          */
-        protected function tearDown()
+        protected function tearDown(): void
         {
             Mockery::close();
             parent::tearDown();
+        }
+
+        private function createUser(UserHandler $handler, ConfigManager $configManager, array $data)
+        {
+            $configManager->shouldReceive('getVal')->once()->with('user.register.use_login_id', true)->andReturn(true);
+            $configManager->shouldReceive('get')->once()->with('user.register')->andReturn(new Fluent(['joinGroup' => null]));
+
+            $container = new Container();
+            $container->instance('xe.config', $configManager);
+            $previous = Container::getInstance();
+            Container::setInstance($container);
+            try {
+                return $handler->create($data);
+            } finally {
+                Container::setInstance($previous);
+            }
         }
 
         public function testCreate()
@@ -79,7 +96,7 @@ namespace Xpressengine\Tests\User {
             $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
-            $this->assertEquals($user, $handler->create($data));
+            $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
         public function testCreateWithEmail()
@@ -134,7 +151,7 @@ namespace Xpressengine\Tests\User {
             $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
-            $this->assertEquals($user, $handler->create($data));
+            $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
         public function testCreateWithPendingEmail()
@@ -191,7 +208,7 @@ namespace Xpressengine\Tests\User {
             $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
-            $this->assertEquals($user, $handler->create($data));
+            $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
         public function testCreateWithGroups()
@@ -229,7 +246,7 @@ namespace Xpressengine\Tests\User {
             $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
-            $this->assertEquals($user, $handler->create($data));
+            $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
         public function testCreateWithAccounts()
@@ -292,14 +309,12 @@ namespace Xpressengine\Tests\User {
             $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
-            $this->assertEquals($user, $handler->create($data));
+            $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
-        /**
-         * @expectedException \Xpressengine\Support\Exceptions\InvalidArgumentException
-         */
         public function testValidateForCreateFail()
         {
+            $this->expectException(\Xpressengine\Support\Exceptions\InvalidArgumentException::class);
             $data = [
                 'rating' => Rating::USER,
                 'display_name' => 'foo'
@@ -309,11 +324,9 @@ namespace Xpressengine\Tests\User {
             $handler->validateForCreate($data);
         }
 
-        /**
-         * @expectedException \Xpressengine\Support\Exceptions\InvalidArgumentException
-         */
         public function testValidateForCreateWithoutEmailAndAccount()
         {
+            $this->expectException(\Xpressengine\Support\Exceptions\InvalidArgumentException::class);
             $data = [
                 'rating' => Rating::USER,
                 'display_name' => 'foo',
@@ -368,7 +381,7 @@ namespace Xpressengine\Tests\User {
             }
             if ($groups === null) {
                 /** @var UserGroupRepositoryInterface $groups */
-                $groups = $this->getGroups();
+                $groups = $this->mockGroupRepository();
             }
             if ($emails === null) {
                 /** @var UserEmailRepositoryInterface $emails */
@@ -404,7 +417,8 @@ namespace Xpressengine\Tests\User {
                 $imageHandler,
                 $hasher,
                 $validator,
-                $configManager
+                $configManager,
+                new Dispatcher()
             );
             return $handler;
         }
@@ -433,7 +447,7 @@ namespace Xpressengine\Tests\User {
             }
             if ($groups === null) {
                 /** @var UserGroupRepositoryInterface $groups */
-                $groups = $this->getGroups();
+                $groups = $this->mockGroupRepository();
             }
             if ($emails === null) {
                 /** @var UserEmailRepositoryInterface $emails */
@@ -469,7 +483,8 @@ namespace Xpressengine\Tests\User {
                 $imageHandler,
                 $hasher,
                 $validator,
-                $configManager
+                $configManager,
+                new Dispatcher()
             ])->makePartial();
 
             return $handler;
@@ -485,7 +500,7 @@ namespace Xpressengine\Tests\User {
             return Mockery::mock(UserAccountRepositoryInterface::class);
         }
 
-        public function getGroups()
+        private function mockGroupRepository()
         {
             return Mockery::mock(UserGroupRepositoryInterface::class);
         }

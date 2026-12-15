@@ -21,7 +21,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
      */
     protected $handler;
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
@@ -120,10 +120,10 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * testGetAssigndWhenSkinNotExists
      *
-     * @expectedException \Xpressengine\Skin\Exceptions\SkinNotFoundException
      */
     public function testGetAssigndWhenSkinNotExists()
     {
+        $this->expectException(\Xpressengine\Skin\Exceptions\SkinNotFoundException::class);
         $key = 'noskin';
 
         /** @var Mockery\MockInterface $store */
@@ -176,7 +176,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals("a{$d}c", $this->handler->mergeKey(['a', null], 'c'));
     }
 
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->handler = new SkinHandler($this->getContainer(), $this->getStore(), [], []);
         parent::setUp();

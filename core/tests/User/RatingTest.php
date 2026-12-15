@@ -19,11 +19,9 @@ class RatingTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(0, Rating::compare(Rating::USER, Rating::USER));
     }
 
-    /**
-     * @expectedException \Xpressengine\User\Exceptions\UnknownCriterionException
-     */
     public function testCampareThrowException()
     {
+        $this->expectException(\Xpressengine\User\Exceptions\UnknownCriterionException::class);
         Rating::compare(Rating::USER, 'foo');
     }
 

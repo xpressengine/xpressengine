@@ -43,7 +43,7 @@ class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -53,7 +53,7 @@ class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler');
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
@@ -146,11 +146,11 @@ class DatabaseProxyTest extends TestCase
     /**
      * test set without table option
      *
-     * @expectedException \Xpressengine\DynamicField\Exceptions\InvalidOptionException
      * @return void
      */
     public function testSetWithoutTableOption()
     {
+        $this->expectException(\Xpressengine\DynamicField\Exceptions\InvalidOptionException::class);
         $handler = $this->handler;
 
         $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])

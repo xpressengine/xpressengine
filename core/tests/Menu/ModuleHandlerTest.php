@@ -41,7 +41,7 @@ class ModuleHandlerTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -147,10 +147,10 @@ class ModuleHandlerTest extends TestCase
      *
      * @return void
      *
-     * @expectedException \XpressEngine\Menu\Exceptions\NotFoundModuleException
      */
     public function testGetModuleObjectThrowException()
     {
+        $this->expectException(\Xpressengine\Menu\Exceptions\NotFoundModuleException::class);
         $register = $this->register;
         $register->shouldReceive('get')->andReturn(null);
         $moduleHandler = new ModuleHandler($register);
@@ -162,7 +162,7 @@ class ModuleHandlerTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $registerMock = m::mock('Xpressengine\Plugin\PluginRegister');
 

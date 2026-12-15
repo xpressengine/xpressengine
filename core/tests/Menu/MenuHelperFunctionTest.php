@@ -36,7 +36,7 @@ class MenuHelperFunctionTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -59,7 +59,7 @@ class MenuHelperFunctionTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
 
     }

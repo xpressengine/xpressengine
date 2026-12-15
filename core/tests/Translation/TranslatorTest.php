@@ -11,18 +11,19 @@ namespace Xpressengine\Tests\Translation;
 include "TranslationTestCase.php";
 
 use Mockery as m;
+use Xpressengine\Translation\Exceptions\EmptyLocaleException;
 
 class TranslatorTest extends TranslationTestCase
 {
     private $t = null;
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         m::close();
         $this->t = null;
     }
 
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->t = $this->createTranslator
         (
@@ -108,9 +109,6 @@ class TranslatorTest extends TranslationTestCase
         $this->assertEquals('There are many', $this->t->transChoice('test::choice', 9999));
     }
 
-    /**
-     * @expectedException Exception
-     */
     public function testLocales()
     {
         $this->assertEquals('en', $this->t->getLocale());
@@ -124,10 +122,13 @@ class TranslatorTest extends TranslationTestCase
         $this->assertEquals('ko', $this->t->getLocale());
         $this->assertEquals(['ko', 'en'], $this->t->getLocales());
 
-        $this->t->setLocales([]);
+        $this->t->setLocales(['en']);
         $this->t->setLocale('en');
         $this->assertEquals('en', $this->t->getLocale());
         $this->assertEquals(['en'], $this->t->getLocales());
+
+        $this->expectException(EmptyLocaleException::class);
+        $this->t->setLocales([]);
     }
 
     public function testGetOriginalLine()

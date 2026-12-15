@@ -32,7 +32,7 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         ProxyManager::destruct();
         m::close();
@@ -43,7 +43,7 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $register = m::mock('Xpressengine\Register\Container');
         $register->shouldReceive('set');
@@ -99,11 +99,11 @@ class ProxyManagerTest extends TestCase
     /**
      * test get registered proxy
      *
-     * @expectedException \Xpressengine\Database\Exceptions\NotExistsProxyException
      * @return void
      */
     public function testGetProxy()
     {
+        $this->expectException(\Xpressengine\Database\Exceptions\NotExistsProxyException::class);
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
 

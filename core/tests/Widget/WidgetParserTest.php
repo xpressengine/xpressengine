@@ -45,7 +45,7 @@ class WidgetParserTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -160,7 +160,7 @@ class WidgetParserTest extends TestCase
      *
      * @return void
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         $handler = m::mock('Xpressengine\Widget\WidgetHandler');
 

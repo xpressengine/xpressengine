@@ -13,7 +13,7 @@ use Xpressengine\Interception\Advisor;
 class AdvisorTest extends \PHPUnit\Framework\TestCase
 {
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
@@ -59,6 +59,7 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
      */
     public function testSetName(Advisor $advisor)
     {
+        $advisor = clone $advisor;
         $advisor->setName('ad11');
         $this->assertEquals('ad11', $advisor->getName());
     }
@@ -78,6 +79,7 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
      */
     public function testSetPointCut(Advisor $advisor)
     {
+        $advisor = clone $advisor;
         $advisor->setPointCut('TargetClass@originMethod2');
         $this->assertEquals(['TargetClass@originMethod2'], $advisor->getPointCut());
     }
@@ -107,6 +109,7 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
      */
     public function testSetAdvice(Advisor $advisor)
     {
+        $advisor = clone $advisor;
         $advisor->setAdvice(
             function ($target, $args) {
                 return $target($args).'bar';

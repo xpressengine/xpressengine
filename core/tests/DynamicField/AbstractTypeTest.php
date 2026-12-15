@@ -51,7 +51,7 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -61,7 +61,7 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $registerHandler = m::mock('Xpressengine\DynamicField\RegisterHandler');
         $registerHandler->shouldReceive('fireEvent');
@@ -480,6 +480,7 @@ class AbstractTypeTest extends TestCase
     public function testGet()
     {
         $handler = $this->handler;
+        $handler->shouldReceive('hasExistsTableName')->andReturn(false);
         $registerHandler = $this->registerHandler;
         $typeInstance = new TestType($handler);
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');

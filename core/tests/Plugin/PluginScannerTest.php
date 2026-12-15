@@ -14,7 +14,7 @@ use Xpressengine\Plugin\PluginScanner;
 class PluginScannerTest extends \PHPUnit\Framework\TestCase
 {
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
@@ -76,11 +76,11 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
 
     /**
      * @depends testConstruct
-     * @expectedException \Xpressengine\Plugin\Exceptions\PluginNotFoundException
      * @param PluginScanner $scanner
      */
     public function testScanDirectoryNotExistsPlugin($scanner)
     {
+        $this->expectException(\Xpressengine\Plugin\Exceptions\PluginNotFoundException::class);
         $pluginsInfos = $scanner->scanDirectory('plugin_sample3');
     }
 
