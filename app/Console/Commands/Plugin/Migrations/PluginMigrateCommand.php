@@ -109,12 +109,18 @@ final class PluginMigrateCommand extends MigrateCommand
         $database = $this->option('database');
 
         return $this->migrator->usingConnection($database, function () use ($database) {
-            $this->prepareDatabase();
+            $paths = $this->getMigrationPaths();
+            $this->migrator->setOutput($this->output);
 
-            $this->migrator->setOutput($this->output)->run(
-                $this->getMigrationPaths(),
-                $this->getMigrationOptions()
-            );
+            if (! $this->getPretendOption()) {
+                $this->prepareDatabase();
+            } elseif (! $this->migrator->repositoryExists()) {
+                $this->migrator->pretendWithoutRepository($paths);
+
+                return 0;
+            }
+
+            $this->migrator->run($paths, $this->getMigrationOptions());
 
             if ($this->shouldSeedPluginDatabase() === true) {
                 return $this->seedPluginDatabase($database);
