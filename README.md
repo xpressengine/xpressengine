@@ -16,7 +16,7 @@ Laravel is one of the most modern PHP frameworks and the most popular among them
 * [Laravel Documentation (Korean)](http://xpressengine.github.io/laravel-korean-docs/)
 
 ## Server Requirements
-* PHP version 7.0.0 greater
+* PHP 8.0.2 or later
 * PDO PHP Extension
 * cURL PHP Extension
 * FileInfo PHP Extension
