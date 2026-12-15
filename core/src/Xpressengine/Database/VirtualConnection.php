@@ -332,6 +332,16 @@ class VirtualConnection implements VirtualConnectionInterface
     }
 
     /**
+     * Get the name of the connected database.
+     *
+     * @return string
+     */
+    public function getDatabaseName()
+    {
+        return $this->connection->getDatabaseName();
+    }
+
+    /**
      * return database table schema
      *
      * @param string $table table name
