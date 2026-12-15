@@ -15,18 +15,15 @@
 namespace Xpressengine\Plugin;
 
 use Composer\Json\JsonFile;
-use Exception;
-use Illuminate\Contracts\Filesystem\FileNotFoundException;
-use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
-use InvalidArgumentException;
 use RuntimeException;
 use Seld\JsonLint\ParsingException;
-use Symfony\Component\Debug\Exception\FatalThrowableError;
 use Throwable;
 use Xpressengine\Config\ConfigManager;
+use Xpressengine\Plugin\Constants\PluginFiles;
 use Xpressengine\Plugin\Exceptions\CannotDeleteActivatedPluginException;
 use Xpressengine\Plugin\Exceptions\PluginActivationFailedException;
 use Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException;
@@ -59,9 +56,14 @@ class PluginHandler
     const STATUS_DEACTIVATED = 'deactivated';
 
     /**
+     * 플러그인 상태를 저장하는 config key다.
+     */
+    private const CONFIG_KEY = 'plugin.list';
+
+    /**
      * 플러그인이 package name에 지정해야 하는 vendor
      */
-    const PLUGIN_VENDOR_NAME = 'xpressengine-plugin';
+    private const PLUGIN_VENDOR_NAME = 'xpressengine-plugin';
 
     /**
      * 등록된 플러그인을 목록
@@ -73,12 +75,12 @@ class PluginHandler
     /**
      * @var PluginRepository
      */
-    protected $repo;
+    protected $pluginRepository;
 
     /**
      * @var PluginProvider
      */
-    protected $provider;
+    protected $pluginProvider;
 
     /**
      * 현재 부팅중인 플러그인의 id
@@ -95,16 +97,9 @@ class PluginHandler
     protected $config;
 
     /**
-     * 플러그인 관련 설정 정보의 저장 키
-     *
-     * @var string
-     */
-    protected $configKey = 'plugin.list';
-
-    /**
      * view factory
      *
-     * @var Factory
+     * @var ViewFactory
      */
     protected $viewFactory;
 
@@ -113,14 +108,14 @@ class PluginHandler
      *
      * @var PluginRegister
      */
-    protected $register;
+    protected $pluginRegister;
 
     /**
      * laravel application
      *
      * @var Application
      */
-    private $app;
+    private $application;
 
     /**
      * Registered plugins
@@ -146,24 +141,24 @@ class PluginHandler
     /**
      * 생성자. 플러그인 관리에 필요한 요소들을 주입받는다.
      *
-     * @param  PluginRepository  $repo  plugin repository
-     * @param  PluginProvider  $provider  plugin provider
-     * @param  Factory  $viewFactory  View
-     * @param  PluginRegister  $register  plugin register
-     * @param  Application  $app  application
+     * @param  PluginRepository  $pluginRepository  plugin repository
+     * @param  PluginProvider  $pluginProvider  plugin provider
+     * @param  ViewFactory  $viewFactory  View
+     * @param  PluginRegister  $pluginRegister  plugin register
+     * @param  Application  $application  application
      */
     public function __construct(
-        PluginRepository $repo,
-        PluginProvider $provider,
-        Factory $viewFactory,
-        PluginRegister $register,
-        Application $app
+        PluginRepository $pluginRepository,
+        PluginProvider $pluginProvider,
+        ViewFactory $viewFactory,
+        PluginRegister $pluginRegister,
+        Application $application
     ) {
-        $this->repo = $repo;
-        $this->provider = $provider;
+        $this->pluginRepository = $pluginRepository;
+        $this->pluginProvider = $pluginProvider;
         $this->viewFactory = $viewFactory;
-        $this->register = $register;
-        $this->app = $app;
+        $this->pluginRegister = $pluginRegister;
+        $this->application = $application;
     }
 
     /**
@@ -185,7 +180,7 @@ class PluginHandler
      */
     public function getPluginsDir()
     {
-        return $this->app['path.plugins'];
+        return $this->application['path.plugins'];
     }
 
     /**
@@ -195,21 +190,7 @@ class PluginHandler
      */
     public function getPrivatesDir()
     {
-        return $this->app['path.privates'];
-    }
-
-    /**
-     * plugin directory 경로를 지정한다.
-     *
-     * @param  string  $path  지정할 디렉토리 경로
-     *
-     * @return void
-     *
-     * @deprecated since 3.0.1
-     */
-    public function setPluginsDir($path)
-    {
-        // nothing
+        return $this->application['path.privates'];
     }
 
     /**
@@ -221,7 +202,7 @@ class PluginHandler
      */
     public function getUnresolvedComponents($plugin = null)
     {
-        $unresolved = $this->register->getUnresolvedComponents();
+        $unresolved = $this->pluginRegister->getUnresolvedComponents();
 
         if ($plugin) {
             return array_get($unresolved, $plugin, []);
@@ -236,7 +217,10 @@ class PluginHandler
      * @param  string  $pluginId  활성화 할 플러그인의 id
      *
      * @return void
-     * @throws Exception
+     * @throws PluginNotFoundException 플러그인을 찾지 못한 경우
+     * @throws PluginAlreadyActivatedException 이미 활성화된 경우
+     * @throws PluginActivationFailedException activate() 호출이 실패한 경우
+     * @throws Throwable
      */
     public function activatePlugin($pluginId)
     {
@@ -244,7 +228,9 @@ class PluginHandler
 
         // 플러그인이 존재하는지 검사한다.
         if ($entity === null) {
-            throw new PluginNotFoundException(['plugin' => $pluginId]);
+            throw new PluginNotFoundException([
+                'plugin' => $pluginId,
+            ]);
         }
 
         // 플러그인이 이미 활성화되어있는 상태인지 체크한다.
@@ -263,7 +249,7 @@ class PluginHandler
         // 플러그인 활성화. 플러그인을 활성화할 때마다 각 플러그인의 activate() 메소드를 호출해준다.
         try {
             $entity->activate($installedVersion);
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             throw new PluginActivationFailedException([], null, $e);
         }
 
@@ -283,46 +269,50 @@ class PluginHandler
      * @param  string  $pluginId  비활성화 할 플러그인의 id
      *
      * @return void
+     * @throws PluginAlreadyDeactivatedException 이미 비활성화된 경우
+     * @throws PluginDependencyException 비활성화 대상에 의존하는 활성 플러그인이 있는 경우
+     * @throws PluginDeactivationFailedException deactivate() 호출이 실패한 경우
      */
     public function deactivatePlugin($pluginId)
     {
-
-        $entity = $this->getPlugin($pluginId);
+        $pluginEntity = $this->getPlugin($pluginId);
 
         // 비활성화하려는 플러그인이 활성화되어있는 상태인지 체크한다.
-        if ($entity->getStatus() !== static::STATUS_ACTIVATED) {
+        if ($pluginEntity->getStatus() !== static::STATUS_ACTIVATED) {
             throw new PluginAlreadyDeactivatedException();
         }
 
         // 비활성화하려는 플러그인에 의존하는 활성화 상태인 플러그인이 있는지 검사한다.
         // 만약 의존하는 플러그인이 있다면, 비활성화시키지 않고 예외 처리한다.
-        $activateds = $this->getActivatedPlugins();
+        $activatedPlugins = $this->getActivatedPlugins();
 
-        foreach ($activateds as $activated) {
-            $dependencies = $this->getDependencies($activated);
+        foreach ($activatedPlugins as $activatedPlugin) {
+            $dependencies = $this->getDependencies($activatedPlugin);
+
             if (in_array($pluginId, $dependencies)) {
                 throw new PluginDependencyException();
             }
         }
 
         // 기존에 설치(활성화)된 적이 있는지 검사한다. 기존에 활성화된 적이 있다면 설치된 버전을 조회한다.
-        $installedVersion = $entity->getInstalledVersion();
+        $installedVersion = $pluginEntity->getInstalledVersion();
 
         // 플러그인 비활성화. 플러그인을 비활성화할 때마다 각 플러그인의 deactivate() 메소드를 호출해준다.
         // 각 플러그인은 deactivate() 메소드에서 자신이 XE에 설치된 상황을 파악한 후, 비활성화에 필요한 준비를 한다.
-        $plugin = $entity->getObject();
+        $pluginObject = $pluginEntity->getObject();
+
         try {
-            $plugin->deactivate($installedVersion);
-        } catch (Exception $e) {
+            $pluginObject->deactivate($installedVersion);
+        } catch (\Exception $e) {
             throw new PluginDeactivationFailedException();
         }
 
-        $entity->setStatus(static::STATUS_DEACTIVATED);
+        $pluginEntity->setStatus(static::STATUS_DEACTIVATED);
 
         // 비활성화된 플러그인 정보를 config에 기록한다.
         $this->setPluginStatus($pluginId, [
             'status' => static::STATUS_DEACTIVATED,
-            'version' => $entity->getInstalledVersion()
+            'version' => $pluginEntity->getInstalledVersion()
         ]);
     }
 
@@ -336,24 +326,39 @@ class PluginHandler
     {
         // 이미 dependency 자료는 모두 composer를 통해 설치돼 있다고 가정한다.
         $dependencies = $entity->getMetaData('require');
+
         if ($dependencies === null) {
             $dependencies = [];
         }
 
         $collection = $this->getPlugins();
         $dependencyPlugins = [];
+
         foreach ($dependencies as $dependency => $version) {
-            // Platform 의존성은 검사를 건너뜀
-            if (in_array($dependency, ['php', 'php-64bit', 'hhvm']) || 0 === stripos($dependency, 'ext-') || 0 === stripos($dependency, 'lib-')) {
+            if ($this->isPlatformDependency($dependency)) {
                 continue;
             }
-            list($vendor, $id) = explode('/', $dependency);
+
+            [, $id] = explode('/', $dependency, 2);
+
             $entity = $collection->get($id);
+
             if ($entity !== null && $entity->getName() === $dependency) {
                 $dependencyPlugins[$id] = $entity;
             }
         }
+
         return $dependencyPlugins;
+    }
+
+    /**
+     * composer 플랫폼 의존성은 플러그인 관계 검사에서 제외한다.
+     */
+    private function isPlatformDependency(string $dependency): bool
+    {
+        return in_array($dependency, ['php', 'php-64bit', 'hhvm'], true)
+            || 0 === stripos($dependency, 'ext-')
+            || 0 === stripos($dependency, 'lib-');
     }
 
     /**
@@ -364,15 +369,18 @@ class PluginHandler
      *
      * @return void
      *
-     * @throws Exception
+     * @throws PluginNotFoundException 플러그인을 찾지 못한 경우
+     * @throws Throwable
      */
-    public function updatePlugin($pluginId, $updateStatus = true)
+    public function updatePlugin(string $pluginId, bool $updateStatus = true)
     {
         $entity = $this->getPlugin($pluginId);
 
         // 플러그인이 존재하는지 검사한다.
         if ($entity === null) {
-            throw new PluginNotFoundException(['pluginName' => $pluginId]);
+            throw new PluginNotFoundException([
+                'pluginName' => $pluginId,
+            ]);
         }
 
         $this->registerPlugin($entity);
@@ -405,7 +413,8 @@ class PluginHandler
      * @param  string  $pluginId  삭제할 플러그인의 id
      *
      * @return void
-     * @throws Exception
+     * @throws CannotDeleteActivatedPluginException 활성화된 플러그인인 경우
+     * @throws Throwable
      */
     public function uninstallPlugin($pluginId)
     {
@@ -423,6 +432,7 @@ class PluginHandler
         // status list에서 해당 플러그인 정보를 삭제한다.
         $configs = $this->getPluginsStatus();
         array_forget($configs, $pluginId);
+
         $this->setPluginsStatus($configs);
     }
 
@@ -432,7 +442,7 @@ class PluginHandler
      *
      * @return void
      *
-     * @throws Exception
+     * @throws Throwable
      */
     public function bootPlugins()
     {
@@ -453,31 +463,33 @@ class PluginHandler
      * @param  PluginEntity  $entity  플러그인
      *
      * @return void
-     * @throws Exception
+     * @throws Throwable
      */
     protected function registerPlugin(PluginEntity $entity)
     {
         try {
-            if (!isset($this->registered[$entity->getId()]) && !isset($this->errors[$entity->getId()])) {
-                $pluginObj = $entity->getObject();
+            $pluginId = $entity->getId();
 
-                // register plugin's components
-                $this->register->addByEntity($entity);
-
-                // bind plugin to application
-                $this->app->instance(get_class($pluginObj), $pluginObj);
-
-                // boot plugin
-                $pluginObj->register();
-
-                $this->registerViewNamespace($entity);
-
-                $this->registered[$entity->getId()] = true;
+            if (isset($this->registered[$pluginId]) || isset($this->errors[$pluginId])) {
+                return;
             }
-        } catch (Exception $e) {
-            $this->handleError($entity, $e);
+
+            $pluginObj = $entity->getObject();
+
+            // register plugin's components
+            $this->pluginRegister->addByEntity($entity);
+
+            // bind plugin to application
+            $this->application->instance(get_class($pluginObj), $pluginObj);
+
+            // boot plugin
+            $pluginObj->register();
+
+            $this->registerViewNamespace($entity);
+
+            $this->registered[$pluginId] = true;
         } catch (Throwable $e) {
-            $this->handleError($entity, new FatalThrowableError($e));
+            $this->handleError($entity, $e);
         }
     }
 
@@ -488,24 +500,26 @@ class PluginHandler
      *
      * @return void
      *
-     * @throws Exception
+     * @throws Throwable
      */
     protected function bootPlugin(PluginEntity $entity)
     {
         try {
-            if (!isset($this->booted[$entity->getId()]) && !isset($this->errors[$entity->getId()])) {
-                // boot plugin
-                $entity->getObject()->boot();
+            $pluginId = $entity->getId();
 
-                // boot plugin's components
-                $entity->bootComponents($this->register);
-
-                $this->booted[$entity->getId()] = true;
+            if (isset($this->booted[$pluginId]) || isset($this->errors[$pluginId])) {
+                return;
             }
-        } catch (Exception $e) {
-            $this->handleError($entity, $e);
+
+            // boot plugin
+            $entity->getObject()->boot();
+
+            // boot plugin's components
+            $entity->bootComponents($this->pluginRegister);
+
+            $this->booted[$pluginId] = true;
         } catch (Throwable $e) {
-            $this->handleError($entity, new FatalThrowableError($e));
+            $this->handleError($entity, $e);
         }
     }
 
@@ -513,13 +527,19 @@ class PluginHandler
      * Handle errors for boot plugins.
      *
      * @param  PluginEntity  $entity  plugin
-     * @param  Exception  $e  exception
+     * @param  Throwable  $e  exception
      * @return void
-     * @throws Exception
+     * @throws Throwable debug 모드에서는 예외를 다시 던진다.
      */
-    protected function handleError(PluginEntity $entity, Exception $e)
+    protected function handleError(PluginEntity $entity, Throwable $e)
     {
-        if ($this->app['config']['app.debug'] === true) {
+        // 개발 중에는 플러그인 자동 비활성화보다 즉시 예외 전파가 우선이다.
+        $isDebugMode = $this->application['config']['app.debug'];
+
+        // 부팅 실패한 활성 플러그인을 자동 비활성화할지 결정하는 운영 안전장치다.
+        $isSensitivePlugin = $this->application['config']['xe.plugin.sensitive'];
+
+        if ($isDebugMode === true) {
             throw $e;
         }
 
@@ -528,7 +548,7 @@ class PluginHandler
             'exception' => $e
         ];
 
-        if ($entity->isActivated() && $this->app['config']['xe.plugin.sensitive']) {
+        if ($entity->isActivated() && $isSensitivePlugin) {
             $this->deactivatePlugin($entity->getId());
         }
     }
@@ -549,7 +569,7 @@ class PluginHandler
      * @param  bool  $refresh  true일 경우, cache를 사용하지 않고 다시 목록을 생성하여 반환한다.
      *
      * @return PluginCollection
-     * @throws Exception
+     * @throws Throwable
      */
     public function getAllPlugins($refresh = false)
     {
@@ -565,8 +585,10 @@ class PluginHandler
                 if ($plugin->isActivated() && $sourceVersion !== $installedVersion) {
                     if ($plugin->checkInstalled() && $plugin->checkUpdated()) {
                         $this->setPluginStatus($plugin->getId(), [
-                            'version' => $sourceVersion, 'status' => $plugin->getStatus()
+                            'version' => $sourceVersion,
+                            'status' => $plugin->getStatus()
                         ]);
+
                         $plugin->setInstalledVersion($sourceVersion);
                     }
                 }
@@ -586,7 +608,7 @@ class PluginHandler
      *
      * @return PluginCollection
      *
-     * @throws Exception
+     * @throws Throwable
      */
     public function getAllThemes($refresh = false)
     {
@@ -612,7 +634,7 @@ class PluginHandler
      *
      * @return PluginCollection
      *
-     * @throws Exception
+     * @throws Throwable
      */
     public function getAllExtensions($refresh = false)
     {
@@ -621,11 +643,11 @@ class PluginHandler
 
         /** @var PluginEntity $plugin */
         foreach ($allPlugins as $plugin) {
-            // 총 컴포넌트 수가 테마의 숫자와 같으면 테마로 분류
-            // 나머지 경우 모두 extension 으로 노출
-            if (!empty($plugin->getComponentList('theme')) &&
-                count($plugin->getComponentList()) === count($plugin->getComponentList('theme'))
-            ) {
+            $componentList = $plugin->getComponentList();
+            $themeComponentList = $plugin->getComponentList('theme');
+
+            // 전체 컴포넌트가 테마 컴포넌트만으로 구성된 경우 테마로 분류한다.
+            if (!empty($themeComponentList) && count($componentList) === count($themeComponentList)) {
                 continue;
             }
 
@@ -643,7 +665,9 @@ class PluginHandler
     public function getPlugins()
     {
         if (!$this->plugins) {
-            $this->plugins = $this->createCollection($this->repo->load());
+            $this->plugins = $this->createCollection(
+                $this->pluginRepository->load()
+            );
         }
 
         return $this->plugins;
@@ -656,7 +680,9 @@ class PluginHandler
      */
     public function refreshPlugins()
     {
-        return $this->createCollection($this->repo->load(true));
+        return $this->createCollection(
+            $this->pluginRepository->load(true)
+        );
     }
 
     /**
@@ -713,7 +739,7 @@ class PluginHandler
      */
     protected function getPluginsStatus()
     {
-        return $this->config->getVal($this->configKey, []);
+        return $this->config->getVal(self::CONFIG_KEY, []);
     }
 
     /**
@@ -731,7 +757,9 @@ class PluginHandler
         } else {
             $configKey = $pluginId.'.'.$field;
         }
+
         $configs = $this->getPluginsStatus();
+
         return array_get($configs, $configKey);
     }
 
@@ -744,30 +772,22 @@ class PluginHandler
      */
     protected function setPluginsStatus(array $configs)
     {
-        $this->config->setVal($this->configKey, $configs);
+        $this->config->setVal(self::CONFIG_KEY, $configs);
     }
 
     /**
-     * 주어진 plugin의 상태를 갱신한다.
-     * 상태정보에는 status, version 필드가 있으며, 둘중 하나만 선택해서 갱신할 수도 있다.
+     * 지정한 플러그인의 상태 정보를 통째로 갱신한다.
      *
      * @param  string  $pluginId  plugin id
-     * @param  array  $field  'version' or 'status'
-     * @param  null  $status  value of field
+     * @param  array<string, mixed>  $statusData  status/version 정보를 담은 배열
      *
      * @return void
      */
-    protected function setPluginStatus($pluginId, $field, $status = null)
+    protected function setPluginStatus($pluginId, array $statusData)
     {
-        if ($status === null) {
-            $status = $field;
-            $field = null;
-            $configKey = $pluginId;
-        } else {
-            $configKey = $pluginId.'.'.$field;
-        }
         $configs = $this->getPluginsStatus();
-        array_set($configs, $configKey, $status);
+        array_set($configs, $pluginId, $statusData);
+
         $this->setPluginsStatus($configs);
     }
 
@@ -780,7 +800,10 @@ class PluginHandler
      */
     private function registerViewNamespace(PluginEntity $entity)
     {
-        $this->viewFactory->addNamespace($entity->getId(), $this->getPluginsDir().'/'.$entity->getId());
+        $this->viewFactory->addNamespace(
+            $entity->getId(),
+            $this->getPluginsDir().'/'.$entity->getId()
+        );
     }
 
     /**
@@ -808,7 +831,7 @@ class PluginHandler
      */
     public function addComponent($component)
     {
-        $this->register->add($component);
+        $this->pluginRegister->add($component);
     }
 
     /**
@@ -818,7 +841,7 @@ class PluginHandler
      *
      * @return string
      *
-     * @throws Exception
+     * @throws \Exception
      */
     public function uploadPlugin(UploadedFile $uploadFile)
     {
@@ -827,10 +850,11 @@ class PluginHandler
             "",
             $uploadFile->getClientOriginalName()
         );
+
         $extractPath = app_storage_path('plugin/'.$originalDirectoryName);
 
         try {
-            $this->checkExistPrivateDirectory();
+            $this->ensurePrivateDirectoryExists();
 
             $this->removeGarageDirectory($extractPath);
 
@@ -838,13 +862,16 @@ class PluginHandler
             $this->fixExtracted($extractPath);
             $this->removeVendorDir($extractPath);
 
-            $pluginName = $this->getPluginName($extractPath);
+            $pluginName = $this->resolvePluginName($extractPath);
+
             if (!$this->checkExistAlreadyPlugin($pluginName)) {
-                throw new InvalidArgumentException('Plugin already exists');
+                throw new \InvalidArgumentException(
+                    'Plugin already exists'
+                );
             }
 
             $this->movePlugin($extractPath, $pluginName);
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->removeGarageDirectory($extractPath);
 
             throw $e;
@@ -854,28 +881,33 @@ class PluginHandler
     }
 
     /**
-     * Get plugin name
+     * composer.json에서 플러그인 패키지 이름을 해석한다.
      *
-     * @param  string  $targetDir  target directory name
+     * @param  string  $targetDir  압축 해제된 플러그인 루트 디렉토리
      *
      * @return string
      *
-     * @throws FileNotFoundException
+     * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
      * @throws ParsingException
      */
-    private function getPluginName($targetDir)
+    private function resolvePluginName(string $targetDir): string
     {
-        $composerString = $this->getFilesystem()->get($targetDir.'/composer.json');
+        $composerJsonContents = $this->filesystem()->get(
+            $targetDir.'/'.PluginFiles::COMPOSER_FILE
+        );
 
-        $pluginInformation = JsonFile::parseJson($composerString);
+        $pluginInformation = JsonFile::parseJson(
+            $composerJsonContents
+        );
 
         if (isset($pluginInformation['name']) === false) {
-            throw new InvalidArgumentException('Plugin name not exists');
+            throw new \InvalidArgumentException('Plugin name not exists');
         }
 
-        $pluginNamePrefix = 'xpressengine-plugin/';
+        $pluginNamePrefix = self::PLUGIN_VENDOR_NAME.'/';
+
         if (strpos($pluginInformation['name'], $pluginNamePrefix) === false) {
-            throw new InvalidArgumentException('Plugin name is invalid');
+            throw new \InvalidArgumentException('Plugin name is invalid');
         }
 
         return str_replace($pluginNamePrefix, '', $pluginInformation['name']);
@@ -891,7 +923,7 @@ class PluginHandler
     private function checkExistAlreadyPlugin($name)
     {
         foreach ([$this->getPrivatesDir(), $this->getPluginsDir()] as $path) {
-            if ($this->getFilesystem()->exists($path.DIRECTORY_SEPARATOR.$name) === true) {
+            if ($this->filesystem()->exists($path.DIRECTORY_SEPARATOR.$name) === true) {
                 return false;
             }
         }
@@ -903,14 +935,23 @@ class PluginHandler
      * Checks if a private directory exists and creates it if it does not exist.
      *
      * @return void
+     * @throws \RuntimeException
      */
-    private function checkExistPrivateDirectory(): void
+    private function ensurePrivateDirectoryExists(): void
     {
-        if (file_exists($this->getPrivatesDir()) === false || is_dir($this->getPrivatesDir()) === false) {
-            if (!mkdir($concurrentDirectory = $this->getPrivatesDir(), 0755, true) && !is_dir($concurrentDirectory)) {
-                throw new RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
-            }
+        $privateDir = $this->getPrivatesDir();
+
+        if (is_dir($privateDir)) {
+            return;
         }
+
+        if (mkdir($privateDir, 0755, true) || is_dir($privateDir)) {
+            return;
+        }
+
+        throw new \RuntimeException(
+            sprintf('Directory "%s" was not created', $privateDir)
+        );
     }
 
     /**
@@ -919,11 +960,11 @@ class PluginHandler
      * @param  string  $targetDir  target directory name
      *
      * @return void
-     * @throws Exception
+     * @throws \Exception
      */
     private function fixExtracted($targetDir)
     {
-        $filesystem = $this->getFilesystem();
+        $filesystem = $this->filesystem();
 
         $tempDir = $targetDir.'_temp';
 
@@ -945,8 +986,8 @@ class PluginHandler
      */
     private function removeGarageDirectory($dir)
     {
-        $this->getFilesystem()->deleteDirectory($dir);
-        $this->getFilesystem()->deleteDirectory($dir.'_temp');
+        $this->filesystem()->deleteDirectory($dir);
+        $this->filesystem()->deleteDirectory($dir.'_temp');
     }
 
     /**
@@ -955,13 +996,16 @@ class PluginHandler
      * @param  UploadedFile  $uploadFile  uploaded a file
      * @param  string  $path  path
      * @return void
-     * @throws Exception
+     * @throws \Exception
      */
     private function extractZip(UploadedFile $uploadFile, $path)
     {
         $zip = new ZipArchive();
+
         if (true !== $code = $zip->open($uploadFile)) {
-            throw new RuntimeException("Zip archive error [code: $code]");
+            throw new \RuntimeException(
+                "Zip archive error [code: $code]"
+            );
         }
 
         $this->assertSafeArchiveEntries($zip, $uploadFile->getClientOriginalName());
@@ -1015,20 +1059,25 @@ class PluginHandler
      *
      * @return string
      *
-     * @throws Exception
+     * @throws \Exception
      */
-    private function searchPluginRootDirectory($targetDir)
+    private function searchPluginRootDirectory($targetDir): string
     {
-        if ($this->checkExistRequireFiles($targetDir)) {
+        try {
+            $this->ensureRequiredFilesExist($targetDir);
+
             return $targetDir;
+        } catch (\RuntimeException $e) {
+            // 현재 경로가 루트가 아니면 하위 디렉토리로 계속 내려간다.
         }
 
-        $list = $this->getFilesystem()->directories($targetDir);
+        $list = $this->filesystem()->directories($targetDir);
+
         if (count($list) === 1) {
             return $this->searchPluginRootDirectory($list[0]);
         }
 
-        throw new RuntimeException(
+        throw new \RuntimeException(
             'Unknown the plugin root'
         );
     }
@@ -1042,25 +1091,31 @@ class PluginHandler
      */
     private function removeVendorDir($path)
     {
-        $this->getFilesystem()->deleteDirectory($path.'/vendor');
+        $this->filesystem()->deleteDirectory(
+            $path.'/vendor'
+        );
     }
 
     /**
-     * Determine if the necessary files exist
+     * 플러그인 루트에 필요한 파일이 모두 존재하는지 보장한다.
      *
-     * @param  string  $targetDir  target directory name
+     * @param  string  $targetDir  확인할 디렉토리
      *
-     * @return bool
+     * @throws \RuntimeException 필요한 파일이 하나라도 없을 때
      */
-    private function checkExistRequireFiles($targetDir)
+    private function ensureRequiredFilesExist(string $targetDir): void
     {
-        foreach (['plugin.php', 'composer.json'] as $requireFile) {
-            if ($this->getFilesystem()->exists($targetDir.DIRECTORY_SEPARATOR.$requireFile) === false) {
-                return false;
+        foreach (PluginFiles::REQUIRED_FILES as $requireFile) {
+            $requireFilePath = $targetDir.DIRECTORY_SEPARATOR.$requireFile;
+
+            if ($this->filesystem()->exists($requireFilePath) === false) {
+                throw new \RuntimeException(sprintf(
+                    'Required file "%s" not found in "%s"',
+                    $requireFile,
+                    $targetDir
+                ));
             }
         }
-
-        return true;
     }
 
     /**
@@ -1071,10 +1126,16 @@ class PluginHandler
      *
      * @return void
      */
-    private function movePlugin($targetDir, $pluginName)
+    private function movePlugin(string $targetDir, string $pluginName)
     {
-        $this->getFilesystem()->copyDirectory($targetDir, $this->getPrivatesDir().DIRECTORY_SEPARATOR.$pluginName);
-        $this->getFilesystem()->deleteDirectory($targetDir);
+        $privateTargetDir = $this->getPrivatesDir().DIRECTORY_SEPARATOR.$pluginName;
+
+        $this->filesystem()->copyDirectory(
+            $targetDir,
+            $privateTargetDir
+        );
+
+        $this->filesystem()->deleteDirectory($targetDir);
     }
 
     /**
@@ -1082,8 +1143,8 @@ class PluginHandler
      *
      * @return Filesystem
      */
-    protected function getFilesystem()
+    protected function filesystem()
     {
-        return $this->app['files'];
+        return $this->application['files'];
     }
 }

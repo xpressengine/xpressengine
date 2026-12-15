@@ -26,6 +26,7 @@ use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Plugin\PluginRepository;
 use Xpressengine\Plugin\PluginScanner;
+use Xpressengine\Plugin\Constants\PluginFiles;
 
 /**
  * Class PluginServiceProvider
@@ -111,8 +112,13 @@ class PluginServiceProvider extends ServiceProvider
     protected function registerPluginScanner()
     {
         $this->app->singleton(PluginScanner::class, function ($app) {
-            $metaFileReader = new MetaFileReader('composer.json');
-            return new PluginScanner($metaFileReader, $app['path.plugins'], $app['path.base']);
+            $metaFileReader = new MetaFileReader(PluginFiles::COMPOSER_FILE);
+
+            return new PluginScanner(
+                $metaFileReader,
+                $app['path.plugins'],
+                $app['path.base']
+            );
         });
     }
 
