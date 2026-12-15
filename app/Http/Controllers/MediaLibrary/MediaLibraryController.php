@@ -190,7 +190,7 @@ class MediaLibraryController extends Controller
         XeDB::beginTransaction();
         try {
             $file = $this->handler->uploadMediaLibraryFile($request);
-        } catch (InvalidFileException $e) {
+        } catch (InvalidFileException) {
             XeDB::rollback();
 
             throw new HttpException(400, xe_trans('xe::msgInvalidUploadedFile'));
@@ -231,7 +231,7 @@ class MediaLibraryController extends Controller
             $newImageFile = $this->handler->uploadModifyFile($request, $originalMediaLibraryFileItem);
 
             $this->handler->swapImageFile($originalMediaLibraryFileItem, $newImageFile);
-        } catch (InvalidFileException $e) {
+        } catch (InvalidFileException) {
             XeDB::rollback();
 
             throw new HttpException(400, xe_trans('xe::msgInvalidUploadedFile'));

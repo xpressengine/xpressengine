@@ -12,6 +12,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Request;
@@ -56,7 +57,7 @@ final class Handler extends ExceptionHandler
     protected function prepareException(Throwable $e): Throwable
     {
         if ($e instanceof AuthorizationException && !$e->hasStatus()) {
-            $e = new AccessDeniedHttpException();
+            $e = new AccessDeniedHttpException(previous: $e);
         } elseif ($e instanceof TokenMismatchException) {
             $e = new HttpException(419, 'xe::tokenMismatch', $e);
         } else {
@@ -74,44 +75,38 @@ final class Handler extends ExceptionHandler
      */
     private function normalizeException(Throwable $e): Throwable
     {
-        if ($e instanceof HttpXpressengineException) {
-            $e->setMessage(
-                xe_trans($e->getMessage(), $e->getArgs())
-            );
+        // 뷰 예외로 감싸진 경우에도 HTTP 상태와 헤더는 원인 예외에서 가져온다.
+        $http = $e instanceof HttpExceptionInterface ? $e : $e->getPrevious();
 
+        if (!$http instanceof HttpExceptionInterface) {
             return $e;
         }
 
-        if ($e instanceof HttpExceptionInterface) {
-            if ($e instanceof NotFoundHttpException) {
-                $message = xe_trans('xe::pageNotFound');
-            } elseif ($e->getStatusCode() === 500 && !config('app.debug')) {
-                $message = xe_trans('xe::systemError');
-            } else {
-                $message = xe_trans($e->getMessage());
-            }
+        $status = $http->getStatusCode();
 
-            if ($message === '') {
-                $message = SymfonyResponse::$statusTexts[$e->getStatusCode()] ?? xe_trans('xe::systemError');
-            }
+        if ($status === 500 && !config('app.debug')) {
+            $message = xe_trans('xe::systemError');
+        } elseif ($http instanceof HttpXpressengineException) {
+            $message = xe_trans($http->getMessage(), $http->getArgs());
 
-            return HttpXpressengineException::withMessage(
-                $message,
-                [],
-                0,
-                $e,
-                $e->getHeaders(),
-                $e->getStatusCode()
-            );
+            if ($http === $e) {
+                $http->setMessage($message);
+
+                return $http;
+            }
+        } elseif ($http instanceof NotFoundHttpException) {
+            $message = xe_trans('xe::pageNotFound');
+        } else {
+            $message = xe_trans($http->getMessage());
         }
 
-        if ($e->getPrevious() && $this->isHttpException($e->getPrevious())) {
-            return $this->normalizeException(
-                $e->getPrevious()
-            );
+        if ($message === '') {
+            $message = SymfonyResponse::$statusTexts[$status] ?? xe_trans('xe::systemError');
         }
 
-        return $e;
+        $class = $http instanceof HttpXpressengineException ? $http::class : HttpXpressengineException::class;
+
+        return $class::withMessage($message, previous: $e, headers: $http->getHeaders(), statusCode: $status);
     }
 
     /**
@@ -131,6 +126,24 @@ final class Handler extends ExceptionHandler
         return $arr;
     }
 
+    protected function unauthenticated($request, AuthenticationException $exception): SymfonyResponse
+    {
+        // 안전 모드에서는 일반 로그인 라우트를 등록하지 않는다.
+        if ($request->routeIs('__safe_mode.*') && !$this->shouldReturnJson($request, $exception)) {
+            return redirect()->guest(route('__safe_mode.auth'))->prepare($request);
+        }
+
+        return parent::unauthenticated($request, $exception)->prepare($request);
+    }
+
+    /**
+     * 라우터 밖에서 발생한 예외도 HEAD 요청이면 본문을 보내지 않는다.
+     */
+    protected function prepareJsonResponse($request, Throwable $e): SymfonyResponse
+    {
+        return parent::prepareJsonResponse($request, $e)->withException($e)->prepare($request);
+    }
+
     /**
      * Prepare a response for the given exception.
      *
@@ -141,21 +154,11 @@ final class Handler extends ExceptionHandler
     protected function prepareResponse($request, Throwable $e): SymfonyResponse
     {
         if (!$this->isHttpException($e) && config('app.debug')) {
-            return $this->toIlluminateResponse(
-                $this->convertExceptionToResponse($e),
-                $e
-            )->prepare($request);
+            return parent::prepareResponse($request, $e);
         }
 
         if (!$this->isHttpException($e)) {
-            $e = HttpXpressengineException::withMessage(
-                xe_trans('xe::systemError'),
-                [],
-                0,
-                $e,
-                [],
-                500
-            );
+            $e = HttpXpressengineException::withMessage(xe_trans('xe::systemError'), previous: $e);
         }
 
         // Maintenance can run before installation, without an encryption key or a session.
@@ -194,7 +197,7 @@ final class Handler extends ExceptionHandler
         if ($this->withTheme() && !$e->getPrevious() instanceof \Symfony\Component\ErrorHandler\Error\FatalError) {
             try {
                 return $this->buildThemeResponse($e);
-            } catch (Throwable $renderError) {
+            } catch (Throwable) {
                 return $this->buildViewResponse($e);
             }
         }

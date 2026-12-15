@@ -240,7 +240,7 @@ class RegisterController extends Controller
 
         try {
             $this->handler->validateEmail($email);
-        } catch (Exception $e) {
+        } catch (Exception) {
             throw new HttpException(400, xe_trans('xe::emailAlreadyExists'));
         }
 
@@ -536,7 +536,7 @@ class RegisterController extends Controller
                 }
 
                 $this->validate($request, [ 'email' => $uniqueRule ]);
-            } catch (Exception $e) {
+            } catch (Exception) {
                 throw new EmailAlreadyExistsException();
             }
         } catch (EmailAlreadyExistsException|PendingEmailAlreadyExistsException $e) {

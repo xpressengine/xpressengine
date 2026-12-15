@@ -422,7 +422,7 @@ class MenuController extends Controller
 
         try {
             $menuType = XeMenu::getModuleHandler()->getModuleObject($item->type);
-        } catch (NotFoundModuleException $e) {
+        } catch (NotFoundModuleException) {
             $menuType = null;
         }
 
@@ -679,7 +679,7 @@ class MenuController extends Controller
 
         try {
             $menuType = XeMenu::getModuleHandler()->getModuleObject($item->type);
-        } catch (NotFoundModuleException $e) {
+        } catch (NotFoundModuleException) {
             $menuType = null;
         }
 

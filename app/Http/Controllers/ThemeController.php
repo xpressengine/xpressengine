@@ -120,7 +120,7 @@ class ThemeController extends Controller
             } else {
                 file_put_contents($cachePath, $content);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             throw new FileAccessDeniedHttpException();
         }
 

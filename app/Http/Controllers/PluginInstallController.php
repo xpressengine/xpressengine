@@ -129,7 +129,7 @@ class PluginInstallController extends Controller
             }
             try {
                 $packages = $provider->purchased($site_token);
-            } catch (\Exception $e) {
+            } catch (\Exception) {
                 throw new HttpException(
                     Response::HTTP_BAD_REQUEST,
                     xe_trans('xe::InvalidSiteTokenInformation')
