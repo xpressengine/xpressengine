@@ -1,0 +1,157 @@
+<?php
+/**
+ * PluginSeedCommand.php
+ *
+ * PHP version 7
+ *
+ * @category    Commands
+ * @package     App\Console\Commands\Plugin\Seeds
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ */
+
+namespace App\Console\Commands\Plugin\Seeds;
+
+use Illuminate\Console\Command;
+use ReflectionClass;
+use ReflectionException;
+use RuntimeException;
+use Xpressengine\Plugin\PluginEntity;
+use Xpressengine\Plugin\PluginHandler;
+
+/**
+ * 지정한 플러그인의 database seeder를 실행한다.
+ *
+ * [책임과 범위]
+ * - Laravel db:seed 명령을 사용하되 실행할 seeder 클래스를 플러그인 네임스페이스 안에서 해석한다.
+ * - 플러그인 조회와 seed 클래스명 조립을 이 명령 안에서 처리한다.
+ */
+final class PluginSeedCommand extends Command
+{
+    /**
+     * 플러그인 seed 실행에 필요한 인자와 옵션을 한곳에서 선언한다.
+     *
+     * @var string
+     */
+    protected $signature = 'plugin:seed {plugin : The name of the plugin}
+                        {--class= : The class name of the root seeder}
+                        {--database= : The database connection to use}
+                        {--force : Force the operation to run when in production}';
+
+    /**
+     * Artisan 명령어 목록에 표시할 설명이다.
+     *
+     * @var string
+     */
+    protected $description = 'Seed the plugin\'s database with records';
+
+    /**
+     * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
+     *
+     * @var PluginHandler
+     */
+    private $pluginHandler;
+
+    /**
+     * 플러그인 seed 명령에 필요한 의존성을 초기화한다.
+     *
+     * @param  PluginHandler  $pluginHandler
+     */
+    public function __construct(PluginHandler $pluginHandler)
+    {
+        parent::__construct();
+
+        $this->pluginHandler = $pluginHandler;
+    }
+
+    /**
+     * 선택한 플러그인의 seeder 클래스를 해석해 Laravel db:seed 명령으로 위임한다.
+     *
+     * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
+     * @throws ReflectionException 플러그인 진입 클래스의 네임스페이스를 해석할 수 없을 때 발생한다.
+     */
+    public function handle()
+    {
+        $this->call('db:seed', [
+            '--class' => $this->buildSeederClass($this->resolvePlugin()),
+            '--database' => $this->getDatabaseConnection(),
+            '--force' => $this->getForceOption(),
+        ]);
+    }
+
+    /**
+     * 명령 입력에서 플러그인 식별자만 분리해 조회한다.
+     *
+     * @return string
+     */
+    private function getPluginId(): string
+    {
+        return (string) $this->argument('plugin');
+    }
+
+    /**
+     * 명령 입력에서 사용할 데이터베이스 연결 이름을 조회한다.
+     *
+     * @return string|null
+     */
+    private function getDatabaseConnection(): ?string
+    {
+        return $this->option('database');
+    }
+
+    /**
+     * 실행할 플러그인 seeder 클래스 이름을 조회한다.
+     *
+     * @return string
+     */
+    private function getSeederClassName(): string
+    {
+        return $this->option('class') ?: 'DatabaseSeeder';
+    }
+
+    /**
+     * 명령 입력에서 force 옵션 값을 조회한다.
+     *
+     * @return bool
+     */
+    private function getForceOption(): bool
+    {
+        return (bool) $this->option('force');
+    }
+
+    /**
+     * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
+     *
+     * @return PluginEntity
+     *
+     * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
+     */
+    private function resolvePlugin(): PluginEntity
+    {
+        $pluginEntity = $this->pluginHandler->getPlugin(
+            $this->getPluginId()
+        );
+
+        if (($pluginEntity instanceof PluginEntity) === false) {
+            throw new RuntimeException(
+                'Plugin not found'
+            );
+        }
+
+        return $pluginEntity;
+    }
+
+    /**
+     * 플러그인 진입 클래스 네임스페이스를 기준으로 실행할 seeder FQCN을 조립한다.
+     *
+     * @param  PluginEntity  $plugin
+     * @return string
+     *
+     * @throws ReflectionException 플러그인 진입 클래스가 reflection으로 해석되지 않을 때 발생한다.
+     */
+    private function buildSeederClass(PluginEntity $plugin): string
+    {
+        $pluginClass = new ReflectionClass($plugin->getClass());
+
+        return $pluginClass->getNamespaceName().'\\Database\\Seeds\\'.$this->getSeederClassName();
+    }
+}
