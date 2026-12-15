@@ -1,32 +1,32 @@
 <?php
 /**
- * PluginUninstall.php
+ * PluginUninstallCommand.php
  *
  * PHP version 7
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Team (developers) <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        http://www.xpressengine.com
  */
-namespace App\Console\Commands;
+namespace App\Console\Commands\Plugin;
 
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
 
 /**
- * Class PluginUninstall
+ * Class PluginUninstallCommand
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Team (developers) <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        http://www.xpressengine.com
  */
-class PluginUninstall extends PluginCommand
+class PluginUninstallCommand extends PluginCommand
 {
     /**
      * The console command name.
@@ -57,6 +57,7 @@ class PluginUninstall extends PluginCommand
         // 플러그인 정보 출력
         // 삭제 플러그인 정보
         $this->warn(PHP_EOL."Information of the plugin that should be uninstalled:");
+
         foreach ($data as $info) {
             $this->line('  '. $info['title'] .' - '. $info['name'].':'.$info['version'].PHP_EOL);
         }
@@ -64,6 +65,7 @@ class PluginUninstall extends PluginCommand
         // 안내 멘트 출력
         // 위 플러그인을 삭제합니다. 플러그인을 삭제하면 사이트가 정상적으로 작동하지 않을 수 있습니다.
         $this->output->warning("Above plugin will be uninstalled. After the plugin is deleted, the site may not work well.");
+
         if ($this->input->isInteractive() && $this->confirm(
                 "Above plugin will be uninstalled.  \r\n ".
                 "After the plugin is uninstalled, the site may not work well. \r\n ".
@@ -85,17 +87,7 @@ class PluginUninstall extends PluginCommand
             })->all();
 
             if (count($stables) > 0) {
-                $this->writeRequire('uninstall', $stables);
-
-                $packages = array_pluck($stables, 'name');
-                // composer update를 실행합니다. 최대 수분이 소요될 수 있습니다.
-                $this->warn('Composer update command is running.. It may take up to a few minutes.');
-                $this->line(" composer update --with-dependencies " . implode(' ', $packages));
-
-                $this->composerUpdate($packages);
-
-                // composer 실행을 마쳤습니다.
-                $this->warn('Composer update command is finished.' . PHP_EOL);
+                $this->updatePackages('uninstall', $stables);
 
                 $composed = true;
             }
@@ -107,6 +99,7 @@ class PluginUninstall extends PluginCommand
             $this->printChangedPlugins($changed = $this->getChangedPlugins());
 
             $uninstalled = array_get($changed, 'uninstalled', []);
+
             if (count($uninstalled) < 1) {
                 $this->output->error(
                 // $name:$version 플러그인을 삭제하지 못했습니다. 플러그인 간의 의존관계로 인해 삭제가 불가능할 수도 있습니다.
@@ -147,6 +140,7 @@ class PluginUninstall extends PluginCommand
     protected function getPluginData($plugins)
     {
         $data = [];
+
         foreach ($plugins as $key) {
             list($id, $version) = $this->parse($key);
 

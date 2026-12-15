@@ -5,22 +5,23 @@
  * PHP version 7
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Plugin;
 
 use Composer\Util\Filesystem;
+use Xpressengine\Foundation\Operator;
 
 /**
  * Class PrivateUpdateCommand
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
@@ -28,6 +29,8 @@ use Composer\Util\Filesystem;
  */
 class PrivateUpdateCommand extends PluginCommand
 {
+    protected const OPERATION_TYPE = Operator::TYPE_PRIVATE;
+
     /**
      * The name and signature of the console command.
      *
@@ -58,6 +61,8 @@ class PrivateUpdateCommand extends PluginCommand
             throw new \Exception("The plugin[$name] is not private plugin");
         }
 
+        $activated = false;
+
         $this->startPrivate(function () use ($plugin, &$activated) {
             if ($activated = $plugin->isActivated()) {
                 $this->deactivatePlugin($plugin->getId());
@@ -71,23 +76,19 @@ class PrivateUpdateCommand extends PluginCommand
             }
             $this->info('done');
 
-            $this->writeRequire('install', [
-                ['name' => $packageName = 'xpressengine-plugin/'.$plugin->getId(), 'version' => '*']
+            $this->updatePackages('install', [
+                ['name' => 'xpressengine-plugin/'.$plugin->getId(), 'version' => '*']
             ]);
-
-            $this->warn('Composer update command is running.. It may take up to a few minutes.');
-            $this->line(" composer update --with-dependencies " . $packageName);
-
-            $this->composerUpdate([$packageName]);
-
-            // composer 실행을 마쳤습니다.
-            $this->warn('Composer update command is finished.' . PHP_EOL);
-        }, function () use ($plugin) {
+        }, function () use ($plugin, &$activated) {
             if (!is_link($plugin->getPath())) {
                 app('files')->link(
                     app('path.privates').DIRECTORY_SEPARATOR.$plugin->getId(),
                     $plugin->getPath()
                 );
+            }
+
+            if ($activated) {
+                $this->activatePlugin($plugin->getId());
             }
         });
 

@@ -5,15 +5,16 @@
  * PHP version 7
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin\Make
  * @author      XE Team (developers) <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        http://www.xpressengine.com
  */
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Plugin\Make;
 
+use App\Console\Commands\Plugin\PluginCommand;
 use Illuminate\Filesystem\Filesystem;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Plugin\PluginHandler;
@@ -23,7 +24,7 @@ use Xpressengine\Plugin\PluginProvider;
  * Abstract Class MakeCommand
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin\Make
  * @author      XE Team (developers) <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
@@ -62,11 +63,20 @@ abstract class MakeCommand extends PluginCommand
      */
     protected function copyStubDirectory($path)
     {
-        if ($this->files->isDirectory($path) && count($this->files->files($path, true)) > 0) {
+        $existing = $this->files->isDirectory($path);
+
+        if ($existing && !$this->files->isEmptyDirectory($path)) {
             throw new \Exception("Destination path [$path] already exists and is not an empty directory.");
         }
-        if (!$this->files->copyDirectory($this->getStubPath(), $path)) {
-            throw new \Exception("Unable to create directory[$path]. please check permission.");
+
+        try {
+            if (!$this->files->copyDirectory($this->getStubPath(), $path)) {
+                throw new \RuntimeException("Unable to create directory[$path]. please check permission.");
+            }
+        } catch (\Throwable $e) {
+            $this->files->deleteDirectory($path, $existing);
+
+            throw $e;
         }
     }
 
@@ -76,6 +86,16 @@ abstract class MakeCommand extends PluginCommand
      * @return string
      */
     abstract protected function getStubPath();
+
+    /**
+     * Only PHP identifiers may be inserted into generated namespaces and class declarations.
+     */
+    protected function validateIdentifier(string $name)
+    {
+        if (!preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/D', $name)) {
+            throw new \InvalidArgumentException("Invalid PHP identifier [$name].");
+        }
+    }
 
     /**
      * Build the file with given parameters.
@@ -88,10 +108,21 @@ abstract class MakeCommand extends PluginCommand
      */
     protected function buildFile($file, array $search, array $replace, $to = null)
     {
-        $code = str_replace($search, $replace, $this->files->get($file));
-        $this->files->put($file, $code);
+        $code = strtr($this->files->get($file), array_combine($search, $replace));
+
+        if ($this->files->put($file, $code) === false) {
+            throw new \RuntimeException("Unable to write [$file].");
+        }
+
         if ($to) {
-            $this->files->move($file, $to);
+            $this->moveStub($file, $to);
+        }
+    }
+
+    protected function moveStub($file, $to)
+    {
+        if (!$this->files->move($file, $to)) {
+            throw new \RuntimeException("Unable to move [$file] to [$to].");
         }
     }
 
