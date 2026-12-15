@@ -52,7 +52,7 @@ class PluginMakeCommand extends MakeCommand
     /**
      * Execute the console command.
      *
-     * @return void
+     * @return int
      * @throws \Exception
      */
     public function handle()
@@ -73,27 +73,30 @@ class PluginMakeCommand extends MakeCommand
             throw new \RuntimeException("Plugin [{$name}] already exists!");
         }
 
-        $this->startPrivate(function () use ($path, $name, $namespace, $title) {
+        $created = false;
+        $this->startPrivate(function () use ($path, $name, $namespace, $title, &$created) {
             $this->info('Generating the plugin');
             $this->copyStubDirectory($path);
+            $created = true;
             $this->makeUsable($path, $name, $namespace, $title);
 
             $this->updatePackages('install', [
                 ['name' => 'xpressengine-plugin/'.$name, 'version' => '*']
             ]);
-
-
-        }, function () use ($path) {
-            $this->files->deleteDirectory($path);
+        }, function () use ($path, &$created) {
+            // 복사 전에 실패하면 다른 작업이 만든 디렉터리를 지우지 않는다.
+            if ($created) {
+                $this->files->deleteDirectory($path, $this->preserveStubDirectory);
+            }
         });
 
-        // plugin activate
         $this->activatePlugin($name);
-
 
         $this->info("See ./plugins/$name directory.");
         $this->info("Input and modify your plugin information in ./plugins/$name/composer.json file.");
         $this->output->success('Plugin is created and activated successfully.');
+
+        return self::SUCCESS;
     }
 
     /**
@@ -131,7 +134,7 @@ class PluginMakeCommand extends MakeCommand
      */
     protected function getTitleInput($name)
     {
-        return $this->option('title') ?: studly_case($name) . ' plugin';
+        return $this->option('title') ?? studly_case($name) . ' plugin';
     }
 
     /**

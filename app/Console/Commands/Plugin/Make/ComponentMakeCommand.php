@@ -74,7 +74,7 @@ abstract class ComponentMakeCommand extends MakeCommand
      */
     public function handle()
     {
-        // Artisan can run this command repeatedly against different plugins.
+        // 같은 명령 인스턴스로 여러 플러그인의 파일을 생성할 수 있다.
         $this->originComposerData = null;
         $plugin = $this->getPlugin();
         $path = $this->getPath($this->option('path'));
@@ -88,7 +88,7 @@ abstract class ComponentMakeCommand extends MakeCommand
         $attr = new Fluent(compact('plugin', 'path', 'namespace', 'className', 'file', 'id', 'title', 'description'));
 
         if ($this->confirmInfo($attr) === false) {
-            return false;
+            return self::SUCCESS;
         }
 
         $this->copyStubDirectory($plugin->getPath($path));
@@ -111,6 +111,8 @@ abstract class ComponentMakeCommand extends MakeCommand
         }
 
         $this->info(ucfirst($this->componentLabel) . ' is created successfully.');
+
+        return self::SUCCESS;
     }
 
     abstract protected function getClassName();
@@ -312,7 +314,7 @@ abstract class ComponentMakeCommand extends MakeCommand
      */
     protected function getTitleInput()
     {
-        return $this->option('title') ?: studly_case($this->getComponentName()) . ' ' . $this->componentType;
+        return $this->option('title') ?? studly_case($this->getComponentName()) . ' ' . $this->componentType;
     }
 
     /**
@@ -333,10 +335,8 @@ abstract class ComponentMakeCommand extends MakeCommand
      */
     protected function getDescriptionInput()
     {
-        if (!$description = $this->option('description')) {
-            $description = 'The '.$this->componentType.' supported by '.ucfirst($this->getPlugin()->getId()).' plugin.';
-        }
-        return $description;
+        return $this->option('description')
+            ?? 'The '.$this->componentType.' supported by '.ucfirst($this->getPlugin()->getId()).' plugin.';
     }
 
     /**
@@ -380,7 +380,13 @@ abstract class ComponentMakeCommand extends MakeCommand
             data_set($data, 'autoload.classmap', $classmap);
         }
 
-        return $this->files->put($plugin->getPath('composer.json'), json_format(json_encode($data, JSON_THROW_ON_ERROR)));
+        $json = json_encode(
+            $data,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+        );
+        $written = $this->files->put($plugin->getPath('composer.json'), $json);
+
+        return $written === strlen($json) ? $written : false;
     }
 
     /**
@@ -439,9 +445,9 @@ abstract class ComponentMakeCommand extends MakeCommand
     {
         $plugin = $this->getPlugin();
 
-        // delete path
+        // 원래 비어 있던 디렉터리는 남겨 둔다.
         if (is_writable($plugin->getPath($path))) {
-            $this->files->deleteDirectory($plugin->getPath($path));
+            $this->files->deleteDirectory($plugin->getPath($path), $this->preserveStubDirectory);
         }
 
         // unregister component from composer.json

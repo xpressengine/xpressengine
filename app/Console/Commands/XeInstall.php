@@ -124,19 +124,9 @@ class XeInstall extends Command
     private $noInteraction = false;
 
     /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
-    /**
      * Execute the console command
      *
-     * @return void
+     * @return int
      * @throws \Exception
      */
     public function handle()
@@ -158,6 +148,8 @@ class XeInstall extends Command
             $this->process();
 
             $this->output->success('Install was completed successfully.');
+
+            return self::SUCCESS;
         } catch (\Exception $e) {
             $this->output->error('Install fail!! Try again.');
             $note = [
@@ -314,7 +306,7 @@ class XeInstall extends Command
      * @param callable $validator validator
      * @return string
      */
-    public function askValidation($question, $default = null, callable $validator = null)
+    public function askValidation($question, $default = null, ?callable $validator = null)
     {
         $question = new Question($question, $default);
 
@@ -374,7 +366,7 @@ class XeInstall extends Command
      */
     protected function stepRequirement()
     {
-        if (PHP_VERSION_ID < 80002) {
+        if (PHP_VERSION_ID < 80_100) {
             throw new \Exception('PHP version is not available');
         }
 

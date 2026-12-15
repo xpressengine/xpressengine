@@ -76,7 +76,7 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     {
         $this->pluginEntity = $this->resolvePlugin();
 
-        // Laravel's SeederMakeCommand discards the generator's failure result.
+        // Laravel의 SeederMakeCommand는 중복 생성 실패를 반환하지 않는다.
         if ($this->alreadyExists($this->getNameInput())) {
             $this->error('Seeder already exists.');
 
@@ -176,11 +176,9 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
      */
     private function ensureSeedDirectoryExists(string $seedPath): void
     {
-        if ($this->files->isDirectory($seedPath) === false) {
-            $this->files->makeDirectory($seedPath, 0777, true);
-        }
+        $this->files->ensureDirectoryExists($seedPath);
 
-        if ($this->files->exists($seedPath) === false) {
+        if (!$this->files->isDirectory($seedPath)) {
             throw new RuntimeException(
                 'Cannot make directory ['.$seedPath.']'
             );

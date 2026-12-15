@@ -39,6 +39,8 @@ abstract class MakeCommand extends PluginCommand
      */
     protected $files;
 
+    protected bool $preserveStubDirectory = false;
+
     /**
      * Create a new component creator command instance.
      *
@@ -63,9 +65,9 @@ abstract class MakeCommand extends PluginCommand
      */
     protected function copyStubDirectory($path)
     {
-        $existing = $this->files->isDirectory($path);
+        $this->preserveStubDirectory = $this->files->isDirectory($path);
 
-        if ($existing && !$this->files->isEmptyDirectory($path)) {
+        if ($this->preserveStubDirectory && !$this->files->isEmptyDirectory($path)) {
             throw new \Exception("Destination path [$path] already exists and is not an empty directory.");
         }
 
@@ -74,7 +76,7 @@ abstract class MakeCommand extends PluginCommand
                 throw new \RuntimeException("Unable to create directory[$path]. please check permission.");
             }
         } catch (\Throwable $e) {
-            $this->files->deleteDirectory($path, $existing);
+            $this->files->deleteDirectory($path, $this->preserveStubDirectory);
 
             throw $e;
         }
@@ -110,7 +112,7 @@ abstract class MakeCommand extends PluginCommand
     {
         $code = strtr($this->files->get($file), array_combine($search, $replace));
 
-        if ($this->files->put($file, $code) === false) {
+        if ($this->files->put($file, $code) !== strlen($code)) {
             throw new \RuntimeException("Unable to write [$file].");
         }
 
