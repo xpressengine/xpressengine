@@ -16,7 +16,7 @@ Laravel 은 가장 모던한 php 프레임워크중 하나로 전세계 php 프�
 * [Laravel Documentation (Korean)](https://laravel.kr/docs/)
 
 ## 서버 필요사항
-* PHP 8.0.2 이상
+* PHP 8.1 이상
 * PDO PHP Extension
 * cURL PHP Extension
 * FileInfo PHP Extension

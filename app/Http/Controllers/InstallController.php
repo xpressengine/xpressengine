@@ -77,7 +77,7 @@ class InstallController extends Controller
                 break;
 
             case "phpVersion" :
-                $result = PHP_VERSION_ID >= 80_002;
+                $result = PHP_VERSION_ID >= 80_100;
                 break;
 
             case 'pdo' :
