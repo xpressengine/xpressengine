@@ -259,9 +259,11 @@ class Request extends \Illuminate\Http\Request
      *
      * @return string
      */
-    public function getLocale()
+    public function getLocale(): string
     {
-        return $this->enabledLocaleSegment() ? $this->rawSegment(1) : parent::getLocale();
+        $locale = $this->enabledLocaleSegment() ? $this->rawSegment(1) : null;
+
+        return $locale ?? parent::getLocale();
     }
 
     /**
