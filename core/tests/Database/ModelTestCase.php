@@ -25,6 +25,7 @@ abstract class ModelTestCase extends TestCase
         $database->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
         $container = $database->getContainer();
         $container->instance('db', $database->getDatabaseManager());
+        $container->bind('db.schema', fn () => $database->getDatabaseManager()->getSchemaBuilder());
         DynamicModel::setConnectionResolver($database->getDatabaseManager());
         DynamicModel::setEventDispatcher(new Dispatcher($container));
 
