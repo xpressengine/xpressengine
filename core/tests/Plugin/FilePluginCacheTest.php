@@ -22,7 +22,9 @@ namespace Xpressengine\Tests\Plugin;
 
 use Illuminate\Cache\Repository;
 use Mockery;
+use Xpressengine\Plugin\Cache\ArrayPluginCache;
 use Xpressengine\Plugin\Cache\FilePluginCache;
+use Xpressengine\Plugin\Cache\PluginCache;
 
 class FilePluginCacheTest extends \PHPUnit\Framework\TestCase
 {
@@ -57,6 +59,26 @@ class FilePluginCacheTest extends \PHPUnit\Framework\TestCase
         $cache = $this->getCache($repo);
 
         $cache->setPluginsToCache($this->getPluginInfos());
+    }
+
+    public function testEmptyListIsCachedUntilTheBackendIsInvalidated()
+    {
+        $memory = new ArrayPluginCache();
+        $this->assertInstanceOf(PluginCache::class, $memory);
+        $this->assertFalse($memory->hasCachedPlugins());
+        $memory->setPluginsToCache([]);
+        $this->assertTrue($memory->hasCachedPlugins());
+        $this->assertSame([], $memory->getPluginsFromCache());
+
+        $repo = new Repository(new \Illuminate\Cache\ArrayStore());
+        $cache = $this->getCache($repo);
+        $this->assertInstanceOf(PluginCache::class, $cache);
+        $cache->setPluginsToCache([]);
+        $this->assertSame([], $this->getCache($repo)->getPluginsFromCache());
+
+        $repo->forget('list');
+        $this->assertFalse($cache->hasCachedPlugins());
+        $this->assertNull($this->getCache($repo)->getPluginsFromCache());
     }
 
     public function testHasCachedPlugins()

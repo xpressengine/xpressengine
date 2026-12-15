@@ -574,7 +574,7 @@ class PluginHandler
     public function getAllPlugins($refresh = false)
     {
         if ($refresh === true) {
-            $this->plugins = $this->refreshPlugins();
+            $this->refreshPlugins();
 
             // 각 플러그인의 설치된 버전과 실제버전이 다르고, 별도의 install이나 update가 필요없을 경우, 설치된 버전정보를 갱신한다.
             foreach ($this->plugins as $plugin) {
@@ -680,9 +680,9 @@ class PluginHandler
      */
     public function refreshPlugins()
     {
-        return $this->createCollection(
-            $this->pluginRepository->load(true)
-        );
+        $this->plugins = $this->createCollection($this->pluginRepository->load(true));
+
+        return $this->plugins;
     }
 
     /**
@@ -705,8 +705,7 @@ class PluginHandler
     public function registerAutoload(PluginEntity $entity)
     {
         if ($entity->hasAutoload()) {
-            $autoloadFile = $entity->getAutoloadFile();
-            require $autoloadFile;
+            require_once $entity->getAutoloadFile();
         }
     }
 

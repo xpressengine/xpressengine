@@ -26,16 +26,8 @@ use Illuminate\Cache\Repository as Cache;
  *
  * @deprecated since 3.0.1
  */
-class FilePluginCache implements PluginCache
+class FilePluginCache extends ArrayPluginCache
 {
-
-    /**
-     * plugin 정보 목록을 저장할 array
-     *
-     * @var array plugin info list
-     */
-    public $plugins = null;
-
     /**
      * @var Cache
      */
@@ -65,10 +57,7 @@ class FilePluginCache implements PluginCache
      */
     public function getPluginsFromCache()
     {
-        if ($this->plugins === null) {
-            $this->plugins = $this->load();
-        }
-        return $this->plugins;
+        return $this->plugins ??= $this->load();
     }
 
     /**
@@ -80,7 +69,7 @@ class FilePluginCache implements PluginCache
      */
     public function setPluginsToCache(array $plugins)
     {
-        $this->plugins = $plugins;
+        parent::setPluginsToCache($plugins);
 
         $dataJson = json_enc($plugins);
 

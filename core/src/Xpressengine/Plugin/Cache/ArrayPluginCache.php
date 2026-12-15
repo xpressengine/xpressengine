@@ -65,10 +65,6 @@ class ArrayPluginCache implements PluginCache
      */
     public function hasCachedPlugins()
     {
-        if ($this->plugins === null) {
-            return false;
-        } else {
-            return true;
-        }
+        return $this->plugins !== null;
     }
 }
