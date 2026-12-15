@@ -28,5 +28,8 @@ class CasterTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(1, Caster::cast(1));
         $this->assertSame(0, Caster::cast('0'));
         $this->assertSame(0, Caster::cast(0));
+        $this->assertNull(Caster::cast(null));
+        $this->assertSame(0.0, Caster::cast('0.0'));
+        $this->assertSame(1.234, Caster::cast(1.234));
     }
 }
