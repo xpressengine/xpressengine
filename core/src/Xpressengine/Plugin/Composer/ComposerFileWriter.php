@@ -13,6 +13,9 @@
  */
 namespace Xpressengine\Plugin\Composer;
 
+use Illuminate\Support\Arr;
+use RuntimeException;
+use UnexpectedValueException;
 use Xpressengine\Plugin\PluginScanner;
 
 /**
@@ -56,6 +59,8 @@ class ComposerFileWriter
      */
     private $scanner;
 
+    private bool $pendingRollback = false;
+
     /**
      * @return string
      */
@@ -72,7 +77,6 @@ class ComposerFileWriter
      */
     public function __construct($path, PluginScanner $scanner)
     {
-        require_once(__DIR__.'/helpers.php');
         $this->scanner = $scanner;
         $this->path = $path;
         $this->load(true);
@@ -86,12 +90,38 @@ class ComposerFileWriter
      */
     public function load($sync = false)
     {
-        if (!is_file($this->path)) {
-            $this->data = [];
-        } else {
-            $str = file_get_contents($this->path);
-            $this->data = json_decode($str, true);
+        // 새 작업의 설정을 읽지 못하면 이전 작업의 내용으로 덮어쓰지 않는다.
+        if ($sync) {
+            $this->pendingRollback = false;
         }
+
+        $data = [];
+
+        if (file_exists($this->path) || is_link($this->path)) {
+            $json = is_file($this->path) ? @file_get_contents($this->path) : false;
+
+            if ($json === false) {
+                throw new RuntimeException("Cannot read {$this->path}.");
+            }
+
+            $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+            if (!is_array($data) || ($data !== [] && array_is_list($data))) {
+                throw new UnexpectedValueException("Invalid Composer configuration in {$this->path}.");
+            }
+
+            foreach (['require', 'replace'] as $key) {
+                if (!array_key_exists($key, $data)) {
+                    continue;
+                }
+
+                if (!is_array($data[$key]) || ($data[$key] !== [] && array_is_list($data[$key]))) {
+                    throw new UnexpectedValueException("Invalid {$key} in {$this->path}.");
+                }
+            }
+        }
+
+        $this->data = $data;
 
         if ($sync) {
             $this->sync();
@@ -106,6 +136,7 @@ class ComposerFileWriter
     public function sync()
     {
         $this->original = $this->data;
+        $this->pendingRollback = false;
 
         return $this;
     }
@@ -119,7 +150,9 @@ class ComposerFileWriter
     {
         $this->data = $this->original;
 
-        $this->write();
+        if ($this->pendingRollback) {
+            $this->write(true);
+        }
     }
 
     /**
@@ -156,20 +189,27 @@ class ComposerFileWriter
         $dir = $this->scanner->getPluginDirectory();
 
         foreach ($this->scanner->scanDirectory() as $plugin) {
-            $name = array_get($plugin, 'metaData.name');
-            $version = array_get($plugin, 'metaData.version');
-            if (is_dir($dir.DIRECTORY_SEPARATOR.$plugin['id'].DIRECTORY_SEPARATOR.'vendor')) {
+            $name = $plugin['metaData']['name'] ?? null;
+            $version = $plugin['metaData']['version'] ?? null;
+
+            if (!is_string($name) || $name === '') {
+                throw new UnexpectedValueException("Invalid package name for {$plugin['id']}.");
+            }
+
+            if (is_dir($dir.'/'.$plugin['id'].'/vendor')) {
                 $replace[$name] = '*';
                 continue;
-//            } elseif (is_link($dir.DIRECTORY_SEPARATOR.$plugin['id'])) {
-//                continue;
             }
+
+            if (!is_string($version) || $version === '') {
+                throw new UnexpectedValueException("Invalid version for {$name}.");
+            }
+
             $requires[$name] = $version;
         }
-        array_set($this->data, 'require', $requires);
-        array_set($this->data, 'replace', $replace);
 
-        // set fix mode
+        $this->data['require'] = $requires;
+        $this->data['replace'] = $replace;
         $this->setFixMode();
 
         return $this;
@@ -193,12 +233,7 @@ class ComposerFileWriter
      */
     public function setFixMode()
     {
-        $operation = '>=';
-        $requires = [];
-        foreach (array_get($this->data, 'require', []) as $package => $version) {
-            $requires[$package] = str_replace($operation, '', $version);
-        }
-        array_set($this->data, 'require', $requires);
+        $this->setUpdateMode();
     }
 
     /**
@@ -210,16 +245,14 @@ class ComposerFileWriter
      */
     public function setUpdateMode($fixedList = [])
     {
-        $operation = '>=';
         $requires = [];
-        foreach (array_get($this->data, 'require', []) as $package => $version) {
-            if (empty($fixedList) || in_array($package, $fixedList)) {
-                $requires[$package] = str_replace($operation, '', $version);
-            } else {
-                $requires[$package] = $operation.str_replace($operation, '', $version);
-            }
+
+        foreach ($this->data['require'] ?? [] as $package => $version) {
+            $fixed = empty($fixedList) || in_array($package, $fixedList, true);
+            $requires[$package] = ($fixed ? '' : '>=').str_replace('>=', '', $version);
         }
-        array_set($this->data, 'require', $requires);
+
+        $this->data['require'] = $requires;
     }
 
     /**
@@ -232,7 +265,8 @@ class ComposerFileWriter
      */
     public function addRequire($name, $version)
     {
-        array_set($this->data, "require.$name", $version);
+        $this->data['require'][$name] = $version;
+
         return $this;
     }
 
@@ -245,7 +279,8 @@ class ComposerFileWriter
      */
     public function removeRequire($name)
     {
-        array_forget($this->data, "require.$name");
+        unset($this->data['require'][$name]);
+
         return $this;
     }
 
@@ -301,16 +336,59 @@ class ComposerFileWriter
      */
     public function write($sync = false)
     {
-        $json = json_encode($this->data);
-        if (function_exists('json_format')) {
-            $json = json_format($json);
-        } else {
-            $json = \Composer\Json\JsonFormatter::format($json, true, true);
+        $data = $this->data;
+
+        foreach (['require', 'replace'] as $key) {
+            if (($data[$key] ?? null) === []) {
+                $data[$key] = (object) [];
+            }
         }
-        file_put_contents($this->path, $json);
+
+        $json = json_encode(
+            (object) $data,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        );
+
+        $this->replaceFile($json);
 
         if ($sync) {
             $this->sync();
+        } else {
+            $this->pendingRollback = true;
+        }
+    }
+
+    /**
+     * 같은 디렉토리에 전부 쓴 뒤 교체해 쓰기 실패 시 원본을 보존한다.
+     */
+    private function replaceFile(string $json): void
+    {
+        $path = is_link($this->path) ? realpath($this->path) : $this->path;
+
+        if ($path === false || (file_exists($path) && (!is_file($path) || !is_writable($path)))) {
+            throw new RuntimeException("Cannot write {$this->path}.");
+        }
+
+        $directory = realpath(dirname($path));
+        $temporary = $directory === false ? false : @tempnam($directory, '.composer-');
+
+        if ($temporary === false) {
+            throw new RuntimeException("Cannot create a temporary file for {$this->path}.");
+        }
+
+        try {
+            $mode = is_file($path) ? fileperms($path) & 0777 : 0666 & ~umask();
+
+            if (dirname($temporary) !== $directory
+                || @file_put_contents($temporary, $json) !== strlen($json)
+                || !@chmod($temporary, $mode)
+                || !@rename($temporary, $path)) {
+                throw new RuntimeException("Cannot write {$this->path}.");
+            }
+        } finally {
+            if (is_file($temporary)) {
+                @unlink($temporary);
+            }
         }
     }
 
@@ -324,7 +402,14 @@ class ComposerFileWriter
      */
     public function get($key, $default = null)
     {
-        return array_get($this->data, $key, $default);
+        // 패키지 이름의 점은 하위 키 구분자가 아니다.
+        if (is_string($key) && (str_starts_with($key, 'require.') || str_starts_with($key, 'replace.'))) {
+            [$section, $name] = explode('.', $key, 2);
+
+            return $this->data[$section][$name] ?? $default;
+        }
+
+        return Arr::get($this->data, $key, $default);
     }
 
     /**
@@ -337,7 +422,13 @@ class ComposerFileWriter
      */
     public function set($key, $value)
     {
-        array_set($this->data, $key, $value);
+        if (is_string($key) && (str_starts_with($key, 'require.') || str_starts_with($key, 'replace.'))) {
+            [$section, $name] = explode('.', $key, 2);
+            $this->data[$section][$name] = $value;
+            return;
+        }
+
+        Arr::set($this->data, $key, $value);
     }
 
     /**

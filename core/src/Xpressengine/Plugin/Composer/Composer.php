@@ -32,8 +32,6 @@ use Xpressengine\Plugin\PluginScanner;
  */
 class Composer
 {
-    protected static $writer;
-
     protected static $composerFile = 'composer.json';
 
     protected static $pluginsDir = 'plugins';
@@ -89,21 +87,21 @@ class Composer
      */
     public static function command(CommandEvent $event)
     {
-        if (!in_array($event->getCommandName(), ['update', 'install'])) {
+        if (!in_array($event->getCommandName(), ['update', 'install'], true) || file_exists(static::$pluginComposerFile)) {
             return;
         }
 
-        if (!file_exists(static::$pluginComposerFile)) {
-            $writer = static::getWriter();
-            foreach (static::$basePlugins as $name => $version) {
-                $writer->addRequire($name, $version);
-            }
-            $writer->write();
+        $writer = static::getWriter();
 
-            $event->getOutput()->writeln(
-                'xpressengine : The bundle plugin is added to <info>composer require</info>'
-            );
+        foreach (static::$basePlugins as $name => $version) {
+            $writer->addRequire($name, $version);
         }
+
+        $writer->write();
+
+        $event->getOutput()->writeln(
+            'xpressengine : The bundle plugin is added to <info>composer require</info>'
+        );
     }
 
     /**
@@ -233,13 +231,11 @@ class Composer
      */
     protected static function getWriter()
     {
-        if (!static::$writer) {
-            $reader = new MetaFileReader(static::$composerFile);
-            $scanner = new PluginScanner($reader, static::$pluginsDir, '');
-            static::$writer = new ComposerFileWriter(static::$pluginComposerFile, $scanner);
-        }
+        // 같은 프로세스에서 Composer를 다시 실행해도 현재 설정을 읽는다.
+        $reader = new MetaFileReader(static::$composerFile);
+        $scanner = new PluginScanner($reader, static::$pluginsDir, '');
 
-        return static::$writer;
+        return new ComposerFileWriter(static::$pluginComposerFile, $scanner);
     }
 
     /**

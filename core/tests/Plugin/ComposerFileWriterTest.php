@@ -1,0 +1,141 @@
+<?php
+
+namespace Xpressengine\Tests\Plugin;
+
+use Illuminate\Filesystem\Filesystem;
+use JsonException;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use UnexpectedValueException;
+use Xpressengine\Plugin\Composer\ComposerFileWriter;
+use Xpressengine\Plugin\MetaFileReader;
+use Xpressengine\Plugin\PluginScanner;
+
+class ComposerFileWriterTest extends TestCase
+{
+    private string $directory;
+    private string $file;
+    private PluginScanner $scanner;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->directory = sys_get_temp_dir().'/xe-composer-'.bin2hex(random_bytes(8));
+        mkdir($this->directory.'/plugins', 0700, true);
+        $this->file = $this->directory.'/composer.plugins.json';
+        $this->scanner = new PluginScanner(new MetaFileReader('composer.json'), $this->directory.'/plugins', $this->directory);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->deleteDirectory($this->directory);
+        parent::tearDown();
+    }
+
+    public function testSyncRebuildsPackageMapsAndPreservesOtherSettings(): void
+    {
+        $writer = new ComposerFileWriter($this->file, $this->scanner);
+        $writer->reset()->write(true);
+        $config = json_decode(file_get_contents($this->file), false, 512, JSON_THROW_ON_ERROR);
+        $this->assertEquals((object) [], $config->require);
+        $this->assertEquals((object) [], $config->replace);
+
+        $writer->set('extra.site', '사이트');
+        $writer->addRequire('vendor/removed', '1.0')->write(true);
+        $plugin = $this->directory.'/plugins/example';
+        mkdir($plugin);
+        file_put_contents($plugin.'/plugin.php', '<?php class ExamplePlugin {}');
+        file_put_contents($plugin.'/composer.json', '{"name":"vendor/plugin.name","version":"1.0"}');
+        $writer->reset()->write(true);
+        $this->assertSame(['vendor/plugin.name' => '1.0'], $writer->get('require'));
+
+        mkdir($plugin.'/vendor');
+        $writer->reset()->write(true);
+        $this->assertSame([], $writer->get('require'));
+        $this->assertSame(['vendor/plugin.name' => '*'], $writer->get('replace'));
+
+        rmdir($plugin.'/vendor');
+        file_put_contents($plugin.'/composer.json', '{"name":"vendor/plugin.name","version":"2.0"}');
+        $writer->reset()->write(true);
+        $reloaded = new ComposerFileWriter($this->file, $this->scanner);
+        $this->assertSame(['vendor/plugin.name' => '2.0'], $reloaded->get('require'));
+        $this->assertSame([], $reloaded->get('replace'));
+        $this->assertSame('사이트', $reloaded->get('extra.site'));
+    }
+
+    public function testUpdateAndRollbackPreserveLiteralPackageNames(): void
+    {
+        $writer = new ComposerFileWriter($this->file, $this->scanner);
+        $writer->addRequire('vendor/a.b', '1.0')->addRequire('vendor/c', '3.0')->write(true);
+        $this->assertSame('1.0', $writer->get('require.vendor/a.b'));
+        $writer->set('require.vendor/a.b', '2.0');
+        $writer->addRequire('vendor/d.e', '1.0')->removeRequire('vendor/d.e');
+        $writer->setUpdateMode(['vendor/a.b']);
+        $writer->write();
+        $this->assertSame(['vendor/a.b' => '2.0', 'vendor/c' => '>=3.0'], $writer->get('require'));
+
+        $writer->rollback();
+        $writer->load();
+        $this->assertSame(['vendor/a.b' => '1.0', 'vendor/c' => '3.0'], $writer->get('require'));
+    }
+
+    public function testMalformedReloadCannotBeOverwrittenByCommandRollback(): void
+    {
+        $writer = new ComposerFileWriter($this->file, $this->scanner);
+        $writer->addRequire('vendor/a', '1.0')->write();
+        file_put_contents($this->file, '{broken');
+
+        try {
+            $writer->load(true);
+            $this->fail('Malformed JSON was accepted.');
+        } catch (JsonException $e) {
+            $writer->rollback();
+            $this->assertSame('{broken', file_get_contents($this->file));
+        }
+    }
+
+    public function testInvalidPluginMetadataCannotReplaceExistingSettings(): void
+    {
+        $original = '{"require":{"vendor/a":"1.0"}}';
+        file_put_contents($this->file, $original);
+        $plugin = $this->directory.'/plugins/example';
+        mkdir($plugin);
+        file_put_contents($plugin.'/plugin.php', '<?php class ExamplePlugin {}');
+        file_put_contents($plugin.'/composer.json', '{broken');
+        $writer = new ComposerFileWriter($this->file, $this->scanner);
+
+        try {
+            $writer->reset()->write(true);
+            $this->fail('Malformed plugin metadata was accepted.');
+        } catch (UnexpectedValueException $e) {
+            $this->assertSame($original, file_get_contents($this->file));
+        }
+    }
+
+    public function testEncodingAndFilesystemFailuresDoNotAdvanceRollbackSnapshot(): void
+    {
+        $original = '{"require":{"vendor/a":"1.0"}}';
+        file_put_contents($this->file, $original);
+        $writer = new ComposerFileWriter($this->file, $this->scanner);
+
+        try {
+            $writer->addRequire('vendor/a', "\xff")->write(true);
+            $this->fail('Invalid UTF-8 was written.');
+        } catch (JsonException $e) {
+            $this->assertSame($original, file_get_contents($this->file));
+        }
+
+        // 읽어 둔 파일이 다른 작업으로 이동한 경우에도 권한에 관계없이 쓰기가 실패한다.
+        rename($this->file, $this->file.'.old');
+        mkdir($this->file);
+
+        try {
+            $writer->addRequire('vendor/a', '2.0')->write(true);
+            $this->fail('A directory was replaced with a file.');
+        } catch (RuntimeException $e) {
+            $writer->rollback();
+            $this->assertSame(['vendor/a' => '1.0'], $writer->get('require'));
+            $this->assertSame($original, file_get_contents($this->file.'.old'));
+        }
+    }
+}
