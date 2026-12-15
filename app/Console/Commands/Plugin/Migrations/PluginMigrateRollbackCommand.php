@@ -103,6 +103,12 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
         }
 
         $this->migrator->usingConnection($this->getDatabaseConnection(), function () {
+            if (!$this->migrator->repositoryExists()) {
+                $this->comment('Migration table not found.');
+
+                return;
+            }
+
             $this->migrator->setOutput($this->output)->rollbackForPlugin(
                 $this->getMigrationPaths(),
                 $this->getRollbackOptions(),

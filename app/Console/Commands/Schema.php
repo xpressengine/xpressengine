@@ -15,8 +15,6 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Xpressengine\Database\VirtualConnectionInterface;
-use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 use Xpressengine\Database\DatabaseHandler;
 
@@ -71,47 +69,42 @@ class Schema extends Command
     /**
      * Execute the console command.
      *
-     * @return mixed
+     * @return int
      */
     public function handle()
     {
-        $tables = $this->input->getOption('tables');
-        if ($tables == false) {
+        $tables = array_filter(explode(',', (string) $this->option('tables')), 'strlen');
+
+        if (!$tables) {
             $this->error('Cannot find table name.');
+
+            return self::FAILURE;
         }
 
-        $tables = explode(',', $tables);
-        if (count($tables) == 0) {
-            $this->error('Cannot find table name.');
-        }
-
-        $config = $this->databaseHandler->getConfig();
-
-        // 어떤 connection 에 table 이 있는지 알 수 없음
-        $connectors = [];
-        foreach ($config as $name => $settings) {
-            $connectors[] = $this->databaseHandler->connection($name);
-        }
-
+        // 기본 연결부터 확인하고 이미 사용 중인 다른 연결도 조회한다.
+        $connections = [$this->databaseHandler->getDefaultConnection() => null]
+            + $this->databaseHandler->getConnections();
         $cacheNames = [];
-        /** @var \Xpressengine\Database\VirtualConnectionInterface $connector */
-        foreach ($connectors as $connector) {
-            foreach ($tables as $table) {
-                if (in_array($table, $cacheNames) === true) {
-                    continue;
-                }
 
-                if ($connector->setSchemaCache($table, true) === true) {
-                    $cacheNames[] = $table;
+        foreach ($connections as $name => $connection) {
+            $connector = $this->databaseHandler->connection($name);
+
+            foreach ($tables as $table) {
+                if (!isset($cacheNames[$table]) && $connector->setSchemaCache($table, true)) {
+                    $cacheNames[$table] = $table;
                 }
             }
         }
 
-        if (count($cacheNames) === 0) {
+        if (!$cacheNames) {
             $this->error('Cannot find table name. Please check database table name');
-        } else {
-            $this->info(implode(',', array_unique($cacheNames)) . ' database tables cached.');
+
+            return self::FAILURE;
         }
+
+        $this->info(implode(',', $cacheNames) . ' database tables cached.');
+
+        return self::SUCCESS;
     }
 
     /**

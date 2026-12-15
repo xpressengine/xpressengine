@@ -15,6 +15,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Output\OutputInterface;
 use Xpressengine\Storage\Storage;
 
 /**
@@ -51,11 +52,13 @@ class StorageOptimize extends Command
     protected $storage;
 
     /**
-     * The memory bag.
+     * Files deleted during the current verbose run.
      *
-     * @var array
+     * @var array|null
      */
-    protected $bag = [];
+    protected $bag;
+
+    private bool $intercepted = false;
 
     /**
      * Create a new command instance.
@@ -77,8 +80,13 @@ class StorageOptimize extends Command
      */
     public function handle()
     {
-        if ($this->getOutput()->getVerbosity() > 1) {
-            $this->intercept();
+        if ($this->getOutput()->isVerbose()) {
+            if (!$this->intercepted) {
+                $this->intercept();
+                $this->intercepted = true;
+            }
+
+            $this->bag = [];
         }
 
         $loop = 0;
@@ -107,9 +115,11 @@ class StorageOptimize extends Command
             $this->error('Process error, stopped command');
             throw $e;
         } finally {
-            $this->output();
+            if ($this->bag !== null) {
+                $this->output();
+                $this->bag = null;
+            }
         }
-
     }
 
     /**
@@ -121,9 +131,13 @@ class StorageOptimize extends Command
     {
         intercept('XeStorage@delete', 'storage.optimize.log', function ($target, $file) {
 
-            $this->bag[] = $file;
+            $deleted = $target($file);
 
-            return $target($file);
+            if ($deleted && $this->bag !== null) {
+                $this->bag[] = $file;
+            }
+
+            return $deleted;
         });
     }
 
@@ -136,27 +150,21 @@ class StorageOptimize extends Command
     {
         $verbosity = $this->getOutput()->getVerbosity();
 
-        if ($verbosity > 1) {
-            $this->comment('Deleted:');
-        }
+        $this->comment('Deleted:');
 
         foreach ($this->bag as $file) {
             switch ($verbosity) {
-                case 2:
+                case OutputInterface::VERBOSITY_VERBOSE:
                     if ($file->origin_id === null) {
                         $this->info("\t" . $file->clientname);
                     }
                     break;
-                case 3:
-                    if ($file->origin_id === null) {
-                        $this->line("\t" .
-                            $file->disk . "\t" .
-                            "<info>" . $file->clientname . "</info>\t" .
-                            bytes($file->size)
-                        );
+                case OutputInterface::VERBOSITY_VERY_VERBOSE:
+                    if ($file->origin_id !== null) {
+                        break;
                     }
-                    break;
-                case 4:
+                    // Fall through to include the file details.
+                case OutputInterface::VERBOSITY_DEBUG:
                     $this->line("\t" .
                         $file->disk . "\t" .
                         "<info>" . $file->clientname . "</info>\t" .
