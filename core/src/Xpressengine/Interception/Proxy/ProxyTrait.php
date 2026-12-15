@@ -66,7 +66,8 @@ trait ProxyTrait
     {
         // 생성자일 경우 바로 실행
         if ($method === '__construct') {
-            call_user_func_array('parent::__construct', $arguments);
+            parent::__construct(...$arguments);
+
             return;
         }
 
@@ -105,6 +106,6 @@ trait ProxyTrait
      */
     private function _proxyTargetCall($method, $arguments)
     {
-        return call_user_func_array("parent::$method", $arguments);
+        return parent::{$method}(...$arguments);
     }
 }

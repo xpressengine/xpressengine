@@ -96,6 +96,8 @@ class UserHandler
      */
     private $configManager;
 
+    public Dispatcher $events;
+
     /**
      * constructor.
      *

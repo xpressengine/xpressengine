@@ -28,6 +28,8 @@ class InstanceManagerTest extends TestCase
      */
     protected $configHandler;
 
+    private $conn;
+
     /**
      * tear down
      *
