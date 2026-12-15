@@ -13,8 +13,9 @@
  */
 namespace Xpressengine\Presenter;
 
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse as BaseRedirectResponse;
+use Illuminate\Http\Request as LaravelRequest;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -49,18 +50,28 @@ class RedirectResponse extends BaseRedirectResponse
      * 요청 포멧이 html 이 아닐 경우 redirect 하지 않고 데이터 형식으로 결과 출력
      *
      * @param Request $request request
-     * @return mixed
+     * @return static
      */
-    public function prepare(Request $request)
+    public function prepare(Request $request): static
     {
-        if ($request->format() === 'json') {
-            return new JsonResponse(array_merge(
-                $this->data,
-                ['links' => [
-                    'rel' => 'self',
-                    'href' => $this->targetUrl,
-                ]]
-            ));
+        $format = $request instanceof LaravelRequest ? $request->format() : $request->getPreferredFormat();
+
+        if ($format === 'json') {
+            $data = array_merge($this->data, [
+                'links' => ['rel' => 'self', 'href' => $this->targetUrl],
+            ]);
+            $content = json_encode($data);
+
+            if ($content === false) {
+                throw new InvalidArgumentException(json_last_error_msg());
+            }
+
+            $this->original = $data;
+            $this->setStatusCode(self::HTTP_OK);
+            $this->headers->remove('Location');
+            $this->headers->remove('Content-Length');
+            $this->headers->set('Content-Type', 'application/json');
+            $this->setContent($content);
         }
 
         return parent::prepare($request);
