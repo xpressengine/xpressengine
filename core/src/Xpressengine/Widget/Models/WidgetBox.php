@@ -60,6 +60,17 @@ class WidgetBox extends DynamicModel
      */
     protected $keyType = 'string';
 
+    // 같은 ID를 쓰는 다른 사이트의 위젯을 다시 불러오거나 변경하지 않는다.
+    protected function setKeysForSelectQuery($query)
+    {
+        return parent::setKeysForSelectQuery($query)->where('site_key', $this->getRawOriginal('site_key'));
+    }
+
+    protected function setKeysForSaveQuery($query)
+    {
+        return parent::setKeysForSaveQuery($query)->where('site_key', $this->getRawOriginal('site_key'));
+    }
+
     /**
      * get Support Container
      *

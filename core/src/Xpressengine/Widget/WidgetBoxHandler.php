@@ -68,6 +68,11 @@ class WidgetBoxHandler
         $this->permissionHandler = $permissionHandler;
     }
 
+    public function find($id, $columns = ['*'])
+    {
+        return $this->repository->query()->where('site_key', \XeSite::getCurrentSiteKey())->find($id, $columns);
+    }
+
     /**
      * 위젯박스를 생성한다.
      *
@@ -77,7 +82,7 @@ class WidgetBoxHandler
      */
     public function create($data, $site_key = null)
     {
-        if($site_key == null) $site_key = \XeSite::getCurrentSiteKey();
+        $site_key = $site_key == null ? \XeSite::getCurrentSiteKey() : $site_key;
         $id = array_get($data, 'id');
 
         if ($id === null) {
@@ -88,7 +93,7 @@ class WidgetBoxHandler
             throw new InvalidIDException();
         }
 
-        if ($this->repository->query()->where('site_key',$site_key)->find($id) !== null) {
+        if ($this->repository->query()->where('site_key', $site_key)->find($id) !== null) {
             throw new IDAlreadyExistsException();
         }
 
@@ -110,7 +115,7 @@ class WidgetBoxHandler
             ]
         );
 
-        $this->permissionHandler->register('widgetbox.'.$id, $grant);
+        $this->permissionHandler->register('widgetbox.'.$id, $grant, $site_key);
 
         return $widgetbox;
     }
@@ -126,7 +131,7 @@ class WidgetBoxHandler
     public function update($widgetbox, $widgetboxData = [])
     {
         if ($widgetbox instanceof WidgetBox === false) {
-            $widgetbox = $this->repository->find($widgetbox);
+            $widgetbox = $this->find($widgetbox);
         }
 
         return $this->repository->update($widgetbox, $widgetboxData);
@@ -142,9 +147,9 @@ class WidgetBoxHandler
     public function delete($widgetbox)
     {
         if (is_string($widgetbox)) {
-            $widgetbox = $this->repository->find($widgetbox);
+            $widgetbox = $this->find($widgetbox);
         }
-        $this->permissionHandler->destroy('widgetbox.'.$widgetbox->id);
+        $this->permissionHandler->destroy('widgetbox.'.$widgetbox->id, $widgetbox->site_key);
         $widgetbox->delete();
     }
 
