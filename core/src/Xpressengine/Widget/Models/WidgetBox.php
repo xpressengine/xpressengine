@@ -195,9 +195,10 @@ class WidgetBox extends DynamicModel
             $originSupportContainer = $originalOptions['presenter']::SUPPORT_CONTAINER;
             $supportContainer = $model->getPresenter()::SUPPORT_CONTAINER;
 
-            if ($supportContainer !== $originSupportContainer && $model->getAttributeValue('content')) {
-                if ($supportContainer !== null) {
-                    $model->setAttribute('content', [$model->getAttributeValue('content')]);
+            if ($supportContainer && !$originSupportContainer) {
+                $rows = $model->getAttributeValue('content');
+                if ($rows) {
+                    $model->setAttribute('content', [$rows]);
                 }
             }
 
