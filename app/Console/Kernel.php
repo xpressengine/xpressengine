@@ -56,7 +56,7 @@ class Kernel extends ConsoleKernel
         Commands\TranslationImport::class,
         Commands\CacheClearPlus::class,
         Commands\StorageOptimize::class,
-        Commands\Site::class,
+        Commands\Site\SiteHostUpdateCommand::class,
         Commands\PluginMake::class,
         Commands\PluginInstall::class,
         Commands\PluginUpdate::class,
