@@ -14,6 +14,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Category\CategoryHandler;
 use Xpressengine\Category\EventListener;
@@ -21,6 +23,7 @@ use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
 use Xpressengine\Category\Repositories\CategoryItemRepository;
 use Xpressengine\Category\Repositories\CategoryRepository;
+use Xpressengine\Interception\InterceptionHandler;
 
 /**
  * Class CategoryServiceProvider
@@ -41,13 +44,11 @@ class CategoryServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        CategoryItemRepository::setCategoryModelProvider(function () {
-            return CategoryRepository::getModel();
-        });
         CategoryRepository::setModel(Category::class);
+        CategoryItemRepository::setCategoryModelProvider([CategoryRepository::class, 'getModel']);
         CategoryItemRepository::setModel(CategoryItem::class);
 
-        $this->app['events']->subscribe(EventListener::class);
+        $this->app[Dispatcher::class]->subscribe(EventListener::class);
     }
 
     /**
@@ -58,13 +59,16 @@ class CategoryServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(CategoryHandler::class, function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(CategoryHandler::class, 'XeCategory');
+            return $this->createCategoryHandler($app);
+        });
 
-            return new $proxyClass(
-                new CategoryRepository,
-                new CategoryItemRepository($app['events'])
-            );
-        }, true);
         $this->app->alias(CategoryHandler::class, 'xe.category');
+    }
+
+    private function createCategoryHandler(Application $app): CategoryHandler
+    {
+        $proxyClass = $app[InterceptionHandler::class]->proxy(CategoryHandler::class, 'XeCategory');
+
+        return new $proxyClass($app[CategoryRepository::class], $app[CategoryItemRepository::class]);
     }
 }

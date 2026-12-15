@@ -144,7 +144,7 @@ class CategoryHandler
                     return;
                 }
 
-                $parentItem = $parentName ? $items->get($parentName) : null;
+                $parentItem = $parentName !== null ? $items->get($parentName) : null;
                 $itemWord = $word;
 
                 if ($isUseTranslator === true) {
@@ -155,7 +155,7 @@ class CategoryHandler
                 }
 
                 $items[$currentName] = $this->createItem($category, [
-                    'parent_id' => optional($parentItem)->id ?? null,
+                    'parent_id' => $parentItem?->id,
                     'word' => $itemWord,
                     'description' => '',
                 ]);

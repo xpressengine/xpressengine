@@ -14,7 +14,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Tag\SimpleDecomposer;
 use Xpressengine\Tag\Tag;
 use Xpressengine\Tag\TagHandler;
@@ -50,10 +52,16 @@ class TagServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(TagHandler::class, function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(TagHandler::class, 'XeTag');
-
-            return new $proxyClass(new TagRepository, new SimpleDecomposer);
+            return $this->createTagHandler($app);
         });
+
         $this->app->alias(TagHandler::class, 'xe.tag');
+    }
+
+    private function createTagHandler(Application $app): TagHandler
+    {
+        $proxyClass = $app[InterceptionHandler::class]->proxy(TagHandler::class, 'XeTag');
+
+        return new $proxyClass($app[TagRepository::class], $app[SimpleDecomposer::class]);
     }
 }

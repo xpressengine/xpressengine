@@ -14,7 +14,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\ToggleMenu\ToggleMenuHandler;
 
 /**
@@ -36,9 +39,17 @@ class ToggleMenuServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->bind('xe.toggleMenu', function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(ToggleMenuHandler::class, 'ToggleMenu');
-            return new $proxyClass($app['xe.pluginRegister'], $app['xe.config'], $app);
-        }, true);
+        $this->app->singleton(ToggleMenuHandler::class, function ($app) {
+            return $this->createToggleMenuHandler($app);
+        });
+
+        $this->app->alias(ToggleMenuHandler::class, 'xe.toggleMenu');
+    }
+
+    private function createToggleMenuHandler(Application $app): ToggleMenuHandler
+    {
+        $proxyClass = $app[InterceptionHandler::class]->proxy(ToggleMenuHandler::class, 'ToggleMenu');
+
+        return new $proxyClass($app['xe.pluginRegister'], $app[ConfigManager::class], $app);
     }
 }
