@@ -18,7 +18,6 @@ use Carbon\Carbon;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\ServiceProvider;
 use Monolog\Handler\RotatingFileHandler;
-use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\Database\ProxyManager;
@@ -44,17 +43,13 @@ class DatabaseServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        if ($this->app['config']->get('app.debug') === true) {
+        if ($this->app['config']->get('database.query_log') === true) {
+            $logger = new Logger('log', [new RotatingFileHandler(storage_path('logs/query.log'), 7, Logger::INFO)]);
 
-            \DB::listen(function (QueryExecuted $executed) {
-                $query = $executed->sql;
-                $bindings = $executed->bindings;
-                $logFile = storage_path('logs/query.log');
-                $monoLog = new Logger('log');
-                $monoLog->pushHandler(new RotatingFileHandler($logFile, 7, Logger::INFO));
-                $prep = $query;
+            $this->app['events']->listen(QueryExecuted::class, static function (QueryExecuted $executed) use ($logger) {
+                $prep = $executed->sql;
 
-                foreach ($bindings as $binding) {
+                foreach ($executed->bindings as $binding) {
                     if ($binding instanceof \DateTimeInterface) {
                         $binding = new Carbon(
                             $binding->format('Y-m-d H:i:s.u'), $binding->getTimezone()
@@ -64,10 +59,11 @@ class DatabaseServiceProvider extends ServiceProvider
                     $prep = preg_replace('#\?#', is_numeric($binding) ? $binding : "'" . $binding . "'", $prep, 1);
                 }
 
-                $monoLog->info($prep);
+                $logger->info($prep);
             });
         }
-        DynamicModel::setKeyGen(app('xe.keygen'));
+
+        DynamicModel::setKeyGen($this->app['xe.keygen']);
         DynamicModel::setConnectionResolver($this->app['xe.db']);
         DynamicModel::setEventDispatcher($this->app['events']);
 
