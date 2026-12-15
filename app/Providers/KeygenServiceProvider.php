@@ -15,6 +15,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Keygen\Keygen;
 
 /**
@@ -36,9 +37,12 @@ class KeygenServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton('xe.keygen', function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(Keygen::class, 'XeKeygen');
+        $this->app->singleton(Keygen::class, function ($app) {
+            $proxyClass = $app[InterceptionHandler::class]->proxy(Keygen::class, 'XeKeygen');
+
             return new $proxyClass($app['config']['xe.uid']);
         });
+
+        $this->app->alias(Keygen::class, 'xe.keygen');
     }
 }
