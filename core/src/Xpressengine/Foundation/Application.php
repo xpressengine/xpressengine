@@ -29,13 +29,6 @@ use Illuminate\Foundation\Application as BaseApplication;
 class Application extends BaseApplication
 {
     /**
-     * The custom public path defined by the developer.
-     *
-     * @var string|null
-     */
-    protected $publicPath = null;
-
-    /**
      * The installed version of XE.
      *
      * @var string|null
@@ -47,24 +40,9 @@ class Application extends BaseApplication
      *
      * @return string
      */
-    public function publicPath()
+    public function publicPath($path = '')
     {
-        return $this->publicPath ?: $this->basePath;
-    }
-
-    /**
-     * Set the public directory.
-     *
-     * @param string $path path for the public
-     * @return $this
-     */
-    public function usePublicPath($path)
-    {
-        $this->publicPath = $path;
-
-        $this->instance('path.public', $path);
-
-        return $this;
+        return $this->joinPaths($this->publicPath ?: $this->basePath, $path);
     }
 
     /**
@@ -72,9 +50,9 @@ class Application extends BaseApplication
      *
      * @return string
      */
-    public function pluginsPath()
+    public function pluginsPath(string $path = ''): string
     {
-        return $this->basePath.DIRECTORY_SEPARATOR.'plugins';
+        return $this->joinPaths($this->basePath('plugins'), $path);
     }
 
     /**
@@ -82,9 +60,9 @@ class Application extends BaseApplication
      *
      * @return string
      */
-    public function privatesPath()
+    public function privatesPath(string $path = ''): string
     {
-        return $this->basePath.DIRECTORY_SEPARATOR.'privates';
+        return $this->joinPaths($this->basePath('privates'), $path);
     }
 
     /**
@@ -92,9 +70,9 @@ class Application extends BaseApplication
      *
      * @return string
      */
-    public function proxiesPath()
+    public function proxiesPath(string $path = ''): string
     {
-        return $this->storagePath().DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'interception';
+        return $this->joinPaths($this->storagePath('app'.DIRECTORY_SEPARATOR.'interception'), $path);
     }
 
     /**
