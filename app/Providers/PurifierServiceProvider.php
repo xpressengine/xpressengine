@@ -16,6 +16,7 @@ namespace App\Providers;
 
 use HTMLPurifier;
 use HTMLPurifier_Config;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -37,22 +38,26 @@ class PurifierServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->bind('purifier', function ($app) {
-
-            $config = HTMLPurifier_Config::createDefault();
-            $config->autoFinalize = $app['config']['purifier.finalize'];
-
-            $config->loadArray(array_merge(
-                [
-                    'Core.Encoding' => $app['config']['purifier.encoding'],
-                    'Cache.SerializerPath' => $app['config']['purifier.cachePath'],
-                ],
-                $app['config']['purifier.settings.default']
-            ));
-
-            return new HTMLPurifier($config);
+        // 호출자가 변경한 허용 규칙이 다른 필터에 섞이지 않도록 매번 새로 생성한다.
+        $this->app->bind(HTMLPurifier::class, function ($app) {
+            return new HTMLPurifier($this->createConfig($app[Repository::class]));
         });
 
-        $this->app->bind('HTMLPurifier', 'purifier');
+        $this->app->alias(HTMLPurifier::class, 'purifier');
+    }
+
+    private function createConfig(Repository $settings): HTMLPurifier_Config
+    {
+        $config = HTMLPurifier_Config::createDefault();
+        $config->autoFinalize = $settings->get('purifier.finalize');
+        $config->loadArray(array_merge(
+            [
+                'Core.Encoding' => $settings->get('purifier.encoding'),
+                'Cache.SerializerPath' => $settings->get('purifier.cachePath'),
+            ],
+            $settings->get('purifier.settings.default')
+        ));
+
+        return $config;
     }
 }

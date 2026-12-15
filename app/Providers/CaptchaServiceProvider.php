@@ -14,9 +14,11 @@
 
 namespace App\Providers;
 
+use App\UIObjects\Captcha\CaptchaUIObject;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Captcha\CaptchaManager;
-use App\UIObjects\Captcha\CaptchaUIObject;
+use Xpressengine\Interception\InterceptionHandler;
 
 /**
  * Class CaptchaServiceProvider
@@ -48,10 +50,17 @@ class CaptchaServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(CaptchaManager::class, function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(CaptchaManager::class, 'Captcha');
-            $captchaManager = new $proxyClass($app);
-            return $captchaManager;
+            return $this->createCaptchaManager($app);
         });
+
         $this->app->alias(CaptchaManager::class, 'xe.captcha');
+    }
+
+    private function createCaptchaManager(Application $app): CaptchaManager
+    {
+        $proxyClass = $app[InterceptionHandler::class]->proxy(CaptchaManager::class, 'Captcha');
+
+        // 드라이버가 생성될 때 현재 요청을 가져오도록 컨테이너를 전달한다.
+        return new $proxyClass($app);
     }
 }

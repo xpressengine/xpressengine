@@ -14,14 +14,22 @@
 
 namespace App\Providers;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Routing\UrlGenerator;
+use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Media\MediaManager;
+use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Seo\Importers\AbstractImporter;
+use Xpressengine\Seo\Importers\BasicImporter;
+use Xpressengine\Seo\Importers\OpenGraphImporter;
 use Xpressengine\Seo\Importers\TwitterCardImporter;
 use Xpressengine\Seo\SeoHandler;
 use Xpressengine\Seo\Setting;
-use Xpressengine\Seo\Importers\BasicImporter;
-use Xpressengine\Seo\Importers\OpenGraphImporter;
+use Xpressengine\Storage\Storage;
+use Xpressengine\Translation\Translator;
 
 /**
  * Class SeoServiceProvider
@@ -53,21 +61,33 @@ class SeoServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(SeoHandler::class, function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(SeoHandler::class, 'SeoHandler');
-
-            $setting = new Setting($app['xe.config'], $app['xe.storage'], $app['xe.media'], $app['xe.keygen']);
-            return new $proxyClass(
-                [
-                    new BasicImporter($app['xe.frontend'], $app['request']),
-                    new OpenGraphImporter($app['xe.frontend'], $app['request']),
-                    new TwitterCardImporter($app['xe.frontend'], $app['request'], $setting->get('twitterUsername')),
-                ],
-                $setting,
-                $app['xe.translator'],
-                $app['xe.frontend'],
-                $app['xe.presenter']
-            );
+            return $this->createSeoHandler($app);
         });
+
         $this->app->alias(SeoHandler::class, 'xe.seo');
+    }
+
+    private function createSeoHandler(Application $app): SeoHandler
+    {
+        $proxyClass = $app[InterceptionHandler::class]->proxy(SeoHandler::class, 'SeoHandler');
+        $setting = new Setting($app[ConfigManager::class], $app[Storage::class], $app[MediaManager::class], $app['xe.keygen']);
+        $frontend = $app[FrontendHandler::class];
+
+        return new $proxyClass(
+            $this->createImporters($frontend, $app[Request::class], $setting),
+            $setting,
+            $app[Translator::class],
+            $frontend,
+            $app['xe.presenter']
+        );
+    }
+
+    private function createImporters(FrontendHandler $frontend, Request $request, Setting $setting): array
+    {
+        return [
+            new BasicImporter($frontend, $request),
+            new OpenGraphImporter($frontend, $request),
+            new TwitterCardImporter($frontend, $request, $setting->get('twitterUsername')),
+        ];
     }
 }
