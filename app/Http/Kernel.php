@@ -12,9 +12,13 @@
 
 namespace App\Http;
 
+use App\Bootstrappers\LoadConfiguration;
+use App\Http\Middleware\TrustProxies;
 use App\ModeCheckTrait;
 use App\ResetProvidersTrait;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use LogicException;
+use Xpressengine\Foundation\Application;
 use Xpressengine\Http\Request;
 
 /**
@@ -37,7 +41,7 @@ class Kernel extends HttpKernel
      */
     protected $bootstrappers = [
         \Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables::class,
-        \App\Bootstrappers\LoadConfiguration::class,
+        LoadConfiguration::class,
         \Illuminate\Foundation\Bootstrap\HandleExceptions::class,
         \Illuminate\Foundation\Bootstrap\RegisterFacades::class,
         \Illuminate\Foundation\Bootstrap\RegisterProviders::class,
@@ -52,11 +56,10 @@ class Kernel extends HttpKernel
      * @var array
      */
     protected $middleware = [
-        \Illuminate\Foundation\Http\Middleware\CheckForMaintenanceMode::class,
+        \Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
-        \App\Http\Middleware\TrustProxies::class,
     ];
 
     /**
@@ -132,12 +135,28 @@ class Kernel extends HttpKernel
     }
 
     /**
-     * Bootstrap the application for artisan commands.
+     * Bootstrap the application for HTTP requests.
      *
      * @return void
      */
     public function bootstrap()
     {
+        if (!$this->app instanceof Application) {
+            throw new LogicException('The HTTP kernel requires an Xpressengine application.');
+        }
+
+        // Frontend providers generate URLs before the global middleware pipeline runs.
+        $configureProxies = static function (Application $app) {
+            $app->make(TrustProxies::class)->configure($app['request']);
+        };
+
+        if ($this->app->hasBeenBootstrapped()) {
+            $configureProxies($this->app);
+
+            return;
+        }
+
+        $this->app->afterBootstrapping(LoadConfiguration::class, $configureProxies);
         $this->checkSafeMode();
 
         if ($this->isInstalled() === false) {
@@ -158,7 +177,7 @@ class Kernel extends HttpKernel
      */
     protected function isInstalled()
     {
-        return file_exists(app()->getInstalledPath());
+        return file_exists($this->app->getInstalledPath());
     }
 
     /**
@@ -180,7 +199,8 @@ class Kernel extends HttpKernel
      */
     protected function isMaintenanceMode()
     {
-        return $this->app->isDownForMaintenance();
+        // Laravel's maintenance driver is not bound until providers are registered.
+        return file_exists($this->app->storagePath('framework/down'));
     }
 
     /**
