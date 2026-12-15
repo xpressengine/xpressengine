@@ -16,6 +16,7 @@ namespace App\Console\Commands\Site;
 
 use Illuminate\Console\Command;
 use InvalidArgumentException;
+use Symfony\Component\Console\Input\InputOption;
 use Xpressengine\Site\SiteHandler;
 
 /**
@@ -34,14 +35,7 @@ use Xpressengine\Site\SiteHandler;
  */
 final class SiteHostUpdateCommand extends Command
 {
-    /**
-     * 사이트 host 갱신에 필요한 옵션을 한곳에서 선언한다.
-     *
-     * @var string
-     */
-    protected $signature = 'site:host-update
-                        {--siteKey=default : Site key}
-                        {--host= : Host information to be changed}';
+    protected $name = 'site:host-update';
 
     /**
      * Artisan 명령어 목록에 표시할 설명이다.
@@ -70,11 +64,12 @@ final class SiteHostUpdateCommand extends Command
     /**
      * 선택한 사이트의 host 정보를 검증 후 갱신한다.
      *
-     * @return void
+     * @return int
      */
     public function handle()
     {
         $siteKey = $this->getSiteKeyOption();
+
         $host = $this->getHostOption();
 
         try {
@@ -84,7 +79,7 @@ final class SiteHostUpdateCommand extends Command
                 "{$host} is incorrect host format. ex) example.com "
             );
 
-            return;
+            return 1;
         }
 
         $site = $this->siteHandler->find($siteKey);
@@ -94,7 +89,7 @@ final class SiteHostUpdateCommand extends Command
                 "Cannot find site information. (find key :{$siteKey})"
             );
 
-            return;
+            return 1;
         }
 
         $this->siteHandler->update($site, [
@@ -102,6 +97,27 @@ final class SiteHostUpdateCommand extends Command
         ]);
 
         $this->comment($this->description);
+
+        return 0;
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            [
+                'siteKey',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Site key',
+                'default',
+            ],
+            [
+                'host',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Host information to be changed',
+            ],
+        ];
     }
 
     /**
