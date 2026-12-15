@@ -243,8 +243,7 @@ abstract class AbstractType implements ComponentInterface
      */
     private function getPureTableName()
     {
-        $tableName = $this->getId();
-        $tableName = str_replace(RegisterHandler::FIELD_TYPE . '/', '', $tableName);
+        $tableName = str_replace(RegisterHandler::FIELD_TYPE.'/', '', $this->getId() ?? '');
         $tableName = snake_case($tableName);
         $tableName = str_replace('@_', '@', $tableName);
         $tableName = str_replace('@', '_', $tableName);

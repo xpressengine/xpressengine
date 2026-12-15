@@ -484,7 +484,8 @@ class ConfigManager
      */
     protected function validating(ConfigEntity $config)
     {
-        $len = strlen($config->name);
+        $len = strlen((string) $config->name);
+
         if ($len < $this->minNameLength || $len > $this->maxNameLength) {
             throw new ValidationException([
                 'message' => sprintf(
