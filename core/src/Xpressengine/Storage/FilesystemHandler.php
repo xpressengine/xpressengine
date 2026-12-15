@@ -14,6 +14,8 @@
 namespace Xpressengine\Storage;
 
 use Illuminate\Filesystem\FilesystemManager;
+use League\Flysystem\UnableToReadFile;
+use Xpressengine\Storage\Exceptions\FileDoesNotExistException;
 
 /**
  * Class FilesystemHandler
@@ -60,10 +62,21 @@ class FilesystemHandler
      *
      * @param File $file file instance
      * @return string
+     * @throws FileDoesNotExistException
      */
     public function read(File $file)
     {
-        return $this->getDisk($file->disk)->get($file->getPathname());
+        try {
+            $content = $this->getDisk($file->disk)->get($file->getPathname());
+        } catch (UnableToReadFile $e) {
+            throw new FileDoesNotExistException([], 0, $e);
+        }
+
+        if ($content === null || $content === false) {
+            throw new FileDoesNotExistException();
+        }
+
+        return $content;
     }
 
     /**
