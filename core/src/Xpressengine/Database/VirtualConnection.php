@@ -14,10 +14,16 @@
 
 namespace Xpressengine\Database;
 
+use Closure;
 use Illuminate\Contracts\Cache\Repository as CacheContract;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DetectsLostConnections;
-use Closure;
+use Illuminate\Database\Events\TransactionCommitted;
+use Illuminate\Database\MySqlConnection;
+use PDOException;
+use ReflectionFunction;
+use Throwable;
+use Xpressengine\Plugins\Comment\Plugin as CommentPlugin;
 
 /**
  * VirtualConnection
@@ -275,7 +281,20 @@ class VirtualConnection implements VirtualConnectionInterface
      */
     public function transaction(Closure $callback, $attempts = 1)
     {
-        return $this->connection->transaction($callback, $attempts);
+        $connection = $this->connection;
+
+        // Temporary (#30): remove in #38 once the bundled comment plugin runs its DDL
+        // outside install/uninstall transactions. DDL cannot be rolled back.
+        if (
+            PHP_VERSION_ID < 80000
+            || ! $connection instanceof MySqlConnection
+            || $connection->transactionLevel() !== 0
+            || ! ((new ReflectionFunction($callback))->getClosureThis() instanceof CommentPlugin)
+        ) {
+            return $connection->transaction($callback, $attempts);
+        }
+
+        return $this->commentTransaction($connection, $callback, $attempts);
     }
 
     /**
@@ -429,5 +448,68 @@ class VirtualConnection implements VirtualConnectionInterface
     public function __call($method, $parameters)
     {
         return call_user_func_array([$this->connection, $method], $parameters);
+    }
+
+    private function commentTransaction(MySqlConnection $connection, Closure $callback, $attempts)
+    {
+        $result = null;
+        $implicitCommit = false;
+        $failure = null;
+
+        try {
+            return $connection->transaction(function ($db) use (
+                $callback,
+                &$result,
+                &$implicitCommit,
+                &$failure
+            ) {
+                $implicitCommit = false;
+                $failure = null;
+                $pdo = $db->getPdo();
+                $schema = $db->getSchemaBuilder();
+                $existed = $schema->hasTable('comment_target');
+
+                try {
+                    $result = $callback($db);
+
+                    $implicitCommit = $db->transactionLevel() === 1
+                        && $db->getRawPdo() === $pdo
+                        && ! $pdo->inTransaction()
+                        && $schema->hasTable('comment_target') !== $existed;
+                } catch (Throwable $e) {
+                    // A rollback after DDL would mask the original exception.
+                    if (
+                        $pdo->inTransaction()
+                        || $db->transactionLevel() !== 1
+                        || $db->getRawPdo() !== $pdo
+                    ) {
+                        throw $e;
+                    }
+
+                    $failure = $e;
+
+                    return null;
+                }
+
+                return $result;
+            }, $attempts);
+        } catch (PDOException $e) {
+            if (! $implicitCommit || $e->getMessage() !== 'There is no active transaction') {
+                if ($connection->transactionLevel() === 0) {
+                    app('db.transactions')->rollback($connection->getName(), 0);
+                }
+
+                throw $failure ?? $e;
+            }
+
+            // Laravel already decremented the level, but skipped afterCommit callbacks.
+            app('db.transactions')->commit($connection->getName());
+
+            if ($events = $connection->getEventDispatcher()) {
+                $events->dispatch(new TransactionCommitted($connection));
+            }
+
+            return $result;
+        }
     }
 }
