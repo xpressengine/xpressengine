@@ -77,8 +77,7 @@ class InstallController extends Controller
                 break;
 
             case "phpVersion" :
-                $phpVersion = 70000;
-                $result = PHP_VERSION_ID < $phpVersion ? false : true;
+                $result = PHP_VERSION_ID >= 80_002;
                 break;
 
             case 'pdo' :
@@ -151,8 +150,6 @@ class InstallController extends Controller
             return $this->back($validator->getMessageBag()->first());
         }
 
-        $configPath = storage_path('app') . '/installConfig';
-
         $string = Yaml::dump([
             'site' => [
                 'locale' => $request->get('locale') ?: 'ko',
@@ -177,14 +174,24 @@ class InstallController extends Controller
             ],
         ]);
 
-        File::put($configPath, $string);
+        $configPath = tempnam(storage_path('app'), 'installConfig');
 
-        Artisan::call('xe:install', [
-            '--config' => $configPath,
-            '--no-interaction' => true,
-        ]);
+        if ($configPath === false) {
+            throw new \RuntimeException('Unable to create the installation configuration.');
+        }
 
-        File::delete($configPath);
+        try {
+            if (File::put($configPath, $string) === false) {
+                throw new \RuntimeException('Unable to write the installation configuration.');
+            }
+
+            Artisan::call('xe:install', [
+                '--config' => $configPath,
+                '--no-interaction' => true,
+            ]);
+        } finally {
+            File::delete($configPath);
+        }
 
         if (!empty($request->get('locale'))) {
             $cookie->queue($cookie->forever('locale', $request->get('locale')));

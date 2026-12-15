@@ -17,9 +17,13 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Validation\ValidationException;
 use PDO;
+use Symfony\Component\Console\Exception\MissingInputException;
+use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Process\Process;
+use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 use Xpressengine\Support\Migration;
 use Xpressengine\User\UserHandler;
@@ -144,18 +148,11 @@ class XeInstall extends Command
         // cache disable 로 인해 성능이슈가 발생한다면 생성되었던 파일을 지우는 방식으로 변경
         ini_set('opcache.enable', 0);
 
-        $noInteraction = $this->option('no-interaction');
-        $configFile = $this->option('config');
+        $defaults = $this->defaultInfos;
+        $this->noInteraction = !$this->input->isInteractive()
+            || ($this->input->hasOption('no-interaction') && $this->option('no-interaction'));
 
-        if ($configFile !== null && realpath($configFile) !== false) {
-            $config = Yaml::parse(file_get_contents(realpath($configFile)));
-            if ($config !== null) {
-                $this->defaultInfos = array_merge($this->defaultInfos, $config);
-            }
-
-            // configFile 있을 경우에만 noInteraction 가능
-            $this->noInteraction = $noInteraction;
-        }
+        $this->defaultInfos = $this->loadInstallConfig($this->option('config'));
 
         try {
             $this->process();
@@ -170,7 +167,123 @@ class XeInstall extends Command
             ];
             $this->output->note(implode(PHP_EOL, $note));
             throw $e;
+        } finally {
+            $this->defaultInfos = $defaults;
+            $this->migrations = [];
+            $this->appKey = null;
         }
+    }
+
+    /**
+     * Use YAML as prompt defaults, or validate all settings before unattended installation.
+     */
+    private function loadInstallConfig($path): array
+    {
+        $info = $this->defaultInfos;
+
+        if ($path === null && !$this->noInteraction && !$this->input->hasParameterOption('--config')) {
+            return $info;
+        }
+
+        if (!is_string($path) || !is_file($path) || !is_readable($path)) {
+            throw new \InvalidArgumentException('Provide a readable installation file with --config.');
+        }
+
+        try {
+            $config = Yaml::parseFile($path);
+        } catch (ParseException $e) {
+            // A YAML error may contain the source line, including a password.
+            throw new \InvalidArgumentException('Invalid installation YAML at line ' . $e->getParsedLine() . '.');
+        }
+
+        if (!is_array($config) || !$config) {
+            throw new \InvalidArgumentException('Expected installation settings in --config.');
+        }
+
+        foreach ($config as $section => $settings) {
+            if (!isset($info[$section]) || !is_array($settings)) {
+                throw new \InvalidArgumentException('Expected database, site or admin settings in --config.');
+            }
+
+            foreach ($settings as $key => $value) {
+                if (!array_key_exists($key, $info[$section])
+                    || ($value !== null && !is_string($value) && !is_int($value))) {
+                    throw new \InvalidArgumentException("Invalid setting in --config: {$section}.{$key}");
+                }
+
+                $info[$section][$key] = $value;
+            }
+        }
+
+        if ($this->noInteraction) {
+            foreach ($info as $section => $settings) {
+                foreach ($settings as $key => $value) {
+                    $info[$section][$key] = $this->validateSetting("{$section}.{$key}", $value);
+                }
+            }
+        }
+
+        return $info;
+    }
+
+    /**
+     * Validate a setting from either the YAML file or an interactive answer.
+     */
+    private function validateSetting($key, $value)
+    {
+        if ($key === 'database.password') {
+            return (string) $value;
+        }
+
+        if (trim((string) $value) === '') {
+            throw new \InvalidArgumentException("A value is required for {$key}.");
+        }
+
+        if ($key === 'site.url') {
+            $value = rtrim($value, '/');
+
+            if (!str_contains($value, '://')) {
+                $value = 'http://' . $value;
+            }
+        }
+
+        $valid = match ($key) {
+            'database.driver' => in_array($value, ['mysql', 'cubrid'], true),
+            'database.port' => filter_var($value, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1, 'max_range' => 65535],
+            ]) !== false,
+            'database.charset' => in_array($value, ['utf8', 'utf8mb4'], true),
+            'site.url' => preg_match('#^https?://#i', $value) && filter_var($value, FILTER_VALIDATE_URL),
+            'site.timezone' => in_array($value, timezone_identifiers_list(), true),
+            'site.locale' => in_array($value, ['ko', 'en'], true),
+            'admin.email' => app('validator')->make(['email' => $value], ['email' => 'required|email'])->passes(),
+            default => true,
+        };
+
+        if (!$valid) {
+            throw new \InvalidArgumentException("Invalid value for {$key}.");
+        }
+
+        return $key === 'database.port' ? $value : (string) $value;
+    }
+
+    private function askSetting($key, $question)
+    {
+        $default = data_get($this->defaultInfos, $key);
+        $answer = $this->askValidation($question, $default, fn ($value) => $this->validateSetting($key, $value));
+        data_set($this->defaultInfos, $key, $answer);
+    }
+
+    private function prompt(Question $question)
+    {
+        $answer = $this->output->askQuestion($question);
+
+        // Symfony can return a default on EOF and silently disable further questions.
+        if (!$this->input->isInteractive()) {
+            throw new MissingInputException('Installation cancelled.');
+        }
+
+        return $answer;
     }
 
     /**
@@ -183,11 +296,14 @@ class XeInstall extends Command
      */
     public function secretDefault($question, $fallback = true, $default = null)
     {
-        $question = new Question($question, $default);
+        if ($default !== null) {
+            $question .= ' [imported from config file]';
+        }
 
+        $question = new Question($question);
         $question->setHidden(true)->setHiddenFallback($fallback);
 
-        return $this->output->askQuestion($question);
+        return $this->prompt($question) ?? $default;
     }
 
     /**
@@ -204,7 +320,7 @@ class XeInstall extends Command
 
         $question->setValidator($validator)->setMaxAttempts(null);
 
-        return $this->output->askQuestion($question);
+        return $this->prompt($question);
     }
 
     /**
@@ -258,14 +374,7 @@ class XeInstall extends Command
      */
     protected function stepRequirement()
     {
-        if (!defined('PHP_VERSION_ID')) {
-            $version = explode('.', PHP_VERSION);
-            define('PHP_VERSION_ID', ($version[0] * 10000 + $version[1] * 100 + $version[2]));
-        }
-
-        $versionCheck = constant('PHP_VERSION_ID') < 70000 ? false : true;
-
-        if (!$versionCheck) {
+        if (PHP_VERSION_ID < 80002) {
             throw new \Exception('PHP version is not available');
         }
 
@@ -296,21 +405,26 @@ class XeInstall extends Command
      */
     protected function stepDB()
     {
-        try {
-            // get db info
+        while (true) {
             $this->getDBInfo();
-            // validate db info
-            $this->validateDBInfo($this->defaultInfos['database']);
-            // set db info
-            $this->setDBInfo($this->defaultInfos['database']);
-        } catch (\Exception $e) {
-            if ($this->noInteraction) {
-                throw $e;
-            }
 
-            $this->defaultInfos['database']['password'] = null;
-            $this->stepDB();
+            try {
+                $this->validateDBInfo($this->defaultInfos['database']);
+                break;
+            } catch (\PDOException $e) {
+                if ($this->noInteraction) {
+                    throw $e;
+                }
+
+                $this->defaultInfos['database']['password'] = null;
+            }
         }
+
+        if (!$this->noInteraction) {
+            $this->askSetting('database.prefix', 'Table Prefix');
+        }
+
+        $this->setDBInfo($this->defaultInfos['database']);
     }
 
     /**
@@ -335,17 +449,19 @@ class XeInstall extends Command
      */
     protected function stepAdmin()
     {
-        try {
-            // create admin and login
+        while (true) {
             $this->getAdminInfo();
-            $this->createAdminAndLogin($this->defaultInfos['admin']);
-        } catch (\Exception $e) {
-            if ($this->noInteraction) {
-                throw $e;
-            }
 
-            $this->defaultInfos['admin']['password'] = null;
-            $this->stepAdmin();
+            try {
+                $this->createAdminAndLogin($this->defaultInfos['admin']);
+                return;
+            } catch (ValidationException $e) {
+                if ($this->noInteraction) {
+                    throw $e;
+                }
+
+                $this->defaultInfos['admin']['password'] = null;
+            }
         }
     }
 
@@ -358,13 +474,21 @@ class XeInstall extends Command
     {
         try {
             $this->setStorageDirPermission();
-        } catch (\Exception $e) {
+        } catch (\RuntimeException $e) {
+            if ($e instanceof MissingInputException) {
+                throw $e;
+            }
+
             $this->error('Fail to change storage directory permission. Check directory after install.' . PHP_EOL . ' message: '. $e->getMessage());
         }
 
         try {
             $this->setBootCacheDirPermission();
-        } catch (\Exception $e) {
+        } catch (\RuntimeException $e) {
+            if ($e instanceof MissingInputException) {
+                throw $e;
+            }
+
             $this->error('Fail to change bootstrap cache directory permission. Check directory after install.' . PHP_EOL . ' message: '. $e->getMessage());
         }
     }
@@ -413,38 +537,19 @@ class XeInstall extends Command
 
         $this->line('Input Database Information.');
 
-        $dbInfo = $this->defaultInfos['database'];
+        $this->askSetting('database.driver', 'Driver');
+        $this->askSetting('database.host', 'Host');
+        $this->askSetting('database.port', 'Port');
+        $this->askSetting('database.dbname', 'Database name');
 
-        // driver
-        $dbInfo['driver'] = $this->ask("Driver", $dbInfo['driver']);
+        $charset = $this->defaultInfos['database']['charset'];
+        $this->defaultInfos['database']['charset'] = $this->prompt(
+            new ChoiceQuestion('Character set', ['utf8', 'utf8mb4'], $charset)
+        );
 
-        // host
-        $dbInfo['host'] = $this->ask("Host", $dbInfo['host']);
-
-        // port
-        $dbInfo['port'] = $this->ask("Port", $dbInfo['port']);
-
-        // dbname
-        $dbInfo['dbname'] = $this->ask("Database name", $dbInfo['dbname']);
-
-        // charset
-        $dbInfo['charset'] = $this->choice("Character set", ['utf8', 'utf8mb4'], $dbInfo['charset']);
-
-        // username
-        $dbInfo['username'] = $this->ask("UserID", $dbInfo['username']);
-
-        // password
-        $default = false;
-        if (isset($dbInfo['password']) && $dbInfo['password'] !== null) {
-            $default = 'imported from config file';
-        }
-        $password = $this->secretDefault("Password", false, $default);
-        if (!$password || $password == $default) {
-            $password = $dbInfo['password'];
-        }
-        $dbInfo['password'] = $password;
-
-        $this->defaultInfos['database'] = $dbInfo;
+        $this->askSetting('database.username', 'UserID');
+        $password = $this->defaultInfos['database']['password'];
+        $this->defaultInfos['database']['password'] = (string) $this->secretDefault('Password', false, $password);
     }
 
     /**
@@ -492,7 +597,7 @@ class XeInstall extends Command
      */
     private function setDBInfo($dbInfo)
     {
-        $prefix = $this->ask("Table Prefix", $dbInfo['prefix']);
+        $prefix = $dbInfo['prefix'];
 
         $info = [
             'default' => $dbInfo['driver'],
@@ -540,7 +645,11 @@ class XeInstall extends Command
         $data = $this->encodeArr2Str($data);
 
         $file = $dir . "/{$key}.php";
-        file_put_contents($file, '<?php' . str_repeat(PHP_EOL, 2) . 'return [' . PHP_EOL . $data . '];' . PHP_EOL);
+        $contents = '<?php' . str_repeat(PHP_EOL, 2) . 'return [' . PHP_EOL . $data . '];' . PHP_EOL;
+
+        if (file_put_contents($file, $contents) !== strlen($contents)) {
+            throw new \RuntimeException("Unable to write configuration file: {$file}");
+        }
     }
 
     /**
@@ -575,12 +684,7 @@ class XeInstall extends Command
             if (is_array($val)) {
                 $output .= $this->getIndent($depth) . "'{$key}' => " . '[' . PHP_EOL . $this->encodeArr2Str($val, $depth + 1) . $this->getIndent($depth) . '],' . PHP_EOL;
             } else {
-                if (is_bool($val)) {
-                    $val = $val ? 'true' : 'false';
-                } elseif (!is_int($val)) {
-                    $val = "'{$val}'";
-                }
-                $output .= $this->getIndent($depth) . "'{$key}' => " . $val .',' . PHP_EOL;
+                $output .= $this->getIndent($depth) . "'{$key}' => " . var_export($val, true) . ',' . PHP_EOL;
             }
         }
 
@@ -617,38 +721,9 @@ class XeInstall extends Command
 
         $this->line('Input information for site.');
 
-        $siteInfo = $this->defaultInfos['site'];
-
-        // site url
-        $siteInfo['url'] = $this->askValidation('site url', $siteInfo['url'], function ($url) {
-            $url = trim($url, "/");
-            if (!preg_match('/^(http(s)?\:\/\/)/', $url)) {
-                $url = 'http://' . $url;
-            }
-            if (filter_var($url, FILTER_VALIDATE_URL) === false) {
-                throw new \Exception('Invalid URL Format.');
-            }
-            return $url;
-        });
-
-        // timezone
-        $siteInfo['timezone'] = $this->askValidation('Timezone', $siteInfo['timezone'], function ($timezone) {
-            if (in_array($timezone, timezone_identifiers_list()) === false) {
-                throw new \Exception('Inputted timezone do not exist.');
-            }
-
-            return $timezone;
-        });
-
-        // locale
-        $siteInfo['locale'] = $this->askValidation('Locale (ko or en)', $siteInfo['locale'], function ($locale) {
-            if ($locale !== 'ko') {
-                $locale = 'en';
-            }
-            return $locale;
-        });
-
-        $this->defaultInfos['site'] = $siteInfo;
+        $this->askSetting('site.url', 'site url');
+        $this->askSetting('site.timezone', 'Timezone');
+        $this->askSetting('site.locale', 'Locale (ko or en)');
     }
 
     /**
@@ -804,7 +879,7 @@ class XeInstall extends Command
         $files = $filesystem->files(base_path('migrations'));
 
         usort($files, function ($pre, $post) {
-            return $pre->getFileName() > $post->getFileName();
+            return $pre->getFileName() <=> $post->getFileName();
         });
 
         $config = app('config');
@@ -852,38 +927,10 @@ class XeInstall extends Command
 
         $this->line("Input information for site admin.");
 
-        $adminInfo = $this->defaultInfos['admin'];
-
-        // email
-        $adminInfo['email'] = $this->askValidation('Email', $adminInfo['email'], function ($email) {
-            $validate = \Validator::make(
-                ['email' => $email],
-                [
-                    'email' => 'email'
-                ]
-            );
-            if ($validate->fails()) {
-                throw new \Exception('Invalid Email address.');
-            }
-            return $email;
-        });
-
-        $adminInfo['login_id'] = $this->askValidation('ID', $adminInfo['login_id'], function ($loginId) {
-            return $loginId;
-        });
-
-        // displayName
-        $adminInfo['display_name'] = $this->askValidation('Nickname', $adminInfo['display_name'], function ($displayName) {
-            if (strlen(trim($displayName)) === 0) {
-                throw new \Exception('Input Nickname');
-            }
-
-            return $displayName;
-        });
-
-        $adminInfo['password'] = $this->getAdminPassword($adminInfo);
-
-        $this->defaultInfos['admin'] = $adminInfo;
+        $this->askSetting('admin.email', 'Email');
+        $this->askSetting('admin.login_id', 'ID');
+        $this->askSetting('admin.display_name', 'Nickname');
+        $this->defaultInfos['admin']['password'] = $this->getAdminPassword($this->defaultInfos['admin']);
     }
 
     /**
@@ -894,23 +941,20 @@ class XeInstall extends Command
      */
     private function getAdminPassword($adminInfo)
     {
-        // password
-        $default = null;
-        if (isset($adminInfo['password']) && $adminInfo['password'] !== null) {
-            $default = 'imported from config file';
-        }
-        $password = $this->secretDefault("Password", false, $default);
-        if (!$password || $password == $default) {
-            $password = $adminInfo['password'];
-        } else {
-            $repassword = $this->secretDefault("Password again", false);
-            if ($password !== $repassword) {
-                $this->output->error('Password not matched');
-                $password = $this->getAdminPassword($adminInfo);
-            }
-        }
+        while (true) {
+            $password = $this->secretDefault('Password', false, $adminInfo['password']);
 
-        return $password;
+            if (trim((string) $password) === '') {
+                $this->output->error('Input a password.');
+                continue;
+            }
+
+            if ($password === $adminInfo['password'] || $password === $this->secretDefault('Password again', false)) {
+                return (string) $password;
+            }
+
+            $this->output->error('Password not matched');
+        }
     }
 
     /**
@@ -1009,7 +1053,7 @@ class XeInstall extends Command
         if (!$this->noInteraction) {
             $this->line('Input directory permission for storage.');
 
-            $storagePerm = $this->ask('./storage directory permission', $storagePerm);
+            $storagePerm = $this->askValidation('./storage directory permission', $storagePerm);
         } else {
             $this->line("passed");
         }
@@ -1036,7 +1080,7 @@ class XeInstall extends Command
         if (!$this->noInteraction) {
             $this->line('Input directory permission for bootstrap cache.');
 
-            $bootCachePerm = $this->ask('./bootstrap/cache directory permission', $bootCachePerm);
+            $bootCachePerm = $this->askValidation('./bootstrap/cache directory permission', $bootCachePerm);
         } else {
             $this->line("passed");
         }
