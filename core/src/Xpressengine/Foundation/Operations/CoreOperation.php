@@ -30,7 +30,7 @@ class CoreOperation extends Operation
     /**
      * Set the core version.
      *
-     * @param string $ver version
+     * @param string|null $ver version
      * @return $this
      */
     public function version($ver)

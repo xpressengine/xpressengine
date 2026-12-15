@@ -63,7 +63,7 @@ class ReleaseProvider
     {
         $versions = $this->coreVersions();
 
-        return end($versions);
+        return end($versions) ?: __XE_VERSION__;
     }
 
     /**
@@ -74,20 +74,21 @@ class ReleaseProvider
      */
     public function coreVersions()
     {
-        if (!$this->coreVersions) {
+        if ($this->coreVersions === null) {
             $response = $this->getHttpClient()->request(
                 'GET',
-                'http://start.xpressengine.io/download/versions.txt'
+                'http://start.xpressengine.io/download/versions.txt',
+                ['connect_timeout' => 5, 'timeout' => 15]
             );
 
             if ($response->getStatusCode() !== 200) {
                 throw new \Exception('fail to get released information');
             }
 
-            $lines = array_map("rtrim", explode("\n", $response->getBody()->getContents()));
-            $this->coreVersions = Collection::make($lines)->filter()->map(function ($v) {
-                return basename(trim($v), '.zip');
-            })->sort('version_compare')->values()->all();
+            $lines = explode("\n", $response->getBody()->getContents());
+            $this->coreVersions = Collection::make($lines)->map(function ($line) {
+                return basename(trim($line), '.zip');
+            })->filter()->uniqueStrict()->sort('version_compare')->values()->all();
         }
 
         return $this->coreVersions;
@@ -102,9 +103,9 @@ class ReleaseProvider
     public function getUpdatableVersions()
     {
         return Collection::make($this->coreVersions())
-            ->partition(function ($version) {
-                return version_compare(__XE_VERSION__, $version) === -1;
-            })->first()->values()->all();
+            ->filter(function ($version) {
+                return version_compare($version, __XE_VERSION__, '>');
+            })->values()->all();
     }
 
     /**
@@ -126,7 +127,7 @@ class ReleaseProvider
         $response = $this->getHttpClient()->request(
             'GET',
             'http://start.xpressengine.io/download/'.$file,
-            ['sink' => $filepath]
+            ['sink' => $filepath, 'connect_timeout' => 5, 'timeout' => 300]
         );
 
         if ($response->getStatusCode() !== 200) {

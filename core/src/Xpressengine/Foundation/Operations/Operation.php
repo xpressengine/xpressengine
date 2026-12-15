@@ -168,11 +168,9 @@ abstract class Operation
      */
     public function timeover()
     {
-        if (!$expiresAt = $this->data['expires_at'] ?? null) {
-            return false;
-        }
+        $expiresAt = $this->data['expires_at'] ?? null;
 
-        return Carbon::parse($expiresAt)->isPast();
+        return $expiresAt !== null && $expiresAt !== '' && Carbon::parse($expiresAt)->isPast();
     }
 
     /**
@@ -188,7 +186,7 @@ abstract class Operation
     /**
      * Set the log file path for the operation.
      *
-     * @param string $path log file path
+     * @param string|null $path log file path
      * @return $this
      */
     public function log($path)
@@ -211,7 +209,7 @@ abstract class Operation
     /**
      * Set the expires time for the operation.
      *
-     * @param string $datetime expires time (datetime string format)
+     * @param string|null $datetime expires time (datetime string format)
      * @return $this
      */
     public function expiresAt($datetime)
@@ -224,7 +222,7 @@ abstract class Operation
     /**
      * Set the completed time for the operation.
      *
-     * @param string $datetime completed time (datetime string format)
+     * @param string|null $datetime completed time (datetime string format)
      * @return $this
      */
     public function completedAt($datetime)
