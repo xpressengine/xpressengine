@@ -502,8 +502,8 @@ class VirtualConnection implements VirtualConnectionInterface
                 throw $failure ?? $e;
             }
 
-            // Laravel already decremented the level, but skipped afterCommit callbacks.
-            app('db.transactions')->commit($connection->getName());
+            // 최상위 트랜잭션은 이미 끝났으므로 1단계에서 0단계로 넘어갈 때의 콜백만 처리한다.
+            app('db.transactions')->commit($connection->getName(), 1, 0);
 
             if ($events = $connection->getEventDispatcher()) {
                 $events->dispatch(new TransactionCommitted($connection));
