@@ -58,6 +58,9 @@ final class PluginMigrateResetCommand extends ResetCommand
      */
     protected $description = 'Rollback plugin\'s all database migrations';
 
+    /** @var PluginMigrator */
+    protected $migrator;
+
     /**
      * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
      *
@@ -91,31 +94,33 @@ final class PluginMigrateResetCommand extends ResetCommand
      * 선택한 플러그인의 실행된 마이그레이션 기록만 전체 롤백한다.
      *
      * @throws RuntimeException 플러그인을 찾을 수 없거나 마이그레이션 디렉터리가 없을 때 발생한다.
-     *
-     * @noinspection PhpPossiblePolymorphicInvocationInspection
      */
     public function handle()
     {
         if (!$this->confirmToProceed()) {
-            return;
+            return 1;
         }
 
-        $this->migrator->setConnection($this->getDatabaseConnection());
+        return $this->migrator->usingConnection($this->getDatabaseConnection(), function () {
+            // 마이그레이션 저장소가 없으면 플러그인 파일을 검사하더라도 롤백할 기록이 없다.
+            if ($this->migrator->repositoryExists() === false) {
+                $this->comment('Migration table not found.');
 
-        // 마이그레이션 저장소가 없으면 플러그인 파일을 검사하더라도 롤백할 기록이 없다.
-        if ($this->migrator->repositoryExists() === false) {
-            $this->comment('Migration table not found.');
-        }
+                return 0;
+            }
 
-        $this->migrator->setOutput($this->output)->resetForPlugin(
-            $this->getMigrationPaths(),
-            $this->getPretendOption(),
-            $this->getPluginMigrationNames()
-        );
+            $this->migrator->setOutput($this->output)->resetForPlugin(
+                $this->getMigrationPaths(),
+                $this->getPretendOption(),
+                $this->getPluginMigrationNames(),
+            );
+
+            return 0;
+        });
     }
 
     /**
-     * 플러그인 마이그레이션 디렉터리의 상대 경로를 반환한다.
+     * 플러그인 마이그레이션 디렉터리의 절대 경로를 반환한다.
      *
      * @return string
      *
@@ -200,20 +205,14 @@ final class PluginMigrateResetCommand extends ResetCommand
     }
 
     /**
-     * 플러그인 루트 경로에서 마이그레이션 디렉터리 상대 경로를 조립한다.
+     * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
      *
      * @param  PluginEntity  $plugin
      * @return string
      */
     private function buildPluginMigrationPath(PluginEntity $plugin): string
     {
-        $relativePluginPath = str_replace(
-            base_path().DIRECTORY_SEPARATOR,
-            '',
-            $plugin->getPath()
-        );
-
-        return $relativePluginPath.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
+        return $plugin->getPath().DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
     }
 
     /**

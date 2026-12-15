@@ -13,7 +13,6 @@ namespace App\Console\Commands\Plugin\Seeds;
 
 use Illuminate\Database\Console\Seeds\SeederMakeCommand;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Composer;
 use ReflectionClass;
 use RuntimeException;
 use Xpressengine\Plugin\PluginEntity;
@@ -60,12 +59,11 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
      * 플러그인 seeder 생성 명령에 필요한 의존성을 초기화한다.
      *
      * @param  Filesystem  $files
-     * @param  Composer  $composer
      * @param  PluginHandler  $pluginHandler
      */
-    public function __construct(Filesystem $files, Composer $composer, PluginHandler $pluginHandler)
+    public function __construct(Filesystem $files, PluginHandler $pluginHandler)
     {
-        parent::__construct($files, $composer);
+        parent::__construct($files);
 
         $this->pluginHandler = $pluginHandler;
     }
@@ -103,6 +101,13 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
         $pluginClass = new ReflectionClass($this->pluginEntity->getClass());
 
         return $pluginClass->getNamespaceName().'\\Database\\Seeds';
+    }
+
+    protected function replaceNamespace(&$stub, $name)
+    {
+        $stub = str_replace('namespace Database\\Seeders;', 'namespace {{ namespace }};', $stub);
+
+        return parent::replaceNamespace($stub, $name);
     }
 
     /**
@@ -151,20 +156,14 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     }
 
     /**
-     * 플러그인 루트 경로에서 seed 디렉터리 상대 경로를 조립한다.
+     * 플러그인 루트 경로에서 seed 디렉터리 경로를 조립한다.
      *
      * @param  PluginEntity  $plugin
      * @return string
      */
     private function buildPluginSeedPath(PluginEntity $plugin): string
     {
-        $relativePluginPath = str_replace(
-            base_path().DIRECTORY_SEPARATOR,
-            '',
-            $plugin->getPath()
-        );
-
-        return $relativePluginPath.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'seeds';
+        return $plugin->getPath().DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'seeds';
     }
 
     /**

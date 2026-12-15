@@ -48,6 +48,7 @@ final class PluginMigrateCommand extends MigrateCommand
                         {--database= : The database connection to use}
                         {--force : Force the operation to run when in production}
                         {--path=* : The path(s) to the migrations files to be executed}
+                        {--schema-path= : The path to a schema dump file}
                         {--realpath : Indicate any provided migration file paths are pre-resolved absolute paths}
                         {--pretend : Dump the SQL queries that would be run}
                         {--seed : Indicates if the seed task should be re-run}
@@ -102,23 +103,29 @@ final class PluginMigrateCommand extends MigrateCommand
     public function handle()
     {
         if ($this->confirmToProceed() === false) {
-            return;
+            return 1;
         }
 
-        $this->prepareDatabase();
+        $database = $this->option('database');
 
-        $this->migrator->setOutput($this->output)->run(
-            $this->getMigrationPaths(),
-            $this->getMigrationOptions()
-        );
+        return $this->migrator->usingConnection($database, function () use ($database) {
+            $this->prepareDatabase();
 
-        if ($this->shouldSeedPluginDatabase() === true) {
-            $this->seedPluginDatabase();
-        }
+            $this->migrator->setOutput($this->output)->run(
+                $this->getMigrationPaths(),
+                $this->getMigrationOptions()
+            );
+
+            if ($this->shouldSeedPluginDatabase() === true) {
+                return $this->seedPluginDatabase($database);
+            }
+
+            return 0;
+        });
     }
 
     /**
-     * 플러그인 마이그레이션 디렉터리의 상대 경로를 반환한다.
+     * 플러그인 마이그레이션 디렉터리의 절대 경로를 반환한다.
      *
      * @return string
      *
@@ -161,12 +168,14 @@ final class PluginMigrateCommand extends MigrateCommand
     /**
      * plugin:seed 명령으로 플러그인 시더를 실행한다.
      *
-     * @return void
+     * @param string|null $database
+     * @return int
      */
-    private function seedPluginDatabase(): void
+    private function seedPluginDatabase(?string $database): int
     {
-        $this->call('plugin:seed', [
+        return $this->call('plugin:seed', [
             'plugin' => $this->getPluginId(),
+            '--database' => $database,
             '--force' => true,
         ]);
     }
@@ -234,20 +243,14 @@ final class PluginMigrateCommand extends MigrateCommand
     }
 
     /**
-     * 플러그인 루트 경로에서 마이그레이션 디렉터리 상대 경로를 조립한다.
+     * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
      *
      * @param  PluginEntity  $plugin
      * @return string
      */
     private function buildPluginMigrationPath(PluginEntity $plugin): string
     {
-        $relativePluginPath = str_replace(
-            base_path().DIRECTORY_SEPARATOR,
-            '',
-            $plugin->getPath()
-        );
-
-        return $relativePluginPath.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
+        return $plugin->getPath().DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
     }
 
     /**

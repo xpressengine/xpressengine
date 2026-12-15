@@ -71,8 +71,19 @@ final class PluginSeedCommand extends Command
      */
     public function handle()
     {
-        $this->call('db:seed', [
-            '--class' => $this->buildSeederClass($this->resolvePlugin()),
+        $plugin = $this->resolvePlugin();
+        $class = $this->buildSeederClass($plugin);
+
+        // 플러그인의 PSR-4 경로가 src/로 제한되어도 생성한 기본 시더를 사용할 수 있다.
+        if ($this->getSeederClassName() === 'DatabaseSeeder' && !class_exists($class)) {
+            $file = $plugin->getPath().'/database/seeds/DatabaseSeeder.php';
+            if (is_file($file)) {
+                require_once $file;
+            }
+        }
+
+        return $this->call('db:seed', [
+            '--class' => $class,
             '--database' => $this->getDatabaseConnection(),
             '--force' => $this->getForceOption(),
         ]);
