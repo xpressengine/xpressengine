@@ -30,6 +30,13 @@ class MediaLibraryFolder extends Node
 {
     public $incrementing = false;
 
+    /**
+     * Keep folder UUIDs intact when eager loading files and related folders.
+     *
+     * @var string
+     */
+    protected $keyType = 'string';
+
     public $timestamps = true;
 
     protected $table = 'media_library_folders';
