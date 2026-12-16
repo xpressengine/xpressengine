@@ -93,6 +93,11 @@ abstract class ShouldOperation extends Command
                 $this->operator->unlock();
             }
 
+            if (static::OPERATION_TYPE !== null && $this->operator->getType() === static::OPERATION_TYPE
+                && $this->operator->isReady()) {
+                $queued = $this->operator->getOperation();
+            }
+
             $result = parent::run($input, $output);
         } catch (Throwable $e) {
             $output->writeln($e->getMessage(), OutputInterface::OUTPUT_RAW);
@@ -103,10 +108,9 @@ abstract class ShouldOperation extends Command
             fclose($stream);
         }
 
-        // A web request can queue the operation before command validation or confirmation.
-        if ($result !== self::SUCCESS && static::OPERATION_TYPE !== null
-            && $this->operator->getType() === static::OPERATION_TYPE
-            && !$this->operator->isLocked() && $this->operator->isReady()) {
+        // 명령 검증에 실패해도 실행 전에 읽은 대기 작업만 종료한다.
+        if ($result !== self::SUCCESS && isset($queued) && $queued === $this->operator->getOperation()
+            && !$this->operator->isLocked() && $queued->isReady()) {
             $this->operator->log($this->logFile);
             $this->operator->unlock();
         }
@@ -145,18 +149,40 @@ abstract class ShouldOperation extends Command
                 throw new RuntimeException('Failed to clear the cache.', $code);
             }
 
+            $this->checkOwnership($mode);
             $this->checkTimeLimit();
             $callback($this->operator);
+            $this->checkOwnership($mode);
             $this->checkTimeLimit();
             $this->setSucceed();
         } catch (Throwable $e) {
+            if (!$this->ownsOperation($mode)) {
+                throw $e;
+            }
+
             $this->errorHandle($e, $onError);
         } finally {
             try {
-                $this->operator->unlock();
+                if ($this->ownsOperation($mode)) {
+                    $this->operator->unlock();
+                }
             } finally {
                 set_time_limit($previousLimit);
             }
+        }
+    }
+
+    private function ownsOperation(string $mode): bool
+    {
+        return $this->operator->isLocked()
+            && $this->operator->getType() === $mode
+            && $this->operator->getLogFile() === $this->logFile;
+    }
+
+    private function checkOwnership(string $mode): void
+    {
+        if (!$this->ownsOperation($mode)) {
+            throw new RuntimeException('The operation was changed by another process.');
         }
     }
 

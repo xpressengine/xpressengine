@@ -16,6 +16,7 @@ namespace App\Console\Commands\Plugin;
 use App\Console\Commands\ShouldOperation;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Xpressengine\Foundation\Operations\PluginOperation;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Installer\XpressengineInstaller;
 use Xpressengine\Interception\InterceptionHandler;
@@ -117,6 +118,17 @@ abstract class PluginCommand extends ShouldOperation
     {
     }
 
+    private function pluginOperation(): PluginOperation
+    {
+        $operation = $this->operator->getOperation();
+
+        if (!$operation instanceof PluginOperation || $this->operator->getType() !== static::OPERATION_TYPE) {
+            throw new \RuntimeException('The current operation is not the expected plugin operation.');
+        }
+
+        return $operation;
+    }
+
     /**
      * Write require to composer.plugins.json
      *
@@ -126,8 +138,14 @@ abstract class PluginCommand extends ShouldOperation
      */
     protected function writeRequire($action, $data)
     {
+        $operation = $this->pluginOperation();
+
         foreach ($data as $info) {
-            $this->operator->{$action}($info['name'], $info['version']);
+            if ($action === 'uninstall') {
+                $operation->uninstall($info['name']);
+            } else {
+                $operation->{$action}($info['name'], $info['version']);
+            }
         }
         $this->operator->save();
     }
@@ -155,8 +173,11 @@ abstract class PluginCommand extends ShouldOperation
      */
     protected function composerUpdate(array $packages)
     {
+        // 현재 작업을 확인하기 전에는 이전 명령의 설정을 롤백하지 않는다.
+        $operation = $this->pluginOperation();
+
         try {
-            $this->applyRequire($this->operator->getOperation());
+            $this->applyRequire($operation);
 
             $this->prepareComposer();
 
@@ -171,12 +192,18 @@ abstract class PluginCommand extends ShouldOperation
                 throw new \RuntimeException('Composer update failed..', $result);
             }
         } catch (\Throwable $e) {
-            $this->rollbackRequire();
+            if ($this->operator->getOperation() === $operation) {
+                $this->rollbackRequire();
+            }
 
             throw $e;
         }
 
-        $this->operator->setResult(XpressengineInstaller::$changed, XpressengineInstaller::$failed);
+        if ($this->operator->getOperation() !== $operation) {
+            throw new \RuntimeException('The plugin operation changed during the Composer update.');
+        }
+
+        $operation->setResult(XpressengineInstaller::$changed, XpressengineInstaller::$failed);
         $this->operator->save();
     }
 
@@ -246,7 +273,7 @@ abstract class PluginCommand extends ShouldOperation
      */
     protected function getChangedPlugins()
     {
-        return array_merge(['installed' => [], 'updated' => [], 'uninstalled' => []], $this->operator->getChanged());
+        return array_merge(['installed' => [], 'updated' => [], 'uninstalled' => []], $this->pluginOperation()->getChanged());
     }
 
     /**
@@ -256,7 +283,7 @@ abstract class PluginCommand extends ShouldOperation
      */
     protected function getFailedPlugins()
     {
-        return array_merge(['install' => [], 'update' => [], 'uninstall' => []], $this->operator->getFailed());
+        return array_merge(['install' => [], 'update' => [], 'uninstall' => []], $this->pluginOperation()->getFailed());
     }
 
     /**
