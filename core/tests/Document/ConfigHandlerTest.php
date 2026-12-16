@@ -13,14 +13,14 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\Document\ConfigHandler;
 
 /**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  * @package Xpressengine\Tests\Document
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
 class ConfigHandlerTest extends TestCase
 {
     protected function setUp(): void

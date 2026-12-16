@@ -34,10 +34,10 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
      *
      * @param PluginScanner $scanner
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testScanDirectory($scanner)
     {
         $pluginsInfos = $scanner->scanDirectory();
@@ -57,10 +57,10 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
      *
      * @param PluginScanner $scanner
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testScanDirectorySpecificPlugin($scanner)
     {
         $pluginsInfos = $scanner->scanDirectory('plugin_sample2');
@@ -75,9 +75,9 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
      * @param PluginScanner $scanner
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testScanDirectoryNotExistsPlugin($scanner)
     {
         $this->expectException(\Xpressengine\Plugin\Exceptions\PluginNotFoundException::class);

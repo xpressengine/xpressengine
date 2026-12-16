@@ -31,9 +31,7 @@ class BodyClassTest extends \PHPUnit\Framework\TestCase {
         return $tag;
     }
 
-    /**
-     * @depends testConstruct
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testOutputSimple(BodyClass $tag)
     {
         $output = BodyClass::output();

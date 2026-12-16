@@ -424,7 +424,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
             [$mockAfter, 'configAfter.Key']
         ];
 
-        $instance->expects($this->any())->method('menuKeyString')->will($this->returnValueMap($map));
+        $instance->method('menuKeyString')->willReturnMap($map);
 
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
 

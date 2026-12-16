@@ -72,18 +72,14 @@ class MetaTest extends \PHPUnit\Framework\TestCase
         return $meta;
     }
 
-    /**
-     * @depends testName
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testName')]
     public function testContent(Meta $meta)
     {
         $meta->content('key, word');
         return $meta;
     }
 
-    /**
-     * @depends testContent
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testContent')]
     public function testOutput(Meta $meta)
     {
         $meta->load();

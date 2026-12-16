@@ -44,19 +44,13 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
         $this->assertNotNull($advisor);
     }
 
-    /**
-     * @depends testCreate
-     *
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testCreate')]
     public function testGetName(Advisor $advisor)
     {
         $this->assertEquals('ad1', $advisor->getName());
     }
 
-    /**
-     * @depends testCreate
-     *
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testCreate')]
     public function testSetName(Advisor $advisor)
     {
         $advisor = clone $advisor;
@@ -64,19 +58,13 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('ad11', $advisor->getName());
     }
 
-    /**
-     * @depends testCreate
-     *
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testCreate')]
     public function testGetPointCut(Advisor $advisor)
     {
         $this->assertEquals(['TargetClass@originMethod'], $advisor->getPointCut());
     }
 
-    /**
-     * @depends testCreate
-     *
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testCreate')]
     public function testSetPointCut(Advisor $advisor)
     {
         $advisor = clone $advisor;
@@ -84,10 +72,7 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(['TargetClass@originMethod2'], $advisor->getPointCut());
     }
 
-    /**
-     * @depends testCreate
-     *
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testCreate')]
     public function testGetAdvice(Advisor $advisor)
     {
         $advice = $advisor->getAdvice();
@@ -103,10 +88,7 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * @depends testCreate
-     *
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testCreate')]
     public function testSetAdvice(Advisor $advisor)
     {
         $advisor = clone $advisor;

@@ -34,9 +34,7 @@ class FilesystemHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('content', $instance->read($mockFile));
     }
 
-    /**
-     * @dataProvider localDisks
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('localDisks')]
     public function testLocalReadDistinguishesBytesFromFailure(bool $throw)
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
