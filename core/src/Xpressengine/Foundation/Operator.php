@@ -47,11 +47,9 @@ class Operator
     protected $data;
 
     /**
-     * Last JSON read from or written to disk, for detecting concurrent changes.
-     *
-     * @var string
+     * 마지막으로 읽거나 저장한 JSON. 파일이 없으면 null이다.
      */
-    private $persisted;
+    private ?string $persisted;
 
     /**
      * The operations
@@ -83,24 +81,31 @@ class Operator
      */
     public function load()
     {
-        $this->persisted = '';
+        clearstatcache(true, $this->path);
+        $json = null;
 
-        if (is_file($this->path)) {
-            $file = fopen($this->path, 'rb');
+        if (file_exists($this->path) || is_link($this->path)) {
+            $file = is_file($this->path) ? @fopen($this->path, 'rb') : false;
 
             if ($file === false) {
                 throw new \RuntimeException('Could not open the operation file for reading.');
             }
 
             try {
-                $this->persisted = $this->readLocked($file, LOCK_SH);
+                $json = $this->readLocked($file, LOCK_SH);
             } finally {
                 fclose($file);
             }
         }
 
-        $data = json_decode($this->persisted, true);
-        $this->data = is_array($data) ? $data : [];
+        $data = $json === null || $json === '' ? [] : json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+        if (!is_array($data) || ($data !== [] && array_is_list($data))) {
+            throw new \UnexpectedValueException('Invalid operation file.');
+        }
+
+        $this->persisted = $json;
+        $this->data = $data;
         $this->operations = [];
     }
 
@@ -113,13 +118,25 @@ class Operator
      */
     private function readLocked($file, int $lock): string
     {
-        if (!flock($file, $lock)) {
+        if (!@flock($file, $lock)) {
             throw new \RuntimeException('Could not lock the operation file.');
         }
 
-        $json = stream_get_contents($file);
+        $stat = fstat($file);
 
-        if ($json === false) {
+        // 잠금을 기다리는 사이 파일이 교체되면 이전 파일의 잠금으로는 쓸 수 없다.
+        if ($lock === LOCK_EX) {
+            clearstatcache(true, $this->path);
+            $current = @stat($this->path);
+
+            if (!$current || !$stat || $current['dev'] !== $stat['dev'] || $current['ino'] !== $stat['ino']) {
+                throw new \RuntimeException('The operation was changed by another process.');
+            }
+        }
+
+        $json = @stream_get_contents($file);
+
+        if ($json === false || !$stat || strlen($json) !== $stat['size']) {
             throw new \RuntimeException('Could not read the operation file.');
         }
 
@@ -207,8 +224,7 @@ class Operator
             throw new \Exception('The operation is locked. Make sure that another process is running.');
         }
 
-        $this->data['lock'] = true;
-        $this->write();
+        $this->persist($this->getOperation(), true);
     }
 
     /**
@@ -221,16 +237,20 @@ class Operator
     {
         $operation = $this->getOperation();
 
-        if ($operation && $operation->isInProgress()) {
-            $operation->timeover() ? $operation->expired() : $operation->failed();
+        if ($operation) {
+            // 저장에 실패하면 진행 상태와 잠금을 그대로 둔다.
+            $operation = clone $operation;
+
+            if ($operation->isInProgress()) {
+                $operation->timeover() ? $operation->expired() : $operation->failed();
+            }
+
+            if (!$operation->getCompletedAt()) {
+                $operation->completedAt(Carbon::now()->toDateTimeString());
+            }
         }
 
-        if ($operation && !$operation->getCompletedAt()) {
-            $operation->completedAt(Carbon::now()->toDateTimeString());
-        }
-
-        $this->data['lock'] = false;
-        $this->write();
+        $this->persist($operation, false);
     }
 
     /**
@@ -250,35 +270,85 @@ class Operator
      */
     public function write()
     {
-        $operation = $this->getOperation();
+        $this->persist($this->getOperation());
+    }
+
+    private function persist(?Operation $operation, ?bool $lock = null): void
+    {
+        $data = $this->data;
+
+        if ($lock !== null) {
+            $data['lock'] = $lock;
+        }
 
         if ($operation) {
-            $this->data['operations'][$this->getType()] = $operation->toArray();
+            $data['operations'][$this->getType()] = $operation->toArray();
         }
 
         $json = json_encode(
-            $this->data,
+            $data,
             JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
         );
-        $file = fopen($this->path, 'c+b');
 
-        if ($file === false) {
-            throw new \RuntimeException('Could not open the operation file for writing.');
+        if ($this->persisted === null) {
+            $this->replaceFile($json);
+        } else {
+            $file = @fopen($this->path, 'r+b');
+
+            if ($file === false) {
+                throw new \RuntimeException('Could not open the operation file for writing.');
+            }
+
+            try {
+                if ($this->readLocked($file, LOCK_EX) !== $this->persisted) {
+                    throw new \RuntimeException('The operation was changed by another process.');
+                }
+
+                $this->replaceFile($json);
+            } finally {
+                fclose($file);
+            }
+        }
+
+        $this->persisted = $json;
+        $this->data = $data;
+
+        if ($operation) {
+            $this->operations[$this->getType()] = $operation;
+        }
+    }
+
+    private function replaceFile(string $json): void
+    {
+        $path = is_link($this->path) ? realpath($this->path) : $this->path;
+        $directory = $path === false ? false : realpath(dirname($path));
+        $temporary = $directory === false ? false : @tempnam($directory, '.operation-');
+
+        if ($temporary === false) {
+            throw new \RuntimeException('Could not create a temporary operation file.');
         }
 
         try {
-            // A command that timed out must not overwrite a newer operation.
-            if ($this->readLocked($file, LOCK_EX) !== $this->persisted) {
-                throw new \RuntimeException('The operation was changed by another process.');
-            }
+            $mode = $this->persisted === null ? 0666 & ~umask() : @fileperms($path);
 
-            if (!rewind($file) || fwrite($file, $json) !== strlen($json) || !ftruncate($file, strlen($json))) {
+            if (dirname($temporary) !== $directory || $mode === false
+                || @file_put_contents($temporary, $json) !== strlen($json)
+                || !@chmod($temporary, $mode & 0777)) {
                 throw new \RuntimeException('Could not write the operation file.');
             }
 
-            $this->persisted = $json;
+            // 첫 저장은 다른 프로세스가 먼저 만든 파일을 덮어쓰지 않는다.
+            if ($this->persisted === null) {
+                if (!@link($temporary, $this->path)) {
+                    throw new \RuntimeException('Could not create the operation file without replacing an existing operation.');
+                }
+            } elseif (!@rename($temporary, $path)) {
+                throw new \RuntimeException('Could not replace the operation file.');
+            }
         } finally {
-            fclose($file);
+            if (is_file($temporary)) {
+                @unlink($temporary);
+            }
         }
     }
 
@@ -311,6 +381,10 @@ class Operator
     public function getOperation($type = null)
     {
         $type = $type ?: $this->getType();
+
+        if ($type === null) {
+            return null;
+        }
 
         if (!isset($this->operations[$type])) {
             $this->operations[$type] = $this->createOperation($type);
