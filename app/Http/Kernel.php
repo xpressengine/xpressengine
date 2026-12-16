@@ -126,7 +126,7 @@ class Kernel extends HttpKernel
      */
     public function handle($request)
     {
-        // Laravel 7's createFromBase() bypasses the Symfony request factory.
+        // createFromBase() bypasses the Symfony request factory.
         if (!$request instanceof Request) {
             $request = Request::createFromBase($request);
         }
