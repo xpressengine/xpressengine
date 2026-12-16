@@ -165,12 +165,10 @@ class MediaLibraryHandler
      */
     public function dropItems(Request $request)
     {
-        $targetIds = $request->get('target_ids', []);
-        if (is_array($targetIds) == false) {
-            $targetIds = [$targetIds];
-        }
+        // 기존 미디어 라이브러리는 선택한 ID 목록을 배열로 한 번 더 감싸기도 한다.
+        $targetIds = Arr::wrap($request->get('target_ids'));
 
-        foreach ($targetIds as $targetId) {
+        foreach (Arr::flatten($targetIds) as $targetId) {
             if ($this->folders->query()->find($targetId) != null) {
                 $this->dropFolder($targetId);
             } else {
@@ -487,7 +485,7 @@ class MediaLibraryHandler
         return $file;
     }
 
-    public function storeMediaLibraryFile($uploadFile, $args = [], User $user, $force = false)
+    public function storeMediaLibraryFile($uploadFile, $args, User $user, $force = false)
     {
 
         $mediaLibraryConfig = config('xe.media.mediaLibrary');
@@ -520,8 +518,24 @@ class MediaLibraryHandler
             );
         }
 
-        $file = XeStorage::upload($uploadFile, 'public/media_library', null, 'media', null , [], $force);
+        $file = XeStorage::upload($uploadFile, 'public/media_library', null, 'media', null, [], $force);
 
+        try {
+            return $this->registerUploadedFile($file, $uploadFile, $args, $user);
+        } catch (\Throwable $error) {
+            // DB 롤백 전에 파생 파일을 조회할 수 있을 때 원본과 썸네일을 함께 삭제한다.
+            try {
+                XeStorage::delete($file);
+            } catch (\Throwable $cleanupError) {
+                report($cleanupError);
+            }
+
+            throw $error;
+        }
+    }
+
+    private function registerUploadedFile(File $file, $uploadFile, $args, User $user)
+    {
         if (XeMedia::is($file) == true) {
             $media = XeMedia::make($file);
             XeMedia::createThumbnails($media);
@@ -548,8 +562,6 @@ class MediaLibraryHandler
         $mediaLibraryFileItem = $this->files->storeItem($fileAttribute);
 
         XeStorage::bind($mediaLibraryFileItem->id, $file);
-
-
         $this->files->setCommonFileVisible($mediaLibraryFileItem);
 
         return $mediaLibraryFileItem;
