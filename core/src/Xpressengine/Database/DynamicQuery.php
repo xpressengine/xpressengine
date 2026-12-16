@@ -388,48 +388,22 @@ class DynamicQuery extends Builder
     }
 
     /**
-     * Paginate the given query into a simple paginator.
-     *
-     * @param int      $perPage  count of list
-     * @param array    $columns  get columns
-     * @param string   $pageName page parameter name
-     * @param int|null $page     page number
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+     * {@inheritdoc}
      */
-    public function paginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null)
+    public function paginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null, $total = null)
     {
-        if ($this->dynamic === false) {
-            parent::paginate($perPage, $columns);
+        if (!$this->dynamic || !$this->proxy) {
+            return parent::paginate($perPage, $columns, $pageName, $page, $total);
         }
 
-        if ($this->proxy === true) {
-            $this->getProxyManager()->get($this);
+        // 건수와 목록에 같은 조인을 쓰되 각 쿼리의 get()에서 다시 추가하지 않는다.
+        $this->getProxyManager()->get($this);
+        $this->proxy = false;
+
+        try {
+            return parent::paginate($perPage, $columns, $pageName, $page, $total);
+        } finally {
+            $this->proxy = true;
         }
-
-        return parent::paginate($perPage, $columns);
-    }
-
-    /**
-     * Get a paginator only supporting simple next and previous links.
-     *
-     * This is more efficient on larger data-sets, etc.
-     *
-     * @param int      $perPage  count of list
-     * @param array    $columns  get columns
-     * @param string   $pageName page parameter name
-     * @param int|null $page     current page number
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
-     */
-    public function simplePaginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null)
-    {
-        if ($this->dynamic === false) {
-            parent::simplePaginate($perPage, $columns, $pageName, $page);
-        }
-
-        if ($this->proxy === true) {
-            $this->getProxyManager()->get($this);
-        }
-
-        return parent::simplePaginate($perPage, $columns, $pageName, $page);
     }
 }

@@ -163,6 +163,14 @@ class VirtualConnection implements VirtualConnectionInterface
     }
 
     /**
+     * {@inheritdoc}
+     */
+    public function scalar($query, $bindings = [], $useReadPdo = true)
+    {
+        return $this->connection->scalar($query, $bindings, $useReadPdo);
+    }
+
+    /**
      * Run a select statement against the database.
      *
      * @param string $query      query

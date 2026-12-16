@@ -84,7 +84,7 @@ class ProxyManager
      */
     public static function instance(Container $container)
     {
-        if (!self::$instance) {
+        if (self::$instance === null || self::$instance->container !== $container) {
             self::$instance = new static($container);
         }
 
