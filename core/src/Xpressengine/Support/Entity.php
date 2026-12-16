@@ -67,13 +67,22 @@ abstract class Entity extends Fluent
     /**
      * Constructor
      *
-     * @param array $attributes attributes
+     * @param iterable $attributes attributes
      */
     public function __construct($attributes = [])
     {
-        parent::__construct($attributes);
+        // Fluent 생성자가 호출하는 fill()의 대량 할당 제한은 초기값에 적용하지 않는다.
+        foreach ($attributes as $key => $value) {
+            $this->attributes[$key] = $value;
+        }
 
         $this->syncOriginal();
+    }
+
+    // 기존 XE 엔티티는 속성을 읽을 때 재정의한 get()을 거친다.
+    public function __get($key)
+    {
+        return $this->get($key);
     }
 
     /**
@@ -101,12 +110,10 @@ abstract class Entity extends Fluent
     }
 
     /**
-     * Fill the model with an array of attributes.
-     *
-     * @param array $attributes attributes
+     * @param iterable $attributes attributes
      * @return $this
      */
-    public function fill(array $attributes)
+    public function fill($attributes)
     {
         foreach ($attributes as $key => $val) {
             if ($this->isFillable($key)) {
@@ -115,6 +122,29 @@ abstract class Entity extends Fluent
         }
 
         return $this;
+    }
+
+    /**
+     * Laravel 11 초기 버전에서도 Fluent와 같은 방식으로 키를 선택한다.
+     *
+     * @param array|string|null $keys
+     * @return array
+     */
+    public function all($keys = null)
+    {
+        $attributes = $this->get(null);
+
+        if (! $keys) {
+            return $attributes;
+        }
+
+        $selected = [];
+
+        foreach (is_array($keys) ? $keys : func_get_args() as $key) {
+            Arr::set($selected, $key, Arr::get($attributes, $key));
+        }
+
+        return $selected;
     }
 
     /**

@@ -82,39 +82,37 @@ class ConfigEntity extends Entity implements IteratorAggregate
     /**
      * Fill all attributes
      *
-     * @param array $attributes attributes in object
-     * @return void
+     * @param iterable $attributes attributes in object
+     * @return $this
      */
-    public function fill(array $attributes)
+    public function fill($attributes)
     {
+        if ($attributes instanceof Traversable) {
+            $attributes = iterator_to_array($attributes);
+        }
+
         parent::fill($attributes);
 
         if (isset($attributes['vars'])) {
             $this->setValueObject($attributes);
         }
-    }
 
-    /**
-     * Get all of the items in the config entity.
-     *
-     * @return array
-     */
-    public function all()
-    {
-        $parentAttributes = $this->parent !== null ? $this->parent->all() : [];
-
-        return array_merge($parentAttributes, $this->vo->getAttributes());
+        return $this;
     }
 
     /**
      * get value, chain of responsibility
      *
-     * @param string $name    variable name
-     * @param mixed  $default default value
+     * @param string|null $name    variable name
+     * @param mixed       $default default value
      * @return mixed
      */
     public function get($name, $default = null)
     {
+        if ($name === null) {
+            return array_merge($this->parent?->all() ?? [], $this->vo->getAttributes());
+        }
+
         $var = $this->getPure($name);
 
         if ($var !== null) {
@@ -292,6 +290,12 @@ class ConfigEntity extends Entity implements IteratorAggregate
         return new ArrayIterator($this->all());
     }
 
+    // name, site_key 등 엔티티 속성은 설정값과 별도로 읽는다.
+    public function __get($key)
+    {
+        return parent::value($key);
+    }
+
     /**
      * returns current attributes
      *
@@ -302,17 +306,6 @@ class ConfigEntity extends Entity implements IteratorAggregate
         $this->attributes['vars'] = json_encode($this->vo);
 
         return $this->attributes;
-    }
-
-    /**
-     * Dynamically retrieve the value of an attribute.
-     *
-     * @param string $key key
-     * @return mixed
-     */
-    public function __get($key)
-    {
-        return parent::get($key);
     }
 
     /**
