@@ -35,20 +35,16 @@ use Xpressengine\Media\Models\Meta\AudioMeta;
 class Audio extends Media
 {
     /**
-     * The attributes that should be casted to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'audio' => 'array',
-    ];
-
-    /**
      * Available mime type
      *
      * @var array
      */
     protected static $mimes = ['audio/mpeg', 'audio/ogg', 'audio/wav'];
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), ['audio' => 'array']);
+    }
 
     /**
      * Returns meta data model for current model

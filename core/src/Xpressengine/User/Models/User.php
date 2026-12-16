@@ -68,14 +68,6 @@ class User extends DynamicModel implements
     /**
      * @var string[]
      */
-    protected $casts = [
-        'password_updated_at' => 'datetime',
-        'login_at' => 'datetime',
-    ];
-
-    /**
-     * @var string[]
-     */
     protected $fillable = [
         'email',
         'login_id',
@@ -151,6 +143,24 @@ class User extends DynamicModel implements
         $dynamicAttributes = app('xe.dynamicField')->getDynamicAttributes('user');
         $this->makeVisible($dynamicAttributes);
         parent::__construct($attributes);
+    }
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'password_updated_at' => 'datetime',
+            'login_at' => 'datetime',
+        ]);
+    }
+
+    protected function castAttribute($key, $value)
+    {
+        // 이전 DB의 0 날짜는 비밀번호 변경 기록이 없는 경우다.
+        if ($key === 'password_updated_at' && $value === '0000-00-00 00:00:00') {
+            return null;
+        }
+
+        return parent::castAttribute($key, $value);
     }
 
     /**

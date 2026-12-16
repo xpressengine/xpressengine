@@ -41,22 +41,19 @@ class VideoMeta extends Meta
     protected $guarded = ['id', 'file_id'];
 
     /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'audio' => 'array',
-        'video' => 'array'
-    ];
-
-    /**
      * The foreign key name for the model.
      *
      * @var string
      */
     protected $foreignKey = 'file_id';
 
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'audio' => 'array',
+            'video' => 'array',
+        ]);
+    }
 
     public static function boot()
     {

@@ -106,20 +106,16 @@ class MenuItem extends CategoryItem
     protected $selected = false;
 
     /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'activated' => 'integer',
-    ];
-
-    /**
      * todo: see CategoryItem class
      *
      * @var string
      */
     protected static $aggregator = Menu::class;
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), ['activated' => 'integer']);
+    }
 
     /**
      * Alias aggregator
@@ -129,6 +125,16 @@ class MenuItem extends CategoryItem
     public function menu()
     {
         return $this->aggregator();
+    }
+
+    /**
+     * 테마와 권한에서 공통으로 사용하는 메뉴 경로다.
+     */
+    public function getMenuPath(?Menu $menu = null): string
+    {
+        $menuId = ($menu ?? $this->menu)?->getKey() ?? $this->menu_id;
+
+        return $menuId . '.' . implode('.', $this->getBreadcrumbs()->modelKeys());
     }
 
     /**

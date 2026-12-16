@@ -56,13 +56,17 @@ class UserDateTest extends TestCase
         $this->assertSame($passwordTime->toJSON(), $dates['password_updated_at']);
     }
 
-    public function testLegacyZeroLoginTimeIsNotARecordedLogin()
+    public function testLegacyZeroDatesAreNotRecordedEvents()
     {
         // 엄격 모드에서도 기존 DB의 0 날짜를 그대로 읽는다.
-        $user = (new User())->newFromBuilder(['login_at' => '0000-00-00 00:00:00']);
-        $user->setVisible(['login_at']);
+        $user = (new User())->newFromBuilder([
+            'login_at' => '0000-00-00 00:00:00',
+            'password_updated_at' => '0000-00-00 00:00:00',
+        ]);
+        $user->setVisible(['login_at', 'password_updated_at']);
 
         $this->assertNull($user->login_at);
-        $this->assertSame(['login_at' => null], json_decode($user->toJson(), true));
+        $this->assertNull($user->password_updated_at);
+        $this->assertSame(['login_at' => null, 'password_updated_at' => null], json_decode($user->toJson(), true));
     }
 }
