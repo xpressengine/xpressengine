@@ -14,6 +14,7 @@ namespace App\Console;
 use App\ResetProvidersTrait;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -49,6 +50,7 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
+        Commands\RouteListCommand::class,
         Commands\XeUpdate::class,
         Commands\Trash\TrashCommand::class,
         Commands\Trash\TrashCleanCommand::class,
@@ -80,12 +82,8 @@ class Kernel extends ConsoleKernel
         Commands\CharsetConvert::class,
     ];
 
-    /**
-     * Scheduled plugin's list
-     *
-     * @var array
-     */
-    protected $scheduledPlugins = [];
+    // 명령과 스케줄은 같은 사이트별 활성 플러그인 목록을 사용한다.
+    private ?array $activePlugins = null;
 
     /**
      * If true, except xe services.
@@ -105,93 +103,75 @@ class Kernel extends ConsoleKernel
         'up',
     ];
 
-    /**
-     * register plugin methods
-     *
-     * @return void
-     */
-    protected function registerPluginMethods()
+    private function activePlugins(): array
     {
-        if(app()->getInstalledVersion() != null && $this->skipXE === false) {
-            $configs = \DB::table('config')->where('name', 'plugin')->get();
-            foreach ($configs as $config) {
-                $vars = json_dec($config->vars, true);
+        if ($this->skipXE || !$this->isInstalled()) {
+            return [];
+        }
 
-                if (blank(array_get($this->scheduledPlugins, $config->site_key))) {
-                    $this->scheduledPlugins[$config->site_key] = [];
+        if ($this->activePlugins !== null) {
+            return $this->activePlugins;
+        }
+
+        $plugins = [];
+        $configs = $this->app['db']->table('config')->where('name', 'plugin')->get(['site_key', 'vars']);
+
+        foreach ($configs as $config) {
+            $vars = json_dec($config->vars, true);
+
+            foreach ($vars['list'] ?? [] as $id => $settings) {
+                if (($settings['status'] ?? null) !== 'activated') {
+                    continue;
                 }
 
-                foreach ($vars['list'] as $id => $val) {
-                    if ($val['status'] == 'activated') {
-                        $entity = \XePlugin::getPlugin($id);
+                $entity = \XePlugin::getPlugin($id);
+                if ($entity === null) {
+                    Log::warning("Plugin [{$id}] not found for site [{$config->site_key}].");
+                    continue;
+                }
 
-                        if ($entity == null) {
-                            $exceptionMessage = sprintf('%s::registerPluginMethods() [%s] not found skip excute.', self::class, $id);
-                            \Log::warning($exceptionMessage);
-                            continue;
-                        }
+                $plugins[$config->site_key][$id] = $entity->getObject();
+            }
+        }
 
-                        $pluginObj = $entity->getObject();
+        return $this->activePlugins = $plugins;
+    }
 
-                        //register schedule method of plugin
-                        //커맨드라인에서 URL없이 접속하기때문에, 사이트키 구분을 위해 해당 플러그인이 활성화된 사이트의 config에 붙어있는 site_key를 활용
-                        if (method_exists($pluginObj, 'schedule')) {
-                            $this->scheduledPlugins[$config->site_key][$pluginObj->getId()] = $pluginObj;
-                        }
+    protected function schedule(Schedule $schedule)
+    {
+        foreach ($this->activePlugins() as $siteKey => $plugins) {
+            foreach ($plugins as $id => $plugin) {
+                if (!method_exists($plugin, 'schedule')) {
+                    continue;
+                }
 
-                        //register command class of plugin
-                        //플러그인에서 artisan 명령어를 활용할 수 있도록 등록은 해 주지만, 실제 사이트키 구분로직은 필요에 따라 내부에서 다시 구현해야함
-                        if (method_exists($pluginObj, 'commandClass')) {
-                            $commandClass = $pluginObj->commandClass($config->site_key);
-                            if(is_array($commandClass)) {
-                                foreach($commandClass as $command) {
-                                    $this->commands[] = $command;
-                                }
-                            } else {
-                                $this->commands[] = $pluginObj->commandClass($config->site_key);
-                            }
-                        }
+                try {
+                    $plugin->schedule($schedule, $siteKey);
+                } catch (\Exception $e) {
+                    Log::warning("Failed to schedule plugin [{$id}] for site [{$siteKey}].", ['exception' => $e]);
+                }
+            }
+        }
+    }
+
+    protected function commands()
+    {
+        require $this->app->basePath('routes/console.php');
+
+        foreach ($this->activePlugins() as $siteKey => $plugins) {
+            foreach ($plugins as $plugin) {
+                if (!method_exists($plugin, 'commandClass')) {
+                    continue;
+                }
+
+                // 여러 사이트에서 활성화한 플러그인의 명령도 한 번만 등록한다.
+                foreach (Arr::wrap($plugin->commandClass($siteKey)) as $command) {
+                    if (!in_array($command, $this->commands, true)) {
+                        $this->commands[] = $command;
                     }
                 }
             }
         }
-    }
-
-    /**
-     * Define the application's command schedule.
-     *
-     * @param Schedule $schedule Schedule instance
-     * @return void
-     */
-    protected function schedule(Schedule $schedule)
-    {
-        $this->registerPluginMethods();
-
-        /**
-        ** working with cron
-        ** register crontab -e : * * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1
-        **/
-        // plugin list in site
-        foreach($this->scheduledPlugins as $siteKey => $plugins) {
-            foreach($plugins as $pluginObj) {
-                try {
-                    $pluginObj->schedule($schedule, $siteKey);
-                } catch (\Exception $e) {
-                    Log::info(sprintf('Failed Schedule Working in %s site.\n%s:%s\n%s\n%s',$siteKey,$e->getFile(),$e->getLine(),$e->getMessage(),$e->getCode()));
-                }
-            }
-        }
-    }
-
-    /**
-     * Register the commands for the application.
-     *
-     * @return void
-     */
-    protected function commands()
-    {
-        $this->registerPluginMethods();
-        require base_path('routes/console.php');
     }
 
     /**
@@ -216,15 +196,9 @@ class Kernel extends ConsoleKernel
      *
      * @return void
      */
-    public function bootstrap()
+    public function bootstrap(bool $withXE = false)
     {
-        $args = func_get_args();
-        $withXE = array_shift($args);
-
-        if (!$this->isInstalled() && $withXE !== true) {
-            $this->resetForFramework();
-        } elseif ($this->skipXE !== false) {
-            // without xe
+        if (!$this->commandsLoaded && ($this->skipXE || (!$withXE && !$this->isInstalled()))) {
             $this->resetForFramework();
         }
 
@@ -238,7 +212,7 @@ class Kernel extends ConsoleKernel
      */
     protected function isInstalled()
     {
-        return file_exists(app()->getInstalledPath());
+        return file_exists($this->app->getInstalledPath());
     }
 
     /**
@@ -259,6 +233,6 @@ class Kernel extends ConsoleKernel
      */
     protected function setCommandBeforeInstall()
     {
-        $this->commands = [Commands\XeInstall::class];
+        $this->commands = [Commands\RouteListCommand::class, Commands\XeInstall::class];
     }
 }
