@@ -145,7 +145,7 @@ class Kernel extends HttpKernel
             throw new LogicException('The HTTP kernel requires an Xpressengine application.');
         }
 
-        // Frontend providers generate URLs before the global middleware pipeline runs.
+        // 전역 미들웨어보다 먼저 URL을 생성하는 서비스가 있다.
         $configureProxies = static function (Application $app) {
             $app->make(TrustProxies::class)->configure($app['request']);
         };
@@ -157,14 +157,14 @@ class Kernel extends HttpKernel
         }
 
         $this->app->afterBootstrapping(LoadConfiguration::class, $configureProxies);
-        $this->checkSafeMode();
 
-        if ($this->isInstalled() === false) {
-            $this->resetForInstall();
-        }
-
-        if ($this->isMaintenanceMode() === true) {
+        // 점검 중에는 설치 화면도 열지 않고, 설치 전에는 안전 모드를 열지 않는다.
+        if ($this->isMaintenanceMode()) {
             $this->resetForMaintenanceMode();
+        } elseif (!$this->isInstalled()) {
+            $this->resetForInstall();
+        } else {
+            $this->checkSafeMode();
         }
 
         parent::bootstrap();
