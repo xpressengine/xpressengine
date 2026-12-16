@@ -56,6 +56,28 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->invokeMethod($instance, 'setAncestor', [$mockPermission]);
     }
 
+    public function testIterationListsOnlyLocalGrantsWhileLookupInheritsMissingActions(): void
+    {
+        $parent = new Permission(['name' => 'board']);
+        $parent->setGrant((new Grant())->set('read', 'guest')->set('write', 'user'));
+        $child = new Permission(['name' => 'board.news']);
+        $child->addParent($parent);
+
+        $this->assertSame([], iterator_to_array($child));
+        $this->assertSame(['rating' => 'user'], $child['write']);
+
+        $child->setGrant((new Grant())->set('write', 'manager')->set('delete', 'super'));
+        $actions = [];
+        foreach ($child as $action => $grant) {
+            $actions[$action] = $grant;
+        }
+
+        $this->assertSame(['write' => ['rating' => 'manager'], 'delete' => ['rating' => 'super']], $actions);
+        $this->assertSame(['rating' => 'manager'], $child['write']);
+        $this->assertSame(['rating' => 'guest'], $child['read']);
+        $this->assertNull($child->pure('read'));
+    }
+
     public function testGetOrNew()
     {
         list($repo) = $this->getMocks();
