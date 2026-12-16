@@ -42,7 +42,7 @@ class Application extends BaseApplication
      */
     public function publicPath($path = '')
     {
-        return $this->joinPaths($this->publicPath ?: $this->basePath, $path);
+        return $this->joinPaths($this->publicPath ?? $this->basePath, $path);
     }
 
     /**
@@ -119,15 +119,27 @@ class Application extends BaseApplication
      */
     public function getInstalledVersion()
     {
-        if ($this->installedVersion === null) {
-            if (!file_exists($path = $this->getInstalledPath())) {
-                return null;
-            }
-
-            $this->installedVersion = trim(file_get_contents($path));
+        if ($this->installedVersion !== null) {
+            return $this->installedVersion;
         }
 
-        return $this->installedVersion;
+        $path = $this->getInstalledPath();
+        if (!is_file($path) || !is_readable($path)) {
+            return null;
+        }
+
+        // 확인 직후 파일이 교체되거나 사라지면 다음 조회에서 다시 읽는다.
+        try {
+            $version = file_get_contents($path);
+        } catch (\ErrorException) {
+            return null;
+        }
+
+        if ($version === false) {
+            return null;
+        }
+
+        return $this->installedVersion = trim($version);
     }
 
     /**
@@ -137,6 +149,6 @@ class Application extends BaseApplication
      */
     public function getInstalledPath()
     {
-        return $this->storagePath().DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'installed';
+        return $this->storagePath('app'.DIRECTORY_SEPARATOR.'installed');
     }
 }
