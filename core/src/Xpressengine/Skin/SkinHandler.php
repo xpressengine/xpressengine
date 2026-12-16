@@ -135,7 +135,7 @@ class SkinHandler
      *
      * @return SkinEntity
      */
-    public function get($id, array $config = null)
+    public function get($id, ?array $config = null)
     {
         $className = $this->register->get($id);
 

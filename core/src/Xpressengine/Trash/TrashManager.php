@@ -117,7 +117,7 @@ class TrashManager
      * @param Closure $callback call back
      * @return void
      */
-    public function clean($bins = [], Closure $callback = null)
+    public function clean($bins = [], ?Closure $callback = null)
     {
         if ($bins == []) {
             $bins = $this->gets();

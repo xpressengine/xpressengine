@@ -233,7 +233,7 @@ class CategoryHandler
      * @return CategoryItem
      * @throws UnableMoveToSelfException
      */
-    public function moveTo(CategoryItem $item, CategoryItem $parent = null)
+    public function moveTo(CategoryItem $item, ?CategoryItem $parent = null)
     {
         $oldParent = $item->getParent();
         if ($parent !== null) {

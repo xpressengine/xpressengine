@@ -83,7 +83,7 @@ class Text extends AbstractType
      * @param ConfigEntity $config config entity
      * @return string
      */
-    public function getSettingsView(ConfigEntity $config = null)
+    public function getSettingsView(?ConfigEntity $config = null)
     {
         return View::make('dynamicField/text/createType', ['config' => $config])->render();
     }

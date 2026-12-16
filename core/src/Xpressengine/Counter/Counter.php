@@ -140,7 +140,7 @@ class Counter
      * @return void
      * @throws GuestNotSupportException
      */
-    protected function checkGuest(UserInterface $user = null)
+    protected function checkGuest(?UserInterface $user = null)
     {
         if ($this->guest == false && ($user == null || $user instanceof Guest)) {
             throw new GuestNotSupportException(['name' => $this->name]);
@@ -154,7 +154,7 @@ class Counter
      * @param UserInterface|null $user     user instance
      * @return bool
      */
-    public function hasByName($targetId, UserInterface $user = null)
+    public function hasByName($targetId, ?UserInterface $user = null)
     {
         return $this->getByName($targetId, $user) !== null;
     }
@@ -167,7 +167,7 @@ class Counter
      * @param string             $option   counter option
      * @return bool
      */
-    public function has($targetId, UserInterface $user = null, $option = '')
+    public function has($targetId, ?UserInterface $user = null, $option = '')
     {
         return $this->get($targetId, $user, $option) !== null;
     }
@@ -181,7 +181,7 @@ class Counter
      * @param int                $point    point
      * @return void
      */
-    public function add($targetId, UserInterface $user = null, $option = '', $point = 1)
+    public function add($targetId, ?UserInterface $user = null, $option = '', $point = 1)
     {
         $this->checkOption($option);
         $this->checkGuest($user);
@@ -211,7 +211,7 @@ class Counter
      * @param string             $option   counter option
      * @return void
      */
-    public function remove($targetId, UserInterface $user = null, $option = '')
+    public function remove($targetId, ?UserInterface $user = null, $option = '')
     {
         $this->checkOption($option);
         $this->checkGuest($user);
@@ -243,7 +243,7 @@ class Counter
      * @param string             $option   counter option
      * @return CounterLog|null
      */
-    public function get($targetId, UserInterface $user = null, $option = '')
+    public function get($targetId, ?UserInterface $user = null, $option = '')
     {
         if ($this->guest === true && ($user === null || $user instanceof Guest)) {
             return $this->newModel()
@@ -271,7 +271,7 @@ class Counter
      * @param UserInterface|null $user     user instance
      * @return CounterLog|null
      */
-    public function getByName($targetId, UserInterface $user = null)
+    public function getByName($targetId, ?UserInterface $user = null)
     {
         if ($this->guest === true && ($user === null || $user instanceof Guest)) {
             return $this->newModel()
@@ -313,7 +313,7 @@ class Counter
      * @param int                $point    point
      * @return void
      */
-    public function putPoint($targetId, UserInterface $user = null, $option = '', $point = 1)
+    public function putPoint($targetId, ?UserInterface $user = null, $option = '', $point = 1)
     {
         $this->checkOption($option);
         $this->checkGuest($user);

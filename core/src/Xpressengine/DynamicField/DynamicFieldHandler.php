@@ -194,7 +194,7 @@ class DynamicFieldHandler
      * @param ColumnEntity $column join column entity
      * @return void
      */
-    public function create(ConfigEntity $config, ColumnEntity $column = null)
+    public function create(ConfigEntity $config, ?ColumnEntity $column = null)
     {
         $group = $config->get('group');
         $id = $config->get('id');

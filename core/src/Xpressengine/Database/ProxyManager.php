@@ -176,7 +176,7 @@ class ProxyManager
      * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
      * @return void
      */
-    public function update(array $args, array $wheres = null)
+    public function update(array $args, ?array $wheres = null)
     {
         /** @var ProxyInterface $proxy */
         foreach ($this->gets() as $proxy) {

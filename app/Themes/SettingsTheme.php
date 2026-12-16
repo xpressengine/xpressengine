@@ -99,7 +99,7 @@ class SettingsTheme extends AbstractTheme
      * @param ConfigEntity|null $config config
      * @return string
      */
-    public function getSettingView(ConfigEntity $config = null)
+    public function getSettingView(?ConfigEntity $config = null)
     {
         return '';
     }

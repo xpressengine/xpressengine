@@ -113,7 +113,7 @@ class FilePluginCacheTest extends \PHPUnit\Framework\TestCase
         return Mockery::mock('\Illuminate\Cache\Repository');
     }
 
-    protected function getCache(Repository $repo = null, $cacheKey = 'list')
+    protected function getCache(?Repository $repo = null, $cacheKey = 'list')
     {
         if($repo === null) {
             $repo = $this->makeRepo();

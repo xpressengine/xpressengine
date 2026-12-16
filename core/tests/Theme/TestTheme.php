@@ -55,7 +55,7 @@ class TestTheme extends AbstractTheme
      *
      * @return string
      */
-    public function getSettingView(ConfigEntity $config = null)
+    public function getSettingView(?ConfigEntity $config = null)
     {
     }
 }

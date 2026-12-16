@@ -334,7 +334,7 @@ class ThemeEntityStub extends ThemeEntity {
      *
      * @return null
      */
-    public function setting(ConfigEntity $config = null)
+    public function setting(?ConfigEntity $config = null)
     {
         return null;
     }

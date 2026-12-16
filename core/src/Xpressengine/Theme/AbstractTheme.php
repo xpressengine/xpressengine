@@ -119,7 +119,7 @@ abstract class AbstractTheme implements ComponentInterface, Renderable
      *
      * @return string
      */
-    public function renderSetting(ConfigEntity $config = null)
+    public function renderSetting(?ConfigEntity $config = null)
     {
         return '';
     }
@@ -158,7 +158,7 @@ abstract class AbstractTheme implements ComponentInterface, Renderable
      *
      * @return ConfigEntity|void
      */
-    public function setting(ConfigEntity $config = null)
+    public function setting(?ConfigEntity $config = null)
     {
         if ($config !== null) {
             $this->config = $config;

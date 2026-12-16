@@ -150,7 +150,7 @@ abstract class AbstractType implements ComponentInterface
      * @param ConfigEntity $config config entity
      * @return string
      */
-    abstract public function getSettingsView(ConfigEntity $config = null);
+    abstract public function getSettingsView(?ConfigEntity $config = null);
 
     /**
      * boot
@@ -846,7 +846,7 @@ abstract class AbstractType implements ComponentInterface
      * @param ConfigEntity $config config entity
      * @return Builder
      */
-    public function join(DynamicQuery $query, ConfigEntity $config = null)
+    public function join(DynamicQuery $query, ?ConfigEntity $config = null)
     {
         if ($config === null) {
             $config = $this->config;

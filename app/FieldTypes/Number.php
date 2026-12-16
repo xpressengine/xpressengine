@@ -88,7 +88,7 @@ class Number extends AbstractType
      * @param ConfigEntity $config config entity
      * @return string
      */
-    public function getSettingsView(ConfigEntity $config = null)
+    public function getSettingsView(?ConfigEntity $config = null)
     {
         return View::make('dynamicField/number/createType', ['config' => $config,])->render();
     }

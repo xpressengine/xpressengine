@@ -1,0 +1,29 @@
+{
+    "_hash": "39458f1913906d277dc93edd4d589cb9de85121a30292d7dc4bcc404b52f7454",
+    "patches": {
+        "xpressengine-plugin/board": [
+            {
+                "package": "xpressengine-plugin/board",
+                "description": "Declare nullable parameters explicitly for PHP 8.4 (board 1.0.16)",
+                "url": "patches/board-php84.patch",
+                "sha256": "9734ac93735699ed540bc8fca4f948390381df806e32c4d6f2fcb05103d3ddda",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ],
+        "intervention/image": [
+            {
+                "package": "intervention/image",
+                "description": "Declare nullable parameters explicitly for PHP 8.4 (Image 2.1.4)",
+                "url": "patches/intervention-image-php84.patch",
+                "sha256": "80f65bb7121e909cd4cade93ca4ec79f59fe670dc08b3555d4c6afdfd07d0735",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ]
+    }
+}

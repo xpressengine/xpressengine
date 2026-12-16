@@ -167,7 +167,7 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
      *
      * @return array|void
      */
-    public function setting(array $config = null)
+    public function setting(?array $config = null)
     {
         if ($config !== null) {
             $this->config = $config;

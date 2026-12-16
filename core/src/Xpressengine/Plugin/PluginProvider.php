@@ -48,7 +48,7 @@ class PluginProvider
      * @param string $url  server url
      * @param array  $auth information of http basic auth
      */
-    public function __construct($url, array $auth = null)
+    public function __construct($url, ?array $auth = null)
     {
         $this->url = $url;
         $this->auth = $auth;

@@ -71,7 +71,7 @@ class ProxyGeneratorTest extends \PHPUnit\Framework\TestCase
     }
 
 
-    protected function getGenerator(Loader $loader = null, $passes = [])
+    protected function getGenerator(?Loader $loader = null, $passes = [])
     {
         if ($loader === null) {
             $loader = $this->getLoader();

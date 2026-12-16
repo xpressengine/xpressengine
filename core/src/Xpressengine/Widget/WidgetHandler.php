@@ -165,7 +165,7 @@ class WidgetHandler
      *
      * @return array
      */
-    public function getAll(callable $filter = null)
+    public function getAll(?callable $filter = null)
     {
         $widgets = $this->register->get('widget');
         if ($filter === null) {

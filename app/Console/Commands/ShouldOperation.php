@@ -127,7 +127,7 @@ abstract class ShouldOperation extends Command
      * @return void
      * @throws Throwable
      */
-    protected function start(string $mode, callable $callback, callable $onError = null)
+    protected function start(string $mode, callable $callback, ?callable $onError = null)
     {
         $limit = $this->getTimeLimit();
         $previousLimit = (int) ini_get('max_execution_time');
@@ -201,7 +201,7 @@ abstract class ShouldOperation extends Command
      * @return void
      * @throws Throwable
      */
-    protected function errorHandle(Throwable $e, callable $callback = null)
+    protected function errorHandle(Throwable $e, ?callable $callback = null)
     {
         if ($this->operator->timeover()) {
             $this->operator->expired();
@@ -224,7 +224,7 @@ abstract class ShouldOperation extends Command
      * @return void
      * @throws Throwable
      */
-    protected function startCore(callable $callback, callable $onError = null)
+    protected function startCore(callable $callback, ?callable $onError = null)
     {
         $this->start(Operator::TYPE_CORE, $callback, $onError);
     }
@@ -237,7 +237,7 @@ abstract class ShouldOperation extends Command
      * @return void
      * @throws Throwable
      */
-    protected function startPlugin(callable $callback, callable $onError = null)
+    protected function startPlugin(callable $callback, ?callable $onError = null)
     {
         $this->start(Operator::TYPE_PLUGIN, $callback, $onError);
     }
@@ -250,7 +250,7 @@ abstract class ShouldOperation extends Command
      * @return void
      * @throws Throwable
      */
-    protected function startPrivate(callable $callback, callable $onError = null)
+    protected function startPrivate(callable $callback, ?callable $onError = null)
     {
         $this->start(Operator::TYPE_PRIVATE, $callback, $onError);
     }

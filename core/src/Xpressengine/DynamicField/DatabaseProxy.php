@@ -184,7 +184,7 @@ class DatabaseProxy implements ProxyInterface
      * @param array $wheres Illuminate\Database\Query\Builder's wheres attribute
      * @return void
      */
-    public function delete(array $wheres = null)
+    public function delete(?array $wheres = null)
     {
         /**
          * @var ConfigEntity $config

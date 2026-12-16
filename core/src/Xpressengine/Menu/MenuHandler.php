@@ -317,7 +317,7 @@ class MenuHandler
      * @return MenuItem
      * @throws InvalidArgumentException
      */
-    public function moveItem(Menu $menu, MenuItem $item, MenuItem $parent = null)
+    public function moveItem(Menu $menu, MenuItem $item, ?MenuItem $parent = null)
     {
         if ($parent && $menu->getKey() != $parent->menu->getKey()) {
             throw new InvalidArgumentException(['name' => 'parent object']);

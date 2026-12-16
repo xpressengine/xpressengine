@@ -173,7 +173,7 @@ class File extends DynamicModel
      * @param  \Closure|null  $callback  callback
      * @return string
      */
-    public function url(Closure $callback = null)
+    public function url(?Closure $callback = null)
     {
         return static::$urls->url($this, $callback);
     }

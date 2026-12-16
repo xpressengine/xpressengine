@@ -156,7 +156,7 @@ class SeoHandler
      * @param SeoUsable $item item instance
      * @return array
      */
-    protected function resolveData(SeoUsable $item = null)
+    protected function resolveData(?SeoUsable $item = null)
     {
         $data = [];
         $data['type'] = $item ? 'article' : 'website';
@@ -207,7 +207,7 @@ class SeoHandler
      * @param SeoUsable $item item instance
      * @return string
      */
-    protected function makeTitle(SeoUsable $item = null)
+    protected function makeTitle(?SeoUsable $item = null)
     {
         $siteTitle = $this->frontend->output('title');
         $mainTitle = $this->setting->get('mainTitle');

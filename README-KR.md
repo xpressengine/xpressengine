@@ -29,6 +29,10 @@ Laravel 은 가장 모던한 php 프레임워크중 하나로 전세계 php 프�
 
 XE3을 설치하기 위해서는 다음의 가이드를 참고하십시오. [설치 가이드](https://www.xpressengine.com/guide/getting-started/installation)
 
+Composer 2와 Git이 필요합니다. Composer는 설치 중 `patches.lock.json`에 고정된 PHP 8.4 호환 패치를 적용합니다.
+기존 설치에서 `board`와 `intervention/image` 버전이 바뀌지 않으면 패치가 자동으로 적용되지 않습니다.
+두 패키지에 직접 수정한 내용이 있다면 먼저 백업한 뒤, 의존성 갱신 후 `composer reinstall xpressengine-plugin/board intervention/image`를 한 번 실행하세요.
+
 ## Xehub 커뮤니티 개발자
 [akasima](https://github.com/akasima) [Park Suhyeon](https://github.com/xharpenParksuhyeon) [Bi Kim](https://github.com/bi-kim) [Park Gitae](https://github.com/HighK) [HanGyeol Kim](https://github.com/gyorudayo)
 

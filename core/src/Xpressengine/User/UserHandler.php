@@ -441,7 +441,7 @@ class UserHandler
      * @return bool  유효성검사 결과, 통과할 경우 true, 실패할 경우 false
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function validateDisplayName(string $name, UserInterface $user = null)
+    public function validateDisplayName(string $name, ?UserInterface $user = null)
     {
         $displayNameCaption = xe_trans(app('xe.config')->getVal('user.register.display_name_caption'));
         $name = empty($name) ? null : $name;
@@ -471,7 +471,7 @@ class UserHandler
      *
      * @return bool
      */
-    public function validateLoginId($loginId, UserInterface $user = null)
+    public function validateLoginId($loginId, ?UserInterface $user = null)
     {
         $rules = [
             'required',

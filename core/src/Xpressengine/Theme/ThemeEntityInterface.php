@@ -87,7 +87,7 @@ interface ThemeEntityInterface extends Arrayable, Jsonable
      *
      * @return \Illuminate\Contracts\View\View|void
      */
-    public function renderSetting(ConfigEntity $config = null);
+    public function renderSetting(?ConfigEntity $config = null);
 
     /**
      * updateConfig
@@ -105,5 +105,5 @@ interface ThemeEntityInterface extends Arrayable, Jsonable
      *
      * @return null
      */
-    public function setting(ConfigEntity $config = null);
+    public function setting(?ConfigEntity $config = null);
 }

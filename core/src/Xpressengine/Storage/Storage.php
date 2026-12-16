@@ -147,7 +147,7 @@ class Storage
         $path,
         $name = null,
         $disk = null,
-        UserInterface $user = null,
+        ?UserInterface $user = null,
         $option = [],
         $force = false
     ) {
@@ -250,7 +250,7 @@ class Storage
         $name,
         $disk = null,
         $originId = null,
-        UserInterface $user = null,
+        ?UserInterface $user = null,
         $option = []
     ) {
         $id = $this->keygen->generate();
