@@ -73,13 +73,18 @@ abstract class Policy
     /**
      * Check allows
      *
-     * @param UserInterface $user       user instance
-     * @param Permission    $permission permission instance
-     * @param string        $action     action keyword
+     * @param UserInterface   $user       user instance
+     * @param Permission|null $permission permission instance
+     * @param string          $action     action keyword
      * @return bool
      */
-    protected function check(UserInterface $user, Permission $permission, $action)
+    protected function check(UserInterface $user, ?Permission $permission, $action)
     {
+        // 권한이 등록된 경우에만 상위 권한을 상속한다.
+        if ($permission === null) {
+            return false;
+        }
+
         $grants = $permission[$action] ?: [];
 
         // 제외대상 정보를 추출하면서 전체 정보에서 제외대상 정보를 제거함
