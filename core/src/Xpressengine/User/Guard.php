@@ -49,7 +49,8 @@ class Guard extends SessionGuard implements GuardInterface
      * @param UserProvider $provider        user provider
      * @param Session      $session         session store
      * @param array        $adminAuthConfig adminauth config
-     * @param Request      $request         request
+     * @param Request|null $request         request
+     * @param bool         $rehashOnLogin   로그인 성공 시 해시 비용 갱신 여부
      *
      * @return void
      */
@@ -58,10 +59,11 @@ class Guard extends SessionGuard implements GuardInterface
         UserProvider $provider,
         Session $session,
         $adminAuthConfig,
-        Request $request = null
+        ?Request $request = null,
+        bool $rehashOnLogin = true
     ) {
         $this->adminAuthConfig = $adminAuthConfig;
-        parent::__construct($name, $provider, $session, $request);
+        parent::__construct($name, $provider, $session, $request, rehashOnLogin: $rehashOnLogin);
     }
 
     /**
