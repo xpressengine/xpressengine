@@ -13,6 +13,7 @@ use Mockery as m;
 use Xpressengine\Routing\RouteCollection;
 use Illuminate\Routing\Route;
 use Illuminate\Http\Request;
+use Illuminate\Routing\UrlGenerator;
 
 /**
  * Class RouteCollectionTest
@@ -119,6 +120,71 @@ class RouteCollectionTest extends TestCase
         m::close();
     }
 
+
+    public function testFirstNameAndControllerSurviveLookupRefresh(): void
+    {
+        $routes = new RouteCollection();
+        $first = $routes->add(new Route('GET', 'users', [
+            'as' => 'users',
+            'uses' => 'UserController@index',
+            'controller' => 'UserController@index',
+        ]));
+        $routes->add(new Route('POST', 'users/search', [
+            'as' => 'users',
+            'uses' => 'UserController@index',
+            'controller' => '\\UserController@index',
+        ]));
+
+        $this->assertSame($first, $routes->getByName('users'));
+        $this->assertSame($first, $routes->getByAction('UserController@index'));
+
+        $routes->refreshNameLookups();
+        $routes->refreshActionLookups();
+
+        $this->assertSame($first, $routes->getByName('users'));
+        $this->assertSame($first, $routes->getByAction('UserController@index'));
+    }
+
+    public function testModuleNamesStayScopedAcrossRefreshAndFluentNaming(): void
+    {
+        $routes = new RouteCollection();
+        $urls = new UrlGenerator($routes, Request::create('https://xe.test'));
+        $board = $routes->add(new Route('GET', '{instanceGroup1}/posts', [
+            'module' => 'board', 'as' => 'index', 'uses' => 'BoardController@index',
+        ]));
+        $routes->add(new Route('GET', '{instanceGroup2}/pages', [
+            'module' => 'page', 'uses' => 'PageController@index',
+        ]))->name('index');
+        $routes->add(new Route('POST', '{instanceGroup1}/posts', [
+            'module' => 'board', 'as' => 'index', 'uses' => 'BoardController@store',
+        ]));
+
+        $this->assertSame($board, $routes->getByName('board.index'));
+        $routes->refreshNameLookups();
+
+        $this->assertNull($routes->getByName('index'));
+        $this->assertSame($board, $routes->getByName('board.index'));
+        $this->assertSame('/news/posts', $urls->route('board.index', ['news'], false));
+        $this->assertSame('/about/pages', $urls->route('page.index', ['about'], false));
+    }
+
+    public function testSharedCacheExcludesSiteSpecificPluginRoutes(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add(new Route('GET', 'settings', [
+            'as' => 'settings', 'uses' => 'DashboardController@index',
+        ]));
+        $routes->snapshotCacheableRoutes();
+        $routes->add(new Route('GET', '{instanceGroup1}', [
+            'module' => 'page', 'as' => 'index', 'uses' => 'PageController@index',
+        ]));
+        $routes->add(new Route('GET', '{instanceGroup2}', [
+            'module' => 'board', 'as' => 'index', 'uses' => 'BoardController@index',
+        ]));
+
+        $this->assertSame(['settings'], array_keys($routes->compile()['attributes']));
+        $this->assertSame('{instanceGroup2}', $routes->getByName('board.index')->uri());
+    }
 
     /**
      * setUp

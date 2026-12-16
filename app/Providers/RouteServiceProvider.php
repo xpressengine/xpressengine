@@ -14,6 +14,7 @@ namespace App\Providers;
 use Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Xpressengine\Routing\RouteCollection;
 
 /**
  * Class RouteServiceProvider
@@ -42,6 +43,23 @@ class RouteServiceProvider extends ServiceProvider
         parent::boot();
 
         $this->extendBlade();
+    }
+
+    /**
+     * 플러그인이 부팅되기 전에 XE의 모듈 검증과 관리자 메뉴 조회를 복원한다.
+     */
+    protected function loadCachedRoutes()
+    {
+        parent::loadCachedRoutes();
+
+        $this->app->booted(function () {
+            $router = $this->app['router'];
+            $routes = new RouteCollection();
+            foreach ($router->getRoutes() as $route) {
+                $routes->add($route);
+            }
+            $router->setRoutes($routes);
+        });
     }
 
     /**
