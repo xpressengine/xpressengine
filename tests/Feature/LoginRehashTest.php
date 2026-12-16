@@ -77,6 +77,21 @@ class LoginRehashTest extends TestCase
         $this->assertSame(1, $this->loginCount());
     }
 
+    public function testResetTokenExpiresAfterTheConfiguredNumberOfMinutes(): void
+    {
+        $issuedAt = $this->freezeSecond();
+        $broker = Password::broker();
+        $user = $broker->getUser(['email' => $this->credentials['email']]);
+        $token = $broker->createToken($user);
+
+        $expiresAt = $issuedAt->copy()->addMinutes(config('auth.passwords.users.expire'));
+        $this->travelTo($expiresAt->copy()->subSecond());
+        $this->assertTrue($broker->tokenExists($user, $token));
+
+        $this->travelTo($expiresAt->addSecond());
+        $this->assertFalse($broker->tokenExists($user, $token));
+    }
+
     public function testPasswordResetUsesTheVerifiedEmailAndUpdatesPasswordAge(): void
     {
         config(['xe.user.registrationAutoLogin' => true]);
@@ -84,12 +99,13 @@ class LoginRehashTest extends TestCase
         $user = Password::broker()->getUser(['email' => $email]);
         $this->assertSame($email, $user->getEmailForPasswordReset());
         $password = 'Reset!42Secure';
-        $this->post('/auth/password', [
+        $credentials = [
             'email' => $email,
             'token' => Password::broker()->createToken($user),
             'password' => $password,
             'password_confirmation' => $password,
-        ])->assertSessionHas('status', PasswordBroker::PASSWORD_RESET);
+        ];
+        $this->post('/auth/password', $credentials)->assertSessionHas('status', PasswordBroker::PASSWORD_RESET);
 
         $saved = User::findOrFail($this->id);
         $this->assertTrue(Hash::check($password, $saved->password));
@@ -99,6 +115,9 @@ class LoginRehashTest extends TestCase
         $this->assertAuthenticatedAs($saved);
         $this->assertSame(1, $this->loginCount());
         $this->assertDatabaseMissing('user_password_resets', ['email' => $email]);
+        $this->assertSame(PasswordBroker::INVALID_TOKEN, Password::broker()->reset($credentials, function () {
+            $this->fail('A used token must not allow a second password reset.');
+        }));
     }
 
     private function loginCount(): int
