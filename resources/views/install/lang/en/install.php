@@ -5,7 +5,7 @@ return [
     'checkForInstall' => 'Check your server status for XE installation.',
 
     'systemCheck' => 'System check',
-    'checkPHPVersion' => 'Check PHP version.',
+    'checkPHPVersion' => 'PHP 8.2 or later is required.',
     'checkDirPermission' => 'Check directory permission.',
     'checkPHPExtPDO' => 'PDO, (pdo_mysql or pdo_cubrid) PHP Extension is required.',
     'checkPHPExtCURL' => 'cURL PHP Extension is required.',
