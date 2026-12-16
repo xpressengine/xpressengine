@@ -24,7 +24,7 @@ class CacheDecoratorTest extends TestCase
         list($repo, $cache) = $this->getMocks();
         $instance = $this->getMockBuilder(CacheDecorator::class)
             ->setConstructorArgs([$repo, $cache])
-            ->setMethods(['getData'])->getMock();
+            ->onlyMethods(['getData'])->getMock();
 
         $mockItem1 = new \stdClass;
         $mockItem1->name = 'foo';
@@ -33,9 +33,15 @@ class CacheDecoratorTest extends TestCase
 
         $mockItem3 = new \stdClass;
         $mockItem3->name = 'baz';
-        $instance->expects($this->exactly(2))->method('getData')
-            ->withConsecutive(['default', 'foo'], ['default', 'baz'])
-            ->willReturnOnConsecutiveCalls([$mockItem1, $mockItem2], [$mockItem3]);
+        $calls = $this->exactly(2);
+        $instance->expects($calls)->method('getData')
+            ->willReturnCallback(function ($siteKey, $head) use ($calls, $mockItem1, $mockItem2, $mockItem3) {
+                $first = $calls->numberOfInvocations() === 1;
+                $this->assertSame('default', $siteKey);
+                $this->assertSame($first ? 'foo' : 'baz', $head);
+
+                return $first ? [$mockItem1, $mockItem2] : [$mockItem3];
+            });
 
         $config = $instance->find('default', 'foo.bar');
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
@@ -49,7 +55,7 @@ class CacheDecoratorTest extends TestCase
         list($repo, $cache) = $this->getMocks();
         $instance = $this->getMockBuilder(CacheDecorator::class)
             ->setConstructorArgs([$repo, $cache])
-            ->setMethods(['getData'])->getMock();
+            ->onlyMethods(['getData'])->getMock();
 
         $mockItem1 = new \stdClass;
         $mockItem1->name = 'foo';
@@ -68,7 +74,7 @@ class CacheDecoratorTest extends TestCase
         list($repo, $cache) = $this->getMocks();
         $instance = $this->getMockBuilder(CacheDecorator::class)
             ->setConstructorArgs([$repo, $cache])
-            ->setMethods(['getData'])->getMock();
+            ->onlyMethods(['getData'])->getMock();
 
         $mockItem1 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem1->name = 'foo';

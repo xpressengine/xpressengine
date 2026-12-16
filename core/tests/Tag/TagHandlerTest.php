@@ -120,10 +120,7 @@ class TagHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($repo, $decomposer) = $this->getMocks();
 
-        $instance = $this->getMockBuilder(TagHandler::class)
-            ->setMethods(['createModel'])
-            ->setConstructorArgs([$repo, $decomposer])
-            ->getMock();
+        $instance = new TagHandler($repo, $decomposer);
 
         $mockModel = m::mock('Xpressengine\Tag\Tag');
 

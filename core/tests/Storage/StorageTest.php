@@ -269,7 +269,7 @@ class StorageTest extends \PHPUnit\Framework\TestCase
     {
         list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
         $instance = $this->getMockBuilder(Storage::class)
-            ->setMethods(['delete'])
+            ->onlyMethods(['delete'])
             ->setConstructorArgs([$repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter])
             ->getMock();
 
