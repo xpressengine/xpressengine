@@ -18,6 +18,7 @@ use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\ErrorHandler\Error\FatalError;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -84,8 +85,10 @@ final class Handler extends ExceptionHandler
 
         $status = $http->getStatusCode();
 
-        if ($status === 500 && !config('app.debug')) {
-            $message = xe_trans('xe::systemError');
+        if ($status >= 500 && !$this->debugEnabled()) {
+            $message = $status === 500
+                ? $this->systemErrorMessage()
+                : (SymfonyResponse::$statusTexts[$status] ?? 'Server Error');
         } elseif ($http instanceof HttpXpressengineException) {
             $message = xe_trans($http->getMessage(), $http->getArgs());
 
@@ -109,6 +112,16 @@ final class Handler extends ExceptionHandler
         return $class::withMessage($message, previous: $e, headers: $http->getHeaders(), statusCode: $status);
     }
 
+    private function debugEnabled(): bool
+    {
+        return $this->container->bound('config') && config('app.debug');
+    }
+
+    private function systemErrorMessage(): string
+    {
+        return $this->container->bound('xe.translator') ? xe_trans('xe::systemError') : 'Server Error';
+    }
+
     /**
      * Convert the given exception to an array.
      *
@@ -117,13 +130,11 @@ final class Handler extends ExceptionHandler
      */
     protected function convertExceptionToArray(Throwable $e): array
     {
-        $arr = parent::convertExceptionToArray($e);
-
-        if ($arr['message'] === 'Server Error') {
-            $arr['message'] = xe_trans('xe::systemError');
+        if ($this->debugEnabled()) {
+            return parent::convertExceptionToArray($e);
         }
 
-        return $arr;
+        return ['message' => $this->isHttpException($e) ? $e->getMessage() : $this->systemErrorMessage()];
     }
 
     protected function unauthenticated($request, AuthenticationException $exception): SymfonyResponse
@@ -153,16 +164,26 @@ final class Handler extends ExceptionHandler
      */
     protected function prepareResponse($request, Throwable $e): SymfonyResponse
     {
-        if (!$this->isHttpException($e) && config('app.debug')) {
-            return parent::prepareResponse($request, $e);
-        }
-
         if (!$this->isHttpException($e)) {
-            $e = HttpXpressengineException::withMessage(xe_trans('xe::systemError'), previous: $e);
+            if ($this->debugEnabled()) {
+                return parent::prepareResponse($request, $e);
+            }
+
+            $e = HttpXpressengineException::withMessage($this->systemErrorMessage(), previous: $e);
         }
 
-        // Maintenance can run before installation, without an encryption key or a session.
-        if ($e->getStatusCode() === 503) {
+        // 초기 부팅과 치명적 오류에서는 뷰나 세션을 새로 만들지 않는다.
+        if ($e->getPrevious() instanceof FatalError
+            || !$this->container->bound('config')
+            || !$this->container->bound('session')
+            || !$this->container->bound('view')
+            || !config('session.driver')) {
+            return (new Response($this->renderExceptionWithSymfony($e, false), $e->getStatusCode(), $e->getHeaders()))
+                ->withException($e)->prepare($request);
+        }
+
+        // 설치 전 점검 화면은 암호화 키가 없어도 열려야 한다.
+        if ($e->getStatusCode() === 503 || !config('app.key')) {
             return $this->buildViewResponse($e)->withException($e)->prepare($request);
         }
 
@@ -176,17 +197,17 @@ final class Handler extends ExceptionHandler
      */
     private function runExceptionRenderingPipeline(Request $request, HttpExceptionInterface $e): SymfonyResponse
     {
-        // 테마 오류 뷰가 session/flash 상태를 기대하므로, 세션이 없으면 최소 미들웨어를 먼저 통과시킨다.
-        $middleware = !session()->isStarted()
-            ? [
-                \App\Http\Middleware\EncryptCookies::class,
-                \Illuminate\Session\Middleware\StartSession::class,
-            ]
-            : [];
+        $session = $request->hasSession() ? $request->session() : $this->container->make('session');
+        if ($session->isStarted()) {
+            return $this->renderErrorView($e)->withException($e);
+        }
 
         return (new \Illuminate\Pipeline\Pipeline($this->container))
             ->send($request)
-            ->through($middleware)
+            ->through([
+                \App\Http\Middleware\EncryptCookies::class,
+                \Illuminate\Session\Middleware\StartSession::class,
+            ])
             ->then(function () use ($e) {
                 return $this->renderErrorView($e)->withException($e);
             });
@@ -194,7 +215,7 @@ final class Handler extends ExceptionHandler
 
     private function renderErrorView(HttpExceptionInterface $e): Response
     {
-        if ($this->withTheme() && !$e->getPrevious() instanceof \Symfony\Component\ErrorHandler\Error\FatalError) {
+        if ($this->withTheme()) {
             try {
                 return $this->buildThemeResponse($e);
             } catch (Throwable) {
