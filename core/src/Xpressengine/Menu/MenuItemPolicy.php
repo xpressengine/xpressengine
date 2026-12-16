@@ -41,8 +41,7 @@ class MenuItemPolicy extends Policy
      */
     public function access(UserInterface $user, MenuItem $item, Menu $menu = null)
     {
-        $breadcrumbs = $this->getItemBreadcrumbs($item, $menu);
-        return $this->check($user, $this->get(implode('.', $breadcrumbs)), 'access');
+        return $this->check($user, $this->get($item->getMenuPath($menu)), 'access');
     }
 
     /**
@@ -55,23 +54,7 @@ class MenuItemPolicy extends Policy
      */
     public function visible(UserInterface $user, MenuItem $item, Menu $menu = null)
     {
-        $breadcrumbs = $this->getItemBreadcrumbs($item, $menu);
-
-        return $item->activated === 1 && $this->check($user, $this->get(implode('.', $breadcrumbs)), 'visible');
-    }
-
-    /**
-     * Returns breadcrumbs for permission
-     *
-     * @param MenuItem  $item menu item instance
-     * @param Menu|null $menu menu instance
-     * @return array
-     */
-    private function getItemBreadcrumbs(MenuItem $item, Menu $menu = null)
-    {
-        $menu = $menu ?: $item->menu;
-
-        $breadcrumbs = $item->getBreadcrumbs();
-        return array_merge([$menu->getKey()], $breadcrumbs->modelKeys());
+        return $item->activated === 1
+            && $this->check($user, $this->get($item->getMenuPath($menu)), 'visible');
     }
 }

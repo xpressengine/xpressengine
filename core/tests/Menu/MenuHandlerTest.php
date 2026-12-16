@@ -8,8 +8,11 @@
 
 namespace Xpressengine\Tests\Menu;
 
+use Illuminate\Database\Eloquent\Collection;
 use Mockery as m;
 use Xpressengine\Menu\MenuHandler;
+use Xpressengine\Menu\Models\Menu;
+use Xpressengine\Menu\Models\MenuItem;
 
 class MenuHandlerTest extends \PHPUnit\Framework\TestCase
 {
@@ -22,7 +25,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['deleteMenuTheme'])
+            ->onlyMethods(['deleteMenuTheme'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -44,7 +47,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['deleteMenuTheme'])
+            ->onlyMethods(['deleteMenuTheme'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -68,7 +71,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['setHierarchy', 'setOrder', 'storeMenuType'])
+            ->onlyMethods(['setHierarchy', 'setOrder', 'storeMenuType'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -106,7 +109,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['updateMenuType'])
+            ->onlyMethods(['updateMenuType'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -125,7 +128,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['deleteMenuType'])
+            ->onlyMethods(['deleteMenuType'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -185,7 +188,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['unlinkHierarchy', 'linkHierarchy'])
+            ->onlyMethods(['unlinkHierarchy', 'linkHierarchy'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -230,7 +233,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -251,7 +254,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -271,7 +274,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -295,7 +298,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -309,11 +312,28 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->deleteMenuTheme($mockMenu);
     }
 
+    public function testMenuPathKeepsMenuAndAncestorIdsWithoutRelation(): void
+    {
+        $handler = new MenuHandler(...$this->getMocks());
+        $menu = (new Menu())->setRawAttributes(['id' => '00000012']);
+        $parent = (new MenuItem())->setRawAttributes(['id' => 'parent01']);
+        $parent->setRelation('ancestors', new Collection());
+        $item = (new MenuItem())->setRawAttributes(['id' => 'leaf0001', 'menu_id' => '00000012']);
+        $item->setParent($parent);
+        $item->setRelation('menu', $menu);
+
+        $this->assertSame('00000012.parent01.leaf0001', $handler->permKeyString($item));
+        $item->setRelation('menu', null);
+        $this->assertSame('00000012.parent01.leaf0001', $handler->permKeyString($item));
+        $item->menu_id = '00000013';
+        $this->assertSame('00000013.parent01.leaf0001', $handler->permKeyString($item));
+    }
+
     public function testSetMenuItemTheme()
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -333,7 +353,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -352,7 +372,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -375,7 +395,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 
@@ -392,7 +412,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($menus, $items, $configs, $modules,  $routes) = $this->getMocks();
         $instance = $this->getMockBuilder(MenuHandler::class)
-            ->setMethods(['menuKeyString'])
+            ->onlyMethods(['menuKeyString'])
             ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
             ->getMock();
 

@@ -32,10 +32,6 @@ use Xpressengine\Site\SiteHandler;
 class ModuleValidator implements ValidatorInterface
 {
     use InstanceRouteChecker;
-    /**
-     * @var null
-     */
-    private static $homeInstanceRoute = null;
 
     /**
      * @var RouteRepository
@@ -91,8 +87,7 @@ class ModuleValidator implements ValidatorInterface
             $instanceRoute = $this->getInstanceRoute($request);
             $routeSource = $this->getRouteModule($route);
 
-            $instanceSource = $instanceRoute->module;
-            if ($instanceSource !== $routeSource) {
+            if ($instanceRoute === null || $instanceRoute->module !== $routeSource) {
                 return static::NOT_MATCH_INSTANCE_ROUTE_SOURCE;
             } else {
                 return static::INSTANCE_ROUTE_MATCHED;
@@ -128,24 +123,21 @@ class ModuleValidator implements ValidatorInterface
     }
 
     /**
-     * getInstanceRoute
-     *
-     * @param Request $request laravel request
-     *
-     * @return InstanceRoute
+     * 라우트 검증과 테마 선택에 같은 사이트의 인스턴스를 사용한다.
      */
-    private function getInstanceRoute(Request $request)
+    public function getInstanceRoute(Request $request): ?InstanceRoute
     {
         $firstSegment = $request->segment(1);
         $siteKey = $this->siteHandler->getCurrentSiteKey();
 
         if ($firstSegment === null) {
-            $instanceRoute = $this->getHomeInstanceRoute();
+            $homeId = $this->siteHandler->getHomeInstanceId();
+            $instanceRoute = $homeId === null ? null : $this->routeRepo->findByInstanceId($homeId);
         } else {
             $instanceRoute = $this->routeRepo->findByUrlAndSiteKey($firstSegment, $siteKey);
         }
 
-        return $instanceRoute;
+        return $instanceRoute?->site_key === $siteKey ? $instanceRoute : null;
     }
 
     /**
@@ -160,24 +152,5 @@ class ModuleValidator implements ValidatorInterface
         $actions = $route->getAction();
 
         return $actions['module'];
-    }
-
-    /**
-     * getHomeInstanceRoute
-     *
-     * @return InstanceRoute
-     */
-    private function getHomeInstanceRoute()
-    {
-        if (static::$homeInstanceRoute === null) {
-            $homeInstanceId = $this->siteHandler->getHomeInstanceId();
-            $instanceRoute = $this->routeRepo->findByInstanceId($homeInstanceId);
-
-            static::$homeInstanceRoute = $instanceRoute;
-
-            return $instanceRoute;
-        } else {
-            return static::$homeInstanceRoute;
-        }
     }
 }

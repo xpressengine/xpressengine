@@ -21,9 +21,8 @@ use Illuminate\Routing\Matching\MethodValidator;
 use Illuminate\Routing\Matching\SchemeValidator;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
-use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
-use Xpressengine\Menu\Models\MenuItem;
+use Xpressengine\Routing\InstanceConfig;
 use Xpressengine\Routing\InstanceRoute;
 use Xpressengine\Routing\ModuleValidator;
 use Xpressengine\Routing\Repositories\CacheDecorator;
@@ -52,37 +51,40 @@ class RoutingServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $routeValidator = Route::getValidators();
-        $routeValidator['module']->boot($this->app['xe.router'], $this->app['xe.site']);
+        $validator = Route::getValidators()['module'];
+        $validator->boot($this->app['xe.router'], $this->app['xe.site']);
 
-        $this->app['events']->listen(RouteMatched::class, function (RouteMatched $event) {
+        $this->app['events']->listen(RouteMatched::class, function (RouteMatched $event) use ($validator) {
             $module = $event->route->getAction('module');
-            $instanceConfig = \Xpressengine\Routing\InstanceConfig::instance();
+            $instanceConfig = InstanceConfig::instance();
+            if ($instanceConfig->getTheme() !== null) {
+                $this->app['xe.theme']->selectTheme(null);
+            }
+            $instanceConfig->reset();
 
-            if ($module !== null) {
-                $routes = $this->app['xe.router']->fetchByModule($module);
-                $instanceRoute = collect($routes)->filter(function ($route) use ($event) {
-                    $segment = $event->request->segment(1);
-                    return $route->url === $segment ||
-                        (!$segment && $this->app['xe.site']->getHomeInstanceId() === $route->instance_id);
-                })->first();
+            $siteKey = $this->app['xe.site']->getCurrentSiteKey();
+            $menu = $this->app['xe.menu'];
+            $instanceRoute = $module === null ? null : $validator->getInstanceRoute($event->request);
+            if ($instanceRoute !== null && $instanceRoute->module === $module) {
+                $item = $menu->items()->find($instanceRoute->instance_id);
+                if ($item !== null && $item->site_key === $siteKey) {
+                    $instanceConfig->setInstanceId($instanceRoute->instance_id);
+                    $instanceConfig->setModule($module);
+                    $instanceConfig->setUrl($instanceRoute->url);
+                    $instanceConfig->setMenuItem($item);
+                    $instanceConfig->addSelectedInstanceId($instanceRoute->instance_id);
 
-                $item = $this->app['xe.menu']->items()->find($instanceRoute->instance_id);
-                $menuConfig = $this->app['xe.menu']->getMenuItemTheme($item);
-                $theme = $menuConfig->get($event->request->isMobile() ? 'mobileTheme' : 'desktopTheme');
-
-                $instanceConfig->setTheme($theme);
-                $instanceConfig->setInstanceId($instanceRoute->instance_id);
-                $instanceConfig->setModule($module);
-                $instanceConfig->setUrl($instanceRoute->url);
-                $instanceConfig->setMenuItem($item);
-                $instanceConfig->addSelectedInstanceId($instanceRoute->instance_id);
-
-                $this->app['xe.theme']->selectTheme($theme);
+                    $menuConfig = $menu->getMenuItemTheme($item);
+                    $theme = $menuConfig?->get($event->request->isMobile() ? 'mobileTheme' : 'desktopTheme');
+                    if ($theme !== null && $theme !== '') {
+                        $instanceConfig->setTheme($theme);
+                        $this->app['xe.theme']->selectTheme($theme);
+                    }
+                }
             }
 
             $requestUrl = $event->request->getRequestUri();
-            $selectedMenuItems = $this->app['xe.menu']->items()->fetchByUrl($requestUrl);
+            $selectedMenuItems = $menu->items()->fetchByUrl($requestUrl)->whereStrict('site_key', $siteKey);
 
             if ($selectedMenuItems->isNotEmpty() === true) {
                 $selectedMenuItemIds = $selectedMenuItems->pluck('id')->toArray();

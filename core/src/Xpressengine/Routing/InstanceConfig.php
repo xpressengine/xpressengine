@@ -62,6 +62,19 @@ class InstanceConfig extends Singleton
     private $menuItem;
 
     /**
+     * 이전 요청의 메뉴와 테마를 다음 라우트에서 사용하지 않는다.
+     */
+    public function reset(): void
+    {
+        $this->theme = null;
+        $this->instanceId = null;
+        $this->selectedInstanceIds = [];
+        $this->url = null;
+        $this->module = null;
+        $this->menuItem = null;
+    }
+
+    /**
      * Get theme component id
      *
      * @return string
