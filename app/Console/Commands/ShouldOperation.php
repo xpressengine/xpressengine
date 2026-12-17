@@ -51,6 +51,9 @@ abstract class ShouldOperation extends Command
 
     private ?string $operationId = null;
 
+    /** @var resource|null */
+    private $coreLock;
+
     /**
      * Operator instance
      *
@@ -97,6 +100,10 @@ abstract class ShouldOperation extends Command
         $logger->pushHandler(new StreamHandler($path, 'debug'));
 
         try {
+            if (static::OPERATION_TYPE === Operator::TYPE_CORE) {
+                $this->acquireCoreLock();
+            }
+
             $queued = static::OPERATION_TYPE === null ? null : $this->prepareOperation($input);
 
             try {
@@ -116,6 +123,11 @@ abstract class ShouldOperation extends Command
             $code = (int) $e->getCode();
             $result = $code > 0 && $code <= 255 ? $code : self::FAILURE;
         } finally {
+            if ($this->coreLock !== null) {
+                fclose($this->coreLock);
+                $this->coreLock = null;
+            }
+
             $logger->popHandler()->close();
             fclose($stream);
         }
@@ -152,6 +164,15 @@ abstract class ShouldOperation extends Command
 
         if ($limit > 0) {
             $this->operator->expiresAt(Carbon::now()->addSeconds($limit)->toDateTimeString());
+        }
+
+        if ($this->coreLock !== null) {
+            $id = $this->operator->getId();
+            rewind($this->coreLock);
+
+            if (! ftruncate($this->coreLock, 0) || fwrite($this->coreLock, $id) !== strlen($id) || ! fflush($this->coreLock)) {
+                throw new RuntimeException('Cannot record the core update owner.');
+            }
         }
 
         $this->operator->lock();
@@ -324,6 +345,24 @@ abstract class ShouldOperation extends Command
         }
     }
 
+    private function acquireCoreLock(): void
+    {
+        // operations.json은 저장 시 교체되므로 별도 파일에 프로세스 수명 동안 잠금을 유지한다.
+        $lock = fopen($this->laravel->storagePath('app/core-update.lock'), 'c+e');
+
+        if ($lock === false) {
+            throw new RuntimeException('Cannot open the core update lock.');
+        }
+
+        if (! flock($lock, LOCK_EX | LOCK_NB)) {
+            fclose($lock);
+
+            throw new RuntimeException('Another core update is running.');
+        }
+
+        $this->coreLock = $lock;
+    }
+
     private function prepareOperation(InputInterface $input): ?string
     {
         $this->operator->load();
@@ -338,7 +377,13 @@ abstract class ShouldOperation extends Command
         }
 
         if ($this->operator->isLocked()) {
-            if (! $this->operator->timeover()) {
+            // 잠금을 획득했고 기록된 ID가 일치해야 중단된 코어 작업으로 판단한다.
+            $interrupted = $this->coreLock !== null
+                && $this->operator->isCore()
+                && $this->operator->getId() !== null
+                && stream_get_contents($this->coreLock) === $this->operator->getId();
+
+            if (! $interrupted && ! $this->operator->timeover()) {
                 throw new RuntimeException('The operation is locked. Make sure that another process is running.');
             }
 

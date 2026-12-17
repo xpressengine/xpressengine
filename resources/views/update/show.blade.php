@@ -13,16 +13,35 @@
                     </div>
                 @endif
 
-                @if (version_compare($latest, __XE_VERSION__) === -1 ||
-                        version_compare(__XE_VERSION__, $installedVersion) === -1)
+                @if ($coreStatus === 'conflict')
                     @include('update.case.conflict')
-                @elseif($latest === __XE_VERSION__ && $installedVersion === __XE_VERSION__)
+                @elseif ($coreStatus === 'stale' || $coreStatus === 'unavailable')
+                    <h3>{{ xe_trans('xe::coreReleaseCheck') }}</h3>
+                    <div class="panel">
+                        <div class="panel-body">
+                            <p><strong>{{ xe_trans('xe::currentInstalledVersion') }} : {{ $installedVersion }}</strong></p>
+                            <p><strong>{{ xe_trans('xe::downloadedVersion') }} : {{ __XE_VERSION__ }}</strong></p>
+                            <p class="help-block">
+                                @if ($coreStatus === 'stale')
+                                    {{ xe_trans('xe::coreReleaseIndexBehind', ['version' => $latest]) }}
+                                @else
+                                    {{ xe_trans('xe::coreReleaseCheckFailed') }}
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                @elseif ($coreStatus === 'latest')
                     @include('update.case.latest')
                 @else
                     @include('update.case.updatable')
                 @endif
 
-                @include('update.plugin.index')
+                @if ($plugins === null)
+                    <h3>{{ xe_trans('xe::updatePlugin') }}</h3>
+                    <p class="help-block">{{ xe_trans('xe::pluginReleaseCheckFailed') }}</p>
+                @else
+                    @include('update.plugin.index')
+                @endif
 
             </div>
         </div>

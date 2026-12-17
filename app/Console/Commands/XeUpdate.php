@@ -1,4 +1,5 @@
 <?php
+
 /**
  * XeUpdate.php
  *
@@ -13,13 +14,17 @@
  */
 namespace App\Console\Commands;
 
+use Exception;
 use FilesystemIterator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Foundation\ReleaseProvider;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
 use Xpressengine\Support\Migration;
+use ZipArchive;
 
 /**
  * Class XeUpdate
@@ -76,16 +81,16 @@ class XeUpdate extends ShouldOperation
     /**
      * Create a new controller creator command instance.
      *
-     * @param Operator           $operator        Operator instance
-     * @param ReleaseProvider    $releaseProvider ReleaseProvider instance
-     * @param Filesystem         $filesystem      Filesystem instance
-     * @param ComposerFileWriter $writer          ComposerFileWriter instance
+     * @param Operator $operator Operator instance
+     * @param ReleaseProvider $releaseProvider ReleaseProvider instance
+     * @param Filesystem $filesystem Filesystem instance
+     * @param ComposerFileWriter $writer ComposerFileWriter instance
      */
     public function __construct(
         Operator $operator,
         ReleaseProvider $releaseProvider,
         Filesystem $filesystem,
-        ComposerFileWriter $writer
+        ComposerFileWriter $writer,
     ) {
         parent::__construct($operator);
 
@@ -98,7 +103,7 @@ class XeUpdate extends ShouldOperation
      * Execute the console command.
      *
      * @return int
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function handle()
     {
@@ -107,16 +112,16 @@ class XeUpdate extends ShouldOperation
         $updateVersion = $this->resolveVersion();
         $installedVersion = $this->laravel->getInstalledVersion();
         $this->warn('Version information:');
-        $this->line(" $installedVersion -> $updateVersion");
+        $this->line(" {$installedVersion} -> {$updateVersion}");
 
         if (version_compare($installedVersion, $updateVersion, '>=')) {
-            throw new \RuntimeException("Version [$updateVersion] is already installed.");
+            throw new RuntimeException("Version [{$updateVersion}] is already installed.");
         }
 
-        $question = "The Xpressengine ver.$updateVersion will be updated. It may take up to a few minutes. "
+        $question = "The Xpressengine ver.{$updateVersion} will be updated. It may take up to a few minutes. "
             ."\r\nDo you want to update?";
 
-        if ($this->input->isInteractive() && !$this->confirm($question)) {
+        if ($this->input->isInteractive() && ! $this->confirm($question)) {
             $this->warn('Update canceled.');
 
             return self::FAILURE;
@@ -130,13 +135,16 @@ class XeUpdate extends ShouldOperation
             $code = $this->call('cache:clear');
 
             if ($code !== self::SUCCESS) {
-                throw new \RuntimeException('Failed to clear the cache.', $code);
+                throw new RuntimeException('Failed to clear the cache.', $code);
             }
 
             $this->output->section('Running migration..');
             $this->migrateCore($installedVersion);
             $this->checkTimeLimit();
-            $this->markInstalled($updateVersion);
+
+            $this->whileOwned(function () use ($updateVersion) {
+                $this->markInstalled($updateVersion);
+            });
         });
 
         $this->output->success("Update the Xpressengine to ver.{$updateVersion}.");
@@ -144,19 +152,99 @@ class XeUpdate extends ShouldOperation
         return self::SUCCESS;
     }
 
+    /**
+     * Copy a directory from one location to another.
+     *
+     * @param string $directory
+     * @param string $destination
+     * @param array $excepts
+     * @param int|null $options
+     * @return bool
+     *
+     * @see \Illuminate\Filesystem\Filesystem::copyDirectory
+     */
+    protected function copyDirectory(
+        $directory,
+        $destination,
+        $excepts = [],
+        $options = null,
+    ) {
+        if (! $this->filesystem->isDirectory($directory)) {
+            return false;
+        }
+
+        $options = $options ?: FilesystemIterator::SKIP_DOTS;
+
+        if (! $this->filesystem->isDirectory($destination)) {
+            $this->filesystem->makeDirectory($destination, 0777, true);
+        }
+
+        $items = new FilesystemIterator($directory, $options);
+
+        foreach ($items as $item) {
+            $name = $item->getBasename();
+
+            if (in_array($name, $excepts) || Str::startsWith($name, '.')) {
+                continue;
+            }
+
+            $path = $item->getPathname();
+            $target = $destination.'/'.$name;
+
+            if ($item->isDir()) {
+                $ignores = $this->childExclusions($name, $excepts);
+                $copied = $this->copyDirectory($path, $target, $ignores, $options);
+            } else {
+                $copied = $this->filesystem->copy($path, $target);
+            }
+
+            if (! $copied) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function childExclusions(string $directory, array $excepts): array
+    {
+        $prefix = $directory.'/';
+        $length = strlen($prefix);
+        $relative = [];
+
+        foreach ($excepts as $key => $path) {
+            if (Str::startsWith($path, $prefix)) {
+                $relative[$key] = substr($path, $length);
+            }
+        }
+
+        return $relative;
+    }
+
     private function resolveVersion(): string
     {
         $version = $this->argument('version');
 
         // Local files can be migrated without contacting the release server.
+        if ($this->option('skip-download') && $version && $version !== __XE_VERSION__) {
+            throw new RuntimeException('--skip-download requires the requested version to match the local code.');
+        }
+
         if ($this->option('skip-download') || $version === __XE_VERSION__) {
             return __XE_VERSION__;
         }
 
-        if (!$version) {
+        if (! $version) {
             $version = $this->releaseProvider->getLatestCoreVersion();
-        } elseif (!in_array($version, $this->releaseProvider->coreVersions(), true)) {
-            throw new \RuntimeException("Unknown version [$version]");
+
+            if (version_compare($version, __XE_VERSION__, '<')) {
+                $this->warn('The release index is older than the local code. Using the local release.');
+            }
+        } elseif (! in_array($version, $this->releaseProvider->coreVersions(), true)) {
+            throw new RuntimeException(
+                "Release [{$version}] is not listed by the update server. "
+                .'Deploy the verified target release locally before running xe:update --skip-download.',
+            );
         }
 
         return version_compare($version, __XE_VERSION__, '>') ? $version : __XE_VERSION__;
@@ -166,51 +254,65 @@ class XeUpdate extends ShouldOperation
     {
         $download = $version !== __XE_VERSION__;
         // Downloaded releases always require updated dependencies.
-        $composer = $download || !$this->option('skip-composer');
-        $workDir = $download ? storage_path('app/temp') : base_path();
+        $composer = $download || ! $this->option('skip-composer');
 
-        if ($download && !$this->filesystem->isWritable(base_path())) {
-            throw new \RuntimeException('Could not write to project root.');
+        if ($composer && ! $this->filesystem->isWritable(base_path())) {
+            throw new RuntimeException('Could not write to project root.');
         }
 
-        $this->writer->load(true);
-        $this->writer->reset()->write(true);
+        $this->whileOwned(function () {
+            $this->writer->load(true);
+            $this->writer->reset()->write(true);
+        });
 
-        if ($download) {
+        if (! $composer) {
+            return;
+        }
+
+        $this->output->section('Checking environment for Composer.');
+        $this->prepareComposer();
+
+        // 로컬 업데이트도 실행 중인 Composer와 Artisan이 읽는 vendor를 교체하지 않는다.
+        $workDir = storage_path('app/update-'.bin2hex(random_bytes(12)));
+        $project = $workDir.'/project';
+
+        try {
             $this->output->section('Clone project.');
-            $this->cloneProject($workDir);
+            $this->cloneProject($project);
 
-            $this->output->section('Download.');
-            $this->download($version, $workDir);
-        }
+            if ($download) {
+                $this->output->section('Download.');
+                // Keep partial downloads inside this operation's cleanup boundary, outside the project.
+                $this->download($version, $project, $workDir.'/archives');
+            }
 
-        if ($composer) {
-            $this->output->section('Checking environment for Composer.');
-            $this->prepareComposer();
             $this->output->section('Composer update command is running.. It may take up to a few minutes.');
-            $this->executeComposer('update', $workDir, ['--no-autoloader' => true]);
-        }
+            $this->executeComposer('update', $project, ['--no-autoloader' => true]);
 
-        if ($download) {
             $this->output->section('Merging to project.');
-            $this->mergeToProject($workDir);
+            $this->mergeToProject($project);
+        } finally {
+            $this->filesystem->deleteDirectory($workDir);
         }
 
-        if ($composer) {
-            $this->output->section('Dump autoload.');
-            $this->executeComposer('dump-autoload', base_path());
-        }
+        $this->output->section('Dump autoload.');
+        $this->executeComposer('dump-autoload', base_path());
     }
 
     private function executeComposer(string $command, string $directory, array $options = []): void
     {
         $this->checkTimeLimit();
-        $this->line("> composer $command");
-        $inputs = ['command' => $command, '--working-dir' => $directory] + $options;
+        $this->line("> composer {$command}");
+
+        $inputs = [
+            'command' => $command,
+            '--working-dir' => $directory,
+        ] + $options;
+
         $result = $this->runComposer($inputs, $command === 'update', $this->output);
 
         if ($result !== self::SUCCESS) {
-            throw new \RuntimeException("Composer $command failed.", $result);
+            throw new RuntimeException("Composer {$command} failed.", $result);
         }
 
         $this->checkTimeLimit();
@@ -221,19 +323,22 @@ class XeUpdate extends ShouldOperation
      *
      * @param string $destination destination dir
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     private function cloneProject($destination)
     {
-        if ($this->filesystem->isDirectory($destination)) {
-            if (!$this->filesystem->deleteDirectory($destination)) {
-                throw new \RuntimeException('Failed to empty directory.');
-            }
-        }
+        $sources = [
+            'composer.json',
+            'composer.lock',
+            'storage/app/composer.plugins.json',
+            'vendor',
+            'plugins',
+        ];
 
-        $sources = ['composer.json', 'composer.lock', 'storage/app/composer.plugins.json', 'vendor', 'plugins'];
-
-        foreach (['composer.user.json', 'privates'] as $item) {
+        foreach ([
+            'composer.user.json',
+            'privates',
+        ] as $item) {
             if (file_exists(base_path($item))) {
                 $sources[] = $item;
             }
@@ -251,8 +356,8 @@ class XeUpdate extends ShouldOperation
                 $copied = $this->filesystem->copy($source, $target);
             }
 
-            if (!$copied) {
-                throw new \RuntimeException("Failed to clone [$source].");
+            if (! $copied) {
+                throw new RuntimeException("Failed to clone [{$source}].");
             }
 
             $this->output->writeln('done');
@@ -260,74 +365,16 @@ class XeUpdate extends ShouldOperation
     }
 
     /**
-     * Copy a directory from one location to another.
-     *
-     * @param string   $directory
-     * @param string   $destination
-     * @param array    $excepts
-     * @param int|null $options
-     * @return bool
-     *
-     * @see \Illuminate\Filesystem\Filesystem::copyDirectory
-     */
-    protected function copyDirectory($directory, $destination, $excepts = [], $options = null)
-    {
-        if (! $this->filesystem->isDirectory($directory)) {
-            return false;
-        }
-
-        $options = $options ?: FilesystemIterator::SKIP_DOTS;
-
-        if (! $this->filesystem->isDirectory($destination)) {
-            $this->filesystem->makeDirectory($destination, 0777, true);
-        }
-
-        $items = new FilesystemIterator($directory, $options);
-
-        foreach ($items as $item) {
-            $target = $destination.'/'.$item->getBasename();
-
-            if ($item->isDir()) {
-                $path = $item->getPathname();
-
-                if (in_array($item->getBasename(), $excepts) || Str::startsWith($item->getBasename(), '.')) {
-                    continue;
-                }
-
-                $ignores = collect($excepts)->filter(function ($except) use ($item) {
-                    return Str::startsWith($except, $item->getBasename().'/');
-                })->map(function ($except) use ($item) {
-                    return substr($except, strlen($item->getBasename().'/'));
-                })->all();
-
-                if (!$this->copyDirectory($path, $target, $ignores, $options)) {
-                    return false;
-                }
-            } else {
-                if (in_array($item->getBasename(), $excepts) || Str::startsWith($item->getBasename(), '.')) {
-                    continue;
-                }
-
-                if (!$this->filesystem->copy($item->getPathname(), $target)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    /**
      * Download release file
      *
-     * @param string $ver         version
+     * @param string $ver version
      * @param string $destination destination dir
+     * @param string $updatesPath operation-specific download directory
      * @return void
-     * @throws \Exception|\GuzzleHttp\Exception\GuzzleException
+     * @throws Exception|\GuzzleHttp\Exception\GuzzleException
      */
-    private function download($ver, $destination)
+    private function download($ver, $destination, $updatesPath)
     {
-        $updatesPath = storage_path('app/updates');
         $versions = $this->releaseProvider->getUpdatableVersions();
 
         foreach ($versions as $version) {
@@ -338,15 +385,15 @@ class XeUpdate extends ShouldOperation
             $this->checkTimeLimit();
             $this->output->write(" Downloading <info>v{$version}</info>: ");
             $filepath = $this->releaseProvider->download($version, $updatesPath);
-            $zip = new \ZipArchive();
+            $zip = new ZipArchive;
 
             if ($zip->open($filepath) !== true) {
-                throw new \RuntimeException("Failed to open zip file [$filepath].");
+                throw new RuntimeException("Failed to open zip file [{$filepath}].");
             }
 
             try {
-                if (!$zip->extractTo($destination)) {
-                    throw new \RuntimeException("Failed to extract zip file [$filepath].");
+                if (! $zip->extractTo($destination)) {
+                    throw new RuntimeException("Failed to extract zip file [{$filepath}].");
                 }
             } finally {
                 $zip->close();
@@ -355,8 +402,6 @@ class XeUpdate extends ShouldOperation
 
             $this->output->writeln('done');
         }
-
-        $this->filesystem->deleteDirectory($updatesPath);
     }
 
     /**
@@ -372,40 +417,45 @@ class XeUpdate extends ShouldOperation
         $newVendor = base_path('vendor-new');
         $oldVendor = base_path('vendor-old');
 
-        if (!$this->filesystem->moveDirectory($source.'/vendor', $newVendor, true)) {
-            throw new \RuntimeException("Failed to stage [$newVendor].");
+        if (! $this->filesystem->moveDirectory($source.'/vendor', $newVendor, true)) {
+            throw new RuntimeException("Failed to stage [{$newVendor}].");
         }
 
         $this->output->writeln('done');
         $this->output->write(' - Copying <info>core</info>: ');
 
-        if (!$this->copyDirectory($source, base_path(), ['vendor', 'plugins', 'privates', 'storage'])) {
-            throw new \RuntimeException('Failed to copy the updated core files.');
+        if (! $this->copyDirectory($source, base_path(), [
+            'vendor',
+            'plugins',
+            'privates',
+            'storage',
+        ])) {
+            throw new RuntimeException('Failed to copy the updated core files.');
         }
 
         $this->output->writeln('done');
         $this->output->write(' - Changing <info>vendor</info>: ');
 
-        if (!$this->filesystem->moveDirectory($vendor, $oldVendor, true)) {
-            throw new \RuntimeException("Failed to back up [$vendor].");
+        if (! $this->filesystem->moveDirectory($vendor, $oldVendor, true)) {
+            throw new RuntimeException("Failed to back up [{$vendor}].");
         }
 
-        if (!$this->filesystem->moveDirectory($newVendor, $vendor)) {
-            if (!$this->filesystem->moveDirectory($oldVendor, $vendor)) {
-                throw new \RuntimeException("Failed to restore [$vendor] from [$oldVendor].");
+        if (! $this->filesystem->moveDirectory($newVendor, $vendor)) {
+            if (! $this->filesystem->moveDirectory($oldVendor, $vendor)) {
+                throw new RuntimeException("Failed to restore [{$vendor}] from [{$oldVendor}].");
             }
 
-            throw new \RuntimeException("Failed to replace [$vendor].");
+            throw new RuntimeException("Failed to replace [{$vendor}].");
         }
 
         $this->output->writeln('done');
 
         $this->output->write(' - Deleting Unnecessary files: ');
-        $this->filesystem->deleteDirectory($source);
         $this->filesystem->deleteDirectory($oldVendor);
         $this->output->writeln('done');
 
         $items = new FilesystemIterator(base_path('vendor/bin'), FilesystemIterator::SKIP_DOTS);
+
         foreach ($items as $item) {
             if ($item->isFile()) {
                 @chmod($item->getPathname(), 0755);
@@ -426,17 +476,17 @@ class XeUpdate extends ShouldOperation
         foreach ($files as $file) {
             $name = lcfirst(str_replace('Migration', '', basename($file, '.php')));
 
-            $class = "\\Xpressengine\\Migrations\\".basename($file, '.php');
-            $migration = new $class();
+            $class = '\\Xpressengine\\Migrations\\'.basename($file, '.php');
+            $migration = new $class;
             /** @var Migration $migration */
-            $this->output->write(" updating $name.. ");
+            $this->output->write(" updating {$name}.. ");
 
             if ($migration->checkUpdated($installedVersion) === false) {
                 $this->checkTimeLimit();
                 $migration->update($installedVersion);
-                $this->info("[success]");
+                $this->info('[success]');
             } else {
-                $this->warn("[skipped]");
+                $this->warn('[skipped]');
             }
         }
     }
@@ -450,7 +500,7 @@ class XeUpdate extends ShouldOperation
     private function markInstalled($ver)
     {
         if (file_put_contents($this->laravel->getInstalledPath(), $ver, LOCK_EX) !== strlen($ver)) {
-            throw new \RuntimeException('Failed to save the installed version.');
+            throw new RuntimeException('Failed to save the installed version.');
         }
     }
 }
