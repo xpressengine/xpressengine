@@ -169,6 +169,11 @@ class WidgetBox extends DynamicModel
             $content = $model->getContent();
             $model->setAttribute('content', $content);
         });
+    }
+
+    protected static function booted(): void
+    {
+        parent::booted();
 
         static::observe(WidgetBoxHistoryObserver::class);
     }

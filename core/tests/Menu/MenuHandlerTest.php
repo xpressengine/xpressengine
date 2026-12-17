@@ -68,6 +68,8 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
             ])
             ->getMock();
 
+        $instance->expects($this->never())->method('deleteMenuTheme');
+
         $collection = m::mock('stdClass');
         $collection->shouldReceive('count')->andReturn(1);
 
@@ -562,7 +564,7 @@ class MenuHandlerTest extends \PHPUnit\Framework\TestCase
             ],
         ];
 
-        $instance->method('menuKeyString')->willReturnMap($map);
+        $instance->expects($this->exactly(2))->method('menuKeyString')->willReturnMap($map);
 
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
 

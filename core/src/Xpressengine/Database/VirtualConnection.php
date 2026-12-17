@@ -21,9 +21,7 @@ use Generator;
 use Illuminate\Contracts\Cache\Repository as CacheContract;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DetectsLostConnections;
-use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\MySqlConnection;
-use PDOException;
 use ReflectionFunction;
 use Throwable;
 use Xpressengine\Plugins\Comment\Plugin as CommentPlugin;
@@ -196,11 +194,12 @@ class VirtualConnection implements VirtualConnectionInterface
      * @param string $query query
      * @param array $bindings bindings
      * @param bool $useReadPdo use read PDO
+     * @param array $fetchUsing PDO fetch arguments
      * @return array
      */
-    public function select($query, $bindings = [], $useReadPdo = true)
+    public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
     {
-        return $this->connection->select($query, $bindings, $useReadPdo);
+        return $this->connection->select($query, $bindings, $useReadPdo, $fetchUsing);
     }
 
     /**
@@ -209,11 +208,12 @@ class VirtualConnection implements VirtualConnectionInterface
      * @param string $query query
      * @param array $bindings bindings
      * @param bool $useReadPdo use read PDO
+     * @param array $fetchUsing PDO fetch arguments
      * @return Generator
      */
-    public function cursor($query, $bindings = [], $useReadPdo = true)
+    public function cursor($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
     {
-        return $this->connection->cursor($query, $bindings, $useReadPdo);
+        return $this->connection->cursor($query, $bindings, $useReadPdo, $fetchUsing);
     }
 
     /**
@@ -321,7 +321,26 @@ class VirtualConnection implements VirtualConnectionInterface
             return $connection->transaction($callback, $attempts);
         }
 
-        return $this->commentTransaction($connection, $callback, $attempts);
+        return $connection->transaction(static function (MySqlConnection $db) use ($callback) {
+            $pdo = $db->getPdo();
+            $schema = $db->getSchemaBuilder();
+            $existed = $schema->hasTable('comment_target');
+
+            $result = $callback($db);
+
+            // MySQL ended the PDO transaction, not Laravel's transaction scope.
+            // Restore it before Laravel commits: a failed commit now discards callbacks.
+            if (
+                $db->transactionLevel() === 1
+                && $db->getRawPdo() === $pdo
+                && ! $pdo->inTransaction()
+                && $schema->hasTable('comment_target') !== $existed
+            ) {
+                $pdo->beginTransaction();
+            }
+
+            return $result;
+        }, $attempts);
     }
 
     /**
@@ -464,68 +483,5 @@ class VirtualConnection implements VirtualConnectionInterface
     public function setCacheExpire($seconds)
     {
         $this->seconds = $seconds;
-    }
-
-    private function commentTransaction(MySqlConnection $connection, Closure $callback, $attempts)
-    {
-        $result = null;
-        $implicitCommit = false;
-        $failure = null;
-
-        try {
-            return $connection->transaction(function ($db) use (
-                $callback,
-                &$result,
-                &$implicitCommit,
-                &$failure,
-            ) {
-                $implicitCommit = false;
-                $failure = null;
-                $pdo = $db->getPdo();
-                $schema = $db->getSchemaBuilder();
-                $existed = $schema->hasTable('comment_target');
-
-                try {
-                    $result = $callback($db);
-
-                    $implicitCommit = $db->transactionLevel() === 1
-                        && $db->getRawPdo() === $pdo
-                        && ! $pdo->inTransaction()
-                        && $schema->hasTable('comment_target') !== $existed;
-                } catch (Throwable $e) {
-                    // A rollback after DDL would mask the original exception.
-                    if (
-                        $pdo->inTransaction()
-                        || $db->transactionLevel() !== 1
-                        || $db->getRawPdo() !== $pdo
-                    ) {
-                        throw $e;
-                    }
-
-                    $failure = $e;
-
-                    return null;
-                }
-
-                return $result;
-            }, $attempts);
-        } catch (PDOException $e) {
-            if (! $implicitCommit || $e->getMessage() !== 'There is no active transaction') {
-                if ($connection->transactionLevel() === 0) {
-                    app('db.transactions')->rollback($connection->getName(), 0);
-                }
-
-                throw $failure ?? $e;
-            }
-
-            // 최상위 트랜잭션은 이미 끝났으므로 1단계에서 0단계로 넘어갈 때의 콜백만 처리한다.
-            app('db.transactions')->commit($connection->getName(), 1, 0);
-
-            if ($events = $connection->getEventDispatcher()) {
-                $events->dispatch(new TransactionCommitted($connection));
-            }
-
-            return $result;
-        }
     }
 }

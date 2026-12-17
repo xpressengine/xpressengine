@@ -300,8 +300,8 @@ class XeInstall extends Command
      */
     protected function stepRequirement()
     {
-        if (PHP_VERSION_ID < 80_200) {
-            throw new RuntimeException('PHP 8.2 or later is required.');
+        if (PHP_VERSION_ID < 80_300) {
+            throw new RuntimeException('PHP 8.3 or later is required.');
         }
 
         $extensions = [

@@ -19,7 +19,7 @@
   "license": "LGPL-3.0-or-later",
   "type": "project",
   "require": {
-    "php": "^8.2",
+    "php": "^8.3",
     "erusev/parsedown": "^1.7",
     "ezyang/htmlpurifier": "^4.19.1",
     "google/recaptcha": "^1.2",
@@ -27,9 +27,9 @@
     "intervention/image": "^3.11.10",
     "james-heinrich/getid3": "1.9.*",
     "jenssegers/agent": "~2.6",
-    "laravel/framework": "^12.40",
+    "laravel/framework": "^13.0",
     "laravel/helpers": "^1.5",
-    "laravel/tinker": "^2.0",
+    "laravel/tinker": "^3.0",
     "laravel/ui": "^4.0",
     "ramsey/uuid": "^4.2.2",
     "league/flysystem-aws-s3-v3": "^3.0",
@@ -46,9 +46,9 @@
   "require-dev": {
     "fakerphp/faker": "^1.9.1",
     "mockery/mockery": "^1.0",
-    "fruitcake/laravel-debugbar": "^3.16",
+    "fruitcake/laravel-debugbar": "^4.0",
     "nunomaduro/collision": "^8.1",
-    "phpunit/phpunit": "^11.5",
+    "phpunit/phpunit": "^12.0",
     "spatie/laravel-ignition": "^2.0"
   },
   "conflict": {
@@ -62,6 +62,36 @@
     {
       "type": "path",
       "url": "./privates/*"
+    },
+    {
+      "type": "package",
+      "canonical": false,
+      "package": {
+        "name": "xpressengine-plugin/board",
+        "version": "1.0.17",
+        "type": "xpressengine-plugin",
+        "license": "LGPL-3.0-or-later",
+        "dist": {
+          "type": "zip",
+          "url": "https://codeload.github.com/xpressengine/plugin-board/zip/1de53132442b25866c2faacec0d99457b19d48a9",
+          "shasum": "adea0f6de1e5a4d3eb3eb866da33bcba605a1d3c"
+        },
+        "require": {
+          "php": ">=7.1",
+          "xpressengine/xpressengine": "^3.0.2",
+          "xpressengine-plugin/ckeditor": "*",
+          "xpressengine-plugin/comment": "*"
+        },
+        "autoload": {
+          "psr-4": {
+            "Xpressengine\\Plugins\\Board\\": "src/",
+            "Xpressengine\\Plugins\\Board\\Components\\": "components/"
+          },
+          "files": [
+            "src/helpers.php"
+          ]
+        }
+      }
     },
     {
       "type": "package",

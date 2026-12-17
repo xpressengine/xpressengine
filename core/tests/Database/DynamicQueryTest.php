@@ -56,6 +56,18 @@ class DynamicQueryTest extends TestCase
     {
     }
 
+    public function testSelectAndCursorUseRequestedFetchMode(): void
+    {
+        $db = new SQLiteConnection(new PDO('sqlite::memory:'));
+        $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
+        $query = 'select ? as title';
+        $expected = [['title' => 'XE']];
+
+        $this->assertSame($expected, $connection->select($query, ['XE'], false, [PDO::FETCH_ASSOC]));
+        $this->assertSame($expected, iterator_to_array($connection->cursor($query, ['XE'], true, [PDO::FETCH_ASSOC])));
+        $this->assertSame('XE', $connection->select($query, ['XE'])[0]->title);
+    }
+
     public function testPaginateHonorsPageAndOptionalTotalForPlainAndDynamicQueries(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
