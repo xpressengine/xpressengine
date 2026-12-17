@@ -49,6 +49,56 @@ class MediaLibraryAccessTest extends TestCase
         $this->assertTrue(Storage::disk('media')->exists($file->file->getPathname()));
     }
 
+    public function testSvgPreviewsReadOriginalBytesFromTheFilesDisk(): void
+    {
+        $this->actingAs($this->owner);
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>미리보기 &amp; 100%</text></svg>';
+        foreach (['image/svg', 'image/svg+xml'] as $mime) {
+            $file = $this->file();
+            $file->file->update(['mime' => $mime]);
+            Storage::disk('media')->put($file->file->getPathname(), $svg);
+
+            $visible = $this->handler->getMediaLibraryFileItem($file->id)->file;
+            $expected = 'data:image/svg+xml;base64,'.base64_encode($svg);
+            $this->assertSame($expected, $visible->url);
+            $this->assertSame($expected, $visible->thumbnail_url);
+        }
+    }
+
+    public function testMissingSvgDoesNotPreventListingOtherFiles(): void
+    {
+        $this->actingAs($this->owner);
+        $missing = $this->file();
+        $missing->file->update(['mime' => 'image/svg+xml']);
+        Storage::disk('media')->delete($missing->file->getPathname());
+        $other = $this->file();
+
+        $visible = $this->handler->getMediaLibraryFileItem($missing->id)->file;
+        $this->assertNull($visible->url);
+        $this->assertNull($visible->thumbnail_url);
+        $request = Request::create('/', 'GET', ['index_mode' => 1, 'orderType' => 4]);
+        $request->setUserResolver(fn () => $this->owner);
+        $items = $this->handler->getMediaLibraryFileList($this->handler->getFolderItem(''), $request);
+        $this->assertSame([$other->id], array_column($items->items(), 'id'));
+    }
+
+    public function testSvgReadFailureDoesNotCreateAnEmptyDataUrl(): void
+    {
+        $this->actingAs($this->owner);
+        $file = $this->file();
+        $file->file->update(['mime' => 'image/svg+xml']);
+        $disk = \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class);
+        $disk->shouldReceive('exists')->with($file->file->getPathname())->andReturnTrue();
+        Storage::shouldReceive('disk')->with('media')->andReturn($disk);
+
+        foreach ([null, false] as $failure) {
+            $disk->shouldReceive('get')->with($file->file->getPathname())->once()->andReturn($failure);
+            $visible = $this->handler->getMediaLibraryFileItem($file->id)->file;
+            $this->assertNull($visible->url);
+            $this->assertNull($visible->thumbnail_url);
+        }
+    }
+
     public function testSharingAllowsReadingButNeverReplacingOrUpdatingTheOriginal(): void
     {
         $file = $this->file();
