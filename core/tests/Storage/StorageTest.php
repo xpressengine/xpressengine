@@ -97,6 +97,7 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(true);
         $uploaded->shouldReceive('getClientOriginalName')->andReturn('sample.sample');
+        $uploaded->shouldReceive('getSize')->andReturn(strlen($resource));
         $uploaded->shouldReceive('getPathname')->andReturn(__DIR__ . '/sample.png');
         $uploaded->shouldReceive('getClientOriginalExtension')->andReturn('png');
         $uploaded->shouldReceive('getMimeType')->andReturn('image/png');
@@ -160,6 +161,61 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         $file = $instance->create('file_get_content', 'path/to', 'filename', 'local', 'origin-key');
 
         $this->assertInstanceOf('Xpressengine\Storage\File', $file);
+    }
+
+    public function testFailedRegistrationRemovesOnlyTheNewOriginalOrDerivative()
+    {
+        $root = sys_get_temp_dir().'/xe-register-'.bin2hex(random_bytes(8));
+        $manager = new \Illuminate\Filesystem\FilesystemManager(new \Illuminate\Container\Container());
+        $disk = $manager->createLocalDriver(['root' => $root, 'throw' => true]);
+        $manager->set('local', $disk);
+        [$repo, , $auth, $keygen, $distributor, , $response, $filter] = $this->getMocks();
+        $storage = new Storage(
+            $repo, new \Xpressengine\Storage\FilesystemHandler($manager), $auth, $keygen, $distributor,
+            new \Xpressengine\Storage\TempFileCreator(), $response, $filter
+        );
+        $user = m::mock('Xpressengine\User\UserInterface');
+        $user->shouldReceive('getId')->andReturn('user');
+        $filter->shouldReceive('isValid')->andReturnTrue();
+        $upload = new \Symfony\Component\HttpFoundation\File\UploadedFile(
+            __DIR__.'/sample.png', 'same.png', 'image/png', null, true
+        );
+        $keygen->shouldReceive('generate')->andReturn('abcd1', 'abcd2', 'abcd3', 'abcd4');
+        $failure = new \RuntimeException('registration failed');
+        $repo->shouldReceive('create')->times(4)->andReturnUsing(
+            function ($attributes, $id) use ($disk, $failure) {
+                $file = new \Xpressengine\Storage\File($attributes);
+                $this->assertTrue($disk->exists($file->getPathname()));
+                if ($id === 'abcd1' || $id === 'abcd3') {
+                    throw $failure;
+                }
+
+                return $file;
+            }
+        );
+
+        try {
+            $disk->put('media/ab/cd/same.png', 'legacy');
+            foreach ([
+                fn () => $storage->upload($upload, 'media', 'same.png', 'local', $user),
+                fn () => $storage->create('thumbnail', 'media', 'same.png', 'local', 'abcd2', $user),
+            ] as $write) {
+                $before = $disk->allFiles();
+                try {
+                    $write();
+                    $this->fail('Expected registration failure');
+                } catch (\RuntimeException $error) {
+                    $this->assertSame($failure, $error);
+                }
+                $this->assertSame($before, $disk->allFiles());
+                $file = $write();
+                $this->assertTrue($disk->exists($file->getPathname()));
+            }
+            $this->assertSame('legacy', $disk->get('media/ab/cd/same.png'));
+            $this->assertCount(3, $disk->allFiles());
+        } finally {
+            (new \Illuminate\Filesystem\Filesystem())->deleteDirectory($root);
+        }
     }
 
     public function testDownloadThrownExceptionWhenFileNotExists()
