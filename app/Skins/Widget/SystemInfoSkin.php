@@ -48,7 +48,7 @@ class SystemInfoSkin extends GenericSkin
     /**
      * @var string
      */
-    protected static $path = 'widget.widgets.systemInfo';
+    protected static $path = 'widget.widgets.system-info';
 
     /**
      * @var string

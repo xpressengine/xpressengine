@@ -47,7 +47,7 @@ class TypeSelect extends AbstractUIObject
      *
      * @var string
      */
-    protected $view = 'uiobjects.menu.typeSelect';
+    protected $view = 'uiobjects.menu.type-select';
 
     /**
      * Get the evaluated contents of the object.

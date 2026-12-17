@@ -43,7 +43,7 @@ class FormFile extends AbstractUIObject
      *
      * @var string
      */
-    protected $view = 'uiobjects.form.formFile';
+    protected $view = 'uiobjects.form.form-file';
 
     /**
      * Get the evaluated contents of the object.

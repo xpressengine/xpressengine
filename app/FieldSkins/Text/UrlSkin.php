@@ -50,7 +50,7 @@ class UrlSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamicField/text/url';
+        return 'dynamic-field/text/url';
     }
 
     /**

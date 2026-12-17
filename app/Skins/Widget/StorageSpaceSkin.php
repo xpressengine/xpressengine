@@ -47,7 +47,7 @@ class StorageSpaceSkin extends GenericSkin
     /**
      * @var string
      */
-    protected static $path = 'widget.widgets.storageSpace';
+    protected static $path = 'widget.widgets.storage-space';
 
     /**
      * @var string

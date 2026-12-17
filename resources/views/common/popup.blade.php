@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{app('xe.translator')->getLocale()}}">
+<html lang="{{ app('xe.translator')->getLocale() }}">
+
 <head>
     <!-- CUSTOM TAGS -->
     {!! XeFrontend::output('html', 'head.prepend') !!}
@@ -22,21 +23,24 @@
 
     <!-- JS at head.prepend -->
     <script>
-        var xeBaseURL = '{{  url()->to(null) }}'; // @DEPRECATED
+        window.xeBaseURL = '{{ url()->to(null) }}'; // @DEPRECATED
     </script>
     {!! XeFrontend::output('js', 'head.prepend') !!}
 
     <script>
         if (window.XE) {
             XE.setup({
-                baseURL: '{{  url()->to(null) }}',
+                baseURL: '{{ url()->to(null) }}',
                 userToken: '{!! csrf_token() !!}',
-                loginUserId: '{{ Auth::check() ? Auth::user()->getId() : ''}}', // @DEPRECATED
+                loginUserId: '{{ Auth::check() ? Auth::user()->getId() : '' }}', // @DEPRECATED
                 useXeSpinner: true, // @DEPRECATED
                 locale: '{{ Request::cookie('locale') ?: app('xe.translator')->getLocale() }}',
                 defaultLocale: '{{ app('xe.translator')->getLocale() }}',
                 fixedPrefix: '{{ app('config')['xe.routing.fixedPrefix'] }}',
-                @if (in_array(Auth::user()->getRating(), [\Xpressengine\User\Rating::SUPER, \Xpressengine\User\Rating::MANAGER]))
+                @if (in_array(Auth::user()->getRating(), [
+                        \Xpressengine\User\Rating::SUPER,
+                        \Xpressengine\User\Rating::MANAGER,
+                    ]))
                     settingsPrefix: '{{ app('config')['xe.routing.settingsPrefix'] }}',
                 @endif
                 routes: {!! XeFrontend::output('route') !!},
@@ -63,21 +67,22 @@
 
 <body class="{{ XeFrontend::output('bodyClass') }}">
 
-<!-- JS at body.prepend -->
-{!! XeFrontend::output('js', 'body.prepend') !!}
+    <!-- JS at body.prepend -->
+    {!! XeFrontend::output('js', 'body.prepend') !!}
 
-<!-- CUSTOM TAGS -->
-{!! XeFrontend::output('html', 'body.prepend') !!}
+    <!-- CUSTOM TAGS -->
+    {!! XeFrontend::output('html', 'body.prepend') !!}
 
-{!! $content !!}
+    {!! $content !!}
 
-<!-- JS at body.append -->
-{!! XeFrontend::output('js', 'body.append') !!}
+    <!-- JS at body.append -->
+    {!! XeFrontend::output('js', 'body.append') !!}
 
-<!-- CUSTOM TAGS -->
-{!! XeFrontend::output('html', 'body.append') !!}
+    <!-- CUSTOM TAGS -->
+    {!! XeFrontend::output('html', 'body.append') !!}
 
-@include(app('config')['xe.HtmlWrapper.alert'])
+    @include(app('config')['xe.HtmlWrapper.alert'])
 
 </body>
+
 </html>

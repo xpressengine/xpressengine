@@ -41,7 +41,7 @@ class FormColorpicker extends AbstractUIObject
      *
      * @var string
      */
-    protected $view = 'uiobjects.form.formColorpicker';
+    protected $view = 'uiobjects.form.form-colorpicker';
 
     /**
      * Get the evaluated contents of the object.

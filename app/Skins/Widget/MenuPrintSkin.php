@@ -48,7 +48,7 @@ class MenuPrintSkin extends GenericSkin
     /**
      * @var string
      */
-    protected static $path = 'widget.widgets.menuPrint';
+    protected static $path = 'widget.widgets.menu-print';
 
     /**
      * @var string

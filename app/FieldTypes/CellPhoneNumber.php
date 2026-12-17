@@ -111,7 +111,7 @@ class CellPhoneNumber extends AbstractType
      */
     public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamicField/cellPhoneNumber/createType', ['config' => $config])->render();
+        return View::make('dynamic-field.cell-phone-number.create-type', ['config' => $config])->render();
     }
 
     /**

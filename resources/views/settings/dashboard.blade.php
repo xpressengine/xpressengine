@@ -1,8 +1,8 @@
 @section('page_title')
     <h2>{{ xe_trans('xe::dashBoard') }}</h2>
-@stop
+@endsection
 
 @section('page_description')
-@stop
+@endsection
 
-{{ uio('widgetbox', ['id' => $widgetbox->id, 'link'=> xe_trans('xe::editDashboard')]) }}
+{{ uio('widgetbox', ['id' => $widgetbox->id, 'link' => xe_trans('xe::editDashboard')]) }}

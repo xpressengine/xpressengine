@@ -1,9 +1,11 @@
-{{ app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-page.js')->load() }}
+@php
+    XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
+@endphp
 @section('page_title')
     <h2>{{ xe_trans('xe::updates') }}</h2>
 @endsection
 <h3>
-    @if($operator->isCore())
+    @if ($operator->isCore())
         {{ xe_trans('xe::coreUpdate') }}
     @elseif($operator->isPlugin())
         {{ xe_trans('xe::plugin') }} {{ xe_trans('xe::updates') }}
@@ -14,7 +16,7 @@
 <div class="panel">
     <div class="panel-body">
         <p class="help-block">
-            @if($operator->isCore())
+            @if ($operator->isCore())
                 {{ xe_trans('xe::alertUpdateCore') }}
             @else
                 {{ xe_trans('xe::descUpdatePlugins') }}
@@ -35,18 +37,28 @@
     </div>
 </div>
 
-<div class="modal fade" id="__xe-dialog" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document" style="width: 0; margin: auto; top: 50%;">
+<div
+    class="modal fade"
+    id="__xe-dialog"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="myModalLabel"
+>
+    <div
+        class="modal-dialog"
+        role="document"
+        style="width: 0; margin: auto; top: 50%;"
+    >
         <i class="xi-spinner-5 xi-spin xi-5x"></i>
     </div>
 </div>
 
 <script>
     jQuery(function ($) {
-      var loadOperation = setInterval(function(){
-        var url = "{{ route('settings.operation.progress') }}";
+      const loadOperation = setInterval(function(){
+        const url = "{{ route('settings.operation.progress') }}";
         XE.page(url, '.__xe_operation', {}, function(response){
-          var data = response.data;
+          const data = response.data;
           if(data.in_progress === true) {
             $('#__xe-dialog').modal({backdrop:'static'});
           } else {
@@ -55,8 +67,7 @@
           }
 
             if (data.log) {
-                $('#__xe-operation-log').show();
-                var $well = $('#__xe-operation-log>.well');
+                const $well = $('#__xe-operation-log').show().children('.well');
                 $well.html(data.log);
                 $well.animate({ scrollTop: $well.prop('scrollHeight')}, 100);
             }

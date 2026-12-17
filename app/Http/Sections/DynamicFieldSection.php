@@ -137,7 +137,7 @@ class DynamicFieldSection extends Section
         XeFrontend::css('/assets/core/lang/langEditorBox.css')->load();
         XeFrontend::css('/assets/core/xe-ui-component/xe-ui-component.css')->load();
 
-        return View::make('dynamicField.setting', [
+        return View::make('dynamic-field.setting', [
             'databaseName' => $this->conn->getName(),
             'group' => $this->group,
             'configs' => $configs,

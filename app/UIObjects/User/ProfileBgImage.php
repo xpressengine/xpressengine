@@ -40,7 +40,7 @@ class ProfileBgImage extends ProfileImage
      *
      * @var string
      */
-    protected $view = 'uiobjects.user.profileBgImage';
+    protected $view = 'uiobjects.user.profile-bg-image';
 
     /**
      * Load assets.

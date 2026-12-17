@@ -1,11 +1,15 @@
-@include('editor.global._title')
+@include('editor.global.partials.title')
 
 <div class="container-fluid container-fluid--part">
-    @include('editor.global._tab', ['_active' => 'perm'])
+    @include('editor.global.partials.tab', ['_active' => 'perm'])
 </div>
 
 <div class="container-fluid container-fluid--part">
-    <div class="panel-group" role="tablist" aria-multiselectable="true">
+    <div
+        class="panel-group"
+        role="tablist"
+        aria-multiselectable="true"
+    >
         <div class="panel">
             <div class="panel-heading">
                 <div class="pull-left">
@@ -14,13 +18,14 @@
             </div>
             <div class="panel-collapse collapse in">
                 <form method="post" action="{{ route('settings.editor.global.perm') }}">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="panel-body">
 
                         <div class="panel">
                             <div class="panel-heading">
                                 <div class="pull-left">
-                                    <h4 class="panel-title">{{ xe_trans('xe::htmlEditPermission') }}</h4>
+                                    <h4 class="panel-title">{{ xe_trans('xe::htmlEditPermission') }}
+                                    </h4>
                                 </div>
                             </div>
                             <div class="panel-body">
@@ -31,7 +36,8 @@
                         <div class="panel">
                             <div class="panel-heading">
                                 <div class="pull-left">
-                                    <h4 class="panel-title">{{ xe_trans('xe::basicToolUsePermission') }}</h4>
+                                    <h4 class="panel-title">
+                                        {{ xe_trans('xe::basicToolUsePermission') }}</h4>
                                 </div>
                             </div>
                             <div class="panel-body">
@@ -43,7 +49,8 @@
                         <div class="panel">
                             <div class="panel-heading">
                                 <div class="pull-left">
-                                    <h4 class="panel-title">{{ xe_trans('xe::uploadPermission') }}</h4>
+                                    <h4 class="panel-title">{{ xe_trans('xe::uploadPermission') }}
+                                    </h4>
                                 </div>
                             </div>
                             <div class="panel-body">
@@ -54,7 +61,8 @@
                         <div class="panel">
                             <div class="panel-heading">
                                 <div class="pull-left">
-                                    <h4 class="panel-title">{{ xe_trans('xe::downloadPermission') }}</h4>
+                                    <h4 class="panel-title">{{ xe_trans('xe::downloadPermission') }}
+                                    </h4>
                                 </div>
                             </div>
                             <div class="panel-body">
@@ -65,7 +73,8 @@
                     </div>
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <button type="submit" class="btn btn-primary">{{ xe_trans('xe::save') }}</button>
+                            <button type="submit"
+                                class="btn btn-primary">{{ xe_trans('xe::save') }}</button>
                         </div>
                     </div>
 

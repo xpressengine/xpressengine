@@ -345,7 +345,7 @@ class MenuController extends Controller
     {
         $parent = $request->get('parent', $menuId);
 
-        return XePresenter::make('menu.selectItemType', [
+        return XePresenter::make('menu.select-item-type', [
             'menuId' => $menuId,
             'parent' => $parent,
         ]);
@@ -372,7 +372,7 @@ class MenuController extends Controller
         $menuTypeObj = XeMenu::getModuleHandler()->getModuleObject($selectedMenuType);
         $menuMaxDepth = config('xe.menu.maxDepth');
 
-        return XePresenter::make('menu.createItem', [
+        return XePresenter::make('menu.create-item', [
             'menu' => $menu,
             'menuType' => $menuTypeObj,
             'siteKey' => $siteKey,
@@ -538,7 +538,7 @@ class MenuController extends Controller
 
         $parentConfig = $itemConfig->getParent();
 
-        return XePresenter::make('menu.editItem', [
+        return XePresenter::make('menu.edit-item', [
             'menu' => $menu,
             'item' => $item,
             'homeId' => $homeId,
@@ -690,7 +690,7 @@ class MenuController extends Controller
         $menuType = XeMenu::getModuleHandler()->getModuleObject($item->type);
 
         return XePresenter::make(
-            'menu.deleteItem',
+            'menu.delete-item',
             [
                 'menu' => $menu,
                 'item' => $item,
@@ -780,7 +780,7 @@ class MenuController extends Controller
             ],
         );
 
-        return XePresenter::make('menu.itemPermission', array_merge([
+        return XePresenter::make('menu.item-permission', array_merge([
             'menu' => $menu,
             'item' => $item,
             'menuType' => $menuType,

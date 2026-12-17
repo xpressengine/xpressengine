@@ -6,14 +6,15 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel-group">
-                @if(!$available)
-                <div class="alert alert-danger" role="alert">
-                    {!! xe_trans('xe::iniOptionOff', ['option' => '<code>allow_url_fopen</code>']) !!}
-                    {!! xe_trans('xe::turnOnIniOptionForUpdate', ['option' => '<code>allow_url_fopen</code>']) !!}
-                </div>
+                @if (!$available)
+                    <div class="alert alert-danger" role="alert">
+                        {!! xe_trans('xe::iniOptionOff', ['option' => '<code>allow_url_fopen</code>']) !!}
+                        {!! xe_trans('xe::turnOnIniOptionForUpdate', ['option' => '<code>allow_url_fopen</code>']) !!}
+                    </div>
                 @endif
 
-                @if(version_compare($latest, __XE_VERSION__) === -1 || version_compare(__XE_VERSION__, $installedVersion) === -1)
+                @if (version_compare($latest, __XE_VERSION__) === -1 ||
+                        version_compare(__XE_VERSION__, $installedVersion) === -1)
                     @include('update.case.conflict')
                 @elseif($latest === __XE_VERSION__ && $installedVersion === __XE_VERSION__)
                     @include('update.case.latest')

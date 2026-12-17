@@ -50,7 +50,7 @@ class DefaultSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamicField/text/default';
+        return 'dynamic-field/text/default';
     }
 
     /**

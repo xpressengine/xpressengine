@@ -52,7 +52,7 @@ class EmailSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamicField/text/email';
+        return 'dynamic-field/text/email';
     }
 
     /**

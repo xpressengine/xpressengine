@@ -1,7 +1,8 @@
 @section('updateDescription')
     <p class="help-block">
         {{ xe_trans('xe::availableUpdatedCoreVersion') }}<br>
-        {{ xe_trans('xe::takeUpSeveralMinutes') }} {{ xe_trans('xe::beMaintenanceModeWhileUpdating') }}<br>
+        {{ xe_trans('xe::takeUpSeveralMinutes') }}
+        {{ xe_trans('xe::beMaintenanceModeWhileUpdating') }}<br>
         {{ xe_trans('xe::returnToNormalWhenUpdateComplete') }}<br>
     </p>
 @endsection
@@ -9,11 +10,12 @@
 <div class="panel">
     <div class="panel-body">
         <form action="{{ route('settings.coreupdate.update') }}" method="POST">
-            {{ csrf_field() }}
-            {{ method_field('put') }}
-            @if(version_compare(__XE_VERSION__, $latest) === 0)
+            @csrf
+            @method('put')
+            @if (version_compare(__XE_VERSION__, $latest) === 0)
                 <p>
-                    <strong>{{ xe_trans('xe::currentInstalledVersion') }}: {{ $installedVersion }}</strong>
+                    <strong>{{ xe_trans('xe::currentInstalledVersion') }}:
+                        {{ $installedVersion }}</strong>
                     <br>
                     <strong>{{ xe_trans('xe::downloadedVersion') }}: {{ __XE_VERSION__ }}</strong>
                 </p>
@@ -23,41 +25,60 @@
 
                 <div class="checkbox">
                     <label>
-                        <input type="checkbox" name="skip-composer" value="Y">
+                        <input
+                            type="checkbox"
+                            name="skip-composer"
+                            value="Y"
+                        >
                         <code>composer update</code> {{ xe_trans('xe::doNotRun') }}
                         <small>- {{ xe_trans('xe::checkIfAlreadyRunComposer') }}</small>
                     </label>
                 </div>
             @else
                 <p>
-                    <strong>{{ xe_trans('xe::currentInstalledVersion') }} : {{ $installedVersion }}</strong>
+                    <strong>{{ xe_trans('xe::currentInstalledVersion') }} :
+                        {{ $installedVersion }}</strong>
                     <br>
                     <strong>
                         {{ xe_trans('xe::updateVersion') }} :
                         <select name="version">
-                            @foreach(array_reverse($updatables) as $updatable)
+                            @foreach (array_reverse($updatables) as $updatable)
                                 <option value="{{ $updatable }}">{{ $updatable }}</option>
                             @endforeach
                         </select>
-                        @if($downloaded = version_compare(__XE_VERSION__, $installedVersion) === 1)
-                            <span>({{ xe_trans('xe::downloadedVersion') }} : {{ __XE_VERSION__ }})</span>
+                        @if ($downloaded = version_compare(__XE_VERSION__, $installedVersion) === 1)
+                            <span>({{ xe_trans('xe::downloadedVersion') }} :
+                                {{ __XE_VERSION__ }})</span>
                         @endif
                     </strong>
                 </p>
 
                 @yield('updateDescription')
 
-                @if($downloaded)
+                @if ($downloaded)
                     <div class="checkbox">
                         <label>
-                            <input type="checkbox" name="skip-download" value="Y" onclick="$('#__chkbox-composer').slideDown();">
+                            <input
+                                type="checkbox"
+                                name="skip-download"
+                                value="Y"
+                            >
                             {{ xe_trans('xe::download') }} {{ xe_trans('xe::doNotRun') }}
-                            <small>- {{ xe_trans('xe::checkIfFinalizingUpdateToDownloadedVersion') }}</small>
+                            <small>-
+                                {{ xe_trans('xe::checkIfFinalizingUpdateToDownloadedVersion') }}</small>
                         </label>
                     </div>
-                    <div class="checkbox" id="__chkbox-composer" style="display: none;">
+                    <div
+                        class="checkbox"
+                        id="__checkbox-composer"
+                        style="display: none;"
+                    >
                         <label>
-                            <input type="checkbox" name="skip-composer" value="Y">
+                            <input
+                                type="checkbox"
+                                name="skip-composer"
+                                value="Y"
+                            >
                             <code>composer update</code> {{ xe_trans('xe::doNotRun') }}
                             <small>- {{ xe_trans('xe::checkIfAlreadyRunComposer') }}</small>
                         </label>
@@ -66,10 +87,10 @@
                       jQuery(function($) {
                         $('input[name="skip-download"]').change(function () {
                           if ($(this).is(':checked')) {
-                            $('#__chkbox-composer').slideDown();
+                            $('#__checkbox-composer').slideDown();
                             $('select[name="version"]').prop('disabled', true);
                           } else {
-                            $('#__chkbox-composer').slideUp();
+                            $('#__checkbox-composer').slideUp();
                             $('select[name="version"]').prop('disabled', false);
                           }
                         }).triggerHandler('change');
@@ -78,23 +99,34 @@
                 @endif
             @endif
 
-            @if($useCoreWebUpdate == true)
-                <button type="submit" class="xe-btn xe-btn-primary xe-btn-lg">{{ xe_trans('xe::updateNow') }}</button>
+            @if ($useCoreWebUpdate == true)
+                <button type="submit"
+                    class="xe-btn xe-btn-primary xe-btn-lg">{{ xe_trans('xe::updateNow') }}</button>
             @else
-                <hr/>
+                <hr />
                 <p class="help-block">
-                    {!! xe_trans('xe::adminSiteDisableCoreWebUpdate') !!} <br/>
-                    {!! xe_trans('xe::developerSetupDisableCoreWebUpdate') !!} <br/>
-                    {!! xe_trans('xe::findOutDisableCoreWebUpdate', ['option' => '<code>use_core_web_update</code>']) !!}
+                    {!! xe_trans('xe::adminSiteDisableCoreWebUpdate') !!} <br />
+                    {!! xe_trans('xe::developerSetupDisableCoreWebUpdate') !!} <br />
+                    {!! xe_trans('xe::findOutDisableCoreWebUpdate', [
+                        'option' => '<code>use_core_web_update</code>',
+                    ]) !!}
                 </p>
                 <div class="checkbox">
                     <label>
-                        <input type="checkbox" name="use_core_web_update" value="Y">
+                        <input
+                            type="checkbox"
+                            name="use_core_web_update"
+                            value="Y"
+                        >
                         <code>force run</code>
                         <small>- {!! xe_trans('xe::checkHereForceCoreWebUpdate') !!}</small>
                     </label>
                 </div>
-                <button class="xe-btn xe-btn-disable xe-btn-lg" id="btn-core-update" disabled="disabled">{{ xe_trans('xe::updateNow') }}</button>
+                <button
+                    class="xe-btn xe-btn-disable xe-btn-lg"
+                    id="btn-core-update"
+                    disabled="disabled"
+                >{{ xe_trans('xe::updateNow') }}</button>
                 <script>
                     jQuery(function($) {
                         $('input[name="use_core_web_update"]').change(function () {
@@ -110,21 +142,28 @@
                 </script>
             @endif
         </form>
-        @if($operation->isFailed() || $operation->isExpired())
+        @if ($operation->isFailed() || $operation->isExpired())
             <hr>
             <p>
                 {{ xe_trans('xe::recentOperation') }}:
-                @if($operation->isFailed())
+                @if ($operation->isFailed())
                     <span class="label label-danger">{{ xe_trans('xe::fail') }}</span>
                 @else
-                    <span class="label label-danger">{{ xe_trans('xe::fail') }}({{ xe_trans('xe::timeoutExceeded') }})</span>
+                    <span
+                        class="label label-danger">{{ xe_trans('xe::fail') }}({{ xe_trans('xe::timeoutExceeded') }})</span>
                 @endif
                 {{ $operation->getCompletedAt() }}
-                @if($filePath = $operation->getLogFile())
-                <button type="button" class="xe-btn btn-link btn-sm" data-toggle="collapse" aria-expanded="false" data-target=".operation-log">로그보기</button>
-                <div class="collapse operation-log">
-                    <div class="well">{!! nl2br(file_get_contents(storage_path($filePath))) !!}</div>
-                </div>
+                @if ($filePath = $operation->getLogFile())
+                    <button
+                        type="button"
+                        class="xe-btn btn-link btn-sm"
+                        data-toggle="collapse"
+                        aria-expanded="false"
+                        data-target=".operation-log"
+                    >로그보기</button>
+                    <div class="collapse operation-log">
+                        <div class="well">{!! nl2br(file_get_contents(storage_path($filePath))) !!}</div>
+                    </div>
                 @endif
             </p>
         @endif

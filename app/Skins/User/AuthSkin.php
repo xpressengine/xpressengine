@@ -60,6 +60,19 @@ class AuthSkin extends GenericSkin
      */
     protected static $viewDir = '';
 
+    public static function view($view)
+    {
+        $path = parent::view($view);
+
+        return match ($path) {
+            'user.skins.default.auth.confirm_email' => 'user.skins.default.auth.confirm-email',
+            'user.skins.default.auth.pending_admin' => 'user.skins.default.auth.pending-admin',
+            'user.skins.default.auth.pending_email' => 'user.skins.default.auth.pending-email',
+            'user.skins.default.auth.register.forms.new_default' => 'user.skins.default.auth.register.forms.new-default',
+            default => $path,
+        };
+    }
+
     /**
      * Get the evaluated contents of the object.
      *

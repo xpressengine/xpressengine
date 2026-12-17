@@ -88,6 +88,6 @@ class Url extends AbstractType
      */
     public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamicField/url/createType', ['config' => $config])->render();
+        return View::make('dynamic-field.url.create-type', ['config' => $config])->render();
     }
 }

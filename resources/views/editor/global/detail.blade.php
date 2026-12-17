@@ -1,11 +1,15 @@
-@include('editor.global._title')
+@include('editor.global.partials.title')
 
 <div class="container-fluid container-fluid--part">
-    @include('editor.global._tab', ['_active' => 'detail'])
+    @include('editor.global.partials.tab', ['_active' => 'detail'])
 </div>
 
 <div class="container-fluid container-fluid--part">
-    <div class="panel-group" role="tablist" aria-multiselectable="true">
+    <div
+        class="panel-group"
+        role="tablist"
+        aria-multiselectable="true"
+    >
         <div class="panel">
             <div class="panel-heading">
                 <div class="pull-left">
@@ -14,13 +18,14 @@
             </div>
             <div class="panel-collapse collapse in">
                 <form method="post" action="{{ route('settings.editor.global.detail') }}">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="panel-body">
 
                         <div class="panel">
                             <div class="panel-heading">
                                 <div class="pull-left">
-                                    <h4 class="panel-title">{{ xe_trans('xe::defaultSettings') }}</h4>
+                                    <h4 class="panel-title">{{ xe_trans('xe::defaultSettings') }}
+                                    </h4>
                                 </div>
                             </div>
                             <div class="panel-body">
@@ -34,7 +39,12 @@
                                                 </label>
                                             </div>
                                             <div class="input-group">
-                                                <input type="text" class="form-control" name="height" value="{{ $config->get('height') }}">
+                                                <input
+                                                    type="text"
+                                                    class="form-control"
+                                                    name="height"
+                                                    value="{{ $config->get('height') }}"
+                                                >
                                                 <span class="input-group-addon">px</span>
                                             </div>
                                         </div>
@@ -47,7 +57,12 @@
                                                     <small>{{ xe_trans('xe::explainFontSize') }}</small>
                                                 </label>
                                             </div>
-                                            <input type="text" class="form-control" name="fontSize" value="{{ $config->get('fontSize') }}">
+                                            <input
+                                                type="text"
+                                                class="form-control"
+                                                name="fontSize"
+                                                value="{{ $config->get('fontSize') }}"
+                                            >
                                         </div>
                                     </div>
                                 </div>
@@ -61,7 +76,13 @@
                                                     <small>{{ xe_trans('xe::explainFontFamily') }}</small>
                                                 </label>
                                             </div>
-                                            <input type="text" class="form-control" name="fontFamily" value="{{ $config->get('fontFamily') }}" placeholder="Ex) Tahoma, Geneva, sans-serif">
+                                            <input
+                                                type="text"
+                                                class="form-control"
+                                                name="fontFamily"
+                                                value="{{ $config->get('fontFamily') }}"
+                                                placeholder="Ex) Tahoma, Geneva, sans-serif"
+                                            >
                                         </div>
                                     </div>
                                 </div>
@@ -75,7 +96,13 @@
                                                     <small>{{ xe_trans('xe::explainStylesheet') }}</small>
                                                 </label>
                                             </div>
-                                            <input type="text" class="form-control" name="stylesheet" value="{{ $config->get('stylesheet') }}" placeholder="Ex) plugin/myplugin/assets/some.css">
+                                            <input
+                                                type="text"
+                                                class="form-control"
+                                                name="stylesheet"
+                                                value="{{ $config->get('stylesheet') }}"
+                                                placeholder="Ex) plugin/myplugin/assets/some.css"
+                                            >
                                         </div>
                                     </div>
                                 </div>
@@ -100,7 +127,12 @@
                                                 </label>
                                             </div>
                                             <label>
-                                                <input type="checkbox" name="uploadActive" value="1" {{ $config->get('uploadActive') ? 'checked' : '' }}>
+                                                <input
+                                                    type="checkbox"
+                                                    name="uploadActive"
+                                                    value="1"
+                                                    @checked($config->get('uploadActive'))
+                                                >
                                                 {{ xe_trans('xe::explainEnableUpload') }}
                                             </label>
                                         </div>
@@ -113,7 +145,12 @@
                                                     <small>{{ xe_trans('xe::explainAvailableExtension') }}</small>
                                                 </label>
                                             </div>
-                                            <input type="text" class="form-control" name="extensions" value="{{ $config->get('extensions') }}">
+                                            <input
+                                                type="text"
+                                                class="form-control"
+                                                name="extensions"
+                                                value="{{ $config->get('extensions') }}"
+                                            >
                                         </div>
                                     </div>
                                 </div>
@@ -127,7 +164,12 @@
                                                 </label>
                                             </div>
                                             <div class="input-group">
-                                                <input type="text" class="form-control" name="fileMaxSize" value="{{ $config->get('fileMaxSize') }}">
+                                                <input
+                                                    type="text"
+                                                    class="form-control"
+                                                    name="fileMaxSize"
+                                                    value="{{ $config->get('fileMaxSize') }}"
+                                                >
                                                 <span class="input-group-addon">MB</span>
                                             </div>
                                         </div>
@@ -141,7 +183,12 @@
                                                 </label>
                                             </div>
                                             <div class="input-group">
-                                                <input type="text" class="form-control" name="attachMaxSize" value="{{ $config->get('attachMaxSize') }}">
+                                                <input
+                                                    type="text"
+                                                    class="form-control"
+                                                    name="attachMaxSize"
+                                                    value="{{ $config->get('attachMaxSize') }}"
+                                                >
                                                 <span class="input-group-addon">MB</span>
                                             </div>
                                         </div>
@@ -155,7 +202,12 @@
                                             <label>upload_max_filesize</label>
                                             <small>{{ xe_trans('xe::descUploadMaxFilesize', ['fileMaxSize' => xe_trans('xe::maxFileSize'), 'attachMaxSize' => xe_trans('xe::attachMaxSize')]) }}</small>
                                             <div class="input-group">
-                                                <input type="text" class="form-control" value="{{ $uploadMaxSize }}" disabled>
+                                                <input
+                                                    type="text"
+                                                    class="form-control"
+                                                    value="{{ $uploadMaxSize }}"
+                                                    disabled
+                                                >
                                                 <span class="input-group-addon">MB</span>
                                             </div>
                                         </div>
@@ -164,7 +216,12 @@
                                             <label>post_max_size</label>
                                             <small>{{ xe_trans('xe::descPostMaxSize') }}</small>
                                             <div class="input-group">
-                                                <input type="text" class="form-control" value="{{ $postMaxSize }}" disabled>
+                                                <input
+                                                    type="text"
+                                                    class="form-control"
+                                                    value="{{ $postMaxSize }}"
+                                                    disabled
+                                                >
                                                 <span class="input-group-addon">MB</span>
                                             </div>
                                         </div>
@@ -176,7 +233,8 @@
                     </div>
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <button type="submit" class="btn btn-primary">{{ xe_trans('xe::save') }}</button>
+                            <button type="submit"
+                                class="btn btn-primary">{{ xe_trans('xe::save') }}</button>
                         </div>
                     </div>
 

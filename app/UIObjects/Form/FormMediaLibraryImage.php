@@ -41,7 +41,7 @@ class FormMediaLibraryImage extends AbstractUIObject
      *
      * @var string
      */
-    protected $view = 'uiobjects.form.formMedialibraryImage';
+    protected $view = 'uiobjects.form.form-medialibrary-image';
 
     /**
      * Get the evaluated contents of the object.

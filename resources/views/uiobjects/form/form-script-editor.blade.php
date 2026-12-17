@@ -1,0 +1,35 @@
+@use('Illuminate\Support\Arr')
+
+<div id="monaco"></div>
+<textarea
+    id="monaco_value"
+    name="content"
+    type="text"
+    hidden
+>
+{!! html_entity_decode(Arr::get($args, 'value')) !!}
+</textarea>
+
+<style>
+    #monaco {
+        height: 500px;
+    }
+</style>
+
+<script>
+    window.require.config({ paths: { vs: '/assets/vendor/monaco-editor/min/vs' } });
+    window.require(['vs/editor/editor.main'], function () {
+        const editor = window.monaco.editor.create(document.getElementById('monaco'), {
+            theme: 'vs-dark',
+            fontFamily: 'Nanum Gothic Coding',
+            automaticLayout: true,
+            language: 'html',
+            value: ''
+        });
+        window.editor = editor;
+        editor.onDidChangeModelContent(function () {
+            $('#monaco_value').val(editor.getValue());
+        });
+        editor.setValue($('#monaco_value').val());
+    });
+</script>

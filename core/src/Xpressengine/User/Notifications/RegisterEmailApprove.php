@@ -69,7 +69,7 @@ class RegisterEmailApprove extends CustomizableMailNotification
      */
     public function getDefaultView()
     {
-        return 'emails.register_email_approve';
+        return 'emails.register-email-approve';
     }
 
     /**

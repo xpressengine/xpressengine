@@ -47,7 +47,7 @@ class SafeModeController extends Controller
      */
     public function auth()
     {
-        return view('safeMode.auth');
+        return view('safe-mode.auth');
     }
 
     /**
@@ -113,7 +113,7 @@ class SafeModeController extends Controller
         $sourceVer = __XE_VERSION__;
         $installedVer =  app()->getInstalledVersion();
 
-        return view('safeMode.dashboard', [
+        return view('safe-mode.dashboard', [
             'activatedPluginList' => $activatedPluginList,
             'deactivatedPluginList' => $deactivatedPluginList,
             'sourceVer' => $sourceVer,
