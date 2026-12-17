@@ -21,7 +21,6 @@ class BodyClassTest extends \PHPUnit\Framework\TestCase
 
         $refl = new ReflectionObject($tag);
         $class = $refl->getProperty('class');
-        $class->setAccessible(true);
 
         $this->assertEquals('sm', $class->getValue($tag));
 

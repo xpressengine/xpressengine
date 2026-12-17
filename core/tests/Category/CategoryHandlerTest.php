@@ -50,6 +50,50 @@ class CategoryHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
+    public function testHierarchiesReuseSharedParentsButKeepSameNamedChildrenSeparate(): void
+    {
+        $handler = m::mock(CategoryHandler::class, $this->getMocks())->makePartial();
+        $category = m::mock('Xpressengine\Category\Models\Category');
+
+        $handler->shouldReceive('createItem')->times(5)->with($category, m::type('array'))->andReturnUsing(
+            static function ($category, $attributes) {
+                static $id = 0;
+
+                $attributes['id'] = ++$id;
+
+                return (object) $attributes;
+            },
+        );
+
+        $first = [
+            'A',
+            'News',
+        ];
+
+        $sibling = [
+            'A',
+            'Events',
+        ];
+
+        $other = [
+            'B',
+            'News',
+        ];
+
+        $items = $handler->createItemsByHierarchies($category, [
+            $first,
+            $sibling,
+            $other,
+            $first,
+        ]);
+
+        $this->assertNull($items->get('A')->parent_id);
+        $this->assertSame($items->get('A')->id, $items->get('A.News')->parent_id);
+        $this->assertSame($items->get('A')->id, $items->get('A.Events')->parent_id);
+        $this->assertSame($items->get('B')->id, $items->get('B.News')->parent_id);
+        $this->assertNotSame($items->get('A.News')->id, $items->get('B.News')->id);
+    }
+
     public function testUpdateItem()
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
@@ -193,7 +237,6 @@ class CategoryHandlerTest extends TestCase
     {
         $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
 
         return $method->invokeArgs($object, $parameters);
     }

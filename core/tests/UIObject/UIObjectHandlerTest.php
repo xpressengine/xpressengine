@@ -119,7 +119,6 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
     {
         $refl = new ReflectionObject($handler);
         $repoProp = $refl->getProperty($property);
-        $repoProp->setAccessible(true);
 
         return $repoProp->getValue($handler);
     }

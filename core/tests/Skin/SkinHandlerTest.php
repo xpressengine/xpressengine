@@ -217,7 +217,6 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     {
         $refl = new ReflectionObject($object);
         $repoProp = $refl->getProperty($property);
-        $repoProp->setAccessible(true);
 
         return $repoProp->getValue($object);
     }

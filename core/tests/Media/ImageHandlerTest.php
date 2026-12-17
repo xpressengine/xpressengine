@@ -189,7 +189,6 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
     private function invokeMethod($object, $method, $arguments)
     {
         $rfm = new ReflectionMethod($object, $method);
-        $rfm->setAccessible(true);
 
         return $rfm->invokeArgs($object, $arguments);
     }

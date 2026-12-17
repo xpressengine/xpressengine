@@ -170,9 +170,7 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         Mockery::close();
         $prop = new ReflectionProperty(JSFile::class, 'sorted');
 
-        $prop->setAccessible(true);
         $prop->setValue(null, []);
-        $prop->setAccessible(false);
 
         parent::tearDown();
     }

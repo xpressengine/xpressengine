@@ -105,7 +105,7 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
         $presenter->shouldReceive('getInstanceConfig')->once()->andReturn($instanceConfig);
         $instanceConfig->shouldReceive('getMenuItem')->once()->andReturn($menuItem);
         $menuItem->shouldReceive('hasMacro')->andReturn(false);
-        $menuItem->shouldReceive('getAttribute')->with('menuImage')->andReturn('/path/to/site/image');
+        $menuItem->shouldReceive('getAttribute')->with('menuImage')->andReturn('/path/to/menu/image');
 
         $setting->shouldReceive('getSiteImage')->once()->andReturn('/path/to/site/image');
 
@@ -125,7 +125,8 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
             'width' => 200,
             'height' => 100,
         ], reset($data['images']));
-        $this->assertEquals('/path/to/site/image', next($data['images'])['url']);
+        $this->assertSame('/path/to/menu/image', $data['images'][1]['url']);
+        $this->assertSame('/path/to/site/image', $data['images'][2]['url']);
     }
 
     public function testMakeTitle()
@@ -156,7 +157,6 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
     {
         $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
 
         return $method->invokeArgs($object, $parameters);
     }

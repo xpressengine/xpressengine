@@ -142,9 +142,7 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         Mockery::close();
         $prop = new ReflectionProperty(CSSFile::class, 'sorted');
 
-        $prop->setAccessible(true);
         $prop->setValue(null, []);
-        $prop->setAccessible(false);
 
         parent::tearDown();
     }

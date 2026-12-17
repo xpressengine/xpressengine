@@ -314,8 +314,7 @@ class VirtualConnection implements VirtualConnectionInterface
         // Temporary (#30): remove in #38 once the bundled comment plugin runs its DDL
         // outside install/uninstall transactions. DDL cannot be rolled back.
         if (
-            PHP_VERSION_ID < 80_000
-            || ! $connection instanceof MySqlConnection
+            ! $connection instanceof MySqlConnection
             || $connection->transactionLevel() !== 0
             || ! ((new ReflectionFunction($callback))->getClosureThis() instanceof CommentPlugin)
         ) {

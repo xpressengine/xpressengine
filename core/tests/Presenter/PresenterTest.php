@@ -145,7 +145,6 @@ class PresenterTest extends TestCase
 
         $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('presentables');
-        $property->setAccessible(true);
         $result = $property->getValue($presenter);
 
         $this->assertTrue(isset($result['html']));
@@ -179,7 +178,6 @@ class PresenterTest extends TestCase
 
         $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('skinTargetId');
-        $property->setAccessible(true);
         $result = $property->getValue($presenter);
 
         $this->assertEquals($skinTargetId, $result);
@@ -213,14 +211,12 @@ class PresenterTest extends TestCase
 
         $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('skinTargetId');
-        $property->setAccessible(true);
         $result = $property->getValue($presenter);
 
         $this->assertEquals($skinTargetId, $result);
         $this->assertEquals($skinTargetId, $presenter->getSkinTargetId());
 
         $property = $reflection->getProperty('isSettings');
-        $property->setAccessible(true);
         $result = $property->getValue($presenter);
         $this->assertTrue($result);
         $this->assertTrue($presenter->getIsSettings());
@@ -253,7 +249,6 @@ class PresenterTest extends TestCase
 
         $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('type');
-        $property->setAccessible(true);
         $result = $property->getValue($presenter);
 
         $this->assertEquals(Presenter::RENDER_CONTENT, $result);
@@ -290,7 +285,6 @@ class PresenterTest extends TestCase
 
         $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('type');
-        $property->setAccessible(true);
         $result = $property->getValue($presenter);
 
         $this->assertEquals(Presenter::RENDER_POPUP, $result);
@@ -362,7 +356,6 @@ class PresenterTest extends TestCase
 
         $reflection = new ReflectionClass(get_class($presenter));
         $method = $reflection->getMethod('get');
-        $method->setAccessible(true);
 
         $renderer = m::mock('Renderer', Presentable::class);
         $presenter->shouldReceive('get')->andReturn($renderer);
@@ -423,7 +416,6 @@ class PresenterTest extends TestCase
 
         $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('api');
-        $property->setAccessible(true);
         $property->setValue($presenter, true);
 
         $request->shouldReceive('format')->once()->andReturn('json');
@@ -505,7 +497,6 @@ class PresenterTest extends TestCase
     {
         $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
 
         return $method->invokeArgs($object, $parameters);
     }

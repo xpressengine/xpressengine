@@ -146,7 +146,6 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
     {
         $refl = new ReflectionObject($container);
         $repoProp = $refl->getProperty('items');
-        $repoProp->setAccessible(true);
 
         return $repoProp->getValue($container);
     }

@@ -238,7 +238,6 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         $rfc = new ReflectionClass($object);
         $method = $rfc->getMethod($methodName);
-        $method->setAccessible(true);
 
         return $method->invokeArgs($object, $parameters);
     }

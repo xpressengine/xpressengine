@@ -32,7 +32,6 @@ namespace Xpressengine\Tests\Frontend {
 
             $refl = new \ReflectionObject($frontend);
             $reflTags = $refl->getProperty('tags');
-            $reflTags->setAccessible(true);
 
             $this->assertEquals($tags, $reflTags->getValue($frontend));
 
@@ -49,7 +48,6 @@ namespace Xpressengine\Tests\Frontend {
 
             $refl = new \ReflectionObject($frontend);
             $reflTags = $refl->getProperty('tags');
-            $reflTags->setAccessible(true);
 
             $this->assertEquals($tags, $reflTags->getValue($frontend));
         }
@@ -64,7 +62,6 @@ namespace Xpressengine\Tests\Frontend {
 
             $refl = new \ReflectionObject($frontend);
             $reflTags = $refl->getProperty('tags');
-            $reflTags->setAccessible(true);
 
             $this->assertEquals($tags, $reflTags->getValue($frontend));
 

@@ -168,10 +168,8 @@ class DynamicQueryTest extends TestCase
         $query->useProxy(true);
         $reflection = new ReflectionClass(get_class($query));
         $propertyProxy = $reflection->getProperty('proxy');
-        $propertyProxy->setAccessible(true);
         $proxy = $propertyProxy->getValue($query);
         $propertyDynamic = $reflection->getProperty('dynamic');
-        $propertyDynamic->setAccessible(true);
         $dynamic = $propertyDynamic->getValue($query);
         $this->assertTrue($proxy);
         $this->assertTrue($dynamic);
@@ -190,7 +188,6 @@ class DynamicQueryTest extends TestCase
 
         $query->setProxyOption($setOptions);
         $property = $reflection->getProperty('options');
-        $property->setAccessible(true);
         $options = $property->getValue($query);
         $this->assertEquals($setOptions, $options);
 
