@@ -107,15 +107,15 @@ class WidgetBoxController extends Controller
      */
     public function edit(Request $request, WidgetBoxHandler $handler, $id)
     {
+        if (\Gate::denies('edit', new Instance('widgetbox.'.$id))) {
+            throw new AccessDeniedHttpException();
+        }
+
         /** @var WidgetBox $widgetbox */
         $widgetbox = $handler->find($id);
 
         if ($widgetbox === null) {
             throw new NotFoundWidgetBoxException();
-        }
-
-        if (\Gate::denies('edit', new Instance('widgetbox.'.$id))) {
-            throw new AccessDeniedHttpException();
         }
 
         app('xe.theme')->selectBlankTheme();
@@ -220,7 +220,8 @@ class WidgetBoxController extends Controller
      */
     public function storePermission(Request $request, $id)
     {
-        if (\Gate::denies('edit', new Instance('widgetbox.'.$id))) {
+        if (!$request->user()->isAdmin()
+            || \Gate::denies('edit', new Instance('widgetbox.'.$id))) {
             throw new AccessDeniedHttpException();
         }
 
