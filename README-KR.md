@@ -17,7 +17,7 @@ Laravel 은 가장 모던한 php 프레임워크중 하나로 전세계 php 프�
 
 ## 시작하기
 
-이 브랜치는 XE 3.1.3을 Laravel 12에서 실행합니다. 검증 환경은 PHP 8.2~8.4, MariaDB 10.11, Composer 2와 Git입니다.
+이 브랜치는 XE 3.1.3을 Laravel 13에서 실행합니다. PHP 8.3 이상이 필요하며, 기준 환경은 PHP 8.3~8.5, MariaDB 10.11, Composer 2와 Git입니다.
 
 - [설치·전환·복구 안내](docs/operations.ko.md) · [English](docs/operations.en.md)
 - **신규 설치:** 빈 DB와 깨끗한 배포 디렉터리에서 시작하세요.

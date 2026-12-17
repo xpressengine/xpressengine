@@ -1,12 +1,12 @@
-name: XE Laravel 12
+name: XE Laravel 13
 
 on:
   push:
-    branches: [version-up/laravel120]
+    branches: [version-up/laravel130]
   pull_request:
-    branches: [version-up/laravel120]
+    branches: [version-up/laravel130]
   merge_group:
-    branches: [version-up/laravel120]
+    branches: [version-up/laravel130]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4']
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -53,7 +53,7 @@ jobs:
           exit "$status"
 
   gate:
-    name: XE Laravel 12 required
+    name: XE Laravel 13 required
     needs: regression
     if: ${{ always() }}
     runs-on: ubuntu-24.04
