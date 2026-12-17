@@ -96,8 +96,6 @@ $(function () {
       var $this = $(this)
       var $form = $this.closest('form')
 
-      console.log('enter login_id')
-
       XE.Validator.validate($form, 'login_id', XE.Validator.rules[$form.data('rule')].login_id)
         .then(function (r) {
           // 메시지 제거
@@ -116,8 +114,6 @@ $(function () {
       var that = this
       var $this = $(this)
       var $form = $this.closest('form')
-
-      console.log('enter login_id')
 
       XE.Validator.validate($form, 'display_name', XE.Validator.rules[$form.data('rule')].display_name)
         .then(function (r) {
@@ -176,28 +172,27 @@ $(function () {
 
 // 약관
 $(function ($) {
-  var $container = $('.__xe-register-aggrements')
-  var $all = $container.find('.__xe-register-aggrement-all')
-  var $items = $container.find('.__xe-register-aggrement--require,.__xe-register-aggrement--optional')
+  $('.__xe-register-aggrements').each(function () {
+    var $container = $(this)
+    var $all = $container.find('.__xe-register-aggrement-all')
+    var $items = $container.find('.__xe-register-aggrement--require,.__xe-register-aggrement--optional')
 
-  $container.on('chnaged.register-aggrement', function () {
-    var checkedAll = true
-    $items.each(function () {
-      if (!$(this).prop('checked')) {
-        checkedAll = false
-      }
+    function syncAll () {
+      $all.prop('checked', $items.length > 0 && !$items.is(':not(:checked)'))
+    }
+
+    $container.on('chnaged.register-aggrement', syncAll)
+    $container.on('all.register-aggrement', function () {
+      $items.prop('checked', $all.is(':checked'))
     })
-    $all.prop('checked', checkedAll)
-  })
 
-  $container.on('all.register-aggrement', function () {
-    $items.prop('checked', $all.is(':checked'))
-  })
+    $all.on('change', function () {
+      $container.trigger('all.register-aggrement')
+    })
+    $items.on('change', function () {
+      $container.trigger('chnaged.register-aggrement')
+    })
 
-  $all.on('change', function () {
-    $container.trigger('all.register-aggrement')
-  })
-  $items.on('change', function () {
-    $container.trigger('chnaged.register-aggrement')
+    syncAll()
   })
 })

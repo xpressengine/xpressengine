@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')->appendTo('head')->load();
 @endphp
@@ -91,7 +93,7 @@
 
 
         const $form = $('#f-editor-tool');
-        $form.find('.__xe_inherit').click(function () {
+        $form.find('.__xe_inherit').on('click', function () {
             const disabled = $(this).is(':checked');
             $form.find('.item-setting').find('input,select,textarea').not(this).prop('disabled', disabled);
             $('.item-setting').sortable(disabled ? 'disable' : 'enable');

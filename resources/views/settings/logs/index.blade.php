@@ -1,3 +1,4 @@
+@use('App\Facades\XeFrontend')
 @use('Illuminate\Support\Arr')
 
 @php

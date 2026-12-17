@@ -1,3 +1,6 @@
+@use('App\Facades\XeUI')
+@use('Illuminate\Support\Facades\Request')
+
 <form
     class="form"
     name="fUserCreate"

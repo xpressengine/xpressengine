@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @inject('passwordValidator', 'xe.password.validator')
 @php
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
@@ -306,13 +308,26 @@
 <script>
     $(function($) {
 
-        window.openSetting = function(data) {
+        /**
+         * @param { {
+         *     data: {
+         *         id: string
+         *     }
+         * } } data
+         */
+        window.openSetting = function (data) {
             const id = data.data.id;
             $('.__xe_settingAddition-'+id+' .setting-group').hide();
             $('.__xe_settingAddition-'+id+' .setting-detail').show();
         }
 
-        window.closeSetting = function(data) {
+        /**
+         * @param { {
+         *     field: string,
+         *     showUrl: string
+         * } } data
+         */
+        window.closeSetting = function (data) {
             const id = data.field;
             const url = data.showUrl;
             XE.page(url, '.__xe_settingAddition-'+id+' .setting-group', {}, function(){

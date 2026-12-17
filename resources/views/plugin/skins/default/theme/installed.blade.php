@@ -1,3 +1,5 @@
+@use('Illuminate\Support\Facades\Request')
+
 @section('page_title')
     <h2>{{ xe_trans('xe::installedTheme') }}</h2>
 @endsection
@@ -12,7 +14,7 @@
             <input
                 type="hidden"
                 name="status"
-                value="{{ \Request::get('status') }}"
+                value="{{ Request::get('status') }}"
             >
 
             <div class="col-sm-12">
@@ -73,7 +75,7 @@
                                             class="form-control"
                                             placeholder="{{ xe_trans('xe::enterKeyword') }}"
                                             name="query"
-                                            value="{{ \Request::get('query') }}"
+                                            value="{{ Request::get('query') }}"
                                         >
                                         <a
                                             class="btn-link"
@@ -81,7 +83,8 @@
                                             style="right: 11px; height: 26px"
                                         >
                                             <i class="xi-close"></i>
-                                            <span class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                            <span
+                                                class="sr-only">{{ xe_trans('xe::search') }}</span>
                                         </a>
                                     </div>
                                 </div>

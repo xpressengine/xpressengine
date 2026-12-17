@@ -1,3 +1,5 @@
+@use('Illuminate\Support\Facades\Request')
+
 {{-- @deprecated .form-control --}}
 <select
     name="{{ $config->get('id') . '_item_id' }}"

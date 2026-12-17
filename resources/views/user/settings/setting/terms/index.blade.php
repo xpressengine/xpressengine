@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')->appendTo('head')->load();
     XeFrontend::js('//cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js')->load();
@@ -15,6 +17,12 @@
             <div class="panel-body">
                 <form id="index_form" method="post">
                     @csrf
+                    <input
+                        type="hidden"
+                        name="_method"
+                        value="delete"
+                        disabled
+                    >
                     <div class="panel">
                         <a href="{{ route('settings.user.setting.terms.create') }}"
                             class="btn btn-primary"
@@ -40,7 +48,8 @@
                                             value="{{ $item->id }}"
                                         ></span>
                                     <em class="item-title">
-                                        <a href="{{ route('settings.user.setting.terms.edit', $item->id) }}">
+                                        <a
+                                            href="{{ route('settings.user.setting.terms.edit', $item->id) }}">
                                             {{ xe_trans($item->title) }}
                                         </a>
                                     </em>
@@ -96,22 +105,23 @@
             cancel: ''
         }).disableSelection();
 
-        $('.btn-destroy').click(function () {
+        $('.btn-destroy').on('click', function () {
             if ($('input[name="id[]"]:checked', '#index_form').length < 1) {
                 return;
             }
-            if (!confirm('{{ xe_trans('xe::confirmDelete') }}')) {
+            if (!confirm({{ Illuminate\Support\Js::from((string) (xe_trans('xe::confirmDelete'))) }})) {
                 return;
             }
 
-            $('#index_form').attr('action', '{{ route('settings.user.setting.terms.destroies') }}')
-                .append('{{ method_field('delete') }}');
-            $('#index_form').submit();
+            $('#index_form').attr('action', {{ Illuminate\Support\Js::from((string) (route('settings.user.setting.terms.destroies'))) }})
+                .find('input[name="_method"]').prop('disabled', false);
+            $('#index_form').trigger('submit');
         });
 
-        $('.btn-submit').click(function() {
-            $('#index_form').attr('action', '{{ route('settings.user.setting.terms.enable') }}');
-            $('#index_form').submit();
+        $('.btn-submit').on('click', function () {
+            $('#index_form').attr('action', {{ Illuminate\Support\Js::from((string) (route('settings.user.setting.terms.enable'))) }});
+            $('#index_form').find('input[name="_method"]').prop('disabled', true);
+            $('#index_form').trigger('submit');
         });
 
         window.clipboard = new window.ClipboardJS('.__clipboard-copy');

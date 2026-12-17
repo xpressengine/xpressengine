@@ -1,3 +1,6 @@
+@use('App\Facades\XeFrontend')
+@use('App\Facades\XeLang')
+
 @php
     XeFrontend::css('/assets/core/xe-ui-component/xe-ui-component.css')->load();
 @endphp

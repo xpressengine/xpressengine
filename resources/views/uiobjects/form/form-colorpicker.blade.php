@@ -41,7 +41,9 @@
 
 <script>
     jQuery(function ($) {
-        $('[data-selector="{{ $selector }}"]').colorpicker({
+        $('[data-selector]').filter(function () {
+            return this.dataset.selector === {{ Illuminate\Support\Js::from((string) $selector) }};
+        }).colorpicker({
             customClass: 'colorpicker-2x',
             align: 'left',
             colorSelectors: {

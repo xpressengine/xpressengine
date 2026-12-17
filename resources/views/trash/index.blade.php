@@ -63,11 +63,11 @@
 <script type="text/javascript">
     $(function () {
 
-        $('.__xe_check_all').click(function () {
+        $('.__xe_check_all').on('click', function () {
             $('input.__xe_checkbox:enabled').prop('checked', this.checked);
         });
 
-        $('.__xe_trash_dump_all').click(function () {
+        $('.__xe_trash_dump_all').on('click', function () {
             // 여기를 ajax 로 처리 할 수 있게 .... progress 처리 해야 한다.
             // 이건 trash interface 를 따르는 녀석들이 해줘야 하니까...
             // 인터페이스를 더 추가해야 겠네..

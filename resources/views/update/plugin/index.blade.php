@@ -50,7 +50,7 @@
 
     <script>
     jQuery(function ($) {
-      $('.__xe_chk-all', '#__xe_form-update-plugins').change(function () {
+      $('.__xe_chk-all', '#__xe_form-update-plugins').on('change', function () {
         const $items = $('input[type=checkbox]', $(this).closest('form')).not(this);
         if ($(this).is(':checked')) {
           $items.prop('checked', true);
@@ -58,7 +58,7 @@
           $items.prop('checked', false);
         }
       });
-      $('#__xe_form-update-plugins').submit(function (e) {
+      $('#__xe_form-update-plugins').on('submit', function (e) {
         const $items = $('input[type=checkbox]:checked', this).not('.__xe_chk-all');
         if ($items.length < 1) {
           e.preventDefault();

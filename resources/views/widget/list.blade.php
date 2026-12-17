@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js([
         'assets/core/xe-ui-component/js/xe-page.js',
@@ -5,26 +7,46 @@
     ])->load();
     $options = ['' => xe_trans('xe::selectWidget')];
     foreach ($widgets as $id => $widgetClass) {
-        $options[$id] = $widgetClass::getComponentInfo('name') . ' - ' . $widgetClass::getComponentInfo('description');
+        $options[$id] =
+            $widgetClass::getComponentInfo('name') .
+            ' - ' .
+            $widgetClass::getComponentInfo('description');
     }
 @endphp
-<div class="widget-generator" id="__xe_widgetList" data-target-id="{{ $targetId }}">
+<div
+    class="widget-generator"
+    id="__xe_widgetList"
+    data-target-id="{{ $targetId }}"
+>
     <p class="desc-text">{{ xe_trans('xe::selectWidgetDescription') }}</p>
     <div class="widget-inputs" data-url="{{ route('settings.widget.setup') }}">
         @include('widget.setup', ['widgets' => $options])
     </div>
-    <button type="button" class="btn btn-primary __xe_generate_code" disabled>코드생성</button>
+    <button
+        type="button"
+        class="btn btn-primary __xe_generate_code"
+        disabled
+    >코드생성</button>
 </div>
 <script>
-    $(function () {
+    $(function() {
         const $list = $('#__xe_widgetList');
         const button = $list.find('.__xe_generate_code')[0];
         const form = $list.find('.widget-form')[0];
         new MutationObserver(() => {
             button.disabled = !form.querySelector('#widgetForm');
-        }).observe(form, { childList: true });
-        $list.widgetGenerator({}, function (data) {
-            document.getElementById($list[0].dataset.targetId).value = data.code;
+        }).observe(form, {
+            childList: true
         });
+        $list.widgetGenerator({},
+            /**
+             * @param { {
+             *     code: string
+             * } } data
+             */
+            function(data) {
+                document.getElementById($list[0].dataset.targetId).value = data.code;
+            }
+        );
     });
 </script>

@@ -63,7 +63,7 @@ class FormFile extends AbstractUIObject
             'previewMaxHeight' => 120,
             'previewCrop' => false,
             'autoUpload' => false,
-            'acceptFileTypes' => "(\\.|\\/)(.*)$",
+            'acceptFileTypes' => '[./].*$',
             'maxFileSize' => 5000000,
             'replaceFileInput' => false,
             'disableImageResize' => true,

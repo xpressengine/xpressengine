@@ -10,7 +10,7 @@
     <title>XE3 - Web installer</title>
 
     <link rel="stylesheet" href="{{ asset('assets/core/common/css/xe-common.css') }}">
-    <script>window.xeBaseURL = '{{ url()->to(null) }}';</script>
+    <script>window.xeBaseURL = {{ Illuminate\Support\Js::from((string) (url()->to(null))) }};</script>
 
     <script src="{{ asset('assets/vendor.js') }}"></script>
     <script src="{{ asset('assets/common.js') }}"></script>
@@ -30,7 +30,8 @@
             <h1>
                 <a href="#">
                     <i class="xi-xpressengine"></i>
-                    <span class="brand-title"><span class="xe-sr-only">XE Web installer</span></span>
+                    <span class="brand-title"><span class="xe-sr-only">XE Web
+                            installer</span></span>
                 </a>
             </h1>
             <ul id="__xe_tab">
@@ -346,15 +347,15 @@
             },
             check: function () {
                 $('.__xe_check_list').empty();
-                check('{{ trans('xe::install.checkPHPVersion') }}', 'phpVersion');
-                check('{{ trans('xe::install.checkDirPermission') }}', 'directoryPermission');
-                check('{{ trans('xe::install.checkPHPExtPDO') }}', 'pdo');
-                check('{{ trans('xe::install.checkPHPExtCURL') }}', 'curl');
-                check('{{ trans('xe::install.checkPHPExtFILEINFO') }}', 'fileinfo');
-                check('{{ trans('xe::install.checkPHPExtGD') }}', 'gd');
-                check('{{ trans('xe::install.checkPHPExtMBSTRING') }}', 'mbstring');
-                check('{{ trans('xe::install.checkPHPExtOPENSSL') }}', 'openssl');
-                check('{{ trans('xe::install.checkPHPExtZIP') }}', 'zip');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkPHPVersion'))) }}, 'phpVersion');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkDirPermission'))) }}, 'directoryPermission');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkPHPExtPDO'))) }}, 'pdo');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkPHPExtCURL'))) }}, 'curl');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkPHPExtFILEINFO'))) }}, 'fileinfo');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkPHPExtGD'))) }}, 'gd');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkPHPExtMBSTRING'))) }}, 'mbstring');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkPHPExtOPENSSL'))) }}, 'openssl');
+                check({{ Illuminate\Support\Js::from((string) (trans('xe::install.checkPHPExtZIP'))) }}, 'zip');
 
                 this.checked = true;
             },
@@ -363,7 +364,7 @@
                 step = parseInt(step);
 
                 if (step === 3 && !$('#__xe_agree').is(':checked')) {
-                    alert('{{ trans('xe::install.termsMustAgree') }}');
+                    alert({{ Illuminate\Support\Js::from((string) (trans('xe::install.termsMustAgree'))) }});
                     step = 2;
                 }
 
@@ -406,11 +407,17 @@
             );
 
             XE.ajax({
-                url: '{{ route('install.check') }}',
+                url: {{ Illuminate\Support\Js::from((string) (route('install.check'))) }},
                 type: 'get',
                 dataType: 'json',
                 data: {'key' : checkKey},
-                success: function(data) {
+                /**
+                 * @param { {
+                 *     result: boolean,
+                 *     message?: string
+                 * } } data
+                 */
+                success: function (data) {
                     if (data.result === false) {
                         $('.__xe_check.'+checkKey).addClass('false').children('div').append(
                             $('<strong>').text(data.message)
@@ -435,7 +442,7 @@
         function validation(f)
         {
             if (!$('#__xe_agree').is(':checked')) {
-                alert('{{ trans('xe::install.termsMustAgree') }}');
+                alert({{ Illuminate\Support\Js::from((string) (trans('xe::install.termsMustAgree'))) }});
                 stepper.goto(2);
                 return false;
             }
@@ -469,15 +476,15 @@
 
 
 
-        $('.__xe_btn_next').click(function (e) {
+        $('.__xe_btn_next').on('click', function (e) {
             e.preventDefault();
             stepper.next();
         });
-        $('.__xe_btn_check').click(function (e) {
+        $('.__xe_btn_check').on('click', function (e) {
             e.preventDefault();
             stepper.check();
         });
-        $('.__xe_btn_submit').click(function (e) {
+        $('.__xe_btn_submit').on('click', function (e) {
             e.preventDefault();
             $(this).hide();
             const $f = $(this).closest('form');
@@ -488,7 +495,7 @@
             }
         });
 
-        $('.header-inner a').click(function (e) {
+        $('.header-inner a').on('click', function (e) {
             e.preventDefault();
             if ($(this).parent().data('step')) {
                 stepper.goto($(this).parent().data('step'));

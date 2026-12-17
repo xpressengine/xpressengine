@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
     XeFrontend::js('assets/core/xe-ui-component/js/xe-modal.js')->load();
@@ -49,17 +51,13 @@
                                             ></span></button>
                                         <ul class="dropdown-menu" role="menu">
                                             <li>
-                                                <a
-                                                    href="#"
-                                                    data-namespace=""
-                                                >
+                                                <a href="#" data-namespace="">
                                                     {{ xe_trans('xe::all') }}
                                                 </a>
                                             </li>
                                             @foreach ($namespaces as $namespace)
                                                 <li>
-                                                    <a
-                                                        href="#"
+                                                    <a href="#"
                                                         data-namespace="{{ $namespace }}"
                                                     >
                                                         {{ $namespace }}
@@ -83,7 +81,8 @@
                                             type="submit"
                                         >
                                             <i class="xi-search"></i>
-                                            <span class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                            <span
+                                                class="sr-only">{{ xe_trans('xe::search') }}</span>
                                         </button>
                                     </div>
                                     {{-- </div> --}}
@@ -141,7 +140,7 @@
 <script>
     window.jQuery(function ($) {
         // @FIXME 네가 왜 여기서 나와
-        $('button.save').click(function () {
+        $('button.save').on('click', function () {
             const url = XE.config.getters['router/origin'] + '/' + XE.config.state.router.settingsPrefix + '/lang/save'
             const data = $(this).closest('form').serialize();
 
@@ -152,7 +151,7 @@
             })
         });
 
-        $('#__xe_namespace').find('.dropdown-menu li a').click(function () {
+        $('#__xe_namespace').find('.dropdown-menu li a').on('click', function () {
             const selText = $(this).text();
             const selNamespace = $(this).data('namespace');
             $(this).parents('.input-group-btn').find('.dropdown-toggle').html(selText + ' <span class="caret"></span>');
@@ -161,8 +160,8 @@
             return false;
         });
 
-      $('#__xe_lang-import').click(function () {
-        const url = '{{ route('settings.lang.import') }}';
+      $('#__xe_lang-import').on('click', function () {
+        const url = {{ Illuminate\Support\Js::from((string) (route('settings.lang.import'))) }};
         window.XE.pageModal(url);
 
         return false

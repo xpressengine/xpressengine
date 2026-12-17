@@ -30,6 +30,7 @@
 
 <script>
     $(function() {
-        $('#{{ $id }}').widgetGenerator();
+        $(document.getElementById({{ Illuminate\Support\Js::from((string) $id) }}))
+            .widgetGenerator();
     });
 </script>

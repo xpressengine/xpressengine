@@ -1,3 +1,7 @@
+@use('App\Facades\XeFrontend')
+@use('App\Facades\XeLang')
+@use('Illuminate\Support\Facades\Auth')
+
 <!DOCTYPE html>
 <html lang="{{ app('xe.translator')->getLocale() }}">
 
@@ -23,38 +27,38 @@
 
     <!-- JS at head.prepend -->
     <script>
-        window.xeBaseURL = '{{ url('/') }}'; // @DEPRECATED
+        window.xeBaseURL = {{ Illuminate\Support\Js::from((string) url('/')) }}; // @DEPRECATED
     </script>
     {!! XeFrontend::output('js', 'head.prepend') !!}
 
     <script>
         if (window.XE) {
             XE.setup({
-                baseURL: '{{  url('/') }}',
-                assetsURL: '{{  request()->root() }}',
-                userToken: '{!! csrf_token() !!}',
-                loginUserId: '{{ Auth::check() ? Auth::user()->getId() : ''}}', // @DEPRECATED
+                baseURL: {{ Illuminate\Support\Js::from((string) (url('/'))) }},
+                assetsURL: {{ Illuminate\Support\Js::from((string) (request()->root())) }},
+                userToken: {{ Illuminate\Support\Js::from((string) csrf_token()) }},
+                loginUserId: {{ Illuminate\Support\Js::from((string) (Auth::check() ? Auth::user()->getId() : '')) }}, // @DEPRECATED
                 user: {
-                    id: '{{ Auth::user()->getId() }}',
-                    rating: '{{ Auth::user()->getRating() }}'
+                    id: {{ Illuminate\Support\Js::from((string) (Auth::user()->getId())) }},
+                    rating: {{ Illuminate\Support\Js::from((string) (Auth::user()->getRating())) }}
                 },
                 useXeSpinner: true, // @DEPRECATED
-                locale: '{{ app()->getLocale() }}',
-                defaultLocale: '{{ app('xe.translator')->getLocale() }}',
-                fixedPrefix: '{{ app('config')['xe.routing.fixedPrefix'] }}',
+                locale: {{ Illuminate\Support\Js::from((string) (app()->getLocale())) }},
+                defaultLocale: {{ Illuminate\Support\Js::from((string) (app('xe.translator')->getLocale())) }},
+                fixedPrefix: {{ Illuminate\Support\Js::from((string) (app('config')['xe.routing.fixedPrefix'])) }},
                 @if (in_array(Auth::user()->getRating(), [\Xpressengine\User\Rating::SUPER, \Xpressengine\User\Rating::MANAGER]))
-                settingsPrefix: '{{ app('config')['xe.routing.settingsPrefix'] }}',
+                settingsPrefix: {{ Illuminate\Support\Js::from((string) (app('config')['xe.routing.settingsPrefix'])) }},
                 @endif
                 routes: {!! XeFrontend::output('route') !!},
                 ruleSet: {!! XeFrontend::output('rule') !!},
                 translation: {!! XeFrontend::output('translation') !!},
-                passwordRules: '{!! app('xe.config')->getVal('user.register.password_rules') !!}'
+                passwordRules: {{ Illuminate\Support\Js::from((string) app('xe.config')->getVal('user.register.password_rules')) }}
             });
         }
         if (jQuery) {
             jQuery.ajaxSetup({
                 headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    'X-CSRF-TOKEN': {{ Illuminate\Support\Js::from((string) (csrf_token())) }}
                 }
             });
         }

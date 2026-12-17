@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+@use('Illuminate\Support\Facades\Request')
 @use('Illuminate\Support\Arr')
 @use('Xpressengine\User\Models\User')
 
@@ -371,14 +373,14 @@
             dateFormat: "yy-mm-dd",
         });
 
-        $("#startDatePicker").change(function () {
+        $("#startDatePicker").on('change', function () {
             setEndDatePickerSetDate($(this).datepicker('getDate'));
             setEndDatePickerMinDate($(this).datepicker('getDate'));
 
             $(this).closest('form').submit();
         });
 
-        $("#endDatePicker").change(function () {
+        $("#endDatePicker").on('change', function () {
             $(this).closest('form').submit();
         });
 
@@ -467,7 +469,7 @@
                     }
                 };
 
-                XE.pageModal('{{ route('settings.user.delete') }}', options);
+                XE.pageModal({{ Illuminate\Support\Js::from((string) (route('settings.user.delete'))) }}, options);
             }
         }
     })().init();

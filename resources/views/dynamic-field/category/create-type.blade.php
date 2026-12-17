@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @if ($config == null)
     @expose_route('fieldType.storeCategory')
     @expose_trans('xe::categoryManagement')

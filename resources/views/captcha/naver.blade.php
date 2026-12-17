@@ -1,11 +1,21 @@
 <div class="naver-captcha">
-    <p>{{ xe_trans('xe::enterAsShownInTheImage') }}</p>
-    <img src="{{ $img }}" id="naver-captcha-image">
+    <p>
+        {{ xe_trans('xe::enterAsShownInTheImage') }}
+    </p>
+
+    <img
+        src="{{ $img }}"
+        alt="{{ xe_trans('xe::automaticInputTextPrevention') }}"
+    >
+
     <button
         type="button"
         class="btn-refresh"
-        onclick="naverCaptchaReissue('#naver-captcha-image', '#naver-captcha-key');"
-    >{{ xe_trans('xe::refresh') }}</button>
+        data-url="{{ route('captcha.naver.reissue') }}"
+    >
+        {{ xe_trans('xe::refresh') }}
+    </button>
+
     <input
         type="text"
         name="{{ $name }}"
@@ -14,18 +24,23 @@
     >
     <input
         type="hidden"
-        id="naver-captcha-key"
         name="key"
         value="{{ $key }}"
     >
 </div>
 
 <script>
-  function naverCaptchaReissue (elImage, elKey) {
-    window.XE.get(window.XE.baseURL + '/captcha/naver/reissue')
-      .then(function (response) {
-        window.jQuery(elKey).val(response.data.key)
-        window.jQuery(elImage).attr('src', response.data.img)
+  document.querySelectorAll('.naver-captcha .btn-refresh').forEach(function (button) {
+    button.onclick = function () {
+      const captcha = button.closest('.naver-captcha')
+      button.disabled = true
+      window.XE.get(button.dataset.url).then(function (response) {
+        captcha.querySelector('input[name="key"]').value = response.data.key
+        captcha.querySelector('img').src = response.data.img
+        captcha.querySelector('input[type="text"]').value = ''
+      }).finally(function () {
+        button.disabled = false
       })
-  }
+    }
+  })
 </script>

@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::css([
         '/assets/core/lang/langEditorBox.css',
@@ -42,12 +44,12 @@
 <script type="text/javascript">
     $(function () {
         Category.init({
-            load: '{{ route('manage.category.edit.item.children', ['id' => $category->id]) }}',
-            add: '{{ route('manage.category.edit.item.store', ['id' => $category->id]) }}',
-            modify: '{{ route('manage.category.edit.item.update', ['id' => $category->id]) }}',
-            remove: '{{ route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => false]) }}',
-            removeAll: '{{ route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => true]) }}',
-            move: '{{ route('manage.category.edit.item.move', ['id' => $category->id]) }}'
+            load: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.children', ['id' => $category->id]))) }},
+            add: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.store', ['id' => $category->id]))) }},
+            modify: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.update', ['id' => $category->id]))) }},
+            remove: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => false]))) }},
+            removeAll: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => true]))) }},
+            move: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.move', ['id' => $category->id]))) }}
         });
     });
 </script>

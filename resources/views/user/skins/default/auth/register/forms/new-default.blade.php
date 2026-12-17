@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
 @endphp

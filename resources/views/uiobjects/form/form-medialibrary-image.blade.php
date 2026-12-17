@@ -42,11 +42,11 @@
         const options = {
             elementFileId: "__xeuio-file-{{ $seq }}",
             valueTarget: 'file_id',
-            name: '{{ Arr::get($args, 'name', 'image[]') }}', // field name
-            limit: '{{ Arr::get($args, 'limit', 0) }}',
-            @if ($files = Arr::get($args, 'files')) files: {!! json_encode($files) !!}, @endif
-                @if ($field = Arr::get($args, 'field')) field: '{{ $field }}', @endif
-                @if ($renderMode = Arr::get($args, 'renderMode')) renderMode: '{{ $renderMode }}', @endif
+            name: {{ Illuminate\Support\Js::from((string) (Arr::get($args, 'name', 'image[]'))) }}, // field name
+            limit: {{ Illuminate\Support\Js::from((string) (Arr::get($args, 'limit', 0))) }},
+            @if ($files = Arr::get($args, 'files')) files: {{ Illuminate\Support\Js::from($files) }}, @endif
+                @if ($field = Arr::get($args, 'field')) field: {{ Illuminate\Support\Js::from((string) ($field)) }}, @endif
+                @if ($renderMode = Arr::get($args, 'renderMode')) renderMode: {{ Illuminate\Support\Js::from((string) ($renderMode)) }}, @endif
                 @if ($browser) browser: true, @endif
         }
         $element.uioMedialibraryImage(options)

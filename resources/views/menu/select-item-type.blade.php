@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::css('/assets/core/theme/menutype-select.css')->load();
 @endphp

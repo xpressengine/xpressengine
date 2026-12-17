@@ -1,3 +1,6 @@
+@use('App\Facades\XeLang')
+@use('Illuminate\Support\Facades\Request')
+
 <div class="admin-wrap">
     <header>
         <button type="button" class="btn-slide">
@@ -169,8 +172,8 @@
             const smartSelectSideMenu = function () {
                 const $snb = $('.settings-nav-sidebar .snb-list');
                 if ($snb.find('li.on').length === 0) {
-                    const url = '{{Request::url()}}';
-                    const settingsPrefix = '{{app('config')->get('xe.routing.settingsPrefix')}}';
+                    const url = {{ Illuminate\Support\Js::from((string) (Request::url())) }};
+                    const settingsPrefix = {{ Illuminate\Support\Js::from((string) (app('config')->get('xe.routing.settingsPrefix'))) }};
                     const parts = url.split('?')[0].split('/');
                     const $links = $snb.find('a');
                     while (parts.length) {

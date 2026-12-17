@@ -1,3 +1,5 @@
+@use('Illuminate\Support\Facades\Request')
+
 @section('page_title')
     <h2>{{ xe_trans('xe::addTheme') }}</h2>
 @endsection
@@ -78,9 +80,9 @@
                                 aria-expanded="false"
                             >
                                 <span class="selected-type">
-                                    @if (\Request::has('tags'))
+                                    @if (Request::has('tags'))
                                         {{ xe_trans('xe::tag') }}
-                                    @elseif (\Request::has('authors'))
+                                    @elseif (Request::has('authors'))
                                         {{ xe_trans('xe::creatorName') }}
                                     @else
                                         {{ xe_trans('xe::keyword') }}
@@ -251,7 +253,7 @@
             $(".search-group").find('.selected-type').text($(this).text());
         })
 
-        $('.__plugin-install-link').click(function () {
+        $('.__plugin-install-link').on('click', function () {
             $('.plugin-install-form').find('input[name=' + $(this).data('type') + ']').val($(this).data('value'));
             $(this).closest('form').submit();
         });

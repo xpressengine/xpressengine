@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <form

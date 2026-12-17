@@ -1,3 +1,5 @@
+@use('App\Facades\XeSite')
+
 @section('page_title', xe_trans('xe::deleteItem'))
 @extends('menu.layout')
 @section('menuContent')

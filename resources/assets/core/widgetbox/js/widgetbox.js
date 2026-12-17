@@ -71,11 +71,6 @@
     },
     toJSON: function () {
       var _self = this;
-      console.log(_self);
-      console.log({
-        rows: _self.rows,
-        options: _self.options,
-      })
       return {
         rows: _self.rows,
         options: _self.options,
@@ -207,7 +202,7 @@
     getSpan: function () {
       var m = ['xs', 'sm', 'md', 'lg']
 
-      if (this.grid.hasOwnProperty(_mode)) {
+      if (Object.prototype.hasOwnProperty.call(this.grid, _mode)) {
         return this.grid[_mode]
       }
 
@@ -222,13 +217,13 @@
       }
 
       for (i = index - 1; i >= 0; i--) {
-        if (this.grid.hasOwnProperty(m[i])) {
+        if (Object.prototype.hasOwnProperty.call(this.grid, m[i])) {
           return this.grid[m[i]]
         }
       }
 
       for (i = index + 1; i < m.length; i++) {
-        if (this.grid.hasOwnProperty(m[i])) {
+        if (Object.prototype.hasOwnProperty.call(this.grid, m[i])) {
           return this.grid[m[i]]
         }
       }
@@ -284,7 +279,7 @@
       if (this.data['skinName'] == undefined) {
         this.data['skinName'] = ''
       }
-      if (this.data['@attributes'].hasOwnProperty('activate') && this.data['@attributes'].activate == 'deactivate') {
+      if (Object.prototype.hasOwnProperty.call(this.data['@attributes'], 'activate') && this.data['@attributes'].activate == 'deactivate') {
         _activateColor = '#d0d0d0'
       }
       return [
@@ -449,7 +444,7 @@
 
           var $selected = _this.$editor.find('.selected')
 
-          if (!$selected.length || !_flat.hasOwnProperty($selected.data('uid'))) {
+          if (!$selected.length || !Object.prototype.hasOwnProperty.call(_flat, $selected.data('uid'))) {
             return
           }
 
@@ -469,7 +464,7 @@
           var mode = $(this).closest('.label').data('mode')
           var $col = $(this).closest('.wb-col')
 
-          if (!_flat.hasOwnProperty($col.data('uid'))) {
+          if (!Object.prototype.hasOwnProperty.call(_flat, $col.data('uid'))) {
             return
           }
 
@@ -547,7 +542,7 @@
 
           if (!widgetId) {
             var $selected = _this.$editor.find('.selected')
-            if (!$selected.length || !_flat.hasOwnProperty($selected.data('uid'))) {
+            if (!$selected.length || !Object.prototype.hasOwnProperty.call(_flat, $selected.data('uid'))) {
               return
             }
 
@@ -682,10 +677,10 @@
         var container = new Container()
         data = data || []
 
-        if (data.hasOwnProperty('options')) {
+        if (Object.prototype.hasOwnProperty.call(data, 'options')) {
           container.setOptions(data.options)
         }
-        if (data.hasOwnProperty('rows')) {
+        if (Object.prototype.hasOwnProperty.call(data, 'rows')) {
           data = data.rows
         }
 
@@ -702,10 +697,10 @@
         var row = new Row()
         data = data || []
 
-        if (data.hasOwnProperty('options')) {
+        if (Object.prototype.hasOwnProperty.call(data, 'options')) {
           row.setOptions(data.rows)
         }
-        if (data.hasOwnProperty('cols')) {
+        if (Object.prototype.hasOwnProperty.call(data, 'cols')) {
           data = data.cols
         }
 

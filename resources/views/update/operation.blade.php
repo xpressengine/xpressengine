@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
 @endphp
@@ -55,27 +57,35 @@
 
 <script>
     jQuery(function ($) {
-      const loadOperation = setInterval(function(){
-        const url = "{{ route('settings.operation.progress') }}";
-        XE.page(url, '.__xe_operation', {}, function(response){
-          const data = response.data;
-          if(data.in_progress === true) {
-            $('#__xe-dialog').modal({backdrop:'static'});
-          } else {
-            $('#__xe-dialog').modal('hide');
-            clearInterval(loadOperation);
-          }
+        const loadOperation = setInterval(function () {
+            const url = {{ Illuminate\Support\Js::from((string) (route('settings.operation.progress'))) }};
+            XE.page(url, '.__xe_operation', {}, function (response) {
+                /**
+                 * @type { {
+                 *     in_progress: boolean,
+                 *     succeed: boolean,
+                 *     redirect: string|null,
+                 *     log: string|null
+                 * } }
+                 */
+                const data = response.data;
+                if (data.in_progress === true) {
+                    $('#__xe-dialog').modal({ backdrop: 'static' });
+                } else {
+                    $('#__xe-dialog').modal('hide');
+                    clearInterval(loadOperation);
+                }
 
-            if (data.log) {
-                const $well = $('#__xe-operation-log').show().children('.well');
-                $well.html(data.log);
-                $well.animate({ scrollTop: $well.prop('scrollHeight')}, 100);
-            }
+                if (data.log) {
+                    const $well = $('#__xe-operation-log').show().children('.well');
+                    $well.html(data.log);
+                    $well.animate({ scrollTop: $well.prop('scrollHeight') }, 100);
+                }
 
-          if (data.succeed === true) {
-            location.assign(data.redirect);
-          }
-        });
-      }, 3000);
+                if (data.succeed === true) {
+                    location.assign(data.redirect);
+                }
+            });
+        }, 3000);
     })
 </script>

@@ -51,9 +51,11 @@
             </div>
 
             <p class="xe-lypop-plugin-text">
-                <button type="button" class="btn btn-link __xe_opt-btn"><i
-                        class="xi-angle-right-min"
-                    ></i> {{ xe_trans('xe::option') }}</button>
+                <button
+                    type="button"
+                    class="btn btn-link __xe_opt-btn"
+                    aria-expanded="false"
+                ><i class="xi-angle-right-min"></i> {{ xe_trans('xe::option') }}</button>
             </p>
             <div class="xe-lypop-plugin-check version __xe_opt-box" style="display: none;">
 
@@ -104,17 +106,18 @@
 
 <script>
   jQuery(function ($) {
-    $('.__xe_opt-btn').click(function () {
-      $('.__xe_opt-box').toggle();
-      $('i', this).toggleClass('xi-angle-right-min xi-angle-down-min');
-    })
-    $('select[name=target]').change(function () {
-      const val = $('option:selected', this).val();
-      if (val === '__direct') {
-        $('input[name=target_direct]').prop('disabled', false).focus();
-      } else {
-        $('input[name=target_direct]').prop('disabled', true);
-      }
+    $('.__xe_opt-btn').off('click.xeOptions').on('click.xeOptions', function () {
+        const expanded = this.getAttribute('aria-expanded') !== 'true';
+        this.setAttribute('aria-expanded', String(expanded));
+        $(this.form).find('.__xe_opt-box').toggle(expanded);
+        $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
+    });
+    $('select[name=target]').off('change.xeSkinTarget').on('change.xeSkinTarget', function () {
+        const direct = this.value === '__direct';
+        const $input = $(this.form).find('input[name=target_direct]').prop('disabled', !direct);
+        if (direct) {
+            $input.trigger('focus');
+        }
     });
   });
 </script>

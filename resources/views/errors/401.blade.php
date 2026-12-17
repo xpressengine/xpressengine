@@ -1,3 +1,5 @@
+@use('Illuminate\Support\Facades\Auth')
+
 @extends("{$path}.layouts.frame")
 
 @section('content')

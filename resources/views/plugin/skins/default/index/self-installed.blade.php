@@ -1,3 +1,6 @@
+@use('App\Facades\XePlugin')
+@use('Illuminate\Support\Facades\Request')
+
 @section('page_title')
     <h2>{{ xe_trans('xe::pluginInstalled') }}</h2>
 @endsection
@@ -30,17 +33,20 @@
                                             class="caret"></span></button>
                                     <ul class="dropdown-menu" role="menu">
                                         <li>
-                                            <a href="{{ route('settings.plugins', Request::except('status')) }}">
+                                            <a
+                                                href="{{ route('settings.plugins', Request::except('status')) }}">
                                                 {{ xe_trans('xe::all') }}
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="{{ route('settings.plugins', array_merge(Request::all(), ['status' => XePlugin::STATUS_ACTIVATED])) }}">
+                                            <a
+                                                href="{{ route('settings.plugins', array_merge(Request::all(), ['status' => XePlugin::STATUS_ACTIVATED])) }}">
                                                 {{ xe_trans('xe::activatedPlugin') }}
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="{{ route('settings.plugins', array_merge(Request::all(), ['status' => XePlugin::STATUS_DEACTIVATED])) }}">
+                                            <a
+                                                href="{{ route('settings.plugins', array_merge(Request::all(), ['status' => XePlugin::STATUS_DEACTIVATED])) }}">
                                                 {{ xe_trans('xe::deactivatedPlugin') }}
                                             </a>
                                         </li>

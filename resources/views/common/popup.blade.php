@@ -1,3 +1,8 @@
+@use('App\Facades\XeFrontend')
+@use('App\Facades\XeLang')
+@use('Illuminate\Support\Facades\Auth')
+@use('Illuminate\Support\Facades\Request')
+
 <!DOCTYPE html>
 <html lang="{{ app('xe.translator')->getLocale() }}">
 
@@ -23,25 +28,25 @@
 
     <!-- JS at head.prepend -->
     <script>
-        window.xeBaseURL = '{{ url()->to(null) }}'; // @DEPRECATED
+        window.xeBaseURL = {{ Illuminate\Support\Js::from((string) url()->to(null)) }}; // @DEPRECATED
     </script>
     {!! XeFrontend::output('js', 'head.prepend') !!}
 
     <script>
         if (window.XE) {
             XE.setup({
-                baseURL: '{{ url()->to(null) }}',
-                userToken: '{!! csrf_token() !!}',
-                loginUserId: '{{ Auth::check() ? Auth::user()->getId() : '' }}', // @DEPRECATED
+                baseURL: {{ Illuminate\Support\Js::from((string) url()->to(null)) }},
+                userToken: {{ Illuminate\Support\Js::from((string) csrf_token()) }},
+                loginUserId: {{ Illuminate\Support\Js::from((string) (Auth::check() ? Auth::user()->getId() : '')) }}, // @DEPRECATED
                 useXeSpinner: true, // @DEPRECATED
-                locale: '{{ Request::cookie('locale') ?: app('xe.translator')->getLocale() }}',
-                defaultLocale: '{{ app('xe.translator')->getLocale() }}',
-                fixedPrefix: '{{ app('config')['xe.routing.fixedPrefix'] }}',
+                locale: {{ Illuminate\Support\Js::from((string) (Request::cookie('locale') ?: app('xe.translator')->getLocale())) }},
+                defaultLocale: {{ Illuminate\Support\Js::from((string) app('xe.translator')->getLocale()) }},
+                fixedPrefix: {{ Illuminate\Support\Js::from((string) app('config')['xe.routing.fixedPrefix']) }},
                 @if (in_array(Auth::user()->getRating(), [
                         \Xpressengine\User\Rating::SUPER,
                         \Xpressengine\User\Rating::MANAGER,
                     ]))
-                    settingsPrefix: '{{ app('config')['xe.routing.settingsPrefix'] }}',
+                    settingsPrefix: {{ Illuminate\Support\Js::from((string) app('config')['xe.routing.settingsPrefix']) }},
                 @endif
                 routes: {!! XeFrontend::output('route') !!},
                 ruleSet: {!! XeFrontend::output('rule') !!},
@@ -51,7 +56,7 @@
         if (jQuery) {
             jQuery.ajaxSetup({
                 headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    'X-CSRF-TOKEN': {{ Illuminate\Support\Js::from((string) csrf_token()) }}
                 }
             });
         }

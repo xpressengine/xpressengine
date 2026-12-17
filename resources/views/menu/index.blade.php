@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::css('/assets/core/settings/css/admin_menu.css')->load();
     XeFrontend::js('/assets/core/common/js/xe.tree.js')->appendTo('body')->load();
