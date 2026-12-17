@@ -132,6 +132,13 @@ class WidgetHandler
                 return '';
             }
 
+            // 스킨을 직접 조회하는 위젯도 있으므로 비활성 스킨이면 렌더링 전에 건너뛴다.
+            $skinId = array_get($args, '@attributes.skin-id');
+
+            if ($skinId && ! app('xe.skin')->has($skinId)) {
+                return e(xe_trans('xe::widgetSkinUnavailable'));
+            }
+
             $ret = $instance->render();
 
             if ($ret instanceof Renderable) {

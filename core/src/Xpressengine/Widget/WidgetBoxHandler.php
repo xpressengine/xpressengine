@@ -21,6 +21,7 @@ use Xpressengine\User\Rating;
 use Xpressengine\Widget\Exceptions\IDAlreadyExistsException;
 use Xpressengine\Widget\Exceptions\IDNotFoundException;
 use Xpressengine\Widget\Exceptions\InvalidIDException;
+use Xpressengine\Widget\Exceptions\NotFoundWidgetBoxException;
 use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Presenters\XEUIPresenter;
 
@@ -70,6 +71,15 @@ class WidgetBoxHandler
 
     public function find($id, $columns = ['*'])
     {
+        $columns = (array) $columns;
+        if (!in_array('*', $columns, true)) {
+            foreach (['id', 'site_key'] as $key) {
+                if (!in_array($key, $columns, true)) {
+                    $columns[] = $key;
+                }
+            }
+        }
+
         return $this->repository->query()->where('site_key', \XeSite::getCurrentSiteKey())->find($id, $columns);
     }
 
@@ -103,6 +113,11 @@ class WidgetBoxHandler
         $content = empty($content) ? [] : $content;
 
         $widgetbox = $this->repository->create(compact('id', 'title', 'content', 'options', 'site_key'));
+        // 기존 사이트에서 누락된 위젯만 복원할 때 사용자 지정 권한은 유지한다.
+        if ($this->permissionHandler->get('widgetbox.'.$id, $site_key) !== null) {
+            return $widgetbox;
+        }
+
 
         $grant = new Grant();
         $grant->set(
@@ -149,8 +164,15 @@ class WidgetBoxHandler
         if (is_string($widgetbox)) {
             $widgetbox = $this->find($widgetbox);
         }
-        $this->permissionHandler->destroy('widgetbox.'.$widgetbox->id, $widgetbox->site_key);
-        $widgetbox->delete();
+        if ($widgetbox === null) {
+            throw new NotFoundWidgetBoxException();
+        }
+
+        $widgetbox->getConnection()->transaction(function () use ($widgetbox) {
+            if ($widgetbox->delete()) {
+                $this->permissionHandler->destroy('widgetbox.'.$widgetbox->id, $widgetbox->site_key);
+            }
+        });
     }
 
     /**

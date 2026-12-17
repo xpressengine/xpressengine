@@ -15,6 +15,7 @@
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
+use RuntimeException;
 use Schema;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\PermissionHandler;
@@ -104,7 +105,7 @@ class WidgetboxMigration extends Migration
             $handler->create([
                 'id' => 'dashboard',
                 'title' => 'dashboard',
-                'content' => $this->getDefaultDashboard(),
+                'content' => self::getDefaultDashboard(),
                 'options' => ['presenter' => \Xpressengine\Widget\Presenters\XEUIPresenter::class]
             ], $site_key);
         }
@@ -149,6 +150,18 @@ class WidgetboxMigration extends Migration
      */
     public function update($installedVersion = null)
     {
+        // NULL을 default로 바꿀 때 충돌하는 원본은 임의로 합치지 않는다.
+        if (Schema::hasTable('widgetbox') && !Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary')) {
+            $groups = Schema::getConnection()->table('widgetbox')->select('id')->groupBy('id');
+            if (Schema::hasColumn('widgetbox', 'site_key')) {
+                $groups->groupByRaw('COALESCE(site_key, ?)', ['default']);
+            }
+
+            if ($groups->havingRaw('COUNT(*) > 1')->exists()) {
+                throw new RuntimeException('Duplicate widgetbox (site_key, id). Resolve conflicts before retrying.');
+            }
+        }
+
         $this->install();
 
         foreach (['widgetbox', 'widgetbox_history'] as $name) {
@@ -188,7 +201,7 @@ class WidgetboxMigration extends Migration
      *
      * @return array
      */
-    private function getDefaultDashboard()
+    public static function getDefaultDashboard()
     {
         return json_decode('[[{"grid":{"md":6,"xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@systemInfo","title":"System Info","skin-id":"widget\/xpressengine@systemInfo\/skin\/xpressengine@default"},"skin":""}]},{"grid":{"md":6,"xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@storageSpace","title":"Storage \uc0ac\uc6a9\ub7c9","skin-id":"widget\/xpressengine@storageSpace\/skin\/xpressengine@default"},"limit":"5","skin":""}]}],[{"grid":{"md":"6","xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@contentInfo","title":"Content Info","skin-id":"widget\/xpressengine@contentInfo\/skin\/xpressengine@default"}}]},{"grid":{"md":"6","xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/news_client@news","title":"News","skin-id":"widget\/news_client@news\/skin\/news_client@default"}}]}]]', true);
     }

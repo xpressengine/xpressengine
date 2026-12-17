@@ -19,7 +19,7 @@ use Illuminate\Contracts\Support\Renderable;
 use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\ComponentTrait;
 use Xpressengine\Plugin\SupportInfoTrait;
-use Xpressengine\Skin\AbstractSkin;
+use Xpressengine\Skin\Exceptions\SkinNotFoundException;
 use Xpressengine\User\Rating;
 
 /**
@@ -111,8 +111,12 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
     {
         $skinId = array_get($this->config, '@attributes.skin-id');
 
-        /** @var AbstractSkin $skin */
         $skin = app('xe.skin')->get($skinId, $this->config);
+
+        // 비활성화된 스킨은 설정을 보존하고 WidgetHandler의 권한별 오류 처리에 맡긴다.
+        if ($skin === null) {
+            throw new SkinNotFoundException;
+        }
 
         return $skin->setData($data)->setView('widget')->render();
     }

@@ -14,7 +14,9 @@
 
 namespace Xpressengine\Widget\Models;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Arr;
+use LogicException;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
 /**
@@ -63,15 +65,55 @@ class WidgetBox extends DynamicModel
         ]);
     }
 
-    // 같은 ID를 쓰는 다른 사이트의 위젯을 다시 불러오거나 변경하지 않는다.
+    private function originalSiteKey()
+    {
+        if (!isset($this->original['id'], $this->original['site_key'])) {
+            throw new LogicException('WidgetBox requires both id and site_key.');
+        }
+
+        return $this->original['site_key'];
+    }
+
     protected function setKeysForSelectQuery($query)
     {
-        return parent::setKeysForSelectQuery($query)->where('site_key', $this->getRawOriginal('site_key'));
+        return parent::setKeysForSelectQuery($query)->where('site_key', $this->originalSiteKey());
+    }
+
+    private function siteKeyForWrite()
+    {
+        $siteKey = $this->originalSiteKey();
+        if (!isset($this->attributes['id'], $this->attributes['site_key']) || $this->isDirty(['id', 'site_key'])) {
+            throw new LogicException('WidgetBox identity cannot be changed.');
+        }
+
+        return $siteKey;
     }
 
     protected function setKeysForSaveQuery($query)
     {
-        return parent::setKeysForSaveQuery($query)->where('site_key', $this->getRawOriginal('site_key'));
+        return parent::setKeysForSaveQuery($query)->where('site_key', $this->siteKeyForWrite());
+    }
+
+    protected function performDeleteOnModel()
+    {
+        // 삭제된 행이 없으면 이력과 권한도 그대로 둔다.
+        if ($this->setKeysForSaveQuery($this->newModelQuery())->delete() !== 1) {
+            throw (new ModelNotFoundException())->setModel(static::class, [$this->getKey()]);
+        }
+
+        $this->exists = false;
+    }
+
+    private function loadOriginalLayout()
+    {
+        // 부분 조회 후 처음 수정할 때만 이력과 레이아웃 변환에 필요한 원본을 읽는다.
+        $this->siteKeyForWrite();
+        if (!isset($this->original['content'], $this->original['options'])) {
+            $layout = $this->setKeysForSelectQuery($this->newModelQuery())
+                ->useWritePdo()->firstOrFail(['content', 'options'])->getAttributes();
+            $this->original += $layout;
+            $this->attributes += $layout;
+        }
     }
 
     /**
@@ -201,6 +243,7 @@ class WidgetBox extends DynamicModel
         });
 
         self::updating(static function (WidgetBox $model) {
+            $model->loadOriginalLayout();
             $originalOptions = json_decode(
                 $model->getRawOriginal('options'),
                 JSON_OBJECT_AS_ARRAY
@@ -216,10 +259,6 @@ class WidgetBox extends DynamicModel
                 }
             }
 
-            if (!isset($model->site_key)) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
-            }
-
             $model->setAttribute(
                 'options',
                 array_merge($model->getOptions(), [
@@ -229,12 +268,6 @@ class WidgetBox extends DynamicModel
 
             $content = $model->getContent();
             $model->setAttribute('content', $content);
-        });
-
-        self::saving(static function ($model) {
-            if (!isset($model->site_key)) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
-            }
         });
 
         static::observe(WidgetBoxHistoryObserver::class);

@@ -2752,6 +2752,10 @@ return [
         'ko' => '위젯박스를 편집합니다.',
         'en' => 'Edit the Widget Box',
     ],
+    'widgetSkinUnavailable' => [
+        'ko' => '현재 이 위젯을 표시할 수 없습니다.',
+        'en' => 'This widget is currently unavailable.',
+    ],
     'notFoundWidgetBox' => [
         'ko' => '위젯박스[:id]를 찾을 수 없습니다.',
         'en' => 'Could not find widget box [:id]',
