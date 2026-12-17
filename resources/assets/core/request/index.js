@@ -108,6 +108,13 @@ class Request extends App {
     axiosConfig.data = options.data
     axiosConfig.params = options.params
     axiosConfig.headers = Object.assign({}, this.axiosInstance.defaults.headers[axiosConfig.method], options.headers)
+    // The XSRF cookie can belong to a different XE installation on the same host.
+    if (/^(post|put|patch|delete)$/i.test(axiosConfig.method) &&
+      new URL(axiosConfig.url, new URL(axiosConfig.baseURL || this.axiosInstance.defaults.baseURL || '/', window.location.href)).origin === window.location.origin &&
+      !Object.keys(axiosConfig.headers).some(key => key.toLowerCase() === 'x-csrf-token') &&
+      this.options.headers['X-CSRF-TOKEN']) {
+      axiosConfig.headers['X-CSRF-TOKEN'] = this.options.headers['X-CSRF-TOKEN']
+    }
     axiosConfig.container = (options.container) ? options.container : $('body')
 
     return this.axiosInstance.request(axiosConfig)
