@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -52,14 +53,6 @@ class ProxyManagerTest extends TestCase
     }
 
     /**
-     * @return m\MockInterface|\Xpressengine\Database\ProxyInterface
-     */
-    private function getProxyInstance()
-    {
-        return m::mock('Xpressengine\Database\ProxyInterface');
-    }
-
-    /**
      * test register
      *
      * @return void
@@ -88,7 +81,7 @@ class ProxyManagerTest extends TestCase
         $proxyInstance = $this->getProxyInstance();
 
         $register->shouldReceive('get')->andReturn([
-            $proxyInstance
+            $proxyInstance,
         ]);
 
         $result = $proxyManager->gets($proxyInstance);
@@ -136,7 +129,7 @@ class ProxyManagerTest extends TestCase
         $proxyInstance->shouldReceive('delete');
 
         $register->shouldReceive('get')->andReturn([
-            $proxyInstance
+            $proxyInstance,
         ]);
 
         $proxyManager->set($connector, []);
@@ -155,5 +148,13 @@ class ProxyManagerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->first($query));
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->wheres($query, []));
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->orders($query, []));
+    }
+
+    /**
+     * @return m\MockInterface|\Xpressengine\Database\ProxyInterface
+     */
+    private function getProxyInstance()
+    {
+        return m::mock('Xpressengine\Database\ProxyInterface');
     }
 }

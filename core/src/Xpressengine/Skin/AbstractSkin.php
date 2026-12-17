@@ -1,4 +1,5 @@
 <?php
+
 /**
  * AbstractSkin class. This file is part of the Xpressengine package.
  *
@@ -87,9 +88,11 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
     public static function getScreenshot()
     {
         $screenshots = static::getComponentInfo('screenshot');
+
         if (is_array($screenshots)) {
             return array_shift($screenshots);
         }
+
         return $screenshots;
     }
 
@@ -103,6 +106,7 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
     public function setData($data)
     {
         $this->data = $data;
+
         return $this;
     }
 
@@ -117,6 +121,7 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
     public function setView($view)
     {
         $this->view = $view;
+
         return $this;
     }
 
@@ -128,7 +133,13 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
     public function render()
     {
         $view = $this->view;
-        $view = ucwords(str_replace(['-', '_', '.'], ' ', $view));
+
+        $view = ucwords(str_replace([
+            '-',
+            '_',
+            '.',
+        ], ' ', $view));
+
         $method = lcfirst(str_replace(' ', '', $view));
 
         return $this->$method();
@@ -172,6 +183,7 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
         if ($config !== null) {
             $this->config = $config;
         }
+
         return $this->config;
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -27,7 +28,7 @@ class LangFileLoaderTest extends TestCase
         $fileSystem->shouldReceive('getRequire')->once()->with('groupKey.php')->andReturn(['xe' => ['en' => 'cms']]);
 
         $loader = new LangFileLoader($fileSystem);
-        $expected = new LangData();
+        $expected = new LangData;
         $expected->setLine('xe', 'en', 'cms');
         $this->assertEquals($expected, $loader->load('groupKey.php'));
     }

@@ -88,8 +88,8 @@ class PluginMigrator extends Migrator
      * Reset for Plugin
      *
      * @param array|string $paths
-     * @param  bool  $pretend
-     * @param  array  $fileList
+     * @param bool $pretend
+     * @param array $fileList
      * @return array
      */
     public function resetForPlugin($paths = [], bool $pretend = false, array $fileList = [])

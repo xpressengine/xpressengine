@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -29,7 +30,7 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
             'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
             'key' => 'someKey',
             'val' => 'baz',
-            'etc' => 'a:1:{s:3:"foo";s:3:"bar";}'
+            'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
         ]);
 
         $draft = $instance->find('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
@@ -52,17 +53,20 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
                 'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
                 'key' => 'someKey',
                 'val' => 'qux',
-                'etc' => 'a:1:{s:3:"foo";s:3:"bar";}'
+                'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
             ],
             [
                 'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxy',
                 'key' => 'someKey',
                 'val' => 'qux1',
-                'etc' => 'a:1:{s:3:"foo";s:3:"baz";}'
-            ]
+                'etc' => 'a:1:{s:3:"foo";s:3:"baz";}',
+            ],
         ]);
 
-        $drafts = $instance->fetch(['userId' => 'userId', 'key' => 'someKey']);
+        $drafts = $instance->fetch([
+            'userId' => 'userId',
+            'key' => 'someKey',
+        ]);
 
         $this->assertEquals(2, count($drafts));
     }
@@ -76,12 +80,13 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
         $mockEntity->shouldReceive('getAttributes')->andReturn([
             'key' => 'someKey',
             'val' => 'baz',
-            'etc' => 'a:1:{s:3:"foo";s:3:"bar";}'
+            'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
         ]);
 
         $keygen->shouldReceive('generate')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('insert')->once()->with(m::on(function ($array) {
             return $array['key'] === 'someKey'
             && $array['val'] === 'baz'
@@ -101,12 +106,15 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
         $instance = new DraftRepository($conn, $keygen);
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
-        $mockEntity->shouldReceive('getDirty')->andReturn(['val' => 'qux', 'etc' => 'a:1:{s:3:"foo";s:3:"baz";}']);
+        $mockEntity->shouldReceive('getDirty')->andReturn([
+            'val' => 'qux',
+            'etc' => 'a:1:{s:3:"foo";s:3:"baz";}',
+        ]);
         $mockEntity->shouldReceive('getOriginal')->andReturn([
             'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
             'key' => 'someKey',
             'val' => 'baz',
-            'etc' => 'a:1:{s:3:"foo";s:3:"bar";}'
+            'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
         ]);
         $mockEntity->shouldReceive('get')->with('id')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
@@ -143,7 +151,7 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
         return [
             m::mock('Xpressengine\Database\VirtualConnectionInterface'),
             m::mock('Xpressengine\Keygen\Keygen'),
-            m::mock('Xpressengine\Database\DynamicQuery')
+            m::mock('Xpressengine\Database\DynamicQuery'),
         ];
     }
 }

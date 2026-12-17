@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginSeedCommand.php
  *
@@ -54,7 +55,7 @@ final class PluginSeedCommand extends Command
     /**
      * 플러그인 seed 명령에 필요한 의존성을 초기화한다.
      *
-     * @param  PluginHandler  $pluginHandler
+     * @param PluginHandler $pluginHandler
      */
     public function __construct(PluginHandler $pluginHandler)
     {
@@ -155,13 +156,11 @@ final class PluginSeedCommand extends Command
     private function resolvePlugin(): PluginEntity
     {
         $pluginEntity = $this->pluginHandler->getPlugin(
-            $this->getPluginId()
+            $this->getPluginId(),
         );
 
         if (($pluginEntity instanceof PluginEntity) === false) {
-            throw new RuntimeException(
-                'Plugin not found'
-            );
+            throw new RuntimeException('Plugin not found');
         }
 
         return $pluginEntity;

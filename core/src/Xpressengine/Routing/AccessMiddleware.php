@@ -1,4 +1,5 @@
 <?php
+
 /**
  * AccessMiddleware class. This file is part of the Xpressengine package.
  *
@@ -66,9 +67,9 @@ class AccessMiddleware
     public function handle(Request $request, Closure $next)
     {
         $this->checkPermission();
+
         return $next($request);
     }
-
 
     /**
      * checkPermission
@@ -81,12 +82,12 @@ class AccessMiddleware
         $user = Auth::user();
         $rating = $user->getRating();
 
-        if (!$menuItem?->activated) {
-            throw new NotFoundHttpException();
+        if (! $menuItem?->activated) {
+            throw new NotFoundHttpException;
         }
 
         if (($rating !== 'super' && $this->gate->denies('access', $menuItem)) === true) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
     }
 

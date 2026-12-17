@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginOperation.php
  *
@@ -29,7 +30,7 @@ class PluginOperation extends Operation
     /**
      * Set the plugin to the install item.
      *
-     * @param string $name    plugin name
+     * @param string $name plugin name
      * @param string $version version
      * @return $this
      */
@@ -53,7 +54,7 @@ class PluginOperation extends Operation
     /**
      * Set the plugin to the update item.
      *
-     * @param string $name    plugin name
+     * @param string $name plugin name
      * @param string $version version
      * @return $this
      */
@@ -82,7 +83,7 @@ class PluginOperation extends Operation
      */
     public function uninstall($name)
     {
-        if (!in_array($name, $this->getUninstall(), true)) {
+        if (! in_array($name, $this->getUninstall(), true)) {
             $this->data['todo']['uninstall'][] = $name;
         }
 
@@ -115,7 +116,7 @@ class PluginOperation extends Operation
      * Set the result information.
      *
      * @param array $changed changed list
-     * @param array $failed  failed list
+     * @param array $failed failed list
      * @return $this
      */
     public function setResult(array $changed, array $failed)

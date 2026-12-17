@@ -15,6 +15,7 @@ final class WidgetboxRepair extends Command
     public function handle(WidgetboxMigration $migration): int
     {
         $sites = DB::table('site')->orderBy('site_key')->pluck('site_key');
+
         if ($sites->isEmpty()) {
             $this->error('No installed sites found.');
 
@@ -22,9 +23,10 @@ final class WidgetboxRepair extends Command
         }
 
         // MariaDB의 DDL은 암묵적으로 커밋되므로 데이터 보정과 분리한다.
-        if (!$migration->checkUpdated()) {
+        if (! $migration->checkUpdated()) {
             $migration->update();
-            if (!$migration->checkUpdated()) {
+
+            if (! $migration->checkUpdated()) {
                 $this->error('Widget schema repair failed.');
 
                 return self::FAILURE;

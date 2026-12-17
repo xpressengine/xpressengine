@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -9,6 +10,7 @@
 namespace Xpressengine\Tests\Seo;
 
 use Mockery as m;
+use ReflectionClass;
 use Xpressengine\Seo\Importers\BasicImporter;
 
 class BasicImporterTest extends \PHPUnit\Framework\TestCase
@@ -45,13 +47,13 @@ class BasicImporterTest extends \PHPUnit\Framework\TestCase
 
         $instance->exec([
             'keywords' => 'test,keyword',
-            'description' => 'sample description'
+            'description' => 'sample description',
         ]);
     }
 
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
     {
-        $reflection = new \ReflectionClass(get_class($object));
+        $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
         $method->setAccessible(true);
 

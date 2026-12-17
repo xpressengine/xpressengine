@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -20,21 +21,21 @@ class StretchCommandTest extends \PHPUnit\Framework\TestCase
 
     public function testGetName()
     {
-        $instance = new StretchCommand();
+        $instance = new StretchCommand;
 
         $this->assertEquals('stretch', $instance->getName());
     }
 
     public function testGetMethod()
     {
-        $instance = new StretchCommand();
+        $instance = new StretchCommand;
 
         $this->assertEquals('resize', $instance->getMethod());
     }
 
     public function testGetExecArgs()
     {
-        $instance = new StretchCommand();
+        $instance = new StretchCommand;
 
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(150);
@@ -42,6 +43,9 @@ class StretchCommandTest extends \PHPUnit\Framework\TestCase
 
         $instance->setDimension($dimension);
 
-        $this->assertEquals([150, 150], $instance->getExecArgs());
+        $this->assertEquals([
+            150,
+            150,
+        ], $instance->getExecArgs());
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Address.php
  *
@@ -86,7 +87,7 @@ class Address extends AbstractType
      * Dynamic Field 설정 페이지에서 각 fieldType 에 필요한 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      * @return string
      */
     public function getSettingsView(?ConfigEntity $config = null)
@@ -99,19 +100,20 @@ class Address extends AbstractType
      * 주소는 like 검색을 제공함
      * like 검색으로 성능에 문제가 발생하게 되므로 주소 검색은 beta 배포 전에 다시 제작
      *
-     * @param DynamicQuery $query  query builder
-     * @param array        $params parameters for search
+     * @param DynamicQuery $query query builder
+     * @param array $params parameters for search
      * @return Builder
      */
     public function wheres(DynamicQuery $query, array $params)
     {
         $config = $this->config;
+
         foreach ($this->getColumns() as $column) {
             $key = sprintf('%s_%s', $config->get('id'), $column->name);
 
             if (isset($params[$key]) && $params[$key] != '') {
-                $columnName = $config->get('id') . '.' . $column->name;
-                $query = $query->where($columnName, 'like', '%' . $params[$key] . '%');
+                $columnName = $config->get('id').'.'.$column->name;
+                $query = $query->where($columnName, 'like', '%'.$params[$key].'%');
             }
         }
 

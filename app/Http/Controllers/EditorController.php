@@ -1,4 +1,5 @@
 <?php
+
 /**
  * EditorController.php
  *
@@ -13,10 +14,18 @@
  */
 namespace App\Http\Controllers;
 
+use Agent;
 use Auth;
+use Exception;
 use Gate;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use XeEditor;
+use XeMedia;
+use XePresenter;
+use XeStorage;
+use XeTag;
+use XeUser;
 use Xpressengine\Editor\EditorHandler;
 use Xpressengine\Http\Request;
 use Xpressengine\Permission\Instance;
@@ -24,13 +33,6 @@ use Xpressengine\Permission\PermissionSupport;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
-use XeEditor;
-use XeMenu;
-use XeMedia;
-use XePresenter;
-use XeUser;
-use XeStorage;
-use XeTag;
 
 /**
  * Class EditorController
@@ -49,8 +51,8 @@ class EditorController extends Controller
     /**
      * Redirect to setting page.
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
+     * @param Request $request request
+     * @param string $instanceId instance id
      * @return \Illuminate\Http\RedirectResponse
      */
     public function setting(Request $request, $instanceId)
@@ -76,15 +78,15 @@ class EditorController extends Controller
             'instanceId' => $instanceId,
             'config' => XeEditor::getConfig($instanceId),
             'uploadMaxSize' => $uploadMaxSize,
-            'postMaxSize' => $postMaxSize
+            'postMaxSize' => $postMaxSize,
         ]);
     }
 
     /**
      * Store the setting of detail.
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
+     * @param Request $request request
+     * @param string $instanceId instance id
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postDetailSetting(Request $request, $instanceId)
@@ -93,7 +95,7 @@ class EditorController extends Controller
 
         $this->validate($request, $rules, [], [
             'height' => xe_trans('xe::editorHeight'),
-            'fileMaxSize' => xe_trans('xe::maxFileSize')
+            'fileMaxSize' => xe_trans('xe::maxFileSize'),
         ]);
 
         XeEditor::setConfig($instanceId, [
@@ -101,13 +103,16 @@ class EditorController extends Controller
             'fontSize' => $request->get('fontSize'),
             'fontFamily' => empty($request->get('fontFamily')) ? null : $request->get('fontFamily'),
             'stylesheet' => $request->get('stylesheet'),
-            'uploadActive' => !is_null($request->get('uploadActive')) ? !!$request->get('uploadActive') : null,
+            'uploadActive' => ! is_null($request->get('uploadActive')) ? ! ! $request->get('uploadActive') : null,
             'fileMaxSize' => $request->get('fileMaxSize'),
             'attachMaxSize' => $request->get('attachMaxSize'),
             'extensions' => empty($request->get('extensions')) ? null : strtolower($request->get('extensions')),
         ]);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
@@ -122,7 +127,12 @@ class EditorController extends Controller
             'instanceId' => $instanceId,
             'permArgs' => $this->getPermArguments(
                 XeEditor::getPermKey($instanceId),
-                ['html', 'tool', 'upload', 'download']
+                [
+                    'html',
+                    'tool',
+                    'upload',
+                    'download',
+                ],
             ),
         ]);
     }
@@ -130,15 +140,23 @@ class EditorController extends Controller
     /**
      * Store the setting of detail.
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
+     * @param Request $request request
+     * @param string $instanceId instance id
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postPermSetting(Request $request, $instanceId)
     {
-        $this->permissionRegister($request, XeEditor::getPermKey($instanceId), ['html', 'tool', 'upload', 'download']);
+        $this->permissionRegister($request, XeEditor::getPermKey($instanceId), [
+            'html',
+            'tool',
+            'upload',
+            'download',
+        ]);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
@@ -151,7 +169,7 @@ class EditorController extends Controller
     {
         $tools = XeEditor::getToolAll();
 
-        $inherit = !XeEditor::getConfig($instanceId)->getPure('tools');
+        $inherit = ! XeEditor::getConfig($instanceId)->getPure('tools');
 
         $toolIds = XeEditor::getTools($instanceId);
         $activated = array_intersect_key($tools, array_flip($toolIds));
@@ -159,11 +177,19 @@ class EditorController extends Controller
         $deactivated = array_diff_key($tools, array_flip($toolIds));
 
         $items = [];
+
         foreach ($activated as $key => $item) {
-            $items[$key] = ['class' => $item, 'activated' => true];
+            $items[$key] = [
+                'class' => $item,
+                'activated' => true,
+            ];
         }
+
         foreach ($deactivated as $key => $item) {
-            $items[$key] = ['class' => $item, 'activated' => false];
+            $items[$key] = [
+                'class' => $item,
+                'activated' => false,
+            ];
         }
 
         return XePresenter::make('editor.tool', [
@@ -176,8 +202,8 @@ class EditorController extends Controller
     /**
      * Store the setting of tools.
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
+     * @param Request $request request
+     * @param string $instanceId instance id
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postToolSetting(Request $request, $instanceId)
@@ -188,7 +214,10 @@ class EditorController extends Controller
             XeEditor::setTools($instanceId, $request->get('tools', []));
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
@@ -214,7 +243,7 @@ class EditorController extends Controller
         return XePresenter::make('editor.global.detail', [
             'config' => XeEditor::getGlobalConfig(),
             'uploadMaxSize' => $uploadMaxSize,
-            'postMaxSize' => $postMaxSize
+            'postMaxSize' => $postMaxSize,
         ]);
     }
 
@@ -237,7 +266,7 @@ class EditorController extends Controller
 
         $this->validate($request, $rules, [], [
             'height' => xe_trans('xe::editorHeight'),
-            'fileMaxSize' => xe_trans('xe::maxFileSize')
+            'fileMaxSize' => xe_trans('xe::maxFileSize'),
         ]);
 
         XeEditor::setGlobalConfig([
@@ -245,13 +274,16 @@ class EditorController extends Controller
             'fontSize' => $request->get('fontSize'),
             'fontFamily' => empty($request->get('fontFamily')) ? null : $request->get('fontFamily'),
             'stylesheet' => $request->get('stylesheet'),
-            'uploadActive' => !!$request->get('uploadActive', false),
+            'uploadActive' => ! ! $request->get('uploadActive', false),
             'fileMaxSize' => $request->get('fileMaxSize', 0),
             'attachMaxSize' => $request->get('attachMaxSize', 0),
             'extensions' => empty($request->get('extensions')) ? null : strtolower($request->get('extensions')),
         ]);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
@@ -262,7 +294,12 @@ class EditorController extends Controller
     public function getGlobalPermSetting()
     {
         return XePresenter::make('editor.global.perm', [
-            'permArgs' => $this->getPermArguments(XeEditor::getPermKey(), ['html', 'tool', 'upload', 'download']),
+            'permArgs' => $this->getPermArguments(XeEditor::getPermKey(), [
+                'html',
+                'tool',
+                'upload',
+                'download',
+            ]),
         ]);
     }
 
@@ -274,9 +311,17 @@ class EditorController extends Controller
      */
     public function postGlobalPermSetting(Request $request)
     {
-        $this->permissionRegister($request, XeEditor::getPermKey(), ['html', 'tool', 'upload', 'download']);
+        $this->permissionRegister($request, XeEditor::getPermKey(), [
+            'html',
+            'tool',
+            'upload',
+            'download',
+        ]);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
@@ -294,11 +339,19 @@ class EditorController extends Controller
         $deactivated = array_diff_key($tools, array_flip($toolIds));
 
         $items = [];
+
         foreach ($activated as $key => $item) {
-            $items[$key] = ['class' => $item, 'activated' => true];
+            $items[$key] = [
+                'class' => $item,
+                'activated' => true,
+            ];
         }
+
         foreach ($deactivated as $key => $item) {
-            $items[$key] = ['class' => $item, 'activated' => false];
+            $items[$key] = [
+                'class' => $item,
+                'activated' => false,
+            ];
         }
 
         return XePresenter::make('editor.global.tool', [
@@ -316,19 +369,23 @@ class EditorController extends Controller
     {
         XeEditor::setGlobalTools($request->get('tools', []));
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
      * Upload a file
      *
-     * @param Request $request    request
-     * @param string  $instanceId instance id
+     * @param Request $request request
+     * @param string $instanceId instance id
      * @return Presentable
      */
     public function fileUpload(Request $request, $instanceId)
     {
         $uploadedFile = null;
+
         if ($request->file('file') !== null) {
             $uploadedFile = $request->file('file');
         } elseif ($request->file('image') !== null) {
@@ -342,30 +399,38 @@ class EditorController extends Controller
         $editor = XeEditor::get($instanceId);
         $config = $editor->getConfig();
 
-        if (!$config->get('uploadActive') || Gate::denies('upload', new Instance(XeEditor::getPermKey($instanceId)))) {
+        if (
+            ! $config->get('uploadActive')
+            || Gate::denies('upload', new Instance(XeEditor::getPermKey($instanceId)))
+        ) {
             throw new AccessDeniedHttpException;
         }
 
-        if ($config->get('fileMaxSize') * 1024 * 1024 < $uploadedFile->getSize() && !$editor->isPrivileged()) {
+        if (
+            $config->get('fileMaxSize') * 1_024 * 1_024 < $uploadedFile->getSize()
+            && ! $editor->isPrivileged()
+        ) {
             throw new HttpException(
                 Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
                 xe_trans('xe::msgMaxFileSize', [
                     'fileMaxSize' => $config->get('fileMaxSize'),
-                    'uploadFileName' => $uploadedFile->getClientOriginalName()
-                ])
+                    'uploadFileName' => $uploadedFile->getClientOriginalName(),
+                ]),
             );
         }
+
         $extensions = array_map(function ($v) {
             return trim($v);
         }, explode(',', $config->get('extensions', '')));
+
         if (array_search('*', $extensions) === false
-            && !in_array(strtolower($uploadedFile->getClientOriginalExtension()), $extensions)) {
+            && ! in_array(strtolower($uploadedFile->getClientOriginalExtension()), $extensions)) {
             throw new HttpException(
                 Response::HTTP_NOT_ACCEPTABLE,
                 xe_trans('xe::msgAvailableUploadingFiles', [
                     'extensions' => $config->get('extensions'),
-                    'uploadFileName' => $uploadedFile->getClientOriginalName()
-                ])
+                    'uploadFileName' => $uploadedFile->getClientOriginalName(),
+                ]),
             );
         }
 
@@ -373,6 +438,7 @@ class EditorController extends Controller
 
         $media = null;
         $thumbnails = null;
+
         if (XeMedia::is($file) === true) {
             $media = XeMedia::make($file);
             $thumbnails = XeMedia::createThumbnails($media, EditorHandler::THUMBNAIL_TYPE);
@@ -389,7 +455,7 @@ class EditorController extends Controller
      * Get source of file.
      *
      * @param string $instanceId instance id
-     * @param string $id         identifier
+     * @param string $id identifier
      * @return void
      * @throws InvalidArgumentException
      */
@@ -403,16 +469,18 @@ class EditorController extends Controller
 
         if (XeMedia::is($file) === true) {
             $dimension = 'L';
-            if (\Agent::isMobile() === true) {
+
+            if (Agent::isMobile() === true) {
                 $dimension = 'M';
             }
+
             $media = XeMedia::images()->getThumbnail(
                 XeMedia::make($file),
                 EditorHandler::THUMBNAIL_TYPE,
-                $dimension
+                $dimension,
             );
 
-            header('Content-type: ' . $media->mime);
+            header('Content-type: '.$media->mime);
             echo $media->getContent();
         }
     }
@@ -421,12 +489,12 @@ class EditorController extends Controller
      * Download a file
      *
      * @param string $instanceId instance id
-     * @param string $id         identifier
+     * @param string $id identifier
      * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
      */
     public function fileDownload($instanceId, $id)
     {
-        if (empty($id) || !$file = XeStorage::find($id)) {
+        if (empty($id) || ! $file = XeStorage::find($id)) {
             throw new InvalidArgumentException;
         }
 
@@ -441,12 +509,12 @@ class EditorController extends Controller
      * Delete a file.
      *
      * @param string $instanceId instance id
-     * @param string $id         identifier
+     * @param string $id identifier
      * @return Presentable
      */
     public function fileDestroy($instanceId, $id)
     {
-        if (empty($id) || !$file = XeStorage::find($id)) {
+        if (empty($id) || ! $file = XeStorage::find($id)) {
             throw new InvalidArgumentException;
         }
 
@@ -456,7 +524,7 @@ class EditorController extends Controller
 
         try {
             $result = XeStorage::delete($file);
-        } catch (\Exception) {
+        } catch (Exception) {
             $result = false;
         }
 
@@ -476,6 +544,7 @@ class EditorController extends Controller
         $tags = XeTag::similar($request->get('string'));
 
         $suggestions = [];
+
         foreach ($tags as $tag) {
             $suggestions[] = [
                 'id' => $tag->id,
@@ -497,7 +566,8 @@ class EditorController extends Controller
         $suggestions = [];
 
         $string = $request->get('string');
-        $users = XeUser::where('display_name', 'like', $string . '%')->where('id', '<>', Auth::user()->getId())->get();
+        $users = XeUser::where('display_name', 'like', $string.'%')->where('id', '<>', Auth::user()->getId())->get();
+
         foreach ($users as $user) {
             $suggestions[] = [
                 'id' => $user->getId(),
@@ -507,6 +577,39 @@ class EditorController extends Controller
         }
 
         return XePresenter::makeApi($suggestions);
+    }
+
+    /**
+     **
+     * Get php.ini setting file size to MegaByte Size
+     *
+     * @param string $originalSize php.ini setting value
+     * @return float|int|mixed
+     */
+    protected function getMegaSize($originalSize)
+    {
+        $originalSize = strtoupper($originalSize);
+        $unit = substr($originalSize, -1);
+        $size = str_replace($unit, '', $originalSize);
+
+        switch ($unit) {
+            case 'K':
+                $size = $size / 1_024;
+
+                break;
+
+            case 'G':
+                $size = $size * 1_024;
+
+                break;
+
+            case 'T':
+                $size = $size * 1_024 * 1_024;
+
+                break;
+        }
+
+        return $size;
     }
 
     /**
@@ -525,47 +628,18 @@ class EditorController extends Controller
 
         $fileSizeRules = [];
         $attachMaxSize = $request->get('attachMaxSize', 0);
+
         if ($attachMaxSize != 0) {
             $fileSizeRules = [
-                'fileMaxSize' => 'bail|max:' . $attachMaxSize . '|numeric|min:1',
-                'attachMaxSize' => 'numeric|min:' . $request->get('fileMaxSize', 1)
+                'fileMaxSize' => 'bail|max:'.$attachMaxSize.'|numeric|min:1',
+                'attachMaxSize' => 'numeric|min:'.$request->get('fileMaxSize', 1),
             ];
         } else {
             $fileSizeRules = [
-                'fileMaxSize' => 'numeric|min:1|max:' . $phpIniMinSize
+                'fileMaxSize' => 'numeric|min:1|max:'.$phpIniMinSize,
             ];
         }
 
         return $fileSizeRules;
-    }
-
-    /**
-    **
-    * Get php.ini setting file size to MegaByte Size
-    *
-    * @param  string $originalSize php.ini setting value
-    * @return float|int|mixed
-    */
-    protected function getMegaSize($originalSize)
-    {
-        $originalSize = strtoupper($originalSize);
-        $unit = substr($originalSize, -1);
-        $size = str_replace($unit, '', $originalSize);
-
-        switch ($unit) {
-            case 'K':
-                $size = $size / 1024;
-                break;
-
-            case 'G':
-                $size = $size * 1024;
-                break;
-
-            case 'T':
-                $size = $size * 1024 * 1024;
-                break;
-        }
-
-        return $size;
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Term.php
  *
@@ -14,6 +15,7 @@
 
 namespace Xpressengine\User\Models;
 
+use XeSite;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
 /**
@@ -63,7 +65,7 @@ class Term extends DynamicModel
         'order',
         'is_enabled',
         'is_require',
-        'site_key'
+        'site_key',
     ];
 
     /**
@@ -72,14 +74,6 @@ class Term extends DynamicModel
      * @var string
      */
     protected $keyType = 'string';
-
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), [
-            'is_enabled' => 'bool',
-            'is_require' => 'bool',
-        ]);
-    }
 
     /**
      * get is term require
@@ -91,6 +85,14 @@ class Term extends DynamicModel
         return $this->getAttribute('is_require') === true;
     }
 
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'is_enabled' => 'bool',
+            'is_require' => 'bool',
+        ]);
+    }
+
     /**
      * @return void
      */
@@ -100,7 +102,7 @@ class Term extends DynamicModel
 
         $currentSiteKeyResolver = static function ($model) {
             if (isset($model->site_key) === false) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         };
 

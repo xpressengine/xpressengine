@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -15,16 +16,6 @@ use Xpressengine\Captcha\Services\GoogleRecaptcha as Origin;
 class GoogleRecaptchaTest extends TestCase
 {
     public static $captcha;
-
-    private static function setCaptcha()
-    {
-        static::$captcha = m::mock('ReCaptcha\ReCaptcha');
-    }
-
-    private static function unsetCaptcha()
-    {
-        static::$captcha = null;
-    }
 
     public function setUp(): void
     {
@@ -46,7 +37,6 @@ class GoogleRecaptchaTest extends TestCase
         $request->shouldReceive('ip')->once()->andReturn('0.0.0.0');
         $request->shouldReceive('getHost')->once()->andReturn('localhost');
 
-
         $mockResponse = m::mock('ReCaptcha\Response');
         $mockResponse->shouldReceive('isSuccess')->andReturn(true);
         static::$captcha->shouldReceive('setExpectedHostname')->once()->with('localhost')->andReturnSelf();
@@ -57,6 +47,16 @@ class GoogleRecaptchaTest extends TestCase
         $this->assertTrue($result);
     }
 
+    private static function setCaptcha()
+    {
+        static::$captcha = m::mock('ReCaptcha\ReCaptcha');
+    }
+
+    private static function unsetCaptcha()
+    {
+        static::$captcha = null;
+    }
+
     private function getMocks()
     {
         return [
@@ -64,16 +64,19 @@ class GoogleRecaptchaTest extends TestCase
             'secret',
             m::mock('Illuminate\Http\Request'),
             m::mock('Xpressengine\Presenter\Html\FrontendHandler'),
-            m::mock('ReCaptcha\ReCaptcha')
+            m::mock('ReCaptcha\ReCaptcha'),
         ];
     }
 
-    private function createInstance($siteKey, $secret, $request, $frontend)
-    {
+    private function createInstance(
+        $siteKey,
+        $secret,
+        $request,
+        $frontend,
+    ) {
         return new GoogleRecaptcha($siteKey, $secret, $request, $frontend);
     }
 }
-
 
 class GoogleRecaptcha extends Origin
 {

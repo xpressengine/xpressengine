@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,23 +9,19 @@
 
 namespace Xpressengine\Tests\Interception;
 
+use Mockery;
 use Xpressengine\Interception\Advisor;
 
 class AdvisorTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testCreate()
     {
         $advisor = new Advisor(
-            'ad1', 'TargetClass@originMethod', function ($target, $args) {
-            return $target($args);
-        }
+            'ad1',
+            'TargetClass@originMethod',
+            function ($target, $args) {
+                return $target($args);
+            },
         );
 
         $this->assertNotNull($advisor);
@@ -36,9 +33,11 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
     {
 
         $advisor = new Advisor(
-            'ad1', 'TargetClass@originMethod', function ($target, $args) {
-            return $target($args);
-        }
+            'ad1',
+            'TargetClass@originMethod',
+            function ($target, $args) {
+                return $target($args);
+            },
         );
 
         $this->assertNotNull($advisor);
@@ -83,8 +82,8 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
                 function ($arg) {
                     return $arg;
                 },
-                'foo'
-            )
+                'foo',
+            ),
         );
     }
 
@@ -92,10 +91,11 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
     public function testSetAdvice(Advisor $advisor)
     {
         $advisor = clone $advisor;
+
         $advisor->setAdvice(
             function ($target, $args) {
                 return $target($args).'bar';
-            }
+            },
         );
 
         $advice = $advisor->getAdvice();
@@ -106,8 +106,14 @@ class AdvisorTest extends \PHPUnit\Framework\TestCase
                 function ($arg) {
                     return $arg;
                 },
-                'foo'
-            )
+                'foo',
+            ),
         );
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 }

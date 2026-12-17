@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PHP version 7
  *
@@ -13,8 +14,8 @@
 namespace Xpressengine\Permission;
 
 use Illuminate\Http\Request;
-use Xpressengine\User\Models\UserGroup;
 use XeSite;
+use Xpressengine\User\Models\UserGroup;
 
 /**
  * @category    Permission
@@ -29,23 +30,26 @@ trait PermissionSupport
     /**
      * Get permission argument
      *
-     * @param string       $key       permission key
+     * @param string $key permission key
      * @param array|string $abilities abilities
-     * @param string       $siteKey   site key
+     * @param string $siteKey site key
      * @return array
      */
     public function getPermArguments($key, $abilities, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        $abilities = !is_array($abilities) ? [$abilities] : $abilities;
+        $abilities = ! is_array($abilities) ? [$abilities] : $abilities;
 
         $permission = app('xe.permission')->getOrNew($key, $siteKey);
+
         $mode = function ($action) use ($permission) {
             return $permission->pure($action) ? 'manual' : 'inherit';
         };
-        $groups = UserGroup::where('site_key',$siteKey)->get();
+
+        $groups = UserGroup::where('site_key', $siteKey)->get();
 
         $arguments = [];
+
         foreach ($abilities as $ability) {
             $argument = [
                 'grant' => $permission[$ability],
@@ -66,18 +70,23 @@ trait PermissionSupport
     /**
      * Register permission
      *
-     * @param Request      $request   request instance
-     * @param string       $key       permission key
+     * @param Request $request request instance
+     * @param string $key permission key
      * @param array|string $abilities abilities
-     * @param string       $siteKey   site key
+     * @param string $siteKey site key
      * @return void
      */
-    public function permissionRegister(Request $request, $key, $abilities, $siteKey = null)
-    {
+    public function permissionRegister(
+        Request $request,
+        $key,
+        $abilities,
+        $siteKey = null,
+    ) {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        $abilities = !is_array($abilities) ? [$abilities] : $abilities;
+        $abilities = ! is_array($abilities) ? [$abilities] : $abilities;
 
-        $grant = new Grant();
+        $grant = new Grant;
+
         foreach ($abilities as $ability) {
             if ($data = $this->makeGrantData($request, $ability)) {
                 $grant->set($ability, $data);
@@ -90,9 +99,9 @@ trait PermissionSupport
     /**
      * Register grant to permission
      *
-     * @param string     $key     permission key
-     * @param Grant|null $grant   grant object
-     * @param string     $siteKey site key
+     * @param string $key permission key
+     * @param Grant|null $grant grant object
+     * @param string $siteKey site key
      * @return void
      */
     public function permissionRegisterGrant($key, ?Grant $grant = null, $siteKey = null)
@@ -106,7 +115,7 @@ trait PermissionSupport
     /**
      * Unregister permission
      *
-     * @param string $key     permission key
+     * @param string $key permission key
      * @param string $siteKey site key
      * @return void
      */
@@ -119,8 +128,8 @@ trait PermissionSupport
     /**
      * Move
      *
-     * @param string $from    previous key
-     * @param string $to      parent key
+     * @param string $from previous key
+     * @param string $to parent key
      * @param string $siteKey site key
      * @return void
      */
@@ -135,21 +144,21 @@ trait PermissionSupport
      * Make data for grant
      *
      * @param Request $request request instance
-     * @param string  $ability ability
+     * @param string $ability ability
      * @return array|null
      */
     protected function makeGrantData(Request $request, $ability)
     {
-        if ($request->get($ability . 'Mode') === 'inherit') {
+        if ($request->get($ability.'Mode') === 'inherit') {
             return null;
         }
 
         return [
-            Grant::RATING_TYPE => $request->get($ability . 'Rating'),
-            Grant::GROUP_TYPE => array_filter(explode(',', $request->get($ability . 'Group', ''))),
-            Grant::USER_TYPE => array_filter(explode(',', $request->get($ability . 'User', ''))),
-            Grant::EXCEPT_TYPE => array_filter(explode(',', $request->get($ability . 'Except', ''))),
-            Grant::VGROUP_TYPE => $request->get($ability . 'VGroup', []),
+            Grant::RATING_TYPE => $request->get($ability.'Rating'),
+            Grant::GROUP_TYPE => array_filter(explode(',', $request->get($ability.'Group', ''))),
+            Grant::USER_TYPE => array_filter(explode(',', $request->get($ability.'User', ''))),
+            Grant::EXCEPT_TYPE => array_filter(explode(',', $request->get($ability.'Except', ''))),
+            Grant::VGROUP_TYPE => $request->get($ability.'VGroup', []),
         ];
     }
 }

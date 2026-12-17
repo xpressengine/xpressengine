@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -19,16 +20,9 @@ namespace Xpressengine\Tests\Theme;
 
 class AbstractThemeTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testCreate()
     {
-        $theme = new TestTheme();
+        $theme = new TestTheme;
         $this->assertInstanceOf('\Xpressengine\Theme\AbstractTheme', $theme);
 
         return $theme;
@@ -36,19 +30,25 @@ class AbstractThemeTest extends \PHPUnit\Framework\TestCase
 
     public function testGetTitle()
     {
-        $theme = new TestTheme();
+        $theme = new TestTheme;
         $this->assertEquals('Test Theme', $theme->getTitle());
     }
 
     public function testGetScreeshot()
     {
-        $theme = new TestTheme();
+        $theme = new TestTheme;
         $this->assertEquals('screenshot', $theme->getScreenshot());
     }
 
     public function testGetEditFiles()
     {
-        $theme = new TestTheme();
+        $theme = new TestTheme;
         $this->assertEquals(['foo'], $theme->getEditFiles());
+    }
+
+    protected function tearDown(): void
+    {
+        \Mockery::close();
+        parent::tearDown();
     }
 }

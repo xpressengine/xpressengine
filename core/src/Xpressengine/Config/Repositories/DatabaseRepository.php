@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Database Repository class
  *
@@ -14,9 +15,9 @@
 
 namespace Xpressengine\Config\Repositories;
 
+use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigRepository;
 use XpressEngine\Database\VirtualConnectionInterface;
-use Xpressengine\Config\ConfigEntity;
 
 /**
  * Handles database input and output.
@@ -47,7 +48,7 @@ class DatabaseRepository implements ConfigRepository
     /**
      * constructor
      *
-     * @param  VirtualConnectionInterface  $conn  DB connection instance
+     * @param VirtualConnectionInterface $conn DB connection instance
      */
     public function __construct(VirtualConnectionInterface $conn)
     {
@@ -62,8 +63,8 @@ class DatabaseRepository implements ConfigRepository
     /**
      * search getter
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  the name
+     * @param string $siteKey site key
+     * @param string $name the name
      *
      * @return ConfigEntity
      */
@@ -84,8 +85,8 @@ class DatabaseRepository implements ConfigRepository
     /**
      * search ancestors getter
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  the name
+     * @param string $siteKey site key
+     * @param string $name the name
      *
      * @return array
      */
@@ -114,8 +115,8 @@ class DatabaseRepository implements ConfigRepository
     /**
      * search descendants getter
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  the name
+     * @param string $siteKey site key
+     * @param string $name the name
      *
      * @return array
      */
@@ -138,7 +139,7 @@ class DatabaseRepository implements ConfigRepository
     /**
      * save
      *
-     * @param  ConfigEntity  $config  config object
+     * @param ConfigEntity $config config object
      *
      * @return ConfigEntity
      */
@@ -156,8 +157,8 @@ class DatabaseRepository implements ConfigRepository
     /**
      * clear all just descendants vars
      *
-     * @param  ConfigEntity  $config  config object
-     * @param  array  $excepts  target to the excepting
+     * @param ConfigEntity $config config object
+     * @param array $excepts target to the excepting
      *
      * @return void
      */
@@ -173,15 +174,15 @@ class DatabaseRepository implements ConfigRepository
         }
 
         $query->update(
-            ['vars' => json_encode([])]
+            ['vars' => json_encode([])],
         );
     }
 
     /**
      * remove
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  the name
+     * @param string $siteKey site key
+     * @param string $name the name
      *
      * @return void
      */
@@ -193,56 +194,15 @@ class DatabaseRepository implements ConfigRepository
                 function ($query) use ($name) {
                     $query->where('name', 'like', $name.'.%')
                         ->orWhere('name', $name);
-                }
+                },
             )->delete();
-    }
-
-    /**
-     * insert
-     *
-     * @param  ConfigEntity  $config  config object
-     *
-     * @return ConfigEntity
-     */
-    protected function insert(ConfigEntity $config)
-    {
-        $this->conn->table($this->table)->insert(
-            $config->getAttributes()
-        );
-
-        return $this->createModel(
-            $config->getAttributes()
-        );
-    }
-
-    /**
-     * update
-     *
-     * @param  ConfigEntity  $config  config object
-     *
-     * @return ConfigEntity
-     */
-    protected function update(ConfigEntity $config)
-    {
-        $diff = $config->getDirty();
-
-        if (count($diff) > 0) {
-            $this->conn->table($this->table)
-                ->where('site_key', $config->site_key)
-                ->where('name', $config->name)
-                ->update($diff);
-        }
-
-        return $this->createModel(
-            array_merge($config->getOriginal(), $diff)
-        );
     }
 
     /**
      * Parent Changing with descendant
      *
-     * @param  ConfigEntity  $config  config object
-     * @param  string|null  $to  to config prefix
+     * @param ConfigEntity $config config object
+     * @param string|null $to to config prefix
      *
      * @return void
      */
@@ -254,7 +214,7 @@ class DatabaseRepository implements ConfigRepository
                 function ($query) use ($config) {
                     $query->where('name', $config->name)
                         ->orWhere('name', 'like', $config->name.'.%');
-                }
+                },
             );
 
         $arr = explode('.', $config->name);
@@ -265,18 +225,19 @@ class DatabaseRepository implements ConfigRepository
             $query->update([
                 'name' => $this->conn->raw(sprintf(
                     'substr(`name`, length(%s) + 2)',
-                    $this->quoteSqlString($from)
-                ))
+                    $this->quoteSqlString($from),
+                )),
             ]);
 
             return;
         }
+
         $query->update([
             'name' => $this->conn->raw(sprintf(
                 'concat(%s, substr(`name`, length(%s) + 1))',
                 $this->quoteSqlString($to),
-                $this->quoteSqlString($from)
-            ))
+                $this->quoteSqlString($from),
+            )),
         ]);
 
     }
@@ -284,8 +245,8 @@ class DatabaseRepository implements ConfigRepository
     /**
      * affiliated to another config
      *
-     * @param  ConfigEntity  $config  config object
-     * @param  string|null  $to  parent name
+     * @param ConfigEntity $config config object
+     * @param string|null $to parent name
      *
      * @return void
      */
@@ -305,15 +266,56 @@ class DatabaseRepository implements ConfigRepository
                 'name' => $this->conn->raw(sprintf(
                     'concat(%s, %s, `name`)',
                     $this->quoteSqlString($to),
-                    $this->quoteSqlString('.')
-                ))
+                    $this->quoteSqlString('.'),
+                )),
             ]);
+    }
+
+    /**
+     * insert
+     *
+     * @param ConfigEntity $config config object
+     *
+     * @return ConfigEntity
+     */
+    protected function insert(ConfigEntity $config)
+    {
+        $this->conn->table($this->table)->insert(
+            $config->getAttributes(),
+        );
+
+        return $this->createModel(
+            $config->getAttributes(),
+        );
+    }
+
+    /**
+     * update
+     *
+     * @param ConfigEntity $config config object
+     *
+     * @return ConfigEntity
+     */
+    protected function update(ConfigEntity $config)
+    {
+        $diff = $config->getDirty();
+
+        if (count($diff) > 0) {
+            $this->conn->table($this->table)
+                ->where('site_key', $config->site_key)
+                ->where('name', $config->name)
+                ->update($diff);
+        }
+
+        return $this->createModel(
+            array_merge($config->getOriginal(), $diff),
+        );
     }
 
     /**
      * make a new object
      *
-     * @param  array  $attributes  raw data
+     * @param array $attributes raw data
      *
      * @return ConfigEntity
      */
@@ -325,7 +327,7 @@ class DatabaseRepository implements ConfigRepository
     /**
      * Calculates the list of ancestor names for the current name.
      *
-     * @param  string  $name  config name
+     * @param string $name config name
      *
      * @return array
      */
@@ -350,16 +352,22 @@ class DatabaseRepository implements ConfigRepository
      *
      * Used only for strings inside UPDATE expressions where Query Builder bindings cannot be used.
      *
-     * @param  string  $value  Value to wrap as an SQL string literal
+     * @param string $value Value to wrap as an SQL string literal
      *
      * @return string
      */
     private function quoteSqlString($value)
     {
         return sprintf("'%s'", str_replace(
-            ['\\', "'"],
-            ['\\\\', "''"],
-            $value
+            [
+                '\\',
+                "'",
+            ],
+            [
+                '\\\\',
+                "''",
+            ],
+            $value,
         ));
     }
 }

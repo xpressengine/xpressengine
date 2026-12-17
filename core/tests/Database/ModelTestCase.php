@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -21,8 +22,11 @@ abstract class ModelTestCase extends TestCase
     {
         parent::setUp();
 
-        $database = new Manager();
-        $database->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
+        $database = new Manager;
+        $database->addConnection([
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+        ]);
         $container = $database->getContainer();
         $container->instance('db', $database->getDatabaseManager());
         $container->bind('db.schema', fn () => $database->getDatabaseManager()->getSchemaBuilder());

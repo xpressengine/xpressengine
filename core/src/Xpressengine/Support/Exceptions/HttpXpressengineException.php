@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  AccessDeniedHttpException Class
  *
@@ -14,8 +15,8 @@
 
 namespace Xpressengine\Support\Exceptions;
 
-use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
@@ -47,14 +48,19 @@ class HttpXpressengineException extends XpressengineException implements HttpExc
     /**
      * HttpXpressengineException constructor.
      *
-     * @param array           $args       arguments array
-     * @param int|null             $statusCode exception status code
-     * @param Throwable|null $previous   exception
-     * @param array           $headers    header
-     * @param int             $code       code
+     * @param array $args arguments array
+     * @param int|null $statusCode exception status code
+     * @param Throwable|null $previous exception
+     * @param array $headers header
+     * @param int $code code
      */
-    public function __construct($args = [], $statusCode = null, ?Throwable $previous = null, array $headers = [], $code = 0)
-    {
+    public function __construct(
+        $args = [],
+        $statusCode = null,
+        ?Throwable $previous = null,
+        array $headers = [],
+        $code = 0,
+    ) {
         if ($statusCode !== null) {
             $this->statusCode = $statusCode;
         }
@@ -75,14 +81,14 @@ class HttpXpressengineException extends XpressengineException implements HttpExc
         $code = 0,
         ?Throwable $previous = null,
         array $headers = [],
-        ?int $statusCode = null
+        ?int $statusCode = null,
     ) {
         $httpException = new static(
             $args,
             $statusCode,
             $previous,
             $headers,
-            $code
+            $code,
         );
 
         $httpException->setMessage($message);

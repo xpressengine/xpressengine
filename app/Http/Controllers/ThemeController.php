@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ThemeController.php
  *
@@ -14,7 +15,10 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use File;
+use XePresenter;
+use XeTheme;
 use Xpressengine\Http\Request;
 use Xpressengine\Support\Exceptions\FileAccessDeniedHttpException;
 use Xpressengine\Theme\Exceptions\NotSupportSettingException;
@@ -38,7 +42,7 @@ class ThemeController extends Controller
     /**
      * Show the edit form for the theme.
      *
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return \Xpressengine\Presenter\Presentable
      */
@@ -49,13 +53,13 @@ class ThemeController extends Controller
         $themeId = $request->get('theme');
         $fileName = $request->get('file');
 
-        $theme = \XeTheme::getTheme($themeId);
+        $theme = XeTheme::getTheme($themeId);
 
         /** @var ThemeEntityInterface $theme */
         $files = $theme->getEditFiles();
 
         if (empty($files)) {
-            return \XePresenter::make('theme.edit', [
+            return XePresenter::make('theme.edit', [
                 'theme' => $theme,
                 'files' => $files,
             ]);
@@ -82,17 +86,17 @@ class ThemeController extends Controller
 
         $editFile['content'] = $fileContent;
 
-        return \XePresenter::make('theme.edit', [
+        return XePresenter::make('theme.edit', [
             'theme' => $theme,
             'files' => $files,
-            'editFile' => $editFile
+            'editFile' => $editFile,
         ]);
     }
 
     /**
      * Update theme.
      *
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return \Illuminate\Http\RedirectResponse
      */
@@ -120,17 +124,20 @@ class ThemeController extends Controller
             } else {
                 file_put_contents($cachePath, $content);
             }
-        } catch (\Exception) {
-            throw new FileAccessDeniedHttpException();
+        } catch (Exception) {
+            throw new FileAccessDeniedHttpException;
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
      * Create new setting for the theme.
      *
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return \Illuminate\Http\RedirectResponse
      */
@@ -140,8 +147,8 @@ class ThemeController extends Controller
         $title = $request->get('title');
         $theme = $themeHandler->getTheme($instanceId);
 
-        if (!$theme->hasSetting()) {
-            throw new NotSupportSettingException();
+        if (! $theme->hasSetting()) {
+            throw new NotSupportSettingException;
         }
 
         $configs = $themeHandler->getThemeConfigList($theme->getId());
@@ -150,19 +157,27 @@ class ThemeController extends Controller
         $lastId = $last->name;
 
         $prefix = $themeHandler->getConfigId($theme->getId());
-        $id = str_replace([$prefix, $themeHandler->configDelimiter], '', $lastId);
-        $id = (int)$id + 1;
+
+        $id = str_replace([
+            $prefix,
+            $themeHandler->configDelimiter,
+        ], '', $lastId);
+
+        $id = (int) $id + 1;
         $newId = $instanceId.$themeHandler->configDelimiter.$id;
 
         $themeHandler->setThemeConfig($newId, '_configTitle', $title);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::wasCreated')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::wasCreated'),
+        ]);
     }
 
     /**
      * Show the edit form for the setting.
      *
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return \Xpressengine\Presenter\Presentable
      */
@@ -175,19 +190,19 @@ class ThemeController extends Controller
         $themeId = $request->get('theme');
         $theme = $themeHandler->getTheme($themeId);
 
-        if (!$theme->hasSetting()) {
-            throw new NotSupportSettingException();
+        if (! $theme->hasSetting()) {
+            throw new NotSupportSettingException;
         }
 
         $config = $theme->setting();
 
-        return \XePresenter::make('theme.config', compact('theme', 'config'));
+        return XePresenter::make('theme.config', compact('theme', 'config'));
     }
 
     /**
      * Update setting.
      *
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return \Illuminate\Http\RedirectResponse
      */
@@ -210,13 +225,13 @@ class ThemeController extends Controller
         $themeId = $request->get('theme');
         $theme = $themeHandler->getTheme($themeId);
 
-        if(!$theme->hasSetting()) {
-            throw new NotSupportSettingException();
+        if (! $theme->hasSetting()) {
+            throw new NotSupportSettingException;
         }
 
         $configInfo = $request->only('_configTitle', '_configId');
 
-        $inputs =  $request->except('_token', '_method');
+        $inputs = $request->except('_token', '_method');
         $inputs['_configId'] = $themeId;
 
         // 해당 테마에게 config를 가공할 수 있는 기회를 준다.
@@ -226,13 +241,16 @@ class ThemeController extends Controller
 
         $themeHandler->setThemeConfig($config['_configId'], $config);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
      * Delete setting.
      *
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return \Illuminate\Http\RedirectResponse
      */
@@ -247,6 +265,9 @@ class ThemeController extends Controller
         $themeHandler->deleteThemeConfig($themeId);
 
         return redirect()->route('settings.setting.theme')
-            ->with('alert', ['type' => 'success', 'message' => xe_trans('xe::deleted')]);
+            ->with('alert', [
+                'type' => 'success',
+                'message' => xe_trans('xe::deleted'),
+            ]);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,8 +9,10 @@
 
 namespace Xpressengine\Tests\Config;
 
+use Exception;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use Xpressengine\Config\ConfigManager;
 
 class ConfigManagerTest extends TestCase
@@ -33,7 +36,10 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->add('board', ['commentable' => false, 'downloadable' => true], 'default');
+        $config = $instance->add('board', [
+            'commentable' => false,
+            'downloadable' => true,
+        ], 'default');
 
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
     }
@@ -49,13 +55,15 @@ class ConfigManagerTest extends TestCase
         $instance = new ConfigManager($repo);
 
         try {
-            $config = $instance->add('board.notice', ['commentable' => false, 'downloadable' => true], 'default');
+            $config = $instance->add('board.notice', [
+                'commentable' => false,
+                'downloadable' => true,
+            ], 'default');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Config\Exceptions\DuplicateException', $e);
         }
-
     }
 
     public function testGetReturnsDefaultWhenNotExists()
@@ -164,7 +172,7 @@ class ConfigManagerTest extends TestCase
             $instance->setVal('listCount', 20, false, null, 'default');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Config\Exceptions\InvalidArgumentException', $e);
         }
     }
@@ -224,7 +232,13 @@ class ConfigManagerTest extends TestCase
         $mockDesc3 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockDesc3->shouldReceive('set')->with('listCount', 20)->andReturnNull();
 
-        $repo->shouldReceive('fetchDescendant')->with('default', 'board.notice')->andReturn([$mockDesc1, $mockDesc2, $mockDesc3]);
+        $repo->shouldReceive('fetchDescendant')->with('default', 'board.notice')->andReturn(
+            [
+                $mockDesc1,
+                $mockDesc2,
+                $mockDesc3,
+            ],
+        );
 
         $repo->shouldReceive('save')->once()->with($mockDesc1)->andReturnNull();
         $repo->shouldReceive('save')->once()->with($mockDesc2)->andReturnNull();
@@ -260,10 +274,14 @@ class ConfigManagerTest extends TestCase
 
         $config = $instance->set(
             'board.notice',
-            ['listCount' => 20, 'downloadable' => true, 'callable' => $func],
+            [
+                'listCount' => 20,
+                'downloadable' => true,
+                'callable' => $func,
+            ],
             false,
             null,
-            'default'
+            'default',
         );
 
         $this->assertEquals(20, $config->get('listCount'));
@@ -288,7 +306,10 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->set('board', ['listCount' => 20, 'downloadable' => true], true, null, 'default');
+        $config = $instance->set('board', [
+            'listCount' => 20,
+            'downloadable' => true,
+        ], true, null, 'default');
 
         $this->assertEquals(20, $config->get('listCount'));
         $this->assertEquals(true, $config->get('downloadable'));
@@ -303,12 +324,14 @@ class ConfigManagerTest extends TestCase
         $instance = new ConfigManager($repo);
 
         try {
-            $instance->put('board.notice', ['listCount' => 20, 'downloadable' => true], false, null, 'default');
+            $instance->put('board.notice', [
+                'listCount' => 20,
+                'downloadable' => true,
+            ], false, null, 'default');
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Config\Exceptions\NotExistsException', $e);
         }
-
     }
 
     public function testPutChangeAllAndReturns()
@@ -328,7 +351,10 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->put('board.notice', ['listCount' => 20, 'downloadable' => true], true, null, 'default');
+        $config = $instance->put('board.notice', [
+            'listCount' => 20,
+            'downloadable' => true,
+        ], true, null, 'default');
 
         $this->assertEquals(20, $config->listCount);
         $this->assertEquals(true, $config->downloadable);
@@ -369,7 +395,7 @@ class ConfigManagerTest extends TestCase
             $instance->modify($mockConfig);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Config\Exceptions\NotExistsException', $e);
         }
     }
@@ -388,11 +414,21 @@ class ConfigManagerTest extends TestCase
         $mockDesc2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockDesc2->shouldReceive('clear')->once();
 
-        $repo->shouldReceive('fetchDescendant')->once()->with('default', 'board.notice')->andReturn([$mockDesc1, $mockDesc2]);
+        $repo->shouldReceive('fetchDescendant')->once()->with('default', 'board.notice')->andReturn(
+            [
+                $mockDesc1,
+                $mockDesc2,
+            ],
+        );
         $repo->shouldReceive('save')->twice();
 
-
-        $this->invokeMethod($instance, 'convey', [$mockConfig, function () { return true; }, null]);
+        $this->invokeMethod($instance, 'convey', [
+            $mockConfig,
+            function () {
+                return true;
+            },
+            null,
+        ]);
     }
 
     public function testRemove()
@@ -447,7 +483,13 @@ class ConfigManagerTest extends TestCase
         $mockBD3->name = 'board.notice.bd1.sub1';
         $mockBD3->shouldReceive('getDepth')->andReturn(4);
 
-        $repo->shouldReceive('fetchDescendant')->once()->with('default', 'board.notice')->andReturn([$mockBD1, $mockBD2, $mockBD3]);
+        $repo->shouldReceive('fetchDescendant')->once()->with('default', 'board.notice')->andReturn(
+            [
+                $mockBD1,
+                $mockBD2,
+                $mockBD3,
+            ],
+        );
         $repo->shouldReceive('fetchAncestor')->andReturn([]);
 
         $instance = new ConfigManager($repo);
@@ -471,14 +513,13 @@ class ConfigManagerTest extends TestCase
         $mockValidator->shouldReceive('messages')->andReturnSelf();
         $mockValidator->shouldReceive('first')->andReturn('Exception!!');
 
-
-//        $validator->shouldReceive('validate')->once()->with($mockConfig)->andReturn($mockValidator);
+        //        $validator->shouldReceive('validate')->once()->with($mockConfig)->andReturn($mockValidator);
 
         try {
             $this->invokeMethod($instance, 'validating', [$mockConfig]);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Config\Exceptions\ValidationException', $e);
         }
     }
@@ -496,14 +537,27 @@ class ConfigManagerTest extends TestCase
         $mockConfig3->shouldReceive('getDepth')->andReturn(1);
 
         // asc
-        $configs = $this->invokeMethod($instance, 'sort', [[$mockConfig1, $mockConfig2, $mockConfig3]]);
+        $configs = $this->invokeMethod($instance, 'sort', [
+            [
+                $mockConfig1,
+                $mockConfig2,
+                $mockConfig3,
+            ],
+        ]);
 
         $this->assertEquals(0, current($configs)->getDepth());
         $this->assertEquals(1, next($configs)->getDepth());
         $this->assertEquals(2, next($configs)->getDepth());
 
         // desc
-        $configs = $this->invokeMethod($instance, 'sort', [[$mockConfig1, $mockConfig2, $mockConfig3], 'desc']);
+        $configs = $this->invokeMethod($instance, 'sort', [
+            [
+                $mockConfig1,
+                $mockConfig2,
+                $mockConfig3,
+            ],
+            'desc',
+        ]);
 
         $this->assertEquals(2, current($configs)->getDepth());
         $this->assertEquals(1, next($configs)->getDepth());
@@ -524,7 +578,7 @@ class ConfigManagerTest extends TestCase
             $instance->move($mockConfig, 'invalid.to');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Config\Exceptions\InvalidArgumentException', $e);
         }
     }
@@ -542,7 +596,7 @@ class ConfigManagerTest extends TestCase
             $instance->move($mockConfig);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Config\Exceptions\NoParentException', $e);
         }
     }
@@ -565,12 +619,10 @@ class ConfigManagerTest extends TestCase
         $repo->shouldReceive('find')->once()->with('default', 'board')->andReturn($mockToConfig);
         $repo->shouldReceive('affiliate')->once()->with($mockConfig, 'board');
 
-
         $mockConfig->shouldReceive('setParent')->once()->with($mockToConfig)->andReturnNull();
 
         $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
         $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([$mockToConfig]);
-
 
         $instance->move($mockConfig, 'board');
     }
@@ -587,7 +639,6 @@ class ConfigManagerTest extends TestCase
         $mockConfig->shouldReceive('getDepth')->andReturn(2);
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.notice';
-
 
         $repo->shouldReceive('foster')->once()->with($mockConfig, null);
 
@@ -630,9 +681,9 @@ class ConfigManagerTest extends TestCase
         ];
     }
 
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
     {
-        $reflection = new \ReflectionClass(get_class($object));
+        $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
         $method->setAccessible(true);
 

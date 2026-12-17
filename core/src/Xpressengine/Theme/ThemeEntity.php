@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -29,7 +30,6 @@ use Xpressengine\Config\ConfigEntity;
  */
 class ThemeEntity implements ThemeEntityInterface
 {
-
     /**
      * @var string theme id
      */
@@ -53,13 +53,29 @@ class ThemeEntity implements ThemeEntityInterface
     /**
      * ThemeEntity constructor.
      *
-     * @param string $id    theme id
+     * @param string $id theme id
      * @param string $class theme class name
      */
     public function __construct($id, $class)
     {
         $this->id = $id;
         $this->class = $class;
+    }
+
+    /**
+     * ThemeEntity에서 제공하지 않는 메소드일 경우 이 entity가 저장하고 있는 theme의 method를 호출한다.
+     *
+     * @param string $method method name
+     * @param array $arguments argument list
+     *
+     * @return mixed
+     */
+    public function __call($method, $arguments)
+    {
+        return call_user_func_array([
+            $this->getObject(),
+            $method,
+        ], $arguments);
     }
 
     /**
@@ -90,6 +106,7 @@ class ThemeEntity implements ThemeEntityInterface
     public function getTitle()
     {
         $class = $this->class;
+
         return $class::getTitle();
     }
 
@@ -101,6 +118,7 @@ class ThemeEntity implements ThemeEntityInterface
     public function getDescription()
     {
         $class = $this->class;
+
         return $class::getDescription();
     }
 
@@ -112,6 +130,7 @@ class ThemeEntity implements ThemeEntityInterface
     public function getScreenshot()
     {
         $class = $this->class;
+
         return $class::getScreenshot();
     }
 
@@ -123,6 +142,7 @@ class ThemeEntity implements ThemeEntityInterface
     public function getSettingsURI()
     {
         $class = $this->class;
+
         return $class::getSettingsURI();
     }
 
@@ -134,6 +154,7 @@ class ThemeEntity implements ThemeEntityInterface
     public function supportDesktop()
     {
         $class = $this->class;
+
         return $class::supportDesktop();
     }
 
@@ -145,6 +166,7 @@ class ThemeEntity implements ThemeEntityInterface
     public function supportMobile()
     {
         $class = $this->class;
+
         return $class::supportMobile();
     }
 
@@ -158,23 +180,10 @@ class ThemeEntity implements ThemeEntityInterface
         if (isset($this->object) && is_a($this->object, 'Xpressengine\Theme\AbstractTheme')) {
             return $this->object;
         } else {
-            $this->object = new $this->class();
+            $this->object = new $this->class;
 
             return $this->object;
         }
-    }
-
-    /**
-     * ThemeEntity에서 제공하지 않는 메소드일 경우 이 entity가 저장하고 있는 theme의 method를 호출한다.
-     *
-     * @param string $method    method name
-     * @param array  $arguments argument list
-     *
-     * @return mixed
-     */
-    public function __call($method, $arguments)
-    {
-        return call_user_func_array(array($this->getObject(), $method), $arguments);
     }
 
     /**
@@ -201,7 +210,7 @@ class ThemeEntity implements ThemeEntityInterface
             'title' => $this->getTitle(),
             'class' => $this->class,
             'description' => $this->getDescription(),
-            'screenshot' => $this->getScreenshot()
+            'screenshot' => $this->getScreenshot(),
         ];
     }
 
@@ -218,7 +227,7 @@ class ThemeEntity implements ThemeEntityInterface
     /**
      * return editConfigView
      *
-     * @param ConfigEntity $config config data
+     * @param ConfigEntity|null $config config data
      *
      * @return \Illuminate\Contracts\View\View|void
      */
@@ -227,6 +236,7 @@ class ThemeEntity implements ThemeEntityInterface
         if ($config === null) {
             $config = $this->setting();
         }
+
         return $this->getObject()->renderSetting($config);
     }
 
@@ -245,7 +255,7 @@ class ThemeEntity implements ThemeEntityInterface
     /**
      * get and set config
      *
-     * @param ConfigEntity $config config data
+     * @param ConfigEntity|null $config config data
      *
      * @return null
      */

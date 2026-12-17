@@ -1,4 +1,5 @@
 <?php
+
 /**
  * RouteServiceProvider.php
  *
@@ -12,8 +13,8 @@
 namespace App\Providers;
 
 use Blade;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Route;
 use Xpressengine\Routing\RouteCollection;
 
 /**
@@ -46,23 +47,6 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * 플러그인이 부팅되기 전에 XE의 모듈 검증과 관리자 메뉴 조회를 복원한다.
-     */
-    protected function loadCachedRoutes()
-    {
-        parent::loadCachedRoutes();
-
-        $this->app->booted(function () {
-            $router = $this->app['router'];
-            $routes = new RouteCollection();
-            foreach ($router->getRoutes() as $route) {
-                $routes->add($route);
-            }
-            $router->setRoutes($routes);
-        });
-    }
-
-    /**
      * Define the routes for the application.
      *
      * @return void
@@ -75,6 +59,25 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
+     * 플러그인이 부팅되기 전에 XE의 모듈 검증과 관리자 메뉴 조회를 복원한다.
+     */
+    protected function loadCachedRoutes()
+    {
+        parent::loadCachedRoutes();
+
+        $this->app->booted(function () {
+            $router = $this->app['router'];
+            $routes = new RouteCollection;
+
+            foreach ($router->getRoutes() as $route) {
+                $routes->add($route);
+            }
+
+            $router->setRoutes($routes);
+        });
+    }
+
+    /**
      * Define the "web" routes for the application.
      *
      * These routes all receive session state, CSRF protection, etc.
@@ -83,7 +86,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function mapWebRoutes()
     {
-         Route::middleware('web')->group(base_path('routes/web.php'));
+        Route::middleware('web')->group(base_path('routes/web.php'));
     }
 
     /**
@@ -96,9 +99,9 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapApiRoutes()
     {
         Route::prefix('api')
-             ->middleware('api')
-             ->namespace($this->namespace)
-             ->group(base_path('routes/api.php'));
+            ->middleware('api')
+            ->namespace($this->namespace)
+            ->group(base_path('routes/api.php'));
     }
 
     /**
@@ -111,14 +114,15 @@ class RouteServiceProvider extends ServiceProvider
         Blade::directive(
             'expose_route',
             function ($expression) {
-                return "<?php expose_route($expression); ?>";
-            }
+                return "<?php expose_route({$expression}); ?>";
+            },
         );
+
         Blade::directive(
             'expose_instance_route',
             function ($expression) {
-                return "<?php expose_instance_route($expression); ?>";
-            }
+                return "<?php expose_instance_route({$expression}); ?>";
+            },
         );
     }
 }

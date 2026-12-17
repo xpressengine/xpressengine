@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Menu
  *
@@ -14,6 +15,7 @@
 
 namespace Xpressengine\Menu\Models;
 
+use XeSite;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Site\Site;
 
@@ -67,7 +69,11 @@ class Menu extends Category
      *
      * @var array
      */
-    protected $fillable = ['title', 'site_key', 'description'];
+    protected $fillable = [
+        'title',
+        'site_key',
+        'description',
+    ];
 
     /**
      * Item model class
@@ -102,6 +108,7 @@ class Menu extends Category
             foreach ($tree->getNodes() as $item) {
                 if ($itemKey($item)) {
                     $item->setSelected();
+
                     break;
                 }
             }
@@ -122,30 +129,29 @@ class Menu extends Category
         return array_merge(parent::toArray(), [
             'items' => $tree,
             'entity' => 'menu',
-            'itemCount' => $tree->size()
+            'itemCount' => $tree->size(),
         ]);
     }
-
 
     public static function boot()
     {
         parent::boot();
 
-        self::creating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::creating(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
-        self::updating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::updating(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
-        self::saving(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::saving(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 

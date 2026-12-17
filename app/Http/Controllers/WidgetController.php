@@ -1,4 +1,5 @@
 <?php
+
 /**
  * WidgetController.php
  *
@@ -15,6 +16,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Sections\WidgetSection;
+use Exception;
+use XeLang;
 use XePresenter;
 use Xpressengine\Http\Request;
 use Xpressengine\Skin\SkinHandler;
@@ -44,14 +47,14 @@ class WidgetController extends Controller
         $widgetSectionView = new WidgetSection('__xe_content');
 
         return XePresenter::make('widget.index', [
-            'widgetSectionView' => $widgetSectionView
+            'widgetSectionView' => $widgetSectionView,
         ]);
     }
 
     /**
      * Generate custom markup code of the widget.
      *
-     * @param Request       $request       request
+     * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @return \Xpressengine\Presenter\Presentable
      */
@@ -71,18 +74,19 @@ class WidgetController extends Controller
     /**
      * Show the skins of the widget.
      *
-     * @param Request       $request     request
-     * @param SkinHandler   $skinHandler SkinHandler instance
+     * @param Request $request request
+     * @param SkinHandler $skinHandler SkinHandler instance
      * @return \Xpressengine\Presenter\Presentable
      */
     public function skin(Request $request, SkinHandler $skinHandler)
     {
         $this->validate($request, [
-            'widget' => 'required'
+            'widget' => 'required',
         ]);
 
         $widget = $request->get('widget');
         $code = $request->get('code');
+
         try {
             $code = json_dec($code, true);
         } catch (JsonException) {
@@ -97,13 +101,17 @@ class WidgetController extends Controller
     /**
      * 주어진 위젯과 스킨에 대한 설정 폼을 반환한다.
      *
-     * @param Request       $request       request
+     * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @param SkinHandler   $skinHandler   SkinHandler instance
+     * @param SkinHandler $skinHandler SkinHandler instance
      * @return \Xpressengine\Presenter\Presentable
      */
-    public function form(Request $request, WidgetParser $widgetParser, WidgetHandler $widgetHandler, SkinHandler $skinHandler)
-    {
+    public function form(
+        Request $request,
+        WidgetParser $widgetParser,
+        WidgetHandler $widgetHandler,
+        SkinHandler $skinHandler,
+    ) {
         $this->validate($request, [
             'widget' => 'required',
         ]);
@@ -125,7 +133,8 @@ class WidgetController extends Controller
 
         // skin form
         $skinForm = null;
-        if($skin !== null) {
+
+        if ($skin !== null) {
             $skin = $skinHandler->get($skin);
             $skinForm = $skin->renderSetting();
         }
@@ -133,20 +142,27 @@ class WidgetController extends Controller
         $title = array_get($inputs, '@attributes.title', '');
         $activate = array_get($inputs, '@attributes.activate', 'activate');
 
-        return api_render('widget.form', compact('widget', 'skin', 'widgetForm', 'skinForm', 'code', 'title', 'activate', 'localeSelectOptions'));
+        return api_render(
+            'widget.form',
+            compact('widget', 'skin', 'widgetForm', 'skinForm', 'code', 'title', 'activate', 'localeSelectOptions'),
+        );
     }
 
     /**
      * Show inputs for setup by given code.
      *
-     * @param Request       $request       request
-     * @param WidgetParser  $widgetParser  WidgetParser instance
+     * @param Request $request request
+     * @param WidgetParser $widgetParser WidgetParser instance
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @param SkinHandler   $skinHandler   SkinHandler instance
+     * @param SkinHandler $skinHandler SkinHandler instance
      * @return \Xpressengine\Presenter\Presentable
      */
-    public function setup(Request $request, WidgetParser $widgetParser, WidgetHandler $widgetHandler, SkinHandler $skinHandler)
-    {
+    public function setup(
+        Request $request,
+        WidgetParser $widgetParser,
+        WidgetHandler $widgetHandler,
+        SkinHandler $skinHandler,
+    ) {
         $widgetSelector = null;
         $skinSelector = null;
 
@@ -171,6 +187,7 @@ class WidgetController extends Controller
         $widgetList = $widgetHandler->getAll();
         $widgets = [];
         $widgets[''] = xe_trans('xe::selectWidget');
+
         foreach ($widgetList as $id => $class) {
             $widgets[$id] = $class::getTitle();
         }
@@ -186,16 +203,32 @@ class WidgetController extends Controller
         $skin = $skinHandler->get($skin);
         $skinForm = $skin->renderSetting($inputs);
 
-        return api_render('widget.setup', compact('widgets', 'widget', 'title', 'activate', 'skins', 'skin', 'widgetSelector', 'skinSelector', 'widgetForm', 'skinForm', 'code', 'localeSelectOptions'));
+        return api_render(
+            'widget.setup',
+            compact(
+                'widgets',
+                'widget',
+                'title',
+                'activate',
+                'skins',
+                'skin',
+                'widgetSelector',
+                'skinSelector',
+                'widgetForm',
+                'skinForm',
+                'code',
+                'localeSelectOptions',
+            ),
+        );
     }
 
     /**
      * Render widget.
      *
-     * @param Request       $request       request
+     * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @return \Xpressengine\Presenter\Presentable
-     * @throws \Exception
+     * @throws Exception
      */
     public function render(Request $request, WidgetHandler $widgetHandler)
     {
@@ -214,18 +247,19 @@ class WidgetController extends Controller
      */
     private function getLocaleSelectOptions(array $inputLocales): array
     {
-        $options = collect(\XeLang::getLocales())->mapWithKeys(function (string $locale) use ($inputLocales) {
+        $options = collect(XeLang::getLocales())->mapWithKeys(function (string $locale) use ($inputLocales) {
             return [
                 $locale => [
                     'text' => $locale,
                     'value' => $locale,
                     'checked' => in_array($locale, $inputLocales),
                     'selected' => in_array($locale, $inputLocales),
-                ]
+                ],
             ];
         });
 
         $options->prepend('설정 안함', '');
+
         return $options->all();
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is abstract class for entity.
  *
@@ -100,8 +101,8 @@ abstract class Entity extends Fluent
     /**
      * Get the entity's original attribute values.
      *
-     * @param string|null $key     key name
-     * @param mixed       $default default value when not exists
+     * @param string|null $key key name
+     * @param mixed $default default value when not exists
      * @return array
      */
     public function getOriginal($key = null, $default = null)

@@ -23,11 +23,20 @@ class WidgetBoxTest extends TestCase
         $handler = app('xe.widgetbox');
         $permission = app('xe.permission');
         $id = (string) Str::uuid();
-        $sites = [new Site(['site_key' => 'a-'.$id]), new Site(['site_key' => 'b-'.$id])];
+
+        $sites = [
+            new Site(['site_key' => 'a-'.$id]),
+            new Site(['site_key' => 'b-'.$id]),
+        ];
+
         $boxes = [];
+
         foreach ($sites as $i => $site) {
             app('xe.site')->setCurrentSite($site);
-            $handler->create(['id' => $id, 'content' => [['cols' => [$i]]]]);
+            $handler->create([
+                'id' => $id,
+                'content' => [['cols' => [$i]]],
+            ]);
             $boxes[] = $handler->find($id, $i ? ['title'] : ['id']);
         }
 
@@ -69,11 +78,14 @@ class WidgetBoxTest extends TestCase
 
     public function testMissingTemplateDoesNotCopyAnotherSitesDashboard(): void
     {
-        $user = new User();
+        $user = new User;
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
         $handler = app('xe.widgetbox');
-        $handler->create(['id' => 'dashboard', 'content' => [['cols' => ['private']]]], 'a-'.$user->id);
+        $handler->create([
+            'id' => 'dashboard',
+            'content' => [['cols' => ['private']]],
+        ], 'a-'.$user->id);
         app('xe.site')->setCurrentSite(new Site(['site_key' => 'b-'.$user->id]));
 
         app(DashboardController::class)->index($handler);
@@ -85,15 +97,15 @@ class WidgetBoxTest extends TestCase
 
     public function testMissingDefaultsKeepCustomGrantsAndPersonalDashboardIsOnlyCopiedOnce(): void
     {
-        $user = new User();
+        $user = new User;
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
         $site = new Site(['site_key' => (string) Str::uuid()]);
         app('xe.site')->setCurrentSite($site);
         $permission = app('xe.permission');
-        $permission->register('widgetbox', new Grant());
-        $permission->register('widgetbox.dashboard', (new Grant())->set('edit', Grant::USER_TYPE, ['custom']));
-        $migration = new WidgetboxMigration();
+        $permission->register('widgetbox', new Grant);
+        $permission->register('widgetbox.dashboard', (new Grant)->set('edit', Grant::USER_TYPE, ['custom']));
+        $migration = new WidgetboxMigration;
         $migration->init($site->site_key);
         $handler = app('xe.widgetbox');
         $content = [['cols' => [1]]];

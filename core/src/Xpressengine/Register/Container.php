@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Container class. This file is part of the Xpressengine package.
  *
@@ -53,35 +54,37 @@ class Container implements RegisterInterface
     /**
      * Determine if the given configuration value exists.
      *
-     * @param  string $key key
+     * @param string $key key
      *
      * @return bool
      */
     public function has($key)
     {
         $class = $this->arrClass;
+
         return $class::has($this->items, $key);
     }
 
     /**
      * Get the specified configuration value.
      *
-     * @param  string $key     key
-     * @param  mixed  $default default value
+     * @param string $key key
+     * @param mixed $default default value
      *
      * @return mixed
      */
     public function get($key, $default = null)
     {
         $class = $this->arrClass;
+
         return $class::get($this->items, $key, $default);
     }
 
     /**
      * 주어진 key에 value를 지정한다. 이미 지정된 value가 있다면 덮어씌운다.
      *
-     * @param  array|string $key   key
-     * @param  mixed        $value value for setting
+     * @param array|string $key key
+     * @param mixed $value value for setting
      *
      * @return void
      */
@@ -102,8 +105,8 @@ class Container implements RegisterInterface
      * 주어진 key에 value를 추가한다.
      * 만약 해당 key에 지정된 value가 이미 있을 경우, 아무 행동도 하지 않는다.
      *
-     * @param  array|string $key   key
-     * @param  mixed        $value value for adding
+     * @param array|string $key key
+     * @param mixed $value value for adding
      *
      * @return void
      */
@@ -117,8 +120,8 @@ class Container implements RegisterInterface
      * 주어진 키에 해당하는 array의 제일 앞에 value를 추가한다.
      * 만약 주어진 키에 해당하는 array가 없다면 array를 생성후 추가한다.
      *
-     * @param  string $key   key
-     * @param  mixed  $value value for prepend
+     * @param string $key key
+     * @param mixed $value value for prepend
      *
      * @return void
      */
@@ -126,8 +129,8 @@ class Container implements RegisterInterface
     {
         $array = $this->get($key, []);
 
-        if (!is_array($array)) {
-            throw new ValueMustBeArrayException();
+        if (! is_array($array)) {
+            throw new ValueMustBeArrayException;
         }
 
         array_unshift($array, $value);
@@ -139,14 +142,11 @@ class Container implements RegisterInterface
      * 주어진 키에 해당하는 array의 제일 뒤에 value를 추가한다.
      * 만약 주어진 키에 해당하는 array가 없다면 array를 생성후 추가한다.
      *
-     *
-     *
-     *
      * Push a value onto an array configuration value.
      *
-     * @param  string $key   key
-     * @param  mixed  $id    pushed data's id
-     * @param  mixed  $value pushed data's value
+     * @param string $key key
+     * @param mixed $id pushed data's id
+     * @param mixed $value pushed data's value
      *
      * @return void
      */
@@ -154,8 +154,8 @@ class Container implements RegisterInterface
     {
         $array = $this->get($key, []);
 
-        if (!is_array($array)) {
-            throw new ValueMustBeArrayException();
+        if (! is_array($array)) {
+            throw new ValueMustBeArrayException;
         }
 
         if ($value === null) {
@@ -184,7 +184,7 @@ class Container implements RegisterInterface
     /**
      * Determine if the given configuration option exists.
      *
-     * @param  string $key key
+     * @param string $key key
      *
      * @return bool
      */
@@ -197,7 +197,7 @@ class Container implements RegisterInterface
     /**
      * Get a configuration option.
      *
-     * @param  string $key key
+     * @param string $key key
      *
      * @return mixed
      */
@@ -210,8 +210,8 @@ class Container implements RegisterInterface
     /**
      * Set a configuration option.
      *
-     * @param string $key   key
-     * @param mixed  $value value for setting
+     * @param string $key key
+     * @param mixed $value value for setting
      *
      * @return void
      */
@@ -224,7 +224,7 @@ class Container implements RegisterInterface
     /**
      * Unset a configuration option.
      *
-     * @param  string $key key
+     * @param string $key key
      *
      * @return void
      */

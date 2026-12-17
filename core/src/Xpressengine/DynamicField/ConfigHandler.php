@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ConfigHandler
  *
@@ -14,10 +15,10 @@
 
 namespace Xpressengine\DynamicField;
 
-use Xpressengine\Config\ConfigManager;
-use Xpressengine\Config\ConfigEntity;
-use Xpressengine\Database\VirtualConnectionInterface;
 use XeSite;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Database\VirtualConnectionInterface;
 
 /**
  * ConfigHandler
@@ -32,8 +33,11 @@ use XeSite;
 class ConfigHandler
 {
     const CONFIG_NAME = 'dynamicField';
+
     const CREATE_TABLE_METHOD = false;
+
     const ALTER_TABLE_METHOD = true;
+
     const DEFAULT_JOIN_COLUMN_NAME = 'id';
 
     /**
@@ -77,8 +81,8 @@ class ConfigHandler
     /**
      * create instance
      *
-     * @param VirtualConnectionInterface $connection    database connection
-     * @param ConfigManager              $configManager config manager
+     * @param VirtualConnectionInterface $connection database connection
+     * @param ConfigManager $configManager config manager
      */
     public function __construct(VirtualConnectionInterface $connection, ConfigManager $configManager)
     {
@@ -94,9 +98,11 @@ class ConfigHandler
     public function getDefault()
     {
         $config = $this->configManager->get(self::CONFIG_NAME);
+
         if ($config === null) {
             $config = new ConfigEntity($this->default);
         }
+
         return $config;
     }
 
@@ -109,12 +115,15 @@ class ConfigHandler
     public function add(ConfigEntity $config, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
+
         // 필드 저장소와 설정 저장소의 연결이 다를 수 있다.
         $this->connection->transaction(function () use ($config, $siteKey) {
             $group = $config->get('group');
+
             if ($this->parent($group, $siteKey) === null) {
                 $this->setParent($group, $siteKey);
             }
+
             $this->configManager->add($this->getConfigName($config), $config->getPureAll(), $siteKey);
         });
     }
@@ -128,7 +137,7 @@ class ConfigHandler
     public function put(ConfigEntity $config, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        $this->configManager->put($this->getConfigName($config), $config->getPureAll(),false,null,$siteKey);
+        $this->configManager->put($this->getConfigName($config), $config->getPureAll(), false, null, $siteKey);
     }
 
     /**
@@ -146,13 +155,14 @@ class ConfigHandler
      * config entity 반환
      *
      * @param string $group group name
-     * @param string $id    dynamic field id
+     * @param string $id dynamic field id
      * @return ConfigEntity|null
      */
     public function get($group, $id, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        return $this->configManager->get(sprintf('%s.%s.%s', self::CONFIG_NAME, $group, $id),false,$siteKey);
+
+        return $this->configManager->get(sprintf('%s.%s.%s', self::CONFIG_NAME, $group, $id), false, $siteKey);
     }
 
     /**
@@ -164,10 +174,12 @@ class ConfigHandler
     public function gets($group, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        $config = $this->parent($group,$siteKey);
+        $config = $this->parent($group, $siteKey);
+
         if ($config === null) {
             return [];
         }
+
         return $this->configManager->children($config);
     }
 
@@ -181,8 +193,11 @@ class ConfigHandler
     public function parent($group, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
+
         return $this->configManager->get(
-            sprintf('%s.%s', self::CONFIG_NAME, $group), false, $siteKey
+            sprintf('%s.%s', self::CONFIG_NAME, $group),
+            false,
+            $siteKey,
         );
     }
 
@@ -196,7 +211,7 @@ class ConfigHandler
     public function setParent($group, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        $this->configManager->add(sprintf('%s.%s', self::CONFIG_NAME, $group), [],$siteKey);
+        $this->configManager->add(sprintf('%s.%s', self::CONFIG_NAME, $group), [], $siteKey);
     }
 
     /**
@@ -222,14 +237,14 @@ class ConfigHandler
             return sprintf(
                 '%s.%s',
                 self::CONFIG_NAME,
-                $config->get('group')
+                $config->get('group'),
             );
         } else {
             return sprintf(
                 '%s.%s.%s',
                 self::CONFIG_NAME,
                 $config->get('group'),
-                $config->get('id')
+                $config->get('id'),
             );
         }
     }
@@ -249,7 +264,7 @@ class ConfigHandler
             '%s_%s_%s',
             $this->tablePrefix,
             $config->get('group'),
-            $config->get('id')
+            $config->get('id'),
         );
     }
 
@@ -267,7 +282,7 @@ class ConfigHandler
             '%s_revision_%s_%s',
             $this->tablePrefix,
             $config->get('group'),
-            $config->get('id')
+            $config->get('id'),
         );
     }
 

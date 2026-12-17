@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ConfigHandler
  *
@@ -15,6 +16,7 @@
 
 namespace Xpressengine\Document;
 
+use XeSite;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Document\Exceptions\ConfigNotFoundException;
@@ -90,14 +92,17 @@ class ConfigHandler
      * @param string $instanceId instance id
      * @return ConfigEntity
      */
-    public function get($instanceId = null,$site_key = null)
+    public function get($instanceId = null, $site_key = null)
     {
-        $site_key = $site_key == null ? \XeSite::getCurrentSiteKey() : $site_key;
+        $site_key = $site_key == null ? XeSite::getCurrentSiteKey() : $site_key;
+
         if ($instanceId === null) {
             return $this->configManager->get(self::CONFIG_NAME, false, $site_key);
         } else {
             return $this->configManager->get(
-                sprintf('%s.%s', self::CONFIG_NAME, $instanceId), false, $site_key
+                sprintf('%s.%s', self::CONFIG_NAME, $instanceId),
+                false,
+                $site_key,
             );
         }
     }
@@ -108,13 +113,15 @@ class ConfigHandler
      * @param string $instanceId instance id
      * @return ConfigEntity
      */
-    public function getOrDefault($instanceId,$site_key = null)
+    public function getOrDefault($instanceId, $site_key = null)
     {
-        $site_key = $site_key == null ? \XeSite::getCurrentSiteKey() : $site_key;
+        $site_key = $site_key == null ? XeSite::getCurrentSiteKey() : $site_key;
         $config = $this->get($instanceId, $site_key);
+
         if ($config === null) {
             $config = $this->getDefault();
         }
+
         return $config;
     }
 
@@ -133,14 +140,14 @@ class ConfigHandler
      * 새로운 document config entity 를 만들어 반환
      *
      * @param string $instanceId instance id
-     * @param array  $params     parameters
+     * @param array $params parameters
      * @return ConfigEntity
      */
     public function make($instanceId, array $params)
     {
         $config = [
             'instanceId' => $instanceId,
-            'group' => 'documents_' . $instanceId,
+            'group' => 'documents_'.$instanceId,
         ];
 
         $config = array_merge($config, $params);
@@ -149,13 +156,16 @@ class ConfigHandler
             if (isset($params[$name]) === true) {
                 $value = $params[$name];
             }
+
             $config[$name] = $value;
         }
 
-        $configEntity = new ConfigEntity();
+        $configEntity = new ConfigEntity;
+
         foreach ($config as $name => $value) {
             $configEntity->set($name, $value);
         }
+
         return $configEntity;
     }
 
@@ -169,8 +179,9 @@ class ConfigHandler
     {
         $saved = $this->configManager->add(
             sprintf('%s.%s', self::CONFIG_NAME, $config->get('instanceId')),
-            $config->getPureAll()
+            $config->getPureAll(),
         );
+
         $config->name = $saved->name;
         $config->site_key = $saved->site_key;
 
@@ -192,7 +203,7 @@ class ConfigHandler
 
         $this->configManager->put(
             sprintf('%s.%s', self::CONFIG_NAME, $config->get('instanceId')),
-            $config->getPureAll()
+            $config->getPureAll(),
         );
 
         return $config;

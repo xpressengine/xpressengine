@@ -1,4 +1,5 @@
 <?php
+
 /**
  * UpdateController.php
  *
@@ -14,6 +15,7 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use XePresenter;
 use Xpressengine\Foundation\Operator;
@@ -39,15 +41,19 @@ class UpdateController extends Controller
     /**
      * Show core status.
      *
-     * @param Operator        $operator          Operator
+     * @param Operator $operator Operator
      * @param ReleaseProvider $releaseProvider ReleaseProvider
-     * @param PluginHandler   $handler         PluginHandler
-     * @param PluginProvider  $provider        PluginProvider
+     * @param PluginHandler $handler PluginHandler
+     * @param PluginProvider $provider PluginProvider
      * @return \Xpressengine\Presenter\Presentable
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
-    public function show(Operator $operator, ReleaseProvider $releaseProvider, PluginHandler $handler, PluginProvider $provider)
-    {
+    public function show(
+        Operator $operator,
+        ReleaseProvider $releaseProvider,
+        PluginHandler $handler,
+        PluginProvider $provider,
+    ) {
         if ($operator->isInProgress()) {
             return redirect()->route('settings.operation.index');
         }
@@ -65,54 +71,66 @@ class UpdateController extends Controller
         $plugins = array_where($fetched, function ($plugin) {
             return $plugin->hasUpdate();
         });
+
         $available = ini_get('allow_url_fopen') ? true : false;
 
         $operation = $operator->getOperation(Operator::TYPE_CORE);
 
         return XePresenter::make(
             'update.show',
-            compact('installedVersion', 'latest', 'updatables', 'plugins', 'available', 'operation', 'useCoreWebUpdate')
+            compact(
+                'installedVersion',
+                'latest',
+                'updatables',
+                'plugins',
+                'available',
+                'operation',
+                'useCoreWebUpdate',
+            ),
         );
     }
 
     /**
      * Update core.
      *
-     * @param Request         $request         request
-     * @param Operator        $operator        Operator instance
+     * @param Request $request request
+     * @param Operator $operator Operator instance
      * @param ReleaseProvider $releaseProvider ReleaseProvider
      * @return \Illuminate\Http\RedirectResponse
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
     public function update(Request $request, Operator $operator, ReleaseProvider $releaseProvider)
     {
-        if($operator->isLocked()) {
+        if ($operator->isLocked()) {
             throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
         }
 
         $useCoreWebUpdate = config('xe.settings.use_core_web_update');
+
         if ($useCoreWebUpdate == false && $request->get('use_core_web_update') != 'Y') {
             return back()->with('alert', [
                 'type' => 'danger',
-                'message' => xe_trans('xe::adminSiteDisableCoreWebUpdate')
+                'message' => xe_trans('xe::adminSiteDisableCoreWebUpdate'),
             ]);
         }
 
         $version = $request->get('version') ?: __XE_VERSION__;
 
-        if (!in_array($version, $releaseProvider->coreVersions())) {
+        if (! in_array($version, $releaseProvider->coreVersions())) {
             return back()->with('alert', [
                 'type' => 'danger',
-                'message' => xe_trans('xe::unknownVersion', ['ver' => $version])
+                'message' => xe_trans('xe::unknownVersion', ['ver' => $version]),
             ]);
         }
 
         $latestVersion = $releaseProvider->getLatestCoreVersion();
+
         $skipDownload = version_compare(__XE_VERSION__, $latestVersion) === 0
             || $request->get('skip-download') === 'Y';
+
         $skipComposer = $request->get('skip-composer') === 'Y';
 
-        if (!$skipDownload) {
+        if (! $skipDownload) {
             $skipComposer = false;
         }
 
@@ -125,7 +143,10 @@ class UpdateController extends Controller
 
         return redirect()->route('settings.operation.index')->with(
             'alert',
-            ['type' => 'success', 'message' => xe_trans('xe::startUpdate')]
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::startUpdate'),
+            ],
         );
     }
 
@@ -137,7 +158,7 @@ class UpdateController extends Controller
      */
     public function showOperation(Operator $operator)
     {
-        if (!$operator->isInProgress()) {
+        if (! $operator->isInProgress()) {
             return redirect()->route('settings.coreupdate.show');
         }
 
@@ -149,7 +170,7 @@ class UpdateController extends Controller
      *
      * @param Operator $operator Operator instance
      * @return \Xpressengine\Presenter\Presentable
-     * @throws \Exception
+     * @throws Exception
      */
     public function progress(Operator $operator)
     {
@@ -163,12 +184,17 @@ class UpdateController extends Controller
         }
 
         $log = null;
-        if ($operator->getLogFile() && file_exists($path = storage_path($operator->getLogFile()))) {
+
+        if (
+            $operator->getLogFile()
+            && file_exists($path = storage_path($operator->getLogFile()))
+        ) {
             $log = nl2br(file_get_contents($path));
         }
 
         $redirect = null;
-        if (!$inProgress) {
+
+        if (! $inProgress) {
             $redirect = route('settings.coreupdate.show');
         }
 
@@ -176,7 +202,7 @@ class UpdateController extends Controller
             'in_progress' => $inProgress,
             'succeed' => $operator->isSucceed(),
             'redirect' => $redirect,
-            'log' => $log
+            'log' => $log,
         ]);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * RoutingServiceProvider.php
  *
@@ -58,16 +59,20 @@ class RoutingServiceProvider extends ServiceProvider
         $this->app['events']->listen(RouteMatched::class, function (RouteMatched $event) use ($validator) {
             $module = $event->route->getAction('module');
             $instanceConfig = InstanceConfig::instance();
+
             if ($instanceConfig->getTheme() !== null) {
                 $this->app['xe.theme']->selectTheme(null);
             }
+
             $instanceConfig->reset();
 
             $siteKey = $this->app['xe.site']->getCurrentSiteKey();
             $menu = $this->app['xe.menu'];
             $instanceRoute = $module === null ? null : $validator->getInstanceRoute($event->request);
+
             if ($instanceRoute !== null && $instanceRoute->module === $module) {
                 $item = $menu->items()->find($instanceRoute->instance_id);
+
                 if ($item !== null && $item->site_key === $siteKey) {
                     $instanceConfig->setInstanceId($instanceRoute->instance_id);
                     $instanceConfig->setModule($module);
@@ -77,6 +82,7 @@ class RoutingServiceProvider extends ServiceProvider
 
                     $menuConfig = $menu->getMenuItemTheme($item);
                     $theme = $menuConfig?->get($event->request->isMobile() ? 'mobileTheme' : 'desktopTheme');
+
                     if ($theme !== null && $theme !== '') {
                         $instanceConfig->setTheme($theme);
                         $this->app['xe.theme']->selectTheme($theme);
@@ -115,6 +121,7 @@ class RoutingServiceProvider extends ServiceProvider
 
             return new MemoryDecorator($repo);
         });
+
         $this->app->alias(RouteRepository::class, 'xe.router');
 
         /*
@@ -141,7 +148,7 @@ class RoutingServiceProvider extends ServiceProvider
             'scheme' => new SchemeValidator,
             'host' => new HostValidator,
             'uri' => new UriValidator,
-            'module' => new ModuleValidator
+            'module' => new ModuleValidator,
         ];
     }
 
@@ -177,8 +184,11 @@ class RoutingServiceProvider extends ServiceProvider
             $key = str_replace('.', '/', $key);
 
             $attributes = [
-                'prefix' => config('xe.routing.settingsPrefix') . '/' . $key,
-                'middleware' => ['web', 'settings']
+                'prefix' => config('xe.routing.settingsPrefix').'/'.$key,
+                'middleware' => [
+                    'web',
+                    'settings',
+                ],
             ];
 
             if ($routeOptions !== null and is_array($routeOptions)) {
@@ -208,8 +218,8 @@ class RoutingServiceProvider extends ServiceProvider
             $newKey = str_replace('@', '/', $key);
 
             $attributes = [
-                'prefix' => config('xe.routing.fixedPrefix') . '/' . $newKey,
-                'middleware' => ['web']
+                'prefix' => config('xe.routing.fixedPrefix').'/'.$newKey,
+                'middleware' => ['web'],
             ];
 
             if ($routeOptions !== null and is_array($routeOptions)) {
@@ -239,26 +249,35 @@ class RoutingServiceProvider extends ServiceProvider
 
             return ++$seq;
         };
+
         $instanceMacro = function ($key, Closure $callback, ?array $routeOptions = null) use ($nextGroup) {
             $pattern = '{instanceGroup'.$nextGroup().'}';
+
             $attributes = [
                 'prefix' => $pattern,
                 'module' => $key,
-                'middleware' => ['web', 'access']
+                'middleware' => [
+                    'web',
+                    'access',
+                ],
             ];
 
             if ($routeOptions) {
-                $attributes = array_merge(array_except($routeOptions, ['prefix', 'middleware']), $attributes);
+                $attributes = array_merge(array_except($routeOptions, [
+                    'prefix',
+                    'middleware',
+                ]), $attributes);
 
                 if (isset($routeOptions['middleware'])) {
                     $attributes['middleware'] = array_merge(
-                        (array)$routeOptions['middleware'],
-                        $attributes['middleware']
+                        (array) $routeOptions['middleware'],
+                        $attributes['middleware'],
                     );
                 }
             }
 
             $router = $this;
+
             app('events')->listen('booted.plugins', function () use ($router, $attributes, $callback) {
                 $router->group($attributes, $callback);
             });
@@ -276,7 +295,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerRouteCollection(Router $router)
     {
-        $router->setRoutes(new RouteCollection());
+        $router->setRoutes(new RouteCollection);
 
         // HTTP에서 route:cache를 호출해도 캐시를 만드는 새 앱은 콘솔 커널로 부팅한다.
         if ($this->app->resolved(ConsoleKernel::class)) {

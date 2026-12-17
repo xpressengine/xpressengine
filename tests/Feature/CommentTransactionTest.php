@@ -115,7 +115,7 @@ class CommentTransactionTest extends TestCase
         parent::setUp();
         $connection = DB::connection();
 
-        if (PHP_VERSION_ID < 80000 || ! $connection instanceof MySqlConnection) {
+        if (PHP_VERSION_ID < 80_000 || ! $connection instanceof MySqlConnection) {
             $this->markTestSkipped('Requires PHP 8 and MySQL or MariaDB.');
         }
 

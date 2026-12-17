@@ -1,4 +1,5 @@
 <?php
+
 /**
  * AbstractTypeTest
  *
@@ -17,8 +18,8 @@ namespace Xpressengine\Tests\DynamicField;
 
 use App\FieldTypes\Text;
 use Illuminate\Database\SQLiteConnection;
-use Illuminate\Support\Facades\DB;
 use Mockery as m;
+use PDO;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Database\ProxyManager;
@@ -39,7 +40,6 @@ use Xpressengine\DynamicField\ColumnEntity;
  */
 class AbstractTypeTest extends TestCase
 {
-
     /**
      * @var m\MockInterface|\Xpressengine\DynamicField\DynamicFieldHandler
      */
@@ -218,6 +218,7 @@ class AbstractTypeTest extends TestCase
 
         $schemaBuilder->shouldReceive('hasTable')->andReturn(true);
         $schemaBuilder->shouldReceive('hasColumn')->andReturn(false);
+
         $schemaBuilder->shouldReceive('table')->with('tableName', m::on(function ($closure) use ($table) {
             call_user_func($closure, $table);
 
@@ -246,10 +247,10 @@ class AbstractTypeTest extends TestCase
      */
     public function testDropByDropTableMethod()
     {
-//        $handler = $this->handler;
-//
-//        $typeInstance = m::mock('Xpressengine\DynamicField\AbstractType', [$handler])
-//            ->shouldAllowMockingProtectedMethods()->makePartial();
+        //        $handler = $this->handler;
+        //
+        //        $typeInstance = m::mock('Xpressengine\DynamicField\AbstractType', [$handler])
+        //            ->shouldAllowMockingProtectedMethods()->makePartial();
 
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -286,10 +287,10 @@ class AbstractTypeTest extends TestCase
      */
     public function testDropByAlterTableMethod()
     {
-//        $handler = $this->handler;
-//
-//        $typeInstance = m::mock('Xpressengine\DynamicField\AbstractType', [$handler])
-//            ->shouldAllowMockingProtectedMethods()->makePartial();
+        //        $handler = $this->handler;
+        //
+        //        $typeInstance = m::mock('Xpressengine\DynamicField\AbstractType', [$handler])
+        //            ->shouldAllowMockingProtectedMethods()->makePartial();
 
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -319,6 +320,7 @@ class AbstractTypeTest extends TestCase
 
         $schemaBuilder->shouldReceive('hasTable')->andReturn(true);
         $schemaBuilder->shouldReceive('hasColumn')->andReturn(false);
+
         $schemaBuilder->shouldReceive('table')->with('tableName', m::on(function ($closure) use ($table) {
             call_user_func($closure, $table);
 
@@ -347,10 +349,10 @@ class AbstractTypeTest extends TestCase
      */
     public function testInsert()
     {
-//        $handler = $this->handler;
-//
-//        $typeInstance = m::mock('Xpressengine\DynamicField\AbstractType', [$handler])
-//            ->shouldAllowMockingProtectedMethods()->makePartial();
+        //        $handler = $this->handler;
+        //
+        //        $typeInstance = m::mock('Xpressengine\DynamicField\AbstractType', [$handler])
+        //            ->shouldAllowMockingProtectedMethods()->makePartial();
 
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -379,6 +381,7 @@ class AbstractTypeTest extends TestCase
             'id' => 'id',
             'instance_id_id' => 'value',
         ];
+
         $typeInstance->insert($args);
     }
 
@@ -423,14 +426,23 @@ class AbstractTypeTest extends TestCase
             'id' => 'id',
             'instance_id_id' => 'value',
         ];
+
         $typeInstance->update($args, [
-            ['column' => 'id', 'operator' => '=', 'value' => 'id']
+            [
+                'column' => 'id',
+                'operator' => '=',
+                'value' => 'id',
+            ],
         ]);
 
         // use insert query
         $query->shouldReceive('first')->once()->andReturn(null);
         $typeInstance->update($args, [
-            ['column' => 'id', 'operator' => '=', 'value' => 'id']
+            [
+                'column' => 'id',
+                'operator' => '=',
+                'value' => 'id',
+            ],
         ]);
     }
 
@@ -472,7 +484,11 @@ class AbstractTypeTest extends TestCase
         $handler->shouldReceive('connection')->andReturn($connection);
 
         $typeInstance->delete([
-            ['column' => 'id', 'operator' => '=', 'value' => 'id']
+            [
+                'column' => 'id',
+                'operator' => '=',
+                'value' => 'id',
+            ],
         ]);
     }
 
@@ -534,25 +550,37 @@ class AbstractTypeTest extends TestCase
 
     public function testRequiredUserValueIsLoadedEvenWhenNotSortableOrSearchable(): void
     {
-        $db = new SQLiteConnection(new \PDO('sqlite::memory:'));
+        $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
         $this->handler->shouldReceive('connection')->andReturn($connection);
         $this->handler->shouldReceive('hasExistsTableName')->andReturn(true);
         $type = new Text($this->handler);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
-        $config = new ConfigEntity();
+        $config = new ConfigEntity;
+
         foreach ([
-            'id' => 'nickname', 'group' => 'user', 'typeId' => Text::getId(), 'joinColumnName' => 'id',
-            'use' => true, 'required' => true, 'sortable' => false, 'searchable' => false,
+            'id' => 'nickname',
+            'group' => 'user',
+            'typeId' => Text::getId(),
+            'joinColumnName' => 'id',
+            'use' => true,
+            'required' => true,
+            'sortable' => false,
+            'searchable' => false,
         ] as $key => $value) {
             $config->set($key, $value);
         }
+
         $type->setConfig($config);
 
         $db->statement('create table users (id integer primary key)');
         $db->statement('create table '.$type->getTableName().' (field_id text, target_id integer, text text)');
         $db->table('users')->insert(['id' => 1]);
-        $db->table($type->getTableName())->insert(['field_id' => 'nickname', 'target_id' => 1, 'text' => 'Alice']);
+        $db->table($type->getTableName())->insert([
+            'field_id' => 'nickname',
+            'target_id' => 1,
+            'text' => 'Alice',
+        ]);
 
         $user = $type->get($connection->table('users'))->first();
         $this->assertSame('Alice', $user->nickname_text);
@@ -611,6 +639,7 @@ class AbstractTypeTest extends TestCase
         $params = [
             'instance_id_id' => 'desc',
         ];
+
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $typeInstance->orders($query, $params));
     }
 
@@ -650,6 +679,7 @@ class AbstractTypeTest extends TestCase
             'revision_no' => 'revisionNo',
             'instance_id_id' => 'value',
         ];
+
         $typeInstance->insertRevision($args);
     }
 
@@ -705,7 +735,6 @@ class AbstractTypeTest extends TestCase
 
 class TestType extends AbstractType
 {
-
     /**
      * get field type name
      *
@@ -765,7 +794,7 @@ class TestType extends AbstractType
      * Dynamic Field 설정 페이지에서 각 fieldType 에 필요한 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      * @return string
      */
     public function getSettingsView(?ConfigEntity $config = null)
@@ -776,7 +805,6 @@ class TestType extends AbstractType
 
 class TestSkin extends AbstractSkin
 {
-
     /**
      * get name of skin
      *

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * XeTrash.php
  *
@@ -30,7 +31,6 @@ use Xpressengine\Trash\TrashManager;
  */
 class XeTrash extends Facade
 {
-
     /**
      * facade access keyword
      *

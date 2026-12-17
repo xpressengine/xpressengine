@@ -1,4 +1,5 @@
 <?php
+
 /**
  * DynamicFieldHandler
  *
@@ -22,9 +23,9 @@
 namespace Xpressengine\DynamicField;
 
 use Illuminate\Support\Str;
-use Xpressengine\Database\VirtualConnectionInterface;
-use Xpressengine\Config\ConfigEntity;
 use Illuminate\View\Factory as ViewFactory;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\Plugin\PluginRegister;
 
 /**
@@ -78,18 +79,18 @@ class DynamicFieldHandler
     /**
      * create instance
      *
-     * @param VirtualConnectionInterface $connection      database connection
-     * @param ConfigHandler              $configHandler   config handler
-     * @param RegisterHandler            $registerHandler register handler
-     * @param ViewFactory                $viewFactory     view factory
-     * @param PluginRegister             $pluginRegister  plugin register
+     * @param VirtualConnectionInterface $connection database connection
+     * @param ConfigHandler $configHandler config handler
+     * @param RegisterHandler $registerHandler register handler
+     * @param ViewFactory $viewFactory view factory
+     * @param PluginRegister $pluginRegister plugin register
      */
     public function __construct(
         VirtualConnectionInterface $connection,
         ConfigHandler $configHandler,
         RegisterHandler $registerHandler,
         ViewFactory $viewFactory,
-        PluginRegister $pluginRegister
+        PluginRegister $pluginRegister,
     ) {
         $this->connection = $connection;
         $this->configHandler = $configHandler;
@@ -173,34 +174,26 @@ class DynamicFieldHandler
     }
 
     /**
-     * DynamicField 는 기본으로 'id' 컬럼과 조인하도록 설정된다.
-     * JoinColumn 정보가 없을 경우 기본 컬럼인 'id' 컬럼을 생성하여 리턴한다.
-     *
-     * @return ColumnEntity
-     */
-    private function getDefaultJoinColumn()
-    {
-        $column = new ColumnEntity(ConfigHandler::DEFAULT_JOIN_COLUMN_NAME, ColumnDataType::STRING);
-        $column->setParams(array(36));
-        return $column;
-    }
-
-    /**
      * DynamicField 생성
      * * ConfigManager 를 이용해 설정 정보를 저장
      * * FieldTypeManager 로 Dynamic Field Table 생성
      *
      * @param ConfigEntity $config insert config entity
-     * @param ColumnEntity $column join column entity
+     * @param ColumnEntity|null $column join column entity
      * @return void
      */
     public function create(ConfigEntity $config, ?ColumnEntity $column = null)
     {
         $group = $config->get('group');
         $id = $config->get('id');
+
         if ($group == null || $id == null) {
-            throw new Exceptions\InvalidConfigException(['group' => $group, 'id' => $id]);
+            throw new Exceptions\InvalidConfigException([
+                'group' => $group,
+                'id' => $id,
+            ]);
         }
+
         if ($this->configHandler->get($group, $id) !== null) {
             throw new Exceptions\AlreadyExistException;
         }
@@ -216,7 +209,7 @@ class DynamicFieldHandler
         $type->setConfig($config);
 
         // 유형 테이블은 여러 필드가 공유한다. 설정 저장이 실패해도 재시도 시 재사용한다.
-        if (!$type->checkExistTypeTables()) {
+        if (! $type->checkExistTypeTables()) {
             $type->createTypeTable();
         }
 
@@ -283,9 +276,11 @@ class DynamicFieldHandler
     public function getDynamicAttributes($group)
     {
         $fieldTypes = $this->gets($group);
+
         $dynamicFieldsArrays = array_map(function (AbstractType $fieldType) {
             return array_keys($fieldType->getRules());
         }, $fieldTypes);
+
         return array_flatten($dynamicFieldsArrays);
     }
 
@@ -293,12 +288,13 @@ class DynamicFieldHandler
      * get dynamic field
      *
      * @param string $group config group name
-     * @param string $id    field type id
+     * @param string $id field type id
      * @return AbstractType
      */
     public function get($group, $id)
     {
         $config = $this->configHandler->get($group, $id);
+
         if ($config == null) {
             return null;
         }
@@ -325,7 +321,7 @@ class DynamicFieldHandler
      * has dynamic field
      *
      * @param string $group config group name
-     * @param string $id    field type id
+     * @param string $id field type id
      * @return bool
      */
     public function has($group, $id)
@@ -346,6 +342,7 @@ class DynamicFieldHandler
         $skin = $this->registerHandler->getSkin($this, $config->get('skinId'));
         $skin->setConfig($config);
         $type->setSkin($skin);
+
         return $type;
     }
 
@@ -353,12 +350,13 @@ class DynamicFieldHandler
      * get dynamic field without skin instance
      *
      * @param string $group config group name
-     * @param string $id    field type id
+     * @param string $id field type id
      * @return AbstractType
      */
     public function getType($group, $id)
     {
         $config = $this->configHandler->get($group, $id);
+
         if ($config == null) {
             return null;
         }
@@ -382,17 +380,33 @@ class DynamicFieldHandler
         $type = $this->getByConfig($config);
 
         $rules = [];
+
         foreach ($type->getRules() as $columnName => $rule) {
             $id = snake_case($config->get('id'));
-            if (Str::startsWith($columnName, $id . '_')) {
+
+            if (Str::startsWith($columnName, $id.'_')) {
                 $key = $columnName;
             } else {
-                $key = snake_case($config->get('id')) . '_' . $columnName;
+                $key = snake_case($config->get('id')).'_'.$columnName;
             }
 
             $rules[$key] = $rule;
         }
 
         return $rules;
+    }
+
+    /**
+     * DynamicField 는 기본으로 'id' 컬럼과 조인하도록 설정된다.
+     * JoinColumn 정보가 없을 경우 기본 컬럼인 'id' 컬럼을 생성하여 리턴한다.
+     *
+     * @return ColumnEntity
+     */
+    private function getDefaultJoinColumn()
+    {
+        $column = new ColumnEntity(ConfigHandler::DEFAULT_JOIN_COLUMN_NAME, ColumnDataType::STRING);
+        $column->setParams([36]);
+
+        return $column;
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginActivateCommand.php
  *
@@ -12,6 +13,8 @@
  * @link        http://www.xpressengine.com
  */
 namespace App\Console\Commands\Plugin;
+
+use Exception;
 
 /**
  * Class PluginActivateCommand
@@ -44,7 +47,7 @@ class PluginActivateCommand extends PluginCommand
      * Execute the console command.
      *
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle()
     {
@@ -52,15 +55,15 @@ class PluginActivateCommand extends PluginCommand
 
         foreach ($plugins as $id => $plugin) {
             if ($plugin === null) {
-                throw new \Exception('Plugin not found : '.$id);
+                throw new Exception('Plugin not found : '.$id);
             }
 
-            if (!$plugin->isActivated()) {
-                $this->line("Activating $id");
+            if (! $plugin->isActivated()) {
+                $this->line("Activating {$id}");
                 $this->handler->activatePlugin($plugin->getId());
-                $this->output->success("$id is activated");
+                $this->output->success("{$id} is activated");
             } else {
-                $this->output->success("$id is already activated");
+                $this->output->success("{$id} is already activated");
             }
         }
     }

@@ -1,7 +1,9 @@
 <?php
+
 namespace Xpressengine\Tests\Storage;
 
 use Mockery as m;
+use ReflectionClass;
 use Xpressengine\Storage\UrlMaker;
 
 class UrlMakerTest extends \PHPUnit\Framework\TestCase
@@ -14,7 +16,11 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
     public function testUrl()
     {
         list($urlGenerator, $config) = $this->getMocks();
-        $instance = m::mock(UrlMaker::class, [$urlGenerator, $config])
+
+        $instance = m::mock(UrlMaker::class, [
+            $urlGenerator,
+            $config,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -42,7 +48,9 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
         $mockFile->shouldReceive('getAttribute')->once()->with('id')->andReturn(1);
 
         $urlGenerator->shouldReceive('route')->once()
-            ->with(m::on(function () { return true; }), ['id' => 1])
+            ->with(m::on(function () {
+                return true;
+            }), ['id' => 1])
             ->andReturn();
 
         $instance->route($mockFile);
@@ -74,9 +82,9 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
         $this->assertNull($url);
     }
 
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
     {
-        $reflection = new \ReflectionClass(get_class($object));
+        $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
         $method->setAccessible(true);
 
@@ -90,14 +98,14 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
             [
                 'local' => [
                     'driver' => 'local',
-                    'root'   => '/root/path',
-                    'url'	 => '/storage/app/',
+                    'root' => '/root/path',
+                    'url' => '/storage/app/',
                 ],
                 'local2' => [
                     'driver' => 'local',
-                    'root'   => '/root/path',
+                    'root' => '/root/path',
                 ],
-            ]
+            ],
         ];
     }
 }

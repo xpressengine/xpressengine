@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  Class AbstractTheme. This file is part of the Xpressengine package.
  *
@@ -41,7 +42,7 @@ abstract class GenericTheme extends AbstractTheme
     /**
      * @var string 템플릿 파일을 저장하고 있는 디렉토리의 경로, 테마 디렉토리내 상대경로를 지정해야 한다.
      */
-    protected static $viewsDir = "views";
+    protected static $viewsDir = 'views';
 
     /**
      * @var array 테마 render 할 때 구현체에서 변수를 추가로 넘길 수 있도록
@@ -74,10 +75,13 @@ abstract class GenericTheme extends AbstractTheme
         $data = $this->data;
 
         $configHeaderHtml = xe_trans($config->get('_configHeaderHtml', ''));
+
         if ($configHeaderHtml != '') {
             app('xe.frontend')->html('generic.theme.header')->content($configHeaderHtml)->appendTo('head')->load();
         }
+
         $configFooterHtml = xe_trans($config->get('_configFooterHtml', ''));
+
         if ($configHeaderHtml != '') {
             app('xe.frontend')->html('generic.theme.footer')->content($configFooterHtml)->appendTo('body')->load();
         }
@@ -97,16 +101,18 @@ abstract class GenericTheme extends AbstractTheme
         $editable = $this->info('editable', []);
 
         $files = [];
+
         foreach ($editable as $file) {
             $files[$file] = $path.DIRECTORY_SEPARATOR.static::$viewsDir.DIRECTORY_SEPARATOR.$file;
         }
+
         return $files;
     }
 
     /**
      * return content of setting page
      *
-     * @param ConfigEntity $config config data
+     * @param ConfigEntity|null $config config data
      *
      * @return \Illuminate\Contracts\View\View|void
      */
@@ -115,6 +121,7 @@ abstract class GenericTheme extends AbstractTheme
         if ($config === null) {
             $config = $this->setting();
         }
+
         $view = $this->info('setting', 'setting');
 
         $assets = $this->info('setting.assets');
@@ -162,73 +169,8 @@ abstract class GenericTheme extends AbstractTheme
                 unset($config[$key]);
             }
         }
+
         return $config;
-    }
-
-    /**
-     * setting 과정에서 upload되는 파일을 저장한다.
-     *
-     * @param string       $configId config id
-     * @param string       $key      config field key
-     * @param UploadedFile $file     file
-     *
-     * @return array
-     */
-    protected function saveFile($configId, $key, UploadedFile $file)
-    {
-        $oldSetting = $this->setting();
-        $oldFileId = $oldSetting->get("$key.id");
-
-        // remove old file
-        if ($oldFileId !== null) {
-            $oldFile = app('xe.storage')->find($oldFileId);
-            if ($oldFile) {
-                app('xe.storage')->delete($oldFile);
-            }
-        }
-
-        // save new file
-        $file = app('xe.storage')->upload(
-            $file,
-            config('xe.theme.storage.path').$configId,
-            $key,
-            config('xe.theme.storage.disk')
-        );
-        app('xe.storage')->bind($configId, $file);
-
-        $saved = [
-            'id' => $file->id,
-            'filename' => $file->clientname
-        ];
-
-        $mediaFile = null;
-        if (app('xe.media')->is($file)) {
-            $mediaFile = app('xe.media')->make($file);
-            $saved['path'] = $mediaFile->url();
-        }
-
-        return $saved;
-    }
-
-    /**
-     * setting 과정에서 upload되는 파일을 저장한다.
-     *
-     * @param string $key config field key
-     *
-     * @return array
-     */
-    protected function removeFile($key)
-    {
-        $oldSetting = $this->setting();
-        $oldFileId = $oldSetting->get("$key.id");
-
-        // remove old file
-        if ($oldFileId !== null) {
-            $oldFile = app('xe.storage')->find($oldFileId);
-            if ($oldFile) {
-                app('xe.storage')->delete($oldFile);
-            }
-        }
     }
 
     /**
@@ -245,7 +187,7 @@ abstract class GenericTheme extends AbstractTheme
     /**
      * set data
      *
-     * @param string $key  key name
+     * @param string $key key name
      * @param mixed $value value
      * @return void
      */
@@ -278,24 +220,11 @@ abstract class GenericTheme extends AbstractTheme
 
         // delete saved files
         $files = app('xe.storage')->fetchByFileable($configId);
+
         foreach ($files as $file) {
             app('xe.storage')->delete($file);
         }
     }
-
-    /**
-     * info.php에 등록돼 있는 setting 폼 리스트를 가져와 form을 생성하여 반환한다.
-     *
-     * @param array        $info setting form info
-     * @param ConfigEntity $old  old config data
-     *
-     * @return string
-     */
-    protected function makeConfigView(array $info, ConfigEntity $old)
-    {
-        return uio('form', ['class' => $this->getId(), 'inputs' => $info, 'value' => $old]);
-    }
-
 
     /**
      * get and set config
@@ -309,13 +238,14 @@ abstract class GenericTheme extends AbstractTheme
         if ($config !== null) {
             $this->config = $config;
         }
+
         return $this->config;
     }
 
     /**
      * 테마의 asset 파일 주소(url)를 반환한다. 템플릿 파일 작성시 편의를 위해 사용한다.
      *
-     * @param string $path   path가 주어질 경우 주어진 파일의 URL을 반환한다. path는 테마의 assets 디렉토리 내에서의 상대 경로이어야 한다.
+     * @param string $path path가 주어질 경우 주어진 파일의 URL을 반환한다. path는 테마의 assets 디렉토리 내에서의 상대 경로이어야 한다.
      * @param string $secure https 여부
      *
      * @return string
@@ -323,9 +253,11 @@ abstract class GenericTheme extends AbstractTheme
     public static function asset($path, $secure = null)
     {
         $path = static::getPath().'/assets/'.$path;
+
         if (app('xe.theme')->hasCache(realpath($path))) {
             $path = str_replace(public_path(), '', app('xe.theme')->getCachePath(realpath($path)));
         }
+
         return asset($path, $secure);
     }
 
@@ -338,7 +270,7 @@ abstract class GenericTheme extends AbstractTheme
      */
     public static function view($view)
     {
-        $view = str_replace('/', '.', static::$path).".".static::$viewsDir.".$view";
+        $view = str_replace('/', '.', static::$path).'.'.static::$viewsDir.".{$view}";
 
         $handler = static::$handler;
 
@@ -348,9 +280,96 @@ abstract class GenericTheme extends AbstractTheme
                 if ($handler->hasCache(realpath($viewObj->getPath()))) {
                     $viewObj->setPath($handler->getCachePath(realpath($viewObj->getPath())));
                 }
-            }
+            },
         );
 
         return $view;
+    }
+
+    /**
+     * setting 과정에서 upload되는 파일을 저장한다.
+     *
+     * @param string $configId config id
+     * @param string $key config field key
+     * @param UploadedFile $file file
+     *
+     * @return array
+     */
+    protected function saveFile($configId, $key, UploadedFile $file)
+    {
+        $oldSetting = $this->setting();
+        $oldFileId = $oldSetting->get("{$key}.id");
+
+        // remove old file
+        if ($oldFileId !== null) {
+            $oldFile = app('xe.storage')->find($oldFileId);
+
+            if ($oldFile) {
+                app('xe.storage')->delete($oldFile);
+            }
+        }
+
+        // save new file
+        $file = app('xe.storage')->upload(
+            $file,
+            config('xe.theme.storage.path').$configId,
+            $key,
+            config('xe.theme.storage.disk'),
+        );
+
+        app('xe.storage')->bind($configId, $file);
+
+        $saved = [
+            'id' => $file->id,
+            'filename' => $file->clientname,
+        ];
+
+        $mediaFile = null;
+
+        if (app('xe.media')->is($file)) {
+            $mediaFile = app('xe.media')->make($file);
+            $saved['path'] = $mediaFile->url();
+        }
+
+        return $saved;
+    }
+
+    /**
+     * setting 과정에서 upload되는 파일을 저장한다.
+     *
+     * @param string $key config field key
+     *
+     * @return array
+     */
+    protected function removeFile($key)
+    {
+        $oldSetting = $this->setting();
+        $oldFileId = $oldSetting->get("{$key}.id");
+
+        // remove old file
+        if ($oldFileId !== null) {
+            $oldFile = app('xe.storage')->find($oldFileId);
+
+            if ($oldFile) {
+                app('xe.storage')->delete($oldFile);
+            }
+        }
+    }
+
+    /**
+     * info.php에 등록돼 있는 setting 폼 리스트를 가져와 form을 생성하여 반환한다.
+     *
+     * @param array $info setting form info
+     * @param ConfigEntity $old old config data
+     *
+     * @return string
+     */
+    protected function makeConfigView(array $info, ConfigEntity $old)
+    {
+        return uio('form', [
+            'class' => $this->getId(),
+            'inputs' => $info,
+            'value' => $old,
+        ]);
     }
 }

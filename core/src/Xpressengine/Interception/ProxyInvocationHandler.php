@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -15,6 +16,7 @@
 namespace Xpressengine\Interception;
 
 use Closure;
+use ReflectionReference;
 
 /**
  * 이 클래스는 Proxy class의 method가 호출되었을 때 작동한다.
@@ -29,12 +31,10 @@ use Closure;
  */
 class ProxyInvocationHandler
 {
-
     /**
      * @var Object 이 Proxy에 지정된 대상 오브젝트
      */
     public $proxyObject = null;
-
 
     /**
      * @var string 호출된 method 명
@@ -42,7 +42,7 @@ class ProxyInvocationHandler
     protected $targetMethodName;
 
     /**
-     * @var \Closure 호출된 method의 호출을 담당하는 Closure
+     * @var Closure 호출된 method의 호출을 담당하는 Closure
      */
     protected $originMethodCall;
 
@@ -54,8 +54,8 @@ class ProxyInvocationHandler
     /**
      * ProxyInvocationHandler constructor.
      *
-     * @param Object      $proxyObject 호출된 proxy object
-     * @param string      $methodName  호출된 method 명
+     * @param Object $proxyObject 호출된 proxy object
+     * @param string $methodName 호출된 method 명
      * @param AdvisorList $advisorList 호출된 proxy object에 지정된 advisor list
      */
     public function __construct($proxyObject, $methodName, AdvisorList $advisorList)
@@ -63,20 +63,6 @@ class ProxyInvocationHandler
         $this->proxyObject = $proxyObject;
         $this->targetMethodName = $methodName;
         $this->advisorList = $advisorList;
-    }
-
-    /**
-     * target class의 origin method가 실행되기 전에 호출되어야 할 advisor를 호출한 다음, 마지막으로 origin method를 호출한다.
-     *
-     * @param array   $args 호출된 메소드가 받은 파라메터 리스트
-     * @param Closure $then 호출된 메소드, advisor를 모두 호출한 후 이 Closure가 실행된다.
-     *
-     * @return mixed
-     */
-    public function callProxy(array $args, Closure $then)
-    {
-        $this->originMethodCall = $then;
-        return $this->dispatch($args);
     }
 
     /**
@@ -92,25 +78,28 @@ class ProxyInvocationHandler
         // __invoke(&...$args)는 값 인수에 리터럴을 넘기는 기존 어드바이스를 깨뜨린다.
         foreach ($args as $key => $value) {
             if (array_key_exists($key, $this->arguments)
-                && \ReflectionReference::fromArrayElement($this->arguments, $key) !== null) {
+                && ReflectionReference::fromArrayElement($this->arguments, $key) !== null) {
                 $this->arguments[$key] = $value;
-                $args[$key] =& $this->arguments[$key];
+                $args[$key] = &$this->arguments[$key];
             }
         }
 
         return $this->dispatch($args);
     }
 
-    private function dispatch(array $args)
+    /**
+     * target class의 origin method가 실행되기 전에 호출되어야 할 advisor를 호출한 다음, 마지막으로 origin method를 호출한다.
+     *
+     * @param array $args 호출된 메소드가 받은 파라메터 리스트
+     * @param Closure $then 호출된 메소드, advisor를 모두 호출한 후 이 Closure가 실행된다.
+     *
+     * @return mixed
+     */
+    public function callProxy(array $args, Closure $then)
     {
-        $advisor = $this->advisorList->next();
-        if ($advisor) {
-            $this->arguments = $args;
-            $advice = $advisor->getAdvice();
-            return $advice($this, ...$args);
-        }
+        $this->originMethodCall = $then;
 
-        return ($this->originMethodCall)(...$args);
+        return $this->dispatch($args);
     }
 
     /**
@@ -131,5 +120,19 @@ class ProxyInvocationHandler
     public function getTargetMethodName()
     {
         return $this->targetMethodName;
+    }
+
+    private function dispatch(array $args)
+    {
+        $advisor = $this->advisorList->next();
+
+        if ($advisor) {
+            $this->arguments = $args;
+            $advice = $advisor->getAdvice();
+
+            return $advice($this, ...$args);
+        }
+
+        return ($this->originMethodCall)(...$args);
     }
 }

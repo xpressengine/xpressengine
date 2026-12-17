@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -14,13 +15,6 @@ use Xpressengine\User\Repositories\UserAccountRepository;
 
 class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         /** @var UserAccountRepository $repo */
@@ -31,7 +25,7 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
     public function testCreate()
     {
         $data = [
-            'foo' => 'foo'
+            'foo' => 'foo',
         ];
 
         $repo = $this->makeRepository();
@@ -89,6 +83,12 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(1, $repo->deleteByUserIds($userId));
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
     /**
      * getRepository
      *
@@ -99,6 +99,7 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
     protected function makeRepository()
     {
         $repo = Mockery::mock('\Xpressengine\User\Repositories\UserAccountRepository')->makePartial();
+
         return $repo;
     }
 
@@ -121,7 +122,4 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         return Mockery::mock('\Xpressengine\User\Models\UserAccount');
     }
-
-
 }
-

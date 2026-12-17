@@ -16,19 +16,25 @@ final class RouteListCommand extends BaseRouteListCommand
 
         foreach ($options as $option) {
             $name = $option instanceof InputOption ? $option->getName() : $option[0];
+
             if ($name === 'compact') {
                 return $options;
             }
         }
 
-        $options[] = ['compact', null, InputOption::VALUE_NONE, 'Show the method, URI and action on one line'];
+        $options[] = [
+            'compact',
+            null,
+            InputOption::VALUE_NONE,
+            'Show the method, URI and action on one line',
+        ];
 
         return $options;
     }
 
     protected function forCli($routes): array
     {
-        if (!$this->option('compact')) {
+        if (! $this->option('compact')) {
             return parent::forCli($routes);
         }
 

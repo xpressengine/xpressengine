@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,23 +9,14 @@
 
 namespace Xpressengine\Tests\Interception;
 
+use Mockery;
 use Xpressengine\Interception\Advisor;
 use Xpressengine\Interception\AdvisorCollection;
 use Xpressengine\Interception\InterceptionHandler;
-use Xpressengine\Interception\Proxy\Loader\EvalLoader;
-use Xpressengine\Interception\Proxy\Loader\FileLoader;
-use Xpressengine\Interception\Proxy\Loader\Loader;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
 class InterceptionHandlerTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         $interceptor = $this->getHandler();
@@ -42,17 +34,21 @@ class InterceptionHandlerTest extends \PHPUnit\Framework\TestCase
 
         $collection = $this->getCollection();
         $collection->shouldReceive('put')->once()->with(
-            \Mockery::type(Advisor::class),
-            ['before' => null, 'after' => null]
+            Mockery::type(Advisor::class),
+            [
+                'before' => null,
+                'after' => null,
+            ],
         )->andReturnNull();
 
         $interceptor = $this->getHandler($collection);
+
         $advisor = $interceptor->addAdvisor(
             'Xpressengine\Tests\Interception\Document@insertDocument',
             'spamfilter',
             function ($target, $args) {
                 return $target($args);
-            }
+            },
         );
 
         $this->assertInstanceOf(Advisor::class, $advisor);
@@ -75,6 +71,11 @@ class InterceptionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('ProxyClassName', $handler->proxy($targetClassName, 'TestTarget'));
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
 
     protected function getHandler($advisorCollection = null, $generator = null)
     {
@@ -82,6 +83,7 @@ class InterceptionHandlerTest extends \PHPUnit\Framework\TestCase
         if ($advisorCollection === null) {
             $advisorCollection = $this->getCollection();
         }
+
         if ($generator === null) {
             $generator = $this->getGenerator();
         }
@@ -91,12 +93,13 @@ class InterceptionHandlerTest extends \PHPUnit\Framework\TestCase
 
     private function getCollection()
     {
-        $m = \Mockery::mock(AdvisorCollection::class);
+        $m = Mockery::mock(AdvisorCollection::class);
+
         return $m;
     }
 
     private function getGenerator()
     {
-        return \Mockery::mock(ProxyGenerator::class);
+        return Mockery::mock(ProxyGenerator::class);
     }
 }

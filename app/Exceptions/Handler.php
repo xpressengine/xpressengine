@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Handler.php
  *
@@ -55,14 +56,14 @@ final class Handler extends ExceptionHandler
     /**
      * Prepare exception for rendering.
      *
-     * @param  Throwable  $e
+     * @param Throwable $e
      * @return Throwable
      */
     protected function prepareException(Throwable $e): Throwable
     {
         $this->dispatchPrepareEvent('exception.handler:prepare.before', $e);
 
-        if ($e instanceof AuthorizationException && !$e->hasStatus()) {
+        if ($e instanceof AuthorizationException && ! $e->hasStatus()) {
             $e = new AccessDeniedHttpException(previous: $e);
         } elseif ($e instanceof TokenMismatchException) {
             $e = new HttpException(419, 'xe::tokenMismatch', $e);
@@ -76,13 +77,100 @@ final class Handler extends ExceptionHandler
         return $e;
     }
 
+    /**
+     * Convert the given exception to an array.
+     *
+     * @param Throwable $e
+     * @return array
+     */
+    protected function convertExceptionToArray(Throwable $e): array
+    {
+        if ($this->debugEnabled()) {
+            return parent::convertExceptionToArray($e);
+        }
+
+        return ['message' => $this->isHttpException($e) ? $e->getMessage() : $this->systemErrorMessage()];
+    }
+
+    protected function unauthenticated($request, AuthenticationException $exception): SymfonyResponse
+    {
+        // 안전 모드에서는 일반 로그인 라우트를 등록하지 않는다.
+        if (
+            $request->routeIs('__safe_mode.*')
+            && ! $this->shouldReturnJson($request, $exception)
+        ) {
+            return redirect()->guest(route('__safe_mode.auth'));
+        }
+
+        return parent::unauthenticated($request, $exception);
+    }
+
+    /**
+     * 초기 부팅 중에는 응답 팩터리가 의존하는 뷰 서비스가 아직 없다.
+     */
+    protected function prepareJsonResponse($request, Throwable $e): JsonResponse
+    {
+        $http = $e instanceof HttpExceptionInterface;
+
+        return (new JsonResponse(
+            $this->convertExceptionToArray($e),
+            $http ? $e->getStatusCode() : 500,
+            $http ? $e->getHeaders() : [],
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
+        ))->withException($e);
+    }
+
+    /**
+     * 라우터 밖에서 발생한 예외도 최종 응답이 HEAD 요청이면 본문을 보내지 않는다.
+     */
+    protected function finalizeRenderedResponse($request, $response, Throwable $e): SymfonyResponse
+    {
+        return parent::finalizeRenderedResponse($request, $response, $e)->prepare($request);
+    }
+
+    /**
+     * Prepare a response for the given exception.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param Throwable $e
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    protected function prepareResponse($request, Throwable $e): SymfonyResponse
+    {
+        if (! $this->isHttpException($e)) {
+            if ($this->debugEnabled()) {
+                return parent::prepareResponse($request, $e);
+            }
+
+            $e = HttpXpressengineException::withMessage($this->systemErrorMessage(), previous: $e);
+        }
+
+        // 초기 부팅과 치명적 오류에서는 뷰나 세션을 새로 만들지 않는다.
+        if ($e->getPrevious() instanceof FatalError
+            || ! $this->container->bound('config')
+            || ! $this->container->bound('session')
+            || ! $this->container->bound('view')
+            || ! config('session.driver')) {
+            return (new Response($this->renderExceptionWithSymfony($e, false), $e->getStatusCode(), $e->getHeaders()))
+                ->withException($e);
+        }
+
+        // 설치 전 점검 화면은 암호화 키가 없어도 열려야 한다.
+        if ($e->getStatusCode() === 503 || ! config('app.key')) {
+            return $this->buildViewResponse($e)->withException($e);
+        }
+
+        return $this->runExceptionRenderingPipeline($request, $e);
+    }
+
     private function dispatchPrepareEvent(string $event, Throwable $e): void
     {
-        if ($this->dispatchingPrepareEvent || !$this->container->bound('events')) {
+        if ($this->dispatchingPrepareEvent || ! $this->container->bound('events')) {
             return;
         }
 
         $this->dispatchingPrepareEvent = true;
+
         try {
             $this->container->make('events')->dispatch($event, [$e]);
         } catch (Throwable) {
@@ -103,13 +191,13 @@ final class Handler extends ExceptionHandler
         // 뷰 예외로 감싸진 경우에도 HTTP 상태와 헤더는 원인 예외에서 가져온다.
         $http = $e instanceof HttpExceptionInterface ? $e : $e->getPrevious();
 
-        if (!$http instanceof HttpExceptionInterface) {
+        if (! $http instanceof HttpExceptionInterface) {
             return $e;
         }
 
         $status = $http->getStatusCode();
 
-        if ($status >= 500 && !$this->debugEnabled()) {
+        if ($status >= 500 && ! $this->debugEnabled()) {
             $message = $status === 500
                 ? $this->systemErrorMessage()
                 : (SymfonyResponse::$statusTexts[$status] ?? 'Server Error');
@@ -147,89 +235,6 @@ final class Handler extends ExceptionHandler
     }
 
     /**
-     * Convert the given exception to an array.
-     *
-     * @param  Throwable  $e
-     * @return array
-     */
-    protected function convertExceptionToArray(Throwable $e): array
-    {
-        if ($this->debugEnabled()) {
-            return parent::convertExceptionToArray($e);
-        }
-
-        return ['message' => $this->isHttpException($e) ? $e->getMessage() : $this->systemErrorMessage()];
-    }
-
-    protected function unauthenticated($request, AuthenticationException $exception): SymfonyResponse
-    {
-        // 안전 모드에서는 일반 로그인 라우트를 등록하지 않는다.
-        if ($request->routeIs('__safe_mode.*') && !$this->shouldReturnJson($request, $exception)) {
-            return redirect()->guest(route('__safe_mode.auth'));
-        }
-
-        return parent::unauthenticated($request, $exception);
-    }
-
-    /**
-     * 초기 부팅 중에는 응답 팩터리가 의존하는 뷰 서비스가 아직 없다.
-     */
-    protected function prepareJsonResponse($request, Throwable $e): JsonResponse
-    {
-        $http = $e instanceof HttpExceptionInterface;
-
-        return (new JsonResponse(
-            $this->convertExceptionToArray($e),
-            $http ? $e->getStatusCode() : 500,
-            $http ? $e->getHeaders() : [],
-            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
-        ))->withException($e);
-    }
-
-    /**
-     * 라우터 밖에서 발생한 예외도 최종 응답이 HEAD 요청이면 본문을 보내지 않는다.
-     */
-    protected function finalizeRenderedResponse($request, $response, Throwable $e): SymfonyResponse
-    {
-        return parent::finalizeRenderedResponse($request, $response, $e)->prepare($request);
-    }
-
-    /**
-     * Prepare a response for the given exception.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  Throwable $e
-     * @return \Symfony\Component\HttpFoundation\Response
-     */
-    protected function prepareResponse($request, Throwable $e): SymfonyResponse
-    {
-        if (!$this->isHttpException($e)) {
-            if ($this->debugEnabled()) {
-                return parent::prepareResponse($request, $e);
-            }
-
-            $e = HttpXpressengineException::withMessage($this->systemErrorMessage(), previous: $e);
-        }
-
-        // 초기 부팅과 치명적 오류에서는 뷰나 세션을 새로 만들지 않는다.
-        if ($e->getPrevious() instanceof FatalError
-            || !$this->container->bound('config')
-            || !$this->container->bound('session')
-            || !$this->container->bound('view')
-            || !config('session.driver')) {
-            return (new Response($this->renderExceptionWithSymfony($e, false), $e->getStatusCode(), $e->getHeaders()))
-                ->withException($e);
-        }
-
-        // 설치 전 점검 화면은 암호화 키가 없어도 열려야 한다.
-        if ($e->getStatusCode() === 503 || !config('app.key')) {
-            return $this->buildViewResponse($e)->withException($e);
-        }
-
-        return $this->runExceptionRenderingPipeline($request, $e);
-    }
-
-    /**
      * 세션이 아직 시작되지 않았으면 쿠키와 세션 미들웨어를 선행해 오류 뷰가 정상 렌더링되도록 한다.
      *
      * @return \Symfony\Component\HttpFoundation\Response
@@ -237,6 +242,7 @@ final class Handler extends ExceptionHandler
     private function runExceptionRenderingPipeline(Request $request, HttpExceptionInterface $e): SymfonyResponse
     {
         $session = $request->hasSession() ? $request->session() : $this->container->make('session');
+
         if ($session->isStarted()) {
             return $this->renderErrorView($e)->withException($e);
         }
@@ -287,7 +293,7 @@ final class Handler extends ExceptionHandler
         return response(
             $view,
             $status,
-            $e->getHeaders()
+            $e->getHeaders(),
         );
     }
 
@@ -310,7 +316,7 @@ final class Handler extends ExceptionHandler
                 'xe' => false,
             ],
             $status,
-            $e->getHeaders()
+            $e->getHeaders(),
         );
     }
 

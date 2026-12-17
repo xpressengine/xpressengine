@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginController.php
  *
@@ -13,6 +14,7 @@
  */
 namespace App\Http\Controllers;
 
+use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -49,58 +51,65 @@ class PluginController extends Controller
         XePresenter::setSettingsSkinTargetId('plugins');
 
         $this->middleware(function ($request, $next) {
-            if (!$request->user()->isAdmin()) {
+            if (! $request->user()->isAdmin()) {
                 throw new AuthorizationException(xe_trans('xe::accessDenied'));
             }
+
             return $next($request);
-        }, ['only' => ['makePlugin', 'makeTheme', 'makeSkin']]);
+        }, [
+            'only' => [
+                'makePlugin',
+                'makeTheme',
+                'makeSkin',
+            ],
+        ]);
     }
 
     /**
      * Show list of plugins.
      *
-     * @param Request            $request request
-     * @param PluginHandler      $handler PluginHandler instance
+     * @param Request $request request
+     * @param PluginHandler $handler PluginHandler instance
      * @return \Xpressengine\Presenter\Presentable
      *
      * @deprecated since 3.0.4 instead use Plugin\PluginManageController
      */
     public function index(Request $request, PluginHandler $handler)
     {
-        //Together 테마 기존 데이터 연동 위해 유지
+        // Together 테마 기존 데이터 연동 위해 유지
         return redirect()->route('settings.extension.install');
 
-//        $installType = $request->get('install_type', 'fetched');
-//
-//        // filter input
-//        $field = [];
-//        $field['component'] = $request->get('component');
-//        $field['status'] = $request->get('status');
-//        $field['keyword'] = $request->get('query');
-//
-//        if ($field['keyword'] === '') {
-//            $field['keyword'] = null;
-//        }
-//
-//        $collection = $handler->getAllPlugins(true);
-//        $filtered = $collection->fetch($field);
-//        $plugins = $collection->fetchByInstallType($installType, $filtered);
-//
-//        $componentTypes = $this->getComponentTypes();
-//
-//        $unresolvedComponents = $handler->getUnresolvedComponents();
-//
-//        if ($installType === 'fetched') {
-//            return XePresenter::make('index.fetched', compact('plugins', 'componentTypes', 'installType', 'unresolvedComponents'));
-//        } else {
-//            return XePresenter::make('index.self-installed', compact('plugins', 'componentTypes', 'installType', 'unresolvedComponents'));
-//        }
+        //        $installType = $request->get('install_type', 'fetched');
+        //
+        //        // filter input
+        //        $field = [];
+        //        $field['component'] = $request->get('component');
+        //        $field['status'] = $request->get('status');
+        //        $field['keyword'] = $request->get('query');
+        //
+        //        if ($field['keyword'] === '') {
+        //            $field['keyword'] = null;
+        //        }
+        //
+        //        $collection = $handler->getAllPlugins(true);
+        //        $filtered = $collection->fetch($field);
+        //        $plugins = $collection->fetchByInstallType($installType, $filtered);
+        //
+        //        $componentTypes = $this->getComponentTypes();
+        //
+        //        $unresolvedComponents = $handler->getUnresolvedComponents();
+        //
+        //        if ($installType === 'fetched') {
+        //            return XePresenter::make('index.fetched', compact('plugins', 'componentTypes', 'installType', 'unresolvedComponents'));
+        //        } else {
+        //            return XePresenter::make('index.self-installed', compact('plugins', 'componentTypes', 'installType', 'unresolvedComponents'));
+        //        }
     }
 
     /**
      * Show confirm for activate the plugin.
      *
-     * @param Request       $request request
+     * @param Request $request request
      * @param PluginHandler $handler PluginHandler instance
      * @return \Xpressengine\Presenter\Presentable
      *
@@ -120,11 +129,11 @@ class PluginController extends Controller
     /**
      * Activate plugins.
      *
-     * @param Request             $request             request
-     * @param PluginHandler       $handler             PluginHandler instance
+     * @param Request $request request
+     * @param PluginHandler $handler PluginHandler instance
      * @param InterceptionHandler $interceptionHandler InterceptionHandler instance
      * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * @throws Exception
      *
      * @deprecated since 3.0.4 instead use Plugin\PluginManageController
      */
@@ -133,6 +142,7 @@ class PluginController extends Controller
         $handler->getAllPlugins(true);
 
         $pluginIds = $request->get('pluginId');
+
         if (empty($pluginIds)) {
             throw new HttpException(422, xe_trans('xe::noPluginsSelected'));
         }
@@ -145,24 +155,29 @@ class PluginController extends Controller
                 if ($plugin === null) {
                     throw new HttpException(422, xe_trans('xe::pluginNotFound', ['plugin' => $id]));
                 }
-                if (!$plugin->isActivated()) {
+
+                if (! $plugin->isActivated()) {
                     $handler->activatePlugin($plugin->getId());
                 }
             }
+
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             throw $e;
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::pluginActivated')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::pluginActivated'),
+        ]);
     }
 
     /**
      * Show confirm for deactivate the plugin.
      *
-     * @param Request       $request request
+     * @param Request $request request
      * @param PluginHandler $handler PluginHandler instance
      * @return \Xpressengine\Presenter\Presentable
      *
@@ -182,11 +197,11 @@ class PluginController extends Controller
     /**
      * Deactivate plugins.
      *
-     * @param Request             $request             request
-     * @param PluginHandler       $handler             PluginHandler instance
+     * @param Request $request request
+     * @param PluginHandler $handler PluginHandler instance
      * @param InterceptionHandler $interceptionHandler InterceptionHandler instance
      * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * @throws Exception
      *
      * @deprecated since 3.0.4 instead use Plugin\PluginManageController
      */
@@ -195,6 +210,7 @@ class PluginController extends Controller
         $handler->getAllPlugins(true);
 
         $pluginIds = $request->get('pluginId');
+
         if (empty($pluginIds)) {
             throw new HttpException(422, xe_trans('xe::noPluginsSelected'));
         }
@@ -207,25 +223,33 @@ class PluginController extends Controller
                 if ($plugin === null) {
                     throw new HttpException(422, xe_trans('xe::pluginNotFound', ['plugin' => $id]));
                 }
+
                 if ($plugin->isActivated()) {
                     $handler->deactivatePlugin($plugin->getId());
                 }
             }
+
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             throw $e;
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::pluginDeactivated')]);
+        return redirect()->back()->with(
+            'alert',
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::pluginDeactivated'),
+            ],
+        );
     }
 
     /**
      * Update plugins.
      *
-     * @param Request       $request  request
-     * @param Operator      $operator Operator instance
+     * @param Request $request request
+     * @param Operator $operator Operator instance
      * @param PluginHandler $handler PluginHandler instance
      * @return \Illuminate\Http\RedirectResponse
      *
@@ -240,11 +264,11 @@ class PluginController extends Controller
         $plugins = [];
 
         foreach ($request->get('plugin', []) as $id => $info) {
-            if(array_get($info, 'update', false)) {
-                if (!$handler->getPlugin($id)) {
+            if (array_get($info, 'update', false)) {
+                if (! $handler->getPlugin($id)) {
                     return back()->with('alert', [
                         'type' => 'danger',
-                        'message' => xe_trans('xe::pluginNotFound', ['plugin' => $id])
+                        'message' => xe_trans('xe::pluginNotFound', ['plugin' => $id]),
                     ]);
                 }
 
@@ -255,7 +279,7 @@ class PluginController extends Controller
         if (empty($plugins)) {
             return back()->with('alert', [
                 'type' => 'danger',
-                'message' => xe_trans('xe::noPluginsSelected')
+                'message' => xe_trans('xe::noPluginsSelected'),
             ]);
         }
 
@@ -266,23 +290,30 @@ class PluginController extends Controller
 
         return redirect()->route('settings.operation.index')->with(
             'alert',
-            ['type' => 'success', 'message' => xe_trans('xe::downloadingNewVersionPlugin')]
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::downloadingNewVersionPlugin'),
+            ],
         );
     }
 
     /**
      * Install new plugin.
      *
-     * @param Request        $request  request
-     * @param PluginHandler  $handler  PluginHandler instance
+     * @param Request $request request
+     * @param PluginHandler $handler PluginHandler instance
      * @param PluginProvider $provider PluginProvider instance
-     * @param Operator       $operator Operator instance
+     * @param Operator $operator Operator instance
      * @return \Illuminate\Http\RedirectResponse
      *
      * @deprecated since 3.0.4 instead use Plugin\PluginManageController
      */
-    public function install(Request $request, PluginHandler $handler, PluginProvider $provider, Operator $operator)
-    {
+    public function install(
+        Request $request,
+        PluginHandler $handler,
+        PluginProvider $provider,
+        Operator $operator,
+    ) {
         if ($operator->isLocked()) {
             throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
         }
@@ -293,6 +324,7 @@ class PluginController extends Controller
 
         // 자료실에서 플러그인 정보 조회
         $pluginsData = $provider->findAll($pluginIds);
+
         if ($pluginsData === null) {
             throw new HttpException(422, xe_trans('xe::notFoundPluginFromMarket'));
         }
@@ -306,14 +338,17 @@ class PluginController extends Controller
 
         return redirect()->route('settings.operation.index')->with(
             'alert',
-            ['type' => 'success', 'message' => xe_trans('xe::installingPlugin')]
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::installingPlugin'),
+            ],
         );
     }
 
     /**
      * Show confirm for delete the plugin.
      *
-     * @param Request       $request request
+     * @param Request $request request
      * @param PluginHandler $handler PluginHandler instance
      * @return \Xpressengine\Presenter\Presentable
      *
@@ -333,9 +368,9 @@ class PluginController extends Controller
     /**
      * Delete plugins.
      *
-     * @param Request       $request  request
-     * @param PluginHandler $handler  PluginHandler instance
-     * @param Operator      $operator ComposerFileWriter instance
+     * @param Request $request request
+     * @param PluginHandler $handler PluginHandler instance
+     * @param Operator $operator ComposerFileWriter instance
      * @return \Illuminate\Http\RedirectResponse
      */
     public function delete(Request $request, PluginHandler $handler, Operator $operator)
@@ -365,21 +400,24 @@ class PluginController extends Controller
 
         $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:uninstall', [
             'plugin' => $pluginIds,
-            '--force' => !!$force,
+            '--force' => ! ! $force,
             '--no-interaction' => true,
         ]);
 
         return redirect()->route('settings.operation.index')->with(
             'alert',
-            ['type' => 'success', 'message' => xe_trans('xe::deletingPlugin')]
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::deletingPlugin'),
+            ],
         );
     }
 
     /**
      * Show information of the plugin.
      *
-     * @param string         $pluginId plugin name
-     * @param PluginHandler  $handler  PluginHandler instance
+     * @param string $pluginId plugin name
+     * @param PluginHandler $handler PluginHandler instance
      * @param PluginProvider $provider PluginProvider instance
      * @return \Xpressengine\Presenter\Presentable
      *
@@ -404,11 +442,11 @@ class PluginController extends Controller
     /**
      * Activate plugin.
      *
-     * @param string              $pluginId            plugin name
-     * @param PluginHandler       $handler             PluginHandler instance
+     * @param string $pluginId plugin name
+     * @param PluginHandler $handler PluginHandler instance
      * @param InterceptionHandler $interceptionHandler InterceptionHandler instance
      * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * @throws Exception
      *
      * @deprecated since 3.0.4 instead use Plugin\PluginManageController
      */
@@ -419,21 +457,24 @@ class PluginController extends Controller
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             throw $e;
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::pluginActivated')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::pluginActivated'),
+        ]);
     }
 
     /**
      * Deactivate plugin.
      *
-     * @param string              $pluginId            plugin name
-     * @param PluginHandler       $handler             PluginHandler instance
+     * @param string $pluginId plugin name
+     * @param PluginHandler $handler PluginHandler instance
      * @param InterceptionHandler $interceptionHandler InterceptionHandler instance
      * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * @throws Exception
      *
      * @deprecated since 3.0.4 instead use Plugin\PluginManageController
      */
@@ -444,21 +485,27 @@ class PluginController extends Controller
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             throw $e;
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::pluginDeactivated')]);
+        return redirect()->back()->with(
+            'alert',
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::pluginDeactivated'),
+            ],
+        );
     }
 
     /**
      * Update plugin.
      *
-     * @param string              $pluginId            plugin name
-     * @param PluginHandler       $handler             PluginHandler instance
+     * @param string $pluginId plugin name
+     * @param PluginHandler $handler PluginHandler instance
      * @param InterceptionHandler $interceptionHandler InterceptionHandler instance
      * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * @throws Exception
      *
      * @deprecated since 3.0.4 instead use Plugin\PluginManageController
      */
@@ -469,13 +516,57 @@ class PluginController extends Controller
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             throw $e;
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::appliedUpdatePlugin')]);
+        return redirect()->back()->with(
+            'alert',
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::appliedUpdatePlugin'),
+            ],
+        );
     }
 
+    /**
+     * Renew the plugin
+     *
+     * @param PluginHandler $handler plugin handler instance
+     * @param Operator $operator Operator instance
+     * @param string $pluginId plugin name
+     * @return \Illuminate\Http\RedirectResponse
+     *
+     * @deprecated since 3.0.4 instead use Plugin\PluginManageController
+     */
+    public function renewPlugin(PluginHandler $handler, Operator $operator, $pluginId)
+    {
+        if ($operator->isLocked()) {
+            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
+        }
+
+        if (! $plugin = $handler->getPlugin($pluginId)) {
+            return back()->with('alert', [
+                'type' => 'danger',
+                'message' => xe_trans('xe::pluginNotFound', ['plugin' => $pluginId]),
+            ]);
+        }
+
+        if (! $plugin->isPrivate()) {
+            return back()->with('alert', [
+                'type' => 'danger',
+                'message' => xe_trans('xe::pluginUnableToDependenciesRenew', ['name' => $pluginId]),
+            ]);
+        }
+
+        $this->runArtisanOperation($operator->setPrivateMode(false), 'private:update', ['name' => $pluginId]);
+
+        return redirect()->route('settings.operation.index')
+            ->with('alert', [
+                'type' => 'success',
+                'message' => xe_trans('xe::startingOperation'),
+            ]);
+    }
 
     /**
      * Returns the list of component type.
@@ -499,42 +590,7 @@ class PluginController extends Controller
             'FieldType' => xe_trans('xe::dynamicField'),
             'FieldSkin' => xe_trans('xe::dynamicFieldSkin'),
         ];
+
         return $componentTypes;
-    }
-
-    /**
-     * Renew the plugin
-     *
-     * @param PluginHandler $handler  plugin handler instance
-     * @param Operator      $operator Operator instance
-     * @param string        $pluginId plugin name
-     * @return \Illuminate\Http\RedirectResponse
-     *
-     * @deprecated since 3.0.4 instead use Plugin\PluginManageController
-     */
-    public function renewPlugin(PluginHandler $handler, Operator $operator, $pluginId)
-    {
-        if ($operator->isLocked()) {
-            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-        }
-
-        if (!$plugin = $handler->getPlugin($pluginId)) {
-            return back()->with('alert', [
-                'type' => 'danger',
-                'message' => xe_trans('xe::pluginNotFound', ['plugin' => $pluginId])
-            ]);
-        }
-
-        if (!$plugin->isPrivate()) {
-            return back()->with('alert', [
-                'type' => 'danger',
-                'message' => xe_trans('xe::pluginUnableToDependenciesRenew', ['name' => $pluginId])
-            ]);
-        }
-
-        $this->runArtisanOperation($operator->setPrivateMode(false), 'private:update', ['name' => $pluginId]);
-
-        return redirect()->route('settings.operation.index')
-            ->with('alert', ['type' => 'success', 'message' => xe_trans('xe::startingOperation')]);
     }
 }

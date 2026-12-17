@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -15,13 +16,6 @@ use Xpressengine\Register\Container;
 
 class PluginRegisterTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         $this->assertInstanceOf(PluginRegister::class, $this->getRegister());
@@ -43,6 +37,12 @@ class PluginRegisterTest extends \PHPUnit\Framework\TestCase
         $register->add(TestComponent::class);
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
     protected function makeContainer()
     {
         return Mockery::mock('\Xpressengine\Register\Container');
@@ -57,7 +57,6 @@ class PluginRegisterTest extends \PHPUnit\Framework\TestCase
         return new PluginRegister($container);
     }
 }
-
 
 class TestComponent implements ComponentInterface
 {

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -82,11 +83,22 @@ class JsonPresenterTest extends TestCase
             'enabled' => false,
             'next' => null,
             'items' => [
-                ['values' => [false, null, 0], 'owner' => (object) ['id' => 5]],
-                new class implements Arrayable {
+                [
+                    'values' => [
+                        false,
+                        null,
+                        0,
+                    ],
+                    'owner' => (object) ['id' => 5],
+                ],
+                new class implements Arrayable
+                {
                     public function toArray(): array
                     {
-                        return ['name' => 'board', 'visible' => false];
+                        return [
+                            'name' => 'board',
+                            'visible' => false,
+                        ];
                     }
                 },
             ],
@@ -101,8 +113,18 @@ class JsonPresenterTest extends TestCase
             'enabled' => false,
             'next' => null,
             'items' => [
-                ['values' => [false, null, 0], 'owner' => ['id' => 5]],
-                ['name' => 'board', 'visible' => false],
+                [
+                    'values' => [
+                        false,
+                        null,
+                        0,
+                    ],
+                    'owner' => ['id' => 5],
+                ],
+                [
+                    'name' => 'board',
+                    'visible' => false,
+                ],
             ],
         ], json_decode($json, true, flags: JSON_THROW_ON_ERROR));
     }

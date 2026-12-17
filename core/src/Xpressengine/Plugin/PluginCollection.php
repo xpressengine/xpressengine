@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -35,7 +36,6 @@ use Xpressengine\Config\ConfigManager;
  */
 class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsonable
 {
-
     /**
      * @var PluginEntity[]
      */
@@ -84,20 +84,6 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
     }
 
     /**
-     * 플러그인 상태 정보 반환
-     *
-     * @return array
-     */
-    protected function getStatusList()
-    {
-        if (!$this->statusList) {
-            $this->statusList = static::$configManager->getVal('plugin.list', []);
-        }
-
-        return $this->statusList;
-    }
-
-    /**
      * config manager를 설정한다.
      *
      * @param ConfigManager $config config manager
@@ -107,18 +93,6 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
     public static function setConfig($config)
     {
         static::$configManager = $config;
-    }
-
-    /**
-     * 플러그인 디렉토리를 스캔하여 플러그인 정보를 새로 갱신한다.
-     *
-     * @return void
-     *
-     * @deprecated since 3.0.1
-     */
-    protected function refresh()
-    {
-        //
     }
 
     /**
@@ -145,6 +119,7 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
         if ($ids === null) {
             return $this->plugins;
         }
+
         return Arr::only($this->plugins, (array) $ids);
     }
 
@@ -161,16 +136,19 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
         $plugins = $this->plugins;
 
         $status = array_get($searchField, 'status');
+
         if ($status !== null) {
             $plugins = $this->fetchByStatus($status, $plugins);
         }
 
         $searchword = array_get($searchField, 'keyword');
+
         if ($searchword !== null) {
             $plugins = $this->fetchByKeyword($searchword, $plugins);
         }
 
         $component = array_get($searchField, 'component');
+
         if ($component !== null) {
             $plugins = $this->fetchByComponent($component, $plugins);
         }
@@ -182,7 +160,7 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
      * 플러그인 상태로 플러그인 목록을 조회한다.
      * 만약 두번째 파라메터에 플러그인 목록이 주어진다면, 주어진 플러그인 목록이 조회대상이 된다.
      *
-     * @param string         $status  플러그인 상태
+     * @param string $status 플러그인 상태
      * @param PluginEntity[] $plugins 조회대상 플러그인 목록
      *
      * @return PluginEntity[]
@@ -199,7 +177,7 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
 
                 /** @var PluginEntity $entity */
                 return $entity->getStatus() === $status;
-            }
+            },
         );
     }
 
@@ -207,8 +185,8 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
      * 키워드로 플러그인 목록을 조회한다. 주어진 키워드를 id, description, keywords, author정보에서 조회한다.
      * 만약 두번째 파라메터에 플러그인 목록이 주어진다면, 주어진 플러그인 목록이 조회대상이 된다.
      *
-     * @param string         $searchWord 검색할 키워드
-     * @param PluginEntity[] $plugins    조회대상 플러그인 목록
+     * @param string $searchWord 검색할 키워드
+     * @param PluginEntity[] $plugins 조회대상 플러그인 목록
      *
      * @return PluginEntity[]
      */
@@ -230,15 +208,16 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
                             $entity->getDescription(),
                             $entity->getKeywords(),
                             $entity->getAuthors(),
-                        ]
-                    )
+                        ],
+                    ),
                 );
 
                 if (false !== stripos(strip_tags($subject), $searchWord)) {
                     return true;
                 }
+
                 return false;
-            }
+            },
         );
 
         return $plugins;
@@ -248,8 +227,8 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
      * 주어진 컴포넌트 타입을 소유한 플러그인 목록을 조회한다.
      * 만약 두번째 파라메터에 플러그인 목록이 주어진다면, 주어진 플러그인 목록이 조회대상이 된다.
      *
-     * @param string         $component 조회할 컴포넌트 타입
-     * @param PluginEntity[] $plugins   조회대상 플러그인 목록
+     * @param string $component 조회할 컴포넌트 타입
+     * @param PluginEntity[] $plugins 조회대상 플러그인 목록
      *
      * @return PluginEntity[]
      */
@@ -265,8 +244,9 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
 
                 /** @var PluginEntity $entity */
                 $componentList = $entity->getComponentList($component);
+
                 return count($componentList) === 0 ? false : true;
-            }
+            },
         );
 
         return $plugins;
@@ -276,8 +256,8 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
      * 주어진 설치 방식(fetched, self-installed)으로 설치된 플러그인 목록을 조회한다.
      * 만약 두번째 파라메터에 플러그인 목록이 주어진다면, 주어진 플러그인 목록이 조회대상이 된다.
      *
-     * @param string         $installType 설치 방식
-     * @param PluginEntity[] $plugins     조회대상 플러그인 목록
+     * @param string $installType 설치 방식
+     * @param PluginEntity[] $plugins 조회대상 플러그인 목록
      *
      * @return PluginEntity[]
      */
@@ -290,7 +270,7 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
             function ($entity) use ($installType) {
                 /** @var PluginEntity $entity */
                 return $entity->isSelfInstalled() === ($installType === 'self-installed');
-            }
+            },
         );
 
         return $plugins;
@@ -311,7 +291,7 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
     /**
      * Convert the object to its JSON representation.
      *
-     * @param  int $options json_encode option
+     * @param int $options json_encode option
      *
      * @return string
      */
@@ -352,8 +332,34 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
                 /** @var PluginEntity $value */
                 return $value->toArray();
             },
-            $this->plugins
+            $this->plugins,
         );
+    }
+
+    /**
+     * 플러그인 상태 정보 반환
+     *
+     * @return array
+     */
+    protected function getStatusList()
+    {
+        if (! $this->statusList) {
+            $this->statusList = static::$configManager->getVal('plugin.list', []);
+        }
+
+        return $this->statusList;
+    }
+
+    /**
+     * 플러그인 디렉토리를 스캔하여 플러그인 정보를 새로 갱신한다.
+     *
+     * @return void
+     *
+     * @deprecated since 3.0.1
+     */
+    protected function refresh()
+    {
+        //
     }
 
     /**

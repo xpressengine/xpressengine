@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,14 +9,9 @@
 
 namespace Xpressengine\Tests\Routing;
 
-use PHPUnit\Framework\TestCase;
 use Mockery as m;
-use Xpressengine\Routing\InstanceRoute;
-use Xpressengine\Routing\InstanceRouteHandler;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Routing\ModuleValidator;
-use Illuminate\Routing\Route;
-use Illuminate\Http\Request;
-use Xpressengine\Routing\RouteCollection;
 
 /**
  * Class ModuleValidatorTest
@@ -46,7 +42,7 @@ class ModuleValidatorTest extends TestCase
     public function testHomeStaticRouteUri()
     {
         list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -55,7 +51,6 @@ class ModuleValidatorTest extends TestCase
         $request->shouldReceive('segment')->with(1)->andReturn('home');
         $route->shouldReceive('uri')->andReturn('');
         $route->shouldReceive('getAction')->andReturn([]);
-
 
         $result = $moduleValidator->matches($route, $request);
 
@@ -70,7 +65,7 @@ class ModuleValidatorTest extends TestCase
     public function testRootNotMatchUri()
     {
         list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -79,7 +74,7 @@ class ModuleValidatorTest extends TestCase
         $request->shouldReceive('segment')->with(1)->andReturn(null);
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
         $route->shouldReceive('getAction')->andReturn([
-            'module' => 'module/pluginB@page'
+            'module' => 'module/pluginB@page',
         ]);
 
         $result = $moduleValidator->matches($route, $request);
@@ -95,7 +90,7 @@ class ModuleValidatorTest extends TestCase
     public function testRootMatchUri()
     {
         list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -105,7 +100,7 @@ class ModuleValidatorTest extends TestCase
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
         $route->shouldReceive('getAction')->andReturn([
             'as' => 'test.root.match',
-            'module' => 'module/xpressengine@board'
+            'module' => 'module/xpressengine@board',
         ]);
 
         $route->shouldReceive('setAction')->andReturn($route);
@@ -123,7 +118,7 @@ class ModuleValidatorTest extends TestCase
     public function testAboutUsNotMatchUri()
     {
         list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -132,7 +127,7 @@ class ModuleValidatorTest extends TestCase
         $request->shouldReceive('segment')->with(1)->andReturn('aboutus');
         $route->shouldReceive('uri')->andReturn('{module_pluginB_page}');
         $route->shouldReceive('getAction')->andReturn([
-            'module' => 'module/pluginB@page'
+            'module' => 'module/pluginB@page',
         ]);
 
         $result = $moduleValidator->matches($route, $request);
@@ -149,7 +144,7 @@ class ModuleValidatorTest extends TestCase
     public function testAboutUsNotMatchUriNoModuleAttr()
     {
         list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
@@ -157,9 +152,7 @@ class ModuleValidatorTest extends TestCase
 
         $request->shouldReceive('segment')->with(1)->andReturn('home');
         $route->shouldReceive('uri')->andReturn('{module_pluginB_page}');
-        $route->shouldReceive('getAction')->andReturn([
-
-        ]);
+        $route->shouldReceive('getAction')->andReturn([]);
 
         $result = $moduleValidator->matches($route, $request);
 
@@ -175,16 +168,16 @@ class ModuleValidatorTest extends TestCase
     public function testBoardMatchUri()
     {
         list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
-        $moduleValidator = new ModuleValidator();
+        $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
         $route->shouldReceive('getCompiled')->andReturnSelf();
         $route->shouldReceive('getHostRegex')->andReturnNull();
-        
+
         $request->shouldReceive('segment')->with(1)->andReturn('board');
         $route->shouldReceive('getAction')->andReturn([
             'as' => 'test.root.match',
-            'module' => 'module/pluginB@page'
+            'module' => 'module/pluginB@page',
         ]);
 
         $route->shouldReceive('uri')->andReturn('freeboard');

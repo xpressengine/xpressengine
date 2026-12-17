@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginApplyRequireTrait.php
  *
@@ -46,11 +47,13 @@ trait PluginApplyRequireTrait
         foreach ($installs as $name => $version) {
             $writer->addRequire($name, $version);
         }
+
         $updates = $operation->getUpdate();
 
         foreach ($updates as $name => $version) {
             $writer->addRequire($name, $version);
         }
+
         $uninstalls = $operation->getUninstall();
 
         foreach ($uninstalls as $name) {

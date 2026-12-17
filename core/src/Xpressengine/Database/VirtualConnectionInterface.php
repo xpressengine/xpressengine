@@ -1,4 +1,5 @@
 <?php
+
 /**
  * VirtualConnectionInterface
  *
@@ -38,9 +39,9 @@ interface VirtualConnectionInterface extends ConnectionInterface
     /**
      * Begin a fluent query against a database table.
      *
-     * @param string $table   table name
-     * @param array  $options use by proxy fire id
-     * @param bool   $proxy   use proxy
+     * @param string $table table name
+     * @param array $options use by proxy fire id
+     * @param bool $proxy use proxy
      * @return DynamicQuery
      */
     public function dynamic($table, array $options = [], $proxy = true);
@@ -57,7 +58,7 @@ interface VirtualConnectionInterface extends ConnectionInterface
      * set database table schema
      *
      * @param string $table table name
-     * @param bool   $force force
+     * @param bool $force force
      * @return bool
      */
     public function setSchemaCache($table, $force = false);

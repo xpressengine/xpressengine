@@ -1,4 +1,5 @@
 <?php
+
 /**
  * TrashCleanCommand.php
  *
@@ -99,8 +100,8 @@ final class TrashCleanCommand extends Command
     {
         /** @var RecycleBinInterface $bin */
         foreach ($bins as $bin) {
-            $this->info('    name: ' . $bin::name());
-            $this->info('        summary: ' . $bin::summary());
+            $this->info('    name: '.$bin::name());
+            $this->info('        summary: '.$bin::summary());
         }
     }
 
@@ -117,6 +118,7 @@ final class TrashCleanCommand extends Command
         $names = $this->getNamesArgument();
 
         $bins = [];
+
         if ($names !== null) {
             foreach (explode(',', $names) as $name) {
                 $bins[] = $this->trashManager->get($name);

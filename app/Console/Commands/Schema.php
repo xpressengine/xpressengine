@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Schema.php
  *
@@ -75,7 +76,7 @@ class Schema extends Command
     {
         $tables = array_filter(explode(',', (string) $this->option('tables')), 'strlen');
 
-        if (!$tables) {
+        if (! $tables) {
             $this->error('Cannot find table name.');
 
             return self::FAILURE;
@@ -84,25 +85,26 @@ class Schema extends Command
         // 기본 연결부터 확인하고 이미 사용 중인 다른 연결도 조회한다.
         $connections = [$this->databaseHandler->getDefaultConnection() => null]
             + $this->databaseHandler->getConnections();
+
         $cacheNames = [];
 
         foreach ($connections as $name => $connection) {
             $connector = $this->databaseHandler->connection($name);
 
             foreach ($tables as $table) {
-                if (!isset($cacheNames[$table]) && $connector->setSchemaCache($table, true)) {
+                if (! isset($cacheNames[$table]) && $connector->setSchemaCache($table, true)) {
                     $cacheNames[$table] = $table;
                 }
             }
         }
 
-        if (!$cacheNames) {
+        if (! $cacheNames) {
             $this->error('Cannot find table name. Please check database table name');
 
             return self::FAILURE;
         }
 
-        $this->info(implode(',', $cacheNames) . ' database tables cached.');
+        $this->info(implode(',', $cacheNames).' database tables cached.');
 
         return self::SUCCESS;
     }
@@ -115,8 +117,12 @@ class Schema extends Command
     protected function getOptions()
     {
         return [
-            ['tables', null, InputOption::VALUE_OPTIONAL,
-                'Destination table name. Separated by a comma(,) you can specify multiple names.'],
+            [
+                'tables',
+                null,
+                InputOption::VALUE_OPTIONAL,
+                'Destination table name. Separated by a comma(,) you can specify multiple names.',
+            ],
         ];
     }
 }

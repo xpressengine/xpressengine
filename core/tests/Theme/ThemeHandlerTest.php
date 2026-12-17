@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -12,24 +13,16 @@ require_once 'TestTheme.php';
 use Mockery;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Plugin\PluginRegister;
-use Xpressengine\Plugins\OfficialHomepage\Theme\Theme;
 use Xpressengine\Theme\ThemeEntity;
 use Xpressengine\Theme\ThemeEntityInterface;
 use Xpressengine\Theme\ThemeHandler;
 
 class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
 {
-
     /**
      * @var ThemeHandler
      */
     protected $handler;
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
 
     public function testGetTheme()
     {
@@ -157,7 +150,10 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
         $config->shouldReceive('getVal')
             ->with('theme.setting.siteTheme')
             ->times(3)
-            ->andReturn(['desktop'=>'theme/pluginA@blue', 'mobile'=>'theme/pluginA@red']);
+            ->andReturn([
+                'desktop' => 'theme/pluginA@blue',
+                'mobile' => 'theme/pluginA@red',
+            ]);
 
         $this->assertEquals('theme/pluginA@blue', $this->getHandler(null, $config)->getSiteThemeId('desktop'));
         $this->assertEquals('theme/pluginA@red', $this->getHandler(null, $config)->getSiteThemeId('mobile'));
@@ -224,14 +220,26 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertCount(0, $themes);
     }
 
-    protected function getHandler($register = null, $config = null, $view = null, $blankTheme = 'theme/xpressengine@blank')
+    protected function tearDown(): void
     {
+        Mockery::close();
+        parent::tearDown();
+    }
+
+    protected function getHandler(
+        $register = null,
+        $config = null,
+        $view = null,
+        $blankTheme = 'theme/xpressengine@blank',
+    ) {
         if ($register === null) {
             $register = $this->getRegister();
         }
+
         if ($config === null) {
             $config = $this->getConfig();
         }
+
         if ($view === null) {
             $view = $this->getViewFactory();
         }
@@ -262,7 +270,10 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
         $container->shouldReceive('get')->withArgs([$id2])->andReturn($themeClassMock2);
 
         $container->shouldReceive('get')->withArgs(['theme'])->andReturn(
-            [$id1 => $themeClassMock1, $id2 => $themeClassMock2]
+            [
+                $id1 => $themeClassMock1,
+                $id2 => $themeClassMock2,
+            ],
         );
 
         // register blue settingsTheme
@@ -276,7 +287,10 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
         $container->shouldReceive('get')->withArgs([$id2])->andReturn($manage_themeClassMock2);
 
         $container->shouldReceive('get')->withArgs(['settingsTheme'])->andReturn(
-            [$id1 => $manage_themeClassMock1, $id2 => $manage_themeClassMock2]
+            [
+                $id1 => $manage_themeClassMock1,
+                $id2 => $manage_themeClassMock2,
+            ],
         );
 
         return $container;
@@ -284,8 +298,12 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
 
     protected function makeThemeMock($id)
     {
-        $postfix = str_replace(['/', '@'], '_', $id);
-        $mock = \Mockery::mock(
+        $postfix = str_replace([
+            '/',
+            '@',
+        ], '_', $id);
+
+        $mock = Mockery::mock(
             'alias:Theme_'.$postfix,
             'Xpressengine\Tests\Theme\TestTheme',
             [
@@ -293,15 +311,18 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
                 'getTitle' => 'skin for test',
                 'supportMobile' => true,
                 'supportDesktop' => false,
-            ]
+            ],
         );
+
         $mock->shouldReceive('setting')->andReturnNull();
+
         return 'Theme_'.$postfix;
     }
 
     protected function getConfig()
     {
         $config = Mockery::mock('Xpressengine\Config\ConfigManager');
+
         return $config;
     }
 
@@ -311,7 +332,8 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
     }
 }
 
-class ThemeHandlerStub extends ThemeHandler {
+class ThemeHandlerStub extends ThemeHandler
+{
     /**
      * make and return ThemeEntity
      *
@@ -326,11 +348,12 @@ class ThemeHandlerStub extends ThemeHandler {
     }
 }
 
-class ThemeEntityStub extends ThemeEntity {
+class ThemeEntityStub extends ThemeEntity
+{
     /**
      * get and set config
      *
-     * @param ConfigEntity $config
+     * @param ConfigEntity|null $config
      *
      * @return null
      */
@@ -338,6 +361,4 @@ class ThemeEntityStub extends ThemeEntity {
     {
         return null;
     }
-
 }
-

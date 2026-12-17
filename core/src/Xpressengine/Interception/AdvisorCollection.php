@@ -1,4 +1,5 @@
 <?php
+
 /**
  * AdvisorCollection class. This file is part of the Xpressengine package.
  *
@@ -14,6 +15,7 @@
 
 namespace Xpressengine\Interception;
 
+use stdClass;
 use Xpressengine\Interception\Exceptions\AdvisorNameAlreadyExistsException;
 use Xpressengine\Support\Sorter;
 
@@ -30,7 +32,6 @@ use Xpressengine\Support\Sorter;
  */
 class AdvisorCollection
 {
-
     /**
      * @var Advisor[] 추가된 advisor들의 목록(인스턴스 목록)
      */
@@ -40,7 +41,6 @@ class AdvisorCollection
      * @var string[] 추가된 advisor name의 목록, 이 목록은 point cut을 정렬돼 있다.
      */
     protected $advisorMap = null;
-
 
     /**
      * 타겟 오브젝트의 alias, 타겟 오브젝트의 긴 class name을 간략하게 사용할 수 있도록 alias를 등록할 수 있다.
@@ -66,18 +66,18 @@ class AdvisorCollection
     public function __construct($aliases = [])
     {
         $this->aliases = $aliases;
-        $this->advisorMap = new \stdClass();
-        $this->sorter = new Sorter();
+        $this->advisorMap = new stdClass;
+        $this->sorter = new Sorter;
     }
 
     /**
      * advisor를 추가한다.
      *
-     * @param Advisor $advisor  추가하려는 advisor
-     * @param null    $relation 추가하려는 advisor의 before, after 관계에 있는 advisor 목록. 아래와 같은 형식이 될 수 있다.
-     *                          ```
-     *                          ['before'=>'advisor1', 'after'=>['advisor2','advisor3']]
-     *                          ```
+     * @param Advisor $advisor 추가하려는 advisor
+     * @param null $relation 추가하려는 advisor의 before, after 관계에 있는 advisor 목록. 아래와 같은 형식이 될 수 있다.
+     *                       ```
+     *                       ['before'=>'advisor1', 'after'=>['advisor2','advisor3']]
+     *                       ```
      *
      * @return void
      */
@@ -97,7 +97,7 @@ class AdvisorCollection
             list($class, $method) = explode('@', trim($pointCutStr, '\\'));
 
             if (isset($this->aliases[$class])) {
-                //$pointCutStr = $this->aliases[$class].'@'.$method;
+                // $pointCutStr = $this->aliases[$class].'@'.$method;
                 $class = $this->aliases[$class];
             }
 
@@ -107,20 +107,21 @@ class AdvisorCollection
 
         // add relation
         $added = false;
+
         if (isset($relation['before']) && $relation['before'] !== null) {
             $this->sorter->add($name, Sorter::BEFORE, $relation['before']);
             $added = true;
         }
+
         if (isset($relation['after']) && $relation['after'] !== null) {
             $this->sorter->add($name, Sorter::AFTER, $relation['after']);
             $added = true;
         }
 
-        if (!$added) {
+        if (! $added) {
             $this->sorter->add($name);
         }
     }
-
 
     /**
      * 주어진 pointcut에 해당하는 advisor 목록을 반환한다.
@@ -135,36 +136,11 @@ class AdvisorCollection
 
         $box = $this->getPointCutBox($class, $method);
 
-        if (!isset($this->sorted[$pointCutStr])) {
+        if (! isset($this->sorted[$pointCutStr])) {
             $this->sorted[$pointCutStr] = $this->sorter->sort($box->advisorArr);
         }
 
         return new AdvisorList($this->sorted[$pointCutStr], $this->advisorArr);
-    }
-
-    /**
-     * 주어진 PointCut(class, method)에 해당하는 advisor들의 정보를 가지는 box(리스트)를 반환한다.
-     *
-     * @param string $class  pointcut의 class명
-     * @param string $method pointcut의 method명
-     *
-     * @return \stdClass
-     */
-    protected function getPointCutBox($class, $method)
-    {
-
-        if (!isset($this->advisorMap->$class)) {
-            $this->advisorMap->$class = new \stdClass();
-        }
-
-        if (!isset($this->advisorMap->$class->$method)) {
-            $box = $this->advisorMap->$class->$method = new \stdClass();
-
-            $box->advisorArr = [];
-            $box->sorted = false;
-        }
-
-        return $this->advisorMap->$class->$method;
     }
 
     /**
@@ -186,6 +162,7 @@ class AdvisorCollection
                     $box->advisorArr[] = $advisor;
                 }
             }
+
             unset($this->advisorMap->$alias);
         }
     }
@@ -198,5 +175,30 @@ class AdvisorCollection
     public function getAliasList()
     {
         return $this->aliases;
+    }
+
+    /**
+     * 주어진 PointCut(class, method)에 해당하는 advisor들의 정보를 가지는 box(리스트)를 반환한다.
+     *
+     * @param string $class pointcut의 class명
+     * @param string $method pointcut의 method명
+     *
+     * @return stdClass
+     */
+    protected function getPointCutBox($class, $method)
+    {
+
+        if (! isset($this->advisorMap->$class)) {
+            $this->advisorMap->$class = new stdClass;
+        }
+
+        if (! isset($this->advisorMap->$class->$method)) {
+            $box = $this->advisorMap->$class->$method = new stdClass;
+
+            $box->advisorArr = [];
+            $box->sorted = false;
+        }
+
+        return $this->advisorMap->$class->$method;
     }
 }

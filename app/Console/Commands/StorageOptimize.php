@@ -1,4 +1,5 @@
 <?php
+
 /**
  * StorageOptimize.php
  *
@@ -14,6 +15,7 @@
 
 namespace App\Console\Commands;
 
+use Exception;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Xpressengine\Storage\Storage;
@@ -76,12 +78,12 @@ class StorageOptimize extends Command
      * Execute the console command.
      *
      * @return mixed
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle()
     {
         if ($this->getOutput()->isVerbose()) {
-            if (!$this->intercepted) {
+            if (! $this->intercepted) {
                 $this->intercept();
                 $this->intercepted = true;
             }
@@ -90,9 +92,11 @@ class StorageOptimize extends Command
         }
 
         $loop = 0;
+
         try {
-            while(true) {
+            while (true) {
                 $files = $this->storage->where('use_count', 0)->where('origin_id', null)->paginate(20);
+
                 if (count($files) < 1) {
                     break;
                 }
@@ -104,15 +108,15 @@ class StorageOptimize extends Command
                 sleep(1);
                 $loop++;
 
-
                 if ($loop > 100) {
-                    throw new \Exception('loop over 100 times');
+                    throw new Exception('loop over 100 times');
                 }
             }
 
             $this->info('Done..');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error('Process error, stopped command');
+
             throw $e;
         } finally {
             if ($this->bag !== null) {
@@ -156,8 +160,9 @@ class StorageOptimize extends Command
             switch ($verbosity) {
                 case OutputInterface::VERBOSITY_VERBOSE:
                     if ($file->origin_id === null) {
-                        $this->info("\t" . $file->clientname);
+                        $this->info("\t".$file->clientname);
                     }
+
                     break;
                 case OutputInterface::VERBOSITY_VERY_VERBOSE:
                     if ($file->origin_id !== null) {
@@ -165,11 +170,13 @@ class StorageOptimize extends Command
                     }
                     // Fall through to include the file details.
                 case OutputInterface::VERBOSITY_DEBUG:
-                    $this->line("\t" .
-                        $file->disk . "\t" .
-                        "<info>" . $file->clientname . "</info>\t" .
-                        bytes($file->size)
+                    $this->line(
+                        "\t".
+                        $file->disk."\t".
+                        '<info>'.$file->clientname."</info>\t".
+                        bytes($file->size),
                     );
+
                     break;
 
             }

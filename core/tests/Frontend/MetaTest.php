@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,26 +9,19 @@
 
 namespace Xpressengine\Tests\Frontend;
 
+use Mockery;
 use Xpressengine\Presenter\Html\Tags\Meta;
 
 class MetaTest extends \PHPUnit\Framework\TestCase
 {
-
-
     /**
      * @var Meta
      */
     protected $meta;
 
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
-        $meta = new Meta();
+        $meta = new Meta;
     }
 
     public function testDuplicateAlias()
@@ -67,8 +61,9 @@ class MetaTest extends \PHPUnit\Framework\TestCase
 
     public function testName()
     {
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->name('keyword')->content('key, word');
+
         return $meta;
     }
 
@@ -76,6 +71,7 @@ class MetaTest extends \PHPUnit\Framework\TestCase
     public function testContent(Meta $meta)
     {
         $meta->content('key, word');
+
         return $meta;
     }
 
@@ -90,7 +86,7 @@ class MetaTest extends \PHPUnit\Framework\TestCase
 
     public function testCharset()
     {
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->charset('UTF-8')->load();
         $output = Meta::output();
 
@@ -99,7 +95,7 @@ class MetaTest extends \PHPUnit\Framework\TestCase
 
     public function testProperty()
     {
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->property('keywords')->load();
         $output = Meta::output();
 
@@ -108,11 +104,11 @@ class MetaTest extends \PHPUnit\Framework\TestCase
 
     public function testOutputMulti()
     {
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->name('keyword')->content('k,e,y')->load();
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->name('description')->content('d,e,s,c')->load();
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->httpEquiv('a')->content('b')->load();
 
         $output = Meta::output();
@@ -121,14 +117,20 @@ class MetaTest extends \PHPUnit\Framework\TestCase
             '<meta name="keyword" content="k,e,y">
 <meta name="description" content="d,e,s,c">
 <meta http-equiv="a" content="b">',
-            trim($output)
+            trim($output),
         );
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 
     protected function setUp(): void
     {
         Meta::init();
-        $this->meta = new Meta();
+        $this->meta = new Meta;
         parent::setUp();
     }
 }

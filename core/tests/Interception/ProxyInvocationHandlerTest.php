@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,6 +9,7 @@
 
 namespace Xpressengine\Tests\Interception;
 
+use Mockery;
 use Mockery\MockInterface;
 use Xpressengine\Interception\Advisor;
 use Xpressengine\Interception\AdvisorList;
@@ -15,13 +17,6 @@ use Xpressengine\Interception\ProxyInvocationHandler;
 
 class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testGetTargetObject()
     {
         $handler = $this->getHandler();
@@ -42,7 +37,11 @@ class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
         $advisorList->shouldReceive('next')->andReturnNull();
         $handler = $this->getHandler(null, 'origin', $advisorList);
 
-        $args = ['1', '2'];
+        $args = [
+            '1',
+            '2',
+        ];
+
         $originMethod = function ($a, $b) {
             return $a.$b;
         };
@@ -56,22 +55,22 @@ class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
         $proxyObject = $this->getProxyObject();
 
         $advisorArr = [
-            'a' => \Mockery::mock(Advisor::class, [
-                'getAdvice' => function($target, $a, $b) {
+            'a' => Mockery::mock(Advisor::class, [
+                'getAdvice' => function ($target, $a, $b) {
                     return 'a'.$target($a, $b);
-                }
+                },
             ]),
-            'b' => \Mockery::mock(Advisor::class, [
-                'getAdvice' => function($target, $a, $b) {
+            'b' => Mockery::mock(Advisor::class, [
+                'getAdvice' => function ($target, $a, $b) {
                     return 'b'.$target($a, $b);
-                }
+                },
             ]),
-            'c' => \Mockery::mock(Advisor::class, [
-                'getAdvice' => function($target, $a, $b) {
+            'c' => Mockery::mock(Advisor::class, [
+                'getAdvice' => function ($target, $a, $b) {
                     return 'c'.$target($a, $b);
-                }
+                },
             ]),
-            null
+            null,
         ];
 
         /** @var MockInterface $advisorList */
@@ -79,12 +78,22 @@ class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
 
         $handler = $this->getHandler(null, 'origin', $advisorList);
 
-        $args = ['1', '2'];
+        $args = [
+            '1',
+            '2',
+        ];
+
         $originMethod = function ($a, $b) {
             return $a.$b;
         };
 
         $this->assertEquals('abc12', $handler->callProxy($args, $originMethod));
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 
     /**
@@ -102,14 +111,13 @@ class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
         if ($proxyObject === null) {
             $proxyObject = $this->getProxyObject();
         }
+
         if ($advisorList === null) {
             $advisorList = $this->getAdvisorList();
         }
 
-
         return new ProxyInvocationHandler($proxyObject, $method, $advisorList);
     }
-
 
     /**
      * getAdvisorList
@@ -124,16 +132,25 @@ class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
     {
 
         if ($sortedList === null) {
-            $sortedList = ['a', 'b', 'c'];
-        }
-        if ($advisorArr === null) {
-            $advisorArr = ['a' => 'A', 'b' => 'B', 'c' => 'C'];
+            $sortedList = [
+                'a',
+                'b',
+                'c',
+            ];
         }
 
-        $list = \Mockery::mock('\Xpressengine\Interception\AdvisorList');
+        if ($advisorArr === null) {
+            $advisorArr = [
+                'a' => 'A',
+                'b' => 'B',
+                'c' => 'C',
+            ];
+        }
+
+        $list = Mockery::mock('\Xpressengine\Interception\AdvisorList');
+
         return $list;
     }
-
 
     /**
      * getProxyObject
@@ -142,6 +159,6 @@ class ProxyInvocationHandlerTest extends \PHPUnit\Framework\TestCase
      */
     protected function getProxyObject()
     {
-        return \Mockery::mock('Proxy');
+        return Mockery::mock('Proxy');
     }
 }

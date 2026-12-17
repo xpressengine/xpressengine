@@ -1,4 +1,5 @@
 <?php
+
 /**
  * AbstractSkin
  *
@@ -15,8 +16,8 @@
 namespace Xpressengine\DynamicField;
 
 use Xpressengine\Config\ConfigEntity;
-use Xpressengine\Plugin\ComponentTrait;
 use Xpressengine\Plugin\ComponentInterface;
+use Xpressengine\Plugin\ComponentTrait;
 
 /**
  * AbstractSkin
@@ -30,7 +31,6 @@ use Xpressengine\Plugin\ComponentInterface;
  */
 abstract class AbstractSkin implements ComponentInterface
 {
-
     use ComponentTrait;
 
     /**
@@ -87,6 +87,19 @@ abstract class AbstractSkin implements ComponentInterface
     protected $mergeData = [];
 
     /**
+     * create instance
+     *
+     * @param DynamicFieldHandler $handler dynamic field handler
+     */
+    public function __construct(DynamicFieldHandler $handler)
+    {
+        $this->handler = $handler;
+        $this->name = $this->name();
+        $this->settingsRules = $this->getSettingsRules();
+        $this->path = $this->getPath();
+    }
+
+    /**
      * get name of skin
      *
      * @return string
@@ -117,19 +130,6 @@ abstract class AbstractSkin implements ComponentInterface
     }
 
     /**
-     * create instance
-     *
-     * @param DynamicFieldHandler $handler dynamic field handler
-     */
-    public function __construct(DynamicFieldHandler $handler)
-    {
-        $this->handler = $handler;
-        $this->name = $this->name();
-        $this->settingsRules = $this->getSettingsRules();
-        $this->path = $this->getPath();
-    }
-
-    /**
      * set config
      *
      * @param ConfigEntity $config dynamic field config entity
@@ -140,7 +140,6 @@ abstract class AbstractSkin implements ComponentInterface
         $this->config = $config;
     }
 
-
     /**
      * get view file directory path
      *
@@ -150,45 +149,13 @@ abstract class AbstractSkin implements ComponentInterface
      */
     public function getViewPath($name, $path = null)
     {
-        $name = $this->delimiter . ltrim($name, $this->delimiter);
+        $name = $this->delimiter.ltrim($name, $this->delimiter);
 
         if ($path === null) {
             $path = $this->path;
         }
-        return $path . $name;
-    }
 
-    /**
-     * get field type
-     *
-     * @return AbstractType
-     */
-    protected function getType()
-    {
-        return $this->handler->getRegisterHandler()->getType($this->handler, $this->config->get('typeId'));
-    }
-
-    /**
-     * arguments filter
-     *
-     * @param array $args arguments
-     * @return array
-     */
-    protected function filter(array $args)
-    {
-        $data = [];
-        $key = [];
-        foreach ($this->getType()->getColumns() as $columnName => $columns) {
-            $dataName = $this->config->get('id') . '_' . $columnName;
-            $key[$columnName] = $dataName;
-            if (isset($args[$dataName])) {
-                $data[$columnName] = $args[$dataName];
-            } else {
-                $data[$columnName] = '';
-            }
-        }
-
-        return [$data, $key];
+        return $path.$name;
     }
 
     /**
@@ -212,7 +179,7 @@ abstract class AbstractSkin implements ComponentInterface
     {
         $this->mergeData = $data;
     }
-    
+
     /**
      * 등록 form 에 추가될 html 코드 반환
      * return html tag string
@@ -246,6 +213,7 @@ abstract class AbstractSkin implements ComponentInterface
         list($data, $key) = $this->filter($args);
 
         $viewFactory = $this->handler->getViewFactory();
+
         return $viewFactory->make($this->getViewPath('edit'), [
             'args' => $args,
             'config' => $this->config,
@@ -266,6 +234,7 @@ abstract class AbstractSkin implements ComponentInterface
         list($data, $key) = $this->filter($args);
 
         $viewFactory = $this->handler->getViewFactory();
+
         return $viewFactory->make($this->getViewPath('show'), [
             'args' => $args,
             'config' => $this->config,
@@ -290,6 +259,7 @@ abstract class AbstractSkin implements ComponentInterface
         list($data, $key) = $this->filter($args);
 
         $viewFactory = $this->handler->getViewFactory();
+
         return $viewFactory->make($this->getViewPath('search'), [
             'args' => $args,
             'config' => $this->config,
@@ -301,21 +271,24 @@ abstract class AbstractSkin implements ComponentInterface
     /**
      * 데이터 출력
      *
-     * @param string $id   dynamic field name
-     * @param array  $args arguments
+     * @param string $id dynamic field name
+     * @param array $args arguments
      * @return string|null
      */
     public function output($id, array $args)
     {
         $data = [];
+
         foreach ($this->getType()->getColumns() as $columnName => $columns) {
-            $dataName = snake_case($id . '_' . $columnName);
+            $dataName = snake_case($id.'_'.$columnName);
+
             if (isset($args[$dataName])) {
                 $data[$dataName] = $args[$dataName];
             } else {
                 $data[$dataName] = '';
             }
         }
+
         if (count($data) == 0) {
             return null;
         }
@@ -333,12 +306,13 @@ abstract class AbstractSkin implements ComponentInterface
      * Dynamic Field 설정 페이지에서 skin 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config dynamic field config entity
+     * @param ConfigEntity|null $config dynamic field config entity
      * @return string
      */
     public function settings(?ConfigEntity $config = null)
     {
         $viewFactory = $this->handler->getViewFactory();
+
         return $viewFactory->make($this->getViewPath('settings'), [
             'config' => $config,
         ])->render();
@@ -357,7 +331,7 @@ abstract class AbstractSkin implements ComponentInterface
     /**
      * Dynamic Field 에 데이터 수정
      *
-     * @param array $args   parameters
+     * @param array $args parameters
      * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
      * @return void
      */
@@ -373,5 +347,43 @@ abstract class AbstractSkin implements ComponentInterface
      */
     public function delete(array $wheres)
     {
+    }
+
+    /**
+     * get field type
+     *
+     * @return AbstractType
+     */
+    protected function getType()
+    {
+        return $this->handler->getRegisterHandler()->getType($this->handler, $this->config->get('typeId'));
+    }
+
+    /**
+     * arguments filter
+     *
+     * @param array $args arguments
+     * @return array
+     */
+    protected function filter(array $args)
+    {
+        $data = [];
+        $key = [];
+
+        foreach ($this->getType()->getColumns() as $columnName => $columns) {
+            $dataName = $this->config->get('id').'_'.$columnName;
+            $key[$columnName] = $dataName;
+
+            if (isset($args[$dataName])) {
+                $data[$columnName] = $args[$dataName];
+            } else {
+                $data[$columnName] = '';
+            }
+        }
+
+        return [
+            $data,
+            $key,
+        ];
     }
 }

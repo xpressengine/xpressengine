@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Operation.php
  *
@@ -28,11 +29,15 @@ use Carbon\Carbon;
  */
 abstract class Operation
 {
-    const STATUS_READY     = 'ready';
-    const STATUS_RUNNING   = 'running';
-    const STATUS_SUCCEED   = 'succeed';
-    const STATUS_FAILED    = 'failed';
-    const STATUS_EXPIRED   = 'expired';
+    const STATUS_READY = 'ready';
+
+    const STATUS_RUNNING = 'running';
+
+    const STATUS_SUCCEED = 'succeed';
+
+    const STATUS_FAILED = 'failed';
+
+    const STATUS_EXPIRED = 'expired';
 
     /**
      * The operation data

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -9,8 +10,8 @@
 namespace Xpressengine\Tests\Routing;
 
 use Illuminate\Database\ConnectionResolverInterface;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Routing\InstanceRoute;
 
@@ -28,7 +29,6 @@ class InstanceRouteTest extends TestCase
     use MockeryPHPUnitIntegration;
 
     /**
-     *
      * @return void
      */
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
@@ -38,7 +38,14 @@ class InstanceRouteTest extends TestCase
         $resolver = m::mock(ConnectionResolverInterface::class);
         $resolver->shouldReceive('connection->getSchemaBuilder->getColumnListing')
             ->once()->with('instance_route')
-            ->andReturn(['id', 'url', 'module', 'instance_id', 'menu_id', 'site_key']);
+            ->andReturn([
+                'id',
+                'url',
+                'module',
+                'instance_id',
+                'menu_id',
+                'site_key',
+            ]);
         InstanceRoute::setConnectionResolver($resolver);
 
         $instanceRoute = new InstanceRoute([

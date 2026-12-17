@@ -78,9 +78,9 @@ final class PluginMigrateResetCommand extends ResetCommand
     /**
      * 플러그인 reset 명령에 필요한 의존성을 초기화한다.
      *
-     * @param  PluginMigrator  $migrator
-     * @param  PluginHandler  $pluginHandler
-     * @param  Filesystem  $filesystem
+     * @param PluginMigrator $migrator
+     * @param PluginHandler $pluginHandler
+     * @param Filesystem $filesystem
      */
     public function __construct(PluginMigrator $migrator, PluginHandler $pluginHandler, Filesystem $filesystem)
     {
@@ -97,7 +97,7 @@ final class PluginMigrateResetCommand extends ResetCommand
      */
     public function handle()
     {
-        if (!$this->confirmToProceed()) {
+        if (! $this->confirmToProceed()) {
             return 1;
         }
 
@@ -180,7 +180,7 @@ final class PluginMigrateResetCommand extends ResetCommand
         $fileList = collect($fileList)->map(
             function (SplFileInfo $file) {
                 return $file->getBasename('.'.$file->getExtension());
-            }
+            },
         );
 
         return $fileList->all();
@@ -207,7 +207,7 @@ final class PluginMigrateResetCommand extends ResetCommand
     /**
      * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
      *
-     * @param  PluginEntity  $plugin
+     * @param PluginEntity $plugin
      * @return string
      */
     private function buildPluginMigrationPath(PluginEntity $plugin): string
@@ -218,7 +218,7 @@ final class PluginMigrateResetCommand extends ResetCommand
     /**
      * 플러그인 마이그레이션 디렉터리가 실제로 존재하는지 검증한다.
      *
-     * @param  string  $migrationPath
+     * @param string $migrationPath
      * @return void
      *
      * @throws RuntimeException 마이그레이션 디렉터리가 없을 때 발생한다.
@@ -227,7 +227,7 @@ final class PluginMigrateResetCommand extends ResetCommand
     {
         if ($this->filesystem->exists($migrationPath) === false) {
             throw new RuntimeException(
-                'Directory ['.$migrationPath.'] does not exist'
+                'Directory ['.$migrationPath.'] does not exist',
             );
         }
     }

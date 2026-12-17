@@ -1,4 +1,5 @@
 <?php
+
 /**
  * AbstractTool
  *
@@ -13,6 +14,7 @@
  */
 namespace Xpressengine\Editor;
 
+use JsonSerializable;
 use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\ComponentTrait;
 
@@ -26,7 +28,7 @@ use Xpressengine\Plugin\ComponentTrait;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-abstract class AbstractTool implements ComponentInterface, \JsonSerializable
+abstract class AbstractTool implements ComponentInterface, JsonSerializable
 {
     use ComponentTrait;
 

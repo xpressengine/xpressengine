@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
@@ -7,6 +8,7 @@
 
 namespace Xpressengine\Tests\Interception;
 
+use DomainException;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
@@ -24,31 +26,17 @@ use Xpressengine\Settings\SettingsMenu;
 class TypedProxyTest extends TestCase
 {
     private $previousContainer;
+
     private $handler;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->previousContainer = Container::getInstance();
-        $generator = new ProxyGenerator(new EvalLoader(), [new ClassPass(), new MethodDefinitionPass()]);
-        $this->handler = new InterceptionHandler(new AdvisorCollection(), $generator);
-        $container = new Container();
-        $container->instance('xe.interception', $this->handler);
-        Container::setInstance($container);
-    }
-
-    protected function tearDown(): void
-    {
-        Container::setInstance($this->previousContainer);
-        parent::tearDown();
-    }
 
     public function testConfigOffsetsCastValuesAndRevealInheritedValuesAfterRemoval()
     {
         $class = $this->handler->proxy(ConfigEntity::class);
         $config = new $class(['name' => 'site.board']);
-        $config->setParent(new ConfigEntity(['name' => 'site', 'vars' => '{"enabled":true}']));
+        $config->setParent(new ConfigEntity([
+            'name' => 'site',
+            'vars' => '{"enabled":true}',
+        ]));
 
         $config['enabled'] = 'false';
         $this->assertTrue(isset($config['enabled']));
@@ -65,8 +53,16 @@ class TypedProxyTest extends TestCase
     public function testPermissionOffsetsAreReadOnlyAndLookUpInheritedGrants()
     {
         $class = $this->handler->proxy(Permission::class);
-        $permission = new $class(['name' => 'site.board', 'grants' => '{"edit":{"rating":"manager"}}']);
-        $permission->addParent(new Permission(['name' => 'site', 'grants' => '{"read":{"rating":"guest"}}']));
+
+        $permission = new $class([
+            'name' => 'site.board',
+            'grants' => '{"edit":{"rating":"manager"}}',
+        ]);
+
+        $permission->addParent(new Permission([
+            'name' => 'site',
+            'grants' => '{"read":{"rating":"guest"}}',
+        ]));
 
         $permission['edit'] = ['rating' => 'guest'];
         unset($permission['edit']);
@@ -81,7 +77,11 @@ class TypedProxyTest extends TestCase
     public function testConfigJsonOmitsClosures()
     {
         $class = $this->handler->proxy(ConfigVO::class);
-        $config = new $class(['enabled' => false, 'computed' => fn () => 'dynamic']);
+
+        $config = new $class([
+            'enabled' => false,
+            'computed' => fn () => 'dynamic',
+        ]);
 
         $this->assertSame(['enabled' => false], json_decode(json_encode($config), true));
     }
@@ -95,7 +95,11 @@ class TypedProxyTest extends TestCase
         $this->assertSame([
             'id' => 'site',
             'items' => [
-                'site.board' => ['id' => 'site.board', 'parentId' => 'site', 'items' => []],
+                'site.board' => [
+                    'id' => 'site.board',
+                    'parentId' => 'site',
+                    'items' => [],
+                ],
             ],
         ], json_decode(json_encode($menu), true));
     }
@@ -103,10 +107,23 @@ class TypedProxyTest extends TestCase
     public function testVariadicKeysAndOmittedDefaultsMatchTheOriginal(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
-        $original = new VariadicTarget();
-        $proxy = new $class();
+        $original = new VariadicTarget;
+        $proxy = new $class;
 
-        foreach ([[], ['news', 'one', 'two'], ['pattern' => 'news/*'], ['news', 'one', 'pattern' => 'news/*']] as $args) {
+        foreach ([
+            [],
+            [
+                'news',
+                'one',
+                'two',
+            ],
+            ['pattern' => 'news/*'],
+            [
+                'news',
+                'one',
+                'pattern' => 'news/*',
+            ],
+        ] as $args) {
             $this->assertSame($original->collect(...$args), $proxy->collect(...$args));
         }
 
@@ -116,41 +133,63 @@ class TypedProxyTest extends TestCase
     public function testAdviceCanReadAndForwardMixedKeysAndMagicCalls(): void
     {
         $seen = [];
+
         $this->handler->addAdvisor(
-            [VariadicTarget::class.'@collect', VariadicTarget::class.'@missing'],
+            [
+                VariadicTarget::class.'@collect',
+                VariadicTarget::class.'@missing',
+            ],
             'capture',
             function ($next, ...$args) use (&$seen) {
                 $seen[$next->getTargetMethodName()] = $args;
+
                 return $next(...$args);
-            }
+            },
         );
 
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class();
-        $original = new VariadicTarget();
-        $args = ['news', 'one', 'pattern' => 'news/*', 'other' => null];
+        $proxy = new $class;
+        $original = new VariadicTarget;
+
+        $args = [
+            'news',
+            'one',
+            'pattern' => 'news/*',
+            'other' => null,
+        ];
 
         $this->assertSame($original->collect(...$args), $proxy->collect(...$args));
         $this->assertSame($original->missing(...$args), $proxy->missing(...$args));
-        $this->assertSame(['collect' => $args, 'missing' => [$args]], $seen);
+        $this->assertSame([
+            'collect' => $args,
+            'missing' => [$args],
+        ], $seen);
     }
 
     public function testFixedAndVariadicReferencesReachTheCaller(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class();
+        $proxy = new $class;
         $first = $second = $third = 0;
 
         $proxy->increment($first, $second, last: $third);
-        $this->assertSame([1, 1, 1], [$first, $second, $third]);
+        $this->assertSame([
+            1,
+            1,
+            1,
+        ], [
+            $first,
+            $second,
+            $third,
+        ]);
     }
 
     public function testNamedArgumentReachesANeverReturningMethod(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
-        $this->expectException(\DomainException::class);
+        $this->expectException(DomainException::class);
         $this->expectExceptionMessage('offline');
-        (new $class())->fail(reason: 'offline');
+        (new $class)->fail(reason: 'offline');
     }
 
     public function testAdviceCanUpdateReferencesBeforeAndAfterTheTarget(): void
@@ -162,14 +201,23 @@ class TypedProxyTest extends TestCase
                 $first += 2;
                 $next($first, ...$values);
                 $values['last'] *= 3;
-            }
+            },
         );
+
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class();
+        $proxy = new $class;
         $first = $second = $third = 0;
 
         $proxy->increment($first, $second, last: $third);
-        $this->assertSame([3, 1, 3], [$first, $second, $third]);
+        $this->assertSame([
+            3,
+            1,
+            3,
+        ], [
+            $first,
+            $second,
+            $third,
+        ]);
     }
 
     public function testRequestLocaleUsesTheSegmentOnlyWhenPresentAndEnabled()
@@ -188,30 +236,61 @@ class TypedProxyTest extends TestCase
         $root->enableLocaleSegment();
         $this->assertSame($root->getDefaultLocale(), $root->getLocale());
     }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->previousContainer = Container::getInstance();
+
+        $generator = new ProxyGenerator(new EvalLoader, [
+            new ClassPass,
+            new MethodDefinitionPass,
+        ]);
+
+        $this->handler = new InterceptionHandler(new AdvisorCollection, $generator);
+        $container = new Container;
+        $container->instance('xe.interception', $this->handler);
+        Container::setInstance($container);
+    }
+
+    protected function tearDown(): void
+    {
+        Container::setInstance($this->previousContainer);
+        parent::tearDown();
+    }
 }
 
 class VariadicTarget
 {
+    public function __call(string $name, array $arguments): array
+    {
+        return [
+            $name,
+            $arguments,
+        ];
+    }
+
     public function collect(string $prefix = 'default', ...$argv): array
     {
-        return [func_num_args(), $prefix, $argv];
+        return [
+            func_num_args(),
+            $prefix,
+            $argv,
+        ];
     }
 
     public function fail(string ...$messages): never
     {
-        throw new \DomainException($messages['reason']);
+        throw new DomainException($messages['reason']);
     }
 
     public function increment(int &$first, int &...$values): void
     {
         ++$first;
+
         foreach ($values as &$value) {
             ++$value;
         }
-    }
-
-    public function __call(string $name, array $arguments): array
-    {
-        return [$name, $arguments];
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -14,7 +15,9 @@
 
 namespace Xpressengine\Log\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use XeSite;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\User\Models\UnknownUser;
 use Xpressengine\User\Models\User;
@@ -32,7 +35,7 @@ use Xpressengine\User\Models\User;
 class Log extends DynamicModel
 {
     /**
-     * @var \Closure
+     * @var Closure
      */
     protected static $detailResolver;
 
@@ -80,25 +83,17 @@ class Log extends DynamicModel
         'target_id',
         'ipaddress',
         'created_at',
-        'site_key'
+        'site_key',
     ];
-
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), [
-            'parameters' => 'array',
-            'data' => 'array',
-        ]);
-    }
 
     /**
      * set log detail info resolver
      *
-     * @param  \Closure  $resolver  resolver
+     * @param Closure $resolver resolver
      *
      * @return void
      */
-    public static function setDetailResolver(\Closure $resolver)
+    public static function setDetailResolver(Closure $resolver)
     {
         static::$detailResolver = $resolver;
     }
@@ -110,7 +105,10 @@ class Log extends DynamicModel
      */
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(
+            User::class,
+            'user_id',
+        );
     }
 
     /**
@@ -120,7 +118,7 @@ class Log extends DynamicModel
      */
     public function getUser()
     {
-        return $this->user ?? new UnknownUser();
+        return $this->user ?? new UnknownUser;
     }
 
     /**
@@ -131,7 +129,16 @@ class Log extends DynamicModel
     public function getDetailAttribute()
     {
         $resolver = static::$detailResolver;
+
         return $resolver($this);
+    }
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'parameters' => 'array',
+            'data' => 'array',
+        ]);
     }
 
     /**
@@ -143,7 +150,7 @@ class Log extends DynamicModel
 
         $currentSiteKeyResolver = static function ($model) {
             if (isset($model->site_key) === false) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         };
 

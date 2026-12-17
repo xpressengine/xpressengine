@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -10,7 +11,6 @@ namespace Xpressengine\Tests\DynamicField;
 
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
-use Xpressengine\Config\ColumnEntity;
 
 /**
  * Class ColumnEntityTest
@@ -50,7 +50,7 @@ class ColumnEntityTest extends TestCase
 
         $column = (new \Xpressengine\DynamicField\ColumnEntity(
             'data',
-            \Xpressengine\DynamicField\ColumnDataType::STRING
+            \Xpressengine\DynamicField\ColumnDataType::STRING,
         ))->setParams([255]);
 
         $column->setUnsigned();
@@ -60,6 +60,4 @@ class ColumnEntityTest extends TestCase
         $column->add($table);
         $column->drop($table);
     }
-
-
 }

@@ -27,7 +27,7 @@ class ApplicationPathTest extends TestCase
             $this->assertSame($directory.'/other/app/interception', app('path.proxies'));
         } finally {
             $app->useStoragePath($original);
-            (new Filesystem())->deleteDirectory($directory);
+            (new Filesystem)->deleteDirectory($directory);
         }
     }
 }

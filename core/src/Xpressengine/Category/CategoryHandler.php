@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is category handler class.
  *
@@ -14,7 +15,7 @@
 
 namespace Xpressengine\Category;
 
-use Illuminate\Support\Arr;
+use XeLang;
 use Xpressengine\Category\Exceptions\UnableMoveToSelfException;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
@@ -53,7 +54,7 @@ class CategoryHandler
     /**
      * CategoryHandler constructor.
      *
-     * @param CategoryRepository     $cates CategoryRepository instance
+     * @param CategoryRepository $cates CategoryRepository instance
      * @param CategoryItemRepository $items CategoryItemRepository instance
      */
     public function __construct(CategoryRepository $cates, CategoryItemRepository $items)
@@ -77,7 +78,7 @@ class CategoryHandler
      * Update category
      *
      * @param Category $category category instance
-     * @param array    $data     attributes
+     * @param array $data attributes
      * @return Category
      */
     public function updateCate(Category $category, array $data = [])
@@ -103,15 +104,18 @@ class CategoryHandler
     /**
      * Create a new category item, alias for itemCreate
      *
-     * @param Category $category   category instance
-     * @param array    $attributes item attributes for created
+     * @param Category $category category instance
+     * @param array $attributes item attributes for created
      * @return CategoryItem
      */
     public function createItem(Category $category, array $attributes)
     {
         $model = $this->items()->createModel();
+
         /** @var CategoryItem $item */
-        $item = $this->items->create(array_merge($attributes, [$model->getAggregatorKeyName() => $category->getKey()]));
+        $item = $this->items->create(
+            array_merge($attributes, [$model->getAggregatorKeyName() => $category->getKey()]),
+        );
 
         $this->setHierarchy($item);
         $this->setOrder($item);
@@ -122,12 +126,12 @@ class CategoryHandler
     /**
      * Create a category item by hierarchies
      *
-     * @param  Category  $category
-     * @param  array  $hierarchies
-     * @param  bool  $isUseTranslator
+     * @param Category $category
+     * @param array $hierarchies
+     * @param bool $isUseTranslator
      * @return \Illuminate\Support\Collection<CategoryItem>
      */
-    public function createItemsByHierarchies(Category $category, array $hierarchies,  bool $isUseTranslator = false)
+    public function createItemsByHierarchies(Category $category, array $hierarchies, bool $isUseTranslator = false)
     {
         $items = \collect([]);
 
@@ -136,9 +140,14 @@ class CategoryHandler
                 return \is_string($word) === true;
             });
 
-            $hierarchy->each(function (string $word, int $key) use ($category, $hierarchy, $items, $isUseTranslator) {
+            $hierarchy->each(function (string $word, int $key) use (
+                $category,
+                $hierarchy,
+                $items,
+                $isUseTranslator,
+            ) {
                 $parentName = $key > 0 ? $hierarchy->take($key)->implode('.') : null;
-                $currentName = $key > 0 ? $parentName . '.' . $word : $word;
+                $currentName = $key > 0 ? $parentName.'.'.$word : $word;
 
                 if ($items->has($currentName) === true) {
                     return;
@@ -148,8 +157,8 @@ class CategoryHandler
                 $itemWord = $word;
 
                 if ($isUseTranslator === true) {
-                    $wordUserKey = \XeLang::genUserKey();
-                    \XeLang::save($wordUserKey, \XeLang::getLocale(), $word);
+                    $wordUserKey = XeLang::genUserKey();
+                    XeLang::save($wordUserKey, XeLang::getLocale(), $word);
 
                     $itemWord = $wordUserKey;
                 }
@@ -166,31 +175,16 @@ class CategoryHandler
     }
 
     /**
-     * Set hierarchy information for new item
-     *
-     * @param CategoryItem $item item object
-     * @return void
-     */
-    protected function setHierarchy(CategoryItem $item)
-    {
-        if ($item->{$item->getParentIdName()}) {
-            /** @var CategoryItem $parent */
-            $parent = $this->items()->find($item->{$item->getParentIdName()});
-
-            $this->linkHierarchy($item, $parent);
-        }
-    }
-
-    /**
      * Modify item information
      *
      * @param CategoryItem $item item object
-     * @param array        $data attribute data
+     * @param array $data attribute data
      * @return CategoryItem
      */
     public function updateItem(CategoryItem $item, array $data = [])
     {
         $parentIdName = $item->getParentIdName();
+
         // 내용 수정시 부모 키 변경은 허용하지 않음
         // 부모 키가 변경되는 경우는 반드시 moveTo, setOrder 를
         // 통해 처리되야 함
@@ -200,8 +194,8 @@ class CategoryHandler
     /**
      * Delete single item or all descendant
      *
-     * @param CategoryItem $item  item object
-     * @param bool         $force if true then remove all descendant
+     * @param CategoryItem $item item object
+     * @param bool $force if true then remove all descendant
      * @return bool
      */
     public function deleteItem(CategoryItem $item, $force = true)
@@ -228,17 +222,18 @@ class CategoryHandler
     /**
      * Move to another parent CategoryItem
      *
-     * @param CategoryItem $item   item object
-     * @param CategoryItem $parent new parent item object
+     * @param CategoryItem $item item object
+     * @param CategoryItem|null $parent new parent item object
      * @return CategoryItem
      * @throws UnableMoveToSelfException
      */
     public function moveTo(CategoryItem $item, ?CategoryItem $parent = null)
     {
         $oldParent = $item->getParent();
+
         if ($parent !== null) {
             if ($item->getKey() === $parent->getKey()) {
-                throw new UnableMoveToSelfException();
+                throw new UnableMoveToSelfException;
             }
 
             if ($oldParent !== null && $oldParent->getKey() == $parent->getKey()) {
@@ -280,5 +275,21 @@ class CategoryHandler
     public function items()
     {
         return $this->items;
+    }
+
+    /**
+     * Set hierarchy information for new item
+     *
+     * @param CategoryItem $item item object
+     * @return void
+     */
+    protected function setHierarchy(CategoryItem $item)
+    {
+        if ($item->{$item->getParentIdName()}) {
+            /** @var CategoryItem $parent */
+            $parent = $this->items()->find($item->{$item->getParentIdName()});
+
+            $this->linkHierarchy($item, $parent);
+        }
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,12 +9,12 @@
 
 namespace Xpressengine\Tests\Routing;
 
-use PHPUnit\Framework\TestCase;
-use Mockery as m;
-use Xpressengine\Routing\RouteCollection;
-use Illuminate\Routing\Route;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Routing\UrlGenerator;
+use Mockery as m;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Routing\RouteCollection;
 
 /**
  * Class RouteCollectionTest
@@ -66,10 +67,10 @@ class RouteCollectionTest extends TestCase
             'as' => 'test.root.match',
             'module' => 'module/pluginB@page',
             'controller' => 'UserController@index',
-            'settings_menu' => 'setting_1'
+            'settings_menu' => 'setting_1',
         ]);
 
-        $collection = new RouteCollection();
+        $collection = new RouteCollection;
 
         $collection->add($route);
 
@@ -107,7 +108,7 @@ class RouteCollectionTest extends TestCase
             'controller' => 'UserController@index',
         ]);
 
-        $collection = new RouteCollection();
+        $collection = new RouteCollection;
 
         $collection->add($route);
 
@@ -120,15 +121,16 @@ class RouteCollectionTest extends TestCase
         m::close();
     }
 
-
     public function testFirstNameAndControllerSurviveLookupRefresh(): void
     {
-        $routes = new RouteCollection();
+        $routes = new RouteCollection;
+
         $first = $routes->add(new Route('GET', 'users', [
             'as' => 'users',
             'uses' => 'UserController@index',
             'controller' => 'UserController@index',
         ]));
+
         $routes->add(new Route('POST', 'users/search', [
             'as' => 'users',
             'uses' => 'UserController@index',
@@ -147,16 +149,23 @@ class RouteCollectionTest extends TestCase
 
     public function testModuleNamesStayScopedAcrossRefreshAndFluentNaming(): void
     {
-        $routes = new RouteCollection();
+        $routes = new RouteCollection;
         $urls = new UrlGenerator($routes, Request::create('https://xe.test'));
+
         $board = $routes->add(new Route('GET', '{instanceGroup1}/posts', [
-            'module' => 'board', 'as' => 'index', 'uses' => 'BoardController@index',
+            'module' => 'board',
+            'as' => 'index',
+            'uses' => 'BoardController@index',
         ]));
+
         $routes->add(new Route('GET', '{instanceGroup2}/pages', [
-            'module' => 'page', 'uses' => 'PageController@index',
+            'module' => 'page',
+            'uses' => 'PageController@index',
         ]))->name('index');
         $routes->add(new Route('POST', '{instanceGroup1}/posts', [
-            'module' => 'board', 'as' => 'index', 'uses' => 'BoardController@store',
+            'module' => 'board',
+            'as' => 'index',
+            'uses' => 'BoardController@store',
         ]));
 
         $this->assertSame($board, $routes->getByName('board.index'));
@@ -170,16 +179,21 @@ class RouteCollectionTest extends TestCase
 
     public function testSharedCacheExcludesSiteSpecificPluginRoutes(): void
     {
-        $routes = new RouteCollection();
+        $routes = new RouteCollection;
         $routes->add(new Route('GET', 'settings', [
-            'as' => 'settings', 'uses' => 'DashboardController@index',
+            'as' => 'settings',
+            'uses' => 'DashboardController@index',
         ]));
         $routes->snapshotCacheableRoutes();
         $routes->add(new Route('GET', '{instanceGroup1}', [
-            'module' => 'page', 'as' => 'index', 'uses' => 'PageController@index',
+            'module' => 'page',
+            'as' => 'index',
+            'uses' => 'PageController@index',
         ]));
         $routes->add(new Route('GET', '{instanceGroup2}', [
-            'module' => 'board', 'as' => 'index', 'uses' => 'BoardController@index',
+            'module' => 'board',
+            'as' => 'index',
+            'uses' => 'BoardController@index',
         ]));
 
         $this->assertSame(['settings'], array_keys($routes->compile()['attributes']));
@@ -194,10 +208,9 @@ class RouteCollectionTest extends TestCase
     protected function setUp(): void
     {
         /**
-         * @var Route           $route
-         * @var Request     $request
+         * @var Route $route
+         * @var Request $request
          */
-
         parent::setUp();
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * AbstractWidget class. This file is part of the Xpressengine package.
  *
@@ -14,6 +15,7 @@
 
 namespace Xpressengine\Widget;
 
+use ErrorException;
 use Exception;
 use Illuminate\Contracts\Support\Renderable;
 use Xpressengine\Plugin\ComponentInterface;
@@ -41,7 +43,12 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
     /**
      * @var array
      */
-    public static $ratingWhiteList = [Rating::SUPER, Rating::MANAGER, Rating::USER, Rating::GUEST];
+    public static $ratingWhiteList = [
+        Rating::SUPER,
+        Rating::MANAGER,
+        Rating::USER,
+        Rating::GUEST,
+    ];
 
     protected $config;
 
@@ -56,28 +63,6 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
     {
         $this->config = $config;
         $this->init();
-    }
-
-    /**
-     * 위젯을 생성할 때 필요한 초기화 작업을 여기에 작성하세요.
-     *
-     * @return void
-     */
-    protected function init()
-    {
-        if ($this->config !== null) {
-            if (method_exists($this, 'convertDataMediaLibraryImage') == true) {
-                $this->convertDataMediaLibraryImage('setting', $this->config);
-            }
-
-            if ($skinId = array_get($this->config, '@attributes.skin-id')) {
-                if ($skin = app('xe.skin')->get($skinId, $this->config)) {
-                    if (method_exists($skin->getClass(), 'convertDataMediaLibraryImage') == true) {
-                        $skin->getClass()::convertDataMediaLibraryImage('setting', $this->config);
-                    }
-                }
-            }
-        }
     }
 
     /**
@@ -136,10 +121,9 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
             $args = $this->setting();
         }
 
-        try{
+        try {
             $view = $this->info('setting');
-        }
-        catch (\ErrorException  $exception) {
+        } catch (ErrorException  $exception) {
             $view = null;
         }
 
@@ -150,32 +134,6 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
         } elseif (is_array($view)) {
             return $this->makeConfigView($view, $args);
         }
-    }
-
-    /**
-     * view 반환한다.
-     *
-     * @param string $view view name
-     *
-     * @return string
-     */
-    protected function view($view)
-    {
-        return str_replace('/', '.', static::$path) . '.views.' . $view;
-    }
-
-    /**
-     * `info.php`에 적혀있는 settings 값을 바탕으로 폼을 생성하고 반환.
-     *
-     * @param array $info setting form info
-     * @param array $data old config data
-     * @return string
-     * @throws Exception
-     */
-    protected function makeConfigView(array $info, array $data)
-    {
-        $this->convertInfoMediaLibraryImage($info, $data);
-        return uio('form', ['type'=> 'fieldset', 'class' => $this->getId(), 'inputs' => $info, 'value' => $data]);
     }
 
     /**
@@ -204,5 +162,59 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
         }
 
         return $this->config;
+    }
+
+    /**
+     * 위젯을 생성할 때 필요한 초기화 작업을 여기에 작성하세요.
+     *
+     * @return void
+     */
+    protected function init()
+    {
+        if ($this->config !== null) {
+            if (method_exists($this, 'convertDataMediaLibraryImage') == true) {
+                $this->convertDataMediaLibraryImage('setting', $this->config);
+            }
+
+            if ($skinId = array_get($this->config, '@attributes.skin-id')) {
+                if ($skin = app('xe.skin')->get($skinId, $this->config)) {
+                    if (method_exists($skin->getClass(), 'convertDataMediaLibraryImage') == true) {
+                        $skin->getClass()::convertDataMediaLibraryImage('setting', $this->config);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * view 반환한다.
+     *
+     * @param string $view view name
+     *
+     * @return string
+     */
+    protected function view($view)
+    {
+        return str_replace('/', '.', static::$path).'.views.'.$view;
+    }
+
+    /**
+     * `info.php`에 적혀있는 settings 값을 바탕으로 폼을 생성하고 반환.
+     *
+     * @param array $info setting form info
+     * @param array $data old config data
+     * @return string
+     * @throws Exception
+     */
+    protected function makeConfigView(array $info, array $data)
+    {
+        $this->convertInfoMediaLibraryImage($info, $data);
+
+        return uio('form', [
+            'type' => 'fieldset',
+            'class' => $this->getId(),
+            'inputs' => $info,
+            'value' => $data,
+        ]);
     }
 }

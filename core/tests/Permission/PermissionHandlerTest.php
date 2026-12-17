@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,10 +9,12 @@
 
 namespace Xpressengine\Tests\Permission;
 
+use Exception;
 use Mockery as m;
-use Xpressengine\Permission\PermissionHandler;
+use ReflectionClass;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\Permission;
+use Xpressengine\Permission\PermissionHandler;
 
 class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 {
@@ -23,6 +26,7 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testGet()
     {
         list($repo) = $this->getMocks();
+
         $instance = m::mock('Xpressengine\Permission\PermissionHandler[setAncestor]', [$repo])
             ->shouldAllowMockingProtectedMethods();
 
@@ -59,20 +63,24 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testIterationListsOnlyLocalGrantsWhileLookupInheritsMissingActions(): void
     {
         $parent = new Permission(['name' => 'board']);
-        $parent->setGrant((new Grant())->set('read', 'guest')->set('write', 'user'));
+        $parent->setGrant((new Grant)->set('read', 'guest')->set('write', 'user'));
         $child = new Permission(['name' => 'board.news']);
         $child->addParent($parent);
 
         $this->assertSame([], iterator_to_array($child));
         $this->assertSame(['rating' => 'user'], $child['write']);
 
-        $child->setGrant((new Grant())->set('write', 'manager')->set('delete', 'super'));
+        $child->setGrant((new Grant)->set('write', 'manager')->set('delete', 'super'));
         $actions = [];
+
         foreach ($child as $action => $grant) {
             $actions[$action] = $grant;
         }
 
-        $this->assertSame(['write' => ['rating' => 'manager'], 'delete' => ['rating' => 'super']], $actions);
+        $this->assertSame([
+            'write' => ['rating' => 'manager'],
+            'delete' => ['rating' => 'super'],
+        ], $actions);
         $this->assertSame(['rating' => 'manager'], $child['write']);
         $this->assertSame(['rating' => 'guest'], $child['read']);
         $this->assertNull($child->pure('read'));
@@ -81,10 +89,12 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testGetOrNew()
     {
         list($repo) = $this->getMocks();
+
         $instance = m::mock('Xpressengine\Permission\PermissionHandler[get, setAncestor]', [$repo])
             ->shouldAllowMockingProtectedMethods();
 
         $instance->shouldReceive('get')->once()->with('plugin.dummy', 'default')->andReturnNull();
+
         $instance->shouldReceive('setAncestor')->once()->with(m::on(function ($permission) {
             return $permission instanceof Permission;
         }));
@@ -100,9 +110,12 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         list($repo) = $this->getMocks();
         $instance = new PermissionHandler($repo);
 
-        $grant = new Grant();
+        $grant = new Grant;
         $grant->set('access', 'guest');
-        $grant->set('delete', 'group', ['group_id_1', 'group_id_2']);
+        $grant->set('delete', 'group', [
+            'group_id_1',
+            'group_id_2',
+        ]);
 
         $mockPermission = m::mock('Xpressengine\Permission\Permission');
         $mockParent = m::mock('Xpressengine\Permission\Permission');
@@ -112,10 +125,10 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $repo->shouldReceive('findByName')->once()->with('default', 'plugin.dummy')->andReturnNull();
         $repo->shouldReceive('findByName')->once()->with('default', 'plugin')->andReturn($mockParent);
         $repo->shouldReceive('fetchAncestor')->once()->andReturn([$mockParent]);
+
         $repo->shouldReceive('insert')->once()->with(m::on(function ($value) {
             return $value instanceof Permission;
         }))->andReturn($mockPermission);
-
 
         $instance->register('plugin.dummy', $grant, 'default');
     }
@@ -123,12 +136,16 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testRegisterExecutedUpdateWhenNotExists()
     {
         list($repo) = $this->getMocks();
+
         $instance = m::mock('Xpressengine\Permission\PermissionHandler[getOrNew]', [$repo])
             ->shouldAllowMockingProtectedMethods();
 
-        $grant = new Grant();
+        $grant = new Grant;
         $grant->set('access', 'guest');
-        $grant->set('delete', 'group', ['group_id_1', 'group_id_2']);
+        $grant->set('delete', 'group', [
+            'group_id_1',
+            'group_id_2',
+        ]);
 
         $mockParent = m::mock('Xpressengine\Permission\Permission');
         $mockParent->shouldReceive('get')->with('siteKey')->andReturn('default');
@@ -149,6 +166,7 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testDestory()
     {
         list($repo) = $this->getMocks();
+
         $instance = m::mock('Xpressengine\Permission\PermissionHandler[get]', [$repo])
             ->shouldAllowMockingProtectedMethods();
 
@@ -171,12 +189,11 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 
         $repo->shouldReceive('findByName')->once()->with('default', 'invalid.to')->andReturnNull();
 
-
         try {
             $instance->move($mockPermission, 'invalid.to');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Permission\Exceptions\InvalidArgumentException', $e);
         }
     }
@@ -195,7 +212,7 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
             $instance->move($mockPermission);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Permission\Exceptions\NoParentException', $e);
         }
     }
@@ -217,7 +234,6 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $repo->shouldReceive('findByName')->once()->with('default', 'valid.to')->andReturn($mockToRegistered);
         $repo->shouldReceive('affiliate')->once()->with($mockPermission, 'valid.to');
 
-
         $instance->move($mockPermission, 'valid.to');
     }
 
@@ -232,7 +248,6 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $mockPermission->shouldReceive('getParent')->andReturn($mockParent);
 
         $repo->shouldReceive('foster')->once()->with($mockPermission, null);
-
 
         $instance->move($mockPermission);
     }
@@ -255,7 +270,6 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $repo->shouldReceive('findByName')->once()->with('default', 'valid.to')->andReturn($mockToRegistered);
         $repo->shouldReceive('foster')->once()->with($mockPermission, 'valid.to');
 
-
         $instance->move($mockPermission, 'valid.to');
     }
 
@@ -266,9 +280,9 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         ];
     }
 
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
     {
-        $reflection = new \ReflectionClass(get_class($object));
+        $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
         $method->setAccessible(true);
 

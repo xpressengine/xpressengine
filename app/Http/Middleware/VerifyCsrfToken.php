@@ -1,4 +1,5 @@
 <?php
+
 /**
  * VerifyCsrfToken.php
  *
@@ -30,7 +31,7 @@ class VerifyCsrfToken extends Middleware
      * @var array
      */
     protected $except = [
-      '/plugin/pos/api/login',
+        '/plugin/pos/api/login',
     ];
 
     /**
@@ -44,7 +45,7 @@ class VerifyCsrfToken extends Middleware
      * Handle an incoming request.
      *
      * @param \Illuminate\Http\Request $request request
-     * @param Closure                  $next    to be called next
+     * @param Closure $next to be called next
      * @return \Symfony\Component\HttpFoundation\Response
      * @throws \Illuminate\Session\TokenMismatchException
      */
@@ -54,7 +55,7 @@ class VerifyCsrfToken extends Middleware
 
         $this->except = array_values(array_unique(array_merge(
             $originalExcept,
-            static::$additionalExcept
+            static::$additionalExcept,
         )));
 
         try {
@@ -78,7 +79,7 @@ class VerifyCsrfToken extends Middleware
 
         static::$additionalExcept = array_values(array_unique(array_merge(
             static::$additionalExcept,
-            [$path]
+            [$path],
         )));
     }
 
@@ -94,7 +95,7 @@ class VerifyCsrfToken extends Middleware
             static::$additionalExcept,
             function ($exceptPath) use ($path) {
                 return $exceptPath !== $path;
-            }
+            },
         ));
     }
 }

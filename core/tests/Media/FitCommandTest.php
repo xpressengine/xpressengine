@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -20,21 +21,21 @@ class FitCommandTest extends \PHPUnit\Framework\TestCase
 
     public function testGetName()
     {
-        $instance = new FitCommand();
+        $instance = new FitCommand;
 
         $this->assertEquals('fit', $instance->getName());
     }
 
     public function testGetMethod()
     {
-        $instance = new FitCommand();
+        $instance = new FitCommand;
 
         $this->assertEquals('fit', $instance->getMethod());
     }
 
     public function testGetExecArgs()
     {
-        $instance = new FitCommand();
+        $instance = new FitCommand;
 
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(100);
@@ -47,6 +48,11 @@ class FitCommandTest extends \PHPUnit\Framework\TestCase
         $instance->setOriginDimension($oriDimension);
         $instance->setPosition('left');
 
-        $this->assertEquals([100, 150, null, 'left'], $instance->getExecArgs());
+        $this->assertEquals([
+            100,
+            150,
+            null,
+            'left',
+        ], $instance->getExecArgs());
     }
 }

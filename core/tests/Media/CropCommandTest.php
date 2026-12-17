@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -20,21 +21,21 @@ class CropCommandTest extends \PHPUnit\Framework\TestCase
 
     public function testGetName()
     {
-        $instance = new CropCommand();
+        $instance = new CropCommand;
 
         $this->assertEquals('crop', $instance->getName());
     }
 
     public function testGetMethod()
     {
-        $instance = new CropCommand();
+        $instance = new CropCommand;
 
         $this->assertEquals('crop', $instance->getMethod());
     }
 
     public function testGetExecArgs()
     {
-        $instance = new CropCommand();
+        $instance = new CropCommand;
 
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(100);
@@ -46,6 +47,11 @@ class CropCommandTest extends \PHPUnit\Framework\TestCase
         $instance->setDimension($dimension);
         $instance->setPosition($position);
 
-        $this->assertEquals([100, 200, 10, 20], $instance->getExecArgs());
+        $this->assertEquals([
+            100,
+            200,
+            10,
+            20,
+        ], $instance->getExecArgs());
     }
 }

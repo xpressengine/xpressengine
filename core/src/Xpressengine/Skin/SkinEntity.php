@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -33,7 +34,6 @@ use Illuminate\Contracts\Support\Renderable;
  */
 class SkinEntity implements Arrayable, Jsonable
 {
-
     /**
      * @var string skin id
      */
@@ -62,15 +62,31 @@ class SkinEntity implements Arrayable, Jsonable
     /**
      * SkinEntity constructor.
      *
-     * @param string $id     skin id
-     * @param string $class  skin class name
-     * @param array  $config skin config data
+     * @param string $id skin id
+     * @param string $class skin class name
+     * @param array|null $config skin config data
      */
     public function __construct($id, $class, ?array $config = null)
     {
         $this->id = $id;
         $this->class = $class;
         $this->config = $config;
+    }
+
+    /**
+     * SkinEntity에서 제공하지 않는 메소드일 경우 이 entity가 저장하고 있는 skin의 method를 호출한다.
+     *
+     * @param string $method method name
+     * @param array $arguments argument list
+     *
+     * @return mixed
+     */
+    public function __call($method, $arguments)
+    {
+        return call_user_func_array([
+            $this->getObject($this->config),
+            $method,
+        ], $arguments);
     }
 
     /**
@@ -101,6 +117,7 @@ class SkinEntity implements Arrayable, Jsonable
     public function getTitle()
     {
         $class = $this->class;
+
         return $class::getTitle();
     }
 
@@ -112,6 +129,7 @@ class SkinEntity implements Arrayable, Jsonable
     public function getDescription()
     {
         $class = $this->class;
+
         return $class::getDescription();
     }
 
@@ -123,6 +141,7 @@ class SkinEntity implements Arrayable, Jsonable
     public function getScreenshot()
     {
         $class = $this->class;
+
         return $class::getScreenshot();
     }
 
@@ -153,7 +172,7 @@ class SkinEntity implements Arrayable, Jsonable
     /**
      * get and set config
      *
-     * @param array $config config data
+     * @param array|null $config config data
      *
      * @return null
      */
@@ -170,6 +189,7 @@ class SkinEntity implements Arrayable, Jsonable
     public function supportDesktop()
     {
         $class = $this->class;
+
         return $class::supportDesktop();
     }
 
@@ -181,6 +201,7 @@ class SkinEntity implements Arrayable, Jsonable
     public function supportDesktopOnly()
     {
         $class = $this->class;
+
         return $class::supportDesktopOnly();
     }
 
@@ -192,6 +213,7 @@ class SkinEntity implements Arrayable, Jsonable
     public function supportMobile()
     {
         $class = $this->class;
+
         return $class::supportMobile();
     }
 
@@ -203,6 +225,7 @@ class SkinEntity implements Arrayable, Jsonable
     public function supportMobileOnly()
     {
         $class = $this->class;
+
         return $class::supportMobileOnly();
     }
 
@@ -224,19 +247,6 @@ class SkinEntity implements Arrayable, Jsonable
 
             return $this->object;
         }
-    }
-
-    /**
-     * SkinEntity에서 제공하지 않는 메소드일 경우 이 entity가 저장하고 있는 skin의 method를 호출한다.
-     *
-     * @param string $method    method name
-     * @param array  $arguments argument list
-     *
-     * @return mixed
-     */
-    public function __call($method, $arguments)
-    {
-        return call_user_func_array(array($this->getObject($this->config), $method), $arguments);
     }
 
     /**
@@ -263,7 +273,7 @@ class SkinEntity implements Arrayable, Jsonable
             'title' => $this->getTitle(),
             'class' => $this->class,
             'description' => $this->getDescription(),
-            'screenshot' => $this->getScreenshot()
+            'screenshot' => $this->getScreenshot(),
         ];
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -153,7 +154,7 @@ class Request extends \Illuminate\Http\Request
     /**
      * Retrieve an origin input item from the request.
      *
-     * @param string            $key     input item key
+     * @param string $key input item key
      * @param string|array|null $default default value
      * @return string|array
      */
@@ -231,8 +232,8 @@ class Request extends \Illuminate\Http\Request
     /**
      * Get a raw segment from the URI (1 based index).
      *
-     * @param int          $index   segment index
-     * @param string|null  $default default value
+     * @param int $index segment index
+     * @param string|null $default default value
      * @return string|null
      */
     public function rawSegment($index, $default = null)

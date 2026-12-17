@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PurifierServiceProvider.php
  *
@@ -55,7 +56,7 @@ class PurifierServiceProvider extends ServiceProvider
                 'Core.Encoding' => $settings->get('purifier.encoding'),
                 'Cache.SerializerPath' => $settings->get('purifier.cachePath'),
             ],
-            $settings->get('purifier.settings.default')
+            $settings->get('purifier.settings.default'),
         ));
 
         return $config;

@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -41,7 +42,7 @@ class FilePluginCache extends ArrayPluginCache
     /**
      * FilePluginCache constructor.
      *
-     * @param Cache  $cache    시스템 캐시 저장소
+     * @param Cache $cache 시스템 캐시 저장소
      * @param string $cacheKey 시스템 캐시 저장소에서 할당된 캐시키
      */
     public function __construct(Cache $cache, $cacheKey)

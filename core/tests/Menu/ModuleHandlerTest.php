@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ModuleHandlerTest.php
  *
@@ -16,6 +17,7 @@ namespace Xpressengine\Tests\Menu;
 use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Xpressengine\Menu\AbstractModule;
 use Xpressengine\Menu\ModuleHandler;
 
@@ -89,6 +91,7 @@ class ModuleHandlerTest extends TestCase
         $modules = $moduleHandler->getAllModuleInfo();
 
         $count = 0;
+
         foreach ($modules as $key => $value) {
             $count++;
         }
@@ -137,7 +140,7 @@ class ModuleHandlerTest extends TestCase
 
         $moduleObj = $moduleHandler->getModuleObject('module/xpressengine@test');
 
-        $result = $moduleObj instanceof \stdClass;
+        $result = $moduleObj instanceof stdClass;
 
         $this->assertEquals(true, $result);
     }
@@ -146,7 +149,6 @@ class ModuleHandlerTest extends TestCase
      * testGetModuleObjectThrowException
      *
      * @return void
-     *
      */
     public function testGetModuleObjectThrowException()
     {

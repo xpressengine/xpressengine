@@ -1,4 +1,5 @@
 <?php
+
 /**
  * RegisterServiceProvider.php
  *
@@ -14,6 +15,7 @@
 
 namespace App\Providers;
 
+use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
@@ -60,20 +62,20 @@ final class RegisterServiceProvider extends ServiceProvider
 
         $this->app->alias(
             Container::class,
-            'xe.register'
+            'xe.register',
         );
     }
 
     /**
      * 인터셉션 프록시를 적용한 레지스트리 컨테이너 인스턴스를 생성한다.
      *
-     * @throws \Exception
+     * @throws Exception
      */
     private function createContainer(Application $app): Container
     {
         $container = $app[InterceptionHandler::class]->proxy(
             Container::class,
-            'XeRegister'
+            'XeRegister',
         );
 
         return new $container(Arr::class);

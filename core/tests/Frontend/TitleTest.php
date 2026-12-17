@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,16 +9,11 @@
 
 namespace Xpressengine\Tests\Frontend;
 
+use Mockery;
 use Xpressengine\Presenter\Html\Tags\Title;
 
-class TitleTest extends \PHPUnit\Framework\TestCase {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
+class TitleTest extends \PHPUnit\Framework\TestCase
+{
     public function testConstructAndOutput()
     {
         $title = new Title('hi');
@@ -33,5 +29,11 @@ class TitleTest extends \PHPUnit\Framework\TestCase {
         $output = Title::output();
 
         $this->assertEquals('hello', $output);
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 }

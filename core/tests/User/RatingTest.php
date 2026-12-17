@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -24,5 +25,4 @@ class RatingTest extends \PHPUnit\Framework\TestCase
         $this->expectException(\Xpressengine\User\Exceptions\UnknownCriterionException::class);
         Rating::compare(Rating::USER, 'foo');
     }
-
 }

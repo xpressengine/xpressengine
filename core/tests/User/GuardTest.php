@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -14,14 +15,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Xpressengine\User\Guard;
 use Xpressengine\User\Models\Guest;
 
-class GuardTest extends \PHPUnit\Framework\TestCase {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
+class GuardTest extends \PHPUnit\Framework\TestCase
+{
     public function testIsAuthedReturnsTrueWhenUserIsNotNull()
     {
         $user = m::mock(\Xpressengine\User\Models\User::class);
@@ -38,12 +33,14 @@ class GuardTest extends \PHPUnit\Framework\TestCase {
         $mock->setUser($user);
         $this->assertEquals($user, $mock->user());
     }
+
     public function testNullIsReturnedForUserIfNoUserFound()
     {
         $mock = $this->getGuard();
         $mock->getSession()->shouldReceive('get')->once()->andReturn(null);
         $this->assertInstanceOf(\Xpressengine\User\Models\Guest::class, $mock->user());
     }
+
     public function testUserIsSetToRetrievedUser()
     {
         $mock = $this->getGuard();
@@ -80,8 +77,15 @@ class GuardTest extends \PHPUnit\Framework\TestCase {
 
         $mock = $this->getMockBuilder(Guard::class)
             ->onlyMethods(['clearUserDataFromStorage'])
-            ->setConstructorArgs(['xe', $provider, $session, $adminAuth, $request])
+            ->setConstructorArgs([
+                'xe',
+                $provider,
+                $session,
+                $adminAuth,
+                $request,
+            ])
             ->getMock();
+
         $mock->setCookieJar($cookies = m::mock(CookieJar::class));
 
         $user = m::mock(\Illuminate\Contracts\Auth\Authenticatable::class);
@@ -100,9 +104,16 @@ class GuardTest extends \PHPUnit\Framework\TestCase {
         $this->assertInstanceOf(Guest::class, $mock->getUser());
     }
 
+    protected function tearDown(): void
+    {
+        m::close();
+        parent::tearDown();
+    }
+
     protected function getGuard()
     {
         list($session, $provider, $adminAuth, $request) = $this->getMocks();
+
         return new Guard('xe', $provider, $session, $adminAuth, $request);
     }
 
@@ -111,7 +122,11 @@ class GuardTest extends \PHPUnit\Framework\TestCase {
         return [
             m::mock(\Illuminate\Contracts\Session\Session::class),
             m::mock(\Illuminate\Contracts\Auth\UserProvider::class),
-            ['session'=>'auth.admin', 'expire'=>30, 'password'=>'password'],
+            [
+                'session' => 'auth.admin',
+                'expire' => 30,
+                'password' => 'password',
+            ],
             Request::create('/', 'GET'),
         ];
     }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is captcha manager.
  *
@@ -67,19 +68,6 @@ class CaptchaManager extends Manager
     }
 
     /**
-     * Returns api config
-     *
-     * @param string $driver driver name
-     * @return array
-     */
-    protected function getConfig($driver)
-    {
-        $apis = $this->config->get('captcha.apis');
-
-        return $apis[$driver];
-    }
-
-    /**
      * Get the default captcha driver name.
      *
      * @return string
@@ -98,5 +86,18 @@ class CaptchaManager extends Manager
     public function setDefaultDriver($name)
     {
         $this->config->set('captcha.driver', $name);
+    }
+
+    /**
+     * Returns api config
+     *
+     * @param string $driver driver name
+     * @return array
+     */
+    protected function getConfig($driver)
+    {
+        $apis = $this->config->get('captcha.apis');
+
+        return $apis[$driver];
     }
 }

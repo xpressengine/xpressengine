@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -10,8 +11,9 @@ namespace Xpressengine\Tests\Presenter;
 
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
-use Xpressengine\Presenter\Presenter;
+use ReflectionClass;
 use Xpressengine\Presenter\Presentable;
+use Xpressengine\Presenter\Presenter;
 
 /**
  * Class DocumentRepositoryTest
@@ -86,24 +88,6 @@ class PresenterTest extends TestCase
     }
 
     /**
-     * invoked method
-     *
-     * @param mixed  $object     object
-     * @param string $methodName method name
-     * @param array  $parameters parameters
-     * @return mixed
-     */
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
-    {
-        $reflection = new \ReflectionClass(get_class($object));
-        $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
-
-        return $method->invokeArgs($object, $parameters);
-    }
-
-
-    /**
      * test get property
      *
      * @return void
@@ -118,7 +102,12 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $this->assertInstanceOf('Illuminate\View\Factory', $presenter->getViewFactory());
@@ -143,13 +132,18 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $presenter->register('html', function () {
         });
 
-        $reflection = new \ReflectionClass(get_class($presenter));
+        $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('presentables');
         $property->setAccessible(true);
         $result = $property->getValue($presenter);
@@ -172,13 +166,18 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $skinTargetId = 'name';
         $presenter->setSkinTargetId($skinTargetId);
 
-        $reflection = new \ReflectionClass(get_class($presenter));
+        $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('skinTargetId');
         $property->setAccessible(true);
         $result = $property->getValue($presenter);
@@ -201,13 +200,18 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $skinTargetId = 'name';
         $presenter->setSettingsSkinTargetId($skinTargetId);
 
-        $reflection = new \ReflectionClass(get_class($presenter));
+        $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('skinTargetId');
         $property->setAccessible(true);
         $result = $property->getValue($presenter);
@@ -237,12 +241,17 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $presenter->htmlRenderPartial(true);
 
-        $reflection = new \ReflectionClass(get_class($presenter));
+        $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('type');
         $property->setAccessible(true);
         $result = $property->getValue($presenter);
@@ -269,12 +278,17 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $presenter->htmlRenderPopup(true);
 
-        $reflection = new \ReflectionClass(get_class($presenter));
+        $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('type');
         $property->setAccessible(true);
         $result = $property->getValue($presenter);
@@ -301,7 +315,12 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $presenter->share('key', 'value');
@@ -330,11 +349,18 @@ class PresenterTest extends TestCase
 
         $presenter = m::mock(
             'Xpressengine\Presenter\Presenter',
-            [$view, $request, $theme, $skin, $settings, $instanceConfig]
+            [
+                $view,
+                $request,
+                $theme,
+                $skin,
+                $settings,
+                $instanceConfig,
+            ],
         )->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
-        $reflection = new \ReflectionClass(get_class($presenter));
+        $reflection = new ReflectionClass(get_class($presenter));
         $method = $reflection->getMethod('get');
         $method->setAccessible(true);
 
@@ -344,7 +370,6 @@ class PresenterTest extends TestCase
         $id = 'id';
         $data = ['key' => 'value'];
         $mergeData = ['key1' => 'value1'];
-
 
         $result = $presenter->make($id, $data, $mergeData);
         $this->assertInstanceOf('Renderer', $result);
@@ -372,14 +397,22 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $htmlRenderer = m::mock('HtmlRenderer', Presentable::class);
+
         $presenter->register('html', function ($presenter) use ($htmlRenderer) {
             return new $htmlRenderer($presenter);
         });
+
         $jsonRenderer = m::mock('JsonRenderer', Presentable::class);
+
         $presenter->register('json', function ($presenter) use ($jsonRenderer) {
             return new $jsonRenderer($presenter);
         });
@@ -388,7 +421,7 @@ class PresenterTest extends TestCase
         $result = $this->invokeMethod($presenter, 'get');
         $this->assertInstanceOf('HtmlRenderer', $result);
 
-        $reflection = new \ReflectionClass(get_class($presenter));
+        $reflection = new ReflectionClass(get_class($presenter));
         $property = $reflection->getProperty('api');
         $property->setAccessible(true);
         $property->setValue($presenter, true);
@@ -414,13 +447,17 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $request->shouldReceive('format')->once()->andReturn('html');
         $this->invokeMethod($presenter, 'get');
     }
-
 
     /**
      * test get invalid renderer
@@ -438,15 +475,38 @@ class PresenterTest extends TestCase
         $instanceConfig = $this->instanceConfig;
 
         $presenter = new Presenter(
-            $view, $request, $theme, $skin, $settings, $instanceConfig
+            $view,
+            $request,
+            $theme,
+            $skin,
+            $settings,
+            $instanceConfig,
         );
 
         $htmlPresenter = m::mock('HtmlPresenter');
+
         $presenter->register('html', function ($presenter) use ($htmlPresenter) {
             return new $htmlPresenter($presenter);
         });
 
         $request->shouldReceive('format')->once()->andReturn('html');
         $this->invokeMethod($presenter, 'get');
+    }
+
+    /**
+     * invoked method
+     *
+     * @param mixed $object object
+     * @param string $methodName method name
+     * @param array $parameters parameters
+     * @return mixed
+     */
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
+    {
+        $reflection = new ReflectionClass(get_class($object));
+        $method = $reflection->getMethod($methodName);
+        $method->setAccessible(true);
+
+        return $method->invokeArgs($object, $parameters);
     }
 }

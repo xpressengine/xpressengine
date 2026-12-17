@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -19,21 +20,14 @@ namespace Xpressengine\Tests\Frontend {
 
     class FrontendHandlerTest extends TestCase
     {
-
-        protected function tearDown(): void
-        {
-            \Mockery::close();
-            parent::tearDown();
-        }
-
         public function testConstruct()
         {
-            $frontend = new FrontendHandler();
+            $frontend = new FrontendHandler;
         }
 
         public function testConstructWithTagArray()
         {
-            $tags     = $this->getTagList();
+            $tags = $this->getTagList();
             $frontend = new FrontendHandler($tags);
 
             $refl = new \ReflectionObject($frontend);
@@ -41,12 +35,13 @@ namespace Xpressengine\Tests\Frontend {
             $reflTags->setAccessible(true);
 
             $this->assertEquals($tags, $reflTags->getValue($frontend));
+
             return $frontend;
         }
 
         public function testAddTag()
         {
-            $frontend = new FrontendHandler();
+            $frontend = new FrontendHandler;
 
             $tags = $this->getTagList();
 
@@ -61,7 +56,7 @@ namespace Xpressengine\Tests\Frontend {
 
         public function testAddTagWithArray()
         {
-            $frontend = new FrontendHandler();
+            $frontend = new FrontendHandler;
 
             $tags = $this->getTagList();
 
@@ -86,10 +81,16 @@ namespace Xpressengine\Tests\Frontend {
 
         public function testOutput()
         {
-            $tags     = $this->getTagList();
+            $tags = $this->getTagList();
             $frontend = new FrontendHandler($tags);
 
             $output = $frontend->output('js', 'body.prepend');
+        }
+
+        protected function tearDown(): void
+        {
+            \Mockery::close();
+            parent::tearDown();
         }
 
         protected function setUp(): void
@@ -106,8 +107,9 @@ namespace Xpressengine\Tests\Frontend {
         protected function getTagList()
         {
             $tags = [
-                'js' => '\Xpressengine\Tests\Frontend\TagStub'
+                'js' => '\Xpressengine\Tests\Frontend\TagStub',
             ];
+
             return $tags;
         }
     }

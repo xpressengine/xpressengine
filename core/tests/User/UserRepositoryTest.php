@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -14,17 +15,11 @@ use Xpressengine\User\Repositories\UserRepository;
 
 class UserRepositoryTest extends \PHPUnit\Framework\TestCase
 {
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testCreateWithPassword()
     {
         $data = [
             'foo' => 'foo',
-            'password' => 'secret'
+            'password' => 'secret',
         ];
 
         $repo = $this->makeRepository();
@@ -36,7 +31,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
         $data2 = [
             'foo' => 'foo',
             'password' => 'secret',
-            'password_updated_at' => 'timestamp'
+            'password_updated_at' => 'timestamp',
         ];
 
         $user->shouldReceive('create')->once()->with($data2)->andReturnSelf();
@@ -52,7 +47,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
     public function testCreateWithoutPassword()
     {
         $data = [
-            'foo' => 'foo'
+            'foo' => 'foo',
         ];
 
         $repo = $this->makeRepository();
@@ -71,7 +66,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
     public function testUpdateWithoutPassword()
     {
         $data = [
-            'foo' => 'foo'
+            'foo' => 'foo',
         ];
 
         $repo = $this->makeRepository();
@@ -92,7 +87,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         $data = [
             'foo' => 'foo',
-            'password' => 'secret'
+            'password' => 'secret',
         ];
 
         $repo = $this->makeRepository();
@@ -115,7 +110,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         $data = [
             'foo' => 'foo',
-            'password' => 'secret'
+            'password' => 'secret',
         ];
 
         $repo = $this->makeRepository();
@@ -130,8 +125,9 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
         $data2 = [
             'foo' => 'foo',
             'password' => 'secret',
-            'password_updated_at' => 'timestamp'
+            'password_updated_at' => 'timestamp',
         ];
+
         $user->shouldReceive('freshTimestamp')->once()->andReturn('timestamp');
         $user->shouldReceive('update')->once()->with($data2)->andReturnSelf();
 
@@ -150,12 +146,13 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $query = $this->makeQuery();
 
-        $validator = function($callable) use ($query) {
+        $validator = function ($callable) use ($query) {
             $callable($query);
+
             return true;
         };
 
-        $query->shouldReceive('whereHas')->with('emails', \Mockery::on($validator))->andReturnSelf();
+        $query->shouldReceive('whereHas')->with('emails', Mockery::on($validator))->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
         $query->shouldReceive('where')->once()->with('address', 'foo@email.com')->andReturnSelf();
 
@@ -174,12 +171,13 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $query = $this->makeQuery();
 
-        $validator = function($callable) use ($query) {
+        $validator = function ($callable) use ($query) {
             $callable($query);
+
             return true;
         };
 
-        $query->shouldReceive('whereHas')->with('emails', \Mockery::on($validator))->andReturnSelf();
+        $query->shouldReceive('whereHas')->with('emails', Mockery::on($validator))->andReturnSelf();
         $query->shouldReceive('get')->once()->andReturn($user);
         $query->shouldReceive('where')->once()->with('address', 'like', 'foo@%')->andReturnSelf();
 
@@ -188,6 +186,12 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
         $repo->shouldReceive('createModel')->andReturn($user);
 
         $this->assertEquals($user, $repo->searchByEmailPrefix('foo'));
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 
     /**
@@ -200,6 +204,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
     protected function makeRepository()
     {
         $repo = Mockery::mock('\Xpressengine\User\Repositories\UserRepository')->makePartial();
+
         return $repo;
     }
 
@@ -232,5 +237,4 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         return Mockery::mock('\Illuminate\Database\Eloquent\Builder');
     }
-
 }

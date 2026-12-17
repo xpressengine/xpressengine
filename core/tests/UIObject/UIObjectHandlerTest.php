@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,22 +9,17 @@
 
 namespace Xpressengine\Tests\UIObject;
 
-
+use Mockery;
+use ReflectionObject;
 use Xpressengine\UIObject\UIObjectHandler;
 
 class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
 {
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
-        $alias     = [];
+        $alias = [];
         $container = $this->getContainer();
-        $handler   = new UIObjectHandler($container, $alias);
+        $handler = new UIObjectHandler($container, $alias);
 
         return $handler;
     }
@@ -35,7 +31,7 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
 
         $aliases = $this->getPropertyValue($handler, 'aliases');
 
-        $this->assertEquals(['phone'=>'uiobject|xpressengine@phone'], $aliases);
+        $this->assertEquals(['phone' => 'uiobject|xpressengine@phone'], $aliases);
 
         return $handler;
     }
@@ -80,7 +76,7 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
 
     public function getContainer()
     {
-        $container = \Mockery::mock('\Xpressengine\Plugin\PluginRegister');
+        $container = Mockery::mock('\Xpressengine\Plugin\PluginRegister');
         $container->shouldReceive('get')->withArgs(['uiobject|xpressengine@phone'])
             ->andReturn('Xpressengine\Tests\UIObject\UIObjectStub');
         $container->shouldReceive('get')->withArgs(['uiobject|xpressengine@select'])
@@ -88,40 +84,49 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
         $container->shouldReceive('get')->withArgs(['uiobject'])
             ->andReturn([
                 'uiobject|xpressengine@phone' => 'Xpressengine\Tests\UIObject\UIObjectStub',
-                'uiobject|xpressengine@select' => 'Xpressengine\Tests\UIObject\UIObjectStub'
+                'uiobject|xpressengine@select' => 'Xpressengine\Tests\UIObject\UIObjectStub',
             ]);
 
         $container->shouldReceive('get')->withArgs(['uiobject/unknown'])
             ->andReturnNull();
+
         return $container;
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 
     protected function makeUIObjectMock($id)
     {
         $postfix = str_replace('@', '_', $id);
-        $mock    = \Mockery::mock(
+
+        $mock = Mockery::mock(
             'alias:UIObject_'.$postfix,
             'Xpressengine\UIObject\AbstractUIObject',
             [
                 'getId' => $id,
                 'getTitle' => 'skin for test',
-            ]
+            ],
         );
+
         return 'UIObject_'.$postfix;
     }
 
     protected function getPropertyValue(UIObjectHandler $handler, $property)
     {
-        $refl     = new \ReflectionObject($handler);
+        $refl = new ReflectionObject($handler);
         $repoProp = $refl->getProperty($property);
         $repoProp->setAccessible(true);
+
         return $repoProp->getValue($handler);
     }
 }
 
 class UIObjectStub
 {
-
     public function __construct()
     {
     }

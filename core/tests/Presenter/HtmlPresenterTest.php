@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -143,7 +144,6 @@ class HtmlPresenterTest extends TestCase
         $presenter->shouldReceive('getSkinHandler')->andReturn($skin);
         $presenter->shouldReceive('getThemeHandler')->andReturn($theme);
         $presenter->shouldReceive('getViewFactory')->andReturn($view);
-
 
         $presenter->shouldReceive('isWidgetParsing')->andReturn(true);
         $widgetParser->shouldReceive('parseXml');

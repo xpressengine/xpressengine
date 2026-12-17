@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,17 +9,11 @@
 
 namespace Xpressengine\Tests\Plugin;
 
+use Mockery;
 use Xpressengine\Plugin\MetaFileReader;
 
 class MetaFileReaderTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testRead()
     {
         $reader = new MetaFileReaderStub('composer.json');
@@ -28,11 +23,16 @@ class MetaFileReaderTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('xe/plugin_a', $data['name']);
         $this->assertEquals('xe', $data['authors'][0]['name']);
     }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
 }
 
 class MetaFileReaderStub extends MetaFileReader
 {
-
     protected function getFileContents($fileName)
     {
         return '{

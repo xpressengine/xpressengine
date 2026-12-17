@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -20,7 +21,7 @@ class SimpleDecomposerTest extends \PHPUnit\Framework\TestCase
 
     public function testExecute()
     {
-        $instance = new SimpleDecomposer();
+        $instance = new SimpleDecomposer;
 
         $this->assertEquals('ㄱㅏㄴㅏㄷㅏ', $instance->execute('가나다'));
         $this->assertEquals('ㄱㅏabㄴㅏcㄷㅏde', $instance->execute('가ab나c다de'));

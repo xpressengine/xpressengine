@@ -1,4 +1,5 @@
 <?php
+
 /**
  * MenuHelperFunctionTest class
  *
@@ -14,9 +15,8 @@
 
 namespace Xpressengine\Tests\Menu;
 
-use Illuminate\Container\Container;
-use PHPUnit\Framework\TestCase;
 use Mockery as m;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Routing\InstanceConfig;
 
 /**

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,11 +9,11 @@
 
 namespace Xpressengine\Tests\Routing;
 
-use PHPUnit\Framework\TestCase;
-use Mockery as m;
-use Xpressengine\Routing\UriValidator;
-use Illuminate\Routing\Route;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use Mockery as m;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Routing\UriValidator;
 
 /**
  * Class UriValidatorTest
@@ -34,6 +35,7 @@ class UriValidatorTest extends TestCase
      * @var
      */
     protected $route;
+
     /**
      * @var
      */
@@ -89,7 +91,7 @@ class UriValidatorTest extends TestCase
          */
         $route = $this->route;
         $route->shouldReceive('getCompiled')->andReturn($route);
-        $route->shouldReceive('getRegex')->andReturn("#^/home$#s");
+        $route->shouldReceive('getRegex')->andReturn('#^/home$#s');
 
         $request = $this->request;
         $request->shouldReceive('decodedPath')->andReturn('home');
@@ -111,18 +113,17 @@ class UriValidatorTest extends TestCase
     protected function setUp(): void
     {
         /**
-         * @var Route           $route
-         * @var Request     $request
+         * @var Route $route
+         * @var Request $request
          */
         $route = m::mock('Illuminate\Routing\Route');
         $request = m::mock('Illuminate\Http\Request');
 
-        $uriValidator = new UriValidator();
+        $uriValidator = new UriValidator;
         $this->uriValidator = $uriValidator;
 
         $this->route = $route;
         $this->request = $request;
-
 
         parent::setUp();
     }

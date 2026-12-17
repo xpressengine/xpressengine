@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  Class AbstractTheme. This file is part of the Xpressengine package.
  *
@@ -88,6 +89,7 @@ abstract class AbstractTheme implements ComponentInterface, Renderable
         if (static::getComponentInfo('screenshot') === null) {
             return null;
         }
+
         return asset(static::getComponentInfo('screenshot'));
     }
 
@@ -163,6 +165,7 @@ abstract class AbstractTheme implements ComponentInterface, Renderable
         if ($config !== null) {
             $this->config = $config;
         }
+
         return $this->config;
     }
 }

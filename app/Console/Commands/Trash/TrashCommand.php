@@ -1,4 +1,5 @@
 <?php
+
 /**
  * TrashCommand.php
  *
@@ -74,7 +75,7 @@ final class TrashCommand extends Command
     public function handle()
     {
         $this->displayBins(
-            $this->resolveRecycleBins()
+            $this->resolveRecycleBins(),
         );
     }
 
@@ -88,8 +89,8 @@ final class TrashCommand extends Command
     {
         /** @var RecycleBinInterface $bin */
         foreach ($bins as $bin) {
-            $this->info('    name: ' . $bin::name());
-            $this->info('        summary: ' . $bin::summary());
+            $this->info('    name: '.$bin::name());
+            $this->info('        summary: '.$bin::summary());
         }
     }
 
@@ -106,6 +107,7 @@ final class TrashCommand extends Command
         $names = $this->getNamesArgument();
 
         $bins = [];
+
         if ($names !== null) {
             foreach (explode(',', $names) as $name) {
                 $bins[] = $this->trashManager->get($name);

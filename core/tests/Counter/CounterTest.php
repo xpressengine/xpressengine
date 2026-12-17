@@ -1,4 +1,5 @@
 <?php
+
 /**
  * CounterTest
  *
@@ -52,62 +53,6 @@ class CounterTest extends TestCase
     }
 
     /**
-     * get counter instance
-     *
-     * @param string $name    counter name
-     * @param array  $options counter options
-     * @return Counter
-     */
-    private function getCounter($name, array $options = [])
-    {
-        $counter = m::mock('Xpressengine\Counter\Counter', [$this->request, $name, $options])
-        ->shouldAllowMockingProtectedMethods()
-        ->makePartial();
-
-        return $counter ;
-    }
-
-    /**
-     * get User instance
-     *
-     * @return M\MockInterface
-     */
-    private function getUser()
-    {
-        $user = m::mock(
-            'Xpressengine\User\Models\User',
-            'Xpressengine\User\UserInterface'
-        );
-        return $user;
-    }
-
-    /**
-     * get Guest instance
-     *
-     * @return M\MockInterface
-     */
-    private function getGuest()
-    {
-        $guest = m::mock(
-            'Xpressengine\User\Models\Guest',
-            'Xpressengine\User\UserInterface'
-        );
-        return $guest;
-    }
-
-    /**
-     * get CounterLog instance
-     *
-     * @return M\Mock
-     */
-    private function getCounterLogModel(array $attributes = [])
-    {
-        return m::mock('Xpressengine\Counter\Models\CounterLog')
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
-    }
-
-    /**
      * test Factory make
      *
      * @return void
@@ -152,7 +97,6 @@ class CounterTest extends TestCase
 
     /**
      * counter 가 guest 에 대한 처리를 지원하지 않을 때
-     *
      */
     public function testAddFailGuestNotAllowed()
     {
@@ -171,7 +115,6 @@ class CounterTest extends TestCase
 
     /**
      * counter 가 지원하지 않는 option 을 사하여 등록할 때
-     *
      */
     public function testCheckOptionWithNotSupportedOption()
     {
@@ -187,12 +130,15 @@ class CounterTest extends TestCase
 
     /**
      * counter options 를 잡고 있고, 지원하지 않는 option 을 사하여 등록할 때
-     *
      */
     public function testCheckOptionWithNotSupportedOption2()
     {
         $this->expectException(\Xpressengine\Counter\Exceptions\InvalidOptionException::class);
-        $counter = $this->getCounter('test', ['options1', 'option2']);
+
+        $counter = $this->getCounter('test', [
+            'options1',
+            'option2',
+        ]);
 
         $targetId = 'targetId';
         $user = $this->getUser();
@@ -372,5 +318,67 @@ class CounterTest extends TestCase
         $result = $counter->getUsers($targetId);
 
         $this->assertEquals($user, $result[0]);
+    }
+
+    /**
+     * get counter instance
+     *
+     * @param string $name counter name
+     * @param array $options counter options
+     * @return Counter
+     */
+    private function getCounter($name, array $options = [])
+    {
+        $counter = m::mock('Xpressengine\Counter\Counter', [
+            $this->request,
+            $name,
+            $options,
+        ])
+            ->shouldAllowMockingProtectedMethods()
+            ->makePartial();
+
+        return $counter;
+    }
+
+    /**
+     * get User instance
+     *
+     * @return M\MockInterface
+     */
+    private function getUser()
+    {
+        $user = m::mock(
+            'Xpressengine\User\Models\User',
+            'Xpressengine\User\UserInterface',
+        );
+
+        return $user;
+    }
+
+    /**
+     * get Guest instance
+     *
+     * @return M\MockInterface
+     */
+    private function getGuest()
+    {
+        $guest = m::mock(
+            'Xpressengine\User\Models\Guest',
+            'Xpressengine\User\UserInterface',
+        );
+
+        return $guest;
+    }
+
+    /**
+     * get CounterLog instance
+     *
+     * @return M\Mock
+     */
+    private function getCounterLogModel(array $attributes = [])
+    {
+        return m::mock('Xpressengine\Counter\Models\CounterLog')
+            ->shouldAllowMockingProtectedMethods()
+            ->makePartial();
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -9,6 +10,8 @@
 namespace Xpressengine\Tests\Seo;
 
 use Mockery as m;
+use ReflectionClass;
+use stdClass;
 use Xpressengine\Seo\SeoHandler;
 
 class SeoHandlerTest extends \PHPUnit\Framework\TestCase
@@ -21,35 +24,53 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
     public function testImport()
     {
         list($importers, $setting, $translator, $frontend, $presenter) = $this->getMocks();
-        $instance = m::mock(SeoHandler::class, [$importers, $setting, $translator, $frontend, $presenter])
+
+        $instance = m::mock(SeoHandler::class, [
+            $importers,
+            $setting,
+            $translator,
+            $frontend,
+            $presenter,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
         $mockItem1 = m::mock('Xpressengine\Seo\SeoUsable');
-        $mockItem2 = new \stdClass();
-        $mockItem3 = new \stdClass();
+        $mockItem2 = new stdClass;
+        $mockItem3 = new stdClass;
 
         $instance->shouldReceive('resolveData')->once()->with($mockItem1)->andReturn([
             'type' => 'website',
             'siteName' => 'site name',
-            'title' => 'site title'
+            'title' => 'site title',
         ]);
 
         foreach ($importers as $importer) {
             $importer->shouldReceive('exec')->once()->with([
                 'type' => 'website',
                 'siteName' => 'site name',
-                'title' => 'site title'
+                'title' => 'site title',
             ]);
         }
 
-        $instance->import([$mockItem1, $mockItem2, $mockItem3]);
+        $instance->import([
+            $mockItem1,
+            $mockItem2,
+            $mockItem3,
+        ]);
     }
 
     public function testResolveData()
     {
         list($importers, $setting, $translator, $frontend, $presenter) = $this->getMocks();
-        $instance = m::mock(SeoHandler::class, [$importers, $setting, $translator, $frontend, $presenter])
+
+        $instance = m::mock(SeoHandler::class, [
+            $importers,
+            $setting,
+            $translator,
+            $frontend,
+            $presenter,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -64,15 +85,18 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
         $mockItem = m::mock('Xpressengine\Seo\SeoUsable');
         $mockItem->shouldReceive('getUrl')->andReturn('http://someurl.com/path/name');
         $mockItem->shouldReceive('getDescription')->andReturn('sample description');
-        $mockItem->shouldReceive('getKeyword')->andReturn(['test', 'sample']);
+        $mockItem->shouldReceive('getKeyword')->andReturn([
+            'test',
+            'sample',
+        ]);
         $mockItem->shouldReceive('getAuthor')->andReturn('');
         $mockItem->shouldReceive('getImages')->andReturn([$mockImage]);
 
         $instance->shouldReceive('makeTitle')->once()->with($mockItem)->andReturn('this is sparta!');
 
         $setting->shouldReceive('get')->once()->with('mainTitle')->andReturn('site name');
-       // $setting->shouldReceive('get')->once()->with('description')->andReturn('');
-       // $setting->shouldReceive('get')->once()->with('keywords')->andReturn('');
+        // $setting->shouldReceive('get')->once()->with('description')->andReturn('');
+        // $setting->shouldReceive('get')->once()->with('keywords')->andReturn('');
 
         $translator->shouldReceive('trans')->once()->with('site name')->andReturn('site name');
 
@@ -97,10 +121,10 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(3, count($data['images']));
 
         $this->assertEquals([
-                'url' => '/path/to/item/image',
-                'width' => 200,
-                'height' => 100
-            ], reset($data['images']));
+            'url' => '/path/to/item/image',
+            'width' => 200,
+            'height' => 100,
+        ], reset($data['images']));
         $this->assertEquals('/path/to/site/image', next($data['images'])['url']);
     }
 
@@ -128,9 +152,9 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('main title - sub title', $title);
     }
 
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
     {
-        $reflection = new \ReflectionClass(get_class($object));
+        $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
         $method->setAccessible(true);
 
@@ -141,12 +165,12 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
     {
         return [
             [
-                m::mock('Xpressengine\Seo\Importers\AbstractImporter')
+                m::mock('Xpressengine\Seo\Importers\AbstractImporter'),
             ],
             m::mock('Xpressengine\Seo\Setting'),
             m::mock('Xpressengine\Translation\Translator'),
             m::mock('Xpressengine\Presenter\Html\FrontendHandler'),
-            m::mock('Xpressengine\Presenter\Presenter')
+            m::mock('Xpressengine\Presenter\Presenter'),
         ];
     }
 }

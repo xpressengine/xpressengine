@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginProvider class. This file is part of the Xpressengine package.
  *
@@ -15,8 +16,6 @@ namespace Xpressengine\Plugin;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\ConnectException;
-use GuzzleHttp\Exception\RequestException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -45,8 +44,8 @@ class PluginProvider
     /**
      * PluginProvider constructor.
      *
-     * @param string $url  server url
-     * @param array  $auth information of http basic auth
+     * @param string $url server url
+     * @param array|null $auth information of http basic auth
      */
     public function __construct($url, ?array $auth = null)
     {
@@ -58,8 +57,8 @@ class PluginProvider
      * search plugin by keyword
      *
      * @param array $filters filters for searching
-     * @param int   $page    search result page number
-     * @param int   $count   limit
+     * @param int $page search result page number
+     * @param int $count limit
      *
      * @return mixed|null
      */
@@ -100,8 +99,8 @@ class PluginProvider
                 'order_type',
                 'site_token',
                 'sale_type',
-                'category'
-            )
+                'category',
+            ),
         );
 
         return $response;
@@ -171,14 +170,14 @@ class PluginProvider
     /**
      * findRelease
      *
-     * @param string $id      plugin id
+     * @param string $id plugin id
      * @param string $version version of release
      *
      * @return array|null
      */
     public function findRelease($id, $version)
     {
-        $url = "plugins/show/$id/releases/$version";
+        $url = "plugins/show/{$id}/releases/{$version}";
         $response = $this->request($url);
 
         return $response;
@@ -193,15 +192,17 @@ class PluginProvider
      */
     public function sync($plugins)
     {
-        if (!is_array($plugins)) {
+        if (! is_array($plugins)) {
             $plugins = [$plugins->getId() => $plugins];
         }
+
         $ids = array_keys($plugins);
         $infos = $this->findAll($ids) ?: [];
 
         foreach ($infos as $data) {
             list($vendor, $id) = explode('/', $data->name);
             $plugin = $plugins[$id];
+
             if ($plugin->isSelfInstalled() === false) {
                 $plugin->setRemoteData($data);
             }
@@ -213,8 +214,8 @@ class PluginProvider
     /**
      * send request to server.
      *
-     * @param string $url     request url
-     * @param array  $queries list of query string
+     * @param string $url request url
+     * @param array $queries list of query string
      *
      * @return mixed
      */
@@ -222,15 +223,16 @@ class PluginProvider
     {
         $url = $this->url.'/'.trim($url, '/');
 
-        $client = new Client();
+        $client = new Client;
 
         $options = [
             'headers' => [
                 'Accept' => 'application/json',
             ],
             'query' => $queries,
-//            'http_errors' => false,
+            //            'http_errors' => false,
         ];
+
         if ($this->auth !== null) {
             $options['auth'] = $this->auth;
         }
@@ -239,12 +241,16 @@ class PluginProvider
             $res = $client->request(
                 'GET',
                 $url,
-                $options
+                $options,
             );
         } catch (ClientException $e) {
             if ($e->getCode() == Response::HTTP_BAD_REQUEST) {
                 throw new HttpException(403, xe_trans('xe::needSiteTokenToViewListOfPurchasedStore', [
-                    'link' => sprintf('<a href="%s">%s</a>', route('settings.setting.edit'), xe_trans('xe::moveToSetting'))
+                    'link' => sprintf(
+                        '<a href="%s">%s</a>',
+                        route('settings.setting.edit'),
+                        xe_trans('xe::moveToSetting'),
+                    ),
                 ]));
             }
 

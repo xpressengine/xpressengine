@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -31,7 +32,6 @@ use Xpressengine\Interception\ProxyInvocationHandler;
  */
 trait ProxyTrait
 {
-
     /**
      * Advisor 저장소
      *
@@ -49,6 +49,7 @@ trait ProxyTrait
         if ($this->advisorCollection === null) {
             $this->advisorCollection = app('xe.interception')->getAdvisorCollection();
         }
+
         return $this->advisorCollection;
     }
 
@@ -56,9 +57,9 @@ trait ProxyTrait
      * 프록시 클래스의 Public 메소드가 호출되면 이 메소드를 호출한다.
      * 이 메소드가 호출되면 interception 처리가 시작된다.
      *
-     * @param string $method            호출된 method명
-     * @param array  $arguments         호출된 method의 파라메터
-     * @param bool   $isCallMagicMethod 호출된 method가 __call() 메소드인지의 여부
+     * @param string $method 호출된 method명
+     * @param array $arguments 호출된 method의 파라메터
+     * @param bool $isCallMagicMethod 호출된 method가 __call() 메소드인지의 여부
      *
      * @return mixed
      */
@@ -86,7 +87,7 @@ trait ProxyTrait
                 }
 
                 return parent::{$method}(...$args);
-            }
+            },
         );
     }
 }

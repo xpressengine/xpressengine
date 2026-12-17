@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Class Support
  *
@@ -49,7 +50,7 @@ class Purifier
     /**
      * Purifier constructor
      *
-     * @param Container $app container instance
+     * @param Container|null $app container instance
      */
     public function __construct(?Container $app = null)
     {
@@ -61,8 +62,8 @@ class Purifier
         $this->config->loadArray(array_merge(
             $this->app['config']['purifier.settings.default'],
             [
-                'Cache.SerializerPath' => $this->app['config']['purifier.cachePath']
-            ]
+                'Cache.SerializerPath' => $this->app['config']['purifier.cachePath'],
+            ],
         ));
     }
 
@@ -88,7 +89,6 @@ class Purifier
 
         return $this;
     }
-
 
     /**
      * HTMLModule 로드
@@ -124,37 +124,6 @@ class Purifier
             $modules = $this->config->get('HTML.AllowedModules');
             unset($modules[$module]);
             $this->config->set('HTML.AllowedModules', $modules);
-        }
-    }
-
-    /**
-     * HTMLPurifier HTMLModule 추가 로드
-     * `\HTMLPurifier_HTMLModule`로 정의된 추가 확장
-     *
-     * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
-     *
-     * @param string $module module class
-     * @return void
-     */
-    private function addHtmlDefinition($module)
-    {
-        $this->modules[] = $module;
-        $this->modules = array_unique($this->modules);
-    }
-
-    /**
-     * HTMLPurifier HTMLModule 제거
-     *
-     * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
-     *
-     * @param string $module module
-     * @return void
-     */
-    private function removeHtmlDefinition($module)
-    {
-        $key = array_search($module, $this->modules);
-        if ($key !== false) {
-            unset($this->modules[$key]);
         }
     }
 
@@ -201,12 +170,13 @@ class Purifier
         $htmlDef = $this->config->getHTMLDefinition(true);
 
         foreach ($this->modules as $module) {
-            $htmlDef->manager->addModule(new $module());
+            $htmlDef->manager->addModule(new $module);
         }
 
         $this->finalize();
 
         $purifier = new HTMLPurifier($this->config);
+
         return $purifier->purify($content);
     }
 
@@ -218,5 +188,37 @@ class Purifier
     protected function getContainer()
     {
         return Container::getInstance();
+    }
+
+    /**
+     * HTMLPurifier HTMLModule 추가 로드
+     * `\HTMLPurifier_HTMLModule`로 정의된 추가 확장
+     *
+     * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
+     *
+     * @param string $module module class
+     * @return void
+     */
+    private function addHtmlDefinition($module)
+    {
+        $this->modules[] = $module;
+        $this->modules = array_unique($this->modules);
+    }
+
+    /**
+     * HTMLPurifier HTMLModule 제거
+     *
+     * @see http://htmlpurifier.org/doxygen/html/classHTMLPurifier__HTMLModule.html
+     *
+     * @param string $module module
+     * @return void
+     */
+    private function removeHtmlDefinition($module)
+    {
+        $key = array_search($module, $this->modules);
+
+        if ($key !== false) {
+            unset($this->modules[$key]);
+        }
     }
 }

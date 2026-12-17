@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -13,6 +14,8 @@
  */
 
 namespace Xpressengine\UIObject;
+
+use Exception;
 
 /**
  * Element class
@@ -49,15 +52,15 @@ class Element
         'param',
         'source',
         'track',
-        'wbr'
+        'wbr',
     ];
 
     /**
      * Element constructor.
      *
-     * @param string $name       element name
-     * @param array  $attributes attributes of element
-     * @param array  $children   children of element
+     * @param string $name element name
+     * @param array $attributes attributes of element
+     * @param array $children children of element
      */
     public function __construct(string $name, array $attributes = [], array $children = [])
     {
@@ -72,11 +75,25 @@ class Element
     }
 
     /**
+     * __toString
+     *
+     * @return string
+     */
+    public function __toString()
+    {
+        try {
+            return $this->render();
+        } catch (Exception $e) {
+            return 'error: '.$e->getMessage();
+        }
+    }
+
+    /**
      * add attribute
      *
-     * @param string $key    attribute key
-     * @param string $value  value of attribute
-     * @param bool   $append whether append a value or set a value
+     * @param string $key attribute key
+     * @param string $value value of attribute
+     * @param bool $append whether append a value or set a value
      *
      * @return $this
      */
@@ -85,7 +102,7 @@ class Element
         if ($append) {
             $this->resolveAttribute($key);
 
-            if (!in_array($value, $this->attributes[$key])) {
+            if (! in_array($value, $this->attributes[$key])) {
                 $this->attributes[$key][] = $value;
             }
         } else {
@@ -105,6 +122,7 @@ class Element
     public function removeAttr(string $key)
     {
         array_forget($this->attributes, $key);
+
         return $this;
     }
 
@@ -151,7 +169,7 @@ class Element
      */
     public function append($el)
     {
-        if (!is_array($el)) {
+        if (! is_array($el)) {
             $el = [$el];
         }
 
@@ -174,19 +192,21 @@ class Element
         foreach ((array) $el as $e) {
             array_unshift($this->children, $e);
         }
+
         return $this;
     }
 
     /**
      * set html or text to sole child
      *
-     * @param string $html html
+     * @param string|null $html html
      *
      * @return $this
      */
     public function html(?string $html = null)
     {
         $this->children = [$html];
+
         return $this;
     }
 
@@ -200,22 +220,25 @@ class Element
         $name = $this->name;
         // attributes
         $attrs = [];
+
         foreach ($this->attributes as $key => $value) {
             if (is_array($value)) {
                 $value = implode(' ', $value);
             }
-            $attrs[] = "$key=\"$value\"";
+
+            $attrs[] = "{$key}=\"{$value}\"";
         }
+
         $attrs = implode(' ', $attrs);
         $attrs = $attrs ? ' '.$attrs : '';
 
-        $start = "<$name$attrs>";
-        $body = "";
-        $end = "</$name>";
+        $start = "<{$name}{$attrs}>";
+        $body = '';
+        $end = "</{$name}>";
 
         if ($this->empty) {
-            $body = "";
-            $end = "";
+            $body = '';
+            $end = '';
         } else {
             foreach ($this->children as $child) {
                 $body .= (string) $child;
@@ -223,20 +246,6 @@ class Element
         }
 
         return $start.$body.$end;
-    }
-
-    /**
-     * __toString
-     *
-     * @return string
-     */
-    public function __toString()
-    {
-        try {
-            return $this->render();
-        } catch (\Exception $e) {
-            return 'error: '.$e->getMessage();
-        }
     }
 
     /**

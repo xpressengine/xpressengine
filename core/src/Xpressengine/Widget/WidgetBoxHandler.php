@@ -1,4 +1,5 @@
 <?php
+
 /**
  * WidgetBoxHandler
  *
@@ -14,6 +15,7 @@
 
 namespace Xpressengine\Widget;
 
+use XeSite;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Register\Container;
@@ -38,6 +40,11 @@ use Xpressengine\Widget\Presenters\XEUIPresenter;
 class WidgetBoxHandler
 {
     /**
+     * @var string
+     */
+    const REGISTER_KEY = 'widget/presenter';
+
+    /**
      * @var WidgetBoxRepository
      */
     private $repository;
@@ -53,15 +60,10 @@ class WidgetBoxHandler
     protected static $container;
 
     /**
-     * @var string
-     */
-    const REGISTER_KEY = 'widget/presenter';
-
-    /**
      * WidgetBoxHandler constructor.
      *
-     * @param WidgetBoxRepository $repository        widgetbox repository
-     * @param PermissionHandler   $permissionHandler permission handler
+     * @param WidgetBoxRepository $repository widgetbox repository
+     * @param PermissionHandler $permissionHandler permission handler
      */
     public function __construct(WidgetBoxRepository $repository, PermissionHandler $permissionHandler)
     {
@@ -69,18 +71,38 @@ class WidgetBoxHandler
         $this->permissionHandler = $permissionHandler;
     }
 
+    /**
+     * 기본적으로 WidgetBoxHandler는 WidgetBoxRepository의 프록시 역할을 한다.
+     *
+     * @param string $name method name
+     * @param array $arguments arguments
+     *
+     * @return mixed
+     */
+    public function __call($name, $arguments)
+    {
+        return call_user_func_array([
+            $this->repository,
+            $name,
+        ], $arguments);
+    }
+
     public function find($id, $columns = ['*'])
     {
         $columns = (array) $columns;
-        if (!in_array('*', $columns, true)) {
-            foreach (['id', 'site_key'] as $key) {
-                if (!in_array($key, $columns, true)) {
+
+        if (! in_array('*', $columns, true)) {
+            foreach ([
+                'id',
+                'site_key',
+            ] as $key) {
+                if (! in_array($key, $columns, true)) {
                     $columns[] = $key;
                 }
             }
         }
 
-        return $this->repository->query()->where('site_key', \XeSite::getCurrentSiteKey())->find($id, $columns);
+        return $this->repository->query()->where('site_key', XeSite::getCurrentSiteKey())->find($id, $columns);
     }
 
     /**
@@ -92,19 +114,19 @@ class WidgetBoxHandler
      */
     public function create($data, $site_key = null)
     {
-        $site_key = $site_key == null ? \XeSite::getCurrentSiteKey() : $site_key;
+        $site_key = $site_key == null ? XeSite::getCurrentSiteKey() : $site_key;
         $id = array_get($data, 'id');
 
         if ($id === null) {
-            throw new IDNotFoundException();
+            throw new IDNotFoundException;
         }
 
         if (str_contains($id, '.')) {
-            throw new InvalidIDException();
+            throw new InvalidIDException;
         }
 
         if ($this->repository->query()->where('site_key', $site_key)->find($id) !== null) {
-            throw new IDAlreadyExistsException();
+            throw new IDAlreadyExistsException;
         }
 
         $options = array_get($data, 'options', ['presenter' => XEUIPresenter::class]);
@@ -113,21 +135,21 @@ class WidgetBoxHandler
         $content = empty($content) ? [] : $content;
 
         $widgetbox = $this->repository->create(compact('id', 'title', 'content', 'options', 'site_key'));
+
         // 기존 사이트에서 누락된 위젯만 복원할 때 사용자 지정 권한은 유지한다.
         if ($this->permissionHandler->get('widgetbox.'.$id, $site_key) !== null) {
             return $widgetbox;
         }
 
-
-        $grant = new Grant();
+        $grant = new Grant;
         $grant->set(
             'edit',
             [
                 Grant::RATING_TYPE => Rating::SUPER,
                 Grant::GROUP_TYPE => [],
                 Grant::USER_TYPE => [],
-                Grant::EXCEPT_TYPE => []
-            ]
+                Grant::EXCEPT_TYPE => [],
+            ],
         );
 
         $this->permissionHandler->register('widgetbox.'.$id, $grant, $site_key);
@@ -138,8 +160,8 @@ class WidgetBoxHandler
     /**
      * 위젯박스 정보를 업데이트 한다.
      *
-     * @param WidgetBox|string $widgetbox     Widgetbox 인스턴스나 위젯박스 아이디
-     * @param array            $widgetboxData 업데이트 정보
+     * @param WidgetBox|string $widgetbox Widgetbox 인스턴스나 위젯박스 아이디
+     * @param array $widgetboxData 업데이트 정보
      *
      * @return WidgetBox
      */
@@ -164,8 +186,9 @@ class WidgetBoxHandler
         if (is_string($widgetbox)) {
             $widgetbox = $this->find($widgetbox);
         }
+
         if ($widgetbox === null) {
-            throw new NotFoundWidgetBoxException();
+            throw new NotFoundWidgetBoxException;
         }
 
         $widgetbox->getConnection()->transaction(function () use ($widgetbox) {
@@ -205,18 +228,5 @@ class WidgetBoxHandler
     public static function setContainer(Container $container)
     {
         static::$container = $container;
-    }
-
-    /**
-     * 기본적으로 WidgetBoxHandler는 WidgetBoxRepository의 프록시 역할을 한다.
-     *
-     * @param string $name      method name
-     * @param array  $arguments arguments
-     *
-     * @return mixed
-     */
-    public function __call($name, $arguments)
-    {
-        return call_user_func_array([$this->repository, $name], $arguments);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * MultipleOutput.php
  *
@@ -104,7 +105,7 @@ class MultipleOutput implements OutputInterface
      */
     public function getVerbosity(): int
     {
-        if (!$output = $this->rep()) {
+        if (! $output = $this->rep()) {
             return static::VERBOSITY_NORMAL;
         }
 
@@ -118,7 +119,7 @@ class MultipleOutput implements OutputInterface
      */
     public function isQuiet(): bool
     {
-        if (!$output = $this->rep()) {
+        if (! $output = $this->rep()) {
             return false;
         }
 
@@ -132,7 +133,7 @@ class MultipleOutput implements OutputInterface
      */
     public function isVerbose(): bool
     {
-        if (!$output = $this->rep()) {
+        if (! $output = $this->rep()) {
             return false;
         }
 
@@ -146,7 +147,7 @@ class MultipleOutput implements OutputInterface
      */
     public function isVeryVerbose(): bool
     {
-        if (!$output = $this->rep()) {
+        if (! $output = $this->rep()) {
             return false;
         }
 
@@ -160,7 +161,7 @@ class MultipleOutput implements OutputInterface
      */
     public function isDebug(): bool
     {
-        if (!$output = $this->rep()) {
+        if (! $output = $this->rep()) {
             return false;
         }
 
@@ -187,7 +188,7 @@ class MultipleOutput implements OutputInterface
      */
     public function isDecorated(): bool
     {
-        if (!$output = $this->rep()) {
+        if (! $output = $this->rep()) {
             return false;
         }
 
@@ -214,8 +215,8 @@ class MultipleOutput implements OutputInterface
      */
     public function getFormatter(): OutputFormatterInterface
     {
-        if (!$output = $this->rep()) {
-            return new OutputFormatter();
+        if (! $output = $this->rep()) {
+            return new OutputFormatter;
         }
 
         return $output->getFormatter();

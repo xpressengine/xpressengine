@@ -78,16 +78,16 @@ final class PluginMigrateCommand extends MigrateCommand
     /**
      * 플러그인 migrate 명령에 필요한 의존성을 초기화한다.
      *
-     * @param  PluginMigrator  $migrator
-     * @param  Dispatcher  $dispatcher
-     * @param  PluginHandler  $pluginHandler
-     * @param  Filesystem  $filesystem
+     * @param PluginMigrator $migrator
+     * @param Dispatcher $dispatcher
+     * @param PluginHandler $pluginHandler
+     * @param Filesystem $filesystem
      */
     public function __construct(
         PluginMigrator $migrator,
         Dispatcher $dispatcher,
         PluginHandler $pluginHandler,
-        Filesystem $filesystem
+        Filesystem $filesystem,
     ) {
         parent::__construct($migrator, $dispatcher);
 
@@ -158,7 +158,10 @@ final class PluginMigrateCommand extends MigrateCommand
     /**
      * 마이그레이션 실행에 전달할 옵션을 Laravel migrator 형식으로 구성한다.
      *
-     * @return array{pretend: mixed, step: mixed}
+     * @return array{
+     *     pretend: mixed,
+     *     step: mixed,
+     * }
      */
     private function getMigrationOptions(): array
     {
@@ -204,13 +207,11 @@ final class PluginMigrateCommand extends MigrateCommand
     private function resolvePlugin(): PluginEntity
     {
         $pluginEntity = $this->pluginHandler->getPlugin(
-            $this->getPluginId()
+            $this->getPluginId(),
         );
 
-        if (!($pluginEntity instanceof PluginEntity)) {
-            throw new RuntimeException(
-                'Plugin not found'
-            );
+        if (! ($pluginEntity instanceof PluginEntity)) {
+            throw new RuntimeException('Plugin not found');
         }
 
         return $pluginEntity;
@@ -259,7 +260,7 @@ final class PluginMigrateCommand extends MigrateCommand
     /**
      * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
      *
-     * @param  PluginEntity  $plugin
+     * @param PluginEntity $plugin
      * @return string
      */
     private function buildPluginMigrationPath(PluginEntity $plugin): string
@@ -270,7 +271,7 @@ final class PluginMigrateCommand extends MigrateCommand
     /**
      * 플러그인 마이그레이션 디렉터리가 실제로 존재하는지 검증한다.
      *
-     * @param  string  $migrationPath
+     * @param string $migrationPath
      * @return void
      *
      * @throws RuntimeException 마이그레이션 디렉터리가 없을 때 발생한다.
@@ -279,7 +280,7 @@ final class PluginMigrateCommand extends MigrateCommand
     {
         if ($this->filesystem->exists($migrationPath) === false) {
             throw new RuntimeException(
-                'Directory ['.$migrationPath.'] does not exist'
+                'Directory ['.$migrationPath.'] does not exist',
             );
         }
     }

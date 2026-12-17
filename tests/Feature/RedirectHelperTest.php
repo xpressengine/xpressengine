@@ -13,7 +13,12 @@ class RedirectHelperTest extends TestCase
         $json = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $session = $this->app->make('session.store');
 
-        foreach ([[], ['data' => null], ['data' => []], ['data' => ['article' => 42]]] as $arguments) {
+        foreach ([
+            [],
+            ['data' => null],
+            ['data' => []],
+            ['data' => ['article' => 42]],
+        ] as $arguments) {
             $response = xe_redirect('articles/42', 303, ['X-Action' => 'saved'], true, ...$arguments);
             $this->assertSame($target, $response->getTargetUrl());
             $this->assertSame($target, $response->headers->get('Location'));
@@ -23,7 +28,10 @@ class RedirectHelperTest extends TestCase
             $response->with('notice', 'Saved')->prepare($json);
             $this->assertSame(200, $response->getStatusCode());
             $this->assertSame(($arguments['data'] ?? []) + [
-                'links' => ['rel' => 'self', 'href' => $target],
+                'links' => [
+                    'rel' => 'self',
+                    'href' => $target,
+                ],
             ], json_decode($response->getContent(), true));
 
             $session->ageFlashData();

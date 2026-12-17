@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,21 +9,15 @@
 
 namespace Xpressengine\Tests\Frontend;
 
+use Mockery;
 use Xpressengine\Presenter\Html\Tags\Html;
 
 class HtmlTest extends \PHPUnit\Framework\TestCase
 {
-
     /**
      * @var Html
      */
     protected $html;
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
 
     public function testConstruct()
     {
@@ -46,9 +41,11 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
     public function testOutputComposer()
     {
         $html = new Html('hi');
-        $html->content(function(){
+
+        $html->content(function () {
             return 'hi';
         })->load();
+
         $output = Html::output('body.append');
         $this->assertEquals('<!-- hi -->'.PHP_EOL.'hi', trim($output));
     }
@@ -83,15 +80,15 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
 
     public function testMultiplePrependTo()
     {
-        $html = new Html();
+        $html = new Html;
         $html->content('<span>1</span>');
         $html->prependTo('head')->load();
 
-        $html = new Html();
+        $html = new Html;
         $html->content('<span>2</span>');
         $html->prependTo('head')->load();
 
-        $html = new Html();
+        $html = new Html;
         $html->content('<span>3</span>');
         $html->prependTo('head')->load();
 
@@ -102,10 +99,16 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
 <span>3</span>', trim($output));
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         Html::init();
-        $this->html = new Html();
+        $this->html = new Html;
         parent::setUp();
     }
 }

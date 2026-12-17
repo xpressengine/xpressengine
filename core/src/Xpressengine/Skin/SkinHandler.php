@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SkinHandler class. This file is part of the Xpressengine package.
  *
@@ -30,7 +31,6 @@ use Xpressengine\Skin\Exceptions\SkinNotFoundException;
  */
 class SkinHandler
 {
-
     /**
      * 타겟에 대한 스킨정보를 저장할 때 사용하는 Key의 구분자.
      */
@@ -50,6 +50,7 @@ class SkinHandler
      * @var string[] 기본 스킨 목록. 각 타겟에 기본으로 사용할 스킨의 아이디 목록을 저장한다.
      */
     protected $defaultSkins;
+
     /**
      * @var string[] 기본 설정스킨 목록. 각 타겟에 기본으로 사용할 설정스킨의 아이디 목록을 저장한다.
      */
@@ -60,20 +61,19 @@ class SkinHandler
      */
     protected $mobileResolver;
 
-
     /**
      * 생성자.
      *
-     * @param PluginRegister    $register             Container. 등록된 스킨 목록을 가지고 있다.
-     * @param SkinInstanceStore $store                스킨 지정 정보 저장소
-     * @param array             $defaultSkins         기본 스킨 목록
-     * @param array             $defaultSettingsSkins 기본 설정 스킨 목록
+     * @param PluginRegister $register Container. 등록된 스킨 목록을 가지고 있다.
+     * @param SkinInstanceStore $store 스킨 지정 정보 저장소
+     * @param array $defaultSkins 기본 스킨 목록
+     * @param array $defaultSettingsSkins 기본 설정 스킨 목록
      */
     public function __construct(
         PluginRegister $register,
         SkinInstanceStore $store,
         array $defaultSkins,
-        array $defaultSettingsSkins
+        array $defaultSettingsSkins,
     ) {
         $this->register = $register;
         $this->store = $store;
@@ -103,7 +103,6 @@ class SkinHandler
         return $this->store;
     }
 
-
     /**
      * 현재 요청이 모바일 버전인지 조회할 때 사용되는 resolver를 지정한다.
      *
@@ -130,8 +129,8 @@ class SkinHandler
     /**
      * 주어진 id로 등록된 스킨을 반환한다.
      *
-     * @param string $id     반환할 스킨의 id
-     * @param array  $config 스킨의 설정정보
+     * @param string $id 반환할 스킨의 id
+     * @param array|null $config 스킨의 설정정보
      *
      * @return SkinEntity
      */
@@ -144,7 +143,7 @@ class SkinHandler
         }
 
         if (class_exists($className) === false) {
-            throw new SkinNotFoundException();
+            throw new SkinNotFoundException;
         }
 
         return new SkinEntity($id, $className, $config);
@@ -160,89 +159,97 @@ class SkinHandler
     public function has($id)
     {
         $className = $this->register->get($id);
+
         if ($className === null) {
             return false;
         }
+
         if (class_exists($className) === false) {
             return false;
         }
+
         return true;
     }
 
     /**
      * 주어진 타겟에 등록된 스킨의 목록을 조회하여 반환한다.
      *
-     * @param string|string[] $target     조회할 스킨 target
-     * @param bool            $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
+     * @param string|string[] $target 조회할 스킨 target
+     * @param bool $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
      *
      * @return SkinEntity[]
      */
     public function getList($target, $isSettings = false)
     {
         $type = 'skin';
+
         if ($isSettings === true) {
             $type = 'settingsSkin';
         }
+
         $list = $this->register->get($target.PluginRegister::KEY_DELIMITER.$type) ?: [];
 
         foreach ($list as $id => $class) {
             $list[$id] = $this->get($id);
         }
+
         return $list;
     }
 
     /**
      * 주어진 타겟에 등록된 모바일 스킨의 목록을 조회하여 반환한다.
      *
-     * @param string|string[] $target     조회할 스킨 target
-     * @param bool            $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
+     * @param string|string[] $target 조회할 스킨 target
+     * @param bool $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
      *
      * @return SkinEntity[]
      */
     public function getListSupportingMobile($target, $isSettings = false)
     {
         $skins = $this->getList($target, $isSettings);
+
         return array_where(
             $skins,
             function ($entity) {
                 /** @var SkinEntity $entity */
                 return $entity->supportMobile();
-            }
+            },
         );
     }
 
     /**
      * 주어진 타겟에 등록된 데스크탑 스킨의 목록을 조회하여 반환한다.
      *
-     * @param string|string[] $target     조회할 스킨 target
-     * @param bool            $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
+     * @param string|string[] $target 조회할 스킨 target
+     * @param bool $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
      *
      * @return SkinEntity[]
      */
     public function getListSupportingDesktop($target, $isSettings = false)
     {
         $skins = $this->getList($target, $isSettings);
+
         return array_where(
             $skins,
             function ($entity) {
                 /** @var SkinEntity $entity */
                 return $entity->supportDesktop();
-            }
+            },
         );
     }
-
 
     /**
      * 타겟이 지정돼 있는 스킨을 반환한다.
      *
      * @param string|string[] $target 조회할 타겟
-     * @param string          $mode   'mobile' or 'desktop'
+     * @param string $mode 'mobile' or 'desktop'
      *
      * @return SkinEntity
      */
     public function getAssigned($target, $mode = null)
     {
         $storeKey = $this->mergeKey($target);
+
         if (is_array($target)) {
             $target = reset($target);
         }
@@ -260,7 +267,7 @@ class SkinHandler
         }
 
         // 타켓에 지정된 스킨이 없을 경우, 해당 타겟에 지정된 기본 스킨을 선택한다.
-        if ($skinId === null || !$this->has($skinId)) {
+        if ($skinId === null || ! $this->has($skinId)) {
             $skinId = $target ? array_get($this->defaultSkins, $target) : null;
         }
 
@@ -272,7 +279,7 @@ class SkinHandler
 
         // 해당 타겟으로 등록된 스킨이 하나도 없을 경우, 예외 처리
         if ($skinId === null) {
-            throw new SkinNotFoundException();
+            throw new SkinNotFoundException;
         }
 
         // 선택된 스킨의 config 정보를 얻는다.
@@ -317,7 +324,7 @@ class SkinHandler
 
         // 해당 타겟으로 등록된 스킨이 하나도 없을 경우, 예외 처리
         if ($skin === null) {
-            throw new SkinNotFoundException();
+            throw new SkinNotFoundException;
         }
 
         // 선택된 스킨을 생성하여 반환한다.
@@ -327,9 +334,9 @@ class SkinHandler
     /**
      * 타겟에 주어진 스킨을 지정한다. 지정된 정보를 저장소에 저장하고, getAssigned() 메소드를 통해 조회할 수 있다.
      *
-     * @param string      $target 타겟
-     * @param SkinEntity  $skin   스킨
-     * @param string|null $mode   'mobile' or 'desktop'
+     * @param string $target 타겟
+     * @param SkinEntity $skin 스킨
+     * @param string|null $mode 'mobile' or 'desktop'
      *
      * @return void
      */
@@ -344,8 +351,8 @@ class SkinHandler
     /**
      * 주어진 타겟에 지정된 스킨의 설정을 저장한다.
      *
-     * @param string     $target 타겟
-     * @param SkinEntity $skin   지정된 스킨, 스킨은 설정정보를 가지고 있다.
+     * @param string $target 타겟
+     * @param SkinEntity $skin 지정된 스킨, 스킨은 설정정보를 가지고 있다.
      *
      * @return void
      */
@@ -397,8 +404,8 @@ class SkinHandler
      * 스킨 지정정보를 저장소에 사용하는 키를 조합한다.
      * 보통 타겟과 해당 타겟의 인스턴스 아이디를 전달받는다.
      *
-     * @param string|string[] $target     타겟
-     * @param string|null     $instanceId 타겟 인스턴스 아이디
+     * @param string|string[] $target 타겟
+     * @param string|null $instanceId 타겟 인스턴스 아이디
      *
      * @return string
      */

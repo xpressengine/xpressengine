@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,6 +9,7 @@
 
 namespace Xpressengine\Tests\ToggleMenu;
 
+use Exception;
 use Mockery as m;
 use Xpressengine\ToggleMenu\AbstractToggleMenu;
 use Xpressengine\ToggleMenu\ToggleMenuHandler;
@@ -28,7 +30,10 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $mockConfig->shouldReceive('get')
             ->once()
             ->with('activate', [])
-            ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
+            ->andReturn([
+                'someTypemenu/xe@somemenu1',
+                'someTypemenu/xe@somemenu2',
+            ]);
 
         $cfg->shouldReceive('getOrNew')->once()->with('toggleMenu@someType.someInstance')->andReturn($mockConfig);
 
@@ -38,7 +43,7 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             'someTypemenu/xe@somemenu3' => ItemClass::class,
         ]);
 
-        $container->shouldReceive('make')->times(2)->with(ItemClass::class)->andReturn(new ItemClass());
+        $container->shouldReceive('make')->times(2)->with(ItemClass::class)->andReturn(new ItemClass);
 
         $items = $instance->getItems('someType', 'someInstance');
 
@@ -54,7 +59,10 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $mockConfig->shouldReceive('get')
             ->once()
             ->with('activate', [])
-            ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
+            ->andReturn([
+                'someTypemenu/xe@somemenu1',
+                'someTypemenu/xe@somemenu2',
+            ]);
 
         $cfg->shouldReceive('getOrNew')->once()->with('toggleMenu@someType.someInstance')->andReturn($mockConfig);
 
@@ -64,14 +72,14 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             'someTypemenu/xe@somemenu3' => ItemClass::class,
         ]);
 
-        $container->shouldReceive('make')->once()->with(ItemClass::class)->andReturn(new ItemClass());
-        $container->shouldReceive('make')->once()->with(NonItemClass::class)->andReturn(new NonItemClass());
+        $container->shouldReceive('make')->once()->with(ItemClass::class)->andReturn(new ItemClass);
+        $container->shouldReceive('make')->once()->with(NonItemClass::class)->andReturn(new NonItemClass);
 
         try {
             $instance->getItems('someType', 'someInstance');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\ToggleMenu\Exceptions\WrongInstanceException', $e);
         }
     }
@@ -85,7 +93,10 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $mockConfig->shouldReceive('get')
             ->once()
             ->with('activate', [])
-            ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
+            ->andReturn([
+                'someTypemenu/xe@somemenu1',
+                'someTypemenu/xe@somemenu2',
+            ]);
 
         $cfg->shouldReceive('getOrNew')->once()->with('toggleMenu@someType.someInstance')->andReturn($mockConfig);
 
@@ -146,5 +157,4 @@ class ItemClass extends AbstractToggleMenu
 
 class NonItemClass
 {
-
 }

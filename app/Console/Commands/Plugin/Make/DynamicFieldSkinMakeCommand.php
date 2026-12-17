@@ -1,4 +1,5 @@
 <?php
+
 /**
  * DynamicFieldSkinMakeCommand.php
  *
@@ -12,6 +13,8 @@
  * @link        http://www.xpressengine.com
  */
 namespace App\Console\Commands\Plugin\Make;
+
+use Exception;
 
 /**
  * Class DynamicFieldSkinMakeCommand
@@ -63,7 +66,7 @@ class DynamicFieldSkinMakeCommand extends ComponentMakeCommand
      */
     protected function getDefaultPath()
     {
-        return 'DynamicFieldSkins/' . studly_case($this->argument('name'));
+        return 'DynamicFieldSkins/'.studly_case($this->argument('name'));
     }
 
     /**
@@ -79,14 +82,14 @@ class DynamicFieldSkinMakeCommand extends ComponentMakeCommand
         $target = $this->getSkinTarget();
         $handler = app('xe.dynamicField');
 
-        if (!$handler->hasDynamicField($target)) {
-            throw new \Exception("DynamicField[$target] doesn't exist.");
+        if (! $handler->hasDynamicField($target)) {
+            throw new Exception("DynamicField[{$target}] doesn't exist.");
         }
 
-        $id = $target . '/fieldSkin/' . $this->getLocalId();
+        $id = $target.'/fieldSkin/'.$this->getLocalId();
 
         if ($handler->hasDynamicField($id)) {
-            throw new \Exception("DynamicFieldSkin[$id] already exists.");
+            throw new Exception("DynamicFieldSkin[{$id}] already exists.");
         }
 
         return $id;
@@ -107,7 +110,7 @@ class DynamicFieldSkinMakeCommand extends ComponentMakeCommand
      *
      * @param Fluent|array $attr
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function makeUsable($attr)
     {
@@ -123,7 +126,7 @@ class DynamicFieldSkinMakeCommand extends ComponentMakeCommand
      *
      * @param Fluent|array $attr
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function makeFieldClass($attr)
     {
@@ -135,14 +138,16 @@ class DynamicFieldSkinMakeCommand extends ComponentMakeCommand
             'DummyClass',
             'DummyPluginId',
             'DummyFieldDirname',
-            'DummyName'];
+            'DummyName',
+        ];
 
         $replace = [
             $attr['namespace'],
             $attr['className'],
             $attr['plugin']->getId(),
             str_replace('/', '.', $attr['path']),
-            addcslashes($attr['title'], "'\\")];
+            addcslashes($attr['title'], "'\\"),
+        ];
 
         $this->buildFile($path.'/skin.stub', $search, $replace, $plugin->getPath($attr['file']));
     }

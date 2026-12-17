@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,26 +9,16 @@
 
 namespace Xpressengine\Tests\Frontend;
 
+use Mockery;
+use ReflectionProperty;
 use Xpressengine\Presenter\Html\Tags\JSFile;
 
-class JSFileTest extends \PHPUnit\Framework\TestCase {
-
+class JSFileTest extends \PHPUnit\Framework\TestCase
+{
     /**
      * @var JSFileStub
      */
     protected $jsFile;
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        $prop = new \ReflectionProperty(JSFile::class, 'sorted');
-
-        $prop->setAccessible(true);
-        $prop->setValue(null, []);
-        $prop->setAccessible(false);
-
-        parent::tearDown();
-    }
 
     public function testConstruct()
     {
@@ -51,10 +42,12 @@ class JSFileTest extends \PHPUnit\Framework\TestCase {
         $output = JSFileStub::output('body.append');
 
         $this->assertEquals(
-'<script src="path/to/file1.js"></script>
+            '<script src="path/to/file1.js"></script>
 <script src="path/to/file2.js"></script>
 <script src="path/to/file3.js"></script>
-<script src="path/to/file4.js"></script>', trim($output));
+<script src="path/to/file4.js"></script>',
+            trim($output),
+        );
     }
 
     public function testTarget()
@@ -64,11 +57,13 @@ class JSFileTest extends \PHPUnit\Framework\TestCase {
         $output = JSFileStub::output('body.append');
 
         $this->assertEquals(
-'<!--[if gt IE 10]><!-->;<script src="path/to/file1.js"></script>
+            '<!--[if gt IE 10]><!-->;<script src="path/to/file1.js"></script>
 <![endif]--><!--[if gt IE 10]><!-->;<script src="path/to/file2.js"></script>
 <![endif]--><!--[if gt IE 10]><!-->;<script src="path/to/file3.js"></script>
 <![endif]--><!--[if gt IE 10]><!-->;<script src="path/to/file4.js"></script>
-<![endif]-->', trim($output));
+<![endif]-->',
+            trim($output),
+        );
     }
 
     public function testAppendTo()
@@ -105,8 +100,6 @@ class JSFileTest extends \PHPUnit\Framework\TestCase {
         $this->assertEquals('<script src="path/to/file1.js"></script>', trim($output));
     }
 
-
-
     public function testBefore()
     {
         $this->jsFile->target('gt IE 10')->load();
@@ -117,12 +110,14 @@ class JSFileTest extends \PHPUnit\Framework\TestCase {
         $output = JSFileStub::output('body.append');
 
         $this->assertEquals(
-'<!--[if gt IE 10]><!-->;<script src="path/to/file1.js"></script>
+            '<!--[if gt IE 10]><!-->;<script src="path/to/file1.js"></script>
 <![endif]--><!--[if gt IE 10]><!-->;<script src="path/to/file2.js"></script>
 <![endif]--><!--[if gt IE 10]><!-->;<script src="path/to/file3.js"></script>
 <![endif]--><script src="path/to/afterfile.js"></script>
 <!--[if gt IE 10]><!-->;<script src="path/to/file4.js"></script>
-<![endif]-->', trim($output));
+<![endif]-->',
+            trim($output),
+        );
     }
 
     public function testBefore2()
@@ -141,11 +136,13 @@ class JSFileTest extends \PHPUnit\Framework\TestCase {
         $output = JSFileStub::output('body.append');
 
         $this->assertEquals(
-'<script src="path/to/file1.js"></script>
+            '<script src="path/to/file1.js"></script>
 <script src="path/to/target.js"></script>
 <script src="path/to/file3.js"></script>
 <script src="path/to/file2.js"></script>
-<script src="path/to/file4.js"></script>', trim($output));
+<script src="path/to/file4.js"></script>',
+            trim($output),
+        );
     }
 
     public function testMin()
@@ -168,9 +165,22 @@ class JSFileTest extends \PHPUnit\Framework\TestCase {
         $this->assertEquals('<script src="path/to/file1.js" type="javascript/abc"></script>', trim($output));
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        $prop = new ReflectionProperty(JSFile::class, 'sorted');
+
+        $prop->setAccessible(true);
+        $prop->setValue(null, []);
+        $prop->setAccessible(false);
+
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         JSFileStub::init();
+
         $this->jsFile = new JSFileStub([
             'path/to/file1.js',
             'path/to/file2.js',
@@ -184,13 +194,13 @@ class JSFileTest extends \PHPUnit\Framework\TestCase {
 
 class JSFileStub extends JSFile
 {
-    protected function resolveKey($file)
-    {
-        return $file;
-    }
-
     public function getFiles()
     {
         return $this->files;
+    }
+
+    protected function resolveKey($file)
+    {
+        return $file;
     }
 }

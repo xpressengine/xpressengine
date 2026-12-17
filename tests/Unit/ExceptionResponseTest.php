@@ -17,7 +17,7 @@ class ExceptionResponseTest extends TestCase
 {
     public function testEarlyJsonResponseKeepsHttpHeadersAndHidesServerErrors(): void
     {
-        $handler = new Handler(new Container());
+        $handler = new Handler(new Container);
         $request = Request::create('/', 'GET', server: ['HTTP_ACCEPT' => 'application/json']);
         $error = new HttpException(503, 'private detail', headers: ['Retry-After' => '30']);
 
@@ -30,13 +30,20 @@ class ExceptionResponseTest extends TestCase
 
     public function testPrepareEventsReceiveTheOriginalAndRenderedExceptionsInOrder(): void
     {
-        $container = new Container();
+        $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));
         $handler = new Handler($container);
         $seen = [];
-        foreach (['before', 'after'] as $phase) {
-            $events->listen("exception.handler:prepare.$phase", function ($error) use ($phase, &$seen) {
-                $seen[] = [$phase, $error];
+
+        foreach ([
+            'before',
+            'after',
+        ] as $phase) {
+            $events->listen("exception.handler:prepare.{$phase}", function ($error) use ($phase, &$seen) {
+                $seen[] = [
+                    $phase,
+                    $error,
+                ];
             });
         }
 
@@ -46,38 +53,55 @@ class ExceptionResponseTest extends TestCase
 
         $this->assertInstanceOf(HttpXpressengineException::class, $response->exception);
         $this->assertSame($error, $response->exception->getPrevious());
-        $this->assertSame([['before', $error], ['after', $response->exception]], $seen);
+        $this->assertSame([
+            [
+                'before',
+                $error,
+            ],
+            [
+                'after',
+                $response->exception,
+            ],
+        ], $seen);
     }
 
     public function testFailingAndReentrantListenersCannotReplaceTheOriginalResponse(): void
     {
-        $container = new Container();
+        $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));
         $handler = new Handler($container);
         $request = Request::create('/', 'GET', server: ['HTTP_ACCEPT' => 'application/json']);
         $seen = [];
+
         $events->listen('exception.handler:prepare.before', function () use ($handler, $request, &$seen) {
             $seen[] = 'before';
+
             if (count($seen) === 1) {
                 $handler->render($request, new RuntimeException('nested'));
             }
+
             throw new RuntimeException('listener failed');
         });
+
         $events->listen('exception.handler:prepare.after', function () use (&$seen) {
             $seen[] = 'after';
+
             throw new RuntimeException('listener failed');
         });
 
         $response = $handler->render($request, new HttpException(503, 'private detail'));
 
-        $this->assertSame(['before', 'after'], $seen);
+        $this->assertSame([
+            'before',
+            'after',
+        ], $seen);
         $this->assertSame(503, $response->getStatusCode());
         $this->assertJsonStringEqualsJsonString('{"message":"Service Unavailable"}', $response->getContent());
     }
 
     public function testHeadAlsoSuppressesAnExceptionSuppliedResponseOutsideTheRouter(): void
     {
-        $handler = new Handler(new Container());
+        $handler = new Handler(new Container);
         $error = new HttpResponseException(new Response('body', 405, ['Allow' => 'POST']));
 
         $response = $handler->render(Request::create('/', 'HEAD'), $error);

@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -45,12 +46,12 @@ class Guard extends SessionGuard implements GuardInterface
     /**
      * Create a new authentication guard.
      *
-     * @param string       $name            gurad name
-     * @param UserProvider $provider        user provider
-     * @param Session      $session         session store
-     * @param array        $adminAuthConfig adminauth config
-     * @param Request|null $request         request
-     * @param bool         $rehashOnLogin   로그인 성공 시 해시 비용 갱신 여부
+     * @param string $name gurad name
+     * @param UserProvider $provider user provider
+     * @param Session $session session store
+     * @param array $adminAuthConfig adminauth config
+     * @param Request|null $request request
+     * @param bool $rehashOnLogin 로그인 성공 시 해시 비용 갱신 여부
      *
      * @return void
      */
@@ -60,7 +61,7 @@ class Guard extends SessionGuard implements GuardInterface
         Session $session,
         $adminAuthConfig,
         ?Request $request = null,
-        bool $rehashOnLogin = true
+        bool $rehashOnLogin = true,
     ) {
         $this->adminAuthConfig = $adminAuthConfig;
         parent::__construct($name, $provider, $session, $request, rehashOnLogin: $rehashOnLogin);
@@ -77,18 +78,22 @@ class Guard extends SessionGuard implements GuardInterface
     {
         $key = $this->adminAuthConfig['session'];
         $expire = $this->adminAuthConfig['expire'];
+
         if ($expire === 0) {
             return true;
         }
 
         $now = time();
         $timeout = $this->session->get($key, false);
+
         if ($timeout !== false && $timeout > $now) {
             if ($refresh) {
                 $this->refreshAdminAuth();
             }
+
             return true;
         }
+
         return false;
     }
 
@@ -104,37 +109,16 @@ class Guard extends SessionGuard implements GuardInterface
         if ($this->checkAdminAuth(true)) {
             return true;
         }
+
         $password = $credentials['password'];
 
         if ($password && $this->adminAuthConfig['password'] === $password) {
             $this->refreshAdminAuth();
+
             return true;
         }
+
         return false;
-    }
-
-    /**
-     * 관리자 인증 상태 세션의 유효기간 갱신
-     *
-     * @return void
-     */
-    protected function refreshAdminAuth()
-    {
-        $key = $this->adminAuthConfig['session'];
-        $expire = $this->adminAuthConfig['expire'];
-        $time = time() + ($expire * 60);
-        $this->session->put($key, $time);
-    }
-
-    /**
-     * 관리자 인증 상태 세션의 유효기간 갱신 삭제
-     *
-     * @return void
-     */
-    protected function clearAdminAuth()
-    {
-        $key = $this->adminAuthConfig['session'];
-        $this->session->remove($key);
     }
 
     /**
@@ -147,11 +131,12 @@ class Guard extends SessionGuard implements GuardInterface
     public function authenticate()
     {
         $user = $this->user();
+
         if ($user instanceof User) {
             return $user;
         }
 
-        throw new AccessDeniedHttpException();
+        throw new AccessDeniedHttpException;
     }
 
     /**
@@ -161,7 +146,7 @@ class Guard extends SessionGuard implements GuardInterface
      */
     public function check()
     {
-        return !is_null(parent::user());
+        return ! is_null(parent::user());
     }
 
     /**
@@ -235,6 +220,30 @@ class Guard extends SessionGuard implements GuardInterface
      */
     public function makeGuest()
     {
-        return new Guest();
+        return new Guest;
+    }
+
+    /**
+     * 관리자 인증 상태 세션의 유효기간 갱신
+     *
+     * @return void
+     */
+    protected function refreshAdminAuth()
+    {
+        $key = $this->adminAuthConfig['session'];
+        $expire = $this->adminAuthConfig['expire'];
+        $time = time() + ($expire * 60);
+        $this->session->put($key, $time);
+    }
+
+    /**
+     * 관리자 인증 상태 세션의 유효기간 갱신 삭제
+     *
+     * @return void
+     */
+    protected function clearAdminAuth()
+    {
+        $key = $this->adminAuthConfig['session'];
+        $this->session->remove($key);
     }
 }

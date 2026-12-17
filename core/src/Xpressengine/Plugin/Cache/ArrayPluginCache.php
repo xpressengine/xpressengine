@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ArrayPluginCache class. This file is part of the Xpressengine package.
  *
@@ -28,7 +29,6 @@ namespace Xpressengine\Plugin\Cache;
  */
 class ArrayPluginCache implements PluginCache
 {
-
     /**
      * plugin info 목록을 저장할 array
      *

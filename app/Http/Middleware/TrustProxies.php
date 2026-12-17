@@ -48,23 +48,33 @@ class TrustProxies extends Middleware
      */
     protected function setTrustedProxyIpAddresses(Request $request): void
     {
-        if (!$this->proxies() && config('trustedproxy.proxies') === null) {
+        if (! $this->proxies() && config('trustedproxy.proxies') === null) {
             return;
         }
 
         parent::setTrustedProxyIpAddresses($request);
 
-        if (!$request->isFromTrustedProxy() || $request->headers->has('X-Forwarded-Proto')) {
+        if (! $request->isFromTrustedProxy() || $request->headers->has('X-Forwarded-Proto')) {
             return;
         }
 
         // Older load balancers use vendor-specific headers instead of X-Forwarded-Proto.
         $headers = $request->headers;
 
-        if (in_array(strtolower($headers->get('X-Forwarded-Ssl', '')), ['1', 'on'], true)
+        if (
+            in_array(strtolower($headers->get('X-Forwarded-Ssl', '')), [
+                '1',
+                'on',
+            ], true)
             || strtolower($headers->get('CloudFront-Forwarded-Proto', '')) === 'https'
             || strtoupper($headers->get('X-Proto', '')) === 'SSL'
-            || ($headers->has('CF-Visitor') && (json_decode($headers->get('CF-Visitor'), true)['scheme'] ?? null) === 'https')
+            || (
+                $headers->has('CF-Visitor')
+                && (json_decode(
+                    $headers->get('CF-Visitor'),
+                    true,
+                )['scheme'] ?? null) === 'https'
+            )
         ) {
             $request->server->set('HTTPS', 'on');
         }

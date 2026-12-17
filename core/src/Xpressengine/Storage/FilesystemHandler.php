@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is file content I/O handling from disk
  *
@@ -47,17 +48,6 @@ class FilesystemHandler
     }
 
     /**
-     * returns disk filesystem
-     *
-     * @param string $name disk name
-     * @return \Illuminate\Contracts\Filesystem\Filesystem
-     */
-    protected function getDisk($name)
-    {
-        return $this->filesystem->disk($name);
-    }
-
-    /**
      * read file contents
      *
      * @param File $file file instance
@@ -73,7 +63,7 @@ class FilesystemHandler
         }
 
         if ($content === null || $content === false) {
-            throw new FileDoesNotExistException();
+            throw new FileDoesNotExistException;
         }
 
         return $content;
@@ -82,14 +72,18 @@ class FilesystemHandler
     /**
      * file content to disk storage
      *
-     * @param string $content  file content
+     * @param string $content file content
      * @param string $pathname be saved path and file name
-     * @param string $disk     be saved disk name
-     * @param mixed  $option   disk option (ex. aws s3 'visibility: public')
+     * @param string $disk be saved disk name
+     * @param mixed $option disk option (ex. aws s3 'visibility: public')
      * @return bool
      */
-    public function store($content, $pathname, $disk, $option = [])
-    {
+    public function store(
+        $content,
+        $pathname,
+        $disk,
+        $option = [],
+    ) {
         return $this->getDisk($disk)->put($pathname, $content, $option);
     }
 
@@ -101,7 +95,7 @@ class FilesystemHandler
      */
     public function delete(File $file)
     {
-        if (!$this->exists($file)) {
+        if (! $this->exists($file)) {
             return false;
         }
 
@@ -127,5 +121,16 @@ class FilesystemHandler
     public function getFilesystem()
     {
         return $this->filesystem;
+    }
+
+    /**
+     * returns disk filesystem
+     *
+     * @param string $name disk name
+     * @return \Illuminate\Contracts\Filesystem\Filesystem
+     */
+    protected function getDisk($name)
+    {
+        return $this->filesystem->disk($name);
     }
 }

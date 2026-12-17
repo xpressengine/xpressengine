@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Number.php
  *
@@ -14,14 +15,11 @@
 
 namespace App\FieldTypes;
 
-use Xpressengine\DynamicField\AbstractType;
-use Xpressengine\DynamicField\ColumnEntity;
-use Xpressengine\DynamicField\ColumnDataType;
-use Xpressengine\Config\ConfigEntity;
-use XeRegister;
-use Xpressengine\DynamicField\DynamicFieldHandler;
-use App\FieldSkins\Number\DefaultSkin;
 use View;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\DynamicField\AbstractType;
+use Xpressengine\DynamicField\ColumnDataType;
+use Xpressengine\DynamicField\ColumnEntity;
 
 /**
  * Class Number
@@ -85,12 +83,11 @@ class Number extends AbstractType
      * Dynamic Field 설정 페이지에서 각 fieldType 에 필요한 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      * @return string
      */
     public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamicField/number/createType', ['config' => $config,])->render();
+        return View::make('dynamicField/number/createType', ['config' => $config])->render();
     }
 }
-

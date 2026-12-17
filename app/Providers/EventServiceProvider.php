@@ -1,4 +1,5 @@
 <?php
+
 /**
  * EventServiceProvider.php
  *
@@ -34,7 +35,7 @@ class EventServiceProvider extends ServiceProvider
         $this->app['events']->listen(Login::class, function (Login $event) {
             $connection = $this->app['db']->connection();
 
-            if (!$connection->getSchemaBuilder()->hasTable('user_login_log')) {
+            if (! $connection->getSchemaBuilder()->hasTable('user_login_log')) {
                 return;
             }
 

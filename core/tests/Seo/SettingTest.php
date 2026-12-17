@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -10,7 +11,6 @@ namespace Xpressengine\Tests\Seo;
 
 use Mockery as m;
 use Xpressengine\Seo\Setting;
-use Xpressengine\Storage\File;
 
 class SettingTest extends \PHPUnit\Framework\TestCase
 {
@@ -38,7 +38,13 @@ class SettingTest extends \PHPUnit\Framework\TestCase
     public function testGet()
     {
         list($cfg, $storage, $media, $keygen) = $this->getMocks();
-        $instance = m::mock(Setting::class, [$cfg, $storage, $media, $keygen])
+
+        $instance = m::mock(Setting::class, [
+            $cfg,
+            $storage,
+            $media,
+            $keygen,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -64,25 +70,33 @@ class SettingTest extends \PHPUnit\Framework\TestCase
         $mockConfig->shouldReceive('set')->once()->with('uuid', $id);
 
         $cfg->shouldReceive('set')->once()->with(
-            m::on(function () { return true; }),
+            m::on(function () {
+                return true;
+            }),
             [
                 'foo' => 'bar',
-                'baz' => 'qux'
-            ]
+                'baz' => 'qux',
+            ],
         )->andReturn($mockConfig);
 
         $cfg->shouldReceive('modify')->once()->with($mockConfig);
 
         $instance->set([
             'foo' => 'bar',
-            'baz' => 'qux'
+            'baz' => 'qux',
         ]);
     }
 
     public function testGetSiteImage()
     {
         list($cfg, $storage, $media, $keygen) = $this->getMocks();
-        $instance = m::mock(Setting::class, [$cfg, $storage, $media, $keygen])
+
+        $instance = m::mock(Setting::class, [
+            $cfg,
+            $storage,
+            $media,
+            $keygen,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -105,7 +119,13 @@ class SettingTest extends \PHPUnit\Framework\TestCase
     public function testSetSiteImage()
     {
         list($cfg, $storage, $media, $keygen) = $this->getMocks();
-        $instance = m::mock(Setting::class, [$cfg, $storage, $media, $keygen])
+
+        $instance = m::mock(Setting::class, [
+            $cfg,
+            $storage,
+            $media,
+            $keygen,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
