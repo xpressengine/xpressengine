@@ -356,6 +356,37 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
+        public function testWidgetTypeErrorsAreReportedWithoutBreakingSubsequentWidgets(): void
+        {
+            $broken = new class extends FakeWidget {
+                public function render()
+                {
+                    throw new \TypeError('broken widget');
+                }
+            };
+            $this->register->shouldReceive('get')->andReturn($broken::class, FakeWidget::class);
+            $user = m::mock(\Xpressengine\User\UserInterface::class);
+            $user->shouldReceive('getRating')->andReturn(Rating::SUPER);
+            $this->guard->shouldReceive('user')->andReturn($user);
+            $view = m::mock(\Illuminate\Contracts\View\View::class);
+            $view->shouldReceive('render')->andReturn('<p>widget error</p>');
+            $this->factory->shouldReceive('make')->with('widget.error', ['message' => 'broken widget'])->andReturn($view);
+            $reporter = m::mock(ExceptionHandler::class);
+            $reporter->shouldReceive('report')->once()->with(m::type(\TypeError::class));
+            $container = new Container;
+            $container->instance(ExceptionHandler::class, $reporter);
+            $previous = Container::getInstance();
+            Container::setInstance($container);
+
+            try {
+                $handler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+                $this->assertSame('<p>widget error</p>', $handler->render('broken'));
+                $this->assertSame('fake Render String', $handler->render('healthy'));
+            } finally {
+                Container::setInstance($previous);
+            }
+        }
+
         public function testGetAllWithFilter()
         {
             $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);

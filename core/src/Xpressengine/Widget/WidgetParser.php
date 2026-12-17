@@ -29,6 +29,12 @@ use SimpleXMLElement;
  */
 class WidgetParser
 {
+    private const MAX_CONTENT_BYTES = 1048576;
+    private const MAX_WIDGET_BYTES = 524288;
+    private const MAX_WIDGET_COUNT = 100;
+    private const MAX_XML_DEPTH = 20;
+    private const MAX_XML_NODES = 1000;
+
     /**
      * @var WidgetHandler
      */
@@ -55,7 +61,18 @@ class WidgetParser
     public function parseXml($content)
     {
         // @TODO xewidget제거 @see https://github.com/xpressengine/xpressengine/issues/708
-        $content = preg_replace_callback('/<xe-?widget[^>]*>.*?<\/xe-?widget>/s', [$this, 'parseWidget'], $content);
+        if (strlen($content) > self::MAX_CONTENT_BYTES) {
+            return $content;
+        }
+
+        $count = 0;
+        $content = preg_replace_callback(
+            '/<(xe-?widget)\b[^>]*>.*?<\/\1>/s',
+            function ($matches) use (&$count) {
+                return ++$count <= self::MAX_WIDGET_COUNT ? $this->parseWidget($matches) : '';
+            },
+            $content
+        );
 
         return $content;
     }
@@ -77,12 +94,21 @@ class WidgetParser
             $inputs = $this->parseCode($widgetXmlString);
 
             $widgetId = array_get($inputs, '@attributes.id');
+            if (!is_string($widgetId) || $widgetId === '') {
+                return '';
+            }
 
             $retString = $widgetHandler->render($widgetId, $inputs);
-            if ($retString !== null && !empty($retString)) {
-                return $retString;
+            if ($retString instanceof \Illuminate\Contracts\Support\Renderable) {
+                $retString = $retString->render();
+            } elseif ($retString instanceof \Illuminate\Contracts\Support\Htmlable) {
+                $retString = $retString->toHtml();
             }
-        } catch (\Exception $e) {
+
+            if (is_scalar($retString) || $retString instanceof \Stringable) {
+                return (string) $retString;
+            }
+        } catch (\Throwable $e) {
             return '';
         }
         return '';
@@ -97,10 +123,18 @@ class WidgetParser
      */
     public function parseCode($code)
     {
-        $simpleXmlObj = simplexml_load_string($code);
-        $inputs = $this->xml2array($simpleXmlObj);
+        if (!is_string($code) || $code === '' || strlen($code) > self::MAX_WIDGET_BYTES
+            || preg_match('/<!\s*(?:DOCTYPE|ENTITY)\b/i', $code)) {
+            return [];
+        }
 
-        return $inputs;
+        $simpleXmlObj = simplexml_load_string($code, SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        if (!$simpleXmlObj instanceof SimpleXMLElement
+            || !in_array($simpleXmlObj->getName(), ['xe-widget', 'xewidget'], true)) {
+            return [];
+        }
+
+        return $this->xml2array($simpleXmlObj);
     }
 
     /**
@@ -113,15 +147,28 @@ class WidgetParser
      */
     protected function xml2array($xmlObject, $out = [])
     {
-        foreach ((array) $xmlObject as $index => $node) {
-            $value = (is_object($node)) ? $this->xml2array($node) : $node;
-            $out[$index] = $value ? : '';
+        $nodeCount = 0;
 
-            if ($index === '@attributes') {
-                if (filled($locales = $value['locale'] ?? null)) {
-                    $value['locale'] = explode(',', $locales ?? '');
-                }
+        return $this->convertXmlNodes($xmlObject, $out, 0, $nodeCount);
+    }
+
+    private function convertXmlNodes($xmlObject, array $out, int $depth, int &$nodeCount): array
+    {
+        if ($depth > self::MAX_XML_DEPTH) {
+            return [];
+        }
+        foreach ((array) $xmlObject as $index => $node) {
+            if (++$nodeCount > self::MAX_XML_NODES) {
+                return [];
             }
+            $value = (is_object($node) || is_array($node))
+                ? $this->convertXmlNodes($node, [], $depth + 1, $nodeCount)
+                : $node;
+            if ($index === '@attributes' && filled($locales = $value['locale'] ?? null)) {
+                $value['locale'] = explode(',', $locales);
+            }
+
+            $out[$index] = $value === null || $value === [] ? '' : $value;
         }
 
         return $out;

@@ -103,20 +103,20 @@ trait SortTrait
 
         $list = array_unique(array_merge(static::$sorted[$group] ?? [], $this->befores, $this->afters));
 
-        if (!empty($this->befores)) {
+        if (!empty($this->afters)) {
             $list = array_values(array_diff($list, $items));
-            $indexes = array_keys(array_intersect($list, $this->befores));
+            $indexes = array_keys(array_intersect($list, $this->afters));
             $key = array_pop($indexes);
-            array_splice($list, $key+1, 0, $items);
+            array_splice($list, $key === null ? count($list) : $key + 1, 0, $items);
         } else {
             $list = array_merge($list, $items);
         }
 
-        if (!empty($this->afters)) {
-            $list = array_values(array_diff($list, $this->afters));
-            $indexes = array_keys(array_intersect($list, $items));
-            $key = array_pop($indexes);
-            array_splice($list, $key+1, 0, $this->afters);
+        if (!empty($this->befores)) {
+            $list = array_values(array_diff($list, $items));
+            $indexes = array_keys(array_intersect($list, $this->befores));
+            $key = array_shift($indexes);
+            array_splice($list, $key === null ? count($list) : $key, 0, $items);
         }
 
         static::$sorted[$group] = array_values(array_unique($list));

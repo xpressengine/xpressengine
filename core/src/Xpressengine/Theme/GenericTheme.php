@@ -82,7 +82,7 @@ abstract class GenericTheme extends AbstractTheme
 
         $configFooterHtml = xe_trans($config->get('_configFooterHtml', ''));
 
-        if ($configHeaderHtml != '') {
+        if ($configFooterHtml != '') {
             app('xe.frontend')->html('generic.theme.footer')->content($configFooterHtml)->appendTo('body')->load();
         }
 

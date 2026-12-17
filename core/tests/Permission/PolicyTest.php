@@ -169,6 +169,40 @@ class PolicyTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($policy->visible(new Guest, $item));
     }
 
+    public function testGroupMembershipAcceptsCollectionsAndNullWithoutAllowingEmptyGroups(): void
+    {
+        [$handler, $vgroups] = $this->getMocks();
+        $policy = new InstancePolicy($handler, $vgroups);
+        $permission = new Permission(['grants' => '{"edit":{"group":["editors"]}}']);
+        $handler->shouldReceive('get')->with('widgetbox.example', 'main')->andReturn($permission);
+        $instance = new Instance('widgetbox.example', 'main');
+
+        foreach ([null, [], collect([(object) ['id' => 'other']])] as $groups) {
+            $user = m::mock(UserInterface::class);
+            $user->shouldReceive('getGroups')->andReturn($groups);
+            $this->assertFalse($policy->edit($user, $instance));
+        }
+        $member = m::mock(UserInterface::class);
+        $member->shouldReceive('getGroups')->andReturn(collect([(object) ['id' => 'editors']]));
+        $member->shouldReceive('getId')->andReturn('member');
+        $member->shouldReceive('getRating')->andReturn(Rating::USER);
+        $this->assertTrue($policy->edit($member, $instance));
+
+        $permission->setGrant(new Grant(['edit' => ['group' => ['editors'], 'except' => ['member']]]));
+        $this->assertFalse($policy->edit($member, $instance));
+
+        $permission->setGrant((new Grant)->set('edit', [
+            Grant::RATING_TYPE => Rating::GUEST,
+            Grant::EXCEPT_GROUP_TYPE => ['editors'],
+        ]));
+        $this->assertFalse($policy->edit($member, $instance));
+        $permission->setGrant((new Grant)->set('edit', [
+            Grant::RATING_TYPE => Rating::GUEST,
+            Grant::EXCEPT_GROUP_TYPE => ['other'],
+        ]));
+        $this->assertTrue($policy->edit($member, $instance));
+    }
+
     private function getMocks()
     {
         return [

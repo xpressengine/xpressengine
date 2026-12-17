@@ -58,7 +58,10 @@ class BootstrapPresenter extends AbstractPresenter
             $this->setElementAttributes($row, $attributes);
         }
 
-        return $row->addClass($this->getRowClass())->append($content)->render();
+        $row->addClass($this->getRowClass())->append($content);
+        $this->dispatchPresenterEvent(new \Xpressengine\Widget\Events\Presenter\RowContentElementCreated(static::class, $row, $options));
+
+        return $row->render();
     }
 
     /**
@@ -93,7 +96,10 @@ class BootstrapPresenter extends AbstractPresenter
             $this->setElementAttributes($col, $attributes);
         }
 
-        return $col->addClass(implode(' ', $classes))->append($content)->render();
+        $col->addClass(implode(' ', $classes))->append($content);
+        $this->dispatchPresenterEvent(new \Xpressengine\Widget\Events\Presenter\ColumnContentElementCreated(static::class, $col, $grid, $options));
+
+        return $col->render();
     }
 
     /**

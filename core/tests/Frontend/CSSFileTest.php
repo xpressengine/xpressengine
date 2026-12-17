@@ -78,9 +78,9 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(
             '<!--[if gt IE 10]><!-->;<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
 <![endif]--><!--[if gt IE 10]><!-->;<link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
-<![endif]--><!--[if gt IE 10]><!-->;<link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
 <![endif]--><link href="path/to/afterfile.css" type="text/css" rel="stylesheet" media="all">
-<!--[if gt IE 10]><!-->;<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">
+<!--[if gt IE 10]><!-->;<link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
+<![endif]--><!--[if gt IE 10]><!-->;<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">
 <![endif]-->',
             trim($output),
         );
@@ -103,8 +103,8 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(
             '<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
-<link href="path/to/target.css" type="text/css" rel="stylesheet" media="all">
 <link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/target.css" type="text/css" rel="stylesheet" media="all">
 <link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
 <link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">',
             trim($output),

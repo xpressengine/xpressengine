@@ -133,6 +133,9 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
     public function render()
     {
         $view = $this->view;
+        if ($view === null || $view === '') {
+            throw new \BadMethodCallException('Skin view is not defined.');
+        }
 
         $view = ucwords(str_replace([
             '-',
@@ -142,7 +145,55 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
 
         $method = lcfirst(str_replace(' ', '', $view));
 
-        return $this->$method();
+        if (!$this->isViewMethod($method)) {
+            throw new \BadMethodCallException('Skin view does not resolve to a render method.');
+        }
+
+        return $this->renderWithEvents(fn() => $this->invokeViewMethod($method));
+    }
+
+    protected function isViewMethod(string $method): bool
+    {
+        if (!method_exists($this, $method) || method_exists(self::class, $method) || method_exists(GenericSkin::class, $method)) {
+            return false;
+        }
+        $reflection = new \ReflectionMethod($this, $method);
+
+        return !$reflection->isPrivate() && !$reflection->isStatic() && !str_starts_with($method, '__');
+    }
+
+    protected function invokeViewMethod(string $method, $view = null, bool $withView = false)
+    {
+        $reflection = new \ReflectionMethod($this, $method);
+        $arguments = [];
+        foreach ($reflection->getParameters() as $index => $parameter) {
+            $type = $parameter->getType();
+            if ($withView && $index === 0 && (!$type instanceof \ReflectionNamedType || $type->isBuiltin())) {
+                $arguments[] = $view;
+            } elseif ($type instanceof \ReflectionNamedType && !$type->isBuiltin()) {
+                $arguments[] = \Illuminate\Container\Container::getInstance()->make($type->getName());
+            } elseif ($parameter->isDefaultValueAvailable()) {
+                $arguments[] = $parameter->getDefaultValue();
+            } else {
+                throw new \BadMethodCallException('Skin render method requires an unsupported argument.');
+            }
+        }
+
+        return $reflection->invokeArgs($this, $arguments);
+    }
+
+    protected function renderWithEvents(callable $render)
+    {
+        $container = \Illuminate\Container\Container::getInstance();
+        if ($container->bound('events')) {
+            $container->make('events')->dispatch(new Events\SkinRenderingBefore(clone $this));
+        }
+        $result = $render();
+        if ($container->bound('events')) {
+            $container->make('events')->dispatch(new Events\SkinRenderingAfter(clone $this));
+        }
+
+        return $result;
     }
 
     /**

@@ -64,6 +64,14 @@ class MenuRepository
     }
 
     /**
+     * Keep menu graphs and invalidation keys within the current request.
+     */
+    protected function cache()
+    {
+        return app('cache')->store('array');
+    }
+
+    /**
      * Create menu
      *
      * @param array $attributes attributes

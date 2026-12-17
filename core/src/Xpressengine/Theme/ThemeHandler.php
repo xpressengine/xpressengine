@@ -259,12 +259,12 @@ class ThemeHandler
             return null;
         }
 
-        if (isset($this->themeList[$themeId]) === false) {
-            $this->themeList[$themeId] = $this->makeEntity($themeId, $registerd);
+        if (isset($this->themeList[$instanceId]) === false) {
+            $this->themeList[$instanceId] = $this->makeEntity($themeId, $registerd);
         }
 
         $config = $this->getThemeConfig($instanceId);
-        $theme = $this->themeList[$themeId];
+        $theme = $this->themeList[$instanceId];
         $theme->setting($config);
 
         return $theme;
@@ -388,6 +388,9 @@ class ThemeHandler
     public function hasThemeConfig($id)
     {
         $id = implode($this->configDelimiter, func_get_args());
+        if (!str_starts_with($id, $this->configKey.'.')) {
+            $id = $this->getConfigId($id);
+        }
         return $this->config->get($id) !== null;
     }
 
@@ -426,7 +429,7 @@ class ThemeHandler
      */
     public function setThemeConfig($id, $key, $configData = null)
     {
-        if ($configData === null) {
+        if (is_array($key) || func_num_args() === 2) {
             $configData = $key;
             $key = null;
         } else {
@@ -440,6 +443,7 @@ class ThemeHandler
         } else {
             $this->config->setVal($configId, $configData);
         }
+        $this->clearThemeCache();
     }
 
     /**
@@ -453,6 +457,7 @@ class ThemeHandler
     {
         $configId = $this->getConfigId($id);
         $this->config->removeByName($configId);
+        $this->clearThemeCache();
     }
 
     /**
@@ -464,8 +469,10 @@ class ThemeHandler
      */
     public function getThemeConfigList($id)
     {
-        $base = $this->getThemeConfig($id, true);
-        $default = $this->getThemeConfig($id.'.0', true);
+        $base = $this->getThemeConfig($id);
+        if ($base === null) {
+            return [];
+        }
         $children = $this->config->children($base);
 
         $configs = [];
@@ -489,6 +496,12 @@ class ThemeHandler
     public function getConfigId($id)
     {
         return $this->configKey.'.'.$id;
+    }
+
+    private function clearThemeCache(): void
+    {
+        $this->themeList = [];
+        $this->selectedTheme = null;
     }
 
     /**

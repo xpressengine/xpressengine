@@ -93,12 +93,34 @@ abstract class AbstractPresenter implements PresenterInterface
      */
     public function render(): string
     {
-        $content = '';
-        foreach ($this->data as $row) {
-            $content .= $this->getRow($row);
-        }
+        return $this->renderWithEvents(function () {
+            $content = '';
+            foreach ($this->data as $row) {
+                if (is_array($row)) {
+                    $content .= $this->getRow($row);
+                }
+            }
 
-        return $this->getContainerWrapper($content);
+            return $this->getContainerWrapper($content);
+        });
+    }
+
+    protected function renderWithEvents(callable $render): string
+    {
+        $this->dispatchPresenterEvent(new \Xpressengine\Widget\Events\Presenter\PresenterRenderStarting(static::class, $this->data, $this->options));
+        $content = $render();
+        $this->dispatchPresenterEvent(new \Xpressengine\Widget\Events\Presenter\PresenterRendered(static::class, $content));
+        $this->dispatchPresenterEvent(new \Xpressengine\Widget\Events\Presenter\PresenterRenderFinished(static::class, $content));
+
+        return $content;
+    }
+
+    protected function dispatchPresenterEvent(object $event): void
+    {
+        $container = \Illuminate\Container\Container::getInstance();
+        if ($container->bound('events')) {
+            $container->make('events')->dispatch($event);
+        }
     }
 
     /**
@@ -121,17 +143,20 @@ abstract class AbstractPresenter implements PresenterInterface
     protected function getRow(array $data): string
     {
         $cols = Arr::get($data, 'cols', $data);
-        $options = Arr::get($data, 'options', []);
+        $cols = is_array($cols) ? $cols : [];
+        $options = $this->arrayOption($data, 'options');
 
         $content = '';
 
         foreach ($cols as $col) {
-            if (empty($col)) {
+            if (!is_array($col) || $col === []) {
                 continue;
             }
 
-            $col = $this->isColumn($col) ? $col : array_merge(...array_values($col));
-            $content .= $this->getColumn($col);
+            $col = $this->isColumn($col) ? $col : array_merge(...array_values(array_filter($col, 'is_array')));
+            if ($col !== []) {
+                $content .= $this->getColumn($col);
+            }
         }
 
         return $this->getRowWrapper($content, $options);
@@ -154,16 +179,21 @@ abstract class AbstractPresenter implements PresenterInterface
      */
     protected function getColumn(array $data): string
     {
-        $options = Arr::get($data, 'options', []);
+        $options = $this->arrayOption($data, 'options');
         $content = '';
 
-        if (count($rows = Arr::get($data, 'rows', [])) > 0) {
+        if (($rows = $this->arrayOption($data, 'rows')) !== []) {
             foreach ($rows as $row) {
-                $content .= $this->getRow($row);
+                if (is_array($row)) {
+                    $content .= $this->getRow($row);
+                }
             }
         } else {
-            foreach (Arr::get($data, 'widgets', []) as $widget) {
-                $activate = Arr::get($widget['@attributes'], 'activate', 'activate');
+            foreach ($this->arrayOption($data, 'widgets') as $widget) {
+                if (!is_array($widget)) {
+                    continue;
+                }
+                $activate = Arr::get($widget, '@attributes.activate', 'activate');
 
                 if ($activate === 'activate') {
                     $content .= $this->getWidget($widget);
@@ -171,7 +201,7 @@ abstract class AbstractPresenter implements PresenterInterface
             }
         }
 
-        return $this->getColumnWrapper($content, $data['grid'], $options);
+        return $this->getColumnWrapper($content, $this->arrayOption($data, 'grid'), $options);
     }
 
     /**
@@ -193,6 +223,10 @@ abstract class AbstractPresenter implements PresenterInterface
     protected function setElementAttributes(Element $element, array $attrs)
     {
         foreach ($attrs as $key => $value) {
+            if (!is_string($key) || !preg_match('/^(?:id|role|title|tabindex|class|style|data-[A-Za-z0-9_.:-]+|aria-[A-Za-z0-9_.:-]+)$/D', $key)) {
+                continue;
+            }
+
             switch ($key) {
                 case 'class':
                     $element->addClass($value);
@@ -202,11 +236,14 @@ abstract class AbstractPresenter implements PresenterInterface
                     $style = null;
 
                     if (is_string($value)) {
-                        $style = $value;
+                        $style = $this->isSafeStyle($value) ? $value : null;
                     }
                     else if (is_array($value)) {
                         foreach ($value as $styleKey => $styleValue) {
-                            $style = $style . "$styleKey: $styleValue; ";
+                            if (preg_match('/^[A-Za-z][A-Za-z0-9-]*$/D', (string) $styleKey)
+                                && is_scalar($styleValue) && $this->isSafeStyle((string) $styleValue)) {
+                                $style .= "$styleKey: $styleValue; ";
+                            }
                         }
                     }
 
@@ -218,7 +255,9 @@ abstract class AbstractPresenter implements PresenterInterface
 
                 default:
                     foreach ((array) $value as $val) {
-                        $element->attr($key, $val);
+                        if (is_scalar($val)) {
+                            $element->attr($key, (string) $val);
+                        }
                     }
 
                     break;
@@ -234,30 +273,35 @@ abstract class AbstractPresenter implements PresenterInterface
      */
     protected function getWidget(array $raw): string
     {
-        list($keys, $values) = Arr::divide(Arr::get($raw, '@attributes', []));
+        list($keys, $values) = Arr::divide($this->arrayOption($raw, '@attributes'));
         array_walk($keys, function (&$item) {
             $item = '@'. $item;
         });
 
         $attributes = array_combine($keys, $values);
 
-        if (array_key_exists('@title', $attributes)) {
-            $attributes['@title'] = htmlentities($attributes['@title']);
-        }
-
+        // The XML serializer escapes once; widget settings can contain raw HTML.
         $info = Arr::except($raw, '@attributes');
-
-        foreach ($info as $key => $value) {
-            if (is_string($value) === true) {
-                $info[$key] = htmlentities($value);
-            }
-        }
 
         return call_user_func(
             static::$generator,
             Arr::get($raw, '@attributes.id'),
             array_merge($info, $attributes)
         );
+    }
+
+    protected function arrayOption(array $data, string $key): array
+    {
+        $value = Arr::get($data, $key, []);
+
+        return is_array($value) ? $value : [];
+    }
+
+    private function isSafeStyle(string $value): bool
+    {
+        return !preg_match('/expression\s*\(|javascript\s*:|url\s*\(/i', $value)
+            && !str_contains($value, '\\')
+            && !preg_match('/[\x00-\x1f\x7f]/', $value);
     }
 
     /**

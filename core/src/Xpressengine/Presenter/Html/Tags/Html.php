@@ -32,6 +32,7 @@ class Html
     use LocatableTrait;
     use EmptyStringTrait;
     use SortTrait;
+    use HasHtmlComment;
 
     /**
      * Html list
@@ -87,8 +88,8 @@ class Html
                 continue;
             }
 
-            if (is_string($name)) {
-                $output .= "<!-- $name -->".PHP_EOL;
+            if (is_string($name) || $list[$name]->hasHtmlComment) {
+                $output .= $list[$name]->buildComment((string) $name).PHP_EOL;
             }
             $output .= $list[$name]->render();
         }
@@ -175,6 +176,11 @@ class Html
         } else {
             return (string) $this->content.PHP_EOL;
         }
+    }
+
+    protected function defaultHtmlComment(): ?string
+    {
+        return (string) $this->alias;
     }
 
     /**

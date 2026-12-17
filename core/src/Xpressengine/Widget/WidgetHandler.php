@@ -135,8 +135,8 @@ class WidgetHandler
             }
 
             return $ret;
-        } catch (Exception $e) {
-            return $this->handleError($e);
+        } catch (\Throwable $e) {
+            return $e instanceof Exception ? $this->handleError($e) : $this->handleThrowable($e);
         }
     }
 
@@ -191,8 +191,8 @@ class WidgetHandler
             $inputs = $widget->resolveSetting($inputs);
 
             return $this->generateXml('xe-widget', $inputs);
-        } catch (Exception $e) {
-            return $this->handleError($e);
+        } catch (\Throwable $e) {
+            return $e instanceof Exception ? $this->handleError($e) : $this->handleThrowable($e);
         }
     }
 
@@ -207,6 +207,7 @@ class WidgetHandler
      */
     public function generateXml($element, $inputs, $depth = 0)
     {
+        $element = $this->normalizeXmlName($element);
         $attr = [];
         $children = [];
         $space = ''; // str_repeat('  ', $depth);
@@ -214,7 +215,7 @@ class WidgetHandler
         foreach ($inputs as $k => $v) {
             // attribute
             if (strpos($k, '@') === 0) {
-                $attr[substr($k, 1)] = htmlentities((string) $v);
+                $attr[$this->normalizeXmlName(substr($k, 1))] = $this->escapeXmlValue($v);
 
                 continue;
             }
@@ -229,7 +230,14 @@ class WidgetHandler
                 $k = 'item';
             }
 
-            $children[] = sprintf('%s<%s>%s</%s>', $space, $k, htmlentities($v), $k);
+            $k = $this->normalizeXmlName($k);
+            $children[] = sprintf(
+                '%s<%s>%s</%s>',
+                $space,
+                $k,
+                $this->escapeXmlValue($v),
+                $k
+            );
         }
 
         $attrStr = '';
@@ -242,6 +250,22 @@ class WidgetHandler
         );
 
         return $space.'<'.$element.$attrStr.'>'.implode('', $children).$space.'</'.$element.'>';
+    }
+
+    private function escapeXmlValue($value): string
+    {
+        $value = is_scalar($value) || $value === null
+            ? (string) $value
+            : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_XML1, 'UTF-8');
+    }
+
+    private function normalizeXmlName($name)
+    {
+        $name = trim((string) $name);
+
+        return preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*$/D', $name) ? $name : 'item';
     }
 
     /**
@@ -273,13 +297,30 @@ class WidgetHandler
      */
     protected function handleError(Exception $e)
     {
-        app(ExceptionHandler::class)->report($e);
+        return $this->handleThrowable($e);
+    }
 
-        if (in_array($this->guard->user()->getRating(), static::$displayErrorRatings)) {
-            return $this->view->make('widget.error', ['message' => $e->getMessage()])->render();
+    protected function handleThrowable(\Throwable $e)
+    {
+        try {
+            app(ExceptionHandler::class)->report($e);
+        } catch (\Throwable) {
+            return '';
         }
 
-        return '';
+        if (!in_array($this->guard->user()->getRating(), static::$displayErrorRatings, true)) {
+            return '';
+        }
+
+        try {
+            return $this->view->make('widget.error', ['message' => $e->getMessage()])->render();
+        } catch (\Throwable $renderError) {
+            if (config('app.debug', false)) {
+                throw $renderError;
+            }
+
+            return '';
+        }
     }
 
     /**

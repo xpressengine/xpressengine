@@ -99,6 +99,18 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
 <span>3</span>', trim($output));
     }
 
+    public function testCommentsCannotCloseEarlyOrInjectMarkup(): void
+    {
+        (new Html('----><script>alert(1)</script>'))
+            ->comment('----><script>alert(2)</script>')
+            ->content('<b>safe</b>')
+            ->load();
+        $output = Html::output('body.append');
+        $this->assertSame(1, substr_count($output, '-->'));
+        $this->assertStringNotContainsString('<script>', $output);
+        $this->assertStringContainsString('<b>safe</b>', $output);
+    }
+
     protected function tearDown(): void
     {
         Mockery::close();
