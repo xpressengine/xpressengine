@@ -15,7 +15,10 @@
 namespace Xpressengine\Storage;
 
 use Illuminate\Filesystem\FilesystemManager;
+use Illuminate\Filesystem\LocalFilesystemAdapter;
 use League\Flysystem\UnableToReadFile;
+use League\Flysystem\Visibility;
+use League\Flysystem\WhitespacePathNormalizer;
 use Xpressengine\Storage\Exceptions\FileDoesNotExistException;
 
 /**
@@ -41,9 +44,12 @@ class FilesystemHandler
      * constructor
      *
      * @param FilesystemManager $filesystem filesystem manager instance
+     * @param string|null $localPublicPath web-accessible directory on the local disk
      */
-    public function __construct(FilesystemManager $filesystem)
-    {
+    public function __construct(
+        FilesystemManager $filesystem,
+        private readonly ?string $localPublicPath = null,
+    ) {
         $this->filesystem = $filesystem;
     }
 
@@ -84,7 +90,52 @@ class FilesystemHandler
         $disk,
         $option = [],
     ) {
-        return $this->getDisk($disk)->put($pathname, $content, $option);
+        $filesystem = $this->getDisk($disk);
+
+        // XE also writes public uploads through the otherwise private local disk.
+        if ($disk === 'local'
+            && $this->localPublicPath !== null
+            && $filesystem instanceof LocalFilesystemAdapter
+            && $filesystem->path('public') === $this->localPublicPath
+        ) {
+            $config = $filesystem->getConfig();
+            $option = is_string($option) ? ['visibility' => $option] : (array) $option;
+
+            if (! isset($config['directory_visibility'])
+                && ! isset($config['visibility'])
+                && ! isset($option['directory_visibility'])
+                && ($option['visibility'] ?? Visibility::PUBLIC) === Visibility::PUBLIC
+                && $this->isPublicUpload($pathname)
+            ) {
+                $option['directory_visibility'] = Visibility::PUBLIC;
+            }
+        }
+
+        return $filesystem->put($pathname, $content, $option);
+    }
+
+    private function isPublicUpload(string $pathname): bool
+    {
+        // Early Laravel 13 releases do not normalize relative paths in disk()->path().
+        $path = (new WhitespacePathNormalizer)->normalizePath($pathname);
+        if (! str_starts_with($path, 'public/')) {
+            return false;
+        }
+
+        // A link under public/ may lead back into private storage.
+        $directory = $this->localPublicPath;
+        if (is_link($directory)) {
+            return false;
+        }
+
+        foreach (explode('/', substr($path, strlen('public/')), -1) as $segment) {
+            $directory .= DIRECTORY_SEPARATOR.$segment;
+            if (is_link($directory)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

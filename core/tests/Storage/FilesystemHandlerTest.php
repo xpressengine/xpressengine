@@ -86,6 +86,53 @@ class FilesystemHandlerTest extends \PHPUnit\Framework\TestCase
         ];
     }
 
+    #[\PHPUnit\Framework\Attributes\RequiresOperatingSystem('Linux|Darwin|BSD')]
+    public function testOnlyNewLocalPublicUploadDirectoriesAllowWebServerTraversal()
+    {
+        $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
+        $manager = new FilesystemManager(new Container);
+        $handler = new FilesystemHandler($manager, $root.'/public');
+        $mask = umask(0022);
+
+        try {
+            mkdir($root.'/public', 0755, true);
+            mkdir($root.'/public/existing', 0700);
+            mkdir($root.'/private', 0700);
+            symlink($root.'/private', $root.'/public/link');
+            $manager->set('local', $manager->createLocalDriver(compact('root')));
+
+            foreach ([
+                ['public/menu/ab/id', [], 0755],
+                ['public/seo/ab/id', 'public', 0755],
+                ['public/existing', [], 0700],
+                ['public/restricted', 'private', 0700],
+                ['public/hidden', ['directory_visibility' => 'private'], 0700],
+                ['public-other/ab', [], 0700],
+                ['public/link/ef', [], 0700],
+            ] as [$path, $options, $mode]) {
+                $this->assertTrue($handler->store('content', $path.'/file', 'local', $options));
+                $this->assertSame($mode, fileperms($root.'/'.$path) & 0777, $path);
+            }
+
+            $this->assertTrue($handler->store('content', 'public/../private/ab/file', 'local'));
+            $this->assertTrue($handler->store('content', 'public\\..\\private\\cd\\file', 'local'));
+            $this->assertSame(0700, fileperms($root.'/private/ab') & 0777);
+            $this->assertSame(0700, fileperms($root.'/private/cd') & 0777);
+            $this->assertSame(0755, fileperms($root.'/public/menu') & 0777);
+            $this->assertSame(0600, fileperms($root.'/public/restricted/file') & 0777);
+
+            $manager->set('local', $manager->createLocalDriver([
+                'root' => $root,
+                'directory_visibility' => 'private',
+            ]));
+            $this->assertTrue($handler->store('content', 'public/configured/file', 'local'));
+            $this->assertSame(0700, fileperms($root.'/public/configured') & 0777);
+        } finally {
+            umask($mask);
+            (new \Illuminate\Filesystem\Filesystem)->deleteDirectory($root);
+        }
+    }
+
     public function testStore()
     {
         list($filesystem) = $this->getMocks();
