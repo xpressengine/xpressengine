@@ -80,32 +80,13 @@ trait ProxyTrait
         return $invocationHandler->callProxy(
             $arguments,
             // 등록된 advisor들이 모두 호출된 다음 마지막에 호출되어 target의 origin method를 실행하는 클로저
-            function () use ($method, $isCallMagicMethod) {
-                $args = func_get_args();
-
+            function (&...$args) use ($method, $isCallMagicMethod) {
                 if ($isCallMagicMethod) {
-                    array_unshift($args, $method);
-                    $method = '__call';
+                    return parent::__call($method, ...$args);
                 }
 
-                return call_user_func_array(
-                    [$this, '_proxyTargetCall'],
-                    [$method, $args]
-                );
+                return parent::{$method}(...$args);
             }
         );
-    }
-
-    /**
-     * 본래 실행하려고 했던 실제 타겟 오브젝트의 메소드를 실행한다.
-     *
-     * @param string $method    origin method
-     * @param array  $arguments argument of method call
-     *
-     * @return mixed
-     */
-    private function _proxyTargetCall($method, $arguments)
-    {
-        return parent::{$method}(...$arguments);
     }
 }

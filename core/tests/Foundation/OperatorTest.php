@@ -28,12 +28,63 @@ class OperatorTest extends TestCase
         parent::tearDown();
     }
 
+    public function testCorruptStateIsReadOnlyOnUseAndCanBeRepaired(): void
+    {
+        file_put_contents($this->path, '{"lock":');
+        $operator = new Operator($this->path);
+
+        try {
+            $operator->setCoreMode()->lock();
+            $this->fail('A new operation replaced unreadable state.');
+        } catch (JsonException $e) {
+            $this->assertStringContainsString($this->path, $e->getMessage());
+            $this->assertSame('{"lock":', file_get_contents($this->path));
+        }
+
+        file_put_contents($this->path, '{"type":"plugin","lock":true}');
+        $this->assertTrue($operator->isLocked());
+        $this->assertTrue($operator->isPlugin());
+    }
+
+    public function testRecoveryExcludesWritersAndRejectsAnotherRunWithTheSameModeAndLog(): void
+    {
+        $first = new Operator($this->path);
+        $first->setPrivateMode()->log('logs/same.log');
+        $first->lock();
+        $id = $first->getId();
+
+        $first->assertOwner($id, function () {
+            $other = fopen($this->path, 'r+b');
+
+            try {
+                $this->assertFalse(flock($other, LOCK_EX | LOCK_NB));
+            } finally {
+                fclose($other);
+            }
+        });
+
+        $next = new Operator($this->path);
+        $next->unlock();
+        $next->setPrivateMode()->log('logs/same.log');
+        $next->lock();
+        $this->assertNotSame($id, $next->getId());
+        $saved = file_get_contents($this->path);
+
+        try {
+            $first->assertOwner($id, fn () => $this->fail('The former owner entered recovery.'));
+            $this->fail('The former owner retained access.');
+        } catch (RuntimeException $e) {
+            $this->assertSame($saved, file_get_contents($this->path));
+        }
+    }
+
     public function testConcurrentFirstSaveCannotReplaceAnotherCommandsLock(): void
     {
         unlink($this->path);
         $first = new Operator($this->path);
         $second = new Operator($this->path);
         $this->assertNull($first->getOperation());
+        $this->assertNull($second->getOperation());
         $this->assertFileDoesNotExist($this->path);
 
         $first->setCoreMode()->lock();
@@ -241,6 +292,7 @@ class OperatorTest extends TestCase
     {
         $first = new Operator($this->path);
         $second = new Operator($this->path);
+        $this->assertFalse($second->isLocked());
         $first->setCoreMode()->lock();
 
         try {

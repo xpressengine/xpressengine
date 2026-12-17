@@ -76,16 +76,17 @@ class PluginMakeCommand extends MakeCommand
         $created = false;
         $this->startPrivate(function () use ($path, $name, $namespace, $title, &$created) {
             $this->info('Generating the plugin');
-            $this->copyStubDirectory($path);
-            $created = true;
-            $this->makeUsable($path, $name, $namespace, $title);
+            $this->whileOwned(function () use ($path, $name, $namespace, $title, &$created) {
+                $this->copyStubDirectory($path);
+                $created = true;
+                $this->makeUsable($path, $name, $namespace, $title);
+            });
 
             $this->updatePackages('install', [
                 ['name' => 'xpressengine-plugin/'.$name, 'version' => '*']
             ]);
         }, function () use ($path, &$created) {
-            // 복사 전에 실패하면 다른 작업이 만든 디렉터리를 지우지 않는다.
-            if ($created) {
+            if ($created && !$this->composerSucceeded) {
                 $this->files->deleteDirectory($path, $this->preserveStubDirectory);
             }
         });

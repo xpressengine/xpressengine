@@ -52,23 +52,19 @@ trait ArtisanBackgroundHelper
     private function runArtisanOperation(Operator $operator, string $command, array $parameters): void
     {
         $operator->save();
-        $type = $operator->getType();
+        $id = $operator->getId();
+        $parameters['--operation-id'] = $id;
 
-        $this->runArtisan($command, $parameters, function (int $result) use ($operator, $type, $command) {
+        $this->runArtisan($command, $parameters, function (int $result) use ($operator, $id, $command) {
             if ($result === 0) {
                 return;
             }
 
-            $operator->load();
+            $logFile = 'logs/operation-'.now()->format('YmdHis-u').'-'.$id.'.log';
 
-            if ($operator->isLocked() || $operator->getType() !== $type || !$operator->isReady()) {
-                return;
+            if ($operator->failPending($id, $logFile)) {
+                file_put_contents(storage_path($logFile), "Unable to start Artisan command [$command] (exit $result).\n");
             }
-
-            $logFile = 'logs/operation-'.now()->format('YmdHis-u').'.log';
-            $operator->log($logFile);
-            $operator->unlock();
-            file_put_contents(storage_path($logFile), "Unable to start Artisan command [$command] (exit $result).\n");
         });
     }
 

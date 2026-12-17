@@ -48,7 +48,7 @@ class XpressengineException extends RuntimeException
         $this->args = $args;
 
         parent::__construct(
-            $this->interpolateMessage(),
+            $this->makeMessage(),
             $code,
             $previous
         );
@@ -64,7 +64,7 @@ class XpressengineException extends RuntimeException
     {
         $exception = new static($args, $code, $previous);
         $exception->setMessage($message);
-        $exception->interpolateMessage();
+        $exception->message = $exception->makeMessage();
 
         return $exception;
     }
@@ -84,9 +84,17 @@ class XpressengineException extends RuntimeException
     /**
      * @return array
      */
-    public function getArgs(): array
+    public function getArgs()
     {
         return $this->args;
+    }
+
+    /**
+     * 하위 예외는 메시지를 직접 바꾸지 않고 완성된 문자열만 반환할 수도 있다.
+     */
+    protected function makeMessage()
+    {
+        return $this->interpolateMessage();
     }
 
     /**

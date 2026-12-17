@@ -20,6 +20,28 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
         parent::tearDown();
     }
 
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testLegacyScannerCanOverrideClassResolution(): void
+    {
+        $dir = __DIR__.'/plugins';
+        $scanner = new class($this->getReaderMock($dir), $dir, __DIR__) extends PluginScanner {
+            public function scanDirectory($pluginId = null)
+            {
+                return parent::scanDirectory($pluginId);
+            }
+
+            protected function getClassName($file, $withNamespace = true)
+            {
+                return basename($this->pluginDirectory).'\\'.parent::getClassName($file, false);
+            }
+        };
+
+        $plugin = $scanner->scanDirectory('plugin_sample')['plugin_sample'];
+        $this->assertSame('plugins\\PluginSample', $plugin['class']);
+        $this->assertSame('xe/plugin_sample', $plugin['metaData']['name']);
+    }
+
     public function testConstruct()
     {
         $base = __DIR__;

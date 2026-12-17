@@ -648,9 +648,7 @@ class PluginManageController extends Controller
             $parameters['--description'] = $description;
         }
 
-        Artisan::call('make:theme', $parameters);
-
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::wasCreated')]);
+        return $this->makeComponent('make:theme', $parameters);
     }
 
     /**
@@ -712,7 +710,14 @@ class PluginManageController extends Controller
             $parameters['--description'] = $description;
         }
 
-        Artisan::call('make:skin', $parameters);
+        return $this->makeComponent('make:skin', $parameters);
+    }
+
+    private function makeComponent(string $command, array $parameters)
+    {
+        if (Artisan::call($command, $parameters) !== 0) {
+            return redirect()->back()->with('alert', ['type' => 'danger', 'message' => xe_trans('xe::failed')]);
+        }
 
         return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::wasCreated')]);
     }

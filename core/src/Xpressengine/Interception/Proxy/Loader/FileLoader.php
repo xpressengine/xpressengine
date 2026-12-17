@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -14,6 +15,8 @@
 
 namespace Xpressengine\Interception\Proxy\Loader;
 
+use Log;
+use RuntimeException;
 use Xpressengine\Interception\Proxy\Definition;
 use Xpressengine\Interception\Proxy\ProxyConfig;
 
@@ -45,8 +48,8 @@ class FileLoader implements Loader
     /**
      * constructor.
      *
-     * @param string $path          디렉토리 경로
-     * @param bool   $checkFileTime 파일시간의 비교 여부
+     * @param string $path 디렉토리 경로
+     * @param bool $checkFileTime 파일시간의 비교 여부
      */
     public function __construct($path, $checkFileTime = false)
     {
@@ -63,7 +66,8 @@ class FileLoader implements Loader
      */
     public function getProxyPath($proxyName)
     {
-        return $this->path.'/'.$proxyName.'.php';
+        // 운영 모드에서도 이전 인수 전달 방식으로 생성한 파일은 재사용하지 않는다.
+        return $this->path.'/'.$proxyName.'.v2.php';
     }
 
     /**
@@ -99,11 +103,13 @@ class FileLoader implements Loader
 
         $targetPath = $config->getTargetPath();
         $proxyPath = $this->getProxyPath($config->getProxyName());
+
         if (filemtime($targetPath) < filemtime($proxyPath)) {
             return true;
         }
 
-        \Log::debug('proxy is expired > '.$proxyPath);
+        Log::debug('proxy is expired > '.$proxyPath);
+
         return false;
     }
 
@@ -122,10 +128,25 @@ class FileLoader implements Loader
 
         $path = $this->getProxyPath($definition->getClassName());
 
-        @mkdir($this->path, 0777, true);
-        file_put_contents($path, $definition->getCode());
+        if (! is_dir($this->path) && ! @mkdir($this->path, 0777, true) && ! is_dir($this->path)) {
+            throw new RuntimeException("Cannot create proxy directory: {$this->path}");
+        }
 
-        require_once($path);
+        // 같은 디렉터리에서 완성한 파일만 공개한다. clear()도 작성 중인 숨김 파일은 건드리지 않는다.
+        $temporary = $this->path.'/.proxy-'.bin2hex(random_bytes(16));
+        $code = $definition->getCode();
+
+        try {
+            if (file_put_contents($temporary, $code) !== strlen($code) || ! rename($temporary, $path)) {
+                throw new RuntimeException("Cannot publish proxy: {$path}");
+            }
+        } finally {
+            if (is_file($temporary)) {
+                unlink($temporary);
+            }
+        }
+
+        require_once $path;
     }
 
     /**
@@ -135,7 +156,7 @@ class FileLoader implements Loader
      */
     public function clear()
     {
-        if (!file_exists($this->path)) {
+        if (! file_exists($this->path)) {
             return;
         }
 

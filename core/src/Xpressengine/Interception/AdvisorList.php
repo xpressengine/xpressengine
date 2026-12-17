@@ -36,20 +36,17 @@ class AdvisorList
     protected $sortedAdvisorList = null;
 
     /**
-     * advisor의 목록 레퍼런스, 이 클래스는 next 메소드가 실행될 때, sortedAdvisorList에서 반환할 advisor의 name을 조회한 후,
-     * 이 배열에 등록돼 있는 실제 Advisor 인스턴스를 반환한다.
+     * 이름별 Advisor 인스턴스 목록
      *
      * @var Advisor[]
      */
     protected $advisorArr = null;
 
     /**
-     * 생성자. 이 클래스는 생성될 때, 주어진 정렬된 advisor name 목록과, advisor 인스턴스 배열의 레퍼런스를 지정한다.
-     *
      * @param string[]  $sortedAdvisorList 정렬된 advisor의 name 목록
      * @param Advisor[] $advisorArr        advisor 인스턴스 배열
      */
-    public function __construct($sortedAdvisorList, &$advisorArr)
+    public function __construct($sortedAdvisorList, $advisorArr)
     {
         $this->advisorArr        = $advisorArr;
         $this->sortedAdvisorList = $sortedAdvisorList;

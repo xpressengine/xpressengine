@@ -58,12 +58,12 @@ class PluginHandler
     /**
      * 플러그인 상태를 저장하는 config key다.
      */
-    private const CONFIG_KEY = 'plugin.list';
+    protected $configKey = 'plugin.list';
 
     /**
      * 플러그인이 package name에 지정해야 하는 vendor
      */
-    private const PLUGIN_VENDOR_NAME = 'xpressengine-plugin';
+    public const PLUGIN_VENDOR_NAME = 'xpressengine-plugin';
 
     /**
      * 등록된 플러그인을 목록
@@ -110,6 +110,15 @@ class PluginHandler
      */
     protected $pluginRegister;
 
+    /** @var PluginRepository */
+    protected $repo;
+
+    /** @var PluginProvider */
+    protected $provider;
+
+    /** @var PluginRegister */
+    protected $register;
+
     /**
      * laravel application
      *
@@ -141,24 +150,29 @@ class PluginHandler
     /**
      * 생성자. 플러그인 관리에 필요한 요소들을 주입받는다.
      *
-     * @param  PluginRepository  $pluginRepository  plugin repository
-     * @param  PluginProvider  $pluginProvider  plugin provider
-     * @param  ViewFactory  $viewFactory  View
-     * @param  PluginRegister  $pluginRegister  plugin register
-     * @param  Application  $application  application
+     * 3.1.3과 이후 버전의 이름 붙은 인수를 모두 받는다.
      */
     public function __construct(
-        PluginRepository $pluginRepository,
-        PluginProvider $pluginProvider,
-        ViewFactory $viewFactory,
-        PluginRegister $pluginRegister,
-        Application $application
+        ?PluginRepository $repo = null,
+        ?PluginProvider $provider = null,
+        ?ViewFactory $viewFactory = null,
+        ?PluginRegister $register = null,
+        ?Application $app = null,
+        ?PluginRepository $pluginRepository = null,
+        ?PluginProvider $pluginProvider = null,
+        ?PluginRegister $pluginRegister = null,
+        ?Application $application = null
     ) {
-        $this->pluginRepository = $pluginRepository;
-        $this->pluginProvider = $pluginProvider;
-        $this->viewFactory = $viewFactory;
-        $this->pluginRegister = $pluginRegister;
-        $this->application = $application;
+        $this->pluginRepository = $repo ?? $pluginRepository ?? throw new \ArgumentCountError('Missing plugin repository');
+        $this->pluginProvider = $provider ?? $pluginProvider ?? throw new \ArgumentCountError('Missing plugin provider');
+        $this->viewFactory = $viewFactory ?? throw new \ArgumentCountError('Missing view factory');
+        $this->pluginRegister = $register ?? $pluginRegister ?? throw new \ArgumentCountError('Missing plugin register');
+        $this->application = $app ?? $application ?? throw new \ArgumentCountError('Missing application');
+
+        // 하위 클래스가 의존성을 교체해도 같은 객체를 사용한다.
+        $this->repo =& $this->pluginRepository;
+        $this->provider =& $this->pluginProvider;
+        $this->register =& $this->pluginRegister;
     }
 
     /**
@@ -181,6 +195,14 @@ class PluginHandler
     public function getPluginsDir()
     {
         return $this->application['path.plugins'];
+    }
+
+    /**
+     * @deprecated since 3.0.1 경로는 애플리케이션의 path.plugins에서만 읽는다.
+     */
+    public function setPluginsDir($path)
+    {
+        // 3.1.3에서도 이 호출은 경로를 바꾸지 않았다.
     }
 
     /**
@@ -488,8 +510,10 @@ class PluginHandler
             $this->registerViewNamespace($entity);
 
             $this->registered[$pluginId] = true;
-        } catch (Throwable $e) {
+        } catch (\Exception $e) {
             $this->handleError($entity, $e);
+        } catch (Throwable $e) {
+            $this->recordPluginError($entity, $e);
         }
     }
 
@@ -518,8 +542,10 @@ class PluginHandler
             $entity->bootComponents($this->pluginRegister);
 
             $this->booted[$pluginId] = true;
-        } catch (Throwable $e) {
+        } catch (\Exception $e) {
             $this->handleError($entity, $e);
+        } catch (Throwable $e) {
+            $this->recordPluginError($entity, $e);
         }
     }
 
@@ -527,11 +553,17 @@ class PluginHandler
      * Handle errors for boot plugins.
      *
      * @param  PluginEntity  $entity  plugin
-     * @param  Throwable  $e  exception
+     * @param  \Exception  $e  exception
      * @return void
-     * @throws Throwable debug 모드에서는 예외를 다시 던진다.
+     * @throws \Exception debug 모드에서는 예외를 다시 던진다.
      */
-    protected function handleError(PluginEntity $entity, Throwable $e)
+    protected function handleError(PluginEntity $entity, \Exception $e)
+    {
+        $this->recordPluginError($entity, $e);
+    }
+
+    // 기존 예외 처리 훅의 시그니처를 유지하고 PHP 오류는 원본 그대로 기록한다.
+    private function recordPluginError(PluginEntity $entity, Throwable $e): void
     {
         // 개발 중에는 플러그인 자동 비활성화보다 즉시 예외 전파가 우선이다.
         $isDebugMode = $this->application['config']['app.debug'];
@@ -738,7 +770,7 @@ class PluginHandler
      */
     protected function getPluginsStatus()
     {
-        return $this->config->getVal(self::CONFIG_KEY, []);
+        return $this->config->getVal($this->configKey, []);
     }
 
     /**
@@ -771,7 +803,7 @@ class PluginHandler
      */
     protected function setPluginsStatus(array $configs)
     {
-        $this->config->setVal(self::CONFIG_KEY, $configs);
+        $this->config->setVal($this->configKey, $configs);
     }
 
     /**
@@ -1143,6 +1175,11 @@ class PluginHandler
      * @return Filesystem
      */
     protected function filesystem()
+    {
+        return $this->getFilesystem();
+    }
+
+    protected function getFilesystem()
     {
         return $this->application['files'];
     }

@@ -70,8 +70,13 @@ class Operator
     public function __construct($path)
     {
         $this->path = $path;
+    }
 
-        $this->load();
+    private function ensureLoaded(): void
+    {
+        if ($this->data === null) {
+            $this->load();
+        }
     }
 
     /**
@@ -98,10 +103,14 @@ class Operator
             }
         }
 
-        $data = $json === null || $json === '' ? [] : json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        try {
+            $data = $json === null || $json === '' ? [] : json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw new \JsonException("Invalid operation file [{$this->path}]: ".$e->getMessage(), 0, $e);
+        }
 
         if (!is_array($data) || ($data !== [] && array_is_list($data))) {
-            throw new \UnexpectedValueException('Invalid operation file.');
+            throw new \UnexpectedValueException("Invalid operation file [{$this->path}].");
         }
 
         $this->persisted = $json;
@@ -151,6 +160,7 @@ class Operator
      */
     public function setCoreMode($run = true)
     {
+        $this->ensureLoaded();
         $this->data['type'] = static::TYPE_CORE;
 
         $operation = $this->getOperation($this->data['type']);
@@ -169,6 +179,7 @@ class Operator
      */
     public function setPluginMode($run = true)
     {
+        $this->ensureLoaded();
         $this->data['type'] = static::TYPE_PLUGIN;
 
         $operation = $this->getOperation($this->data['type']);
@@ -187,6 +198,7 @@ class Operator
      */
     public function setPrivateMode($run = true)
     {
+        $this->ensureLoaded();
         $this->data['type'] = static::TYPE_PRIVATE;
 
         $operation = $this->getOperation($this->data['type']);
@@ -206,6 +218,7 @@ class Operator
      */
     protected function defaultSetUp(Operation $operation, $run = true)
     {
+        $this->data['id'] = bin2hex(random_bytes(16));
         $run ? $operation->running() : $operation->ready();
 
         $operation->log(null)->expiresAt(null)->completedAt(null);
@@ -260,7 +273,54 @@ class Operator
      */
     public function isLocked()
     {
+        $this->ensureLoaded();
+
         return (bool) ($this->data['lock'] ?? false);
+    }
+
+    public function getId(): ?string
+    {
+        $this->ensureLoaded();
+
+        return $this->data['id'] ?? null;
+    }
+
+    /**
+     * 설정 변경이 끝날 때까지 다른 작업이 잠금을 인계받지 못하게 한다.
+     * 콜백에서 작업 파일을 다시 읽거나 저장하지 않는다.
+     */
+    public function assertOwner(?string $id, ?callable $action = null): void
+    {
+        if ($id === null || $id !== $this->getId() || !$this->isLocked()) {
+            throw new \RuntimeException('The operation was changed by another process.');
+        }
+
+        $file = $this->lockCurrentFile();
+
+        try {
+            if ($action !== null) {
+                $action();
+            }
+        } finally {
+            fclose($file);
+        }
+    }
+
+    /**
+     * 자식 명령이 시작되지 않은 동일 요청만 실패로 기록한다.
+     */
+    public function failPending(string $id, string $log): bool
+    {
+        $this->load();
+
+        if ($id !== $this->getId() || $this->isLocked() || !$this->isReady()) {
+            return false;
+        }
+
+        $this->log($log);
+        $this->unlock();
+
+        return true;
     }
 
     /**
@@ -293,17 +353,9 @@ class Operator
         if ($this->persisted === null) {
             $this->replaceFile($json);
         } else {
-            $file = @fopen($this->path, 'r+b');
-
-            if ($file === false) {
-                throw new \RuntimeException('Could not open the operation file for writing.');
-            }
+            $file = $this->lockCurrentFile();
 
             try {
-                if ($this->readLocked($file, LOCK_EX) !== $this->persisted) {
-                    throw new \RuntimeException('The operation was changed by another process.');
-                }
-
                 $this->replaceFile($json);
             } finally {
                 fclose($file);
@@ -315,6 +367,27 @@ class Operator
 
         if ($operation) {
             $this->operations[$this->getType()] = $operation;
+        }
+    }
+
+    /** @return resource */
+    private function lockCurrentFile()
+    {
+        $file = @fopen($this->path, 'r+b');
+
+        if ($file === false) {
+            throw new \RuntimeException('Could not open the operation file for writing.');
+        }
+
+        try {
+            if ($this->readLocked($file, LOCK_EX) !== $this->persisted) {
+                throw new \RuntimeException('The operation was changed by another process.');
+            }
+
+            return $file;
+        } catch (\Throwable $e) {
+            fclose($file);
+            throw $e;
         }
     }
 
@@ -369,6 +442,8 @@ class Operator
      */
     public function getType()
     {
+        $this->ensureLoaded();
+
         return $this->data['type'] ?? null;
     }
 
@@ -380,6 +455,7 @@ class Operator
      */
     public function getOperation($type = null)
     {
+        $this->ensureLoaded();
         $type = $type ?: $this->getType();
 
         if ($type === null) {

@@ -39,6 +39,66 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('\Xpressengine\Plugin\PluginHandler', $handler);
     }
 
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testBothNamedConstructorContractsUseTheApplicationPluginDirectory(): void
+    {
+        $repo = $this->makeRepository();
+        $provider = $this->makeProvider();
+        $factory = $this->makeViewFactory();
+        $register = $this->makeRegister();
+        $app = $this->makeApp();
+        $app->shouldReceive('offsetGet')->with('path.plugins')->andReturn('/installed/plugins');
+
+        $legacy = new PluginHandler(repo: $repo, provider: $provider, viewFactory: $factory, register: $register, app: $app);
+        $current = new PluginHandler(
+            pluginRepository: $repo,
+            pluginProvider: $provider,
+            viewFactory: $factory,
+            pluginRegister: $register,
+            application: $app
+        );
+
+        $this->assertSame('xpressengine-plugin/news', PluginHandler::PLUGIN_VENDOR_NAME.'/news');
+        $legacy->setPluginsDir('/other');
+        $this->assertSame('/installed/plugins', $legacy->getPluginsDir());
+        $this->assertSame('/installed/plugins', $current->getPluginsDir());
+    }
+
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testLegacyExceptionHookAndNativeBootErrorsKeepTheirCauses(): void
+    {
+        $app = $this->makeApp();
+        $app->shouldReceive('offsetGet')->with('config')->andReturn(['app.debug' => false, 'xe.plugin.sensitive' => false]);
+        $handler = new class($this->makeRepository(), $this->makeProvider(), $this->makeViewFactory(), $this->makeRegister(), $app) extends PluginHandler {
+            public $caught;
+
+            public function bootPlugin(\Xpressengine\Plugin\PluginEntity $entity)
+            {
+                parent::bootPlugin($entity);
+            }
+
+            protected function handleError(\Xpressengine\Plugin\PluginEntity $entity, \Exception $e)
+            {
+                $this->caught = $e;
+                parent::handleError($entity, $e);
+            }
+        };
+
+        $exception = new \RuntimeException('unavailable');
+        $error = new \Error('plugin error');
+        foreach (['first' => $exception, 'second' => $error] as $id => $cause) {
+            $entity = $this->makeEntity();
+            $entity->shouldReceive('getId')->andReturn($id);
+            $entity->shouldReceive('getObject')->andThrow($cause);
+            $entity->shouldReceive('isActivated')->andReturn(true);
+            $handler->bootPlugin($entity);
+            $this->assertSame($cause, $handler->getErrors()[$id]['exception']);
+        }
+        $this->assertSame($exception, $handler->caught);
+    }
+
     public function testRefreshRemovesStalePluginsFromTheCurrentCollection()
     {
         $repo = $this->makeRepository();

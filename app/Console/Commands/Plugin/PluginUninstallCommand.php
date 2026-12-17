@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginUninstallCommand.php
  *
@@ -13,8 +14,10 @@
  */
 namespace App\Console\Commands\Plugin;
 
+use Exception;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
+use RuntimeException;
 
 /**
  * Class PluginUninstallCommand
@@ -48,7 +51,7 @@ class PluginUninstallCommand extends PluginCommand
      * Execute the console command.
      *
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle(Filesystem $filesystem)
     {
@@ -56,78 +59,63 @@ class PluginUninstallCommand extends PluginCommand
 
         // 플러그인 정보 출력
         // 삭제 플러그인 정보
-        $this->warn(PHP_EOL."Information of the plugin that should be uninstalled:");
+        $this->warn(PHP_EOL.'Information of the plugin that should be uninstalled:');
 
         foreach ($data as $info) {
-            $this->line('  '. $info['title'] .' - '. $info['name'].':'.$info['version'].PHP_EOL);
+            $this->line('  '.$info['title'].' - '.$info['name'].':'.$info['version'].PHP_EOL);
         }
 
         // 안내 멘트 출력
         // 위 플러그인을 삭제합니다. 플러그인을 삭제하면 사이트가 정상적으로 작동하지 않을 수 있습니다.
-        $this->output->warning("Above plugin will be uninstalled. After the plugin is deleted, the site may not work well.");
+        $this->output->warning(
+            'Above plugin will be uninstalled. After the plugin is deleted, the site may not work well.',
+        );
 
         if ($this->input->isInteractive() && $this->confirm(
-                "Above plugin will be uninstalled.  \r\n ".
+            "Above plugin will be uninstalled.  \r\n ".
                 "After the plugin is uninstalled, the site may not work well. \r\n ".
                 "It may take up to a few minutes. \r\n ".
-                "Do you want to remove the plugin?"
-            ) === false
+                'Do you want to remove the plugin?',
+        ) === false
         ) {
             return;
         }
 
-        $this->startPlugin(function () use ($data, &$composed) {
+        $this->startPlugin(function () use ($data, $filesystem) {
             $this->checkActivated($data);
-
-            // 플러그인 uninstall 실행
             $this->processUninstall($data);
 
-            $stables = Collection::make($data)->filter(function ($info) {
-                return !$info['plugin']->hasVendor();
-            })->all();
+            [$local, $packages] = Collection::make($data)->partition(
+                static fn ($info) => $info['plugin']->hasVendor(),
+            );
 
-            if (count($stables) > 0) {
-                $this->updatePackages('uninstall', $stables);
+            $remaining = $packages->isEmpty() ? [] : $this->uninstallPackages($packages->all());
 
-                $composed = true;
+            foreach ($local as $info) {
+                $this->checkTimeLimit();
+                $path = plugins_path($info['id']);
+
+                if (! $filesystem->deleteDirectory($path) || $filesystem->isDirectory($path)) {
+                    $remaining[] = $info['name'];
+                    $this->output->warning(
+                        'Unable to remove ['.$info['name'].'] plugin. Please delete the directory of plugin manually.',
+                    );
+
+                    continue;
+                }
+
+                $this->output->success($info['name'].':'.$info['version'].' plugin is uninstalled');
+            }
+
+            if ($remaining !== []) {
+                throw new RuntimeException(
+                    'Uninstall failed. Could not remove '.implode(', ', $remaining).'. '.
+                    'Check plugin dependencies and directory permissions.',
+                );
             }
         }, function () {
             $this->printFailedPlugins();
         });
-
-        if (isset($composed)) {
-            $this->printChangedPlugins($changed = $this->getChangedPlugins());
-
-            $uninstalled = array_get($changed, 'uninstalled', []);
-
-            if (count($uninstalled) < 1) {
-                $this->output->error(
-                // $name:$version 플러그인을 삭제하지 못했습니다. 플러그인 간의 의존관계로 인해 삭제가 불가능할 수도 있습니다.
-                // 플러그인 간의 의존성을 살펴보시기 바랍니다.
-                    "Uninstall failed. Because of the dependencies between plugins, " .
-                    "Uninstall may not be able to success. Please check the plugin's dependencies."
-                );
-            }
-
-            foreach ($uninstalled as $name => $version) {
-                $this->output->success("$name:$version plugin is uninstalled");
-            }
-        }
-
-        $develops = Collection::make($data)->filter(function ($info) {
-            return $info['plugin']->hasVendor();
-        });
-
-        foreach ($develops as $info) {
-            if (!$filesystem->deleteDirectory(plugins_path($info['id']))) {
-                $this->output->warning(
-                    'Unable to remove ['.$info['name'].'] plugin. Please delete the directory of plugin manually.'
-                );
-            } else {
-                $this->output->success($info['name'] . ":" . $info['version'] . " plugin is uninstalled");
-            }
-        }
-
     }
 
     /**
@@ -135,7 +123,7 @@ class PluginUninstallCommand extends PluginCommand
      *
      * @param array $plugins plugins
      * @return array
-     * @throws \Exception
+     * @throws Exception
      */
     protected function getPluginData($plugins)
     {
@@ -145,9 +133,9 @@ class PluginUninstallCommand extends PluginCommand
             list($id, $version) = $this->parse($key);
 
             // 플러그인이 이미 설치돼 있는지 검사
-            if (!$plugin = $this->handler->getPlugin($id)) {
+            if (! $plugin = $this->handler->getPlugin($id)) {
                 // 설치되어 있지 않은 플러그인입니다.
-                throw new \Exception('Plugin not found');
+                throw new Exception('Plugin not found');
             }
 
             $data[] = [
@@ -167,17 +155,17 @@ class PluginUninstallCommand extends PluginCommand
      *
      * @param array $data data for plugins
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function checkActivated(array $data)
     {
         foreach ($data as $info) {
             if ($info['plugin']->isActivated()) {
-                if (!$this->option('force')) {
+                if (! $this->option('force')) {
                     // 활성화된 플러그인은 삭제할 수 없습니다. 비활성화 한 후 삭제하려면 -f or --force 옵션을 사용하십시오.
-                    throw new \Exception(
+                    throw new Exception(
                         'It is not possible to uninstall the active plug-ins. ".
-                        "If you want to deactivate plugin before uninstall, please use the -f or --force option.'
+                        "If you want to deactivate plugin before uninstall, please use the -f or --force option.',
                     );
                 }
 
@@ -191,12 +179,28 @@ class PluginUninstallCommand extends PluginCommand
      *
      * @param array $data data for plugins
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function processUninstall(array $data)
     {
         foreach ($data as $info) {
             $this->handler->uninstallPlugin($info['id']);
         }
+    }
+
+    /**
+     * @return string[] 다른 패키지의 의존성 등으로 삭제되지 않은 요청 패키지명
+     */
+    private function uninstallPackages(array $packages): array
+    {
+        $this->updatePackages('uninstall', $packages);
+        $changed = $this->getChangedPlugins();
+        $this->printChangedPlugins($changed);
+
+        foreach ($changed['uninstalled'] as $name => $version) {
+            $this->output->success("{$name}:{$version} plugin is uninstalled");
+        }
+
+        return array_diff(array_column($packages, 'name'), array_keys($changed['uninstalled']));
     }
 }

@@ -4,12 +4,14 @@ namespace Tests\Unit;
 
 use App\Exceptions\Handler;
 use Illuminate\Container\Container;
+use Illuminate\Events\Dispatcher;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Xpressengine\Support\Exceptions\HttpXpressengineException;
 
 class ExceptionResponseTest extends TestCase
 {
@@ -23,6 +25,53 @@ class ExceptionResponseTest extends TestCase
 
         $this->assertSame(503, $response->getStatusCode());
         $this->assertSame('30', $response->headers->get('Retry-After'));
+        $this->assertJsonStringEqualsJsonString('{"message":"Service Unavailable"}', $response->getContent());
+    }
+
+    public function testPrepareEventsReceiveTheOriginalAndRenderedExceptionsInOrder(): void
+    {
+        $container = new Container();
+        $container->instance('events', $events = new Dispatcher($container));
+        $handler = new Handler($container);
+        $seen = [];
+        foreach (['before', 'after'] as $phase) {
+            $events->listen("exception.handler:prepare.$phase", function ($error) use ($phase, &$seen) {
+                $seen[] = [$phase, $error];
+            });
+        }
+
+        $error = new HttpException(503, 'private detail');
+        $request = Request::create('/', 'GET', server: ['HTTP_ACCEPT' => 'application/json']);
+        $response = $handler->render($request, $error);
+
+        $this->assertInstanceOf(HttpXpressengineException::class, $response->exception);
+        $this->assertSame($error, $response->exception->getPrevious());
+        $this->assertSame([['before', $error], ['after', $response->exception]], $seen);
+    }
+
+    public function testFailingAndReentrantListenersCannotReplaceTheOriginalResponse(): void
+    {
+        $container = new Container();
+        $container->instance('events', $events = new Dispatcher($container));
+        $handler = new Handler($container);
+        $request = Request::create('/', 'GET', server: ['HTTP_ACCEPT' => 'application/json']);
+        $seen = [];
+        $events->listen('exception.handler:prepare.before', function () use ($handler, $request, &$seen) {
+            $seen[] = 'before';
+            if (count($seen) === 1) {
+                $handler->render($request, new RuntimeException('nested'));
+            }
+            throw new RuntimeException('listener failed');
+        });
+        $events->listen('exception.handler:prepare.after', function () use (&$seen) {
+            $seen[] = 'after';
+            throw new RuntimeException('listener failed');
+        });
+
+        $response = $handler->render($request, new HttpException(503, 'private detail'));
+
+        $this->assertSame(['before', 'after'], $seen);
+        $this->assertSame(503, $response->getStatusCode());
         $this->assertJsonStringEqualsJsonString('{"message":"Service Unavailable"}', $response->getContent());
     }
 

@@ -100,6 +100,78 @@ class TypedProxyTest extends TestCase
         ], json_decode(json_encode($menu), true));
     }
 
+    public function testVariadicKeysAndOmittedDefaultsMatchTheOriginal(): void
+    {
+        $class = $this->handler->proxy(VariadicTarget::class);
+        $original = new VariadicTarget();
+        $proxy = new $class();
+
+        foreach ([[], ['news', 'one', 'two'], ['pattern' => 'news/*'], ['news', 'one', 'pattern' => 'news/*']] as $args) {
+            $this->assertSame($original->collect(...$args), $proxy->collect(...$args));
+        }
+
+        $this->assertSame($original->missing('one', pattern: 'news/*'), $proxy->missing('one', pattern: 'news/*'));
+    }
+
+    public function testAdviceCanReadAndForwardMixedKeysAndMagicCalls(): void
+    {
+        $seen = [];
+        $this->handler->addAdvisor(
+            [VariadicTarget::class.'@collect', VariadicTarget::class.'@missing'],
+            'capture',
+            function ($next, ...$args) use (&$seen) {
+                $seen[$next->getTargetMethodName()] = $args;
+                return $next(...$args);
+            }
+        );
+
+        $class = $this->handler->proxy(VariadicTarget::class);
+        $proxy = new $class();
+        $original = new VariadicTarget();
+        $args = ['news', 'one', 'pattern' => 'news/*', 'other' => null];
+
+        $this->assertSame($original->collect(...$args), $proxy->collect(...$args));
+        $this->assertSame($original->missing(...$args), $proxy->missing(...$args));
+        $this->assertSame(['collect' => $args, 'missing' => [$args]], $seen);
+    }
+
+    public function testFixedAndVariadicReferencesReachTheCaller(): void
+    {
+        $class = $this->handler->proxy(VariadicTarget::class);
+        $proxy = new $class();
+        $first = $second = $third = 0;
+
+        $proxy->increment($first, $second, last: $third);
+        $this->assertSame([1, 1, 1], [$first, $second, $third]);
+    }
+
+    public function testNamedArgumentReachesANeverReturningMethod(): void
+    {
+        $class = $this->handler->proxy(VariadicTarget::class);
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('offline');
+        (new $class())->fail(reason: 'offline');
+    }
+
+    public function testAdviceCanUpdateReferencesBeforeAndAfterTheTarget(): void
+    {
+        $this->handler->addAdvisor(
+            VariadicTarget::class.'@increment',
+            'increment',
+            function ($next, &$first, &...$values) {
+                $first += 2;
+                $next($first, ...$values);
+                $values['last'] *= 3;
+            }
+        );
+        $class = $this->handler->proxy(VariadicTarget::class);
+        $proxy = new $class();
+        $first = $second = $third = 0;
+
+        $proxy->increment($first, $second, last: $third);
+        $this->assertSame([3, 1, 3], [$first, $second, $third]);
+    }
+
     public function testRequestLocaleUsesTheSegmentOnlyWhenPresentAndEnabled()
     {
         $class = $this->handler->proxy(Request::class);
@@ -109,9 +181,37 @@ class TypedProxyTest extends TestCase
         $request->enableLocaleSegment();
         $this->assertSame('ko', $request->getLocale());
         $this->assertTrue($request->is('admin/*', 'news/*'));
+        $this->assertTrue($request->is(pattern: 'news/*'));
+        $this->assertTrue($request->is('admin/*', pattern: 'news/*'));
 
         $root = $class::create('/');
         $root->enableLocaleSegment();
         $this->assertSame($root->getDefaultLocale(), $root->getLocale());
+    }
+}
+
+class VariadicTarget
+{
+    public function collect(string $prefix = 'default', ...$argv): array
+    {
+        return [func_num_args(), $prefix, $argv];
+    }
+
+    public function fail(string ...$messages): never
+    {
+        throw new \DomainException($messages['reason']);
+    }
+
+    public function increment(int &$first, int &...$values): void
+    {
+        ++$first;
+        foreach ($values as &$value) {
+            ++$value;
+        }
+    }
+
+    public function __call(string $name, array $arguments): array
+    {
+        return [$name, $arguments];
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -11,13 +12,21 @@
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        http://www.xpressengine.com
  */
+
 namespace Xpressengine\Plugin\Composer;
 
 use Composer\Autoload\ClassLoader;
+use Composer\Factory;
 use Composer\Installer\InstallerEvent;
+use Composer\Json\JsonFile;
+use Composer\Package\Locker;
 use Composer\Plugin\CommandEvent;
+use Composer\Repository\InstalledRepository;
+use Composer\Repository\PlatformRepository;
+use Composer\Repository\RootPackageRepository;
 use Composer\Script\Event;
 use FilesystemIterator;
+use RuntimeException;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Plugin\MetaFileReader;
 use Xpressengine\Plugin\PluginScanner;
@@ -51,13 +60,13 @@ class Composer
         'xpressengine-plugin/news_client' => '*',
         'xpressengine-plugin/page' => '*',
         'xpressengine-plugin/together' => '*',
-        'xpressengine-plugin/widget_page' => '*'
+        'xpressengine-plugin/widget_page' => '*',
     ];
 
     /**
      * set target packagist url
      *
-     * @param string $packagistUrl target packagist url
+     * @param  string  $packagistUrl  target packagist url
      *
      * @return void
      */
@@ -69,7 +78,7 @@ class Composer
     /**
      * set packagist auth token
      *
-     * @param string $authToken auth token(site token)
+     * @param  string  $authToken  auth token(site token)
      *
      * @return void
      */
@@ -81,13 +90,19 @@ class Composer
     /**
      * composer가 실행될 때 호출된다. composer.plugins.json 파일이 있는지 조사하고, 생성한다.
      *
-     * @param CommandEvent $event composer가 제공하는 event
+     * @param  CommandEvent  $event  composer가 제공하는 event
      *
      * @return void
      */
     public static function command(CommandEvent $event)
     {
-        if (!in_array($event->getCommandName(), ['update', 'install'], true) || file_exists(static::$pluginComposerFile)) {
+        if (
+            ! in_array($event->getCommandName(), [
+                'update',
+                'install',
+            ], true)
+            || file_exists(static::$pluginComposerFile)
+        ) {
             return;
         }
 
@@ -99,15 +114,13 @@ class Composer
 
         $writer->write();
 
-        $event->getOutput()->writeln(
-            'xpressengine : The bundle plugin is added to <info>composer require</info>'
-        );
+        $event->getOutput()->writeln('xpressengine : The bundle plugin is added to <info>composer require</info>');
     }
 
     /**
      * preUpdateOrInstall
      *
-     * @param Event $event event object
+     * @param  Event  $event  event object
      *
      * @return void
      */
@@ -118,7 +131,7 @@ class Composer
     /**
      * postDependenciesSolving
      *
-     * @param InstallerEvent $event event object
+     * @param  InstallerEvent  $event  event object
      *
      * @return void
      */
@@ -132,7 +145,7 @@ class Composer
     /**
      * Handle the post-install Composer event.
      *
-     * @param Event $event composer event object
+     * @param  Event  $event  composer event object
      * @return void
      */
     public static function postInstall(Event $event)
@@ -143,7 +156,7 @@ class Composer
     /**
      * Handle the post-update Composer event.
      *
-     * @param Event $event composer event object
+     * @param  Event  $event  composer event object
      * @return void
      */
     public static function postUpdate(Event $event)
@@ -154,30 +167,19 @@ class Composer
     /**
      * Handle the post-update or post-install Composer event.
      *
-     * @param Event $event composer event object
+     * @param  Event  $event  composer event object
      * @return void
      */
     public static function postUpdateOrInstall(Event $event)
     {
+        self::verifyMergedRequirements($event);
         static::getWriter()->reset()->write(true);
-    }
-
-    /**
-     * composer 실행중 post-install-cmd, post-update-cmd 이벤트가 발생할 경우 실행된다.
-     * composer.plugins.json 파일을 현재 XE 상태에 맞춰 갱신한다.
-     *
-     * @return void
-     *
-     * @deprecated since 3.0.1
-     */
-    protected static function wrapUp()
-    {
     }
 
     /**
      * Handle the post-autoload-dump Composer event.
      *
-     * @param Event $event composer event object
+     * @param  Event  $event  composer event object
      * @return void
      */
     public static function postAutoloadDump(Event $event)
@@ -191,6 +193,18 @@ class Composer
         }
 
         static::clearCompiled();
+    }
+
+    /**
+     * composer 실행중 post-install-cmd, post-update-cmd 이벤트가 발생할 경우 실행된다.
+     * composer.plugins.json 파일을 현재 XE 상태에 맞춰 갱신한다.
+     *
+     * @return void
+     *
+     * @deprecated since 3.0.1
+     */
+    protected static function wrapUp()
+    {
     }
 
     /**
@@ -216,6 +230,7 @@ class Composer
 
         if (is_dir($proxiesPath = $application->proxiesPath())) {
             $items = new FilesystemIterator($proxiesPath, FilesystemIterator::SKIP_DOTS);
+
             foreach ($items as $item) {
                 if ($item->isFile()) {
                     @unlink($item->getPathname());
@@ -241,8 +256,8 @@ class Composer
     /**
      * delete Directory
      *
-     * @param string $directory directory
-     * @param bool   $preserve  preserve
+     * @param  string  $directory  directory
+     * @param  bool  $preserve  preserve
      *
      * @return bool
      *
@@ -251,5 +266,45 @@ class Composer
     protected static function deleteDirectory($directory, $preserve = false)
     {
         return true;
+    }
+
+    private static function verifyMergedRequirements(Event $event): void
+    {
+        $composer = $event->getComposer();
+        $root = $composer->getPackage();
+        $file = Factory::getComposerFile();
+
+        // 첫 설치에서 merge-plugin은 별도 Composer로 업데이트하고 실패 시 잠금 파일만 복원한다.
+        // 바깥 Composer의 메모리에는 병합 전 정보가 남아 있으므로 디스크에서 다시 읽는다.
+        $locker = new Locker(
+            $event->getIO(),
+            new JsonFile(Factory::getLockFile($file)),
+            $composer->getInstallationManager(),
+            file_get_contents($file),
+        );
+
+        $packages = new InstalledRepository([
+            $locker->getLockedRepository(),
+            new RootPackageRepository(clone $root),
+        ]);
+
+        $missing = [];
+
+        foreach ($root->getRequires() as $name => $requirement) {
+            if (PlatformRepository::isPlatformPackage($name)) {
+                continue;
+            }
+
+            if (! $packages->findPackagesWithReplacersAndProviders($name, $requirement->getConstraint())) {
+                $missing[] = $name.' ('.$requirement->getPrettyConstraint().')';
+            }
+        }
+
+        if ($missing !== []) {
+            throw new RuntimeException(
+                'Composer merge failed: the lock file does not satisfy '.implode(', ', $missing).'. '.
+                'Check storage/app/composer.plugins.json, composer.user.json and the package sources in privates/.',
+            );
+        }
     }
 }

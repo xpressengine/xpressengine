@@ -40,6 +40,8 @@ abstract class PluginCommand extends ShouldOperation
 
     protected const OPERATION_TYPE = Operator::TYPE_PLUGIN;
 
+    protected bool $composerSucceeded = false;
+
     /**
      * @var PluginHandler
      */
@@ -72,6 +74,7 @@ abstract class PluginCommand extends ShouldOperation
     {
         parent::initialize($input, $output);
 
+        $this->composerSucceeded = false;
         $this->handler->getAllPlugins(true);
     }
 
@@ -138,6 +141,7 @@ abstract class PluginCommand extends ShouldOperation
      */
     protected function writeRequire($action, $data)
     {
+        $this->checkTimeLimit();
         $operation = $this->pluginOperation();
 
         foreach ($data as $info) {
@@ -177,9 +181,9 @@ abstract class PluginCommand extends ShouldOperation
         $operation = $this->pluginOperation();
 
         try {
-            $this->applyRequire($operation);
-
+            $this->whileOwned(fn () => $this->applyRequire($operation));
             $this->prepareComposer();
+            $this->checkTimeLimit();
 
             $inputs = [
                 'command' => 'update',
@@ -192,12 +196,13 @@ abstract class PluginCommand extends ShouldOperation
                 throw new \RuntimeException('Composer update failed..', $result);
             }
         } catch (\Throwable $e) {
-            if ($this->operator->getOperation() === $operation) {
-                $this->rollbackRequire();
-            }
+            $this->whileOwned(fn () => $this->rollbackRequire());
 
             throw $e;
         }
+
+        // 결과 저장이나 종료 시점에 실패해도 Composer가 설치한 원본은 유지한다.
+        $this->composerSucceeded = true;
 
         if ($this->operator->getOperation() !== $operation) {
             throw new \RuntimeException('The plugin operation changed during the Composer update.');

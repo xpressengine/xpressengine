@@ -46,6 +46,9 @@ class ProxyInvocationHandler
      */
     protected $originMethodCall;
 
+    /** @var array 어드바이스가 다음 호출로 넘길 때 복원할 참조 */
+    private $arguments = [];
+
     public AdvisorList $advisorList;
 
     /**
@@ -73,7 +76,7 @@ class ProxyInvocationHandler
     public function callProxy(array $args, Closure $then)
     {
         $this->originMethodCall = $then;
-        return call_user_func_array($this, $args);
+        return $this->dispatch($args);
     }
 
     /**
@@ -84,19 +87,30 @@ class ProxyInvocationHandler
      *
      * @return mixed
      */
-    public function __invoke()
+    public function __invoke(...$args)
     {
-        $args = func_get_args();
-        $advisor = $this->advisorList->next();
-
-        if ($advisor) {
-            $advice = $advisor->getAdvice();
-            $argsWithThis = array_merge([$this], $args);
-            return call_user_func_array($advice, $argsWithThis);
-        } else {
-            $closure = $this->originMethodCall;
-            return call_user_func_array($closure, $args);
+        // __invoke(&...$args)는 값 인수에 리터럴을 넘기는 기존 어드바이스를 깨뜨린다.
+        foreach ($args as $key => $value) {
+            if (array_key_exists($key, $this->arguments)
+                && \ReflectionReference::fromArrayElement($this->arguments, $key) !== null) {
+                $this->arguments[$key] = $value;
+                $args[$key] =& $this->arguments[$key];
+            }
         }
+
+        return $this->dispatch($args);
+    }
+
+    private function dispatch(array $args)
+    {
+        $advisor = $this->advisorList->next();
+        if ($advisor) {
+            $this->arguments = $args;
+            $advice = $advisor->getAdvice();
+            return $advice($this, ...$args);
+        }
+
+        return ($this->originMethodCall)(...$args);
     }
 
     /**
