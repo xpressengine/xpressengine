@@ -167,10 +167,12 @@ class ConfigHandler
      */
     public function add(ConfigEntity $config)
     {
-        $this->configManager->add(
+        $saved = $this->configManager->add(
             sprintf('%s.%s', self::CONFIG_NAME, $config->get('instanceId')),
             $config->getPureAll()
         );
+        $config->name = $saved->name;
+        $config->site_key = $saved->site_key;
 
         return $config;
     }

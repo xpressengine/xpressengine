@@ -288,16 +288,12 @@ class DocumentHandler
             return false;
         }
 
-        $query = $doc->newQuery()->getQuery();
-        /** @var DynamicQuery $clone */
-        $clone = clone $query;
-        $clone->useProxy(false);
-        $clone->from($this->pivotDivisionTable($doc, $config));
-        $params = $doc->toArray();
-        $params['email'] = $doc->email;
-        $params['certify_key'] = $doc->certify_key !== null ? $doc->certify_key : '';
-        $params['ipaddress'] = $doc->ipaddress;
-        $clone->insert($params);
+        // 응답용 날짜 변환을 거치지 않고 숨김 속성을 포함한 실제 열만 복사한다.
+        $table = $this->pivotDivisionTable($doc, $config);
+        $connection = $doc->getConnection();
+        $params = $doc->filter($doc->getAttributes(), $connection->getSchema($table));
+        $params['certify_key'] ??= '';
+        $connection->table($table)->insert($params);
 
         return true;
     }
@@ -312,14 +308,20 @@ class DocumentHandler
     {
         $instanceId = $doc->instance_id;
 
-        // 인스턴스를 변경할 경우 이전의 division 테이블 row 삭제
-        if ($instanceId != $doc->getOriginal('instance_id')) {
-            $originConfig = $this->configHandler->getOrDefault($doc->getOriginal('instance_id'));
+        $original = $doc->getRawOriginal('instance_id');
+        if ($instanceId != $original) {
+            $originConfig = $this->configHandler->getOrDefault($original);
             if ($originConfig->get('division') === true) {
-                /** @var DynamicQuery $query */
-                $query = $this->newModel()->getQuery();
-                $query->from($this->instanceManager->getDivisionTableName($originConfig));
-                $query->delete($doc->id);
+                $origin = $this->instanceManager->getDivisionTableName($originConfig);
+                $connection = $doc->getConnection();
+
+                // 분할 테이블에서 읽은 문서도 원본을 갱신한 뒤 새 분할본을 만든다.
+                if ($doc->getTable() === $origin) {
+                    $doc->setTable(Document::TABLE_NAME);
+                    $dirty = $doc->filter($doc->getDirty(), $connection->getSchema(Document::TABLE_NAME));
+                    $connection->table(Document::TABLE_NAME)->where('id', $doc->id)->update($dirty);
+                }
+                $connection->table($origin)->delete($doc->id);
             }
         }
 
@@ -335,7 +337,7 @@ class DocumentHandler
         }
 
         // 인스턴스가 변경되었다면 insert, 그렇지 않으면 update
-        if ($instanceId != $doc->getOriginal('instance_id')) {
+        if ($instanceId != $original) {
             $this->addDivision($doc);
         } else {
             $query = $doc->newQuery()->getQuery();

@@ -95,6 +95,22 @@ class CacheDecoratorTest extends TestCase
         $this->assertEquals(3, count($descendant));
     }
     
+    public function testRolledBackConfigIsNotPublishedToCache()
+    {
+        $repo = m::mock(\Xpressengine\Config\Repositories\DatabaseRepository::class);
+        $cache = m::mock('Illuminate\Contracts\Cache\Repository');
+        $cache->shouldReceive('get')->once()->with('config@default:document')->andReturn(null);
+        $cache->shouldNotReceive('put');
+        $repo->shouldReceive('inTransaction')->andReturn(true, false);
+        $pending = new \Xpressengine\Config\ConfigEntity(['name' => 'document.sandbox']);
+        $repo->shouldReceive('find')->with('default', 'document.sandbox')->andReturn($pending);
+        $repo->shouldReceive('find')->with('default', 'document')->andReturn(null);
+        $instance = new CacheDecorator($repo, $cache);
+
+        $this->assertSame($pending, $instance->find('default', 'document.sandbox'));
+        $this->assertNull($instance->find('default', 'document.sandbox'));
+    }
+
     private function getMocks()
     {
         return [

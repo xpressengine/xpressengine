@@ -15,10 +15,14 @@
 
 namespace Xpressengine\Tests\DynamicField;
 
+use App\FieldTypes\Text;
+use Illuminate\Database\SQLiteConnection;
 use Illuminate\Support\Facades\DB;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\ProxyManager;
+use Xpressengine\Database\VirtualConnection;
 use Xpressengine\DynamicField\AbstractSkin;
 use Xpressengine\DynamicField\AbstractType;
 use Xpressengine\DynamicField\ColumnEntity;
@@ -488,8 +492,10 @@ class AbstractTypeTest extends TestCase
         $builder = m::mock('\Illuminate\Database\Schema\Builder');
 
         $connection->shouldReceive('getSchemaBuilder')->andReturn($builder);
-        $builder->shouldReceive('hasTable');
+        $connection->shouldReceive('transactionLevel')->andReturn(0);
+        $builder->shouldReceive('hasTable')->andReturn(false);
         $builder->shouldReceive('create');
+        $builder->shouldReceive('rename');
 
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
@@ -524,6 +530,34 @@ class AbstractTypeTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $typeInstance->get($query));
 
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $typeInstance->first($query));
+    }
+
+    public function testRequiredUserValueIsLoadedEvenWhenNotSortableOrSearchable(): void
+    {
+        $db = new SQLiteConnection(new \PDO('sqlite::memory:'));
+        $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
+        $this->handler->shouldReceive('connection')->andReturn($connection);
+        $this->handler->shouldReceive('hasExistsTableName')->andReturn(true);
+        $type = new Text($this->handler);
+        $this->registerHandler->shouldReceive('getType')->andReturn($type);
+        $config = new ConfigEntity();
+        foreach ([
+            'id' => 'nickname', 'group' => 'user', 'typeId' => Text::getId(), 'joinColumnName' => 'id',
+            'use' => true, 'required' => true, 'sortable' => false, 'searchable' => false,
+        ] as $key => $value) {
+            $config->set($key, $value);
+        }
+        $type->setConfig($config);
+
+        $db->statement('create table users (id integer primary key)');
+        $db->statement('create table '.$type->getTableName().' (field_id text, target_id integer, text text)');
+        $db->table('users')->insert(['id' => 1]);
+        $db->table($type->getTableName())->insert(['field_id' => 'nickname', 'target_id' => 1, 'text' => 'Alice']);
+
+        $user = $type->get($connection->table('users'))->first();
+        $this->assertSame('Alice', $user->nickname_text);
+        $config->set('required', false);
+        $this->assertObjectNotHasProperty('nickname_text', $type->get($connection->table('users'))->first());
     }
 
     /**

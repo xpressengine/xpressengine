@@ -290,6 +290,47 @@ class DocumentHandlerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Document\Models\Document', $result);
     }
 
+    public function testRefillingDocumentKeepsLaterMoveAndDynamicEdit()
+    {
+        $this->conn->shouldReceive('getSchema')->with('documents')->andReturn(['instance_id', 'title']);
+        $doc = $this->getDocModel()->makePartial();
+        $doc->fill(['instance_id' => 'old', 'title' => 'title', 'more_text' => 'original']);
+        $doc->instance_id = 'new';
+        $doc->more_text = 'edited';
+
+        $this->assertSame('new', $doc->getDynamicAttributes()['instance_id']);
+        $this->assertSame('edited', $doc->getDynamicAttributes()['more_text']);
+    }
+
+    public function testDivisionCopiesStoredDatesAndHiddenColumnsOnly()
+    {
+        $stored = [
+            'id' => 'doc',
+            'instance_id' => 'target',
+            'created_at' => '2025-09-08 02:03:04',
+            'updated_at' => '2025-09-08 02:03:05',
+            'published_at' => '2025-09-08 02:03:06',
+            'certify_key' => 'key',
+            'email' => 'guest@example.com',
+            'ipaddress' => '127.0.0.1',
+        ];
+        $doc = $this->getDocModel()->makePartial();
+        $doc->shouldReceive('getAttribute')->with('instance_id')->andReturn('target');
+        $doc->shouldReceive('getAttributes')->andReturn($stored + ['extra_text' => 'dynamic']);
+        $doc->shouldNotReceive('toArray');
+
+        $config = $this->getConfigEntity();
+        $config->shouldReceive('get')->with('division')->andReturn(true);
+        $this->configHandler->shouldReceive('getOrDefault')->with('target', 'site-a')->andReturn($config);
+        $this->instanceManager->shouldReceive('getDivisionTableName')->with($config)->andReturn('documents_target');
+        $this->conn->shouldReceive('getSchema')->with('documents_target')->andReturn(array_keys($stored));
+        $query = m::mock('Xpressengine\Database\DynamicQuery');
+        $this->conn->shouldReceive('table')->with('documents_target')->andReturn($query);
+        $query->shouldReceive('insert')->once()->with($stored);
+
+        $this->assertTrue($this->getHandler()->addDivision($doc));
+    }
+
     /**
      * instance id 를 변경해서 수정하는 경우
      *
@@ -346,9 +387,7 @@ class DocumentHandlerTest extends TestCase
         $docModel->shouldReceive('getPureContent')->andReturn($content);
         $docModel->shouldReceive('checkRequired');
         $docModel->shouldReceive('setProxyOptions');
-        $docModel->shouldReceive('toArray')->andReturn($attributes);
         $docModel->shouldReceive('save');
-        $docModel->shouldReceive('getOriginal')->with('instance_id')->andReturn($originInstanceId);
         $docModel->shouldReceive('getDynamicAttributes')->andReturn([]);
         $docModel->shouldReceive('hasMacro')->andReturn(false);
         $docModel->shouldReceive('getAttributes')->andReturn($attributes);
