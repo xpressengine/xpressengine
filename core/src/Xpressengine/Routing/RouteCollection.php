@@ -47,7 +47,7 @@ class RouteCollection extends LaravelRouteCollection
         $this->moduleList = [];
         $this->settingsMenuList = [];
 
-        foreach ($this->allRoutes as $route) {
+        foreach ($this->getRoutes() as $route) {
             $this->addNameLookup($route->getAction(), $route);
         }
     }
@@ -57,7 +57,7 @@ class RouteCollection extends LaravelRouteCollection
      */
     public function snapshotCacheableRoutes(): void
     {
-        $this->cacheableRoutes = $this->allRoutes;
+        $this->cacheableRoutes = $this->getRoutes();
     }
 
     public function compile()
