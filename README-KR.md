@@ -15,21 +15,13 @@ Laravel 은 가장 모던한 php 프레임워크중 하나로 전세계 php 프�
 
 * [Laravel Documentation (Korean)](https://laravel.kr/docs/)
 
-## 서버 필요사항
-* PHP 8.2 이상
-* PDO PHP Extension
-* cURL PHP Extension
-* FileInfo PHP Extension
-* GD PHP Extension
-* Mbstring PHP Extension
-* OpenSSL PHP Extension
-* Zip PHP Extension
-
 ## 시작하기
 
-XE3을 설치하기 위해서는 다음의 가이드를 참고하십시오. [설치 가이드](https://www.xpressengine.com/guide/getting-started/installation)
+이 브랜치는 XE 3.1.3을 Laravel 12에서 실행합니다. 검증 환경은 PHP 8.2~8.4, MariaDB 10.11, Composer 2와 Git입니다.
 
-Composer 2와 Git이 필요합니다.
+- [설치·전환·복구 안내](docs/operations.ko.md) · [English](docs/operations.en.md)
+- **신규 설치:** 빈 DB와 깨끗한 배포 디렉터리에서 시작하세요.
+- **기존 사이트:** 먼저 복제본에서 전환과 복구를 검증하세요. 기존 DB에 `xe:install`을 실행하거나 사이트 전용 `composer.lock`을 덮어쓰지 마세요.
 
 ## Xehub 커뮤니티 개발자
 [akasima](https://github.com/akasima) [Park Suhyeon](https://github.com/xharpenParksuhyeon) [Bi Kim](https://github.com/bi-kim) [Park Gitae](https://github.com/HighK) [HanGyeol Kim](https://github.com/gyorudayo)

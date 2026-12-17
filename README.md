@@ -15,21 +15,13 @@ Laravel is one of the most modern PHP frameworks and the most popular among them
 
 * [Laravel Documentation (Korean)](http://xpressengine.github.io/laravel-korean-docs/)
 
-## Server Requirements
-* PHP 8.2 or later
-* PDO PHP Extension
-* cURL PHP Extension
-* FileInfo PHP Extension
-* GD PHP Extension
-* Mbstring PHP Extension
-* OpenSSL PHP Extension
-* Zip PHP Extension
-
 ## Getting Started
 
-To install XE3, refer to the following guide. [Install guide](https://www.xpressengine.com/guide/getting-started/installation)
+This branch runs XE 3.1.3 on Laravel 12. The tested stack uses PHP 8.2–8.4, MariaDB 10.11, Composer 2 and Git.
 
-Composer 2 and Git are required.
+- [Installation, upgrades and recovery](docs/operations.en.md) · [한국어](docs/operations.ko.md)
+- **New installation:** Start with an empty database and a clean release directory.
+- **Existing site:** Rehearse the upgrade and rollback on a copy first. Never run `xe:install` against the existing database or overwrite a site-specific `composer.lock`.
 
 ## Maintainers
 [akasima](https://github.com/akasima) [Park Suhyeon](https://github.com/xharpenParksuhyeon) [Bi Kim](https://github.com/bi-kim) [Park Gitae](https://github.com/HighK) [HanGyeol Kim](https://github.com/gyorudayo)
