@@ -11,13 +11,16 @@ namespace Xpressengine\Tests\Database;
 
 use Illuminate\Database\MultipleColumnsSelectedException;
 use Illuminate\Database\SQLiteConnection;
+use LogicException;
 use Mockery as m;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Database\DynamicQuery;
 use Xpressengine\Database\ProxyManager;
 use Xpressengine\Database\VirtualConnection;
+use Xpressengine\DynamicField\AbstractType;
 
 /**
  * Class DynamicQueryTest
@@ -145,6 +148,58 @@ class DynamicQueryTest extends TestCase
 
             $this->assertSame([$secondId], $simple->pluck('id')->all());
             $this->assertCount(1, $db->getQueryLog());
+        }
+    }
+
+    public function testJoinedDeleteOnlyRemovesProxyDataForTheDeletedBaseRow(): void
+    {
+        $db = new SQLiteConnection(new PDO('sqlite::memory:'));
+        $db->statement('create table posts (id integer primary key)');
+        $db->statement('create table approvals (id integer primary key, post_id integer)');
+        $db->statement('create table fields (target_id integer primary key)');
+        $db->statement('insert into posts values (1), (2)');
+        $db->statement('insert into approvals values (2, 1)');
+        $db->statement('insert into fields values (1), (2)');
+
+        $field = m::mock(AbstractType::class)->makePartial();
+        $proxy = m::mock(ProxyManager::class);
+        $proxy->shouldReceive('set');
+        $proxy->shouldReceive('delete')->andReturnUsing(function (array $wheres) use ($db, $field) {
+            $db->table('fields')->where($field->getWhere($wheres, new ConfigEntity()))->delete();
+        });
+
+        $connection = new VirtualConnection($db, $proxy);
+        $query = $connection->dynamic('posts')->join('approvals', 'approvals.post_id', '=', 'posts.id');
+
+        $this->assertSame(0, (clone $query)->delete(2));
+        $this->assertSame([1, 2], $db->table('fields')->orderBy('target_id')->pluck('target_id')->all());
+
+        $this->assertSame(1, $query->where('posts.id', 1)->where('approvals.id', 2)->delete());
+        $this->assertSame([2], $db->table('posts')->pluck('id')->all());
+        $this->assertSame([2], $db->table('fields')->pluck('target_id')->all());
+    }
+
+    public function testJoinedProxyDeleteRejectsPartialIdMatchesBeforeDeletingPosts(): void
+    {
+        $db = new SQLiteConnection(new PDO('sqlite::memory:'));
+        $db->statement('create table posts (id integer primary key)');
+        $db->statement('create table approvals (post_id integer)');
+        $db->statement('insert into posts values (1), (2)');
+        $db->statement('insert into approvals values (1)');
+        $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
+        $query = $connection->dynamic('posts')->join('approvals', 'approvals.post_id', '=', 'posts.id');
+
+        foreach ([
+            (clone $query)->where('approvals.post_id', 1),
+            (clone $query)->whereIn('posts.id', [1, 2]),
+            (clone $query)->where('posts.id', 1)->orWhere('posts.id', 2),
+        ] as $delete) {
+            try {
+                $delete->delete();
+                $this->fail('A joined proxy delete without a single target must be rejected.');
+            } catch (LogicException $e) {
+                $this->assertSame([1, 2], $db->table('posts')->orderBy('id')->pluck('id')->all());
+            }
         }
     }
 

@@ -16,6 +16,7 @@
 namespace Xpressengine\Database;
 
 use Illuminate\Database\Query\Builder;
+use LogicException;
 
 /**
  * DynamicQuery
@@ -258,21 +259,62 @@ class DynamicQuery extends Builder
      *
      * @param mixed $id ID
      * @return int
+     * @throws LogicException If the proxy cannot identify a single row in a joined delete.
      */
     public function delete($id = null)
     {
-        if ($this->dynamic === false) {
+        if (! $this->dynamic || ! $this->proxy) {
             return parent::delete($id);
         }
 
+        // Resolve the ID and any late-added joins before validating the delete.
+        if ($this->joins || $this->beforeQueryCallbacks) {
+            if ($id !== null) {
+                $this->where($this->from.'.id', '=', $id);
+                $id = null;
+            }
+
+            $this->applyBeforeQueryCallbacks();
+        }
+
+        $target = $this->joins ? $this->joinedDeleteTarget() : null;
         $result = parent::delete($id);
 
-        if ($this->proxy === true) {
-            $wheres = $this->wheres === null ? [] : $this->wheres;
-            $this->getProxyManager()->delete($wheres);
+        if ($target === null || $result > 0) {
+            $this->getProxyManager()->delete($target === null ? ($this->wheres ?? []) : [$target]);
         }
 
         return $result;
+    }
+
+    /**
+     * A proxy cannot replay a join. Only forward the base row's ID, never a joined table's ID.
+     */
+    private function joinedDeleteTarget(): array
+    {
+        $target = null;
+
+        foreach ($this->wheres as $where) {
+            if (
+                $where['boolean'] !== 'and' || $where['type'] !== 'Basic'
+                || ! is_string($where['column']) || ! is_scalar($where['value'])
+            ) {
+                throw new LogicException('Joined proxy deletes require simple AND conditions and a single base table ID.');
+            }
+
+            if ($where['operator'] === '=' && ($where['column'] === 'id' || $where['column'] === $this->from.'.id')) {
+                $target = $where;
+            }
+        }
+
+        if ($target === null) {
+            throw new LogicException('Joined proxy deletes require a single base table ID.');
+        }
+
+        // The proxy receives the base column, not a schema-qualified SQL identifier.
+        $target['column'] = 'id';
+
+        return $target;
     }
 
     /**
