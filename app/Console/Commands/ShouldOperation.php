@@ -52,6 +52,9 @@ abstract class ShouldOperation extends Command
     private ?string $operationId = null;
 
     /** @var resource|null */
+    private $processLease;
+
+    /** @var resource|null */
     private $coreLock;
 
     /**
@@ -128,6 +131,11 @@ abstract class ShouldOperation extends Command
                 $this->coreLock = null;
             }
 
+            if (is_resource($this->processLease)) {
+                fclose($this->processLease);
+                $this->processLease = null;
+            }
+
             $logger->popHandler()->close();
             fclose($stream);
         }
@@ -175,6 +183,7 @@ abstract class ShouldOperation extends Command
             }
         }
 
+        $this->processLease = $this->operator->startProcess();
         $this->operator->lock();
         $this->operationId = $this->operator->getId();
 
@@ -230,6 +239,8 @@ abstract class ShouldOperation extends Command
      */
     protected function errorHandle(Throwable $e, ?callable $callback = null)
     {
+        $this->operator->lastError(Operator::maskLog($e->getMessage()));
+
         if ($this->operator->timeover()) {
             $this->operator->expired();
         } else {
@@ -377,17 +388,9 @@ abstract class ShouldOperation extends Command
         }
 
         if ($this->operator->isLocked()) {
-            // 잠금을 획득했고 기록된 ID가 일치해야 중단된 코어 작업으로 판단한다.
-            $interrupted = $this->coreLock !== null
-                && $this->operator->isCore()
-                && $this->operator->getId() !== null
-                && stream_get_contents($this->coreLock) === $this->operator->getId();
-
-            if (! $interrupted && ! $this->operator->timeover()) {
-                throw new RuntimeException('The operation is locked. Make sure that another process is running.');
-            }
-
-            $this->operator->unlock();
+            throw new RuntimeException(
+                'The operation is locked. Run xe:operation:status, then xe:operation:reset after termination is confirmed.',
+            );
         }
 
         return $queued;

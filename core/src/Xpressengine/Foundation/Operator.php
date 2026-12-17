@@ -126,6 +126,47 @@ class Operator
             throw new UnexpectedValueException("Invalid operation file [{$this->path}].");
         }
 
+        if (
+            (isset($data['type']) && ! in_array($data['type'], [self::TYPE_CORE, self::TYPE_PLUGIN, self::TYPE_PRIVATE], true))
+            || (isset($data['id']) && (! is_string($data['id']) || ! preg_match('/^[a-f0-9]{32}$/D', $data['id'])))
+            || (isset($data['lock']) && ! is_bool($data['lock']))
+            || (isset($data['operations']) && ! is_array($data['operations']))
+        ) {
+            throw new UnexpectedValueException('Invalid operation state structure.');
+        }
+
+        foreach ($data['operations'] ?? [] as $operation) {
+            if (! is_array($operation)) {
+                throw new UnexpectedValueException('Invalid operation data.');
+            }
+            foreach (['status', 'log', 'expires_at', 'completed_at', 'started_at', 'last_error', 'recovered_at'] as $key) {
+                if (isset($operation[$key]) && ! is_string($operation[$key])) {
+                    throw new UnexpectedValueException('Invalid operation field: '.$key);
+                }
+            }
+            if (isset($operation['process']) && ! is_array($operation['process'])) {
+                throw new UnexpectedValueException('Invalid operation process data.');
+            }
+            foreach (['id', 'host'] as $key) {
+                if (isset($operation['process'][$key]) && ! is_string($operation['process'][$key])) {
+                    throw new UnexpectedValueException('Invalid operation process identity.');
+                }
+            }
+            foreach (['pid', 'device', 'inode'] as $key) {
+                if (isset($operation['process'][$key]) && ! is_int($operation['process'][$key])) {
+                    throw new UnexpectedValueException('Invalid operation process identity.');
+                }
+            }
+            if (isset($operation['status']) && ! in_array($operation['status'], ['ready', 'running', 'succeed', 'failed', 'expired'], true)) {
+                throw new UnexpectedValueException('Invalid operation status.');
+            }
+            foreach (['expires_at', 'started_at', 'completed_at', 'recovered_at'] as $key) {
+                if (! empty($operation[$key])) {
+                    Carbon::parse($operation[$key]);
+                }
+            }
+        }
+
         $this->persisted = $json;
         $this->data = $data;
         $this->operations = [];
@@ -282,6 +323,7 @@ class Operator
         }
 
         $this->log($log);
+        $this->lastError('The operation failed before starting. Inspect its launch log.');
         $this->unlock();
 
         return true;
@@ -383,7 +425,7 @@ class Operator
         $this->data['id'] = bin2hex(random_bytes(16));
         $run ? $operation->running() : $operation->ready();
 
-        $operation->log(null)->expiresAt(null)->completedAt(null);
+        $operation->log(null)->expiresAt(null)->completedAt(null)->resetExecution();
     }
 
     /**
@@ -435,6 +477,305 @@ class Operator
     protected function createPrivateOperation(array $data)
     {
         return new PrivateOperation($data);
+    }
+
+    /**
+     * Hold this lease until the command and its cleanup finish. Never unlink it:
+     * both observers and recovery must lock the same inode as the worker.
+     * The descriptor intentionally has no close-on-exec flag, so Composer child
+     * processes retain the lease if their parent dies before they finish.
+     *
+     * @return resource
+     */
+    public function startProcess()
+    {
+        $id = $this->getId();
+        if ($id === null) {
+            throw new RuntimeException('The operation has no owner.');
+        }
+
+        $file = @fopen($this->processPath($id), 'x+b');
+        if ($file === false) {
+            throw new RuntimeException('Cannot create the operation process lease.');
+        }
+
+        try {
+            if (! flock($file, LOCK_EX | LOCK_NB) || fwrite($file, $id) !== strlen($id) || ! fflush($file)) {
+                throw new RuntimeException('Cannot claim the operation process lease.');
+            }
+            if (! @chmod($this->processPath($id), 0600)) {
+                throw new RuntimeException('Cannot secure the operation process lease.');
+            }
+            $stat = fstat($file);
+            if ($stat === false) {
+                throw new RuntimeException('Cannot identify the operation process lease.');
+            }
+            $this->getOperation()->execution([
+                'id' => $id, 'pid' => getmypid(), 'host' => gethostname() ?: null,
+                'device' => $stat['dev'], 'inode' => $stat['ino'],
+            ]);
+
+            return $file;
+        } catch (Throwable $e) {
+            fclose($file);
+            throw $e;
+        }
+    }
+
+    /**
+     * Status reads never update the state or release its lock.
+     */
+    public function status(): array
+    {
+        try {
+            $this->load();
+
+            return $this->describe();
+        } catch (Throwable $e) {
+            return [
+                'id' => null, 'type' => null, 'status' => 'unknown', 'locked' => null,
+                'expired' => false, 'process' => 'unknown', 'pid' => null, 'host' => null, 'elapsed_seconds' => null,
+                'started_at' => null, 'completed_at' => null, 'log_path' => null,
+                'last_error' => self::maskLog($e->getMessage()),
+                'recoverable' => false,
+                'recovery_reason' => 'State is unreadable or corrupt. Preserve it and check storage permissions; recovery is refused.',
+                'diagnostic' => true, 'recovered' => false,
+            ];
+        }
+    }
+
+    private function describe(?string $process = null): array
+    {
+        $operation = $this->getOperation();
+        $data = $operation?->toArray() ?? [];
+        $expired = (bool) $operation?->timeover() || (bool) $operation?->isExpired();
+        $process ??= $this->processStatus();
+        $status = $operation?->getStatus() ?? 'unknown';
+        if (! in_array($status, ['ready', 'running', 'succeed', 'failed', 'expired'], true)) {
+            $status = 'unknown';
+        }
+        if ($expired && in_array($status, ['ready', 'running'], true)) {
+            $status = 'expired';
+        } elseif ($status === 'running' && $process !== 'running') {
+            $status = 'unknown';
+        }
+
+        $reason = match (true) {
+            ! $operation => 'No operation has been recorded.',
+            isset($data['recovered_at']) => 'Already recovered. Review the cause before starting a new operation.',
+            $process === 'running' => 'The process is still running. A time limit is not proof of termination.',
+            $process !== 'ended' => 'Process termination cannot be confirmed. Check the worker host and preserve the state.',
+            ! in_array($status, ['failed', 'expired'], true) => 'Only ended failed or expired operations can be recovered.',
+            $this->getId() === null => 'The operation has no verifiable owner.',
+            default => null,
+        };
+
+        return [
+            'id' => $this->getId(), 'type' => $this->getType(), 'status' => $status,
+            'locked' => $this->isLocked(), 'expired' => $expired, 'process' => $process,
+            'pid' => $data['process']['pid'] ?? null, 'host' => $data['process']['host'] ?? null,
+            'elapsed_seconds' => isset($data['started_at'])
+                ? max(0, (int) Carbon::parse($data['started_at'])->diffInSeconds(Carbon::now(), false)) : null,
+            'started_at' => $data['started_at'] ?? null,
+            'completed_at' => $data['completed_at'] ?? null,
+            'last_error' => isset($data['last_error']) ? self::maskLog($data['last_error']) : null,
+            'log_path' => $data['log'] ?? null,
+            'recoverable' => $reason === null, 'recovery_reason' => $reason,
+            'diagnostic' => false, 'recovered' => isset($data['recovered_at']),
+        ];
+    }
+
+    private function processPath(string $id): string
+    {
+        return dirname($this->path).'/.operation-'.$id.'.lock';
+    }
+
+    private function processStatus(): string
+    {
+        $id = $this->getId();
+        $process = $this->getOperation()?->toArray()['process'] ?? [];
+        if ($id === null || ($process['id'] ?? null) !== $id) {
+            return 'unknown';
+        }
+
+        $file = @fopen($this->processPath($id), 'rb');
+        if ($file === false) {
+            return 'unknown';
+        }
+
+        try {
+            if (! $this->matchesProcessLease($file, $id)) {
+                return 'unknown';
+            }
+            $locked = @flock($file, LOCK_EX | LOCK_NB, $wouldBlock);
+            if (! $locked) {
+                return $wouldBlock ? 'running' : 'unknown';
+            }
+
+            // POSIX exec inherits the worker lease. Do not infer child termination
+            // on platforms where that descriptor inheritance is not guaranteed.
+            return PHP_OS_FAMILY !== 'Windows' && $this->matchesProcessLease($file, $id) ? 'ended' : 'unknown';
+        } finally {
+            fclose($file);
+        }
+    }
+
+    private function matchesProcessLease($file, string $id): bool
+    {
+        $process = $this->getOperation()?->toArray()['process'] ?? [];
+        $stat = fstat($file);
+        clearstatcache(true, $this->processPath($id));
+        $current = @stat($this->processPath($id));
+
+        return $stat && $current
+            && ($process['id'] ?? null) === $id
+            && ($process['device'] ?? null) === $stat['dev']
+            && ($process['inode'] ?? null) === $stat['ino']
+            && $current['dev'] === $stat['dev'] && $current['ino'] === $stat['ino']
+            && rewind($file) && stream_get_contents($file) === $id;
+    }
+
+    /**
+     * Recover precisely the observed owner. The original JSON is archived before
+     * any mutation; the worker lease and state CAS remain locked throughout.
+     */
+    public function recover(string $id): string
+    {
+        $this->load();
+        if ($id !== $this->getId()) {
+            throw new RuntimeException('The operation was changed by another process. Refresh its status.');
+        }
+
+        $state = $this->lockCurrentFile();
+        $lease = null;
+        try {
+            $status = $this->describe();
+            if (! $status['recoverable']) {
+                throw new RuntimeException($status['recovery_reason']);
+            }
+
+            $lease = @fopen($this->processPath($id), 'rb');
+            if (
+                $lease === false || ! @flock($lease, LOCK_EX | LOCK_NB)
+                || ! $this->matchesProcessLease($lease, $id)
+            ) {
+                throw new RuntimeException('The process is running or its ownership cannot be confirmed.');
+            }
+
+            // Recheck the target while holding both locks, including expiration.
+            $status = $this->describe('ended');
+            if (! $status['recoverable'] || $id !== $this->getId()) {
+                throw new RuntimeException($status['recovery_reason'] ?? 'The operation owner changed.');
+            }
+
+            $backup = $this->path.'.recovery-'.bin2hex(random_bytes(8)).'.json';
+            $archive = @fopen($backup, 'x+b');
+            if ($archive === false) {
+                throw new RuntimeException('Cannot create the recovery backup. State was not changed.');
+            }
+            $archived = false;
+            try {
+                if (
+                    ! @chmod($backup, 0600)
+                    || fwrite($archive, $this->persisted) !== strlen($this->persisted)
+                    || ! fflush($archive) || ! fsync($archive)
+                ) {
+                    throw new RuntimeException('Cannot write the recovery backup. State was not changed.');
+                }
+                $archived = true;
+            } finally {
+                fclose($archive);
+                if (! $archived) {
+                    @unlink($backup);
+                }
+            }
+
+            $operation = clone $this->getOperation();
+            $status['status'] === 'expired' ? $operation->expired() : $operation->failed();
+            $now = Carbon::now()->toDateTimeString();
+            $operation->completedAt($operation->getCompletedAt() ?: $now)->recoveredAt($now);
+            $data = $this->data;
+            $data['lock'] = false;
+            $data['operations'][$this->getType()] = $operation->toArray();
+            $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            $this->replaceFile($json);
+            $this->persisted = $json;
+            $this->data = $data;
+            $this->operations[$this->getType()] = $operation;
+
+            return $backup;
+        } finally {
+            if (is_resource($lease)) {
+                fclose($lease);
+            }
+            fclose($state);
+        }
+    }
+
+    /**
+     * Read only the current operation's log, never an arbitrary requested path.
+     * Limit output to the last 256 KiB for long-running Composer operations.
+     */
+    public function readLog(?string $id = null, ?string $storagePath = null): array
+    {
+        try {
+            if ($id !== null && $id !== $this->getId()) {
+                throw new RuntimeException('The operation changed. Refresh its status before reading the log.');
+            }
+            $relative = $this->getOperation()?->getLogFile();
+            $storagePath ??= dirname($this->path);
+            $root = realpath($storagePath.'/logs');
+            $path = is_string($relative) && preg_match('~^logs/[^/\\\\\\\\]+\\.log$~D', $relative)
+                ? realpath($storagePath.'/'.$relative) : false;
+            if (! $root || ! $path || dirname($path) !== $root || ! is_file($path)) {
+                throw new RuntimeException('The operation log is missing or outside the log directory.');
+            }
+            $file = @fopen($path, 'rb');
+            if ($file === false) {
+                throw new RuntimeException('The operation log is not readable. Check storage permissions.');
+            }
+            try {
+                $size = fstat($file)['size'];
+                $truncated = $size > 262144;
+                if ($truncated && fseek($file, -262144, SEEK_END) !== 0) {
+                    throw new RuntimeException('Cannot read the operation log.');
+                }
+                $text = stream_get_contents($file);
+                if ($text === false) {
+                    throw new RuntimeException('Cannot read the operation log.');
+                }
+                // A truncated first line may begin in the middle of a secret.
+                if ($truncated) {
+                    $newline = strpos($text, "\n");
+                    $text = $newline === false ? '' : substr($text, $newline + 1);
+                }
+
+                return ['text' => self::maskLog($text), 'error' => null, 'truncated' => $truncated];
+            } finally {
+                fclose($file);
+            }
+        } catch (Throwable $e) {
+            return ['text' => null, 'error' => self::maskLog($e->getMessage()), 'truncated' => false];
+        }
+    }
+
+    public static function maskLog(string $text): string
+    {
+        $text = preg_replace('/\\x1b\\[[0-?]*[ -\\/]*[@-~]|[\\x00-\\x08\\x0b-\\x1f\\x7f]/', '', $text);
+        $text = preg_replace('~-----BEGIN [^-]*PRIVATE KEY-----.*?(?:-----END [^-]*PRIVATE KEY-----|$)~s', '[REDACTED PRIVATE KEY]', $text);
+        $text = preg_replace('~\\A.*?-----END [^-]*PRIVATE KEY-----~s', '[REDACTED PRIVATE KEY]', $text);
+        $text = preg_replace('~^[A-Za-z0-9+/=]{40,}$~m', '[REDACTED KEY MATERIAL]', $text);
+        $text = preg_replace('~([a-z][a-z0-9+.-]*://)[^\\s/@]+(?::[^\\s/@]*)?@~i', '$1[REDACTED]@', $text);
+        $text = preg_replace('~\\b(Bearer|Basic)\\s+[A-Za-z0-9+/_.=:-]+~i', '$1 [REDACTED]', $text);
+        $text = preg_replace('~\\b((?:set-)?cookie|authorization|proxy-authorization)\\s*:\\s*[^\\r\\n]*~i', '$1: [REDACTED]', $text);
+        $text = preg_replace('~\\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|xox[baprs]-[A-Za-z0-9-]+)\\b~', '[REDACTED]', $text);
+        $text = preg_replace('~(--[a-z0-9_-]*(?:password|secret|token|key))\\s+(?:"[^"]*"|\\\'[^\\\']*\\\'|\\S+)~i', '$1 [REDACTED]', $text);
+        $pattern = <<<'REGEX'
+~((?:["']?)(?:[a-z0-9_.-]*(?:password|passwd|secret|token|api[_-]?key|app_key|private_key|access_key|db_username|authorization|cookie|credential)[a-z0-9_.-]*)(?:["']?)\s*[:=]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&]+)~i
+REGEX;
+        $text = preg_replace($pattern, '$1[REDACTED]', $text);
+
+        return $text;
     }
 
     private function ensureLoaded(): void

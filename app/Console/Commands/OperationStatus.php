@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use Xpressengine\Foundation\Operator;
+
+class OperationStatus extends Command
+{
+    protected $signature = 'xe:operation:status';
+
+    protected $description = 'Diagnose the current operation without changing its state or lock';
+
+    public function handle(Operator $operator): int
+    {
+        $status = $operator->status();
+        $this->table(['Field', 'Value'], collect($status)->only([
+            'id', 'type', 'status', 'process', 'host', 'pid', 'locked', 'expired', 'started_at',
+            'elapsed_seconds', 'completed_at', 'last_error', 'log_path', 'recoverable', 'recovery_reason',
+        ])->map(fn ($value, $key) => [$key, is_bool($value) ? ($value ? 'yes' : 'no') : ($value ?? '-')])->values()->all());
+        $this->line('Read the masked log: php artisan xe:operation:log');
+        if ($status['recoverable']) {
+            $this->line('Review the failure, then recover this owner: php artisan xe:operation:reset '.$status['id']);
+        } else {
+            $this->line('Do not remove state files. Refresh status after checking the worker and storage permissions.');
+        }
+
+        return $status['diagnostic'] ? self::FAILURE : self::SUCCESS;
+    }
+}

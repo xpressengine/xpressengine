@@ -1118,6 +1118,11 @@ Route::settings('operation', function () {
         'as' => 'settings.operation.progress',
         'uses' => Controllers\UpdateController::class.'@progress',
     ]);
+
+    Route::post('recover', [
+        'as' => 'settings.operation.recover',
+        'uses' => Controllers\UpdateController::class.'@recoverOperation',
+    ]);
 });
 
 /* plugin */

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Console\Commands\XeUpdate;
+use App\Console\Commands\OperationReset;
 use Illuminate\Foundation\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
@@ -10,7 +11,7 @@ use Xpressengine\Foundation\Operator;
 
 class CoreUpdateLockTest extends TestCase
 {
-    public function testOnlyAnInterruptedMatchingCoreUpdateCanBeReclaimed(): void
+    public function testInterruptedCoreUpdateRequiresExplicitOwnerSafeRecoveryBeforeRetry(): void
     {
         /** @var Application $app */
         $app = $this->app;
@@ -23,8 +24,10 @@ class CoreUpdateLockTest extends TestCase
 
         try {
             $operator = new Operator($directory.'/app/operations.json');
-            $operator->setCoreMode();
+            $operator->setCoreMode()->expiresAt('2000-01-01 00:00:00');
+            $lease = $operator->startProcess();
             $operator->lock();
+            fclose($lease);
             $command = $app->make(XeUpdate::class, ['operator' => $operator]);
             $command->setLaravel($app);
             $tester = new CommandTester($command);
@@ -43,8 +46,18 @@ class CoreUpdateLockTest extends TestCase
 
             flock($lock, LOCK_UN);
             $this->assertSame(1, $tester->execute($arguments));
-            $this->assertStringContainsString('--skip-download requires', $tester->getDisplay());
+            $this->assertStringContainsString('xe:operation:status', $tester->getDisplay());
+            $this->assertTrue($operator->isLocked());
+
+            $reset = new OperationReset;
+            $reset->setLaravel($app);
+            $recovery = new CommandTester($reset);
+            // Explicit construction avoids resolving the production singleton path.
+            $app->instance(Operator::class, $operator);
+            $this->assertSame(0, $recovery->execute(['id' => $operator->getId(), '--force' => true]));
             $this->assertFalse($operator->isLocked());
+            $this->assertSame(1, $tester->execute($arguments));
+            $this->assertStringContainsString('--skip-download requires', $tester->getDisplay());
         } finally {
             fclose($lock);
             $app->useStoragePath($storage);

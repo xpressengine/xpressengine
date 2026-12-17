@@ -15,7 +15,6 @@
 
 namespace App\Http\Controllers;
 
-use Exception;
 use GuzzleHttp\Exception\GuzzleException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use XePresenter;
@@ -161,51 +160,73 @@ class UpdateController extends Controller
      */
     public function showOperation(Operator $operator)
     {
-        if (! $operator->isInProgress()) {
-            return redirect()->route('settings.coreupdate.show');
-        }
+        $status = $operator->status();
 
-        return XePresenter::make('update.operation', compact('operator'));
+        return XePresenter::make('update.operation', compact('status'));
     }
 
     /**
-     * Show the operation progress.
-     *
-     * @param Operator $operator Operator instance
-     * @return \Xpressengine\Presenter\Presentable
-     * @throws Exception
+     * Archive and recover a terminated operation without restarting it.
+     */
+    public function recoverOperation(Request $request, Operator $operator)
+    {
+        $request->validate(['id' => ['required', 'string', 'regex:/^[a-f0-9]{32}$/D']]);
+
+        try {
+            $backup = $operator->recover($request->input('id'));
+        } catch (\Throwable $e) {
+            return response()->json(['message' => Operator::maskLog($e->getMessage())], 409);
+        }
+
+        return response()->json([
+            'message' => 'Operation recovered; it has not been restarted. Review the failure before retrying.',
+            'backup' => basename($backup),
+        ]);
+    }
+
+    private function operationRetry(Operator $operator, array $status): ?string
+    {
+        if (
+            $status['diagnostic'] || $status['locked'] || $status['process'] !== 'ended'
+            || $status['type'] !== Operator::TYPE_CORE
+            || ! in_array($status['status'], ['failed', 'expired'], true)
+        ) {
+            return null;
+        }
+
+        $target = $operator->getOperation()->getVersion();
+        if ($target !== __XE_VERSION__ || version_compare(__XE_VERSION__, app()->getInstalledVersion(), '<=')) {
+            return null;
+        }
+
+        return route('settings.coreupdate.show');
+    }
+
+    /**
+     * Read progress without changing the operation state or its lock.
      */
     public function progress(Operator $operator)
     {
-        $inProgress = $operator->isInProgress();
+        $status = $operator->status();
+        $log = $status['diagnostic']
+            ? ['text' => null, 'error' => 'Fix the state diagnostic before reading logs.', 'truncated' => false]
+            : $operator->readLog($status['id'], storage_path());
+        $inProgress = $status['process'] === 'running'
+            || in_array($status['status'], ['ready', 'running'], true);
+        $succeed = $status['status'] === 'succeed' && $status['process'] !== 'running';
+        $retry = $this->operationRetry($operator, $status);
 
-        if ($inProgress && $operator->timeover()) {
-            $operator->expired();
-            $operator->unlock();
-
-            $inProgress = false;
-        }
-
-        $log = null;
-
-        if (
-            $operator->getLogFile()
-            && file_exists($path = storage_path($operator->getLogFile()))
-        ) {
-            $log = nl2br(file_get_contents($path));
-        }
-
-        $redirect = null;
-
-        if (! $inProgress) {
-            $redirect = route('settings.coreupdate.show');
-        }
-
-        return api_render('update.progress', compact('operator'), [
+        return api_render('update.progress', compact('status'), $status + [
             'in_progress' => $inProgress,
-            'succeed' => $operator->isSucceed(),
-            'redirect' => $redirect,
-            'log' => $log,
+            'succeed' => $succeed,
+            'redirect' => ! $inProgress ? route('settings.coreupdate.show') : null,
+            'log' => $log['text'],
+            'log_error' => $log['error'],
+            'log_truncated' => $log['truncated'],
+            'retry_url' => $retry,
+            'retry_reason' => $retry === null
+                ? 'Retry is separate from recovery. Review the cause and installed packages; core resume requires the matching local release newer than the installed version.'
+                : 'Review the core update options before resuming the matching local release.',
         ]);
     }
 }
