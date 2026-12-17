@@ -105,11 +105,9 @@ class MultipleOutput implements OutputInterface
      */
     public function getVerbosity(): int
     {
-        if (! $output = $this->rep()) {
-            return static::VERBOSITY_NORMAL;
-        }
+        $output = $this->rep();
 
-        return $output->getVerbosity();
+        return $output ? $output->getVerbosity() : static::VERBOSITY_NORMAL;
     }
 
     /**
@@ -119,11 +117,9 @@ class MultipleOutput implements OutputInterface
      */
     public function isQuiet(): bool
     {
-        if (! $output = $this->rep()) {
-            return false;
-        }
+        $output = $this->rep();
 
-        return $output->isQuiet();
+        return $output && $output->isQuiet();
     }
 
     /**
@@ -133,11 +129,9 @@ class MultipleOutput implements OutputInterface
      */
     public function isVerbose(): bool
     {
-        if (! $output = $this->rep()) {
-            return false;
-        }
+        $output = $this->rep();
 
-        return $output->isVerbose();
+        return $output && $output->isVerbose();
     }
 
     /**
@@ -147,11 +141,9 @@ class MultipleOutput implements OutputInterface
      */
     public function isVeryVerbose(): bool
     {
-        if (! $output = $this->rep()) {
-            return false;
-        }
+        $output = $this->rep();
 
-        return $output->isVeryVerbose();
+        return $output && $output->isVeryVerbose();
     }
 
     /**
@@ -161,11 +153,9 @@ class MultipleOutput implements OutputInterface
      */
     public function isDebug(): bool
     {
-        if (! $output = $this->rep()) {
-            return false;
-        }
+        $output = $this->rep();
 
-        return $output->isDebug();
+        return $output && $output->isDebug();
     }
 
     /**
@@ -188,11 +178,9 @@ class MultipleOutput implements OutputInterface
      */
     public function isDecorated(): bool
     {
-        if (! $output = $this->rep()) {
-            return false;
-        }
+        $output = $this->rep();
 
-        return $output->isDecorated();
+        return $output && $output->isDecorated();
     }
 
     /**
@@ -215,11 +203,9 @@ class MultipleOutput implements OutputInterface
      */
     public function getFormatter(): OutputFormatterInterface
     {
-        if (! $output = $this->rep()) {
-            return new OutputFormatter;
-        }
+        $output = $this->rep();
 
-        return $output->getFormatter();
+        return $output ? $output->getFormatter() : new OutputFormatter;
     }
 
     /**
