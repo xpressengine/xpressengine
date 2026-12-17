@@ -119,21 +119,24 @@ class Thumbnailer
             throw new PropertyNotSetException();
         }
 
-        $info = getimagesizefromstring($this->image);
+        $image = static::$manager->read($this->image);
+        $width = $image->width();
+        $height = $image->height();
 
-        $thumb = $this->image;
         foreach ($this->commands as $command) {
-            $origin = new Dimension($info[0], $info[1]);
-            $command->setOriginDimension($origin);
+            $command->setOriginDimension(new Dimension($width, $height));
+            $method = $command->getMethod();
+            $args = $command->getExecArgs();
 
-            $itvImage = call_user_func_array(
-                [static::$manager->make($thumb), $command->getMethod()],
-                $command->getExecArgs()
-            );
-
-            $thumb = $itvImage->encode()->getEncoded();
+            // Keep XE command names and argument positions independent of Intervention's API.
+            $image = match ($method) {
+                'fit' => $image->cover($args[0], $args[1], $args[3] ?? 'center'),
+                'widen' => $image->scale(width: $args[0]),
+                'heighten' => $image->scale(height: $args[0]),
+                default => $image->$method(...$args),
+            };
         }
 
-        return $thumb;
+        return (string) $image->encodeByMediaType(quality: 90);
     }
 }

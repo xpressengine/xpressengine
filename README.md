@@ -29,9 +29,7 @@ Laravel is one of the most modern PHP frameworks and the most popular among them
 
 To install XE3, refer to the following guide. [Install guide](https://www.xpressengine.com/guide/getting-started/installation)
 
-Composer 2 and Git are required. Composer applies the PHP 8.4 compatibility patches pinned in `patches.lock.json` during installation.
-Existing installations do not receive patches for packages whose versions stay unchanged.
-Back up any local edits to these packages, then run `composer reinstall xpressengine-plugin/board intervention/image` once after updating dependencies.
+Composer 2 and Git are required.
 
 ## Maintainers
 [akasima](https://github.com/akasima) [Park Suhyeon](https://github.com/xharpenParksuhyeon) [Bi Kim](https://github.com/bi-kim) [Park Gitae](https://github.com/HighK) [HanGyeol Kim](https://github.com/gyorudayo)

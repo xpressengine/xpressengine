@@ -88,15 +88,16 @@ class UserImageHandler
         // make fitted image
         /** @var ImageManager $imageManager */
         $imageManager = call_user_func($this->imageManagerResolver);
-        $image = $imageManager->make($profileFile);
-        $image = $image->fit($size['width'], $size['height']);
+        $image = $imageManager->read($profileFile)
+            ->cover($size['width'], $size['height'])
+            ->encodeByMediaType(quality: 90);
 
         // remove old profile image
         $this->removeUserProfileImage($user);
 
         // save image to storage
         $id = $user->getId();
-        $file = $this->storage->create($image->encode()->getEncoded(), $path."/$id", $id, $disk);
+        $file = $this->storage->create((string) $image, $path."/$id", $id, $disk);
 
         return $file->id;
     }
