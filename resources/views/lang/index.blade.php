@@ -90,7 +90,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="panel-body">
+                    <div class="panel-body lang-settings">
                         @foreach ($searchList as $search)
                             @php
                                 $keyString =

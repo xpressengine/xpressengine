@@ -133,43 +133,40 @@ class CategoryHandler
      */
     public function createItemsByHierarchies(Category $category, array $hierarchies, bool $isUseTranslator = false)
     {
-        $items = \collect([]);
+        $items = \collect();
 
-        \collect($hierarchies)->each(function (array $hierarchy) use ($category, $items, $isUseTranslator) {
-            $hierarchy = \collect($hierarchy)->filter(static function ($word) {
-                return \is_string($word) === true;
-            });
+        foreach ($hierarchies as $hierarchy) {
+            $words = \collect(array_filter($hierarchy, 'is_string'));
 
-            $hierarchy->each(function (string $word, int $key) use (
+            $words->each(function (string $word, int $key) use (
                 $category,
-                $hierarchy,
+                $words,
                 $items,
                 $isUseTranslator,
             ) {
-                $parentName = $key > 0 ? $hierarchy->take($key)->implode('.') : null;
-                $currentName = $key > 0 ? $parentName.'.'.$word : $word;
+                // 번역 키가 아닌 원래 경로로 공통 상위 항목을 찾는다.
+                $parentPath = $key > 0 ? $words->take($key)->implode('.') : null;
+                $path = $parentPath === null ? $word : $parentPath.'.'.$word;
 
-                if ($items->has($currentName) === true) {
+                if ($items->has($path)) {
                     return;
                 }
 
-                $parentItem = $parentName !== null ? $items->get($parentName) : null;
-                $itemWord = $word;
+                $parent = $parentPath === null ? null : $items->get($parentPath);
 
-                if ($isUseTranslator === true) {
-                    $wordUserKey = XeLang::genUserKey();
-                    XeLang::save($wordUserKey, XeLang::getLocale(), $word);
-
-                    $itemWord = $wordUserKey;
+                if ($isUseTranslator) {
+                    $translationKey = XeLang::genUserKey();
+                    XeLang::save($translationKey, XeLang::getLocale(), $word);
+                    $word = $translationKey;
                 }
 
-                $items[$currentName] = $this->createItem($category, [
-                    'parent_id' => $parentItem?->id,
-                    'word' => $itemWord,
+                $items[$path] = $this->createItem($category, [
+                    'parent_id' => $parent?->id,
+                    'word' => $word,
                     'description' => '',
                 ]);
             });
-        });
+        }
 
         return $items;
     }

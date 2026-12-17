@@ -14,6 +14,8 @@
 
 namespace Xpressengine\User;
 
+use Xpressengine\Translation\Translator;
+
 /**
  * Class UserRegisterHandler
  *
@@ -67,10 +69,25 @@ class UserRegisterHandler
         }
         $attribute['password_rules'] = rtrim($passwordRules, '|');
 
+        // Older saves included the language editor's per-request sequence IDs.
+        foreach ($this->config->getPureAll() as $key => $value) {
+            if ($this->isFormField($key)) {
+                unset($this->config[$key]);
+            }
+        }
+
         foreach ($attribute as $key => $value) {
-            $this->config->set($key, $value);
+            if (!$this->isFormField($key)) {
+                $this->config->set($key, $value);
+            }
         }
 
         app('xe.config')->modify($this->config);
+    }
+
+    private function isFormField($key)
+    {
+        return in_array($key, ['_token', '_method', Translator::PREPROCESSOR_FLAG], true)
+            || str_starts_with($key, Translator::PREPROCESSOR_PROTOCOL);
     }
 }

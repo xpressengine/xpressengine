@@ -18,6 +18,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Response;
 use Closure;
 use Xpressengine\Http\Request;
+use Xpressengine\Translation\Translator;
 use Xpressengine\User\Rating;
 
 /**
@@ -40,27 +41,6 @@ class LangPreprocessor
     private $app;
 
     /**
-     * Map for name
-     *
-     * @var array
-     */
-    private $mapSeqName = [];
-
-    /**
-     * Map for key
-     *
-     * @var array
-     */
-    private $mapSeqKey = [];
-
-    /**
-     * Map for multi line
-     *
-     * @var array
-     */
-    private $mapSeqMultiLine = [];
-
-    /**
      * LangPreprocessor constructor.
      *
      * @param Application $app Application instance
@@ -79,15 +59,16 @@ class LangPreprocessor
      */
     public function handle(Request $request, Closure $next)
     {
-        if ($request->has('xe_use_request_preprocessor') && $this->available()) {
-            $this->prepare($request);
+        if (!$request->has(Translator::PREPROCESSOR_FLAG) || !$this->available()) {
+            return $next($request);
         }
 
-        /** @var Response $response */
+        // LangRequired and getPreprocessorValues still need the editor fields during dispatch.
+        $editors = $this->prepare($request);
         $response = $next($request);
 
-        if ($request->has('xe_use_request_preprocessor') && $this->available()) {
-            $this->conduct($request);
+        if ($request->has(Translator::PREPROCESSOR_FLAG) && $this->available()) {
+            $this->conduct($request, $editors);
         }
 
         return $response;
@@ -104,57 +85,59 @@ class LangPreprocessor
     }
 
     /**
-     * Handle an request before dispatch router.
+     * Pair the editor fields by sequence before merging their persistent keys.
      *
-     * @param Request $request request
-     * @return void
+     * @return array
      */
-    private function prepare($request)
+    private function prepare(Request $request)
     {
-        $fields = $request->all();
-        foreach ($fields as $key => $value) {
-            if ($params = $this->app['xe.translator']->parsePreprocessor($key)) {
-                list($kSeq, $seq, $command) = $params;
-                switch ( $command ) {
-                    case 'name':
-                        $this->mapSeqName[$seq] = $value;
-                        break;
+        $translator = $this->app['xe.translator'];
+        $editors = [];
+        foreach ($request->all() as $field => $value) {
+            $params = $translator->parsePreprocessor($field);
+            if (!isset($params[2])) {
+                continue;
+            }
 
-                    case 'key':
-                        $this->mapSeqKey[$seq] = $value ?: $this->app['xe.translator']->genUserKey();
-                        break;
-
-                    case 'multiline':
-                        $this->mapSeqMultiLine[$seq] = $value;
-                        break;
-
-                    case 'locale':
-                        $name = $this->mapSeqName[$seq];
-                        $key = $this->mapSeqKey[$seq];
-                        $request->merge([$name => $key]);
-                        break;
-                }
+            [, $seq, $command] = $params;
+            if ($command === 'locale' && isset($params[3])) {
+                $editors[$seq]['locales'][$params[3]] = $field;
+            } elseif (in_array($command, ['name', 'key', 'multiline'], true)) {
+                $editors[$seq][$command] = $value;
             }
         }
+
+        $keys = [];
+        foreach ($editors as $seq => $editor) {
+            if (!isset($editor['name'], $editor['locales'])) {
+                unset($editors[$seq]);
+                continue;
+            }
+
+            $key = !empty($editor['key']) ? $editor['key'] : $translator->genUserKey();
+            $editors[$seq]['key'] = $key;
+            $keys[$editor['name']] = $key;
+        }
+        $request->merge($keys);
+
+        return $editors;
     }
 
     /**
-     * Handle an request after dispatch router.
-     *
-     * @param Request $request request
-     * @return void
+     * Read the translated text after downstream input purification.
      */
-    private function conduct($request)
+    private function conduct(Request $request, array $editors)
     {
         $fields = $request->all();
-        foreach ($fields as $key => $value) {
-            if ($params = $this->app['xe.translator']->parsePreprocessor($key)) {
-                list($kSeq, $seq, $command) = $params;
-                if ($command == 'locale') {
-                    list($kSeq, $seq, $kLocale, $locale) = $params;
-                    $key = $this->mapSeqKey[$seq];
-                    $multiLine = isset($mapSeqMultiLine[$seq]);
-                    $this->app['xe.translator']->save($key, $locale, $value, $multiLine);
+        foreach ($editors as $editor) {
+            foreach ($editor['locales'] as $locale => $field) {
+                if (array_key_exists($field, $fields)) {
+                    $this->app['xe.translator']->save(
+                        $editor['key'],
+                        $locale,
+                        $fields[$field],
+                        isset($editor['multiline'])
+                    );
                 }
             }
         }

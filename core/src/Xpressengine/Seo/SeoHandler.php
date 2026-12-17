@@ -216,12 +216,16 @@ class SeoHandler
 
         $menuItem = $this->presenter->getInstanceConfig()->getMenuItem();
 
-        if ($menuItem && $image = $menuItem->menuImage) {
-            $data['images'][] = $image;
+        $menuImage = $menuItem ? $menuItem->menuImage : null;
+
+        if ($menuImage) {
+            $data['images'][] = $menuImage;
         }
 
-        if ($image = $this->setting->getSiteImage()) {
-            $data['images'][] = $image;
+        $siteImage = $this->setting->getSiteImage();
+
+        if ($siteImage) {
+            $data['images'][] = $siteImage;
         }
 
         foreach ($data['images'] as &$image) {
