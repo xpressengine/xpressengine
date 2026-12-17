@@ -17,6 +17,7 @@ namespace Xpressengine\MediaLibrary;
 
 use Auth;
 use Exception;
+use Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Response;
@@ -25,7 +26,9 @@ use Storage;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 use XeDB;
+use XeEditor;
 use XeMedia;
+use XeSite;
 use XeStorage;
 use Xpressengine\Http\Request;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
@@ -35,7 +38,9 @@ use Xpressengine\MediaLibrary\Models\MediaLibraryFile;
 use Xpressengine\MediaLibrary\Models\MediaLibraryFolder;
 use Xpressengine\MediaLibrary\Repositories\MediaLibraryFileRepository;
 use Xpressengine\MediaLibrary\Repositories\MediaLibraryFolderRepository;
+use Xpressengine\Permission\Instance;
 use Xpressengine\Storage\File;
+use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Tree\NodePositionTrait;
 use Xpressengine\User\Models\User;
 
@@ -80,28 +85,30 @@ class MediaLibraryHandler
      */
     public function createFolder(Request $request)
     {
-        XeDB::beginTransaction();
+        $this->requireAdmin();
+        $parent = $this->getFolderItem($request->get('parent_id', ''));
 
-        try {
-            $parentFolderItem = $this->getFolderItem($request->get('parent_id', ''));
+        return XeDB::transaction(function () use ($parent, $request) {
+            return $this->storeInstanceFolderItem($parent, $request->get('name'));
+        });
+    }
 
-            $attribute = $request->except('_token');
-            $attribute['parent_id'] = $parentFolderItem->id;
-
-            $folderItem = $this->folders->storeItem($attribute);
-
-            $folderItem->ancestors()->attach($folderItem->getKey(), [$folderItem->getDepthName() => 0]);
-            $this->linkHierarchy($folderItem, $parentFolderItem);
-            $this->setOrder($folderItem);
-        } catch (Exception $e) {
-            XeDB::rollback();
-
-            throw $e;
+    private function requireAdmin(): void
+    {
+        if (! Auth::authenticate()->isAdmin()) {
+            throw new AccessDeniedHttpException;
         }
+    }
 
-        XeDB::commit();
-
-        return $folderItem;
+    private function requireMutableFolder(MediaLibraryFolder $folder): void
+    {
+        $this->requireAdmin();
+        if ($folder->site_key !== XeSite::getCurrentSiteKey()) {
+            throw new NotFoundFolderException(statusCode: 404);
+        }
+        if ($folder->parent_id === '') {
+            throw new UnableRootFolderException(statusCode: 403);
+        }
     }
 
     /**
@@ -113,34 +120,29 @@ class MediaLibraryHandler
      */
     public function moveFolder(Request $request, $folderId)
     {
-        XeDB::beginTransaction();
+        $folder = $this->getFolderItem($folderId);
+        $this->requireMutableFolder($folder);
+        $parent = $this->getFolderItem($folder->parent_id);
+        $destination = $this->getFolderItem($request->get('parent_id', ''));
 
-        try {
-            $folderItem = $this->getFolderItem($folderId);
-
-            if ($folderItem == null) {
-                throw new NotFoundFolderException;
-            } elseif ($folderItem == $this->folders->getRootFolderItem()) {
-                throw new UnableRootFolderException;
-            }
-
-            $oldParentFolderItem = $this->getFolderItem($folderItem->parent_id);
-            $newParentFolderItem = $this->getFolderItem($request->get('parent_id', ''));
-
-            $this->unlinkHierarchy($folderItem, $oldParentFolderItem);
-            $this->linkHierarchy($folderItem, $newParentFolderItem);
-            $this->setOrder($folderItem);
-
-            $this->folders->update($folderItem, [$folderItem->getParentIdName() => $newParentFolderItem->id]);
-        } catch (Exception $e) {
-            XeDB::rollback();
-
-            throw $e;
+        if ($folder->is($destination) || $folder->descendants()->where(function ($query) use ($destination) {
+            $query->whereKey($destination->id)
+                ->orWhere('site_key', '<>', XeSite::getCurrentSiteKey())
+                ->orWhereNull('site_key');
+        })->exists()) {
+            throw new AccessDeniedHttpException;
         }
 
-        XeDB::commit();
+        XeDB::transaction(function () use ($folder, $parent, $destination) {
+            $this->unlinkHierarchy($folder, $parent);
+            $this->linkHierarchy($folder, $destination);
+            $this->folders->update($folder, [
+                'parent_id' => $destination->id,
+                'ordering' => $this->nextOrdering($destination),
+            ]);
+        });
 
-        return $newParentFolderItem;
+        return $destination;
     }
 
     /**
@@ -152,21 +154,8 @@ class MediaLibraryHandler
     public function updateFolder(Request $request, $folderId)
     {
         $folderItem = $this->getFolderItem($folderId);
-
-        if ($folderItem == null) {
-            throw new NotFoundFolderException;
-        } elseif ($folderItem == $this->folders->getRootFolderItem()) {
-            throw new UnableRootFolderException;
-        }
-
-        $attribute = $request->except([
-            '_token',
-            'parent_id',
-            'disk',
-            'ordering',
-        ]);
-
-        $this->folders->update($folderItem, $attribute);
+        $this->requireMutableFolder($folderItem);
+        $this->folders->update($folderItem, $request->only('name'));
     }
 
     /**
@@ -177,16 +166,59 @@ class MediaLibraryHandler
      */
     public function dropItems(Request $request)
     {
-        // 기존 미디어 라이브러리는 선택한 ID 목록을 배열로 한 번 더 감싸기도 한다.
-        $targetIds = Arr::wrap($request->get('target_ids'));
-
-        foreach (Arr::flatten($targetIds) as $targetId) {
-            if ($this->folders->query()->find($targetId) != null) {
-                $this->dropFolder($targetId);
+        // 실제 파일 삭제는 롤백되지 않으므로 하위 폴더까지 모두 검사한 뒤 삭제한다.
+        $files = $folders = [];
+        foreach ($this->targetIds($request->get('target_ids')) as $id) {
+            $folder = $this->folders->query()->find($id);
+            if ($folder !== null) {
+                $this->collectDeletion($folder, $files, $folders);
             } else {
-                $this->dropMediaLibraryFile($targetId);
+                $file = $this->getFileForUpdate($id);
+                $files[$file->id] = $file;
             }
         }
+
+        XeDB::transaction(function () use ($files, $folders) {
+            foreach ($files as $file) {
+                $this->files->delete($file);
+            }
+            foreach ($folders as [$folder, $parent]) {
+                $this->unlinkHierarchy($folder, $parent);
+                $folder->ancestors(false)->detach();
+                $this->folders->delete($folder);
+            }
+        });
+    }
+
+    private function targetIds($ids): array
+    {
+        // 기존 미디어 라이브러리는 선택한 ID 목록을 배열로 한 번 더 감싸기도 한다.
+        $ids = Arr::flatten(Arr::wrap($ids));
+        foreach ($ids as $id) {
+            if (! is_string($id) || $id === '') {
+                throw new NotFoundFileException(statusCode: 404);
+            }
+        }
+
+        return array_unique($ids);
+    }
+
+    private function collectDeletion(MediaLibraryFolder $folder, array &$files, array &$folders): void
+    {
+        if (isset($folders[$folder->id])) {
+            return;
+        }
+
+        $this->requireMutableFolder($folder);
+        $parent = $this->getFolderItem($folder->parent_id);
+        foreach ($folder->getChildren() as $child) {
+            $this->collectDeletion($child, $files, $folders);
+        }
+        foreach ($folder->files as $file) {
+            $this->authorizeFile($file, false);
+            $files[$file->id] = $file;
+        }
+        $folders[$folder->id] = [$folder, $parent];
     }
 
     public function getInstanceFolderItem($instanceId)
@@ -196,6 +228,9 @@ class MediaLibraryHandler
         $menuItem = app('xe.menu')->items()->find($instanceId);
 
         if ($menuItem !== null) {
+            if ($menuItem->site_key !== XeSite::getCurrentSiteKey()) {
+                throw new NotFoundFolderException(statusCode: 404);
+            }
             $folderTitle = $menuItem['type'];
 
             $folderItem = $this->folders->query()->where(
@@ -249,17 +284,18 @@ class MediaLibraryHandler
      */
     public function getFolderItem($folderId)
     {
-        if ($folderId != '') {
-            $folderItem = $this->folders->find($folderId);
-
-            if ($folderItem == null) {
-                throw new NotFoundFolderException;
-            }
-        } else {
-            $folderItem = $this->folders->getRootFolderItem();
+        $user = Auth::authenticate();
+        if ($folderId === '' || $folderId === null) {
+            return $this->folders->getRootFolderItem();
         }
 
-        return $folderItem;
+        $folder = is_string($folderId) ? $this->folders->query()->find($folderId) : null;
+        if ($folder === null || $folder->site_key !== XeSite::getCurrentSiteKey()
+            || (! $user->isAdmin() && ($folder->parent_id !== '' || $folder->name !== '/'))) {
+            throw new NotFoundFolderException(statusCode: 404);
+        }
+
+        return $folder;
     }
 
     /**
@@ -297,8 +333,11 @@ class MediaLibraryHandler
      */
     public function getChildHasFileCount($parentFolderItem)
     {
-        $count = 0;
-        $count += $parentFolderItem->files->count();
+        $this->requireAdmin();
+        if ($parentFolderItem->site_key !== XeSite::getCurrentSiteKey()) {
+            throw new NotFoundFolderException(statusCode: 404);
+        }
+        $count = $this->files->query()->where('folder_id', $parentFolderItem->id)->count();
 
         foreach ($parentFolderItem->getChildren() as $child) {
             $count += $this->getChildHasFileCount($child);
@@ -315,7 +354,9 @@ class MediaLibraryHandler
     public function getFolderPath(MediaLibraryFolder $folderItem)
     {
         $paths = [];
-        $ancestors = $folderItem->ancestors(false)->orderBy($folderItem->getDepthName())->get();
+        $ancestors = $folderItem->ancestors(false)
+            ->where('site_key', XeSite::getCurrentSiteKey())
+            ->orderBy($folderItem->getDepthName())->get();
 
         /** @var MediaLibraryFolder $ancestor */
         foreach ($ancestors->reverse() as $ancestor) {
@@ -403,15 +444,39 @@ class MediaLibraryHandler
      */
     public function getMediaLibraryFileItem($mediaLibraryFileId)
     {
-        $mediaLibraryFileItem = $this->files->query()->find($mediaLibraryFileId);
+        $file = $this->files->query()->find($mediaLibraryFileId);
+        $this->authorizeFile($file, true);
+        $this->files->setCommonFileVisible($file);
 
-        if ($mediaLibraryFileItem == null) {
-            throw new NotFoundFileException;
+        return $file;
+    }
+
+    public function getFileForUpdate(string $id): MediaLibraryFile
+    {
+        $file = $this->files->query()->find($id);
+        $this->authorizeFile($file, false);
+
+        return $file;
+    }
+
+    private function authorizeFile(?MediaLibraryFile $file, bool $allowShared): void
+    {
+        $user = Auth::authenticate();
+        $site = XeSite::getCurrentSiteKey();
+        if ($file === null || $file->site_key !== $site) {
+            throw new NotFoundFileException(statusCode: 404);
         }
 
-        $this->files->setCommonFileVisible($mediaLibraryFileItem);
+        // 첨부 여부는 라이브러리 권한이 아니다. 명시적으로 공유된 파일도 조회·다운로드만 허용한다.
+        if (! $user->isAdmin() && $file->user_id !== $user->getId()
+            && (! $allowShared || Gate::denies('view', new Instance('media_library.'.$file->id, $site)))) {
+            throw new NotFoundFileException(statusCode: 404);
+        }
 
-        return $mediaLibraryFileItem;
+        if ($file->file?->site_key !== $site
+            || (! $allowShared && $file->origin_file_id !== null && $file->originFile?->site_key !== $site)) {
+            throw new NotFoundFileException(statusCode: 404);
+        }
     }
 
     /**
@@ -422,7 +487,7 @@ class MediaLibraryHandler
      */
     public function updateFile(Request $request, $mediaLibraryFileId)
     {
-        $mediaLibraryFileItem = $this->getMediaLibraryFileItem($mediaLibraryFileId);
+        $mediaLibraryFileItem = $this->getFileForUpdate($mediaLibraryFileId);
 
         $attribute = $request->only([
             'title',
@@ -517,10 +582,15 @@ class MediaLibraryHandler
             );
         }
 
+        $instanceId = Arr::get($args, 'instance_id');
+        $folder = $instanceId
+            ? $this->getInstanceFolderItem($instanceId)
+            : $this->getFolderItem(Arr::get($args, 'folder_id'));
+
         $file = XeStorage::upload($uploadFile, 'public/media_library', null, 'media', null, [], $force);
 
         try {
-            return $this->registerUploadedFile($file, $uploadFile, $args, $user);
+            return $this->registerUploadedFile($file, $uploadFile, $folder, $user);
         } catch (Throwable $error) {
             // DB 롤백 전에 파생 파일을 조회할 수 있을 때 원본과 썸네일을 함께 삭제한다.
             try {
@@ -541,16 +611,17 @@ class MediaLibraryHandler
      */
     public function uploadMediaLibraryFile(Request $request)
     {
-        $uploadFile = $request->file('file');
-        $user = Auth::user();
+        $user = Auth::authenticate();
+        $args = $request->only('instance_id', 'folder_id');
+        if ($instanceId = $args['instance_id'] ?? null) {
+            if (! is_string($instanceId)
+                || Gate::denies('upload', new Instance(XeEditor::getPermKey($instanceId)))
+                || ! XeEditor::get($instanceId)->getConfig()->get('uploadActive')) {
+                throw new AccessDeniedHttpException;
+            }
+        }
 
-        $mediaLibraryFileItem = $this->storeMediaLibraryFile(
-            $uploadFile,
-            $request->only('instance_id', 'folder_id'),
-            $user,
-        );
-
-        return $mediaLibraryFileItem;
+        return $this->storeMediaLibraryFile($request->file('file'), $args, $user);
     }
 
     /**
@@ -562,27 +633,16 @@ class MediaLibraryHandler
     public function moveMediaLibraryFile(Request $request)
     {
         $targetFolder = $this->getFolderItem($request->get('folder_id', ''));
-        $fileIds = $request->get('file_id', []);
-
-        if (is_array($fileIds) == false) {
-            $fileIds = [$fileIds];
+        $files = [];
+        foreach ($this->targetIds($request->get('file_id')) as $id) {
+            $files[] = $this->getFileForUpdate($id);
         }
 
-        foreach ($fileIds as $fileId) {
-            XeDB::beginTransaction();
-
-            try {
-                $fileItem = $this->getMediaLibraryFileItem($fileId);
-
-                $this->files->update($fileItem, ['folder_id' => $targetFolder->id]);
-            } catch (Exception $e) {
-                XeDB::rollback();
-
-                throw $e;
+        XeDB::transaction(function () use ($files, $targetFolder) {
+            foreach ($files as $file) {
+                $this->files->update($file, ['folder_id' => $targetFolder->id]);
             }
-
-            XeDB::commit();
-        }
+        });
     }
 
     public function swapImageFile(MediaLibraryFile $originalMediaLibraryFile, File $newFile)
@@ -691,63 +751,9 @@ class MediaLibraryHandler
         }
     }
 
-    /**
-     * @param string $mediaLibraryFileId file id
-     *
-     * @return void
-     * @throws Exception
-     */
-    protected function dropMediaLibraryFile($mediaLibraryFileId)
+    private function nextOrdering(MediaLibraryFolder $parent): int
     {
-        $mediaLibraryFile = $this->files->query()->find($mediaLibraryFileId);
-
-        if ($mediaLibraryFile == null) {
-            return;
-        }
-
-        $this->files->delete($mediaLibraryFile);
-    }
-
-    /**
-     * @param string $folderId folder id
-     *
-     * @return void
-     * @throws Exception
-     */
-    protected function dropFolder($folderId)
-    {
-        XeDB::beginTransaction();
-
-        try {
-            $folderItem = $this->getFolderItem($folderId);
-
-            if ($folderItem == null) {
-                throw new NotFoundFolderException;
-            } elseif ($folderItem == $this->folders->getRootFolderItem()) {
-                throw new UnableRootFolderException;
-            }
-
-            foreach ($folderItem->getChildren() as $child) {
-                $this->dropFolder($child->id);
-            }
-
-            foreach ($folderItem->files as $file) {
-                $this->dropMediaLibraryFile($file->id);
-            }
-
-            $parentFolderItem = $this->getFolderItem($folderItem->parent_id);
-
-            $this->unlinkHierarchy($folderItem, $parentFolderItem);
-            $folderItem->ancestors(false)->detach();
-
-            $this->folders->delete($folderItem);
-        } catch (Exception $e) {
-            XeDB::rollback();
-
-            throw $e;
-        }
-
-        XeDB::commit();
+        return ($this->folders->query()->where('parent_id', $parent->id)->max('ordering') ?? -1) + 1;
     }
 
     private function storeInstanceFolderItem($parentFolderItem, $folderTitle)
@@ -756,13 +762,13 @@ class MediaLibraryHandler
             'parent_id' => $parentFolderItem->id,
             'disk' => $parentFolderItem->disk,
             'name' => $folderTitle,
+            'ordering' => $this->nextOrdering($parentFolderItem),
         ];
 
         $folderItem = $this->folders->storeItem($folderAttribute);
 
         $folderItem->ancestors()->attach($folderItem->getKey(), [$folderItem->getDepthName() => 0]);
         $this->linkHierarchy($folderItem, $parentFolderItem);
-        $this->setOrder($folderItem);
 
         return $folderItem;
     }
@@ -770,24 +776,12 @@ class MediaLibraryHandler
     private function registerUploadedFile(
         File $file,
         $uploadFile,
-        $args,
+        MediaLibraryFolder $folderItem,
         User $user,
     ) {
         if (XeMedia::is($file) == true) {
             $media = XeMedia::make($file);
             XeMedia::createThumbnails($media);
-        }
-
-        $folderItem = null;
-
-        if ($instanceId = Arr::get($args, 'instance_id', null)) {
-            $folderItem = $this->getInstanceFolderItem($instanceId);
-        } else {
-            $folderItem = $this->getFolderItem(Arr::get($args, 'folder_id', ''));
-
-            if ($folderItem === null) {
-                throw new NotFoundFolderException;
-            }
         }
 
         $fileAttribute = [

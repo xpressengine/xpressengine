@@ -117,6 +117,48 @@ class AbstractEditorTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('<div>content body</div><script></script>', $content);
     }
 
+    public function testCompileKeepsStoredHashtagTextOutOfMarkupAndAttributes()
+    {
+        $content = '<span class="__xe_hashtag">#a" data-extra="b &lt;em&gt;tag&lt;/em&gt;</span>';
+
+        $this->assertStringContainsString(
+            '<a href="#a%22%20data-extra%3D%22b%20%3Cem%3Etag%3C%2Fem%3E" class="__xe_hashtag">'
+            .'#a&quot; data-extra=&quot;b &lt;em&gt;tag&lt;/em&gt;</a>',
+            $this->compileContent($content, true)
+        );
+    }
+
+    public function testCompilePreservesMarkupAndEntityDepthAroundHashtags()
+    {
+        $content = '<p><strong>A &amp; B</strong> <span class="__xe_hashtag">#XE</span> '
+            .'<span class="__xe_hashtag">#한글&amp;C++ &amp;lt;</span></p>';
+
+        $this->assertStringContainsString(
+            '<p><strong>A &amp; B</strong> <a href="#XE" class="__xe_hashtag">#XE</a> '
+            .'<a href="#%ED%95%9C%EA%B8%80%26C%2B%2B%20%26lt%3B" class="__xe_hashtag">#한글&amp;C++ &amp;lt;</a></p>',
+            $this->compileContent($content, true)
+        );
+    }
+
+    public function testCompileLeavesPlainTextHashtagMarkupEscaped()
+    {
+        $content = '<span class="__xe_hashtag">#XE</span>';
+
+        $this->assertStringContainsString(
+            '&lt;span class=&quot;__xe_hashtag&quot;&gt;#XE&lt;/span&gt;',
+            $this->compileContent($content, false)
+        );
+    }
+
+    private function compileContent($content, $htmlable)
+    {
+        $args = $this->getMocks();
+        $editor = new Dummy(...$args);
+        $args[4]->shouldReceive('dispatch')->once()->with('xe.editor.compile', $editor);
+
+        return $editor->compile($content, $htmlable);
+    }
+
     private function invokedMethod($object, $methodName, $arguments = [])
     {
         $rfc = new ReflectionClass($object);
@@ -141,6 +183,11 @@ class AbstractEditorTest extends \PHPUnit\Framework\TestCase
 
 class Dummy extends Textarea
 {
+    public static function resolveImage($ids = [])
+    {
+        return [];
+    }
+
     protected function resolveConfig($instanceId)
     {
         return m::mock('Xpressengine\Config\ConfigEntity');

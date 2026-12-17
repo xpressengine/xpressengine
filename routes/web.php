@@ -328,6 +328,7 @@ Route::group(
             [
                 'as' => 'user.profile.update',
                 'uses' => Controllers\User\ProfileController::class.'@update',
+                'middleware' => 'auth',
             ],
         );
     },
@@ -1361,7 +1362,7 @@ Route::settings('mediaLibrary', function () {
     ]);
 });
 
-Route::group(['prefix' => 'media_library'], function () {
+Route::group(['prefix' => 'media_library', 'middleware' => 'auth'], function () {
     Route::get('/', [
         'as' => 'media_library.index',
         'uses' => Controllers\MediaLibrary\MediaLibraryController::class.'@index',

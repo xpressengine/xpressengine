@@ -701,12 +701,13 @@ abstract class AbstractEditor implements ComponentInterface
      */
     protected function hashTag($content)
     {
-        $tags = $this->getData($content, '.'.$this->getTagClassName());
+        $className = $this->getTagClassName();
+        $tags = $this->getData($content, '.'.$className);
         foreach ($tags as $tag) {
             $word = ltrim($tag['text'], '#');
             $content = str_replace(
                 $tag['html'],
-                sprintf('<a href="#%s" class="%s">#%s</a>', $word, $this->getTagClassName(), $word),
+                sprintf('<a href="#%s" class="%s">#%s</a>', rawurlencode($word), e($className), e($word)),
                 $content
             );
         }

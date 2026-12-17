@@ -55,7 +55,9 @@
                     <dt class="xe-sr-only"><label
                             for="intro">{{ xe_trans('xe::introduction') }}</label></dt>
                     <dd class="input-intro">
-                        <p class="__xe_introView">{!! $user->introduction ?? xe_trans('xe::enterIntroduction') !!}</p>
+                        <p class="__xe_introView">{!! $user->introduction === null
+                            ? e(xe_trans('xe::enterIntroduction'))
+                            : app('purifier')->purify($user->introduction) !!}</p>
                         @if ($grant['modify'])
                             <input
                                 class="__xe_introInput"

@@ -21,12 +21,10 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use XePresenter;
 use XeTheme;
 use XeDB;
+use Xpressengine\Permission\Instance;
 use Xpressengine\User\Exceptions\UserNotFoundException;
 use Xpressengine\User\Models\User;
-use Xpressengine\User\Rating;
 use Xpressengine\User\UserHandler;
-use Xpressengine\User\UserImageHandler;
-use Xpressengine\User\UserInterface;
 use Xpressengine\Widget\WidgetBoxHandler;
 
 /**
@@ -86,31 +84,21 @@ class ProfileController extends Controller
      */
     public function update($userId, Request $request)
     {
-        $this->validate($request, ['display_name' => 'required']);
-
-        // user validation
-        /** @var UserInterface $user */
         $user = $this->retrieveUser($userId);
+        abort_unless($this->getGrant($user)['modify'], 403);
 
-        $displayName = $request->get('display_name');
-        $introduction = $request->get('introduction');
+        // Only the submitted body and uploaded file can change a profile.
+        $input = $request->isJson() ? $request->json()->all() : $request->post();
+        $input['profile_img_file'] = $request->file('profile_img_file');
+        $data = validator($input, [
+            'display_name' => 'required|string|max:255',
+            'introduction' => 'nullable|string',
+            'profile_img_file' => 'nullable|image',
+        ])->validate();
 
-        XeDB::beginTransaction();
-        try {
-            // resolve profile file
-            if ($profileFile = $request->file('profile_img_file')) {
-                /** @var UserImageHandler $imageHandler */
-                $imageHandler = app('xe.user.image');
-                $user->profile_image_id = $imageHandler->updateUserProfileImage($user, $profileFile);
-            }
-
-            $this->handler->update($user, ['display_name' => $displayName, 'introduction' => $introduction]);
-
-        } catch (\Exception $e) {
-            XeDB::rollback();
-            throw $e;
-        }
-        XeDB::commit();
+        XeDB::transaction(function () use ($user, $data) {
+            $this->handler->update($user, $data);
+        });
 
         return redirect()->route('user.profile', [$user->getId()])->with('alert', [
             'type' => 'success',
@@ -147,21 +135,17 @@ class ProfileController extends Controller
      */
     protected function getGrant(User $user)
     {
+        if (! Auth::check()) {
+            return ['modify' => false, 'manage' => false];
+        }
+
         $logged = Auth::user();
+        $manage = $logged->isAdmin()
+            || ($logged->isManager() && $logged->can('access', new Instance('settings.user.edit')));
 
-        $grant = [
-            'modify' => false,
-            'manage' => false
+        return [
+            'modify' => $logged->getId() === $user->getId() || $manage,
+            'manage' => $manage,
         ];
-        if ($logged->getId() === $user->getId()) {
-            $grant['modify'] = true;
-        }
-
-        if (Rating::compare($logged->getRating(), Rating::MANAGER) >= 0) {
-            $grant['manage'] = true;
-            $grant['modify'] = true;
-            return $grant;
-        }
-        return $grant;
     }
 }
