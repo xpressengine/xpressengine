@@ -214,7 +214,7 @@ class SeoHandler
             $data['author'] = $data['author']->getDisplayName();
         }
 
-        $menuItem = $this->presenter->getInstanceConfig()->getMenuItem();
+        $menuItem = $this->presenter->getInstanceConfig()?->getMenuItem();
 
         $menuImage = $menuItem ? $menuItem->menuImage : null;
 
@@ -229,16 +229,27 @@ class SeoHandler
         }
 
         foreach ($data['images'] as &$image) {
+            if ($image instanceof \Xpressengine\Storage\File && ! $image instanceof Media) {
+                $manager = app('xe.media');
+                if (! $manager->is($image)) {
+                    $image = null;
+                    continue;
+                }
+                $image = $manager->make($image);
+            }
+
             if (is_string($image)) {
                 $image = ['url' => $image];
             } elseif ($image instanceof Media) {
                 $image = [
                     'url' => $image->url(),
-                    'width' => $image->meta->width,
-                    'height' => $image->meta->height,
+                    'width' => $image->meta->width ?? null,
+                    'height' => $image->meta->height ?? null,
                 ];
             }
         }
+
+        $data['images'] = array_values(array_filter($data['images']));
 
         return array_filter($data);
     }
@@ -259,8 +270,13 @@ class SeoHandler
         }
 
         if ($item) {
-            $title = $item->getTitle().' - '.$this->translator->trans($siteTitle);
-            $title = strip_tags(html_entity_decode($title));
+            $menu = $this->presenter->getInstanceConfig()?->getMenuItem();
+            $pageParts = $this->uniqueTitles([$item->getTitle(), $menu?->title]);
+            $pageTitle = implode(' - ', $pageParts);
+            $title = implode(' | ', $this->uniqueTitles([
+                $pageTitle,
+                $this->translator->trans($siteTitle),
+            ]));
             $this->frontend->title($title);
 
             return $title;
@@ -269,13 +285,33 @@ class SeoHandler
         $subTitle = $this->setting->get('subTitle');
 
         if ($mainTitle == '' && $subTitle == '') {
+            if ($siteTitle === null || $siteTitle === '') {
+                $menu = $this->presenter->getInstanceConfig()?->getMenuItem();
+                $siteTitle = $this->translator->trans($menu?->title ?? '');
+                if ($siteTitle !== '') {
+                    $this->frontend->title($siteTitle);
+                }
+
+                return $siteTitle;
+            }
+
             return $this->translator->trans($siteTitle);
         } else {
-            return implode(' - ', [
+            return implode(' - ', $this->uniqueTitles([
                 $this->translator->trans($mainTitle),
                 $this->translator->trans($subTitle),
-            ]);
+            ]));
         }
+    }
+
+    private function uniqueTitles(array $titles): array
+    {
+        $titles = array_map(
+            static fn ($title) => trim(strip_tags(html_entity_decode((string) $title))),
+            $titles,
+        );
+
+        return array_values(array_unique(array_filter($titles, static fn ($title) => $title !== '')));
     }
 
     /**

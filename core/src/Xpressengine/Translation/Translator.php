@@ -233,16 +233,12 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         foreach ($this->parseLocale($locale) as $locale) {
             $line = $this->getLine($namespace, $item, $locale, $replace);
 
-            if ($line) {
-                break;
+            if ($line !== null) {
+                return $line;
             }
         }
 
-        if (! isset($line) || ! $line) {
-            return $this->makeUnknownSentence($key);
-        }
-
-        return $line;
+        return $this->makeUnknownSentence($key);
     }
 
     /**
@@ -272,6 +268,24 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     }
 
     /**
+     * Return all configured locale values without losing empty or zero strings.
+     */
+    public function all($key): Collection
+    {
+        [$namespace, $item] = $this->parseKey($key);
+        $namespace = $this->getOriginNamespace($namespace);
+        $lines = [];
+        foreach ($this->parseLocale(null) as $locale) {
+            $line = $this->repo->getLine($namespace, $item, $locale);
+            if ($line !== null) {
+                $lines[$locale] = $line;
+            }
+        }
+
+        return new Collection($lines);
+    }
+
+    /**
      * @param string $key 다국어 key
      * @return mixed
      */
@@ -297,25 +311,13 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $force = false,
         $type = 'file',
     ) {
-        $loader = null;
-
-        switch ($type) {
-            case 'file':
-                $loader = $this->fileLoader;
-
-                break;
-                /*
-                case 'url?':
-                    $loader = $this->urlLoader;
-                    break;
-                */
-            default:
-                $loader = $this->fileLoader;
-
-                break;
+        if (is_string($force) && $type === 'file') {
+            $type = $force;
+            $force = false;
         }
 
-        $this->putLangData($namespace, $loader->load($source), $force);
+        $loader = $type === 'url' ? $this->urlLoader : $this->fileLoader;
+        $this->putLangData($namespace, $loader->load($source), (bool) $force);
     }
 
     /**
@@ -461,43 +463,88 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
      */
     public function importLaravel($path, $force = false)
     {
-        $dir = dir($path);
-        $langData = new LaravelLangData;
+        if (! is_dir($path)) {
+            return;
+        }
 
-        while ($entry = $dir->read()) {
-            if (
-                in_array($entry, [
-                    'vendor',
-                    '.',
-                    '..',
-                ])
-                || ! is_dir($path.DIRECTORY_SEPARATOR.$entry)
-            ) {
+        $langData = new LaravelLangData;
+        foreach (scandir($path) as $entry) {
+            if (in_array($entry, ['vendor', '.', '..'], true)) {
+                continue;
+            }
+
+            $localePath = $path.DIRECTORY_SEPARATOR.$entry;
+            if (is_file($localePath) && strtolower(pathinfo($entry, PATHINFO_EXTENSION)) === 'json') {
+                $data = json_decode(file_get_contents($localePath), true);
+                if (is_array($data)) {
+                    $langData->setLocale(substr($entry, 0, -5));
+                    $langData->setData($data);
+                }
+                continue;
+            }
+            if (! is_dir($localePath)) {
                 continue;
             }
 
             $langData->setLocale($entry);
             $data = [];
-
-            $localePath = $path.DIRECTORY_SEPARATOR.$entry;
-            $localeDir = dir($localePath);
-
-            while ($groupFile = $localeDir->read()) {
+            foreach (scandir($localePath) as $groupFile) {
                 $pathname = $localePath.DIRECTORY_SEPARATOR.$groupFile;
-
-                if (is_dir($pathname) || ! preg_match('#\.(php)$#i', $groupFile)) {
+                if (! is_file($pathname) || strtolower(pathinfo($groupFile, PATHINFO_EXTENSION)) !== 'php') {
                     continue;
                 }
 
-                $group = substr($groupFile, 0, -4);
-
-                $data[$group] = require $pathname;
+                $groupData = require $pathname;
+                if (! is_array($groupData)) {
+                    throw new \UnexpectedValueException('Language file must return an array.');
+                }
+                $data[substr($groupFile, 0, -4)] = $groupData;
             }
 
             $langData->setData($data);
         }
 
         $this->putLangData($this->getLaravelNamespace(), $langData, $force);
+    }
+
+    /**
+     * Import XE group PHP files and per-locale JSON files into a namespace.
+     */
+    public function import(string $namespace, ?string $path = null, bool $force = false): void
+    {
+        $path ??= app()->langPath();
+        if (! is_dir($path)) {
+            return;
+        }
+
+        $langData = new LangData;
+        foreach (scandir($path) as $entry) {
+            if (in_array($entry, ['vendor', '.', '..'], true)) {
+                continue;
+            }
+            $pathname = $path.DIRECTORY_SEPARATOR.$entry;
+            if (! is_file($pathname)) {
+                continue;
+            }
+
+            $extension = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
+            if ($extension === 'json') {
+                $data = json_decode(file_get_contents($pathname), true);
+                if (is_array($data)) {
+                    $locale = substr($entry, 0, -5);
+                    foreach (array_dot($data) as $item => $value) {
+                        $langData->setLine($item, $locale, $value);
+                    }
+                }
+            } elseif ($extension === 'php') {
+                $group = substr($entry, 0, -4);
+                $this->fileLoader->load($pathname)->each(function ($item, $locale, $value) use ($langData, $group) {
+                    $langData->setLine($group.($item === '' ? '' : '.'.$item), $locale, $value);
+                });
+            }
+        }
+
+        $this->putLangData($namespace, $langData, $force);
     }
 
     /**
@@ -549,7 +596,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $namespace = $this->getOriginNamespace($namespace);
         $line = $this->repo->getLine($namespace, $item, $locale);
 
-        return $this->makeReplacements($line, $replace);
+        return $line === null ? null : $this->makeReplacements($line, $replace);
     }
 
     /**
@@ -568,7 +615,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
                 continue;
             }
 
-            $line = str_replace(':'.$key, $value, $line);
+            $line = str_replace(':'.$key, $value ?? '', $line);
         }
 
         return $line;

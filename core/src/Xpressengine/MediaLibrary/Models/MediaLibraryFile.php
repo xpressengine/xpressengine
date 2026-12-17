@@ -84,7 +84,7 @@ class MediaLibraryFile extends DynamicModel
      */
     public function getTitleAttribute()
     {
-        return $this->attributes['title'] ?: $this->file->clientname;
+        return ($this->attributes['title'] ?? null) ?: ($this->file?->clientname ?? '');
     }
 
     /**

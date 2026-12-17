@@ -174,15 +174,20 @@ class Storage
         $this->validateUploadedFile($uploaded, $force);
 
         $id = $this->keygen->generate();
+        $clientName = $this->getNormalizedOriginalName($uploaded);
 
         if ($name === null) {
-            $name = sprintf(
-                '%s.%s',
-                $this->makeFilename($uploaded->getClientOriginalName()),
-                $uploaded->getClientOriginalExtension(),
-            );
+            $extension = $uploaded->getClientOriginalExtension();
+            if ($extension === '') {
+                $extension = pathinfo($clientName, PATHINFO_EXTENSION);
+            }
+            $name = $this->makeFilename($uploaded->getClientOriginalName());
+            if ($extension !== '') {
+                $name .= '.'.$extension;
+            }
         }
 
+        $this->ensureFilename($name);
         $path = $this->makePath($id, $path);
 
         $disk = $disk ?: $this->distributor->allot($uploaded);
@@ -193,7 +198,7 @@ class Storage
             'disk' => $disk,
             'path' => $path,
             'filename' => $name,
-            'clientname' => $this->getNormalizedOriginalName($uploaded),
+            'clientname' => $clientName,
             'mime' => $force ? $uploaded->getClientMimeType() : $uploaded->getMimeType(),
             'size' => $uploaded->getSize(),
         ], file_get_contents($uploaded->getPathname()), $option);
@@ -220,6 +225,7 @@ class Storage
         ?UserInterface $user = null,
         $option = [],
     ) {
+        $this->ensureFilename($name);
         $id = $this->keygen->generate();
         $path = $this->makePath($id, $path);
 
@@ -265,12 +271,48 @@ class Storage
          *
          * comma(,) change to space
          */
-        $name = str_replace(',', ' ', $name);
+        $name = $this->downloadName($name);
 
         $response = $this->response->download($this->tempFiles->create($file->getContent()), $name);
         $response->deleteFileAfterSend(true);
 
         return $response;
+    }
+
+    /**
+     * Stream a download without copying the entire file into memory or a temp file.
+     *
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse
+     */
+    public function streamDownload(File $file, $name = null)
+    {
+        if (! $this->files->exists($file)) {
+            throw new FileDoesNotExistException;
+        }
+
+        $this->repo->increment($file, 'download_count');
+
+        return $this->response->streamDownload(function () use ($file) {
+            $stream = $this->files->readStream($file);
+            try {
+                if (fpassthru($stream) === false) {
+                    throw new FileDoesNotExistException;
+                }
+            } finally {
+                fclose($stream);
+            }
+        }, $this->downloadName($name ?: $file->clientname));
+    }
+
+    private function downloadName($name): string
+    {
+        $name = trim(str_replace(
+            [',', '%', '/', '\\', "\r", "\n"],
+            [' ', '', '', '', '', ''],
+            (string) $name,
+        ));
+
+        return $name === '' ? 'download' : $name;
     }
 
     /**
@@ -643,18 +685,32 @@ class Storage
      */
     protected function validateUploadedFile(UploadedFile $uploaded, $force = false)
     {
-        if (! $force) {
-            if ($uploaded->isValid() === false) {
-                throw new InvalidFileException([
-                    'name' => $uploaded->getClientOriginalName(),
-                    'detail' => $uploaded->getErrorMessage(),
-                ]);
-            }
+        $this->validateUpload($uploaded, $force);
+    }
+
+    /**
+     * Apply the same policy to storage writes and form validation.
+     */
+    public function validateUpload(UploadedFile $uploaded, $force = false): void
+    {
+        if (! $force && ! $uploaded->isValid()) {
+            throw new InvalidFileException([
+                'name' => $uploaded->getClientOriginalName(),
+                'detail' => $uploaded->getErrorMessage(),
+            ]);
+        }
+
+        $originalName = $uploaded->getClientOriginalName();
+        if (strpbrk($originalName, "/\\%") !== false || preg_match('/[[:cntrl:]]/', $originalName)) {
+            throw new InvalidFileException([
+                'name' => htmlspecialchars($originalName, ENT_QUOTES, 'UTF-8'),
+                'detail' => 'The file name contains unsafe path or control characters.',
+            ]);
         }
 
         if (! $this->mimeFilter->isValid($uploaded)) {
             throw new InvalidFileException([
-                'name' => $uploaded->getClientOriginalName(),
+                'name' => htmlspecialchars($originalName, ENT_QUOTES, 'UTF-8'),
                 'detail' => 'The extension seems to be wrong.',
             ]);
         }
@@ -671,12 +727,26 @@ class Storage
     protected function getNormalizedOriginalName(UploadedFile $file)
     {
         $filename = $file->getClientOriginalName();
+        if ($file->getClientOriginalExtension() === '') {
+            $extension = $file->getExtension() ?: ($file->guessExtension() ?? '');
+            if ($extension !== '') {
+                $filename .= '.'.$extension;
+            }
+        }
 
         if (class_exists('Normalizer') && ! Normalizer::isNormalized($filename)) {
             $filename = Normalizer::normalize($filename);
         }
 
         return $filename;
+    }
+
+    private function ensureFilename($name): void
+    {
+        if (! is_string($name) || trim($name) === '' || $name === '.' || $name === '..'
+            || strpbrk($name, "/\\") !== false || preg_match('/[[:cntrl:]]/', $name)) {
+            throw new \InvalidArgumentException('Storage filename must be a non-empty basename without control characters.');
+        }
     }
 
     private function storeFile(

@@ -454,12 +454,15 @@ class UserHandler
             throw new InvalidArgumentException;
         }
 
-        // email 검사
-        if (isset($data['email'])) {
+        // Email login accepts addresses rather than the login_id character rules.
+        $emailIsLoginId = isset($data['email']) && $this->isUseLoginId() === false;
+        if ($emailIsLoginId) {
+            $this->validateEmailAddress($data['email'], true);
+        } elseif (isset($data['email'])) {
             $this->validateEmail($data['email']);
         }
 
-        if (isset($data['login_id'])) {
+        if (! $emailIsLoginId && isset($data['login_id'])) {
             $this->validateLoginId($data['login_id']);
         }
 
@@ -557,20 +560,28 @@ class UserHandler
      */
     public function validateEmail($address)
     {
+        return $this->validateEmailAddress($address, false);
+    }
+
+    private function validateEmailAddress($address, bool $usedAsLoginId)
+    {
         if (empty($address)) {
             $address = null;
         }
 
+        $rules = [
+            'email',
+            'required',
+            Rule::unique('user', 'email'),
+            Rule::unique('user_account', 'email'),
+        ];
+        if ($usedAsLoginId) {
+            $rules[] = Rule::unique('user', 'login_id');
+        }
+
         $this->validator->make(
             ['email' => $address],
-            [
-                'email' => [
-                    'email',
-                    'required',
-                    Rule::unique('user', 'email'),
-                    Rule::unique('user_account', 'email'),
-                ],
-            ],
+            ['email' => $rules],
         )->validate();
 
         return true;

@@ -45,6 +45,23 @@ class CaptchaManagerTest extends TestCase
         $this->assertEquals('another', $instance->getDefaultDriver());
     }
 
+    public function testBuiltinDriverListDoesNotExposeTheManagerFactory()
+    {
+        $instance = new CaptchaManager($this->getContainer());
+        $this->assertSame(['google', 'local', 'naver'], $instance->supportedDriverNames());
+        $this->assertFalse($instance->supportsDriver(''));
+    }
+
+    public function testMissingConfigurationIsUnavailableButDebugExposesIt()
+    {
+        $app = $this->getContainer();
+        $instance = new CaptchaManager($app);
+        $this->assertFalse($instance->available('naver'));
+        $app->make('config')->set('app.debug', true);
+        $this->expectException(\Xpressengine\Captcha\Exceptions\ConfigurationNotExistsException::class);
+        $instance->available('naver');
+    }
+
     private function getContainer()
     {
         $app = new Container;

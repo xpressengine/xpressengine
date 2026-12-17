@@ -104,11 +104,16 @@ class GoogleRecaptcha implements CaptchaInterface
      */
     public function verify()
     {
+        $input = $this->request->get($this->input);
+        if (! is_scalar($input) || (string) $input === '') {
+            return false;
+        }
+
         $this->create();
 
         if ($this->response === null) {
             $this->response = $this->captcha->setExpectedHostname($this->request->getHost())
-                ->verify($this->request->get($this->input), $this->request->ip());
+                ->verify((string) $input, $this->request->ip());
         }
 
         return $this->response->isSuccess();
@@ -121,7 +126,7 @@ class GoogleRecaptcha implements CaptchaInterface
      */
     public function errors()
     {
-        return $this->response->getErrorCodes();
+        return $this->response === null ? [] : $this->response->getErrorCodes();
     }
 
     /**
@@ -133,7 +138,7 @@ class GoogleRecaptcha implements CaptchaInterface
     {
         $this->frontend->js('https://www.google.com/recaptcha/api.js')->appendTo('head')->load();
 
-        return '<div class="g-recaptcha" data-sitekey="' . $this->siteKey . '"></div>';
+        return '<div class="g-recaptcha" data-sitekey="' . htmlspecialchars($this->siteKey, ENT_QUOTES, 'UTF-8') . '"></div>';
     }
 
     /**
