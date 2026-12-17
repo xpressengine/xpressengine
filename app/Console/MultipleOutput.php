@@ -110,6 +110,13 @@ class MultipleOutput implements OutputInterface
         return $output ? $output->getVerbosity() : static::VERBOSITY_NORMAL;
     }
 
+    public function isSilent(): bool
+    {
+        $output = $this->rep();
+
+        return $output && $output->isSilent();
+    }
+
     /**
      * Returns whether verbosity is quiet (-q).
      *
