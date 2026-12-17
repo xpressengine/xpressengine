@@ -42,8 +42,8 @@ class UriValidator implements ValidatorInterface
      */
     public function matches(Route $route, Request $request)
     {
-        if ($request->segment(1) === null && $this->isInstance($route)) {
-            return true;
+        if ($request->is('/') && $this->isInstance($route)) {
+            return $route->uri() === $route->getPrefix();
         } else {
             $path = $request->decodedPath() == '/' ? '/' : '/' . $request->decodedPath();
 

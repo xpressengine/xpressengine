@@ -85,7 +85,7 @@ class AuthLogger extends AbstractLogger
     public function storeLog($request, int $type)
     {
         $data = $this->loadRequest($request);
-        array_set($data['data'], 'route', $request->route()->getName());
+        array_set($data['data'], 'route', $request->route()?->getName());
 
         if ($type == static::LOGIN) {
             $data['summary'] = '로그인';

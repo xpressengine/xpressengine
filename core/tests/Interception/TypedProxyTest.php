@@ -220,6 +220,36 @@ class TypedProxyTest extends TestCase
         ]);
     }
 
+    public function testAdvisorMutationsInvalidateCachedChainsAndResolveAliases(): void
+    {
+        $class = $this->handler->proxy(ReadonlyTarget::class, 'ReadonlyAlias');
+        $this->handler->addAdvisor('ReadonlyAlias@answer', 'first', static fn ($next) => $next() + 1);
+        $proxy = new $class(21);
+        $this->assertSame(22, $proxy->read());
+
+        $this->handler->addAdvisor(ReadonlyTarget::class.'@answer', 'second', static fn ($next) => $next() * 2);
+        $this->assertSame(43, $proxy->read());
+        $this->handler->removeAdvisorByName('first');
+        $this->assertSame(42, $proxy->read());
+        $this->handler->removeAdvisorByPointcut('ReadonlyAlias@answer');
+        $this->assertSame(21, $proxy->read());
+    }
+
+    public function testReadonlyTargetsCanInterceptProtectedMethodsWithoutExposingThem(): void
+    {
+        $this->handler->addAdvisor(
+            ReadonlyTarget::class.'@answer',
+            'double-protected-answer',
+            static fn ($next) => $next() * 2,
+        );
+        $class = $this->handler->proxy(ReadonlyTarget::class);
+        $proxy = new $class(21);
+
+        $this->assertSame(42, $proxy->read());
+        $this->assertTrue((new \ReflectionClass($class))->isReadOnly());
+        $this->assertTrue((new \ReflectionMethod($class, 'answer'))->isProtected());
+    }
+
     public function testRequestLocaleUsesTheSegmentOnlyWhenPresentAndEnabled()
     {
         $class = $this->handler->proxy(Request::class);
@@ -258,6 +288,23 @@ class TypedProxyTest extends TestCase
     {
         Container::setInstance($this->previousContainer);
         parent::tearDown();
+    }
+}
+
+readonly class ReadonlyTarget
+{
+    public function __construct(private int $value)
+    {
+    }
+
+    public function read(): int
+    {
+        return $this->answer();
+    }
+
+    protected function answer(): int
+    {
+        return $this->value;
     }
 }
 

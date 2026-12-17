@@ -77,7 +77,7 @@ class UserLogger extends AbstractLogger
             'settings.user.destroy' => '회원정보 삭제',
         ];
 
-        return $list[$request->route()->getName()] ?? null;
+        return $list[$request->route()?->getName()] ?? null;
     }
 
     /**
@@ -90,7 +90,7 @@ class UserLogger extends AbstractLogger
     protected function getTargetId(Request $request)
     {
         $targetId = '';
-        switch ($request->route()->getName()) {
+        switch ($request->route()?->getName()) {
             case 'settings.user.edit':
             case 'settings.user.update':
                 $targetId = $request->route()->parameter('id');
@@ -185,7 +185,7 @@ class UserLogger extends AbstractLogger
     {
         $data = $this->loadRequest($request);
         
-        array_set($data['data'], 'route', $request->route()->getName());
+        array_set($data['data'], 'route', $request->route()?->getName());
         array_forget($data['parameters'], 'password');
         
         $data['summary'] = $summary;

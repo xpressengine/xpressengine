@@ -34,6 +34,7 @@
 namespace Xpressengine\Keygen;
 
 use Ramsey\Uuid\Uuid;
+use Illuminate\Support\Str;
 use Ramsey\Uuid\Exception\UnsatisfiedDependencyException;
 use Xpressengine\Keygen\Exceptions\UnknownGeneratorVersionException;
 
@@ -77,7 +78,7 @@ class Keygen
      */
     public function __construct(array $config = [])
     {
-        $this->config = empty($config) === false ? $config : $this->default;
+        $this->config = array_replace($this->default, $config);
     }
 
     /**
@@ -89,6 +90,14 @@ class Keygen
     public function generate()
     {
         $version = $this->getMode();
+        if (is_string($version)) {
+            if (strtolower($version) === 'ordereduuid') {
+                return (string) Str::orderedUuid();
+            }
+            if (strtolower($version) === 'ulid') {
+                return (string) Str::ulid();
+            }
+        }
         $method = 'createIdVersion' . $version;
 
         if (!method_exists($this, $method)) {
@@ -171,5 +180,15 @@ class Keygen
     protected function createIdVersion5($namespace)
     {
         return Uuid::uuid5(Uuid::NAMESPACE_DNS, $namespace)->toString();
+    }
+
+    protected function createIdVersion6()
+    {
+        return Uuid::uuid6()->toString();
+    }
+
+    protected function createIdVersion7()
+    {
+        return Uuid::uuid7()->toString();
     }
 }

@@ -518,7 +518,7 @@ class ConfigManager
         if ($len < $this->minNameLength || $len > $this->maxNameLength) {
             throw new ValidationException([
                 'message' => sprintf(
-                    'The config group name must be between %s and $s.',
+                    'The config group name must be between %d and %d.',
                     $this->minNameLength,
                     $this->maxNameLength,
                 ),

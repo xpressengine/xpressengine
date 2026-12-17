@@ -118,6 +118,12 @@ class ProxyGenerator
      */
     protected function loadFile($path)
     {
+        if ($this->loader instanceof FileLoader) {
+            $this->loader->loadProxyFile(basename($path, '.v3.php'));
+
+            return;
+        }
+
         require_once($path);
     }
 }

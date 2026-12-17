@@ -47,6 +47,10 @@ class Purifier
      */
     protected $app;
 
+    protected $preserveStyleBlocks = false;
+
+    protected $preserveScriptBlocks = false;
+
     /**
      * Purifier constructor
      *
@@ -149,6 +153,22 @@ class Purifier
      *
      * @return void
      */
+    /** Preserve trusted styles explicitly; untrusted input must use the default policy. */
+    public function allowStyleBlocks()
+    {
+        $this->preserveStyleBlocks = true;
+
+        return $this;
+    }
+
+    /** Preserve trusted scripts explicitly; never enable this for untrusted editor input. */
+    public function allowScriptBlocks()
+    {
+        $this->preserveScriptBlocks = true;
+
+        return $this;
+    }
+
     public function trusted()
     {
         $this->config->set('HTML.Trusted', true);
@@ -163,6 +183,26 @@ class Purifier
      */
     public function purify($content)
     {
+        $blocks = [];
+        if ($this->preserveStyleBlocks || $this->preserveScriptBlocks) {
+            $nonce = bin2hex(random_bytes(16));
+            $content = preg_replace_callback(
+                '#<(style|script)\b[^>]*>.*?</\1\s*>#is',
+                function (array $matches) use (&$blocks, $nonce) {
+                    $type = strtolower($matches[1]);
+                    if (($type === 'style' && ! $this->preserveStyleBlocks)
+                        || ($type === 'script' && ! $this->preserveScriptBlocks)) {
+                        return $matches[0];
+                    }
+                    $token = '__XE_BLOCK_'.$nonce.'_'.count($blocks).'__';
+                    $blocks[$token] = $matches[0];
+
+                    return $token;
+                },
+                $content,
+            );
+        }
+
         if ($this->app['request']->user()?->isAdmin() === true) {
             $this->config->set('HTML.Nofollow', true);
         }
@@ -177,7 +217,9 @@ class Purifier
 
         $purifier = new HTMLPurifier($this->config);
 
-        return $purifier->purify($content);
+        $content = $purifier->purify($content);
+
+        return $blocks === [] ? $content : strtr($content, $blocks);
     }
 
     /**

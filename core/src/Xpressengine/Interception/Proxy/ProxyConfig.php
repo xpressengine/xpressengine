@@ -68,7 +68,7 @@ class ProxyConfig
     public function getTargetMethods()
     {
         $this->resolveRfc();
-        $methods = $this->rfc->getMethods(ReflectionMethod::IS_PUBLIC);
+        $methods = $this->rfc->getMethods(ReflectionMethod::IS_PUBLIC | ReflectionMethod::IS_PROTECTED);
 
         return $methods;
     }

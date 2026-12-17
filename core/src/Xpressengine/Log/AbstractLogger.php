@@ -37,6 +37,18 @@ abstract class AbstractLogger
      */
     protected $handler;
 
+    protected $maskKeys = [];
+
+    protected $maskValue = '[REDACTED]';
+
+    private const MASK_KEYS = [
+        'password', 'password_confirmation', 'current_password', 'token',
+        'access_token', 'refresh_token', 'api_token', 'secret', 'client_secret',
+        'authorization',
+    ];
+
+    private const PARAMETER_LIMIT = 65535;
+
     /**
      * AbstractLogger constructor.
      *
@@ -104,14 +116,42 @@ abstract class AbstractLogger
      */
     protected function loadRequest(Request $request)
     {
+        $maskKeys = array_fill_keys(array_map('strtolower', array_merge(self::MASK_KEYS, $this->maskKeys)), true);
+        $parameters = $this->maskParameters($request->except('_method', '_token'), $maskKeys);
+        $json = json_encode($parameters);
+        if ($json === false || strlen($json) > self::PARAMETER_LIMIT) {
+            $truncated = [
+                '__system_truncated__' => true,
+                '__message__' => $json === false
+                    ? 'Payload truncated because parameters could not be encoded safely.'
+                    : 'Payload truncated due to excessive size ('.strlen($json).' bytes).',
+                'parameter_count' => count($parameters),
+                'retained_keys' => [],
+            ];
+            $size = strlen(json_encode($truncated));
+            foreach ($parameters as $key => $value) {
+                $encodedKey = json_encode($key);
+                if ($encodedKey === false) {
+                    continue;
+                }
+                $extra = strlen($encodedKey) + ($truncated['retained_keys'] === [] ? 0 : 1);
+                if ($size + $extra > self::PARAMETER_LIMIT) {
+                    break;
+                }
+                $truncated['retained_keys'][] = $key;
+                $size += $extra;
+            }
+            $parameters = $truncated;
+        }
+
         return [
             'type' => static::ID,
-            'user_id' => $request->user()->getId(),
+            'user_id' => $request->user()?->getId(),
             'method' => $request->method(),
             'url' => $request->fullUrl(),
-            'parameters' => $request->except('_method', '_token'),
+            'parameters' => $parameters,
             'summary' => '',
-            'data' => [],
+            'data' => ['route' => $request->route()?->getName()],
             'target_id' => $this->getTargetId($request),
             'ipaddress' => $request->ip()
         ];
@@ -124,6 +164,19 @@ abstract class AbstractLogger
      *
      * @return string
      */
+    private function maskParameters(array $parameters, array $maskKeys): array
+    {
+        foreach ($parameters as $key => $value) {
+            if (is_string($key) && isset($maskKeys[strtolower($key)])) {
+                $parameters[$key] = $this->maskValue;
+            } elseif (is_array($value)) {
+                $parameters[$key] = $this->maskParameters($value, $maskKeys);
+            }
+        }
+
+        return $parameters;
+    }
+
     protected function getTargetId(Request $request)
     {
         return '';

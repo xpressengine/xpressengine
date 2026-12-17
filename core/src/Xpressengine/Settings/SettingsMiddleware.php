@@ -111,7 +111,7 @@ class SettingsMiddleware
     protected function checkPermission(Request $request)
     {
         $user = $request->user();
-        if ($user instanceof Guest) {
+        if ($user === null || $user instanceof Guest) {
             throw new AccessDeniedHttpException();
         }
 

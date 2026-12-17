@@ -101,7 +101,7 @@ class Composer
                 'update',
                 'install',
             ], true)
-            || file_exists(static::$pluginComposerFile)
+            || ! static::shouldSeedPluginRequirements()
         ) {
             return;
         }
@@ -173,7 +173,20 @@ class Composer
     public static function postUpdateOrInstall(Event $event)
     {
         self::verifyMergedRequirements($event);
-        static::getWriter()->reset()->write(true);
+        $writer = static::getWriter();
+        $before = $writer->all();
+        $writer->reset();
+        $after = $writer->all();
+        if (! file_exists('storage/app/installed')
+            && array_intersect_key($before['require'] ?? [], static::$basePlugins) !== []
+            && ($after['require'] ?? []) === []
+            && ($after['replace'] ?? []) === []) {
+            throw new RuntimeException(
+                'Initial XE plugin installation did not produce any installed plugins. '
+                .'Check composer merge-plugin, allow-plugins, repository access, and composer.lock state.',
+            );
+        }
+        $writer->write(true);
     }
 
     /**
@@ -214,7 +227,20 @@ class Composer
      */
     protected static function clearCompiled()
     {
-        $application = defined('__RUN_IN_ARTISAN__') ? Application::getInstance() : new Application(getcwd());
+        if (defined('__RUN_IN_ARTISAN__')) {
+            $application = Application::getInstance();
+        } else {
+            $application = new Application(getcwd());
+            (new \Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables)->bootstrap($application);
+        }
+
+        $routesPath = $application->getCachedRoutesPath();
+        if (file_exists($routesPath) && ! @unlink($routesPath)) {
+            clearstatcache(true, $routesPath);
+            if (file_exists($routesPath)) {
+                throw new RuntimeException("Failed to remove the stale route cache at [{$routesPath}].");
+            }
+        }
 
         if (file_exists($packagesPath = $application->getCachedPackagesPath())) {
             @unlink($packagesPath);
@@ -266,6 +292,19 @@ class Composer
     protected static function deleteDirectory($directory, $preserve = false)
     {
         return true;
+    }
+
+    private static function shouldSeedPluginRequirements(): bool
+    {
+        if (! file_exists(static::$pluginComposerFile)) {
+            return true;
+        }
+        if (file_exists('storage/app/installed') || is_dir(static::$pluginsDir)) {
+            return false;
+        }
+        $data = json_decode(file_get_contents(static::$pluginComposerFile), true);
+
+        return is_array($data) && ($data['require'] ?? null) === [];
     }
 
     private static function verifyMergedRequirements(Event $event): void

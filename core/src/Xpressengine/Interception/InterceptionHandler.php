@@ -239,6 +239,16 @@ class InterceptionHandler
      *
      * @return array
      */
+    public function removeAdvisorByName(string $advisorName): void
+    {
+        $this->advisorCollection->removeByName($advisorName);
+    }
+
+    public function removeAdvisorByPointcut(string $pointcut): void
+    {
+        $this->advisorCollection->removeByPointcut($pointcut);
+    }
+
     public function getProxyList()
     {
         return $this->proxyList;

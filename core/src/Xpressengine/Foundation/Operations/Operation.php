@@ -174,8 +174,58 @@ abstract class Operation
     public function timeover()
     {
         $expiresAt = $this->data['expires_at'] ?? null;
+        if ($expiresAt !== null && $expiresAt !== '') {
+            return Carbon::parse($expiresAt)->isPast();
+        }
 
-        return $expiresAt !== null && $expiresAt !== '' && Carbon::parse($expiresAt)->isPast();
+        $startedAt = $this->getStartedAt();
+        if ($startedAt === null || $startedAt === '') {
+            return false;
+        }
+        $minutes = app()->bound('config') ? (int) config('xe.plugin.operation.max_minutes', 30) : 30;
+
+        return Carbon::parse($startedAt)->addMinutes($minutes > 0 ? $minutes : 30)->isPast();
+    }
+
+    public function errorCode(int $code): static
+    {
+        $this->data['error_code'] = $code;
+
+        return $this;
+    }
+
+    public function getErrorCode(): ?int
+    {
+        return $this->data['error_code'] ?? null;
+    }
+
+    public function hasErrorCode(): bool
+    {
+        return ($this->getErrorCode() ?? 0) !== 0;
+    }
+
+    public function errorMessage(?string $message): static
+    {
+        $this->data['error_message'] = $message;
+
+        return $this;
+    }
+
+    public function getErrorMessage(): ?string
+    {
+        return $this->data['error_message'] ?? null;
+    }
+
+    public function startedAt(?string $datetime): static
+    {
+        $this->data['started_at'] = $datetime;
+
+        return $this;
+    }
+
+    public function getStartedAt(): ?string
+    {
+        return $this->data['started_at'] ?? null;
     }
 
     /**
@@ -286,7 +336,10 @@ abstract class Operation
 
     public function resetExecution()
     {
-        unset($this->data['process'], $this->data['started_at'], $this->data['recovered_at']);
+        unset(
+            $this->data['process'], $this->data['started_at'], $this->data['recovered_at'],
+            $this->data['error_code'], $this->data['error_message'],
+        );
         $this->data['last_error'] = null;
 
         return $this;
