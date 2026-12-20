@@ -181,6 +181,8 @@ class TransCache implements Repository
         });
         $this->cache->forever($this->transCacheKey, json_enc($this->cachedLines));
         $this->cache->forget($this->fallbackKey);
+        // The rebuilt database snapshot already contains this request's persisted lines.
+        $this->added = [];
     }
 
     /**
