@@ -1,15 +1,14 @@
 <?php
+
 /**
- * MenuConfigTest
+ * Class MenuConfigTest
  *
- * PHP version 5
- *
- * @category  Test
- * @package   Xpressengine\Tests\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Test
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Menu;
@@ -20,12 +19,12 @@ use Xpressengine\Routing\InstanceConfig;
 /**
  * Class MenuConfigTest
  *
- * @category Menu
- * @package  Xpressengine\Menu
+ * @category    Test
+ * @package     Xpressengine\Tests\Menu
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class MenuConfigTest extends TestCase
 {
@@ -34,7 +33,7 @@ class MenuConfigTest extends TestCase
      *
      * @return void
      */
-    public function testMenuConfig()
+    public function testMenuConfig(): void
     {
         /**
          * @var InstanceConfig $instanceConfig;

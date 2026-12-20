@@ -1,22 +1,21 @@
 <?php
+
 /**
- * MenuRepository.php
- *
- * PHP version 7
+ * Class MenuRepository
  *
  * @category    Menu
- * @package     Xpressengine\Menu
+ * @package     Xpressengine\Menu\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Menu\Repositories;
 
 use Illuminate\Database\QueryException;
 use Xpressengine\Menu\Models\Menu;
-use Xpressengine\Support\CacheableEloquentRepositoryTrait;
+use Xpressengine\Support\EloquentRepositoryTrait;
 
 /**
  * Class MenuRepository
@@ -26,18 +25,18 @@ use Xpressengine\Support\CacheableEloquentRepositoryTrait;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class MenuRepository
 {
-    use CacheableEloquentRepositoryTrait;
+    use EloquentRepositoryTrait;
 
     /**
-     * Namespace for cache
+     * Limit count of retry for ID duplicated
      *
-     * @var string
+     * @var int
      */
-    protected $namespace = 'xemenu';
+    const int DUPLICATE_RETRY_CNT = 2;
 
     /**
      * IdentifierGenerator instance
@@ -45,13 +44,6 @@ class MenuRepository
      * @var IdentifierGenerator
      */
     protected $generator;
-
-    /**
-     * Limit count of retry for ID duplicated
-     *
-     * @var int
-     */
-    const DUPLICATE_RETRY_CNT = 2;
 
     /**
      * MenuRepository constructor.
@@ -64,35 +56,26 @@ class MenuRepository
     }
 
     /**
-     * Keep menu graphs and invalidation keys within the current request.
-     */
-    protected function cache()
-    {
-        return app('cache')->store('array');
-    }
-
-    /**
      * Create menu
      *
      * @param array $attributes attributes
-     * @return Menu
+     * @return \Illuminate\Database\Eloquent\Model
      */
     public function create(array $attributes = [])
     {
         $model = $this->createModel();
         $model->fill($attributes);
 
-        $cnt = 0;
+        $retryCount = 0;
+
         while (true) {
             try {
                 $model->{$model->getKeyName()} = $this->generator->generateId();
                 $model->save();
 
-                $this->clearCache();
-
                 break;
             } catch (QueryException $e) {
-                if (++$cnt >= static::DUPLICATE_RETRY_CNT || $e->getCode() != "23000") {
+                if (++$retryCount >= static::DUPLICATE_RETRY_CNT || $e->getCode() != '23000') {
                     throw $e;
                 }
             }
@@ -104,28 +87,24 @@ class MenuRepository
     /**
      * Find a menu by its primary key. and with relations
      *
-     * @param string       $id   identifier
+     * @param string $id identifier
      * @param string|array $with relation name
      * @return mixed
      */
     public function findWith($id, $with = [])
     {
-        return $this->cacheCall(__FUNCTION__, func_get_args(), function () use ($id, $with) {
-            return $this->query()->with($with)->find($id);
-        });
+        return $this->query()->with($with)->find($id);
     }
 
     /**
      * Get menu list by site keyword. and with relations
      *
-     * @param string       $siteKey site key
-     * @param string|array $with    relation name
+     * @param string $siteKey site key
+     * @param string|array $with relation name
      * @return mixed
      */
     public function fetchBySiteKey($siteKey, $with = [])
     {
-        return $this->cacheCall(__FUNCTION__, func_get_args(), function () use ($siteKey, $with) {
-            return $this->query()->with($with)->where('site_key', $siteKey)->get();
-        });
+        return $this->query()->with($with)->where('site_key', $siteKey)->get();
     }
 }

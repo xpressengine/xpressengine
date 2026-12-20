@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Listener.php
- *
- * PHP version 7
+ * Class EventListener
  *
  * @category    Menu
  * @package     Xpressengine\Menu
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Menu;
@@ -26,7 +25,7 @@ use Xpressengine\Menu\Models\MenuItem;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class EventListener
 {
@@ -68,6 +67,7 @@ class EventListener
      *
      * @param MenuItem $item menu item
      * @return void
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     protected function menuItemCreated(MenuItem $item)
     {
@@ -81,6 +81,7 @@ class EventListener
      *
      * @param MenuItem $item menu item
      * @return void
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     protected function menuItemDeleted(MenuItem $item)
     {

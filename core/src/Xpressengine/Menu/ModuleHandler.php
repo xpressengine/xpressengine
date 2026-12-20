@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Menu
+ * Class ModuleHandler
  *
- * PHP version 7
- *
- * @category  Menu
- * @package   Xpressengine\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Menu
+ * @package     Xpressengine\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Menu;
@@ -25,7 +24,7 @@ use Xpressengine\Plugin\PluginRegister;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class ModuleHandler
 {
@@ -33,6 +32,7 @@ class ModuleHandler
      * @var PluginRegister
      */
     protected $register;
+
     /**
      * @var string
      */
@@ -67,12 +67,12 @@ class ModuleHandler
 
         $returnArr = [];
 
-        foreach ($modules as $index => $module) {
+        foreach ($modules as $module) {
             $returnArr[] = [
                 'id' => $module::getId(),
                 'title' => $module::getComponentInfo('name'),
                 'description' => $module::getComponentInfo('description'),
-                'screenshot' => $module::getComponentInfo('screenshot')
+                'screenshot' => $module::getComponentInfo('screenshot'),
             ];
         }
 
@@ -97,15 +97,17 @@ class ModuleHandler
      * @param string $moduleId module id to get module object
      *
      * @return mixed
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     public function getModuleObject($moduleId)
     {
         $moduleId = full_module_id($moduleId);
         $moduleName = $this->register->get($moduleId);
+
         if ($moduleName === null) {
             throw new NotFoundModuleException;
         }
-        $menuTypeObj = new $moduleName();
-        return $menuTypeObj;
+
+        return app()->make($moduleName);
     }
 }

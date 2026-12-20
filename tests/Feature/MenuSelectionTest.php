@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class MenuSelectionTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -10,25 +21,57 @@ use Tests\TestCase;
 use Xpressengine\Http\Request;
 use Xpressengine\Routing\InstanceConfig;
 use Xpressengine\Site\Site;
+use Xpressengine\Site\SiteHandler;
 
+/**
+ * Class MenuSelectionTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class MenuSelectionTest extends TestCase
 {
     use DatabaseTransactions;
 
     public function testAbsoluteHomepageSelectionPreservesHostQueryAndSiteBoundaries(): void
     {
-        $siteHandler = app('xe.site');
+        $siteHandler = app(SiteHandler::class);
         $previousSite = $siteHandler->getCurrentSite();
         $siteKey = 'menu-selection';
         $siteHandler->setCurrentSite(new Site(['site_key' => $siteKey]));
         $instance = InstanceConfig::instance();
         $rows = [
-            ['id' => 'abs-home', 'url' => 'https://example.test/?extra=1&section=good', 'site_key' => $siteKey],
-            ['id' => 'relative', 'url' => '/?section=good&extra=1', 'site_key' => $siteKey],
-            ['id' => 'external', 'url' => 'https://other.test/?section=good&extra=1', 'site_key' => $siteKey],
-            ['id' => 'querybad', 'url' => '/?section=bad&extra=1', 'site_key' => $siteKey],
-            ['id' => 'othersit', 'url' => '/?section=good&extra=1', 'site_key' => 'other-menu-site'],
+            [
+                'id' => 'abs-home',
+                'url' => 'https://example.test/?extra=1&section=good',
+                'site_key' => $siteKey,
+            ],
+            [
+                'id' => 'relative',
+                'url' => '/?section=good&extra=1',
+                'site_key' => $siteKey,
+            ],
+            [
+                'id' => 'external',
+                'url' => 'https://other.test/?section=good&extra=1',
+                'site_key' => $siteKey,
+            ],
+            [
+                'id' => 'querybad',
+                'url' => '/?section=bad&extra=1',
+                'site_key' => $siteKey,
+            ],
+            [
+                'id' => 'othersit',
+                'url' => '/?section=good&extra=1',
+                'site_key' => 'other-menu-site',
+            ],
         ];
+
         foreach ($rows as $row) {
             DB::table('menu_item')->insert($row + [
                 'menu_id' => 'route-fixture', 'title' => 'Menu selection fixture',
@@ -43,7 +86,10 @@ class MenuSelectionTest extends TestCase
             $selected = $instance->getSelectedInstanceIds();
             sort($selected);
 
-            $this->assertSame(['abs-home', 'relative'], $selected);
+            $this->assertSame([
+                'abs-home',
+                'relative',
+            ], $selected);
         } finally {
             $instance->reset();
             $siteHandler->setCurrentSite($previousSite);

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Class Translation
- *
- * PHP version 7
+ * Class LangURLLoader
  *
  * @category    Translation
- * @package     Xpressengine\Translation
+ * @package     Xpressengine\Translation\Loaders
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Translation\Loaders;
@@ -26,7 +25,7 @@ use Xpressengine\Translation\LangData;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class LangURLLoader implements LoaderInterface
 {
@@ -38,6 +37,6 @@ class LangURLLoader implements LoaderInterface
      */
     public function load($source)
     {
-        return new LangData();
+        return new LangData;
     }
 }

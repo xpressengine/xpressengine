@@ -1,24 +1,41 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class TranslatorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Translation;
 
 include 'TranslationTestCase.php';
 
-use Mockery as m;
+use ArrayObject;
+use Illuminate\Filesystem\Filesystem;
 use Xpressengine\Translation\Exceptions\EmptyLocaleException;
+use Xpressengine\Translation\Loaders\LangFileLoader;
+use Xpressengine\Translation\Translator;
 
+/**
+ * Class TranslatorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TranslatorTest extends TranslationTestCase
 {
     private $t = null;
 
-    public function testTrans()
+    public function testTrans(): void
     {
         $this->assertEquals('unknown', $this->t->trans('test::unknown'));
         $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
@@ -42,7 +59,7 @@ class TranslatorTest extends TranslationTestCase
         $this->assertEquals('There are many', $this->t->transChoice('test::choice', 9_999));
     }
 
-    public function testPluralBoundsPreserveTextAndCount()
+    public function testPluralBoundsPreserveTextAndCount(): void
     {
         $this->assertSame('Information: -1', $this->t->transChoice('test::limits', -1));
         $this->assertSame('Information: 0', $this->t->transChoice('test::limits', 0));
@@ -51,14 +68,19 @@ class TranslatorTest extends TranslationTestCase
             'a',
             'b',
         ]));
+        $this->assertSame('Infinite: 2', $this->t->transChoice('test::limits', new ArrayObject([
+            'a',
+            'b',
+        ])));
         $this->assertSame('많이 있습니다', $this->t->transChoice('test::choice', 20, [], 'ko'));
     }
 
-    public function testLocales()
+    public function testLocales(): void
     {
         $this->assertEquals('en', $this->t->getLocale());
 
         $this->t->setLocale('unknown');
+
         $this->assertEquals('en', $this->t->getLocale());
 
         $this->assertEquals([
@@ -67,6 +89,7 @@ class TranslatorTest extends TranslationTestCase
         ], $this->t->getLocales());
 
         $this->t->setLocale('ko');
+
         $this->assertEquals('ko', $this->t->getLocale());
         $this->assertEquals([
             'ko',
@@ -75,6 +98,7 @@ class TranslatorTest extends TranslationTestCase
 
         $this->t->setLocales(['en']);
         $this->t->setLocale('en');
+
         $this->assertEquals('en', $this->t->getLocale());
         $this->assertEquals(['en'], $this->t->getLocales());
 
@@ -82,7 +106,7 @@ class TranslatorTest extends TranslationTestCase
         $this->t->setLocales([]);
     }
 
-    public function testPreprocessorPairsTranslationsBySequenceRegardlessOfInputOrder(): void
+    public function testPreprocessorPairsTranslationsBySequence(): void
     {
         $inputs = [
             'xe_lang_preprocessor://form/seq/2/locale/ko' => '본문',
@@ -104,78 +128,109 @@ class TranslatorTest extends TranslationTestCase
         ], $this->t->getPreprocessorValues($inputs, 'ko'));
     }
 
-    public function testGetOriginalLine()
+    public function testPreprocessorReturnsNullForMissingLocale(): void
+    {
+        $this->assertSame(['title' => null], $this->t->getPreprocessorValues([
+            'xe_lang_preprocessor://form/seq/1/name' => 'title',
+            'xe_lang_preprocessor://form/seq/1/locale/ko' => '제목',
+        ], 'en'));
+    }
+
+    public function testGetOriginalLine(): void
     {
         $this->t->setLocale('en');
+
         $this->assertEquals('Welcome, :name!', $this->t->getOriginalLine('test::welcome'));
         $this->t->setLocale('ko');
+
         $this->assertEquals(':name님 환영합니다!', $this->t->getOriginalLine('test::welcome'));
     }
 
-    public function testGenUserKey()
+    public function testGenUserKey(): void
     {
         $this->assertEquals(strlen($this->t->genUserKey()), strlen('user::') + 36);
         $this->assertNotEquals($this->t->genUserKey(), $this->t->genUserKey());
     }
 
-    public function testSave()
+    public function testSave(): void
     {
         $this->assertEquals('message', $this->t->trans('temp::message'));
         $this->t->save('temp::message', 'en', 'A temp message~!');
+
         $this->assertEquals('A temp message~!', $this->t->trans('temp::message'));
 
         $this->assertEquals('message', $this->t->trans('message'));
         $this->t->save('message', 'en', 'A temp message~!');
+
         $this->assertEquals('A temp message~!', $this->t->trans('message'));
     }
 
-    public function testEmptyAndZeroTranslationsAreNotMistakenForMissingLines()
+    public function testEmptyAndZeroTranslationsRemainPresent(): void
     {
         $translator = $this->createTranslator(
-            ['locales' => ['en', 'ko'], 'localeTexts' => []],
+            [
+                'locales' => [
+                    'en',
+                    'ko',
+                ],
+                'localeTexts' => [],
+            ],
             ['edge.php' => [
-                'empty' => ['en' => '', 'ko' => 'fallback'],
-                'zero' => ['en' => '0', 'ko' => 'fallback'],
+                'empty' => [
+                    'en' => '',
+                    'ko' => 'fallback',
+                ],
+                'zero' => [
+                    'en' => '0',
+                    'ko' => 'fallback',
+                ],
             ]],
         );
         $translator->putFromLangDataSource('edge', 'edge.php');
 
         $this->assertSame('', $translator->get('edge::empty'));
         $this->assertSame('0', $translator->get('edge::zero'));
-        $this->assertSame(['en' => '', 'ko' => 'fallback'], $translator->all('edge::empty')->all());
+        $this->assertSame([
+            'en' => '',
+            'ko' => 'fallback',
+        ], $translator->all('edge::empty')->all());
         $this->assertSame('missing', $translator->get('edge::missing', ['name' => 'member']));
     }
 
-    public function testXeAndLaravelImportsReadPhpAndJsonWithoutDroppingEither()
+    public function testXeAndLaravelImportsPreservePhpAndJson(): void
     {
         $root = sys_get_temp_dir().'/xe-language-import-'.bin2hex(random_bytes(8));
         mkdir($root.'/en', 0777, true);
         file_put_contents($root.'/group.php', "<?php return ['welcome' => ['en' => 'Hello']];");
         file_put_contents($root.'/en.json', '{"json":{"name":"JSON"},"JSON label":"Laravel JSON"}');
         file_put_contents($root.'/en/messages.php', "<?php return ['welcome' => 'Laravel PHP'];");
-        $translator = new \Xpressengine\Translation\Translator(
-            ['locales' => ['en'], 'localeTexts' => []],
+        $translator = new Translator(
+            [
+                'locales' => ['en'],
+                'localeTexts' => [],
+            ],
             $this->getKeyGen(),
             $this->getRepo(),
-            new \Xpressengine\Translation\Loaders\LangFileLoader(new \Illuminate\Filesystem\Filesystem),
+            new LangFileLoader(new Filesystem),
             $this->getLoader(),
         );
 
         try {
             $translator->import('package', $root);
+
             $this->assertSame('Hello', $translator->get('package::group.welcome'));
             $this->assertSame('JSON', $translator->get('package::json.name'));
             $translator->importLaravel($root);
+
             $this->assertSame('Laravel PHP', $translator->get('laravel::messages.welcome'));
             $this->assertSame('Laravel JSON', $translator->get('laravel::JSON label'));
         } finally {
-            (new \Illuminate\Filesystem\Filesystem)->deleteDirectory($root);
+            (new Filesystem)->deleteDirectory($root);
         }
     }
 
     protected function tearDown(): void
     {
-        m::close();
         $this->t = null;
     }
 
@@ -238,7 +293,6 @@ class TranslatorTest extends TranslationTestCase
                         'ko' => ':name님 환영합니다!',
                     ],
                 ],
-
             ],
         );
 
@@ -248,10 +302,12 @@ class TranslatorTest extends TranslationTestCase
         ]);
         $this->t->putFromLangDataSource('namespace', 'source_1.php');
 
-        $this->t->putFromLangDataSource('test', 'source_2.php', 'file');
+        $this->t->putFromLangDataSource('test', 'source_2.php', forceOrType: 'file');
+
         $this->assertEquals('Hi, :name!', $this->t->trans('test::welcome'));
 
         $this->t->putFromLangDataSource('test', 'source_3.php', true);
+
         $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
     }
 }

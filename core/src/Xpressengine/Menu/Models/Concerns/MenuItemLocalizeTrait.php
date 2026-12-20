@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Trait MenuItemLocalizeTrait
+ *
+ * @category    Menu
+ * @package     Xpressengine\Menu\Models\Concerns
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace Xpressengine\Menu\Models\Concerns;
@@ -48,9 +59,10 @@ trait MenuItemLocalizeTrait
         }
 
         [$langNamespace] = $translator->parseKey($titleLangKey);
+
         if ($langNamespace === $translator->getLaravelNamespace()) {
             $titleLangKey = put_translator_lang_data($translator->getUserNamespace(), [
-                $translator->getLocale() => $titleLangKey
+                $translator->getLocale() => $titleLangKey,
             ]);
 
             $this->update(['title' => $titleLangKey]);
@@ -94,9 +106,10 @@ trait MenuItemLocalizeTrait
         }
 
         [$langNamespace] = $translator->parseKey($descriptionLangKey);
+
         if ($langNamespace === $translator->getLaravelNamespace()) {
             $descriptionLangKey = put_translator_lang_data($translator->getUserNamespace(), [
-                $translator->getLocale() => $descriptionLangKey
+                $translator->getLocale() => $descriptionLangKey,
             ]);
 
             $this->update(['description' => $descriptionLangKey]);

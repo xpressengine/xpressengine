@@ -1,24 +1,4 @@
 <?php
-/**
- * SeoController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-namespace App\Http\Controllers;
-
-use XePresenter;
-use XeStorage;
-use XeMedia;
-use XeFrontend;
-use XeSEO;
-use Xpressengine\Http\Request;
 
 /**
  * Class SeoController
@@ -28,16 +8,37 @@ use Xpressengine\Http\Request;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+namespace App\Http\Controllers;
+
+use App\Facades\XeFrontend;
+use App\Facades\XeMedia;
+use App\Facades\XePresenter;
+use App\Facades\XeSEO;
+use App\Facades\XeStorage;
+use Illuminate\Http\RedirectResponse;
+use Xpressengine\Http\Request;
+use Xpressengine\Presenter\Presentable;
+
+/**
+ * Class SeoController
  *
  * @deprecated since 3.0.2 use SettingController instead
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class SeoController extends Controller
 {
     /**
      * Show setting page for SEO.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function getSetting()
     {
@@ -47,7 +48,7 @@ class SeoController extends Controller
 
         return XePresenter::make('seo.setting', [
             'setting' => XeSEO::getSetting(),
-            'ruleName' => $ruleName
+            'ruleName' => $ruleName,
         ]);
     }
 
@@ -55,7 +56,7 @@ class SeoController extends Controller
      * Save setting information.
      *
      * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function postSetting(Request $request)
     {

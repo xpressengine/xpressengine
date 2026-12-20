@@ -1,27 +1,39 @@
 <?php
 
 /**
+ * Class LangFileLoaderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Translation;
 
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Translation\LangData;
 use Xpressengine\Translation\Loaders\LangFileLoader;
 
+/**
+ * Class LangFileLoaderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class LangFileLoaderTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testFileLoad()
+    public function testFileLoad(): void
     {
         $fileSystem = $this->getFileSystem();
         $fileSystem->shouldReceive('isFile')->once()->with('groupKey.php')->andReturn(true);
@@ -30,6 +42,7 @@ class LangFileLoaderTest extends TestCase
         $loader = new LangFileLoader($fileSystem);
         $expected = new LangData;
         $expected->setLine('xe', 'en', 'cms');
+
         $this->assertEquals($expected, $loader->load('groupKey.php'));
     }
 

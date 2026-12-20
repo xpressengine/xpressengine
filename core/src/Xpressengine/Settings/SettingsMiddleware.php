@@ -1,25 +1,27 @@
 <?php
+
 /**
- * SettingsMiddleware class.
- *
- * PHP version 7
+ * Class SettingsMiddleware
  *
  * @category    Settings
  * @package     Xpressengine\Settings
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Settings;
 
+use App\Facades\XeFrontend;
 use Closure;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Xpressengine\Permission\Exceptions\NotSupportedException;
 use Xpressengine\Permission\Instance;
+use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\IpMatch;
 use Xpressengine\Theme\ThemeHandler;
@@ -35,11 +37,12 @@ use Xpressengine\User\Rating;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class SettingsMiddleware
 {
     use IpMatch;
+
     /**
      * @var Application
      */
@@ -53,7 +56,7 @@ class SettingsMiddleware
     /**
      * 생성자이며, Application을 주입받는다.
      *
-     * @param Application  $app  Application
+     * @param Application $app Application
      * @param GateContract $gate GateContract
      */
     public function __construct(Application $app, GateContract $gate)
@@ -66,13 +69,22 @@ class SettingsMiddleware
      * route middleware에서 호출되는 메소드이며, 현재 Request가 관리페이지에 접근하는 요청인지 판단한다.
      * 관리페이지의 요청일 경우 관리페이지 테마를 적용하고, 접근권한이 있는지 체크한다.
      *
-     * @param  \Illuminate\Http\Request $request current request
-     * @param  \Closure                 $next    next middleware
+     * @param Request $request current request
+     * @param Closure $next next middleware
      *
      * @return mixed
      */
     public function handle($request, Closure $next)
     {
+        $user = $request->user();
+
+        if (($user === null || $user instanceof Guest) && ! $request->expectsJson()) {
+            return $this->app->make('redirect')->guest(route('login'))->with('alert', [
+                'type' => 'warning',
+                'message' => xe_trans('xe::tryAfterLogin'),
+            ]);
+        }
+
         // check permission
         $this->checkPermission($request);
 
@@ -81,11 +93,11 @@ class SettingsMiddleware
         // apply theme
         $this->applySettingsTheme();
 
-        if (!empty($errors = $this->app['xe.plugin']->getErrors())) {
+        if (filled($errors = $this->app->make(PluginHandler::class)->getErrors())) {
             $request->session()->flash('bootfail', $errors);
         }
 
-        \XeFrontend::title(sprintf('%s %s', xe_trans(\XeFrontend::output('title')), xe_trans('xe::manage')));
+        XeFrontend::title(sprintf('%s %s', xe_trans(XeFrontend::output('title')), xe_trans('xe::manage')));
 
         // The settings theme uses Bootstrap 3. Keep the site's paginator views intact.
         $view = Paginator::$defaultView;
@@ -105,14 +117,15 @@ class SettingsMiddleware
      *
      * @param Request $request current request
      *
-     * @throws \Xpressengine\Permission\Exceptions\NotSupportedException
+     * @throws NotSupportedException
      * @return void
      */
     protected function checkPermission(Request $request)
     {
         $user = $request->user();
+
         if ($user === null || $user instanceof Guest) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
 
         if ($user->getRating() === Rating::SUPER) {
@@ -120,19 +133,25 @@ class SettingsMiddleware
         }
 
         $route = $request->route();
-        if (($route->getName() === 'settings' || $route->getName() === 'settings.dashboard')
-                && $user->getRating() === Rating::MANAGER) {
+
+        if (
+            (
+                $route->getName() === 'settings'
+                || $route->getName() === 'settings.dashboard'
+            )
+            && $user->getRating() === Rating::MANAGER
+        ) {
             return;
         }
 
         $permissionId = array_get($route->getAction(), 'permission');
 
         if ($permissionId === null) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
 
         if ($this->gate->denies('access', new Instance('settings.'.$permissionId))) {
-            throw new AccessDeniedHttpException();
+            throw new AccessDeniedHttpException;
         }
     }
 
@@ -144,10 +163,10 @@ class SettingsMiddleware
      */
     protected function checkTrustClient(Request $request)
     {
-        $trusts = $this->app['config']['xe.settings.trusts'];
+        $trusts = $this->app->make('config')['xe.settings.trusts'];
 
-        if (!$this->match($request->ip(), $trusts)) {
-            throw new AccessDeniedHttpException();
+        if (! $this->match($request->ip(), $trusts)) {
+            throw new AccessDeniedHttpException;
         }
     }
 
@@ -158,13 +177,11 @@ class SettingsMiddleware
      */
     protected function applySettingsTheme()
     {
-        $config = $this->app['config'];
+        $config = $this->app->make('config');
 
         /** @var ThemeHandler $themeHandler */
-        $themeHandler = $this->app['xe.theme'];
+        $themeHandler = $this->app->make(ThemeHandler::class);
 
-        $theme = $config->get('xe.settings.theme');
-
-        $themeHandler->selectTheme($theme);
+        $themeHandler->selectTheme($config->string('xe.settings.theme'));
     }
 }

@@ -1,111 +1,102 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class AuthLogger
  *
  * @category    Log
- * @package     Xpressengine\Log
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @package     Xpressengine\Log\Loggers
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
+
 namespace Xpressengine\Log\Loggers;
 
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
-use Xpressengine\Http\Request;
-use Xpressengine\Log\AbstractLogger;
+use Xpressengine\Log\Loggers\Concerns\AbstractRequestLogger;
 use Xpressengine\Log\Models\Log;
 
 /**
- * @category    Log
- * @package     Xpressengine\Log
- * @author      XE Team (developers) <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * 관리자 인증 동작(로그인/로그아웃)에 대한 로그를 기록한다.
  */
-class AuthLogger extends AbstractLogger
+final class AuthLogger extends AbstractRequestLogger
 {
-    const ID = 'auth';
-
-    const TITLE = '로그인';
-
-    const LOGIN = 0;
-    const LOGOUT = 1;
-
-    protected $app;
+    /**
+     * 로그인 이벤트를 나타내는 내부 요약 타입 코드.
+     */
+    private const int LOGIN = 0;
 
     /**
-     * Logger Init 세팅
-     *
-     * @param Application $app app
-     *
-     * @return void
+     * 로그아웃 이벤트를 나타내는 내부 요약 타입 코드.
      */
-    public function initLogger(Application $app)
-    {
-        $this->app = $app;
+    private const int LOGOUT = 1;
 
-        $app['events']->listen('Illuminate\Auth\Events\Login', function () {
-            self::writeLog(request(), static::LOGIN);
+    /**
+     * 인증 로거의 고정 식별자(type)를 반환한다.
+     */
+    public static function getLoggerId(): string
+    {
+        return 'auth';
+    }
+
+    /**
+     * 관리 화면에서 노출할 인증 로거 타이틀을 반환한다.
+     */
+    public static function getLoggerTitle(): string
+    {
+        return '로그인';
+    }
+
+    /**
+     * 로그인/로그아웃 이벤트 리스너를 등록한다.
+     *
+     * @throws BindingResolutionException
+     */
+    public function initLogger(Application $application): void
+    {
+        $dispatcher = $application->make(
+            Dispatcher::class,
+        );
+
+        $dispatcher->listen(Login::class, function (): void {
+            $resolvedSummary = $this->resolveSummary(self::LOGIN);
+
+            $this->writeRequestLog(
+                request(),
+                $resolvedSummary,
+            );
         });
 
-        $app['events']->listen('Illuminate\Auth\Events\Logout', function () {
-            self::writeLog(request(), static::LOGOUT);
+        $dispatcher->listen(Logout::class, function (): void {
+            $resolvedSummary = $this->resolveSummary(self::LOGOUT);
+
+            $this->writeRequestLog(
+                request(),
+                $resolvedSummary,
+            );
         });
     }
 
     /**
-     * 로그 작성 전 관리자인지 확인
-     *
-     * @param Request $request request
-     * @param integer $type    로그인/로그아웃 구분
-     *
-     * @return void
+     * 인증 로그는 별도 상세 렌더링을 제공하지 않는다.
      */
-    public function writeLog(Request $request, int $type)
-    {
-        if (!$this->isAdmin($request)) {
-            return;
-        }
-
-        $this->storeLog($request, $type);
-    }
-
-    /**
-     * 로그 작성
-     *
-     * @param Request $request request
-     * @param integer $type    로그인/로그아웃 구분
-     *
-     * @return void
-     */
-    public function storeLog($request, int $type)
-    {
-        $data = $this->loadRequest($request);
-        array_set($data['data'], 'route', $request->route()?->getName());
-
-        if ($type == static::LOGIN) {
-            $data['summary'] = '로그인';
-            array_forget($data['parameters'], 'password');
-        } else {
-            $data['summary'] = '로그아웃';
-        }
-
-        $this->log($data);
-    }
-
-    /**
-     * render log entity to html
-     *
-     * @param Log $log log entity
-     *
-     * @return string|null
-     */
-    public function renderDetail(Log $log)
+    public function renderDetail(Log $log): ?string
     {
         return null;
+    }
+
+    /**
+     * 인증 이벤트 타입을 감사 로그 요약 문자열로 변환한다.
+     */
+    private function resolveSummary(int $type): string
+    {
+        return $type === self::LOGIN ? '로그인' : '로그아웃';
     }
 }

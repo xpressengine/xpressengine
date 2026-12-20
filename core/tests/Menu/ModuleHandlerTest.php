@@ -1,173 +1,169 @@
 <?php
 
 /**
- * ModuleHandlerTest.php
- *
- * PHP version 5
+ * Class ModuleHandlerTest
  *
  * @category    Test
+ * @package     Xpressengine\Tests\Menu
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Tests\Menu;
 
-use Mockery as m;
-use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use Xpressengine\Menu\AbstractModule;
+use Xpressengine\Menu\Exceptions\NotFoundModuleException;
 use Xpressengine\Menu\ModuleHandler;
+use Xpressengine\Plugin\PluginRegister;
 
-/**
- * Class ModuleHandlerTest
- *
- * @category Module
- * @package  Xpressengine\Module
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-class ModuleHandlerTest extends TestCase
+final class ModuleHandlerTest extends TestCase
 {
-    /**
-     * @var MockInterface $register
-     */
-    protected $register;
+    /** @var PluginRegister&MockObject */
+    private MockObject $register;
 
     /**
-     * tearDown
-     *
-     * @return void
+     * 등록된 메뉴 모듈 클래스 목록을 그대로 반환한다.
      */
-    public function tearDown(): void
+    #[Test]
+    public function listsRegisteredModules(): void
     {
-        m::close();
+        $moduleClasses = [stdClass::class];
+        $this->register->expects($this->once())
+            ->method('get')
+            ->with('module')
+            ->willReturn($moduleClasses);
+
+        self::assertSame($moduleClasses, (new ModuleHandler($this->register))->getAll());
     }
 
     /**
-     * testGetAll
-     *
-     * @return void
+     * 등록된 각 모듈 클래스에서 이름·설명·스크린샷 정보를 구성한다.
      */
-    public function testGetAll()
+    #[Test]
+    public function listsModuleMetadata(): void
     {
-        $module = m::mock('\stdClass', 'Xpressengine\Menu\AbstractModule');
-        $module->shouldReceive('getId')->andReturn('id');
-        $module->shouldReceive('getComponentInfo')->with('name')->andReturn('title');
-        $module->shouldReceive('getComponentInfo')->with('description')->andReturn('description');
-        $module->shouldReceive('getComponentInfo')->with('screenshot')->andReturn('screenshot');
+        $this->register->expects($this->once())
+            ->method('get')
+            ->with('module')
+            ->willReturn([ModuleHandlerTestModuleInfo::class]);
 
-        $register = $this->register;
-        $register->shouldReceive('get')->andReturn([$module]);
-
-        $moduleHandler = new ModuleHandler($register);
-
-        $modules = $moduleHandler->getAll();
-
-        $this->assertInstanceOf(AbstractModule::class, $modules[0]);
+        self::assertSame(
+            [[
+                'id' => 'id',
+                'title' => 'title',
+                'description' => 'description',
+                'screenshot' => 'screenshot',
+            ]],
+            (new ModuleHandler($this->register))->getAllModuleInfo(),
+        );
     }
 
     /**
-     * testGetAllModuleInfo
-     *
-     * @return void
+     * 모듈 ID에 등록된 클래스명을 반환한다.
      */
-    public function testGetAllModuleInfo()
+    #[Test]
+    public function returnsRegisteredModuleClass(): void
     {
-        $module = m::mock('\stdClass');
-        $module->shouldReceive('getId')->andReturn('id');
-        $module->shouldReceive('getComponentInfo')->with('name')->andReturn('title');
-        $module->shouldReceive('getComponentInfo')->with('description')->andReturn('description');
-        $module->shouldReceive('getComponentInfo')->with('screenshot')->andReturn('screenshot');
+        $moduleClass = stdClass::class;
+        $this->register->expects($this->once())
+            ->method('get')
+            ->with('module/xpressengine@test')
+            ->willReturn($moduleClass);
 
-        $register = $this->register;
-        $register->shouldReceive('get')->andReturn([$module]);
-        $moduleHandler = new ModuleHandler($register);
-
-        $modules = $moduleHandler->getAllModuleInfo();
-
-        $count = 0;
-
-        foreach ($modules as $key => $value) {
-            $count++;
-        }
-
-        $this->assertEquals(1, $count);
+        self::assertSame(
+            $moduleClass,
+            (new ModuleHandler($this->register))->getModuleClassName('module/xpressengine@test'),
+        );
     }
 
     /**
-     * testGetModuleClassName
-     *
-     * @return void
+     * 등록된 클래스의 메뉴 모듈 객체를 생성한다.
      */
-    public function testGetModuleClassName()
+    #[Test]
+    public function createsRegisteredModule(): void
     {
-        $module = m::mock('\stdClass');
-        $module->shouldReceive('getId')->andReturn('id');
-        $module->shouldReceive('getComponentInfo')->with('name')->andReturn('title');
-        $module->shouldReceive('getComponentInfo')->with('description')->andReturn('description');
-        $module->shouldReceive('getComponentInfo')->with('screenshot')->andReturn('screenshot');
+        $this->register->expects($this->once())
+            ->method('get')
+            ->with('module/xpressengine@test')
+            ->willReturn(stdClass::class);
 
-        $register = $this->register;
-        $register->shouldReceive('get')->andReturn($module);
-        $moduleHandler = new ModuleHandler($register);
-
-        $moduleClassName = $moduleHandler->getModuleClassName('module/xpressengine@test');
-
-        $this->assertEquals($module, $moduleClassName);
+        self::assertInstanceOf(
+            stdClass::class,
+            (new ModuleHandler($this->register))->getModuleObject('module/xpressengine@test'),
+        );
     }
 
     /**
-     * testGetModuleObject
-     *
-     * @return void
+     * 모듈 생성 시 생성자 의존성을 컨테이너에서 주입한다.
      */
-    public function testGetModuleObject()
+    #[Test]
+    public function injectsModuleDependencies(): void
     {
-        $module = m::mock('\stdClass');
-        $module->shouldReceive('getId')->andReturn('id');
-        $module->shouldReceive('getComponentInfo')->with('name')->andReturn('title');
-        $module->shouldReceive('getComponentInfo')->with('description')->andReturn('description');
-        $module->shouldReceive('getComponentInfo')->with('screenshot')->andReturn('screenshot');
+        $this->register->expects($this->once())
+            ->method('get')
+            ->with('module/xpressengine@test')
+            ->willReturn(ModuleHandlerTestModule::class);
 
-        $register = $this->register;
-        $register->shouldReceive('get')->andReturn($module);
-        $moduleHandler = new ModuleHandler($register);
+        $module = (new ModuleHandler($this->register))->getModuleObject('module/xpressengine@test');
 
-        $moduleObj = $moduleHandler->getModuleObject('module/xpressengine@test');
-
-        $result = $moduleObj instanceof stdClass;
-
-        $this->assertEquals(true, $result);
+        self::assertInstanceOf(ModuleHandlerTestModule::class, $module);
+        self::assertInstanceOf(stdClass::class, $module->dependency);
     }
 
     /**
-     * testGetModuleObjectThrowException
-     *
-     * @return void
+     * 등록되지 않은 모듈 ID 요청은 예외를 발생시킨다.
      */
-    public function testGetModuleObjectThrowException()
+    #[Test]
+    public function rejectsUnknownModule(): void
     {
-        $this->expectException(\Xpressengine\Menu\Exceptions\NotFoundModuleException::class);
-        $register = $this->register;
-        $register->shouldReceive('get')->andReturn(null);
-        $moduleHandler = new ModuleHandler($register);
-        $moduleHandler->getModuleObject('module/xpressengine@test');
+        $this->register->expects($this->once())
+            ->method('get')
+            ->with('module/xpressengine@test')
+            ->willReturn(null);
+
+        $this->expectException(NotFoundModuleException::class);
+
+        (new ModuleHandler($this->register))->getModuleObject('module/xpressengine@test');
     }
 
-    /**
-     * setUp
-     *
-     * @return void
-     */
-    public function setUp(): void
+    protected function setUp(): void
     {
-        $registerMock = m::mock('Xpressengine\Plugin\PluginRegister');
+        parent::setUp();
 
-        $this->register = $registerMock;
+        $this->register = $this->createMock(PluginRegister::class);
+    }
+}
+
+final class ModuleHandlerTestModule
+{
+    public stdClass $dependency;
+
+    public function __construct(stdClass $dependency)
+    {
+        $this->dependency = $dependency;
+    }
+}
+
+final class ModuleHandlerTestModuleInfo
+{
+    public static function getId(): string
+    {
+        return 'id';
+    }
+
+    public static function getComponentInfo(string $name): string
+    {
+        return [
+            'name' => 'title',
+            'description' => 'description',
+            'screenshot' => 'screenshot',
+        ][$name];
     }
 }

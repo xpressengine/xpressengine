@@ -1,27 +1,42 @@
 <?php
 
+/**
+ * Class RequestPayloadTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Log
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Log;
 
 use Illuminate\Container\Container as ApplicationContainer;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Support\Arr;
-use Mockery;
-use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Xpressengine\Http\Request;
-use Xpressengine\Log\AbstractLogger;
-use Xpressengine\Log\LogHandler;
-use Xpressengine\Log\Repositories\LogRepository;
-use Xpressengine\Register\Container as Register;
-use Xpressengine\Log\Models\Log;
+use Xpressengine\Log\Actions\WriteLogAction;
+use Xpressengine\Log\Loggers\Concerns\AbstractRequestLogger;
+use Xpressengine\Log\Loggers\UserLogger;
+use Xpressengine\Log\Stores\LogStore;
 
+/**
+ * Class RequestPayloadTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Log
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class RequestPayloadTest extends TestCase
 {
-    use MockeryPHPUnitIntegration;
-
     #[DataProvider('proxyContexts')]
-    public function testPersistenceKeepsTrustedClientIpAndSeparatesRawNetworkContext(array $proxies, string $expectedIp): void
+    public function testPersistenceSeparatesTrustedIpAndRawNetworkContext(array $proxies, string $expectedIp): void
     {
         $previousContainer = ApplicationContainer::getInstance();
         $previousProxies = Request::getTrustedProxies();
@@ -36,19 +51,15 @@ class RequestPayloadTest extends TestCase
         $container = new ApplicationContainer;
         $container->instance('request', $request);
         ApplicationContainer::setInstance($container);
-        $record = null;
-        $repository = Mockery::mock(LogRepository::class);
-        $repository->shouldReceive('create')->once()->andReturnUsing(function (array $data) use (&$record) {
-            $record = $data;
-            return new Log;
-        });
+        $action = new WriteLogAction(new LogStore);
 
         try {
-            $payload = $this->logger()->capture($request);
+            $payload = $this->capture($request);
             $payload['data']['route'] = 'settings.users';
             $payload['data']['subject'] = 'account';
             $payload['ipaddress'] = '203.0.113.101';
-            (new LogHandler(new Register(Arr::class), $repository))->log($payload);
+            $record = (new ReflectionMethod($action, 'securityContext'))->invoke($action, $payload, $request);
+            $record['ipaddress'] = (new ReflectionMethod($action, 'secureIp'))->invoke($action, $request);
 
             $this->assertSame($expectedIp, $record['ipaddress']);
             $this->assertSame('settings.users', $record['data']['route']);
@@ -61,6 +72,7 @@ class RequestPayloadTest extends TestCase
         } finally {
             ApplicationContainer::setInstance($previousContainer);
             Request::setTrustedProxies($previousProxies, $previousHeaders);
+
             if ($previousForwarded === null) {
                 unset($_SERVER['HTTP_X_FORWARDED_FOR']);
             } else {
@@ -72,18 +84,28 @@ class RequestPayloadTest extends TestCase
     public static function proxyContexts(): array
     {
         return [
-            'untrusted forwarded header' => [[], '192.0.2.10'],
-            'explicitly trusted proxy' => [['192.0.2.10'], '198.51.100.20'],
+            'untrusted forwarded header' => [
+                [],
+                '192.0.2.10',
+            ],
+            'explicitly trusted proxy' => [
+                ['192.0.2.10'],
+                '198.51.100.20',
+            ],
         ];
     }
 
-    public function testNestedSecretsAreMaskedEvenWithoutAnAuthenticatedUserOrRoute(): void
+    public function testMasksNestedSecretsWithoutUserOrRoute(): void
     {
         $request = Request::create('/', 'POST', [
-            'profile' => ['Password' => 'secret', 'name' => 'Visible'],
+            'profile' => [
+                'Password' => 'secret',
+                'name' => 'Visible',
+            ],
             'TOKEN' => ['nested' => 'secret'],
         ]);
-        $payload = $this->logger()->capture($request);
+        $payload = $this->capture($request);
+
         $this->assertSame('[REDACTED]', $payload['parameters']['profile']['Password']);
         $this->assertSame('[REDACTED]', $payload['parameters']['TOKEN']);
         $this->assertSame('Visible', $payload['parameters']['profile']['name']);
@@ -91,25 +113,47 @@ class RequestPayloadTest extends TestCase
         $this->assertNull($payload['data']['route']);
     }
 
-    public function testOversizedOrUnencodableParametersDoNotReachTheLogColumn(): void
+    public function testMaskedQueryParametersAreNotRetainedInTheUrl(): void
     {
-        foreach ([['large' => str_repeat('한', 30000)], ['invalid' => "\xff"], [str_repeat('key', 30000) => 'value']] as $parameters) {
-            $payload = $this->logger()->capture(Request::create('/', 'POST', $parameters));
+        $request = Request::create('https://example.test/settings?form[access_token]=private&tab=account');
+        $payload = $this->capture($request);
+
+        self::assertSame('https://example.test/settings', $payload['url']);
+        self::assertSame('[REDACTED]', $payload['parameters']['form']['access_token']);
+        self::assertSame('account', $payload['parameters']['tab']);
+    }
+
+    public function testOversizedOrUnencodableParametersAreTruncated(): void
+    {
+        foreach ([
+            ['large' => str_repeat(
+                '한',
+                30_000,
+            )],
+            ['invalid' => "\xff"],
+            [str_repeat(
+                'key',
+                30_000,
+            ) => 'value'],
+        ] as $parameters) {
+            $payload = $this->capture(Request::create('/', 'POST', $parameters));
+
             $this->assertTrue($payload['parameters']['__system_truncated__']);
-            $this->assertLessThanOrEqual(65535, strlen(json_encode($payload['parameters'], JSON_THROW_ON_ERROR)));
+            $this->assertLessThanOrEqual(65_535, strlen(json_encode($payload['parameters'], JSON_THROW_ON_ERROR)));
         }
     }
 
-    private function logger()
+    /**
+     * @return array<string, mixed>
+     */
+    private function capture(Request $request): array
     {
-        return new class extends AbstractLogger {
-            public function __construct() {}
-            public function initLogger(Application $app) {}
-            public function renderDetail(Log $log) {}
-            public function capture(Request $request): array
-            {
-                return $this->loadRequest($request);
-            }
-        };
+        $logger = new UserLogger(new WriteLogAction(new LogStore));
+
+        return (new ReflectionMethod(AbstractRequestLogger::class, 'preparePayload'))->invoke(
+            $logger,
+            $request,
+            'Audit'
+        );
     }
 }

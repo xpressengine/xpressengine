@@ -1,207 +1,259 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class UserLogger
  *
  * @category    Log
- * @package     Xpressengine\Log
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @package     Xpressengine\Log\Loggers
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
+
 namespace Xpressengine\Log\Loggers;
 
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
-use Xpressengine\Http\Request;
-use Xpressengine\Log\AbstractLogger;
+use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use Stringable;
+use Xpressengine\Log\Loggers\Concerns\AbstractRequestLogger;
 use Xpressengine\Log\Models\Log;
 use Xpressengine\User\Rating;
+use Xpressengine\User\UserInterface;
 
 /**
- * @category    Log
- * @package     Xpressengine\Log
- * @author      XE Team (developers) <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * 사용자(회원) 대상 관리 이벤트에 대한 로그를 기록한다.
  */
-class UserLogger extends AbstractLogger
+final class UserLogger extends AbstractRequestLogger
 {
-    const ID = 'user';
-
-    const TITLE = '회원';
-
-    protected $app;
+    /**
+     * 사용자 관리 라우트 이름을 감사 로그 요약 문구로 매핑한다.
+     *
+     * - key: 관리자 사용자 모듈의 라우트 이름
+     * - value: 로그 목록/내보내기에서 노출할 요약 문구
+     */
+    private const array SUMMARY_BY_ROUTE = [
+        'settings.user.index' => '회원목록 열람',
+        'settings.user.edit' => '회원상세정보 열람',
+        'settings.user.store' => '회원 추가',
+        'settings.user.mail.add' => '회원 이메일 추가',
+        'settings.user.mail.delete' => '회원 이메일 삭제',
+        'settings.user.mail.confirm' => '회원 이메일 승인',
+        'settings.user.update' => '회원정보 수정',
+        'settings.user.destroy' => '회원정보 삭제',
+    ];
 
     /**
-     * Logger Init 세팅
-     *
-     * @param Application $app app
-     *
-     * @return void
+     * 회원 수정 인터셉트 대상 메서드 식별자.
      */
-    public function initLogger(Application $app)
+    private const string USER_HANDLER_UPDATE_TARGET = 'Xpressengine\User\UserHandler@update';
+
+    /**
+     * 회원 수정 인터셉트 등록 키.
+     */
+    private const string USER_UPDATE_INTERCEPT_KEY = 'UserLogger::user.update';
+
+    /**
+     * 회원 로거의 고정 식별자(type)를 반환한다.
+     */
+    public static function getLoggerId(): string
     {
-        $this->app = $app;
-
-        $app['events']->listen('Illuminate\Foundation\Http\Events\RequestHandled', function ($result) {
-            if ($result->request->route() == null) {
-                return;
-            }
-
-            $this->writeLog($result->request, self::getSummary($result->request));
-        });
-
-        $this->registerIntercept();
+        return 'user';
     }
 
     /**
-     * route name 확인해서 로그 종류 검색
-     *
-     * @param Request $request request
-     *
-     * @return string|null
+     * 관리 화면에서 노출할 회원 로거 타이틀을 반환한다.
      */
-    protected function getSummary(Request $request)
+    public static function getLoggerTitle(): string
     {
-        $list = [
-            'settings.user.index' => '회원목록 열람',
-            'settings.user.edit' => '회원상세정보 열람',
-            'settings.user.store' => '회원 추가',
-            'settings.user.mail.add' => '회원 이메일 추가',
-            'settings.user.mail.delete' => '회원 이메일 삭제',
-            'settings.user.mail.confirm' => '회원 이메일 승인',
-            'settings.user.update' => '회원정보 수정',
-            'settings.user.destroy' => '회원정보 삭제',
-        ];
-
-        return $list[$request->route()?->getName()] ?? null;
+        return '회원';
     }
 
     /**
-     * Get target Id
+     * 사용자 관리 요청 이벤트와 권한 변경 인터셉트를 초기화한다.
      *
-     * @param Request $request request
-     *
-     * @return string
+     * @throws BindingResolutionException
      */
-    protected function getTargetId(Request $request)
+    public function initLogger(Application $application): void
     {
-        $targetId = '';
-        switch ($request->route()?->getName()) {
-            case 'settings.user.edit':
-            case 'settings.user.update':
-                $targetId = $request->route()->parameter('id');
-                break;
-                
-            case 'settings.user.destroy':
-                $targetId = $request->get('userId', []);
-                if (is_array($targetId) === true) {
-                    $targetId = implode(',', $targetId);
-                }
-                break;
-                
-            case 'settings.user.mail.add':
-            case 'settings.user.mail.delete':
-                $targetId = $request->get('userId');
-                break;
+        $dispatcher = $application->make(Dispatcher::class);
+
+        $dispatcher->listen(
+            RequestHandled::class,
+            function (RequestHandled $requestHandled): void {
+                $routeSummary = $this->resolveRouteSummary($requestHandled->request) ?? '';
+
+                $this->writeRequestLog(
+                    $requestHandled->request,
+                    $routeSummary,
+                );
+            },
+        );
+
+        $this->registerIntercepts();
+    }
+
+    /**
+     * 사용자 로그는 별도 상세 렌더링을 제공하지 않는다.
+     */
+    public function renderDetail(Log $log): ?string
+    {
+        return null;
+    }
+
+    /**
+     * 라우트별 대상 사용자 식별자(단일/복수)를 정규화해 반환한다.
+     */
+    protected function resolveTargetId(Request $request): string
+    {
+        $route = $request->route();
+
+        // 라우트가 확정되지 않은 요청은 대상 사용자 식별자를 계산할 근거가 없으므로 빈 문자열을 반환한다.
+        if (! $route instanceof Route) {
+            return '';
         }
 
-        return $targetId;
+        $routeName = $route->getName();
+
+        // 단건 조회/수정 라우트는 path parameter(id)를 감사 대상 식별자로 사용한다.
+        if ($routeName === 'settings.user.edit' || $routeName === 'settings.user.update') {
+            return $this->normalizeToStringOrEmpty(
+                $route->parameter('id'),
+            );
+        }
+
+        // 일괄 삭제 라우트는 userId가 배열/스칼라 모두 가능하므로 CSV 형태로 정규화한다.
+        if ($routeName === 'settings.user.destroy') {
+            $userId = $request->input('userId', []);
+
+            if (is_array($userId)) {
+                $stringUserIds = array_values(
+                    array_map($this->normalizeToStringOrEmpty(...), $userId),
+                );
+
+                $validUserIds = array_filter(
+                    $stringUserIds,
+                    static fn (string $id): bool => $id !== '',
+                );
+
+                return implode(',', $validUserIds);
+            }
+
+            return $this->normalizeToStringOrEmpty(
+                $userId,
+            );
+        }
+
+        // 메일 추가/삭제 라우트는 body의 userId를 대상 식별자로 사용한다.
+        if ($routeName === 'settings.user.mail.add' || $routeName === 'settings.user.mail.delete') {
+            return $this->normalizeToStringOrEmpty(
+                $request->input('userId'),
+            );
+        }
+
+        return '';
     }
-    
+
     /**
-     * 회원 권한 변경 로그 작성 인터셉트 등록
-     *
-     * @return void
+     * 현재 요청 라우트에 매핑된 로그 요약 문자열을 반환한다.
      */
-    protected function registerIntercept()
+    private function resolveRouteSummary(Request $request): ?string
+    {
+        $route = $request->route();
+
+        // 예외/사전 처리 구간에서는 현재 요청에 라우트가 아직 바인딩되지 않았을 수 있다.
+        if (! $route instanceof Route) {
+            return null;
+        }
+
+        return self::SUMMARY_BY_ROUTE[$route->getName()] ?? null;
+    }
+
+    /**
+     * 회원 권한(rating) 변경을 감지하는 인터셉트를 등록한다.
+     *
+     * @throws BindingResolutionException
+     */
+    private function registerIntercepts(): void
     {
         intercept(
-            'Xpressengine\User\UserHandler@update',
-            'UserLogger::user.update',
-            function ($target, $user, $userData) {
-                $updateUser['beforeRating'] = $user['rating'];
+            pointCut: self::USER_HANDLER_UPDATE_TARGET,
+            name: self::USER_UPDATE_INTERCEPT_KEY,
+            advice: function (callable $target, UserInterface $user, array $userData): mixed {
+                $beforeRating = $this->extractRating($user);
+                $updatedUser = $target($user, $userData);
 
-                $afterUpdateUser = $target($user, $userData);
+                $afterRating = $this->extractRating($user);
+                $displayName = $this->extractDisplayName($user);
 
-                $updateUser['afterRating'] = $user['rating'];
-                $updateUser['userDisplayName'] = $user['display_name'];
+                $isRatingChanged = $beforeRating !== $afterRating;
 
-                if ($updateUser['beforeRating'] != $updateUser['afterRating']) {
-                    $request = request();
-
-                    $ratingNames = [
-                        Rating::USER => xe_trans('xe::userRatingNormal'),
-                        Rating::MANAGER => xe_trans('xe::userRatingManager'),
-                        Rating::SUPER => xe_trans('xe::userRatingAdministrator'),
-                    ];
-
-                    $summary = '회원 권한 수정 (' . $updateUser['userDisplayName'] . ' : '
-                        . $ratingNames[$updateUser['beforeRating']] . '=>'
-                        . $ratingNames[$updateUser['afterRating']] . ')';
-
-                    $this->writeLog($request, $summary);
+                // 실제 등급 변경이 발생한 경우에만 감사 로그를 남긴다.
+                if (! $isRatingChanged) {
+                    return $updatedUser;
                 }
 
-                return $afterUpdateUser;
-            }
+                $ratingNames = $this->resolveRatingLabels();
+
+                $summary = '회원 권한 수정 ('.$displayName.' : '
+                    .($ratingNames[$beforeRating] ?? $beforeRating).'=>'
+                    .($ratingNames[$afterRating] ?? $afterRating).')';
+
+                $this->writeRequestLog(
+                    request(),
+                    $summary,
+                );
+
+                return $updatedUser;
+            },
         );
     }
 
     /**
-     * 로그 작성 대상 route가 맞는지 확인
-     * 로그 작성 전 관리자 확인
-     *
-     * @param Request $request request
-     * @param string  $summary log 요약
-     *
-     * @return void
+     * 로그 ID 후보를 문자열로 정규화하고, 불가능하면 빈 문자열을 반환한다.
      */
-    protected function writeLog(Request $request, $summary)
+    private function normalizeToStringOrEmpty(mixed $value): string
     {
-        if ($summary === null) {
-            return;
+        if (is_scalar($value) || $value instanceof Stringable) {
+            return (string) $value;
         }
 
-        if (!$this->isAdmin($request)) {
-            return;
-        }
-
-        $this->storeLog($request, $summary);
+        return '';
     }
 
     /**
-     * 로그 작성
+     * 로그 요약 구성에 사용할 사용자 등급 코드-라벨 맵을 반환한다.
      *
-     * @param Request $request request
-     * @param string  $summary log 요약
-     *
-     * @return void
+     * @return array<string, string>
      */
-    protected function storeLog(Request $request, $summary)
+    private function resolveRatingLabels(): array
     {
-        $data = $this->loadRequest($request);
-        
-        array_set($data['data'], 'route', $request->route()?->getName());
-        array_forget($data['parameters'], 'password');
-        
-        $data['summary'] = $summary;
-
-        $this->log($data);
+        return [
+            Rating::USER => '일반회원',
+            Rating::MANAGER => '매니저',
+            Rating::SUPER => '관리자',
+        ];
     }
 
     /**
-     * render log entity to html
-     *
-     * @param Log $log log entity
-     *
-     * @return string|null
+     * 사용자 등급 값을 로그 비교에 사용할 수 있는 타입으로 정규화한다.
      */
-    public function renderDetail(Log $log)
+    private function extractRating(UserInterface $user): string
     {
-        return null;
+        return $user->getRating();
+    }
+
+    /**
+     * 사용자 표시명을 로그 문구에 안전하게 결합할 문자열로 정규화한다.
+     */
+    private function extractDisplayName(UserInterface $user): string
+    {
+        return $user->getDisplayName();
     }
 }

@@ -1,18 +1,27 @@
 <?php
 
 /**
- * MenuIdentifierTest.php
- *
- * PHP version 7
+ * Class MenuIdentifierTest
  *
  * @category    Tests
  * @package     Xpressengine\Tests\Menu
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
+ */
+
 namespace Xpressengine\Tests\Menu;
 
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Xpressengine\Menu\Models\Menu;
 use Xpressengine\Migrations\MenuMigration;
 use Xpressengine\Migrations\RoutingMigration;
@@ -20,11 +29,21 @@ use Xpressengine\Tests\Database\ModelTestCase;
 
 require_once __DIR__.'/../Database/ModelTestCase.php';
 
-#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
-#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+/**
+ * Class MenuIdentifierTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class MenuIdentifierTest extends ModelTestCase
 {
-    public function testEagerLoadingPreservesMenuAndItemIdentifiers()
+    public function testEagerLoadingPreservesMenuAndItemIdentifiers(): void
     {
         $ids = [
             '6e97ab97' => '8e123456',
@@ -59,8 +78,10 @@ class MenuIdentifierTest extends ModelTestCase
         foreach ($ids as $menuId => $itemId) {
             $this->assertArrayHasKey($menuId, $menus->all());
             $items = $menus[$menuId]->items;
+
             $this->assertCount(1, $items);
             $item = $items->first();
+
             $this->assertSame($itemId, $item->getKey());
             $this->assertNotNull($item->route);
             $this->assertSame('board-'.$itemId, $item->route->url);
