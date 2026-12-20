@@ -1,81 +1,112 @@
 <?php
+
 /**
- * IconFile
+ * Class IconFile
  *
- * PHP version 7
- *
- * @category    Frontend
- * @package     Xpressengine\Presenter
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Presenter\Html\Tags;
 
+use Illuminate\Support\Arr;
+use Spatie\Html\Elements\Element;
+use Throwable;
+use Xpressengine\Presenter\Html\Tags\Concerns\AttributeTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
+
 /**
- * IconFile
+ * favicon 및 apple-touch-icon 관련 <link> 태그를
+ * 전역(static) 상태로 관리하고 HTML 문자열로 렌더링하는 Presenter 클래스.
  *
- * @category    Frontend
- * @package     Xpressengine\Presenter
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * 지원 유형:
+ * - favicon (rel="shortcut icon")
+ * - apple-touch-icon
+ * - apple-touch-icon (sizes 지정)
+ *
+ * NOTE:
+ * - 요청 생명주기 동안 static 상태를 사용한다.
+ * - 개별 인스턴스는 "하나의 icon 정의"를 의미한다.
  */
-class IconFile
+final class IconFile
 {
     use AttributeTrait;
     use EmptyStringTrait;
 
     /**
-     * @var IconFile[] $fileList $fileList[] = IconFile Instance
-     */
-    protected static $fileList = [];
-
-    /**
-     * @var string 해당 인스턴스에 포함된 파일들의 파일명 목록
-     */
-    protected $file;
-
-    /**
-     * @var bool
-     */
-    protected $isAppleTouchIcon = false;
-
-    /**
-     * @var bool
-     */
-    protected $loaded = false;
-
-    /**
-     * 로드된 JS파일 목록을 출력한다.
+     * 등록된 icon 목록.
      *
-     * @return string
+     * 구조:
+     * [
+     *   'icon' => IconFile,
+     *   'apple-touch-icon' => IconFile,
+     *   'apple-touch-icon-sized' => [
+     *       '180x180' => IconFile
+     *   ]
+     * ]
+     *
+     * @var array<string, mixed>
      */
-    public static function output()
+    private static array $fileList = [];
+
+    /**
+     * icon 파일 경로 (asset URL).
+     */
+    private string $file;
+
+    /**
+     * apple-touch-icon 여부.
+     */
+    private bool $isAppleTouchIcon = false;
+
+    /**
+     * 이미 load 되었는지 여부.
+     */
+    private bool $loaded = false;
+
+    /**
+     * icon 파일 경로를 asset URL로 정규화하고 기본 favicon attribute를 설정한다.
+     */
+    public function __construct(string $file)
+    {
+        $this->file = $this->asset($file);
+
+        // 기본 favicon 설정
+        $this->attr('rel', 'shortcut icon');
+        $this->attr('type', 'image/x-icon');
+    }
+
+
+    /**
+     * 로드된 icon 파일들을 <link> 태그 문자열로 출력한다.
+     *
+     * 출력 순서는 favicon → apple-touch-icon → sizes 버전 순으로 고정된다.
+     * 동일 타입이 여러 번 등록되면 마지막 load 가 overwrite 된다.
+     */
+    public static function output(): string
     {
         $output = '';
 
-        $list = static::$fileList;
-
-        // output icon
-        if (isset(static::$fileList['icon'])) {
-            $iconObj = static::$fileList['icon'];
-            $output .= $iconObj->render();
+        // favicon
+        if (isset(self::$fileList['icon'])) {
+            $output .= self::$fileList['icon']->render();
         }
 
-        // output icon
-        if (isset(static::$fileList['apple-touch-icon'])) {
-            $iconObj = static::$fileList['apple-touch-icon'];
-            $output .= $iconObj->render();
+        // 기본 apple-touch-icon
+        if (isset(self::$fileList['apple-touch-icon'])) {
+            $output .= self::$fileList['apple-touch-icon']->render();
         }
 
-        // output apple-touch-icon
-        if (isset(static::$fileList['apple-touch-icon-sized'])) {
-            foreach (static::$fileList['apple-touch-icon-sized'] as $size => $iconObj) {
-                $output .= $iconObj->render();
+        // sizes 지정 apple-touch-icon
+        if (isset(self::$fileList['apple-touch-icon-sized'])) {
+            foreach (self::$fileList['apple-touch-icon-sized'] as $icon) {
+                $output .= $icon->render();
             }
         }
 
@@ -83,137 +114,129 @@ class IconFile
     }
 
     /**
-     * init 전역 메소드이며, javascript 파일의 목록을 관리하기 위해 필요한 초기 작업으로
-     * sorter와 file list를 설정한다.
+     * static icon registry를 초기화한다.
      *
-     * @param array $fileList js file의 목록
+     * 요청 시작 또는 테스트 격리 시 이전 icon 정의가 다음 출력에 섞이지 않게 한다.
      *
-     * @return void
+     * @param array<string, mixed> $fileList
      */
-    public static function init($fileList = [])
+    public static function init(array $fileList = []): void
     {
-        static::$fileList = $fileList;
+        self::$fileList = $fileList;
     }
 
     /**
-     * 생성자. 파일경로를 전달받는다.
-     * 단 하나의 파일이나 배열형식의 다중 파일을 전달 받을 수 있다.
-     *
-     * @param string $file 파일경로
+     * icon link의 MIME type attribute를 설정한다.
      */
-    public function __construct($file)
-    {
-        $file = $this->asset($file);
-        $this->file = $file;
-
-        // initialization
-        $this->attr('rel', 'shortcut icon');
-        $this->attr('type', 'image/x-icon');
-    }
-
-    /**
-     * type
-     *
-     * @param string $type type
-     *
-     * @return $this
-     */
-    public function type($type)
+    public function type(string $type): self
     {
         $this->attr('type', $type);
+
         return $this;
     }
 
     /**
-     * apple touch icon
+     * 현재 icon을 apple-touch-icon 출력 대상으로 전환한다.
      *
-     * @return $this
+     * apple-touch-icon은 favicon과 다른 registry key에 저장되며,
+     * sizes attribute 유무에 따라 기본/사이즈별 icon으로 나뉜다.
      */
-    public function appleTouchIcon()
+    public function appleTouchIcon(): self
     {
         $this->isAppleTouchIcon = true;
         $this->attr('rel', 'apple-touch-icon');
+
         return $this;
     }
 
     /**
-     * sizes
+     * apple-touch-icon의 sizes attribute를 설정한다.
      *
-     * @param string $size size
-     *
-     * @return $this
+     * 같은 size가 다시 등록되면 마지막 icon 정의가 사용된다.
      */
-    public function sizes($size)
+    public function sizes(string $size): self
     {
-        if ($this->isAppleTouchIcon === false) {
-            //TODO:throw exception!!
-        }
         $this->attr('sizes', $size);
+
         return $this;
     }
 
     /**
-     * load
+     * 현재 icon 정의를 static registry에 등록한다.
      *
-     * @return $this
+     * 같은 인스턴스의 중복 load는 무시해 출력 중복을 방지한다.
      */
-    public function load()
+    public function load(): self
     {
         if ($this->loaded) {
             return $this;
         }
 
-        if ($this->isAppleTouchIcon === false) {
-            static::$fileList['icon'] = $this;
-        } else {
-            if (isset($this->attributes['size'])) {
-                array_set(static::$fileList, 'apple-touch-icon-sized.'.$this->attributes['size'], $this);
-            } else {
-                static::$fileList['apple-touch-icon'] = $this;
-            }
-        }
+        $this->assignToRegistry();
 
-        // set loaded flag
         $this->loaded = true;
 
         return $this;
     }
 
     /**
-     * render
+     * 현재 icon 정의를 HTML <link> 태그로 렌더링한다.
      *
-     * @return string
+     * apple-touch-icon은 브라우저 관례에 맞춰 type attribute를 출력하지 않는다.
      */
-    public function render()
+    public function render(): string
     {
-
+        // apple-touch-icon 에서는 type 제거
         if ($this->isAppleTouchIcon) {
             unset($this->attributes['type']);
         }
 
-        //attr
-        $attr = '';
-        if (count($this->attributes) > 0) {
-            foreach ($this->attributes as $name => $value) {
-                $attr .= ' '.$name.'="'.$value.'"';
-            }
-        }
-
-        // src
-        $tag = '<link'.$attr.' href="'.$this->file.'">'.PHP_EOL;
-
-        return $tag;
+        return Element::withTag('link')
+            ->attributes(
+                attributes: $this->attributes + ['href' => $this->file],
+            )
+            ->render()
+            ->toHtml().PHP_EOL;
     }
 
     /**
-     * asset
-     *
-     * @param string $file file path
-     *
-     * @return string
+     * icon 종류와 size attribute에 따라 registry 저장 위치를 결정한다.
      */
-    protected function asset($file)
+    private function assignToRegistry(): void
     {
-        return asset($file);
+        // favicon
+        if (! $this->isAppleTouchIcon) {
+            self::$fileList['icon'] = $this;
+
+            return;
+        }
+
+        // apple-touch-icon (sizes 지정)
+        if (isset($this->attributes['sizes'])) {
+            Arr::set(
+                array: self::$fileList,
+                key: 'apple-touch-icon-sized.'.$this->attributes['sizes'],
+                value: $this,
+            );
+
+            return;
+        }
+
+        // 기본 apple-touch-icon
+        self::$fileList['apple-touch-icon'] = $this;
+    }
+
+    /**
+     * Laravel asset helper를 사용할 수 있으면 URL을 변환하고, 실패하면 원본 경로를 유지한다.
+     *
+     * Presenter tag는 부트스트랩 전후 테스트에서도 생성될 수 있어 helper 실패를 렌더링 실패로 보지 않는다.
+     */
+    private function asset(string $file): string
+    {
+        try {
+            return asset($file);
+        } catch (Throwable) {
+            return $file;
+        }
     }
 }

@@ -1,305 +1,538 @@
 <?php
+
 /**
- * CSSFile
+ * Class CSSFile
  *
- * PHP version 7
- *
- * @category    Frontend
- * @package     Xpressengine\Presenter
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Presenter\Html\Tags;
 
+use Illuminate\Support\Arr;
+use Spatie\Html\Elements\Element;
+use Throwable;
+use Xpressengine\Presenter\Html\Constants\OutputLocation;
+use Xpressengine\Presenter\Html\Tags\Concerns\AttributeTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\LocatableTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\MinifyTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\ParameterTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\SortTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\TargetTrait;
+
 /**
- * CSSFile
+ * CSS 자산(CSS 파일)을 location(head.append, async.append 등) 단위로 관리하고,
+ * HTML <link> 태그 형태로 렌더링하는 책임을 가진 Presenter 레이어 클래스.
  *
- * @category    Frontend
- * @package     Xpressengine\Presenter
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * - CSS 파일 등록(load)
+ * - 출력(output)
+ * - location 기준 정렬 및 필터링
+ * - unload 처리
+ *
+ * NOTE:
+ * 이 클래스는 전역(static) 상태를 사용하여 요청 생명주기 동안
+ * CSS 자산 목록을 누적·관리한다.
  */
-class CSSFile
+final class CSSFile
 {
     use AttributeTrait;
+    use EmptyStringTrait;
+    use LocatableTrait;
     use MinifyTrait;
+    use ParameterTrait;
     use SortTrait;
     use TargetTrait;
-    use EmptyStringTrait;
-    use ParameterTrait;
-    use HasHtmlComment;
 
     /**
-     * CSSFile list
+     * location 별 CSSFile 객체 목록
      *
-     * @var CSSFile[]
+     * 구조:
+     * [
+     *   'head' => [
+     *     'append' => [
+     *       'file.css' => CSSFile instance
+     *     ]
+     *   ]
+     * ]
+     *
+     * @var array<string, array<string, array<string, CSSFile>>>
      */
-    protected static $fileList = [];
+    private static array $fileList = [];
 
     /**
-     * The filename list for unloads.
+     * unload 처리된 파일 경로 목록.
+     *
+     * output / getFileList 시 해당 파일들은 제외된다.
      *
      * @var string[]
      */
-    protected static $unloaded = [];
+    private static array $unloaded = [];
 
     /**
-     * The filename list of this object.
+     * 현재 CSSFile 인스턴스가 관리하는 파일 경로 목록.
      *
      * @var string[]
      */
-    protected $files = [];
+    protected array $files = [];
+
 
     /**
-     * The location for html response.
+     * static 상태(fileList, unloaded, sorted)를 초기 상태로 되돌린다.
      *
-     * @var string
-     */
-    const LOCATION_OUTPUT = 'head.append';
-
-    /**
-     * The location for json response.
-     * @var string
-     */
-    const LOCATION_ASYNC = 'async.append';
-
-    /**
-     * 주어진 위치에 해당하는 로드된 CSS파일 목록을 출력한다.
+     * NOTE:
+     * 주로 애플리케이션 부트스트랩 단계에서 호출되며,
+     * 기존 static 상태를 덮어쓴다.
      *
-     * @param bool $minified minified 파일을 출력할지 결정한다.
-     * @return string
+     * @param array<string, array<string, array<string, CSSFile>>> $fileList
+     *
+     * @phpstan-param array<string, array<string, array<string, CSSFile>>> $fileList
      */
-    public static function output($minified = false)
+    public static function init(array $fileList = []): void
+    {
+        self::$fileList = $fileList;
+        self::$unloaded = [];
+        self::$sorted = [];
+    }
+
+    /**
+     * 주어진 location 에 해당하는 CSS 파일들을
+     * 디버깅용 주석과 <link> 태그 문자열로 렌더링하여 반환한다.
+     *
+     * @param string $location CSS 출력 위치 (예: head.append)
+     * @param bool $minified minified 파일 사용 여부
+     *
+     * @noinspection DuplicatedCode
+     */
+    public static function output(string $location = OutputLocation::HEAD_APPEND, bool $minified = false): string
     {
         $output = '';
+        /** @var array<string, CSSFile>|null $list */
+        $list = Arr::get(self::$fileList, $location);
 
-        if (!$list = array_get(static::$fileList, static::LOCATION_OUTPUT)) {
+        if (blank($list)) {
             return $output;
         }
 
-        foreach (static::getSorted(static::LOCATION_OUTPUT) as $name) {
-            if (in_array($name, static::$unloaded)) {
+        foreach (self::getSorted($location) as $name) {
+            if (in_array($name, self::$unloaded, strict: true)) {
                 continue;
             }
 
-            $item = $list[$name] ?? new static([]);
-
-            if ($item->hasHtmlComment) {
-                $output .= $item->buildComment($name).PHP_EOL;
-            }
+            $item = $list[$name] ?? new self([]);
             $output .= $item->render($name, $minified);
         }
 
         return $output;
     }
 
-
     /**
-     * 로드된 파일 목록을 반환한다.
+     * 주어진 location 에 로드된 CSS 파일 경로 목록을 반환한다.
+     * 렌더링 문자열이 아닌, 실제 파일 경로 목록이 필요할 때 사용된다.
      *
-     * @param bool $minified min 파일 반환 여부
-     * @return array
+     * @param string $location CSS 출력 위치
+     * @param bool $minified minified 파일 반환 여부
+     * @return string[]
+     *
+     * @noinspection DuplicatedCode
      */
-    public static function getFileList($minified = false)
+    public static function getFileList(string $location = OutputLocation::ASYNC_APPEND, bool $minified = false): array
     {
-        $output = [];
+        $files = [];
+        /** @var array<string, CSSFile>|null $list */
+        $list = Arr::get(self::$fileList, $location);
 
-        if (!$list = array_get(static::$fileList, static::LOCATION_ASYNC)) {
-            return $output;
+        if (blank($list)) {
+            return $files;
         }
 
-        foreach (static::getSorted(static::LOCATION_ASYNC) as $name) {
-            if (in_array($name, static::$unloaded)) {
+        foreach (self::getSorted($location) as $name) {
+            if (in_array($name, self::$unloaded, strict: true)) {
                 continue;
             }
 
-            $item = $list[$name] ?? new static([]);
-
-            $output[] = $item->getFile($name, $minified);
+            $item = $list[$name] ?? new self([]);
+            $files[] = $item->getFile($name, $minified);
         }
 
-        return $output;
+        return $files;
     }
 
     /**
-     * 로드된 파일을 반환한다.
+     * 현재 로드된 CSS 파일 목록 구조로부터
+     * 2-depth 기준의 dot-notation location 목록을 반환한다.
      *
-     * @param string $file     파일경로
-     * @param bool   $minified true일 경우, min파일을 반환한다.
-     * @return string
+     * 예:
+     * [
+     *   'head' => ['append' => [...]],
+     *   'async' => ['append' => [...]],
+     * ]
+     * →
+     * ['head.append', 'async.append']
+     *
+     * @return string[]
+     *
+     * @noinspection PhpUnused
      */
-    protected function getFile($file, $minified = false)
+    public static function getLocationList(): array
     {
-        return $minified && $this->minified ? $this->minified : $file;
+        $locations = [];
+
+        foreach (self::$fileList as $element => $positions) {
+            foreach (array_keys($positions) as $position) {
+                $locations[] = OutputLocation::compose($element, $position);
+            }
+        }
+
+        return $locations;
     }
 
+    /* -----------------------------------------------------------------
+     |  Instance Lifecycle
+     | -----------------------------------------------------------------
+    */
 
     /**
-     * init 전역 메소드이며, javascript 파일의 목록을 관리하기 위해 필요한 초기 작업으로
-     * file list를 설정한다.
+     * 생성자.
      *
-     * @param array $fileList js file의 목록
-     * @return void
-     */
-    public static function init($fileList = [])
-    {
-        static::$fileList = $fileList;
-    }
-
-    /**
-     * 생성자. 파일경로를 전달받는다.
-     * 단 하나의 파일이나 배열형식의 다중 파일을 전달 받을 수 있다.
+     * 단일 파일 또는 다중 파일 경로를 받아
+     * 내부 CSSFile 인스턴스 상태로 초기화한다.
      *
-     * @param string|string[] $files 파일경로
+     * @param  string|string[]  $files
      */
-    public function __construct($files)
+    public function __construct(array|string $files)
     {
         foreach ((array) $files as $file) {
-            $file = $this->asset($file);
-            $this->files[] = $file;
+            $this->files[] = $this->asset($file);
         }
 
-        // initialization
-        $this->attr('type', 'text/css');
-        $this->attr('rel', 'stylesheet');
-        $this->attr('media', 'all');
+        $this->attr('type', 'text/css')
+            ->attr('rel', 'stylesheet')
+            ->attr('media', 'all');
     }
 
     /**
-     * type
+     * 현재 파일들을 async.append location 으로 로드한다.
      *
-     * @param string $type type
      * @return $this
      */
-    public function type($type)
+    public function loadAsync(): self
+    {
+        $this->loadFile(
+            OutputLocation::ASYNC_APPEND,
+        );
+
+        return $this;
+    }
+
+    /**
+     * 현재 파일들을 기본 location 목록에 로드한다.
+     *
+     * @return $this
+     */
+    public function load(): self
+    {
+        foreach ($this->getLocations() as $location) {
+            $this->loadFile($location);
+        }
+
+        return $this;
+    }
+
+    /**
+     * 지정한 파일 뒤(after)에 현재 파일들을 로드한다.
+     *
+     * @param string $targetFile 기준이 되는 파일 경로
+     * @return $this
+     *
+     * @noinspection PhpUnused
+     */
+    public function loadAfter(string $targetFile): self
+    {
+        foreach ($this->getLocations() as $location) {
+            $this->loadAfterFile($targetFile, $location);
+        }
+
+        return $this;
+    }
+
+    /**
+     * 지정한 파일 앞(before)에 현재 파일들을 로드한다.
+     *
+     * @param string $targetFile 기준이 되는 파일 경로
+     * @return $this
+     *
+     * @noinspection PhpUnused
+     */
+    public function loadBefore(string $targetFile): self
+    {
+        foreach ($this->getLocations() as $location) {
+            $this->loadBeforeFile($targetFile, $location);
+        }
+
+        return $this;
+    }
+
+    /**
+     * 현재 인스턴스에 포함된 파일들을 unload 목록에 등록한다.
+     * 이후 output / getFileList 호출 시 해당 파일들은 제외된다.
+     *
+     * @noinspection PhpUnused
+     */
+    public function unload(): void
+    {
+        self::$unloaded = array_merge(self::$unloaded, $this->files);
+    }
+
+    /**
+     * <link> 태그의 type 속성을 설정한다.
+     *
+     * @return $this
+     */
+    public function type(string $type): self
     {
         $this->attr('type', $type);
+
         return $this;
     }
 
     /**
-     * media
+     * <link> 태그의 media 속성을 설정한다.
      *
-     * @param string $media media
      * @return $this
      */
-    public function media($media)
+    public function media(string $media): self
     {
         $this->attr('media', $media);
+
         return $this;
     }
 
     /**
-     * unload
-     *
-     * @return void
-     */
-    public function unload()
-    {
-        static::$unloaded = array_merge(static::$unloaded, $this->files);
-    }
-
-    /**
-     * load this file to async list
+     * <link> 태그에 Subresource Integrity hash 를 설정한다.
      *
      * @return $this
      */
-    public function loadAsync()
+    public function integrity(string $hash): self
     {
-        $this->loadFile(static::LOCATION_ASYNC);
+        $this->attr('integrity', $hash);
 
         return $this;
     }
 
     /**
-     * load this file
+     * <link> 태그에 crossorigin 속성을 설정한다.
+     *
+     * @return $this
+     *
+     * @noinspection PhpUnused
+     */
+    public function crossorigin(string $value = 'anonymous'): self
+    {
+        $this->attr('crossorigin', $value);
+
+        return $this;
+    }
+
+    /**
+     * <link> 태그에 CSP nonce 값을 설정한다.
      *
      * @return $this
      */
-    public function load()
+    public function nonce(string $nonce): self
     {
-        $this->loadFile(static::LOCATION_OUTPUT);
+        $this->attr('nonce', $nonce);
 
         return $this;
     }
 
+
     /**
-     * Set current files to the static variable.
+     * <link> HTML 태그를 생성한다.
      *
-     * @param string $location location
-     * @return void
+     * tag 자체는 spatie/laravel-html의 Element builder에 맡기고,
+     * IE conditional comment 호환 래핑만 별도 문자열로 처리한다.
      */
-    protected function loadFile($location)
+    public function render(string $file, bool $minified = false): string
     {
-        static::$fileList = array_add(static::$fileList, $location, []);
+        $file = $this->getFile($file, $minified);
+
+        $tag = Element::withTag('link')
+            ->attributes(
+                attributes: ['href' => $this->buildSource($file)] + $this->attributes,
+            )
+            ->render()
+            ->toHtml().PHP_EOL;
+
+        if (filled($this->target)) {
+            $tag = $this->wrapWithTarget($tag);
+        }
+
+        return $tag;
+    }
+
+    /**
+     * asset 경로를 기준으로 key 를 해석한다.
+     *
+     * SortTrait 의 before/after 정렬 로직이
+     * 동일 파일 기준으로 동작할 수 있도록
+     * 파일 key 를 정규화한다.
+     */
+    protected function resolveKey(string $key): string
+    {
+        return $this->asset($key);
+    }
+
+    /**
+     * 기본 CSS 출력 location 목록을 반환한다.
+     *
+     * 클래스 인스턴스를 별도 위치 지정 없이 load() 호출할 때
+     * 기본적으로 적용되는 출력 위치다.
+     *
+     * @return string[]
+     *
+     * @noinspection PhpUnused
+     */
+    protected function defaultLocations(): array
+    {
+        return [
+            OutputLocation::HEAD_APPEND,
+        ];
+    }
+
+
+    /**
+     * 주어진 location 에 현재 파일들을 등록한다.
+     */
+    private function loadFile(string $location): void
+    {
+        self::$fileList = Arr::add(self::$fileList, $location, []);
+
+        // location 은 'element.position' 형태이므로 이를 분리하여 사용한다.
+        [$element, $position] = explode(
+            separator: OutputLocation::SEPARATOR,
+            string: $location,
+        );
 
         foreach ($this->files as $file) {
-            list($element, $position) = explode('.', $location);
-            static::$fileList[$element][$position][$file] = $this;
+            self::$fileList[$element][$position][$file] = $this;
         }
 
         $this->sort($this->files, $location);
     }
 
     /**
-     * render
+     * 주어진 location 내에서
+     * 특정 파일($targetFile) 뒤에 현재 파일들을 로드하도록 선언한다.
      *
-     * @param string     $file     file path
-     * @param bool|false $minified minified
-     * @return string
+     * 이 메서드는 실제 정렬 로직을 직접 수행하지 않고,
+     * SortTrait 에 정렬 의도를 전달하는 역할만 담당한다.
+     *
+     * @param string $targetFile 기준이 되는 대상 파일
+     * @param string $location 자산이 로드될 위치 (예: body.append)
      */
-    public function render($file, $minified = false)
+    private function loadAfterFile(string $targetFile, string $location): void
     {
-        //attr
-        $attr = '';
-        if (count($this->attributes) > 0) {
-            foreach ($this->attributes as $name => $value) {
-                $attr .= ' '.$name.'="'.$value.'"';
-            }
-        }
+        self::$fileList = Arr::add(self::$fileList, $location, []);
 
-        if ($minified && $this->minified !== null) {
-            $file = $this->minified;
-        }
+        // location 은 'element.position' 형태이므로 이를 분리하여 사용한다.
+        [$element, $position] = explode(
+            separator: OutputLocation::SEPARATOR,
+            string: $location,
+        );
 
-        // src
-        $tag = '<link href="'.$this->buildSource($file).'"'.$attr.'>'.PHP_EOL;
+        foreach ($this->files as $file) {
+            //  파일을 location 에 등록한다. (순서 제어는 하지 않는다)
+            self::$fileList[$element][$position][$file] = $this;
 
-        // target
-        if ($this->target !== null) {
-            $targetTag = '<!--[if '.$this->target.']>';
-            if (stripos($this->target, 'gt') === 0) {
-                $targetTag .= '<!-->;';
-            }
-            $tag = $targetTag.$tag.'<![endif]-->';
+            // 정렬 의도 선언 및 정렬 진행.
+            $this->after($targetFile);
+            $this->sort($file, $location);
         }
-        return $tag;
     }
 
     /**
-     * key resolver
+     * 주어진 location 내에서
+     * 특정 파일($targetFile) 앞에 현재 파일들을 로드하도록 선언한다.
      *
-     * @param string $file file path
-     * @return string
+     * 이 메서드는 실제 정렬 로직을 직접 수행하지 않고,
+     * SortTrait 에 정렬 의도를 전달하는 역할만 담당한다.
+     *
+     * @param string $targetFile 기준이 되는 대상 파일
+     * @param string $location 자산이 로드될 위치 (예: body.append)
      */
-    protected function resolveKey($file)
+    private function loadBeforeFile(string $targetFile, string $location): void
     {
-        return $this->asset($file);
+        self::$fileList = Arr::add(self::$fileList, $location, []);
+
+        // location 은 'element.position' 형태이므로 이를 분리하여 사용한다.
+        [$element, $position] = explode(
+            separator: OutputLocation::SEPARATOR,
+            string: $location,
+        );
+
+        foreach ($this->files as $file) {
+            // 파일을 location 에 등록한다. (순서 제어는 하지 않는다)
+            self::$fileList[$element][$position][$file] = $this;
+
+            // 정렬 의도 선언 및 정렬 진행.
+            $this->before($targetFile);
+            $this->sort($file, $location);
+        }
     }
 
     /**
-     * asset
+     * 단일 파일 경로를 반환한다.
      *
-     * @param string $file file path
-     * @return string
+     * minified 옵션이 활성화되어 있고,
+     * minified 파일이 존재할 경우 해당 경로를 반환한다.
+     *
+     * @param string $file 기본 파일 경로
+     * @param bool $minified minified 후보 사용 여부
      */
-    protected function asset($file)
+    private function getFile(string $file, bool $minified = false): string
     {
-        return asset($file);
+        if ($minified && filled($this->minified)) {
+            return $this->minified;
+        }
+
+        return $file;
+    }
+
+    /**
+     * 파일 경로를 asset URL 로 변환한다.
+     *
+     * 테스트 환경에서는 asset() 함수가 없는 경우가 있어
+     * 실패 시 원본 경로를 그대로 반환한다.
+     */
+    private function asset(string $file): string
+    {
+        try {
+            return asset($file);
+        } catch (Throwable) {
+            return $file;
+        }
+    }
+
+    /**
+     * IE conditional comment 대상 자산을 기존 출력 형식과 동일하게 감싼다.
+     */
+    private function wrapWithTarget(string $tag): string
+    {
+        if ($this->target === null) {
+            return $tag;
+        }
+
+        if (stripos($this->target, 'gt') === 0) {
+            return '<!--[if '.$this->target.']><!-->'.$tag.'<!--<![endif]-->';
+        }
+
+        return '<!--[if '.$this->target.']>'.$tag.'<![endif]-->';
     }
 }

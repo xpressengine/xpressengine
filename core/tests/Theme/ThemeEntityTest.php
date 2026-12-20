@@ -1,26 +1,36 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ThemeEntityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Theme
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Theme;
 
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Theme\ThemeEntity;
 
-class ThemeEntityTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class ThemeEntityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Theme
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class ThemeEntityTest extends TestCase
 {
-    public function testConstruct()
+    public function testGetters(): void
     {
-        $entity = new ThemeEntity(TestTheme::getId(), TestTheme::class);
-        $this->assertInstanceOf(ThemeEntity::class, $entity);
-    }
-
-    public function testGetters()
-    {
-        $entity = new ThemeEntity(TestTheme::getId(), TestTheme::class);
+        $entity = new ThemeEntity(new TestTheme);
 
         $this->assertEquals('Test Theme', $entity->getTitle());
         $this->assertEquals('blur~~ blur~~', $entity->getDescription());
@@ -29,27 +39,27 @@ class ThemeEntityTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('http://foo.bar', $entity->getSettingsURI());
     }
 
-    public function testSupports()
+    public function testSupports(): void
     {
-        $entity = new ThemeEntity(TestTheme::getId(), TestTheme::class);
+        $entity = new ThemeEntity(new TestTheme);
 
-        $this->assertFalse($entity->support('desktop'));
-        $this->assertTrue($entity->support('mobile'));
+        $this->assertFalse($entity->supportsDeviceMode('desktop'));
+        $this->assertTrue($entity->supportsDeviceMode('mobile'));
         $this->assertFalse($entity->supportDesktop());
         $this->assertTrue($entity->supportMobile());
     }
 
-    public function testGetObject()
+    public function testGetTheme(): void
     {
-        $entity = new ThemeEntity(TestTheme::getId(), TestTheme::class);
+        $component = new TestTheme;
+        $entity = new ThemeEntity($component);
 
-        $this->assertInstanceOf('Xpressengine\Theme\AbstractTheme', $entity->getObject());
-        $this->assertInstanceOf('Xpressengine\Theme\AbstractTheme', $entity->getObject());
+        $this->assertSame($component, $entity->getTheme());
     }
 
-    public function testToArray()
+    public function testToArray(): void
     {
-        $entity = new ThemeEntity(TestTheme::getId(), TestTheme::class);
+        $entity = new ThemeEntity(new TestTheme);
 
         $this->assertEquals(
             [
@@ -57,9 +67,9 @@ class ThemeEntityTest extends \PHPUnit\Framework\TestCase
                 'title' => 'Test Theme',
                 'class' => 'Xpressengine\Tests\Theme\TestTheme',
                 'description' => 'blur~~ blur~~',
-                'screenshot' => 'screenshot'
+                'screenshot' => 'screenshot',
             ],
-            $entity->toArray()
+            $entity->toArray(),
         );
     }
 }

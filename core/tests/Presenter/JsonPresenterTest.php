@@ -1,43 +1,43 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class JsonPresenterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Presenter;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Presenter\Json\JsonPresenter;
+use Xpressengine\Presenter\Presenter;
 
 /**
  * JsonRendererTest
- * @package Xpressengine\Tests\Document
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Document
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class JsonPresenterTest extends TestCase
 {
-    /**
-     * @var m\MockInterface|\Xpressengine\Presenter\Presenter
-     */
-    protected $presenter;
+    use MockeryPHPUnitIntegration;
 
     /**
-     * tear down
-     *
-     * @return void
+     * @var m\MockInterface|Presenter
      */
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    protected $presenter;
 
     /**
      * set up
@@ -56,7 +56,7 @@ class JsonPresenterTest extends TestCase
      *
      * @return void
      */
-    public function testRenderer()
+    public function testRenderer(): void
     {
         $presenter = $this->presenter;
         $renderer = new JsonPresenter($presenter);
@@ -71,10 +71,11 @@ class JsonPresenterTest extends TestCase
 
         $this->assertEquals('json', $renderer->format());
         $result = $renderer->render();
+
         $this->assertEquals('value1', json_decode($result, true)['key1']);
     }
 
-    public function testRenderPreservesScalarTypesAndConvertsNestedObjects(): void
+    public function testRenderPreservesScalarsAndConvertsNestedObjects(): void
     {
         $this->presenter->shouldReceive('getData')->andReturn([
             'label' => '0',

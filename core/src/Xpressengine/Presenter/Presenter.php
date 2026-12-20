@@ -1,272 +1,214 @@
 <?php
-/**
- * Presenter
- *
- * PHP version 7
- *
- * @category  Presenter
- * @package   Xpressengine\Presenter
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
- */
-
-namespace Xpressengine\Presenter;
-
-use Illuminate\Http\Request;
-use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
-use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
-use Xpressengine\Presenter\Html\HtmlPresenter;
-use Xpressengine\Presenter\Json\JsonPresenter;
-use Xpressengine\Theme\ThemeHandler;
-use Xpressengine\Skin\SkinHandler;
-use Xpressengine\Settings\SettingsHandler;
-use Xpressengine\Routing\InstanceConfig;
-use Illuminate\View\Factory as ViewFactory;
-use Closure;
 
 /**
- * Presenter
+ * Class Presenter
  *
  * @category    Presenter
  * @package     Xpressengine\Presenter
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
+namespace Xpressengine\Presenter;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\View\Factory as ViewFactory;
+use Xpressengine\Presenter\Enums\RenderType;
+use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
+use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
+use Xpressengine\Presenter\Html\HtmlPresenter;
+use Xpressengine\Presenter\Json\JsonPresenter;
+use Xpressengine\Routing\InstanceConfig;
+use Xpressengine\Settings\SettingsHandler;
+use Xpressengine\Skin\SkinHandler;
+use Xpressengine\Theme\ThemeHandler;
+
+/**
+ * 요청 format을 기준으로 HTML, JSON, redirect 렌더러를 선택하고 출력 컨텍스트를 보관한다.
  */
 class Presenter
 {
     /**
-     * render type
+     * 기본 theme wrapper까지 포함한 전체 렌더링 모드다.
      */
-    const RENDER_ALL = 'all';
+    public const string RENDER_ALL = RenderType::All->value;
 
     /**
-     * render type
+     * popup wrapper만 적용하는 렌더링 모드다.
      */
-    const RENDER_POPUP = 'popup';
+    public const string RENDER_POPUP = RenderType::Popup->value;
 
     /**
-     * render type
+     * skin 출력만 반환하는 렌더링 모드다.
      */
-    const RENDER_CONTENT = 'content';
+    public const string RENDER_CONTENT = RenderType::Content->value;
 
     /**
-     * output id
+     * 현재 렌더링 대상 view 식별자다.
+     */
+    protected ?string $viewId = null;
+
+    /**
+     * 모든 renderer가 공통으로 참조할 shared data다.
      *
-     * @var string
+     * @var array<string, mixed>
      */
-    protected $id;
+    protected array $sharedData = [];
 
     /**
-     * Data that should be available to all templates.
+     * 현재 presenter에만 적용되는 view data다.
      *
-     * @var array
+     * @var array<string, mixed>
      */
-    protected $shared = [];
+    protected array $viewData = [];
 
     /**
-     * Data that should be available at current presentable
+     * settings 전용 skin 경로를 사용하는지 여부다.
+     */
+    protected bool $isSettings = false;
+
+    /**
+     * 현재 skin target 식별자다.
+     */
+    protected ?string $skinTargetId = null;
+
+    /**
+     * 현재 render type을 나타낸다.
+     */
+    protected string $renderType = RenderType::All->value;
+
+    /**
+     * API output 지원 여부다.
+     */
+    protected bool $supportsApi = false;
+
+    /**
+     * HTML output 지원 여부다.
+     */
+    protected bool $supportsHtml = true;
+
+    /**
+     * format별 renderer factory를 보관한다.
      *
-     * @var array
-     */
-    protected $data = [];
-    /**
-     * is settings present
+     * 등록된 callback은 Presentable을 반환해야 하며, 실제 계약 위반은 getPresenter()에서 검증한다.
      *
-     * @var bool
+     * @var array<string, Closure(self): mixed>
      */
-    protected $isSettings = false;
+    protected array $presenterFactories = [];
 
     /**
-     * skin class name
-     *
-     * @var string
+     * widget code parsing 여부다.
      */
-    protected $skinTargetId;
+    protected bool $widgetParsingEnabled = true;
 
     /**
-     * @var string
-     */
-    protected $type = self::RENDER_ALL;
-
-    /**
-     * @var ViewFactory
-     */
-    protected $viewFactory;
-
-    /**
-     * @var Request
-     */
-    protected $request;
-
-    /**
-     * @var ThemeHandler
-     */
-    protected $themeHandler;
-
-    /**
-     * @var SkinHandler
-     */
-    protected $skinHandler;
-
-    /**
-     * @var SettingsHandler
-     */
-    protected $settingsHandler;
-
-    /**
-     * @var InstanceConfig
-     */
-    protected $instanceConfig;
-
-    /**
-     * is support api
-     *
-     * @var bool
-     */
-    protected $api = false;
-
-    /**
-     * is support html
-     *
-     * @var bool
-     */
-    protected $html = true;
-
-    /**
-     * registered presentable instance
-     *
-     * @var array
-     */
-    protected $presentables = [];
-
-    protected $widgetParsing = true;
-
-    /**
-     * Create a new instance.
-     *
-     * @param ViewFactory     $viewFactory     view factory
-     * @param Request         $request         Request instance
-     * @param ThemeHandler    $themeHandler    theme handler
-     * @param SkinHandler     $skinHandler     skin handler
-     * @param SettingsHandler $settingsHandler manage handler
-     * @param InstanceConfig  $instanceConfig  menu config
+     * Presenter가 사용할 view, request, theme, skin, settings, instance boundary를 주입한다.
      */
     public function __construct(
-        ViewFactory $viewFactory,
-        Request $request,
-        $themeHandler,
-        $skinHandler,
-        SettingsHandler $settingsHandler,
-        InstanceConfig $instanceConfig
+        private readonly ViewFactory $viewFactory,
+        private readonly Request $request,
+        private readonly ThemeHandler $themeHandler,
+        private readonly SkinHandler $skinHandler,
+        private readonly SettingsHandler $settingsHandler,
+        private readonly InstanceConfig $instanceConfig,
     ) {
-        $this->viewFactory = $viewFactory;
-        $this->request = $request;
-        $this->themeHandler = $themeHandler;
-        $this->skinHandler = $skinHandler;
-        $this->settingsHandler = $settingsHandler;
-        $this->instanceConfig = $instanceConfig;
     }
 
     /**
-     * get ViewFactory
-     *
-     * @return ViewFactory
+     * 현재 view factory를 반환한다.
      */
-    public function getViewFactory()
+    public function getViewFactory(): ViewFactory
     {
         return $this->viewFactory;
     }
 
     /**
-     * get request
-     *
-     * @return Request
+     * 현재 request를 반환한다.
      */
-    public function getRequest()
+    public function getRequest(): Request
     {
         return $this->request;
     }
 
     /**
-     * get menu config
-     *
-     * @return InstanceConfig
+     * 현재 instance config를 반환한다.
      */
-    public function getInstanceConfig()
+    public function getInstanceConfig(): InstanceConfig
     {
         return $this->instanceConfig;
     }
 
     /**
-     * get skin handler
-     *
-     * @return SkinHandler
+     * 현재 skin handler를 반환한다.
      */
-    public function getSkinHandler()
+    public function getSkinHandler(): SkinHandler
     {
         return $this->skinHandler;
     }
 
     /**
-     * get theme handler
-     *
-     * @return ThemeHandler
+     * 현재 theme handler를 반환한다.
      */
-    public function getThemeHandler()
+    public function getThemeHandler(): ThemeHandler
     {
         return $this->themeHandler;
     }
 
     /**
-     * get settings handler
+     * 현재 settings handler를 반환한다.
      *
-     * @return SettingsHandler
+     * @noinspection PhpUnused
      */
-    public function getSettingsHandler()
+    public function getSettingsHandler(): SettingsHandler
     {
         return $this->settingsHandler;
     }
 
     /**
-     * register presentable classes
-     *
-     * @param string  $format   format
-     * @param Closure $callback closure for get presentable instance
-     * @return void
+     * 특정 format에 사용할 renderer factory를 등록한다.
      */
-    public function register($format, Closure $callback)
+    public function register(string $format, Closure $callback): void
     {
-        $this->presentables[$format] = $callback;
+        $this->presenterFactories[$format] = $callback;
     }
 
     /**
-     * get renderer
+     * 등록된 factory를 호출해 format에 맞는 renderer를 생성한다.
      *
-     * @param string $format renderer format
-     * @return Presentable
+     * @throws InvalidPresenterException factory가 Presentable 계약을 따르지 않는 객체를 반환할 때
      */
-    public function getPresenter($format)
+    public function getPresenter(string $format): Presentable
     {
-        return call_user_func_array($this->presentables[$format], [$this]);
+        $presenter = ($this->presenterFactories[$format])($this);
+
+        if (! $presenter instanceof Presentable) {
+            throw new InvalidPresenterException([
+                'name' => get_debug_type($presenter),
+            ]);
+        }
+
+        return $presenter;
     }
 
     /**
-     * set skin class name
-     *
-     * @param string $skinTargetId skin target id
-     * @return void
+     * 일반 skin target id를 저장한다.
      */
-    public function setSkinTargetId($skinTargetId)
+    public function setSkinTargetId(string $skinTargetId): void
     {
         $this->skinTargetId = $skinTargetId;
     }
 
     /**
-     * Clear the skin target without leaving settings mode.
+     * 지정된 skin target id를 비워, 이후 view를 skin 없이 테마로만 감싸 렌더링하게 한다.
+     *
+     * 오류 페이지처럼 요청 처리 중 앞서 지정된 skin(예: 'user/auth', 게시판 skin)을
+     * 거치지 않고 자체 view를 그려야 할 때 사용한다.
+     * settings 모드(isSettings)는 유지해 관리자 화면 오류는 관리자 테마로 렌더링되게 한다.
      */
     public function resetSkinTargetId(): void
     {
@@ -274,291 +216,260 @@ class Presenter
     }
 
     /**
-     * set settings skin class name
-     *
-     * @param string $skinTargetId skin class name
-     * @return void
+     * settings 전용 skin target id를 저장하고 settings 모드를 활성화한다.
      */
-    public function setSettingsSkinTargetId($skinTargetId)
+    public function setSettingsSkinTargetId(string $skinTargetId): void
     {
         $this->skinTargetId = $skinTargetId;
         $this->isSettings = true;
     }
 
     /**
-     * render 방식을 content 로 설정
-     *
-     * @param bool $partial render to content
-     * @return void
+     * content-only 렌더링 모드를 활성화하거나 해제한다.
      */
-    public function htmlRenderPartial($partial = true)
+    public function htmlRenderPartial(bool $partial = true): void
     {
         if ($partial === true) {
-            $this->type = self::RENDER_CONTENT;
-        } else {
-            $this->type = self::RENDER_ALL;
+            $this->renderType = RenderType::Content->value;
+
+            return;
         }
+
+        $this->renderType = RenderType::All->value;
     }
 
     /**
-     * render 방식을 content 로 설정
-     *
-     * @param bool $popup render to popup
-     * @return void
+     * popup 렌더링 모드를 활성화하거나 해제한다.
      */
-    public function htmlRenderPopup($popup = true)
+    public function htmlRenderPopup(bool $popup = true): void
     {
         if ($popup === true) {
-            $this->type = self::RENDER_POPUP;
-        } else {
-            $this->type = self::RENDER_ALL;
+            $this->renderType = RenderType::Popup->value;
+
+            return;
         }
+
+        $this->renderType = RenderType::All->value;
     }
 
     /**
-     * Add a piece of shared data to the environment.
+     * shared data를 하나씩 또는 배열 형태로 병합한다.
      *
-     * @param mixed $key   key(string|array)
-     * @param mixed $value value
-     * @return null|array
+     * @param string|array<string, mixed> $key
      */
-    public function share($key, $value = null)
+    public function share(string|array $key, mixed $value = null): mixed
     {
         if (is_array($key) === false) {
-            return $this->shared[$key] = $value;
+            return $this->sharedData[$key] = $value;
         }
 
         foreach ($key as $innerKey => $innerValue) {
             $this->share($innerKey, $innerValue);
         }
+
         return null;
     }
 
     /**
-     * get shared
+     * shared data를 반환한다.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function getShared()
+    public function getShared(): array
     {
-        return $this->shared;
+        return $this->sharedData;
     }
 
     /**
-     * 출력 처리할 renderer 반환
-     * api 지원 안함
+     * 요청 format과 render 옵션에 맞는 renderer를 생성한다.
      *
-     * @param string $id        skin output id
-     * @param array  $data      data
-     * @param array  $mergeData merge data
-     * @param bool   $html      use html
-     * @param bool   $api       use api
-     * @return Presentable
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $mergeData
      */
-    public function make($id, array $data = [], array $mergeData = [], $html = true, $api = false)
+    public function make(?string $id, array $data = [], array $mergeData = [], bool $html = true, bool $api = false): Presentable
     {
         $this->setUse($html, $api);
-        $this->data = array_merge($data, $mergeData);
-        $this->id = $id;
 
-        /** @var Presentable $renderer */
+        $this->viewData = array_merge($data, $mergeData);
+        $this->viewId = $id;
+
         return $this->get();
     }
 
     /**
-     * API 지원하는 renderer 반환
-     * html 지원 안하지 않고 api만 처리 할 경우 사용
+     * API-only 렌더링에 사용할 renderer를 생성한다.
      *
-     * @param array $data      data
-     * @param array $mergeData merge data
-     * @return Presentable
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $mergeData
      */
-    public function makeApi(array $data = [], array $mergeData = [])
+    public function makeApi(array $data = [], array $mergeData = []): Presentable
     {
-        return $this->make(null, $data, $mergeData, false, true);
+        return $this->make(
+            id: null,
+            data: $data,
+            mergeData: $mergeData,
+            html: false,
+            api: true,
+        );
     }
 
     /**
-     * api, html 모두 지원하는 renderer 반환
+     * HTML과 API를 모두 허용하는 renderer를 생성한다.
      *
-     * @param string $id        skin output id
-     * @param array  $data      data
-     * @param array  $mergeData merge data
-     * @return Presentable
+     * @noinspection PhpRedundantOptionalArgumentInspection
      */
-    public function makeAll($id, array $data = [], array $mergeData = [])
+    public function makeAll(string $id, array $data = [], array $mergeData = []): Presentable
     {
-        return $this->make($id, $data, $mergeData, true, true);
+        return $this->make(
+            id: $id,
+            data: $data,
+            mergeData: $mergeData,
+            html: true,
+            api: true,
+        );
     }
 
     /**
-     * xe_redirect() 메소드와 같은 형태의 파라메터 사용
+     * XE redirect helper와 동일한 호출 형태로 redirect 응답을 반환한다.
      *
-     * @param null  $to      redirect url
-     * @param int   $status  status code
-     * @param array $headers header
-     * @param null  $secure  secure
-     * @param array $data    data
-     * @return \Xpressengine\Presenter\RedirectResponse|\Xpressengine\Presenter\Redirector
+     * @param array<string, mixed> $headers
+     * @param array<string, mixed> $data
      */
-    public function redirect($to = null, $status = 302, $headers = [], $secure = null, $data = [])
-    {
+    public function redirect(
+        ?string $to = null,
+        int $status = 302,
+        array $headers = [],
+        ?bool $secure = null,
+        array $data = [],
+    ): RedirectResponse|Redirector {
         return xe_redirect($to, $status, $headers, $secure, $data);
     }
 
     /**
-     * get id
-     *
-     * @return string
+     * 현재 렌더링 대상 id를 반환한다.
      */
-    public function getId()
+    public function getId(): ?string
     {
-        return $this->id;
+        return $this->viewId;
     }
 
     /**
-     * set id
-     *
-     * @param string $id id
-     * @return void
+     * 렌더링 대상 id를 저장한다.
      */
-    public function setId($id)
+    public function setId(?string $id): void
     {
-        $this->id = $id;
+        $this->viewId = $id;
     }
 
     /**
-     * get shared data
-     * @return array
+     * current view data를 반환한다.
      */
-    public function getData()
+    /**
+     * @return array<string, mixed>
+     */
+    public function getData(): array
     {
-        return $this->data;
+        return $this->viewData;
     }
 
     /**
-     * set shared data
-     *
-     * @param array $data data
-     * @return void
+     * current view data를 저장한다.
      */
-    public function setData(array $data)
+    /**
+     * @param array<string, mixed> $data
+     */
+    public function setData(array $data): void
     {
-        $this->data = $data;
+        $this->viewData = $data;
     }
 
     /**
-     * get skin target id
-     *
-     * @return string
+     * 현재 skin target id를 반환한다.
      */
-    public function getSkinTargetId()
+    public function getSkinTargetId(): ?string
     {
         return $this->skinTargetId;
     }
 
     /**
-     * get is settings support
-     *
-     * @return bool
+     * settings 모드 여부를 반환한다.
      */
-    public function getIsSettings()
+    public function getIsSettings(): bool
     {
         return $this->isSettings;
     }
 
     /**
-     * get render type
-     *
-     * @return string
+     * 현재 render type을 반환한다.
      */
-    public function getRenderType()
+    public function getRenderType(): string
     {
-        return $this->type;
+        return $this->renderType;
     }
 
     /**
-     * Presenter Package 는 JsonRenderer, HtmlRenderer 를 지원한다.
-     * Xpressengine 은 Register Container 로 등록된 Renderer 를 사용한다.
-     *
-     * @return Presentable
+     * widget parsing 여부를 설정한다.
      */
-    protected function get()
+    public function widgetParsing(bool $parse = true): void
+    {
+        $this->widgetParsingEnabled = $parse;
+    }
+
+    /**
+     * widget parsing 여부를 반환한다.
+     */
+    public function isWidgetParsing(): bool
+    {
+        return $this->widgetParsingEnabled;
+    }
+
+    /**
+     * 요청 format에 맞는 renderer를 선택하고, 등록되지 않았거나 계약을 위반하면 예외를 던진다.
+     */
+    protected function get(): Presentable
     {
         $format = $this->request->format();
 
-        if (isset($this->presentables[$format]) === false) {
-            throw new NotFoundFormatException(['name' => $format]);
+        if (isset($this->presenterFactories[$format]) === false) {
+            throw new NotFoundFormatException([
+                'name' => $format,
+            ]);
         }
 
-        if ($format == HtmlPresenter::format() &&
-            $this->api === true &&
-            $this->html === false) {
+        // HTML 요청이지만 API-only 모드라면 JSON renderer로 우회한다.
+        if ($format == HtmlPresenter::format()
+            && $this->supportsApi === true
+            && $this->supportsHtml === false) {
             $format = JsonPresenter::format();
         }
 
-        $presenter = $this->getPresenter($format);
-
-        if (is_subclass_of($presenter, Presentable::class) === false) {
-            throw new InvalidPresenterException(['name' => get_class($presenter)]);
-        }
-
-        return $presenter;
+        return $this->getPresenter(
+            $format,
+        );
     }
 
     /**
-     * html, api 사용 유무 설정
-     *
-     * @param bool $html use or disuse
-     * @param bool $api  use or disuse
-     * @return void
+     * html/api 사용 가능 여부를 함께 갱신한다.
      */
-    private function setUse($html, $api)
+    private function setUse(bool $html, bool $api): void
     {
         $this->setHtml($html);
         $this->setApi($api);
     }
 
     /**
-     * API로 출력 사용 유무 설정
-     *
-     * @param bool $use use or disuse
-     * @return void
+     * API 출력 가능 여부를 설정한다.
      */
-    private function setApi($use = true)
+    private function setApi(bool $use = true): void
     {
-        $this->api = $use;
+        $this->supportsApi = $use;
     }
 
     /**
-     * HTML로 출력 사용 유무 설정
-     *
-     * @param bool $use use or disuse
-     * @return void
+     * HTML 출력 가능 여부를 설정한다.
      */
-    private function setHtml($use = true)
+    private function setHtml(bool $use = true): void
     {
-        $this->html = $use;
-    }
-
-    /**
-     * 위젯코드를 변환할것 인지 설정
-     *
-     * @param bool $parse parse or not
-     * @return void
-     */
-    public function widgetParsing($parse = true)
-    {
-        $this->widgetParsing = $parse;
-    }
-
-    /**
-     * 위젯코드 변환 여부 반환
-     *
-     * @return bool
-     */
-    public function isWidgetParsing()
-    {
-        return $this->widgetParsing;
+        $this->supportsHtml = $use;
     }
 }
