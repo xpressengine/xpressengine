@@ -258,10 +258,13 @@ class WidgetCommonBehaviorTest extends TestCase
 
     public function testStringSettingsViewsReceiveArgumentsAndWidgetClass(): void
     {
+        $handler = Mockery::mock(ExceptionHandler::class);
+        $handler->shouldNotReceive('report');
+        app()->instance(ExceptionHandler::class, $handler);
         /** @var Factory&MockInterface $view */
         $view = Mockery::mock(Factory::class);
         app()->instance(Factory::class, $view);
-        $widget = new class extends AbstractWidget
+        $widget = new class(['value' => 'kept']) extends AbstractWidget
         {
             public static function info($key = null, $default = null)
             {
@@ -289,7 +292,57 @@ class WidgetCommonBehaviorTest extends TestCase
             [],
         )->andReturn($settingsView);
 
-        $this->assertSame($settingsView, $widget->renderSetting(['value' => 'kept']));
+        $this->assertSame(['value' => 'kept'], $widget->setting());
+        $this->assertSame($settingsView, $widget->renderSetting($widget->setting()));
+    }
+
+    public function testMissingWidgetSchemaKeepsSettingsWithoutReportingAnError(): void
+    {
+        $handler = Mockery::mock(ExceptionHandler::class);
+        $handler->shouldNotReceive('report');
+        app()->instance(ExceptionHandler::class, $handler);
+
+        $widget = new class(['title' => 'Dashboard']) extends AbstractWidget
+        {
+            protected static $info = ['name' => 'Dashboard'];
+
+            public function render()
+            {
+                return $this->setting()['title'];
+            }
+        };
+
+        $this->assertSame('Dashboard', $widget->render());
+        $this->assertSame('', $widget->renderSetting());
+    }
+
+    public function testCustomWidgetSchemaFailuresAreReportedAndKeepOriginalSettings(): void
+    {
+        $handler = Mockery::mock(ExceptionHandler::class);
+        $handler->shouldReceive('report')->once()->with(Mockery::on(
+            static fn ($error) => $error instanceof RuntimeException && $error->getMessage() === 'Invalid field',
+        ));
+        app()->instance(ExceptionHandler::class, $handler);
+
+        $widget = new class(['title' => 'Dashboard']) extends AbstractWidget
+        {
+            protected static function settingFormSchema(): ?array
+            {
+                return ['title' => ['_type' => 'text']];
+            }
+
+            protected function makeSettingsForm(array $data): Form
+            {
+                throw new RuntimeException('Invalid field');
+            }
+
+            public function render()
+            {
+                return $this->setting()['title'];
+            }
+        };
+
+        $this->assertSame('Dashboard', $widget->render());
     }
 
     public function testWidgetAndThemeRenderersReceiveNormalizedFileSettings(): void
