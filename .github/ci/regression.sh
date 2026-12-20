@@ -24,6 +24,7 @@ jq -es '.[0].packages == .[1].packages and .[0]["packages-dev"] == .[1]["package
     echo 'Composer changed the locked packages.' >&2
     exit 1
 }
+bash .github/ci/use-local-comment.sh "$repo" 2>&1 | tee -a "$work/composer.log"
 composer check-platform-reqs 2>&1 | tee -a "$work/composer.log"
 if grep -Eq '^(Deprecation Notice:|PHP Deprecated:|Deprecated:)' "$work/composer.log"; then
     echo '::warning::Composer reported deprecations outside PHPUnit. See the installation log.'
@@ -67,6 +68,19 @@ database:
   password: '$db_password'
   prefix: xe
 YAML
+# Give the migration tests their own prefixed tables in this job's loopback database.
+mkdir "$work/migrations"
+touch "$work/migrations/.xe-local-validation"
+cat > "$work/migrations/.env" <<EOF
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=${endpoint##*:}
+DB_DATABASE=xe_ci
+DB_USERNAME=xe_ci
+DB_PASSWORD=$db_password
+EOF
+export XE_LOCAL_INTEGRATION_CONFIG="$work/integration.json"
+jq -n --arg site "$work/migrations" '{site: $site}' > "$XE_LOCAL_INTEGRATION_CONFIG"
 unset admin_password db_password
 if ! php artisan xe:install -n --config="$work/install.yml" >"$work/install.log" 2>&1 || [[ ! -s storage/app/installed ]]; then
     echo 'XE installation failed; installer output withheld to protect credentials.' >&2

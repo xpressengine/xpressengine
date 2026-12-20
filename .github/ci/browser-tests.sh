@@ -89,6 +89,7 @@ cd "$work/site"
 composer install --no-plugins --no-scripts --prefer-dist --no-interaction --no-progress >"$work/composer-bootstrap.log" 2>&1
 composer install --prefer-dist --no-interaction --no-progress >"$work/composer.log" 2>&1
 cmp "$repo/composer.lock" composer.lock
+bash .github/ci/use-local-comment.sh "$repo" >>"$work/composer.log" 2>&1
 "$phpbin" vendor/bin/composer --no-plugins --no-scripts check-platform-reqs --format=json >"$work/platform.json" 2>"$work/platform.log"
 jq -e 'map(select(.status!="success"))|length==0' "$work/platform.json" >"$work/platform-check.log"
 password=$("$phpbin" -r 'echo bin2hex(random_bytes(24));')

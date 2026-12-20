@@ -97,6 +97,7 @@ cd "$work/site"
 # Bootstrap Composer plugins without their first-install dependency update.
 composer install --no-plugins --no-scripts --prefer-dist --no-interaction --no-progress > "$work/composer-bootstrap.log" 2>&1
 composer install --prefer-dist --no-interaction --no-progress > "$work/composer.log" 2>&1
+bash .github/ci/use-local-comment.sh "$repo" >>"$work/composer.log" 2>&1
 password=$(openssl rand -hex 24)
 root_password=$(openssl rand -hex 32)
 LOCAL_DB_PASSWORD=$password LOCAL_ROOT_PASSWORD=$root_password "$phpbin" -r '
