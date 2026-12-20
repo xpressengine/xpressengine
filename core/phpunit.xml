@@ -5,9 +5,9 @@
          colors="true"
          failOnWarning="true"
          failOnNotice="true"
+         failOnRisky="true"
          processIsolation="false"
-         stopOnFailure="false"
-         beStrictAboutTestsThatDoNotTestAnything="false">
+         stopOnFailure="false">
     <testsuites>
         <testsuite name="Package Test Suite">
             <directory suffix="Test.php">./tests/</directory>

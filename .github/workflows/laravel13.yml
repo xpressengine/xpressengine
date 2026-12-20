@@ -2,11 +2,11 @@ name: XE Laravel 13
 
 on:
   push:
-    branches: [version-up/laravel130]
+    branches: [version-up/laravel130, integration/core]
   pull_request:
-    branches: [version-up/laravel130]
+    branches: [version-up/laravel130, integration/core]
   merge_group:
-    branches: [version-up/laravel130]
+    branches: [version-up/laravel130, integration/core]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4', '8.5']
+        php: ['8.3', '8.4', '8.5', '8.6']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -37,7 +37,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: >-
-            curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql,
+            bcmath, curl, dom, fileinfo, gd, iconv, intl, mbstring, openssl, pdo_mysql,
             pdo_sqlite, simplexml, xmlwriter, zip
           tools: composer:2.11.4
           coverage: none

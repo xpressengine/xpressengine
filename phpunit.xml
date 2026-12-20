@@ -5,6 +5,7 @@
          colors="true"
          failOnWarning="true"
          failOnNotice="true"
+         failOnRisky="true"
          processIsolation="false"
          stopOnFailure="false">
     <testsuites>
