@@ -21,7 +21,7 @@ use Tests\TestCase;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\Rating;
 
-class SafeModeTest extends TestCase
+final class SafeModeTest extends TestCase
 {
     use DatabaseTransactions;
 

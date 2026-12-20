@@ -26,7 +26,7 @@ use Xpressengine\Tag\Decomposers\Contracts\Decomposer;
 use Xpressengine\Tag\Support\TagWordNormalizer;
 use Xpressengine\Tag\TagHandler;
 
-class TagHandlerTest extends TestCase
+final class TagHandlerTest extends TestCase
 {
     public function test_set_delegates_to_action(): void
     {

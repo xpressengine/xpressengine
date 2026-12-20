@@ -32,7 +32,7 @@ use Xpressengine\Category\Repositories\CategoryRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CategoryHandlerTest extends TestCase
+final class CategoryHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

@@ -30,7 +30,7 @@ use Xpressengine\Interception\Proxy\ProxyDefinition;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class FileLoaderTest extends TestCase
+final class FileLoaderTest extends TestCase
 {
     public function testGeneratedCodeUsesPrivatePermissions(): void
     {

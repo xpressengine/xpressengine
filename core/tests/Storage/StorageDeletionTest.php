@@ -67,7 +67,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class StorageDeletionTest extends ModelTestCase
+final class StorageDeletionTest extends ModelTestCase
 {
     use MockeryPHPUnitIntegration;
 

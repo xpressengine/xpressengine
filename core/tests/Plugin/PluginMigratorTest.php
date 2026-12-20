@@ -30,7 +30,7 @@ use Xpressengine\Plugin\Migrations\PluginMigrator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PluginMigratorTest extends TestCase
+final class PluginMigratorTest extends TestCase
 {
     public function testRollbackPreservesOrderAndOtherPlugins(): void
     {

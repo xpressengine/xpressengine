@@ -26,7 +26,7 @@ use Xpressengine\Presenter\Html\Tags\Meta;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MetaTest extends TestCase
+final class MetaTest extends TestCase
 {
     /**
      * @var Meta

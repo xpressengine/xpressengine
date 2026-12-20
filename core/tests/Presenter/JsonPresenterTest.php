@@ -30,7 +30,7 @@ use Xpressengine\Presenter\Presenter;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class JsonPresenterTest extends TestCase
+final class JsonPresenterTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

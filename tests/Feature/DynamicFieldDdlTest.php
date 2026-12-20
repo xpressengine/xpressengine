@@ -46,7 +46,7 @@ use Xpressengine\Plugin\PluginRegister;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DynamicFieldDdlTest extends TestCase
+final class DynamicFieldDdlTest extends TestCase
 {
     private $db;
 

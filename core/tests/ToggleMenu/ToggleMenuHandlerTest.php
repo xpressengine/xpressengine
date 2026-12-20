@@ -30,7 +30,7 @@ use Xpressengine\ToggleMenu\Stores\ToggleMenuConfigStore;
 use Xpressengine\ToggleMenu\ToggleMenuFactory;
 use Xpressengine\ToggleMenu\ToggleMenuHandler;
 
-class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
+final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

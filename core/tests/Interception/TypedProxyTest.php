@@ -47,7 +47,7 @@ use Xpressengine\Settings\SettingsMenu;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TypedProxyTest extends TestCase
+final class TypedProxyTest extends TestCase
 {
     private $previousContainer;
 

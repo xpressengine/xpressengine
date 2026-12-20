@@ -38,7 +38,7 @@ use Xpressengine\User\UserProvider;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UserProviderTest extends TestCase
+final class UserProviderTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

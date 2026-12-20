@@ -29,7 +29,7 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LegacyConfigurationTest extends TestCase
+final class LegacyConfigurationTest extends TestCase
 {
     public static function smtpSettings(): array
     {

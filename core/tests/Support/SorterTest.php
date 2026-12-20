@@ -27,7 +27,7 @@ use Xpressengine\Support\Sorter;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SorterTest extends TestCase
+final class SorterTest extends TestCase
 {
     /**
      * @var SorterStub

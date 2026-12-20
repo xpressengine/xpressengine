@@ -28,7 +28,7 @@ use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class RenderingAssetsTest extends RenderingTestCase
+final class RenderingAssetsTest extends RenderingTestCase
 {
     public function testPluginAssetsLoadAfterTheirRealUiDependencies(): void
     {

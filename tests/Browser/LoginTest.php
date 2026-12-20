@@ -34,7 +34,7 @@ use Tests\DuskTestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LoginTest extends DuskTestCase
+final class LoginTest extends DuskTestCase
 {
     #[Group('login')]
     public function testLogin(): void

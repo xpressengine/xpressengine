@@ -23,7 +23,7 @@ use Xpressengine\Permission\Permission;
 use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 
-class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
+final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

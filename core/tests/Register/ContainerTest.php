@@ -27,7 +27,7 @@ use Xpressengine\Register\Container;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ContainerTest extends TestCase
+final class ContainerTest extends TestCase
 {
     public function testBulkKeysAndNestedUpdatesShareTheSameItems(): void
     {

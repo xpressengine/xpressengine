@@ -42,7 +42,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class MediaLibraryFolderTest extends ModelTestCase
+final class MediaLibraryFolderTest extends ModelTestCase
 {
     public function testEagerLoadingPreservesFileAndHierarchyIds(): void
     {

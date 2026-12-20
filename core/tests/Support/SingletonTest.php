@@ -26,7 +26,7 @@ use Xpressengine\Support\Singleton;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SingletonTest extends TestCase
+final class SingletonTest extends TestCase
 {
     public function testInstanceSharesState(): void
     {

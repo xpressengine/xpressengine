@@ -19,7 +19,7 @@ use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\Permission;
 use Xpressengine\Permission\Repositories\DatabaseRepository;
 
-class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
+final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

@@ -30,7 +30,7 @@ use Xpressengine\User\Repositories\VirtualGroupRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class VirtualGroupRepositoryTest extends TestCase
+final class VirtualGroupRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

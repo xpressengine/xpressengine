@@ -31,7 +31,7 @@ use Xpressengine\Keygen\Keygen;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class KeygenTest extends TestCase
+final class KeygenTest extends TestCase
 {
     public function testGenerateReturnsUuidString(): void
     {

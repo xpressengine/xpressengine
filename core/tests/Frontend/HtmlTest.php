@@ -26,7 +26,7 @@ use Xpressengine\Presenter\Html\Tags\Html;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class HtmlTest extends TestCase
+final class HtmlTest extends TestCase
 {
     /**
      * @var Html

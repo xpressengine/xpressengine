@@ -26,7 +26,7 @@ use Xpressengine\Skin\SkinEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SkinEntityTest extends TestCase
+final class SkinEntityTest extends TestCase
 {
     public function testGetters(): void
     {

@@ -27,7 +27,7 @@ use Xpressengine\User\Rating;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RatingTest extends TestCase
+final class RatingTest extends TestCase
 {
     public function testCompare(): void
     {

@@ -33,7 +33,7 @@ use Xpressengine\Http\Request;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RequestTest extends TestCase
+final class RequestTest extends TestCase
 {
     public function testLaravelRequestPreservesInputAndMobilePreference()
     {

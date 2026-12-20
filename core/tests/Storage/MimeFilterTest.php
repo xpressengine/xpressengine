@@ -36,7 +36,7 @@ use Xpressengine\Storage\Support\MimeFilter;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MimeFilterTest extends TestCase
+final class MimeFilterTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

@@ -30,7 +30,7 @@ use Xpressengine\Media\Coordinators\Dimension;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LetterCommandTest extends TestCase
+final class LetterCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

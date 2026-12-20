@@ -35,7 +35,7 @@ use Xpressengine\Storage\Models\File;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class ContentMediaMigrationTest extends CoreMigrationTestCase
+final class ContentMediaMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
     public function testInstallRerunPreservesStoredFilesCategoriesAndSite(string $engine): void

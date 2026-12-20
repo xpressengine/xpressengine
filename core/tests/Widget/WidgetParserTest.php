@@ -44,7 +44,7 @@ use Xpressengine\Widget\WidgetXmlSerializer;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class WidgetParserTest extends TestCase
+final class WidgetParserTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

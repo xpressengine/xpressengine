@@ -67,7 +67,7 @@ use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class FormRenderingTest extends RenderingTestCase
+final class FormRenderingTest extends RenderingTestCase
 {
     public function testTextAndPasswordPreserveBrowserValues(): void
     {

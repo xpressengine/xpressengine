@@ -58,7 +58,7 @@ use Xpressengine\Theme\ThemeHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ThemeHandlerTest extends TestCase
+final class ThemeHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

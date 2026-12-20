@@ -25,7 +25,7 @@ use Xpressengine\Routing\InstanceRoute;
  *
  * @link        https://www.xpressengine.com/
  */
-class InstanceRouteTest extends TestCase
+final class InstanceRouteTest extends TestCase
 {
     /**
      * testInstanceRoute

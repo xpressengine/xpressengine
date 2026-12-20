@@ -28,7 +28,7 @@ use Xpressengine\Presenter\Html\Tags\BodyClass;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class BodyClassTest extends TestCase
+final class BodyClassTest extends TestCase
 {
     public function testConstruct()
     {

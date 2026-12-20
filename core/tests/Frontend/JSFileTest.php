@@ -16,7 +16,7 @@ namespace Xpressengine\Tests\Frontend;
 use ReflectionProperty;
 use Xpressengine\Presenter\Html\Tags\JSFile;
 
-class JSFileTest extends \PHPUnit\Framework\TestCase
+final class JSFileTest extends \PHPUnit\Framework\TestCase
 {
     /**
      * @var JSFile

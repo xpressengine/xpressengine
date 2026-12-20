@@ -34,7 +34,7 @@ use Xpressengine\Config\ConfigRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ConfigManagerTest extends TestCase
+final class ConfigManagerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

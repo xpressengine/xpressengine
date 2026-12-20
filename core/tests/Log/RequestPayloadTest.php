@@ -33,7 +33,7 @@ use Xpressengine\Log\Stores\LogStore;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RequestPayloadTest extends TestCase
+final class RequestPayloadTest extends TestCase
 {
     #[DataProvider('proxyContexts')]
     public function testPersistenceSeparatesTrustedIpAndRawNetworkContext(array $proxies, string $expectedIp): void

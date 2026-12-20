@@ -26,7 +26,7 @@ use Xpressengine\Support\Caster;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CasterTest extends TestCase
+final class CasterTest extends TestCase
 {
     public function testCastPreservesStringsAndConvertsScalarValues(): void
     {

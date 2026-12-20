@@ -34,7 +34,7 @@ use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Presenters\ContainerPresenter;
 use Xpressengine\Widget\Presenters\XEUIPresenter;
 
-class WidgetBoxObserverTest extends TestCase
+final class WidgetBoxObserverTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

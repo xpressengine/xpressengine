@@ -41,7 +41,7 @@ use Xpressengine\Storage\Models\File;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class VideoHandlerTest extends TestCase
+final class VideoHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

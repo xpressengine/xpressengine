@@ -29,7 +29,7 @@ use Xpressengine\Routing\UriValidator;
  *
  * @link        https://www.xpressengine.com/
  */
-class UriValidatorTest extends TestCase
+final class UriValidatorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

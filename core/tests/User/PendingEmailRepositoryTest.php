@@ -31,7 +31,7 @@ use Xpressengine\User\Repositories\PendingEmailRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PendingEmailRepositoryTest extends TestCase
+final class PendingEmailRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

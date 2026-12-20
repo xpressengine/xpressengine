@@ -43,7 +43,7 @@ use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class PresenterRenderingTest extends RenderingTestCase
+final class PresenterRenderingTest extends RenderingTestCase
 {
     public function testGeneratedControllerPreservesTitleThroughPresenterInterception(): void
     {

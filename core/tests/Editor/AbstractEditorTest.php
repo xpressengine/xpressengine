@@ -44,7 +44,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class AbstractEditorTest extends TestCase
+final class AbstractEditorTest extends TestCase
 {
     public function test_load_tools(): void
     {

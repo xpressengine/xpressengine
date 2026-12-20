@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\Support\Tree\Node;
 use Xpressengine\Support\Tree\NodeInterface;
 
-class TreeNodeTest extends TestCase
+final class TreeNodeTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

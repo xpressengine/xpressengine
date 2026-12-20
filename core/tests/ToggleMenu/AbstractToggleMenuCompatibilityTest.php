@@ -18,7 +18,7 @@ namespace Xpressengine\Tests\ToggleMenu;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\ToggleMenu\AbstractToggleMenu;
 
-class AbstractToggleMenuCompatibilityTest extends TestCase
+final class AbstractToggleMenuCompatibilityTest extends TestCase
 {
     public function test_legacy_implementations_without_return_types_can_extend_toggle_menu(): void
     {

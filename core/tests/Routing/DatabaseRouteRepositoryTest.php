@@ -22,7 +22,7 @@ use ReflectionClass;
 use Xpressengine\Routing\InstanceRoute;
 use Xpressengine\Routing\Repositories\DatabaseRouteRepository;
 
-class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
+final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

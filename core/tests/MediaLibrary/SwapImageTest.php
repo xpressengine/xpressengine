@@ -75,7 +75,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class SwapImageTest extends ModelTestCase
+final class SwapImageTest extends ModelTestCase
 {
     use MockeryPHPUnitIntegration;
 

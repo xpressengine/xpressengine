@@ -38,7 +38,7 @@ use Xpressengine\Document\Models\Revision;
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class DocumentHandlerTest extends TestCase
+final class DocumentHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

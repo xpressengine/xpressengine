@@ -16,7 +16,7 @@ namespace Xpressengine\Tests\Tag;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Tag\Decomposers\SimpleDecomposer;
 
-class SimpleDecomposerTest extends TestCase
+final class SimpleDecomposerTest extends TestCase
 {
     public function test_execute(): void
     {

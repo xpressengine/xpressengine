@@ -35,7 +35,7 @@ use Xpressengine\Register\Container as Register;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class HistoricalDetailTest extends TestCase
+final class HistoricalDetailTest extends TestCase
 {
     public function testDetailsSupportRemovedAndRegisteredLoggers(): void
     {

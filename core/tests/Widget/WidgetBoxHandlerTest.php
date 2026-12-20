@@ -29,7 +29,7 @@ use Xpressengine\Widget\Stores\WidgetBoxPermissionStore;
 use Xpressengine\Widget\Stores\WidgetBoxPresenterStore;
 use Xpressengine\Widget\WidgetBoxHandler;
 
-class WidgetBoxHandlerTest extends TestCase
+final class WidgetBoxHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

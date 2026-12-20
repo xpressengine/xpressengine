@@ -32,7 +32,7 @@ use Xpressengine\Migrations\UserMigration;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class AccountSiteMigrationTest extends CoreMigrationTestCase
+final class AccountSiteMigrationTest extends CoreMigrationTestCase
 {
     public static function partialTerms(): array
     {

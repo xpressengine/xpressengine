@@ -19,7 +19,7 @@ use RuntimeException;
 use Tests\Support\ApplicationUserTestCase;
 use Xpressengine\Http\Request;
 
-class DraftIntegrationTest extends ApplicationUserTestCase
+final class DraftIntegrationTest extends ApplicationUserTestCase
 {
     public function testDraftFailuresHideExceptionDetails(): void
     {

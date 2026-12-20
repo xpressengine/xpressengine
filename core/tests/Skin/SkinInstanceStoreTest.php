@@ -31,7 +31,7 @@ use Xpressengine\Skin\Stores\SkinInstanceStore as Store;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SkinInstanceStoreTest extends TestCase
+final class SkinInstanceStoreTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

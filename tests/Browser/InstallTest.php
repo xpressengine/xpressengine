@@ -36,7 +36,7 @@ use Tests\DuskTestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class InstallTest extends DuskTestCase
+final class InstallTest extends DuskTestCase
 {
     #[Group('install')]
     public function testInstall(): void

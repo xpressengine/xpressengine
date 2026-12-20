@@ -24,7 +24,7 @@ use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\Rating;
 
-class PluginStoreIntegrationTest extends PluginSandboxTestCase
+final class PluginStoreIntegrationTest extends PluginSandboxTestCase
 {
     #[DataProvider('legacyPluginEntryRoutes')]
     public function testLegacyPluginRoutesRedirectToStore(string $route): void

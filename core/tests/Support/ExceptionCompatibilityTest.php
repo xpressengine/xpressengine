@@ -19,7 +19,7 @@ use RuntimeException;
 use Xpressengine\Support\Exceptions\HttpXpressengineException;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
-class ExceptionCompatibilityTest extends TestCase
+final class ExceptionCompatibilityTest extends TestCase
 {
     public function testHttpExceptionInterpolatesDeclaredMessageAndRetainsCause(): void
     {

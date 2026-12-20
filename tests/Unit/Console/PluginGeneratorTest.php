@@ -45,7 +45,7 @@ use Xpressengine\Plugin\PluginProvider;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PluginGeneratorTest extends TestCase
+final class PluginGeneratorTest extends TestCase
 {
     private static int $sequence = 0;
 

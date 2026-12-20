@@ -29,7 +29,7 @@ use Xpressengine\Spotlight\SpotlightEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class SpotlightEntityTest extends TestCase
+final class SpotlightEntityTest extends TestCase
 {
     public function testMakeBuildsTypedItemFromArray(): void
     {

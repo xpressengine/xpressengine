@@ -29,7 +29,7 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ColumnEntityTest extends TestCase
+final class ColumnEntityTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

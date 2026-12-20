@@ -34,7 +34,7 @@ use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 use Xpressengine\User\UserInterface;
 
-class EditorPolicyTest extends TestCase
+final class EditorPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

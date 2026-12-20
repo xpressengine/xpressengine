@@ -36,7 +36,7 @@ use Xpressengine\Widget\WidgetBoxHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class WidgetBoxAuthorizationTest extends TestCase
+final class WidgetBoxAuthorizationTest extends TestCase
 {
     use DatabaseTransactions;
 

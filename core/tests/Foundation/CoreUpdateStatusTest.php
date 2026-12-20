@@ -37,7 +37,7 @@ use Xpressengine\Foundation\ReleaseProvider;
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class CoreUpdateStatusTest extends TestCase
+final class CoreUpdateStatusTest extends TestCase
 {
     public static function releases(): array
     {

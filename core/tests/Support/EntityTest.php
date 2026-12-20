@@ -27,7 +27,7 @@ use Xpressengine\Support\Entity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class EntityTest extends TestCase
+final class EntityTest extends TestCase
 {
     public function testHydrationPreservesGuardedValuesAndFillRespectsAllowlist(): void
     {

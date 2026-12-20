@@ -33,7 +33,7 @@ use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Plugin\PluginRepository;
 use ZipArchive;
 
-class PluginHandlerTest extends \PHPUnit\Framework\TestCase
+final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

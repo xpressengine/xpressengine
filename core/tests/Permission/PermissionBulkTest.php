@@ -53,7 +53,7 @@ use Xpressengine\User\Repositories\VirtualGroupRepositoryInterface;
  * @link        https://xpressengine.io
  */
 #[RequiresPhpExtension('pdo_sqlite')]
-class PermissionBulkTest extends TestCase
+final class PermissionBulkTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

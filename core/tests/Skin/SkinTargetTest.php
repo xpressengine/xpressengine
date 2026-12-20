@@ -16,7 +16,7 @@ namespace Xpressengine\Tests\Skin;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Skin\Values\SkinTarget;
 
-class SkinTargetTest extends TestCase
+final class SkinTargetTest extends TestCase
 {
     public function test_from_target_string_target()
     {

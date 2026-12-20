@@ -53,7 +53,7 @@ use Xpressengine\Storage\Storage;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class OperationalCommandTest extends TestCase
+final class OperationalCommandTest extends TestCase
 {
     private string $root;
 

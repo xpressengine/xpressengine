@@ -23,7 +23,7 @@ use RuntimeException;
 use Xpressengine\AppConfig\Providers\AppConfigBindServiceProvider;
 use Xpressengine\UIObject\AbstractUIObject;
 
-class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
+final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
 {
     public function test_seq_increments_per_uiobject(): void
     {

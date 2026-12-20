@@ -44,7 +44,7 @@ use Xpressengine\User\Parts\CaptchaPart;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class CaptchaVerificationRuleTest extends TestCase
+final class CaptchaVerificationRuleTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

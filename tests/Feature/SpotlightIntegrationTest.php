@@ -17,7 +17,7 @@ use Tests\Support\ApplicationUserTestCase;
 use Xpressengine\Spotlight\SpotlightContainer;
 use Xpressengine\User\Rating;
 
-class SpotlightIntegrationTest extends ApplicationUserTestCase
+final class SpotlightIntegrationTest extends ApplicationUserTestCase
 {
     public function testSpotlightReturnsTheSameEntityInFilteredListsAndDetails(): void
     {

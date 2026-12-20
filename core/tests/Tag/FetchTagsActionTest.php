@@ -22,7 +22,7 @@ use ReflectionMethod;
 use Xpressengine\Tag\Actions\FetchTagsAction;
 use Xpressengine\Tag\Models\Tag;
 
-class FetchTagsActionTest extends TestCase
+final class FetchTagsActionTest extends TestCase
 {
     public function test_tag_collection_preserves_eloquent_collection_contract(): void
     {

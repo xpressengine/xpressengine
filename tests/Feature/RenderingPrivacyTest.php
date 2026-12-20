@@ -37,7 +37,7 @@ use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class RenderingPrivacyTest extends RenderingTestCase
+final class RenderingPrivacyTest extends RenderingTestCase
 {
     public static function privacyCases(): array
     {

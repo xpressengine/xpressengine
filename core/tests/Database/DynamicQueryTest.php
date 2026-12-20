@@ -41,7 +41,7 @@ use Xpressengine\DynamicField\AbstractType;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DynamicQueryTest extends TestCase
+final class DynamicQueryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

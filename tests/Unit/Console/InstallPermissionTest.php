@@ -35,7 +35,7 @@ use Xpressengine\Foundation\Application;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class InstallPermissionTest extends TestCase
+final class InstallPermissionTest extends TestCase
 {
     #[DataProvider('permissionPrompts')]
     public function testBothPermissionPromptsValidateBeforeChmod(

@@ -32,7 +32,7 @@ use Xpressengine\Plugin\Composer\Composer;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ComposerProcessTest extends TestCase
+final class ComposerProcessTest extends TestCase
 {
     public function testStoreAuthenticationIsAvailableBeforeUpdatesAndInstalls(): void
     {

@@ -30,7 +30,7 @@ use Xpressengine\Widget\Presenters\BootstrapPresenter;
 use Xpressengine\Widget\Presenters\Concerns\AbstractWidgetLayoutPresenter;
 use Xpressengine\Widget\Presenters\ContainerPresenter;
 
-class PresenterLifecycleTest extends TestCase
+final class PresenterLifecycleTest extends TestCase
 {
     /**
      * @var array<int, string>

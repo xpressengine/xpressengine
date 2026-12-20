@@ -34,7 +34,7 @@ use Xpressengine\Register\Container;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ProxyManagerTest extends TestCase
+final class ProxyManagerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

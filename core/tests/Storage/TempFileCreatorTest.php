@@ -40,7 +40,7 @@ use Xpressengine\Storage\Providers\StorageServiceProvider;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class TempFileCreatorTest extends TestCase
+final class TempFileCreatorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

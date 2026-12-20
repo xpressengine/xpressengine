@@ -21,7 +21,7 @@ use Xpressengine\Plugin\PluginCollection;
 use Xpressengine\Plugin\PluginEntity;
 use Xpressengine\Plugin\PluginHandler as Plugin;
 
-class PluginCollectionTest extends \PHPUnit\Framework\TestCase
+final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

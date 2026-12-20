@@ -36,7 +36,7 @@ use Xpressengine\User\UserRegisterHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RegistrationTranslationSettingsTest extends TestCase
+final class RegistrationTranslationSettingsTest extends TestCase
 {
     use DatabaseTransactions;
 

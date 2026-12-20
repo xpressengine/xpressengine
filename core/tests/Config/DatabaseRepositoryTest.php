@@ -32,7 +32,7 @@ use Xpressengine\Database\VirtualConnectionInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DatabaseRepositoryTest extends TestCase
+final class DatabaseRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

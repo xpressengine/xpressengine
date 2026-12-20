@@ -27,7 +27,7 @@ use Xpressengine\Support\Tree\Tree;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TreeTest extends TestCase
+final class TreeTest extends TestCase
 {
     public function testMissingAndRemovedOffsetsReturnNull(): void
     {

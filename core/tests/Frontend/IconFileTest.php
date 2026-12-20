@@ -15,7 +15,7 @@ namespace Xpressengine\Tests\Frontend;
 
 use Xpressengine\Presenter\Html\Tags\IconFile;
 
-class IconFileTest extends \PHPUnit\Framework\TestCase
+final class IconFileTest extends \PHPUnit\Framework\TestCase
 {
     /**
      * @var IconFile

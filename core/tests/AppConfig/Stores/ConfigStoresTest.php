@@ -28,7 +28,7 @@ use Xpressengine\AppConfig\Stores\SmtpConfigStore;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ConfigStoresTest extends TestCase
+final class ConfigStoresTest extends TestCase
 {
     public function testSmtpReadinessSupportsModernAndLegacyConfig(): void
     {

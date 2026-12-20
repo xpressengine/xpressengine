@@ -33,7 +33,7 @@ use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class SkinRenderingTest extends RenderingTestCase
+final class SkinRenderingTest extends RenderingTestCase
 {
     public function testSkinRenderReceivesNormalizedConfiguration(): void
     {

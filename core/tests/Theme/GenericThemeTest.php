@@ -38,7 +38,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class GenericThemeTest extends TestCase
+final class GenericThemeTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

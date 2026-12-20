@@ -31,7 +31,7 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class HomepageTest extends TestCase
+final class HomepageTest extends TestCase
 {
     public function testHomepageRendersHtml(): void
     {

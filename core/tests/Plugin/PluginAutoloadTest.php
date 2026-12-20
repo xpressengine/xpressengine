@@ -39,7 +39,7 @@ use Xpressengine\Plugin\PluginScanner;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PluginAutoloadTest extends TestCase
+final class PluginAutoloadTest extends TestCase
 {
     private string $directory;
 

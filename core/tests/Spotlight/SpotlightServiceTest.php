@@ -29,7 +29,7 @@ use Xpressengine\Spotlight\SpotlightEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class SpotlightServiceTest extends TestCase
+final class SpotlightServiceTest extends TestCase
 {
     public function testContainerSuppliesSearchAndDetails(): void
     {

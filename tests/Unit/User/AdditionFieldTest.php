@@ -28,7 +28,7 @@ use Xpressengine\User\UserHandler;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class AdditionFieldTest extends TestCase
+final class AdditionFieldTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

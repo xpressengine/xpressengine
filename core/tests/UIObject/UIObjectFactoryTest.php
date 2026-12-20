@@ -29,7 +29,7 @@ use Xpressengine\UIObject\Stores\UIObjectAliasStore;
 use Xpressengine\UIObject\Stores\UIObjectComponentStore;
 use Xpressengine\UIObject\UIObjectFactory;
 
-class UIObjectFactoryTest extends TestCase
+final class UIObjectFactoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

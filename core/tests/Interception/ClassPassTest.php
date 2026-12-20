@@ -18,7 +18,7 @@ use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
 use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class ClassPassTest extends TestCase
+final class ClassPassTest extends TestCase
 {
     public function testLeadingBackslashResolvesToTheSameGlobalProxy(): void
     {

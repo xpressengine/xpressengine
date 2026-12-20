@@ -38,7 +38,7 @@ use Xpressengine\Storage\Models\File;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class FilesystemHandlerTest extends TestCase
+final class FilesystemHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

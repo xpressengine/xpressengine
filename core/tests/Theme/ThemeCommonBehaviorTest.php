@@ -56,7 +56,7 @@ use Xpressengine\User\UserInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class ThemeCommonBehaviorTest extends TestCase
+final class ThemeCommonBehaviorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

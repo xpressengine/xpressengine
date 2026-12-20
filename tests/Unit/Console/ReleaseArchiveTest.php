@@ -36,7 +36,7 @@ use ZipArchive;
  * @link        https://xpressengine.io
  */
 #[RequiresPhpExtension('zip')]
-class ReleaseArchiveTest extends TestCase
+final class ReleaseArchiveTest extends TestCase
 {
     private string $directory;
 

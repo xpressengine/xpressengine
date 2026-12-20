@@ -25,7 +25,7 @@ use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\Storage\Storage as StorageStorage;
 use Xpressengine\User\Rating;
 
-class MenuImageIntegrationTest extends ApplicationUserTestCase
+final class MenuImageIntegrationTest extends ApplicationUserTestCase
 {
     public function testMenuImagesPersistOnlyAfterImageValidation(): void
     {

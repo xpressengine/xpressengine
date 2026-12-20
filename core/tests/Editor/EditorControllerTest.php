@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
-class EditorControllerTest extends TestCase
+final class EditorControllerTest extends TestCase
 {
     public static function uploadLimits(): array
     {

@@ -34,7 +34,7 @@ use Xpressengine\Presenter\Html\FrontendHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class GoogleRecaptchaTest extends TestCase
+final class GoogleRecaptchaTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class JsonHelperTest extends TestCase
+final class JsonHelperTest extends TestCase
 {
     public function testEncodeReturnsString(): void
     {

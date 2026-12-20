@@ -46,7 +46,7 @@ use Xpressengine\User\Repositories\UserRepositoryInterface;
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class ProfileRouteExposureHttpTest extends TestCase
+final class ProfileRouteExposureHttpTest extends TestCase
 {
     private const string OWNER_USER_ID = 'owner-user-a';
 

@@ -37,7 +37,7 @@ use Xpressengine\Widget\WidgetBoxHandler;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class WidgetboxMigrationTest extends CoreMigrationTestCase
+final class WidgetboxMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
     public function testWidgetboxConflictsFailSafelyAndAllowRepair(string $engine): void

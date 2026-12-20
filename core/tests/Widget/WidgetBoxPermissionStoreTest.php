@@ -27,7 +27,7 @@ use Xpressengine\User\Rating;
 use Xpressengine\Widget\Factories\WidgetBoxGrantFactory;
 use Xpressengine\Widget\Stores\WidgetBoxPermissionStore;
 
-class WidgetBoxPermissionStoreTest extends TestCase
+final class WidgetBoxPermissionStoreTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

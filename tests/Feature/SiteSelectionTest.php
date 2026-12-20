@@ -34,7 +34,7 @@ use Xpressengine\Site\SiteHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SiteSelectionTest extends TestCase
+final class SiteSelectionTest extends TestCase
 {
     use DatabaseTransactions;
 

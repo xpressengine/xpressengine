@@ -38,7 +38,7 @@ use Xpressengine\Translation\TransCachedDatabase;
  * @link        https://www.xpressengine.com/
  */
 #[RequiresPhpExtension('pdo_sqlite')]
-class TransCacheTest extends TestCase
+final class TransCacheTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

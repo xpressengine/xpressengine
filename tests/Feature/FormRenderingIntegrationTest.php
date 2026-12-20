@@ -28,7 +28,7 @@ use Xpressengine\Editor\Constructs\AbstractEditor;
 use Xpressengine\Editor\Events\EditorCompileEvent;
 use Xpressengine\Presenter\Html\FrontendHandler;
 
-class FormRenderingIntegrationTest extends TestCase
+final class FormRenderingIntegrationTest extends TestCase
 {
     use DatabaseTransactions;
 

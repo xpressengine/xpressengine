@@ -30,7 +30,7 @@ use Xpressengine\Routing\Middlewares\AccessMiddleware;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class AccessMiddlewareTest extends TestCase
+final class AccessMiddlewareTest extends TestCase
 {
     public function testMissingMenuRejectsRequestBeforeNextHandler(): void
     {

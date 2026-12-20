@@ -35,7 +35,7 @@ use Xpressengine\Routing\RouteCollection;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RouteCollectionTest extends TestCase
+final class RouteCollectionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

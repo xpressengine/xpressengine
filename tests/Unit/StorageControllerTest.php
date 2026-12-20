@@ -26,7 +26,7 @@ use Xpressengine\User\Rating;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class StorageControllerTest extends TestCase
+final class StorageControllerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

@@ -26,7 +26,7 @@ use Xpressengine\Routing\InstanceConfig;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MenuConfigTest extends TestCase
+final class MenuConfigTest extends TestCase
 {
     /**
      * testMenuConfig

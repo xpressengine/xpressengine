@@ -39,7 +39,7 @@ use Xpressengine\Widget\Presenters\BootstrapPresenter;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ModelCastsTest extends TestCase
+final class ModelCastsTest extends TestCase
 {
     use DatabaseTransactions;
 

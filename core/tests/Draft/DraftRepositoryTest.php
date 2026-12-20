@@ -29,7 +29,7 @@ use Xpressengine\Keygen\Keygen;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DraftRepositoryTest extends TestCase
+final class DraftRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

@@ -48,7 +48,7 @@ use Xpressengine\Skin\Values\SkinTarget;
 use Xpressengine\Storage\Repositories\FileRepository;
 use Xpressengine\Storage\Storage;
 
-class SkinHandlerTest extends \PHPUnit\Framework\TestCase
+final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

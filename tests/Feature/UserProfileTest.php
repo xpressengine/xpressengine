@@ -37,7 +37,7 @@ use Xpressengine\User\UserHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UserProfileTest extends TestCase
+final class UserProfileTest extends TestCase
 {
     use DatabaseTransactions;
 

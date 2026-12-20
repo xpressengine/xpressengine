@@ -40,7 +40,7 @@ use Xpressengine\Storage\Storage;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ImageHandlerTest extends TestCase
+final class ImageHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

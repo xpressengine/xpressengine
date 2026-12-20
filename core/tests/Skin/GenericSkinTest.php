@@ -40,7 +40,7 @@ use Xpressengine\Skin\Renderers\SkinMethodResolver;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class GenericSkinTest extends TestCase
+final class GenericSkinTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

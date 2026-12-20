@@ -32,7 +32,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class TranslationImportTest extends TestCase
+final class TranslationImportTest extends TestCase
 {
     private Filesystem $files;
 

@@ -34,7 +34,7 @@ use Xpressengine\Foundation\Operator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class OperatorTest extends TestCase
+final class OperatorTest extends TestCase
 {
     private $path;
 

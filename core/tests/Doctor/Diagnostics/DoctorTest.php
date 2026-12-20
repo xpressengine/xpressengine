@@ -33,7 +33,7 @@ use Xpressengine\Foundation\Application;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DoctorTest extends TestCase
+final class DoctorTest extends TestCase
 {
     public function testPreflightChecksWorkspaceParentsBeforeInstallation(): void
     {

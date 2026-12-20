@@ -46,7 +46,7 @@ use Xpressengine\Theme\ThemeHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class ThemeInstanceTest extends TestCase
+final class ThemeInstanceTest extends TestCase
 {
     use DatabaseTransactions;
 

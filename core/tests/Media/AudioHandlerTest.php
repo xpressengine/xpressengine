@@ -39,7 +39,7 @@ use Xpressengine\Storage\Models\File;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class AudioHandlerTest extends TestCase
+final class AudioHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

@@ -28,7 +28,7 @@ use Xpressengine\Presenter\RedirectResponse;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RedirectResponseTest extends TestCase
+final class RedirectResponseTest extends TestCase
 {
     public function testHtmlKeepsTheRedirectAndLocation(): void
     {

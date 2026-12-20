@@ -24,7 +24,7 @@ use Xpressengine\Site\SiteHandler;
 use Xpressengine\User\Rating;
 use Xpressengine\Widget\Components\Widgets\UserInfo;
 
-class RecentMembersIntegrationTest extends ApplicationUserTestCase
+final class RecentMembersIntegrationTest extends ApplicationUserTestCase
 {
     public function testRecentMembersCountThirtyDaySiteMemberships(): void
     {

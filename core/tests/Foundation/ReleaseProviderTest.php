@@ -38,7 +38,7 @@ use Xpressengine\Foundation\ReleaseProvider;
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class ReleaseProviderTest extends TestCase
+final class ReleaseProviderTest extends TestCase
 {
     public function testUpdatesContainUniqueNewerVersionsInOrder(): void
     {

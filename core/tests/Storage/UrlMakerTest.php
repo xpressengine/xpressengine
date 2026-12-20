@@ -32,7 +32,7 @@ use Xpressengine\Storage\Support\UrlMaker;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UrlMakerTest extends \PHPUnit\Framework\TestCase
+final class UrlMakerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

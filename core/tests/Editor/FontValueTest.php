@@ -27,7 +27,7 @@ use Xpressengine\Editor\Values\FontSize;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class FontValueTest extends TestCase
+final class FontValueTest extends TestCase
 {
     public function testFamilyPreservesUnicodeAndRejectsCssHtmlInjection(): void
     {

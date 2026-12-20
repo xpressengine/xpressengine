@@ -30,7 +30,7 @@ use Xpressengine\Menu\Repositories\MenuItemRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MenuItemRepositoryTest extends TestCase
+final class MenuItemRepositoryTest extends TestCase
 {
     use \Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 

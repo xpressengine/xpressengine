@@ -28,7 +28,7 @@ use Xpressengine\Permission\Grant;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class PermissionFacadeTest extends TestCase
+final class PermissionFacadeTest extends TestCase
 {
     use DatabaseTransactions;
 

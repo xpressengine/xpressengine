@@ -20,7 +20,7 @@ use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Register\Container;
 
-class PluginRegisterTest extends \PHPUnit\Framework\TestCase
+final class PluginRegisterTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

@@ -37,7 +37,7 @@ use Xpressengine\Document\Exceptions\ConfigNotFoundException;
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class ConfigHandlerTest extends TestCase
+final class ConfigHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

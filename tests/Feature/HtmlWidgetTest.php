@@ -32,7 +32,7 @@ use Xpressengine\Widget\WidgetParser;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class HtmlWidgetTest extends TestCase
+final class HtmlWidgetTest extends TestCase
 {
     public function testGeneratedHtmlRoundTripsThroughTheRegisteredWidgetAndUiObject(): void
     {

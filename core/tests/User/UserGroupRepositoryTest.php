@@ -32,7 +32,7 @@ use Xpressengine\User\Repositories\UserGroupRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UserGroupRepositoryTest extends TestCase
+final class UserGroupRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

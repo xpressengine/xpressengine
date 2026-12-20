@@ -77,7 +77,7 @@ use Xpressengine\Widget\WidgetHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class WidgetCommonBehaviorTest extends TestCase
+final class WidgetCommonBehaviorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

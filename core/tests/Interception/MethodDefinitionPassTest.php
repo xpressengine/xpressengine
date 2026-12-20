@@ -21,7 +21,7 @@ use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class MethodDefinitionPassTest extends TestCase
+final class MethodDefinitionPassTest extends TestCase
 {
     public function testGeneratedOverridesRespectParameterTypesAndVisibility(): void
     {

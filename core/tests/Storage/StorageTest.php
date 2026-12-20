@@ -44,7 +44,7 @@ use Xpressengine\User\UserInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class StorageTest extends \PHPUnit\Framework\TestCase
+final class StorageTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

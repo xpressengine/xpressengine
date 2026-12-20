@@ -29,7 +29,7 @@ use Xpressengine\Storage\Support\StorageFilename;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class StorageFilenamePolicyTest extends TestCase
+final class StorageFilenamePolicyTest extends TestCase
 {
     public static function controlCharacterNames(): iterable
     {

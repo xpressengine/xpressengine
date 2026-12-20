@@ -28,7 +28,7 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class HttpExceptionRenderingTest extends TestCase
+final class HttpExceptionRenderingTest extends TestCase
 {
     public static function debugHtmlCases(): array
     {

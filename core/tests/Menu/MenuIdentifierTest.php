@@ -41,7 +41,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class MenuIdentifierTest extends ModelTestCase
+final class MenuIdentifierTest extends ModelTestCase
 {
     public function testEagerLoadingPreservesMenuAndItemIdentifiers(): void
     {

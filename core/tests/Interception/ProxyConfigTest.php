@@ -26,7 +26,7 @@ use Xpressengine\Interception\Proxy\ProxyConfig;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ProxyConfigTest extends TestCase
+final class ProxyConfigTest extends TestCase
 {
     public function testGetTargetMethods(): void
     {

@@ -26,7 +26,7 @@ use Xpressengine\Presenter\Html\Tags\Title;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TitleTest extends TestCase
+final class TitleTest extends TestCase
 {
     public function testConstructAndOutput(): void
     {

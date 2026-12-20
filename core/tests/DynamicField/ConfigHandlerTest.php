@@ -32,7 +32,7 @@ use Xpressengine\DynamicField\ConfigHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ConfigHandlerTest extends TestCase
+final class ConfigHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

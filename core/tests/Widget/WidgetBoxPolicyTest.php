@@ -36,7 +36,7 @@ use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Providers\WidgetServiceProvider;
 use Xpressengine\Widget\Stores\WidgetBoxPermissionStore;
 
-class WidgetBoxPolicyTest extends TestCase
+final class WidgetBoxPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

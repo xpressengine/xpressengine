@@ -28,7 +28,7 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class CommonHttpMiddlewareTest extends TestCase
+final class CommonHttpMiddlewareTest extends TestCase
 {
     public function testConfiguredCorsPreflightAllowsOnlyTheSelectedOrigin(): void
     {

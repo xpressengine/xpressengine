@@ -18,7 +18,7 @@ namespace Xpressengine\Tests\Frontend;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Editor\Values\EditorToolAttribute;
 
-class EditorToolAttributeTest extends TestCase
+final class EditorToolAttributeTest extends TestCase
 {
     public function test_collect_from_attribute_source_normalizes_quoted_and_bare_values(): void
     {

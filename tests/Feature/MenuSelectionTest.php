@@ -33,7 +33,7 @@ use Xpressengine\Site\SiteHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MenuSelectionTest extends TestCase
+final class MenuSelectionTest extends TestCase
 {
     use DatabaseTransactions;
 

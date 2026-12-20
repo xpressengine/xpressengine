@@ -39,7 +39,7 @@ use Xpressengine\Migrations\UserMigration;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class SettingsMigrationTest extends CoreMigrationTestCase
+final class SettingsMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
     public function testCaptchaUpgradePreservesSiteCredentialsAndRemovesDuplicateBlocks(string $engine): void

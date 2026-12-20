@@ -16,7 +16,7 @@ namespace Xpressengine\Tests\Frontend;
 use ReflectionProperty;
 use Xpressengine\Presenter\Html\Tags\CSSFile;
 
-class CSSFileTest extends \PHPUnit\Framework\TestCase
+final class CSSFileTest extends \PHPUnit\Framework\TestCase
 {
     /**
      * @var CSSFile

@@ -22,7 +22,7 @@ use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyConfig;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class ProxyGeneratorTest extends TestCase
+final class ProxyGeneratorTest extends TestCase
 {
     public function testGenerateWithEvalLoader(): void
     {

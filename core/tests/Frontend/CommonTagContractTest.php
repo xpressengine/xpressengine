@@ -41,7 +41,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class CommonTagContractTest extends TestCase
+final class CommonTagContractTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

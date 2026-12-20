@@ -48,7 +48,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class WidgetBoxTest extends ModelTestCase
+final class WidgetBoxTest extends ModelTestCase
 {
     public function testSameIdHasIndependentContentAndHistoryPerSite(): void
     {

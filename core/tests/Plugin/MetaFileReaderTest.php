@@ -15,7 +15,7 @@ namespace Xpressengine\Tests\Plugin;
 
 use Xpressengine\Plugin\MetaFileReader;
 
-class MetaFileReaderTest extends \PHPUnit\Framework\TestCase
+final class MetaFileReaderTest extends \PHPUnit\Framework\TestCase
 {
     private ?string $temporaryDirectory = null;
 

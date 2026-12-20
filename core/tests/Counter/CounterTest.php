@@ -35,7 +35,7 @@ use Xpressengine\User\UserInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CounterTest extends TestCase
+final class CounterTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

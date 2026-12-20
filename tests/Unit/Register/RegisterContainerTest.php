@@ -29,7 +29,7 @@ use Xpressengine\Register\Exceptions\ValueMustBeArrayException;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class RegisterContainerTest extends TestCase
+final class RegisterContainerTest extends TestCase
 {
     private Container $container;
 

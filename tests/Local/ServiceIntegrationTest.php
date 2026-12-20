@@ -44,7 +44,7 @@ use Xpressengine\User\Models\User;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ServiceIntegrationTest extends TestCase
+final class ServiceIntegrationTest extends TestCase
 {
     private static array $settings;
 

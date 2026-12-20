@@ -48,7 +48,7 @@ use Xpressengine\Tag\TagHandler;
  * @link        https://xpressengine.io
  */
 #[RequiresPhpExtension('pdo_sqlite')]
-class TagPersistenceTest extends TestCase
+final class TagPersistenceTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

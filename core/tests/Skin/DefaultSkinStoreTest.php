@@ -16,7 +16,7 @@ namespace Xpressengine\Tests\Skin;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Skin\Stores\DefaultSkinStore;
 
-class DefaultSkinStoreTest extends TestCase
+final class DefaultSkinStoreTest extends TestCase
 {
     public function test_get_skin()
     {

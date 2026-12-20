@@ -19,7 +19,7 @@ use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Xpressengine\Plugin\PluginEntity;
 use Xpressengine\Tests\Plugin\Sample\PluginSample;
 
-class PluginEntityTest extends \PHPUnit\Framework\TestCase
+final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

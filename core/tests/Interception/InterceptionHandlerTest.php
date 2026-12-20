@@ -23,7 +23,7 @@ use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class InterceptionHandlerTest extends TestCase
+final class InterceptionHandlerTest extends TestCase
 {
     private InterceptionHandler $handler;
 

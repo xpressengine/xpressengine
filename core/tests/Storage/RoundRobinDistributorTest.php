@@ -30,7 +30,7 @@ use Xpressengine\Storage\Stores\FilesystemConfigStore;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
+final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 

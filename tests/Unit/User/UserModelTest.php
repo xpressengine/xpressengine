@@ -30,7 +30,7 @@ use Xpressengine\User\Models\User;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class UserModelTest extends TestCase
+final class UserModelTest extends TestCase
 {
     private Application $app;
 

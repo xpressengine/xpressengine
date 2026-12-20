@@ -30,7 +30,7 @@ use Xpressengine\UIObject\Stores\UIObjectComponentStore;
 use Xpressengine\UIObject\UIObjectFactory;
 use Xpressengine\UIObject\UIObjectHandler;
 
-class UIObjectHandlerTest extends TestCase
+final class UIObjectHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

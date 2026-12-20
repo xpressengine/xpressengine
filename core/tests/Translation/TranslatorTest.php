@@ -31,7 +31,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TranslatorTest extends TranslationTestCase
+final class TranslatorTest extends TranslationTestCase
 {
     private $t = null;
 

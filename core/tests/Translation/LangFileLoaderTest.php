@@ -29,7 +29,7 @@ use Xpressengine\Translation\Loaders\LangFileLoader;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LangFileLoaderTest extends TestCase
+final class LangFileLoaderTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

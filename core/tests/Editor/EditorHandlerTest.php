@@ -57,7 +57,7 @@ use Xpressengine\Storage\Repositories\FileRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class EditorHandlerTest extends TestCase
+final class EditorHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

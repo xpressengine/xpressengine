@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class AbstractThemeTest extends TestCase
+final class AbstractThemeTest extends TestCase
 {
     public function testGetTitle(): void
     {

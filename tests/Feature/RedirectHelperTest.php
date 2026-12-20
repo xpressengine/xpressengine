@@ -26,7 +26,7 @@ use Xpressengine\Http\Request;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RedirectHelperTest extends TestCase
+final class RedirectHelperTest extends TestCase
 {
     public function testJsonDataAndSessionFlashesStaySeparate(): void
     {

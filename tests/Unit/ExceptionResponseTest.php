@@ -35,7 +35,7 @@ use Xpressengine\Support\Exceptions\HttpXpressengineException;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ExceptionResponseTest extends TestCase
+final class ExceptionResponseTest extends TestCase
 {
     public function testEarlyJsonResponseKeepsHttpHeadersAndHidesServerErrors(): void
     {

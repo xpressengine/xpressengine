@@ -31,7 +31,7 @@ use Xpressengine\Site\SiteHandler;
  *
  * @link        https://www.xpressengine.com/
  */
-class ModuleValidatorTest extends TestCase
+final class ModuleValidatorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

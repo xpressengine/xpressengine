@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 use Xpressengine\Translation\Translator;
 
-class LocalizedValidationIntegrationTest extends TestCase
+final class LocalizedValidationIntegrationTest extends TestCase
 {
     use DatabaseTransactions;
 

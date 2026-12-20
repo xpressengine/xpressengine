@@ -46,7 +46,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class MediaLibraryMetadataTest extends ModelTestCase
+final class MediaLibraryMetadataTest extends ModelTestCase
 {
     use MockeryPHPUnitIntegration;
 

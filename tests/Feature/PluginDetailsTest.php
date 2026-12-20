@@ -28,7 +28,7 @@ use Xpressengine\Plugin\PluginProvider;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class PluginDetailsTest extends TestCase
+final class PluginDetailsTest extends TestCase
 {
     public function testCategoryFailureDoesNotDiscardTheStoreListing(): void
     {

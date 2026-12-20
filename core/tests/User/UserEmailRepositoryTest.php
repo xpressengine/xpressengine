@@ -32,7 +32,7 @@ use Xpressengine\User\Repositories\UserEmailRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UserEmailRepositoryTest extends TestCase
+final class UserEmailRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 

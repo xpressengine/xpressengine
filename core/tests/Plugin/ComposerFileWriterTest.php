@@ -32,7 +32,7 @@ use Xpressengine\Plugin\PluginScanner;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ComposerFileWriterTest extends TestCase
+final class ComposerFileWriterTest extends TestCase
 {
     private string $directory;
 
