@@ -173,11 +173,6 @@ class DocumentHandler
         return true;
     }
 
-    protected function pivotDivisionTable(Document $doc, ConfigEntity $config)
-    {
-        return $doc->table == Document::TABLE_NAME ? $this->instanceManager->getDivisionTableName($config) : Document::TABLE_NAME;
-    }
-
     public function addDivision(Document $doc)
     {
         $instanceId = $doc->instance_id;
@@ -294,21 +289,6 @@ class DocumentHandler
         return $this->configHandler->getOrDefault($instanceId, $site_key);
     }
 
-    protected function newModel()
-    {
-        return new $this->model;
-    }
-
-    protected function getRevisionModel()
-    {
-        return $this->revisionModel;
-    }
-
-    protected function newRevisionModel(array $attributes = [])
-    {
-        return new $this->revisionModel($attributes);
-    }
-
     public function get($id, $instanceId = null)
     {
         $model = $this->newModel();
@@ -323,5 +303,20 @@ class DocumentHandler
         }
 
         return $document;
+    }
+
+    protected function pivotDivisionTable(Document $doc, ConfigEntity $config)
+    {
+        return $doc->table == Document::TABLE_NAME ? $this->instanceManager->getDivisionTableName($config) : Document::TABLE_NAME;
+    }
+
+    protected function newModel()
+    {
+        return new $this->model;
+    }
+
+    protected function newRevisionModel(array $attributes = [])
+    {
+        return new $this->revisionModel($attributes);
     }
 }

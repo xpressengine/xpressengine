@@ -222,26 +222,6 @@ abstract class AbstractType implements ComponentInterface
         ));
     }
 
-    protected function parseWhere(array $wheres)
-    {
-        $where = [];
-
-        foreach ($wheres as $arr) {
-            $columnInfo = explode('.', $arr['column']);
-            if (count($columnInfo) === 1) {
-                $column = $columnInfo[0];
-            } else {
-                $column = $columnInfo[1];
-            }
-
-            if ($column == 'id' && $arr['operator'] == '=') {
-                $where['id'] = $arr['value'];
-            }
-        }
-
-        return $where;
-    }
-
     public function getWhere($wheres, ConfigEntity $config)
     {
         $where = [];

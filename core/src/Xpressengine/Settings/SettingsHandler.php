@@ -136,20 +136,6 @@ class SettingsHandler
     }
 
     /**
-     * 주어진 관리페이지 권한에 해당하는 권한목록을 반환한다.
-     *
-     * @param string $permissionId 권한아이디
-     *
-     * @return mixed
-     */
-    protected function getPermission($permissionId)
-    {
-        $list = $this->getPermissionList(false);
-
-        return array_get($list, $permissionId);
-    }
-
-    /**
      * 현재 request에 해당하는 메뉴를 반환한다. 메뉴목록이 아직 생성되지 않았다면 메뉴 목록을 먼저 만든다.
      *
      * @param boolean $isSuper 최고관리자 여부
