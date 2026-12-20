@@ -176,7 +176,7 @@ final class ImageHandlerTest extends TestCase
         }
     }
 
-    public function testMake(): void
+    public function testMakeImage(): void
     {
         list($repo, $storage) = $this->getMocks();
 

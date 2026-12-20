@@ -64,7 +64,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testAdd(): void
+    public function testAddFieldConfig(): void
     {
         $values = [
             'group' => 'group',
@@ -104,7 +104,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPut(): void
+    public function testPutFieldConfig(): void
     {
         $values = [
             'group' => 'group',
@@ -138,7 +138,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGet(): void
+    public function testGetFieldConfig(): void
     {
         /** @var ConfigEntity&MockInterface $parent */
         $parent = m::mock('Xpressengine\Config\ConfigEntity');

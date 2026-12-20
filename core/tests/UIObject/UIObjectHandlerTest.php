@@ -34,7 +34,7 @@ final class UIObjectHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_set_alias_updates_alias_store(): void
+    public function testSetAliasUpdatesAliasStore(): void
     {
         $handler = $this->handler();
 
@@ -46,7 +46,7 @@ final class UIObjectHandlerTest extends TestCase
         );
     }
 
-    public function test_set_alias_dispatches_registered_event_when_dispatcher_is_present(): void
+    public function testSetAliasFiresRegistrationEvent(): void
     {
         /** @var Dispatcher&MockInterface $dispatcher */
         $dispatcher = m::mock(Dispatcher::class);
@@ -66,7 +66,7 @@ final class UIObjectHandlerTest extends TestCase
         self::addToAssertionCount(1);
     }
 
-    public function test_get_resolves_registered_uiobject_class(): void
+    public function testGetResolvesRegisteredUiObjectClass(): void
     {
         $handler = $this->handler();
 
@@ -74,7 +74,7 @@ final class UIObjectHandlerTest extends TestCase
         $this->assertSame(UIObjectStub::class, $handler->get('xpressengine@select'));
     }
 
-    public function test_get_all_returns_registered_uiobject_map(): void
+    public function testGetAllReturnsRegisteredUiObjectMap(): void
     {
         $handler = $this->handler();
 
@@ -85,7 +85,7 @@ final class UIObjectHandlerTest extends TestCase
         $this->assertArrayHasKey('uiobject|xpressengine@select', $uiObjects);
     }
 
-    public function test_create_throws_exception_when_uiobject_does_not_exist(): void
+    public function testCreateRejectsMissingUiObject(): void
     {
         $this->expectException(UIObjectNotFoundException::class);
 
@@ -94,7 +94,7 @@ final class UIObjectHandlerTest extends TestCase
         $handler->create('unknown');
     }
 
-    public function test_call_creates_uiobject_from_alias(): void
+    public function testCallCreatesUiObjectFromAlias(): void
     {
         $handler = $this->handler([
             'phone' => 'uiobject|xpressengine@phone',

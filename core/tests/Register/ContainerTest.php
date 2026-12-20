@@ -70,7 +70,7 @@ final class ContainerTest extends TestCase
      * testHas
      */
     #[Depends('testPush')]
-    public function testHas($container): void
+    public function testHasRegisteredKey($container): void
     {
         $this->assertTrue($container->has('module/board/skin'));
     }
@@ -99,7 +99,7 @@ final class ContainerTest extends TestCase
         ], $items);
     }
 
-    public function testSet(): void
+    public function testSetRegistryEntry(): void
     {
         $container = new Container;
 
@@ -116,7 +116,7 @@ final class ContainerTest extends TestCase
         $this->assertEquals(['a/b' => 'C'], $items);
     }
 
-    public function testAdd(): void
+    public function testAddRegistryEntry(): void
     {
         $container = new Container;
 
@@ -155,7 +155,7 @@ final class ContainerTest extends TestCase
         return $container;
     }
 
-    public function testAll(): void
+    public function testListRegistryEntries(): void
     {
         $container = new Container;
         $container->add('a', 'b');

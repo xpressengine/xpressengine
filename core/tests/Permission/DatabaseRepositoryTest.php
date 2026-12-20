@@ -23,7 +23,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_find_by_type_and_name_returns_registered()
+    public function testFindRegisteredPermissionByTypeAndName()
     {
         [$conn, $query] = $this->getMocks();
 
@@ -67,7 +67,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('access,create,read,update,delete', $keys);
     }
 
-    public function test_insert()
+    public function testInsertPermission()
     {
         [$conn, $query] = $this->getMocks();
 
@@ -93,7 +93,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('board.notice', $registered->name);
     }
 
-    public function test_update()
+    public function testUpdatePermission()
     {
         [$conn, $query] = $this->getMocks();
 
@@ -136,7 +136,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('instance', $registered->type);
     }
 
-    public function test_delete()
+    public function testDeletePermission()
     {
         [$conn, $query] = $this->getMocks();
 
@@ -157,7 +157,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(1, $instance->delete($permission));
     }
 
-    public function test_fetch_ancestor()
+    public function testFetchAncestor()
     {
         [$conn, $query] = $this->getMocks();
 
@@ -206,7 +206,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('board.notice', $registereds[1]->name);
     }
 
-    public function test_foster()
+    public function testFoster()
     {
         [$conn, $query] = $this->getMocks();
         $instance = new DatabaseRepository($conn);
@@ -255,7 +255,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_affiliate()
+    public function testAffiliate()
     {
         [$conn, $query] = $this->getMocks();
         $instance = new DatabaseRepository($conn);
@@ -296,7 +296,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_hierarchy_move_escapes_sql_string_literals(): void
+    public function testHierarchyMoveEscapesSqlStringLiterals(): void
     {
         [$conn, $query] = $this->getMocks();
         $instance = new DatabaseRepository($conn);

@@ -135,7 +135,7 @@ final class WidgetLayoutSecurityTest extends TestCase
         $this->assertStringNotContainsString('xe-container-fluid', $container->render());
     }
 
-    public function testMalformedRowsDiscardOptionsWithoutLosingSiblingOrExplicitContainerAttributes(): void
+    public function testInvalidRowsKeepSiblingAndContainerAttributes(): void
     {
         $presenter = new ContainerPresenter([
             [
@@ -176,7 +176,7 @@ final class WidgetLayoutSecurityTest extends TestCase
         );
     }
 
-    public function testNestedLayoutGeneratesOnlyActiveLeafWidgetsWithRawSettings(): void
+    public function testNestedLayoutUsesActiveLeavesWithRawSettings(): void
     {
         $generator = new ReflectionProperty(XEUIPresenter::class, 'generator');
         $previous = $generator->getValue();

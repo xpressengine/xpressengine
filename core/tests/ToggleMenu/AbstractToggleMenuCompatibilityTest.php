@@ -20,7 +20,7 @@ use Xpressengine\ToggleMenu\AbstractToggleMenu;
 
 final class AbstractToggleMenuCompatibilityTest extends TestCase
 {
-    public function test_legacy_implementations_without_return_types_can_extend_toggle_menu(): void
+    public function testLegacyToggleMenusNeedNoReturnTypes(): void
     {
         $item = new LegacyToggleMenuItem;
 
@@ -36,14 +36,14 @@ final class AbstractToggleMenuCompatibilityTest extends TestCase
         );
     }
 
-    public function test_legacy_falsey_allows_result_is_treated_as_not_allowed(): void
+    public function testFalsyLegacyAllowsResultDeniesAccess(): void
     {
         $item = new LegacyDeniedToggleMenuItem;
 
         $this->assertFalse((bool) $item->allows());
     }
 
-    public function test_legacy_component_type_property_is_filled_with_target_type(): void
+    public function testLegacyComponentTypeUsesTargetType(): void
     {
         $item = new LegacyToggleMenuItem;
 

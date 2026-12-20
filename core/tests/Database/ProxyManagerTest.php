@@ -89,7 +89,7 @@ final class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGets(): void
+    public function testGetProxies(): void
     {
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);

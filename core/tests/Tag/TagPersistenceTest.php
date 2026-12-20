@@ -134,7 +134,7 @@ final class TagPersistenceTest extends TestCase
         self::assertSame([2], $this->handler->fetchAttachedTags('shared', 'B')->modelKeys());
     }
 
-    public function testSynchronizationDoesNotDetachForeignTagsThroughInconsistentPivots(): void
+    public function testSyncPreservesForeignTagsOnInvalidPivots(): void
     {
         $this->database->table('tags')->insert([
             'id' => 1,

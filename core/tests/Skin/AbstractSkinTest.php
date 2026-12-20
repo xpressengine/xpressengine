@@ -31,7 +31,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
      */
     private array $events = [];
 
-    public function test_legacy_class_alias_is_available(): void
+    public function testLegacyClassAliasIsAvailable(): void
     {
         $legacyClass = \Xpressengine\Skin\AbstractSkin::class;
 
@@ -39,7 +39,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue(is_subclass_of($legacyClass, AbstractSkin::class));
     }
 
-    public function test_set_data()
+    public function testSetData()
     {
         $skin = new TestSkin;
         $data = 'data';
@@ -50,7 +50,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($data, $skin->render());
     }
 
-    public function test_setting()
+    public function testSetting()
     {
         $config = 'config';
         $skin = new TestSkin($config);
@@ -62,7 +62,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(['name' => 'config2'], $skin->setting());
     }
 
-    public function test_accepts_render_method_resolver_from_constructor(): void
+    public function testAcceptsRenderMethodResolverFromConstructor(): void
     {
         $resolver = new SkinMethodResolver;
         $skin = new TestSkin(null, $resolver);
@@ -70,7 +70,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($resolver, $skin->getRenderMethodResolver());
     }
 
-    public function test_render()
+    public function testRender()
     {
         $skin = new TestSkin;
         $skin->setView('board.list');
@@ -78,7 +78,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('boardList', $skin->render());
     }
 
-    public function test_render_dispatches_before_and_after_events(): void
+    public function testRenderDispatchesBeforeAndAfterEvents(): void
     {
         $skin = new TestSkin;
         $skin->setView('board.list');
@@ -90,7 +90,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         ], $this->events);
     }
 
-    public function test_render_throws_when_view_is_missing(): void
+    public function testRenderThrowsWhenViewIsMissing(): void
     {
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('Skin view is not defined.');
@@ -99,7 +99,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $skin->render();
     }
 
-    public function test_render_throws_when_view_contains_unsupported_characters(): void
+    public function testUnsupportedViewCharactersThrow(): void
     {
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('contains unsupported characters');
@@ -109,7 +109,7 @@ final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $skin->render();
     }
 
-    public function test_render_throws_when_view_maps_to_non_render_base_method(): void
+    public function testRenderThrowsWhenViewMapsToNonRenderBaseMethod(): void
     {
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('does not resolve to an invokable render method');

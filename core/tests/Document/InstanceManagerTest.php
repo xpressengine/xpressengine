@@ -182,7 +182,7 @@ final class InstanceManagerTest extends TestCase
      *
      * @return void
      */
-    public function testRemove(): void
+    public function testRemoveDocumentInstance(): void
     {
         $instanceId = 'instance-id';
 

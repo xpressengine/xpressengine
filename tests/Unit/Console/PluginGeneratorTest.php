@@ -62,7 +62,7 @@ final class PluginGeneratorTest extends TestCase
     private PluginEntity $plugin;
 
     #[DataProvider('scaffoldNames')]
-    public function testScaffoldNamesDispatchWithoutBypassingIdentifierValidation(string $command, bool $plugin): void
+    public function testScaffoldDispatchValidatesIdentifiers(string $command, bool $plugin): void
     {
         $manifest = $this->files->get($this->root.'/composer.json');
         $storage = $this->app->storagePath();
@@ -231,7 +231,7 @@ final class PluginGeneratorTest extends TestCase
         ];
     }
 
-    public function testCustomGeneratorWithFluentSignatureUsesPluginAutoloadRoot(): void
+    public function testFluentGeneratorUsesPluginAutoloadRoot(): void
     {
         $this->files->put(
             $this->root.'/class.stub',
@@ -691,7 +691,7 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
-    public function testMissingExplicitMigrationPathDoesNotInitializeTheDatabase(): void
+    public function testMissingMigrationPathSkipsDatabaseSetup(): void
     {
         $database = $this->app['db'];
         $previous = $database->getDefaultConnection();

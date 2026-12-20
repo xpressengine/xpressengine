@@ -278,7 +278,7 @@ final class DatabaseRepositoryTest extends TestCase
         $instance->clearLike($mockConfig, ['board.instance1.sub2']);
     }
 
-    public function testRemove()
+    public function testRemoveStoredConfig()
     {
         list($conn) = $this->getMocks();
 

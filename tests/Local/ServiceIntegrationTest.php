@@ -177,7 +177,7 @@ final class ServiceIntegrationTest extends TestCase
         self::assertStringContainsString(base64_encode($attachment), $raw);
     }
 
-    public function testIncorrectSmtpCredentialsDoNotDeliverOrFallBackToAnotherTransport(): void
+    public function testBadSmtpCredentialsBlockDeliveryAndFallback(): void
     {
         $config = self::$app['config']->get('mail.mailers.smtp');
         $config['password'] = 'incorrect-local-password';
@@ -218,7 +218,7 @@ final class ServiceIntegrationTest extends TestCase
         }
     }
 
-    public function testXeS3UploadReadStreamDownloadAndDeletePreserveBytesAndMetadata(): void
+    public function testS3RoundTripPreservesBytesAndMetadata(): void
     {
         $storage = self::$app[Storage::class];
         $filesystem = self::$app[FilesystemHandler::class];

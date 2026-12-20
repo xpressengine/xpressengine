@@ -134,7 +134,7 @@ final class ThemeInstanceTest extends TestCase
         }
     }
 
-    public function testThemeUploadPreservesClientNameAndBindsTheGeneratedFilename(): void
+    public function testThemeUploadKeepsClientNameAndBindsGeneratedName(): void
     {
         $disk = Storage::fake('theme-uploads');
         config([
@@ -163,7 +163,7 @@ final class ThemeInstanceTest extends TestCase
         $disk->assertExists($file->getPathname());
     }
 
-    public function testSchemaSettingsRenderStoredValuesAndAllowExplicitOverrides(): void
+    public function testSchemaSettingsAllowOverridesOfStoredValues(): void
     {
         $theme = new class extends GenericTheme
         {

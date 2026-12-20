@@ -36,7 +36,7 @@ final class UserEmailRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreate(): void
+    public function testCreateUserEmail(): void
     {
         $data = [
             'foo' => 'foo',
@@ -139,7 +139,7 @@ final class UserEmailRepositoryTest extends TestCase
         $repo->delete($email);
     }
 
-    public function testDelete(): void
+    public function testDeleteUserEmail(): void
     {
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);

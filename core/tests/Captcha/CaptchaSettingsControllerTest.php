@@ -96,7 +96,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         $manager->setDefaultDriver('unknown');
     }
 
-    public function testRegistrationRendersConfiguredChallengeWithoutEscapingMarkup(): void
+    public function testRegistrationRendersRawChallengeMarkup(): void
     {
         $this->app->make('config')->set('captcha.apis.google', [
             'siteKey' => 'public',
@@ -153,7 +153,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertTrue($this->settings->configuredSecrets()['google']['secretKey']);
     }
 
-    public function testInactiveDriverSecretsStayOffTheFormAndSurviveOtherUpdates(): void
+    public function testInactiveSecretsStayHiddenAndUnchanged(): void
     {
         $store = $this->app->make(CaptchaPersistedConfigStore::class);
         $payload = $store->loadCaptchaConfig();

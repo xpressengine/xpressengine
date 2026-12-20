@@ -38,7 +38,7 @@ final class WidgetBoxObserverTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_presenter_container_policy_observer_wraps_content_when_presenter_starts_supporting_containers(): void
+    public function testEnablingContainersWrapsContent(): void
     {
         $rows = [
             [
@@ -85,7 +85,7 @@ final class WidgetBoxObserverTest extends TestCase
         ], $widgetBox->getAttribute(WidgetBoxField::CONTENT));
     }
 
-    public function test_presenter_container_policy_observer_unwraps_container_content_when_presenter_stops_supporting_containers(): void
+    public function testDisablingContainersUnwrapsContent(): void
     {
         $rows = [
             [
@@ -134,7 +134,7 @@ final class WidgetBoxObserverTest extends TestCase
         self::assertSame($rows, $widgetBox->getAttribute(WidgetBoxField::CONTENT));
     }
 
-    public function test_widget_box_history_observer_builds_stored_data_from_raw_original_json(): void
+    public function testWidgetHistoryUsesOriginalJson(): void
     {
         $widgetBox = new WidgetBox;
         $widgetBox->setRawAttributes([
@@ -165,7 +165,7 @@ final class WidgetBoxObserverTest extends TestCase
         ], $storedData);
     }
 
-    public function test_widget_box_normalizes_legacy_container_and_row_payloads_for_container_presenter(): void
+    public function testNormalizesLegacyRowsAndContainers(): void
     {
         $legacyRows = [
             [
@@ -204,7 +204,7 @@ final class WidgetBoxObserverTest extends TestCase
         ], $widgetBox->getContent());
     }
 
-    public function test_widget_box_normalizes_container_payloads_back_to_rows_for_non_container_presenter(): void
+    public function testNonContainerPresenterFlattensContainersToRows(): void
     {
         $widgetBox = new WidgetBox;
         $widgetBox->setAttribute(WidgetBoxField::CONTENT, [
@@ -241,7 +241,7 @@ final class WidgetBoxObserverTest extends TestCase
         ], $widgetBox->getContent());
     }
 
-    public function test_widget_box_returns_normalized_site_key(): void
+    public function testWidgetBoxReturnsNormalizedSiteKey(): void
     {
         $widgetBox = new WidgetBox;
         $widgetBox->setAttribute(WidgetBoxField::SITE_KEY, ' site ');
@@ -249,7 +249,7 @@ final class WidgetBoxObserverTest extends TestCase
         self::assertSame('site', $widgetBox->getSiteKey());
     }
 
-    public function test_widget_box_history_observer_deletes_matching_history_rows(): void
+    public function testDeletesMatchingWidgetHistory(): void
     {
         $schema = Mockery::mock();
         $schema->shouldReceive('hasTable')

@@ -33,7 +33,7 @@ final class UIObjectFactoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_make_from_component_class_creates_uiobject_instance(): void
+    public function testMakeFromComponentClassCreatesUiObjectInstance(): void
     {
         $factory = $this->factory();
 
@@ -42,7 +42,7 @@ final class UIObjectFactoryTest extends TestCase
         $this->assertInstanceOf(FactoryUIObjectStub::class, $instance);
     }
 
-    public function test_make_from_component_class_passes_arguments_to_uiobject_constructor(): void
+    public function testComponentArgumentsReachUiObjectConstructor(): void
     {
         $factory = $this->factory();
 
@@ -54,7 +54,7 @@ final class UIObjectFactoryTest extends TestCase
         $this->assertSame(['name' => 'xpressengine'], $instance->getArguments());
     }
 
-    public function test_make_from_component_class_rejects_non_uiobject_class(): void
+    public function testMakeFromComponentClassRejectsNonUiObjectClass(): void
     {
         $this->expectException(InvalidUIObjectClassException::class);
 
@@ -63,7 +63,7 @@ final class UIObjectFactoryTest extends TestCase
         $factory->makeFromComponentClass(stdClass::class);
     }
 
-    public function test_make_resolves_alias_and_creates_uiobject_instance(): void
+    public function testMakeResolvesAliasAndCreatesUiObjectInstance(): void
     {
         $pluginRegister = $this->pluginRegister();
         /** @var Mockery\Expectation $registerExpectation */
@@ -85,7 +85,7 @@ final class UIObjectFactoryTest extends TestCase
         $this->assertSame(['name' => 'xpressengine'], $instance->getArguments());
     }
 
-    public function test_make_throws_when_uiobject_is_missing(): void
+    public function testMakeThrowsWhenUiObjectIsMissing(): void
     {
         $this->expectException(UIObjectNotFoundException::class);
 

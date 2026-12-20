@@ -61,7 +61,7 @@ final class EditorHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_get_all(): void
+    public function testGetAll(): void
     {
         [
             $componentStore,
@@ -101,7 +101,7 @@ final class EditorHandlerTest extends TestCase
         ], $all);
     }
 
-    public function test_set_instance_throws_exception_when_not_exists(): void
+    public function testSetInstanceRejectsMissingEditor(): void
     {
         [
             $componentStore,
@@ -139,7 +139,7 @@ final class EditorHandlerTest extends TestCase
         }
     }
 
-    public function test_set_instance(): void
+    public function testSetInstance(): void
     {
         [
             $componentStore,
@@ -204,7 +204,7 @@ final class EditorHandlerTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_get_editor_id(): void
+    public function testGetEditorId(): void
     {
         [
             $componentStore,
@@ -243,7 +243,7 @@ final class EditorHandlerTest extends TestCase
         $this->assertEquals('editor/foo@bar', $editorId);
     }
 
-    public function test_get(): void
+    public function testGetEditor(): void
     {
         [
             $componentStore,
@@ -312,7 +312,7 @@ final class EditorHandlerTest extends TestCase
         $this->assertInstanceOf(AbstractEditor::class, $editor);
     }
 
-    public function test_render(): void
+    public function testRender(): void
     {
         [
             $componentStore,
@@ -390,7 +390,7 @@ final class EditorHandlerTest extends TestCase
         $this->assertEquals('<div></div>', $html);
     }
 
-    public function test_get_tool_all(): void
+    public function testGetToolAll(): void
     {
         [
             $componentStore,
@@ -430,7 +430,7 @@ final class EditorHandlerTest extends TestCase
         ], $all);
     }
 
-    public function test_set_tools(): void
+    public function testSetTools(): void
     {
         [
             $componentStore,
@@ -467,7 +467,7 @@ final class EditorHandlerTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_get_tool(): void
+    public function testGetTool(): void
     {
         [
             $componentStore,
@@ -513,7 +513,7 @@ final class EditorHandlerTest extends TestCase
         $this->assertNull($tool);
     }
 
-    public function test_compile(): void
+    public function testCompile(): void
     {
         [
             $componentStore,
@@ -584,7 +584,7 @@ final class EditorHandlerTest extends TestCase
         $this->assertEquals('<div attr="foo"></div>', $content);
     }
 
-    public function test_compile_content_action_delegates_registered_tool_and_removes_unknown_tool(): void
+    public function testCompileRunsKnownToolsAndDropsUnknownOnes(): void
     {
         [
             , , , , , $compileContent,
@@ -633,7 +633,7 @@ final class EditorHandlerTest extends TestCase
         );
     }
 
-    public function test_resolve_attached_files_sets_url_for_image_files(): void
+    public function testResolveAttachedFilesSetsUrlForImageFiles(): void
     {
         /** @var FileRepository&MockInterface $mock */
         $mock = m::mock(FileRepository::class);
@@ -679,7 +679,7 @@ final class EditorHandlerTest extends TestCase
         $this->assertSame('https://example.test/thumbnail.jpg', $file->getAttribute('url'));
     }
 
-    public function test_resolve_attached_files_sets_null_url_for_non_image_files(): void
+    public function testNonImageAttachmentsHaveNullUrls(): void
     {
         /** @var FileRepository&MockInterface $mock */
         $mock = m::mock(FileRepository::class);

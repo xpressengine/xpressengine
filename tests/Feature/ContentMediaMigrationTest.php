@@ -141,7 +141,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testMediaPartialSchemaRepairKeepsMetadataAndPublicRootLookup(string $engine): void
+    public function testMediaRepairKeepsMetadataAndPublicRootLookup(string $engine): void
     {
         $this->useEngine($engine);
         (new ConfigMigration)->install();

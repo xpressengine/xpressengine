@@ -37,7 +37,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testUploadInstallsOnlyTheValidatedRootAndLeavesOtherFilesAlone(): void
+    public function testUploadInstallsOnlyValidatedRoot(): void
     {
         $previous = Container::getInstance();
         $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
@@ -118,7 +118,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function test_is_activated()
+    public function testIsActivated()
     {
         $pluginId = 'plugin_sample';
 
@@ -144,7 +144,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_activate_plugin_fail_if_no_entity_found()
+    public function testActivationRejectsMissingPlugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -161,7 +161,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_activate_plugin_fail_if_entity_was_activated()
+    public function testActivationRejectsActivePlugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -182,7 +182,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_activate_plugin_success()
+    public function testActivatePlugin()
     {
         $pluginId = 'plugin_sample';
         $entity = $this->makeEntity(
@@ -221,7 +221,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_deactivate_plugin_fail_if_entity_was_not_activated()
+    public function testDeactivationRejectsInactivePlugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -242,7 +242,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_deactivate_plugin_success()
+    public function testDeactivatePlugin()
     {
         $pluginId = 'plugin_sample';
 

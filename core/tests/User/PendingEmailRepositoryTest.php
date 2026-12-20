@@ -35,7 +35,7 @@ final class PendingEmailRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreate()
+    public function testCreatePendingEmail()
     {
         $data = [
             'foo' => 'foo',

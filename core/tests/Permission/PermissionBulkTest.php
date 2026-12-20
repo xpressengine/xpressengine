@@ -163,7 +163,7 @@ final class PermissionBulkTest extends TestCase
         );
     }
 
-    public function testMemoryCacheKeepsDistinctBulkKeysAndInvalidatesMissesOnInsert(): void
+    public function testBulkCacheSeparatesKeysAndClearsMissesOnInsert(): void
     {
         $handler = new PermissionHandler(new MemoryDecorator($this->repository));
 

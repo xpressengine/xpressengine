@@ -165,7 +165,7 @@ final class SwapImageTest extends ModelTestCase
         $this->assertUnchanged('media', $entry);
     }
 
-    public function testRepeatedReplacementPreservesOriginalAndDiscardsAfterCommit(): void
+    public function testRepeatedReplacementsKeepOriginalUntilCommit(): void
     {
         [$entry, $replacement] = $this->files('other');
         $handler = app(MediaLibraryHandler::class);

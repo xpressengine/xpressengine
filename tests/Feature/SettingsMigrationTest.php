@@ -42,7 +42,7 @@ use Xpressengine\Migrations\UserMigration;
 final class SettingsMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
-    public function testCaptchaUpgradePreservesSiteCredentialsAndRemovesDuplicateBlocks(string $engine): void
+    public function testCaptchaUpgradeKeepsCredentialsAndDeduplicatesBlocks(string $engine): void
     {
         $this->useEngine($engine);
         $migration = new ConfigMigration;

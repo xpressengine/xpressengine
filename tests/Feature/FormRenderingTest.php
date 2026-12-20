@@ -136,7 +136,7 @@ final class FormRenderingTest extends RenderingTestCase
         self::assertSame('local-value', $input->getAttribute('value'));
     }
 
-    public function testFormNormalizingSubmittedValuesPreservesOriginalFieldsForRendering(): void
+    public function testFormNormalizationPreservesRenderedFields(): void
     {
         $form = $this->app[UIObjectHandler::class]->create('form', [
             'fields' => [

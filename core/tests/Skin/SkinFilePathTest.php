@@ -21,7 +21,7 @@ use Xpressengine\Skin\Values\SkinFilePath;
 
 final class SkinFilePathTest extends TestCase
 {
-    public function test_from_string_returns_trimmed_php_view_file_path(): void
+    public function testFromStringReturnsTrimmedPhpViewFilePath(): void
     {
         $value = SkinFilePath::fromString('  skins/board/list.php  ');
 
@@ -29,7 +29,7 @@ final class SkinFilePathTest extends TestCase
         $this->assertSame('skins/board/list.php', (string) $value);
     }
 
-    public function test_from_string_throws_when_file_path_is_empty(): void
+    public function testFromStringThrowsWhenFilePathIsEmpty(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path is not defined.');
@@ -37,7 +37,7 @@ final class SkinFilePathTest extends TestCase
         SkinFilePath::fromString(' ');
     }
 
-    public function test_from_string_throws_when_file_path_contains_null_bytes(): void
+    public function testFromStringThrowsWhenFilePathContainsNullBytes(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path contains null bytes.');
@@ -45,7 +45,7 @@ final class SkinFilePathTest extends TestCase
         SkinFilePath::fromString("skins/\0board/list.php");
     }
 
-    public function test_from_string_throws_when_file_path_uses_stream_wrappers(): void
+    public function testFromStringThrowsWhenFilePathUsesStreamWrappers(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path cannot use stream wrappers.');
@@ -53,7 +53,7 @@ final class SkinFilePathTest extends TestCase
         SkinFilePath::fromString('php://filter/resource=skins/board/list.php');
     }
 
-    public function test_from_string_throws_when_file_path_contains_parent_traversal(): void
+    public function testRejectsParentTraversalInFilePaths(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path cannot contain parent traversal segments.');
@@ -61,7 +61,7 @@ final class SkinFilePathTest extends TestCase
         SkinFilePath::fromString('skins/../secrets/list.php');
     }
 
-    public function test_from_string_throws_when_file_path_is_unix_absolute(): void
+    public function testFromStringThrowsWhenFilePathIsUnixAbsolute(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path must be relative.');
@@ -69,7 +69,7 @@ final class SkinFilePathTest extends TestCase
         SkinFilePath::fromString('/tmp/skin/list.php');
     }
 
-    public function test_from_string_throws_when_file_path_is_windows_absolute(): void
+    public function testFromStringThrowsWhenFilePathIsWindowsAbsolute(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path must be relative.');
@@ -77,7 +77,7 @@ final class SkinFilePathTest extends TestCase
         SkinFilePath::fromString('C:\\tmp\\skin\\list.php');
     }
 
-    public function test_from_string_throws_when_file_path_is_not_php_file(): void
+    public function testRejectNonPhpSkinPath(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path must point to a PHP view file.');

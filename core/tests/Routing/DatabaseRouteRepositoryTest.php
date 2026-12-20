@@ -26,7 +26,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_all()
+    public function testListRoutes()
     {
         [$configs, $model] = $this->getMocks();
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
@@ -50,7 +50,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, count($routes));
     }
 
-    public function test_find_by_url_and_site_key()
+    public function testFindByUrlAndSiteKey()
     {
         [$configs, $model] = $this->getMocks();
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
@@ -80,7 +80,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('route', $route);
     }
 
-    public function test_find_by_instance_id()
+    public function testFindByInstanceId()
     {
         [$configs, $model] = $this->getMocks();
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
@@ -106,7 +106,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('route', $route);
     }
 
-    public function test_fetch_by_site_key()
+    public function testFetchBySiteKey()
     {
         [$configs, $model] = $this->getMocks();
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
@@ -134,7 +134,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, count($routes));
     }
 
-    public function test_fetch_by_module()
+    public function testFetchByModule()
     {
         [$configs, $model] = $this->getMocks();
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
@@ -162,7 +162,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, count($routes));
     }
 
-    public function test_put()
+    public function testPutRoute()
     {
         [$configs, $model] = $this->getMocks();
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
@@ -191,7 +191,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         $instance->put($mockRoute);
     }
 
-    public function test_put_throws_exception_when_unusable_route_given()
+    public function testPutRejectsUnusableRoute()
     {
         [$configs, $model] = $this->getMocks();
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
@@ -225,7 +225,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function test_validate_url()
+    public function testValidateUrl()
     {
         [$configs, $model] = $this->getMocks();
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)

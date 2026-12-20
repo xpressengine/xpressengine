@@ -20,7 +20,7 @@ use Xpressengine\Editor\Values\EditorToolAttribute;
 
 final class EditorToolAttributeTest extends TestCase
 {
-    public function test_collect_from_attribute_source_normalizes_quoted_and_bare_values(): void
+    public function testNormalizesQuotedAndBareAttributes(): void
     {
         $attributes = EditorToolAttribute::collectFromAttributeSource(
             ' class="tool" data-mode=\'inline\' xe-tool-id=editortool/foo@bar',

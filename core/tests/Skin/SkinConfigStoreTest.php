@@ -24,7 +24,7 @@ final class SkinConfigStoreTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_all_returns_skin_config_block(): void
+    public function testAllReturnsSkinConfigBlock(): void
     {
         $configRepository = $this->configRepository();
         $configRepository->shouldReceive('get')
@@ -55,7 +55,7 @@ final class SkinConfigStoreTest extends \PHPUnit\Framework\TestCase
         ], $store->all());
     }
 
-    public function test_default_skins_are_read_from_skin_config(): void
+    public function testDefaultSkinsAreReadFromSkinConfig(): void
     {
         $configRepository = $this->configRepository();
         $configRepository->shouldReceive('get')
@@ -87,7 +87,7 @@ final class SkinConfigStoreTest extends \PHPUnit\Framework\TestCase
         ], $store->defaultSettingsSkins());
     }
 
-    public function test_storage_settings_are_read_from_skin_config(): void
+    public function testStorageSettingsAreReadFromSkinConfig(): void
     {
         $configRepository = $this->configRepository();
         $configRepository->shouldReceive('get')

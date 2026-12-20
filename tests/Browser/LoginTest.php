@@ -37,7 +37,7 @@ use Tests\DuskTestCase;
 final class LoginTest extends DuskTestCase
 {
     #[Group('login')]
-    public function testLogin(): void
+    public function testDashboardAccessBeforeAndAfterLogout(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(new Login)

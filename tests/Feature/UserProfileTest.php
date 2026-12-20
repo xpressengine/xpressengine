@@ -168,7 +168,7 @@ final class UserProfileTest extends TestCase
         ]);
     }
 
-    public function testPublicProfileFiltersPreviouslyStoredMarkupAndKeepsFormatting(): void
+    public function testProfileSanitizesStoredMarkupAndKeepsFormatting(): void
     {
         $user = $this->user();
         DB::table('user')->where('id', $user->id)->update([

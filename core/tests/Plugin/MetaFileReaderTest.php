@@ -19,7 +19,7 @@ final class MetaFileReaderTest extends \PHPUnit\Framework\TestCase
 {
     private ?string $temporaryDirectory = null;
 
-    public function test_read()
+    public function testReadPluginMetadata()
     {
         $this->temporaryDirectory = sys_get_temp_dir().'/xe-meta-file-reader-'.uniqid('', true);
         mkdir($this->temporaryDirectory, 0777, true);

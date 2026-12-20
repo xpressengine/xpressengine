@@ -34,7 +34,7 @@ final class SettingTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_exists_caches_resolved_configuration(): void
+    public function testExistsCachesResolvedConfiguration(): void
     {
         [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
         $instance = new SeoSetting(
@@ -63,7 +63,7 @@ final class SettingTest extends TestCase
         self::assertTrue($instance->exists());
     }
 
-    public function test_get_returns_default_when_setting_does_not_exist(): void
+    public function testGetReturnsDefaultWhenSettingDoesNotExist(): void
     {
         [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
         $instance = new SeoSetting(
@@ -82,7 +82,7 @@ final class SettingTest extends TestCase
         self::assertSame('fallback', $instance->get('title', 'fallback'));
     }
 
-    public function test_set_adds_uuid_when_missing(): void
+    public function testSetAddsUuidWhenMissing(): void
     {
         [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
         $instance = new SeoSetting(
@@ -114,7 +114,7 @@ final class SettingTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_get_all_returns_stored_configuration(): void
+    public function testGetAllReturnsStoredConfiguration(): void
     {
         [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
         $instance = new SeoSetting(
@@ -140,7 +140,7 @@ final class SettingTest extends TestCase
         ], $instance->getAll());
     }
 
-    public function test_get_site_image_builds_image_from_first_stored_file(): void
+    public function testGetSiteImageBuildsImageFromFirstStoredFile(): void
     {
         [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
         $instance = new SeoSetting(
@@ -178,7 +178,7 @@ final class SettingTest extends TestCase
         self::assertSame($image, $instance->getSiteImage());
     }
 
-    public function test_set_site_image_rebinds_stored_image(): void
+    public function testSetSiteImageRebindsStoredImage(): void
     {
         [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
         $instance = new SeoSetting(

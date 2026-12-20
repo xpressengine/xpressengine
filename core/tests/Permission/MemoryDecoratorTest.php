@@ -27,7 +27,7 @@ final class MemoryDecoratorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_find_by_name_reuses_request_cache(): void
+    public function testFindByNameReusesRequestCache(): void
     {
         /** @var PermissionRepository&MockInterface $repository */
         $repository = m::mock(PermissionRepository::class);
@@ -47,7 +47,7 @@ final class MemoryDecoratorTest extends TestCase
         $this->assertSame($permission, $decorator->findByName('default', 'board.notice'));
     }
 
-    public function test_fetch_descendant_reuses_request_cache(): void
+    public function testFetchDescendantReusesRequestCache(): void
     {
         /** @var PermissionRepository&MockInterface $repository */
         $repository = m::mock(PermissionRepository::class);
@@ -67,7 +67,7 @@ final class MemoryDecoratorTest extends TestCase
         $this->assertSame([$permission], $decorator->fetchDescendant('default', 'board.notice'));
     }
 
-    public function test_write_operations_flush_request_cache(): void
+    public function testWriteOperationsFlushRequestCache(): void
     {
         /** @var PermissionRepository&MockInterface $repository */
         $repository = m::mock(PermissionRepository::class);

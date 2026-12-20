@@ -170,7 +170,7 @@ final class MediaManagerTest extends TestCase
         $this->assertNull($instance->getFileType($mockFile2));
     }
 
-    public function testMake(): void
+    public function testMakeMedia(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 

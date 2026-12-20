@@ -40,7 +40,7 @@ use Xpressengine\Widget\WidgetBoxHandler;
 final class WidgetboxMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
-    public function testWidgetboxConflictsFailSafelyAndAllowRepair(string $engine): void
+    public function testWidgetboxConflictRecovery(string $engine): void
     {
         $this->useEngine($engine);
         Schema::create('widgetbox', static function (Blueprint $table): void {
@@ -93,7 +93,7 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testWidgetboxDefaultsPreserveSiteIsolationAndOwnership(string $engine): void
+    public function testWidgetboxSiteIsolationAndOwnership(string $engine): void
     {
         $this->useEngine($engine);
         (new PermissionMigration)->install();

@@ -75,7 +75,7 @@ final class RegistrationTranslationSettingsTest extends TestCase
         }
     }
 
-    public function testChangingRegistrationKeepsTheTranslationButNotEditorFields(): void
+    public function testRegistrationChangeKeepsTranslationNotEditorFields(): void
     {
         $manager = new User;
         $manager->rating = Rating::MANAGER;

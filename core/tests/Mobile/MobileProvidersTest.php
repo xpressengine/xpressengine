@@ -38,7 +38,7 @@ final class MobileProvidersTest extends TestCase
 {
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testBladeAndDetectorUseTheReboundRequestAndPersistBothSelections(): void
+    public function testReboundRequestPersistsBladeAndDetectorSelections(): void
     {
         $previous = Container::getInstance();
         $facadeApp = Facade::getFacadeApplication();

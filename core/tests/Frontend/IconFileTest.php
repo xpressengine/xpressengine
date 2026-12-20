@@ -32,7 +32,7 @@ final class IconFileTest extends \PHPUnit\Framework\TestCase
         $this->assertStringContainsString('sizes="180x180" href="large.png"', $output);
     }
 
-    public function test_output(): void
+    public function testOutput(): void
     {
         $iconFile = new IconFile('path/to/file.ico');
         $iconFile->load();
@@ -44,7 +44,7 @@ final class IconFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_sizes()
+    public function testSizes()
     {
         $this->iconFile->appleTouchIcon()->sizes('57x57')->load();
         $output = $this->iconFile->output();
@@ -55,7 +55,7 @@ final class IconFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_type()
+    public function testType()
     {
         $this->iconFile->type('image/png')->load();
         $output = $this->iconFile->output();

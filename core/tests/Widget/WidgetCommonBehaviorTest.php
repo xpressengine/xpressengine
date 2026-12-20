@@ -342,7 +342,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('', $widget->renderSetting());
     }
 
-    public function testCustomWidgetSchemaFailuresAreReportedAndKeepOriginalSettings(): void
+    public function testWidgetSchemaErrorsAreReportedAndKeepSettings(): void
     {
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldReceive('report')->once()->with(Mockery::on(

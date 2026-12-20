@@ -134,7 +134,7 @@ final class GenericSkinTest extends TestCase
         }
     }
 
-    public function testResolverBindsNamedViewAfterServiceAndRejectsIncompatibleParameters(): void
+    public function testResolverBindsNamedViewAndRejectsInvalidParameters(): void
     {
         $skin = new class extends GenericSkin
         {

@@ -55,7 +55,7 @@ final class JSVariableTest extends TestCase
         }
     }
 
-    public function test_outputs_variable_to_body_append_by_default(): void
+    public function testOutputsVariableToBodyAppendByDefault(): void
     {
         (new JSVariable('foo', 'bar'))->load();
 
@@ -65,7 +65,7 @@ final class JSVariableTest extends TestCase
         );
     }
 
-    public function test_outputs_variable_to_specified_location(): void
+    public function testOutputsVariableToSpecifiedLocation(): void
     {
         (new JSVariable('foo', 'bar'))->location(OutputLocation::HEAD_APPEND)->load();
 
@@ -76,7 +76,7 @@ final class JSVariableTest extends TestCase
         );
     }
 
-    public function test_overwrites_same_key_in_same_location(): void
+    public function testOverwritesSameKeyInSameLocation(): void
     {
         (new JSVariable('foo', 'first'))->load();
         (new JSVariable('foo', 'second'))->load();
@@ -90,7 +90,7 @@ final class JSVariableTest extends TestCase
         );
     }
 
-    public function test_serializes_array_values(): void
+    public function testSerializesArrayValues(): void
     {
         (new JSVariable('foo', [
             'name' => 'XE',

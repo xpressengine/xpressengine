@@ -54,7 +54,7 @@ final class PluginDetailsTest extends TestCase
             ->assertDontSee('private-value');
     }
 
-    public function testMissingPluginDetailsReturn404BeforeProviderSynchronization(): void
+    public function testMissingPluginReturns404BeforeProviderSync(): void
     {
         $handler = $this->mock(PluginHandler::class);
         $handler->shouldReceive('getAllPlugins')->once()->with(true);

@@ -79,7 +79,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testAdd(): void
+    public function testAddCounter(): void
     {
         $counter = $this->getCounter('test');
 
@@ -167,7 +167,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGet(): void
+    public function testGetCounter(): void
     {
         $counter = $this->getCounter('test');
         $targetId = 'targetId';
@@ -239,7 +239,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testHas(): void
+    public function testHasCounter(): void
     {
         $counter = $this->getCounter('test');
         $targetId = 'targetId';
@@ -267,7 +267,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testRemove(): void
+    public function testRemoveCounter(): void
     {
         $counterName = 'test';
         $counter = $this->getCounter($counterName);

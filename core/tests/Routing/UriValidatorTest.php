@@ -44,7 +44,7 @@ final class UriValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_root_uri()
+    public function testRootUri()
     {
         /**
          * @var Route $route;
@@ -70,7 +70,7 @@ final class UriValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_root_uri_does_not_match_nested_instance_routes()
+    public function testRootUriDoesNotMatchNestedInstanceRoutes()
     {
         $this->request->shouldReceive('is')->with('/')->andReturn(true);
         $this->route->shouldReceive('uri')->andReturn('{instanceGroup}/preview');
@@ -84,7 +84,7 @@ final class UriValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_home_uri()
+    public function testHomeUri()
     {
         /**
          * @var Route $route;

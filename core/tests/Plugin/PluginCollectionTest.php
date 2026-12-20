@@ -25,7 +25,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_initialize_with_refresh()
+    public function testInitializeWithRefresh()
     {
         /** @var ConfigManager&MockInterface $configs */
         $configs = Mockery::mock('Xpressengine\Config\ConfigManager');
@@ -64,7 +64,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $this->assertNull($collection->get('missing_plugin'));
     }
 
-    public function test_fetch()
+    public function testFetchPlugins()
     {
         $plugins = $this->getPluginInfos();
         $inactive = $this->getMockBuilder(PluginEntityStub::class)
@@ -103,7 +103,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         ]));
     }
 
-    public function test_has()
+    public function testHasPlugin()
     {
         $collection = $this->makeCollection();
 
@@ -112,7 +112,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($collection->has('plugin_sample3'));
     }
 
-    public function test_get()
+    public function testGetPlugin()
     {
         $plugins = $this->getPluginInfos();
         $collection = $this->makeCollection($plugins);
@@ -122,7 +122,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $this->assertNull($collection->get('plugin_sample3'));
     }
 
-    public function test_gets()
+    public function testGetPlugins()
     {
         $plugins = $this->getPluginInfos();
         $collection = $this->makeCollection($plugins);
@@ -139,7 +139,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_iterator()
+    public function testIterator()
     {
         $plugins = $this->getPluginInfos();
         $collection = $this->makeCollection($plugins);
@@ -147,7 +147,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($plugins, iterator_to_array($collection));
     }
 
-    public function test_count()
+    public function testCountPlugins()
     {
         $collection = $this->makeCollection();
 

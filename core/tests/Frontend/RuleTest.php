@@ -30,7 +30,7 @@ use Xpressengine\Presenter\Html\Tags\Translation;
 
 final class RuleTest extends TestCase
 {
-    public function test_output_uses_hex_encoded_json(): void
+    public function testOutputUsesHexEncodedJson(): void
     {
         $rule = $this->makeRule([
             '</script>' => 'required',
@@ -44,7 +44,7 @@ final class RuleTest extends TestCase
         $this->assertStringContainsString('\u003C', $output);
     }
 
-    public function test_exports_string_rules_but_keeps_custom_rules_on_the_server(): void
+    public function testExportsStringRulesOnly(): void
     {
         $previous = Container::getInstance();
         $container = new Container;

@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 
 final class FormTextAreaTest extends TestCase
 {
-    public function test_render_outputs_required_as_boolean_attribute_only(): void
+    public function testRenderOutputsRequiredAsBooleanAttributeOnly(): void
     {
         $formTextArea = new FormTextArea([
             'name' => 'content',

@@ -115,7 +115,7 @@ final class VideoHandlerTest extends TestCase
         }
     }
 
-    public function testMake(): void
+    public function testMakeVideo(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 

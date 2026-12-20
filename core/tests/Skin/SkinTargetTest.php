@@ -18,7 +18,7 @@ use Xpressengine\Skin\Values\SkinTarget;
 
 final class SkinTargetTest extends TestCase
 {
-    public function test_from_target_string_target()
+    public function testFromTargetStringTarget()
     {
         $target = SkinTarget::fromTarget('module/a');
 
@@ -26,7 +26,7 @@ final class SkinTargetTest extends TestCase
         $this->assertSame('module/a', $target->storeKey());
     }
 
-    public function test_from_target_array_target()
+    public function testFromTargetArrayTarget()
     {
         $target = SkinTarget::fromTarget(['module/a', 'notice']);
 
@@ -34,7 +34,7 @@ final class SkinTargetTest extends TestCase
         $this->assertSame('module/a:notice', $target->storeKey());
     }
 
-    public function test_from_target_keeps_existing_instance_merge_rule()
+    public function testFromTargetKeepsExistingInstanceMergeRule()
     {
         $target = SkinTarget::fromTarget(['module/a', null], 'notice');
 
@@ -42,7 +42,7 @@ final class SkinTargetTest extends TestCase
         $this->assertSame('module/a:notice', $target->storeKey());
     }
 
-    public function test_build_store_key()
+    public function testBuildStoreKey()
     {
         $this->assertSame('module/a', SkinTarget::buildStoreKey('module/a'));
         $this->assertSame('module/a:notice', SkinTarget::buildStoreKey(['module/a', 'notice']));

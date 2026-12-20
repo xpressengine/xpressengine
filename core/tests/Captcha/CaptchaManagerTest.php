@@ -146,7 +146,7 @@ final class CaptchaManagerTest extends TestCase
         $manager->setDefaultDriver('unknown');
     }
 
-    public function testBootMergesOnlyRegisteredPersistedDriversIntoRuntimeConfig(): void
+    public function testBootLoadsOnlyRegisteredSavedDrivers(): void
     {
         $app = $this->getContainer();
         $stored = [

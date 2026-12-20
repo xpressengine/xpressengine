@@ -29,7 +29,7 @@ use Xpressengine\Plugin\PluginScanner;
  */
 final class PluginScannerTest extends TestCase
 {
-    public function test_scan_directory(): void
+    public function testScanDirectory(): void
     {
         $pluginsInfos = $this->makeScanner(__DIR__.'/plugins')->scanDirectory();
 
@@ -46,7 +46,7 @@ final class PluginScannerTest extends TestCase
         self::assertSame('xe/plugin_sample2', $pluginsInfos['plugin_sample2']['metaData']['name']);
     }
 
-    public function test_scan_directory_specific_plugin(): void
+    public function testScanDirectorySpecificPlugin(): void
     {
         $pluginsInfos = $this->makeScanner(__DIR__.'/plugins')->scanDirectory('plugin_sample2');
 
@@ -58,14 +58,14 @@ final class PluginScannerTest extends TestCase
         self::assertSame('xe/plugin_sample2', $pluginsInfos['plugin_sample2']['metaData']['name']);
     }
 
-    public function test_scan_directory_not_exists_plugin(): void
+    public function testScanRejectsMissingPlugin(): void
     {
         $this->expectException(\Xpressengine\Plugin\Exceptions\PluginNotFoundException::class);
 
         $this->makeScanner(__DIR__.'/plugins')->scanDirectory('plugin_sample3');
     }
 
-    public function test_scan_directory_invalid_plugin_file(): void
+    public function testScanSkipsInvalidPluginFiles(): void
     {
         self::assertEmpty($this->makeScanner(__DIR__.'/invalid_plugins')->scanDirectory());
     }

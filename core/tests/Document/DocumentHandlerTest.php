@@ -94,7 +94,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testAdd(): void
+    public function testAddDocument(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';
@@ -179,7 +179,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPut(): void
+    public function testPutDocument(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';
@@ -458,7 +458,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testRemove(): void
+    public function testRemoveDocument(): void
     {
         $handler = $this->getHandler();
 
@@ -492,7 +492,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGet(): void
+    public function testGetDocument(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';

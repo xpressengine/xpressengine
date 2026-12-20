@@ -176,7 +176,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
         $this->assertSame('', (string) $object);
     }
 
-    public function testMissingUiObjectUsesConfiguredAliasAndCurrentRegistryBeforeHandlerResolution(): void
+    public function testUiObjectChecksAliasAndRegistryBeforeHandler(): void
     {
         $this->app['config']->set('app.debug', true);
         $this->app['config']->set('xe.uiobject.aliases', ['missing' => 'test@missing']);

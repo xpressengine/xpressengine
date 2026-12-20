@@ -100,7 +100,7 @@ final class DynamicQueryTest extends TestCase
         $this->assertSame('XE', $connection->select($query, ['XE'])[0]->title);
     }
 
-    public function testTransactionCanUseDynamicAndAliasedQueriesOnTheSameConnection(): void
+    public function testDynamicAndAliasedQueriesShareTransaction(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $db->statement('create table posts (id integer primary key)');

@@ -117,7 +117,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testMissingLoginColumnHandlesNullEmailsAndDuplicateLocalParts(string $engine): void
+    public function testLoginBackfillHandlesNullEmailsAndDuplicatePrefixes(string $engine): void
     {
         $this->useEngine($engine);
         $this->legacyUsers(false, true, true);
@@ -162,7 +162,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('partialTerms')]
-    public function testPartialTermRepairPreservesOptionalTermsAndExistingDescriptions(
+    public function testTermRepairKeepsOptionalTermsAndDescriptions(
         string $engine,
         bool $hasRequirement
     ): void

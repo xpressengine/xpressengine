@@ -48,7 +48,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_upload_returns_file_instance_when_file_is_valid()
+    public function testUploadReturnsFileInstanceWhenFileIsValid()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -113,7 +113,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
     }
 
-    public function test_upload_appends_guessed_extension_when_original_name_has_no_extension()
+    public function testUploadGuessesMissingExtension()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -172,7 +172,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
     }
 
-    public function test_upload_thrown_exception_when_file_is_invalid()
+    public function testUploadRejectsInvalidFile()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -207,7 +207,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function test_upload_thrown_exception_when_writing_fail()
+    public function testUploadThrowsOnWriteFailure()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -264,7 +264,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function test_create()
+    public function testCreateFile()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -309,7 +309,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
     }
 
-    public function test_download_thrown_exception_when_file_not_exists()
+    public function testDownloadRejectsMissingFile()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -341,7 +341,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function test_delete()
+    public function testDeleteFile()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -417,7 +417,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($result);
     }
 
-    public function test_bind()
+    public function testBindFile()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -451,7 +451,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $instance->bind('fileable-id', $mockFile);
     }
 
-    public function test_un_bind_not_removed_file_when_flag_false()
+    public function testUnBindNotRemovedFileWhenFlagFalse()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->makeStorage(
@@ -494,7 +494,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $instance->unBind('fileable-id', $mockFile);
     }
 
-    public function test_un_bind_will_removed_file_when_flag_true()
+    public function testUnBindWillRemovedFileWhenFlagTrue()
     {
         [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
         $instance = $this->getMockBuilder(Storage::class)
@@ -586,7 +586,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         ));
     }
 
-    public function testForcedUploadCannotRenameAnImageToAServerConfigurationFile(): void
+    public function testForcedUploadRejectsImageRenameToServerConfig(): void
     {
         $storage = $this->makeStorage(...$this->getMocks());
         $this->expectException(InvalidFileException::class);

@@ -33,7 +33,7 @@ final class DraftRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFind(): void
+    public function testFindDraft(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
         $instance = new DraftRepository($conn, $keygen);
@@ -58,7 +58,7 @@ final class DraftRepositoryTest extends TestCase
         $this->assertEquals('bar', $array['etc']['foo']);
     }
 
-    public function testFetch(): void
+    public function testFetchDrafts(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
         $instance = new DraftRepository($conn, $keygen);
@@ -95,7 +95,7 @@ final class DraftRepositoryTest extends TestCase
         $this->assertEquals(2, count($drafts));
     }
 
-    public function testInsert()
+    public function testInsertDraft()
     {
         list($conn, $keygen, $query) = $this->getMocks();
         $instance = new DraftRepository($conn, $keygen);
@@ -126,7 +126,7 @@ final class DraftRepositoryTest extends TestCase
         $this->assertEquals('someKey', $draft->key);
     }
 
-    public function testUpdate()
+    public function testUpdateDraft()
     {
         list($conn, $keygen, $query) = $this->getMocks();
         $instance = new DraftRepository($conn, $keygen);
@@ -162,7 +162,7 @@ final class DraftRepositoryTest extends TestCase
         $this->assertEquals('a:1:{s:3:"foo";s:3:"baz";}', $draft->etc);
     }
 
-    public function testDelete(): void
+    public function testDeleteDraft(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
         $instance = new DraftRepository($conn, $keygen);

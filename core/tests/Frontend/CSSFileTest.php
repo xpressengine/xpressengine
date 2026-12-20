@@ -59,7 +59,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(['late.css'], CSSFile::getFileList('body.append'));
     }
 
-    public function test_output()
+    public function testOutput()
     {
         $this->cssFile->load();
 
@@ -74,7 +74,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_before()
+    public function testBefore()
     {
         $this->cssFile->load();
 
@@ -93,7 +93,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_before_keeps_order_when_target_loads_later()
+    public function testBeforeKeepsOrderWhenTargetLoadsLater()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->load();
@@ -118,7 +118,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_after()
+    public function testAfter()
     {
         $this->cssFile->load();
 
@@ -137,7 +137,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_after_keeps_order_when_target_loads_later()
+    public function testAfterKeepsOrderWhenTargetLoadsLater()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->load();
@@ -162,7 +162,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_min()
+    public function testMin()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->min('path/to/file1.min.css')->load();
@@ -175,7 +175,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_type()
+    public function testType()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->type('text/abc')->load();
@@ -188,7 +188,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_output_has_no_html_comment()
+    public function testOutputHasNoHtmlComment()
     {
         (new CSSFile('path/to/file1.css'))->load();
 

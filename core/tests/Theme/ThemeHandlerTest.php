@@ -223,7 +223,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertNull($handler->getSelectedTheme());
     }
 
-    public function testPlainLaravelRequestDefaultsToDesktopWithoutXeMobileDetection(): void
+    public function testPlainLaravelRequestDefaultsToDesktop(): void
     {
         $previous = Container::getInstance();
         $container = new Container;
@@ -259,7 +259,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertSame('theme/pluginA@blue', $handler->getSelectedTheme()->getId());
     }
 
-    public function testInstanceCacheIsScopedToTheFullIdentifierAndClearedOnWrite(): void
+    public function testInstanceCacheUsesFullIdAndClearsOnWrite(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')

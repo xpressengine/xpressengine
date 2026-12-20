@@ -34,7 +34,7 @@ final class UserAccountRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreate(): void
+    public function testCreateUserAccount(): void
     {
         $data = [
             'foo' => 'foo',

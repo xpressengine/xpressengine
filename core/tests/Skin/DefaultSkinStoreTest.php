@@ -18,7 +18,7 @@ use Xpressengine\Skin\Stores\DefaultSkinStore;
 
 final class DefaultSkinStoreTest extends TestCase
 {
-    public function test_get_skin()
+    public function testGetSkin()
     {
         $store = new DefaultSkinStore([
             'module/a' => 'module/a/skin/default',
@@ -28,7 +28,7 @@ final class DefaultSkinStoreTest extends TestCase
         $this->assertNull($store->getSkin('module/b'));
     }
 
-    public function test_set_skin()
+    public function testSetSkin()
     {
         $store = new DefaultSkinStore;
 
@@ -37,7 +37,7 @@ final class DefaultSkinStoreTest extends TestCase
         $this->assertSame('module/a/skin/default', $store->getSkin('module/a'));
     }
 
-    public function test_get_settings_skin()
+    public function testGetSettingsSkin()
     {
         $store = new DefaultSkinStore([], [
             'module/a' => 'module/a/settingsSkin/default',
@@ -47,7 +47,7 @@ final class DefaultSkinStoreTest extends TestCase
         $this->assertNull($store->getSettingsSkin('module/b'));
     }
 
-    public function test_set_settings_skin()
+    public function testSetSettingsSkin()
     {
         $store = new DefaultSkinStore;
 

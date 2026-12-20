@@ -36,7 +36,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_url()
+    public function testUrl()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);
@@ -76,7 +76,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
         self::assertSame('/file/report', (new UrlMaker($urls, $config))->url($file));
     }
 
-    public function test_route()
+    public function testRoute()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);
@@ -97,7 +97,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('/file/1', $url);
     }
 
-    public function test_get_url()
+    public function testGetUrl()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);

@@ -39,7 +39,7 @@ use Tests\DuskTestCase;
 final class InstallTest extends DuskTestCase
 {
     #[Group('install')]
-    public function testInstall(): void
+    public function testInstallationRedirectsHome(): void
     {
         self::assertFileDoesNotExist(storage_path('app/installed'));
 
@@ -79,8 +79,8 @@ final class InstallTest extends DuskTestCase
     }
 
     #[Group('install')]
-    #[Depends('testInstall')]
-    public function testLogin(): void
+    #[Depends('testInstallationRedirectsHome')]
+    public function testLoginFormAfterInstallation(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(new Login)

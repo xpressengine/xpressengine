@@ -21,7 +21,7 @@ use Xpressengine\Presenter\Html\FrontendHandler;
 
 final class PermissionUIObjectTest extends TestCase
 {
-    public function test_permission_html_escapes_data_attribute_values(): void
+    public function testPermissionHtmlEscapesDataAttributeValues(): void
     {
         $uiObject = new PermissionUIObject(
             new FrontendHandler([]),

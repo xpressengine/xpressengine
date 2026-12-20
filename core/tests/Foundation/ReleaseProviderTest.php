@@ -132,7 +132,7 @@ final class ReleaseProviderTest extends TestCase
         }
     }
 
-    public function testDownloadWithoutContentLengthCannotExceedLimitOrReplaceEarlierFile(): void
+    public function testDownloadWithoutLengthRespectsLimitAndKeepsPriorFile(): void
     {
         $directory = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);

@@ -24,7 +24,7 @@ use Xpressengine\Keygen\Providers\KeygenBindServiceProvider;
 
 final class KeygenBindServiceProviderTest extends TestCase
 {
-    public function testProviderUsesConfiguredUuidVersionAndNamespaceForBothBindings(): void
+    public function testBothUuidBindingsUseConfiguredVersionAndNamespace(): void
     {
         $previous = Container::getInstance();
 

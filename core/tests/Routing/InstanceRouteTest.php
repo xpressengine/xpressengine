@@ -32,7 +32,7 @@ final class InstanceRouteTest extends TestCase
      *
      * @return void
      */
-    public function test_instance_route()
+    public function testInstanceRoute()
     {
         $instanceRoute = new InstanceRoute;
         $instanceRoute->setRawAttributes(

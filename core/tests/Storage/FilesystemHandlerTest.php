@@ -42,7 +42,7 @@ final class FilesystemHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testRead(): void
+    public function testReadFile(): void
     {
         list($filesystem) = $this->getMocks();
         $instance = new FilesystemHandler($filesystem);
@@ -223,7 +223,7 @@ final class FilesystemHandlerTest extends TestCase
         }
     }
 
-    public function testStore(): void
+    public function testStoreFile(): void
     {
         list($filesystem) = $this->getMocks();
         $instance = new FilesystemHandler($filesystem);
@@ -243,7 +243,7 @@ final class FilesystemHandlerTest extends TestCase
         $instance->store('content', 'attached/filenamestring', 'local');
     }
 
-    public function testDelete(): void
+    public function testDeleteFile(): void
     {
         list($filesystem) = $this->getMocks();
         $instance = new FilesystemHandler($filesystem);
@@ -274,7 +274,7 @@ final class FilesystemHandlerTest extends TestCase
         $this->assertTrue($instance->delete($mockFile));
     }
 
-    public function testExists(): void
+    public function testFileExists(): void
     {
         list($filesystem) = $this->getMocks();
         $instance = new FilesystemHandler($filesystem);

@@ -21,7 +21,7 @@ use Xpressengine\Permission\PermissionSupport;
 
 final class PermissionSupportTest extends TestCase
 {
-    public function test_make_grant_data_parses_ability_prefixed_inputs(): void
+    public function testMakeGrantDataParsesAbilityPrefixedInputs(): void
     {
         $support = new PermissionSupportTestStub;
 
@@ -45,7 +45,7 @@ final class PermissionSupportTest extends TestCase
         ], $grantData);
     }
 
-    public function test_make_grant_data_returns_null_for_inherited_ability(): void
+    public function testMakeGrantDataReturnsNullForInheritedAbility(): void
     {
         $support = new PermissionSupportTestStub;
 

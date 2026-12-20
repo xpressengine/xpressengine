@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 final class AppSkinLegacyTest extends TestCase
 {
-    public function test_app_skins_extend_constructs_generic_skin(): void
+    public function testAppSkinsExtendConstructsGenericSkin(): void
     {
         $this->assertTrue(
             is_subclass_of(

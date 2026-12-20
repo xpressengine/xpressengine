@@ -154,7 +154,7 @@ final class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testCreate(): void
+    public function testCreateDynamicField(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -261,7 +261,7 @@ final class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGets(): void
+    public function testGetDynamicFields(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -308,7 +308,7 @@ final class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGet(): void
+    public function testGetDynamicField(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -352,7 +352,7 @@ final class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testHas(): void
+    public function testHasDynamicField(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;

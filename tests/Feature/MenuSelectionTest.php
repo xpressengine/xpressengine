@@ -37,7 +37,7 @@ final class MenuSelectionTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testAbsoluteHomepageSelectionPreservesHostQueryAndSiteBoundaries(): void
+    public function testAbsoluteHomepageRespectsHostQueryAndSite(): void
     {
         $siteHandler = app(SiteHandler::class);
         $previousSite = $siteHandler->getCurrentSite();

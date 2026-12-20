@@ -38,7 +38,7 @@ final class OperatorTest extends TestCase
 {
     private $path;
 
-    public function testUnavailableOperationMethodsReturnNullWithoutChangingMode(): void
+    public function testUnavailableOperationsReturnNullAndKeepMode(): void
     {
         $operator = new Operator(operationFilePath: $this->path);
         $operator->setPrivateMode(

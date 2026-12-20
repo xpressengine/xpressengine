@@ -25,7 +25,7 @@ use Xpressengine\UIObject\AbstractUIObject;
 
 final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
 {
-    public function test_seq_increments_per_uiobject(): void
+    public function testSeqIncrementsPerUiObject(): void
     {
         TestUIObject::$sequence = 0;
 
@@ -34,21 +34,21 @@ final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(3, TestUIObject::seq());
     }
 
-    public function test_render_returns_template_html(): void
+    public function testRenderReturnsTemplateHtml(): void
     {
         $uio = new TestUIObject([]);
 
         $this->assertSame('<div>template</div>', (string) $uio->render());
     }
 
-    public function test_to_string_does_not_expose_render_exception_message(): void
+    public function testToStringDoesNotExposeRenderExceptionMessage(): void
     {
         $uio = new FailingUIObject([]);
 
         $this->assertSame('', (string) $uio);
     }
 
-    public function test_to_string_throws_render_exception_in_debug_mode(): void
+    public function testToStringThrowsRenderExceptionInDebugMode(): void
     {
         $container = new Container;
         $container->instance(

@@ -114,7 +114,7 @@ final class ReleaseArchiveTest extends TestCase
         $this->extract($this->archive(['normal.txt' => 'data']));
     }
 
-    public function testCoreRootServerConfigurationIsAllowedAtExactArchiveSizeLimit(): void
+    public function testCoreServerConfigAllowedAtArchiveSizeLimit(): void
     {
         $file = $this->archive([
             '.htaccess' => 'apache',
@@ -313,7 +313,7 @@ final class ReleaseArchiveTest extends TestCase
         self::assertSame('', file_get_contents($this->directory.'/destination/empty.txt'));
     }
 
-    public function testCorruptEntryDoesNotReplaceExistingFileOrLeavePartialOutput(): void
+    public function testCorruptEntryKeepsOriginalAndLeavesNoPartialFile(): void
     {
         $destination = $this->directory.'/destination';
         file_put_contents($destination.'/existing.txt', 'original');
@@ -353,7 +353,7 @@ final class ReleaseArchiveTest extends TestCase
         self::assertFileDoesNotExist($file);
     }
 
-    public function testExcessiveCompressionRejectsArchiveBeforeWritingFirstFile(): void
+    public function testCompressionLimitRejectsArchiveBeforeExtraction(): void
     {
         $file = $this->archive([
             'first.txt' => 'normal',

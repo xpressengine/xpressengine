@@ -18,7 +18,7 @@ use Xpressengine\Tag\Decomposers\SimpleDecomposer;
 
 final class SimpleDecomposerTest extends TestCase
 {
-    public function test_execute(): void
+    public function testExecute(): void
     {
         $instance = new SimpleDecomposer;
 

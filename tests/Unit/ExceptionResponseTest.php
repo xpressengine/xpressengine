@@ -61,7 +61,7 @@ final class ExceptionResponseTest extends TestCase
         );
     }
 
-    public function testPrepareEventsReceiveOrderedOriginalAndRenderedExceptions(): void
+    public function testPrepareEventsReceiveOriginalThenRenderedExceptions(): void
     {
         $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));

@@ -58,7 +58,7 @@ final class SkinProvidersTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_bind_provider_registers_skin_handler_alias(): void
+    public function testBindProviderRegistersSkinHandlerAlias(): void
     {
         $app = new Application(dirname(__DIR__, 3));
         $interception = new FakeInterception;
@@ -138,7 +138,7 @@ final class SkinProvidersTest extends TestCase
         $this->assertInstanceOf(SkinHandler::class, $handler);
     }
 
-    public function test_bind_provider_registers_skin_error_services_as_singletons(): void
+    public function testSkinErrorServicesAreSingletons(): void
     {
         $app = new Application(dirname(__DIR__, 3));
         $register = new RegisterContainer;
@@ -193,7 +193,7 @@ final class SkinProvidersTest extends TestCase
         );
     }
 
-    public function test_component_provider_registers_skin_select(): void
+    public function testComponentProviderRegistersSkinSelect(): void
     {
         $app = new Application(dirname(__DIR__, 3));
         $pluginRegister = new PluginRegister(new RegisterContainer);

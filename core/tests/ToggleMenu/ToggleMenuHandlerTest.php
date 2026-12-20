@@ -34,7 +34,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_zero_instance_can_clear_overrides_and_inherit(): void
+    public function testZeroInstanceClearsOverridesAndInherits(): void
     {
         [
             $config,
@@ -52,7 +52,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         self::assertTrue($handler->inheritsActivationFromParent('target', '0'));
     }
 
-    public function test_saved_activation_normalizes_and_deduplicates_scalar_item_keys(): void
+    public function testActivationNormalizesAndDeduplicatesItemKeys(): void
     {
         [
             $config,
@@ -82,7 +82,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         ));
     }
 
-    public function test_get_items()
+    public function testGetItems()
     {
         [$configStore, $store, $factory, $container, $configManager, $pluginRegister] = $this->getMocks();
         $instance = new ToggleMenuHandler($configStore, $store, $factory);
@@ -116,7 +116,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, count($items));
     }
 
-    public function test_get_items_throws_exception_when_not_instance_of_abstract_toggle_menu()
+    public function testGetItemsRejectsInvalidToggleMenus()
     {
         [$configStore, $store, $factory, $container, $configManager, $pluginRegister] = $this->getMocks();
         $instance = new ToggleMenuHandler($configStore, $store, $factory);
@@ -155,7 +155,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function test_get_deactivated()
+    public function testGetDeactivated()
     {
         [
             $configStore,
@@ -192,7 +192,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('someTypemenu/xe@somemenu3', current($keys));
     }
 
-    public function test_get_activated_ignores_invalid_activation_config()
+    public function testGetActivatedIgnoresInvalidActivationConfig()
     {
         [
             $configStore,

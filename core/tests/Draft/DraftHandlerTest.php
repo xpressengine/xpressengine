@@ -37,7 +37,7 @@ final class DraftHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGet(): void
+    public function testGetDraft(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
@@ -85,7 +85,7 @@ final class DraftHandlerTest extends TestCase
         $this->assertEquals($mockEntity, $draft);
     }
 
-    public function testSet()
+    public function testSetDraft()
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
@@ -125,7 +125,7 @@ final class DraftHandlerTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testPut(): void
+    public function testPutDraft(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
@@ -152,7 +152,7 @@ final class DraftHandlerTest extends TestCase
         $instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo', ['baz' => 'qux']);
     }
 
-    public function testRemove(): void
+    public function testRemoveDraft(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
@@ -165,7 +165,7 @@ final class DraftHandlerTest extends TestCase
         $instance->remove($mockEntity);
     }
 
-    public function testExists(): void
+    public function testDraftExists(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);

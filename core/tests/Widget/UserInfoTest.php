@@ -23,7 +23,7 @@ use Xpressengine\Widget\Components\Widgets\UserInfo;
 
 final class UserInfoTest extends TestCase
 {
-    public function test_build_dates_returns_thirty_day_window(): void
+    public function testBuildDatesReturnsThirtyDayWindow(): void
     {
         $widget = new UserInfo;
         $method = new ReflectionMethod($widget, 'buildDates');
@@ -36,7 +36,7 @@ final class UserInfoTest extends TestCase
         self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $dates[29]);
     }
 
-    public function test_empty_days_start_at_zero(): void
+    public function testEmptyDaysStartAtZero(): void
     {
         $widget = new UserInfo;
 
@@ -55,7 +55,7 @@ final class UserInfoTest extends TestCase
         self::assertSame(array_fill_keys($dates, 0), $counts);
     }
 
-    public function test_apply_user_counts_increments_matching_day(): void
+    public function testApplyUserCountsIncrementsMatchingDay(): void
     {
         $widget = new UserInfo;
 
@@ -92,7 +92,7 @@ final class UserInfoTest extends TestCase
         self::assertSame($counts[$targetDate] + 1, $updatedCounts[$targetDate]);
     }
 
-    public function test_build_chart_data_preserves_date_order(): void
+    public function testBuildChartDataPreservesDateOrder(): void
     {
         $widget = new UserInfo;
 

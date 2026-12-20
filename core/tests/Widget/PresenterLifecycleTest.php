@@ -37,7 +37,7 @@ final class PresenterLifecycleTest extends TestCase
      */
     private array $events = [];
 
-    public function test_bootstrap_presenter_renders_only_active_widgets_and_dispatches_lifecycle_events(): void
+    public function testBootstrapRendersActiveWidgetsWithLifecycleEvents(): void
     {
         $presenter = new BootstrapPresenter([
             [
@@ -89,7 +89,7 @@ final class PresenterLifecycleTest extends TestCase
         ], $this->events);
     }
 
-    public function test_container_presenter_renders_nested_rows_and_dispatches_container_event(): void
+    public function testContainerRendersNestedRowsAndFiresEvent(): void
     {
         $presenter = new ContainerPresenter([
             [
@@ -138,7 +138,7 @@ final class PresenterLifecycleTest extends TestCase
         self::assertContains(ContainerContentElementCreated::class, $this->events);
     }
 
-    public function test_presenter_skips_unsafe_layout_wrapper_attributes(): void
+    public function testPresenterSkipsUnsafeLayoutWrapperAttributes(): void
     {
         $presenter = new BootstrapPresenter([
             [

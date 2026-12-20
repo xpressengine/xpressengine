@@ -66,7 +66,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame('skipped', $checks['Database connection']['status']);
     }
 
-    public function testLowSpaceInTheReleaseWorkspaceIsReportedSeparatelyFromTheProject(): void
+    public function testReleaseAndProjectSpaceErrorsAreDistinct(): void
     {
         $script = <<<'PHP'
             namespace Xpressengine\Doctor\Diagnostics;

@@ -77,7 +77,7 @@ final class AudioHandlerTest extends TestCase
         }
     }
 
-    public function testMake(): void
+    public function testMakeAudio(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
 

@@ -33,7 +33,7 @@ use Xpressengine\Widget\Providers\WidgetComponentServiceProvider;
 
 final class WidgetProvidersTest extends TestCase
 {
-    public function test_component_provider_registers_widget_uiobjects(): void
+    public function testComponentProviderRegistersWidgetUiObjects(): void
     {
         $application = new Application(dirname(__DIR__, 3));
         $pluginRegister = new PluginRegister(new RegisterContainer);
@@ -76,7 +76,7 @@ final class WidgetProvidersTest extends TestCase
         );
     }
 
-    public function test_component_provider_registers_widget_uiobject_aliases_through_uiobject_handler(): void
+    public function testProviderRegistersWidgetAliasesViaUiObjectHandler(): void
     {
         $application = new Application(dirname(__DIR__, 3));
         $pluginRegister = new PluginRegister(new RegisterContainer);

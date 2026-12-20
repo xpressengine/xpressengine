@@ -86,7 +86,7 @@ final class ComponentListTest extends TestCase
         ], $rows);
     }
 
-    public function testComponentFiltersShareLegacyTypeAliasesWithoutGroupDuplicates(): void
+    public function testComponentAliasesDoNotDuplicateGroups(): void
     {
         $register = new Container;
         $reader = new ComponentRegistryReader($register);

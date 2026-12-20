@@ -29,7 +29,7 @@ use Xpressengine\Http\Request;
 
 final class HttpServiceProviderTest extends TestCase
 {
-    public function testRebindingKeepsLocaleHttpOnlyAndUsesTheCurrentRequestScheme(): void
+    public function testReboundLocaleCookieIsHttpOnlyAndFollowsScheme(): void
     {
         $previous = Container::getInstance();
 

@@ -34,7 +34,7 @@ use Xpressengine\Widget\WidgetParser;
  */
 final class HtmlWidgetTest extends TestCase
 {
-    public function testGeneratedHtmlRoundTripsThroughTheRegisteredWidgetAndUiObject(): void
+    public function testGeneratedHtmlRoundTripsThroughWidgetAndUiObject(): void
     {
         $id = HtmlWidget::getId();
         $skin = HtmlWidgetSkin::getId();

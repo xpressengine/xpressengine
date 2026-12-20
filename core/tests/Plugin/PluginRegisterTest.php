@@ -24,7 +24,7 @@ final class PluginRegisterTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_add()
+    public function testRegisterPlugin()
     {
         $container = $this->makeContainer();
         $container->shouldReceive('set')

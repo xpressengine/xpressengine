@@ -45,7 +45,7 @@ use Tests\Support\RenderingTestCase;
 #[PreserveGlobalState(false)]
 final class PresenterRenderingTest extends RenderingTestCase
 {
-    public function testGeneratedControllerPreservesTitleThroughPresenterInterception(): void
+    public function testPresenterPreservesGeneratedControllerTitle(): void
     {
         $generator = new ProxyGenerator(
             new EvalLoader,

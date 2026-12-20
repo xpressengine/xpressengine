@@ -81,7 +81,7 @@ final class StorageDeletionTest extends ModelTestCase
 
     private MediaManager $media;
 
-    public function testSyncKeepsDuplicateSelectionsOnceAndDeletesUnreferencedMedia(): void
+    public function testSyncDeduplicatesSelectionsAndDeletesOrphanMedia(): void
     {
         $this->storage->sync('document', ['original', 'original']);
 
@@ -93,7 +93,7 @@ final class StorageDeletionTest extends ModelTestCase
         $this->assertSame('original', $this->disk->get('files/original'));
     }
 
-    public function testDirectActionDeletesDerivedFilesWithinTheOuterTransaction(): void
+    public function testDerivedFilesAreDeletedInOuterTransaction(): void
     {
         DB::beginTransaction();
         app(DeleteFileAction::class)->delete(File::find('original'));

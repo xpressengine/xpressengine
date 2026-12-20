@@ -36,7 +36,7 @@ final class UserGroupRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testDelete(): void
+    public function testDeleteUserGroup(): void
     {
         $repo = $this->makeRepository();
 

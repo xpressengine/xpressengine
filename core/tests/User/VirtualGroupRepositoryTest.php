@@ -34,7 +34,7 @@ final class VirtualGroupRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFind(): void
+    public function testFindVirtualGroup(): void
     {
         $repo = $this->makeRepository();
         $group = $repo->find('facebook');
@@ -80,7 +80,7 @@ final class VirtualGroupRepositoryTest extends TestCase
         $this->assertSame('fb_group', $groups['facebook']->title);
     }
 
-    public function testAll(): void
+    public function testListVirtualGroups(): void
     {
         $repo = $this->makeRepository();
 
@@ -97,7 +97,7 @@ final class VirtualGroupRepositoryTest extends TestCase
         );
     }
 
-    public function testHas(): void
+    public function testHasVirtualGroup(): void
     {
         $repo = $this->makeRepository();
 

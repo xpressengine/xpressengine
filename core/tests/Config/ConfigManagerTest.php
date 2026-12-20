@@ -249,7 +249,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testSet(): void
+    public function testSetConfig(): void
     {
         [$repo] = $this->getMocks();
 
@@ -548,7 +548,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals(true, $config->downloadable);
     }
 
-    public function testModify(): void
+    public function testModifyConfig(): void
     {
         [$repo] = $this->getMocks();
 
@@ -678,7 +678,7 @@ final class ConfigManagerTest extends TestCase
         ]);
     }
 
-    public function testRemove(): void
+    public function testRemoveConfig(): void
     {
         [$repo] = $this->getMocks();
 
@@ -793,7 +793,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testSort(): void
+    public function testSortConfigs(): void
     {
         [$repo] = $this->getMocks();
         $instance = new ConfigManager($repo);

@@ -231,7 +231,7 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testRender(): void
+        public function testRenderWidget(): void
         {
             $widgetHandler = $this->makeHandler();
 
@@ -308,7 +308,7 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testSetup(): void
+        public function testSetUpWidget(): void
         {
             $widgetHandler = $this->makeHandler();
 
@@ -341,7 +341,7 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testGetAll(): void
+        public function testListWidgets(): void
         {
             $widgetHandler = $this->makeHandler();
 
@@ -362,7 +362,7 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testWidgetTypeErrorsAreReportedWithoutBreakingSubsequentWidgets(): void
+        public function testWidgetTypeErrorsAreReportedAndRenderingContinues(): void
         {
             $broken = new class extends FakeWidget
             {

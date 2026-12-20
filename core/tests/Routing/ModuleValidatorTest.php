@@ -40,7 +40,7 @@ final class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_home_static_route_uri()
+    public function testHomeStaticRouteUri()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
@@ -63,7 +63,7 @@ final class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_root_not_match_uri()
+    public function testRootUriMismatch()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
@@ -88,7 +88,7 @@ final class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_root_match_uri()
+    public function testRootMatchUri()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
@@ -114,7 +114,7 @@ final class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_about_us_not_match_uri()
+    public function testAboutUsUriMismatch()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
@@ -139,7 +139,7 @@ final class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_about_us_not_match_uri_no_module_attr()
+    public function testAboutUsUriMismatchWithoutModule()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
@@ -162,7 +162,7 @@ final class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function test_board_match_uri()
+    public function testBoardMatchUri()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;

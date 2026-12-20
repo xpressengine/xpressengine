@@ -20,7 +20,7 @@ use Xpressengine\Presenter\Html\Tags\Route;
 
 final class RouteTest extends TestCase
 {
-    public function test_output_uses_hex_encoded_json(): void
+    public function testOutputUsesHexEncodedJson(): void
     {
         new Route('dangerous.route', [
             'uri' => '/post/{id}',

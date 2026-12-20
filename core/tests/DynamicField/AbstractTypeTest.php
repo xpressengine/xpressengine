@@ -142,7 +142,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testCreateByCreateTableMethod()
+    public function testCreateFieldWithNewTable()
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -208,7 +208,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testCreateByAlterTableMethod()
+    public function testCreateFieldOnExistingTable()
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -276,7 +276,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testDropByDropTableMethod(): void
+    public function testDropFieldWithTable(): void
     {
         //        $handler = $this->handler;
         //
@@ -322,7 +322,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testDropByAlterTableMethod()
+    public function testDropFieldFromExistingTable()
     {
         //        $handler = $this->handler;
         //
@@ -395,7 +395,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testInsert(): void
+    public function testInsertFieldValue(): void
     {
         //        $handler = $this->handler;
         //
@@ -454,7 +454,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testUpdate(): void
+    public function testUpdateFieldValue(): void
     {
         $registerHandler = $this->registerHandler;
         $handler = $this->handler;
@@ -519,7 +519,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testDelete(): void
+    public function testDeleteFieldValue(): void
     {
         $handler = $this->handler;
         $registerHandler = $this->registerHandler;
@@ -586,7 +586,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testGet(): void
+    public function testGetFieldValue(): void
     {
         $handler = $this->handler;
         $handler->shouldReceive('hasExistsTableName')->andReturn(false);

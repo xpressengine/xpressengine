@@ -46,7 +46,7 @@ use Xpressengine\Translation\Translator;
  */
 final class AbstractEditorTest extends TestCase
 {
-    public function test_load_tools(): void
+    public function testLoadTools(): void
     {
         [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
         $instance = $this->getMockBuilder(Dummy::class)
@@ -79,7 +79,7 @@ final class AbstractEditorTest extends TestCase
         $this->invokedMethod($instance, 'loadTools');
     }
 
-    public function test_get_tools(): void
+    public function testGetTools(): void
     {
         $editors = $this->createMock(EditorHandler::class);
         [, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks(editors: $editors);
@@ -114,7 +114,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertEquals([$mockTool], $tools);
     }
 
-    public function test_render(): void
+    public function testRender(): void
     {
         $events = $this->createMock(Dispatcher::class);
         [$editors, $urls, $gate, $skins, , $frontend, $instanceId] = $this->getMocks(events: $events);
@@ -158,12 +158,12 @@ final class AbstractEditorTest extends TestCase
         $this->assertEquals('<div>content body</div><script></script>', $content);
     }
 
-    public function test_resolve_image_defaults_to_empty_array_without_resolver(): void
+    public function testResolveImageDefaultsToEmptyArrayWithoutResolver(): void
     {
         $this->assertSame([], AbstractEditor::resolveImage(['image-1']));
     }
 
-    public function test_legacy_abstract_editor_class_is_available_as_subclass_wrapper(): void
+    public function testLegacyAbstractEditorRemainsExtensible(): void
     {
         $legacyClass = \Xpressengine\Editor\AbstractEditor::class;
 
@@ -171,7 +171,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertSame(AbstractEditor::class, get_parent_class($legacyClass));
     }
 
-    public function test_legacy_abstract_tool_class_is_available_as_subclass_wrapper(): void
+    public function testLegacyAbstractToolRemainsExtensible(): void
     {
         $legacyClass = \Xpressengine\Editor\AbstractTool::class;
 
@@ -179,7 +179,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertSame(AbstractTool::class, get_parent_class($legacyClass));
     }
 
-    public function test_is_privileged_defaults_to_false_without_determiner(): void
+    public function testIsPrivilegedDefaultsToFalseWithoutDeterminer(): void
     {
         [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
 
@@ -188,7 +188,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertFalse($dummy->isPrivileged());
     }
 
-    public function test_upload_file_size_and_extensions_are_normalized_from_config(): void
+    public function testNormalizesUploadSizeAndExtensions(): void
     {
         [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
@@ -210,7 +210,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertFalse($dummy->isOverUploadedFileMaxSize(1));
     }
 
-    public function test_privileged_options_use_inherited_file_size_limit(): void
+    public function testPrivilegedOptionsUseInheritedFileSizeLimit(): void
     {
         [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
@@ -236,7 +236,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertSame(2.0, $options['fileMaxSize']);
     }
 
-    public function test_upload_file_rule_accepts_file_when_size_and_extension_are_allowed(): void
+    public function testAcceptsAllowedFileSizeAndExtension(): void
     {
         [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
