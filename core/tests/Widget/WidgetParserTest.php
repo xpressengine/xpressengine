@@ -1,42 +1,60 @@
 <?php
 
 /**
- * WidgetParserTest
+ * Class WidgetParserTest
  *
- * PHP version 5
- *
- * @category  Test
- * @package   Xpressengine\Tests\Widget
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Test
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Widget;
 
 use Exception;
+use Illuminate\Container\Container as Application;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Support\HtmlString;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Plugin\PluginRegister;
+use Xpressengine\Register\Container;
+use Xpressengine\User\Models\Guest;
+use Xpressengine\Widget\Actions\RenderWidgetAction;
+use Xpressengine\Widget\Actions\WidgetErrorResponseAction;
+use Xpressengine\Widget\Constructs\AbstractWidget;
+use Xpressengine\Widget\Stores\WidgetComponentStore;
+use Xpressengine\Widget\Stores\WidgetErrorDisplayRatingStore;
+use Xpressengine\Widget\WidgetFactory;
 use Xpressengine\Widget\WidgetParser;
+use Xpressengine\Widget\WidgetXmlSerializer;
 
 /**
  * Class WidgetParserTest
  *
- * @category Test
- * @package  Xpressengine\Tests\Widget
+ * @category    Test
+ * @package     Xpressengine\Tests\Widget
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class WidgetParserTest extends TestCase
 {
-    /**
-     * @var MockInterface
-     */
-    protected $handler;
+    use MockeryPHPUnitIntegration;
+
+    private AbstractWidget&MockInterface $widget;
+
+    private PluginRegister&MockInterface $registry;
+
+    private ExceptionHandler&MockInterface $reporter;
+
+    private Factory&MockInterface $view;
 
     /**
      * @var WidgetParser
@@ -44,21 +62,11 @@ class WidgetParserTest extends TestCase
     protected $parser;
 
     /**
-     * tearDown
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
-
-    /**
      * testParseXml
      *
      * @return void
      */
-    public function testParseXml()
+    public function testParseXml(): void
     {
         $parser = $this->parser;
 
@@ -69,24 +77,27 @@ class WidgetParserTest extends TestCase
     }
 
     /**
-     * testParseXmlHandlerException
+     * testParseXmlHidesReportedErrorsFromGuests
      *
      * @return void
      */
-    public function testParseXmlHandlerException()
+    public function testParseXmlHidesReportedErrorsFromGuests(): void
     {
-        $handler = $this->handler;
         $parser = $this->parser;
-
-        $handler->shouldReceive('create')->andThrow(new Exception);
+        $exception = new Exception;
+        $this->widget->shouldReceive('render')->twice()->andThrow($exception);
+        $this->reporter->shouldReceive('report')->twice()->with($exception);
+        $this->view->shouldNotReceive('make');
+        $guest = new Guest;
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
-        $resultString = $parser->parseXml($testString);
+        $resultString = $parser->parseXml($testString, $guest);
+
         $this->assertEquals('', $resultString);
 
-        // @TODO xewidget제거 @see https://github.com/xpressengine/xpressengine/issues/708
-        $testString = '<xewidget id="xpressengine@iconBar"></xewidget>';
-        $resultString = $parser->parseXml($testString);
+        $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
+        $resultString = $parser->parseXml($testString, $guest);
+
         $this->assertEquals('', $resultString);
     }
 
@@ -95,9 +106,8 @@ class WidgetParserTest extends TestCase
      *
      * @return void
      */
-    public function testParseXmlHandlerReplace()
+    public function testParseXmlHandlerReplace(): void
     {
-        $handler = $this->handler;
         $parser = $this->parser;
 
         $inputs = [
@@ -106,22 +116,22 @@ class WidgetParserTest extends TestCase
             ],
         ];
 
-        $handler->shouldReceive('render')->with('xpressengine@iconBar', $inputs)->andReturn('<p>widget</p>');
+        $this->widget->shouldReceive('render')->once()->andReturn('<p>widget</p>');
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
         $resultString = $parser->parseXml($testString);
 
-        $this->assertEquals('<p>widget</p>', $resultString);
+        $this->assertSame('<p>widget</p>', $resultString);
+        $this->assertSame($inputs, $this->widget->setting());
     }
 
     /**
-     * testParseXmlHandlerReplaceIncludeParam
+     * testParseXmlPassesWidgetParameters
      *
      * @return void
      */
-    public function testParseXmlHandlerReplaceIncludeParam()
+    public function testParseXmlPassesWidgetParameters(): void
     {
-        $handler = $this->handler;
         $parser = $this->parser;
 
         $inputs = [
@@ -131,25 +141,25 @@ class WidgetParserTest extends TestCase
             'title' => '최근 가입회원',
         ];
 
-        $handler->shouldReceive('render')->with('xpressengine@iconBar', $inputs)->andReturn('<p>widget</p>');
+        $this->widget->shouldReceive('render')->once()->andReturn('<p>widget</p>');
 
         $testString = '<xe-widget id="xpressengine@iconBar"><title>최근 가입회원</title></xe-widget>';
         $resultString = $parser->parseXml($testString);
 
-        $this->assertEquals('<p>widget</p>', $resultString);
+        $this->assertSame('<p>widget</p>', $resultString);
+        $this->assertSame($inputs, $this->widget->setting());
     }
 
     /**
-     * testParseXmlHandlerNullRet
+     * testParseXmlReplacesNullWithEmptyString
      *
      * @return void
      */
-    public function testParseXmlHandlerNullRet()
+    public function testParseXmlReplacesNullWithEmptyString(): void
     {
-        $handler = $this->handler;
         $parser = $this->parser;
 
-        $handler->shouldReceive('create')->andReturnNull();
+        $this->widget->shouldReceive('render')->once()->andReturnNull();
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
         $resultString = $parser->parseXml($testString);
@@ -171,30 +181,37 @@ class WidgetParserTest extends TestCase
     public function testPreservesZeroAndNormalizesLocaleList(): void
     {
         $this->assertSame([
-            '@attributes' => ['id' => 'demo', 'locale' => ['en', 'ko']],
+            '@attributes' => [
+                'id' => 'demo',
+                'locale' => [
+                    'en',
+                    'ko',
+                ],
+            ],
             'count' => '0',
         ], $this->parser->parseCode('<xe-widget id="demo" locale="en,ko"><count>0</count></xe-widget>'));
     }
 
     public function testSupportsHtmlableRenderResultsAndZero(): void
     {
-        $this->handler->shouldReceive('render')->with('demo', ['@attributes' => ['id' => 'demo']])
-            ->andReturn(new \Illuminate\Support\HtmlString('<strong>widget</strong>'), '0');
+        $this->widget->shouldReceive('render')->twice()
+            ->andReturn(new HtmlString('<strong>widget</strong>'), '0');
         $code = '<xe-widget id="demo"></xe-widget>';
+
         $this->assertSame('<strong>widget</strong>', $this->parser->parseXml($code));
         $this->assertSame('0', $this->parser->parseXml($code));
     }
 
     public function testXmlSerializerRoundTripsHtmlUnicodeAndUnsafeNames(): void
     {
-        $handler = (new \ReflectionClass(\Xpressengine\Widget\WidgetHandler::class))->newInstanceWithoutConstructor();
         $payload = '<p title="한글">Café & tea</p>';
-        $code = $handler->generateXml('xe-widget', [
+        $code = (new WidgetXmlSerializer)->serialize('xe-widget', [
             '@id' => 'demo',
             'content' => $payload,
             'count' => 0,
             'bad><script' => 'text',
         ]);
+
         $this->assertStringNotContainsString('<script', $code);
         $this->assertSame([
             '@attributes' => ['id' => 'demo'],
@@ -204,26 +221,52 @@ class WidgetParserTest extends TestCase
         ], $this->parser->parseCode($code));
     }
 
-    public function testWidgetReplacementCountIsBoundedAndLargeHtmlWidgetsRemainSupported(): void
+    public function testReplacementLimitStillAllowsLargeHtmlWidgets(): void
     {
-        $this->handler->shouldReceive('render')->times(100)->andReturn('x');
+        $this->widget->shouldReceive('render')->times(100)->andReturn('x');
         $code = '<xe-widget id="demo"></xe-widget>';
+
         $this->assertSame(str_repeat('x', 100), $this->parser->parseXml(str_repeat($code, 101)));
-        $html = str_repeat('한글', 12000);
-        $this->assertSame($html, $this->parser->parseCode('<xe-widget id="demo"><content>'.$html.'</content></xe-widget>')['content']);
+        $html = str_repeat('한글', 12_000);
+
+        $this->assertSame(
+            $html,
+            $this->parser->parseCode('<xe-widget id="demo"><content>'.$html.'</content></xe-widget>')['content'],
+        );
     }
 
-    /**
-     * setUp
-     *
-     * @return void
-     */
+    public function testParserRendersBothSelfClosingAndPairedWidgetTags(): void
+    {
+        $this->registry->shouldReceive('get')->twice()->with('widget/test@self')->andReturn($this->widget::class);
+        $this->widget->shouldReceive('render')->twice()->andReturn('<b>rendered</b>');
+
+        $this->assertSame('<b>rendered</b><b>rendered</b>', $this->parser->parseXml(
+            '<xe-widget id="widget/test@self"/><xe-widget id="widget/test@self"></xe-widget>',
+        ));
+    }
+
     protected function setUp(): void
     {
-        $handler = m::mock('Xpressengine\Widget\WidgetHandler');
-
-        $this->handler = $handler;
-        $this->parser = new WidgetParser($handler);
         parent::setUp();
+
+        $this->widget = m::mock(AbstractWidget::class);
+        $this->widget->makePartial();
+        $this->registry = m::mock(PluginRegister::class);
+        $this->registry->shouldReceive('get')->with('widget/xpressengine@iconBar')->andReturn($this->widget::class);
+        $this->registry->shouldReceive('get')->with('widget/demo')->andReturn($this->widget::class);
+        $this->reporter = m::mock(ExceptionHandler::class);
+        $this->view = m::mock(Factory::class);
+        $app = new Application;
+        $app->bind($this->widget::class, function ($app, array $parameters) {
+            $this->widget->setting($parameters['config']);
+
+            return $this->widget;
+        });
+
+        $this->parser = new WidgetParser(
+            new RenderWidgetAction(new WidgetFactory(new WidgetComponentStore($this->registry), $app)),
+            new WidgetErrorResponseAction($this->reporter, $this
+                ->view, new WidgetErrorDisplayRatingStore(new Container)),
+        );
     }
 }

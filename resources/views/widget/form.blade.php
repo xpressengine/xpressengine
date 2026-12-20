@@ -1,15 +1,46 @@
-<p>{{ xe_trans('xe::widgetSettings') }}</p>
+@php
+    /**
+     * @var string $widget
+     */
+    /**
+     * @var mixed $title
+     */
+    /**
+     * @var mixed $activate
+     */
+    /**
+     * @var array<string, string|array{
+     *     text: string,
+     *     value: string,
+     *     checked: bool,
+     *     selected: bool
+     * }> $localeSelectOptions
+     */
+    /**
+     * @var mixed $widgetForm
+     */
+    /**
+     * @var \Xpressengine\Skin\SkinEntity|null $skin
+     */
+    /**
+     * @var mixed $skinForm
+     */
+@endphp
+
+<p>
+    {{ xe_trans('xe::widgetSettings') }}
+</p>
 <hr>
 <form
-    id="widgetForm"
-    action="{{ route('settings.widget.generate') }}"
-    method="post"
+        id="widgetForm"
+        action="{{ route('settings.widget.generate') }}"
+        method="post"
 >
     <input
-        type="hidden"
-        name="@id"
-        value="{{ $widget }}"
-    >
+            type="hidden"
+            name="@id"
+            value="{{ $widget }}"
+    />
 
     {{ uio('formText', ['name' => '@title', 'value' => $title ?? '', 'label' => xe_trans('xe::widgetTitle'), 'class' => '__xe_widget-title']) }}
 
@@ -38,13 +69,17 @@
 
     {!! $widgetForm !!}
 
-    <input
-        type="hidden"
-        name="@skin-id"
-        value="{{ $skin->getId() }}"
-    >
+    @isset($skin)
+        <input
+                type="hidden"
+                name="@skin-id"
+                value="{{ $skin->getId() }}"
+        />
+    @endisset
     @isset($skinForm)
-        <p>{{ xe_trans('xe::skinSettings') }}</p>
+        <p>
+            {{ xe_trans('xe::skinSettings') }}
+        </p>
         <hr>
         <div id="skinForm">
             {!! $skinForm !!}

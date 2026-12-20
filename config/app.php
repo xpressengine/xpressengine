@@ -210,7 +210,7 @@ return [
         Xpressengine\Presenter\Providers\PresenterServiceProvider::class,
         App\Providers\CategoryServiceProvider::class,
         App\Providers\CaptchaServiceProvider::class,
-        App\Providers\WidgetServiceProvider::class,
+        Xpressengine\Widget\Providers\WidgetServiceProvider::class,
         App\Providers\CounterServiceProvider::class,
         App\Providers\TagServiceProvider::class,
         App\Providers\ToggleMenuServiceProvider::class,

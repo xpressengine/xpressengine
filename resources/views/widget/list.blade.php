@@ -1,6 +1,22 @@
-@use('App\Facades\XeFrontend')
-
 @php
+    /**
+     * @var array<string, class-string<\Xpressengine\Widget\Constructs\AbstractWidget>> $widgets
+     */
+    /**
+     * @var string $targetId
+     */
+    /**
+     * @var array<string, string> $options
+     */
+    /**
+     * @var string $id
+     */
+    /**
+     * @var class-string<\Xpressengine\Widget\Constructs\AbstractWidget> $widgetClass
+     */
+
+    use App\Facades\XeFrontend;
+
     XeFrontend::js([
         'assets/core/xe-ui-component/js/xe-page.js',
         'assets/core/uiobject/widget/generator.js',
@@ -14,19 +30,23 @@
     }
 @endphp
 <div
-    class="widget-generator"
-    id="__xe_widgetList"
-    data-target-id="{{ $targetId }}"
+        class="widget-generator"
+        id="__xe_widgetList"
+        data-target-id="{{ $targetId }}"
 >
-    <p class="desc-text">{{ xe_trans('xe::selectWidgetDescription') }}</p>
+    <p class="desc-text">
+        {{ xe_trans('xe::selectWidgetDescription') }}
+    </p>
     <div class="widget-inputs" data-url="{{ route('settings.widget.setup') }}">
         @include('widget.setup', ['widgets' => $options])
     </div>
     <button
-        type="button"
-        class="btn btn-primary __xe_generate_code"
-        disabled
-    >코드생성</button>
+            type="button"
+            class="btn btn-primary __xe_generate_code"
+            disabled
+    >
+        코드생성
+    </button>
 </div>
 <script>
     $(function() {

@@ -1,12 +1,38 @@
 <?php
 
-/** @license http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL */
+/**
+ * Class PresenterRenderStarting
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Events\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Widget\Events\Presenter;
 
-class PresenterRenderStarting
+use Xpressengine\Widget\Presenters\Contracts\PresenterInterface;
+
+/**
+ * Presenter 렌더링 시작 시점 이벤트를 전달한다.
+ *
+ * HTML 생성 전에 layout 입력(data/options) 원본을 노출한다.
+ */
+final readonly class PresenterRenderStarting
 {
-    public function __construct(public string $presenterClass, public array $data, public array $options)
-    {
+    /**
+     * @param class-string<PresenterInterface> $presenterClass
+     * @param array<int, mixed> $data
+     * @param array<string, mixed> $options
+     */
+    public function __construct(
+        public string $presenterClass,
+        public array $data,
+        public array $options,
+    ) {
     }
 }

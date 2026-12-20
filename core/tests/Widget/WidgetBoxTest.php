@@ -1,35 +1,56 @@
 <?php
 
 /**
- * WidgetBoxTest.php
- *
- * PHP version 7
+ * Class WidgetBoxTest
  *
  * @category    Tests
  * @package     Xpressengine\Tests\Widget
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
+ */
+
 namespace Xpressengine\Tests\Widget;
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use RuntimeException;
 use Xpressengine\Migrations\WidgetboxMigration;
 use Xpressengine\Tests\Database\ModelTestCase;
 use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Models\WidgetBoxHistory;
 use Xpressengine\Widget\Presenters\ContainerPresenter;
+use Xpressengine\Widget\Presenters\HTMLPresenter;
 use Xpressengine\Widget\Presenters\XEUIPresenter;
 
 require_once __DIR__.'/../Database/ModelTestCase.php';
 
-#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
-#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+/**
+ * Class WidgetBoxTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class WidgetBoxTest extends ModelTestCase
 {
-    public function testSameIdHasIndependentContentAndHistoryPerSite()
+    public function testSameIdHasIndependentContentAndHistoryPerSite(): void
     {
         $attributes = [
             'id' => 'shared',
@@ -61,7 +82,7 @@ class WidgetBoxTest extends ModelTestCase
         $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($second)->count());
     }
 
-    public function testMissingSiteKeyCannotBeGuessedForAnUpdateOrDelete(): void
+    public function testUpdateAndDeleteRejectMissingSiteKey(): void
     {
         $box = WidgetBox::create([
             'id' => 'shared',
@@ -91,10 +112,11 @@ class WidgetBoxTest extends ModelTestCase
         }
 
         $this->assertSame([], $box->refresh()->content);
+
         $this->assertSame(0, WidgetBoxHistory::count());
     }
 
-    public function testLegacySiteCollisionStopsBeforeBackfillAndCanBeRetried(): void
+    public function testLegacySiteCollisionBlocksBackfillUntilResolved(): void
     {
         Schema::drop('widgetbox');
 
@@ -140,13 +162,13 @@ class WidgetBoxTest extends ModelTestCase
             ->pluck('title', 'site_key')->all());
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('layouts')]
+    #[DataProvider('layouts')]
     public function testPresenterChangePreservesRowsAndHistory(
         $from,
         $to,
         $original,
         $expected,
-    ) {
+    ): void {
         $options = [
             'presenter' => $from,
             'supportContainer' => $from::SUPPORT_CONTAINER,
@@ -168,12 +190,66 @@ class WidgetBoxTest extends ModelTestCase
         $this->assertSame($expected, $box->content);
         $this->assertSame($to::SUPPORT_CONTAINER, $box->options['supportContainer']);
         $history = WidgetBoxHistory::where('widgetbox_id', $box->id)->get();
+
         $this->assertCount($from === $to ? 0 : 1, $history);
 
         if ($from !== $to) {
             $this->assertSame($original, $history->first()->content);
             $this->assertSame($options, $history->first()->options);
         }
+    }
+
+    public function testDefaultDashboardNormalizesRowsWithoutLosingWidgets(): void
+    {
+        $expectedRows = WidgetboxMigration::getDefaultDashboard();
+        $legacyRows = array_column($expectedRows, 'cols');
+        $box = WidgetBox::create([
+            'id' => 'default-dashboard',
+            'title' => 'Dashboard',
+            'site_key' => 'site-a',
+            'content' => $legacyRows,
+        ]);
+
+        $this->assertSame($expectedRows, $box->fresh()->content);
+    }
+
+    public function testOutputOnlyPresenterCannotReplaceTheLayoutRenderer(): void
+    {
+        $box = new WidgetBox([
+            'content' => [['cols' => [['grid' => ['md' => 12]]]]],
+            'options' => ['presenter' => HTMLPresenter::class],
+        ]);
+        $class = $box->getPresenter();
+        $presenter = new $class($box->getContent(), $box->getOptions());
+
+        $this->assertStringContainsString('xe-col-md-12', $presenter->render());
+    }
+
+    public function testCreationRepairsLegacyPresenterAndRootColumns(): void
+    {
+        $column = [
+            'grid' => ['md' => 12],
+            'widgets' => [],
+        ];
+        $box = WidgetBox::create([
+            'id' => 'legacy-layout',
+            'title' => 'Legacy layout',
+            'site_key' => 'site-a',
+            'content' => [$column],
+            'options' => [
+                'presenter' => 'UnavailablePresenter',
+                'custom' => 'kept',
+            ],
+        ]);
+
+        $this->assertSame([[
+            'cols' => [$column],
+            'options' => [],
+        ]], $box->fresh()->content);
+        $this->assertSame(XEUIPresenter::class, $box->options['presenter']);
+        $this->assertSame('kept', $box->options['custom']);
+        $this->assertSame('site-a', $box->site_key);
+        $this->assertFalse(WidgetBoxHistory::whereWidgetbox($box)->exists());
     }
 
     public static function layouts()

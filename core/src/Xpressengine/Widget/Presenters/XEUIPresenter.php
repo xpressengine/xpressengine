@@ -1,42 +1,39 @@
 <?php
+
 /**
- * XEUIPresenter.php
- *
- * PHP version 7
+ * Class XEUIPresenter
  *
  * @category    Widget
- * @package     Xpressengine\Widget
+ * @package     Xpressengine\Widget\Presenters
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Widget\Presenters;
 
 /**
- * class XEUIPresenter
+ * XE UI grid class 규칙으로 WidgetBox layout HTML을 렌더링한다.
  *
- * @category    Widget
- * @package     Xpressengine\Widget
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * BootstrapPresenter의 구조는 그대로 재사용하고, class naming 규칙만 XE UI 접두사 체계로 바꾼다.
  */
 class XEUIPresenter extends BootstrapPresenter
 {
     /**
-     * The name of presenter
-     *
-     * @var string
+     * WidgetBox 편집 UI에 노출할 presenter 표시명이다.
      */
-    const NAME = 'XE UI';
+    public const string NAME = 'XE UI';
 
     /**
-     * get row's class
-     *
-     * @return string
+     * Bootstrap column class를 XE UI class 체계로 변환할 때 붙이는 접두사다.
+     */
+    private const string COLUMN_CLASS_PREFIX = 'xe-';
+
+    /**
+     * XE UI row wrapper 기본 class를 반환한다.
      */
     protected function getRowClass(): string
     {
@@ -44,14 +41,10 @@ class XEUIPresenter extends BootstrapPresenter
     }
 
     /**
-     * Get the css class for given type and count
-     *
-     * @param string $type  device type
-     * @param int    $count span count
-     * @return string
+     * Bootstrap 형식 column class 앞에 XE UI 접두사를 덧붙여 같은 grid 계산식을 재사용한다.
      */
     protected function getColumnClass(string $type, int $count): string
     {
-        return 'xe-' . parent::getColumnClass($type, $count);
+        return self::COLUMN_CLASS_PREFIX.parent::getColumnClass($type, $count);
     }
 }

@@ -1,14 +1,17 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class WidgetHandlerTest
+ *
+ * @category    Support
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support\Exceptions {
-
     /**
      * xe_trans
      *
@@ -24,29 +27,49 @@ namespace Xpressengine\Support\Exceptions {
 }
 
 namespace Xpressengine\Tests\Widget {
-
     use Illuminate\Container\Container;
+    use Illuminate\Contracts\Auth\Guard;
     use Illuminate\Contracts\Debug\ExceptionHandler;
+    use Illuminate\Contracts\Support\Renderable;
+    use Illuminate\Contracts\View\Factory;
+    use Illuminate\Contracts\View\View;
     use Mockery as m;
+    use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+    use Mockery\MockInterface;
     use PHPUnit\Framework\TestCase;
-
-    use Xpressengine\Skin\Exceptions\SkinNotFoundException;
+    use TypeError;
+    use Xpressengine\Plugin\PluginRegister;
+    use Xpressengine\Register\Container as Registry;
+    use Xpressengine\Skin\SkinHandler;
     use Xpressengine\User\Rating;
-    use Xpressengine\Widget\AbstractWidget;
+    use Xpressengine\User\UserInterface;
+    use Xpressengine\Widget\Constructs\AbstractWidget;
+    use Xpressengine\Widget\Actions\RenderWidgetAction;
+    use Xpressengine\Widget\Actions\SerializeWidgetCodeAction;
+    use Xpressengine\Widget\Actions\WidgetErrorResponseAction;
     use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
+    use Xpressengine\Widget\Stores\WidgetComponentStore;
+    use Xpressengine\Widget\Stores\WidgetErrorDisplayRatingStore;
+    use Xpressengine\Widget\WidgetFactory;
     use Xpressengine\Widget\WidgetHandler;
+    use Xpressengine\Widget\WidgetXmlSerializer;
 
     /**
      * Class FakeWidget
      *
-     * @package Xpressengine\Tests\Widget
+     * @category    Support
+     * @package     Xpressengine\Tests\Widget
+     * @author      XE Developers <developers@xpressengine.com>
+     * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+     * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+     * @link        https://www.xpressengine.com/
      */
     class FakeWidget extends AbstractWidget
     {
         /**
          * @var array
          */
-        public static $ratingWhiteList = [
+        public static array $ratingWhiteList = [
             Rating::SUPER,
             Rating::MANAGER,
             Rating::USER,
@@ -92,7 +115,8 @@ namespace Xpressengine\Tests\Widget {
          */
         public function render()
         {
-            $dummyView = m::mock('Illuminate\Contracts\Support\Renderable');
+            /** @var Renderable&MockInterface $dummyView */
+            $dummyView = m::mock(Renderable::class);
             $dummyView->shouldReceive('render')->andReturn('fake Render String');
 
             return $dummyView;
@@ -112,62 +136,48 @@ namespace Xpressengine\Tests\Widget {
     /**
      * Class WidgetHandlerTest
      *
-     * @package Xpressengine\Tests\Widget
+     * @category    Support
+     * @package     Xpressengine\Tests\Widget
+     * @author      XE Developers <developers@xpressengine.com>
+     * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+     * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+     * @link        https://www.xpressengine.com/
      */
     class WidgetHandlerTest extends TestCase
     {
-        /**
-         * @var \Mockery\MockInterface $guard
-         */
-        protected $guard;
+        use MockeryPHPUnitIntegration;
 
-        /**
-         * @var \Mockery\MockInterface $register
-         */
-        protected $register;
+        private Guard&MockInterface $guard;
 
-        /**
-         * @var \Mockery\MockInterface $register
-         */
-        protected $factory;
+        private PluginRegister&MockInterface $register;
+
+        private Factory&MockInterface $factory;
 
         /**
          * @var string
          */
-        private $fakeWidgetClassName = 'Xpressengine\Tests\Widget\FakeWidget';
+        private $fakeWidgetClassName = FakeWidget::class;
 
-        /**
-         * tearDown
-         *
-         * @return void
-         */
-        public function tearDown(): void
-        {
-            m::close();
-        }
+        private ExceptionHandler&MockInterface $reporter;
 
         /**
          * testGetClassName
          *
          * @return void
          */
-        public function testGetClassName()
+        public function testGetClassName(): void
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
-            $register->shouldReceive('get')->andReturn($this->fakeWidgetClassName);
+            $register->shouldReceive('get')
+                ->once()
+                ->with('widget/xpressengine@testWidgetId')
+                ->andReturn(FakeWidget::class);
 
-            $mockUser = m::mock('Xpressengine\User\UserInterface');
-            $mockUser->shouldReceive('getRating')->andReturn('super');
-
-            $guard = $this->guard;
-            $guard->shouldReceive('user')->andReturn($mockUser);
-
-            $widgetClassName = $widgetHandler->getClassName('widget/xpressengine@testWidgetId');
+            $widgetClassName = $widgetHandler->getClassName(' /widget//xpressengine@testWidgetId/ ');
 
             $this->assertEquals($this->fakeWidgetClassName, $widgetClassName);
-
         }
 
         public function testDisabledSkinDoesNotBreakOtherWidgets(): void
@@ -180,28 +190,29 @@ namespace Xpressengine\Tests\Widget {
                 }
             };
 
-            $this->register->shouldReceive('get')->andReturn(FakeWidget::class, $widget::class, FakeWidget::class);
-            $this->guard->shouldReceive('user->getRating')->andReturn(Rating::USER);
-            $handler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $this->register->shouldReceive('get')->andReturn($widget::class, $widget::class, FakeWidget::class);
+            $this->actingAs(Rating::USER);
+            $handler = $this->makeHandler();
             $skins = m::mock();
             $skins->shouldReceive('has')->with('disabled')->andReturnFalse();
-            $skins->shouldReceive('get')->with(null, m::type('array'))->andReturnNull();
-            $reporter = m::mock(ExceptionHandler::class);
-            $reporter->shouldReceive('report')->once()->with(m::type(SkinNotFoundException::class));
+            $skins->shouldNotReceive('get');
+            $this->reporter->shouldNotReceive('report');
 
             $previous = Container::getInstance();
             $container = new Container;
-            $container->instance('xe.skin', $skins);
-            $translator = m::mock();
-            $translator->shouldReceive('get')->with('xe::widgetSkinUnavailable', [], null)->andReturn('Widget unavailable');
-            $container->instance('xe.translator', $translator);
-            $container->instance(ExceptionHandler::class, $reporter);
+            $container->instance(SkinHandler::class, $skins);
             Container::setInstance($container);
 
             try {
-                $this->assertSame('Widget unavailable', $handler->render('first', ['@attributes' => ['skin-id' => 'disabled']]));
+                $this->assertSame(
+                    '',
+                    $handler->render(
+                        'first',
+                        ['@attributes' => ['skin-id' => 'disabled']],
+                    ),
+                );
                 $this->assertSame('', $handler->render('missing'));
-                $this->assertSame('fake Render String', $handler->render('second'));
+                $this->assertSame('fake Render String', $handler->render('second')->render());
             } finally {
                 Container::setInstance($previous);
             }
@@ -212,22 +223,19 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testRender()
+        public function testRender(): void
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
             $register->shouldReceive('get')->andReturn($this->fakeWidgetClassName);
 
-            $mockUser = m::mock('Xpressengine\User\UserInterface');
-            $mockUser->shouldReceive('getRating')->andReturn('super');
-
-            $guard = $this->guard;
-            $guard->shouldReceive('user')->andReturn($mockUser);
+            $this->actingAs(Rating::SUPER);
 
             $fakeWidgetRenderString = $widgetHandler->render('testWidgetId', []);
 
-            $this->assertEquals('fake Render String', $fakeWidgetRenderString);
+            $this->assertInstanceOf(Renderable::class, $fakeWidgetRenderString);
+            $this->assertSame('fake Render String', $fakeWidgetRenderString->render());
         }
 
         /**
@@ -235,18 +243,14 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testRenderNoGuard()
+        public function testRenderNoGuard(): void
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
             $register->shouldReceive('get')->andReturn($this->fakeWidgetClassName);
 
-            $mockUser = m::mock('Xpressengine\User\UserInterface');
-            $mockUser->shouldReceive('getRating')->andReturn('guest');
-
-            $guard = $this->guard;
-            $guard->shouldReceive('user')->andReturn($mockUser);
+            $this->actingAs(Rating::GUEST);
 
             $fakeWidgetRenderString = $widgetHandler->render('testWidgetId', []);
 
@@ -254,22 +258,18 @@ namespace Xpressengine\Tests\Widget {
         }
 
         /**
-         * testRenderExceptionOccurOnSuper
+         * testRenderShowsErrorsToSuperuser
          *
          * @return void
          */
-        public function testRenderExceptionOccurOnSuper()
+        public function testRenderShowsErrorsToSuperuser(): void
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
             $register->shouldReceive('get')->andReturn(null);
 
-            $mockUser = m::mock('Xpressengine\User\UserInterface');
-            $mockUser->shouldReceive('getRating')->andReturn('super');
-
-            $guard = $this->guard;
-            $guard->shouldReceive('user')->andReturn($mockUser);
+            $this->actingAs(Rating::SUPER);
 
             $view = $this->factory;
             $view->shouldReceive('make')->andReturn($view);
@@ -279,22 +279,18 @@ namespace Xpressengine\Tests\Widget {
         }
 
         /**
-         * testRenderExceptionOccurOnGuest
+         * testRenderHidesErrorsFromGuests
          *
          * @return void
          */
-        public function testRenderExceptionOccurOnGuest()
+        public function testRenderHidesErrorsFromGuests(): void
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
             $register->shouldReceive('get')->andReturn(null);
 
-            $mockUser = m::mock('Xpressengine\User\UserInterface');
-            $mockUser->shouldReceive('getRating')->andReturn('guest');
-
-            $guard = $this->guard;
-            $guard->shouldReceive('user')->andReturn($mockUser);
+            $this->actingAs(Rating::GUEST);
 
             $this->assertEquals('', $this->renderMissingWidget($widgetHandler));
         }
@@ -304,9 +300,9 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testSetup()
+        public function testSetup(): void
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
             $register->shouldReceive('get')->andReturn($this->fakeWidgetClassName);
@@ -314,24 +310,22 @@ namespace Xpressengine\Tests\Widget {
             $fakeWidgetSetupString = $widgetHandler->setup('testWidgetId');
 
             $this->assertEquals('fake Setup String', $fakeWidgetSetupString);
-
         }
 
         /**
-         * testSetUpFail
+         * testSetupRejectsMissingWidget
          *
          * @return void
          */
-        public function testSetUpFail()
+        public function testSetupRejectsMissingWidget(): void
         {
-            $this->expectException(\Xpressengine\Widget\Exceptions\NotFoundWidgetException::class);
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $this->expectException(NotFoundWidgetException::class);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
             $register->shouldReceive('get')->andReturn(null);
 
-            $fakeWidgetSetupString = $widgetHandler->setup('testWidgetId');
-
+            $widgetHandler->setup('testWidgetId');
         }
 
         /**
@@ -339,16 +333,20 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testGetAll()
+        public function testGetAll(): void
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
-            $register->shouldReceive('get')->andReturn(['FakeWidget']);
+            $register->shouldReceive('get')->with('widget')->andReturn([
+                'sample' => ' \\'.FakeWidget::class,
+                'widget/invalid' => Container::class,
+                'widget/missing' => 'MissingWidget',
+                'widget' => FakeWidget::class,
+                FakeWidget::class,
+            ]);
 
-            $fakeWidgets = $widgetHandler->getAll();
-
-            $this->assertEquals(['FakeWidget'], $fakeWidgets);
+            $this->assertSame(['widget/sample' => FakeWidget::class], $widgetHandler->getAll());
         }
 
         /**
@@ -358,45 +356,38 @@ namespace Xpressengine\Tests\Widget {
          */
         public function testWidgetTypeErrorsAreReportedWithoutBreakingSubsequentWidgets(): void
         {
-            $broken = new class extends FakeWidget {
+            $broken = new class extends FakeWidget
+            {
                 public function render()
                 {
-                    throw new \TypeError('broken widget');
+                    throw new TypeError('broken widget');
                 }
             };
             $this->register->shouldReceive('get')->andReturn($broken::class, FakeWidget::class);
-            $user = m::mock(\Xpressengine\User\UserInterface::class);
-            $user->shouldReceive('getRating')->andReturn(Rating::SUPER);
-            $this->guard->shouldReceive('user')->andReturn($user);
-            $view = m::mock(\Illuminate\Contracts\View\View::class);
+            $this->actingAs(Rating::SUPER);
+            /** @var View&MockInterface $view */
+            $view = m::mock(View::class);
             $view->shouldReceive('render')->andReturn('<p>widget error</p>');
-            $this->factory->shouldReceive('make')->with('widget.error', ['message' => 'broken widget'])->andReturn($view);
-            $reporter = m::mock(ExceptionHandler::class);
-            $reporter->shouldReceive('report')->once()->with(m::type(\TypeError::class));
-            $container = new Container;
-            $container->instance(ExceptionHandler::class, $reporter);
-            $previous = Container::getInstance();
-            Container::setInstance($container);
+            $this->factory->shouldReceive('make')->with(
+                'widget.error',
+                ['message' => 'broken widget'],
+            )->andReturn($view);
+            $this->reporter->shouldReceive('report')->once()->with(m::type(TypeError::class));
 
-            try {
-                $handler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
-                $this->assertSame('<p>widget error</p>', $handler->render('broken'));
-                $this->assertSame('fake Render String', $handler->render('healthy'));
-            } finally {
-                Container::setInstance($previous);
-            }
+            $handler = $this->makeHandler();
+
+            $this->assertSame('<p>widget error</p>', $handler->render('broken'));
+            $this->assertSame('fake Render String', $handler->render('healthy')->render());
         }
 
         public function testGetAllWithFilter()
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
-            $register->shouldReceive('get')->andReturn(['Xpressengine\Tests\Widget\FakeWidget']);
+            $register->shouldReceive('get')->andReturn(['sample' => FakeWidget::class]);
 
-            $filter = function ($widgetClassname) {
-                return false;
-            };
+            $filter = static fn (string $class): bool => $class !== FakeWidget::class;
 
             $fakeWidgets = $widgetHandler->getAll($filter);
 
@@ -408,11 +399,12 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return void
          */
-        public function testGetGeneratedCode()
+        public function testGetGeneratedCode(): void
         {
-            $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $widgetHandler = $this->makeHandler();
 
             $id = 'fakeWidgetId';
+            $this->guard->shouldReceive('user')->once()->andReturnNull();
 
             $inputs = [
                 'args1' => 'value1',
@@ -435,30 +427,67 @@ namespace Xpressengine\Tests\Widget {
          */
         public function setUp(): void
         {
-            $registerMock = m::mock('Xpressengine\Plugin\PluginRegister');
-            $guardMock = m::mock('Xpressengine\User\GuardInterface');
-            $factoryMock = m::mock('Illuminate\Contracts\View\Factory');
+            $this->register = m::mock(PluginRegister::class);
+            $this->guard = m::mock(Guard::class);
+            $this->factory = m::mock(Factory::class);
+            $this->reporter = m::mock(ExceptionHandler::class);
+        }
 
-            $this->register = $registerMock;
-            $this->guard = $guardMock;
-            $this->factory = $factoryMock;
+        public function testSerializationFailureUsesTheOriginalUserAndReportsOnce(): void
+        {
+            $widget = new class extends FakeWidget
+            {
+                public function resolveSetting(array $inputs = []): array
+                {
+                    throw new TypeError('invalid settings');
+                }
+            };
+            $this->register->shouldReceive('get')->with('widget/broken')->andReturn($widget::class);
+            /** @var UserInterface&MockInterface $manager */
+            $manager = m::mock(UserInterface::class);
+            $manager->shouldReceive('getRating')->andReturn(Rating::MANAGER);
+            $this->guard->shouldReceive('user')->once()->andReturn($manager);
+            $this->reporter->shouldReceive('report')->once()->with(m::type(TypeError::class));
+            /** @var View&MockInterface $view */
+            $view = m::mock(View::class);
+            $view->shouldReceive('render')->andReturn('invalid widget');
+            $this->factory
+                ->shouldReceive('make')
+                ->with('widget.error', ['message' => 'invalid settings'])
+                ->andReturn($view);
+
+            $this->assertSame('invalid widget', $this->makeHandler()->generateCode('broken', []));
+        }
+
+        private function actingAs(string $rating): void
+        {
+            /** @var UserInterface&MockInterface $user */
+            $user = m::mock(UserInterface::class);
+            $user->shouldReceive('getRating')->andReturn($rating);
+            $this->guard->shouldReceive('user')->andReturn($user);
+        }
+
+        private function makeHandler(): WidgetHandler
+        {
+            $factory = new WidgetFactory(new WidgetComponentStore($this->register), new Container);
+            $serializer = new WidgetXmlSerializer;
+
+            return new WidgetHandler(
+                $factory,
+                new RenderWidgetAction($factory),
+                new SerializeWidgetCodeAction($factory, $serializer),
+                new WidgetErrorResponseAction($this->reporter, $this
+                    ->factory, new WidgetErrorDisplayRatingStore(new Registry)),
+                $serializer,
+                $this->guard,
+            );
         }
 
         private function renderMissingWidget(WidgetHandler $widgetHandler)
         {
-            $reporter = m::mock(ExceptionHandler::class);
-            $reporter->shouldReceive('report')->once()->with(m::type(NotFoundWidgetException::class));
-            $container = new Container;
-            $container->instance(ExceptionHandler::class, $reporter);
-            $previous = Container::getInstance();
-            Container::setInstance($container);
+            $this->reporter->shouldReceive('report')->once()->with(m::type(NotFoundWidgetException::class));
 
-            try {
-                return $widgetHandler->render('testWidgetId', []);
-            } finally {
-                Container::setInstance($previous);
-            }
+            return $widgetHandler->render('testWidgetId');
         }
     }
-
 }

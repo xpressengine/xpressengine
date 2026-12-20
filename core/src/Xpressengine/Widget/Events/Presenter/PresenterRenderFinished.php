@@ -1,12 +1,35 @@
 <?php
 
-/** @license http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL */
+/**
+ * Class PresenterRenderFinished
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Events\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Widget\Events\Presenter;
 
-class PresenterRenderFinished
+use Xpressengine\Widget\Presenters\Contracts\PresenterInterface;
+
+/**
+ * Presenter 렌더링 lifecycle 종료 시점 이벤트를 전달한다.
+ *
+ * 결과 변경이 끝난 뒤 후처리 관찰 포인트를 노출한다.
+ */
+final readonly class PresenterRenderFinished
 {
-    public function __construct(public string $presenterClass, public string $content)
-    {
+    /**
+     * @param class-string<PresenterInterface> $presenterClass
+     */
+    public function __construct(
+        public string $presenterClass,
+        public string $content,
+    ) {
     }
 }
