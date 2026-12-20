@@ -69,7 +69,8 @@ class ModelCastsTest extends TestCase
         $document->save();
 
         $saved = Document::query()->select('*')->selectRaw("'07' AS extra_score")
-            ->withCasts(['extra_score' => 'integer'])->findOrFail($document->id);
+            ->withCasts(['extra_score' => 'integer'])
+            ->findOrFail($document->id);
 
         $this->assertAttributes($saved, $flags + ['extra_score' => 7]);
     }
@@ -104,7 +105,9 @@ class ModelCastsTest extends TestCase
     public function testLogPreservesNestedRequestData(): void
     {
         $fields = [
-            'parameters' => ['page' => 2],
+            'parameters' => [
+                'page' => 2,
+            ],
             'data' => [
                 'tags' => ['한글'],
                 'active' => false,
@@ -157,6 +160,7 @@ class ModelCastsTest extends TestCase
             ]);
 
             $metadata->file_id = (string) Str::uuid();
+
             $saved = $this->assertRoundTrip($metadata, $fields);
 
             $this->assertIsInt($saved->id);
@@ -184,7 +188,9 @@ class ModelCastsTest extends TestCase
             $content = [
                 [
                     'cols' => [],
-                    'options' => ['label' => $site],
+                    'options' => [
+                        'label' => $site,
+                    ],
                 ],
             ];
 
@@ -194,6 +200,7 @@ class ModelCastsTest extends TestCase
             ]);
 
             $box = $this->assertRoundTrip($box, compact('content', 'options'));
+
             $box->update([
                 'content' => [],
                 'options' => $options + ['version' => $site],
@@ -217,7 +224,9 @@ class ModelCastsTest extends TestCase
                 'content' => [
                     [
                         'cols' => [],
-                        'options' => ['label' => $site],
+                        'options' => [
+                            'label' => $site,
+                        ],
                     ],
                 ],
                 'options' => $options,
@@ -239,7 +248,11 @@ class ModelCastsTest extends TestCase
 
     private function assertAttributes(Model $model, array $fields): void
     {
-        $json = json_decode($model->toJson(), true, flags: JSON_THROW_ON_ERROR);
+        $json = json_decode(
+            $model->toJson(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
 
         foreach ($fields as $name => $value) {
             $this->assertSame($value, $model->getAttribute($name));

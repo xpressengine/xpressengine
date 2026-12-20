@@ -116,7 +116,9 @@ class HtmlPresenterTest extends TestCase
         };
         /** @var PluginRegister&MockInterface $register */
         $register = m::mock(PluginRegister::class);
-        $register->shouldReceive('get')->with('widget/restricted')->andReturn($widget::class);
+        $register->shouldReceive('get')
+            ->with('widget/restricted')
+            ->andReturn($widget::class);
         $container->instance(PluginRegister::class, $register);
         $container->instance(ContainerContract::class, $container);
         $container->instance(ExceptionHandler::class, m::mock(ExceptionHandler::class));
@@ -140,7 +142,14 @@ class HtmlPresenterTest extends TestCase
 
         /** @var ThemeHandler&MockInterface $theme */
         $theme = m::mock('Xpressengine\Theme\ThemeHandler');
-        $renderer = new HtmlPresenter($presenter, $seo, $widgetParser, ThemeRenderer::make($theme), 'name', 'popup');
+        $renderer = new HtmlPresenter(
+            $presenter,
+            $seo,
+            $widgetParser,
+            ThemeRenderer::make($theme),
+            'name',
+            'popup',
+        );
 
         $presenter->shouldReceive('getSkinTargetId')->andReturn('skinTargetId');
         $presenter->shouldReceive('getId')->andReturn('id');
@@ -176,15 +185,23 @@ class HtmlPresenterTest extends TestCase
 
         /** @var View&MockInterface $themeViewInstance */
         $themeViewInstance = m::mock('View', '\Illuminate\View\View');
-        $themeViewInstance->shouldReceive('render')->andReturn('theme: <xe-widget id="restricted"/>');
-        $themeViewInstance->shouldReceive('with')->once()->with('content', 'content')->andReturnSelf();
+        $themeViewInstance->shouldReceive('render')
+            ->andReturn('theme: <xe-widget id="restricted"/>');
+        $themeViewInstance->shouldReceive('with')
+            ->once()
+            ->with('content', 'content')
+            ->andReturnSelf();
 
         /** @var AbstractTheme&MockInterface $component */
         $component = m::mock(AbstractTheme::class);
-        $component->shouldReceive('render')->once()->andReturn($themeViewInstance);
+        $component->shouldReceive('render')
+            ->once()
+            ->andReturn($themeViewInstance);
         $themeInstance = new ThemeEntity($component);
 
-        $theme->shouldReceive('resolveAssignedTheme')->once()->andReturn($themeInstance);
+        $theme->shouldReceive('resolveAssignedTheme')
+            ->once()
+            ->andReturn($themeInstance);
 
         /** @var AbstractSkin&MockInterface $skinInstance */
         $skinInstance = m::mock(\Xpressengine\Skin\Constructs\AbstractSkin::class);
@@ -192,12 +209,16 @@ class HtmlPresenterTest extends TestCase
         $skinInstance->shouldReceive('setData')->andReturn($skinInstance);
         $skinInstance->shouldReceive('render')->andReturn('content');
 
-        $skin->shouldReceive('getAssignedSettings')->andReturn(new \Xpressengine\Skin\SkinEntity($skinInstance));
+        $skin->shouldReceive('getAssignedSettings')
+            ->andReturn(new \Xpressengine\Skin\SkinEntity($skinInstance));
 
         /** @var View&MockInterface $viewInstance */
         $viewInstance = m::mock('View', '\Illuminate\View\View');
         $viewInstance->shouldReceive('render')->andReturn('');
-        $viewInstance->shouldReceive('with')->once()->with('content', 'theme: manager content')->andReturnSelf();
+        $viewInstance->shouldReceive('with')
+            ->once()
+            ->with('content', 'theme: manager content')
+            ->andReturnSelf();
 
         $view->shouldReceive('make')->andReturn($viewInstance);
 

@@ -54,11 +54,23 @@ class VirtualGroupRepositoryTest extends TestCase
     {
         $users = $this->makeUsers();
         $user = $this->makeUser();
-        $user->shouldReceive('getAccountByProvider')->once()->with('facebook')->andReturn(true);
-        $user->shouldReceive('getAccountByProvider')->once()->with('naver')->andReturn(false);
-        $user->shouldReceive('getAccountByProvider')->once()->with('github')->andReturn(false);
+        $user->shouldReceive('getAccountByProvider')
+            ->once()
+            ->with('facebook')
+            ->andReturn(true);
+        $user->shouldReceive('getAccountByProvider')
+            ->once()
+            ->with('naver')
+            ->andReturn(false);
+        $user->shouldReceive('getAccountByProvider')
+            ->once()
+            ->with('github')
+            ->andReturn(false);
 
-        $users->shouldReceive('find')->once()->with('user123')->andReturn($user);
+        $users->shouldReceive('find')
+            ->once()
+            ->with('user123')
+            ->andReturn($user);
 
         $repo = $this->makeRepository($users);
         $groups = $repo->findByUserId('user123');

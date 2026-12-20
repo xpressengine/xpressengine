@@ -39,7 +39,10 @@ class DraftRepositoryTest extends TestCase
         $instance = new DraftRepository($conn, $keygen);
 
         $conn->shouldReceive('table')->andReturn($query);
-        $query->shouldReceive('where')->once()->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn([
             'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
             'key' => 'someKey',
@@ -61,8 +64,14 @@ class DraftRepositoryTest extends TestCase
         $instance = new DraftRepository($conn, $keygen);
 
         $conn->shouldReceive('table')->andReturn($query);
-        $query->shouldReceive('where')->once()->with('userId', 'userId')->andReturnSelf();
-        $query->shouldReceive('where')->once()->with('key', 'someKey')->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('userId', 'userId')
+            ->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('key', 'someKey')
+            ->andReturnSelf();
         $query->shouldReceive('get')->once()->andReturn([
             [
                 'id' => 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
@@ -102,12 +111,14 @@ class DraftRepositoryTest extends TestCase
 
         $conn->shouldReceive('table')->andReturn($query);
 
-        $query->shouldReceive('insert')->once()->with(m::on(function ($array) use ($id) {
-            return $array['key'] === 'someKey'
-            && $array['val'] === 'baz'
-            && $array['etc'] === 'a:1:{s:3:"foo";s:3:"bar";}'
-            && $array['id'] === $id;
-        }));
+        $query->shouldReceive('insert')
+            ->once()
+            ->with(m::on(function ($array) use ($id) {
+                return $array['key'] === 'someKey'
+                && $array['val'] === 'baz'
+                && $array['etc'] === 'a:1:{s:3:"foo";s:3:"bar";}'
+                && $array['id'] === $id;
+            }));
 
         $draft = $instance->insert($mockEntity);
 
@@ -131,10 +142,15 @@ class DraftRepositoryTest extends TestCase
             'val' => 'baz',
             'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
         ]);
-        $mockEntity->shouldReceive('value')->with('id')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
+        $mockEntity->shouldReceive('value')
+            ->with('id')
+            ->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $conn->shouldReceive('table')->andReturn($query);
-        $query->shouldReceive('where')->once()->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturnSelf();
 
         $query->shouldReceive('update')->once()->with(m::on(function ($array) {
             return $array['val'] === 'qux' && $array['etc'] === 'a:1:{s:3:"foo";s:3:"baz";}';
@@ -152,10 +168,15 @@ class DraftRepositoryTest extends TestCase
         $instance = new DraftRepository($conn, $keygen);
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
-        $mockEntity->shouldReceive('value')->with('id')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
+        $mockEntity->shouldReceive('value')
+            ->with('id')
+            ->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $conn->shouldReceive('table')->andReturn($query);
-        $query->shouldReceive('where')->once()->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturnSelf();
         $query->shouldReceive('delete')->once()->andReturn(1);
 
         $instance->delete($mockEntity);
@@ -165,7 +186,10 @@ class DraftRepositoryTest extends TestCase
     {
         return [
             m::mock('Xpressengine\Database\VirtualConnectionInterface'),
-            new Keygen(version: 5, namespace: 'draft-test'),
+            new Keygen(
+                version: 5,
+                namespace: 'draft-test',
+            ),
             m::mock('Xpressengine\Database\DynamicQuery'),
         ];
     }

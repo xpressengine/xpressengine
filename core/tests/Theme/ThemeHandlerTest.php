@@ -135,7 +135,10 @@ class ThemeHandlerTest extends TestCase
         $container = $this->getRegister();
 
         $themeClassMock = $this->makeThemeMock('theme/xpressengine@blank');
-        $container->shouldReceive('get')->withArgs(['theme/xpressengine@blank'])->once()->andReturn($themeClassMock);
+        $container->shouldReceive('get')
+            ->withArgs(['theme/xpressengine@blank'])
+            ->once()
+            ->andReturn($themeClassMock);
 
         $handler = $this->getHandler($container, $config);
 
@@ -156,7 +159,9 @@ class ThemeHandlerTest extends TestCase
         $stored = [];
         $config->shouldReceive('getVal')->with('theme.setting.siteTheme')
             ->andReturn(null, ['desktop' => 'theme/pluginA@blue']);
-        $config->shouldReceive('get')->with('theme.setting.siteTheme')->andReturnNull();
+        $config->shouldReceive('get')
+            ->with('theme.setting.siteTheme')
+            ->andReturnNull();
         $config->shouldReceive('setVal')->once()->with('theme.setting.siteTheme', [
             'desktop' => 'theme/pluginA@blue',
         ])->andReturnUsing(function ($key, $value) use (&$stored) {
@@ -191,16 +196,26 @@ class ThemeHandlerTest extends TestCase
                 'mobile' => 'theme/pluginA@red',
             ]);
 
-        $this->assertEquals('theme/pluginA@blue', $this->getHandler(null, $config)->getSiteThemeId('desktop'));
-        $this->assertEquals('theme/pluginA@red', $this->getHandler(null, $config)->getSiteThemeId('mobile'));
+        $this->assertEquals(
+            'theme/pluginA@blue',
+            $this->getHandler(null, $config)->getSiteThemeId('desktop'),
+        );
+        $this->assertEquals(
+            'theme/pluginA@red',
+            $this->getHandler(null, $config)->getSiteThemeId('mobile'),
+        );
         $this->assertCount(2, $this->getHandler(null, $config)->getSiteThemeId());
     }
 
     public function testMissingSiteThemeDoesNotReusePreviousSelection(): void
     {
         $config = $this->getConfig();
-        $config->shouldReceive('getVal')->with('theme.setting.siteTheme')->andReturnNull();
-        $config->shouldReceive('get')->with('theme.setting.siteTheme')->andReturnNull();
+        $config->shouldReceive('getVal')
+            ->with('theme.setting.siteTheme')
+            ->andReturnNull();
+        $config->shouldReceive('get')
+            ->with('theme.setting.siteTheme')
+            ->andReturnNull();
         $handler = $this->getHandler(null, $config);
         $handler->selectTheme('theme/pluginA@blue');
         $handler->selectSiteTheme('mobile');
@@ -227,10 +242,12 @@ class ThemeHandlerTest extends TestCase
     public function testExplicitDeviceTakesPriorityOverTheMobileResolver(): void
     {
         $config = $this->getConfig();
-        $config->shouldReceive('getVal')->with('theme.setting.siteTheme')->andReturn([
-            'desktop' => 'theme/pluginA@blue',
-            'mobile' => 'theme/pluginA@red',
-        ]);
+        $config->shouldReceive('getVal')
+            ->with('theme.setting.siteTheme')
+            ->andReturn([
+                'desktop' => 'theme/pluginA@blue',
+                'mobile' => 'theme/pluginA@red',
+            ]);
         $config->shouldReceive('get')->andReturnNull();
         $handler = $this->getHandler(null, $config);
         $handler->setMobileResolver(static fn (): bool => true);
@@ -245,9 +262,17 @@ class ThemeHandlerTest extends TestCase
     public function testInstanceCacheIsScopedToTheFullIdentifierAndClearedOnWrite(): void
     {
         $config = $this->getConfig();
-        $config->shouldReceive('get')->with('theme.settings.theme/pluginA@blue.0', true)->twice()->andReturnNull();
-        $config->shouldReceive('get')->with('theme.settings.theme/pluginA@blue.1', true)->once()->andReturnNull();
-        $config->shouldReceive('setVal')->with('theme.settings.theme/pluginA@blue.0.layout.color', 'blue')->once();
+        $config->shouldReceive('get')
+            ->with('theme.settings.theme/pluginA@blue.0', true)
+            ->twice()
+            ->andReturnNull();
+        $config->shouldReceive('get')
+            ->with('theme.settings.theme/pluginA@blue.1', true)
+            ->once()
+            ->andReturnNull();
+        $config->shouldReceive('setVal')
+            ->with('theme.settings.theme/pluginA@blue.0.layout.color', 'blue')
+            ->once();
         $handler = $this->getHandler(null, $config);
         $first = $handler->getTheme('theme/pluginA@blue.0');
 
@@ -267,7 +292,10 @@ class ThemeHandlerTest extends TestCase
             ->once()
             ->andReturn($instance);
 
-        $this->assertSame($instance, $this->getHandler(null, $config)->getThemeInstance('theme/pluginA@blue'));
+        $this->assertSame(
+            $instance,
+            $this->getHandler(null, $config)->getThemeInstance('theme/pluginA@blue'),
+        );
     }
 
     public function testSetThemeConfig(): void
@@ -283,7 +311,9 @@ class ThemeHandlerTest extends TestCase
 
         $this->getHandler(null, $config)->setThemeInstance('theme/pluginA@blue', ['config']);
 
-        $this->assertSame(['theme.settings.theme/pluginA@blue' => ['config']], $stored);
+        $this->assertSame([
+            'theme.settings.theme/pluginA@blue' => ['config'],
+        ], $stored);
     }
 
     public function testSetThemeConfigValue(): void
@@ -297,7 +327,11 @@ class ThemeHandlerTest extends TestCase
                 $stored[$key] = $value;
             });
 
-        $this->getHandler(null, $config)->setThemeInstance('theme/pluginA@blue', 'mainmenu', 'config');
+        $this->getHandler(null, $config)->setThemeInstance(
+            'theme/pluginA@blue',
+            'mainmenu',
+            'config',
+        );
 
         $this->assertSame(['theme.settings.theme/pluginA@blue.mainmenu' => 'config'], $stored);
     }
@@ -306,11 +340,17 @@ class ThemeHandlerTest extends TestCase
     {
         $config = $this->getConfig();
         $stored = [];
-        $config->shouldReceive('setVal')->once()->with('theme.settings.theme/pluginA@blue.mainmenu', null)
+        $config->shouldReceive('setVal')->once()->with(
+            'theme.settings.theme/pluginA@blue.mainmenu',
+            null,
+        )
             ->andReturnUsing(function ($key, $value) use (&$stored) {
                 $stored[$key] = $value;
             });
-        $config->shouldReceive('set')->once()->with('theme.settings.theme/pluginA@blue', ['title' => '한글'])
+        $config->shouldReceive('set')->once()->with(
+            'theme.settings.theme/pluginA@blue',
+            ['title' => '한글'],
+        )
             ->andReturnUsing(function ($key, $value) use (&$stored) {
                 $stored[$key] = $value;
             });
@@ -320,14 +360,19 @@ class ThemeHandlerTest extends TestCase
 
         $this->assertSame([
             'theme.settings.theme/pluginA@blue.mainmenu' => null,
-            'theme.settings.theme/pluginA@blue' => ['title' => '한글'],
+            'theme.settings.theme/pluginA@blue' => [
+                'title' => '한글',
+            ],
         ], $stored);
     }
 
     public function testCheckingMissingInstanceDoesNotCreateDefaults(): void
     {
         $config = $this->getConfig();
-        $config->shouldReceive('get')->with('theme.settings.theme/pluginA@blue')->once()->andReturn(null);
+        $config->shouldReceive('get')
+            ->with('theme.settings.theme/pluginA@blue')
+            ->once()
+            ->andReturn(null);
         $config->shouldNotReceive('set');
         $handler = $this->getHandler(null, $config);
 
@@ -345,7 +390,9 @@ class ThemeHandlerTest extends TestCase
         };
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
-        $register->shouldReceive('get')->with('theme/test@theme')->andReturn($component::class);
+        $register->shouldReceive('get')
+            ->with('theme/test@theme')
+            ->andReturn($component::class);
         $config = $this->getConfig();
         $firstConfig = new ConfigEntity([
             'name' => 'theme.settings.theme/test@theme.0',
@@ -362,7 +409,10 @@ class ThemeHandlerTest extends TestCase
                 'name' => 'theme.settings.theme/test@theme.1',
                 'vars' => '{"label":"second"}',
             ]));
-        $config->shouldReceive('set')->with('theme.settings.theme/test@theme.0', ['label' => 'updated'])
+        $config->shouldReceive('set')->with(
+            'theme.settings.theme/test@theme.0',
+            ['label' => 'updated'],
+        )
             ->andReturnUsing(function () use (&$firstConfig) {
                 $firstConfig = new ConfigEntity([
                     'name' => 'theme.settings.theme/test@theme.0',
@@ -446,12 +496,16 @@ class ThemeHandlerTest extends TestCase
         // register blue theme
         $id1 = 'theme/pluginA@blue';
         $themeClassMock1 = $this->makeThemeMock($id1);
-        $container->shouldReceive('get')->withArgs([$id1])->andReturn($themeClassMock1);
+        $container->shouldReceive('get')
+            ->withArgs([$id1])
+            ->andReturn($themeClassMock1);
 
         // register red theme
         $id2 = 'theme/pluginA@red';
         $themeClassMock2 = $this->makeThemeMock($id2);
-        $container->shouldReceive('get')->withArgs([$id2])->andReturn($themeClassMock2);
+        $container->shouldReceive('get')
+            ->withArgs([$id2])
+            ->andReturn($themeClassMock2);
 
         $container->shouldReceive('get')->withArgs(['theme'])->andReturn(
             [
@@ -463,19 +517,25 @@ class ThemeHandlerTest extends TestCase
         // register blue settingsTheme
         $id1 = 'settingsTheme/pluginA@blue';
         $manage_themeClassMock1 = $this->makeThemeMock($id1);
-        $container->shouldReceive('get')->withArgs([$id1])->andReturn($manage_themeClassMock1);
+        $container->shouldReceive('get')
+            ->withArgs([$id1])
+            ->andReturn($manage_themeClassMock1);
 
         // register red manage_theme
         $id2 = 'settingsTheme/pluginA@red';
         $manage_themeClassMock2 = $this->makeThemeMock($id2);
-        $container->shouldReceive('get')->withArgs([$id2])->andReturn($manage_themeClassMock2);
+        $container->shouldReceive('get')
+            ->withArgs([$id2])
+            ->andReturn($manage_themeClassMock2);
 
-        $container->shouldReceive('get')->withArgs(['settingsTheme'])->andReturn(
-            [
-                $id1 => $manage_themeClassMock1,
-                $id2 => $manage_themeClassMock2,
-            ],
-        );
+        $container->shouldReceive('get')
+            ->withArgs(['settingsTheme'])
+            ->andReturn(
+                [
+                    $id1 => $manage_themeClassMock1,
+                    $id2 => $manage_themeClassMock2,
+                ],
+            );
 
         return $container;
     }

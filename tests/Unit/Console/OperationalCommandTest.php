@@ -71,6 +71,7 @@ class OperationalCommandTest extends TestCase
         });
         $composerPath = $this->root.'/composer.json';
         $this->files->put($composerPath, '{"require":{"fixture/existing":"1.0.0"}}');
+
         $originalComposer = $this->files->get($composerPath);
 
         $arguments = [];
@@ -187,8 +188,10 @@ class OperationalCommandTest extends TestCase
         $this->app->instance(Doctor::class, new Doctor($this->app, $this->files, $manager));
         XeDB::shouldReceive('unprepared')->never();
         XeDB::shouldReceive('select')->never();
+
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Invalid ');
+
         $this->tester(new ConvertCharsetCommand(
             XeDB::getFacadeRoot(),
             $this->app['config'],
@@ -250,7 +253,10 @@ class OperationalCommandTest extends TestCase
         $this->bindComposerWriter($path, '{"name":"fixture/current","version":"2.0.0"}');
 
         $this->assertSame(Command::SUCCESS, $this->tester(new PluginComposerSync)->execute([]));
-        $this->assertSame(['fixture/current' => '2.0.0'], json_decode($this->files->get($path), true)['require']);
+        $this->assertSame(
+            ['fixture/current' => '2.0.0'],
+            json_decode($this->files->get($path), true)['require'],
+        );
     }
 
     public function testLockOnlyClearPreservesCachedValues(): void
@@ -267,7 +273,8 @@ class OperationalCommandTest extends TestCase
         $command = new ClearCacheCommand($this->app['cache'], $this->files, $proxies);
 
         $this->assertSame(Command::SUCCESS, $this->tester($command)->execute([
-            'store' => 'array', '--locks' => true,
+            'store' => 'array',
+            '--locks' => true,
         ]));
 
         $this->assertSame('preserved', $cache->get('operational-sentinel'));
@@ -280,8 +287,14 @@ class OperationalCommandTest extends TestCase
         $manager = Mockery::mock(CacheManager::class);
         $default = Mockery::mock(CacheRepository::class);
         $file = Mockery::mock(CacheRepository::class);
-        $manager->shouldReceive('store')->once()->with(null)->andReturn($default);
-        $manager->shouldReceive('store')->once()->with('file')->andReturn($file);
+        $manager->shouldReceive('store')
+            ->once()
+            ->with(null)
+            ->andReturn($default);
+        $manager->shouldReceive('store')
+            ->once()
+            ->with('file')
+            ->andReturn($file);
         $default->shouldReceive('flush')->once()->andReturn(true);
         $file->shouldReceive('flush')->once()->andReturn(false);
         /** @var InterceptionHandler&MockInterface $proxies */
@@ -307,20 +320,42 @@ class OperationalCommandTest extends TestCase
         $primary = Mockery::mock(VirtualConnectionInterface::class);
         /** @var VirtualConnectionInterface&MockInterface $replica */
         $replica = Mockery::mock(VirtualConnectionInterface::class);
-        $database->shouldReceive('getDefaultConnection')->once()->andReturn('primary');
-        $database->shouldReceive('getConnections')->once()->andReturn(['replica' => $replica]);
-        $database->shouldReceive('connection')->once()->with('primary')->andReturn($primary);
-        $database->shouldReceive('connection')->once()->with('replica')->andReturn($replica);
-        $primary->shouldReceive('setSchemaCache')->once()->with('articles', true)->andReturn(true);
-        $primary->shouldReceive('setSchemaCache')->once()->with('comments', true)->andReturn(false);
-        $replica->shouldReceive('setSchemaCache')->once()->with('comments', true)->andReturn(true);
+        $database->shouldReceive('getDefaultConnection')
+            ->once()
+            ->andReturn('primary');
+        $database->shouldReceive('getConnections')
+            ->once()
+            ->andReturn(['replica' => $replica]);
+        $database->shouldReceive('connection')
+            ->once()
+            ->with('primary')
+            ->andReturn($primary);
+        $database->shouldReceive('connection')
+            ->once()
+            ->with('replica')
+            ->andReturn($replica);
+        $primary->shouldReceive('setSchemaCache')
+            ->once()
+            ->with('articles', true)
+            ->andReturn(true);
+        $primary->shouldReceive('setSchemaCache')
+            ->once()
+            ->with('comments', true)
+            ->andReturn(false);
+        $replica->shouldReceive('setSchemaCache')
+            ->once()
+            ->with('comments', true)
+            ->andReturn(true);
 
         $tester = $this->tester(new CacheSchemaCommand($database));
 
         $this->assertSame(Command::SUCCESS, $tester->execute([
             '--tables' => ' articles,articles, comments ,, ',
         ]));
-        $this->assertStringContainsString('articles,comments database tables cached.', $tester->getDisplay());
+        $this->assertStringContainsString(
+            'articles,comments database tables cached.',
+            $tester->getDisplay(),
+        );
     }
 
     #[DataProvider('operationTimeoutSettings')]
@@ -397,10 +432,15 @@ class OperationalCommandTest extends TestCase
     {
         $manager = Mockery::mock(DatabaseManager::class);
         $connection = Mockery::mock(Connection::class);
-        $manager->shouldReceive('connection')->once()->with(config('database.default'))->andReturn($connection);
+        $manager->shouldReceive('connection')
+            ->once()
+            ->with(config('database.default'))
+            ->andReturn($connection);
 
         if ($healthy) {
-            $connection->shouldReceive('getPdo')->once()->andReturn(new PDO('sqlite::memory:'));
+            $connection->shouldReceive('getPdo')
+                ->once()
+                ->andReturn(new PDO('sqlite::memory:'));
         } else {
             $connection->shouldReceive('getPdo')
                 ->once()

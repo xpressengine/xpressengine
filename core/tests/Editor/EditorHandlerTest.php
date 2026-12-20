@@ -85,10 +85,13 @@ class EditorHandlerTest extends TestCase
             $resolveAttachedFiles,
         );
 
-        $register->shouldReceive('get')->once()->with('editor')->andReturn([
-            'editor/foo@bar' => 'class1',
-            'editor/baz@qux' => 'class2',
-        ]);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editor')
+            ->andReturn([
+                'editor/foo@bar' => 'class1',
+                'editor/baz@qux' => 'class2',
+            ]);
 
         $all = $editorHandler->getAll();
 
@@ -122,7 +125,10 @@ class EditorHandlerTest extends TestCase
             $resolveAttachedFiles,
         );
 
-        $register->shouldReceive('get')->once()->with('editor/foo@bar')->andReturnNull();
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editor/foo@bar')
+            ->andReturnNull();
 
         try {
             $editorHandler->setInstance('someinstanceid', 'editor/foo@bar');
@@ -159,7 +165,10 @@ class EditorHandlerTest extends TestCase
             $resolveAttachedFiles,
         );
 
-        $register->shouldReceive('get')->once()->with('editor/foo@bar')->andReturn('stdClass');
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editor/foo@bar')
+            ->andReturn('stdClass');
         $permissionRepository->shouldReceive('findByName')
             ->once()
             ->with('default', 'editor.someinstanceid')
@@ -221,7 +230,9 @@ class EditorHandlerTest extends TestCase
 
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock(ConfigEntity::class);
-        $mockConfig->shouldReceive('get')->with('someinstanceid')->andReturn('editor/foo@bar');
+        $mockConfig->shouldReceive('get')
+            ->with('someinstanceid')
+            ->andReturn('editor/foo@bar');
         $configManager->shouldReceive('getOrNew')
             ->once()
             ->with(EditorConfigStore::SELECTED_EDITOR_CONFIG_KEY)
@@ -262,22 +273,38 @@ class EditorHandlerTest extends TestCase
             ])
             ->getMock();
 
-        $instance->expects($this->once())->method('getEditorId')->with('someinstanceid')->willReturn(null);
+        $instance->expects($this->once())
+            ->method('getEditorId')
+            ->with('someinstanceid')
+            ->willReturn(null);
 
-        $register->shouldReceive('get')->once()->with('editor/foo@bar')->andReturn(EditorStub::class);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editor/foo@bar')
+            ->andReturn(EditorStub::class);
 
         /** @var ConfigEntity&MockInterface $mock */
         $mock = m::mock(ConfigEntity::class);
-        $mock->shouldReceive('get')->once()->with('id')->andReturn(null);
+        $mock->shouldReceive('get')
+            ->once()
+            ->with('id')
+            ->andReturn(null);
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock(ConfigEntity::class);
-        $configManager->shouldReceive('getOrNew')->once()->with(EditorConfigStore::CONFIG_KEY_PREFIX)->andReturn($mock);
-        $configManager->shouldReceive('getOrNew')->once()->with('editor.someinstanceid')->andReturn($mockConfig);
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with(EditorConfigStore::CONFIG_KEY_PREFIX)
+            ->andReturn($mock);
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with('editor.someinstanceid')
+            ->andReturn($mockConfig);
         /** @var AbstractEditor&MockInterface $mockEditor */
         $mockEditor = m::mock(AbstractEditor::class);
         $mockEditor->shouldReceive('setConfig')->once()->with($mockConfig);
         $container->shouldReceive('make')->once()
-            ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])->andReturn($mockEditor);
+            ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])
+            ->andReturn($mockEditor);
 
         $defaultEditorStore->setEditorId('editor/foo@bar');
         $editor = $instance->get('someinstanceid');
@@ -320,7 +347,10 @@ class EditorHandlerTest extends TestCase
         /** @var ConfigEntity&MockInterface $instanceConfig */
         $instanceConfig = m::mock(ConfigEntity::class);
         $defaultEditorStore->setEditorId('editor/foo@bar');
-        $register->shouldReceive('get')->once()->with('editor/foo@bar')->andReturn(EditorStub::class);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editor/foo@bar')
+            ->andReturn(EditorStub::class);
         $configManager->shouldReceive('getOrNew')
             ->once()
             ->with(EditorConfigStore::SELECTED_EDITOR_CONFIG_KEY)
@@ -329,17 +359,33 @@ class EditorHandlerTest extends TestCase
             ->once()
             ->with(EditorConfigStore::CONFIG_KEY_PREFIX)
             ->andReturn($globalConfig);
-        $configManager->shouldReceive('getOrNew')->once()->with('editor.someinstanceid')->andReturn($instanceConfig);
-        $mock->shouldReceive('get')->once()->with('someinstanceid')->andReturn(null);
-        $globalConfig->shouldReceive('get')->once()->with('id')->andReturn(null);
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with('editor.someinstanceid')
+            ->andReturn($instanceConfig);
+        $mock->shouldReceive('get')
+            ->once()
+            ->with('someinstanceid')
+            ->andReturn(null);
+        $globalConfig->shouldReceive('get')
+            ->once()
+            ->with('id')
+            ->andReturn(null);
         $container->shouldReceive('make')->once()
-            ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])->andReturn($mockEditor);
+            ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])
+            ->andReturn($mockEditor);
         $mockEditor->shouldReceive('setConfig')->once()->with($instanceConfig);
         $mockEditor->shouldReceive('setArguments')->once()
-            ->with(['var1' => 'foo', 'var2' => 'bar'])->andReturnSelf();
+            ->with([
+                'var1' => 'foo',
+                'var2' => 'bar',
+            ])->andReturnSelf();
         $mockEditor->shouldReceive('render')->once()->andReturn('<div></div>');
 
-        $html = $editorHandler->render('someinstanceid', ['var1' => 'foo', 'var2' => 'bar']);
+        $html = $editorHandler->render('someinstanceid', [
+            'var1' => 'foo',
+            'var2' => 'bar',
+        ]);
 
         $this->assertEquals('<div></div>', $html);
     }
@@ -368,10 +414,13 @@ class EditorHandlerTest extends TestCase
             $resolveAttachedFiles,
         );
 
-        $register->shouldReceive('get')->once()->with('editortool')->andReturn([
-            'editortool/foo@bar' => 'class1',
-            'editortool/baz@qux' => 'class2',
-        ]);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editortool')
+            ->andReturn([
+                'editortool/foo@bar' => 'class1',
+                'editortool/baz@qux' => 'class2',
+            ]);
 
         $all = $editorHandler->getToolAll();
 
@@ -408,7 +457,9 @@ class EditorHandlerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock(ConfigEntity::class);
         $configManager->shouldReceive('set')->once()
-            ->with('editor.someinstanceid', ['tools' => ['editortool/foo@bar']])
+            ->with('editor.someinstanceid', [
+                'tools' => ['editortool/foo@bar'],
+            ])
             ->andReturn($mockConfig);
 
         $editorHandler->setTools('someinstanceid', ['editortool/foo@bar']);
@@ -441,8 +492,14 @@ class EditorHandlerTest extends TestCase
             $resolveAttachedFiles,
         );
 
-        $register->shouldReceive('get')->once()->with('editortool/foo@bar')->andReturn(EditorToolStub::class);
-        $register->shouldReceive('get')->once()->with('editortool/some@tool')->andReturnNull();
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editortool/foo@bar')
+            ->andReturn(EditorToolStub::class);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editortool/some@tool')
+            ->andReturnNull();
         $container->shouldReceive('make')->once()
             ->with(EditorToolStub::class, ['instanceId' => 'someinstanceid'])
             ->andReturn(new EditorToolStub('someinstanceid'));
@@ -486,7 +543,10 @@ class EditorHandlerTest extends TestCase
             ])
             ->getMock();
 
-        $instance->expects($this->once())->method('getEditorId')->with('someinstanceid')->willReturn(null);
+        $instance->expects($this->once())
+            ->method('getEditorId')
+            ->with('someinstanceid')
+            ->willReturn(null);
         $defaultEditorStore->setEditorId('editor/foo@bar');
 
         /** @var AbstractEditor&MockInterface $mockEditor */
@@ -495,14 +555,29 @@ class EditorHandlerTest extends TestCase
         $mock = m::mock(ConfigEntity::class);
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock(ConfigEntity::class);
-        $register->shouldReceive('get')->once()->with('editor/foo@bar')->andReturn(EditorStub::class);
-        $configManager->shouldReceive('getOrNew')->once()->with(EditorConfigStore::CONFIG_KEY_PREFIX)->andReturn($mock);
-        $configManager->shouldReceive('getOrNew')->once()->with('editor.someinstanceid')->andReturn($mockConfig);
-        $mock->shouldReceive('get')->once()->with('id')->andReturn(null);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editor/foo@bar')
+            ->andReturn(EditorStub::class);
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with(EditorConfigStore::CONFIG_KEY_PREFIX)
+            ->andReturn($mock);
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with('editor.someinstanceid')
+            ->andReturn($mockConfig);
+        $mock->shouldReceive('get')
+            ->once()
+            ->with('id')
+            ->andReturn(null);
         $container->shouldReceive('make')->once()
-            ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])->andReturn($mockEditor);
+            ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])
+            ->andReturn($mockEditor);
         $mockEditor->shouldReceive('setConfig')->once()->with($mockConfig);
-        $mockEditor->shouldReceive('compile')->with('<div></div>', true)->andReturn('<div attr="foo"></div>');
+        $mockEditor->shouldReceive('compile')
+            ->with('<div></div>', true)
+            ->andReturn('<div attr="foo"></div>');
 
         $content = $instance->compile('someinstanceid', '<div></div>', true);
 
@@ -524,16 +599,31 @@ class EditorHandlerTest extends TestCase
 
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock(ConfigEntity::class);
-        $register->shouldReceive('get')->once()->with('editor/foo@bar')->andReturn(EditorStub::class);
-        $register->shouldReceive('get')->once()->with('editortool/foo@bar')->andReturn(EditorToolStub::class);
-        $register->shouldReceive('get')->once()->with('editortool/missing@tool')->andReturnNull();
-        $configManager->shouldReceive('getOrNew')->once()->andReturn($mockConfig);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editor/foo@bar')
+            ->andReturn(EditorStub::class);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editortool/foo@bar')
+            ->andReturn(EditorToolStub::class);
+        $register->shouldReceive('get')
+            ->once()
+            ->with('editortool/missing@tool')
+            ->andReturnNull();
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->andReturn($mockConfig);
         $container->shouldReceive('make')->once()
-            ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])->andReturn($mock);
+            ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])
+            ->andReturn($mock);
         $container->shouldReceive('make')->once()
-            ->with(EditorToolStub::class, ['instanceId' => 'someinstanceid'])->andReturn($editorToolStub);
+            ->with(EditorToolStub::class, ['instanceId' => 'someinstanceid'])
+            ->andReturn($editorToolStub);
         $mock->shouldReceive('setConfig')->once()->with($mockConfig);
-        $mock->shouldReceive('compile')->once()->andReturnUsing(static fn ($content) => $content);
+        $mock->shouldReceive('compile')
+            ->once()
+            ->andReturnUsing(static fn ($content) => $content);
 
         $content = '<img class="x" xe-tool-id="editortool/foo@bar"><div xe-tool-id="editortool/missing@tool">payload</div>';
 
@@ -551,20 +641,35 @@ class EditorHandlerTest extends TestCase
         $mediaManager = m::mock(MediaManager::class);
         /** @var ImageRepository&MockInterface $imageRepository */
         $imageRepository = m::mock(ImageRepository::class);
-        $resolveAttachedFilesAction = new ResolveAttachedFilesAction($mock, $mediaManager, $imageRepository);
+        $resolveAttachedFilesAction = new ResolveAttachedFilesAction(
+            $mock,
+            $mediaManager,
+            $imageRepository,
+        );
         $file = new File;
         /** @var Media&MockInterface $media */
         $media = m::mock(Media::class);
         /** @var Media&MockInterface $thumbnail */
         $thumbnail = m::mock(Media::class);
 
-        $mock->shouldReceive('fetchByFileable')->once()->with('target-id')->andReturn(new EloquentCollection([$file]));
-        $mediaManager->shouldReceive('is')->once()->with($file)->andReturnTrue();
-        $mediaManager->shouldReceive('make')->once()->with($file)->andReturn($media);
+        $mock->shouldReceive('fetchByFileable')
+            ->once()
+            ->with('target-id')
+            ->andReturn(new EloquentCollection([$file]));
+        $mediaManager->shouldReceive('is')
+            ->once()
+            ->with($file)
+            ->andReturnTrue();
+        $mediaManager->shouldReceive('make')
+            ->once()
+            ->with($file)
+            ->andReturn($media);
         $imageRepository->shouldReceive('getThumbnail')->once()
             ->with($media, EditorHandler::THUMBNAIL_TYPE, 'M')
             ->andReturn($thumbnail);
-        $thumbnail->shouldReceive('url')->once()->andReturn('https://example.test/thumbnail.jpg');
+        $thumbnail->shouldReceive('url')
+            ->once()
+            ->andReturn('https://example.test/thumbnail.jpg');
 
         $this->bindRequest();
 
@@ -582,11 +687,21 @@ class EditorHandlerTest extends TestCase
         $mediaManager = m::mock(MediaManager::class);
         /** @var ImageRepository&MockInterface $imageRepository */
         $imageRepository = m::mock(ImageRepository::class);
-        $resolveAttachedFilesAction = new ResolveAttachedFilesAction($mock, $mediaManager, $imageRepository);
+        $resolveAttachedFilesAction = new ResolveAttachedFilesAction(
+            $mock,
+            $mediaManager,
+            $imageRepository,
+        );
         $file = new File;
 
-        $mock->shouldReceive('fetchByFileable')->once()->with('target-id')->andReturn(new EloquentCollection([$file]));
-        $mediaManager->shouldReceive('is')->once()->with($file)->andReturnFalse();
+        $mock->shouldReceive('fetchByFileable')
+            ->once()
+            ->with('target-id')
+            ->andReturn(new EloquentCollection([$file]));
+        $mediaManager->shouldReceive('is')
+            ->once()
+            ->with($file)
+            ->andReturnFalse();
         $mediaManager->shouldNotReceive('make');
         $imageRepository->shouldNotReceive('getThumbnail');
 

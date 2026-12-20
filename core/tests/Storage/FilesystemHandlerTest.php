@@ -50,14 +50,23 @@ class FilesystemHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->once()->with('disk')->andReturn('local');
+        $mockFile->shouldReceive('getAttribute')
+            ->once()
+            ->with('disk')
+            ->andReturn('local');
         $mockFile->shouldReceive('getPathname')->andReturn('attached/filenamestring');
 
         /** @var FilesystemContract&MockInterface $mockFilesystem */
         $mockFilesystem = m::mock('Illuminate\Contracts\Filesystem\Filesystem');
-        $mockFilesystem->shouldReceive('get')->once()->with('attached/filenamestring')->andReturn('content');
+        $mockFilesystem->shouldReceive('get')
+            ->once()
+            ->with('attached/filenamestring')
+            ->andReturn('content');
 
-        $filesystem->shouldReceive('disk')->once()->with('local')->andReturn($mockFilesystem);
+        $filesystem->shouldReceive('disk')
+            ->once()
+            ->with('local')
+            ->andReturn($mockFilesystem);
 
         $this->assertEquals('content', $instance->read($mockFile));
     }
@@ -106,6 +115,7 @@ class FilesystemHandlerTest extends TestCase
                 ] as $method) {
                     try {
                         $handler->$method($file);
+
                         $this->fail('Expected a file read failure.');
                     } catch (FileDoesNotExistException $e) {
                         $this->assertSame($throw, $e->getPrevious() instanceof UnableToReadFile);
@@ -120,8 +130,12 @@ class FilesystemHandlerTest extends TestCase
     public static function localDisks()
     {
         return [
-            ['throw' => false],
-            ['throw' => true],
+            [
+                'throw' => false,
+            ],
+            [
+                'throw' => true,
+            ],
         ];
     }
 
@@ -167,7 +181,9 @@ class FilesystemHandlerTest extends TestCase
                 ],
                 [
                     'public/hidden',
-                    ['directory_visibility' => 'private'],
+                    [
+                        'directory_visibility' => 'private',
+                    ],
                     0700,
                 ],
                 [
@@ -219,7 +235,10 @@ class FilesystemHandlerTest extends TestCase
             ->with('attached/filenamestring', 'content', [])
             ->andReturn(true);
 
-        $filesystem->shouldReceive('disk')->once()->with('local')->andReturn($mockFilesystem);
+        $filesystem->shouldReceive('disk')
+            ->once()
+            ->with('local')
+            ->andReturn($mockFilesystem);
 
         $instance->store('content', 'attached/filenamestring', 'local');
     }
@@ -232,7 +251,9 @@ class FilesystemHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('disk')->andReturn('local');
+        $mockFile->shouldReceive('getAttribute')
+            ->with('disk')
+            ->andReturn('local');
         $mockFile->shouldReceive('getPathname')->andReturn('attached/filenamestring');
 
         /** @var FilesystemContract&MockInterface $mockFilesystem */
@@ -246,7 +267,9 @@ class FilesystemHandlerTest extends TestCase
             ->with('attached/filenamestring')
             ->andReturn(true);
 
-        $filesystem->shouldReceive('disk')->with('local')->andReturn($mockFilesystem);
+        $filesystem->shouldReceive('disk')
+            ->with('local')
+            ->andReturn($mockFilesystem);
 
         $this->assertTrue($instance->delete($mockFile));
     }
@@ -259,7 +282,10 @@ class FilesystemHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->once()->with('disk')->andReturn('local');
+        $mockFile->shouldReceive('getAttribute')
+            ->once()
+            ->with('disk')
+            ->andReturn('local');
         $mockFile->shouldReceive('getPathname')->andReturn('attached/filenamestring');
 
         /** @var FilesystemContract&MockInterface $mockFilesystem */
@@ -269,7 +295,10 @@ class FilesystemHandlerTest extends TestCase
             ->with('attached/filenamestring')
             ->andReturn(true);
 
-        $filesystem->shouldReceive('disk')->once()->with('local')->andReturn($mockFilesystem);
+        $filesystem->shouldReceive('disk')
+            ->once()
+            ->with('local')
+            ->andReturn($mockFilesystem);
 
         $this->assertTrue($instance->exists($mockFile));
     }

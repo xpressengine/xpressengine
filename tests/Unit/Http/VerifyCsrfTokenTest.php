@@ -52,7 +52,10 @@ final class VerifyCsrfTokenTest extends TestCase
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, static fn () => self::fail('The write request reached the controller.'));
+        $middleware->handle(
+            $request,
+            static fn () => self::fail('The write request reached the controller.'),
+        );
     }
 
     public function testMatchingTokenQueuesXsrfCookie(): void

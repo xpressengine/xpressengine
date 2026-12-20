@@ -97,7 +97,11 @@ class LegacyConfigurationTest extends TestCase
                 [
                     'port' => 587,
                     'encryption' => 'tls',
-                    'mailers' => ['smtp' => ['require_tls' => false]],
+                    'mailers' => [
+                        'smtp' => [
+                            'require_tls' => false,
+                        ],
+                    ],
                 ],
                 false,
                 true,
@@ -177,11 +181,16 @@ class LegacyConfigurationTest extends TestCase
     {
         $config = $this->loadOverrides('xe', [
             'dynamicField' => [
-                'required' => ['exceptRouteNames' => $names],
+                'required' => [
+                    'exceptRouteNames' => $names,
+                ],
             ],
         ]);
 
-        $this->assertEqualsCanonicalizing($expected, $config->get('xe.dynamicField.required.exceptRouteNames'));
+        $this->assertEqualsCanonicalizing(
+            $expected,
+            $config->get('xe.dynamicField.required.exceptRouteNames'),
+        );
     }
 
     public function testSiteSessionCookieOverridesTheDefault(): void
@@ -200,7 +209,9 @@ class LegacyConfigurationTest extends TestCase
             $loader = new LegacyConfigurationLoader($key, $path);
 
             $repository = new Repository([
-                'app' => ['env' => 'fixture'],
+                'app' => [
+                    'env' => 'fixture',
+                ],
                 'session' => require config_path('session.php'),
                 'xe' => require config_path('xe.php'),
                 'mail' => [

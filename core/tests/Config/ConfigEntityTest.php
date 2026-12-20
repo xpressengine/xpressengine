@@ -45,7 +45,9 @@ class ConfigEntityTest extends TestCase
         $expected = [
             'title' => 'Site',
             'enabled' => false,
-            'layout' => ['height' => 50],
+            'layout' => [
+                'height' => 50,
+            ],
             'count' => 0,
         ];
 
@@ -65,7 +67,9 @@ class ConfigEntityTest extends TestCase
         );
         $this->assertSame([
             'enabled' => false,
-            'layout' => ['height' => 50],
+            'layout' => [
+                'height' => 50,
+            ],
         ], $child->all('enabled', 'layout.height'));
         $this->assertSame('Site', $child['title']);
         $this->assertFalse($child['enabled']);

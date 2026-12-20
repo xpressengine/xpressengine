@@ -76,18 +76,26 @@ class RequestTest extends TestCase
             ),
         );
         $translator = $this->createMock(TranslationTranslator::class);
-        $translator->expects($this->exactly(2))->method('get')->with('xe::quantity')->willReturn('Quantity');
+        $translator->expects($this->exactly(2))
+            ->method('get')
+            ->with('xe::quantity')
+            ->willReturn('Quantity');
         $container->instance(TranslationTranslator::class, $translator);
         Container::setInstance($container);
 
         try {
-            $request = Request::createFromBase(SymfonyRequest::create('/', 'POST', ['quantity' => '12']));
+            $request = Request::createFromBase(SymfonyRequest::create(
+                '/',
+                'POST',
+                ['quantity' => '12'],
+            ));
             $request->merge(['quantity' => 'changed']);
 
             $this->assertSame(['quantity' => '12'], $request->validate(['quantity' => 'integer']));
 
             try {
                 $request->validateWithBag('checkout', ['quantity' => 'integer|min:20']);
+
                 $this->fail('Invalid original input must fail validation.');
             } catch (ValidationException $exception) {
                 $this->assertSame('checkout', $exception->errorBag);

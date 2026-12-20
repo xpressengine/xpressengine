@@ -34,7 +34,9 @@ class MethodDefinitionPassTest extends TestCase
 
         $this->assertSame(Closure::class, (string) $callback->getType());
         $this->assertSame('array', (string) $options->getType());
-        $this->assertSame(['filters' => ['active']], $options->getDefaultValue());
+        $this->assertSame([
+            'filters' => ['active'],
+        ], $options->getDefaultValue());
         $this->assertTrue((new ReflectionMethod($class, 'resolve'))->isProtected());
         $this->assertSame(
             MethodPipeTarget::class,
@@ -46,7 +48,9 @@ class MethodDefinitionPassTest extends TestCase
 
 class MethodPipeTarget
 {
-    public function apply(Closure $callback, array $options = ['filters' => ['active']]): array
+    public function apply(Closure $callback, array $options = [
+        'filters' => ['active'],
+    ]): array
     {
         return $callback($options);
     }

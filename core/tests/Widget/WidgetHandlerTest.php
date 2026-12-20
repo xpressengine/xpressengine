@@ -190,7 +190,11 @@ namespace Xpressengine\Tests\Widget {
                 }
             };
 
-            $this->register->shouldReceive('get')->andReturn($widget::class, $widget::class, FakeWidget::class);
+            $this->register->shouldReceive('get')->andReturn(
+                $widget::class,
+                $widget::class,
+                FakeWidget::class,
+            );
             $this->actingAs(Rating::USER);
             $handler = $this->makeHandler();
             $skins = m::mock();
@@ -208,7 +212,11 @@ namespace Xpressengine\Tests\Widget {
                     '',
                     $handler->render(
                         'first',
-                        ['@attributes' => ['skin-id' => 'disabled']],
+                        [
+                            '@attributes' => [
+                                'skin-id' => 'disabled',
+                            ],
+                        ],
                     ),
                 );
                 $this->assertSame('', $handler->render('missing'));
@@ -372,7 +380,9 @@ namespace Xpressengine\Tests\Widget {
                 'widget.error',
                 ['message' => 'broken widget'],
             )->andReturn($view);
-            $this->reporter->shouldReceive('report')->once()->with(m::type(TypeError::class));
+            $this->reporter->shouldReceive('report')
+                ->once()
+                ->with(m::type(TypeError::class));
 
             $handler = $this->makeHandler();
 
@@ -412,7 +422,9 @@ namespace Xpressengine\Tests\Widget {
                 'args3' => 'value3',
             ];
 
-            $this->register->shouldReceive('get')->with('widget/'.$id)->andReturn($this->fakeWidgetClassName);
+            $this->register->shouldReceive('get')
+                ->with('widget/'.$id)
+                ->andReturn($this->fakeWidgetClassName);
             $resultString = $widgetHandler->generateCode($id, $inputs);
 
             $expected = '<xe-widget><args1>value1</args1><args2>value2</args2><args3>value3</args3></xe-widget>';
@@ -442,12 +454,16 @@ namespace Xpressengine\Tests\Widget {
                     throw new TypeError('invalid settings');
                 }
             };
-            $this->register->shouldReceive('get')->with('widget/broken')->andReturn($widget::class);
+            $this->register->shouldReceive('get')
+                ->with('widget/broken')
+                ->andReturn($widget::class);
             /** @var UserInterface&MockInterface $manager */
             $manager = m::mock(UserInterface::class);
             $manager->shouldReceive('getRating')->andReturn(Rating::MANAGER);
             $this->guard->shouldReceive('user')->once()->andReturn($manager);
-            $this->reporter->shouldReceive('report')->once()->with(m::type(TypeError::class));
+            $this->reporter->shouldReceive('report')
+                ->once()
+                ->with(m::type(TypeError::class));
             /** @var View&MockInterface $view */
             $view = m::mock(View::class);
             $view->shouldReceive('render')->andReturn('invalid widget');
@@ -485,7 +501,9 @@ namespace Xpressengine\Tests\Widget {
 
         private function renderMissingWidget(WidgetHandler $widgetHandler)
         {
-            $this->reporter->shouldReceive('report')->once()->with(m::type(NotFoundWidgetException::class));
+            $this->reporter->shouldReceive('report')
+                ->once()
+                ->with(m::type(NotFoundWidgetException::class));
 
             return $widgetHandler->render('testWidgetId');
         }

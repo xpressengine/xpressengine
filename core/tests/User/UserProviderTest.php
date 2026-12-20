@@ -47,7 +47,10 @@ class UserProviderTest extends TestCase
         $user = $this->getUser();
         $query = $this->makeQuery();
 
-        $query->shouldReceive('where')->once()->with('id', 1)->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('id', 1)
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
 
         $user->shouldReceive('newQuery')->once()->andReturn($query);
@@ -75,13 +78,19 @@ class UserProviderTest extends TestCase
         $query = $this->makeQuery();
 
         $validator = function ($callback) use ($query, $email) {
-            $query->shouldReceive('where')->once()->with('address', $email)->andReturnSelf();
+            $query->shouldReceive('where')
+                ->once()
+                ->with('address', $email)
+                ->andReturnSelf();
             $callback($query);
 
             return true;
         };
 
-        $query->shouldReceive('whereHas')->once()->with('emails', m::on($validator))->andReturnSelf();
+        $query->shouldReceive('whereHas')
+            ->once()
+            ->with('emails', m::on($validator))
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
 
         $user->shouldReceive('newQuery')->once()->andReturn($query);
@@ -123,7 +132,10 @@ class UserProviderTest extends TestCase
         /** @var Dispatcher&MockInterface $dispatcher */
         $dispatcher = $provider->dispatcher;
         $dispatcher->shouldReceive('dispatch')->once();
-        $query->shouldReceive('where')->once()->with('login_id', $credentials['email'])->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('login_id', $credentials['email'])
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
 
         /** @var UserHandler&MockInterface $handler */
@@ -131,6 +143,7 @@ class UserProviderTest extends TestCase
         $handler->shouldReceive('isUseLoginId')->once()->andReturn(true);
         $container = new Container;
         $container->instance(UserHandler::class, $handler);
+
         $previous = Container::getInstance();
         Container::setInstance($container);
 
@@ -178,7 +191,10 @@ class UserProviderTest extends TestCase
     {
         $user = $this->getUser();
         $query = $this->makeQuery();
-        $query->shouldReceive('whereIn')->once()->with('status', ['activated'])->andReturnSelf();
+        $query->shouldReceive('whereIn')
+            ->once()
+            ->with('status', ['activated'])
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
         $user->shouldReceive('newQuery')->once()->andReturn($query);
 

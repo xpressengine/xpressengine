@@ -88,7 +88,10 @@ class ProfileRouteExposureHttpTest extends TestCase
         /** @var ThemeHandler&MockInterface $themeHandler */
         $themeHandler = Mockery::mock(ThemeHandler::class);
         $themeHandler->shouldReceive('selectSiteTheme')->andReturnNull();
-        $site = new Site(['site_key' => 'default', 'host' => 'localhost']);
+        $site = new Site([
+            'site_key' => 'default',
+            'host' => 'localhost',
+        ]);
         /** @var SiteHandler&MockInterface $sites */
         $sites = Mockery::mock(SiteHandler::class);
         $sites->shouldReceive('findBy', 'getCurrentSite')->andReturn($site);
@@ -133,7 +136,10 @@ class ProfileRouteExposureHttpTest extends TestCase
         );
 
         self::assertSame(302, $response->getStatusCode(), $response->getContent());
-        self::assertStringContainsString('/@'.self::OWNER_USER_ID, (string) $response->headers->get('location'));
+        self::assertStringContainsString(
+            '/@'.self::OWNER_USER_ID,
+            (string) $response->headers->get('location'),
+        );
 
         $row = $this->fetchUserRow(self::OWNER_USER_ID);
 
@@ -160,7 +166,10 @@ class ProfileRouteExposureHttpTest extends TestCase
         );
 
         self::assertSame(302, $response->getStatusCode(), $response->getContent());
-        self::assertStringContainsString('/@'.self::OWNER_USER_ID, (string) $response->headers->get('location'));
+        self::assertStringContainsString(
+            '/@'.self::OWNER_USER_ID,
+            (string) $response->headers->get('location'),
+        );
 
         $row = $this->fetchUserRow(self::OWNER_USER_ID);
 
@@ -219,7 +228,10 @@ class ProfileRouteExposureHttpTest extends TestCase
         );
 
         self::assertSame(302, $response->getStatusCode(), $response->getContent());
-        self::assertStringContainsString('/@'.self::TARGET_USER_ID, (string) $response->headers->get('location'));
+        self::assertStringContainsString(
+            '/@'.self::TARGET_USER_ID,
+            (string) $response->headers->get('location'),
+        );
 
         $row = $this->fetchUserRow(self::TARGET_USER_ID);
 
@@ -303,17 +315,25 @@ class ProfileRouteExposureHttpTest extends TestCase
         $configInsert = $pdo->prepare('INSERT INTO config (site_key, name, vars) VALUES (:site_key, :name, :vars)');
 
         foreach ([
-            ['site_key' => 'default', 'name' => 'user.register', 'vars' => json_encode([
-                'display_name_caption' => 'display_name',
-                'use_display_name' => true,
-                'display_name_unique' => true,
-                'dynamic_fields' => false,
-            ], JSON_THROW_ON_ERROR)],
-            ['site_key' => 'default', 'name' => 'user.common', 'vars' => json_encode([
-                'guard_forced' => false,
-                'webmasterEmail' => '',
-                'webmasterName' => '',
-            ], JSON_THROW_ON_ERROR)],
+            [
+                'site_key' => 'default',
+                'name' => 'user.register',
+                'vars' => json_encode([
+                    'display_name_caption' => 'display_name',
+                    'use_display_name' => true,
+                    'display_name_unique' => true,
+                    'dynamic_fields' => false,
+                ], JSON_THROW_ON_ERROR),
+            ],
+            [
+                'site_key' => 'default',
+                'name' => 'user.common',
+                'vars' => json_encode([
+                    'guard_forced' => false,
+                    'webmasterEmail' => '',
+                    'webmasterName' => '',
+                ], JSON_THROW_ON_ERROR),
+            ],
             [
                 'site_key' => 'default',
                 'name' => 'theme.setting.siteTheme.desktop',

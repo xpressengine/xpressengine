@@ -45,6 +45,7 @@ class PluginDetailsTest extends TestCase
             ->andThrow(new TransferException('site_token=private-value'));
 
         $this->withoutMiddleware();
+
         $this->getJson(route('settings.extension.install', [], false))
             ->assertOk()
             ->assertJsonPath('extensions.data.0.plugin_id', 'example')
@@ -57,11 +58,15 @@ class PluginDetailsTest extends TestCase
     {
         $handler = $this->mock(PluginHandler::class);
         $handler->shouldReceive('getAllPlugins')->once()->with(true);
-        $handler->shouldReceive('getPlugin')->once()->with('missing-plugin')->andReturnNull();
+        $handler->shouldReceive('getPlugin')
+            ->once()
+            ->with('missing-plugin')
+            ->andReturnNull();
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldNotReceive('sync');
 
         $this->withoutMiddleware();
+
         $this->getJson(route('settings.plugins.show', ['pluginId' => 'missing-plugin'], false))
             ->assertNotFound();
     }

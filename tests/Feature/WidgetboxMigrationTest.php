@@ -49,14 +49,23 @@ class WidgetboxMigrationTest extends CoreMigrationTestCase
             $table->text('content');
         });
         DB::table('widgetbox')->insert([
-            ['id' => 'shared', 'site_key' => null, 'content' => 'null-site content'],
-            ['id' => 'shared', 'site_key' => 'default', 'content' => 'default-site content'],
+            [
+                'id' => 'shared',
+                'site_key' => null,
+                'content' => 'null-site content',
+            ],
+            [
+                'id' => 'shared',
+                'site_key' => 'default',
+                'content' => 'default-site content',
+            ],
         ]);
         $before = $this->rows(['widgetbox']);
         $migration = new WidgetboxMigration;
 
         try {
             $migration->update();
+
             $this->fail('Conflicting normalized keys must be reported before changing any schema or row.');
         } catch (RuntimeException $error) {
             $this->assertStringContainsString('Duplicate widgetbox', $error->getMessage());
@@ -65,7 +74,9 @@ class WidgetboxMigrationTest extends CoreMigrationTestCase
 
         $this->assertFalse(Schema::hasTable('widgetbox_history'));
 
-        DB::table('widgetbox')->whereNull('site_key')->update(['id' => 'resolved']);
+        DB::table('widgetbox')
+            ->whereNull('site_key')
+            ->update(['id' => 'resolved']);
         $migration->update();
         $after = $this->rows(['widgetbox']);
         $migration->update();
@@ -90,7 +101,10 @@ class WidgetboxMigrationTest extends CoreMigrationTestCase
         $migration->install();
         $permission = new PermissionHandler(new PermissionRepository($this->connection));
         $handler = new WidgetBoxHandler(
-            new WidgetBoxAction(new WidgetBoxPermissionStore($permission, new WidgetBoxGrantFactory)),
+            new WidgetBoxAction(new WidgetBoxPermissionStore(
+                $permission,
+                new WidgetBoxGrantFactory,
+            )),
             new WidgetBoxPresenterStore(new Registry),
         );
         $this->app->instance(PermissionHandler::class, $permission);
@@ -100,7 +114,10 @@ class WidgetboxMigrationTest extends CoreMigrationTestCase
             $this->siteKey = $site;
             $migration->init($site);
         }
-        $beta = WidgetBox::query()->where('site_key', 'beta')->where('id', 'dashboard')->sole();
+        $beta = WidgetBox::query()
+            ->where('site_key', 'beta')
+            ->where('id', 'dashboard')
+            ->sole();
         $widgetIds = [];
         $content = $beta->content;
         array_walk_recursive($content, static function ($value, $key) use (&$widgetIds): void {
@@ -123,9 +140,23 @@ class WidgetboxMigrationTest extends CoreMigrationTestCase
         $this->assertSame(XEUIPresenter::class, $beta->getPresenter());
 
         $this->siteKey = 'alpha';
-        $owned = WidgetBox::query()->where('site_key', 'alpha')->where('id', 'dashboard')->sole();
-        $handler->update($owned, ['title' => 'Owned title', 'content' => []]);
-        $permission->register('widgetbox.dashboard', (new Grant)->set('edit', Grant::USER_TYPE, ['owner']), 'alpha');
+        $owned = WidgetBox::query()
+            ->where('site_key', 'alpha')
+            ->where('id', 'dashboard')
+            ->sole();
+        $handler->update($owned, [
+            'title' => 'Owned title',
+            'content' => [],
+        ]);
+        $permission->register(
+            'widgetbox.dashboard',
+            (new Grant)->set(
+                'edit',
+                Grant::USER_TYPE,
+                ['owner'],
+            ),
+            'alpha',
+        );
         $before = $this->rows(['widgetbox', 'widgetbox_history', 'permissions']);
         $migration->init('alpha');
         $this->siteKey = 'beta';
@@ -134,7 +165,10 @@ class WidgetboxMigrationTest extends CoreMigrationTestCase
         $this->assertSame($before, $this->rows(array_keys($before)));
         $this->assertSame([], $owned->fresh()->content);
         $this->assertSame('Owned title', $owned->fresh()->title);
-        $this->assertSame(['owner'], $permission->get('widgetbox.dashboard', 'alpha')->pure('edit')['user']);
+        $this->assertSame(
+            ['owner'],
+            $permission->get('widgetbox.dashboard', 'alpha')->pure('edit')['user'],
+        );
         $this->assertSame(2, WidgetBox::query()->where('site_key', 'alpha')->count());
         $this->assertSame(2, WidgetBox::query()->where('site_key', 'beta')->count());
         $this->assertNotSame([], $beta->fresh()->content);

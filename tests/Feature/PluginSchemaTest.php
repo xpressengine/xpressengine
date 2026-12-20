@@ -81,11 +81,16 @@ class PluginSchemaTest extends PluginSandboxTestCase
                 $this->assertSame($default, DB::getDefaultConnection());
             }
 
-            $ddl = $db->table('sqlite_master')->where('name', 'migrations')->value('sql');
+            $ddl = $db->table('sqlite_master')
+                ->where('name', 'migrations')
+                ->value('sql');
             $files->append($schema, $ddl.';');
             $explicit = $options + ['--schema-path' => $schema];
 
-            $this->assertSame(0, Artisan::call('plugin:migrate', $explicit + ['--pretend' => true]));
+            $this->assertSame(
+                0,
+                Artisan::call('plugin:migrate', $explicit + ['--pretend' => true]),
+            );
             $this->assertSame([1], $db->table('existing_data')->pluck('id')->all());
             $this->assertSame(0, Artisan::call('plugin:migrate', $explicit));
             $this->assertSame([

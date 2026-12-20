@@ -68,7 +68,9 @@ class FirstDeclaredInfo extends DeclaredInfoBase
 {
     protected static $info = [
         'name' => 'First',
-        'support' => ['desktop' => true],
+        'support' => [
+            'desktop' => true,
+        ],
     ];
 }
 

@@ -100,9 +100,17 @@ class ImageHandlerTest extends TestCase
         /** @var Thumbnailer&MockInterface $thumbnailer */
         $thumbnailer = m::mock('Xpressengine\Media\Thumbnailer');
         $instance->shouldReceive('makeThumbnailer')->andReturn($thumbnailer);
-        $thumbnailer->shouldReceive('setOrigin')->once()->with($imageContent)->andReturnSelf();
-        $thumbnailer->shouldReceive('addCommand')->once()->with($mockCommand)->andReturnSelf();
-        $thumbnailer->shouldReceive('generate')->once()->andReturn('content string');
+        $thumbnailer->shouldReceive('setOrigin')
+            ->once()
+            ->with($imageContent)
+            ->andReturnSelf();
+        $thumbnailer->shouldReceive('addCommand')
+            ->once()
+            ->with($mockCommand)
+            ->andReturnSelf();
+        $thumbnailer->shouldReceive('generate')
+            ->once()
+            ->andReturn('content string');
 
         /** @var File&MockInterface $mockThumbFile */
         $mockThumbFile = m::mock(File::class);
@@ -122,7 +130,10 @@ class ImageHandlerTest extends TestCase
         /** @var Image&MockInterface $mockThumbImg */
         $mockThumbImg = m::mock('Xpressengine\Media\Models\Image');
 
-        $instance->shouldReceive('makeModel')->once()->with($mockThumbFile)->andReturn($mockThumbImg);
+        $instance->shouldReceive('makeModel')
+            ->once()
+            ->with($mockThumbFile)
+            ->andReturn($mockThumbImg);
         $instance->shouldReceive('setMetaData')->once()->with($mockThumbImg, [
             'type' => 'letter',
             'code' => null,
@@ -146,9 +157,15 @@ class ImageHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('mime')->once()->andReturn('text/plain');
+        $mockFile->shouldReceive('getAttribute')
+            ->with('mime')
+            ->once()
+            ->andReturn('text/plain');
 
-        $instance->shouldReceive('isAvailable')->once()->with('text/plain')->andReturn(false);
+        $instance->shouldReceive('isAvailable')
+            ->once()
+            ->with('text/plain')
+            ->andReturn(false);
 
         try {
             $instance->make($mockFile);
@@ -174,13 +191,20 @@ class ImageHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->once()->with('mime')->andReturn('image/jpeg');
-        $instance->shouldReceive('isAvailable')->with('image/jpeg')->andReturn(true);
+        $mockFile->shouldReceive('getAttribute')
+            ->once()
+            ->with('mime')
+            ->andReturn('image/jpeg');
+        $instance->shouldReceive('isAvailable')
+            ->with('image/jpeg')
+            ->andReturn(true);
 
         /** @var Image&MockInterface $mockImage */
         $mockImage = m::mock('Xpressengine\Media\Models\Image');
 
-        $instance->shouldReceive('makeModel')->with($mockFile)->andReturn($mockImage);
+        $instance->shouldReceive('makeModel')
+            ->with($mockFile)
+            ->andReturn($mockImage);
         $instance->shouldReceive('setMetaData')->with($mockImage);
 
         $instance->make($mockFile);
@@ -210,18 +234,28 @@ class ImageHandlerTest extends TestCase
         ])->andReturnSelf();
 
         $mockImage->shouldReceive('hasMacro')->andReturn(false);
-        $mockImage->shouldReceive('getAttribute')->with('meta')->andReturnNull();
+        $mockImage->shouldReceive('getAttribute')
+            ->with('meta')
+            ->andReturnNull();
         $mockImage->shouldReceive('meta')->andReturn($mockMeta);
-        $mockImage->shouldReceive('setRelation')->once()->with('meta', $mockMeta)->andReturnSelf();
+        $mockImage->shouldReceive('setRelation')
+            ->once()
+            ->with('meta', $mockMeta)
+            ->andReturnSelf();
 
-        $instance->shouldReceive('extractDimension')->once()->with($mockImage)->andReturn([
-            200,
-            300,
-        ]);
+        $instance->shouldReceive('extractDimension')
+            ->once()
+            ->with($mockImage)
+            ->andReturn([
+                200,
+                300,
+            ]);
 
         $this->invokeMethod($instance, 'setMetaData', [
             $mockImage,
-            ['type' => 'test'],
+            [
+                'type' => 'test',
+            ],
         ]);
     }
 

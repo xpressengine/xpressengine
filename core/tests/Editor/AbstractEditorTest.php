@@ -51,7 +51,15 @@ class AbstractEditorTest extends TestCase
         [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
         $instance = $this->getMockBuilder(Dummy::class)
             ->onlyMethods(['getTools'])
-            ->setConstructorArgs([$editors, $urls, $gate, $skins, $events, $frontend, $instanceId])
+            ->setConstructorArgs([
+                $editors,
+                $urls,
+                $gate,
+                $skins,
+                $events,
+                $frontend,
+                $instanceId,
+            ])
             ->getMock();
 
         $mockTool1 = $this->getMockBuilder(AbstractTool::class)
@@ -64,7 +72,9 @@ class AbstractEditorTest extends TestCase
             ->onlyMethods(['initAssets', 'compile', 'getIcon'])
             ->getMock();
         $mockTool2->expects($this->once())->method('initAssets');
-        $instance->expects($this->once())->method('getTools')->willReturn([$mockTool1, $mockTool2]);
+        $instance->expects($this->once())
+            ->method('getTools')
+            ->willReturn([$mockTool1, $mockTool2]);
 
         $this->invokedMethod($instance, 'loadTools');
     }
@@ -75,13 +85,23 @@ class AbstractEditorTest extends TestCase
         [, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks(editors: $editors);
         $instance = $this->getMockBuilder(Dummy::class)
             ->onlyMethods(['getActivateToolIds'])
-            ->setConstructorArgs([$editors, $urls, $gate, $skins, $events, $frontend, $instanceId])
+            ->setConstructorArgs([
+                $editors,
+                $urls,
+                $gate,
+                $skins,
+                $events,
+                $frontend,
+                $instanceId,
+            ])
             ->getMock();
 
-        $instance->expects($this->once())->method('getActivateToolIds')->willReturn([
-            'editortool/foo@bar',
-            'editortool/baz@qux',
-        ]);
+        $instance->expects($this->once())
+            ->method('getActivateToolIds')
+            ->willReturn([
+                'editortool/foo@bar',
+                'editortool/baz@qux',
+            ]);
 
         $mockTool = $this->createStub(AbstractTool::class);
         $editors->expects($this->exactly(2))->method('getTool')->willReturnMap([
@@ -99,16 +119,37 @@ class AbstractEditorTest extends TestCase
         $events = $this->createMock(Dispatcher::class);
         [$editors, $urls, $gate, $skins, , $frontend, $instanceId] = $this->getMocks(events: $events);
         $instance = $this->getMockBuilder(Dummy::class)
-            ->onlyMethods(['loadTools', 'getOptions', 'getContentHtml', 'getEditorScript'])
-            ->setConstructorArgs([$editors, $urls, $gate, $skins, $events, $frontend, $instanceId])
+            ->onlyMethods([
+                'loadTools',
+                'getOptions',
+                'getContentHtml',
+                'getEditorScript',
+            ])
+            ->setConstructorArgs([
+                $editors,
+                $urls,
+                $gate,
+                $skins,
+                $events,
+                $frontend,
+                $instanceId,
+            ])
             ->getMock();
 
         $instance->expects($this->once())->method('loadTools');
         $instance->expects($this->once())->method('getOptions')
-            ->willReturn(['content' => 'content body', 'var' => 'foo']);
-        $instance->expects($this->once())->method('getContentHtml')->willReturn('<div>content body</div>');
+            ->willReturn([
+                'content' => 'content body',
+                'var' => 'foo',
+            ]);
+        $instance->expects($this->once())
+            ->method('getContentHtml')
+            ->willReturn('<div>content body</div>');
         $instance->expects($this->once())->method('getEditorScript')
-            ->with(['content' => 'content body', 'var' => 'foo'])->willReturn('<script></script>');
+            ->with([
+                'content' => 'content body',
+                'var' => 'foo',
+            ])->willReturn('<script></script>');
 
         $events->expects($this->once())->method('dispatch');
 
@@ -184,10 +225,12 @@ class AbstractEditorTest extends TestCase
 
         AbstractEditor::setPrivilegedDeterminer(static fn (): bool => true);
 
-        $options = $this->invokedMethod($dummy, 'addPrivilegedLimits', [[
-            'fileMaxSize' => null,
-            'attachMaxSize' => null,
-        ]]);
+        $options = $this->invokedMethod($dummy, 'addPrivilegedLimits', [
+            [
+                'fileMaxSize' => null,
+                'attachMaxSize' => null,
+            ],
+        ]);
 
         $this->assertSame(2.0, $dummy->uploadedFileMaxSize());
         $this->assertSame(2.0, $options['fileMaxSize']);
@@ -215,7 +258,9 @@ class AbstractEditorTest extends TestCase
             new IlluminateTranslator(new ArrayLoader, 'en'),
         ))->make(
             ['file' => $uploadedFile],
-            ['file' => [$editorFileUploadRule]],
+            [
+                'file' => [$editorFileUploadRule],
+            ],
         );
 
         $this->assertTrue($validator->passes());
@@ -229,7 +274,9 @@ class AbstractEditorTest extends TestCase
             new IlluminateTranslator(new ArrayLoader, 'en'),
         ))->make(
             ['file' => $extensionlessUploadedFile],
-            ['file' => [$editorFileUploadRule]],
+            [
+                'file' => [$editorFileUploadRule],
+            ],
         );
 
         $this->assertTrue($extensionlessValidator->passes());
@@ -276,7 +323,15 @@ class AbstractEditorTest extends TestCase
             'vars' => '{"tools":[]}',
         ]));
         $editor->setArguments(['contentDomId' => '\'</script><script>alert(1)</script>']);
-        $script = $this->invokedMethod($editor, 'getEditorScript', [['content' => '</script><img src=x>']]);
+        $script = $this->invokedMethod(
+            $editor,
+            'getEditorScript',
+            [
+                [
+                    'content' => '</script><img src=x>',
+                ],
+            ],
+        );
 
         $this->assertSame(1, substr_count($script, '</script>'));
         $this->assertStringNotContainsString('<img', $script);

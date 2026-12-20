@@ -78,13 +78,21 @@ class HttpExceptionRenderingTest extends TestCase
             'view.error.theme' => false,
         ]);
         Route::get('/common-http-exception', function () use ($status) {
-            throw new HttpException($status, 'private-rendering-detail', headers: ['X-Exception-Test' => 'preserved']);
+            throw new HttpException(
+                $status,
+                'private-rendering-detail',
+                headers: ['X-Exception-Test' => 'preserved'],
+            );
         });
 
         $response = $this->get('/common-http-exception');
+
         $response->assertStatus($status)->assertHeader('X-Exception-Test', 'preserved');
 
-        $this->assertSame($hasTrace, str_contains($response->getContent(), 'HttpExceptionRenderingTest.php'));
+        $this->assertSame(
+            $hasTrace,
+            str_contains($response->getContent(), 'HttpExceptionRenderingTest.php'),
+        );
 
         if ($status >= 500 && $debug !== true) {
             $response->assertDontSee('private-rendering-detail');
@@ -104,11 +112,18 @@ class HttpExceptionRenderingTest extends TestCase
     {
         config(['app.debug' => $debug]);
         Route::get('/common-json-exception', function () {
-            throw new HttpException(500, 'private-json-detail', headers: ['X-Exception-Test' => 'preserved']);
+            throw new HttpException(
+                500,
+                'private-json-detail',
+                headers: ['X-Exception-Test' => 'preserved'],
+            );
         });
 
         $response = $this->getJson('/common-json-exception');
-        $response->assertStatus(500)->assertHeader('X-Exception-Test', 'preserved')->assertJsonStructure(['message']);
+
+        $response->assertStatus(500)
+            ->assertHeader('X-Exception-Test', 'preserved')
+            ->assertJsonStructure(['message']);
 
         if (! $debug) {
             $response->assertDontSee('private-json-detail');
@@ -153,7 +168,10 @@ class HttpExceptionRenderingTest extends TestCase
         $response = $this->get($origin.'/common-error-back?attempt=2', $headers);
         $expected = $goHome ? url('/') : $referer;
 
-        $response->assertStatus(404)->assertSee('href="'.e($expected).'"', escape: false);
+        $response->assertStatus(404)->assertSee(
+            'href="'.e($expected).'"',
+            escape: false,
+        );
         $response->assertSee(xe_trans($goHome ? 'xe::goToHome' : 'xe::back'));
     }
 }

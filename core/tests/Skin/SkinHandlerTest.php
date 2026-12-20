@@ -308,7 +308,11 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
             ),
             $this->makeMobileDetector(),
             $this->makeSkinSettingsAction($skinInstanceStore),
-            $this->makeRenderSettingsSkinAction($skinComponentStore, $skinInstanceStore, $skinEntityFactory),
+            $this->makeRenderSettingsSkinAction(
+                $skinComponentStore,
+                $skinInstanceStore,
+                $skinEntityFactory,
+            ),
         );
     }
 
@@ -341,37 +345,51 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         ];
 
         foreach ($skinIds as $id => $skinClass) {
-            $container->shouldReceive('get')->withArgs([$id])->andReturn($skinClass);
+            $container->shouldReceive('get')
+                ->withArgs([$id])
+                ->andReturn($skinClass);
         }
 
-        $container->shouldReceive('get')->withArgs(['noskin/skin'])->andReturnNull();
-        $container->shouldReceive('get')->withArgs(['module/pluginA@board/skin'])->andReturn(
-            [
-                'module/pluginA@board/skin/pluginA@blue' => SkinHandlerBoardBlueSkin::class,
-                'module/pluginA@board/skin/pluginA@red' => SkinHandlerBoardRedSkin::class,
-            ],
-        );
-        $container->shouldReceive('get')->withArgs(['module/pluginA@board/settingsSkin'])->andReturnNull();
+        $container->shouldReceive('get')
+            ->withArgs(['noskin/skin'])
+            ->andReturnNull();
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@board/skin'])
+            ->andReturn(
+                [
+                    'module/pluginA@board/skin/pluginA@blue' => SkinHandlerBoardBlueSkin::class,
+                    'module/pluginA@board/skin/pluginA@red' => SkinHandlerBoardRedSkin::class,
+                ],
+            );
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@board/settingsSkin'])
+            ->andReturnNull();
 
-        $container->shouldReceive('get')->withArgs(['module/pluginA@real/settingsSkin/test'])->andReturn(
-            SkinHandlerRealSettingsTestSkin::class,
-        );
-        $container->shouldReceive('get')->withArgs(['module/pluginA@real/settingsSkin'])->andReturn(
-            [
-                'module/pluginA@real/settingsSkin/test' => SkinHandlerRealSettingsTestSkin::class,
-            ],
-        );
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@real/settingsSkin/test'])
+            ->andReturn(
+                SkinHandlerRealSettingsTestSkin::class,
+            );
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@real/settingsSkin'])
+            ->andReturn(
+                [
+                    'module/pluginA@real/settingsSkin/test' => SkinHandlerRealSettingsTestSkin::class,
+                ],
+            );
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@real/skin/test'])
             ->andReturn(SkinHandlerRealTestSkin::class);
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@real/skin/default'])
             ->andReturn(SkinHandlerRealDefaultSkin::class);
-        $container->shouldReceive('get')->withArgs(['module/pluginA@real/skin'])->andReturn(
-            [
-                'module/pluginA@real/skin/test' => SkinHandlerRealTestSkin::class,
-            ],
-        );
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@real/skin'])
+            ->andReturn(
+                [
+                    'module/pluginA@real/skin/test' => SkinHandlerRealTestSkin::class,
+                ],
+            );
 
         return $container;
     }

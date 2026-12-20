@@ -84,8 +84,16 @@ class SkinInstanceStoreTest extends TestCase
         ];
 
         $this->store->setSelectedSkin($key, $value);
-        $this->store->setSelectedSkin($key, Store::SKIN_MODE_DESKTOP, $value[Store::SKIN_MODE_DESKTOP]);
-        $this->store->setSelectedSkin($key, Store::SKIN_MODE_MOBILE, $value[Store::SKIN_MODE_MOBILE]);
+        $this->store->setSelectedSkin(
+            $key,
+            Store::SKIN_MODE_DESKTOP,
+            $value[Store::SKIN_MODE_DESKTOP],
+        );
+        $this->store->setSelectedSkin(
+            $key,
+            Store::SKIN_MODE_MOBILE,
+            $value[Store::SKIN_MODE_MOBILE],
+        );
     }
 
     public function testGetConfigs(): void
@@ -153,8 +161,12 @@ class SkinInstanceStoreTest extends TestCase
             Store::SKIN_MODE_MOBILE => 'mobileSkin',
         ];
 
-        $skinConfig->shouldReceive('getPureAll')->withNoArgs()->andReturn($skins);
-        $manager->shouldReceive('get')->withArgs(['skins.selected.module/board'])->andReturn($skinConfig);
+        $skinConfig->shouldReceive('getPureAll')
+            ->withNoArgs()
+            ->andReturn($skins);
+        $manager->shouldReceive('get')
+            ->withArgs(['skins.selected.module/board'])
+            ->andReturn($skinConfig);
         $manager->shouldReceive('getPureVal')
             ->withArgs(['skins.selected.module/board.'.Store::SKIN_MODE_DESKTOP])
             ->andReturn($skins[Store::SKIN_MODE_DESKTOP]);
@@ -171,8 +183,12 @@ class SkinInstanceStoreTest extends TestCase
             'mobileSkin' => ['mobileSkinConfig'],
         ];
 
-        $cofigConfig->shouldReceive('getPureAll')->withNoArgs()->andReturn($configs);
-        $manager->shouldReceive('get')->withArgs(['skins.configs.module/board'])->andReturn($cofigConfig);
+        $cofigConfig->shouldReceive('getPureAll')
+            ->withNoArgs()
+            ->andReturn($configs);
+        $manager->shouldReceive('get')
+            ->withArgs(['skins.configs.module/board'])
+            ->andReturn($cofigConfig);
         $manager->shouldReceive('getPureVal')
             ->withArgs([
                 'skins.configs.module/board.desktopSkin',

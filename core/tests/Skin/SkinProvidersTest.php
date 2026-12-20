@@ -206,7 +206,10 @@ final class SkinProvidersTest extends TestCase
 
         $method->invoke($provider, $pluginRegister);
 
-        $this->assertSame(SkinSelectUIObject::class, $pluginRegister->get(SkinSelectUIObject::getId()));
+        $this->assertSame(
+            SkinSelectUIObject::class,
+            $pluginRegister->get(SkinSelectUIObject::getId()),
+        );
     }
 
     protected function tearDown(): void

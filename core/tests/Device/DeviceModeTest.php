@@ -31,8 +31,14 @@ final class DeviceModeTest extends TestCase
             self::assertTrue(DeviceMode::isValid($mode->value));
 
             foreach ([$mode, $mode->value] as $input) {
-                self::assertSame($mode === DeviceMode::DESKTOP, DeviceMode::isDesktop(deviceMode: $input));
-                self::assertSame($mode === DeviceMode::MOBILE, DeviceMode::isMobile(deviceMode: $input));
+                self::assertSame(
+                    $mode === DeviceMode::DESKTOP,
+                    DeviceMode::isDesktop(deviceMode: $input),
+                );
+                self::assertSame(
+                    $mode === DeviceMode::MOBILE,
+                    DeviceMode::isMobile(deviceMode: $input),
+                );
             }
         }
         self::assertFalse(DeviceMode::isValid('tablet'));
@@ -51,7 +57,10 @@ final class DeviceModeTest extends TestCase
             }
         };
 
-        self::assertSame(['desktop' => false, 'mobile' => true], $component->supportAll());
+        self::assertSame([
+            'desktop' => false,
+            'mobile' => true,
+        ], $component->supportAll());
         self::assertFalse($component::supportsDeviceMode(deviceMode: DeviceMode::DESKTOP));
         self::assertTrue($component::supportsDeviceMode(deviceMode: 'mobile'));
 

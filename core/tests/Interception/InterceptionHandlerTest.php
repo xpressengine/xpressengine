@@ -31,6 +31,7 @@ class InterceptionHandlerTest extends TestCase
     {
         $advice = static fn ($next) => $next();
         $this->handler->addAdvisor('Document@insert', 'audit', $advice);
+
         $this->expectException(DuplicateAdvisorNameException::class);
         $this->handler->addAdvisor('Document@delete', 'audit', $advice);
     }
@@ -38,10 +39,18 @@ class InterceptionHandlerTest extends TestCase
     public function testPriorityAndForwardingAreScopedToEachPointcut(): void
     {
         $registry = $this->handler->getAdvisorCollection();
-        $first = $this->handler->addAdvisor('Document@insert', 'first', static fn ($next, $id) => 'a'.$next($id));
+        $first = $this->handler->addAdvisor(
+            'Document@insert',
+            'first',
+            static fn ($next, $id) => 'a'.$next($id),
+        );
         $second = $this->handler->addAdvisor(
             ['Document@insert', 'Document@delete'],
-            ['second' => ['before' => ['first', 'third']]],
+            [
+                'second' => [
+                    'before' => ['first', 'third'],
+                ],
+            ],
             static fn ($next, $id) => 'b'.$next($id + 1),
         );
         $third = $this->handler
@@ -60,7 +69,10 @@ class InterceptionHandlerTest extends TestCase
         $this->assertNull($delete->next());
 
         $origin = static fn ($method, $id) => $method.':'.$id;
-        $chain = new AdvisorChainExecutor('insert', $registry->getAdvisorIterator('Document@insert'));
+        $chain = new AdvisorChainExecutor(
+            'insert',
+            $registry->getAdvisorIterator('Document@insert'),
+        );
 
         $this->assertSame('abinsert:8', $chain->callProxy([7], $origin));
         $empty = new AdvisorChainExecutor('read', $registry->getAdvisorIterator('Document@read'));
@@ -70,7 +82,11 @@ class InterceptionHandlerTest extends TestCase
 
     public function testProxyResolvesAdvisorsRegisteredBeforeAlias(): void
     {
-        $advisor = $this->handler->addAdvisor('Document@insert', 'audit', static fn ($next) => $next());
+        $advisor = $this->handler->addAdvisor(
+            'Document@insert',
+            'audit',
+            static fn ($next) => $next(),
+        );
         $registry = $this->handler->getAdvisorCollection();
 
         $this->assertSame($advisor, $registry->getAdvisorIterator('Document@insert')->next());

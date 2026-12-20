@@ -60,7 +60,10 @@ abstract class CoreMigrationTestCase extends TestCase
 
     public static function engines(): array
     {
-        return ['sqlite' => ['sqlite'], 'disposable mysql or mariadb' => ['mysql']];
+        return [
+            'sqlite' => ['sqlite'],
+            'disposable mysql or mariadb' => ['mysql'],
+        ];
     }
 
     protected function setUp(): void
@@ -68,15 +71,26 @@ abstract class CoreMigrationTestCase extends TestCase
         parent::setUp();
         $this->app = new Container;
         Container::setInstance($this->app);
-        $this->app->instance('config', new Configuration(['app' => ['url' => 'https://example.test']]));
+        $this->app->instance('config', new Configuration([
+            'app' => [
+                'url' => 'https://example.test',
+            ],
+        ]));
         $this->capsule = new Capsule($this->app);
-        $this->capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
+        $this->capsule->addConnection([
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+            'prefix' => '',
+        ]);
         $manager = $this->capsule->getDatabaseManager();
         $this->database = new DatabaseHandler($manager, ProxyManager::instance(new Registry));
         $this->connection = $this->database->connection();
         $this->app->instance('db', $manager);
         $this->app->instance(DatabaseHandler::class, $this->database);
-        $this->app->bind('db.schema', static fn ($app) => $app['db']->connection()->getSchemaBuilder());
+        $this->app->bind(
+            'db.schema',
+            static fn ($app) => $app['db']->connection()->getSchemaBuilder(),
+        );
         $events = new Dispatcher($this->app);
         $this->app->instance('events', $events);
         Model::setConnectionResolver($manager);
@@ -85,8 +99,12 @@ abstract class CoreMigrationTestCase extends TestCase
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->app);
 
-        foreach (['DB' => DB::class, 'Schema' => Schema::class, 'Config' => Config::class,
-            'XeSite' => XeSite::class] as $alias => $class) {
+        foreach ([
+            'DB' => DB::class,
+            'Schema' => Schema::class,
+            'Config' => Config::class,
+            'XeSite' => XeSite::class,
+        ] as $alias => $class) {
             if (! class_exists($alias, false)) {
                 class_alias($class, $alias);
             }
@@ -136,7 +154,10 @@ abstract class CoreMigrationTestCase extends TestCase
         $rows = [];
 
         foreach ($tables as $table) {
-            $rows[$table] = DB::table($table)->get()->map(static fn ($row) => (array) $row)->all();
+            $rows[$table] = DB::table($table)
+                ->get()
+                ->map(static fn ($row) => (array) $row)
+                ->all();
             usort($rows[$table], static fn ($a, $b) => strcmp(json_encode($a), json_encode($b)));
         }
 
@@ -177,10 +198,15 @@ abstract class CoreMigrationTestCase extends TestCase
             throw new RuntimeException('Disposable migrations require an explicit loopback MySQL/MariaDB connection.');
         }
         $this->capsule->addConnection([
-            'driver' => $env['DB_CONNECTION'], 'host' => $env['DB_HOST'],
-            'port' => $env['DB_PORT'] ?? 3_306, 'database' => $env['DB_DATABASE'],
-            'username' => $env['DB_USERNAME'] ?? '', 'password' => $env['DB_PASSWORD'] ?? '',
-            'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci', 'strict' => true,
+            'driver' => $env['DB_CONNECTION'],
+            'host' => $env['DB_HOST'],
+            'port' => $env['DB_PORT'] ?? 3_306,
+            'database' => $env['DB_DATABASE'],
+            'username' => $env['DB_USERNAME'] ?? '',
+            'password' => $env['DB_PASSWORD'] ?? '',
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'strict' => true,
             'prefix' => 'xm'.bin2hex(random_bytes(6)).'_',
         ], 'owned_migrations');
         $this->capsule->getDatabaseManager()->setDefaultConnection('owned_migrations');

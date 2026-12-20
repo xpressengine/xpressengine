@@ -64,15 +64,25 @@ final class RequestValidationTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        $request->validate(['title' => ['required']]);
+        $request->validate([
+            'title' => ['required'],
+        ]);
     }
 
     public static function invalidOriginInputs(): array
     {
         return [
             'missing title' => [[]],
-            'null title' => [['title' => null]],
-            'empty title' => [['title' => '']],
+            'null title' => [
+                [
+                    'title' => null,
+                ],
+            ],
+            'empty title' => [
+                [
+                    'title' => '',
+                ],
+            ],
         ];
     }
 

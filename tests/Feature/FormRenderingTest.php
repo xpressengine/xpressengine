@@ -94,19 +94,37 @@ class FormRenderingTest extends RenderingTestCase
     {
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
-        $register->shouldReceive('get')->with(Form::getId())->andReturn(Form::class);
-        $register->shouldReceive('get')->with(FormPassword::getId())->andReturn(FormPassword::class);
+        $register->shouldReceive('get')
+            ->with(Form::getId())
+            ->andReturn(Form::class);
+        $register->shouldReceive('get')
+            ->with(FormPassword::getId())
+            ->andReturn(FormPassword::class);
         $aliases = new UIObjectAliasStore([
             'form' => Form::getId(),
             'formText' => FormPassword::getId(),
         ]);
         $components = new UIObjectComponentStore($register);
         $scope = new Container;
-        $handler = new UIObjectHandler($aliases, $components, new UIObjectFactory($aliases, $components, $scope));
+        $handler = new UIObjectHandler(
+            $aliases,
+            $components,
+            new UIObjectFactory(
+                $aliases,
+                $components,
+                $scope,
+            ),
+        );
         $scope->instance(UIObjectHandler::class, $handler);
         $form = $handler->create(Form::getId(), [
-            'inputs' => ['secret' => ['_type' => 'text']],
-            'value' => ['secret' => 'local-value'],
+            'inputs' => [
+                'secret' => [
+                    '_type' => 'text',
+                ],
+            ],
+            'value' => [
+                'secret' => 'local-value',
+            ],
         ]);
 
         $document = new DOMDocument;
@@ -122,14 +140,33 @@ class FormRenderingTest extends RenderingTestCase
     {
         $form = $this->app[UIObjectHandler::class]->create('form', [
             'fields' => [
-                ['name' => 'title', '_type' => 'text'],
-                ['section' => 'Files', 'fields' => ['attachment' => ['_type' => 'file']]],
-                ['section' => 'Empty', 'fields' => null],
+                [
+                    'name' => 'title',
+                    '_type' => 'text',
+                ],
+                [
+                    'section' => 'Files',
+                    'fields' => [
+                        'attachment' => [
+                            '_type' => 'file',
+                        ],
+                    ],
+                ],
+                [
+                    'section' => 'Empty',
+                    'fields' => null,
+                ],
             ],
-            'value' => ['title' => 'Original', 'attachment' => $this->file],
+            'value' => [
+                'title' => 'Original',
+                'attachment' => $this->file,
+            ],
         ]);
 
-        $form->toNormalizeValues(['title' => 'Submitted', 'attachment' => null]);
+        $form->toNormalizeValues([
+            'title' => 'Submitted',
+            'attachment' => null,
+        ]);
 
         self::assertSame('file-one', $form->toNormalizeValues()['attachment']['id']);
         $document = $this->document($form->render());
@@ -141,32 +178,58 @@ class FormRenderingTest extends RenderingTestCase
 
     public function testFormNormalizesFilesAndLegacyUioReturnsHtmlString(): void
     {
-        $form = $this->app[UIObjectHandler::class]->create('form', ['inputs' => [
-            ['fields' => ['hero[image]' => ['_type' => 'image']]],
-            'attachment' => ['_type' => 'file'],
-            'attachments' => ['_type' => 'file'],
-            'gallery' => ['_type' => 'medialibraryImage'],
-        ], 'value' => ['hero' => ['image' => 'file-one'], 'attachment' => $this->file,
-            'attachments' => [
-                $this->file,
-                'file-one',
-            ], 'gallery' => $this->file]]);
+        $form = $this->app[UIObjectHandler::class]->create('form', [
+            'inputs' => [
+                [
+                    'fields' => [
+                        'hero[image]' => [
+                            '_type' => 'image',
+                        ],
+                    ],
+                ],
+                'attachment' => [
+                    '_type' => 'file',
+                ],
+                'attachments' => [
+                    '_type' => 'file',
+                ],
+                'gallery' => [
+                    '_type' => 'medialibraryImage',
+                ],
+            ],
+            'value' => [
+                'hero' => [
+                    'image' => 'file-one',
+                ],
+                'attachment' => $this->file,
+                'attachments' => [
+                    $this->file,
+                    'file-one',
+                ],
+                'gallery' => $this->file,
+            ],
+        ]);
         $values = $form->toNormalizeValues();
 
         $this->assertSame('file-one', $values['hero']['image']['id']);
         $this->assertSame('/media/file-one', $values['hero']['image']['path']);
         $this->assertSame('A&B "one".png', $values['attachment']['filename']);
-        $this->assertSame('http://render.test/files/file-one?a=1&b=2', $values['attachment']['url']);
+        $this->assertSame(
+            'http://render.test/files/file-one?a=1&b=2',
+            $values['attachment']['url'],
+        );
         $this->assertSame([
             $values['attachment'],
             $values['attachment'],
         ], $values['attachments']);
         $this->assertSame(
-            [[
-                'file_id' => 'file-one',
-                'mime' => 'image/png',
-                'preview' => '/media/file-one',
-            ]],
+            [
+                [
+                    'file_id' => 'file-one',
+                    'mime' => 'image/png',
+                    'preview' => '/media/file-one',
+                ],
+            ],
             $values['gallery'],
         );
         $this->assertInstanceOf(HtmlString::class, uio('formText', [
@@ -184,7 +247,9 @@ class FormRenderingTest extends RenderingTestCase
 
         $this->assertStringContainsString('A&B "one".png', $file->textContent);
         $image = $this->document((string) (new FormImage([
-            'name' => 'hero', 'value' => $this->file, 'keepValue' => true,
+            'name' => 'hero',
+            'value' => $this->file,
+            'keepValue' => true,
         ]))->render());
 
         $this->assertSame(
@@ -210,7 +275,10 @@ class FormRenderingTest extends RenderingTestCase
 
         $this->assertSame('review[score]', $input->getAttribute('name'));
         $this->assertSame('3.5', $input->getAttribute('value'));
-        $this->assertSame('0.5', $document->getElementsByTagName('star-rating')->item(0)->getAttribute(':increment'));
+        $this->assertSame(
+            '0.5',
+            $document->getElementsByTagName('star-rating')->item(0)->getAttribute(':increment'),
+        );
 
         $color = FormColorpicker::make([
             'name' => 'accent',
@@ -218,18 +286,26 @@ class FormRenderingTest extends RenderingTestCase
         ]);
         $document = $this->document((string) $color->render());
 
-        $this->assertSame('#123456', $document->getElementsByTagName('input')->item(0)->getAttribute('value'));
+        $this->assertSame(
+            '#123456',
+            $document->getElementsByTagName('input')->item(0)->getAttribute('value'),
+        );
 
         $code = '</textarea><script>unsafe()</script>&"quoted"';
         $script = FormScriptEditor::make(['value' => $code]);
         $document = $this->document((string) $script->render());
 
-        $this->assertSame($code, trim($document->getElementsByTagName('textarea')->item(0)->textContent));
+        $this->assertSame(
+            $code,
+            trim($document->getElementsByTagName('textarea')->item(0)->textContent),
+        );
         $this->assertSame(1, $document->getElementsByTagName('script')->length);
 
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
-        $register->shouldReceive('get')->with(FormEditor::getId())->andReturn(FormText::class);
+        $register->shouldReceive('get')
+            ->with(FormEditor::getId())
+            ->andReturn(FormText::class);
         $aliases = new UIObjectAliasStore;
         $components = new UIObjectComponentStore($register);
         $this->app->instance(UIObjectHandler::class, new UIObjectHandler(
@@ -237,6 +313,7 @@ class FormRenderingTest extends RenderingTestCase
             $components,
             new UIObjectFactory($aliases, $components, $this->app),
         ));
+
         $this->expectException(UnexpectedUIObjectException::class);
         FormEditor::make([
             'name' => 'body',
@@ -263,7 +340,13 @@ class FormRenderingTest extends RenderingTestCase
             );
             $values[] = $submitted;
         }
-        $this->assertSame(['settings' => ['palette' => ['accent' => 'A&B "quoted"']]], $values[0]);
+        $this->assertSame([
+            'settings' => [
+                'palette' => [
+                    'accent' => 'A&B "quoted"',
+                ],
+            ],
+        ], $values[0]);
 
         $this->assertSame($values[0], $values[1]);
     }
@@ -282,11 +365,15 @@ class FormRenderingTest extends RenderingTestCase
         $name = 'body" autofocus="unsafe';
         $id = 'A&B "quoted"';
         $title = "quoted' onfocus='unsafe";
-        $editor->setArguments(['contentDomName' => $name, 'contentDomId' => $id,
+        $editor->setArguments([
+            'contentDomName' => $name,
+            'contentDomId' => $id,
             'contentDomOptions' => [
                 'title' => $title,
                 'required' => false,
-            ], 'content' => '</textarea><script>unsafe</script>']);
+            ],
+            'content' => '</textarea><script>unsafe</script>',
+        ]);
         $html = (new ReflectionMethod($editor, 'getContentHtml'))->invoke($editor);
         $document = $this->document($html);
         $textarea = $document->getElementsByTagName('textarea')->item(0);
@@ -303,11 +390,15 @@ class FormRenderingTest extends RenderingTestCase
 
     public function testAjaxMultipleFilesPreserveIdsAndOptions(): void
     {
-        $html = (string) (new FormFile(['ajax' => true, 'multiple' => true, 'name' => 'uploads',
+        $html = (string) (new FormFile([
+            'ajax' => true,
+            'multiple' => true,
+            'name' => 'uploads',
             'value' => [
                 'file-one',
                 'file-two',
-            ]]))->render();
+            ],
+        ]))->render();
         $document = $this->document($html);
         $xpath = new DOMXPath($document);
         /** @var DOMElement $input */
@@ -347,10 +438,16 @@ class FormRenderingTest extends RenderingTestCase
         $process->setTimeout(5);
         $process->mustRun();
 
-        $this->assertStringContainsString('native drop synchronization passed', $process->getOutput());
+        $this->assertStringContainsString(
+            'native drop synchronization passed',
+            $process->getOutput(),
+        );
         $native = $this->document($nativeHtml);
 
-        $this->assertSame('uploads[]', $native->getElementsByTagName('input')->item(0)->getAttribute('name'));
+        $this->assertSame(
+            'uploads[]',
+            $native->getElementsByTagName('input')->item(0)->getAttribute('name'),
+        );
         $this->assertTrue($native->getElementsByTagName('input')->item(0)->hasAttribute('multiple'));
     }
 
@@ -443,7 +540,9 @@ class FormRenderingTest extends RenderingTestCase
             );
         /** @var InterceptionHandler&MockInterface $interception */
         $interception = Mockery::mock(InterceptionHandler::class);
-        $interception->shouldReceive('proxy')->with(EditorHandler::class, 'XeEditor')->andReturn(EditorHandler::class);
+        $interception->shouldReceive('proxy')
+            ->with(EditorHandler::class, 'XeEditor')
+            ->andReturn(EditorHandler::class);
         $this->app->instance(InterceptionHandler::class, $interception);
         $this->app['config']->set('xe.editor.default', Textarea::getId());
         (new EditorBindServiceProvider($this->app))->register();

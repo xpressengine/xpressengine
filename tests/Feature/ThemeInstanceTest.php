@@ -87,7 +87,10 @@ class ThemeInstanceTest extends TestCase
             $configs = $handler->getThemeInstanceList('theme/test@first');
 
             $this->assertSame(['theme/test@first.0'], array_keys($configs));
-            $this->assertSame('First instance', $configs['theme/test@first.0']->get('_configTitle'));
+            $this->assertSame(
+                'First instance',
+                $configs['theme/test@first.0']->get('_configTitle'),
+            );
             $this->assertSame(
                 'theme.settings.theme/test@first',
                 $configs['theme/test@first.0']->getParent()->name,
@@ -120,7 +123,11 @@ class ThemeInstanceTest extends TestCase
             $this->assertSame('', $saved->get('description'));
             $this->assertArrayNotHasKey('_token', $saved->getPureAll());
 
-            $request = Request::create('/settings/theme', 'DELETE', ['theme' => 'theme/test@first.0']);
+            $request = Request::create(
+                '/settings/theme',
+                'DELETE',
+                ['theme' => 'theme/test@first.0'],
+            );
             app()->call([app($controller), $delete], ['request' => $request]);
 
             $this->assertFalse($handler->hasThemeInstance('theme/test@first.0'));
@@ -130,11 +137,17 @@ class ThemeInstanceTest extends TestCase
     public function testThemeUploadPreservesClientNameAndBindsTheGeneratedFilename(): void
     {
         $disk = Storage::fake('theme-uploads');
-        config(['theme.storage' => ['disk' => 'theme-uploads', 'path' => 'custom/']]);
+        config([
+            'theme.storage' => [
+                'disk' => 'theme-uploads',
+                'path' => 'custom/',
+            ],
+        ]);
         $this->actingAs(\Xpressengine\User\Models\User::firstOrFail());
         $instance = 'theme/test@files.0';
         $config = new ConfigEntity;
         $config->set('_configId', $instance);
+
         $payload = app(ThemeSettingFileAction::class)->resolveFileReferences($config, [
             'banner' => UploadedFile::fake()->image('header.png', 8, 8),
         ]);
@@ -156,7 +169,13 @@ class ThemeInstanceTest extends TestCase
         {
             protected static $id = 'theme/test@schema';
 
-            protected static $info = ['setting' => ['caption' => ['_type' => 'text']]];
+            protected static $info = [
+                'setting' => [
+                    'caption' => [
+                        '_type' => 'text',
+                    ],
+                ],
+            ];
         };
         $theme->setSetting(new ConfigEntity(['vars' => '{"caption":"Original"}']));
         $entity = new ThemeEntity($theme);
@@ -165,7 +184,10 @@ class ThemeInstanceTest extends TestCase
         $this->assertStringContainsString('value="Original"', $entity->renderSetting());
         $override = new ConfigEntity(['vars' => '{"caption":"Override"}']);
 
-        $this->assertStringContainsString('value="Override"', $entity->renderSetting(configEntity: $override));
+        $this->assertStringContainsString(
+            'value="Override"',
+            $entity->renderSetting(configEntity: $override),
+        );
         $this->assertSame('Original', $entity->setting()->get('caption'));
     }
 
@@ -175,7 +197,10 @@ class ThemeInstanceTest extends TestCase
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
         (new ThemeMigration)->installed($siteKey);
         $handler = app(ThemeHandler::class);
-        $selector = new \Xpressengine\Theme\Components\UIObjects\ThemeSelectUIObject($handler, ['themes' => []]);
+        $selector = new \Xpressengine\Theme\Components\UIObjects\ThemeSelectUIObject(
+            $handler,
+            ['themes' => []],
+        );
 
         $this->assertSame(
             '',

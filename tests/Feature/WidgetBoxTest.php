@@ -66,17 +66,27 @@ class WidgetBoxTest extends TestCase
             app(SiteHandler::class)->setCurrentSite($site);
             $handler->create([
                 'id' => $id,
-                'content' => [['cols' => [$i]]],
+                'content' => [
+                    [
+                        'cols' => [$i],
+                    ],
+                ],
             ]);
+
             $boxes[] = $handler->find($id, $i ? ['title'] : ['id']);
         }
 
         foreach (['update', 'delete'] as $operation) {
             try {
                 $handler->$operation($boxes[0]);
+
                 $this->fail('A model loaded on another site was accepted for '.$operation);
             } catch (IDNotFoundException) {
-                $this->assertSame([['cols' => [0]]], $boxes[0]->fresh()->content);
+                $this->assertSame([
+                    [
+                        'cols' => [0],
+                    ],
+                ], $boxes[0]->fresh()->content);
             }
         }
 
@@ -84,10 +94,25 @@ class WidgetBoxTest extends TestCase
             app(SiteHandler::class)->setCurrentSite($sites[$i]);
 
             $this->assertSame($sites[$i]->site_key, $box->site_key);
-            $handler->update($box, ['content' => [['cols' => [$i + 2]]]]);
 
-            $this->assertSame([['cols' => [$i + 2]]], $box->fresh()->content);
-            $this->assertSame([['cols' => [$i]]], WidgetBoxHistory::whereWidgetbox($box)->sole()->content);
+            $handler->update($box, [
+                'content' => [
+                    [
+                        'cols' => [$i + 2],
+                    ],
+                ],
+            ]);
+
+            $this->assertSame([
+                [
+                    'cols' => [$i + 2],
+                ],
+            ], $box->fresh()->content);
+            $this->assertSame([
+                [
+                    'cols' => [$i],
+                ],
+            ], WidgetBoxHistory::whereWidgetbox($box)->sole()->content);
         }
 
         $handler->delete($handler->find($id, ['id']));
@@ -95,7 +120,11 @@ class WidgetBoxTest extends TestCase
         $this->assertNull($boxes[1]->fresh());
         $this->assertNull($permission->get('widgetbox.'.$id, $sites[1]->site_key));
         $this->assertFalse(WidgetBoxHistory::whereWidgetbox($boxes[1])->exists());
-        $this->assertSame([['cols' => [2]]], $boxes[0]->refresh()->content);
+        $this->assertSame([
+            [
+                'cols' => [2],
+            ],
+        ], $boxes[0]->refresh()->content);
         $this->assertNotNull($permission->get('widgetbox.'.$id, $sites[0]->site_key));
         $this->assertTrue(WidgetBoxHistory::whereWidgetbox($boxes[0])->exists());
     }
@@ -111,14 +140,23 @@ class WidgetBoxTest extends TestCase
             ],
             'content' => '<strong>saved</strong>',
         ];
-        $content = [['cols' => [[
-            'grid' => ['md' => 12],
-            'widgets' => [$widget],
-        ]]]];
+        $content = [
+            [
+                'cols' => [
+                    [
+                        'grid' => [
+                            'md' => 12,
+                        ],
+                        'widgets' => [$widget],
+                    ],
+                ],
+            ],
+        ];
         $box = app(WidgetBoxHandler::class)->create([
             'id' => (string) Str::uuid(),
             'content' => $content,
         ]);
+
         app(WidgetBoxHandler::class)->update($box, ['content' => []]);
         $history = WidgetBoxHistory::whereWidgetbox($box)->sole();
         Gate::shouldReceive('denies')->once()->with(
@@ -126,7 +164,10 @@ class WidgetBoxTest extends TestCase
             Mockery::on(static fn ($model) => $model instanceof WidgetBox
                 && $model->getKey() === $box->getKey() && $model->getSiteKey() === $siteKey),
         )->andReturn(false);
-        app(WidgetBoxHistoryController::class)->code(app(WidgetBoxHandler::class), $history->getKey());
+        app(WidgetBoxHistoryController::class)->code(
+            app(WidgetBoxHandler::class),
+            $history->getKey(),
+        );
         $payload = XePresenter::getData();
 
         $restored = $payload['data'][0]['cols'][0]['widgets'][0];
@@ -144,12 +185,20 @@ class WidgetBoxTest extends TestCase
         $id = (string) Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $id]));
         $handler = app(WidgetBoxHandler::class);
-        $handler->create(['id' => $id])->update(['content' => [['cols' => [1]]]]);
+        $handler->create(['id' => $id])->update([
+            'content' => [
+                [
+                    'cols' => [1],
+                ],
+            ],
+        ]);
+
         $stale = $handler->find($id, ['id']);
         WidgetBox::where('site_key', $id)->where('id', $id)->delete();
 
         try {
             $handler->delete($stale);
+
             $this->fail('An already removed row cannot be deleted.');
         } catch (ModelNotFoundException $e) {
             $this->assertSame(WidgetBox::class, $e->getModel());
@@ -177,7 +226,10 @@ class WidgetBoxTest extends TestCase
         $widgets = WidgetboxMigration::getDefaultDashboard()[1]['cols'][1]['widgets'];
 
         $this->assertSame('widget/news_client@news', $widgets[1]['@attributes']['id']);
-        $this->assertSame('widget/news_client@news/skin/news_client@default', $widgets[1]['@attributes']['skin-id']);
+        $this->assertSame(
+            'widget/news_client@news/skin/news_client@default',
+            $widgets[1]['@attributes']['skin-id'],
+        );
     }
 
     public function testMissingTemplateDoesNotCopyAnotherSitesDashboard(): void
@@ -188,7 +240,11 @@ class WidgetBoxTest extends TestCase
         $handler = app(WidgetBoxHandler::class);
         $handler->create([
             'id' => 'dashboard',
-            'content' => [['cols' => ['private']]],
+            'content' => [
+                [
+                    'cols' => ['private'],
+                ],
+            ],
         ], 'a-'.$user->id);
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => 'b-'.$user->id]));
 
@@ -209,15 +265,26 @@ class WidgetBoxTest extends TestCase
         app(SiteHandler::class)->setCurrentSite($site);
         $permission = app(PermissionHandler::class);
         $permission->register('widgetbox', new Grant);
-        $permission->register('widgetbox.dashboard', (new Grant)->set('edit', Grant::USER_TYPE, ['custom']));
+        $permission->register('widgetbox.dashboard', (new Grant)->set(
+            'edit',
+            Grant::USER_TYPE,
+            ['custom'],
+        ));
         $migration = new WidgetboxMigration;
         $migration->init($site->site_key);
         $handler = app(WidgetBoxHandler::class);
-        $content = [['cols' => [1]]];
+        $content = [
+            [
+                'cols' => [1],
+            ],
+        ];
         $handler->update('dashboard', compact('content'));
         $migration->init($site->site_key);
 
-        $this->assertSame(['custom'], $permission->get('widgetbox.dashboard')->pure('edit')['user']);
+        $this->assertSame(
+            ['custom'],
+            $permission->get('widgetbox.dashboard')->pure('edit')['user'],
+        );
         $this->assertNotNull($handler->find('user-profile'));
         $controller = app(DashboardController::class);
         $controller->index($handler);
@@ -225,6 +292,7 @@ class WidgetBoxTest extends TestCase
 
         $this->assertSame($content, $handler->find($id)->content);
         $this->assertSame([$user->id], $permission->get('widgetbox.'.$id)->pure('edit')['user']);
+
         $handler->update($id, ['content' => []]);
         $controller->index($handler);
 

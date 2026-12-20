@@ -1,3 +1,8 @@
 <?php
 
-return ['support' => ['mobile' => true, 'desktop' => true]];
+return [
+    'support' => [
+        'mobile' => true,
+        'desktop' => true,
+    ],
+];

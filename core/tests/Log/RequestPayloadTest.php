@@ -58,8 +58,15 @@ class RequestPayloadTest extends TestCase
             $payload['data']['route'] = 'settings.users';
             $payload['data']['subject'] = 'account';
             $payload['ipaddress'] = '203.0.113.101';
-            $record = (new ReflectionMethod($action, 'securityContext'))->invoke($action, $payload, $request);
-            $record['ipaddress'] = (new ReflectionMethod($action, 'secureIp'))->invoke($action, $request);
+            $record = (new ReflectionMethod($action, 'securityContext'))->invoke(
+                $action,
+                $payload,
+                $request,
+            );
+            $record['ipaddress'] = (new ReflectionMethod($action, 'secureIp'))->invoke(
+                $action,
+                $request,
+            );
 
             $this->assertSame($expectedIp, $record['ipaddress']);
             $this->assertSame('settings.users', $record['data']['route']);
@@ -102,7 +109,9 @@ class RequestPayloadTest extends TestCase
                 'Password' => 'secret',
                 'name' => 'Visible',
             ],
-            'TOKEN' => ['nested' => 'secret'],
+            'TOKEN' => [
+                'nested' => 'secret',
+            ],
         ]);
         $payload = $this->capture($request);
 
@@ -130,7 +139,9 @@ class RequestPayloadTest extends TestCase
                 '한',
                 30_000,
             )],
-            ['invalid' => "\xff"],
+            [
+                'invalid' => "\xff",
+            ],
             [str_repeat(
                 'key',
                 30_000,
@@ -139,7 +150,10 @@ class RequestPayloadTest extends TestCase
             $payload = $this->capture(Request::create('/', 'POST', $parameters));
 
             $this->assertTrue($payload['parameters']['__system_truncated__']);
-            $this->assertLessThanOrEqual(65_535, strlen(json_encode($payload['parameters'], JSON_THROW_ON_ERROR)));
+            $this->assertLessThanOrEqual(
+                65_535,
+                strlen(json_encode($payload['parameters'], JSON_THROW_ON_ERROR)),
+            );
         }
     }
 

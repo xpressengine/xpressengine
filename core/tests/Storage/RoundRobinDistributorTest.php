@@ -64,7 +64,9 @@ class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
         $lastStoredFile = new File;
         $lastStoredFile->disk = 's3';
 
-        $fileRepository->shouldReceive('latestStoredFile')->once()->andReturn($lastStoredFile);
+        $fileRepository->shouldReceive('latestStoredFile')
+            ->once()
+            ->andReturn($lastStoredFile);
 
         $instance = new RoundRobinDistributor($filesystemConfigStore, $fileRepository);
         $disk = $instance->allot($file);

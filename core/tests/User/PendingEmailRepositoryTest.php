@@ -70,8 +70,14 @@ class PendingEmailRepositoryTest extends TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('where')->once()->with('user_id', $userId)->andReturnSelf();
-        $email->shouldReceive('first')->once()->withNoArgs()->andReturnSelf();
+        $email->shouldReceive('where')
+            ->once()
+            ->with('user_id', $userId)
+            ->andReturnSelf();
+        $email->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -88,8 +94,14 @@ class PendingEmailRepositoryTest extends TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('where')->once()->with('address', $address)->andReturnSelf();
-        $email->shouldReceive('first')->once()->withNoArgs()->andReturn($expected);
+        $email->shouldReceive('where')
+            ->once()
+            ->with('address', $address)
+            ->andReturnSelf();
+        $email->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturn($expected);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -105,8 +117,14 @@ class PendingEmailRepositoryTest extends TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('whereIn')->once()->with('user_id', ['123'])->andReturnSelf();
-        $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
+        $email->shouldReceive('whereIn')
+            ->once()
+            ->with('user_id', ['123'])
+            ->andReturnSelf();
+        $email->shouldReceive('delete')
+            ->once()
+            ->withNoArgs()
+            ->andReturn(2);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 

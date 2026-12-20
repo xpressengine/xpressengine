@@ -47,16 +47,39 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
         foreach ($migrations as $migration) {
             $migration->install();
         }
-        DB::table('config')->insert(['site_key' => 'default', 'name' => 'owned', 'vars' => '{"keep":true}']);
-        DB::table('category')->insert(['name' => 'Owned category', 'site_key' => 'tenant']);
-        $this->storeFile('stored', 3);
-        DB::table('fileables')->insert(['file_id' => 'stored', 'fileable_id' => 'document']);
-        DB::table('widgetbox')->insert([
-            'id' => 'owned', 'title' => 'Owned box', 'content' => '[{"saved":true}]',
-            'options' => '{}', 'site_key' => 'tenant',
+        DB::table('config')->insert([
+            'site_key' => 'default',
+            'name' => 'owned',
+            'vars' => '{"keep":true}',
         ]);
-        DB::table('site')->insert(['site_key' => 'default', 'host' => 'owned.example:8443']);
-        $before = $this->rows(['config', 'category', 'files', 'fileables', 'widgetbox', 'site']);
+        DB::table('category')->insert([
+            'name' => 'Owned category',
+            'site_key' => 'tenant',
+        ]);
+        $this->storeFile('stored', 3);
+        DB::table('fileables')->insert([
+            'file_id' => 'stored',
+            'fileable_id' => 'document',
+        ]);
+        DB::table('widgetbox')->insert([
+            'id' => 'owned',
+            'title' => 'Owned box',
+            'content' => '[{"saved":true}]',
+            'options' => '{}',
+            'site_key' => 'tenant',
+        ]);
+        DB::table('site')->insert([
+            'site_key' => 'default',
+            'host' => 'owned.example:8443',
+        ]);
+        $before = $this->rows([
+            'config',
+            'category',
+            'files',
+            'fileables',
+            'widgetbox',
+            'site',
+        ]);
 
         foreach ($migrations as $migration) {
             $migration->install();
@@ -74,7 +97,13 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        foreach (['category', 'category_item', 'category_closure', 'files', 'fileables'] as $name) {
+        foreach ([
+            'category',
+            'category_item',
+            'category_closure',
+            'files',
+            'fileables',
+        ] as $name) {
             Schema::create($name, static function (Blueprint $table) use ($name): void {
                 $table->string('id')->primary();
                 $table->string('saved');
@@ -83,7 +112,10 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
                     $table->string('site_key')->nullable();
                 }
             });
-            DB::table($name)->insert(['id' => $name, 'saved' => 'keep-'.$name]
+            DB::table($name)->insert([
+                'id' => $name,
+                'saved' => 'keep-'.$name,
+            ]
                 + ($name === 'category' ? ['site_key' => 'tenant'] : []));
         }
 
@@ -94,7 +126,13 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
             $this->assertTrue($migration->checkUpdated());
         }
 
-        foreach (['category', 'category_item', 'category_closure', 'files', 'fileables'] as $name) {
+        foreach ([
+            'category',
+            'category_item',
+            'category_closure',
+            'files',
+            'fileables',
+        ] as $name) {
             $row = DB::table($name)->sole();
 
             $this->assertSame('keep-'.$name, $row->saved);
@@ -125,27 +163,46 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
             $table->timestamps();
         });
         DB::table('media_library_folders')->insert([
-            'id' => 'owned-folder', 'parent_id' => '', 'disk' => 'media', 'name' => 'Owned folder', 'ordering' => 7,
+            'id' => 'owned-folder',
+            'parent_id' => '',
+            'disk' => 'media',
+            'name' => 'Owned folder',
+            'ordering' => 7,
         ]);
         DB::table('media_library_files')->insert([
-            'id' => 'owned-file', 'file_id' => 'stored', 'folder_id' => 'owned-folder', 'title' => 'Owned caption',
+            'id' => 'owned-file',
+            'file_id' => 'stored',
+            'folder_id' => 'owned-folder',
+            'title' => 'Owned caption',
         ]);
         $migration = new MediaLibraryMigration;
 
         $migration->update();
+
         $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
 
         $this->assertNull($root->parent_id);
         $this->assertSame([$root->id], $root->ancestors(false)->get()->modelKeys());
         $before = $this->rows(
-            ['media_library_folders', 'media_library_files', 'media_library_folder_closure', 'config']
+            [
+                'media_library_folders',
+                'media_library_files',
+                'media_library_folder_closure',
+                'config',
+            ]
         );
         $migration->update();
         $migration->init();
 
         $this->assertSame($before, $this->rows(array_keys($before)));
-        $this->assertSame('Owned caption', DB::table('media_library_files')->where('id', 'owned-file')->value('title'));
-        $this->assertSame(7, (int) DB::table('media_library_folders')->where('id', 'owned-folder')->value('ordering'));
+        $this->assertSame(
+            'Owned caption',
+            DB::table('media_library_files')->where('id', 'owned-file')->value('title'),
+        );
+        $this->assertSame(
+            7,
+            (int) DB::table('media_library_folders')->where('id', 'owned-folder')->value('ordering'),
+        );
         $this->assertTrue($migration->checkUpdated());
         $this->assertTrue($this->column('media_library_folders', 'parent_id')['nullable']);
         $this->assertTrue(Schema::hasColumn('media_library_files', 'origin_file_id'));
@@ -157,17 +214,30 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
         $this->useEngine($engine);
         [$migration, $storage, $root] = $this->mediaLibraryWithStorage();
 
-        foreach (['fresh' => 0, 'existing' => 0, 'healthy' => 4, 'shared' => 0] as $id => $count) {
+        foreach ([
+            'fresh' => 0,
+            'existing' => 0,
+            'healthy' => 4,
+            'shared' => 0,
+        ] as $id => $count) {
             $this->storeFile($id, $count);
             DB::table('media_library_files')->insert([
-                'id' => $id.'-entry', 'file_id' => $id, 'folder_id' => $root->id,
+                'id' => $id.'-entry',
+                'file_id' => $id,
+                'folder_id' => $root->id,
                 'origin_file_id' => $id === 'shared' ? $id : null,
             ]);
         }
-        DB::table('fileables')->insert(['file_id' => 'existing', 'fileable_id' => 'existing-entry']);
+        DB::table('fileables')->insert([
+            'file_id' => 'existing',
+            'fileable_id' => 'existing-entry',
+        ]);
 
         foreach (['healthy-entry', 'other-1', 'other-2', 'other-3'] as $owner) {
-            DB::table('fileables')->insert(['file_id' => 'healthy', 'fileable_id' => $owner]);
+            DB::table('fileables')->insert([
+                'file_id' => 'healthy',
+                'fileable_id' => $owner,
+            ]);
         }
 
         $migration->update();
@@ -176,8 +246,16 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
 
         $this->assertSame($before, $this->rows(array_keys($before)));
 
-        foreach (['fresh' => 1, 'existing' => 1, 'healthy' => 4, 'shared' => 1] as $id => $count) {
-            $this->assertSame($count, (int) DB::table('files')->where('id', $id)->value('use_count'));
+        foreach ([
+            'fresh' => 1,
+            'existing' => 1,
+            'healthy' => 4,
+            'shared' => 1,
+        ] as $id => $count) {
+            $this->assertSame(
+                $count,
+                (int) DB::table('files')->where('id', $id)->value('use_count'),
+            );
             $this->assertTrue($storage->isAttached($id.'-entry', File::find($id)));
         }
         $this->assertSame(1, DB::table('fileables')->where('file_id', 'shared')->count());
@@ -193,8 +271,11 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
         [$migration, $storage, $root] = $this->mediaLibraryWithStorage();
         $this->storeFile('retry', 0);
         DB::table('media_library_files')->insert([
-            'id' => 'retry-entry', 'file_id' => 'retry', 'folder_id' => $root->id,
+            'id' => 'retry-entry',
+            'file_id' => 'retry',
+            'folder_id' => $root->id,
         ]);
+
         $grammar = $this->connection->getQueryGrammar();
         $trigger = $grammar->wrapTable('reject_binding_count');
         $files = $grammar->wrapTable('files');
@@ -207,6 +288,7 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
 
         try {
             $migration->update();
+
             $this->fail('The count failure must not leave a partially inserted file binding.');
         } catch (QueryException $error) {
             $this->assertStringContainsString('reject binding count', $error->getMessage());
@@ -217,7 +299,11 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
         $this->assertSame(0, DB::table('fileables')->where('file_id', 'retry')->count());
 
         $this->assertSame(0, (int) DB::table('files')->where('id', 'retry')->value('use_count'));
-        $this->assertSame('retry', DB::table('media_library_files')->where('id', 'retry-entry')->value('file_id'));
+        $this->assertSame(
+            'retry',
+            DB::table('media_library_files')->where('id', 'retry-entry')->value('file_id'),
+        );
+
         $migration->update();
         $before = $this->rows(['files', 'fileables']);
         $migration->update();
@@ -244,9 +330,15 @@ class ContentMediaMigrationTest extends CoreMigrationTestCase
     private function storeFile(string $id, int $useCount): void
     {
         DB::table('files')->insert([
-            'id' => $id, 'disk' => 'test', 'path' => 'owned', 'filename' => $id,
-            'clientname' => $id.'.txt', 'mime' => 'text/plain', 'size' => 12,
-            'use_count' => $useCount, 'site_key' => 'default',
+            'id' => $id,
+            'disk' => 'test',
+            'path' => 'owned',
+            'filename' => $id,
+            'clientname' => $id.'.txt',
+            'mime' => 'text/plain',
+            'size' => 12,
+            'use_count' => $useCount,
+            'site_key' => 'default',
         ]);
     }
 }

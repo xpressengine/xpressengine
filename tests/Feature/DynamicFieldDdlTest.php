@@ -116,6 +116,7 @@ class DynamicFieldDdlTest extends TestCase
 
         try {
             $this->handler->create($this->field('first', RevisionFailureText::getId()));
+
             $this->fail('The duplicate revision column must fail in the database.');
         } catch (QueryException $e) {
             $this->assertStringContainsString('revision_id', $e->getMessage());
@@ -169,12 +170,17 @@ class DynamicFieldDdlTest extends TestCase
 
         try {
             $this->handler->create($this->field('first'));
+
             $this->fail('The field configuration insert must fail.');
         } catch (QueryException $e) {
             $this->assertStringContainsString('reject field config', $e->getMessage());
         }
 
-        $this->assertSame(0, $this->db->table('config')->where('name', '<>', 'dynamicField')->count());
+        $this->assertSame(0, $this->db->table('config')->where(
+            'name',
+            '<>',
+            'dynamicField',
+        )->count());
 
         $this->assertSame(1, $this->db->table('config')->where('name', 'dynamicField')->count());
         $this->assertNull($this->handler->getConfigHandler()->get('user', 'first'));
@@ -186,7 +192,10 @@ class DynamicFieldDdlTest extends TestCase
         $this->handler->create($this->field('first'));
         $this->handler->create($this->field('second'));
 
-        $this->assertSame(1, $this->db->table('config')->where('name', 'dynamicField.user.first')->count());
+        $this->assertSame(
+            1,
+            $this->db->table('config')->where('name', 'dynamicField.user.first')->count(),
+        );
         $this->assertSame(2, count($this->handler->gets('user')));
         $this->assertBothTablesUnchanged($before);
     }
@@ -205,6 +214,7 @@ class DynamicFieldDdlTest extends TestCase
     public function testLegacyMigrationPreservesSourceRowsAndRevisions(): void
     {
         $this->handler->create($this->field('legacy'));
+
         $fieldConfig = $this->handler->getConfigHandler()->get('user', 'legacy');
         $fieldConfig->set('revision', true);
         $fieldConfig->set('migration', false);
@@ -243,7 +253,11 @@ class DynamicFieldDdlTest extends TestCase
             $migration->update();
 
             $values = $this->db->table($this->type->getTableName())->where('field_id', 'legacy');
-            $revisions = $this->db->table($this->type->getRevisionTableName())->where('field_id', 'legacy');
+            $revisions = $this->db->table($this->type->getRevisionTableName())
+                ->where(
+                    'field_id',
+                    'legacy',
+                );
 
             $this->assertSame(1, $values->count());
             $this->assertSame('original', $values->value('text'));
@@ -251,9 +265,18 @@ class DynamicFieldDdlTest extends TestCase
             $this->assertSame('historical', $revisions->value('text'));
             $this->assertSame('revision', $revisions->value('revision_id'));
             $this->assertSame(3, (int) $revisions->value('revision_no'));
-            $this->assertTrue($this->handler->getConfigHandler()->get('user', 'legacy')->get('migration'));
-            $this->assertSame('original', $this->db->table('field_user_legacy')->value('legacy_text'));
-            $this->assertSame('historical', $this->db->table('field_revision_user_legacy')->value('legacy_text'));
+            $this->assertTrue($this->handler->getConfigHandler()->get(
+                'user',
+                'legacy',
+            )->get('migration'));
+            $this->assertSame(
+                'original',
+                $this->db->table('field_user_legacy')->value('legacy_text'),
+            );
+            $this->assertSame(
+                'historical',
+                $this->db->table('field_revision_user_legacy')->value('legacy_text'),
+            );
         } finally {
             XeConfig::swap($originalConfig);
             $this->app->instance(DynamicFieldHandler::class, $originalHandler);
@@ -344,7 +367,10 @@ class DynamicFieldDdlTest extends TestCase
         $this->assertSame(0, $this->db->transactionLevel());
 
         $this->assertSame($commit ? 1 : 0, $this->db->table('caller_writes')->count());
-        $this->assertSame($commit, $this->handler->getConfigHandler()->get('user', 'first') !== null);
+        $this->assertSame(
+            $commit,
+            $this->handler->getConfigHandler()->get('user', 'first') !== null,
+        );
         $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getTableName()));
         $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getRevisionTableName()));
     }
@@ -354,7 +380,9 @@ class DynamicFieldDdlTest extends TestCase
         $config = $this->handler->getConfigHandler()->getDefault();
 
         foreach ([
-            'id' => $id, 'group' => 'user', 'typeId' => $type,
+            'id' => $id,
+            'group' => 'user',
+            'typeId' => $type,
             'skinId' => 'fieldType/xpressengine@Text/fieldSkin/xpressengine@TextDefault',
         ] as $key => $value) {
             $config->set($key, $value);

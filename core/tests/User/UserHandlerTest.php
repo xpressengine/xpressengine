@@ -72,13 +72,28 @@ namespace Xpressengine\Tests\User {
         {
             /** @var Hasher&MockInterface $hasher */
             $hasher = $this->getHasher();
-            $hasher->shouldReceive('make')->once()->with('secret')->andReturn('encrypted');
+            $hasher->shouldReceive('make')
+                ->once()
+                ->with('secret')
+                ->andReturn('encrypted');
 
             $configManager = $this->getConfigManager();
 
             /** @var UserHandler&MockInterface $handler */
-            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
-            $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
+            $handler = $this->getHandlerMock(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                $hasher,
+                null,
+                $configManager,
+            );
+            $handler->shouldReceive('validateForCreate')
+                ->withAnyArgs()
+                ->andReturn(true);
 
             $data = [
                 'display_name' => 'foo',
@@ -103,7 +118,9 @@ namespace Xpressengine\Tests\User {
             )->andReturn(
                 User::STATUS_ACTIVATED,
             );
-            $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
+            $configManager->shouldReceive('getVal')
+                ->with('user.register.use_display_name')
+                ->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
@@ -112,13 +129,28 @@ namespace Xpressengine\Tests\User {
         {
             /** @var Hasher&MockInterface $hasher */
             $hasher = $this->getHasher();
-            $hasher->shouldReceive('make')->once()->with('secret')->andReturn('encrypted');
+            $hasher->shouldReceive('make')
+                ->once()
+                ->with('secret')
+                ->andReturn('encrypted');
 
             $configManager = $this->getConfigManager();
 
             /** @var UserHandler&MockInterface $handler */
-            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
-            $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
+            $handler = $this->getHandlerMock(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                $hasher,
+                null,
+                $configManager,
+            );
+            $handler->shouldReceive('validateForCreate')
+                ->withAnyArgs()
+                ->andReturn(true);
 
             $data = [
                 'display_name' => 'foo',
@@ -130,8 +162,14 @@ namespace Xpressengine\Tests\User {
             $users = $handler->users();
             $user = $this->makeUser();
             $user->shouldReceive('hasMacro')->andReturn(false);
-            $user->shouldReceive('getAttribute')->once()->with('email')->andReturn('foo@bar.com');
-            $user->shouldReceive('getAttribute')->twice()->with('id')->andReturn('baz');
+            $user->shouldReceive('getAttribute')
+                ->once()
+                ->with('email')
+                ->andReturn('foo@bar.com');
+            $user->shouldReceive('getAttribute')
+                ->twice()
+                ->with('id')
+                ->andReturn('baz');
 
             $users->shouldReceive('create')
                 ->once()
@@ -168,7 +206,9 @@ namespace Xpressengine\Tests\User {
             )->andReturn(
                 User::STATUS_ACTIVATED,
             );
-            $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
+            $configManager->shouldReceive('getVal')
+                ->with('user.register.use_display_name')
+                ->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
@@ -177,13 +217,28 @@ namespace Xpressengine\Tests\User {
         {
             /** @var Hasher&MockInterface $hasher */
             $hasher = $this->getHasher();
-            $hasher->shouldReceive('make')->once()->with('secret')->andReturn('encrypted');
+            $hasher->shouldReceive('make')
+                ->once()
+                ->with('secret')
+                ->andReturn('encrypted');
 
             $configManager = $this->getConfigManager();
 
             /** @var UserHandler&MockInterface $handler */
-            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
-            $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
+            $handler = $this->getHandlerMock(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                $hasher,
+                null,
+                $configManager,
+            );
+            $handler->shouldReceive('validateForCreate')
+                ->withAnyArgs()
+                ->andReturn(true);
 
             $data = [
                 'display_name' => 'foo',
@@ -218,7 +273,9 @@ namespace Xpressengine\Tests\User {
             )->andReturn(
                 User::STATUS_ACTIVATED,
             );
-            $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
+            $configManager->shouldReceive('getVal')
+                ->with('user.register.use_display_name')
+                ->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
@@ -227,13 +284,28 @@ namespace Xpressengine\Tests\User {
         {
             /** @var Hasher&MockInterface $hasher */
             $hasher = $this->getHasher();
-            $hasher->shouldReceive('make')->once()->with('secret')->andReturn('encrypted');
+            $hasher->shouldReceive('make')
+                ->once()
+                ->with('secret')
+                ->andReturn('encrypted');
 
             $configManager = $this->getConfigManager();
 
             /** @var UserHandler&MockInterface $handler */
-            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
-            $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
+            $handler = $this->getHandlerMock(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                $hasher,
+                null,
+                $configManager,
+            );
+            $handler->shouldReceive('validateForCreate')
+                ->withAnyArgs()
+                ->andReturn(true);
 
             $data = [
                 'display_name' => 'foo',
@@ -254,13 +326,19 @@ namespace Xpressengine\Tests\User {
             $users = $handler->users();
             $user = $this->makeUser();
             $user->shouldReceive('hasMacro')->andReturn(false);
-            $user->shouldReceive('getAttribute')->once()->with('id')->andReturn('baz');
+            $user->shouldReceive('getAttribute')
+                ->once()
+                ->with('id')
+                ->andReturn('baz');
 
             /** @var HasMany&MockInterface $hasMany */
             $hasMany = Mockery::mock(HasMany::class);
 
             $user->shouldReceive('accounts')->once()->andReturn($hasMany);
-            $hasMany->shouldReceive('save')->once()->with($account)->andReturnSelf();
+            $hasMany->shouldReceive('save')
+                ->once()
+                ->with($account)
+                ->andReturnSelf();
 
             /** @var UserAccountRepositoryInterface&MockInterface $accounts */
             $accounts = $handler->accounts();
@@ -288,7 +366,9 @@ namespace Xpressengine\Tests\User {
             )->andReturn(
                 User::STATUS_ACTIVATED,
             );
-            $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
+            $configManager->shouldReceive('getVal')
+                ->with('user.register.use_display_name')
+                ->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
@@ -344,6 +424,7 @@ namespace Xpressengine\Tests\User {
                     'rating' => Rating::USER,
                     'display_name' => 'member',
                 ]);
+
                 $this->fail('An existing login identity must not be reused.');
             } catch (ValidationException $error) {
                 $this->assertArrayHasKey('email', $error->errors());
@@ -377,7 +458,10 @@ namespace Xpressengine\Tests\User {
             $handler = $this->getHandler();
             /** @var UserRepositoryInterface&MockInterface $users */
             $users = $handler->users();
-            $users->shouldReceive('foo')->once()->with('bar')->andReturnNull();
+            $users->shouldReceive('foo')
+                ->once()
+                ->with('bar')
+                ->andReturnNull();
 
             $this->assertNull($handler->foo('bar'));
         }
@@ -459,13 +543,20 @@ namespace Xpressengine\Tests\User {
          */
         private function createUser(UserHandler $handler, ConfigManager $configManager, array $data)
         {
-            $configManager->shouldReceive('getVal')->once()->with('user.register.use_login_id', true)->andReturn(true);
-            $configManager->shouldReceive('get')->once()->with('user.register')->andReturn(
-                new Fluent(['joinGroup' => null]),
-            );
+            $configManager->shouldReceive('getVal')
+                ->once()
+                ->with('user.register.use_login_id', true)
+                ->andReturn(true);
+            $configManager->shouldReceive('get')
+                ->once()
+                ->with('user.register')
+                ->andReturn(
+                    new Fluent(['joinGroup' => null]),
+                );
 
             $container = new Container;
             $container->instance(ConfigManager::class, $configManager);
+
             $previous = Container::getInstance();
             Container::setInstance($container);
 

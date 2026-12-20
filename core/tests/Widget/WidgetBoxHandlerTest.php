@@ -37,11 +37,16 @@ class WidgetBoxHandlerTest extends TestCase
     {
         /** @var Container&MockInterface $container */
         $container = Mockery::mock(Container::class);
-        $container->shouldReceive('push')->once()->with('widget/presenter', BootstrapPresenter::class);
-        $container->shouldReceive('get')->twice()->with('widget/presenter', [])->andReturn(
-            [],
-            [BootstrapPresenter::class],
-        );
+        $container->shouldReceive('push')
+            ->once()
+            ->with('widget/presenter', BootstrapPresenter::class);
+        $container->shouldReceive('get')
+            ->twice()
+            ->with('widget/presenter', [])
+            ->andReturn(
+                [],
+                [BootstrapPresenter::class],
+            );
 
         $handler = new WidgetBoxHandler(
             new WidgetBoxAction(

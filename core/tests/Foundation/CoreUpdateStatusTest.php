@@ -119,7 +119,10 @@ class CoreUpdateStatusTest extends TestCase
 
     public function testNetworkFailureReturnsUnavailableStatus(): void
     {
-        $provider = $this->provider(new ConnectException('Timeout', new Request('GET', 'https://example.test')));
+        $provider = $this->provider(new ConnectException(
+            'Timeout',
+            new Request('GET', 'https://example.test'),
+        ));
 
         $this->assertSame([
             'coreStatus' => 'unavailable',
@@ -150,6 +153,9 @@ class CoreUpdateStatusTest extends TestCase
 
     private function provider(Response|ConnectException $response): ReleaseProvider
     {
-        return new ReleaseProvider(new Filesystem, new Client(['handler' => new MockHandler([$response])]));
+        return new ReleaseProvider(
+            new Filesystem,
+            new Client(['handler' => new MockHandler([$response])]),
+        );
     }
 }

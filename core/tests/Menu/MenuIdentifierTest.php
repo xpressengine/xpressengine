@@ -73,7 +73,9 @@ class MenuIdentifierTest extends ModelTestCase
             ]);
         }
 
-        $menus = Menu::with('items.route')->findMany(array_keys($ids))->keyBy('id');
+        $menus = Menu::with('items.route')
+            ->findMany(array_keys($ids))
+            ->keyBy('id');
 
         foreach ($ids as $menuId => $itemId) {
             $this->assertArrayHasKey($menuId, $menus->all());

@@ -32,10 +32,16 @@ class ContainerTest extends TestCase
     public function testBulkKeysAndNestedUpdatesShareTheSameItems(): void
     {
         $container = new Container;
-        $container->set(['plugins.board' => 'board', 'plugins.comment' => 'comment']);
+        $container->set([
+            'plugins.board' => 'board',
+            'plugins.comment' => 'comment',
+        ]);
         $container->add('plugins.board', 'other');
 
-        $this->assertSame(['board' => 'board', 'comment' => 'comment'], $container['plugins']);
+        $this->assertSame([
+            'board' => 'board',
+            'comment' => 'comment',
+        ], $container['plugins']);
     }
 
     public function testPush()
@@ -77,7 +83,9 @@ class ContainerTest extends TestCase
 
         $items = $container->all();
 
-        $this->assertEquals(['a/b' => ['B']], $items);
+        $this->assertEquals([
+            'a/b' => ['B'],
+        ], $items);
 
         $container->prepend('a/b', 'C');
 

@@ -81,7 +81,10 @@ class GuardTest extends TestCase
         $user = m::mock(User::class);
         /** @var UserProvider&MockInterface $provider */
         $provider = $mock->getProvider();
-        $provider->shouldReceive('retrieveById')->once()->with(1)->andReturn($user);
+        $provider->shouldReceive('retrieveById')
+            ->once()
+            ->with(1)
+            ->andReturn($user);
 
         $this->assertEquals($user, $mock->user());
         $this->assertEquals($user, $mock->getUser());
@@ -133,10 +136,15 @@ class GuardTest extends TestCase
         $user = m::mock(Authenticatable::class);
         $user->shouldReceive('setRememberToken');
 
-        $mock->expects($this->once())->method('clearUserDataFromStorage')->willReturn(null);
+        $mock->expects($this->once())
+            ->method('clearUserDataFromStorage')
+            ->willReturn(null);
 
         /** @var m\MockInterface $session */
-        $session->shouldReceive('remove')->once()->with('auth.admin')->andReturnNull();
+        $session->shouldReceive('remove')
+            ->once()
+            ->with('auth.admin')
+            ->andReturnNull();
 
         $provider->shouldReceive('updateRememberToken');
 

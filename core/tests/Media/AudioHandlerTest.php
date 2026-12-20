@@ -59,9 +59,14 @@ class AudioHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('image/jpeg');
+        $mockFile->shouldReceive('getAttribute')
+            ->with('mime')
+            ->andReturn('image/jpeg');
 
-        $instance->shouldReceive('isAvailable')->once()->with('image/jpeg')->andReturn(false);
+        $instance->shouldReceive('isAvailable')
+            ->once()
+            ->with('image/jpeg')
+            ->andReturn(false);
 
         try {
             $instance->make($mockFile);
@@ -88,7 +93,9 @@ class AudioHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('audio/wav');
+        $mockFile->shouldReceive('getAttribute')
+            ->with('mime')
+            ->andReturn('audio/wav');
 
         /** @var stdClass&MockInterface $mockRelate */
         $mockRelate = m::mock('stdClass');
@@ -104,20 +111,31 @@ class AudioHandlerTest extends TestCase
         /** @var Audio&MockInterface $mockAudio */
         $mockAudio = m::mock('Xpressengine\Media\Models\Audio');
         $mockAudio->shouldReceive('hasMacro')->andReturn(false);
-        $mockAudio->shouldReceive('getAttribute')->with('meta')->andReturnNull();
+        $mockAudio->shouldReceive('getAttribute')
+            ->with('meta')
+            ->andReturnNull();
         $mockAudio->shouldReceive('meta')->andReturn($mockRelate);
-        $mockAudio->shouldReceive('setRelation')->once()->with('meta', $mockRelate)->andReturnSelf();
+        $mockAudio->shouldReceive('setRelation')
+            ->once()
+            ->with('meta', $mockRelate)
+            ->andReturnSelf();
 
         $instance->shouldReceive('isAvailable')->once()->andReturn(true);
-        $instance->shouldReceive('makeModel')->once()->with($mockFile)->andReturn($mockAudio);
-        $instance->shouldReceive('extractInformation')->once()->with($mockAudio)->andReturn([
-            [
-                'streams' => 'some val',
-                'another' => 'another val',
-            ],
-            100,
-            12_345,
-        ]);
+        $instance->shouldReceive('makeModel')
+            ->once()
+            ->with($mockFile)
+            ->andReturn($mockAudio);
+        $instance->shouldReceive('extractInformation')
+            ->once()
+            ->with($mockAudio)
+            ->andReturn([
+                [
+                    'streams' => 'some val',
+                    'another' => 'another val',
+                ],
+                100,
+                12_345,
+            ]);
 
         $audio = $instance->make($mockFile);
 

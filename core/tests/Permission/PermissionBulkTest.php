@@ -119,12 +119,22 @@ class PermissionBulkTest extends TestCase
                 'A',
             )['board.news']['read'],
         );
-        self::assertSame(['rating' => 'user'], $handler->getManyWithNames(['board.news'], 'B')['board.news']['read']);
+        self::assertSame(
+            ['rating' => 'user'],
+            $handler->getManyWithNames(['board.news'], 'B')['board.news']['read'],
+        );
 
         $handler = new PermissionHandler(new CacheDecorator($this->repository, $cache));
 
-        self::assertSame(['rating' => 'guest'], $handler->getManyWithNames(['board.news'], 'A')['board.news']['read']);
-        $handler->register('board', (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']), 'A');
+        self::assertSame(
+            ['rating' => 'guest'],
+            $handler->getManyWithNames(['board.news'], 'A')['board.news']['read'],
+        );
+        $handler->register(
+            'board',
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
+            'A',
+        );
 
         self::assertSame(
             ['rating' => 'manager'],
@@ -133,7 +143,10 @@ class PermissionBulkTest extends TestCase
                 'A',
             )['board.news']['read'],
         );
-        self::assertSame(['rating' => 'user'], $handler->getManyWithNames(['board.news'], 'B')['board.news']['read']);
+        self::assertSame(
+            ['rating' => 'user'],
+            $handler->getManyWithNames(['board.news'], 'B')['board.news']['read'],
+        );
 
         $handler = new PermissionHandler(new CacheDecorator($this->repository, $cache));
 
@@ -144,7 +157,10 @@ class PermissionBulkTest extends TestCase
                 'A',
             )['board.news']['read'],
         );
-        self::assertSame(['rating' => 'user'], $handler->getManyWithNames(['board.news'], 'B')['board.news']['read']);
+        self::assertSame(
+            ['rating' => 'user'],
+            $handler->getManyWithNames(['board.news'], 'B')['board.news']['read'],
+        );
     }
 
     public function testMemoryCacheKeepsDistinctBulkKeysAndInvalidatesMissesOnInsert(): void
@@ -159,10 +175,17 @@ class PermissionBulkTest extends TestCase
 
         self::assertNull($handler->get('board.archive', 'A'));
         self::assertSame([], $handler->getManyWithNames(['board.archive'], 'A')->all());
-        $handler->register('board.archive', (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']), 'A');
+        $handler->register(
+            'board.archive',
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
+            'A',
+        );
 
         self::assertSame(['rating' => 'manager'], $handler->get('board.archive', 'A')['read']);
-        self::assertSame(['board.archive'], $handler->getManyWithNames(['board.archive'], 'A')->keys()->all());
+        self::assertSame(
+            ['board.archive'],
+            $handler->getManyWithNames(['board.archive'], 'A')->keys()->all(),
+        );
         self::assertNull($handler->get('board.archive', 'B'));
     }
 
@@ -236,11 +259,20 @@ class PermissionBulkTest extends TestCase
             ]);
             $saved = $support->permissionRegister($request, 'board.news', ['edit', 'write'], 'B');
 
-            self::assertSame(['user' => ['owner'], 'exceptGroup' => ['suspended']], $saved->pure('edit'));
+            self::assertSame([
+                'user' => ['owner'],
+                'exceptGroup' => ['suspended'],
+            ], $saved->pure('edit'));
             self::assertNull($saved->pure('write'));
 
-            Mockery::mock('alias:'.XeSite::class)->shouldReceive('getCurrentSiteKey')->andReturn('B');
-            $saved = $support->permissionRegisterArray(['editRating' => 'manager'], 'board.news', 'edit');
+            Mockery::mock('alias:'.XeSite::class)
+                ->shouldReceive('getCurrentSiteKey')
+                ->andReturn('B');
+            $saved = $support->permissionRegisterArray(
+                ['editRating' => 'manager'],
+                'board.news',
+                'edit',
+            );
 
             self::assertSame('B', $saved->site_key);
             self::assertSame(

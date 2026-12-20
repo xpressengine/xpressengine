@@ -49,6 +49,7 @@ class KeygenTest extends TestCase
     public function testGenerateRejectsUnknownMode(): void
     {
         $generator = Keygen::makeMode('not-a-generator');
+
         $this->expectException(UnsupportedGenerationModeException::class);
         $generator->generate();
     }
@@ -78,7 +79,10 @@ class KeygenTest extends TestCase
     {
         $expected = Uuid::uuid5(Uuid::NAMESPACE_DNS, 'site-A')->toString();
 
-        $this->assertSame($expected, (new Keygen(version: 5, namespace: 'site-A'))->generate());
+        $this->assertSame($expected, (new Keygen(
+            version: 5,
+            namespace: 'site-A',
+        ))->generate());
     }
 
     public function testNumericStringsAreNotUuidVersions(): void

@@ -43,11 +43,20 @@ class RedirectResponseTest extends TestCase
 
     public function testJsonRetainsResponseWithDataAndTargetLink(): void
     {
-        $request = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+        $request = Request::create(
+            '/save',
+            'POST',
+            [],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json'],
+        );
         $response = new RedirectResponse('/articles/42', 303, ['Content-Length' => '500']);
         $response->setData([
             'message' => 'Saved',
-            'links' => ['href' => '/old'],
+            'links' => [
+                'href' => '/old',
+            ],
         ]);
 
         $this->assertSame($response, $response->prepare($request));
@@ -66,7 +75,14 @@ class RedirectResponseTest extends TestCase
 
     public function testSymfonyHeadRequestPreparesJsonWithoutABody(): void
     {
-        $request = SymfonyRequest::create('/save', 'HEAD', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+        $request = SymfonyRequest::create(
+            '/save',
+            'HEAD',
+            [],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json'],
+        );
         $response = new RedirectResponse('/articles/42');
 
         $response->prepare($request);

@@ -63,15 +63,25 @@ class TypedProxyTest extends TestCase
         try {
             $app = new Application($root);
             $app->instance('config', new Repository([
-                'app' => ['debug' => false],
-                'xe' => ['interception' => ['aliases' => [
-                    'ConfiguredAlias' => ConfiguredAliasTarget::class, 'invalid' => 12,
-                ]]],
+                'app' => [
+                    'debug' => false,
+                ],
+                'xe' => [
+                    'interception' => [
+                        'aliases' => [
+                            'ConfiguredAlias' => ConfiguredAliasTarget::class,
+                            'invalid' => 12,
+                        ],
+                    ],
+                ],
             ]));
             $config = new ProxyConfig(ConfiguredAliasTarget::class);
             $proxyName = $config->getProxyName();
             $path = (new FileLoader($app->proxiesPath()))->getProxyPath($proxyName);
-            file_put_contents($path, '<?php class '.$proxyName.' { public function value() { return "stale"; } }');
+            file_put_contents(
+                $path,
+                '<?php class '.$proxyName.' { public function value() { return "stale"; } }',
+            );
             chmod($path, 0600);
             touch($path, filemtime($config->getTargetPath()) - 1);
 
@@ -182,7 +192,9 @@ class TypedProxyTest extends TestCase
                 'one',
                 'two',
             ],
-            ['pattern' => 'news/*'],
+            [
+                'pattern' => 'news/*',
+            ],
             [
                 'news',
                 'one',
@@ -192,7 +204,13 @@ class TypedProxyTest extends TestCase
             $this->assertSame($original->collect(...$args), $proxy->collect(...$args));
         }
 
-        $this->assertSame($original->missing('one', pattern: 'news/*'), $proxy->missing('one', pattern: 'news/*'));
+        $this->assertSame($original->missing(
+            'one',
+            pattern: 'news/*',
+        ), $proxy->missing(
+            'one',
+            pattern: 'news/*',
+        ));
     }
 
     public function testAdviceForwardsMixedKeysAndMagicCalls(): void
@@ -240,7 +258,12 @@ class TypedProxyTest extends TestCase
         $proxy = new $class;
         $proxy->record(method: 'POST');
 
-        $this->assertSame(['record', ['method' => 'POST']], $proxy->lastCall);
+        $this->assertSame([
+            'record',
+            [
+                'method' => 'POST',
+            ],
+        ], $proxy->lastCall);
     }
 
     public function testFixedAndVariadicReferencesReachTheCaller(): void
@@ -249,7 +272,11 @@ class TypedProxyTest extends TestCase
         $proxy = new $class;
         $first = $second = $third = 0;
 
-        $proxy->increment($first, $second, last: $third);
+        $proxy->increment(
+            $first,
+            $second,
+            last: $third,
+        );
 
         $this->assertSame([
             1,
@@ -265,6 +292,7 @@ class TypedProxyTest extends TestCase
     public function testNamedArgumentReachesANeverReturningMethod(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
+
         $this->expectException(DomainException::class);
         $this->expectExceptionMessage('offline');
         (new $class)->fail(reason: 'offline');
@@ -286,7 +314,11 @@ class TypedProxyTest extends TestCase
         $proxy = new $class;
         $first = $second = $third = 0;
 
-        $proxy->increment($first, $second, last: $third);
+        $proxy->increment(
+            $first,
+            $second,
+            last: $third,
+        );
 
         $this->assertSame([
             3,
@@ -302,12 +334,20 @@ class TypedProxyTest extends TestCase
     public function testAdvisorChangesInvalidateChainsAndResolveAliases(): void
     {
         $class = $this->handler->proxy(ReadonlyTarget::class, 'ReadonlyAlias');
-        $this->handler->addAdvisor('ReadonlyAlias@answer', 'first', static fn ($next) => $next() + 1);
+        $this->handler->addAdvisor(
+            'ReadonlyAlias@answer',
+            'first',
+            static fn ($next) => $next() + 1,
+        );
         $proxy = new $class(21);
 
         $this->assertSame(22, $proxy->read());
 
-        $this->handler->addAdvisor(ReadonlyTarget::class.'@answer', 'second', static fn ($next) => $next() * 2);
+        $this->handler->addAdvisor(
+            ReadonlyTarget::class.'@answer',
+            'second',
+            static fn ($next) => $next() * 2,
+        );
 
         $this->assertSame(43, $proxy->read());
         $this->handler->removeAdvisorByName('first');
@@ -345,7 +385,10 @@ class TypedProxyTest extends TestCase
         $this->assertSame('ko', $request->getLocale());
         $this->assertTrue($request->is('admin/*', 'news/*'));
         $this->assertTrue($request->is(pattern: 'news/*'));
-        $this->assertTrue($request->is('admin/*', pattern: 'news/*'));
+        $this->assertTrue($request->is(
+            'admin/*',
+            pattern: 'news/*',
+        ));
 
         $root = $class::create('/');
         $root->enableLocaleSegment();

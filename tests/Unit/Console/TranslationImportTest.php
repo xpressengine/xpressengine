@@ -48,12 +48,17 @@ class TranslationImportTest extends TestCase
         $this->files->put($directory.'/notes.txt', 'not a translation source');
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
-        $translator->shouldReceive('putFromLangDataSource')->once()->with('fixture', $directory.'/en.php', true);
-        $translator->shouldReceive('putFromLangDataSource')->once()->with('fixture', $directory.'/ko.PHP', true);
+        $translator->shouldReceive('putFromLangDataSource')
+            ->once()
+            ->with('fixture', $directory.'/en.php', true);
+        $translator->shouldReceive('putFromLangDataSource')
+            ->once()
+            ->with('fixture', $directory.'/ko.PHP', true);
         $translator->shouldNotReceive('importLaravel');
 
         $this->assertSame(Command::SUCCESS, $this->tester($translator)->execute([
-            'name' => 'fixture', '--force' => true,
+            'name' => 'fixture',
+            '--force' => true,
         ]));
     }
 
@@ -82,7 +87,8 @@ class TranslationImportTest extends TestCase
         $translator->shouldNotReceive('importLaravel');
 
         $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
-            'name' => 'fixture', '--path' => 'outside.php',
+            'name' => 'fixture',
+            '--path' => 'outside.php',
         ]));
     }
 

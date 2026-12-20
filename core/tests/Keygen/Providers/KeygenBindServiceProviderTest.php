@@ -31,13 +31,19 @@ final class KeygenBindServiceProviderTest extends TestCase
         try {
             $app = new Application(sys_get_temp_dir());
             $config = new Repository;
-            $config->set('xe.uid', ['version' => 5, 'namespace' => 'site-A']);
+            $config->set('xe.uid', [
+                'version' => 5,
+                'namespace' => 'site-A',
+            ]);
             $app->instance(ConfigRepository::class, $config);
             (new KeygenBindServiceProvider($app))->register();
 
             $keygen = $app->make(Keygen::class);
 
-            $this->assertSame(Uuid::uuid5(Uuid::NAMESPACE_DNS, 'site-A')->toString(), $keygen->generate());
+            $this->assertSame(
+                Uuid::uuid5(Uuid::NAMESPACE_DNS, 'site-A')->toString(),
+                $keygen->generate(),
+            );
             $this->assertSame($keygen, $app->make('xe.keygen'));
         } finally {
             Container::setInstance($previous);

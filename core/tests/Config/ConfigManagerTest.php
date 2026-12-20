@@ -47,9 +47,17 @@ class ConfigManagerTest extends TestCase
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board';
 
-        $repo->shouldReceive('find')->once()->with('default', 'board')->andReturnNull();
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board')->andReturn([]);
-        $repo->shouldReceive('save')->once()->withAnyArgs()->andReturn($mockConfig);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board')
+            ->andReturnNull();
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board')
+            ->andReturn([]);
+        $repo->shouldReceive('save')
+            ->once()
+            ->withAnyArgs()
+            ->andReturn($mockConfig);
 
         $instance = new ConfigManager($repo);
 
@@ -68,7 +76,10 @@ class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
 
         $instance = new ConfigManager($repo);
 
@@ -88,7 +99,10 @@ class ConfigManagerTest extends TestCase
     {
         [$repo] = $this->getMocks();
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturnNull();
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturnNull();
         $instance = new ConfigManager($repo);
 
         $val = $instance->getVal('board.notice.listCount', 10, false, 'default');
@@ -103,16 +117,26 @@ class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->name = 'board.notice';
-        $mockConfig->shouldReceive('get')->with('listCount', null)->andReturn(10);
+        $mockConfig->shouldReceive('get')
+            ->with('listCount', null)
+            ->andReturn(10);
 
         /** @var ConfigEntity&MockInterface $ancestor */
         $ancestor = m::mock('Xpressengine\Config\ConfigEntity');
         $ancestor->name = 'board';
 
-        $mockConfig->shouldReceive('setParent')->once()->with($ancestor)->andReturnNull();
+        $mockConfig->shouldReceive('setParent')
+            ->once()
+            ->with($ancestor)
+            ->andReturnNull();
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([$ancestor]);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([$ancestor]);
 
         $instance = new ConfigManager($repo);
 
@@ -128,16 +152,26 @@ class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->name = 'board.notice';
-        $mockConfig->shouldReceive('getPure')->with('listCount', null)->andReturn(0);
+        $mockConfig->shouldReceive('getPure')
+            ->with('listCount', null)
+            ->andReturn(0);
 
         /** @var ConfigEntity&MockInterface $ancestor */
         $ancestor = m::mock('Xpressengine\Config\ConfigEntity');
         $ancestor->name = 'board';
 
-        $mockConfig->shouldReceive('setParent')->once()->with($ancestor)->andReturnNull();
+        $mockConfig->shouldReceive('setParent')
+            ->once()
+            ->with($ancestor)
+            ->andReturnNull();
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([$ancestor]);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([$ancestor]);
 
         $instance = new ConfigManager($repo);
 
@@ -158,10 +192,18 @@ class ConfigManagerTest extends TestCase
         $ancestor = m::mock('Xpressengine\Config\ConfigEntity');
         $ancestor->name = 'board';
 
-        $mockConfig->shouldReceive('setParent')->once()->with($ancestor)->andReturnNull();
+        $mockConfig->shouldReceive('setParent')
+            ->once()
+            ->with($ancestor)
+            ->andReturnNull();
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([$ancestor]);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([$ancestor]);
 
         $instance = new ConfigManager($repo);
         $config = $instance->get('board.notice', false, 'default');
@@ -177,8 +219,13 @@ class ConfigManagerTest extends TestCase
         $ancestor = m::mock('Xpressengine\Config\ConfigEntity');
         $ancestor->name = 'board';
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturnNull();
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([$ancestor]);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturnNull();
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([$ancestor]);
 
         $instance = new ConfigManager($repo);
         $config = $instance->getOrNew('board.notice', 'default');
@@ -209,11 +256,21 @@ class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->name = 'board.notice';
-        $mockConfig->shouldReceive('set')->with('listCount', 20)->andReturnNull();
+        $mockConfig->shouldReceive('set')
+            ->with('listCount', 20)
+            ->andReturnNull();
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([]);
-        $repo->shouldReceive('save')->once()->with($mockConfig)->andReturn($mockConfig);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([]);
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($mockConfig)
+            ->andReturn($mockConfig);
 
         $instance = new ConfigManager($repo);
 
@@ -229,10 +286,18 @@ class ConfigManagerTest extends TestCase
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board';
 
-        $repo->shouldReceive('find')->twice()->with('default', 'board')->andReturnNull();
+        $repo->shouldReceive('find')
+            ->twice()
+            ->with('default', 'board')
+            ->andReturnNull();
 
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board')->andReturn([]);
-        $repo->shouldReceive('save')->once()->withAnyArgs()->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board')
+            ->andReturn([]);
+        $repo->shouldReceive('save')
+            ->once()
+            ->withAnyArgs()
+            ->andReturn($mockConfig);
 
         $instance = new ConfigManager($repo);
 
@@ -246,34 +311,61 @@ class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->name = 'board.notice';
-        $mockConfig->shouldReceive('set')->with('listCount', 20)->andReturnNull();
+        $mockConfig->shouldReceive('set')
+            ->with('listCount', 20)
+            ->andReturnNull();
         $mockConfig->shouldReceive('getPure')->with('listCount')->andReturn(20);
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([]);
-        $repo->shouldReceive('save')->once()->with($mockConfig)->andReturn($mockConfig);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([]);
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($mockConfig)
+            ->andReturn($mockConfig);
 
         /** @var ConfigEntity&MockInterface $mockDesc1 */
         $mockDesc1 = m::mock('Xpressengine\Config\ConfigEntity');
-        $mockDesc1->shouldReceive('set')->with('listCount', 20)->andReturnNull();
+        $mockDesc1->shouldReceive('set')
+            ->with('listCount', 20)
+            ->andReturnNull();
         /** @var ConfigEntity&MockInterface $mockDesc2 */
         $mockDesc2 = m::mock('Xpressengine\Config\ConfigEntity');
-        $mockDesc2->shouldReceive('set')->with('listCount', 20)->andReturnNull();
+        $mockDesc2->shouldReceive('set')
+            ->with('listCount', 20)
+            ->andReturnNull();
         /** @var ConfigEntity&MockInterface $mockDesc3 */
         $mockDesc3 = m::mock('Xpressengine\Config\ConfigEntity');
-        $mockDesc3->shouldReceive('set')->with('listCount', 20)->andReturnNull();
+        $mockDesc3->shouldReceive('set')
+            ->with('listCount', 20)
+            ->andReturnNull();
 
-        $repo->shouldReceive('fetchDescendant')->with('default', 'board.notice')->andReturn(
-            [
-                $mockDesc1,
-                $mockDesc2,
-                $mockDesc3,
-            ],
-        );
+        $repo->shouldReceive('fetchDescendant')
+            ->with('default', 'board.notice')
+            ->andReturn(
+                [
+                    $mockDesc1,
+                    $mockDesc2,
+                    $mockDesc3,
+                ],
+            );
 
-        $repo->shouldReceive('save')->once()->with($mockDesc1)->andReturnNull();
-        $repo->shouldReceive('save')->once()->with($mockDesc2)->andReturnNull();
-        $repo->shouldReceive('save')->once()->with($mockDesc3)->andReturnNull();
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($mockDesc1)
+            ->andReturnNull();
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($mockDesc2)
+            ->andReturnNull();
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($mockDesc3)
+            ->andReturnNull();
 
         $instance = new ConfigManager($repo);
 
@@ -291,16 +383,42 @@ class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->name = 'board.notice';
-        $mockConfig->shouldReceive('set')->once()->with('listCount', 20)->andReturnNull();
-        $mockConfig->shouldReceive('get')->once()->with('listCount')->andReturn(20);
-        $mockConfig->shouldReceive('set')->once()->with('downloadable', true)->andReturnNull();
-        $mockConfig->shouldReceive('get')->once()->with('downloadable')->andReturn(true);
-        $mockConfig->shouldReceive('set')->once()->with('callable', $func)->andReturnNull();
-        $mockConfig->shouldReceive('get')->once()->with('callable')->andReturn($func());
+        $mockConfig->shouldReceive('set')
+            ->once()
+            ->with('listCount', 20)
+            ->andReturnNull();
+        $mockConfig->shouldReceive('get')
+            ->once()
+            ->with('listCount')
+            ->andReturn(20);
+        $mockConfig->shouldReceive('set')
+            ->once()
+            ->with('downloadable', true)
+            ->andReturnNull();
+        $mockConfig->shouldReceive('get')
+            ->once()
+            ->with('downloadable')
+            ->andReturn(true);
+        $mockConfig->shouldReceive('set')
+            ->once()
+            ->with('callable', $func)
+            ->andReturnNull();
+        $mockConfig->shouldReceive('get')
+            ->once()
+            ->with('callable')
+            ->andReturn($func());
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([]);
-        $repo->shouldReceive('save')->once()->with($mockConfig)->andReturn($mockConfig);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([]);
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($mockConfig)
+            ->andReturn($mockConfig);
 
         $instance = new ConfigManager($repo);
 
@@ -329,13 +447,29 @@ class ConfigManagerTest extends TestCase
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board';
-        $mockConfig->shouldReceive('get')->once()->with('listCount')->andReturn(20);
-        $mockConfig->shouldReceive('get')->once()->with('downloadable')->andReturn(true);
+        $mockConfig->shouldReceive('get')
+            ->once()
+            ->with('listCount')
+            ->andReturn(20);
+        $mockConfig->shouldReceive('get')
+            ->once()
+            ->with('downloadable')
+            ->andReturn(true);
 
-        $repo->shouldReceive('find')->twice()->with('default', 'board')->andReturnNull();
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board')->andReturn([]);
-        $repo->shouldReceive('save')->once()->withAnyArgs()->andReturn($mockConfig);
-        $repo->shouldReceive('fetchDescendant')->with('default', 'board')->andReturn([]);
+        $repo->shouldReceive('find')
+            ->twice()
+            ->with('default', 'board')
+            ->andReturnNull();
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board')
+            ->andReturn([]);
+        $repo->shouldReceive('save')
+            ->once()
+            ->withAnyArgs()
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchDescendant')
+            ->with('default', 'board')
+            ->andReturn([]);
 
         $instance = new ConfigManager($repo);
 
@@ -352,7 +486,10 @@ class ConfigManagerTest extends TestCase
     {
         [$repo] = $this->getMocks();
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturnNull();
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturnNull();
 
         $instance = new ConfigManager($repo);
 
@@ -375,14 +512,30 @@ class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->name = 'board.notice';
-        $mockConfig->shouldReceive('set')->once()->with('listCount', 20)->andSet('listCount', 20);
-        $mockConfig->shouldReceive('set')->once()->with('downloadable', true)->andSet('downloadable', true);
+        $mockConfig->shouldReceive('set')
+            ->once()
+            ->with('listCount', 20)
+            ->andSet('listCount', 20);
+        $mockConfig->shouldReceive('set')
+            ->once()
+            ->with('downloadable', true)
+            ->andSet('downloadable', true);
         $mockConfig->shouldReceive('clear')->andReturnNull();
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([]);
-        $repo->shouldReceive('save')->once()->with($mockConfig)->andReturn($mockConfig);
-        $repo->shouldReceive('fetchDescendant')->with('default', 'board.notice')->andReturn([]);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([]);
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($mockConfig)
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchDescendant')
+            ->with('default', 'board.notice')
+            ->andReturn([]);
 
         $instance = new ConfigManager($repo);
 
@@ -404,9 +557,17 @@ class ConfigManagerTest extends TestCase
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.notice';
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([]);
-        $repo->shouldReceive('save')->once()->with($mockConfig)->andReturn($mockConfig);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([]);
+        $repo->shouldReceive('save')
+            ->once()
+            ->with($mockConfig)
+            ->andReturn($mockConfig);
 
         $instance = new ConfigManager($repo);
 
@@ -424,7 +585,10 @@ class ConfigManagerTest extends TestCase
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.notice';
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturnNull();
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturnNull();
 
         $instance = new ConfigManager($repo);
 
@@ -454,12 +618,15 @@ class ConfigManagerTest extends TestCase
         $mockDesc2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockDesc2->shouldReceive('clear')->once();
 
-        $repo->shouldReceive('fetchDescendant')->once()->with('default', 'board.notice')->andReturn(
-            [
-                $mockDesc1,
-                $mockDesc2,
-            ],
-        );
+        $repo->shouldReceive('fetchDescendant')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn(
+                [
+                    $mockDesc1,
+                    $mockDesc2,
+                ],
+            );
         $repo->shouldReceive('save')->twice();
 
         $this->invokeMethod($instance, 'convey', [
@@ -478,18 +645,26 @@ class ConfigManagerTest extends TestCase
         $parent = m::mock('Xpressengine\Config\ConfigEntity');
         $parent->site_key = 'default';
         $parent->name = 'board';
-        $parent->shouldReceive('getPure')->with('limit')->once()->andReturn(0);
-        $parent->shouldReceive('getPure')->with('callback')->once()->andReturn(static fn () => 'dynamic');
+        $parent->shouldReceive('getPure')
+            ->with('limit')
+            ->once()
+            ->andReturn(0);
+        $parent->shouldReceive('getPure')
+            ->with('callback')
+            ->once()
+            ->andReturn(static fn () => 'dynamic');
 
         /** @var ConfigEntity&MockInterface $selected */
         $selected = m::mock('Xpressengine\Config\ConfigEntity');
         $selected->shouldReceive('set')->once()->with('limit', 0);
         /** @var ConfigEntity&MockInterface $excluded */
         $excluded = m::mock('Xpressengine\Config\ConfigEntity');
-        $repo->shouldReceive('fetchDescendant')->with('default', 'board')->andReturn([
-            $excluded,
-            $selected,
-        ]);
+        $repo->shouldReceive('fetchDescendant')
+            ->with('default', 'board')
+            ->andReturn([
+                $excluded,
+                $selected,
+            ]);
         $repo->shouldReceive('save')->once()->with($selected);
 
         $manager = new ConfigManager($repo);
@@ -512,7 +687,10 @@ class ConfigManagerTest extends TestCase
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.notice';
 
-        $repo->shouldReceive('remove')->once()->with('default', 'board.notice')->andReturnNull();
+        $repo->shouldReceive('remove')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturnNull();
 
         $instance = new ConfigManager($repo);
 
@@ -527,9 +705,17 @@ class ConfigManagerTest extends TestCase
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->name = 'board.notice';
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([]);
-        $repo->shouldReceive('remove')->once()->with('default', 'board.notice')->andReturnNull();
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([]);
+        $repo->shouldReceive('remove')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturnNull();
 
         $instance = new ConfigManager($repo);
 
@@ -561,13 +747,16 @@ class ConfigManagerTest extends TestCase
         $mockBD3->name = 'board.notice.bd1.sub1';
         $mockBD3->shouldReceive('getDepth')->andReturn(4);
 
-        $repo->shouldReceive('fetchDescendant')->once()->with('default', 'board.notice')->andReturn(
-            [
-                $mockBD1,
-                $mockBD2,
-                $mockBD3,
-            ],
-        );
+        $repo->shouldReceive('fetchDescendant')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn(
+                [
+                    $mockBD1,
+                    $mockBD2,
+                    $mockBD3,
+                ],
+            );
         $repo->shouldReceive('fetchAncestor')->andReturn([]);
 
         $instance = new ConfigManager($repo);
@@ -656,7 +845,10 @@ class ConfigManagerTest extends TestCase
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->site_key = 'default';
 
-        $repo->shouldReceive('find')->once()->with('default', 'invalid.to')->andReturnNull();
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'invalid.to')
+            ->andReturnNull();
 
         try {
             $instance->move($mockConfig, 'invalid.to');
@@ -697,19 +889,32 @@ class ConfigManagerTest extends TestCase
         $mockConfig->shouldReceive('getDepth')->andReturn(1);
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.notice';
-        $mockConfig->shouldReceive('get')->with('listCount', null)->andReturn(10);
+        $mockConfig->shouldReceive('get')
+            ->with('listCount', null)
+            ->andReturn(10);
 
         /** @var ConfigEntity&MockInterface $mockToConfig */
         $mockToConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockToConfig->name = 'board';
 
-        $repo->shouldReceive('find')->once()->with('default', 'board')->andReturn($mockToConfig);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board')
+            ->andReturn($mockToConfig);
         $repo->shouldReceive('affiliate')->once()->with($mockConfig, 'board');
 
-        $mockConfig->shouldReceive('setParent')->once()->with($mockToConfig)->andReturnNull();
+        $mockConfig->shouldReceive('setParent')
+            ->once()
+            ->with($mockToConfig)
+            ->andReturnNull();
 
-        $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([$mockToConfig]);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'board.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'board.notice')
+            ->andReturn([$mockToConfig]);
 
         $instance->move($mockConfig, 'board');
     }
@@ -731,8 +936,13 @@ class ConfigManagerTest extends TestCase
 
         $repo->shouldReceive('foster')->once()->with($mockConfig, null);
 
-        $repo->shouldReceive('find')->once()->with('default', 'notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'notice')->andReturn([]);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'notice')
+            ->andReturn([]);
 
         $instance->move($mockConfig);
     }
@@ -755,13 +965,24 @@ class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockToConfig */
         $mockToConfig = m::mock('Xpressengine\Config\ConfigEntity');
 
-        $repo->shouldReceive('find')->once()->with('default', 'valid.to')->andReturn($mockToConfig);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'valid.to')
+            ->andReturn($mockToConfig);
         $repo->shouldReceive('foster')->once()->with($mockConfig, 'valid.to');
 
-        $mockConfig->shouldReceive('setParent')->once()->with($mockToConfig)->andReturnNull();
+        $mockConfig->shouldReceive('setParent')
+            ->once()
+            ->with($mockToConfig)
+            ->andReturnNull();
 
-        $repo->shouldReceive('find')->once()->with('default', 'valid.to.notice')->andReturn($mockConfig);
-        $repo->shouldReceive('fetchAncestor')->with('default', 'valid.to.notice')->andReturn([$mockToConfig]);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('default', 'valid.to.notice')
+            ->andReturn($mockConfig);
+        $repo->shouldReceive('fetchAncestor')
+            ->with('default', 'valid.to.notice')
+            ->andReturn([$mockToConfig]);
 
         $instance->move($mockConfig, 'valid.to');
     }

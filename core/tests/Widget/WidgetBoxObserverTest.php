@@ -44,7 +44,9 @@ class WidgetBoxObserverTest extends TestCase
             [
                 'cols' => [
                     [
-                        'grid' => ['md' => 12],
+                        'grid' => [
+                            'md' => 12,
+                        ],
                     ],
                 ],
                 'options' => [],
@@ -55,7 +57,10 @@ class WidgetBoxObserverTest extends TestCase
         $widgetBox->setRawAttributes([
             WidgetBoxField::ID => 'box',
             WidgetBoxField::SITE_KEY => 'site',
-            WidgetBoxField::CONTENT => json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            WidgetBoxField::CONTENT => json_encode(
+                $rows,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+            ),
             WidgetBoxField::OPTIONS => json_encode([
                 WidgetBoxField::PRESENTER => XEUIPresenter::class,
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -86,7 +91,9 @@ class WidgetBoxObserverTest extends TestCase
             [
                 'cols' => [
                     [
-                        'grid' => ['md' => 12],
+                        'grid' => [
+                            'md' => 12,
+                        ],
                     ],
                 ],
                 'options' => [],
@@ -103,7 +110,10 @@ class WidgetBoxObserverTest extends TestCase
         $widgetBox->setRawAttributes([
             WidgetBoxField::ID => 'box',
             WidgetBoxField::SITE_KEY => 'site',
-            WidgetBoxField::CONTENT => json_encode($containers, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            WidgetBoxField::CONTENT => json_encode(
+                $containers,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+            ),
             WidgetBoxField::OPTIONS => json_encode([
                 WidgetBoxField::PRESENTER => ContainerPresenter::class,
                 WidgetBoxField::SUPPORT_CONTAINER => true,
@@ -141,8 +151,16 @@ class WidgetBoxObserverTest extends TestCase
 
         self::assertSame([
             WidgetBoxField::SITE_KEY => 'site',
-            WidgetBoxField::CONTENT => ['rows' => [['cols' => []]]],
-            WidgetBoxField::OPTIONS => [WidgetBoxField::PRESENTER => 'example'],
+            WidgetBoxField::CONTENT => [
+                'rows' => [
+                    [
+                        'cols' => [],
+                    ],
+                ],
+            ],
+            WidgetBoxField::OPTIONS => [
+                WidgetBoxField::PRESENTER => 'example',
+            ],
             WidgetBoxField::WIDGETBOX_ID => 'box',
         ], $storedData);
     }
@@ -152,7 +170,9 @@ class WidgetBoxObserverTest extends TestCase
         $legacyRows = [
             [
                 [
-                    WidgetLayout::GRID => ['md' => 12],
+                    WidgetLayout::GRID => [
+                        'md' => 12,
+                    ],
                     WidgetLayout::WIDGETS => [],
                 ],
             ],
@@ -170,7 +190,9 @@ class WidgetBoxObserverTest extends TestCase
                     [
                         WidgetLayout::COLS => [
                             [
-                                WidgetLayout::GRID => ['md' => 12],
+                                WidgetLayout::GRID => [
+                                    'md' => 12,
+                                ],
                                 WidgetLayout::WIDGETS => [],
                             ],
                         ],
@@ -190,7 +212,9 @@ class WidgetBoxObserverTest extends TestCase
                 WidgetLayout::ROWS => [
                     [
                         [
-                            WidgetLayout::GRID => ['md' => 12],
+                            WidgetLayout::GRID => [
+                                'md' => 12,
+                            ],
                             WidgetLayout::WIDGETS => [],
                         ],
                     ],
@@ -206,7 +230,9 @@ class WidgetBoxObserverTest extends TestCase
             [
                 WidgetLayout::COLS => [
                     [
-                        WidgetLayout::GRID => ['md' => 12],
+                        WidgetLayout::GRID => [
+                            'md' => 12,
+                        ],
                         WidgetLayout::WIDGETS => [],
                     ],
                 ],

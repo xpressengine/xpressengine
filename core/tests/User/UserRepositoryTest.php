@@ -55,7 +55,10 @@ class UserRepositoryTest extends TestCase
             'password_updated_at' => 'timestamp',
         ];
 
-        $user->shouldReceive('create')->once()->with($data2)->andReturnSelf();
+        $user->shouldReceive('create')
+            ->once()
+            ->with($data2)
+            ->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -74,7 +77,10 @@ class UserRepositoryTest extends TestCase
 
         $user = $this->makeUser();
 
-        $user->shouldReceive('create')->once()->with($data)->andReturnSelf();
+        $user->shouldReceive('create')
+            ->once()
+            ->with($data)
+            ->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -93,8 +99,14 @@ class UserRepositoryTest extends TestCase
 
         $user = $this->makeUser();
 
-        $user->shouldReceive('isDirty')->once()->with('password')->andReturn(false);
-        $user->shouldReceive('update')->once()->with($data)->andReturn(false);
+        $user->shouldReceive('isDirty')
+            ->once()
+            ->with('password')
+            ->andReturn(false);
+        $user->shouldReceive('update')
+            ->once()
+            ->with($data)
+            ->andReturn(false);
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -114,10 +126,19 @@ class UserRepositoryTest extends TestCase
 
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);
-        $user->shouldReceive('getAttribute')->with('password')->once()->andReturn('secret');
+        $user->shouldReceive('getAttribute')
+            ->with('password')
+            ->once()
+            ->andReturn('secret');
 
-        $user->shouldReceive('isDirty')->once()->with('password')->andReturn(false);
-        $user->shouldReceive('update')->once()->with($data)->andReturnSelf();
+        $user->shouldReceive('isDirty')
+            ->once()
+            ->with('password')
+            ->andReturn(false);
+        $user->shouldReceive('update')
+            ->once()
+            ->with($data)
+            ->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -140,7 +161,10 @@ class UserRepositoryTest extends TestCase
         $user->shouldReceive('hasMacro')->andReturn(false);
         $user->shouldReceive('getAttribute')->once()->andReturn('secret2');
 
-        $user->shouldReceive('isDirty')->once()->with('password')->andReturn(false);
+        $user->shouldReceive('isDirty')
+            ->once()
+            ->with('password')
+            ->andReturn(false);
 
         $data2 = [
             'foo' => 'foo',
@@ -149,7 +173,10 @@ class UserRepositoryTest extends TestCase
         ];
 
         $user->shouldReceive('freshTimestamp')->once()->andReturn('timestamp');
-        $user->shouldReceive('update')->once()->with($data2)->andReturnSelf();
+        $user->shouldReceive('update')
+            ->once()
+            ->with($data2)
+            ->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -172,9 +199,14 @@ class UserRepositoryTest extends TestCase
             return true;
         };
 
-        $query->shouldReceive('whereHas')->with('emails', Mockery::on($validator))->andReturnSelf();
+        $query->shouldReceive('whereHas')
+            ->with('emails', Mockery::on($validator))
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
-        $query->shouldReceive('where')->once()->with('address', 'foo@email.com')->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('address', 'foo@email.com')
+            ->andReturnSelf();
 
         $user->shouldReceive('newQuery')->once()->andReturn($query);
 
@@ -197,9 +229,14 @@ class UserRepositoryTest extends TestCase
             return true;
         };
 
-        $query->shouldReceive('whereHas')->with('emails', Mockery::on($validator))->andReturnSelf();
+        $query->shouldReceive('whereHas')
+            ->with('emails', Mockery::on($validator))
+            ->andReturnSelf();
         $query->shouldReceive('get')->once()->andReturn($user);
-        $query->shouldReceive('where')->once()->with('address', 'like', 'foo@%')->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('address', 'like', 'foo@%')
+            ->andReturnSelf();
 
         $user->shouldReceive('newQuery')->once()->andReturn($query);
 

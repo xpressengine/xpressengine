@@ -151,6 +151,7 @@ class StorageDeletionTest extends ModelTestCase
 
         try {
             $this->storage->delete(File::find('original'));
+
             $this->fail('Expected deletion failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Database deletion failed.', $error->getMessage());
@@ -166,6 +167,7 @@ class StorageDeletionTest extends ModelTestCase
 
         try {
             $this->media->delete(Image::find('original'));
+
             $this->fail('Expected media deletion failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Media deletion failed.', $error->getMessage());
@@ -188,6 +190,7 @@ class StorageDeletionTest extends ModelTestCase
 
         try {
             (new MediaLibraryFileRepository)->delete(MediaLibraryFile::find('document'));
+
             $this->fail('Expected library deletion failure.');
         } catch (Error $error) {
             $this->assertSame('Library deletion failed.', $error->getMessage());
@@ -204,6 +207,7 @@ class StorageDeletionTest extends ModelTestCase
         (new StorageMigration)->install();
         (new MediaMigration)->install();
         (new MediaLibraryMigration)->install();
+
         $this->previousContainer = Container::getInstance();
         $app = Facade::getFacadeApplication();
         Container::setInstance($app);
@@ -230,10 +234,16 @@ class StorageDeletionTest extends ModelTestCase
         $app->instance(Distributor::class, m::mock(Distributor::class));
         $app->instance(FilesystemHandler::class, new FilesystemHandler($manager));
         $app->instance(ResponseFactory::class, m::mock(ResponseFactory::class));
-        $app->instance(FilesystemConfigStore::class, new FilesystemConfigStore(new \Illuminate\Config\Repository));
+        $app->instance(
+            FilesystemConfigStore::class,
+            new FilesystemConfigStore(new \Illuminate\Config\Repository),
+        );
         $this->storage = $app->make($storageClass);
         $this->media = new MediaManager($this->storage, new CommandFactory, []);
-        $this->media->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository, $this->storage));
+        $this->media->extend(
+            Media::TYPE_IMAGE,
+            new ImageHandler(new ImageRepository, $this->storage),
+        );
         $app->instance(MediaManager::class, $this->media);
         (new MediaServiceProvider($app))->boot();
 
@@ -247,9 +257,16 @@ class StorageDeletionTest extends ModelTestCase
             'derived' => 'original',
         ] as $id => $origin) {
             DB::table('files')->insert([
-                'id' => $id, 'origin_id' => $origin, 'disk' => 'test', 'path' => 'files',
-                'filename' => $id, 'clientname' => $id, 'mime' => 'image/png', 'use_count' => 1,
-                'size' => strlen($id), 'site_key' => 'default',
+                'id' => $id,
+                'origin_id' => $origin,
+                'disk' => 'test',
+                'path' => 'files',
+                'filename' => $id,
+                'clientname' => $id,
+                'mime' => 'image/png',
+                'use_count' => 1,
+                'size' => strlen($id),
+                'site_key' => 'default',
             ]);
             DB::table('fileables')->insert([
                 'file_id' => $id,

@@ -51,7 +51,9 @@ class TransCacheTest extends TestCase
         $store = new Repository(new ArrayStore);
         $cache = new TransCache($store, $this->repository);
         $cache->putLine('catalog', 'title', 'en', 'Old title');
-        $this->database->table('translation')->where('namespace', 'catalog')->update(['value' => 'New title']);
+        $this->database->table('translation')
+            ->where('namespace', 'catalog')
+            ->update(['value' => 'New title']);
         $data = new LangData;
         $data->setData([]);
 
@@ -92,7 +94,8 @@ class TransCacheTest extends TestCase
             );
         /** @var VirtualConnectionInterface&MockInterface $connection */
         $connection = Mockery::mock(VirtualConnectionInterface::class);
-        $connection->shouldReceive('table')->andReturnUsing(fn ($table) => $this->database->table($table));
+        $connection->shouldReceive('table')
+            ->andReturnUsing(fn ($table) => $this->database->table($table));
         $this->repository = new TransCachedDatabase($connection);
     }
 }

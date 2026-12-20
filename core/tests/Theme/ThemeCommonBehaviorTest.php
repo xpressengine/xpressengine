@@ -114,30 +114,50 @@ class ThemeCommonBehaviorTest extends TestCase
         Container::setInstance($container);
         Facade::setFacadeApplication($container);
         $container->instance('config', new Repository([
-            'app' => ['debug' => true],
-            'xe' => ['theme' => ['error' => ['display_ratings' => [
-                ' configured ',
-                false,
-            ]]]],
+            'app' => [
+                'debug' => true,
+            ],
+            'xe' => [
+                'theme' => [
+                    'error' => [
+                        'display_ratings' => [
+                            ' configured ',
+                            false,
+                        ],
+                    ],
+                ],
+            ],
         ]));
         Facade::clearResolvedInstance(DebugConfigStore::class);
-        $container->instance(DebugConfigStore::class, new DebugConfigStore($container->make('config')));
+        $container->instance(
+            DebugConfigStore::class,
+            new DebugConfigStore($container->make('config')),
+        );
         $container->instance(RegisterContainer::class, new RegisterContainer);
         /** @var UserInterface&MockInterface $user */
         $user = Mockery::mock(UserInterface::class);
-        $user->shouldReceive('getRating')->andReturn(Rating::SUPER, Rating::GUEST, 'configured', 'runtime');
+        $user->shouldReceive('getRating')->andReturn(
+            Rating::SUPER,
+            Rating::GUEST,
+            'configured',
+            'runtime',
+        );
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         $guard->shouldReceive('user')->andReturn($user);
         /** @var ExceptionHandler&MockInterface $reporter */
         $reporter = Mockery::mock(ExceptionHandler::class);
-        $reporter->shouldReceive('report')->times(6)->with(Mockery::type(TypeError::class));
+        $reporter->shouldReceive('report')
+            ->times(6)
+            ->with(Mockery::type(TypeError::class));
         $container->instance(ExceptionHandler::class, $reporter);
         /** @var ViewFactory&MockInterface $view */
         $view = Mockery::mock(ViewFactory::class);
         /** @var View&MockInterface $rendered */
         $rendered = Mockery::mock(View::class);
-        $rendered->shouldReceive('render')->times(3)->andReturn('authorized error view');
+        $rendered->shouldReceive('render')
+            ->times(3)
+            ->andReturn('authorized error view');
         $view->shouldReceive('make')->times(3)->with(
             'theme.error',
             ['message' => 'private theme failure'],
@@ -147,12 +167,21 @@ class ThemeCommonBehaviorTest extends TestCase
         try {
             /** @var ThemeHandler&MockInterface $handler */
             $handler = Mockery::mock(ThemeHandler::class);
-            $handler->shouldReceive('resolveAssignedTheme')->andReturn(new ThemeEntity(new BrokenThemeFixture));
+            $handler->shouldReceive('resolveAssignedTheme')
+                ->andReturn(new ThemeEntity(new BrokenThemeFixture));
             $ratings = new ThemeErrorDisplayRatingStore(
                 $container->make(RegisterContainer::class),
                 $container->make('config')->get('xe.theme.error.display_ratings'),
             );
-            $renderer = ThemeRenderer::make($handler, $guard, new ThemeErrorResponseAction($reporter, $view, $ratings));
+            $renderer = ThemeRenderer::make(
+                $handler,
+                $guard,
+                new ThemeErrorResponseAction(
+                    $reporter,
+                    $view,
+                    $ratings,
+                ),
+            );
 
             $this->assertSame('authorized error view', $renderer->renderAssignedTheme(''));
             $this->assertSame('', $renderer->renderAssignedTheme(''));
@@ -183,9 +212,16 @@ class ThemeCommonBehaviorTest extends TestCase
         /** @var FileRepository&MockInterface $repository */
         $repository = Mockery::mock(FileRepository::class);
         $file = new File;
-        $repository->shouldReceive('fetchIn')->once()->with(['file-id'])->andReturn($file->newCollection([$file]));
-        $storage->shouldReceive('unBind')->once()->with('theme/test@files.0', $file, true);
-        $storage->shouldReceive('unBindAll')->once()->with('theme/test@files.0', true);
+        $repository->shouldReceive('fetchIn')
+            ->once()
+            ->with(['file-id'])
+            ->andReturn($file->newCollection([$file]));
+        $storage->shouldReceive('unBind')
+            ->once()
+            ->with('theme/test@files.0', $file, true);
+        $storage->shouldReceive('unBindAll')
+            ->once()
+            ->with('theme/test@files.0', true);
 
         try {
             $files = new ThemeSettingFileAction(
@@ -198,7 +234,9 @@ class ThemeCommonBehaviorTest extends TestCase
                 'name' => 'theme.test',
                 'vars' => json_encode([
                     '_configId' => 'theme/test@files.0',
-                    'image' => ['id' => 'file-id'],
+                    'image' => [
+                        'id' => 'file-id',
+                    ],
                 ]),
             ]);
 

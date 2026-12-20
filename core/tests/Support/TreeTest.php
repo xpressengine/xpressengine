@@ -58,7 +58,11 @@ class TreeTest extends TestCase
         ]);
 
         $this->assertSame($child, $tree['settings.users']);
-        $data = json_decode(json_encode($tree, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+        $data = json_decode(
+            json_encode($tree, JSON_THROW_ON_ERROR),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
 
         $this->assertSame(['settings'], array_keys($data));
         $this->assertSame('settings.users', $data['settings']['items']['settings.users']['id']);

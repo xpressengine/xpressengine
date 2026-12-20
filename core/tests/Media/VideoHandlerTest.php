@@ -71,7 +71,10 @@ class VideoHandlerTest extends TestCase
         $mockVideo = m::mock('Xpressengine\Media\Models\Video');
         $mockVideo->shouldReceive('getContent')->andReturn('content');
 
-        $extension->shouldReceive('getSnapshot')->once()->with('content', $fromSecond)->andReturn('snapshot content');
+        $extension->shouldReceive('getSnapshot')
+            ->once()
+            ->with('content', $fromSecond)
+            ->andReturn('snapshot content');
 
         $instance->getPicture($mockVideo);
     }
@@ -94,9 +97,14 @@ class VideoHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('text/plain');
+        $mockFile->shouldReceive('getAttribute')
+            ->with('mime')
+            ->andReturn('text/plain');
 
-        $instance->shouldReceive('isAvailable')->once()->with('text/plain')->andReturn(false);
+        $instance->shouldReceive('isAvailable')
+            ->once()
+            ->with('text/plain')
+            ->andReturn(false);
 
         try {
             $instance->make($mockFile);
@@ -125,7 +133,9 @@ class VideoHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('video/mp4');
+        $mockFile->shouldReceive('getAttribute')
+            ->with('mime')
+            ->andReturn('video/mp4');
 
         /** @var stdClass&MockInterface $mockRelate */
         $mockRelate = m::mock('stdClass');
@@ -144,21 +154,37 @@ class VideoHandlerTest extends TestCase
         /** @var Video&MockInterface $mockVideo */
         $mockVideo = m::mock('Xpressengine\Media\Models\Video');
         $mockVideo->shouldReceive('hasMacro')->andReturn(false);
-        $mockVideo->shouldReceive('getAttribute')->with('meta')->andReturnNull();
+        $mockVideo->shouldReceive('getAttribute')
+            ->with('meta')
+            ->andReturnNull();
         $mockVideo->shouldReceive('meta')->andReturn($mockRelate);
-        $mockVideo->shouldReceive('setRelation')->once()->with('meta', $mockRelate)->andReturnSelf();
+        $mockVideo->shouldReceive('setRelation')
+            ->once()
+            ->with('meta', $mockRelate)
+            ->andReturnSelf();
 
-        $instance->shouldReceive('isAvailable')->once()->with('video/mp4')->andReturn(true);
-        $instance->shouldReceive('makeModel')->once()->with($mockFile)->andReturn($mockVideo);
-        $instance->shouldReceive('extractInformation')->once()->with($mockVideo)->andReturn([
-            ['streams' => true],
-            [
-                'var1' => 'val1',
-                'var2' => 'val2',
-            ],
-            30,
-            123_456,
-        ]);
+        $instance->shouldReceive('isAvailable')
+            ->once()
+            ->with('video/mp4')
+            ->andReturn(true);
+        $instance->shouldReceive('makeModel')
+            ->once()
+            ->with($mockFile)
+            ->andReturn($mockVideo);
+        $instance->shouldReceive('extractInformation')
+            ->once()
+            ->with($mockVideo)
+            ->andReturn([
+                [
+                    'streams' => true,
+                ],
+                [
+                    'var1' => 'val1',
+                    'var2' => 'val2',
+                ],
+                30,
+                123_456,
+            ]);
 
         $video = $instance->make($mockFile);
 

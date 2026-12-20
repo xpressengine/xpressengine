@@ -120,13 +120,19 @@ class JsonPresenterTest extends TestCase
                         null,
                         0,
                     ],
-                    'owner' => ['id' => 5],
+                    'owner' => [
+                        'id' => 5,
+                    ],
                 ],
                 [
                     'name' => 'board',
                     'visible' => false,
                 ],
             ],
-        ], json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+        ], json_decode(
+            $json,
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        ));
     }
 }

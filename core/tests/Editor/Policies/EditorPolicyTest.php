@@ -65,7 +65,10 @@ class EditorPolicyTest extends TestCase
     public function test_upload_allows_when_permission_grants_access(): void
     {
         $user = $this->makeUser();
-        $editor = $this->makeEditor(uploadActive: true, instanceId: 'editor.main');
+        $editor = $this->makeEditor(
+            uploadActive: true,
+            instanceId: 'editor.main',
+        );
         $permission = new Permission([
             'site_key' => 'default',
             'name' => 'editor.editor.main',

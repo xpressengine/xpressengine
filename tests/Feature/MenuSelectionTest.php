@@ -74,8 +74,10 @@ class MenuSelectionTest extends TestCase
 
         foreach ($rows as $row) {
             DB::table('menu_item')->insert($row + [
-                'menu_id' => 'route-fixture', 'title' => 'Menu selection fixture',
-                'target' => '_self', 'type' => 'link',
+                'menu_id' => 'route-fixture',
+                'title' => 'Menu selection fixture',
+                'target' => '_self',
+                'type' => 'link',
             ]);
         }
 
@@ -83,6 +85,7 @@ class MenuSelectionTest extends TestCase
             $request = Request::create('http://EXAMPLE.test/?section=good&extra=1');
             $route = new Route(['GET'], '/', static fn () => '');
             app('events')->dispatch(new RouteMatched($route, $request));
+
             $selected = $instance->getSelectedInstanceIds();
             sort($selected);
 

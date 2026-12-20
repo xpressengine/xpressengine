@@ -95,8 +95,11 @@ class RenderingAssetsTest extends RenderingTestCase
         $css = $frontend->output('css');
 
         $this->assertGreaterThan(strpos($css, 'admin.css'), strpos($css, 'admin_menu.css'));
-        $frontend->css('https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css')->load();
-        $frontend->js('https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js')->appendTo('head')->load();
+        $frontend->css('https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css')
+            ->load();
+        $frontend->js('https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js')
+            ->appendTo('head')
+            ->load();
         $this->app['view']->make(
             'toggleMenu.setting',
             [
@@ -110,13 +113,22 @@ class RenderingAssetsTest extends RenderingTestCase
         $css = $frontend->output('css');
         $js = $frontend->output('js', 'head.append');
 
-        $this->assertGreaterThan(strpos($css, 'bootstrap.min.css'), strpos($css, 'bootstrap-toggle.min.css'));
-        $this->assertGreaterThan(strpos($js, 'bootstrap.min.js'), strpos($js, 'bootstrap-toggle.min.js'));
+        $this->assertGreaterThan(
+            strpos($css, 'bootstrap.min.css'),
+            strpos($css, 'bootstrap-toggle.min.css'),
+        );
+        $this->assertGreaterThan(
+            strpos($js, 'bootstrap.min.js'),
+            strpos($js, 'bootstrap-toggle.min.js'),
+        );
     }
 
     public function testPublicWrapperPreservesThemeViewport(): void
     {
-        $this->app[FrontendHandler::class]->meta()->name('viewport')->content('width=720')->load();
+        $this->app[FrontendHandler::class]->meta()
+            ->name('viewport')
+            ->content('width=720')
+            ->load();
         $html = $this->app['view']->make('common.base', ['content' => ''])->render();
         $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
 
@@ -137,9 +149,15 @@ class RenderingAssetsTest extends RenderingTestCase
 
     public function testSettingsWrapperDoesNotSupplyPublicViewport(): void
     {
-        $html = $this->app['view']->make('common.base', ['content' => '', 'isSettingsPage' => true])->render();
+        $html = $this->app['view']->make('common.base', [
+            'content' => '',
+            'isSettingsPage' => true,
+        ])->render();
 
-        $this->assertSame(0, (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]')->length);
+        $this->assertSame(
+            0,
+            (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]')->length,
+        );
     }
 
     public static function wrappers(): array
@@ -162,7 +180,9 @@ class RenderingAssetsTest extends RenderingTestCase
             'body.append',
         ] as $slot) {
             $frontend->css('/'.$slot.'.css')->location($slot)->load();
-            $frontend->jsVariable(str_replace('.', '_', $slot), $slot)->location($slot)->load();
+            $frontend->jsVariable(str_replace('.', '_', $slot), $slot)
+                ->location($slot)
+                ->load();
         }
         $frontend->title('Explicit A&B');
         $provider = new PresenterInterceptServiceProvider($this->app);
@@ -172,12 +192,19 @@ class RenderingAssetsTest extends RenderingTestCase
         $xpath = new DOMXPath($document);
 
         $viewports = $xpath->query('//head/meta[@name="viewport"]');
+
         $this->assertSame($wrapper === 'common.base' ? 1 : 0, $viewports->length);
         if ($wrapper === 'common.base') {
-            $this->assertSame('width=device-width, initial-scale=1', $viewports->item(0)->getAttribute('content'));
+            $this->assertSame(
+                'width=device-width, initial-scale=1',
+                $viewports->item(0)->getAttribute('content'),
+            );
         }
 
-        $this->assertSame('Explicit A&B', trim($document->getElementsByTagName('title')->item(0)->textContent));
+        $this->assertSame(
+            'Explicit A&B',
+            trim($document->getElementsByTagName('title')->item(0)->textContent),
+        );
         $this->assertSame(0, $xpath->query('//comment()')->length);
         $this->assertSame(2, $xpath->query('//head/link[@rel="stylesheet"]')->length);
         $this->assertSame(2, $xpath->query('//body/link[@rel="stylesheet"]')->length);
@@ -192,7 +219,10 @@ class RenderingAssetsTest extends RenderingTestCase
             $element = str_starts_with($slot, 'head') ? 'head' : 'body';
             $key = str_replace('.', '_', $slot);
 
-            $this->assertSame(1, $xpath->query("//{$element}/script[contains(text(), '{$key}')]")->length);
+            $this->assertSame(
+                1,
+                $xpath->query("//{$element}/script[contains(text(), '{$key}')]")->length,
+            );
         }
         $this->assertLessThan(strpos($html, '<main>'), strpos($html, '/body.prepend.css'));
 

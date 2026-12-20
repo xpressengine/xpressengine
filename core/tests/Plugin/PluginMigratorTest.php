@@ -94,8 +94,16 @@ PHP,
             ];
 
             // The latest migration belongs to page: --step=1 must not reach back to board.
-            $this->assertSame([], $migrator->rollbackForPlugin($directory, ['step' => 1], $pluginFiles));
-            $this->assertSame($expected, $migrator->rollbackForPlugin($directory, ['pretend' => true], $pluginFiles));
+            $this->assertSame([], $migrator->rollbackForPlugin(
+                $directory,
+                ['step' => 1],
+                $pluginFiles,
+            ));
+            $this->assertSame($expected, $migrator->rollbackForPlugin(
+                $directory,
+                ['pretend' => true],
+                $pluginFiles,
+            ));
             $this->assertSame([
                 $board,
                 $post,
@@ -107,7 +115,11 @@ PHP,
             $this->assertTrue($schema->hasTable('boards'));
             $this->assertTrue($schema->hasTable('posts'));
 
-            $this->assertSame($expected, $migrator->rollbackForPlugin($directory, [], $pluginFiles));
+            $this->assertSame($expected, $migrator->rollbackForPlugin(
+                $directory,
+                [],
+                $pluginFiles,
+            ));
             $this->assertFalse($schema->hasTable('boards'));
             $this->assertFalse($schema->hasTable('posts'));
             $this->assertSame([], $migrator->resetForPlugin($directory, false, $pluginFiles));

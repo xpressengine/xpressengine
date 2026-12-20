@@ -44,7 +44,10 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->once()->with('disk')->andReturn('local2');
+        $mockFile->shouldReceive('getAttribute')
+            ->once()
+            ->with('disk')
+            ->andReturn('local2');
         $mockFile->shouldReceive('getKey')->once()->andReturn(1);
 
         $urlGenerator->shouldReceive('route')->once()
@@ -120,7 +123,10 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->once()->with('disk')->andReturn('local2');
+        $mockFile->shouldReceive('getAttribute')
+            ->once()
+            ->with('disk')
+            ->andReturn('local2');
         $mockFile->shouldReceive('getKey')->once()->andReturn(1);
 
         $urlGenerator->shouldReceive('route')->once()

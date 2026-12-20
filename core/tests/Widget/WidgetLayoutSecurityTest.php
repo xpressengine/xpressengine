@@ -76,15 +76,19 @@ class WidgetLayoutSecurityTest extends TestCase
         $presenter = new XEUIPresenter([
             null,
             'invalid row',
-            ['cols' => [
-                null,
-                'invalid column',
-                [
-                    'grid' => ['md' => 12],
-                    'options' => null,
-                    'widgets' => [null],
+            [
+                'cols' => [
+                    null,
+                    'invalid column',
+                    [
+                        'grid' => [
+                            'md' => 12,
+                        ],
+                        'options' => null,
+                        'widgets' => [null],
+                    ],
                 ],
-            ]],
+            ],
         ]);
 
         $this->assertStringContainsString('xe-col-md-12', $presenter->render());
@@ -100,10 +104,14 @@ class WidgetLayoutSecurityTest extends TestCase
                     'lg' => 13,
                 ],
                 'widgets' => [],
-                'options' => ['attributes' => 'invalid'],
+                'options' => [
+                    'attributes' => 'invalid',
+                ],
             ],
             [
-                'grid' => ['md' => 12],
+                'grid' => [
+                    'md' => 12,
+                ],
                 'widgets' => [],
             ],
         ]);
@@ -129,13 +137,38 @@ class WidgetLayoutSecurityTest extends TestCase
 
     public function testMalformedRowsDiscardOptionsWithoutLosingSiblingOrExplicitContainerAttributes(): void
     {
-        $presenter = new ContainerPresenter([[
-            'options' => ['attributes' => [], 'fluid' => true],
-            'rows' => [
-                ['cols' => false, 'options' => ['attributes' => ['id' => 'invalid']]],
-                ['cols' => [['grid' => ['md' => 6]]], 'options' => ['attributes' => ['id' => 'valid']]],
+        $presenter = new ContainerPresenter([
+            [
+                'options' => [
+                    'attributes' => [],
+                    'fluid' => true,
+                ],
+                'rows' => [
+                    [
+                        'cols' => false,
+                        'options' => [
+                            'attributes' => [
+                                'id' => 'invalid',
+                            ],
+                        ],
+                    ],
+                    [
+                        'cols' => [
+                            [
+                                'grid' => [
+                                    'md' => 6,
+                                ],
+                            ],
+                        ],
+                        'options' => [
+                            'attributes' => [
+                                'id' => 'valid',
+                            ],
+                        ],
+                    ],
+                ],
             ],
-        ]]);
+        ]);
 
         $this->assertSame(
             '<div><div class="xe-row"></div><div class="xe-row" id="valid"><div class="xe-col-md-6"></div></div></div>',
@@ -148,20 +181,40 @@ class WidgetLayoutSecurityTest extends TestCase
         $generator = new ReflectionProperty(XEUIPresenter::class, 'generator');
         $previous = $generator->getValue();
         $widget = [
-            '@attributes' => ['id' => ' html ', 'title' => '한글 & Café'],
+            '@attributes' => [
+                'id' => ' html ',
+                'title' => '한글 & Café',
+            ],
             'content' => '<b>text</b>',
         ];
-        $presenter = new XEUIPresenter([[
-            'grid' => ['md' => 12],
-            'widgets' => [$widget],
-            'rows' => [['cols' => [[
-                'grid' => ['sm' => 6],
-                'widgets' => [
-                    ['@attributes' => ['id' => 'hidden', 'activate' => 'deactivate']],
-                    $widget,
+        $presenter = new XEUIPresenter([
+            [
+                'grid' => [
+                    'md' => 12,
                 ],
-            ]]]],
-        ]]);
+                'widgets' => [$widget],
+                'rows' => [
+                    [
+                        'cols' => [
+                            [
+                                'grid' => [
+                                    'sm' => 6,
+                                ],
+                                'widgets' => [
+                                    [
+                                        '@attributes' => [
+                                            'id' => 'hidden',
+                                            'activate' => 'deactivate',
+                                        ],
+                                    ],
+                                    $widget,
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
 
         try {
             XEUIPresenter::setWidgetCodeGenerator(function (string $id, array $inputs): string {
@@ -197,15 +250,30 @@ class WidgetLayoutSecurityTest extends TestCase
 
             if ($event instanceof ColumnContentElementCreated || $event instanceof RowContentElementCreated) {
                 $this->assertInstanceOf(Element::class, $event->element);
-                $this->assertStringContainsString('xe-col-md-12', $event->element->render()->toHtml());
+                $this->assertStringContainsString(
+                    'xe-col-md-12',
+                    $event->element->render()->toHtml(),
+                );
             }
         });
 
         try {
-            $presenter = new ContainerPresenter([[
-                'rows' => [['cols' => [['grid' => ['md' => 12], 'widgets' => []]]]],
-            ]]);
-
+            $presenter = new ContainerPresenter([
+                [
+                    'rows' => [
+                        [
+                            'cols' => [
+                                [
+                                    'grid' => [
+                                        'md' => 12,
+                                    ],
+                                    'widgets' => [],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ]);
             $this->assertStringContainsString('xe-col-md-12', $presenter->render());
             $this->assertSame([
                 PresenterRenderStarting::class,

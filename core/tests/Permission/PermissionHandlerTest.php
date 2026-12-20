@@ -32,11 +32,23 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         [$repo] = $this->getMocks();
         $instance = new PermissionHandler($repo);
 
-        $mockPermission = new Permission(['site_key' => 'default', 'name' => 'plugin.dummy']);
-        $mockParent = new Permission(['site_key' => 'default', 'name' => 'plugin']);
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin.dummy',
+        ]);
+        $mockParent = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin.dummy')->andReturn($mockPermission);
-        $repo->shouldReceive('fetchAncestor')->once()->with('default', 'plugin.dummy')->andReturn([$mockParent]);
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn($mockPermission);
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn([$mockParent]);
 
         $permission = $instance->get('plugin.dummy', 'default');
 
@@ -49,11 +61,20 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         [$repo] = $this->getMocks();
         $instance = new PermissionHandler($repo);
 
-        $mockPermission = new Permission(['site_key' => 'default', 'name' => 'foo.var']);
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'foo.var',
+        ]);
 
-        $mockParent = new Permission(['site_key' => 'default', 'name' => 'foo']);
+        $mockParent = new Permission([
+            'site_key' => 'default',
+            'name' => 'foo',
+        ]);
 
-        $repo->shouldReceive('fetchAncestor')->once()->with('default', 'foo.var')->andReturn([$mockParent]);
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->with('default', 'foo.var')
+            ->andReturn([$mockParent]);
 
         $this->invokeMethod($instance, 'setAncestor', [$mockPermission]);
 
@@ -65,8 +86,14 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         [$repo] = $this->getMocks();
         $instance = new PermissionHandler($repo);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin.dummy')->andReturnNull();
-        $repo->shouldReceive('fetchAncestor')->once()->with('default', 'plugin.dummy')->andReturn([]);
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturnNull();
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn([]);
 
         $permission = $instance->getOrNew('plugin.dummy', 'default');
 
@@ -83,11 +110,23 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $grant->set('access', 'guest');
         $grant->set('delete', 'group', ['group_id_1', 'group_id_2']);
 
-        $mockPermission = new Permission(['site_key' => 'default', 'name' => 'plugin.dummy']);
-        $mockParent = new Permission(['site_key' => 'default', 'name' => 'plugin']);
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin.dummy',
+        ]);
+        $mockParent = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin.dummy')->andReturnNull();
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin')->andReturn($mockParent);
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturnNull();
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin')
+            ->andReturn($mockParent);
         $repo->shouldReceive('fetchAncestor')->once()->andReturn([$mockParent]);
         $repo->shouldReceive('insert')->once()->with(m::on(function ($value) {
             return $value instanceof Permission;
@@ -107,15 +146,33 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $grant->set('access', 'guest');
         $grant->set('delete', 'group', ['group_id_1', 'group_id_2']);
 
-        $mockParent = new Permission(['site_key' => 'default', 'name' => 'plugin']);
+        $mockParent = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin',
+        ]);
 
-        $mockPermission = new Permission(['site_key' => 'default', 'name' => 'plugin.dummy']);
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin.dummy',
+        ]);
         $mockPermission->exists = true;
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin.dummy')->andReturn($mockPermission);
-        $repo->shouldReceive('fetchAncestor')->twice()->with('default', 'plugin.dummy')->andReturn([$mockParent]);
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin')->andReturn($mockParent);
-        $repo->shouldReceive('update')->once()->with($mockPermission)->andReturn($mockPermission);
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn($mockPermission);
+        $repo->shouldReceive('fetchAncestor')
+            ->twice()
+            ->with('default', 'plugin.dummy')
+            ->andReturn([$mockParent]);
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin')
+            ->andReturn($mockParent);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with($mockPermission)
+            ->andReturn($mockPermission);
 
         $instance->register('plugin.dummy', $grant, 'default');
 
@@ -127,10 +184,19 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         [$repo] = $this->getMocks();
         $instance = new PermissionHandler($repo);
 
-        $mockPermission = new Permission(['site_key' => 'default', 'name' => 'plugin.dummy']);
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin.dummy',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin.dummy')->andReturn($mockPermission);
-        $repo->shouldReceive('fetchAncestor')->once()->with('default', 'plugin.dummy')->andReturn([]);
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn($mockPermission);
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn([]);
         $repo->shouldReceive('delete')->once()->with($mockPermission);
 
         $instance->destroy('plugin.dummy', 'default');
@@ -149,14 +215,20 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
             'name' => 'plugin.name',
         ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'invalid.to')->andReturnNull();
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'invalid.to')
+            ->andReturnNull();
 
         try {
             $instance->move($mockPermission, 'invalid.to');
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Permission\Exceptions\InvalidArgumentException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Permission\Exceptions\InvalidArgumentException',
+                $e,
+            );
         }
     }
 
@@ -187,10 +259,18 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
             'name' => 'plugin',
         ]);
 
-        $mockToRegistered = new Permission(['type' => 'instance', 'name' => 'valid.to']);
+        $mockToRegistered = new Permission([
+            'type' => 'instance',
+            'name' => 'valid.to',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'valid.to')->andReturn($mockToRegistered);
-        $repo->shouldReceive('affiliate')->once()->with($mockPermission, 'valid.to');
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'valid.to')
+            ->andReturn($mockToRegistered);
+        $repo->shouldReceive('affiliate')
+            ->once()
+            ->with($mockPermission, 'valid.to');
 
         $instance->move($mockPermission, 'valid.to');
 
@@ -228,10 +308,18 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         ]);
         $mockPermission->addParent($mockParent);
 
-        $mockToRegistered = new Permission(['type' => 'instance', 'name' => 'valid.to']);
+        $mockToRegistered = new Permission([
+            'type' => 'instance',
+            'name' => 'valid.to',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'valid.to')->andReturn($mockToRegistered);
-        $repo->shouldReceive('foster')->once()->with($mockPermission, 'valid.to');
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'valid.to')
+            ->andReturn($mockToRegistered);
+        $repo->shouldReceive('foster')
+            ->once()
+            ->with($mockPermission, 'valid.to');
 
         $instance->move($mockPermission, 'valid.to');
 

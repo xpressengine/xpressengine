@@ -52,7 +52,11 @@ class DoctorTest extends TestCase
 
         try {
             $application = new Application($root);
-            $application->instance('config', new Repository(['app' => ['env' => 'production']]));
+            $application->instance('config', new Repository([
+                'app' => [
+                    'env' => 'production',
+                ],
+            ]));
             $doctor = new Doctor(
                 $application,
                 $files,
@@ -61,9 +65,13 @@ class DoctorTest extends TestCase
                     new ConnectionFactory($application),
                 ),
             );
-            $report = $doctor->inspect(checkDatabase: false, checkDiskSpace: true, additionalDiskPaths: [
-                $root.'/workspace/not-created/archive', $root.'/workspace/another',
-            ]);
+            $report = $doctor->inspect(
+                checkDatabase: false,
+                checkDiskSpace: true,
+                additionalDiskPaths: [
+                    $root.'/workspace/not-created/archive', $root.'/workspace/another',
+                ],
+            );
             $paths = [];
             $checks = [];
 

@@ -91,14 +91,20 @@ abstract class DatabaseTestCase extends TestCase
             $dynamicResolver === null ? DynamicModel::unsetConnectionResolver() : DynamicModel::setConnectionResolver(
                 $dynamicResolver
             );
-            Relation::morphMap($morphMap, merge: false);
+            Relation::morphMap(
+                $morphMap,
+                merge: false,
+            );
             Carbon::setTestNow($testNow);
             Container::setInstance($container);
         };
         Container::setInstance($this->app);
         Model::setConnectionResolver($manager);
         DynamicModel::setConnectionResolver($xeDatabase);
-        Relation::morphMap([], merge: false);
+        Relation::morphMap(
+            [],
+            merge: false,
+        );
         Carbon::setTestNow();
 
         $this->restoreState[] = DatabaseTestFacadeState::isolate($this->app);
@@ -160,7 +166,14 @@ abstract class DatabaseTestModelState extends DynamicModel
         static::setEventDispatcher($dispatcher);
 
         return static function () use ($previous): void {
-            [static::$keyGenerator, static::$macros, static::$booted, static::$bootedCallbacks, static::$globalScopes, $dispatcher] = $previous;
+            [
+                static::$keyGenerator,
+                static::$macros,
+                static::$booted,
+                static::$bootedCallbacks,
+                static::$globalScopes,
+                $dispatcher
+            ] = $previous;
 
             if ($dispatcher === null) {
                 static::unsetEventDispatcher();

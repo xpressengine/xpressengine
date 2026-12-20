@@ -23,11 +23,13 @@ final class WebInstallerResponseTest extends TestCase
 
     public function testCompletedInstallationRedirectsToTheSite(): void
     {
-        Artisan::shouldReceive('call')->once()->andReturnUsing(function (): int {
-            file_put_contents($this->app->getInstalledPath(), 'test-installation');
+        Artisan::shouldReceive('call')
+            ->once()
+            ->andReturnUsing(function (): int {
+                file_put_contents($this->app->getInstalledPath(), 'test-installation');
 
-            return 0;
-        });
+                return 0;
+            });
 
         $response = $this->install();
 
@@ -54,13 +56,15 @@ final class WebInstallerResponseTest extends TestCase
     #[DataProvider('incompleteInstallations')]
     public function testIncompleteInstallationDoesNotRedirect(int $exitCode, bool $hasMarker): void
     {
-        Artisan::shouldReceive('call')->once()->andReturnUsing(function () use ($exitCode, $hasMarker): int {
-            if ($hasMarker) {
-                file_put_contents($this->app->getInstalledPath(), 'test-installation');
-            }
+        Artisan::shouldReceive('call')
+            ->once()
+            ->andReturnUsing(function () use ($exitCode, $hasMarker): int {
+                if ($hasMarker) {
+                    file_put_contents($this->app->getInstalledPath(), 'test-installation');
+                }
 
-            return $exitCode;
-        });
+                return $exitCode;
+            });
 
         $response = $this->install();
 
@@ -72,7 +76,9 @@ final class WebInstallerResponseTest extends TestCase
     public function testInstallerExceptionDoesNotExposeCredentials(): void
     {
         $secret = 'private-database-credential';
-        Artisan::shouldReceive('call')->once()->andThrow(new RuntimeException($secret));
+        Artisan::shouldReceive('call')
+            ->once()
+            ->andThrow(new RuntimeException($secret));
 
         $response = $this->install();
 

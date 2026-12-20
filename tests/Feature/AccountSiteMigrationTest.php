@@ -60,16 +60,43 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
         $this->useEngine($engine);
         $this->legacyUsers(true, true, true);
         $rows = [
-            ['id' => 'reserved', 'email' => 'new@example.test', 'login_id' => 'foo1'],
-            ['id' => 'first', 'email' => 'first@example.test', 'login_id' => 'foo'],
-            ['id' => 'second', 'email' => 'second@example.test', 'login_id' => 'foo'],
-            ['id' => 'pending', 'email' => 'f.oo@example.test', 'login_id' => null],
-            ['id' => 'empty-email', 'email' => null, 'login_id' => ''],
-            ['id' => 'managed', 'email' => 'changed@example.test', 'login_id' => 'managed-by-owner'],
+            [
+                'id' => 'reserved',
+                'email' => 'new@example.test',
+                'login_id' => 'foo1',
+            ],
+            [
+                'id' => 'first',
+                'email' => 'first@example.test',
+                'login_id' => 'foo',
+            ],
+            [
+                'id' => 'second',
+                'email' => 'second@example.test',
+                'login_id' => 'foo',
+            ],
+            [
+                'id' => 'pending',
+                'email' => 'f.oo@example.test',
+                'login_id' => null,
+            ],
+            [
+                'id' => 'empty-email',
+                'email' => null,
+                'login_id' => '',
+            ],
+            [
+                'id' => 'managed',
+                'email' => 'changed@example.test',
+                'login_id' => 'managed-by-owner',
+            ],
         ];
 
         foreach ($rows as $row) {
-            DB::table('user')->insert($row + ['display_name' => 'Same display', 'created_at' => '2000-01-01 00:00:00']);
+            DB::table('user')->insert($row + [
+                'display_name' => 'Same display',
+                'created_at' => '2000-01-01 00:00:00',
+            ]);
         }
         $migration = new UserMigration;
 
@@ -79,7 +106,10 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
 
         $this->assertSame($before, $this->rows(['user']));
         $this->assertSame('foo1', DB::table('user')->where('id', 'reserved')->value('login_id'));
-        $this->assertSame('managed-by-owner', DB::table('user')->where('id', 'managed')->value('login_id'));
+        $this->assertSame(
+            'managed-by-owner',
+            DB::table('user')->where('id', 'managed')->value('login_id'),
+        );
         $this->assertSame('foo', DB::table('user')->where('id', 'first')->value('login_id'));
         $this->assertNotSame('foo', DB::table('user')->where('id', 'second')->value('login_id'));
         $this->assertLoginIdentifiersAreUsable();
@@ -92,9 +122,16 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
         $this->useEngine($engine);
         $this->legacyUsers(false, true, true);
 
-        foreach (['a' => 'f.oo@a.test', 'b' => 'foo@b.test', 'c' => null, 'd' => null] as $id => $email) {
+        foreach ([
+            'a' => 'f.oo@a.test',
+            'b' => 'foo@b.test',
+            'c' => null,
+            'd' => null,
+        ] as $id => $email) {
             DB::table('user')->insert([
-                'id' => $id, 'display_name' => 'Existing '.$id, 'email' => $email,
+                'id' => $id,
+                'display_name' => 'Existing '.$id,
+                'email' => $email,
                 'created_at' => '2000-01-01 00:00:00',
             ]);
         }
@@ -104,13 +141,22 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
         $migration->update();
 
         $this->assertSame($before, $this->rows(['user']));
-        $this->assertSame(['a', 'b', 'c', 'd'], DB::table('user')->orderBy('id')->pluck('id')->all());
-        $this->assertSame([null, null], DB::table('user')->whereIn('id', ['c', 'd'])->pluck('email')->all());
+        $this->assertSame([
+            'a',
+            'b',
+            'c',
+            'd',
+        ], DB::table('user')->orderBy('id')->pluck('id')->all());
+        $this->assertSame(
+            [null, null],
+            DB::table('user')->whereIn('id', ['c', 'd'])->pluck('email')->all(),
+        );
         $this->assertLoginIdentifiersAreUsable();
 
         $this->expectException(QueryException::class);
         DB::table('user')->insert([
-            'id' => 'cannot-duplicate', 'display_name' => 'Duplicate login',
+            'id' => 'cannot-duplicate',
+            'display_name' => 'Duplicate login',
             'login_id' => DB::table('user')->where('id', 'a')->value('login_id'),
         ]);
     }
@@ -123,9 +169,15 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
         $this->legacyUsers(true, $hasRequirement, ! $hasRequirement);
-        DB::table('user_terms')->insert(['id' => 'owned', 'site_key' => 'default']
+        DB::table('user_terms')->insert([
+            'id' => 'owned',
+            'site_key' => 'default',
+        ]
             + ($hasRequirement ? ['is_require' => false] : ['description' => 'Owner description']));
-        DB::table('user_terms')->insert(['id' => 'legacy', 'site_key' => 'tenant']
+        DB::table('user_terms')->insert([
+            'id' => 'legacy',
+            'site_key' => 'tenant',
+        ]
             + ($hasRequirement ? ['is_require' => null] : ['description' => 'Legacy description']));
         $migration = new UserMigration;
 
@@ -138,12 +190,21 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
             $hasRequirement ? 0 : 1,
             (int) DB::table('user_terms')->where('id', 'owned')->value('is_require')
         );
-        $this->assertSame(1, (int) DB::table('user_terms')->where('id', 'legacy')->value('is_require'));
+        $this->assertSame(
+            1,
+            (int) DB::table('user_terms')->where('id', 'legacy')->value('is_require'),
+        );
 
         if (! $hasRequirement) {
-            $this->assertSame('Owner description', DB::table('user_terms')->where('id', 'owned')->value('description'));
+            $this->assertSame(
+                'Owner description',
+                DB::table('user_terms')->where('id', 'owned')->value('description'),
+            );
         }
-        $this->assertSame('tenant', DB::table('user_terms')->where('id', 'legacy')->value('site_key'));
+        $this->assertSame(
+            'tenant',
+            DB::table('user_terms')->where('id', 'legacy')->value('site_key'),
+        );
     }
 
     #[DataProvider('engines')]
@@ -155,17 +216,27 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
             $table->unique('display_name', 'owner_display_name_unique');
         });
         DB::table('user')->insert([
-            'id' => 'owner', 'display_name' => 'Shared nickname', 'login_id' => 'owner-login',
+            'id' => 'owner',
+            'display_name' => 'Shared nickname',
+            'login_id' => 'owner-login',
         ]);
 
         (new UserMigration)->update();
 
         DB::table('user')->insert([
-            'id' => 'new-user', 'display_name' => 'Shared nickname', 'login_id' => 'different-login',
+            'id' => 'new-user',
+            'display_name' => 'Shared nickname',
+            'login_id' => 'different-login',
         ]);
 
-        $this->assertSame(['new-user', 'owner'], DB::table('user')->orderBy('id')->pluck('id')->all());
-        $this->assertSame('owner-login', DB::table('user')->where('id', 'owner')->value('login_id'));
+        $this->assertSame(
+            ['new-user', 'owner'],
+            DB::table('user')->orderBy('id')->pluck('id')->all(),
+        );
+        $this->assertSame(
+            'owner-login',
+            DB::table('user')->where('id', 'owner')->value('login_id'),
+        );
         $this->assertSame(2, DB::table('user')->where('display_name', 'Shared nickname')->count());
     }
 
@@ -184,7 +255,11 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
         $migration->installed(false);
 
         $this->assertSame('[::1]:8443', DB::table('site')->sole()->host);
-        DB::table('site')->update(['created_at' => '2000-01-01 00:00:00', 'updated_at' => '2000-01-01 00:00:00']);
+
+        DB::table('site')->update([
+            'created_at' => '2000-01-01 00:00:00',
+            'updated_at' => '2000-01-01 00:00:00',
+        ]);
         DB::table('site')->update(['host' => 'owned.example:8443']);
 
         $this->assertSame('2000-01-01 00:00:00', DB::table('site')->sole()->created_at);
@@ -206,7 +281,11 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
             $table->timestamp($existing)->nullable();
         });
         DB::table('site')->insert(
-            ['site_key' => 'default', 'host' => 'owned.example', $existing => '2000-01-01 00:00:00']
+            [
+                'site_key' => 'default',
+                'host' => 'owned.example',
+                $existing => '2000-01-01 00:00:00',
+            ]
         );
         $migration = new SiteMigration;
         $migration->update();
@@ -225,7 +304,10 @@ class AccountSiteMigrationTest extends CoreMigrationTestCase
         (new ConfigMigration)->install();
         (new UserMigration)->installed();
         $manager = new ConfigManager(
-            new CacheDecorator(new ConfigRepository($this->connection), new CacheRepository(new ArrayStore))
+            new CacheDecorator(
+                new ConfigRepository($this->connection),
+                new CacheRepository(new ArrayStore),
+            )
         );
         $this->app->instance(ConfigManager::class, $manager);
         Schema::create('user', static function (Blueprint $table) use ($loginColumn): void {

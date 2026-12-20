@@ -23,9 +23,13 @@ class LocalizedValidationIntegrationTest extends TestCase
 
     public function testLangRequiredPreservesCustomErrorMessage(): void
     {
-        $validator = app('validator')->make(['itemTitle' => ''], ['itemTitle' => 'langRequired'], [
-            'itemTitle.lang_required' => 'A menu title is required.',
-        ]);
+        $validator = app('validator')->make(
+            ['itemTitle' => ''],
+            ['itemTitle' => 'langRequired'],
+            [
+                'itemTitle.lang_required' => 'A menu title is required.',
+            ],
+        );
 
         $this->assertTrue($validator->fails());
         $this->assertSame('A menu title is required.', $validator->errors()->first('itemTitle'));
@@ -34,7 +38,10 @@ class LocalizedValidationIntegrationTest extends TestCase
     public function testLocalizedRequiredValuesUseDefaultLocale(): void
     {
         $locale = app(Translator::class)->getLocale();
-        $make = static fn ($value) => app('validator')->make(['title' => $value], ['title' => 'langRequired']);
+        $make = static fn ($value) => app('validator')->make(
+            ['title' => $value],
+            ['title' => 'langRequired'],
+        );
 
         $this->assertTrue($make([
             $locale => '',

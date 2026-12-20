@@ -82,7 +82,11 @@ class TagSearchTest extends TestCase
         };
 
         try {
-            self::assertSame(['literal'], $fetch->fetchSimilar('a%_!', 15, 'board')->pluck('word')->all());
+            self::assertSame(['literal'], $fetch->fetchSimilar(
+                'a%_!',
+                15,
+                'board',
+            )->pluck('word')->all());
             $sync = new SyncTaggablesAction($fetch);
             $decomposer = new SimpleDecomposer;
             $normalizer = new TagWordNormalizer;

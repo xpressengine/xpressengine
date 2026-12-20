@@ -33,11 +33,12 @@ class EditorControllerTest extends TestCase
     #[DataProvider('uploadLimits')]
     public function testFileAndAttachmentLimitsAreEnforcedTogether(?int $file, ?int $total, array $invalid): void
     {
-        $process = new Process([
-            PHP_BINARY,
-            '-d', 'upload_max_filesize=4194304',
-            '-d', 'post_max_size=4194304',
-            '-r', <<<'PHP'
+        $process = new Process(
+            [
+                PHP_BINARY,
+                '-d', 'upload_max_filesize=4194304',
+                '-d', 'post_max_size=4194304',
+                '-r', <<<'PHP'
 require 'vendor/autoload.php';
 
 $controller = new \App\Http\Controllers\EditorController(
@@ -55,13 +56,21 @@ $validator = new \Illuminate\Validation\Factory(
 echo json_encode($validator->make($input, $rules)->errors()->keys(), JSON_THROW_ON_ERROR);
 \Mockery::close();
 PHP,
-        ], dirname(__DIR__, 3), timeout: 5);
+            ],
+            dirname(__DIR__, 3),
+            timeout: 5,
+        );
         $process->setInput(json_encode([
             'fileMaxSize' => $file,
             'attachMaxSize' => $total,
         ], JSON_THROW_ON_ERROR));
         $process->mustRun();
 
-        $this->assertSame($invalid, json_decode($process->getOutput(), true, 512, JSON_THROW_ON_ERROR));
+        $this->assertSame($invalid, json_decode(
+            $process->getOutput(),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        ));
     }
 }

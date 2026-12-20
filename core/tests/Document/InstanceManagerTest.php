@@ -81,7 +81,9 @@ class InstanceManagerTest extends TestCase
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('division')->andReturn(true);
-        $config->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
+        $config->shouldReceive('get')
+            ->with('instanceId')
+            ->andReturn($instanceId);
 
         $configHandler->shouldReceive('add');
 
@@ -100,8 +102,11 @@ class InstanceManagerTest extends TestCase
         $config = new ConfigEntity;
         $config->set('instanceId', 'retry');
         $config->set('division', true);
+
         $schema = $this->getSchemaBuilder();
-        $schema->shouldReceive('hasTable')->with('documents_retry')->andReturn(false);
+        $schema->shouldReceive('hasTable')
+            ->with('documents_retry')
+            ->andReturn(false);
         $schema->shouldReceive('hasTable')->with(M::on(static fn ($table) => str_starts_with(
             $table,
             'pending_',
@@ -115,6 +120,7 @@ class InstanceManagerTest extends TestCase
 
         try {
             $manager->add($config);
+
             $this->fail('Expected config failure');
         } catch (RuntimeException $e) {
             $this->assertSame($error, $e);
@@ -130,23 +136,29 @@ class InstanceManagerTest extends TestCase
         $config->set('division', true);
         /** @var Builder&MockInterface $schema */
         $schema = M::mock(Builder::class);
-        $schema->shouldReceive('hasTable')->with('documents_race')->andReturn(false);
+        $schema->shouldReceive('hasTable')
+            ->with('documents_race')
+            ->andReturn(false);
         $schema->shouldReceive('hasTable')->with(M::on(static fn ($table) => str_starts_with(
             $table,
             'pending_',
         )))->andReturn(false);
         $pending = null;
 
-        $schema->shouldReceive('create')->once()->andReturnUsing(function ($table) use (&$pending) {
-            $pending = $table;
-        });
+        $schema->shouldReceive('create')
+            ->once()
+            ->andReturnUsing(function ($table) use (&$pending) {
+                $pending = $table;
+            });
 
         $schema->shouldReceive('rename')->once()->with(M::any(), 'documents_race')
             ->andThrow(new RuntimeException('concurrent creation'));
 
-        $schema->shouldReceive('dropIfExists')->once()->with(M::on(function ($table) use (&$pending) {
-            return $table === $pending && $table !== 'documents_race';
-        }));
+        $schema->shouldReceive('dropIfExists')
+            ->once()
+            ->with(M::on(function ($table) use (&$pending) {
+                return $table === $pending && $table !== 'documents_race';
+            }));
 
         $this->conn->shouldReceive('getSchemaBuilder')->andReturn($schema);
         $this->configHandler->shouldNotReceive('add');
@@ -178,12 +190,16 @@ class InstanceManagerTest extends TestCase
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('division')->andReturn(true);
-        $config->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
+        $config->shouldReceive('get')
+            ->with('instanceId')
+            ->andReturn($instanceId);
 
         $configHandler->shouldReceive('remove')->once()->with($config);
 
         $schemaBuilder = $this->getSchemaBuilder();
-        $schemaBuilder->shouldReceive('dropIfExists')->once()->with('documents_instance-id');
+        $schemaBuilder->shouldReceive('dropIfExists')
+            ->once()
+            ->with('documents_instance-id');
 
         $this->conn->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
 
@@ -221,7 +237,9 @@ class InstanceManagerTest extends TestCase
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('division')->andReturn(true);
-        $config->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
+        $config->shouldReceive('get')
+            ->with('instanceId')
+            ->andReturn($instanceId);
 
         $manager = new InstanceManager($this->conn, $configHandler);
 

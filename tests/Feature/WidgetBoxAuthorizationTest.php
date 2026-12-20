@@ -48,10 +48,16 @@ class WidgetBoxAuthorizationTest extends TestCase
         $id = (string) Str::uuid();
         $box = app(WidgetBoxHandler::class)->create([
             'id' => $id,
-            'content' => [[
-                'cols' => [],
-                'options' => ['attributes' => ['id' => 'private-layout']],
-            ]],
+            'content' => [
+                [
+                    'cols' => [],
+                    'options' => [
+                        'attributes' => [
+                            'id' => 'private-layout',
+                        ],
+                    ],
+                ],
+            ],
             'options' => [
                 'presenter' => XEUIPresenter::class,
                 'private' => 'private-widget-options',
@@ -104,10 +110,16 @@ class WidgetBoxAuthorizationTest extends TestCase
         $originalContent = $box->content;
         $originalOptions = $box->options;
         $payload = [
-            'data' => json_encode([[
-                'cols' => [],
-                'options' => ['attributes' => ['id' => 'updated-layout']],
-            ]]),
+            'data' => json_encode([
+                [
+                    'cols' => [],
+                    'options' => [
+                        'attributes' => [
+                            'id' => 'updated-layout',
+                        ],
+                    ],
+                ],
+            ]),
             'presenter' => BootstrapPresenter::class,
             'editRating' => Rating::SUPER,
             'editUser' => 'editor,admin',
@@ -137,6 +149,7 @@ class WidgetBoxAuthorizationTest extends TestCase
         ] as [$method, $route]) {
             $allowed = $canEdit && ($route !== 'widgetbox.permission' || $actor === 'admin');
             $response = $this->json($method, route($route, ['id' => $id], false), $payload);
+
             $response->assertStatus($allowed ? 200 : 401);
 
             if (! $allowed) {
@@ -176,7 +189,8 @@ class WidgetBoxAuthorizationTest extends TestCase
         );
 
         $this->postJson(route('widgetbox.preview', ['id' => $id], false), [
-            'data' => '[]', 'presenter' => stdClass::class,
+            'data' => '[]',
+            'presenter' => stdClass::class,
         ])->assertStatus(401);
     }
 
@@ -242,7 +256,8 @@ class WidgetBoxAuthorizationTest extends TestCase
             ],
         ] as [$method, $route]) {
             $this->json($method, route($route, ['id' => $id], false), [
-                'data' => '[]', 'presenter' => BootstrapPresenter::class,
+                'data' => '[]',
+                'presenter' => BootstrapPresenter::class,
                 'editRating' => Rating::USER,
             ])->assertStatus(401);
         }
@@ -250,7 +265,10 @@ class WidgetBoxAuthorizationTest extends TestCase
         $this->assertNull($permissions->get('widgetbox.'.$id));
 
         $this->assertEquals($before, $box->fresh()->getAttributes());
-        $this->assertSame(['editor'], $permissions->get('widgetbox.'.$id, 'other-'.$id)->pure('edit')['user']);
+        $this->assertSame(
+            ['editor'],
+            $permissions->get('widgetbox.'.$id, 'other-'.$id)->pure('edit')['user'],
+        );
     }
 
     public function testInheritedEditAllowsUpdatesButNotDelegation(): void
@@ -260,10 +278,16 @@ class WidgetBoxAuthorizationTest extends TestCase
         $id = (string) Str::uuid();
         $box = app(WidgetBoxHandler::class)->create([
             'id' => $id,
-            'content' => [[
-                'cols' => [],
-                'options' => ['attributes' => ['id' => 'public-widget-layout']],
-            ]],
+            'content' => [
+                [
+                    'cols' => [],
+                    'options' => [
+                        'attributes' => [
+                            'id' => 'public-widget-layout',
+                        ],
+                    ],
+                ],
+            ],
         ]);
         $permissions->register('widgetbox.'.$id, new Grant);
         $user = new User;
@@ -279,7 +303,8 @@ class WidgetBoxAuthorizationTest extends TestCase
         $this->assertNull($permissions->get('widgetbox.'.$id)->pure('edit'));
         $this->assertSame(['editor'], $permissions->get('widgetbox')->pure('edit')['user']);
         $this->putJson(route('widgetbox.update', ['id' => $id], false), [
-            'data' => json_encode($box->content), 'presenter' => XEUIPresenter::class,
+            'data' => json_encode($box->content),
+            'presenter' => XEUIPresenter::class,
         ])->assertOk();
 
         app('auth')->forgetGuards();

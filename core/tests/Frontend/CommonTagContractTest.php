@@ -53,10 +53,20 @@ class CommonTagContractTest extends TestCase
         $js = new JSFile('/script.js?next="unsafe"&a=1');
         Preload::init();
         Meta::init();
-        $js->module()->nonce('n" onload="unsafe')->integrity('sha256-example')->crossorigin();
-        $css->nonce('n" onload="unsafe')->integrity('sha256-example')->crossorigin();
-        (new Preload)->href('/font.woff?a=1&b=2')->nonce('n" onload="unsafe')->integrity('sha256-font')->load();
-        (new Meta)->name('description')->content('A&B "quoted" <unsafe>')->load();
+        $js->module()
+            ->nonce('n" onload="unsafe')
+            ->integrity('sha256-example')
+            ->crossorigin();
+        $css->nonce('n" onload="unsafe')
+            ->integrity('sha256-example')
+            ->crossorigin();
+        (new Preload)->href('/font.woff?a=1&b=2')
+            ->nonce('n" onload="unsafe')
+            ->integrity('sha256-font')
+            ->load();
+        (new Meta)->name('description')
+            ->content('A&B "quoted" <unsafe>')
+            ->load();
         $document = new DOMDocument;
         $document->loadHTML(
             $css->render('/style.css?next="unsafe"&a=1').$js
@@ -74,7 +84,10 @@ class CommonTagContractTest extends TestCase
 
         $this->assertSame('/style.css?next="unsafe"&a=1', $link->getAttribute('href'));
         $this->assertFalse($link->hasAttribute('onload'));
-        $this->assertSame('sha256-font', $document->getElementsByTagName('link')->item(1)->getAttribute('integrity'));
+        $this->assertSame(
+            'sha256-font',
+            $document->getElementsByTagName('link')->item(1)->getAttribute('integrity'),
+        );
         $this->assertSame(
             'A&B "quoted" <unsafe>',
             $document->getElementsByTagName('meta')->item(0)->getAttribute('content'),
@@ -84,9 +97,13 @@ class CommonTagContractTest extends TestCase
     public function testMetaAliasCanBeRegisteredAfterItWasUnloaded(): void
     {
         Meta::init();
-        $old = (new Meta('description'))->name('description')->content('old')->load();
+        $old = (new Meta('description'))->name('description')
+            ->content('old')
+            ->load();
         $old->unload();
-        (new Meta('description'))->name('description')->content('replacement')->load();
+        (new Meta('description'))->name('description')
+            ->content('replacement')
+            ->load();
 
         $this->assertStringContainsString('replacement', Meta::output());
         $this->assertStringNotContainsString('old', Meta::output());
@@ -122,7 +139,9 @@ class CommonTagContractTest extends TestCase
         new Route($name, [
             'uri' => 'posts/{id}',
             'methods' => ['GET'],
-            'params' => ['id' => 'A&B "quoted"'],
+            'params' => [
+                'id' => 'A&B "quoted"',
+            ],
         ]);
         $json = Route::output();
 
@@ -156,7 +175,9 @@ class CommonTagContractTest extends TestCase
             }
             $translator = Mockery::mock();
             $translator->shouldReceive('getLocales')->andReturn(['en']);
-            $translator->shouldReceive('getLocaleText')->with('en')->andReturn('English');
+            $translator->shouldReceive('getLocaleText')
+                ->with('en')
+                ->andReturn('English');
             $translator->shouldReceive('getOriginalLine')
                 ->with('test::current')
                 ->andReturn('</script><script>unsafe</script>');

@@ -44,10 +44,18 @@ class TranslationTestCase extends TestCase
 
         foreach ($files as $fileName => $data) {
             $langData = $this->getLangData($data);
-            $fileLoader->shouldReceive('load')->with($fileName)->andReturn($langData);
+            $fileLoader->shouldReceive('load')
+                ->with($fileName)
+                ->andReturn($langData);
         }
 
-        return new Translator($config, $this->getKeyGen(), $this->getRepo(), $fileLoader, $this->getLoader());
+        return new Translator(
+            $config,
+            $this->getKeyGen(),
+            $this->getRepo(),
+            $fileLoader,
+            $this->getLoader(),
+        );
     }
 
     protected function getKeyGen()

@@ -38,7 +38,10 @@ class IconFileTest extends \PHPUnit\Framework\TestCase
         $iconFile->load();
         $output = IconFile::output();
 
-        $this->assertEquals('<link rel="shortcut icon" type="image/x-icon" href="path/to/file.ico">', trim($output));
+        $this->assertEquals(
+            '<link rel="shortcut icon" type="image/x-icon" href="path/to/file.ico">',
+            trim($output),
+        );
     }
 
     public function test_sizes()
@@ -46,7 +49,10 @@ class IconFileTest extends \PHPUnit\Framework\TestCase
         $this->iconFile->appleTouchIcon()->sizes('57x57')->load();
         $output = $this->iconFile->output();
 
-        $this->assertEquals('<link rel="apple-touch-icon" sizes="57x57" href="path/to/file.ico">', trim($output));
+        $this->assertEquals(
+            '<link rel="apple-touch-icon" sizes="57x57" href="path/to/file.ico">',
+            trim($output),
+        );
     }
 
     public function test_type()
@@ -54,7 +60,10 @@ class IconFileTest extends \PHPUnit\Framework\TestCase
         $this->iconFile->type('image/png')->load();
         $output = $this->iconFile->output();
 
-        $this->assertEquals('<link rel="shortcut icon" type="image/png" href="path/to/file.ico">', trim($output));
+        $this->assertEquals(
+            '<link rel="shortcut icon" type="image/png" href="path/to/file.ico">',
+            trim($output),
+        );
     }
 
     protected function setUp(): void

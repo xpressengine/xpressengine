@@ -116,7 +116,9 @@ class WidgetParserTest extends TestCase
             ],
         ];
 
-        $this->widget->shouldReceive('render')->once()->andReturn('<p>widget</p>');
+        $this->widget->shouldReceive('render')
+            ->once()
+            ->andReturn('<p>widget</p>');
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
         $resultString = $parser->parseXml($testString);
@@ -141,7 +143,9 @@ class WidgetParserTest extends TestCase
             'title' => '최근 가입회원',
         ];
 
-        $this->widget->shouldReceive('render')->once()->andReturn('<p>widget</p>');
+        $this->widget->shouldReceive('render')
+            ->once()
+            ->andReturn('<p>widget</p>');
 
         $testString = '<xe-widget id="xpressengine@iconBar"><title>최근 가입회원</title></xe-widget>';
         $resultString = $parser->parseXml($testString);
@@ -214,7 +218,9 @@ class WidgetParserTest extends TestCase
 
         $this->assertStringNotContainsString('<script', $code);
         $this->assertSame([
-            '@attributes' => ['id' => 'demo'],
+            '@attributes' => [
+                'id' => 'demo',
+            ],
             'content' => $payload,
             'count' => '0',
             'item' => 'text',
@@ -237,8 +243,13 @@ class WidgetParserTest extends TestCase
 
     public function testParserRendersBothSelfClosingAndPairedWidgetTags(): void
     {
-        $this->registry->shouldReceive('get')->twice()->with('widget/test@self')->andReturn($this->widget::class);
-        $this->widget->shouldReceive('render')->twice()->andReturn('<b>rendered</b>');
+        $this->registry->shouldReceive('get')
+            ->twice()
+            ->with('widget/test@self')
+            ->andReturn($this->widget::class);
+        $this->widget->shouldReceive('render')
+            ->twice()
+            ->andReturn('<b>rendered</b>');
 
         $this->assertSame('<b>rendered</b><b>rendered</b>', $this->parser->parseXml(
             '<xe-widget id="widget/test@self"/><xe-widget id="widget/test@self"></xe-widget>',
@@ -252,8 +263,12 @@ class WidgetParserTest extends TestCase
         $this->widget = m::mock(AbstractWidget::class);
         $this->widget->makePartial();
         $this->registry = m::mock(PluginRegister::class);
-        $this->registry->shouldReceive('get')->with('widget/xpressengine@iconBar')->andReturn($this->widget::class);
-        $this->registry->shouldReceive('get')->with('widget/demo')->andReturn($this->widget::class);
+        $this->registry->shouldReceive('get')
+            ->with('widget/xpressengine@iconBar')
+            ->andReturn($this->widget::class);
+        $this->registry->shouldReceive('get')
+            ->with('widget/demo')
+            ->andReturn($this->widget::class);
         $this->reporter = m::mock(ExceptionHandler::class);
         $this->view = m::mock(Factory::class);
         $app = new Application;
@@ -264,7 +279,10 @@ class WidgetParserTest extends TestCase
         });
 
         $this->parser = new WidgetParser(
-            new RenderWidgetAction(new WidgetFactory(new WidgetComponentStore($this->registry), $app)),
+            new RenderWidgetAction(new WidgetFactory(
+                new WidgetComponentStore($this->registry),
+                $app,
+            )),
             new WidgetErrorResponseAction($this->reporter, $this
                 ->view, new WidgetErrorDisplayRatingStore(new Container)),
         );

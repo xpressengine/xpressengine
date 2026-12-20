@@ -40,9 +40,18 @@ class HtmlWidgetTest extends TestCase
         $skin = HtmlWidgetSkin::getId();
         $content = '<strong>한글 &amp; café</strong><script>unsafe()</script>';
         $handler = app(WidgetHandler::class);
-        $code = $handler->generateCode($id, ['@id' => $id, '@skin-id' => $skin, 'content' => $content]);
+        $code = $handler->generateCode($id, [
+            '@id' => $id,
+            '@skin-id' => $skin,
+            'content' => $content,
+        ]);
         $html = app(WidgetParser::class)->parseXml($code);
-        $direct = uio('widgetRender', ['id' => $id, 'skin-id' => $skin, 'title' => 'Title', 'content' => $content]);
+        $direct = uio('widgetRender', [
+            'id' => $id,
+            'skin-id' => $skin,
+            'title' => 'Title',
+            'content' => $content,
+        ]);
 
         foreach ([$html, (string) $direct] as $rendered) {
             $this->assertStringContainsString('<strong>한글 &amp; café</strong>', $rendered);
@@ -61,10 +70,16 @@ class HtmlWidgetTest extends TestCase
                 .'<script>alert(1)</script><a href="javascript:alert(2)" onclick="alert(3)">link</a>',
         ];
         $column = [
-            'grid' => ['md' => 12],
+            'grid' => [
+                'md' => 12,
+            ],
             'widgets' => [$widget],
         ];
-        $code = (new BootstrapPresenter([['cols' => [$column]]]))->render();
+        $code = (new BootstrapPresenter([
+            [
+                'cols' => [$column],
+            ],
+        ]))->render();
 
         $this->assertSanitizedWidget($code);
 

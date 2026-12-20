@@ -76,6 +76,7 @@ class ProxyManagerTest extends TestCase
     {
         $register = new Container;
         $proxyManager = ProxyManager::instance($register);
+
         $proxyInstance = $this->getProxyInstance();
 
         $proxyManager->register($proxyInstance);
@@ -116,8 +117,12 @@ class ProxyManagerTest extends TestCase
         $proxyManager = ProxyManager::instance($register);
 
         $proxyInstance = $this->getProxyInstance();
-        $register->shouldReceive('get')->with(ProxyManager::REGISTER_KEY, 'a')->andReturn($proxyInstance);
-        $register->shouldReceive('get')->with(ProxyManager::REGISTER_KEY, 'b')->andReturn(null);
+        $register->shouldReceive('get')
+            ->with(ProxyManager::REGISTER_KEY, 'a')
+            ->andReturn($proxyInstance);
+        $register->shouldReceive('get')
+            ->with(ProxyManager::REGISTER_KEY, 'b')
+            ->andReturn(null);
 
         $result = $proxyManager->getProxy('a');
 
@@ -151,6 +156,7 @@ class ProxyManagerTest extends TestCase
 
         $proxyManager->set($connector, []);
         $proxyManager->insert([]);
+
         $proxyManager->update([], []);
         $proxyManager->delete([]);
 
@@ -164,8 +170,14 @@ class ProxyManagerTest extends TestCase
 
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->get($query));
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->first($query));
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->wheres($query, []));
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->orders($query, []));
+        $this->assertInstanceOf(
+            'Xpressengine\Database\DynamicQuery',
+            $proxyManager->wheres($query, []),
+        );
+        $this->assertInstanceOf(
+            'Xpressengine\Database\DynamicQuery',
+            $proxyManager->orders($query, []),
+        );
     }
 
     /**

@@ -38,14 +38,26 @@ class SafeModeTest extends TestCase
             'rating' => Rating::SUPER,
             'status' => User::STATUS_ACTIVATED,
         ]);
-        $query = DB::table('config')->where('site_key', 'default')->where('name', 'plugin');
+        $query = DB::table('config')
+            ->where('site_key', 'default')
+            ->where('name', 'plugin');
         $vars = json_decode($query->value('vars'), true, 512, JSON_THROW_ON_ERROR);
         $vars['list'] = [
-            'enabled-z' => ['status' => 'activated'],
-            'disabled-z' => ['status' => 'deactivated'],
-            'enabled-a' => ['status' => 'activated'],
-            'disabled-a' => ['status' => 'deactivated'],
-            'pending-plugin' => ['status' => 'installed'],
+            'enabled-z' => [
+                'status' => 'activated',
+            ],
+            'disabled-z' => [
+                'status' => 'deactivated',
+            ],
+            'enabled-a' => [
+                'status' => 'activated',
+            ],
+            'disabled-a' => [
+                'status' => 'deactivated',
+            ],
+            'pending-plugin' => [
+                'status' => 'installed',
+            ],
         ];
         $query->update(['vars' => json_encode($vars, JSON_THROW_ON_ERROR)]);
 

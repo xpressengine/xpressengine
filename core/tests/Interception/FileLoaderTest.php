@@ -41,7 +41,10 @@ class FileLoaderTest extends TestCase
             $config = new ProxyConfig(FileLoaderTarget::class);
             $class = $config->getProxyName();
             $loader->load(
-                new ProxyDefinition($config, '<?php class '.$class.' extends '.FileLoaderTarget::class.' {}')
+                new ProxyDefinition(
+                    $config,
+                    '<?php class '.$class.' extends '.FileLoaderTarget::class.' {}',
+                )
             );
 
             $this->assertSame(42, (new $class)->answer());
@@ -67,6 +70,7 @@ class FileLoaderTest extends TestCase
         try {
             $config = new ProxyConfig(FileLoaderTarget::class);
             $loader = new FileLoader($root.'/proxies');
+
             $this->expectException(RuntimeException::class);
             $loader->load(new ProxyDefinition($config, '<?php'));
         } finally {

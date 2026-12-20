@@ -68,7 +68,9 @@ final class PublicMetadataResolverTest extends TestCase
             ->method('output')
             ->with('title')
             ->willReturn('Frontend title');
-        $translator->expects(self::exactly(2))->method('trans')->willReturnArgument(0);
+        $translator->expects(self::exactly(2))
+            ->method('trans')
+            ->willReturnArgument(0);
 
         $configManager->expects(self::once())
             ->method('get')
@@ -169,7 +171,11 @@ final class PublicMetadataResolverTest extends TestCase
     {
         $previous = Container::getInstance();
         $app = new Container;
-        $app->instance('config', new Repository(['xe' => ['php85_preserve_legacy_titles' => true]]));
+        $app->instance('config', new Repository([
+            'xe' => [
+                'php85_preserve_legacy_titles' => true,
+            ],
+        ]));
         Container::setInstance($app);
 
         try {
@@ -183,7 +189,10 @@ final class PublicMetadataResolverTest extends TestCase
             $frontend->method('output')->willReturn('Page');
             $translator = $this->createStub(Translator::class);
             $translator->method('trans')->willReturnCallback(
-                static fn (string $key): string => ['site' => 'XE', 'subtitle' => 'Community'][$key] ?? $key,
+                static fn (string $key): string => [
+                    'site' => 'XE',
+                    'subtitle' => 'Community',
+                ][$key] ?? $key,
             );
             $media = $this->createStub(MediaManager::class);
             $config = $this->createStub(ConfigManager::class);
@@ -197,7 +206,14 @@ final class PublicMetadataResolverTest extends TestCase
                 $media,
                 $this->createStub(Keygen::class),
             );
-            $resolver = new PublicMetadataResolver($siteHandler, $presenter, $setting, $media, $frontend, $translator);
+            $resolver = new PublicMetadataResolver(
+                $siteHandler,
+                $presenter,
+                $setting,
+                $media,
+                $frontend,
+                $translator,
+            );
 
             $metadata = $resolver->toData(null);
 

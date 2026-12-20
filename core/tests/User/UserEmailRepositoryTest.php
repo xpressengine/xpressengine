@@ -68,8 +68,14 @@ class UserEmailRepositoryTest extends TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('where')->once()->with('user_id', $userId)->andReturnSelf();
-        $email->shouldReceive('get')->once()->withNoArgs()->andReturn($emails);
+        $email->shouldReceive('where')
+            ->once()
+            ->with('user_id', $userId)
+            ->andReturnSelf();
+        $email->shouldReceive('get')
+            ->once()
+            ->withNoArgs()
+            ->andReturn($emails);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -86,8 +92,14 @@ class UserEmailRepositoryTest extends TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('where')->once()->with('address', $address)->andReturnSelf();
-        $email->shouldReceive('first')->once()->withNoArgs()->andReturn($expected);
+        $email->shouldReceive('where')
+            ->once()
+            ->with('address', $address)
+            ->andReturnSelf();
+        $email->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturn($expected);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -104,15 +116,24 @@ class UserEmailRepositoryTest extends TestCase
         $this->expectException(CannotDeleteMainEmailOfUserException::class);
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);
-        $user->shouldReceive('getAttribute')->with('email')->once()->andReturn('foo@email.com');
+        $user->shouldReceive('getAttribute')
+            ->with('email')
+            ->once()
+            ->andReturn('foo@email.com');
 
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
         $email->shouldReceive('hasMacro')->andReturn(false);
-        $email->shouldReceive('getAttribute')->with('user')->once()->andReturn($user);
+        $email->shouldReceive('getAttribute')
+            ->with('user')
+            ->once()
+            ->andReturn($user);
         // $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
-        $email->shouldReceive('getAddress')->once()->withNoArgs()->andReturn('foo@email.com');
+        $email->shouldReceive('getAddress')
+            ->once()
+            ->withNoArgs()
+            ->andReturn('foo@email.com');
 
         /** @var UserEmailRepository $repo */
         $repo->delete($email);
@@ -122,15 +143,27 @@ class UserEmailRepositoryTest extends TestCase
     {
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);
-        $user->shouldReceive('getAttribute')->with('email')->once()->andReturn('foo@email.com');
+        $user->shouldReceive('getAttribute')
+            ->with('email')
+            ->once()
+            ->andReturn('foo@email.com');
 
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
         $email->shouldReceive('hasMacro')->andReturn(false);
-        $email->shouldReceive('getAttribute')->with('user')->once()->andReturn($user);
-        $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
-        $email->shouldReceive('getAddress')->once()->withNoArgs()->andReturn('bar@email.com');
+        $email->shouldReceive('getAttribute')
+            ->with('user')
+            ->once()
+            ->andReturn($user);
+        $email->shouldReceive('delete')
+            ->once()
+            ->withNoArgs()
+            ->andReturn(2);
+        $email->shouldReceive('getAddress')
+            ->once()
+            ->withNoArgs()
+            ->andReturn('bar@email.com');
 
         /** @var UserEmailRepository $repo */
         $repo->delete($email);
@@ -143,8 +176,14 @@ class UserEmailRepositoryTest extends TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('whereIn')->once()->with('user_id', ['123'])->andReturnSelf();
-        $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
+        $email->shouldReceive('whereIn')
+            ->once()
+            ->with('user_id', ['123'])
+            ->andReturnSelf();
+        $email->shouldReceive('delete')
+            ->once()
+            ->withNoArgs()
+            ->andReturn(2);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 

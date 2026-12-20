@@ -85,14 +85,22 @@ final class ComposerRouteCacheTest extends TestCase
                 $routeCache,
                 '<?php throw new \RuntimeException("The pre-upgrade route cache must not be loaded.");'
             );
+
             $unrelatedCache = $application->getCachedEventsPath();
             $files->ensureDirectoryExists(dirname($unrelatedCache));
             $files->put($unrelatedCache, '<?php return [];');
 
             $composer = new ComposerApplication;
-            $config = new Config(useEnvironment: false, baseDir: dirname(__DIR__, 3));
+            $config = new Config(
+                useEnvironment: false,
+                baseDir: dirname(__DIR__, 3),
+            );
             $composer->setConfig($config);
-            Composer::postAutoloadDump(new Event(ScriptEvents::POST_AUTOLOAD_DUMP, $composer, new NullIO));
+            Composer::postAutoloadDump(new Event(
+                ScriptEvents::POST_AUTOLOAD_DUMP,
+                $composer,
+                new NullIO,
+            ));
 
             self::assertFalse(Application::getInstance()->isBooted());
             self::assertFileDoesNotExist($routeCache);

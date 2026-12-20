@@ -41,7 +41,10 @@ class OperatorTest extends TestCase
     public function testUnavailableOperationMethodsReturnNullWithoutChangingMode(): void
     {
         $operator = new Operator(operationFilePath: $this->path);
-        $operator->setPrivateMode(runFlagOrLogFile: 'logs/private.log', legacyRunFlag: false);
+        $operator->setPrivateMode(
+            runFlagOrLogFile: 'logs/private.log',
+            legacyRunFlag: false,
+        );
 
         $this->assertNull($operator->getVersion());
         $this->assertTrue($operator->isReady());
@@ -80,6 +83,7 @@ class OperatorTest extends TestCase
 
             try {
                 (new Operator($this->path))->recover($status['id']);
+
                 $this->fail('A live process was recovered.');
             } catch (RuntimeException $e) {
                 $this->assertStringContainsString('still running', $e->getMessage());
@@ -109,6 +113,7 @@ class OperatorTest extends TestCase
 
             try {
                 (new Operator($this->path))->recover($operator->getId());
+
                 $this->fail('A replacement lease bypassed process ownership.');
             } catch (RuntimeException $e) {
                 $this->assertStringContainsString('cannot be confirmed', $e->getMessage());
@@ -185,7 +190,10 @@ class OperatorTest extends TestCase
         $log = "DB_PASSWORD=not-for-output\n<script>alert(1)</script>\n";
         file_put_contents(dirname($this->path).'/logs/current.log', $log);
         $operator = new Operator($this->path);
-        $operator->setCoreMode()->version('3.1.3')->log('logs/current.log')->expiresAt('2000-01-01 00:00:00');
+        $operator->setCoreMode()
+            ->version('3.1.3')
+            ->log('logs/current.log')
+            ->expiresAt('2000-01-01 00:00:00');
         $lease = $operator->startProcess();
         $operator->lock();
         fclose($lease);
@@ -209,6 +217,7 @@ class OperatorTest extends TestCase
 
         try {
             $second->recover($id);
+
             $this->fail('A concurrent recovery ran twice.');
         } catch (RuntimeException $e) {
             $this->assertStringContainsString('Already recovered', $e->getMessage());
@@ -232,6 +241,7 @@ class OperatorTest extends TestCase
 
         try {
             (new Operator($this->path))->recover($status['id']);
+
             $this->fail('Recovery changed the replacement owner.');
         } catch (RuntimeException $e) {
             $this->assertStringContainsString('changed', $e->getMessage());
@@ -279,6 +289,7 @@ class OperatorTest extends TestCase
         try {
             try {
                 (new Operator($this->path))->recover($operator->getId());
+
                 $this->fail('Recovery proceeded without a backup.');
             } catch (RuntimeException $e) {
                 $this->assertStringContainsString('backup', $e->getMessage());
@@ -352,6 +363,7 @@ class OperatorTest extends TestCase
 
         try {
             $operator->setCoreMode()->lock();
+
             $this->fail('A new operation replaced unreadable state.');
         } catch (JsonException $e) {
             $this->assertStringContainsString($this->path, $e->getMessage());
@@ -412,6 +424,7 @@ class OperatorTest extends TestCase
 
         try {
             $second->setPluginMode()->lock();
+
             $this->fail('A competing first save replaced the lock.');
         } catch (RuntimeException) {
             $this->assertFalse($second->isLocked());
@@ -446,6 +459,7 @@ class OperatorTest extends TestCase
             ] as $method) {
                 try {
                     $operator->$method();
+
                     $this->fail("Unexpected success: {$method}");
                 } catch (RuntimeException) {
                     $this->assertTrue($operator->isLocked());
@@ -474,6 +488,7 @@ class OperatorTest extends TestCase
 
         try {
             $operator->load();
+
             $this->fail('Incomplete operation JSON was accepted.');
         } catch (JsonException) {
             $this->assertTrue($operator->isCore());
@@ -482,6 +497,7 @@ class OperatorTest extends TestCase
 
         try {
             $operator->unlock();
+
             $this->fail('The failed reload advanced the write snapshot.');
         } catch (RuntimeException) {
             $this->assertSame('{"lock":', file_get_contents($this->path));
@@ -512,6 +528,7 @@ class OperatorTest extends TestCase
 
         try {
             $operator->save();
+
             $this->fail('The short write was reported as successful.');
         } catch (RuntimeException) {
             $this->assertSame($original, file_get_contents($this->path));
@@ -543,8 +560,14 @@ class OperatorTest extends TestCase
                     'status' => 'failed',
                     'log' => 'logs/old.log',
                     'completed_at' => '2022-04-05 12:00:00',
-                    'todo' => ['install' => ['old' => '1.0']],
-                    'failed' => ['install' => ['old']],
+                    'todo' => [
+                        'install' => [
+                            'old' => '1.0',
+                        ],
+                    ],
+                    'failed' => [
+                        'install' => ['old'],
+                    ],
                 ],
             ],
         ]));
@@ -616,6 +639,7 @@ class OperatorTest extends TestCase
 
         try {
             $expired->unlock();
+
             $this->fail('The expired process released a newer lock.');
         } catch (RuntimeException) {
             $this->assertSame($original, file_get_contents($this->path));
@@ -637,6 +661,7 @@ class OperatorTest extends TestCase
 
         try {
             $second->setPluginMode()->lock();
+
             $this->fail('A competing command acquired the lock.');
         } catch (RuntimeException) {
             $second->load();

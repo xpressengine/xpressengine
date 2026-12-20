@@ -79,10 +79,24 @@ class DynamicQueryTest extends TestCase
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
         $query = 'select ? as title';
-        $expected = [['title' => 'XE']];
+        $expected = [
+            [
+                'title' => 'XE',
+            ],
+        ];
 
-        $this->assertSame($expected, $connection->select($query, ['XE'], false, [PDO::FETCH_ASSOC]));
-        $this->assertSame($expected, iterator_to_array($connection->cursor($query, ['XE'], true, [PDO::FETCH_ASSOC])));
+        $this->assertSame($expected, $connection->select(
+            $query,
+            ['XE'],
+            false,
+            [PDO::FETCH_ASSOC],
+        ));
+        $this->assertSame($expected, iterator_to_array($connection->cursor(
+            $query,
+            ['XE'],
+            true,
+            [PDO::FETCH_ASSOC],
+        )));
         $this->assertSame('XE', $connection->select($query, ['XE'])[0]->title);
     }
 
@@ -167,7 +181,10 @@ class DynamicQueryTest extends TestCase
                 $this->assertSame('posts_page', $page->getPageName());
                 $this->assertSame(2, $page->currentPage());
                 $this->assertSame($expectedTotal, $page->total());
-                $this->assertSame($expectedTotal === 0 ? [] : [$secondId], $page->pluck('id')->all());
+                $this->assertSame(
+                    $expectedTotal === 0 ? [] : [$secondId],
+                    $page->pluck('id')->all(),
+                );
                 $this->assertCount($queryCount, $db->getQueryLog());
             }
 
@@ -203,11 +220,18 @@ class DynamicQueryTest extends TestCase
         $proxy = m::mock(ProxyManager::class);
         $proxy->shouldReceive('set');
         $proxy->shouldReceive('delete')->andReturnUsing(function (array $wheres) use ($db, $field) {
-            $db->table('fields')->where($field->getWhere($wheres, new ConfigEntity))->delete();
+            $db->table('fields')
+                ->where($field->getWhere($wheres, new ConfigEntity))
+                ->delete();
         });
 
         $connection = new VirtualConnection($db, $proxy);
-        $query = $connection->dynamic('posts')->join('approvals', 'approvals.post_id', '=', 'posts.id');
+        $query = $connection->dynamic('posts')->join(
+            'approvals',
+            'approvals.post_id',
+            '=',
+            'posts.id',
+        );
 
         $this->assertSame(0, (clone $query)->delete(2));
         $this->assertSame([
@@ -228,7 +252,12 @@ class DynamicQueryTest extends TestCase
         $db->statement('insert into posts values (1), (2)');
         $db->statement('insert into approvals values (1)');
         $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
-        $query = $connection->dynamic('posts')->join('approvals', 'approvals.post_id', '=', 'posts.id');
+        $query = $connection->dynamic('posts')->join(
+            'approvals',
+            'approvals.post_id',
+            '=',
+            'posts.id',
+        );
 
         foreach ([
             (clone $query)->where('approvals.post_id', 1),
@@ -240,6 +269,7 @@ class DynamicQueryTest extends TestCase
         ] as $delete) {
             try {
                 $delete->delete();
+
                 $this->fail('A joined proxy delete without a single target must be rejected.');
             } catch (LogicException) {
                 $this->assertSame([
@@ -331,7 +361,11 @@ class DynamicQueryTest extends TestCase
     {
         /** @var Processor&m\MockInterface $processor */
         $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
-        $processor->shouldReceive('processSelect')->andReturn([['id' => 1]]);
+        $processor->shouldReceive('processSelect')->andReturn([
+            [
+                'id' => 1,
+            ],
+        ]);
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         /** @var Grammar&m\MockInterface $grammar */
@@ -368,7 +402,11 @@ class DynamicQueryTest extends TestCase
         $this->assertEquals(1, $query->insertGetId($params));
         $this->assertEquals(true, $query->update($params));
         $this->assertEquals(true, $query->delete($params));
-        $this->assertEquals([['id' => 1]], $query->get()->all());
+        $this->assertEquals([
+            [
+                'id' => 1,
+            ],
+        ], $query->get()->all());
         $this->assertEquals(['id' => 1], $query->first());
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $query->where([]));
     }
@@ -384,7 +422,11 @@ class DynamicQueryTest extends TestCase
 
         /** @var Processor&m\MockInterface $processor */
         $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
-        $processor->shouldReceive('processSelect')->andReturn([['id' => 1]]);
+        $processor->shouldReceive('processSelect')->andReturn([
+            [
+                'id' => 1,
+            ],
+        ]);
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         /** @var Grammar&m\MockInterface $grammar */
@@ -426,7 +468,11 @@ class DynamicQueryTest extends TestCase
         $this->assertEquals(1, $query->insertGetId($params));
         $this->assertEquals(true, $query->update($params));
         $this->assertEquals(true, $query->delete($params));
-        $this->assertEquals([['id' => 1]], $query->get()->all());
+        $this->assertEquals([
+            [
+                'id' => 1,
+            ],
+        ], $query->get()->all());
         $this->assertEquals(['id' => 1], $query->first());
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $query->where([]));
     }
@@ -442,7 +488,11 @@ class DynamicQueryTest extends TestCase
 
         /** @var Processor&m\MockInterface $processor */
         $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
-        $processor->shouldReceive('processSelect')->andReturn([['id' => 1]]);
+        $processor->shouldReceive('processSelect')->andReturn([
+            [
+                'id' => 1,
+            ],
+        ]);
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         /** @var Grammar&m\MockInterface $grammar */
@@ -499,7 +549,11 @@ class DynamicQueryTest extends TestCase
         $proxyManager->shouldReceive('get');
         $proxyManager->shouldReceive('first');
 
-        $this->assertEquals([['id' => 1]], $query->get()->all());
+        $this->assertEquals([
+            [
+                'id' => 1,
+            ],
+        ], $query->get()->all());
         $this->assertEquals(['id' => 1], $query->first());
     }
 

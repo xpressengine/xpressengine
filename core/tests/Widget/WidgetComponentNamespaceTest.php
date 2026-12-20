@@ -74,15 +74,42 @@ final class WidgetComponentNamespaceTest extends TestCase
 
     public function test_core_widget_skin_components_keep_existing_component_ids(): void
     {
-        self::assertSame('widget/xpressengine@contentInfo/skin/xpressengine@default', ContentInfoSkin::getId());
-        self::assertSame('widget/xpressengine@downloadRank/skin/xpressengine@default', DownloadRankSkin::getId());
-        self::assertSame('widget/xpressengine@html/skin/xpressengine@default', HtmlWidgetSkin::getId());
-        self::assertSame('widget/xpressengine@menuPrint/skin/xpressengine@default', MenuPrintSkin::getId());
-        self::assertSame('widget/xpressengine@storageSpace/skin/xpressengine@default', StorageSpaceSkin::getId());
-        self::assertSame('widget/xpressengine@systemInfo/skin/xpressengine@default', SystemInfoSkin::getId());
-        self::assertSame('widget/xpressengine@userInfo/skin/xpressengine@default', UserInfoSkin::getId());
-        self::assertSame('widget/xpressengine@welcomeMessage/skin/xpressengine@default', WelcomeMessageSkin::getId());
-        self::assertSame('widget/xpressengine@boardTrend/skin/xpressengine@default', BoardTrendSkin::getId());
+        self::assertSame(
+            'widget/xpressengine@contentInfo/skin/xpressengine@default',
+            ContentInfoSkin::getId(),
+        );
+        self::assertSame(
+            'widget/xpressengine@downloadRank/skin/xpressengine@default',
+            DownloadRankSkin::getId(),
+        );
+        self::assertSame(
+            'widget/xpressengine@html/skin/xpressengine@default',
+            HtmlWidgetSkin::getId(),
+        );
+        self::assertSame(
+            'widget/xpressengine@menuPrint/skin/xpressengine@default',
+            MenuPrintSkin::getId(),
+        );
+        self::assertSame(
+            'widget/xpressengine@storageSpace/skin/xpressengine@default',
+            StorageSpaceSkin::getId(),
+        );
+        self::assertSame(
+            'widget/xpressengine@systemInfo/skin/xpressengine@default',
+            SystemInfoSkin::getId(),
+        );
+        self::assertSame(
+            'widget/xpressengine@userInfo/skin/xpressengine@default',
+            UserInfoSkin::getId(),
+        );
+        self::assertSame(
+            'widget/xpressengine@welcomeMessage/skin/xpressengine@default',
+            WelcomeMessageSkin::getId(),
+        );
+        self::assertSame(
+            'widget/xpressengine@boardTrend/skin/xpressengine@default',
+            BoardTrendSkin::getId(),
+        );
 
         self::assertSame('기본 콘텐츠 현황 위젯 스킨', ContentInfoSkin::getTitle());
         self::assertSame('기본 다운로드 위젯 스킨', DownloadRankSkin::getTitle());

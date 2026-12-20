@@ -24,7 +24,10 @@ final class WidgetboxMigrationTest extends TestCase
     {
         $rows = WidgetboxMigration::getDefaultDashboard();
 
-        self::assertSame([1, 3], array_map(static fn (array $row): int => count($row['cols']), $rows));
+        self::assertSame(
+            [1, 3],
+            array_map(static fn (array $row): int => count($row['cols']), $rows),
+        );
         $columns = array_merge(...array_column($rows, 'cols'));
 
         self::assertSame(

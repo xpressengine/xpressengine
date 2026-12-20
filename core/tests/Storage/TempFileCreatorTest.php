@@ -73,13 +73,15 @@ class TempFileCreatorTest extends TestCase
         /** @var list<string> $pathnames */
         $pathnames = [];
         $failure = new RuntimeException('Decoder failed.');
-        $reader->shouldReceive('analyze')->once()->andReturnUsing(function (string $path) use (&$pathnames, $failure) {
-            $pathnames[] = $path;
+        $reader->shouldReceive('analyze')
+            ->once()
+            ->andReturnUsing(function (string $path) use (&$pathnames, $failure) {
+                $pathnames[] = $path;
 
-            $this->assertSame("audio\0bytes", file_get_contents($path));
+                $this->assertSame("audio\0bytes", file_get_contents($path));
 
-            throw $failure;
-        });
+                throw $failure;
+            });
         /** @var Audio&MockInterface $audio */
         $audio = m::mock(Audio::class);
         $audio->shouldReceive('getContent')->once()->andReturn("audio\0bytes");
@@ -88,6 +90,7 @@ class TempFileCreatorTest extends TestCase
         try {
             try {
                 (new ReflectionMethod($handler, 'extractInformation'))->invoke($handler, $audio);
+
                 $this->fail('Expected decoder failure.');
             } catch (RuntimeException $error) {
                 $this->assertSame($failure, $error);
@@ -110,6 +113,7 @@ class TempFileCreatorTest extends TestCase
         $app->register(StorageServiceProvider::class);
         $temps = $app[TempFileFactory::class];
         $input = $temps->create("media\0bytes");
+
         $unfinishedOutput = $temps->getTempPathname();
         $alreadyRemoved = $temps->create('completed');
         $alreadyRemoved->destroy();

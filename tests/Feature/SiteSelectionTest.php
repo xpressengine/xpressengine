@@ -81,7 +81,9 @@ class SiteSelectionTest extends TestCase
         DB::table('site')->where('site_key', 'default')->delete();
         config(['app.url' => XeInstallCommand::normalizeSiteUrl($input)]);
         (new SiteMigration)->installed();
-        DB::table('site')->where('site_key', 'default')->update(['site_key' => 'other']);
+        DB::table('site')
+            ->where('site_key', 'default')
+            ->update(['site_key' => 'other']);
         DB::table('site')->insert([
             'site_key' => 'default',
             'host' => 'fallback.test',
@@ -131,6 +133,7 @@ class SiteSelectionTest extends TestCase
     {
         DB::table('site')->where('site_key', 'default')->delete();
         $this->app->instance('request', Request::create('https://unregistered.test/'));
+
         $this->expectException(NotFoundHttpException::class);
         (new SiteServiceProvider($this->app))->boot();
     }

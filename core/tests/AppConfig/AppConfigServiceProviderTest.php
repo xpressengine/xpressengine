@@ -42,11 +42,18 @@ final class AppConfigServiceProviderTest extends TestCase
             $app = new Application;
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstance(DebugConfigStore::class);
-            $config = new Repository(['mail' => [
-                'driver' => 'smtp',
-                'username' => ' ',
-                'mailers' => ['smtp' => ['host' => '  ', 'username' => "\t"]],
-            ]]);
+            $config = new Repository([
+                'mail' => [
+                    'driver' => 'smtp',
+                    'username' => ' ',
+                    'mailers' => [
+                        'smtp' => [
+                            'host' => '  ',
+                            'username' => "\t",
+                        ],
+                    ],
+                ],
+            ]);
             $app->instance('config', $config);
             $app->register(AppConfigServiceProvider::class);
             $smtp = $app->make(SmtpConfigService::class);

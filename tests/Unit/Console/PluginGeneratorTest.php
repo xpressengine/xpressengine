@@ -194,7 +194,8 @@ class PluginGeneratorTest extends TestCase
 
         try {
             $this->assertSame($fail ? 1 : 0, $tester->execute([
-                'plugin' => 'fixture', 'name' => 'Example',
+                'plugin' => 'fixture',
+                'name' => 'Example',
             ]));
         } finally {
             $this->app->useStoragePath($storage);
@@ -207,7 +208,11 @@ class PluginGeneratorTest extends TestCase
             $this->assertSame([], $this->files->allFiles($directory));
         } else {
             $class = $this->namespace.'Themes\\Example\\ExampleTheme';
-            $metadata = json_decode($this->files->get($this->root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+            $metadata = json_decode(
+                $this->files->get($this->root.'/composer.json'),
+                true,
+                flags: JSON_THROW_ON_ERROR,
+            );
 
             $this->assertSame(
                 $class,
@@ -228,7 +233,10 @@ class PluginGeneratorTest extends TestCase
 
     public function testCustomGeneratorWithFluentSignatureUsesPluginAutoloadRoot(): void
     {
-        $this->files->put($this->root.'/class.stub', '<?php namespace DummyNamespace; class DummyClass {}');
+        $this->files->put(
+            $this->root.'/class.stub',
+            '<?php namespace DummyNamespace; class DummyClass {}',
+        );
         $command = new class($this->files, $this->context) extends PluginGeneratorMakeCommand
         {
             protected $signature = 'plugin:make:fixture {name}';
@@ -241,7 +249,10 @@ class PluginGeneratorTest extends TestCase
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
 
-        $this->assertSame(0, $tester->execute(['plugin' => 'fixture', 'name' => 'Nested/Example']));
+        $this->assertSame(0, $tester->execute([
+            'plugin' => 'fixture',
+            'name' => 'Nested/Example',
+        ]));
         $this->assertTrue(class_exists($this->namespace.'Nested\\Example'));
     }
 
@@ -249,7 +260,9 @@ class PluginGeneratorTest extends TestCase
     public function testGeneratedTypesAreAutoloadableFromThePlugin(string $kind): void
     {
         $this->artisan('plugin:make:'.$kind, [
-            'plugin' => 'fixture', 'name' => 'Example', '--no-interaction' => true,
+            'plugin' => 'fixture',
+            'name' => 'Example',
+            '--no-interaction' => true,
         ])->assertExitCode(0);
 
         $generated = $this->files->allFiles($this->root.'/src');
@@ -260,7 +273,10 @@ class PluginGeneratorTest extends TestCase
             $relative = substr($file->getPathname(), strlen($this->root.'/src/'), -4);
             $class = $this->namespace.str_replace('/', '\\', $relative);
 
-            $this->assertTrue(class_exists($class) || interface_exists($class) || trait_exists($class), $class);
+            $this->assertTrue(
+                class_exists($class) || interface_exists($class) || trait_exists($class),
+                $class,
+            );
         }
         $this->assertDirectoryDoesNotExist($this->root.'/legacy');
     }
@@ -287,16 +303,23 @@ class PluginGeneratorTest extends TestCase
 
         try {
             $arguments = [
-                'plugin' => 'fixture', 'name' => 'Nested/Example',
-                $flag => true, '--no-interaction' => true,
+                'plugin' => 'fixture',
+                'name' => 'Nested/Example',
+                $flag => true,
+                '--no-interaction' => true,
             ];
+
             $this->artisan('plugin:make:'.$kind, $arguments)->assertExitCode(0);
             $path = $this->root.'/src/Feature/'.$directory.'/Nested/ExampleTest.php';
 
             $this->assertFileExists($path);
 
             if ($flag !== '--pest') {
-                $class = $this->namespace.'Feature\\'.str_replace('/', '\\', $directory).'\\Nested\\ExampleTest';
+                $class = $this->namespace.'Feature\\'.str_replace(
+                    '/',
+                    '\\',
+                    $directory,
+                ).'\\Nested\\ExampleTest';
 
                 $this->assertTrue(is_subclass_of($class, FrameworkTestCase::class));
             } else {
@@ -304,7 +327,12 @@ class PluginGeneratorTest extends TestCase
             }
 
             $this->files->put($path, '<?php // existing plugin test');
-            $this->artisan('plugin:make:'.$kind, $arguments + ['--force' => true])->assertExitCode(0);
+
+            $this->artisan(
+                'plugin:make:'.$kind,
+                $arguments + ['--force' => true],
+            )
+                ->assertExitCode(0);
 
             $this->assertStringNotContainsString('existing plugin test', $this->files->get($path));
             $this->assertCount(1, $this->files->allFiles($host.'/tests'));
@@ -344,13 +372,16 @@ class PluginGeneratorTest extends TestCase
         $hostViews = $this->root.'/host/views';
         $this->files->makeDirectory($hostViews.'/mail', 0700, true);
         $this->files->put($hostViews.'/mail/notice.blade.php', 'host view');
-        config(['view.paths' => [$hostViews]]);
+        config([
+            'view.paths' => [$hostViews],
+        ]);
 
         $arguments = [
             'plugin' => 'fixture',
             'name' => 'Notice',
             $option => 'mail.notice',
         ];
+
         $this->artisan('plugin:make:'.$kind, $arguments)->assertExitCode(0);
 
         $this->assertFileExists($this->root.'/views/mail/notice.blade.php');
@@ -362,21 +393,31 @@ class PluginGeneratorTest extends TestCase
         $rendered = $message->render();
 
         $this->assertStringNotContainsString('host view', $rendered);
-        $this->assertStringContainsString($option === '--view' ? '<div>' : 'Introduction', $rendered);
+        $this->assertStringContainsString(
+            $option === '--view' ? '<div>' : 'Introduction',
+            $rendered,
+        );
 
         if ($kind === 'notification') {
             $this->assertSame('fixture::mail.notice', $message->markdown);
         } else {
             $content = $consumer->content();
 
-            $this->assertSame('fixture::mail.notice', $option === '--view' ? $content->view : $content->markdown);
+            $this->assertSame(
+                'fixture::mail.notice',
+                $option === '--view' ? $content->view : $content->markdown,
+            );
         }
 
         // Force replaces the PHP class, never an existing mail template.
         $this->files->put($this->root.'/views/mail/notice.blade.php', 'existing plugin view');
+
         $this->artisan('plugin:make:'.$kind, $arguments + ['--force' => true])->assertExitCode(0);
 
-        $this->assertSame('existing plugin view', $this->files->get($this->root.'/views/mail/notice.blade.php'));
+        $this->assertSame(
+            'existing plugin view',
+            $this->files->get($this->root.'/views/mail/notice.blade.php'),
+        );
         $this->assertSame('host view', $this->files->get($hostViews.'/mail/notice.blade.php'));
         $this->assertCount(1, $this->files->allFiles($hostViews));
     }
@@ -409,22 +450,35 @@ class PluginGeneratorTest extends TestCase
         $this->files->makeDirectory($otherRoot, 0700, true);
         $this->files->put(
             $otherRoot.'/composer.json',
-            json_encode(['autoload' => ['psr-4' => [$otherNamespace => 'src/']]]),
+            json_encode([
+                'autoload' => [
+                    'psr-4' => [
+                        $otherNamespace => 'src/',
+                    ],
+                ],
+            ]),
         );
         $this->writePluginEntry($otherRoot, $otherNamespace);
         $other = new PluginEntity('other', $otherRoot.'/plugin.php', $otherNamespace.'Plugin', []);
         /** @var PluginHandler&MockInterface $handler */
         $handler = Mockery::mock(PluginHandler::class);
-        $handler->shouldReceive('getPlugin')->with('fixture')->andReturn($this->plugin);
+        $handler->shouldReceive('getPlugin')
+            ->with('fixture')
+            ->andReturn($this->plugin);
         $handler->shouldReceive('getPlugin')->with('other')->andReturn($other);
-        $this->app->instance(PluginMakeContext::class, new PluginMakeContext($handler, $this->files));
+        $this->app->instance(
+            PluginMakeContext::class,
+            new PluginMakeContext($handler, $this->files),
+        );
 
         foreach ([
             'fixture' => $this->root,
             'other' => $otherRoot,
         ] as $id => $root) {
             $this->artisan('plugin:make:mail', [
-                'plugin' => $id, 'name' => 'Notice', '--view' => 'mail.notice',
+                'plugin' => $id,
+                'name' => 'Notice',
+                '--view' => 'mail.notice',
             ])->assertExitCode(0);
             $this->files->put($root.'/views/mail/notice.blade.php', $id.' message');
             $this->app['view']->addNamespace($id, $root.'/views');
@@ -448,8 +502,11 @@ class PluginGeneratorTest extends TestCase
         try {
             try {
                 Artisan::call('plugin:make:notification', [
-                    'plugin' => 'fixture', 'name' => 'Notice', '--markdown' => 'notice',
+                    'plugin' => 'fixture',
+                    'name' => 'Notice',
+                    '--markdown' => 'notice',
                 ]);
+
                 $this->fail('Escaping view path was accepted.');
             } catch (RuntimeException $exception) {
                 $this->assertStringContainsString('escapes the plugin', $exception->getMessage());
@@ -466,7 +523,10 @@ class PluginGeneratorTest extends TestCase
     public function testModelFactoryAndRelatedFilesWorkInsideThePlugin(): void
     {
         $this->artisan('plugin:make:model', [
-            'plugin' => 'fixture', 'name' => 'Nested/Article', '--all' => true, '--no-interaction' => true,
+            'plugin' => 'fixture',
+            'name' => 'Nested/Article',
+            '--all' => true,
+            '--no-interaction' => true,
         ])->assertExitCode(0);
 
         $model = $this->namespace.'Models\\Nested\\Article';
@@ -498,7 +558,10 @@ class PluginGeneratorTest extends TestCase
         $this->assertIsArray(require $this->root.'/config/feature/settings.php');
         $this->app['view']->addNamespace('fixture', $this->root.'/views');
 
-        $this->assertStringContainsString('<div>', $this->app['view']->make('fixture::reports.summary')->render());
+        $this->assertStringContainsString(
+            '<div>',
+            $this->app['view']->make('fixture::reports.summary')->render(),
+        );
     }
 
     public function testGeneratedComponentRendersPluginNamespacedView(): void
@@ -579,7 +642,9 @@ class PluginGeneratorTest extends TestCase
     public function testMigrationUsesPluginPathOutsideApplicationBase(): void
     {
         $this->artisan('plugin:make:migration', [
-            'plugin' => 'fixture', 'name' => 'create_notes_table', '--create' => 'notes',
+            'plugin' => 'fixture',
+            'name' => 'create_notes_table',
+            '--create' => 'notes',
         ])->assertExitCode(0);
         $paths = $this->files->glob($this->root.'/migrations/*_create_notes_table.php');
 
@@ -609,6 +674,7 @@ class PluginGeneratorTest extends TestCase
     {
         $outside = $this->root.'-outside';
         $this->files->makeDirectory($outside, 0700);
+
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Plugin migration path escapes the plugin.');
 
@@ -630,10 +696,12 @@ class PluginGeneratorTest extends TestCase
         $database = $this->app['db'];
         $previous = $database->getDefaultConnection();
         $connection = 'missing_plugin_path';
-        config(["database.connections.{$connection}" => [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-        ]]);
+        config([
+            "database.connections.{$connection}" => [
+                'driver' => 'sqlite',
+                'database' => ':memory:',
+            ],
+        ]);
         $path = $this->root.'/missing';
         $this->files->makeDirectory($this->root.'/database/migrations', 0700, true);
 
@@ -645,6 +713,7 @@ class PluginGeneratorTest extends TestCase
                 '--path' => [$path],
                 '--force' => true,
             ]);
+
             $this->fail('A missing explicit path was treated as an empty migration directory.');
         } catch (RuntimeException $exception) {
             $this->assertStringContainsString($path, $exception->getMessage());
@@ -662,15 +731,27 @@ class PluginGeneratorTest extends TestCase
         $otherNamespace = $this->namespace.'Other\\';
         $this->files->put(
             $otherRoot.'/composer.json',
-            json_encode(['autoload' => ['psr-4' => [$otherNamespace => 'src/']]]),
+            json_encode([
+                'autoload' => [
+                    'psr-4' => [
+                        $otherNamespace => 'src/',
+                    ],
+                ],
+            ]),
         );
         $this->writePluginEntry($otherRoot, $otherNamespace);
         $other = new PluginEntity('other', $otherRoot.'/plugin.php', $otherNamespace.'Plugin', []);
         /** @var PluginHandler&MockInterface $handler */
         $handler = Mockery::mock(PluginHandler::class);
-        $handler->shouldReceive('getPlugin')->with('fixture')->andReturn($this->plugin);
+        $handler->shouldReceive('getPlugin')
+            ->with('fixture')
+            ->andReturn($this->plugin);
         $handler->shouldReceive('getPlugin')->with('other')->andReturn($other);
-        $this->app->instance(PluginMakeContext::class, new PluginMakeContext($handler, $this->files));
+        $this->app->instance(
+            PluginMakeContext::class,
+            new PluginMakeContext($handler, $this->files),
+        );
+
         $this->artisan('plugin:make:class', [
             'plugin' => 'fixture',
             'name' => 'First',
@@ -688,6 +769,7 @@ class PluginGeneratorTest extends TestCase
     public function testAutoloadCannotRedirectGeneratedCodeOutsidePlugin(string $path): void
     {
         $this->writeComposer($path);
+
         $this->expectException(RuntimeException::class);
         $this->context->classFilePath($this->plugin, $this->namespace.'Escape');
     }
@@ -735,16 +817,27 @@ class PluginGeneratorTest extends TestCase
             'legacy/',
         ]);
         $this->writePluginEntry($this->root, $this->namespace);
-        $this->plugin = new PluginEntity('fixture', $this->root.'/plugin.php', $this->namespace.'Plugin', []);
+        $this->plugin = new PluginEntity(
+            'fixture',
+            $this->root.'/plugin.php',
+            $this->namespace.'Plugin',
+            [],
+        );
         /** @var PluginHandler&MockInterface $handler */
         $handler = Mockery::mock(PluginHandler::class);
-        $handler->shouldReceive('getPlugin')->with('fixture')->andReturn($this->plugin);
+        $handler->shouldReceive('getPlugin')
+            ->with('fixture')
+            ->andReturn($this->plugin);
         $this->context = new PluginMakeContext($handler, $this->files);
         $this->app->instance(PluginHandler::class, $handler);
         $this->app->instance(PluginMakeContext::class, $this->context);
         $this->loader = function (string $class): void {
             if (str_starts_with($class, $this->namespace)) {
-                $path = $this->root.'/src/'.str_replace('\\', '/', substr($class, strlen($this->namespace))).'.php';
+                $path = $this->root.'/src/'.str_replace(
+                    '\\',
+                    '/',
+                    substr($class, strlen($this->namespace)),
+                ).'.php';
 
                 if (is_file($path)) {
                     require_once $path;
@@ -774,7 +867,11 @@ class PluginGeneratorTest extends TestCase
     private function writeComposer(string|array $path): void
     {
         $this->files->put($this->root.'/composer.json', json_encode([
-            'autoload' => ['psr-4' => [$this->namespace => $path]],
+            'autoload' => [
+                'psr-4' => [
+                    $this->namespace => $path,
+                ],
+            ],
         ], JSON_THROW_ON_ERROR));
     }
 }

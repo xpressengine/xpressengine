@@ -200,7 +200,9 @@ class ModuleValidatorTest extends TestCase
 
         /** @var RouteRepository&MockInterface $routeRepo */
         $routeRepo = m::mock(RouteRepository::class);
-        $routeRepo->shouldReceive('findByInstanceId')->with('home')->andReturn($homeRoute);
+        $routeRepo->shouldReceive('findByInstanceId')
+            ->with('home')
+            ->andReturn($homeRoute);
 
         return [
             $routeRepo,

@@ -30,6 +30,7 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
     public function testLegacyPluginRoutesRedirectToStore(string $route): void
     {
         $this->withoutMiddleware();
+
         $this->get(route($route, [], false))->assertRedirect(route('settings.extension.install'));
     }
 
@@ -84,15 +85,32 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
             ->andReturn($this->pluginStoreListing(2));
 
         $this->withoutMiddleware();
-        $response = $this->getJson(route('settings.plugins.install.items', $query + ['page' => 2], false))
+
+        $response = $this->getJson(route(
+            'settings.plugins.install.items',
+            $query + ['page' => 2],
+            false,
+        ))
             ->assertOk()
             ->assertJsonPath('data.filter', $filter);
 
         $this->assertStringContainsString('name="q"', $response->json('result'));
-        $this->assertStringContainsString('Marketplace contract fixture', $response->json('result'));
-        $this->assertStringContainsString('Unreleased marketplace fixture', $response->json('result'));
-        $this->assertStringContainsString('Store response schema fixture', $response->json('result'));
-        $this->assertStringContainsString('data-target="listing-fixture"', $response->json('result'));
+        $this->assertStringContainsString(
+            'Marketplace contract fixture',
+            $response->json('result'),
+        );
+        $this->assertStringContainsString(
+            'Unreleased marketplace fixture',
+            $response->json('result'),
+        );
+        $this->assertStringContainsString(
+            'Store response schema fixture',
+            $response->json('result'),
+        );
+        $this->assertStringContainsString(
+            'data-target="listing-fixture"',
+            $response->json('result'),
+        );
         $this->assertStringContainsString('page=3', $response->json('result'));
         $this->assertStringContainsString(
             route('settings.plugins.install.items', ['filter' => 'purchased']),
@@ -109,10 +127,12 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
                 'tag' => 'ignored',
                 'filter' => 'theme',
             ],
-            ['query' => [
-                'two',
-                'words',
-            ]],
+            [
+                'query' => [
+                    'two',
+                    'words',
+                ],
+            ],
             'search',
         ];
         yield 'singular author parameter' => [
@@ -121,10 +141,12 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
                 'tag' => 'ignored',
                 'filter' => 'theme',
             ],
-            ['authors' => [
-                'two',
-                'authors',
-            ]],
+            [
+                'authors' => [
+                    'two',
+                    'authors',
+                ],
+            ],
             null,
         ];
         yield 'singular tag parameter' => [
@@ -132,14 +154,18 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
                 'tag' => 'two tags',
                 'filter' => 'theme',
             ],
-            ['tags' => [
-                'two',
-                'tags',
-            ]],
+            [
+                'tags' => [
+                    'two',
+                    'tags',
+                ],
+            ],
             null,
         ];
         yield 'collection filter' => [
-            ['filter' => 'theme'],
+            [
+                'filter' => 'theme',
+            ],
             [
                 'collection' => 'theme',
                 'order' => null,
@@ -159,11 +185,19 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $provider->shouldNotReceive('purchased');
 
         $this->withoutMiddleware();
-        $response = $this->getJson(route('settings.plugins.install.items', ['filter' => 'purchased'], false))
+
+        $response = $this->getJson(route(
+            'settings.plugins.install.items',
+            ['filter' => 'purchased'],
+            false,
+        ))
             ->assertOk()
             ->assertJsonPath('data.filter', 'purchased');
 
-        $this->assertStringContainsString(route('settings.setting.edit'), $response->json('result'));
+        $this->assertStringContainsString(
+            route('settings.setting.edit'),
+            $response->json('result'),
+        );
     }
 
     public function testStorePaginationPreservesSortWithoutExposingCredentials(): void
@@ -181,9 +215,13 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
             'order' => 'price',
             'order_type' => 'desc',
         ], 1)->andReturn($this->pluginStoreListing(1));
-        $provider->shouldReceive('getPluginCategories')->once()->with('extension')->andReturn([]);
+        $provider->shouldReceive('getPluginCategories')
+            ->once()
+            ->with('extension')
+            ->andReturn([]);
 
         $this->withoutMiddleware();
+
         $response = $this->getJson(route('settings.extension.install', [
             'query' => 'calendar',
             'order_key' => 5,
@@ -202,10 +240,17 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
     {
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->app->instance(Operator::class, $this->operator);
-        $this->mock(PluginProvider::class)->shouldReceive('findAll')->once()->with(['missing'])->andReturn([]);
+        $this->mock(PluginProvider::class)
+            ->shouldReceive('findAll')
+            ->once()
+            ->with(['missing'])
+            ->andReturn([]);
 
         $this->withoutMiddleware();
-        $this->postJson(route('settings.plugins.install', [], false), ['pluginId' => ['missing']])
+
+        $this->postJson(route('settings.plugins.install', [], false), [
+            'pluginId' => ['missing'],
+        ])
             ->assertStatus(422);
 
         $this->assertNull($this->operator->getOperation());
@@ -226,10 +271,17 @@ class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $this->app->instance(Operator::class, $this->operator);
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldReceive('findAll')->once()->with(['store-package'])
-            ->andReturn([['plugin_id' => 'canonical-package']]);
+            ->andReturn([
+                [
+                    'plugin_id' => 'canonical-package',
+                ],
+            ]);
 
         $this->withoutMiddleware();
-        $this->post(route('settings.plugins.install', [], false), ['pluginId' => ['store-package']])
+
+        $this->post(route('settings.plugins.install', [], false), [
+            'pluginId' => ['store-package'],
+        ])
             ->assertRedirect(route('settings.operation.index'))
             ->assertSessionHas('alert', [
                 'type' => 'success',

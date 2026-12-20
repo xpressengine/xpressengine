@@ -65,7 +65,10 @@ class WidgetBoxPolicyTest extends TestCase
         );
 
         self::assertTrue(
-            $policy->update($this->makeUser(Rating::SUPER), $this->makeWidgetBox('main', 'default')),
+            $policy->update(
+                $this->makeUser(Rating::SUPER),
+                $this->makeWidgetBox('main', 'default'),
+            ),
         );
         self::assertSame([['widgetbox.main', 'default']], $calls);
     }
@@ -78,7 +81,10 @@ class WidgetBoxPolicyTest extends TestCase
         );
 
         self::assertFalse(
-            $policy->update($this->makeUser(Rating::SUPER), $this->makeWidgetBox('main', 'other-site')),
+            $policy->update(
+                $this->makeUser(Rating::SUPER),
+                $this->makeWidgetBox('main', 'other-site'),
+            ),
         );
     }
 

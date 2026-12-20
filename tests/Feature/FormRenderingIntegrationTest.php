@@ -35,21 +35,32 @@ class FormRenderingIntegrationTest extends TestCase
     public function testRatingsKeepIndependentSubmittedValuesWhenReadonly(): void
     {
         $rating = uio('formFeedback', [
-            'name' => 'scores.first', 'id' => 'first-rating', 'star' => 3.5,
-            'max-rating' => 10, 'increment' => 0.5, 'label' => 'First rating',
+            'name' => 'scores.first',
+            'id' => 'first-rating',
+            'star' => 3.5,
+            'max-rating' => 10,
+            'increment' => 0.5,
+            'label' => 'First rating',
         ]);
         $html = (string) $rating;
 
         $this->assertSame($html, (string) $rating);
         $html .= (string) uio('formFeedback', [
-            'name' => 'scores.second', 'id' => 'second-rating', 'value' => 0,
-            'read-only' => true, 'label' => 'Second rating',
+            'name' => 'scores.second',
+            'id' => 'second-rating',
+            'value' => 0,
+            'read-only' => true,
+            'label' => 'Second rating',
         ]);
         $document = new DOMDocument;
-        $document->loadHTML('<html><body><form>'.$html.'</form></body></html>', LIBXML_NOERROR | LIBXML_NOWARNING);
+        $document->loadHTML(
+            '<html><body><form>'.$html.'</form></body></html>',
+            LIBXML_NOERROR | LIBXML_NOWARNING,
+        );
         $xpath = new DOMXPath($document);
         $first = $xpath->query('//div[@id="first-rating"]//input[@name="scores[first]"]')->item(0);
-        $second = $xpath->query('//div[@id="second-rating"]//input[@name="scores[second]"]')->item(0);
+        $second = $xpath->query('//div[@id="second-rating"]//input[@name="scores[second]"]')
+            ->item(0);
 
         $this->assertInstanceOf(DOMElement::class, $first);
         $this->assertInstanceOf(DOMElement::class, $second);

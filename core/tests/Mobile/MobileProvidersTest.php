@@ -70,7 +70,10 @@ final class MobileProvidersTest extends TestCase
 
             self::assertSame('mobile', trim($engine->get($template)));
             self::assertSame('1', $cookies->queued('mobile')->getValue());
-            $app->instance('request', Request::create('/?_m=0', cookies: ['mobile' => '1']));
+            $app->instance('request', Request::create(
+                '/?_m=0',
+                cookies: ['mobile' => '1'],
+            ));
 
             self::assertSame('desktop', trim($engine->get($template)));
             self::assertSame('0', $cookies->queued('mobile')->getValue());
@@ -87,8 +90,16 @@ final class MobileProvidersTest extends TestCase
         $cookies = new CookieJar;
         $store = new MobileModeCookieStore($cookies);
 
-        foreach ([['1', true], ['0', false], ['yes', null], ['', null]] as [$cookie, $expected]) {
-            self::assertSame($expected, $store->resolve(Request::create('/', cookies: ['mobile' => $cookie])));
+        foreach ([
+            ['1', true],
+            ['0', false],
+            ['yes', null],
+            ['', null],
+        ] as [$cookie, $expected]) {
+            self::assertSame($expected, $store->resolve(Request::create(
+                '/',
+                cookies: ['mobile' => $cookie],
+            )));
         }
         self::assertNull($store->resolve(Request::create('/')));
 

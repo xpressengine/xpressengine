@@ -78,7 +78,9 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
         $entry = '<?php require_once '.var_export($fixture, true).';';
         $manifest = [
             'name' => $package,
-            'autoload' => ['files' => ['helpers.php', 'new.php']],
+            'autoload' => [
+                'files' => ['helpers.php', 'new.php'],
+            ],
         ];
 
         try {
@@ -86,7 +88,10 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
                 $directory = $root.'/'.$copy;
                 $files->ensureDirectoryExists($directory);
                 $files->put($directory.'/plugin.php', $entry);
-                $files->put($directory.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+                $files->put(
+                    $directory.'/composer.json',
+                    json_encode($manifest, JSON_THROW_ON_ERROR),
+                );
 
                 foreach ($manifest['autoload']['files'] as $file) {
                     $record = pathinfo($file, PATHINFO_FILENAME).':'.$copy."\n";
@@ -102,8 +107,18 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
             $GLOBALS['__composer_autoload_files'][$loadedId] = true;
             require $root.'/installed/helpers.php';
 
-            (new PluginEntity('sample', $root.'/active/plugin.php', PluginSample::class, []))->getObject();
-            (new PluginEntity('sample', $root.'/installed/plugin.php', PluginSample::class, []))->getObject();
+            (new PluginEntity(
+                'sample',
+                $root.'/active/plugin.php',
+                PluginSample::class,
+                [],
+            ))->getObject();
+            (new PluginEntity(
+                'sample',
+                $root.'/installed/plugin.php',
+                PluginSample::class,
+                [],
+            ))->getObject();
 
             self::assertSame("helpers:installed\nnew:active\n", $files->get($root.'/loads'));
         } finally {

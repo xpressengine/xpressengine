@@ -115,7 +115,11 @@ class LoginRehashTest extends TestCase
             'password_confirmation' => $password,
         ];
 
-        $this->post('/auth/password', $credentials)->assertSessionHas('status', PasswordBroker::PASSWORD_RESET);
+        $this->post('/auth/password', $credentials)
+            ->assertSessionHas(
+                'status',
+                PasswordBroker::PASSWORD_RESET,
+            );
 
         $saved = User::findOrFail($this->id);
 

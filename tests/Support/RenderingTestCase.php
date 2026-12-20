@@ -98,7 +98,10 @@ abstract class RenderingTestCase extends TestCase
         parent::setUp();
         $this->previousContainer = Container::getInstance();
         $this->previousFacade = Facade::getFacadeApplication();
-        $this->previousResolved = (new ReflectionProperty(Facade::class, 'resolvedInstance'))->getValue();
+        $this->previousResolved = (new ReflectionProperty(
+            Facade::class,
+            'resolvedInstance',
+        ))->getValue();
         $urls = new ReflectionProperty(File::class, 'urls');
         $this->previousUrls = $urls->isInitialized() ? $urls->getValue() : null;
 
@@ -165,11 +168,15 @@ abstract class RenderingTestCase extends TestCase
                 'paths' => [$root.'/resources/views'],
                 'compiled' => $this->directory,
             ],
-            'xe' => ['routing' => [
-                'fixedPrefix' => '',
-                'settingsPrefix' => 'settings',
+            'xe' => [
+                'routing' => [
+                    'fixedPrefix' => '',
+                    'settingsPrefix' => 'settings',
+                ],
+                'HtmlWrapper' => [
+                    'alert' => 'common.alert',
+                ],
             ],
-                'HtmlWrapper' => ['alert' => 'common.alert']],
         ]));
         $this->app->instance('xe.register', new \Xpressengine\Register\Container);
         $this->app->register(\Xpressengine\AppConfig\Providers\AppConfigBindServiceProvider::class);
@@ -252,14 +259,23 @@ abstract class RenderingTestCase extends TestCase
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
 
-        foreach (['form' => Form::class, 'formText' => FormText::class, 'formFile' => FormFile::class,
-            'formImage' => FormImage::class, 'formMedialibraryImage' => FormMediaLibraryImage::class,
+        foreach ([
+            'form' => Form::class,
+            'formText' => FormText::class,
+            'formFile' => FormFile::class,
+            'formImage' => FormImage::class,
+            'formMedialibraryImage' => FormMediaLibraryImage::class,
             'formColorpicker' => FormColorpicker::class,
             'formEditor' => FormEditor::class,
             'formFeedback' => FormFeedback::class,
-            'formScriptEditor' => FormScriptEditor::class] as $alias => $class) {
-            $register->shouldReceive('get')->with('uiobject/'.$alias)->andReturn($class);
-            $register->shouldReceive('get')->with($class::getId())->andReturn($class);
+            'formScriptEditor' => FormScriptEditor::class,
+        ] as $alias => $class) {
+            $register->shouldReceive('get')
+                ->with('uiobject/'.$alias)
+                ->andReturn($class);
+            $register->shouldReceive('get')
+                ->with($class::getId())
+                ->andReturn($class);
         }
         $this->app->instance(PluginRegister::class, $register);
         $this->app->register(UIObjectBindServiceProvider::class);
@@ -325,7 +341,13 @@ abstract class RenderingTestCase extends TestCase
             $property->setValue(null, $value);
         }
         Facade::setFacadeApplication($this->previousFacade);
-        (new ReflectionProperty(Facade::class, 'resolvedInstance'))->setValue(null, $this->previousResolved);
+        (new ReflectionProperty(
+            Facade::class,
+            'resolvedInstance',
+        ))->setValue(
+            null,
+            $this->previousResolved,
+        );
         Container::setInstance($this->previousContainer);
         parent::tearDown();
     }

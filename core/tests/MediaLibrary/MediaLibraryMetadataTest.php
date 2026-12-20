@@ -97,11 +97,20 @@ class MediaLibraryMetadataTest extends ModelTestCase
 
         foreach ($names as $id => $name) {
             DB::table('media_library_folders')->insert([
-                'id' => $id, 'parent_id' => '', 'disk' => 'media', 'name' => $name, 'ordering' => 0,
+                'id' => $id,
+                'parent_id' => '',
+                'disk' => 'media',
+                'name' => $name,
+                'ordering' => 0,
             ]);
         }
         DB::table('media_library_folders')->insert([
-            'id' => 'foreign', 'parent_id' => '', 'disk' => 'media', 'name' => 'literal%_0\name', 'ordering' => 0, 'site_key' => 'foreign',
+            'id' => 'foreign',
+            'parent_id' => '',
+            'disk' => 'media',
+            'name' => 'literal%_0\name',
+            'ordering' => 0,
+            'site_key' => 'foreign',
         ]);
         $repository = new MediaLibraryFolderRepository;
 
@@ -122,7 +131,10 @@ class MediaLibraryMetadataTest extends ModelTestCase
                 )
                 : Request::create('/', $method, $input);
 
-            $this->assertSame([$expected], $repository->getFolderItems($request->input('keyword'))->modelKeys());
+            $this->assertSame(
+                [$expected],
+                $repository->getFolderItems($request->input('keyword'))->modelKeys(),
+            );
         }
     }
 
@@ -135,15 +147,22 @@ class MediaLibraryMetadataTest extends ModelTestCase
     public function testRenameToZeroPreservesDisplayedAndStoredTitle(): void
     {
         DB::table('media_library_files')->insert([
-            'id' => 'entry', 'file_id' => 'stored', 'folder_id' => 'root', 'title' => 'old',
+            'id' => 'entry',
+            'file_id' => 'stored',
+            'folder_id' => 'root',
+            'title' => 'old',
         ]);
+
         $entry = MediaLibraryFile::find('entry');
         $entry->setRelation('file', new File(['clientname' => 'original.png']));
         (new MediaLibraryFileRepository)->update($entry, ['title' => '0']);
 
         $this->assertSame('0', $entry->title);
         $this->assertSame('0', $entry->fresh()->title);
-        $this->assertSame('0', DB::table('media_library_files')->where('id', 'entry')->value('title'));
+        $this->assertSame(
+            '0',
+            DB::table('media_library_files')->where('id', 'entry')->value('title'),
+        );
 
         $entry->title = '';
 

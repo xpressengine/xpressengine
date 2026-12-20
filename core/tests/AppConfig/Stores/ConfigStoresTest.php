@@ -32,9 +32,16 @@ class ConfigStoresTest extends TestCase
 {
     public function testSmtpReadinessSupportsModernAndLegacyConfig(): void
     {
-        $repository = new Repository(['mail' => [
-            'default' => 'smtp', 'mailers' => ['smtp' => ['host' => 'smtp.mailgun.org']],
-        ]]);
+        $repository = new Repository([
+            'mail' => [
+                'default' => 'smtp',
+                'mailers' => [
+                    'smtp' => [
+                        'host' => 'smtp.mailgun.org',
+                    ],
+                ],
+            ],
+        ]);
         $store = new SmtpConfigStore($repository);
 
         $this->assertFalse($store->isSmtpRegistered());
@@ -49,7 +56,11 @@ class ConfigStoresTest extends TestCase
 
     public function testDebugRequiresBooleanTrue(): void
     {
-        $repository = new Repository(['app' => ['debug' => 'false']]);
+        $repository = new Repository([
+            'app' => [
+                'debug' => 'false',
+            ],
+        ]);
         $store = new DebugConfigStore($repository);
 
         $this->assertFalse($store->isDebugEnabled());

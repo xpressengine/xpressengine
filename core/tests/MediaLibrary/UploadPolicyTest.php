@@ -55,10 +55,18 @@ class UploadPolicyTest extends TestCase
     public function testNumericZeroIsNotAnEmptyExtension(): void
     {
         $this->withConfig(['disallow_extensions' => ', 0, '], function () {
-            $file = new UploadedFile(__FILE__, 'file.0', test: true);
+            $file = new UploadedFile(
+                __FILE__,
+                'file.0',
+                test: true,
+            );
 
             self::assertSame(406, app(ValidateUploadAction::class)->validate($file)['statusCode']);
-            $noExtension = new UploadedFile(__FILE__, 'file', test: true);
+            $noExtension = new UploadedFile(
+                __FILE__,
+                'file',
+                test: true,
+            );
 
             self::assertNull(app(ValidateUploadAction::class)->validate($noExtension));
         });
@@ -95,7 +103,13 @@ class UploadPolicyTest extends TestCase
     {
         $previous = Container::getInstance();
         $app = new Container;
-        $app->instance('config', new Repository(['xe' => ['media' => ['mediaLibrary' => $config]]]));
+        $app->instance('config', new Repository([
+            'xe' => [
+                'media' => [
+                    'mediaLibrary' => $config,
+                ],
+            ],
+        ]));
         Container::setInstance($app);
 
         try {

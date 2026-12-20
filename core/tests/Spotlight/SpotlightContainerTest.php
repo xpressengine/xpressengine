@@ -84,13 +84,17 @@ class SpotlightContainerTest extends TestCase
 
     public function testEntityFieldsNormalizeScalarsAndRejectObjects(): void
     {
-        $item = SpotlightEntity::make(['id' => 0, 'title' => new class implements Stringable
-        {
-            public function __toString(): string
+        $item = SpotlightEntity::make([
+            'id' => 0,
+            'title' => new class implements Stringable
             {
-                return 'title';
-            }
-        }, 'link' => false]);
+                public function __toString(): string
+                {
+                    return 'title';
+                }
+            },
+            'link' => false,
+        ]);
 
         $this->assertSame([
             'id' => '0',
@@ -99,6 +103,10 @@ class SpotlightContainerTest extends TestCase
             'link' => '',
         ], $item->toArray());
         $this->expectException(SpotlightEntityException::class);
-        SpotlightEntity::make(['id' => 'bad', 'title' => [], 'link' => '/bad']);
+        SpotlightEntity::make([
+            'id' => 'bad',
+            'title' => [],
+            'link' => '/bad',
+        ]);
     }
 }

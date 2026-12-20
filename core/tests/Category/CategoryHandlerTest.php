@@ -54,10 +54,19 @@ class CategoryHandlerTest extends TestCase
             $mockItem1,
             $mockItem2,
         ]);
-        $cateRepo->shouldReceive('delete')->once()->with($mockModel)->andReturn(true);
+        $cateRepo->shouldReceive('delete')
+            ->once()
+            ->with($mockModel)
+            ->andReturn(true);
 
-        $instance->shouldReceive('deleteItem')->once()->with($mockItem1)->andReturnNull();
-        $instance->shouldReceive('deleteItem')->once()->with($mockItem2)->andReturnNull();
+        $instance->shouldReceive('deleteItem')
+            ->once()
+            ->with($mockItem1)
+            ->andReturnNull();
+        $instance->shouldReceive('deleteItem')
+            ->once()
+            ->with($mockItem2)
+            ->andReturnNull();
 
         $result = $instance->deleteCate($mockModel);
 
@@ -71,15 +80,21 @@ class CategoryHandlerTest extends TestCase
         $handler->makePartial();
         $category = m::mock('Xpressengine\Category\Models\Category');
 
-        $handler->shouldReceive('createItem')->times(5)->with($category, m::type('array'))->andReturnUsing(
-            static function ($_category, $attributes) {
-                static $id = 0;
+        $handler->shouldReceive('createItem')
+            ->times(5)
+            ->with(
+                $category,
+                m::type('array'),
+            )
+            ->andReturnUsing(
+                static function ($_category, $attributes) {
+                    static $id = 0;
 
-                $attributes['id'] = ++$id;
+                    $attributes['id'] = ++$id;
 
-                return (object) $attributes;
-            },
-        );
+                    return (object) $attributes;
+                },
+            );
 
         $first = [
             'A',
@@ -143,10 +158,15 @@ class CategoryHandlerTest extends TestCase
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockDesc1 = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockItem->shouldReceive('hasMacro')->andReturn(false);
-        $mockItem->shouldReceive('getAttribute')->with('descendants')->andReturn([$mockDesc1]);
+        $mockItem->shouldReceive('getAttribute')
+            ->with('descendants')
+            ->andReturn([$mockDesc1]);
 
         $itemRepo->shouldReceive('delete')->once()->with($mockDesc1);
-        $itemRepo->shouldReceive('delete')->once()->with($mockItem)->andReturn(true);
+        $itemRepo->shouldReceive('delete')
+            ->once()
+            ->with($mockItem)
+            ->andReturn(true);
 
         $result = $instance->deleteItem($mockItem, true);
 
@@ -167,15 +187,24 @@ class CategoryHandlerTest extends TestCase
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockDesc1 = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockItem->shouldReceive('hasMacro')->andReturn(false);
-        $mockItem->shouldReceive('getAttribute')->with('descendants')->andReturn([$mockDesc1]);
+        $mockItem->shouldReceive('getAttribute')
+            ->with('descendants')
+            ->andReturn([$mockDesc1]);
 
         $mockItem->shouldReceive('getDepth')->withNoArgs()->andReturn(0);
         $mockDesc1->shouldReceive('getDepth')->withNoArgs()->andReturn(1);
 
-        $itemRepo->shouldReceive('setNewParent')->once()->with($mockDesc1, $mockItem);
-        $itemRepo->shouldReceive('decrementDepth')->once()->with($mockDesc1, $mockItem);
+        $itemRepo->shouldReceive('setNewParent')
+            ->once()
+            ->with($mockDesc1, $mockItem);
+        $itemRepo->shouldReceive('decrementDepth')
+            ->once()
+            ->with($mockDesc1, $mockItem);
 
-        $itemRepo->shouldReceive('delete')->once()->with($mockItem)->andReturn(true);
+        $itemRepo->shouldReceive('delete')
+            ->once()
+            ->with($mockItem)
+            ->andReturn(true);
 
         $result = $instance->deleteItem($mockItem, false);
 
@@ -199,7 +228,10 @@ class CategoryHandlerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Category\Exceptions\UnableMoveToSelfException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Category\Exceptions\UnableMoveToSelfException',
+                $e,
+            );
         }
     }
 
@@ -231,11 +263,18 @@ class CategoryHandlerTest extends TestCase
 
         $mockItem->shouldReceive('getParent')->andReturn($mockOldParent);
 
-        $instance->expects($this->once())->method('unlinkHierarchy')->with($mockItem, $mockOldParent);
-        $instance->expects($this->once())->method('linkHierarchy')->with($mockItem, $mockParent);
+        $instance->expects($this->once())
+            ->method('unlinkHierarchy')
+            ->with($mockItem, $mockOldParent);
+        $instance->expects($this->once())
+            ->method('linkHierarchy')
+            ->with($mockItem, $mockParent);
 
         $mockItem->shouldReceive('newQuery')->andReturnSelf();
-        $itemRepo->shouldReceive('find')->once()->with(1)->andReturn($mockItem);
+        $itemRepo->shouldReceive('find')
+            ->once()
+            ->with(1)
+            ->andReturn($mockItem);
 
         $instance->moveTo($mockItem, $mockParent);
     }

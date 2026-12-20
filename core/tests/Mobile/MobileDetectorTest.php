@@ -44,7 +44,12 @@ class MobileDetectorTest extends TestCase
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldReceive('queue')->once()->with('mobile', '0', 120);
         $detector = new MobileDetector(new MobileDetect, new MobileModeCookieStore($cookies));
-        $request = Request::create('/', 'GET', ['_m' => '0'], ['mobile' => '1']);
+        $request = Request::create(
+            '/',
+            'GET',
+            ['_m' => '0'],
+            ['mobile' => '1'],
+        );
 
         self::assertSame(DeviceMode::DESKTOP, $detector->detectDeviceMode($request));
     }
@@ -56,7 +61,14 @@ class MobileDetectorTest extends TestCase
         $cookies->shouldNotReceive('queue');
         $detector = new MobileDetector(new MobileDetect, new MobileModeCookieStore($cookies));
 
-        self::assertTrue($detector->detect(Request::create('/', 'GET', ['_m' => ['1']], ['mobile' => '1'])));
+        self::assertTrue($detector->detect(Request::create(
+            '/',
+            'GET',
+            [
+                '_m' => ['1'],
+            ],
+            ['mobile' => '1'],
+        )));
         self::assertFalse($detector->detect(Request::create('/')));
     }
 

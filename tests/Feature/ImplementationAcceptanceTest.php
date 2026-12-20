@@ -44,7 +44,12 @@ class ImplementationAcceptanceTest extends TestCase
             'REMOTE_ADDR' => '192.0.2.12',
             'HTTP_USER_AGENT' => 'Implementation acceptance',
         ]));
-        $before = $this->app['db']->table('user_login_log')->where('user_id', $user->getAuthIdentifier())->count();
+        $before = $this->app['db']->table('user_login_log')
+            ->where(
+                'user_id',
+                $user->getAuthIdentifier(),
+            )
+            ->count();
 
         $this->app->make('auth');
         $this->app->forgetInstance('auth');
@@ -52,7 +57,11 @@ class ImplementationAcceptanceTest extends TestCase
         $this->app->make('auth');
         $this->app['events']->dispatch(new Login('web', $user, false));
 
-        $entries = $this->app['db']->table('user_login_log')->where('user_id', $user->getAuthIdentifier());
+        $entries = $this->app['db']->table('user_login_log')
+            ->where(
+                'user_id',
+                $user->getAuthIdentifier(),
+            );
 
         $this->assertSame($before + 1, $entries->count());
         $entry = (clone $entries)->orderByDesc('created_at')->first();
@@ -80,7 +89,10 @@ class ImplementationAcceptanceTest extends TestCase
             $logs = glob($directory.'/logs/query-*.log');
 
             $this->assertNotEmpty($logs);
-            $this->assertStringContainsString("select '".$value."' as acceptance_value", file_get_contents($logs[0]));
+            $this->assertStringContainsString(
+                "select '".$value."' as acceptance_value",
+                file_get_contents($logs[0]),
+            );
         } finally {
             $events->forget(QueryExecuted::class);
 

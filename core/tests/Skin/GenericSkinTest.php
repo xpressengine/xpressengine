@@ -64,6 +64,7 @@ class GenericSkinTest extends TestCase
         $skin = new class extends GenericSkin
         {
         };
+
         $this->expectException(InvalidArgumentException::class);
         $skin->setFile($path);
     }
@@ -77,7 +78,11 @@ class GenericSkinTest extends TestCase
             Container::setInstance($container);
             /** @var Factory&MockInterface $factory */
             $factory = Mockery::mock(Factory::class);
-            $factory->shouldReceive('file')->with('forms/register.blade.php', [], Mockery::type('array'))
+            $factory->shouldReceive('file')->with(
+                'forms/register.blade.php',
+                [],
+                Mockery::type('array'),
+            )
                 ->once()->andReturn('<form>register</form>');
             $container->instance('view', $factory);
             $container->instance(Factory::class, $factory);
@@ -153,6 +158,7 @@ class GenericSkinTest extends TestCase
         $skin = new class(['secret']) extends AbstractSkin
         {
         };
+
         $this->expectException(BadMethodCallException::class);
         $skin->setView('setting')->render();
     }

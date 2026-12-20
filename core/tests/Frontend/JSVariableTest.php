@@ -29,8 +29,15 @@ final class JSVariableTest extends TestCase
         $previous = $property->getValue();
 
         try {
-            $frontend = new FrontendHandler(['variable' => JSVariable::class, 'jsVariable' => JSVariable::class]);
-            $frontend->jsVariable('</script><script>alert(1)</script>', ['html' => '</script><img src=x>'])->load();
+            $frontend = new FrontendHandler([
+                'variable' => JSVariable::class,
+                'jsVariable' => JSVariable::class,
+            ]);
+            $frontend->jsVariable(
+                '</script><script>alert(1)</script>',
+                ['html' => '</script><img src=x>'],
+            )
+                ->load();
             $frontend->variable('name', 'first')->prependTo('head')->load();
             $frontend->jsVariable('name', 'last')->prependTo('head')->load();
             $body = $frontend->output('jsVariable');
@@ -85,7 +92,10 @@ final class JSVariableTest extends TestCase
 
     public function test_serializes_array_values(): void
     {
-        (new JSVariable('foo', ['name' => 'XE', 'enabled' => true]))->load();
+        (new JSVariable('foo', [
+            'name' => 'XE',
+            'enabled' => true,
+        ]))->load();
 
         $this->assertSame(
             '<script>window["foo"] = JSON.parse(\'{\u0022name\u0022:\u0022XE\u0022,\u0022enabled\u0022:true}\');</script>',

@@ -46,7 +46,10 @@ class ComposerProcessTest extends TestCase
         $manager = app(ConfigManager::class);
         $token = 'xe-test-token-'.bin2hex(random_bytes(8));
         $config = Mockery::mock($manager);
-        $config->shouldReceive('get')->with('plugin')->twice()->andReturn(new Repository(['site_token' => $token]));
+        $config->shouldReceive('get')
+            ->with('plugin')
+            ->twice()
+            ->andReturn(new Repository(['site_token' => $token]));
         $scripts = json_decode(
             file_get_contents(base_path('composer.json')),
             true,
@@ -55,8 +58,14 @@ class ComposerProcessTest extends TestCase
         )['scripts'];
         $manifest = [
             'name' => 'xe/authentication-test',
-            'repositories' => [['packagist.org' => false]],
-            'autoload' => ['classmap' => ['Probe.php']],
+            'repositories' => [
+                [
+                    'packagist.org' => false,
+                ],
+            ],
+            'autoload' => [
+                'classmap' => ['Probe.php'],
+            ],
             'scripts' => [],
         ];
 
@@ -107,7 +116,12 @@ PHP);
                         'pre-'.$command.'-cmd',
                         true,
                     ],
-                    json_decode(file_get_contents($dir.'/result.json'), true, 512, JSON_THROW_ON_ERROR),
+                    json_decode(
+                        file_get_contents($dir.'/result.json'),
+                        true,
+                        512,
+                        JSON_THROW_ON_ERROR,
+                    ),
                 );
                 $this->assertStringNotContainsString($token, $log);
                 unlink($dir.'/result.json');
@@ -137,12 +151,26 @@ PHP);
                     'type' => 'path',
                     'url' => base_path('vendor/'.$plugin),
                 ],
-                ['packagist.org' => false],
+                [
+                    'packagist.org' => false,
+                ],
             ],
-            'require' => [$plugin => '*@dev'],
-            'config' => ['allow-plugins' => [$plugin => true]],
-            'extra' => ['merge-plugin' => ['include' => [$settings]]],
-            'scripts' => ['post-install-cmd' => Composer::class.'::postInstall'],
+            'require' => [
+                $plugin => '*@dev',
+            ],
+            'config' => [
+                'allow-plugins' => [
+                    $plugin => true,
+                ],
+            ],
+            'extra' => [
+                'merge-plugin' => [
+                    'include' => [$settings],
+                ],
+            ],
+            'scripts' => [
+                'post-install-cmd' => Composer::class.'::postInstall',
+            ],
         ];
 
         try {
@@ -166,7 +194,10 @@ PHP);
             ], false, $output);
 
             $this->assertNotSame(0, $code);
-            $this->assertStringContainsString('lock file does not satisfy site/missing-plugin', $output->fetch());
+            $this->assertStringContainsString(
+                'lock file does not satisfy site/missing-plugin',
+                $output->fetch(),
+            );
             $this->assertSame($lock, file_get_contents($dir.'/composer.lock'));
             $this->assertSame($request, file_get_contents($dir.'/'.$settings));
         } finally {
@@ -205,10 +236,20 @@ PHP);
         $manifest = [
             'name' => 'xe/isolated-update',
             'version' => '1.0.0',
-            'repositories' => [['packagist.org' => false]],
-            'require' => ['xe/missing-package' => '1.0.0'],
-            'autoload' => ['classmap' => ['Probe.php']],
-            'scripts' => ['post-autoload-dump' => 'ComposerProcessProbe::record'],
+            'repositories' => [
+                [
+                    'packagist.org' => false,
+                ],
+            ],
+            'require' => [
+                'xe/missing-package' => '1.0.0',
+            ],
+            'autoload' => [
+                'classmap' => ['Probe.php'],
+            ],
+            'scripts' => [
+                'post-autoload-dump' => 'ComposerProcessProbe::record',
+            ],
         ];
 
         try {
@@ -234,7 +275,12 @@ PHP);
             file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
 
             $this->assertSame(0, $runner->runComposer($inputs, false, $output), $output->fetch());
-            [$pid, $skip] = json_decode(file_get_contents($dir.'/result.json'), true, 512, JSON_THROW_ON_ERROR);
+            [$pid, $skip] = json_decode(
+                file_get_contents($dir.'/result.json'),
+                true,
+                512,
+                JSON_THROW_ON_ERROR,
+            );
 
             $this->assertNotSame(getmypid(), $pid);
             $this->assertFalse($skip);

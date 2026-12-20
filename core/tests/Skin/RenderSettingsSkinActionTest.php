@@ -131,7 +131,9 @@ final class RenderSettingsSkinActionTest extends TestCase
         $container->instance(
             \Xpressengine\AppConfig\Stores\DebugConfigStore::class,
             new \Xpressengine\AppConfig\Stores\DebugConfigStore(new \Illuminate\Config\Repository([
-                'app' => ['debug' => true],
+                'app' => [
+                    'debug' => true,
+                ],
             ])),
         );
         \Illuminate\Support\Facades\Facade::clearResolvedInstances();

@@ -72,7 +72,10 @@ final class PermissionPolicyTest extends TestCase
         try {
             (new PolicyServiceProvider($container))->boot();
 
-            self::assertSame($allowed, $gate->allows($action, new Instance('settings.plugin', 'default')));
+            self::assertSame(
+                $allowed,
+                $gate->allows($action, new Instance('settings.plugin', 'default')),
+            );
         } finally {
             Facade::clearResolvedInstance(GateContract::class);
             Facade::setFacadeApplication($previousApp);
@@ -81,24 +84,91 @@ final class PermissionPolicyTest extends TestCase
 
     public static function grantCases(): iterable
     {
-        $access = ['access' => ['rating' => Rating::USER]];
+        $access = [
+            'access' => [
+                'rating' => Rating::USER,
+            ],
+        ];
 
         yield 'unregistered node' => [null, [], 'access', false];
         yield 'registered empty node' => [[], [], 'access', false];
-        yield 'missing action on a node with another grant' => [$access, [], 'visible', false];
-        yield 'explicit empty action' => [['access' => []], [], 'access', false];
-        yield 'explicit grant' => [$access, [], 'access', true];
-        yield 'empty rating cannot grant access' => [['access' => ['rating' => '']], [], 'access', false];
-        yield 'explicit user' => [['access' => ['user' => ['editor']]], [], 'access', true];
-        yield 'user exclusion overrides grant' => [
-            ['access' => ['user' => ['editor'], 'except' => ['editor']]], [], 'access', false,
+        yield 'missing action on a node with another grant' => [
+            $access,
+            [],
+            'visible',
+            false,
         ];
-        yield 'group membership' => [['access' => ['group' => ['editors']]], [], 'access', true];
+        yield 'explicit empty action' => [
+            [
+                'access' => [],
+            ],
+            [],
+            'access',
+            false,
+        ];
+        yield 'explicit grant' => [$access, [], 'access', true];
+        yield 'empty rating cannot grant access' => [
+            [
+                'access' => [
+                    'rating' => '',
+                ],
+            ],
+            [],
+            'access',
+            false,
+        ];
+        yield 'explicit user' => [
+            [
+                'access' => [
+                    'user' => ['editor'],
+                ],
+            ],
+            [],
+            'access',
+            true,
+        ];
+        yield 'user exclusion overrides grant' => [
+            [
+                'access' => [
+                    'user' => ['editor'],
+                    'except' => ['editor'],
+                ],
+            ],
+            [],
+            'access',
+            false,
+        ];
+        yield 'group membership' => [
+            [
+                'access' => [
+                    'group' => ['editors'],
+                ],
+            ],
+            [],
+            'access',
+            true,
+        ];
         yield 'group exclusion overrides rating' => [
-            ['access' => ['rating' => Rating::GUEST, 'exceptGroup' => ['editors']]], [], 'access', false,
+            [
+                'access' => [
+                    'rating' => Rating::GUEST,
+                    'exceptGroup' => ['editors'],
+                ],
+            ],
+            [],
+            'access',
+            false,
         ];
         yield 'unrelated exclusion does not override rating' => [
-            ['access' => ['rating' => Rating::GUEST, 'exceptGroup' => ['others']]], [], 'access', true,
+            [
+                'access' => [
+                    'rating' => Rating::GUEST,
+                    'exceptGroup' => ['others'],
+                ],
+            ],
+            [],
+            'access',
+            true,
         ];
         yield 'inherited grant' => [[], [new Permission([
             'site_key' => 'default',

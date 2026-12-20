@@ -101,7 +101,9 @@ class RegistrationTranslationSettingsTest extends TestCase
         ] as $sequence => $caption) {
             $prefix = 'xe_lang_preprocessor://lang/seq/'.$sequence;
             $inputs = [
-                'password_rules' => ['min' => 8],
+                'password_rules' => [
+                    'min' => 8,
+                ],
                 'xe_use_request_preprocessor' => 'Y',
                 $prefix.'/locale/en' => $caption,
                 $prefix.'/name' => 'display_name_caption',
@@ -115,6 +117,7 @@ class RegistrationTranslationSettingsTest extends TestCase
             }
 
             $request = Request::create('/', 'POST', $inputs);
+
             $middleware->handle($request, function (Request $request) use ($translator, $caption) {
                 $values = $translator->getPreprocessorValues($request->all(), 'en');
 

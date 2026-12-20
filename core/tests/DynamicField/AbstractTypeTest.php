@@ -94,7 +94,10 @@ class AbstractTypeTest extends TestCase
 
         $this->assertEquals('name', $typeInstance->name());
         $this->assertEquals('description', $typeInstance->description());
-        $this->assertInstanceOf('Xpressengine\DynamicField\ColumnEntity', $typeInstance->getColumns()[0]);
+        $this->assertInstanceOf(
+            'Xpressengine\DynamicField\ColumnEntity',
+            $typeInstance->getColumns()[0],
+        );
         $this->assertEquals(['rules'], $typeInstance->getRules());
         $this->assertEquals(['settings_rules'], $typeInstance->getSettingsRules());
         $this->assertEquals('', $typeInstance->getSettingsView());
@@ -158,7 +161,9 @@ class AbstractTypeTest extends TestCase
 
         /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
-        $configHandler->shouldReceive('isTableMethodCreate')->once()->andReturn(true);
+        $configHandler->shouldReceive('isTableMethodCreate')
+            ->once()
+            ->andReturn(true);
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
@@ -174,17 +179,19 @@ class AbstractTypeTest extends TestCase
         $fluent->shouldReceive('default');
         $table->shouldReceive('integer')->andReturn($fluent);
 
-        $schemaBuilder->shouldReceive('create')->with('tableName', m::on(function ($closure) use ($table) {
-            call_user_func($closure, $table);
+        $schemaBuilder->shouldReceive('create')
+            ->with('tableName', m::on(function ($closure) use ($table) {
+                call_user_func($closure, $table);
 
-            return true;
-        }));
+                return true;
+            }));
 
-        $schemaBuilder->shouldReceive('create')->with('revisionTableName', m::on(function ($closure) use ($table) {
-            call_user_func($closure, $table);
+        $schemaBuilder->shouldReceive('create')
+            ->with('revisionTableName', m::on(function ($closure) use ($table) {
+                call_user_func($closure, $table);
 
-            return true;
-        }));
+                return true;
+            }));
 
         /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
@@ -219,7 +226,9 @@ class AbstractTypeTest extends TestCase
 
         /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
-        $configHandler->shouldReceive('isTableMethodCreate')->once()->andReturn(false);
+        $configHandler->shouldReceive('isTableMethodCreate')
+            ->once()
+            ->andReturn(false);
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
@@ -238,17 +247,19 @@ class AbstractTypeTest extends TestCase
         $schemaBuilder->shouldReceive('hasTable')->andReturn(true);
         $schemaBuilder->shouldReceive('hasColumn')->andReturn(false);
 
-        $schemaBuilder->shouldReceive('table')->with('tableName', m::on(function ($closure) use ($table) {
-            call_user_func($closure, $table);
+        $schemaBuilder->shouldReceive('table')
+            ->with('tableName', m::on(function ($closure) use ($table) {
+                call_user_func($closure, $table);
 
-            return true;
-        }));
+                return true;
+            }));
 
-        $schemaBuilder->shouldReceive('table')->with('revisionTableName', m::on(function ($closure) use ($table) {
-            call_user_func($closure, $table);
+        $schemaBuilder->shouldReceive('table')
+            ->with('revisionTableName', m::on(function ($closure) use ($table) {
+                call_user_func($closure, $table);
 
-            return true;
-        }));
+                return true;
+            }));
 
         /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
@@ -284,7 +295,9 @@ class AbstractTypeTest extends TestCase
 
         /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
-        $configHandler->shouldReceive('isTableMethodCreate')->once()->andReturn(true);
+        $configHandler->shouldReceive('isTableMethodCreate')
+            ->once()
+            ->andReturn(true);
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
@@ -332,7 +345,9 @@ class AbstractTypeTest extends TestCase
 
         /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
-        $configHandler->shouldReceive('isTableMethodCreate')->once()->andReturn(false);
+        $configHandler->shouldReceive('isTableMethodCreate')
+            ->once()
+            ->andReturn(false);
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
@@ -351,17 +366,19 @@ class AbstractTypeTest extends TestCase
         $schemaBuilder->shouldReceive('hasTable')->andReturn(true);
         $schemaBuilder->shouldReceive('hasColumn')->andReturn(false);
 
-        $schemaBuilder->shouldReceive('table')->with('tableName', m::on(function ($closure) use ($table) {
-            call_user_func($closure, $table);
+        $schemaBuilder->shouldReceive('table')
+            ->with('tableName', m::on(function ($closure) use ($table) {
+                call_user_func($closure, $table);
 
-            return true;
-        }));
+                return true;
+            }));
 
-        $schemaBuilder->shouldReceive('table')->with('revisionTableName', m::on(function ($closure) use ($table) {
-            call_user_func($closure, $table);
+        $schemaBuilder->shouldReceive('table')
+            ->with('revisionTableName', m::on(function ($closure) use ($table) {
+                call_user_func($closure, $table);
 
-            return true;
-        }));
+                return true;
+            }));
 
         /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
@@ -530,11 +547,12 @@ class AbstractTypeTest extends TestCase
         $query = m::mock('Illuminate\Database\Query\Builder');
         $where = null;
         $deletedWhere = null;
-        $query->shouldReceive('where')->andReturnUsing(function (array $conditions) use ($query, &$where) {
-            $where = $conditions;
+        $query->shouldReceive('where')
+            ->andReturnUsing(function (array $conditions) use ($query, &$where) {
+                $where = $conditions;
 
-            return $query;
-        });
+                return $query;
+            });
         $query->shouldReceive('delete')->andReturnUsing(function () use (&$where, &$deletedWhere) {
             $deletedWhere = $where;
 
@@ -611,22 +629,35 @@ class AbstractTypeTest extends TestCase
         /** @var DynamicQuery&m\MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
         $query->from = 'users';
-        $query->shouldReceive('hasDynamicTable')->twice()->with('group_instance_id')->andReturn(false);
-        $query->shouldReceive('setDynamicTable')->twice()->with('group_instance_id');
+        $query->shouldReceive('hasDynamicTable')
+            ->twice()
+            ->with('group_instance_id')
+            ->andReturn(false);
+        $query->shouldReceive('setDynamicTable')
+            ->twice()
+            ->with('group_instance_id');
 
         /** @var JoinClause&m\MockInterface $join */
         $join = m::mock('Illuminate\Database\Query\JoinClause');
-        $join->shouldReceive('on')->twice()->with('users.id', '=', 'instance_id.target_id')->andReturnSelf();
-        $join->shouldReceive('where')->twice()->with('instance_id.field_id', 'instance_id')->andReturnSelf();
+        $join->shouldReceive('on')
+            ->twice()
+            ->with('users.id', '=', 'instance_id.target_id')
+            ->andReturnSelf();
+        $join->shouldReceive('where')
+            ->twice()
+            ->with('instance_id.field_id', 'instance_id')
+            ->andReturnSelf();
         $query->shouldReceive('leftJoin')->twice()
-            ->with($typeInstance->getTableName().' as instance_id', m::type(\Closure::class))
+            ->with($typeInstance
+                ->getTableName().' as instance_id', m::type(\Closure::class))
             ->andReturnUsing(function ($table, \Closure $callback) use ($query, $join) {
                 $callback($join);
 
                 return $query;
             });
         $query->shouldReceive('selectRaw')->twice()
-            ->with('tablePrefixusers.*, tablePrefixinstance_id.id as instance_id_id')->andReturnSelf();
+            ->with('tablePrefixusers.*, tablePrefixinstance_id.id as instance_id_id')
+            ->andReturnSelf();
 
         $this->assertSame($query, $typeInstance->get($query));
         $this->assertSame($query, $typeInstance->first($query));
@@ -671,7 +702,10 @@ class AbstractTypeTest extends TestCase
         $this->assertSame('Alice', $user->nickname_text);
         $config->set('required', false);
 
-        $this->assertObjectNotHasProperty('nickname_text', $type->get($connection->table('users'))->first());
+        $this->assertObjectNotHasProperty(
+            'nickname_text',
+            $type->get($connection->table('users'))->first(),
+        );
     }
 
     /**
@@ -694,7 +728,10 @@ class AbstractTypeTest extends TestCase
 
         /** @var DynamicQuery&m\MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
-        $query->shouldReceive('where')->once()->with('instance_id.id', '=', 'value')->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('instance_id.id', '=', 'value')
+            ->andReturnSelf();
 
         $params = [
             'id' => 'id',
@@ -724,7 +761,10 @@ class AbstractTypeTest extends TestCase
 
         /** @var DynamicQuery&m\MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
-        $query->shouldReceive('orderBy')->once()->with('instance_id_id', 'desc')->andReturnSelf();
+        $query->shouldReceive('orderBy')
+            ->once()
+            ->with('instance_id_id', 'desc')
+            ->andReturnSelf();
 
         $params = [
             'instance_id_id' => 'desc',
@@ -820,15 +860,24 @@ class AbstractTypeTest extends TestCase
         /** @var DynamicQuery&m\MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
         $query->from = 'documents';
-        $query->shouldReceive('hasDynamicTable')->once()->with('group_instance_id')->andReturn(false);
-        $query->shouldReceive('setDynamicTable')->once()->with('group_instance_id');
+        $query->shouldReceive('hasDynamicTable')
+            ->once()
+            ->with('group_instance_id')
+            ->andReturn(false);
+        $query->shouldReceive('setDynamicTable')
+            ->once()
+            ->with('group_instance_id');
 
         $table = $typeInstance->getRevisionTableName();
         /** @var JoinClause&m\MockInterface $join */
         $join = m::mock('Illuminate\Database\Query\JoinClause');
         $join->shouldReceive('on')->once()->with('documents.id', '=', $table.'.target_id')
             ->ordered()->andReturnSelf();
-        $join->shouldReceive('on')->once()->with('documents.revision_id', '=', $table.'.revision_id')
+        $join->shouldReceive('on')->once()->with(
+            'documents.revision_id',
+            '=',
+            $table.'.revision_id',
+        )
             ->ordered()->andReturnSelf();
         $join->shouldReceive('on')->once()->with($table.'.group', '=', 'group')
             ->ordered()->andReturnSelf();

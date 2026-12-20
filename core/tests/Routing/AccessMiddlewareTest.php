@@ -36,7 +36,9 @@ class AccessMiddlewareTest extends TestCase
     {
         InstanceConfig::instance()->reset();
         $middleware = new AccessMiddleware($this->createStub(Gate::class));
+
         $this->expectException(NotFoundHttpException::class);
+
         $middleware->handle(Request::create('/'), static function () {
             self::fail('A missing menu must never bypass its access gate.');
         });

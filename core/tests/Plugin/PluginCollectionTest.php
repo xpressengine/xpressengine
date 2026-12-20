@@ -29,10 +29,19 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
     {
         /** @var ConfigManager&MockInterface $configs */
         $configs = Mockery::mock('Xpressengine\Config\ConfigManager');
-        $configs->shouldReceive('getVal')->once()->with('plugin.list', [])->andReturn([
-            'plugin_sample' => ['status' => Plugin::STATUS_ACTIVATED, 'version' => '2.0.0'],
-            'missing_plugin' => ['status' => Plugin::STATUS_ACTIVATED, 'version' => '1.0.0'],
-        ]);
+        $configs->shouldReceive('getVal')
+            ->once()
+            ->with('plugin.list', [])
+            ->andReturn([
+                'plugin_sample' => [
+                    'status' => Plugin::STATUS_ACTIVATED,
+                    'version' => '2.0.0',
+                ],
+                'missing_plugin' => [
+                    'status' => Plugin::STATUS_ACTIVATED,
+                    'version' => '1.0.0',
+                ],
+            ]);
         PluginCollection::setConfig($configs);
         $plugins = [
             'plugin_sample' => new PluginEntity('plugin_sample', 'sample.php', 'Sample', []),
@@ -66,8 +75,13 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
             ])
             ->onlyMethods(['getStatus', 'getComponentList'])
             ->getMock();
-        $inactive->expects($this->atLeastOnce())->method('getStatus')->willReturn(Plugin::STATUS_DEACTIVATED);
-        $inactive->expects($this->once())->method('getComponentList')->with('menu')->willReturn([]);
+        $inactive->expects($this->atLeastOnce())
+            ->method('getStatus')
+            ->willReturn(Plugin::STATUS_DEACTIVATED);
+        $inactive->expects($this->once())
+            ->method('getComponentList')
+            ->with('menu')
+            ->willReturn([]);
         $plugins['plugin_sample2'] = $inactive;
         $collection = $this->makeCollection($plugins);
 
@@ -76,7 +90,10 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
 
         $this->assertSame($active, $collection->fetch(['component' => 'menu']));
         $this->assertSame($active, $collection->fetch(['status' => Plugin::STATUS_ACTIVATED]));
-        $this->assertSame($inactivePlugins, $collection->fetch(['status' => Plugin::STATUS_DEACTIVATED]));
+        $this->assertSame(
+            $inactivePlugins,
+            $collection->fetch(['status' => Plugin::STATUS_DEACTIVATED]),
+        );
         $this->assertSame($inactivePlugins, $collection->fetch(['keyword' => 'sample2']));
         $this->assertSame([], $collection->fetch(['keyword' => 'xe']));
         $this->assertSame($active, $collection->fetch(['keyword' => 'sample_author']));

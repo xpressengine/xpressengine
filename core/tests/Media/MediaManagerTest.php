@@ -93,7 +93,10 @@ class MediaManagerTest extends TestCase
 
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
-        $instance->shouldReceive('getFileType')->once()->with($mockFile)->andReturnNull();
+        $instance->shouldReceive('getFileType')
+            ->once()
+            ->with($mockFile)
+            ->andReturnNull();
 
         try {
             $instance->getHandlerByFile($mockFile);
@@ -121,7 +124,10 @@ class MediaManagerTest extends TestCase
 
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
-        $instance->shouldReceive('getFileType')->once()->with($mockFile)->andReturn(Media::TYPE_IMAGE);
+        $instance->shouldReceive('getFileType')
+            ->once()
+            ->with($mockFile)
+            ->andReturn(Media::TYPE_IMAGE);
         $instance->shouldReceive('getHandler')->once()->with(Media::TYPE_IMAGE);
 
         $instance->getHandlerByFile($mockFile);
@@ -136,18 +142,30 @@ class MediaManagerTest extends TestCase
         /** @var File&MockInterface $mockFile1 */
         $mockFile1 = m::mock(File::class);
         $mockFile1->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile1->shouldReceive('getAttribute')->once()->with('mime')->andReturn('image/jpeg');
+        $mockFile1->shouldReceive('getAttribute')
+            ->once()
+            ->with('mime')
+            ->andReturn('image/jpeg');
 
-        $this->handler->shouldReceive('isAvailable')->once()->with('image/jpeg')->andReturn(true);
+        $this->handler->shouldReceive('isAvailable')
+            ->once()
+            ->with('image/jpeg')
+            ->andReturn(true);
 
         $this->assertEquals(Media::TYPE_IMAGE, $instance->getFileType($mockFile1));
 
         /** @var File&MockInterface $mockFile2 */
         $mockFile2 = m::mock(File::class);
         $mockFile2->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile2->shouldReceive('getAttribute')->once()->with('mime')->andReturn('text/plain');
+        $mockFile2->shouldReceive('getAttribute')
+            ->once()
+            ->with('mime')
+            ->andReturn('text/plain');
 
-        $this->handler->shouldReceive('isAvailable')->once()->with('text/plain')->andReturn(false);
+        $this->handler->shouldReceive('isAvailable')
+            ->once()
+            ->with('text/plain')
+            ->andReturn(false);
 
         $this->assertNull($instance->getFileType($mockFile2));
     }
@@ -169,7 +187,10 @@ class MediaManagerTest extends TestCase
 
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
-        $instance->shouldReceive('getHandlerByFile')->once()->with($mockFile)->andReturn($this->handler);
+        $instance->shouldReceive('getHandlerByFile')
+            ->once()
+            ->with($mockFile)
+            ->andReturn($this->handler);
         $this->handler->shouldReceive('make')->once()->with($mockFile);
 
         $instance->make($mockFile);
@@ -184,18 +205,30 @@ class MediaManagerTest extends TestCase
         /** @var File&MockInterface $mockFile1 */
         $mockFile1 = m::mock(File::class);
         $mockFile1->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile1->shouldReceive('getAttribute')->once()->with('mime')->andReturn('image/jpeg');
+        $mockFile1->shouldReceive('getAttribute')
+            ->once()
+            ->with('mime')
+            ->andReturn('image/jpeg');
 
-        $this->handler->shouldReceive('isAvailable')->once()->with('image/jpeg')->andReturn(true);
+        $this->handler->shouldReceive('isAvailable')
+            ->once()
+            ->with('image/jpeg')
+            ->andReturn(true);
 
         $this->assertTrue($instance->is($mockFile1));
 
         /** @var File&MockInterface $mockFile2 */
         $mockFile2 = m::mock(File::class);
         $mockFile2->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile2->shouldReceive('getAttribute')->once()->with('mime')->andReturn('text/plain');
+        $mockFile2->shouldReceive('getAttribute')
+            ->once()
+            ->with('mime')
+            ->andReturn('text/plain');
 
-        $this->handler->shouldReceive('isAvailable')->once()->with('text/plain')->andReturn(false);
+        $this->handler->shouldReceive('isAvailable')
+            ->once()
+            ->with('text/plain')
+            ->andReturn(false);
 
         $this->assertFalse($instance->is($mockFile2));
     }
@@ -217,9 +250,15 @@ class MediaManagerTest extends TestCase
 
         /** @var Media&MockInterface $mockMedia */
         $mockMedia = m::mock('Xpressengine\Media\Models\Media');
-        $instance->shouldReceive('getHandlerByMedia')->once()->with($mockMedia)->andReturn($this->handler);
+        $instance->shouldReceive('getHandlerByMedia')
+            ->once()
+            ->with($mockMedia)
+            ->andReturn($this->handler);
 
-        $this->handler->shouldReceive('getPicture')->once()->with($mockMedia)->andReturnNull();
+        $this->handler->shouldReceive('getPicture')
+            ->once()
+            ->with($mockMedia)
+            ->andReturnNull();
 
         $this->assertEquals([], $instance->createThumbnails($mockMedia));
     }
@@ -245,31 +284,49 @@ class MediaManagerTest extends TestCase
         $mockMedia = m::mock('Xpressengine\Media\Models\Media');
         $mockMedia->shouldReceive('getOriginKey')->andReturn($originId);
 
-        $instance->shouldReceive('getHandlerByMedia')->once()->with($mockMedia)->andReturn($this->handler);
+        $instance->shouldReceive('getHandlerByMedia')
+            ->once()
+            ->with($mockMedia)
+            ->andReturn($this->handler);
 
         /** @var Image&MockInterface $mockImage */
         $mockImage = m::mock('Xpressengine\Media\Models\Image');
-        $this->handler->shouldReceive('getPicture')->once()->with($mockMedia)->andReturn($mockImage);
+        $this->handler->shouldReceive('getPicture')
+            ->once()
+            ->with($mockMedia)
+            ->andReturn($mockImage);
 
         /** @var AbstractCommand&MockInterface $mockCommand */
         $mockCommand = m::mock('Xpressengine\Media\Commands\AbstractCommand');
 
-        $mockCommand->shouldReceive('setDimension')->once()->with(m::on(function ($object) {
-            return $object instanceof Dimension && $object->getWidth() == 200 && $object->getHeight() == 200;
-        }));
+        $mockCommand->shouldReceive('setDimension')
+            ->once()
+            ->with(m::on(function ($object) {
+                return $object instanceof Dimension && $object->getWidth() == 200 && $object->getHeight() == 200;
+            }));
 
-        $mockCommand->shouldReceive('setDimension')->once()->with(m::on(function ($object) {
-            return $object instanceof Dimension && $object->getWidth() == 400 && $object->getHeight() == 400;
-        }));
+        $mockCommand->shouldReceive('setDimension')
+            ->once()
+            ->with(m::on(function ($object) {
+                return $object instanceof Dimension && $object->getWidth() == 400 && $object->getHeight() == 400;
+            }));
 
-        $factory->shouldReceive('make')->twice()->with('fit')->andReturn($mockCommand);
+        $factory->shouldReceive('make')
+            ->twice()
+            ->with('fit')
+            ->andReturn($mockCommand);
 
-        $instance->shouldReceive('getHandler')->twice()->with(Media::TYPE_IMAGE)->andReturn($this->handler);
+        $instance->shouldReceive('getHandler')
+            ->twice()
+            ->with(Media::TYPE_IMAGE)
+            ->andReturn($this->handler);
 
         $this->handler->shouldReceive('createThumbnails')->once()
-            ->with($mockImage, $mockCommand, 'S', 'local', 'path', $originId, [])->andReturn($mockImage);
+            ->with($mockImage, $mockCommand, 'S', 'local', 'path', $originId, [])
+            ->andReturn($mockImage);
         $this->handler->shouldReceive('createThumbnails')->once()
-            ->with($mockImage, $mockCommand, 'M', 'local', 'path', $originId, [])->andReturn($mockImage);
+            ->with($mockImage, $mockCommand, 'M', 'local', 'path', $originId, [])
+            ->andReturn($mockImage);
 
         $instance->createThumbnails($mockMedia);
     }

@@ -105,7 +105,10 @@ class PluginOperationTest extends PluginSandboxTestCase
             'private-plugin-token',
             file_get_contents(storage_path($status['log_path'])),
         );
-        $this->assertStringNotContainsString('private-plugin-token', $this->operator->readLog($status['id'])['text']);
+        $this->assertStringNotContainsString(
+            'private-plugin-token',
+            $this->operator->readLog($status['id'])['text'],
+        );
     }
 
     public function testFailedThemeAndSkinCommandsReportDanger(): void
@@ -120,7 +123,12 @@ class PluginOperationTest extends PluginSandboxTestCase
             'makeSkin' => SkinMake::class,
         ] as $action => $class) {
             $kernel->registerCommand(
-                new $class(app('files'), $this->operator, $this->handler, app(PluginProvider::class)),
+                new $class(
+                    app('files'),
+                    $this->operator,
+                    $this->handler,
+                    app(PluginProvider::class),
+                ),
             );
             $session->forget('alert');
 
@@ -161,7 +169,11 @@ class PluginOperationTest extends PluginSandboxTestCase
             }
         };
 
-        $launcher->queue($this->operator->setPluginMode(false), 'test:plugin-operation', ['action' => 'apply']);
+        $launcher->queue(
+            $this->operator->setPluginMode(false),
+            'test:plugin-operation',
+            ['action' => 'apply'],
+        );
         $other = new Operator(storage_path('operations.json'));
         $other->setPluginMode(false)->save();
         $saved = file_get_contents(storage_path('operations.json'));
@@ -175,13 +187,20 @@ class PluginOperationTest extends PluginSandboxTestCase
         $this->assertSame($saved, file_get_contents(storage_path('operations.json')));
         $this->assertSame($settings, file_get_contents($this->writer->getPath()));
 
-        $launcher->queue($other->setPluginMode(false), 'test:plugin-operation', ['action' => 'apply']);
+        $launcher->queue(
+            $other->setPluginMode(false),
+            'test:plugin-operation',
+            ['action' => 'apply'],
+        );
         ($launcher->callback)(124);
         $other->load();
 
         $this->assertTrue($other->isFailed());
         $this->assertFalse($other->isLocked());
-        $this->assertStringContainsString('exit 124', file_get_contents(storage_path($other->getLogFile())));
+        $this->assertStringContainsString(
+            'exit 124',
+            file_get_contents(storage_path($other->getLogFile())),
+        );
     }
 
     public function testMakeCleanupStopsAtComposerSuccessOrOwnershipChange(): void
@@ -295,7 +314,10 @@ class PluginOperationTest extends PluginSandboxTestCase
                 'name' => 'takeover',
                 'vendor' => 'Example',
             ]));
-            $this->assertSame($command->nextState, file_get_contents(storage_path('operations.json')));
+            $this->assertSame(
+                $command->nextState,
+                file_get_contents(storage_path('operations.json')),
+            );
             $this->assertSame($command->nextConfig, file_get_contents($this->writer->getPath()));
             $this->assertFileExists(storage_path('privates/takeover/plugin.php'));
         });
@@ -328,7 +350,9 @@ class PluginOperationTest extends PluginSandboxTestCase
         $tester = new CommandTester($command);
         $options = ['interactive' => false];
 
-        $this->assertSame(1, $tester->execute(['plugin' => ['retained']], $options));
+        $this->assertSame(1, $tester->execute([
+            'plugin' => ['retained'],
+        ], $options));
         $this->assertStringContainsString('Uninstall failed.', $tester->getDisplay());
         $this->operator->load();
 
@@ -343,13 +367,22 @@ class PluginOperationTest extends PluginSandboxTestCase
                 'removed',
             ],
         ], $options));
-        $this->assertStringContainsString('Could not remove vendor/retained', $tester->getDisplay());
+        $this->assertStringContainsString(
+            'Could not remove vendor/retained',
+            $tester->getDisplay(),
+        );
         $this->operator->load();
 
         $this->assertTrue($this->operator->isFailed());
         $this->assertSame($command->removed, $this->operator->getChanged()['uninstalled']);
 
-        $this->assertSame(0, $tester->execute(['plugin' => ['removed']], $options), $tester->getDisplay());
+        $this->assertSame(
+            0,
+            $tester->execute([
+                'plugin' => ['removed'],
+            ], $options),
+            $tester->getDisplay(),
+        );
         $this->operator->load();
 
         $this->assertTrue($this->operator->isSucceed());
@@ -471,7 +504,11 @@ class PluginOperationTest extends PluginSandboxTestCase
                             'version' => '2.0',
                         ],
                     ]);
-                    $this->writeRequire('uninstall', [['name' => 'vendor/removed']]);
+                    $this->writeRequire('uninstall', [
+                        [
+                            'name' => 'vendor/removed',
+                        ],
+                    ]);
                     $this->applyRequire($operator->getOperation());
                 });
             }

@@ -142,7 +142,10 @@ class TagPersistenceTest extends TestCase
             'site_key' => 'other',
             'count' => 1,
         ]);
-        $this->database->table('taggables')->insert(['tag_id' => 1, 'taggable_id' => 'shared']);
+        $this->database->table('taggables')->insert([
+            'tag_id' => 1,
+            'taggable_id' => 'shared',
+        ]);
 
         self::assertSame([], $this->handler->fetchByTaggable('shared')->modelKeys());
         $this->handler->set('shared', []);
@@ -171,11 +174,13 @@ class TagPersistenceTest extends TestCase
             ],
         ]);
 
-        self::assertSame([1],
+        self::assertSame(
+            [1],
             $this->handler->fetchByWords([
                 'Laravel',
                 "missing'word",
-            ], 'A')->modelKeys());
+            ], 'A')->modelKeys()
+        );
         self::assertEqualsCanonicalizing([
             1,
             3,
@@ -219,10 +224,20 @@ class TagPersistenceTest extends TestCase
     public function testReattachingTagsPreservesCountsAndOrdersMixedAttachments(): void
     {
         $this->database->table('tags')->insert([
-            ['id' => 1, 'word' => 'first'],
-            ['id' => 2, 'word' => 'second'],
-            ['id' => 3, 'word' => 'third'],
+            [
+                'id' => 1,
+                'word' => 'first',
+            ],
+            [
+                'id' => 2,
+                'word' => 'second',
+            ],
+            [
+                'id' => 3,
+                'word' => 'third',
+            ],
         ]);
+
         $tags = $this->fetch->query()->orderBy('id')->get();
         $this->handler->attach('target', $tags->take(2));
         $this->handler->attach(
@@ -236,7 +251,10 @@ class TagPersistenceTest extends TestCase
         );
 
         self::assertSame([2, 3, 1], $this->handler->fetchByTaggable('target')->modelKeys());
-        self::assertSame([1, 1, 1], $this->database->table('tags')->orderBy('id')->pluck('count')->all());
+        self::assertSame(
+            [1, 1, 1],
+            $this->database->table('tags')->orderBy('id')->pluck('count')->all(),
+        );
     }
 
     public function testAttachFailureRollsBackPivotsAndCounts(): void
@@ -260,6 +278,7 @@ class TagPersistenceTest extends TestCase
 
         try {
             $this->handler->attach('target', $this->fetch->query()->orderBy('id')->get());
+
             self::fail('The second attachment must fail.');
         } catch (TagException $exception) {
             self::assertInstanceOf(QueryException::class, $exception->getPrevious());
@@ -308,7 +327,12 @@ class TagPersistenceTest extends TestCase
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $app->instance(SiteHandler::class, $site);
 
-        $this->database = new SQLiteConnection(new PDO('sqlite::memory:'), '', '', ['driver' => 'sqlite']);
+        $this->database = new SQLiteConnection(
+            new PDO('sqlite::memory:'),
+            '',
+            '',
+            ['driver' => 'sqlite'],
+        );
 
         $this->database
             ->statement(
@@ -320,7 +344,10 @@ class TagPersistenceTest extends TestCase
                 "CREATE TABLE taggables (id INTEGER PRIMARY KEY, tag_id INTEGER, taggable_id TEXT, position INTEGER DEFAULT 0, created_at TEXT, site_key TEXT DEFAULT 'default', UNIQUE(tag_id, taggable_id))"
             );
 
-        TagPersistenceTestTag::$database = new VirtualConnection($this->database, Mockery::mock(ProxyManager::class));
+        TagPersistenceTestTag::$database = new VirtualConnection(
+            $this->database,
+            Mockery::mock(ProxyManager::class),
+        );
 
         $this->fetch = new readonly class extends FetchTagsAction {
             public function query(): TagBuilder

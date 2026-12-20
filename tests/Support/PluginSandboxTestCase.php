@@ -52,7 +52,11 @@ abstract class PluginSandboxTestCase extends TestCase
         $this->app->instance('path.privates', storage_path('privates'));
         $this->app->instance('path.plugins', storage_path('plugins'));
 
-        $scanner = new PluginScanner(new MetaFileReader('composer.json'), plugins_path(), base_path());
+        $scanner = new PluginScanner(
+            new MetaFileReader('composer.json'),
+            plugins_path(),
+            base_path(),
+        );
 
         $this->handler = new PluginHandler(
             new PluginRepository(app('files'), $scanner, storage_path('plugins.php')),
@@ -66,7 +70,9 @@ abstract class PluginSandboxTestCase extends TestCase
         $this->operator = new Operator(storage_path('operations.json'));
         $this->writer = new ComposerFileWriter(storage_path('composer.plugins.json'), $scanner);
         $this->app->instance(ComposerFileWriter::class, $this->writer);
-        $this->writer->addRequire('vendor/updated', '1.0')->addRequire('vendor/removed', '1.0')->write(true);
+        $this->writer->addRequire('vendor/updated', '1.0')
+            ->addRequire('vendor/removed', '1.0')
+            ->write(true);
         $this->writer->addRequire('vendor/retained', '3.0')->write();
     }
 

@@ -283,12 +283,13 @@ class CounterTest extends TestCase
 
                 return $counterLogModel;
             });
-        $counterLogModel->shouldReceive('delete')->andReturnUsing(function () use (&$where, &$deletions) {
-            $deletions[] = $where;
-            $where = [];
+        $counterLogModel->shouldReceive('delete')
+            ->andReturnUsing(function () use (&$where, &$deletions) {
+                $deletions[] = $where;
+                $where = [];
 
-            return 1;
-        });
+                return 1;
+            });
         $counter->shouldReceive('newModel')->andReturn($counterLogModel);
 
         $user = $this->getUser();
@@ -362,9 +363,18 @@ class CounterTest extends TestCase
         $returnLogModel->user = $user;
 
         $counterLogModel->shouldReceive('get')->andReturn([$returnLogModel]);
-        $counterLogModel->shouldReceive('where')->once()->with('target_id', $targetId)->andReturnSelf();
-        $counterLogModel->shouldReceive('where')->once()->with('counter_name', $counterName)->andReturnSelf();
-        $counterLogModel->shouldReceive('where')->once()->with('counter_option', '')->andReturnSelf();
+        $counterLogModel->shouldReceive('where')
+            ->once()
+            ->with('target_id', $targetId)
+            ->andReturnSelf();
+        $counterLogModel->shouldReceive('where')
+            ->once()
+            ->with('counter_name', $counterName)
+            ->andReturnSelf();
+        $counterLogModel->shouldReceive('where')
+            ->once()
+            ->with('counter_option', '')
+            ->andReturnSelf();
         $counter->shouldReceive('newModel')->andReturn($counterLogModel);
 
         $result = $counter->getUsers($targetId);

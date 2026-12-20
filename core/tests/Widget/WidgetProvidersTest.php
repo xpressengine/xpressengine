@@ -47,18 +47,33 @@ final class WidgetProvidersTest extends TestCase
             WidgetGeneratorUIObject::class,
             $this->registeredComponents($widgetComponentServiceProvider)
         );
-        $this->assertContains(WidgetBoxUIObject::class, $this->registeredComponents($widgetComponentServiceProvider));
+        $this->assertContains(
+            WidgetBoxUIObject::class,
+            $this->registeredComponents($widgetComponentServiceProvider),
+        );
         $this->assertContains(
             WidgetRenderUIObject::class,
             $this->registeredComponents($widgetComponentServiceProvider)
         );
 
-        $reflectionMethod = new ReflectionMethod(WidgetComponentServiceProvider::class, 'addComponents');
+        $reflectionMethod = new ReflectionMethod(
+            WidgetComponentServiceProvider::class,
+            'addComponents',
+        );
         $reflectionMethod->invoke($widgetComponentServiceProvider, $pluginRegister);
 
-        $this->assertSame(WidgetGeneratorUIObject::class, $pluginRegister->get(WidgetGeneratorUIObject::getId()));
-        $this->assertSame(WidgetBoxUIObject::class, $pluginRegister->get(WidgetBoxUIObject::getId()));
-        $this->assertSame(WidgetRenderUIObject::class, $pluginRegister->get(WidgetRenderUIObject::getId()));
+        $this->assertSame(
+            WidgetGeneratorUIObject::class,
+            $pluginRegister->get(WidgetGeneratorUIObject::getId()),
+        );
+        $this->assertSame(
+            WidgetBoxUIObject::class,
+            $pluginRegister->get(WidgetBoxUIObject::getId()),
+        );
+        $this->assertSame(
+            WidgetRenderUIObject::class,
+            $pluginRegister->get(WidgetRenderUIObject::getId()),
+        );
     }
 
     public function test_component_provider_registers_widget_uiobject_aliases_through_uiobject_handler(): void
@@ -75,7 +90,10 @@ final class WidgetProvidersTest extends TestCase
 
         $widgetComponentServiceProvider = new WidgetComponentServiceProvider($application);
 
-        $reflectionMethod = new ReflectionMethod(WidgetComponentServiceProvider::class, 'addUIObjectAliases');
+        $reflectionMethod = new ReflectionMethod(
+            WidgetComponentServiceProvider::class,
+            'addUIObjectAliases',
+        );
         $reflectionMethod->invoke($widgetComponentServiceProvider, $handler);
 
         foreach ([

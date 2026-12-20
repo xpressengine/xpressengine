@@ -107,8 +107,14 @@ class SwapImageTest extends ModelTestCase
         [$entry, $replacement] = $this->files($replacementDisk);
         app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
 
-        $this->assertSame($this->replacementBytes, $this->disks->disk('media')->get('images/original.png'));
-        $this->assertSame($this->originalBytes, $this->disks->disk($replacementDisk)->get('images/replacement.png'));
+        $this->assertSame(
+            $this->replacementBytes,
+            $this->disks->disk('media')->get('images/original.png'),
+        );
+        $this->assertSame(
+            $this->originalBytes,
+            $this->disks->disk($replacementDisk)->get('images/replacement.png'),
+        );
         $this->assertSame('replacement', $entry->fresh()->origin_file_id);
         $this->assertSame(strlen($this->replacementBytes), (int) File::find('original')->size);
         $this->assertSame(31, (int) Image::find('original')->meta->width);
@@ -121,7 +127,10 @@ class SwapImageTest extends ModelTestCase
             $this->originalThumbnailBytes,
             $this->disks->disk($replacementDisk)->get('images/replacement-thumb.png'),
         );
-        $this->assertSame(strlen($this->replacementThumbnailBytes), (int) File::find('original-thumb')->size);
+        $this->assertSame(
+            strlen($this->replacementThumbnailBytes),
+            (int) File::find('original-thumb')->size,
+        );
         $this->assertSame('image/jpeg', File::find('original-thumb')->mime);
         $this->assertSame(15, (int) Image::find('original-thumb')->meta->width);
     }
@@ -148,6 +157,7 @@ class SwapImageTest extends ModelTestCase
 
         try {
             app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+
             $this->fail('Expected metadata update failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Metadata update failed.', $error->getMessage());
@@ -169,11 +179,17 @@ class SwapImageTest extends ModelTestCase
         DB::beginTransaction();
         $handler->swapImageFile($entry->fresh(), File::find('latest'));
 
-        $this->assertSame($this->replacementBytes, $this->disks->disk('other')->get('images/latest.png'));
+        $this->assertSame(
+            $this->replacementBytes,
+            $this->disks->disk('other')->get('images/latest.png'),
+        );
         DB::commit();
 
         $this->assertSame($latestBytes, $this->disks->disk('media')->get('images/original.png'));
-        $this->assertSame($this->originalBytes, $this->disks->disk('other')->get('images/replacement.png'));
+        $this->assertSame(
+            $this->originalBytes,
+            $this->disks->disk('other')->get('images/replacement.png'),
+        );
         $this->assertSame('replacement', $entry->fresh()->origin_file_id);
         $this->assertFalse($this->disks->disk('other')->exists('images/latest.png'));
         $this->assertNull(File::find('latest'));
@@ -197,6 +213,7 @@ class SwapImageTest extends ModelTestCase
 
         try {
             app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+
             $this->fail('Expected adapter move failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Move failed.', $error->getMessage());
@@ -212,17 +229,19 @@ class SwapImageTest extends ModelTestCase
         $disk = $this->disks->disk('other');
         $failing = m::mock($disk);
         $writes = 0;
-        $failing->shouldReceive('put')->andReturnUsing(function ($path, $content, $options = []) use ($disk, &$writes) {
-            if (++$writes === 1) {
-                throw new RuntimeException('Write failed.');
-            }
+        $failing->shouldReceive('put')
+            ->andReturnUsing(function ($path, $content, $options = []) use ($disk, &$writes) {
+                if (++$writes === 1) {
+                    throw new RuntimeException('Write failed.');
+                }
 
-            return $disk->put($path, $content, $options);
-        });
+                return $disk->put($path, $content, $options);
+            });
         $this->disks->set('other', $failing);
 
         try {
             app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+
             $this->fail('Expected adapter write failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Write failed.', $error->getMessage());
@@ -301,7 +320,10 @@ class SwapImageTest extends ModelTestCase
         $app->instance(Distributor::class, m::mock(Distributor::class));
         $app->instance(FilesystemHandler::class, new FilesystemHandler($this->disks));
         $app->instance(ResponseFactory::class, m::mock(ResponseFactory::class));
-        $app->instance(FilesystemConfigStore::class, new FilesystemConfigStore(new \Illuminate\Config\Repository));
+        $app->instance(
+            FilesystemConfigStore::class,
+            new FilesystemConfigStore(new \Illuminate\Config\Repository),
+        );
         $storage = $app->make($storageClass);
         $media = new MediaManager($storage, new CommandFactory, [
             'type' => 'fit',
@@ -333,8 +355,21 @@ class SwapImageTest extends ModelTestCase
     private function files(string $replacementDisk): array
     {
         $this->storeImage('original', 'media', $this->originalBytes, 21, 'image/png');
-        $this->storeImage('replacement', $replacementDisk, $this->replacementBytes, 31, 'image/jpeg');
-        $this->storeImage('original-thumb', 'media', $this->originalThumbnailBytes, 11, 'image/png', 'original');
+        $this->storeImage(
+            'replacement',
+            $replacementDisk,
+            $this->replacementBytes,
+            31,
+            'image/jpeg',
+        );
+        $this->storeImage(
+            'original-thumb',
+            'media',
+            $this->originalThumbnailBytes,
+            11,
+            'image/png',
+            'original',
+        );
         $this->storeImage(
             'replacement-thumb',
             $replacementDisk,
@@ -344,7 +379,11 @@ class SwapImageTest extends ModelTestCase
             'replacement',
         );
         DB::table('media_library_files')->insert([
-            'id' => 'entry', 'file_id' => 'original', 'folder_id' => 'root', 'site_key' => 'default', 'user_id' => 'owner',
+            'id' => 'entry',
+            'file_id' => 'original',
+            'folder_id' => 'root',
+            'site_key' => 'default',
+            'user_id' => 'owner',
         ]);
         DB::table('fileables')->insert([
             'file_id' => 'replacement',
@@ -366,13 +405,25 @@ class SwapImageTest extends ModelTestCase
         ?string $origin = null,
     ): void {
         DB::table('files')->insert([
-            'id' => $id, 'disk' => $disk, 'path' => 'images', 'filename' => $id.'.png', 'origin_id' => $origin,
-            'clientname' => $id.'.png', 'mime' => $mime, 'size' => strlen(
+            'id' => $id,
+            'disk' => $disk,
+            'path' => 'images',
+            'filename' => $id.'.png',
+            'origin_id' => $origin,
+            'clientname' => $id.'.png',
+            'mime' => $mime,
+            'size' => strlen(
                 $bytes
-            ), 'use_count' => 1, 'site_key' => 'default',
+            ),
+            'use_count' => 1,
+            'site_key' => 'default',
         ]);
         DB::table('files_image')->insert([
-            'file_id' => $id, 'width' => $width, 'height' => 20, 'code' => $origin === null ? null : 'S', 'site_key' => 'default',
+            'file_id' => $id,
+            'width' => $width,
+            'height' => 20,
+            'code' => $origin === null ? null : 'S',
+            'site_key' => 'default',
         ]);
         $this->disks->disk($disk)->put('images/'.$id.'.png', $bytes);
     }
@@ -393,7 +444,10 @@ class SwapImageTest extends ModelTestCase
 
     private function assertUnchanged(string $replacementDisk, MediaLibraryFile $entry): void
     {
-        $this->assertSame($this->originalBytes, $this->disks->disk('media')->get('images/original.png'));
+        $this->assertSame(
+            $this->originalBytes,
+            $this->disks->disk('media')->get('images/original.png'),
+        );
         $this->assertSame(
             $this->replacementBytes,
             $this->disks->disk($replacementDisk)->get('images/replacement.png'),
@@ -410,7 +464,10 @@ class SwapImageTest extends ModelTestCase
             $this->replacementThumbnailBytes,
             $this->disks->disk($replacementDisk)->get('images/replacement-thumb.png'),
         );
-        $this->assertSame(strlen($this->originalThumbnailBytes), (int) File::find('original-thumb')->size);
+        $this->assertSame(
+            strlen($this->originalThumbnailBytes),
+            (int) File::find('original-thumb')->size,
+        );
         $this->assertSame('image/png', File::find('original-thumb')->mime);
         $this->assertSame(11, (int) Image::find('original-thumb')->meta->width);
     }

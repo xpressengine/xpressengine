@@ -109,6 +109,7 @@ final class SiteServiceProviderTest extends TestCase
 
         try {
             (new SiteServiceProvider($app))->boot();
+
             self::fail('An unregistered hostname must stop the request.');
         } catch (NotFoundHttpException $error) {
             self::assertSame(Response::HTTP_NOT_FOUND, $error->getStatusCode());
@@ -135,11 +136,16 @@ final class SiteServiceProviderTest extends TestCase
             ->setConstructorArgs([dirname(__DIR__, 3)])
             ->onlyMethods(['runningInConsole'])
             ->getMock();
-        $app->expects(self::once())->method('runningInConsole')->willReturn(false);
-        $app->instance('request', Request::create($url, server: [
-            'SCRIPT_NAME' => $scriptName,
-            'SCRIPT_FILENAME' => '/var/www'.$scriptName,
-        ]));
+        $app->expects(self::once())
+            ->method('runningInConsole')
+            ->willReturn(false);
+        $app->instance('request', Request::create(
+            $url,
+            server: [
+                'SCRIPT_NAME' => $scriptName,
+                'SCRIPT_FILENAME' => '/var/www'.$scriptName,
+            ],
+        ));
         $app->instance(SiteHandler::class, $handler);
 
         return $app;

@@ -134,7 +134,10 @@ abstract class DuskTestCase extends BaseTestCase
             env('DUSK_HUB', 'http://127.0.0.1:9515'),
             DesiredCapabilities::chrome()
                 ->setCapability(ChromeOptions::CAPABILITY, $options)
-                ->setCapability('goog:loggingPrefs', ['browser' => 'ALL', 'performance' => 'ALL']),
+                ->setCapability('goog:loggingPrefs', [
+                    'browser' => 'ALL',
+                    'performance' => 'ALL',
+                ]),
         );
     }
 }

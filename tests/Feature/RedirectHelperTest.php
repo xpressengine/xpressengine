@@ -36,11 +36,25 @@ class RedirectHelperTest extends TestCase
 
         foreach ([
             [],
-            ['data' => null],
-            ['data' => []],
-            ['data' => ['article' => 42]],
+            [
+                'data' => null,
+            ],
+            [
+                'data' => [],
+            ],
+            [
+                'data' => [
+                    'article' => 42,
+                ],
+            ],
         ] as $arguments) {
-            $response = xe_redirect('articles/42', 303, ['X-Action' => 'saved'], true, ...$arguments);
+            $response = xe_redirect(
+                'articles/42',
+                303,
+                ['X-Action' => 'saved'],
+                true,
+                ...$arguments,
+            );
 
             $this->assertSame($target, $response->getTargetUrl());
             $this->assertSame($target, $response->headers->get('Location'));

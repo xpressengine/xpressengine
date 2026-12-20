@@ -79,7 +79,9 @@ class RenderingPrivacyTest extends RenderingTestCase
         $this->app->instance('auth', $auth);
         /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
-        $handler->shouldReceive('report')->times($visible ? 2 : 1)->with(Mockery::type(Error::class));
+        $handler->shouldReceive('report')
+            ->times($visible ? 2 : 1)
+            ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
         $prototype = new class extends AbstractSkin
         {
@@ -90,14 +92,22 @@ class RenderingPrivacyTest extends RenderingTestCase
         };
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
-        $register->shouldReceive('get')->with('test')->andReturn($prototype::class);
-        $register->shouldReceive('get')->with('uiobject/missing<script>')->andReturnNull();
+        $register->shouldReceive('get')
+            ->with('test')
+            ->andReturn($prototype::class);
+        $register->shouldReceive('get')
+            ->with('uiobject/missing<script>')
+            ->andReturnNull();
         $this->app->instance(PluginRegister::class, $register);
         $this->app->register(SkinBindServiceProvider::class);
         /** @var ConfigManager&MockInterface $store */
         $store = Mockery::mock(ConfigManager::class);
-        $store->shouldReceive('getPureVal')->with('skins.selected.target.desktop')->andReturn('test');
-        $store->shouldReceive('getPureVal')->with('skins.configs.target.test', [])->andReturn([]);
+        $store->shouldReceive('getPureVal')
+            ->with('skins.selected.target.desktop')
+            ->andReturn('test');
+        $store->shouldReceive('getPureVal')
+            ->with('skins.configs.target.test', [])
+            ->andReturn([]);
         $this->app->instance(SkinInstanceStore::class, new SkinInstanceStore($store));
         $renderer = $this->app->make(RenderSkinAction::class);
         $result = $renderer->renderTargetSkin('target', 'broken');
@@ -106,11 +116,17 @@ class RenderingPrivacyTest extends RenderingTestCase
             $this->assertStringContainsString('Skin Error', $result);
             $this->assertStringContainsString('secret &lt;unsafe&gt;', $result);
             mkdir($this->directory.'/skin', 0755, true);
-            file_put_contents($this->directory.'/skin/error.blade.php', '<p>custom {{ $message }}</p>');
+            file_put_contents(
+                $this->directory.'/skin/error.blade.php',
+                '<p>custom {{ $message }}</p>',
+            );
             $this->app['view']->getFinder()->prependLocation($this->directory);
             $this->app['view']->getFinder()->flush();
 
-            $this->assertSame('<p>custom secret &lt;unsafe&gt;</p>', $renderer->renderTargetSkin('target', 'broken'));
+            $this->assertSame(
+                '<p>custom secret &lt;unsafe&gt;</p>',
+                $renderer->renderTargetSkin('target', 'broken'),
+            );
         } else {
             $this->assertSame('', $result);
         }
@@ -141,7 +157,9 @@ class RenderingPrivacyTest extends RenderingTestCase
         $this->app->instance('auth', $auth);
         /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
-        $handler->shouldReceive('report')->once()->with(Mockery::type(Error::class));
+        $handler->shouldReceive('report')
+            ->once()
+            ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
         $object = new class extends AbstractUIObject
         {
@@ -174,7 +192,10 @@ class RenderingPrivacyTest extends RenderingTestCase
         $this->app->instance('auth', $auth);
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
-        $register->shouldReceive('get')->with('uiobject/test@missing')->twice()->andReturnNull();
+        $register->shouldReceive('get')
+            ->with('uiobject/test@missing')
+            ->twice()
+            ->andReturnNull();
         $this->app->instance(PluginRegister::class, $register);
 
         $ratings = $this->app->make(UIObjectErrorDisplayRatingStore::class);

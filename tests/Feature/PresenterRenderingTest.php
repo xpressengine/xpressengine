@@ -129,8 +129,14 @@ class PresenterRenderingTest extends RenderingTestCase
         $html = (new $controller)->index()->render();
         $document = $this->document($html);
 
-        $this->assertSame('Generated A&B', trim($document->getElementsByTagName('title')->item(0)->textContent));
-        $this->assertSame('Generated A&B', $document->getElementsByTagName('main')->item(0)->textContent);
+        $this->assertSame(
+            'Generated A&B',
+            trim($document->getElementsByTagName('title')->item(0)->textContent),
+        );
+        $this->assertSame(
+            'Generated A&B',
+            $document->getElementsByTagName('main')->item(0)->textContent,
+        );
     }
 
     public function testStringThemeResponsesRenderCommonWrapper(): void
@@ -147,7 +153,9 @@ class PresenterRenderingTest extends RenderingTestCase
         /** @var ThemeHandler&MockInterface $themes */
         $themes = Mockery::mock(ThemeHandler::class);
         $themes->shouldReceive('getSelectedTheme')->andReturn($theme);
-        $themes->shouldReceive('resolveAssignedTheme')->once()->andReturn($theme);
+        $themes->shouldReceive('resolveAssignedTheme')
+            ->once()
+            ->andReturn($theme);
         /** @var InstanceConfig&MockInterface $instance */
         $instance = Mockery::mock(InstanceConfig::class);
         $instance->shouldReceive('getInstanceId')->andReturn('test');
@@ -197,6 +205,7 @@ class PresenterRenderingTest extends RenderingTestCase
 
         try {
             $presenter->make('example');
+
             $this->fail('An unregistered format must not render as HTML.');
         } catch (NotFoundFormatException $exception) {
             $handler = new Handler($this->app);

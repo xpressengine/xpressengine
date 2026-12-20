@@ -68,11 +68,19 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 $otherSite,
                 $ungrouped,
             ] as $user) {
-                DB::table('user')->where('id', $user->id)->update(['created_at' => '2026-12-18 10:00:00']);
+                DB::table('user')
+                    ->where('id', $user->id)
+                    ->update(['created_at' => '2026-12-18 10:00:00']);
             }
-            DB::table('user')->where('id', $boundary->id)->update(['created_at' => '2026-11-19 00:00:00']);
-            DB::table('user')->where('id', $old->id)->update(['created_at' => '2026-11-18 23:59:59']);
-            DB::table('user')->where('id', $future->id)->update(['created_at' => '2026-12-19 00:00:00']);
+            DB::table('user')
+                ->where('id', $boundary->id)
+                ->update(['created_at' => '2026-11-19 00:00:00']);
+            DB::table('user')
+                ->where('id', $old->id)
+                ->update(['created_at' => '2026-11-18 23:59:59']);
+            DB::table('user')
+                ->where('id', $future->id)
+                ->update(['created_at' => '2026-12-19 00:00:00']);
 
             foreach ([
                 [
@@ -110,7 +118,9 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 $viewData = $view->getData()['viewData'];
             });
             $widget = new UserInfo([
-                '@attributes' => ['skin-id' => 'widget/xpressengine@userInfo/skin/xpressengine@default'],
+                '@attributes' => [
+                    'skin-id' => 'widget/xpressengine@userInfo/skin/xpressengine@default',
+                ],
             ]);
             $html = $widget->render();
 
@@ -134,11 +144,18 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 $recent,
                 $boundary,
             ] as $index => $user) {
-                $link = $xpath->query('.//td[contains(@class, "xe-col-name")]/a', $rows->item($index))->item(0);
+                $link = $xpath->query(
+                    './/td[contains(@class, "xe-col-name")]/a',
+                    $rows->item($index),
+                )
+                    ->item(0);
 
                 $this->assertInstanceOf(DOMElement::class, $link);
                 $this->assertSame($user->getDisplayName(), trim($link->textContent));
-                $this->assertSame(route('settings.user.edit', ['id' => $user->id]), $link->getAttribute('href'));
+                $this->assertSame(
+                    route('settings.user.edit', ['id' => $user->id]),
+                    $link->getAttribute('href'),
+                );
             }
         } finally {
             Carbon::setTestNow();

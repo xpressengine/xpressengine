@@ -37,10 +37,15 @@ class MenuImageIntegrationTest extends ApplicationUserTestCase
             'itemTitle' => '',
         ]);
         $request->setLaravelSession($session);
-        $request->files->set('menuImage', UploadedFile::fake()->create('payload.php', 1, 'text/plain'));
+        $request->files->set('menuImage', UploadedFile::fake()->create(
+            'payload.php',
+            1,
+            'text/plain',
+        ));
 
         try {
             (new MenuController)->storeItem($request, 'unused');
+
             $this->fail('Non-image uploads must fail validation.');
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('menuImage', $exception->errors());
@@ -55,6 +60,7 @@ class MenuImageIntegrationTest extends ApplicationUserTestCase
 
         try {
             (new MenuController)->storeItem($request, 'unused');
+
             $this->fail('The missing URL must still be rejected.');
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('itemUrl', $exception->errors());
@@ -89,15 +95,21 @@ class MenuImageIntegrationTest extends ApplicationUserTestCase
             'detail' => 'storage policy denied',
         ]);
         $mock = Mockery::mock($storage);
-        $mock->shouldReceive('upload')->once()->with($upload, 'public/menu')->andThrow($error);
+        $mock->shouldReceive('upload')
+            ->once()
+            ->with($upload, 'public/menu')
+            ->andThrow($error);
         XeStorage::swap($mock);
 
         try {
             try {
                 (new MenuController)->storeItem($request, 'unused');
+
                 $this->fail('Storage rejection must become an image validation error.');
             } catch (ValidationException $exception) {
-                $this->assertSame(['menuImage' => [$error->getMessage()]], $exception->errors());
+                $this->assertSame([
+                    'menuImage' => [$error->getMessage()],
+                ], $exception->errors());
             }
         } finally {
             XeStorage::swap($storage);

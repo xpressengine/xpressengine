@@ -56,9 +56,15 @@ final class WidgetRenderUIObjectTest extends TestCase
             'body' => 'hello',
             'take' => 5,
             'activate' => 'hidden',
-            'attributes' => ['id' => 'legacy'],
-            'data' => ['body' => 'legacy'],
-            '@attributes' => ['skin-id' => 'legacy'],
+            'attributes' => [
+                'id' => 'legacy',
+            ],
+            'data' => [
+                'body' => 'legacy',
+            ],
+            '@attributes' => [
+                'skin-id' => 'legacy',
+            ],
             'widgetId' => 'legacy.widget',
             'widget_id' => 'legacy_widget',
         ];
@@ -79,8 +85,12 @@ final class WidgetRenderUIObjectTest extends TestCase
                 self::assertSame([
                     'body' => 'hello',
                     'take' => 5,
-                    'attributes' => ['id' => 'legacy'],
-                    'data' => ['body' => 'legacy'],
+                    'attributes' => [
+                        'id' => 'legacy',
+                    ],
+                    'data' => [
+                        'body' => 'legacy',
+                    ],
                     WidgetAttribute::ROOT => [
                         WidgetAttribute::ID => 'widget/xpressengine@welcomeMessage',
                         WidgetAttribute::TITLE => '환영 위젯',
@@ -185,6 +195,7 @@ final class WidgetRenderUIObjectTest extends TestCase
 
             try {
                 $uiObject->render();
+
                 self::fail('Expected InvalidArgumentException was not thrown.');
             } catch (InvalidArgumentException $exception) {
                 self::assertSame(

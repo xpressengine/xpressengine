@@ -72,7 +72,12 @@ class TranslatorTest extends TranslationTestCase
             'a',
             'b',
         ])));
-        $this->assertSame('많이 있습니다', $this->t->transChoice('test::choice', 20, [], 'ko'));
+        $this->assertSame('많이 있습니다', $this->t->transChoice(
+            'test::choice',
+            20,
+            [],
+            'ko',
+        ));
     }
 
     public function testLocales(): void
@@ -143,7 +148,10 @@ class TranslatorTest extends TranslationTestCase
         $this->assertEquals('Welcome, :name!', $this->t->getOriginalLine('test::welcome'));
         $this->t->setLocale('ko');
 
-        $this->assertEquals(':name님 환영합니다!', $this->t->getOriginalLine('test::welcome'));
+        $this->assertEquals(
+            ':name님 환영합니다!',
+            $this->t->getOriginalLine('test::welcome'),
+        );
     }
 
     public function testGenUserKey(): void
@@ -175,16 +183,18 @@ class TranslatorTest extends TranslationTestCase
                 ],
                 'localeTexts' => [],
             ],
-            ['edge.php' => [
-                'empty' => [
-                    'en' => '',
-                    'ko' => 'fallback',
+            [
+                'edge.php' => [
+                    'empty' => [
+                        'en' => '',
+                        'ko' => 'fallback',
+                    ],
+                    'zero' => [
+                        'en' => '0',
+                        'ko' => 'fallback',
+                    ],
                 ],
-                'zero' => [
-                    'en' => '0',
-                    'ko' => 'fallback',
-                ],
-            ]],
+            ],
         );
         $translator->putFromLangDataSource('edge', 'edge.php');
 
@@ -302,7 +312,11 @@ class TranslatorTest extends TranslationTestCase
         ]);
         $this->t->putFromLangDataSource('namespace', 'source_1.php');
 
-        $this->t->putFromLangDataSource('test', 'source_2.php', forceOrType: 'file');
+        $this->t->putFromLangDataSource(
+            'test',
+            'source_2.php',
+            forceOrType: 'file',
+        );
 
         $this->assertEquals('Hi, :name!', $this->t->trans('test::welcome'));
 

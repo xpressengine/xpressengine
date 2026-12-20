@@ -36,8 +36,18 @@ class LangFileLoaderTest extends TestCase
     public function testFileLoad(): void
     {
         $fileSystem = $this->getFileSystem();
-        $fileSystem->shouldReceive('isFile')->once()->with('groupKey.php')->andReturn(true);
-        $fileSystem->shouldReceive('getRequire')->once()->with('groupKey.php')->andReturn(['xe' => ['en' => 'cms']]);
+        $fileSystem->shouldReceive('isFile')
+            ->once()
+            ->with('groupKey.php')
+            ->andReturn(true);
+        $fileSystem->shouldReceive('getRequire')
+            ->once()
+            ->with('groupKey.php')
+            ->andReturn([
+                'xe' => [
+                    'en' => 'cms',
+                ],
+            ]);
 
         $loader = new LangFileLoader($fileSystem);
         $expected = new LangData;

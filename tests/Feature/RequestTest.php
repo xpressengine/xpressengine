@@ -49,9 +49,16 @@ class RequestTest extends TestCase
             ];
         });
 
-        $response = $this->call('POST', '/request-test', ['title' => ' XE '], ['mobile' => '1'], [], [
-            'HTTP_X_REQUEST_TEST' => 'example',
-        ]);
+        $response = $this->call(
+            'POST',
+            '/request-test',
+            ['title' => ' XE '],
+            ['mobile' => '1'],
+            [],
+            [
+                'HTTP_X_REQUEST_TEST' => 'example',
+            ],
+        );
 
         $response->assertStatus(200)->assertExactJson([
             'input' => 'XE',

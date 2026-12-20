@@ -55,12 +55,14 @@ final class ModuleHandlerTest extends TestCase
             ->willReturn([ModuleHandlerTestModuleInfo::class]);
 
         self::assertSame(
-            [[
-                'id' => 'id',
-                'title' => 'title',
-                'description' => 'description',
-                'screenshot' => 'screenshot',
-            ]],
+            [
+                [
+                    'id' => 'id',
+                    'title' => 'title',
+                    'description' => 'description',
+                    'screenshot' => 'screenshot',
+                ],
+            ],
             (new ModuleHandler($this->register))->getAllModuleInfo(),
         );
     }

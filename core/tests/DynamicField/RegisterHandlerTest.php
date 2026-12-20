@@ -163,7 +163,9 @@ class RegisterHandlerTest extends TestCase
         $pluginRegister->shouldReceive('get')->andReturn($types);
 
         $type->shouldReceive('getId')->andReturn('id');
-        $handler->shouldReceive('getType')->with($dfHandler, 'id')->andReturn($type);
+        $handler->shouldReceive('getType')
+            ->with($dfHandler, 'id')
+            ->andReturn($type);
 
         $result = $handler->getTypes($dfHandler);
 
@@ -202,14 +204,18 @@ class RegisterHandlerTest extends TestCase
             $skin,
         ];
 
-        $pluginRegister->shouldReceive('get')->with(RegisterHandler::FIELD_TYPE)->andReturn($types);
+        $pluginRegister->shouldReceive('get')
+            ->with(RegisterHandler::FIELD_TYPE)
+            ->andReturn($types);
 
         $pluginRegister->shouldReceive('get')->with(
             'type'.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN,
         )->andReturn($skins);
 
         $skin->shouldReceive('getId')->andReturn('id');
-        $handler->shouldReceive('getType')->with($dfHandler, 'id')->andReturn($skin);
+        $handler->shouldReceive('getType')
+            ->with($dfHandler, 'id')
+            ->andReturn($skin);
 
         $result = $handler->getSkins($dfHandler);
 
@@ -251,7 +257,9 @@ class RegisterHandlerTest extends TestCase
         $pluginRegister->shouldReceive('get')->with($id.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN)
             ->andReturn($skins);
 
-        $handler->shouldReceive('getSkin')->with($dfHandler, $skinId)->andReturn($skin);
+        $handler->shouldReceive('getSkin')
+            ->with($dfHandler, $skinId)
+            ->andReturn($skin);
 
         $result = $handler->getSkinsByType($dfHandler, $id);
 

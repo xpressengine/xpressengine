@@ -152,7 +152,10 @@ class DatabaseProxyTest extends TestCase
 
         /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig')->once()->with($config)->ordered();
+        $type->shouldReceive('setConfig')
+            ->once()
+            ->with($config)
+            ->ordered();
 
         $this->configHandler->shouldReceive('isTableMethodCreate')->andReturn(true);
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
@@ -160,7 +163,10 @@ class DatabaseProxyTest extends TestCase
 
         /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
-        $type->shouldReceive('get')->once()->with($query)->ordered();
+        $type->shouldReceive('get')
+            ->once()
+            ->with($query)
+            ->ordered();
         $result = $proxy->get($query);
 
         $this->assertSame($query, $result);
@@ -188,9 +194,16 @@ class DatabaseProxyTest extends TestCase
 
         /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig')->once()->with($config)->ordered();
+        $type->shouldReceive('setConfig')
+            ->once()
+            ->with($config)
+            ->ordered();
         $returned = m::mock(DynamicQuery::class);
-        $type->shouldReceive('first')->once()->with($query)->ordered()->andReturn($returned);
+        $type->shouldReceive('first')
+            ->once()
+            ->with($query)
+            ->ordered()
+            ->andReturn($returned);
 
         $this->configHandler->shouldReceive('isTableMethodCreate')->andReturn(true);
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
@@ -223,10 +236,17 @@ class DatabaseProxyTest extends TestCase
 
         /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig')->once()->with($config)->ordered();
+        $type->shouldReceive('setConfig')
+            ->once()
+            ->with($config)
+            ->ordered();
         $params = ['field_id' => 'value'];
         $returned = m::mock(DynamicQuery::class);
-        $type->shouldReceive('wheres')->once()->with($query, $params)->ordered()->andReturn($returned);
+        $type->shouldReceive('wheres')
+            ->once()
+            ->with($query, $params)
+            ->ordered()
+            ->andReturn($returned);
 
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
@@ -258,10 +278,17 @@ class DatabaseProxyTest extends TestCase
 
         /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig')->once()->with($config)->ordered();
+        $type->shouldReceive('setConfig')
+            ->once()
+            ->with($config)
+            ->ordered();
         $params = ['field_id' => 'desc'];
         $returned = m::mock(DynamicQuery::class);
-        $type->shouldReceive('orders')->once()->with($query, $params)->ordered()->andReturn($returned);
+        $type->shouldReceive('orders')
+            ->once()
+            ->with($query, $params)
+            ->ordered()
+            ->andReturn($returned);
 
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);

@@ -64,6 +64,7 @@ final class SettingsControllerTest extends TestCase
 
         $container = new Container;
         $container->instance(SiteHandler::class, $siteHandler);
+
         $previousContainer = Container::getInstance();
         Container::setInstance($container);
 
@@ -84,11 +85,36 @@ final class SettingsControllerTest extends TestCase
     public static function siteTitleInputs(): array
     {
         return [
-            'omitted title preserves existing value' => [['favicon' => null], 'DAPass'],
-            'explicit null replaces existing value' => [['site_title' => null], null],
-            'empty title replaces existing value' => [['site_title' => ''], ''],
-            'zero title is not treated as missing' => [['site_title' => '0'], '0'],
-            'provided title replaces existing value' => [['site_title' => 'New title'], 'New title'],
+            'omitted title preserves existing value' => [
+                [
+                    'favicon' => null,
+                ],
+                'DAPass',
+            ],
+            'explicit null replaces existing value' => [
+                [
+                    'site_title' => null,
+                ],
+                null,
+            ],
+            'empty title replaces existing value' => [
+                [
+                    'site_title' => '',
+                ],
+                '',
+            ],
+            'zero title is not treated as missing' => [
+                [
+                    'site_title' => '0',
+                ],
+                '0',
+            ],
+            'provided title replaces existing value' => [
+                [
+                    'site_title' => 'New title',
+                ],
+                'New title',
+            ],
         ];
     }
 }

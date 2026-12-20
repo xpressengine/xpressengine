@@ -41,7 +41,9 @@ class TreeNodeTest extends TestCase
 
         /** @var NodeInterface&MockInterface $parent */
         $parent = Mockery::mock(NodeInterface::class);
-        $parent->shouldReceive('getBreadcrumbs')->once()->andReturn($breadcrumbs);
+        $parent->shouldReceive('getBreadcrumbs')
+            ->once()
+            ->andReturn($breadcrumbs);
 
         $node = Mockery::mock(Node::class)->makePartial();
         $node->setRawAttributes(['id' => 2], true);
@@ -55,10 +57,16 @@ class TreeNodeTest extends TestCase
             $this->assertInstanceOf(EloquentCollection::class, $actual);
         }
 
-        $this->assertSame(['root' => $ancestor, 0 => $node], $actual->all());
+        $this->assertSame([
+            'root' => $ancestor,
+            0 => $node,
+        ], $actual->all());
 
         if ($actual instanceof EloquentCollection) {
-            $this->assertSame(['root' => 1, 0 => 2], $actual->modelKeys());
+            $this->assertSame([
+                'root' => 1,
+                0 => 2,
+            ], $actual->modelKeys());
         }
     }
 

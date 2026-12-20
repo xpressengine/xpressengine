@@ -75,7 +75,10 @@ class DraftHandlerTest extends TestCase
         /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
 
-        $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturn($mockEntity);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturn($mockEntity);
 
         $draft = $instance->getById('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
@@ -127,15 +130,24 @@ class DraftHandlerTest extends TestCase
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
 
-        $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturnNull();
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturnNull();
 
         $this->assertNull($instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo'));
 
         /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
         $mockEntity->shouldReceive('offsetSet');
-        $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturn($mockEntity);
-        $repo->shouldReceive('update')->once()->with($mockEntity)->andReturn($mockEntity);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturn($mockEntity);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with($mockEntity)
+            ->andReturn($mockEntity);
 
         $instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo', ['baz' => 'qux']);
     }

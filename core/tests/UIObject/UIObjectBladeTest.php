@@ -66,10 +66,12 @@ class UIObjectBladeTest extends TestCase
 
         try {
             $app = new Application(dirname(__DIR__, 3));
-            $app->instance('config', new Repository(['view' => [
-                'paths' => [$directory],
-                'compiled' => $directory,
-            ]]));
+            $app->instance('config', new Repository([
+                'view' => [
+                    'paths' => [$directory],
+                    'compiled' => $directory,
+                ],
+            ]));
             $app->instance('files', $files);
             $app->register(ViewServiceProvider::class);
             Container::setInstance($app);
@@ -77,7 +79,9 @@ class UIObjectBladeTest extends TestCase
             Facade::setFacadeApplication($app);
             /** @var PluginRegister&MockInterface $register */
             $register = Mockery::mock(PluginRegister::class);
-            $register->shouldReceive('get')->with('uiobject/test@button')->andReturn(BladeButton::class);
+            $register->shouldReceive('get')
+                ->with('uiobject/test@button')
+                ->andReturn(BladeButton::class);
             $events = new Dispatcher($app);
             $aliases = new UIObjectAliasStore(['formButton' => 'test@button']);
             $components = new UIObjectComponentStore($register);

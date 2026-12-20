@@ -43,7 +43,10 @@ class ExceptionCompatibilityTest extends TestCase
         $cause = new Error('offline');
         $error = HttpXpressengineException::withMessage(
             ':pluginName (:plugin)',
-            ['plugin' => 'news', 'pluginName' => 'News'],
+            [
+                'plugin' => 'news',
+                'pluginName' => 'News',
+            ],
             17,
             $cause,
             ['Allow' => 'GET'],

@@ -43,7 +43,9 @@ class PresenterLifecycleTest extends TestCase
             [
                 'cols' => [
                     [
-                        'grid' => ['md' => 6],
+                        'grid' => [
+                            'md' => 6,
+                        ],
                         'widgets' => [
                             [
                                 '@attributes' => [
@@ -98,12 +100,16 @@ class PresenterLifecycleTest extends TestCase
                     [
                         'cols' => [
                             [
-                                'grid' => ['md' => 12],
+                                'grid' => [
+                                    'md' => 12,
+                                ],
                                 'rows' => [
                                     [
                                         'cols' => [
                                             [
-                                                'grid' => ['sm' => 6],
+                                                'grid' => [
+                                                    'sm' => 6,
+                                                ],
                                                 'widgets' => [
                                                     [
                                                         '@attributes' => [

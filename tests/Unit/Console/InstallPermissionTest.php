@@ -74,7 +74,10 @@ class InstallPermissionTest extends TestCase
             $this->assertFileDoesNotExist($root.'/injected');
 
             if ($answer === 'invalid') {
-                $this->assertSame(7, substr_count($output->fetch(), 'Invalid value for directory.permission.'));
+                $this->assertSame(
+                    7,
+                    substr_count($output->fetch(), 'Invalid value for directory.permission.'),
+                );
             }
         } finally {
             fclose($stream);

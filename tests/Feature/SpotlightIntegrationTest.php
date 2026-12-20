@@ -33,7 +33,10 @@ class SpotlightIntegrationTest extends ApplicationUserTestCase
                 $container->add($entity, 'array');
             });
 
-        $this->getJson(route('spotlights.api.index', ['keyword' => 'fixture', 'link' => $entity['link']]))
+        $this->getJson(route('spotlights.api.index', [
+            'keyword' => 'fixture',
+            'link' => $entity['link'],
+        ]))
             ->assertOk()->assertExactJson([$entity]);
         $this->getJson(route('spotlights.api.show', ['id' => $entity['id']]))
             ->assertOk()->assertExactJson($entity);

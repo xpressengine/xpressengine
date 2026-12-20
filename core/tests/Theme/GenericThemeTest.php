@@ -98,7 +98,10 @@ class GenericThemeTest extends TestCase
             ]));
 
             $this->assertSame('<main>theme</main>', (string) $theme->render());
-            $this->assertStringContainsString('<footer>footer only</footer>', Html::output('body.append'));
+            $this->assertStringContainsString(
+                '<footer>footer only</footer>',
+                Html::output('body.append'),
+            );
             $this->assertSame('', Html::output('head.append'));
         } finally {
             foreach ($state as $name => $value) {

@@ -46,6 +46,9 @@ class SkinTargetTest extends TestCase
     {
         $this->assertSame('module/a', SkinTarget::buildStoreKey('module/a'));
         $this->assertSame('module/a:notice', SkinTarget::buildStoreKey(['module/a', 'notice']));
-        $this->assertSame('module/a:notice', SkinTarget::buildStoreKey(['module/a', null], 'notice'));
+        $this->assertSame(
+            'module/a:notice',
+            SkinTarget::buildStoreKey(['module/a', null], 'notice'),
+        );
     }
 }

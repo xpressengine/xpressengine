@@ -65,7 +65,10 @@ final class RenderUIObjectActionTest extends TestCase
 
     public function test_render_hides_missing_message_from_guest_even_when_debug_enabled(): void
     {
-        $action = $this->makeAction(debug: true, rating: Rating::GUEST);
+        $action = $this->makeAction(
+            debug: true,
+            rating: Rating::GUEST,
+        );
 
         $html = $action->render('missing');
 

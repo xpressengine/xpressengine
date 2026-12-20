@@ -45,7 +45,10 @@ class UserAccountRepositoryTest extends TestCase
         $user = $this->makeUser();
 
         $account = $this->makeAccount();
-        $account->shouldReceive('create')->withArgs([$data])->once()->andReturn($account);
+        $account->shouldReceive('create')
+            ->withArgs([$data])
+            ->once()
+            ->andReturn($account);
 
         $accounts = Mockery::mock('\Illuminate\Database\Eloquent\Relations\HasOne');
         $accounts->shouldReceive('save')->with($account)->andReturn($user);
@@ -67,8 +70,14 @@ class UserAccountRepositoryTest extends TestCase
 
         $account = $this->makeAccount();
         $account->shouldReceive('newQuery')->once()->andReturnSelf();
-        $account->shouldReceive('where')->once()->with('user_id', $userId)->andReturnSelf();
-        $account->shouldReceive('get')->once()->withNoArgs()->andReturn($accounts);
+        $account->shouldReceive('where')
+            ->once()
+            ->with('user_id', $userId)
+            ->andReturnSelf();
+        $account->shouldReceive('get')
+            ->once()
+            ->withNoArgs()
+            ->andReturn($accounts);
 
         $repo->shouldReceive('createModel')->andReturn($account);
 
@@ -84,8 +93,14 @@ class UserAccountRepositoryTest extends TestCase
 
         $account = $this->makeAccount();
         $account->shouldReceive('newQuery')->once()->andReturnSelf();
-        $account->shouldReceive('whereIn')->once()->with('user_id', ['123'])->andReturnSelf();
-        $account->shouldReceive('delete')->once()->withNoArgs()->andReturn(1);
+        $account->shouldReceive('whereIn')
+            ->once()
+            ->with('user_id', ['123'])
+            ->andReturnSelf();
+        $account->shouldReceive('delete')
+            ->once()
+            ->withNoArgs()
+            ->andReturn(1);
 
         $repo->shouldReceive('createModel')->andReturn($account);
 
@@ -103,7 +118,8 @@ class UserAccountRepositoryTest extends TestCase
      */
     protected function makeRepository()
     {
-        $repo = Mockery::mock('\Xpressengine\User\Repositories\UserAccountRepository')->makePartial();
+        $repo = Mockery::mock('\Xpressengine\User\Repositories\UserAccountRepository')
+            ->makePartial();
 
         return $repo;
     }
