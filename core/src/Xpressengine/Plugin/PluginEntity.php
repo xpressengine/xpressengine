@@ -121,11 +121,6 @@ final class PluginEntity implements Arrayable, Jsonable
         return $this->status === Plugin::STATUS_ACTIVATED;
     }
 
-    public function isDeactivated()
-    {
-        return $this->status === Plugin::STATUS_DEACTIVATED;
-    }
-
     public function getStatus()
     {
         return $this->status;
@@ -213,11 +208,6 @@ final class PluginEntity implements Arrayable, Jsonable
     public function setRemoteData($data)
     {
         $this->remoteData = $data;
-    }
-
-    public function getRemoteData()
-    {
-        return $this->remoteData;
     }
 
     public function needUpdateInstall()
@@ -342,14 +332,6 @@ final class PluginEntity implements Arrayable, Jsonable
         }
 
         return nl2br(file_get_contents($changelogFilePath));
-    }
-
-    public function getStoreLink()
-    {
-        if ($this->hasRemoteData()) {
-            return data_get($this->remoteData, 'link');
-        }
-        return '';
     }
 
     public function getName()

@@ -19,7 +19,6 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Jsonable;
 use Illuminate\Support\Arr;
 use IteratorAggregate;
-use Traversable;
 use Xpressengine\Config\ConfigManager;
 
 class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsonable
@@ -63,23 +62,9 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
         }
     }
 
-    protected function getStatusList()
-    {
-        if (!$this->statusList) {
-            $this->statusList = static::$configManager->getVal('plugin.list', []);
-        }
-
-        return $this->statusList;
-    }
-
     public static function setConfig($config)
     {
         static::$configManager = $config;
-    }
-
-    protected function refresh()
-    {
-        //
     }
 
     public function get($id)
@@ -253,8 +238,12 @@ class PluginCollection implements Countable, Arrayable, IteratorAggregate, Jsona
         );
     }
 
-    protected function resolvePlugins(array $pluginData)
+    protected function getStatusList()
     {
-        //
+        if (! $this->statusList) {
+            $this->statusList = static::$configManager->getVal('plugin.list', []);
+        }
+
+        return $this->statusList;
     }
 }
