@@ -175,6 +175,7 @@ return [
         /*
          * Application Service Providers...
          */
+        Asika\Agent\AgentServiceProvider::class,
         App\Providers\AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,
@@ -184,7 +185,7 @@ return [
         /*
          * Xpressengine Service Providers...
          */
-        App\Providers\MobileServiceProvider::class,
+        Xpressengine\Mobile\Providers\MobileServiceProvider::class,
         App\Providers\HttpServiceProvider::class,
         App\Providers\InterceptionServiceProvider::class,
         App\Providers\PluginServiceProvider::class,
@@ -270,7 +271,7 @@ return [
         'Validator' => Illuminate\Support\Facades\Validator::class,
         'View' => Illuminate\Support\Facades\View::class,
 
-        'Agent' => Jenssegers\Agent\Facades\Agent::class,
+        'Agent' => Asika\Agent\Facades\Agent::class,
 
         'XeUser' => App\Facades\XeUser::class,
         'XePlugin' => App\Facades\XePlugin::class,

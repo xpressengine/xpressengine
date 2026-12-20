@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class ComposerFileWriterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Plugin;
 
 use Illuminate\Filesystem\Filesystem;
@@ -11,6 +22,16 @@ use Xpressengine\Plugin\Composer\ComposerFileWriter;
 use Xpressengine\Plugin\MetaFileReader;
 use Xpressengine\Plugin\PluginScanner;
 
+/**
+ * Class ComposerFileWriterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class ComposerFileWriterTest extends TestCase
 {
     private string $directory;
@@ -23,6 +44,7 @@ class ComposerFileWriterTest extends TestCase
     {
         file_put_contents($this->file, '{broken');
         $writer = new ComposerFileWriter($this->file, $this->scanner);
+
         $this->assertSame($this->file, $writer->getPath());
 
         try {
@@ -34,7 +56,20 @@ class ComposerFileWriterTest extends TestCase
         }
 
         file_put_contents($this->file, '{"require":{"vendor/a":"2.0"}}');
+
         $this->assertSame('2.0', $writer->get('require.vendor/a'));
+    }
+
+    public function testEmptyPathReadsTheRootWithoutCreatingAnEmptySetting(): void
+    {
+        $writer = new ComposerFileWriter($this->file, $this->scanner);
+        $writer->set('extra.site', 'default');
+        $writer->set('', 'ignored');
+        $writer->write(true);
+
+        $reloaded = new ComposerFileWriter($this->file, $this->scanner);
+
+        $this->assertSame(['extra' => ['site' => 'default']], $reloaded->get(''));
     }
 
     public function testRollbackRestoresOriginalBytesOrAbsence(): void
@@ -42,6 +77,7 @@ class ComposerFileWriterTest extends TestCase
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->addRequire('vendor/a', '1.0')->write();
         $writer->rollback();
+
         $this->assertFileDoesNotExist($this->file);
 
         $original = "{\"require\":{},\"extra\":{}}\n";
@@ -49,6 +85,7 @@ class ComposerFileWriterTest extends TestCase
         $writer->load(true);
         $writer->addRequire('vendor/a', '1.0')->write();
         $writer->rollback();
+
         $this->assertSame($original, file_get_contents($this->file));
     }
 
@@ -63,9 +100,10 @@ class ComposerFileWriterTest extends TestCase
         try {
             $first->rollback();
             $this->fail('A stale rollback replaced another writer’s configuration.');
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $this->assertSame($saved, file_get_contents($this->file));
             $first->load(true);
+
             $this->assertSame('2.0', $first->get('require.vendor/b'));
         }
     }
@@ -75,6 +113,7 @@ class ComposerFileWriterTest extends TestCase
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->reset()->write(true);
         $config = json_decode(file_get_contents($this->file), false, 512, JSON_THROW_ON_ERROR);
+
         $this->assertEquals((object) [], $config->require);
         $this->assertEquals((object) [], $config->replace);
 
@@ -85,10 +124,12 @@ class ComposerFileWriterTest extends TestCase
         file_put_contents($plugin.'/plugin.php', '<?php class ExamplePlugin {}');
         file_put_contents($plugin.'/composer.json', '{"name":"vendor/plugin.name","version":"1.0"}');
         $writer->reset()->write(true);
+
         $this->assertSame(['vendor/plugin.name' => '1.0'], $writer->get('require'));
 
         mkdir($plugin.'/vendor');
         $writer->reset()->write(true);
+
         $this->assertSame([], $writer->get('require'));
         $this->assertSame(['vendor/plugin.name' => '*'], $writer->get('replace'));
 
@@ -96,6 +137,7 @@ class ComposerFileWriterTest extends TestCase
         file_put_contents($plugin.'/composer.json', '{"name":"vendor/plugin.name","version":"2.0"}');
         $writer->reset()->write(true);
         $reloaded = new ComposerFileWriter($this->file, $this->scanner);
+
         $this->assertSame(['vendor/plugin.name' => '2.0'], $reloaded->get('require'));
         $this->assertSame([], $reloaded->get('replace'));
         $this->assertSame('사이트', $reloaded->get('extra.site'));
@@ -105,11 +147,13 @@ class ComposerFileWriterTest extends TestCase
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->addRequire('vendor/a.b', '1.0')->addRequire('vendor/c', '3.0')->write(true);
+
         $this->assertSame('1.0', $writer->get('require.vendor/a.b'));
         $writer->set('require.vendor/a.b', '2.0');
         $writer->addRequire('vendor/d.e', '1.0')->removeRequire('vendor/d.e');
         $writer->setUpdateMode(['vendor/a.b']);
         $writer->write();
+
         $this->assertSame([
             'vendor/a.b' => '2.0',
             'vendor/c' => '>=3.0',
@@ -117,6 +161,7 @@ class ComposerFileWriterTest extends TestCase
 
         $writer->rollback();
         $writer->load();
+
         $this->assertSame([
             'vendor/a.b' => '1.0',
             'vendor/c' => '3.0',
@@ -132,8 +177,9 @@ class ComposerFileWriterTest extends TestCase
         try {
             $writer->load(true);
             $this->fail('Malformed JSON was accepted.');
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $writer->rollback();
+
             $this->assertSame('{broken', file_get_contents($this->file));
         }
     }
@@ -151,12 +197,12 @@ class ComposerFileWriterTest extends TestCase
         try {
             $writer->reset()->write(true);
             $this->fail('Malformed plugin metadata was accepted.');
-        } catch (UnexpectedValueException $e) {
+        } catch (UnexpectedValueException) {
             $this->assertSame($original, file_get_contents($this->file));
         }
     }
 
-    public function testEncodingAndFilesystemFailuresDoNotAdvanceRollbackSnapshot(): void
+    public function testWriteFailuresPreserveRollbackSnapshot(): void
     {
         $original = '{"require":{"vendor/a":"1.0"}}';
         file_put_contents($this->file, $original);
@@ -165,7 +211,7 @@ class ComposerFileWriterTest extends TestCase
         try {
             $writer->addRequire('vendor/a', "\xff")->write(true);
             $this->fail('Invalid UTF-8 was written.');
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $this->assertSame($original, file_get_contents($this->file));
         }
 
@@ -176,8 +222,9 @@ class ComposerFileWriterTest extends TestCase
         try {
             $writer->addRequire('vendor/a', '2.0')->write(true);
             $this->fail('A directory was replaced with a file.');
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $writer->rollback();
+
             $this->assertSame(['vendor/a' => '1.0'], $writer->get('require'));
             $this->assertSame($original, file_get_contents($this->file.'.old'));
         }
