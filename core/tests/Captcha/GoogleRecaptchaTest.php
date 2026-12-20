@@ -53,13 +53,25 @@ class GoogleRecaptchaTest extends TestCase
         $request = $this->makeRequest($method, $json, 'val');
         /** @var ReCaptcha&MockInterface $client */
         $client = m::mock(ReCaptcha::class);
-        $instance = new GoogleRecaptcha('site', 'secret', $request, m::mock(FrontendHandler::class), $client);
+        $instance = new GoogleRecaptcha(
+            'site',
+            'secret',
+            $request,
+            m::mock(FrontendHandler::class),
+            $client,
+        );
 
         /** @var Response&MockInterface $mockResponse */
         $mockResponse = m::mock('ReCaptcha\Response');
         $mockResponse->shouldReceive('isSuccess')->andReturn(true);
-        $client->shouldReceive('setExpectedHostname')->once()->with('localhost')->andReturnSelf();
-        $client->shouldReceive('verify')->once()->with('val', '0.0.0.0')->andReturn($mockResponse);
+        $client->shouldReceive('setExpectedHostname')
+            ->once()
+            ->with('localhost')
+            ->andReturnSelf();
+        $client->shouldReceive('verify')
+            ->once()
+            ->with('val', '0.0.0.0')
+            ->andReturn($mockResponse);
 
         $result = $instance->verify();
 
@@ -73,7 +85,13 @@ class GoogleRecaptchaTest extends TestCase
         /** @var ReCaptcha&MockInterface $client */
         $client = m::mock(ReCaptcha::class);
         $client->shouldNotReceive('verify');
-        $instance = new GoogleRecaptcha('site', 'secret', $request, m::mock(FrontendHandler::class), $client);
+        $instance = new GoogleRecaptcha(
+            'site',
+            'secret',
+            $request,
+            m::mock(FrontendHandler::class),
+            $client,
+        );
 
         $this->assertFalse($instance->verify());
         $this->assertSame([], $instance->errors());
@@ -86,13 +104,19 @@ class GoogleRecaptchaTest extends TestCase
         $frontend->shouldReceive('js->appendTo->load');
         $driver = new GoogleRecaptcha('bad" onload="value', 'secret', new Request, $frontend);
 
-        self::assertStringContainsString('data-sitekey="bad&quot; onload=&quot;value"', $driver->render());
+        self::assertStringContainsString(
+            'data-sitekey="bad&quot; onload=&quot;value"',
+            $driver->render(),
+        );
     }
 
     private function makeRequest(string $method, bool $json, mixed $response): Request
     {
         $input = ['g-recaptcha-response' => $response];
-        $server = ['HTTP_HOST' => 'localhost', 'REMOTE_ADDR' => '0.0.0.0'];
+        $server = [
+            'HTTP_HOST' => 'localhost',
+            'REMOTE_ADDR' => '0.0.0.0',
+        ];
 
         return $json
             ? Request::create(
@@ -101,6 +125,11 @@ class GoogleRecaptchaTest extends TestCase
                 server: $server + ['CONTENT_TYPE' => 'application/json'],
                 content: json_encode($input, JSON_THROW_ON_ERROR)
             )
-            : Request::create('/', $method, $input, server: $server);
+            : Request::create(
+                '/',
+                $method,
+                $input,
+                server: $server,
+            );
     }
 }

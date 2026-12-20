@@ -16,7 +16,6 @@ namespace Xpressengine\Tests\Captcha;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
-use Illuminate\View\Factory;
 use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
@@ -24,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\Captcha\CaptchaManager;
 use Xpressengine\Captcha\Contracts\CaptchaDriver;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
-use Xpressengine\Captcha\Drivers\NaverCaptcha;
 use Xpressengine\Captcha\Exceptions\InvalidDriverException;
 use Xpressengine\Captcha\Exceptions\MissingConfigurationException;
 use Xpressengine\Captcha\Providers\CaptchaRuntimeServiceProvider;
@@ -51,7 +49,10 @@ class CaptchaManagerTest extends TestCase
     {
         $app = $this->getContainer();
         $app->instance('request', m::mock('Illuminate\Http\Request'));
-        $app->instance(FrontendHandler::class, m::mock('Xpressengine\Presenter\Html\FrontendHandler'));
+        $app->instance(
+            FrontendHandler::class,
+            m::mock('Xpressengine\Presenter\Html\FrontendHandler'),
+        );
         $instance = new CaptchaManager($app);
 
         $driver = $instance->createGoogleDriver();
@@ -81,10 +82,23 @@ class CaptchaManagerTest extends TestCase
 
             self::assertNull($store->defaultDriverName());
             $store->setDefaultDriverName('google');
-            $store->mergeDriverConfigs(['google' => ['siteKey' => 'public'], 'broken' => 1, 0 => []]);
+            $store->mergeDriverConfigs([
+                'google' => [
+                    'siteKey' => 'public',
+                ],
+                'broken' => 1,
+                0 => [],
+            ]);
             $saved = $store->load();
 
-            self::assertSame(['driver' => 'google', 'apis' => ['google' => ['siteKey' => 'public']]], $saved);
+            self::assertSame([
+                'driver' => 'google',
+                'apis' => [
+                    'google' => [
+                        'siteKey' => 'public',
+                    ],
+                ],
+            ], $saved);
             self::assertSame($saved['driver'], $config->get($key.'.driver'));
             self::assertSame($saved['apis'], $config->get($key.'.apis'));
 
@@ -100,9 +114,9 @@ class CaptchaManagerTest extends TestCase
 
         $this->assertSame([
             'google',
-            'naver',
         ], $instance->supportedDriverNames());
         $this->assertFalse($instance->supportsDriver('local'));
+        $this->assertFalse($instance->supportsDriver('naver'));
         $this->assertFalse($instance->supportsDriver(''));
     }
 
@@ -111,13 +125,16 @@ class CaptchaManagerTest extends TestCase
         $app = $this->getContainer();
         $instance = new CaptchaManager($app);
 
-        $this->assertFalse($instance->available('naver'));
+        $app->make('config')->set('captcha.apis.google', []);
+
+        $this->assertFalse($instance->available('google'));
         $app->make('config')->set('app.debug', 'false');
 
-        $this->assertFalse($instance->available('naver'));
+        $this->assertFalse($instance->available('google'));
         $app->make('config')->set('app.debug', true);
+
         $this->expectException(MissingConfigurationException::class);
-        $instance->available('naver');
+        $instance->available('google');
     }
 
     public function testUnknownDriverCannotReplaceValidDefault(): void
@@ -129,26 +146,18 @@ class CaptchaManagerTest extends TestCase
         $manager->setDefaultDriver('unknown');
     }
 
-    public function testNaverDriverResolvesFromCanonicalConfig(): void
-    {
-        $app = $this->getContainer();
-        $app->instance('request', new Request);
-        $app->instance(\Illuminate\Contracts\View\Factory::class, m::mock(Factory::class));
-        $app->make('config')->set('captcha.apis.naver', ['clientId' => 'id', 'clientSecret' => 'secret']);
-        $driver = (new CaptchaManager($app))->driver('naver');
-
-        self::assertInstanceOf(NaverCaptcha::class, $driver);
-        self::assertTrue($driver->available());
-    }
-
     public function testBootMergesOnlyRegisteredPersistedDriversIntoRuntimeConfig(): void
     {
         $app = $this->getContainer();
         $stored = [
             'driver' => 'unregistered',
             'apis' => [
-                'google' => ['siteKey' => 'persisted-site'],
-                'unregistered' => ['secret' => 'must-not-be-loaded'],
+                'google' => [
+                    'siteKey' => 'persisted-site',
+                ],
+                'unregistered' => [
+                    'secret' => 'must-not-be-loaded',
+                ],
             ],
         ];
         $entity = new ConfigEntity([
@@ -157,7 +166,9 @@ class CaptchaManagerTest extends TestCase
         ]);
         /** @var ConfigManager&MockInterface $configs */
         $configs = m::mock(ConfigManager::class);
-        $configs->shouldReceive('getOrNew')->with('captcha')->andReturn($entity);
+        $configs->shouldReceive('getOrNew')
+            ->with('captcha')
+            ->andReturn($entity);
         $app->instance(ConfigManager::class, $configs);
         $app->instance('request', new Request);
         /** @var FrontendHandler&MockInterface $frontend */

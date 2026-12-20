@@ -280,14 +280,6 @@ return [
         'ko' => 'Google reCAPTCHA Secret Key',
         'en' => 'Google reCAPTCHA secret key',
     ],
-    'captchaNaverClientIdPlaceholder' => [
-        'ko' => 'Naver CAPTCHA Client ID',
-        'en' => 'Naver CAPTCHA client ID',
-    ],
-    'captchaNaverClientSecretPlaceholder' => [
-        'ko' => 'Naver CAPTCHA Client Secret',
-        'en' => 'Naver CAPTCHA client secret',
-    ],
     'captchaSecretDescription' => [
         'ko' => 'Secret 값은 다시 표시하지 않습니다. 비워 두면 기존 설정을 유지합니다.',
         'en' => 'Secret values are not displayed again. Leave blank to keep the existing setting.',
@@ -4068,13 +4060,5 @@ return [
     'addContainerOption' => [
         'ko' => '컨테이너 옵션 추가',
         'en' => 'Add container option',
-    ],
-    'captchaCloudflareSiteKeyPlaceholder' => [
-        'ko' => 'Cloudflare Turnstile Site Key',
-        'en' => 'Cloudflare Turnstile site key',
-    ],
-    'captchaCloudflareSecretKeyPlaceholder' => [
-        'ko' => 'Cloudflare Turnstile Secret Key',
-        'en' => 'Cloudflare Turnstile secret key',
     ],
 ];

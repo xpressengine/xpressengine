@@ -19,10 +19,6 @@ return [
                 'siteKey' => env('XE_CAPTCHA_GOOGLE_SITE_KEY', env('CAPTCHA_APIS_GOOGLE_SITEKEY')),
                 'secretKey' => env('XE_CAPTCHA_GOOGLE_SECRET_KEY', env('CAPTCHA_APIS_GOOGLE_SECRET')),
             ],
-            'naver' => [
-                'clientId' => env('XE_CAPTCHA_NAVER_CLIENT_ID', env('CAPTCHA_APIS_NAVER_CLIENT_ID')),
-                'clientSecret' => env('XE_CAPTCHA_NAVER_CLIENT_SECRET', env('CAPTCHA_APIS_NAVER_SECRET')),
-            ],
         ],
     ],
 ];

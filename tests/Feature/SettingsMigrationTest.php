@@ -55,23 +55,54 @@ class SettingsMigrationTest extends CoreMigrationTestCase
         $manager->add('captcha', [
             'driver' => 'google',
             'note' => 'keep',
-            'apis' => ['google' => ['siteKey' => 'canonical-site', 'secretKey' => 'canonical-secret']],
-            'google' => ['secret' => 'active-legacy-secret'],
+            'apis' => [
+                'google' => [
+                    'siteKey' => 'canonical-site',
+                    'secretKey' => 'canonical-secret',
+                ],
+            ],
+            'google' => [
+                'secret' => 'active-legacy-secret',
+            ],
         ], 'default');
         $manager->add('captcha', [
             'driver' => 'custom',
-            'custom' => ['siteKey' => 'tenant-site', 'apiSecret' => 'tenant-secret'],
-            'naver' => ['clientId' => 'tenant-client', 'secret' => 'tenant-naver'],
-            'cloudflare' => ['siteKey' => 'turnstile-site', 'secret' => 'turnstile-secret'],
+            'custom' => [
+                'siteKey' => 'tenant-site',
+                'apiSecret' => 'tenant-secret',
+            ],
+            'plugin' => [
+                'siteKey' => 'plugin-site',
+                'secret' => 'plugin-secret',
+            ],
         ], 'tenant');
-        $manager->add('unrelated', ['google' => ['secret' => 'unrelated']], 'tenant');
-        $manager->get('captcha', siteKey: 'default');
-        $manager->get('captcha', siteKey: 'tenant');
+        $manager->add('unrelated', [
+            'google' => [
+                'secret' => 'unrelated',
+            ],
+        ], 'tenant');
+
+        $manager->get(
+            'captcha',
+            siteKey: 'default',
+        );
+        $manager->get(
+            'captcha',
+            siteKey: 'tenant',
+        );
 
         $this->assertFalse($migration->checkUpdated());
+
         $migration->update();
-        $default = $manager->get('captcha', siteKey: 'default')->getPureAll();
-        $tenant = $manager->get('captcha', siteKey: 'tenant')->getPureAll();
+
+        $default = $manager->get(
+            'captcha',
+            siteKey: 'default',
+        )->getPureAll();
+        $tenant = $manager->get(
+            'captcha',
+            siteKey: 'tenant',
+        )->getPureAll();
 
         $this->assertSame('google', $default['driver']);
         $this->assertSame('keep', $default['note']);
@@ -81,15 +112,19 @@ class SettingsMigrationTest extends CoreMigrationTestCase
         ], $default['apis']['google']);
         $this->assertArrayNotHasKey('google', $default);
         $this->assertSame('tenant-secret', $tenant['apis']['custom']['apiSecret']);
-        $this->assertSame('tenant-naver', $tenant['apis']['naver']['clientSecret']);
-        $this->assertSame('turnstile-secret', $tenant['apis']['cloudflare']['secretKey']);
+        $this->assertSame([
+            'siteKey' => 'plugin-site',
+            'secret' => 'plugin-secret',
+        ], $tenant['apis']['plugin']);
 
-        foreach (['custom', 'naver', 'cloudflare'] as $name) {
+        foreach (['custom', 'plugin'] as $name) {
             $this->assertArrayNotHasKey($name, $tenant);
         }
-        $this->assertArrayNotHasKey('secret', $tenant['apis']['naver']);
 
-        $this->assertSame('unrelated', $manager->getVal('unrelated.google', siteKey: 'tenant')['secret']);
+        $this->assertSame('unrelated', $manager->getVal(
+            'unrelated.google',
+            siteKey: 'tenant',
+        )['secret']);
         $this->assertTrue($migration->checkUpdated());
         $before = $this->rows(['config']);
         $migration->update();
@@ -110,18 +145,29 @@ class SettingsMigrationTest extends CoreMigrationTestCase
         $this->app->instance(ConfigManager::class, $manager);
         $manager->add('captcha', [
             'driver' => 'google',
-            'google' => ['siteKey' => 'old-site', 'secret' => 'old-secret'],
+            'google' => [
+                'siteKey' => 'old-site',
+                'secret' => 'old-secret',
+            ],
         ], 'default');
-        DB::table('config')->insert(['site_key' => 'tenant', 'name' => 'captcha', 'vars' => '{invalid']);
+        DB::table('config')->insert([
+            'site_key' => 'tenant',
+            'name' => 'captcha',
+            'vars' => '{invalid',
+        ]);
         $before = $this->rows(['config']);
 
         try {
             $migration->update();
+
             $this->fail('Malformed configuration must not partially migrate other sites.');
         } catch (JsonException) {
             $this->assertSame($before, $this->rows(['config']));
         }
-        $this->assertSame('old-secret', $manager->getVal('captcha.google', siteKey: 'default')['secret']);
+        $this->assertSame('old-secret', $manager->getVal(
+            'captcha.google',
+            siteKey: 'default',
+        )['secret']);
     }
 
     #[DataProvider('engines')]
@@ -155,12 +201,18 @@ class SettingsMigrationTest extends CoreMigrationTestCase
 
         $this->assertSame($before, $this->rows(array_keys($before)));
         $default = json_decode(DB::table('config')->where('site_key', 'default')
-            ->where('name', 'user.register')->value('vars'), true, 512, JSON_THROW_ON_ERROR);
+            ->where('name', 'user.register')
+            ->value('vars'), true, 512, JSON_THROW_ON_ERROR);
 
         $this->assertTrue($default['joinable']);
         $this->assertSame('min:6|alpha|numeric|special_char', $default['password_rules']);
-        $this->assertSame(1, DB::table('config')->where('name', 'theme.settings.theme/together@together')->count());
+        $this->assertSame(
+            1,
+            DB::table('config')->where('name', 'theme.settings.theme/together@together')->count(),
+        );
         $this->assertSame('storage/framework/.composer', json_decode(DB::table('config')
-            ->where('site_key', 'tenant')->where('name', 'plugin')->value('vars'), true)['composer_home']);
+            ->where('site_key', 'tenant')
+            ->where('name', 'plugin')
+            ->value('vars'), true)['composer_home']);
     }
 }
