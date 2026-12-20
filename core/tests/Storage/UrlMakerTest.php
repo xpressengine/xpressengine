@@ -60,6 +60,19 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('/url/path/1', $url);
     }
 
+    public function testLocalPrivatePathUsesTheProtectedRouteEvenWithADiskUrl(): void
+    {
+        [$urls, $config] = $this->getMocks();
+        $file = m::mock(File::class);
+        $file->shouldReceive('hasMacro')->andReturn(false);
+        $file->shouldReceive('getAttribute')->with('disk')->andReturn('local');
+        $file->shouldReceive('getPathname')->andReturn('private/report.pdf');
+        $file->shouldReceive('getKey')->andReturn('report');
+        $urls->shouldReceive('route')->with('file.path', ['id' => 'report'])->andReturn('/file/report');
+
+        self::assertSame('/file/report', (new UrlMaker($urls, $config))->url($file));
+    }
+
     public function test_route()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
@@ -89,15 +102,20 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->once()->with('disk')->andReturn('local');
-        $mockFile->shouldReceive('getPathname')->once()->andReturn('/file/path/name');
+        $mockFile->shouldReceive('getAttribute')
+            ->once()
+            ->with('disk')
+            ->andReturn('local');
+        $mockFile->shouldReceive('getPathname')
+            ->once()
+            ->andReturn('/public/file/path/name');
 
-        $urlGenerator->shouldReceive('asset')->once()->with('/storage/app/file/path/name')
-            ->andReturn('http://domain.com/storage/app/file/path/name');
+        $urlGenerator->shouldReceive('asset')->once()->with('/storage/app/public/file/path/name')
+            ->andReturn('http://domain.com/storage/app/public/file/path/name');
 
         $url = $instance->url($mockFile);
 
-        $this->assertEquals('http://domain.com/storage/app/file/path/name', $url);
+        $this->assertEquals('http://domain.com/storage/app/public/file/path/name', $url);
 
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock('Xpressengine\Storage\Models\File');

@@ -88,6 +88,20 @@ final readonly class FilesystemConfigStore
         return $this->disks()[$name] ?? [];
     }
 
+    public function isPublicPath(string $disk, string $path): bool
+    {
+        $config = $this->disk($disk);
+        if (isset($config['visibility'])) {
+            return $config['visibility'] === 'public';
+        }
+
+        // The legacy local disk contains both storage/app/public and private data.
+        return $disk === 'local' && ($config['driver'] ?? null) === 'local'
+            && str_starts_with(ltrim($path, '/'), 'public/')
+            && ! str_contains($path, '\\')
+            && ! str_contains($path, '/.');
+    }
+
     /**
      * 지정한 MIME filter map을 반환한다.
      *
