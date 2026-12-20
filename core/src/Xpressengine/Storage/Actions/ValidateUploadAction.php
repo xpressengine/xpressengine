@@ -14,7 +14,7 @@
 namespace Xpressengine\Storage\Actions;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Xpressengine\Storage\Consts\StorageFilenamePolicy;
+use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\Storage\Support\MimeFilter;
 
 /**
@@ -31,7 +31,7 @@ final readonly class ValidateUploadAction
 {
     private const string INVALID_STATE_ERROR_MESSAGE = 'The uploaded file upload failed.';
 
-    private const string INVALID_ORIGINAL_NAME_MESSAGE = 'The file name contains unsafe path or control characters.';
+    private const string INVALID_ORIGINAL_NAME_MESSAGE = 'The uploaded file name is not allowed.';
 
     private const string INVALID_MIME_TYPE_MESSAGE = 'The extension seems to be wrong.';
 
@@ -72,11 +72,21 @@ final readonly class ValidateUploadAction
     {
         $originalFilename = $uploadedFile->getClientOriginalName();
 
-        if (! StorageFilenamePolicy::hasUnsafeUploadName($originalFilename)) {
+        if (! $this->mimeFilter->blocksFilename($originalFilename)) {
             return null;
         }
 
         return $this->validationFailure(uploadedFile: $uploadedFile, detail: self::INVALID_ORIGINAL_NAME_MESSAGE);
+    }
+
+    public function assertStorable(string $filename, string $mime): void
+    {
+        if ($this->mimeFilter->blocksFilename($filename, $mime)) {
+            throw new InvalidFileException([
+                'name' => e($filename),
+                'detail' => 'The stored file name or MIME type is not allowed.',
+            ]);
+        }
     }
 
     private function getUploadedFileError(UploadedFile $uploadedFile): string

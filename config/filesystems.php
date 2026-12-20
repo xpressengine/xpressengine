@@ -104,20 +104,26 @@ return [
     | Mime-type Filters
     |--------------------------------------------------------------------------
     |
-    | 확장자를 변경하여 업로드하는 것을 방지하기 위한 옵션.
-    | "white" 설정시 'black' 항목과 'white' 항목에 정의된 모든 타입에 대해 조회하고,
-    | 매칭되는게 없는 경우 exception 을 발생.
-    | "black" 설정시 'black' 항목에 정의된 타입만 조회하고 정의 되지 않은 확장자인 경우 통과,
-    | 정의되었지만 mime-type 이 다른경우 exception 을 발생.
-    | "none" 설정시 비교 검사하지 않음. (권장하지 않음)
+    | 모든 모드에서 blocked를 먼저 검사합니다. 확장자와 MIME 유형 중 하나라도
+    | 일치하면 업로드를 거부합니다. 끝에 붙인 *는 빈 문자열도 포함하므로
+    | php*는 php, php8, phpabc에 모두 일치합니다.
     |
-    | Supported Drivers: "none", "white", "black"
+    | 사용자 규칙은 기본 차단 목록에 추가합니다. 같은 확장자의 MIME 유형도
+    | 덮어쓰지 않고 합칩니다. 기존 black 또는 white 설정에 blocked가 없으면
+    | 기본 목록을 사용합니다. blocked가 비어 있거나 형식이 잘못되면
+    | 오류를 기록하고 모든 업로드를 거부합니다.
+    |
+    | 차단 검사를 통과한 파일에는 filter 설정에 따라 다음 검사를 적용합니다.
+    | "white": 허용 목록에 일치하는 파일만 허용합니다.
+    | "black": 목록에 등록된 확장자는 MIME 유형이 일치해야 합니다.
+    | "none": 추가 검사를 생략합니다.
     |
     */
 
     'filter' => 'black',
 
     'mimes' => [
+        'blocked' => \Xpressengine\Storage\Consts\StorageMimeFilterType::DEFAULT_BLOCKED,
         'black' => [
             'pdf' => 'application/pdf',
             'mid' => 'audio/midi',
@@ -153,7 +159,6 @@ return [
             '3gp' => 'video/3gp',
             'mp4' => 'video/mp4',
             'm4a' => 'audio/x-m4a',
-            'f4v' => 'video/mp4',
             'webm' => 'video/webm',
             'aac' => 'audio/x-acc',
             'm4u' => 'application/vnd.mpegurl',
@@ -167,12 +172,6 @@ return [
                 'image/x-icon',
                 'image/vnd.microsoft.icon',
             ],
-            'php' => 'application/x-httpd-php',
-            'php4' => 'application/x-httpd-php',
-            'php3' => 'application/x-httpd-php',
-            'phtml' => 'application/x-httpd-php',
-            'phar' => 'application/x-httpd-php',
-            'phps' => 'application/x-httpd-php-source',
             'js' => 'application/javascript',
         ],
         'white' => [
@@ -209,7 +208,6 @@ return [
             'gtar' => 'application/x-gtar',
             'gz' => 'application/x-gzip',
             'gzip' => 'application/x-gzip',
-            'swf' => 'application/x-shockwave-flash',
             'sit' => 'application/x-stuffit',
             'tar' => 'application/x-tar',
             'tgz' => 'application/x-tar',

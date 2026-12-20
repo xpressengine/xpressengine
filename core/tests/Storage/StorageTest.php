@@ -417,6 +417,20 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($expected, $instance->upload($uploaded, 'attached', disk: 'local', user: $user));
     }
 
+    public function testForcedUploadCannotRenameAnImageToAServerConfigurationFile(): void
+    {
+        $storage = $this->makeStorage(...$this->getMocks());
+        $this->expectException(InvalidFileException::class);
+        $storage->upload(
+            new UploadedFile(__DIR__.'/sample.png', 'photo.png'),
+            'attached',
+            name: 'Web.Config',
+            disk: 'local',
+            user: m::mock(Guest::class),
+            force: true,
+        );
+    }
+
     public function testForcedUploadDetectsActualMimeAndRejectsExecutables()
     {
         list($repo, $handler, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
@@ -641,6 +655,11 @@ class StorageTest extends \PHPUnit\Framework\TestCase
                         new \Illuminate\Config\Repository([
                             'filesystems' => [
                                 'filter' => 'none',
+                                'mimes' => [
+                                    'blocked' => [
+                                        'phar' => 'application/x-httpd-php',
+                                    ],
+                                ],
                             ],
                         ]),
                     ),
@@ -682,6 +701,7 @@ class StorageTest extends \PHPUnit\Framework\TestCase
             $repo,
             $handler,
             $keygen,
+            $validateUploadAction,
         );
 
         return [

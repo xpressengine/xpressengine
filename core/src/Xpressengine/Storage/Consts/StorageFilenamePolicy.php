@@ -39,7 +39,11 @@ final class StorageFilenamePolicy
 
     public static function hasUnsafeUploadName(string $filename): bool
     {
-        return preg_match(self::UNSAFE_UPLOAD_NAME_PATTERN, $filename) === 1;
+        return $filename === ''
+            || $filename !== rtrim($filename, ' .')
+            || str_contains($filename, ':')
+            || preg_match(self::UNSAFE_UPLOAD_NAME_PATTERN, $filename) === 1
+            || in_array(strtolower($filename), ['.htaccess', '.htpasswd', '.user.ini', 'web.config'], true);
     }
 
     public static function containsUnsafePathCharacter(string $filename): bool

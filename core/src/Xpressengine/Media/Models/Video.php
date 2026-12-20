@@ -40,7 +40,6 @@ class Video extends Media
      * @var array
      */
     protected static $mimes = [
-        'video/x-flv',
         'video/mp4',
         'application/x-mpegURL',
         'video/MP2T',
