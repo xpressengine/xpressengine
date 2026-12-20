@@ -515,4 +515,3 @@
     return draft
   }
 })(window.XE, window.jQuery)
-

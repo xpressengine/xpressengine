@@ -82,18 +82,18 @@ window.jQuery(function ($) {
     function Plugin(option) {
       return this.each(function () {
         var $this = $(this)
-        var data = $this.data('xe.setting')
+        var settingInstance = $this.data('xe.setting')
         var options = typeof option === 'object' && option
-        if (!data && /destroy|hide/.test(option)) {
+        if (!settingInstance && /destroy|hide/.test(option)) {
           return
         }
 
-        if (!data) {
-          data = new Sub(this, options)
-          $this.data('xe.setting', data)
+        if (!settingInstance) {
+          settingInstance = new Sub(this, options)
+          $this.data('xe.setting', settingInstance)
         }
 
-        if (typeof option === 'string') data[option]()
+        if (typeof option === 'string') settingInstance[option]()
       })
     }
 

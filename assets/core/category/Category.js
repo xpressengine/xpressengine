@@ -94,23 +94,23 @@ var Category = (function (XE, $, Tree) {
       _$wrap.on('click', '.btnSaveCategory', function () {
         var $this = $(this)
         var $form = $this.closest('.__xe_content_body').find('form')
-        var data = _this.formToJson($form)
+        var categoryInput = _this.formToJson($form)
 
         var $body = $form.closest('.__xe_content_body')
 
         if ($body.find('[name=type]').length > 0) {
-          data.type = $body.find('[name=type]').val()
+          categoryInput.type = $body.find('[name=type]').val()
         }
 
         if ($body.find('[name=id]').length > 0) {
-          data.id = $body.find('[name=id]').val()
+          categoryInput.id = $body.find('[name=id]').val()
         }
 
         if ($body.find('[name=parent_id]').length > 0) {
-          data.parent_id = $body.find('[name=parent_id]').val()
+          categoryInput.parent_id = $body.find('[name=parent_id]').val()
         }
 
-        _this.save(data)
+        _this.save(categoryInput)
       })
 
       _$wrap.on('click', '.btnRemoveCategory', function () {
@@ -492,19 +492,19 @@ var Category = (function (XE, $, Tree) {
      * @param {object} params
      */
     load: function (params) {
-      var data = {}
+      var queryParameters = {}
       var $parent = params.$parent
       var $icon = params.$icon
       var id = params.id
 
       if (id) {
-        data.id = id
+        queryParameters.id = id
       }
 
       XE.ajax({
         url: _config.load,
         type: 'get',
-        data: data,
+        data: queryParameters,
         dataType: 'json',
         success: function (nodes) {
           if ($icon) {
@@ -543,7 +543,7 @@ var Category = (function (XE, $, Tree) {
      * </pre>
      */
     move: function (obj) {
-      var data = {
+      var movePayload = {
         id: obj.itemId,
         parent_id: obj.parentId ? obj.parentId : '',
         ordering: obj.ordering
@@ -554,13 +554,13 @@ var Category = (function (XE, $, Tree) {
       XE.ajax({
         url: _config.move,
         type: 'post',
-        data: data,
+        data: movePayload,
         dataType: 'html',
         success: function (response) {
           Tree.setPrevent(false)
 
-          if ($('#item_' + data.parent_id).length > 0) {
-            var $icon = $('#item_' + data.parent_id).find(
+          if ($('#item_' + movePayload.parent_id).length > 0) {
+            var $icon = $('#item_' + movePayload.parent_id).find(
               '> .item-content .__xe_btn_toggle_children'
             )
             var status = $icon.data('status')

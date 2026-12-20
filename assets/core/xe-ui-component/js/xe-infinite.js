@@ -46,13 +46,13 @@ var XeInfinite = (function (XE, $) {
         _this.columns = [
           {
             formatter: function (row, cell, value, columnDef, dataContext) {
-              var template = options.template
+              var rowMarkup = options.template
 
-              for (var prop in dataContext) {
-                template = template.replace(new RegExp('{{' + prop + '}}', 'g'), dataContext[prop])
+              for (var fieldName in dataContext) {
+                rowMarkup = rowMarkup.replace(new RegExp('{{' + fieldName + '}}', 'g'), dataContext[fieldName])
               }
 
-              return template
+              return rowMarkup
             }
           }
         ]

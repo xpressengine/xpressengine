@@ -13,6 +13,26 @@ import { xeSetupOptions, xeLegacySetupOptions } from './sample'
 describe('XE', function () {
   XE.setup(xeSetupOptions)
 
+  it('번들 등록 전에 요청한 앱을 콜백과 Promise 양쪽에 전달함', async function () {
+    const name = 'LateEditorApp'
+    let callbackApp
+    const pending = XE.app(name)
+    const withCallback = XE.app(name, app => {
+      callbackApp = app
+    })
+    const editor = {
+      boot() {
+        return Promise.resolve(this)
+      }
+    }
+
+    XE.registerApp(name, editor)
+
+    expect(await pending).to.equal(editor)
+    expect(await withCallback).to.equal(editor)
+    expect(callbackApp).to.equal(editor)
+  })
+
   describe('EventEmitter', function () {
     it('eventify', function () {
       expect(XE).to.have.property('$$emit').that.is.a('function')

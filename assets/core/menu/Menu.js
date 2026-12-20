@@ -25,7 +25,7 @@ var Menu = (function () {
           '/' +
           data.id +
           '/types' +
-          '" class="btn btn-primary"><i class="xi-paper"></i><span>' +
+          '" class="btn btn-primary"><span>' +
           window.XE.Lang.trans('xe::addItem') +
           '</span></a>',
         '</div>',

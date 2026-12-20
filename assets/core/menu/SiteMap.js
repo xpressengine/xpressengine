@@ -79,12 +79,12 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
         homeOn = 'home-on'
       }
 
-      var temp = ''
-      temp += "<div class='item-info'>"
-      temp += "<i class='xi-paper'></i>"
-      temp += '<dl>'
-      temp += "<dt class='sr-only'>" + XE.Lang.trans(item.title) + '</dt>'
-      temp +=
+      var nodeMarkup = ''
+      nodeMarkup += "<div class='item-info'>"
+      nodeMarkup += "<i class='xi-paper'></i>"
+      nodeMarkup += '<dl>'
+      nodeMarkup += "<dt class='sr-only'>" + XE.Lang.trans(item.title) + '</dt>'
+      nodeMarkup +=
         "<dd class='ellipsis'><a href='" +
         _menusUrl +
         '/' +
@@ -94,8 +94,8 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
         "'>" +
         XE.Lang.trans(item.title) +
         '</a></dd>'
-      temp += "<dt class='sr-only'>" + url + '</dt>'
-      temp +=
+      nodeMarkup += "<dt class='sr-only'>" + url + '</dt>'
+      nodeMarkup +=
         "<dd class='text-blue ellipsis'><a href='" +
         url +
         "' class='item-url'>" +
@@ -103,18 +103,18 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
         '</a><em>[' +
         item.type +
         ']</em></dd>'
-      temp += '</dl>'
-      temp += '</div>'
-      temp += '<div class="btn-group pull-right">'
-      temp +=
+      nodeMarkup += '</dl>'
+      nodeMarkup += '</div>'
+      nodeMarkup += '<div class="btn-group pull-right">'
+      nodeMarkup +=
         '<button type="button" class="btn-more visible-xs"><i class="xi-ellipsis-v"></i></button>'
-      temp +=
+      nodeMarkup +=
         '<button type="button" class="btn btn-link btn-sethome hidden-xs ' +
         homeOn +
         '"><i class="xi-home"></i></button>'
-      temp += '</div>'
-      temp += '<div class="visible-xs more-area" style="display: none !important;">'
-      temp +=
+      nodeMarkup += '</div>'
+      nodeMarkup += '<div class="visible-xs more-area" style="display: none !important;">'
+      nodeMarkup +=
         '<button class="btn btn-sethome" type="button">' +
         XE.Lang.trans('xe::setHome') +
         '</button><a href="' +
@@ -122,9 +122,9 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
         '" class="btn">' +
         XE.Lang.trans('xe::goLink') +
         '</a>'
-      temp += '</div>'
+      nodeMarkup += '</div>'
 
-      return temp
+      return nodeMarkup
     },
     /**
      * Menu에 사용되는 HTML을 만든다.

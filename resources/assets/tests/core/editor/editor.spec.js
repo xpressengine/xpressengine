@@ -64,6 +64,19 @@ describe('Editor', function () {
       })
 
       describe('이름으로 정의된 에디터를 가져올 수 있음', function () {
+        it('다른 에디터가 먼저 정의되어도 요청한 에디터를 기다림', async function () {
+          const pending = editorInstance.getEditor('LateEditor')
+          const interfaces = {}
+          requireOptions.interfaces.forEach(name => {
+            interfaces[name] = () => {}
+          })
+
+          editorInstance.define({ editorSettings: { name: 'OtherEditor' }, interfaces })
+          editorInstance.define({ editorSettings: { name: 'LateEditor' }, interfaces })
+
+          expect((await pending).name).to.equal('LateEditor')
+        })
+
         it('getEditor()는 Promise를 반환 함', function () {
           expect(editorInstance.getEditor('MyEditor')).to.be.an.instanceof(Promise)
         })

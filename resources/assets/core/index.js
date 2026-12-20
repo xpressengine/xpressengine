@@ -112,6 +112,13 @@ class XE {
   app(name, callback) {
     const app = this[symbolApp].get(name)
 
+    // Plugin scripts can request an app before its separate bundle runs.
+    if (!app) {
+      return new Promise(resolve => {
+        this.$$once(`app.registered:${name}`, () => resolve())
+      }).then(() => this.app(name, callback))
+    }
+
     if (typeof callback === 'function') {
       callback(app)
     }
@@ -122,6 +129,7 @@ class XE {
   registerApp(name, appInstance) {
     if (!this[symbolApp].has(name)) {
       this[symbolApp].set(name, appInstance)
+      this.$$emit(`app.registered:${name}`)
     }
 
     return appInstance
