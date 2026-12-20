@@ -1,22 +1,25 @@
 <?php
+
 /**
- * MediaLibrarySettingsController.php
- *
- * PHP version 7
+ * Class MediaLibrarySettingsController
  *
  * @category    MediaLibrary
- * @package     Xpressengine\MediaLibrary
+ * @package     App\Http\Controllers\MediaLibrary\Settings
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers\MediaLibrary\Settings;
 
+use App\Facades\XeFrontend;
+use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
 use Xpressengine\Http\Request;
-use XeFrontend;
+use Xpressengine\MediaLibrary\MediaLibraryConfigHandler;
+use Xpressengine\Presenter\Presentable;
 
 /**
  * Class MediaLibrarySettingsController
@@ -26,46 +29,43 @@ use XeFrontend;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class MediaLibrarySettingsController extends Controller
+final class MediaLibrarySettingsController extends Controller
 {
-    /**
-     * @param Request $request request
-     *
-     * @return mixed|\Xpressengine\Presenter\Presentable
-     */
-    public function index(Request $request)
+    public function index(): Presentable
     {
-        return \XePresenter::make('media-library.settings.index');
+        return XePresenter::make('mediaLibrary.settings.index');
     }
 
-    /**
-     * @param Request $request request
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function storeFileSetting(Request $request)
+    public function storeFileSetting(Request $request, MediaLibraryConfigHandler $mediaLibraryConfigHandler): RedirectResponse
     {
         $fileConfig = $request->except('_token');
 
-        app('xe.media_library.configHandler')->storeConfig(['file' => $fileConfig]);
+        $mediaLibraryConfigHandler->storeConfig(['file' => $fileConfig]);
 
-        return redirect()->route('settings.mediaLibrary.index')->with('alert', ['type' => 'success', 'message' => '저장']);
+        return redirect()->route('settings.mediaLibrary.index')->with(
+            'alert',
+            [
+                'type' => 'success',
+                'message' => '저장',
+            ],
+        );
     }
 
-    /**
-     * @param Request $request request
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function storeContainerSetting(Request $request)
+    public function storeContainerSetting(): RedirectResponse
     {
-        return redirect()->route('settings.mediaLibrary.index')->with('alert', ['type' => 'success', 'message' => '저장']);
+        return redirect()->route('settings.mediaLibrary.index')->with(
+            'alert',
+            [
+                'type' => 'success',
+                'message' => '저장',
+            ],
+        );
     }
 
     /**
-     * @return mixed|\Xpressengine\Presenter\Presentable
+     * @return mixed|Presentable
      */
     public function contents()
     {
@@ -76,9 +76,9 @@ class MediaLibrarySettingsController extends Controller
         ])->load();
 
         XeFrontend::css([
-            'assets/vendor/jqueryui/jquery-ui.min.css'
+            'assets/vendor/jqueryui/jquery-ui.min.css',
         ])->load();
 
-        return \XePresenter::make('media-library.contents');
+        return XePresenter::make('mediaLibrary.contents');
     }
 }

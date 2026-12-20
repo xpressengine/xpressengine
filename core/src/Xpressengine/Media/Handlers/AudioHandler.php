@@ -1,25 +1,25 @@
 <?php
+
 /**
- * This file is audio handler
- *
- * PHP version 7
+ * Class AudioHandler
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Handlers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Handlers;
 
+use getID3;
 use Xpressengine\Media\Exceptions\NotAvailableException;
-use Xpressengine\Media\Models\Media;
 use Xpressengine\Media\Models\Audio;
+use Xpressengine\Media\Models\Media;
 use Xpressengine\Media\Repositories\AudioRepository;
-use Xpressengine\Storage\TempFileCreator;
-use Xpressengine\Storage\File;
+use Xpressengine\Storage\Factories\TempFileFactory;
+use Xpressengine\Storage\Models\File;
 
 /**
  * Class AudioHandler
@@ -29,32 +29,32 @@ use Xpressengine\Storage\File;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class AudioHandler extends AbstractHandler
 {
     /**
      * Media reader instance
      *
-     * @var \getID3
+     * @var getID3
      */
     protected $reader;
 
     /**
-     * TempFileCreator instance
+     * TempFileFactory instance
      *playtime_seconds
-     * @var TempFileCreator
+     * @var TempFileFactory
      */
     protected $temp;
 
     /**
      * Constructor
      *
-     * @param AudioRepository $repo   AudioRepository instance
-     * @param \getID3         $reader Media reader instance
-     * @param TempFileCreator $temp   TempFileCreator instance
+     * @param AudioRepository $repo AudioRepository instance
+     * @param getID3 $reader Media reader instance
+     * @param TempFileFactory $temp TempFileFactory instance
      */
-    public function __construct(AudioRepository $repo, \getID3 $reader, TempFileCreator $temp)
+    public function __construct(AudioRepository $repo, getID3 $reader, TempFileFactory $temp)
     {
         parent::__construct($repo);
 
@@ -77,17 +77,18 @@ class AudioHandler extends AbstractHandler
      * media 객체로 반환
      *
      * @param File $file file instance
-     * @return Audio
+     * @return Media
      * @throws NotAvailableException
      */
     public function make(File $file)
     {
         if ($this->isAvailable($file->mime) !== true) {
-            throw new NotAvailableException();
+            throw new NotAvailableException;
         }
 
         $audio = $this->makeModel($file);
-        if (!$audio->meta) {
+
+        if (! $audio->meta) {
             list($audioData, $playtime, $bitrate) = $this->extractInformation($audio);
 
             $meta = $audio->meta()->create([
@@ -110,24 +111,28 @@ class AudioHandler extends AbstractHandler
      */
     protected function extractInformation(Audio $audio)
     {
-        $tmpFile = $this->temp->create($audio->getContent());
+        $temporaryAudioFile = $this->temp->create($audio->getContent());
 
-        $info = $this->reader->analyze($tmpFile->getPathname());
+        $analysisResult = $this->reader->analyze($temporaryAudioFile->getPathname());
 
-        $tmpFile->destroy();
+        $temporaryAudioFile->destroy();
 
-        if (isset($info['audio']['streams'])) {
-            unset($info['audio']['streams']);
+        if (isset($analysisResult['audio']['streams'])) {
+            unset($analysisResult['audio']['streams']);
         }
 
-        if (isset($info['playtime_seconds']) == false) {
-            $info['playtime_seconds'] = 60;
+        if (isset($analysisResult['playtime_seconds']) == false) {
+            $analysisResult['playtime_seconds'] = 60;
         }
 
-        if (isset($info['bitrate']) == false) {
-            $info['bitrate'] = 128000;
+        if (isset($analysisResult['bitrate']) == false) {
+            $analysisResult['bitrate'] = 128_000;
         }
 
-        return [$info['audio'], $info['playtime_seconds'], $info['bitrate']];
+        return [
+            $analysisResult['audio'],
+            $analysisResult['playtime_seconds'],
+            $analysisResult['bitrate'],
+        ];
     }
 }

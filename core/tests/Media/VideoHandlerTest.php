@@ -1,31 +1,56 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class VideoHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Media;
 
 use Exception;
+use getID3;
+use Illuminate\Filesystem\Filesystem;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use stdClass;
+use Xpressengine\Media\Extensions\ExtensionInterface;
 use Xpressengine\Media\Handlers\VideoHandler;
+use Xpressengine\Media\Models\Image;
+use Xpressengine\Media\Models\Video;
+use Xpressengine\Media\Repositories\VideoRepository;
+use Xpressengine\Storage\Actions\CreateTempFileAction;
+use Xpressengine\Storage\Factories\TempFileFactory;
+use Xpressengine\Storage\Models\File;
 
-class VideoHandlerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class VideoHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class VideoHandlerTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testGetPictureThrownExceptionWhenGivenMediaIsNotVideo()
+    public function testGetPictureRejectsNonVideo(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
         $instance = new VideoHandler($repo, $reader, $temp, $extension, $fromSecond);
 
+        /** @var Image&MockInterface $mockImage */
         $mockImage = m::mock('Xpressengine\Media\Models\Image');
 
         try {
@@ -37,11 +62,12 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testGetPicture()
+    public function testGetPicture(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
         $instance = new VideoHandler($repo, $reader, $temp, $extension, $fromSecond);
 
+        /** @var Video&MockInterface $mockVideo */
         $mockVideo = m::mock('Xpressengine\Media\Models\Video');
         $mockVideo->shouldReceive('getContent')->andReturn('content');
 
@@ -50,21 +76,23 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->getPicture($mockVideo);
     }
 
-    public function testMakeThrownExceptionWhenGivenFileNotAvailable()
+    public function testMakeRejectsUnsupportedFile(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 
+        /** @var VideoHandler&MockInterface $instance */
         $instance = m::mock(VideoHandler::class, [
             $repo,
             $reader,
             $temp,
             $extension,
             $fromSecond,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
         $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('text/plain');
 
@@ -79,24 +107,27 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testMake()
+    public function testMake(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 
+        /** @var VideoHandler&MockInterface $instance */
         $instance = m::mock(VideoHandler::class, [
             $repo,
             $reader,
             $temp,
             $extension,
             $fromSecond,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
         $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('video/mp4');
 
+        /** @var stdClass&MockInterface $mockRelate */
         $mockRelate = m::mock('stdClass');
         $mockRelate->shouldReceive('create')->once()->with([
             'audio' => [
@@ -110,6 +141,7 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
             'bitrate' => 123_456,
         ])->andReturnSelf();
 
+        /** @var Video&MockInterface $mockVideo */
         $mockVideo = m::mock('Xpressengine\Media\Models\Video');
         $mockVideo->shouldReceive('hasMacro')->andReturn(false);
         $mockVideo->shouldReceive('getAttribute')->with('meta')->andReturnNull();
@@ -131,24 +163,20 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
         $video = $instance->make($mockFile);
 
         $this->assertInstanceOf('Xpressengine\Media\Models\Video', $video);
-
     }
 
-    public function testExtractInformation()
+    public function testExtractInformation(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
         $instance = new VideoHandler($repo, $reader, $temp, $extension, $fromSecond);
 
+        /** @var Video&MockInterface $mockVideo */
         $mockVideo = m::mock('Xpressengine\Media\Models\Video');
         $mockVideo->shouldReceive('getContent')->andReturn('content');
 
-        $mockTmpFile = m::mock('stdClass');
-        $mockTmpFile->shouldReceive('getPathname')->andReturn('/tmp/pathname');
-        $mockTmpFile->shouldReceive('destroy')->andReturnNull();
-
-        $temp->shouldReceive('create')->once()->with('content')->andReturn($mockTmpFile);
-
-        $reader->shouldReceive('analyze')->once()->with('/tmp/pathname')->andReturn([
+        $reader->shouldReceive('analyze')->once()->with(m::on(
+            static fn (string $path): bool => file_get_contents($path) === 'content',
+        ))->andReturn([
             'audio' => [
                 'streams' => true,
             ],
@@ -171,12 +199,21 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(123_456, $info[3]);
     }
 
+    /**
+     * @return array{
+     *     0: VideoRepository&MockInterface,
+     *     1: getID3&MockInterface,
+     *     2: TempFileFactory,
+     *     3: ExtensionInterface&MockInterface,
+     *     4: int
+     * }
+     */
     private function getMocks()
     {
         return [
             m::mock('Xpressengine\Media\Repositories\VideoRepository'),
             m::mock('getID3'),
-            m::mock('Xpressengine\Storage\TempFileCreator'),
+            new TempFileFactory(new CreateTempFileAction(new Filesystem)),
             m::mock('Xpressengine\Media\Extensions\ExtensionInterface'),
             10,
         ];

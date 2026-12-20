@@ -1,22 +1,24 @@
 <?php
+
 /**
- * MediaLibraryFolderRepository.php
- *
- * PHP version 7
+ * Class MediaLibraryFolderRepository
  *
  * @category    MediaLibrary
- * @package     Xpressengine\MediaLibrary
+ * @package     Xpressengine\MediaLibrary\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
+
 namespace Xpressengine\MediaLibrary\Repositories;
 
-use Illuminate\Database\Eloquent\Model;
-use Xpressengine\Http\Request;
+use Illuminate\Database\Eloquent\Collection;
 use Xpressengine\MediaLibrary\Exceptions\NotExistRootFolderException;
-use Xpressengine\Support\EloquentRepositoryTrait;
+use Xpressengine\MediaLibrary\Models\Builders\MediaLibraryFolderBuilder;
+use Xpressengine\MediaLibrary\Models\MediaLibraryFolder;
 
 /**
  * Class MediaLibraryFolderRepository
@@ -26,142 +28,153 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class MediaLibraryFolderRepository
+final class MediaLibraryFolderRepository
 {
-    use EloquentRepositoryTrait {
-        update as traitUpdate;
-        query as private newQuery;
-    }
-
-    public function query()
-    {
-        return $this->newQuery()->where('site_key', \XeSite::getCurrentSiteKey());
-    }
-
-    /**
-     * @param array $attribute attribute
-     *
-     * @return Model
-     */
-    public function storeItem($attribute)
+    public function storeItem(array $attributes): MediaLibraryFolder
     {
         $folderItem = $this->createModel();
-        $folderItem->fill($attribute);
+
+        $folderItem->fill($attributes);
         $folderItem->save();
 
-        $generateName = $this->getGenerateName($folderItem);
-        if ($folderItem->name != $generateName) {
-            $folderItem->name = $generateName;
+        $generatedName = $this->generateAvailableName(
+            $folderItem,
+        );
+
+        if ($folderItem->name !== $generatedName) {
+            $folderItem->name = $generatedName;
             $folderItem->save();
         }
 
         return $folderItem;
     }
 
-    /**
-     * @param Model $item item
-     * @param array $data data
-     *
-     * @return Model
-     */
-    public function update(Model $item, array $data = [])
+    public function update(MediaLibraryFolder $folderItem, array $data = []): MediaLibraryFolder
     {
-        $this->traitUpdate($item, $data);
+        $folderItem->update($data);
 
-        $data['name'] = $this->getGenerateName($item);
-        if ($item->name != $data['name']) {
-            $this->traitUpdate($item, $data);
+        $data['name'] = $this->generateAvailableName($folderItem);
+
+        if ($folderItem->name !== $data['name']) {
+            $folderItem->name = $data['name'];
+            $folderItem->update($data);
         }
 
-        return $item;
+        return $folderItem;
     }
 
-    /**
-     * @param Model $folderItem item
-     *
-     * @return string
-     */
-    public function getGenerateName($folderItem)
+    public function generateAvailableName(MediaLibraryFolder $folderItem): string
     {
-        if ($this->query()->where(
-            [
-                ['id', '<>', $folderItem->id],
-                ['parent_id', $folderItem->parent_id],
-                ['name', $folderItem->name]
-            ]
-        )->exists() == false) {
-            return $folderItem->name;
+        $hasDuplicateName = $this->newScopedQuery()->existsChildNamed(
+            (string) $folderItem->parent_id,
+            (string) $folderItem->name,
+            $folderItem->getKey(),
+        );
+
+        if (! $hasDuplicateName) {
+            return (string) $folderItem->name;
         }
 
         $increment = 0;
-        while ($this->checkExistName($folderItem, $increment) == true) {
-            ++$increment;
+
+        while ($this->checkExistName($folderItem, $increment)) {
+            $increment++;
         }
 
-        return $this->attachNameIncrement($folderItem->name, $increment);
+        return $this->attachNameIncrement(
+            (string) $folderItem->name,
+            $increment,
+        );
     }
 
-    /**
-     * @param Model $folderItem item
-     * @param int   $increment  increment count
-     *
-     * @return bool
-     */
-    private function checkExistName($folderItem, $increment)
+    public function getRootFolderItem(): MediaLibraryFolder
     {
-        return $this->query()->where(
-            [
-                ['id', '<>', $folderItem->id],
-                ['parent_id', $folderItem->parent_id],
-                ['name', $this->attachNameIncrement($folderItem->name, $increment)]
-            ]
-        )->exists();
-    }
+        $rootFolderItem = $this->newScopedQuery()->root();
 
-    /**
-     * @param string $name      name
-     * @param int    $increment increment count
-     *
-     * @return string
-     */
-    private function attachNameIncrement($name, $increment)
-    {
-        if ($increment > 0) {
-            $name .= ' (' . $increment . ')';
-        }
-
-        return $name;
-    }
-
-    /**
-     * @return \Illuminate\Database\Eloquent\Builder|Model|object|null
-     */
-    public function getRootFolderItem()
-    {
-        $rootFolderItem = $this->query()->where([['parent_id', ''], ['name', '/']])->first();
-
-        if ($rootFolderItem == null) {
+        if (! $rootFolderItem instanceof MediaLibraryFolder) {
             throw new NotExistRootFolderException(statusCode: 404);
         }
 
         return $rootFolderItem;
     }
 
-    /**
-     * @param Request $request request
-     *
-     * @return \Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
-     */
-    public function getFolderItems(Request $request)
+    public function getFolderItems(?string $keyword = null): Collection
     {
-        $query = $this->query();
+        $query = $this->newScopedQuery();
 
-        if ($name = $request->get('keyword')) {
-            $query = $query->where('name', 'like', '%' . $name . '%');
+        if (filled($keyword)) {
+            $query = $query->whereNameContains($keyword);
         }
 
-        return $query->get();
+        /** @var Collection<int, MediaLibraryFolder> $folderItems */
+        $folderItems = $query->get();
+
+        return $folderItems;
+    }
+
+    public function findById($folderId): ?MediaLibraryFolder
+    {
+        $folderItem = $this->newScopedQuery()->find($folderId);
+
+        return $folderItem instanceof MediaLibraryFolder
+            ? $folderItem
+            : null;
+    }
+
+    public function findChildByName(string $parentFolderId, string $name): ?MediaLibraryFolder
+    {
+        $folderItem = $this->newScopedQuery()->where([
+            ['parent_id', '=', $parentFolderId],
+            ['name', '=', $name],
+        ])->first();
+
+        return $folderItem instanceof MediaLibraryFolder
+            ? $folderItem
+            : null;
+    }
+
+    public function delete(MediaLibraryFolder $folderItem): ?bool
+    {
+        return $folderItem->delete();
+    }
+
+    private function checkExistName(MediaLibraryFolder $folderItem, int $increment): bool
+    {
+        $candidateName = $this->attachNameIncrement(
+            (string) $folderItem->name,
+            $increment,
+        );
+
+        return $this->newScopedQuery()->existsChildNamed(
+            (string) $folderItem->parent_id,
+            $candidateName,
+            $folderItem->getKey(),
+        );
+    }
+
+    private function attachNameIncrement(string $name, int $increment): string
+    {
+        if ($increment > 0) {
+            $name .= ' ('.$increment.')';
+        }
+
+        return $name;
+    }
+
+    private function createModel(): MediaLibraryFolder
+    {
+        return new MediaLibraryFolder;
+    }
+
+    private function newQuery(): MediaLibraryFolderBuilder
+    {
+        return $this->createModel()->newQuery();
+    }
+
+    private function newScopedQuery(): MediaLibraryFolderBuilder
+    {
+        return $this->newQuery()->whereCurrentSite();
     }
 }

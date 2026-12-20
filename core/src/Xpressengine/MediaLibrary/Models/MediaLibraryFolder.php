@@ -1,21 +1,21 @@
 <?php
 
 /**
- * MediaLibraryFolder.php
- *
- * PHP version 7
+ * Class MediaLibraryFolder
  *
  * @category    MediaLibrary
- * @package     Xpressengine\MediaLibrary
+ * @package     Xpressengine\MediaLibrary\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\MediaLibrary\Models;
 
-use XeSite;
+use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Xpressengine\MediaLibrary\Models\Builders\MediaLibraryFolderBuilder;
 use Xpressengine\Support\Tree\Node;
 
 /**
@@ -26,22 +26,33 @@ use Xpressengine\Support\Tree\Node;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class MediaLibraryFolder extends Node
+final class MediaLibraryFolder extends Node
 {
+    private const string TABLE = 'media_library_folders';
+
+    private const string CLOSURE_TABLE = 'media_library_folder_closure';
+
+    private const string ANCESTOR_COLUMN = 'ancestor';
+
+    private const string DESCENDANT_COLUMN = 'descendant';
+
+    private const string DEPTH_COLUMN = 'depth';
+
+    private const string PARENT_ID_COLUMN = 'parent_id';
+
+    private const string ORDERING_COLUMN = 'ordering';
+
+    private const string AGGREGATOR_KEY_COLUMN = 'folder_id';
+
     public $incrementing = false;
 
-    /**
-     * Keep folder UUIDs intact when eager loading files and related folders.
-     *
-     * @var string
-     */
     protected $keyType = 'string';
 
     public $timestamps = true;
 
-    protected $table = 'media_library_folders';
+    protected $table = self::TABLE;
 
     protected $fillable = [
         'disk',
@@ -51,112 +62,78 @@ class MediaLibraryFolder extends Node
         'site_key',
     ];
 
-    protected $hidden = ['files'];
+    protected $hidden = [
+        'files',
+    ];
 
-    protected static $aggregator;
+    protected static ?string $aggregator = null;
 
-    /**
-     * @return string
-     */
-    public function getClosureTable()
+    public function files(): HasMany
     {
-        return 'media_library_folder_closure';
+        return $this->hasMany(
+            MediaLibraryFile::class,
+            'folder_id',
+            'id',
+        );
     }
 
-    /**
-     * @return string
-     */
-    public function getAncestorName()
+    public function newEloquentBuilder($query): MediaLibraryFolderBuilder
     {
-        return 'ancestor';
+        return new MediaLibraryFolderBuilder($query);
     }
 
-    /**
-     * @return string
-     */
-    public function getDescendantName()
+    public function getClosureTable(): string
     {
-        return 'descendant';
+        return self::CLOSURE_TABLE;
     }
 
-    /**
-     * @return string
-     */
-    public function getDepthName()
+    public function getAncestorName(): string
     {
-        return 'depth';
+        return self::ANCESTOR_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getParentIdName()
+    public function getDescendantName(): string
     {
-        return 'parent_id';
+        return self::DESCENDANT_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getOrderKeyName()
+    public function getDepthName(): string
     {
-        return 'ordering';
+        return self::DEPTH_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getAggregatorModel()
+    public function getParentIdName(): string
     {
-        return static::$aggregator;
+        return self::PARENT_ID_COLUMN;
     }
 
-    /**
-     * @return string
-     */
-    public function getAggregatorKeyName()
+    public function getOrderKeyName(): string
     {
-        return 'folder_id';
+        return self::ORDERING_COLUMN;
     }
 
-    /**
-     * @param string $model model name
-     * @return void
-     */
-    public static function setAggregatorModel($model)
+    public function getAggregatorModel(): ?string
     {
-        static::$aggregator = '\\'.ltrim($model, '\\');
+        return self::$aggregator;
     }
 
-    /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function files()
+    public function getAggregatorKeyName(): string
     {
-        return $this->hasMany(MediaLibraryFile::class, 'folder_id', 'id');
+        return self::AGGREGATOR_KEY_COLUMN;
     }
 
-    public static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        self::creating(function ($model) {
+        $currentSiteKeyResolver = static function (self $model): void {
             if (! isset($model->site_key)) {
                 $model->site_key = XeSite::getCurrentSiteKey();
             }
-        });
+        };
 
-        self::updating(function ($model) {
-            if (! isset($model->site_key)) {
-                $model->site_key = XeSite::getCurrentSiteKey();
-            }
-        });
-
-        self::saving(function ($model) {
-            if (! isset($model->site_key)) {
-                $model->site_key = XeSite::getCurrentSiteKey();
-            }
-        });
-
+        self::creating($currentSiteKeyResolver);
+        self::updating($currentSiteKeyResolver);
+        self::saving($currentSiteKeyResolver);
     }
 }

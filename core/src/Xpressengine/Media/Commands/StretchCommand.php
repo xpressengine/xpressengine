@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is stretch command
- *
- * PHP version 7
+ * Class StretchCommand
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Commands
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Commands;
@@ -22,7 +21,7 @@ namespace Xpressengine\Media\Commands;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class StretchCommand extends AbstractCommand implements CommandInterface
 {
@@ -53,6 +52,9 @@ class StretchCommand extends AbstractCommand implements CommandInterface
      */
     public function getExecArgs()
     {
-        return [$this->dimension->getWidth(), $this->dimension->getHeight()];
+        return [
+            $this->dimension->getWidth(),
+            $this->dimension->getHeight(),
+        ];
     }
 }

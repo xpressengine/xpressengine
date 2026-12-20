@@ -1,23 +1,22 @@
 <?php
+
 /**
- * This file is Thumbnail maker
- *
- * PHP version 7
+ * Class Thumbnailer
  *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media;
 
 use Intervention\Image\ImageManager;
 use Xpressengine\Media\Commands\CommandInterface;
-use Xpressengine\Media\Exceptions\PropertyNotSetException;
 use Xpressengine\Media\Coordinators\Dimension;
+use Xpressengine\Media\Exceptions\PropertyNotSetException;
 
 /**
  * 이미지 섬네일 생성 처리
@@ -27,7 +26,7 @@ use Xpressengine\Media\Coordinators\Dimension;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Thumbnailer
 {
@@ -116,7 +115,7 @@ class Thumbnailer
     public function generate()
     {
         if (count($this->commands) < 1 || $this->image === null) {
-            throw new PropertyNotSetException();
+            throw new PropertyNotSetException;
         }
 
         $image = static::$manager->read($this->image);

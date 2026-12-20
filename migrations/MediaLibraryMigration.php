@@ -1,327 +1,457 @@
 <?php
+
 /**
- * MediaLibraryMigration.php
- *
- * PHP version 7
+ * Class MediaLibraryMigration
  *
  * @category    MediaLibrary
- * @package     Xpressengine\MediaLibrary
+ * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright (C) XEHub. <https://xehub.io>
- * @license     http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html LGPL-2.1
- * @link        https://xpressengine.io
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+/*
+ * Original attribution and license notices:
+ * @copyright 2020 Copyright (C) XEHub. <https://xehub.io>
+ * @license http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html LGPL-2.1
+ */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
-
-use XeStorage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use XeSite;
 use Xpressengine\MediaLibrary\Models\MediaLibraryFile;
 use Xpressengine\MediaLibrary\Models\MediaLibraryFolder;
+use Xpressengine\Storage\Actions\FileAttachmentAction;
+use Xpressengine\Storage\Models\File;
 use Xpressengine\Support\Migration;
-use Schema;
 
 /**
- * MediaLibraryMigration.php
- *
- * PHP version 7
+ * Class MediaLibraryMigration
  *
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary
  * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright (C) XEHub. <https://xehub.io>
- * @license     http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html LGPL-2.1
- * @link        https://xpressengine.io
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-class MediaLibraryMigration extends Migration
+final class MediaLibraryMigration extends Migration
 {
-    private $fileTableName = 'media_library_files';
-    private $folderTableName = 'media_library_folders';
-    private $closureTableName = 'media_library_folder_closure';
-
-    /**
-     * 서비스에 필요한 자체 환경(타 서비스와 연관이 없는 환경)을 구축한다.
-     * 서비스의 db table 생성과 같은 migration 코드를 작성한다.
-     *
-     * @return mixed
-     */
-    public function install()
+    public function install(): void
     {
-        $this->createTables();
-    }
+        if (! $this->tableExists($this->fileTableName)) {
+            $this->createMediaFileTable();
+        }
 
-    /**
-     * 서비스에 필요한 환경(타 서비스와 연관된 환경)을 구축한다.
-     * db seeding과 같은 코드를 작성한다.
-     * @return void
-     */
-    public function installed($site_key = 'default')
-    {
-        $this->storeConfig($site_key);
-    }
+        if (! $this->tableExists($this->folderTableName)) {
+            $this->createMediaFolderTable();
+        }
 
-    /**
-     * 서비스가 구동된 이후에 실행되므로 다양한 서비스를 사용하여 코드를 작성할 수 있다.
-     *
-     * @return void
-     */
-    public function init()
-    {
-        if ($this->checkExistRootFolder() == false) {
-            $this->storeRootFolder();
+        if (! $this->tableExists($this->closureTableName)) {
+            $this->createMediaClosureTable();
         }
     }
 
-    /**
-     * 서비스가 구동되는데에 직접적인 연관은 없으나, XE 설치후 기본적인 메뉴구성이나 컨텐츠를 구성하는 코드를 작성한다.
-     *
-     * @return void
-     */
-    public function initialized()
+    public function installed(string $siteKey = 'default'): void
     {
+        if (! $this->isStoredConfig($siteKey)) {
+            $this->seedConfig($siteKey);
+        }
 
     }
 
-    /**
-     * 서비스가 업데이트되었을 경우, update()메소드를 실행해야 하는지의 여부를 체크한다.
-     * update()메소드를 실행해야 한다면 false를 반환한다.
-     *
-     * @param string $installedVersion current version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
+    public function init(): void
     {
-        if ($this->checkExistConfig() === false) {
-            return false;
+        if (! $this->isStoredRootFolder()) {
+            $this->createRootFolder();
         }
-
-        if ($this->checkExistTables() === false) {
-            return false;
-        }
-
-        if ($this->checkExistRootFolder() === false) {
-            return false;
-        }
-
-        if ($this->checkExistOriginFileIdColumn() === false) {
-            return false;
-        }
-
-        if ($this->checkAllFileHasUseCount() === false) {
-            return false;
-        }
-
-        if (Schema::hasColumn($this->fileTableName, 'site_key') == false) {
-            return false;
-        }
-
-        if (Schema::hasColumn($this->folderTableName, 'site_key') == false) {
-            return false;
-        }
-
-        return true;
     }
 
-    /**
-     * 미디어라이브러리를 통해서 업로드 된 모든 file이 use_count를 가지고 있는지 확인
-     *
-     * @return bool
-     */
-    private function checkAllFileHasUseCount()
+    public function checkUpdated($installedVersion = null): bool
     {
-        if (MediaLibraryFile::whereHas('file', function ($query) {
+        return $this->isStoredConfig()
+            && $this->tablesExist()
+            && $this->isStoredRootFolder()
+            && $this->hasOriginFileIdColumn()
+            && $this->isEveryFileBound()
+            && Schema::hasColumn($this->fileTableName, 'site_key')
+            && Schema::hasColumn($this->folderTableName, 'site_key')
+            && $this->isColumnNullable($this->folderTableName, 'parent_id');
+    }
+
+    public function update($installedVersion = null): void
+    {
+        $this->migrateFileTable();
+        $this->migrateFolderTable();
+        $this->migrateClosureTable();
+
+        if (! $this->isStoredConfig()) {
+            $this->seedConfig();
+        }
+
+        if (! $this->isStoredRootFolder()) {
+            $this->createRootFolder();
+        }
+
+        if (! $this->isEveryFileBound()) {
+            $this->bindFilesToMediaLibrary();
+        }
+    }
+
+    private function createMediaFileTable(): void
+    {
+        $tableName = $this->fileTableName;
+
+        if (Schema::hasTable($tableName)) {
+            return;
+        }
+
+        Schema::create($tableName, function (Blueprint $blueprint): void {
+            $blueprint->engine = 'InnoDB';
+
+            $blueprint->string('id', 36)
+                ->comment('미디어 파일 고유 ID');
+
+            $blueprint->string('file_id', 36)
+                ->comment('연결된 시스템 파일 ID');
+
+            $blueprint->string('origin_file_id', 36)
+                ->nullable()
+                ->comment('원본 파일 ID (리사이즈 또는 파생 파일의 경우)');
+
+            $blueprint->string('folder_id', 36)
+                ->comment('미디어 라이브러리 폴더 ID');
+
+            $blueprint->string('user_id', 36)
+                ->nullable()
+                ->comment('업로드한 사용자 ID');
+
+            $blueprint->string('title')
+                ->nullable()
+                ->comment('파일 제목');
+
+            $blueprint->string('ext')
+                ->nullable()
+                ->comment('파일 확장자');
+
+            $blueprint->string('caption')
+                ->nullable()
+                ->comment('파일 캡션');
+
+            $blueprint->string('alt_text')
+                ->nullable()
+                ->comment('대체 텍스트');
+
+            $blueprint->text('description')
+                ->nullable()
+                ->comment('파일 설명');
+
+            $blueprint->string('site_key', 50)
+                ->nullable()
+                ->default('default')
+                ->comment('멀티사이트 지원을 위한 사이트 키');
+
+            $blueprint->timestamps();
+
+            $blueprint->primary('id');
+            $blueprint->index('site_key');
+            $blueprint->index('folder_id');
+        });
+    }
+
+    private function migrateFileTable(): void
+    {
+        if (! $this->tableExists($this->fileTableName)) {
+            $this->createMediaFileTable();
+        }
+
+        Schema::table($this->fileTableName, function (Blueprint $blueprint): void {
+            $columns = Schema::getColumns($this->fileTableName);
+
+            if (! $this->hasColumn($columns, 'site_key')) {
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('멀티사이트 지원을 위한 사이트 키');
+
+                $blueprint->index('site_key');
+            }
+
+            if (! $this->hasColumn($columns, 'origin_file_id')) {
+                $blueprint->string('origin_file_id', 36)
+                    ->nullable()
+                    ->comment('원본 파일 ID (리사이즈 또는 파생 파일의 경우)')
+                    ->after('file_id');
+
+            }
+        });
+    }
+
+    private function createMediaFolderTable(): void
+    {
+        $tableName = $this->folderTableName;
+
+        if (Schema::hasTable($tableName)) {
+            return;
+        }
+
+        Schema::create($tableName, function (Blueprint $blueprint): void {
+            $blueprint->engine = 'InnoDB';
+
+            $blueprint->string('id', 36)
+                ->primary()
+                ->comment('폴더 고유 ID');
+
+            $blueprint->string('parent_id', 36)
+                ->nullable()
+                ->comment('상위 폴더 ID');
+
+            $blueprint->string('disk')
+                ->comment('저장소 구분 이름');
+
+            $blueprint->string('name')
+                ->comment('폴더 이름');
+
+            $blueprint->integer('ordering')
+                ->comment('정렬 순서');
+
+            $blueprint->string('site_key', 50)
+                ->nullable()
+                ->default('default')
+                ->comment('멀티사이트 지원을 위한 사이트 키');
+
+            $blueprint->timestamps();
+
+            $blueprint->index('site_key');
+        });
+    }
+
+    private function migrateFolderTable(): void
+    {
+        if (! $this->tableExists($this->folderTableName)) {
+            $this->createMediaFolderTable();
+        }
+
+        Schema::table($this->folderTableName, function (Blueprint $blueprint): void {
+            $columns = Schema::getColumns($this->folderTableName);
+
+            if (! $this->isColumnNullable($this->folderTableName, 'parent_id')) {
+                $blueprint->string('parent_id', 36)
+                    ->nullable()
+                    ->comment('상위 폴더 ID')
+                    ->change();
+            }
+
+            if (! $this->hasColumn($columns, 'site_key')) {
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('멀티사이트 지원을 위한 사이트 키');
+
+                $blueprint->index('site_key');
+            }
+        });
+    }
+
+    private function createMediaClosureTable(): void
+    {
+        $tableName = $this->closureTableName;
+
+        if (Schema::hasTable($tableName)) {
+            return;
+        }
+
+        Schema::create($tableName, function (Blueprint $blueprint): void {
+            $blueprint->engine = 'InnoDB';
+
+            $blueprint->increments('id')
+                ->comment('고유 ID');
+
+            $blueprint->string('ancestor', 36)
+                ->comment('상위 폴더 ID (조상 폴더)');
+
+            $blueprint->string('descendant', 36)
+                ->comment('하위 폴더 ID (자손 폴더)');
+
+            $blueprint->integer('depth')
+                ->comment('계층 깊이');
+
+            $blueprint->index('ancestor');
+            $blueprint->index('descendant');
+        });
+    }
+
+    private function migrateClosureTable(): void
+    {
+        if (! $this->tableExists($this->closureTableName)) {
+            $this->createMediaClosureTable();
+        }
+    }
+
+    private function isStoredConfig(?string $siteKey = null): bool
+    {
+        $siteKey ??= app()->bound('xe.site') ? XeSite::getCurrentSiteKey() : 'default';
+
+        return DB::table('config')
+            ->where('name', 'media_library')
+            ->where('site_key', $siteKey)
+            ->exists();
+    }
+
+    private function seedConfig(?string $siteKey = null): void
+    {
+        $siteKey ??= app()->bound('xe.site') ? XeSite::getCurrentSiteKey() : 'default';
+
+        DB::table('config')->insertOrIgnore([
+            'name' => 'media_library',
+            'vars' => '{"container":{}, "file":{"dimensions":{"MAX":{"width":4000, "height":4000}}}}',
+            'site_key' => $siteKey,
+        ]);
+    }
+
+    private function isStoredRootFolder(): bool
+    {
+        $siteKey = app()->bound('xe.site') ? XeSite::getCurrentSiteKey() : 'default';
+
+        return DB::table($this->folderTableName)
+            ->where('name', '/')
+            ->where('site_key', $siteKey)
+            ->exists();
+    }
+
+    private function createRootFolder(): void
+    {
+
+        $mediaLibraryFolder = MediaLibraryFolder::query()->create([
+            'parent_id' => null,
+            'disk' => 'media',
+            'name' => '/',
+            'ordering' => 0,
+        ]);
+
+        $mediaLibraryFolder->ancestors()->attach(
+            $mediaLibraryFolder->getKey(),
+            [$mediaLibraryFolder->getDepthName() => 0],
+        );
+    }
+
+    private function isEveryFileBound(): bool
+    {
+        return ! $this->hasUnboundFilesByRelation('file')
+            && ! $this->hasUnboundFilesByRelation('originFile');
+    }
+
+    private function hasUnboundFilesByRelation(string $relation): bool
+    {
+        return MediaLibraryFile::query()->whereHas($relation, static function ($query): void {
             $query->where('use_count', 0);
-        })->exists() === true) {
-            return false;
-        }
+        })->exists();
+    }
 
-        if (MediaLibraryFile::whereHas('originFile', function ($query) {
+    private function bindFilesToMediaLibrary(): void
+    {
+
+        $fileUpdateMediaLibraryFiles = MediaLibraryFile::query()->whereHas(
+            relation: 'file',
+            callback: static function ($query): void {
                 $query->where('use_count', 0);
-        })->exists() === true) {
-            return false;
-        }
+            },
+        )->get();
 
-        return true;
-    }
-
-    /**
-     * 미디어라이브러리 파일이 가지고 있는 모든 file의 use_count를 업데이트
-     *
-     * @return void
-     */
-    private function updateFileUseCount()
-    {
-        $fileUpdateMediaLibraryFiles = MediaLibraryFile::whereHas('file', function ($query) {
-            $query->where('use_count', 0);
-        })->get();
         foreach ($fileUpdateMediaLibraryFiles as $mediaLibraryFile) {
-            XeStorage::bind($mediaLibraryFile->id, $mediaLibraryFile->file);
+            $file = $mediaLibraryFile->file;
+
+            if ($file instanceof File) {
+                $this->bindFileToMediaLibrary($mediaLibraryFile->id, $file);
+            }
         }
 
-        $originFileUpdateMediaLibraryFiles = MediaLibraryFile::whereHas('originFile', function ($query) {
-            $query->where('use_count', 0);
-        })->get();
-        foreach ($originFileUpdateMediaLibraryFiles as $mediaLibraryFile) {
-            XeStorage::bind($mediaLibraryFile->id, $mediaLibraryFile->originFile);
+        $originFileUpdateMediaLibraryFiles = MediaLibraryFile::query()->whereHas(
+            relation: 'originFile',
+            callback: static function ($query): void {
+                $query->where('use_count', 0);
+            },
+        )->get();
+
+        foreach ($originFileUpdateMediaLibraryFiles as $originFileUpdateMediumLibraryFile) {
+            $originFile = $originFileUpdateMediumLibraryFile->originFile;
+
+            if ($originFile instanceof File) {
+                $this->bindFileToMediaLibrary($originFileUpdateMediumLibraryFile->id, $originFile);
+            }
         }
     }
 
-    /**
-     * update 코드를 실행한다.
-     *
-     * @param string $installedVersion current version
-     *
-     * @return void
-     */
-    public function update($installedVersion = null)
+    private function bindFileToMediaLibrary(string $mediaLibraryId, File $file): void
     {
-        if ($this->checkExistConfig() === false) {
-            $this->storeConfig();
-        }
+        $connection = $file->getConnection();
+        $connection->transaction(function () use ($connection, $mediaLibraryId, $file): void {
+            $storedFile = $connection->table($file->getTable())->where($file->getKeyName(), $file->getKey());
+            $useCount = (int) $storedFile->lockForUpdate()->value('use_count');
 
-        if ($this->checkExistTables() === false) {
-            $this->createTables();
-        }
-
-        if ($this->checkExistRootFolder() === false) {
-            $this->storeRootFolder();
-        }
-
-        if ($this->checkExistOriginFileIdColumn() === false) {
-            $this->createOriginFileIdColumn();
-        }
-
-        if ($this->checkAllFileHasUseCount() === false) {
-            $this->updateFileUseCount();
-        }
-
-
-        if (Schema::hasColumn($this->fileTableName, 'site_key') == false) {
-            Schema::table($this->fileTableName, function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
-        }
-
-        if (Schema::hasColumn($this->folderTableName, 'site_key') == false) {
-            Schema::table($this->folderTableName, function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
-        }
+            $attachments = app(FileAttachmentAction::class);
+            if (! $attachments->isAttached($mediaLibraryId, $file)) {
+                $attachments->attach($mediaLibraryId, $file);
+            } elseif ($useCount === 0) {
+                $storedFile->where('use_count', 0)->update([
+                    'use_count' => $connection->table($file->getFileableTable())
+                        ->where('file_id', $file->getKey())->count(),
+                ]);
+            }
+        });
     }
 
-    private function checkExistTables()
+    private function tablesExist(): bool
     {
-        return Schema::hasTable($this->fileTableName) &&
-            Schema::hasTable($this->folderTableName) &&
-            Schema::hasTable($this->closureTableName);
+        return $this->tableExists($this->fileTableName)
+            && $this->tableExists($this->folderTableName)
+            && $this->tableExists($this->closureTableName);
     }
 
-    private function createTables()
+    private function tableExists(string $tableName): bool
     {
-        if (Schema::hasTable($this->fileTableName) == false) {
-            Schema::create($this->fileTableName, function (Blueprint $table) {
-                $table->string('id', 36);
-
-                $table->string('file_id', 36);
-                $table->string('folder_id', 36);
-                $table->string('user_id', 36)->nullable();
-                $table->string('title')->nullable();
-                $table->string('ext')->nullable();
-                $table->string('caption')->nullable();
-                $table->string('alt_text')->nullable();
-                $table->text('description')->nullable();
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-                $table->index('site_key');
-
-                $table->timestamps();
-
-                $table->primary('id');
-                $table->index('folder_id');
-            });
-        }
-
-        if (Schema::hasTable($this->folderTableName) == false) {
-            Schema::create($this->folderTableName, function (Blueprint $table) {
-                $table->string('id', 36);
-
-                $table->string('parent_id', 36);
-                $table->string('disk');
-                $table->string('name');
-                $table->integer('ordering');
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-                $table->index('site_key');
-
-                $table->timestamps();
-
-                $table->index('id');
-            });
-        }
-
-        if (Schema::hasTable($this->closureTableName) == false) {
-            Schema::create($this->closureTableName, function (Blueprint $table) {
-                $table->increments('id');
-
-                $table->string('ancestor', 36);
-                $table->string('descendant', 36);
-                $table->integer('depth');
-
-                $table->index('ancestor');
-                $table->index('descendant');
-            });
-        }
+        return Schema::hasTable($tableName);
     }
 
-    private function checkExistOriginFileIdColumn()
+    private function hasColumn(array $columns, string $columnName): bool
+    {
+        foreach ($columns as $column) {
+            if ($column['name'] === $columnName) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isColumnNullable(string $tableName, string $columnName): bool
+    {
+        $columns = Schema::getColumns($tableName);
+
+        foreach ($columns as $column) {
+            if ($column['name'] === $columnName) {
+                return $column['nullable'];
+            }
+        }
+
+        return false;
+    }
+
+    private function hasOriginFileIdColumn(): bool
     {
         return Schema::hasColumn($this->fileTableName, 'origin_file_id');
     }
 
-    private function createOriginFileIdColumn()
-    {
-        Schema::table($this->fileTableName, function (Blueprint $table) {
-            $table->string('origin_file_id', 36)->nullable()->after('file_id');
-        });
-    }
-
-    private function checkExistConfig()
-    {
-        return \DB::table('config')->where('name', 'media_library')->exists();
-    }
-
-    private function storeConfig($site_key)
-    {
-        \DB::table('config')->insert([
-            'name' => 'media_library',
-            'vars' => '{"container":{}, "file":{"dimensions":{"MAX":{"width":4000, "height":4000}}}}',
-            'site_key' => $site_key
-        ]);
-    }
-
-    private function checkExistRootFolder()
-    {
-        return \DB::table($this->folderTableName)->where('name', '/')->exists();
-    }
-
-    private function storeRootFolder()
-    {
-        //TODO root 폴더 정보 config에 등록
-        $rootFolderAttributes = [
-            'parent_id' => '',
-            'disk' => 'media',
-            'name' => '/',
-            'ordering' => 0
-        ];
-
-        $rootFolderModel = new MediaLibraryFolder();
-        $rootFolderModel->fill($rootFolderAttributes);
-        $rootFolderModel->save();
-
-        $rootFolderModel->ancestors()->attach($rootFolderModel->getKey(), [$rootFolderModel->getDepthName() => 0]);
+    public function __construct(
+        private readonly string $fileTableName = 'media_library_files',
+        private readonly string $folderTableName = 'media_library_folders',
+        private readonly string $closureTableName = 'media_library_folder_closure',
+    ) {
     }
 }

@@ -1,0 +1,164 @@
+<?php
+
+/**
+ * Class File
+ *
+ * @category    Storage
+ * @package     Xpressengine\Storage\Models
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
+namespace Xpressengine\Storage\Models;
+
+use Closure;
+use Illuminate\Database\Eloquent\Collection;
+use UnexpectedValueException;
+use XeSite;
+use Xpressengine\Database\Eloquent\Builder;
+use Xpressengine\Database\Eloquent\DynamicModel;
+use Xpressengine\Storage\Models\Builders\FileBuilder;
+use Xpressengine\Storage\Support\UrlMaker;
+
+/**
+ * Class File
+ *
+ * @category    Storage
+ * @package     Xpressengine\Storage\Models
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://xpressengine.io
+ */
+class File extends DynamicModel
+{
+    public $incrementing = false;
+
+    protected $table = 'files';
+
+    protected string $fileableTable = 'fileables';
+
+    protected $fillable = [
+        'origin_id',
+        'user_id',
+        'disk',
+        'path',
+        'filename',
+        'clientname',
+        'mime',
+        'size',
+        'site_key',
+    ];
+
+    protected $visible = [
+        'id',
+        'user_id',
+        'clientname',
+        'mime',
+        'size',
+        'download_count',
+    ];
+
+    /**
+     * @var string
+     */
+    protected $keyType = 'string';
+
+    protected static $reader;
+
+    protected static UrlMaker $urls;
+
+    public function newEloquentBuilder($query): Builder
+    {
+        return new FileBuilder($query);
+    }
+
+    public static function setContentReader(callable $reader): void
+    {
+        static::$reader = $reader;
+    }
+
+    public static function setUrlMaker(UrlMaker $urlMaker): void
+    {
+        static::$urls = $urlMaker;
+    }
+
+    public function getPathname(): string
+    {
+        return rtrim($this->getAttribute('path'), '/').'/'.$this->getAttribute('filename');
+    }
+
+    public function getContent(): string
+    {
+        return call_user_func(static::$reader, $this);
+    }
+
+    public function url(?Closure $callback = null): string
+    {
+        return static::$urls->url($this, $callback);
+    }
+
+    public function getDerives(): Collection
+    {
+        return $this->fileCollection(
+            static::query()
+                ->whereDerivedFrom($this)
+                ->get(),
+        );
+    }
+
+    public function getRawDerives(): Collection
+    {
+        return $this->fileCollection(
+            self::query()
+                ->whereDerivedFrom($this)
+                ->get(),
+        );
+    }
+
+    public function getOriginKey(): string
+    {
+        return $this->getAttribute('origin_id') ?: $this->getKey();
+    }
+
+    public function getFileableTable(): string
+    {
+        return $this->fileableTable;
+    }
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        $currentSiteKeyResolver = static function (File $model): void {
+            if (isset($model->site_key) === false) {
+                $model->site_key = XeSite::getCurrentSiteKey();
+            }
+        };
+
+        static::creating($currentSiteKeyResolver);
+        static::updating($currentSiteKeyResolver);
+        static::saving($currentSiteKeyResolver);
+    }
+
+    private function fileCollection(Collection $files): Collection
+    {
+        $storageFiles = [];
+
+        foreach ($files as $file) {
+            if (! $file instanceof self) {
+                throw new UnexpectedValueException(
+                    sprintf('Expected [%s], [%s] given.', self::class, $file::class),
+                );
+            }
+
+            $storageFiles[] = $file;
+        }
+
+        return new Collection($storageFiles);
+    }
+}

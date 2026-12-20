@@ -1,18 +1,4 @@
 <?php
-/**
- * This file is MimeTypeFilter trait
- *
- * PHP version 7
- *
- * @category    Media
- * @package     Xpressengine\Media
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Media;
 
 /**
  * Trait MimeTypeFilter
@@ -22,7 +8,27 @@ namespace Xpressengine\Media;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace Xpressengine\Media;
+
+use Closure;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Scope;
+
+/**
+ * Trait MimeTypeFilter
+ *
+ * @mixin Model
+ * @method static Scope|Closure addGlobalScope(Scope|Closure|string $scope, Scope|Closure|null $implementation = null)
+ *
+ * @category    Media
+ * @package     Xpressengine\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 trait MimeTypeFilter
 {
@@ -50,7 +56,7 @@ trait MimeTypeFilter
      */
     public static function getMimeTypeScope()
     {
-        if (!static::$mimeTypeScope) {
+        if (! static::$mimeTypeScope) {
             static::$mimeTypeScope = new MimeTypeScope;
         }
 

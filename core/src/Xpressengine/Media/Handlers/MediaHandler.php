@@ -1,21 +1,20 @@
 <?php
+
 /**
- * MediaHandler.php
- *
- * PHP version 7
+ * Interface MediaHandler
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Handlers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Handlers;
 
 use Xpressengine\Media\Models\Media;
-use Xpressengine\Storage\File;
+use Xpressengine\Storage\Models\File;
 
 /**
  * Interface MediaHandler
@@ -25,7 +24,7 @@ use Xpressengine\Storage\File;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface MediaHandler
 {

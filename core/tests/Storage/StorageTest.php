@@ -1,46 +1,75 @@
 <?php
 
+/**
+ * Class StorageTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Storage
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Storage;
 
+use ArrayIterator;
 use Exception;
+use Illuminate\Container\Container;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Filesystem\FilesystemManager;
+use InvalidArgumentException;
+use League\Flysystem\UnableToWriteFile;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Xpressengine\Storage\Exceptions\InvalidFileException;
+use Xpressengine\Storage\Exceptions\WritingFailException;
+use Xpressengine\Storage\FilesystemHandler;
+use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Storage;
+use Xpressengine\User\Models\Guest;
+use Xpressengine\User\UserInterface;
 
+/**
+ * Class StorageTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Storage
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class StorageTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testUploadReturnsFileInstanceWhenFileIsValid()
+    public function test_upload_returns_file_instance_when_file_is_valid()
     {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        $mockFile = m::mock('Xpressengine\Storage\Models\File');
 
         $resource = file_get_contents(__DIR__.'/sample.png');
 
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
-        $auth->shouldReceive('user')->andReturn($mockGuest);
 
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(true);
         $uploaded->shouldReceive('getClientOriginalName')->andReturn('foo.jpg');
         $uploaded->shouldReceive('getPathname')->andReturn(__DIR__.'/sample.png');
-        $uploaded->shouldReceive('getClientMimeType')->andReturn('image/jpeg');
+        $uploaded->shouldReceive('getClientMimeType')->andReturn('image/png');
         $uploaded->shouldReceive('getMimeType')->andReturn('image/png');
         $uploaded->shouldReceive('getSize')->andReturn(123_456);
         $uploaded->shouldReceive('getClientOriginalExtension')->andReturn('png');
 
-        $filter->shouldReceive('isValid')->once()->with($uploaded)->andReturn(true);
-
         $distributor->shouldReceive('allot')->once()->with($uploaded)->andReturn('local');
-
-        $keygen->shouldReceive('generate')->once()->andReturn('made-key');
 
         $handler->shouldReceive('store')
             ->once()
@@ -56,7 +85,6 @@ class StorageTest extends \PHPUnit\Framework\TestCase
                 'mime' => 'image/png',
                 'size' => 123_456,
             ];
-
             $args = array_intersect_key($args, $arr);
 
             return $args['user_id'] === null
@@ -65,15 +93,70 @@ class StorageTest extends \PHPUnit\Framework\TestCase
                 && $args['size'] === 123_456;
         }), 'made-key')->andReturn($mockFile);
 
-        $file = $instance->upload($uploaded, 'attached');
+        $file = $instance->upload(
+            uploaded: $uploaded,
+            path: 'attached',
+            user: $mockGuest,
+        );
 
-        $this->assertInstanceOf('Xpressengine\Storage\File', $file);
+        $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
     }
 
-    public function testUploadThrownExceptionWhenFileIsInvalid()
+    public function test_upload_appends_guessed_extension_when_original_name_has_no_extension()
     {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+
+        $mockFile = m::mock('Xpressengine\Storage\Models\File');
+
+        $resource = file_get_contents(__DIR__.'/sample.png');
+
+        $mockGuest = m::mock('Xpressengine\User\Models\Guest');
+        $mockGuest->shouldReceive('getId')->andReturnNull();
+
+        $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
+        $uploaded->shouldReceive('isValid')->andReturn(true);
+        $uploaded->shouldReceive('getClientOriginalName')->andReturn('upload');
+        $uploaded->shouldReceive('getPathname')->andReturn(__DIR__.'/sample.png');
+        $uploaded->shouldReceive('getClientMimeType')->andReturn('image/png');
+        $uploaded->shouldReceive('getMimeType')->andReturn('image/png');
+        $uploaded->shouldReceive('getSize')->andReturn(123_456);
+        $uploaded->shouldReceive('getClientOriginalExtension')->andReturn('');
+        $uploaded->shouldReceive('getExtension')->andReturn('');
+        $uploaded->shouldReceive('guessExtension')->andReturn('png');
+
+        $distributor->shouldReceive('allot')->once()->with($uploaded)->andReturn('local');
+
+        $handler->shouldReceive('store')
+            ->once()
+            ->with($resource, m::on(function ($pathname) {
+                return str_ends_with($pathname, '.png');
+            }), 'local', [])
+            ->andReturn(true);
+
+        $repo->shouldReceive('create')->once()->with(m::on(function ($args) {
+            $arr = [
+                'filename' => null,
+                'clientname' => null,
+            ];
+            $args = array_intersect_key($args, $arr);
+
+            return str_ends_with($args['filename'], '.png')
+                && $args['clientname'] === 'upload.png';
+        }), 'made-key')->andReturn($mockFile);
+
+        $file = $instance->upload($uploaded, 'attached', null, null, $mockGuest);
+
+        $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
+    }
+
+    public function test_upload_thrown_exception_when_file_is_invalid()
+    {
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+
+        $mockGuest = m::mock('Xpressengine\User\Models\Guest');
+        $mockGuest->shouldReceive('getId')->andReturnNull();
 
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(false);
@@ -81,79 +164,237 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         $uploaded->shouldReceive('getErrorMessage')->andReturn('exceeds your upload_max_filesize ini directive');
 
         try {
-            $instance->upload($uploaded, 'attached');
+            $instance->upload(
+                uploaded: $uploaded,
+                path: 'attached',
+                user: $mockGuest,
+            );
+
             $this->assertTrue(false);
         } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Storage\Exceptions\InvalidFileException', $e);
         }
     }
 
-    public function testUploadThrownExceptionWhenWritingFail()
+    public function test_upload_thrown_exception_when_writing_fail()
     {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
 
         $resource = file_get_contents(__DIR__.'/sample.png');
 
         $mockGuest = m::mock('Xpressengine\User\Models\Guest');
         $mockGuest->shouldReceive('getId')->andReturnNull();
-        $auth->shouldReceive('user')->andReturn($mockGuest);
 
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(true);
         $uploaded->shouldReceive('getClientOriginalName')->andReturn('sample.sample');
-        $uploaded->shouldReceive('getSize')->andReturn(strlen($resource));
         $uploaded->shouldReceive('getPathname')->andReturn(__DIR__.'/sample.png');
         $uploaded->shouldReceive('getClientOriginalExtension')->andReturn('png');
+        $uploaded->shouldReceive('getClientMimeType')->andReturn('image/png');
         $uploaded->shouldReceive('getMimeType')->andReturn('image/png');
-
-        $filter->shouldReceive('isValid')->once()->with($uploaded)->andReturn(true);
-
-        $keygen->shouldReceive('generate')->once()->andReturn('made-key');
+        $uploaded->shouldReceive('getSize')->andReturn(123_456);
 
         $distributor->shouldReceive('allot')->once()->with($uploaded)->andReturn('local');
 
         $handler->shouldReceive('store')
             ->once()
-            ->with($resource, m::on(function () {
-                return true;
-            }), 'local', [])
+            ->with(
+                $resource,
+                m::on(static function () {
+                    return true;
+                }),
+                'local',
+                [],
+            )
             ->andReturn(false);
 
         try {
-            $instance->upload($uploaded, 'attached');
+            $instance->upload(
+                uploaded: $uploaded,
+                path: 'attached',
+                user: $mockGuest,
+            );
+
             $this->assertTrue(false);
         } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Storage\Exceptions\WritingFailException', $e);
         }
     }
 
-    public function testExtensionlessUploadUsesInferredExtensionForBothNames()
+    public function test_create()
     {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
-        $uploaded = new \Symfony\Component\HttpFoundation\File\UploadedFile(
-            __DIR__.'/sample.png', 'clipboard', 'image/png', null, true,
-        );
-        $filter->shouldReceive('isValid')->once()->with($uploaded)->andReturn(true);
-        $keygen->shouldReceive('generate')->once()->andReturn('extensionless-id');
-        $user = m::mock('Xpressengine\User\Models\Guest');
-        $user->shouldReceive('getId')->andReturnNull();
-        $auth->shouldReceive('user')->andReturn($user);
-        $handler->shouldReceive('store')->once()->andReturn(true);
-        $expected = new \Xpressengine\Storage\File;
-        $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
-            return $attributes['clientname'] === 'clipboard.png'
-                && str_ends_with($attributes['filename'], '.png');
-        }), 'extensionless-id')->andReturn($expected);
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
 
-        $this->assertSame($expected, $instance->upload($uploaded, 'attached', disk: 'local'));
+        $mockFile = m::mock('Xpressengine\Storage\Models\File');
+
+        $mockGuest = m::mock('Xpressengine\User\Models\Guest');
+        $mockGuest->shouldReceive('getId')->andReturnNull();
+
+        $handler->shouldReceive('store')->once()->with('file_get_content', m::on(function () {
+            return true;
+        }), 'local', [])->andReturn(true);
+
+        $repo->shouldReceive('create')->once()->with(m::on(function ($args) {
+            $arr = [
+                'user_id' => null,
+                'size' => strlen('file_get_content'),
+            ];
+            $args = array_intersect_key($args, $arr);
+
+            return $args['user_id'] === null
+                && $args['size'] === strlen('file_get_content');
+        }), 'made-key')->andReturn($mockFile);
+
+        $file = $instance->create('file_get_content', 'path/to', 'filename', 'local', 'origin-key', $mockGuest);
+
+        $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
+    }
+
+    public function test_download_thrown_exception_when_file_not_exists()
+    {
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+
+        $mockFile = m::mock('Xpressengine\Storage\Models\File');
+
+        $handler->shouldReceive('exists')->once()->with($mockFile)->andReturn(false);
+
+        try {
+            $instance->download($mockFile);
+
+            $this->assertTrue(false);
+        } catch (Exception $e) {
+            $this->assertInstanceOf('Xpressengine\Storage\Exceptions\FileDoesNotExistException', $e);
+        }
+    }
+
+    public function test_delete()
+    {
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+
+        $mockFile = m::mock('Xpressengine\Storage\Models\File');
+        $mockFile->shouldReceive('hasMacro')->andReturn(false);
+        $mockFile->shouldReceive('getAttribute')->with('id')->andReturn('foo');
+        $mockFile->shouldReceive('getAttribute')->with('origin_id')->andReturnNull();
+
+        $mockChild = m::mock('Xpressengine\Storage\Models\File');
+        $mockChild->shouldReceive('hasMacro')->andReturn(false);
+        $mockChild->shouldReceive('getAttribute')->with('id')->andReturn('bar');
+        $mockChild->shouldReceive('getAttribute')->with('origin_id')->andReturn('foo');
+
+        $mockFile->shouldReceive('getRawDerives')
+            ->andReturn(new \Illuminate\Database\Eloquent\Collection([$mockChild]));
+
+        $conn = m::mock('stdClass');
+        $conn->shouldReceive('afterCommit')->twice()->andReturnUsing(static fn ($callback) => $callback());
+        $conn->shouldReceive('transaction')->twice()->andReturnUsing(
+            static fn (callable $callback): mixed => $callback(),
+        );
+        $conn->shouldReceive('table')->andReturnSelf();
+        $conn->shouldReceive('where')->once()->with('file_id', '=', 'foo')->andReturnSelf();
+        $conn->shouldReceive('where')->once()->with('file_id', '=', 'bar')->andReturnSelf();
+        $conn->shouldReceive('delete')->twice();
+
+        $mockFile->shouldReceive('getConnection')->andReturn($conn);
+        $mockFile->shouldReceive('getFileableTable')->andReturn('fileableTable');
+        $mockChild->shouldReceive('getConnection')->andReturn($conn);
+        $mockChild->shouldReceive('getFileableTable')->andReturn('fileableTable');
+
+        $handler->shouldReceive('delete')->once()->with($mockChild)->andReturn(true);
+        $handler->shouldReceive('delete')->once()->with($mockFile)->andReturn(true);
+
+        $repo->shouldReceive('delete')->once()->with($mockFile)->andReturn(true);
+        $repo->shouldReceive('delete')->once()->with($mockChild)->andReturn(true);
+
+        $result = $instance->delete($mockFile);
+
+        $this->assertTrue($result);
+    }
+
+    public function test_bind()
+    {
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+
+        $mockFile = m::mock('Xpressengine\Storage\Models\File')->shouldAllowMockingProtectedMethods();
+        $mockConn = m::mock('stdClass');
+
+        $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
+        $mockFile->shouldReceive('getFileableTable')->andReturn('fileable_table');
+        $mockFile->shouldReceive('getKey')->andReturn('file-id');
+
+        $mockConn->shouldReceive('table')->once()->with('fileable_table')->andReturnSelf();
+        $mockConn->shouldReceive('insert')->once()->with(m::on(function ($args) {
+            return $args['file_id'] == 'file-id' && $args['fileable_id'] == 'fileable-id';
+        }))->andReturnSelf();
+
+        $repo->shouldReceive('increment')->andReturn(true);
+
+        $instance->bind('fileable-id', $mockFile);
+    }
+
+    public function test_un_bind_not_removed_file_when_flag_false()
+    {
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+
+        $mockFile = m::mock('Xpressengine\Storage\Models\File');
+        $mockConn = m::mock('stdClass');
+
+        $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
+        $mockFile->shouldReceive('getFileableTable')->andReturn('fileable_table');
+        $mockFile->shouldReceive('getKey')->andReturn('file-id');
+
+        $mockConn->shouldReceive('table')->once()->with('fileable_table')->andReturnSelf();
+        $mockConn->shouldReceive('where')->once()->with('file_id', '=', 'file-id')->andReturnSelf();
+        $mockConn->shouldReceive('where')->once()->with('fileable_id', '=', 'fileable-id')->andReturnSelf();
+        $mockConn->shouldReceive('delete')->once()->andReturn(1);
+
+        $mockFile->shouldReceive('hasMacro')->andReturn(false);
+        $mockFile->shouldReceive('getAttribute')->with('use_count')->andReturn(1);
+        $repo->shouldReceive('decrement')->andReturn(true);
+
+        $instance->unBind('fileable-id', $mockFile);
+    }
+
+    public function test_un_bind_will_removed_file_when_flag_true()
+    {
+        [$repo, $handler, $keygen, $distributor, $temps, $response, $filter] = $this->getMocks();
+        $instance = $this->getMockBuilder(Storage::class)
+            ->onlyMethods(['delete'])
+            ->setConstructorArgs(
+                $this->storageConstructorArgs($repo, $handler, $keygen, $distributor, $temps, $response, $filter)
+            )
+            ->getMock();
+
+        $mockFile = m::mock('Xpressengine\Storage\Models\File');
+        $mockConn = m::mock('stdClass');
+
+        $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
+        $mockFile->shouldReceive('getFileableTable')->andReturn('fileable_table');
+        $mockFile->shouldReceive('getKey')->andReturn('file-id');
+
+        $mockConn->shouldReceive('table')->once()->with('fileable_table')->andReturnSelf();
+        $mockConn->shouldReceive('where')->once()->with('file_id', '=', 'file-id')->andReturnSelf();
+        $mockConn->shouldReceive('where')->once()->with('fileable_id', '=', 'fileable-id')->andReturnSelf();
+        $mockConn->shouldReceive('delete')->once()->andReturn(1);
+
+        $mockFile->shouldReceive('hasMacro')->andReturn(false);
+        $mockFile->shouldReceive('getAttribute')->with('use_count')->andReturn(1);
+
+        $instance->expects($this->once())->method('delete')->with($mockFile)->willReturn(true);
+
+        $instance->unBind('fileable-id', $mockFile, true);
     }
 
     public function testUninferrableUploadDoesNotAppendATrailingDot()
     {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+        list($repo, $handler, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+        /** @var UploadedFile&MockInterface $uploaded */
         $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
         $uploaded->shouldReceive('isValid')->andReturn(true);
         $uploaded->shouldReceive('getClientOriginalName')->andReturn('clipboard');
@@ -163,37 +404,95 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         $uploaded->shouldReceive('getPathname')->andReturn(__DIR__.'/sample.png');
         $uploaded->shouldReceive('getMimeType')->andReturn('application/x-unknown');
         $uploaded->shouldReceive('getSize')->andReturn(10);
-        $filter->shouldReceive('isValid')->once()->andReturn(true);
-        $keygen->shouldReceive('generate')->once()->andReturn('no-extension-id');
+        /** @var Guest&MockInterface $user */
         $user = m::mock('Xpressengine\User\Models\Guest');
         $user->shouldReceive('getId')->andReturnNull();
-        $auth->shouldReceive('user')->andReturn($user);
         $handler->shouldReceive('store')->once()->andReturn(true);
-        $expected = new \Xpressengine\Storage\File;
+        $expected = new File;
         $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
             return $attributes['clientname'] === 'clipboard'
                 && ! str_ends_with($attributes['filename'], '.');
-        }), 'no-extension-id')->andReturn($expected);
+        }), 'made-key')->andReturn($expected);
 
-        $this->assertSame($expected, $instance->upload($uploaded, 'attached', disk: 'local'));
+        $this->assertSame($expected, $instance->upload($uploaded, 'attached', disk: 'local', user: $user));
     }
 
-    public function testCreateRejectsAPathInTheFilenameBeforeWriting()
+    public function testForcedUploadDetectsActualMimeAndRejectsExecutables()
     {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $keygen->shouldNotReceive('generate');
+        list($repo, $handler, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+        // A real non-HTTP upload is invalid without the public force flag.
+        $upload = new UploadedFile(
+            __DIR__.'/sample.png',
+            'imported.png',
+            'image/jpeg',
+        );
+        /** @var Guest&MockInterface $user */
+        $user = m::mock('Xpressengine\User\Models\Guest');
+        $user->shouldReceive('getId')->andReturnNull();
+        $handler->shouldReceive('store')->once()->with(
+            file_get_contents(__DIR__.'/sample.png'),
+            m::type('string'),
+            'local',
+            [],
+        )->andReturn(true);
+        $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
+            return $attributes['mime'] === 'image/png'
+                && $attributes['clientname'] === 'imported.png';
+        }), 'made-key')->andReturn(new File);
+
+        $instance->upload($upload, 'attached', disk: 'local', user: $user, force: true);
+
+        $executable = new UploadedFile(
+            __DIR__.'/sample.png',
+            'payload.phar',
+            'image/png',
+        );
+        $this->expectException(InvalidFileException::class);
+        $instance->upload($executable, 'attached', disk: 'local', user: $user, force: true);
+    }
+
+    public function testCreatePropagatesWriteFailureWithoutRegistration(): void
+    {
+        list($repo, $handler, $keygen, $distributor, , $response, $filter) = $this->getMocks();
+        $temps = new \Xpressengine\Storage\Factories\TempFileFactory(
+            new \Xpressengine\Storage\Actions\CreateTempFileAction(
+                new Filesystem,
+            ),
+        );
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+        $failure = UnableToWriteFile::atLocation('attached/file.png', 'driver unavailable');
+        /** @var Guest&MockInterface $user */
+        $user = m::mock('Xpressengine\User\Models\Guest');
+        $user->shouldReceive('getId')->andReturnNull();
+        $handler->shouldReceive('store')->once()->andThrow($failure);
+        $repo->shouldNotReceive('create');
+
+        try {
+            $instance->create('binary content', 'attached', 'file.png', 'local', user: $user);
+            $this->fail('Expected a storage write failure.');
+        } catch (WritingFailException $error) {
+            $this->assertSame($failure, $error->getPrevious());
+        } finally {
+            $temps->destroyCreatedFiles();
+        }
+    }
+
+    public function testCreateRejectsAPathInTheFilenameBeforeWriting(): void
+    {
+        list($repo, $handler, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
         $handler->shouldNotReceive('store');
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
 
-        $this->expectException(\InvalidArgumentException::class);
-        $instance->create('bytes', 'public', '../other.php');
+        $this->expectException(InvalidArgumentException::class);
+        $instance->create('bytes', 'public', '../other.php', user: m::mock(UserInterface::class));
     }
 
-    public function testStreamDownloadSendsBytesAndClosesTheSource()
+    public function testStreamDownloadSendsBytesAndClosesTheSource(): void
     {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
-        $file = new \Xpressengine\Storage\File;
+        list($repo, $handler, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
+        $instance = $this->makeStorage($repo, $handler, $keygen, $distributor, $temps, $response, $filter);
+        $file = new File;
         $repo->shouldReceive('increment')->once()->with($file, 'download_count')->andReturn(1);
         $handler->shouldReceive('exists')->once()->with($file)->andReturn(true);
         $stream = fopen('php://temp', 'w+b');
@@ -202,12 +501,14 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         $handler->shouldReceive('readStream')->once()->with($file)->andReturn($stream);
         $response->shouldReceive('streamDownload')->once()
             ->with(m::type('Closure'), 'safe name.png')
-            ->andReturnUsing(fn ($callback) => new \Symfony\Component\HttpFoundation\StreamedResponse($callback));
+            ->andReturnUsing(fn ($callback) => new StreamedResponse($callback));
 
         $download = $instance->streamDownload($file, "safe,name.png\r\n");
         ob_start();
+
         try {
             $download->sendContent();
+
             $this->assertSame("first\0last", ob_get_contents());
         } finally {
             ob_end_clean();
@@ -215,53 +516,10 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse(is_resource($stream));
     }
 
-    public function testCreate()
-    {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
-
-        $mockFile = m::mock('Xpressengine\Storage\File');
-
-        $mockGuest = m::mock('Xpressengine\User\Models\Guest');
-        $mockGuest->shouldReceive('getId')->andReturnNull();
-        $auth->shouldReceive('user')->andReturn($mockGuest);
-
-        $mockTempFile = m::mock('Symfony\Component\HttpFoundation\File\File');
-        $mockTempFile->shouldReceive('getMimeType')->andReturn('image/png');
-        $mockTempFile->shouldReceive('getSize')->andReturn(123_456);
-
-        $keygen->shouldReceive('generate')->andReturn('made-key');
-        $temps->shouldReceive('create')->once()->with('file_get_content')->andReturn($mockTempFile);
-
-        $handler->shouldReceive('store')->once()->with('file_get_content', m::on(function () {
-            return true;
-        }), 'local', [])->andReturn(true);
-
-        $mockTempFile->shouldReceive('destroy')->andReturnNull();
-
-        $repo->shouldReceive('create')->once()->with(m::on(function ($args) {
-            $arr = [
-                'user_id' => null,
-                'mime' => 'image/png',
-                'size' => 123_456,
-            ];
-
-            $args = array_intersect_key($args, $arr);
-
-            return $args['user_id'] === null
-                && $args['mime'] === 'image/png'
-                && $args['size'] === 123_456;
-        }), 'made-key')->andReturn($mockFile);
-
-        $file = $instance->create('file_get_content', 'path/to', 'filename', 'local', 'origin-key');
-
-        $this->assertInstanceOf('Xpressengine\Storage\File', $file);
-    }
-
-    public function testFailedRegistrationRemovesOnlyTheNewOriginalOrDerivative()
+    public function testRegistrationFailureRemovesOnlyNewFiles()
     {
         $root = sys_get_temp_dir().'/xe-register-'.bin2hex(random_bytes(8));
-        $manager = new \Illuminate\Filesystem\FilesystemManager(new \Illuminate\Container\Container);
+        $manager = new FilesystemManager(new Container);
 
         $disk = $manager->createLocalDriver([
             'root' => $root,
@@ -269,24 +527,48 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $manager->set('local', $disk);
-        [$repo, , $auth, $keygen, $distributor, , $response, $filter] = $this->getMocks();
-
-        $storage = new Storage(
+        [
             $repo,
-            new \Xpressengine\Storage\FilesystemHandler($manager),
-            $auth,
+            , $keygen,
+            $distributor,
+            , $response,
+            $filter,
+        ] = $this->getMocks();
+
+        $keygen = new readonly class extends \Xpressengine\Keygen\Keygen
+        {
+            private ArrayIterator $ids;
+
+            public function __construct()
+            {
+                $this->ids = new ArrayIterator(['abcd1', 'abcd2', 'abcd3', 'abcd4']);
+            }
+
+            public function generate(): string
+            {
+                $id = $this->ids->current();
+                $this->ids->next();
+
+                return $id;
+            }
+        };
+        $storage = $this->makeStorage(
+            $repo,
+            new FilesystemHandler($manager),
             $keygen,
             $distributor,
-            new \Xpressengine\Storage\TempFileCreator,
+            new \Xpressengine\Storage\Factories\TempFileFactory(
+                new \Xpressengine\Storage\Actions\CreateTempFileAction(new Filesystem)
+            ),
             $response,
             $filter,
         );
 
+        /** @var UserInterface&MockInterface $user */
         $user = m::mock('Xpressengine\User\UserInterface');
         $user->shouldReceive('getId')->andReturn('user');
-        $filter->shouldReceive('isValid')->andReturnTrue();
 
-        $upload = new \Symfony\Component\HttpFoundation\File\UploadedFile(
+        $upload = new UploadedFile(
             __DIR__.'/sample.png',
             'same.png',
             'image/png',
@@ -294,12 +576,12 @@ class StorageTest extends \PHPUnit\Framework\TestCase
             true,
         );
 
-        $keygen->shouldReceive('generate')->andReturn('abcd1', 'abcd2', 'abcd3', 'abcd4');
         $failure = new RuntimeException('registration failed');
 
         $repo->shouldReceive('create')->times(4)->andReturnUsing(
             function ($attributes, $id) use ($disk, $failure) {
-                $file = new \Xpressengine\Storage\File($attributes);
+                $file = new File($attributes);
+
                 $this->assertTrue($disk->exists($file->getPathname()));
 
                 if ($id === 'abcd1' || $id === 'abcd3') {
@@ -328,168 +610,110 @@ class StorageTest extends \PHPUnit\Framework\TestCase
 
                 $this->assertSame($before, $disk->allFiles());
                 $file = $write();
+
                 $this->assertTrue($disk->exists($file->getPathname()));
             }
 
             $this->assertSame('legacy', $disk->get('media/ab/cd/same.png'));
+
             $this->assertCount(3, $disk->allFiles());
         } finally {
-            (new \Illuminate\Filesystem\Filesystem)->deleteDirectory($root);
+            (new Filesystem)->deleteDirectory($root);
         }
-    }
-
-    public function testDownloadThrownExceptionWhenFileNotExists()
-    {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
-
-        $mockFile = m::mock('Xpressengine\Storage\File');
-
-        $handler->shouldReceive('exists')->once()->with($mockFile)->andReturn(false);
-
-        try {
-            $instance->download($mockFile);
-            $this->assertTrue(false);
-        } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Storage\Exceptions\FileDoesNotExistException', $e);
-        }
-    }
-
-    public function testDelete()
-    {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
-
-        $mockFile = m::mock('Xpressengine\Storage\File');
-        $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('id')->andReturn('foo');
-        $mockFile->shouldReceive('getAttribute')->with('origin_id')->andReturnNull();
-
-        $mockChild = m::mock('Xpressengine\Storage\File');
-        $mockChild->shouldReceive('hasMacro')->andReturn(false);
-        $mockChild->shouldReceive('getAttribute')->with('id')->andReturn('bar');
-        $mockChild->shouldReceive('getAttribute')->with('origin_id')->andReturn('foo');
-
-        $mockFile->shouldReceive('getRawDerives')->andReturn([$mockChild]);
-
-        $conn = m::mock('stdClass');
-        $conn->shouldReceive('table')->andReturnSelf();
-        $conn->shouldReceive('where')->once()->with('file_id', 'foo')->andReturnSelf();
-        $conn->shouldReceive('where')->once()->with('file_id', 'bar')->andReturnSelf();
-        $conn->shouldReceive('delete')->twice();
-
-        $mockFile->shouldReceive('getConnection')->andReturn($conn);
-        $mockFile->shouldReceive('getFileableTable')->andReturn('fileableTable');
-        $mockChild->shouldReceive('getConnection')->andReturn($conn);
-        $mockChild->shouldReceive('getFileableTable')->andReturn('fileableTable');
-
-        $handler->shouldReceive('delete')->once()->with($mockChild)->andReturnNull();
-        $handler->shouldReceive('delete')->once()->with($mockFile)->andReturnNull();
-
-        $repo->shouldReceive('delete')->once()->with($mockFile)->andReturn(true);
-        $repo->shouldReceive('delete')->once()->with($mockChild)->andReturn(true);
-
-        $result = $instance->delete($mockFile);
-
-        $this->assertTrue($result);
-    }
-
-    public function testBind()
-    {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
-
-        $mockFile = m::mock('Xpressengine\Storage\File')->shouldAllowMockingProtectedMethods();
-        $mockConn = m::mock('stdClass');
-
-        $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
-        $mockFile->shouldReceive('getFileableTable')->andReturn('fileable_table');
-        $mockFile->shouldReceive('getKey')->andReturn('file-id');
-
-        $mockConn->shouldReceive('table')->once()->with('fileable_table')->andReturnSelf();
-
-        $mockConn->shouldReceive('insert')->once()->with(m::on(function ($args) {
-            return $args['file_id'] == 'file-id' && $args['fileable_id'] == 'fileable-id';
-        }))->andReturnSelf();
-
-        $repo->shouldReceive('increment')->andReturn(true);
-
-        $instance->bind('fileable-id', $mockFile);
-    }
-
-    public function testUnBindNotRemovedFileWhenFlagFalse()
-    {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
-
-        $mockFile = m::mock('Xpressengine\Storage\File');
-        $mockConn = m::mock('stdClass');
-
-        $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
-        $mockFile->shouldReceive('getFileableTable')->andReturn('fileable_table');
-        $mockFile->shouldReceive('getKey')->andReturn('file-id');
-
-        $mockConn->shouldReceive('table')->once()->with('fileable_table')->andReturnSelf();
-        $mockConn->shouldReceive('where')->once()->with('file_id', 'file-id')->andReturnSelf();
-        $mockConn->shouldReceive('where')->once()->with('fileable_id', 'fileable-id')->andReturnSelf();
-        $mockConn->shouldReceive('delete')->once()->andReturn(1);
-
-        $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('use_count')->andReturn(1);
-        $repo->shouldReceive('decrement')->andReturn(true);
-
-        $instance->unBind('fileable-id', $mockFile);
-    }
-
-    public function testUnBindWillRemovedFileWhenFlagTrue()
-    {
-        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
-
-        $instance = $this->getMockBuilder(Storage::class)
-            ->onlyMethods(['delete'])
-            ->setConstructorArgs([
-                $repo,
-                $handler,
-                $auth,
-                $keygen,
-                $distributor,
-                $temps,
-                $response,
-                $filter,
-            ])
-            ->getMock();
-
-        $mockFile = m::mock('Xpressengine\Storage\File');
-        $mockConn = m::mock('stdClass');
-
-        $mockFile->shouldReceive('getConnection')->andReturn($mockConn);
-        $mockFile->shouldReceive('getFileableTable')->andReturn('fileable_table');
-        $mockFile->shouldReceive('getKey')->andReturn('file-id');
-
-        $mockConn->shouldReceive('table')->once()->with('fileable_table')->andReturnSelf();
-        $mockConn->shouldReceive('where')->once()->with('file_id', 'file-id')->andReturnSelf();
-        $mockConn->shouldReceive('where')->once()->with('fileable_id', 'fileable-id')->andReturnSelf();
-        $mockConn->shouldReceive('delete')->once()->andReturn(1);
-
-        $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('use_count')->andReturn(1);
-
-        $instance->expects($this->once())->method('delete')->with($mockFile)->willReturn(true);
-
-        $instance->unBind('fileable-id', $mockFile, true);
     }
 
     public function getMocks()
     {
         return [
-            m::mock('Xpressengine\Storage\FileRepository'),
+            m::mock('Xpressengine\Storage\Repositories\FileRepository'),
             m::mock('Xpressengine\Storage\FilesystemHandler'),
-            m::mock('Xpressengine\User\GuardInterface'),
-            m::mock('Xpressengine\Keygen\Keygen'),
-            m::mock('Xpressengine\Storage\Distributor'),
-            m::mock('Xpressengine\Storage\TempFileCreator'),
+            new StorageTestKeygen,
+            m::mock('Xpressengine\Storage\Distributors\Constructs\Distributor'),
+            new \Xpressengine\Storage\Factories\TempFileFactory(
+                new \Xpressengine\Storage\Actions\CreateTempFileAction(
+                    new \Illuminate\Filesystem\Filesystem,
+                ),
+            ),
             m::mock('Illuminate\Contracts\Routing\ResponseFactory'),
-            m::mock('Xpressengine\Storage\MimeFilter'),
+            new \Xpressengine\Storage\Actions\ValidateUploadAction(
+                new \Xpressengine\Storage\Support\MimeFilter(
+                    new \Xpressengine\Storage\Stores\FilesystemConfigStore(
+                        new \Illuminate\Config\Repository([
+                            'filesystems' => [
+                                'filter' => 'none',
+                            ],
+                        ]),
+                    ),
+                ),
+            ),
         ];
+    }
+
+    private function makeStorage(
+        $repo,
+        $handler,
+        $keygen,
+        $distributor,
+        $temps,
+        $response,
+        $validateUploadAction,
+    ): Storage {
+        return new Storage(...$this->storageConstructorArgs(
+            $repo,
+            $handler,
+            $keygen,
+            $distributor,
+            $temps,
+            $response,
+            $validateUploadAction,
+        ));
+    }
+
+    private function storageConstructorArgs(
+        $repo,
+        $handler,
+        $keygen,
+        $distributor,
+        $temps,
+        $response,
+        $validateUploadAction,
+    ): array {
+        $persistFileAction = new \Xpressengine\Storage\Actions\PersistFileAction(
+            $repo,
+            $handler,
+            $keygen,
+        );
+
+        return [
+            $repo,
+            $distributor,
+            $validateUploadAction,
+            new \Xpressengine\Storage\Actions\StoreUploadedFileAction(
+                $persistFileAction,
+            ),
+            new \Xpressengine\Storage\Actions\WriteFileAction(
+                $persistFileAction,
+                $temps,
+            ),
+            new \Xpressengine\Storage\Actions\DownloadFileAction(
+                $repo,
+                $handler,
+                $temps,
+                $response,
+            ),
+            new \Xpressengine\Storage\Actions\DeleteFileAction(
+                $repo,
+                $handler,
+            ),
+            new \Xpressengine\Storage\Actions\FileAttachmentAction($repo),
+        ];
+    }
+}
+
+readonly class StorageTestKeygen extends \Xpressengine\Keygen\Keygen
+{
+    public function generate(): string
+    {
+        return 'made-key';
     }
 }

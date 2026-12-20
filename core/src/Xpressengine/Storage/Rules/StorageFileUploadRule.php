@@ -1,35 +1,80 @@
 <?php
 
+/**
+ * Class StorageFileUploadRule
+ *
+ * @category    Storage
+ * @package     Xpressengine\Storage\Rules
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Storage\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Illuminate\Http\UploadedFile;
+use Xpressengine\Storage\Actions\ValidateUploadAction;
 use Xpressengine\Storage\Exceptions\InvalidFileException;
-use Xpressengine\Storage\Storage;
 
-final class StorageFileUploadRule implements ValidationRule
+/**
+ * Class StorageFileUploadRule
+ *
+ * @category    Storage
+ * @package     Xpressengine\Storage\Rules
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final readonly class StorageFileUploadRule implements ValidationRule
 {
-    public function __construct(private readonly Storage $storage, private readonly bool $force = false)
-    {
+    public function __construct(
+        private ValidateUploadAction $validateUploadAction,
+        private bool $forceUpload = false,
+    ) {
     }
 
     public static function make(bool $force = false): self
     {
-        return new self(app('xe.storage'), $force);
+        /** @var ValidateUploadAction $validateUploadAction */
+        $validateUploadAction = app(
+            ValidateUploadAction::class,
+        );
+
+        return new self(
+            $validateUploadAction,
+            (bool) $force,
+        );
+    }
+
+    public static function white(): StorageMimeFilterRule
+    {
+        return StorageMimeFilterRule::white();
+    }
+
+    public static function black(): StorageMimeFilterRule
+    {
+        return StorageMimeFilterRule::black();
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! $value instanceof UploadedFile) {
             $fail('The '.$attribute.' must be a valid uploaded file.');
+
             return;
         }
 
-        try {
-            $this->storage->validateUpload($value, $this->force);
-        } catch (InvalidFileException $error) {
-            $fail($error->getMessage());
+        $validationFailure = $this->validateUploadAction->validate(
+            $value,
+            $this->forceUpload,
+        );
+
+        if ($validationFailure !== null) {
+            $fail((new InvalidFileException($validationFailure))->getMessage());
         }
     }
 }

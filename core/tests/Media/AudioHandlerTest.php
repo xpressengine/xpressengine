@@ -1,39 +1,63 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class AudioHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Media;
 
 use Exception;
+use getID3;
+use Illuminate\Filesystem\Filesystem;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use stdClass;
 use Xpressengine\Media\Handlers\AudioHandler;
+use Xpressengine\Media\Models\Audio;
+use Xpressengine\Media\Repositories\AudioRepository;
+use Xpressengine\Storage\Actions\CreateTempFileAction;
+use Xpressengine\Storage\Factories\TempFileFactory;
+use Xpressengine\Storage\Models\File;
 
-class AudioHandlerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class AudioHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class AudioHandlerTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testMakeThrownExceptionWhenNotAvailable()
+    public function testMakeRejectsUnsupportedFile(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
 
+        /** @var AudioHandler&MockInterface $instance */
         $instance = m::mock(AudioHandler::class, [
             $repo,
             $reader,
             $temp,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
         $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('image/jpeg');
 
@@ -48,22 +72,25 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testMake()
+    public function testMake(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
 
+        /** @var AudioHandler&MockInterface $instance */
         $instance = m::mock(AudioHandler::class, [
             $repo,
             $reader,
             $temp,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
         $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('audio/wav');
 
+        /** @var stdClass&MockInterface $mockRelate */
         $mockRelate = m::mock('stdClass');
         $mockRelate->shouldReceive('create')->once()->with([
             'audio' => [
@@ -74,6 +101,7 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
             'bitrate' => 12_345,
         ])->andReturnSelf();
 
+        /** @var Audio&MockInterface $mockAudio */
         $mockAudio = m::mock('Xpressengine\Media\Models\Audio');
         $mockAudio->shouldReceive('hasMacro')->andReturn(false);
         $mockAudio->shouldReceive('getAttribute')->with('meta')->andReturnNull();
@@ -96,22 +124,18 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('Xpressengine\Media\Models\Audio', $audio);
     }
 
-    public function testExtractInformation()
+    public function testExtractInformation(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
         $instance = new AudioHandler($repo, $reader, $temp);
 
-        $id = 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
-
+        /** @var Audio&MockInterface $mockAudio */
         $mockAudio = m::mock('Xpressengine\Media\Models\Audio');
         $mockAudio->shouldReceive('getContent')->andReturn('content');
 
-        $mockTmpFile = m::mock('stdClass');
-        $mockTmpFile->shouldReceive('getPathname')->andReturn('/tmp/pathname');
-        $mockTmpFile->shouldReceive('destroy')->andReturnNull();
-        $temp->shouldReceive('create')->once()->with('content')->andReturn($mockTmpFile);
-
-        $reader->shouldReceive('analyze')->once()->with('/tmp/pathname')->andReturn([
+        $reader->shouldReceive('analyze')->once()->with(m::on(
+            static fn (string $path): bool => file_get_contents($path) === 'content',
+        ))->andReturn([
             'audio' => [
                 'streams' => 'some val',
                 'another' => 'another val',
@@ -135,12 +159,19 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
         return $method->invokeArgs($object, $parameters);
     }
 
+    /**
+     * @return array{
+     *     0: AudioRepository&MockInterface,
+     *     1: getID3&MockInterface,
+     *     2: TempFileFactory
+     * }
+     */
     private function getMocks()
     {
         return [
             m::mock('Xpressengine\Media\Repositories\AudioRepository'),
             m::mock('getID3'),
-            m::mock('Xpressengine\Storage\TempFileCreator'),
+            new TempFileFactory(new CreateTempFileAction(new Filesystem)),
         ];
     }
 }

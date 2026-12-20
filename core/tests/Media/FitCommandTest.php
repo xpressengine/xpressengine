@@ -1,45 +1,62 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class FitCommandTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Media;
 
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Media\Commands\FitCommand;
+use Xpressengine\Media\Coordinators\Dimension;
 
-class FitCommandTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class FitCommandTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class FitCommandTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testGetName()
+    public function testGetName(): void
     {
         $instance = new FitCommand;
 
         $this->assertEquals('fit', $instance->getName());
     }
 
-    public function testGetMethod()
+    public function testGetMethod(): void
     {
         $instance = new FitCommand;
 
         $this->assertEquals('fit', $instance->getMethod());
     }
 
-    public function testGetExecArgs()
+    public function testGetExecArgs(): void
     {
         $instance = new FitCommand;
 
+        /** @var Dimension&MockInterface $dimension */
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(100);
         $dimension->shouldReceive('getHeight')->andReturn(200);
+        /** @var Dimension&MockInterface $oriDimension */
         $oriDimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $oriDimension->shouldReceive('getWidth')->andReturn(150);
         $oriDimension->shouldReceive('getHeight')->andReturn(150);
