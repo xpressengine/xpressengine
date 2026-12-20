@@ -17,7 +17,7 @@ Laravel 은 가장 모던한 php 프레임워크중 하나로 전세계 php 프�
 
 ## 시작하기
 
-이 브랜치는 XE 3.1.3을 Laravel 13에서 실행합니다. PHP 8.3 이상이 필요하며, 기준 환경은 PHP 8.3~8.5, MariaDB 10.11, Composer 2와 Git입니다.
+이 브랜치는 XE 3.1.3을 Laravel 13에서 실행합니다. 지원하는 PHP 버전은 8.3~8.5(`>=8.3 <8.6`)입니다. 기준 환경은 MariaDB 10.11, Composer 2와 Git입니다.
 
 - [설치·전환·복구 안내](docs/operations.ko.md) · [English](docs/operations.en.md)
 - **신규 설치:** 빈 DB와 깨끗한 배포 디렉터리에서 시작하세요.
@@ -35,7 +35,7 @@ Laravel 은 가장 모던한 php 프레임워크중 하나로 전세계 php 프�
 * 공식 포럼 : https://www.xpressengine.com/qna/
 
 ## 라이센스
-Copyright 2020 Xehub Corp. <https://www.xpressengine.com>
+Copyright 2020 Xehub Corp. <https://www.xpressengine.com/>
 
 "XpressEngine (XE)" is free software; you can redistribute it and/or
 modify it under the terms of the GNU Lesser General Public
@@ -52,4 +52,4 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 ## Powered By
-* XpressEngine : https://www.xpressengine.com
+* XpressEngine : https://www.xpressengine.com/

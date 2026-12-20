@@ -17,7 +17,7 @@ Laravel is one of the most modern PHP frameworks and the most popular among them
 
 ## Getting Started
 
-This branch runs XE 3.1.3 on Laravel 13 and requires PHP 8.3 or later. The reference stack uses PHP 8.3–8.5, MariaDB 10.11, Composer 2 and Git.
+This branch runs XE 3.1.3 on Laravel 13 and supports PHP 8.3–8.5 (`>=8.3 <8.6`). The reference stack uses MariaDB 10.11, Composer 2 and Git.
 
 - [Installation, upgrades and recovery](docs/operations.en.md) · [한국어](docs/operations.ko.md)
 - **New installation:** Start with an empty database and a clean release directory.
@@ -35,7 +35,7 @@ This branch runs XE 3.1.3 on Laravel 13 and requires PHP 8.3 or later. The refer
 * Official Forum : https://www.xpressengine.com/qna/
 
 ## License
-Copyright 2020 Xehub Corp. <https://www.xpressengine.com>
+Copyright 2020 Xehub Corp. <https://www.xpressengine.com/>
 
 "XpressEngine (XE)" is free software; you can redistribute it and/or
 modify it under the terms of the GNU Lesser General Public
@@ -52,4 +52,4 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 ## Powered By
-* XpressEngine : https://www.xpressengine.com
+* XpressEngine : https://www.xpressengine.com/

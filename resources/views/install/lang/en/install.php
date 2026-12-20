@@ -95,4 +95,3 @@ return [
     'next' => 'NEXT',
     'testDatabase' => 'Test database connection',
 ];
-
