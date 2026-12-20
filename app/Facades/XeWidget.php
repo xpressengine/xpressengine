@@ -39,7 +39,7 @@ use Xpressengine\Widget\WidgetHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class XeWidget extends Facade
+final class XeWidget extends Facade
 {
     /**
      * 이 Facade가 참조할 서비스 컨테이너 바인딩 키를 반환합니다.

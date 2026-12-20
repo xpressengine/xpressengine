@@ -43,7 +43,7 @@ use Xpressengine\Permission\PermissionHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class XePermission extends Facade
+final class XePermission extends Facade
 {
     /**
      * 서비스 컨테이너에서 제공할 객체의 바인딩 이름을 반환합니다.

@@ -25,7 +25,7 @@ use Xpressengine\DynamicField\AbstractSkin;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DefaultSkin extends AbstractSkin
+final class DefaultSkin extends AbstractSkin
 {
     protected static $id = 'fieldType/xpressengine@Number/fieldSkin/xpressengine@NumberDefault';
 

@@ -41,7 +41,7 @@ use Xpressengine\ToggleMenu\ToggleMenuHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class XeToggleMenu extends Facade
+final class XeToggleMenu extends Facade
 {
     /**
      * 이 Facade가 참조할 서비스 컨테이너 바인딩 키를 반환합니다.
