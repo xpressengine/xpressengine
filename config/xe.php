@@ -1,5 +1,6 @@
 <?php
 
+use Xpressengine\Support\Archive\ZipExtractionPolicy;
 use Xpressengine\Theme\Components\Themes\BlankTheme;
 /**
  * This file defines xe.php.
@@ -433,6 +434,15 @@ return [
 
     'security' => [
         'safeMode' => true,
+    ],
+
+    // 코어 업데이트와 플러그인 설치에 공통 적용하는 ZIP 한도 (양의 정수).
+    'zip' => [
+        'max_archive_bytes' => ZipExtractionPolicy::MAX_ARCHIVE_BYTES, // 다운로드 및 ZIP 원본
+        'max_entries' => ZipExtractionPolicy::MAX_ENTRIES, // 자동 생성되는 상위 디렉터리 포함
+        'max_file_bytes' => ZipExtractionPolicy::MAX_FILE_BYTES, // 항목별 해제 크기
+        'max_total_bytes' => ZipExtractionPolicy::MAX_TOTAL_BYTES, // 전체 해제 크기
+        'max_ratio' => ZipExtractionPolicy::MAX_RATIO, // 항목별 해제 크기 / 압축 크기
     ],
 
     'plugin' => [

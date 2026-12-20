@@ -467,11 +467,12 @@ final class PluginManageController extends Controller
                 'name' => $pluginName,
                 '--no-interaction' => true,
             ]);
-
         } catch (Exception $e) {
+            report($e);
+
             return back()->with('alert', [
                 'type' => 'danger',
-                'message' => $e->getMessage(),
+                'message' => xe_trans('xe::msgPluginArchiveInstallFailed'),
             ]);
         }
 

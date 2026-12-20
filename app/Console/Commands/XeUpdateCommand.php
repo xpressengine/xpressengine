@@ -28,8 +28,9 @@ use Xpressengine\Foundation\Application;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Foundation\ReleaseProvider;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
+use Xpressengine\Support\Archive\ZipArchiveExtractor;
+use Xpressengine\Support\Archive\ZipExtractionPolicy;
 use Xpressengine\Support\Migration;
-use ZipArchive;
 
 /**
  * Class XeUpdateCommand
@@ -440,54 +441,21 @@ final class XeUpdateCommand extends ShouldOperationCommand
         }
     }
 
-    private function extractReleaseArchiveOrFail(string $filepath, string $destination): void
+    private function extractReleaseArchiveOrFail(string $archivePath, string $destination): void
     {
-        $zip = new ZipArchive;
-
-        if ($zip->open($filepath) !== true) {
-            throw new RuntimeException("Failed to open zip file [{$filepath}].");
-        }
-
         try {
-            $this->assertReleaseArchiveEntriesAreSafe($zip, $filepath);
-
-            if (! $zip->extractTo($destination)) {
-                throw new RuntimeException("Failed to extract zip file [{$filepath}].");
-            }
+            ZipArchiveExtractor::extract(
+                $archivePath,
+                $destination,
+                ZipExtractionPolicy::CoreRelease,
+            );
         } finally {
-            $closed = $zip->close();
-            $deleted = $this->filesystem->delete($filepath);
-        }
-
-        if (! $closed) {
-            throw new RuntimeException("Failed to close zip file [{$filepath}].");
+            $deleted = $this->filesystem->delete($archivePath);
         }
 
         if (! $deleted) {
-            throw new RuntimeException("Failed to remove zip file [{$filepath}].");
+            throw new RuntimeException('Failed to remove release ZIP archive.');
         }
-    }
-
-    private function assertReleaseArchiveEntriesAreSafe(ZipArchive $zipArchive, string $releaseFilePath): void
-    {
-        for ($index = 0; $index < $zipArchive->numFiles; $index++) {
-            $entryName = $zipArchive->getNameIndex($index);
-
-            if ($entryName === false || $this->isUnsafeArchiveEntry($entryName)) {
-                throw new RuntimeException("Unsafe zip entry in release file [{$releaseFilePath}].");
-            }
-        }
-    }
-
-    private function isUnsafeArchiveEntry(string $entryName): bool
-    {
-        $path = str_replace('\\', '/', $entryName);
-
-        return $path === ''
-            || str_contains($path, "\0")
-            || str_starts_with($path, '/')
-            || preg_match('/^[A-Za-z]:/', $path) === 1
-            || preg_match('#(^|/)\.\.?(/|$)#', $path) === 1;
     }
 
     /**

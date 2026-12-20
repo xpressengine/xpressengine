@@ -29,7 +29,8 @@ use Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException;
 use Xpressengine\Plugin\Exceptions\PluginDeactivationFailedException;
 use Xpressengine\Plugin\Exceptions\PluginDependencyException;
 use Xpressengine\Plugin\Exceptions\PluginNotFoundException;
-use ZipArchive;
+use Xpressengine\Support\Archive\ZipArchiveExtractor;
+use Xpressengine\Support\Archive\ZipExtractionPolicy;
 
 class PluginHandler
 {
@@ -386,39 +387,33 @@ class PluginHandler
 
     public function uploadPlugin(UploadedFile $uploadFile)
     {
-        $originalDirectoryName = str_replace(
-            '.'.$uploadFile->getClientOriginalExtension(),
-            '',
-            $uploadFile->getClientOriginalName(),
-        );
+        $workspace = sys_get_temp_dir().'/xe-plugin-'.bin2hex(random_bytes(16));
 
-        $extractPath = app_storage_path('plugin/'.$originalDirectoryName);
-
-        try {
-            $this->ensurePrivateDirectoryExists();
-
-            $this->removeGarageDirectory($extractPath);
-
-            $this->extractZip($uploadFile, $extractPath);
-            $this->fixExtracted($extractPath);
-            $this->removeVendorDir($extractPath);
-
-            $pluginName = $this->resolvePluginName($extractPath);
-
-            if (! $this->checkExistAlreadyPlugin($pluginName)) {
-                throw new InvalidArgumentException(
-                    'Plugin already exists',
-                );
-            }
-
-            $this->movePlugin($extractPath, $pluginName);
-        } catch (Exception $e) {
-            $this->removeGarageDirectory($extractPath);
-
-            throw $e;
+        if (! mkdir($workspace, 0700)) {
+            throw new RuntimeException('Failed to create plugin extraction directory.');
         }
 
-        return $pluginName;
+        try {
+            ZipArchiveExtractor::extract(
+                $uploadFile->getPathname(),
+                $workspace,
+                ZipExtractionPolicy::Plugin,
+            );
+            $pluginRoot = $this->findPluginRoot($workspace);
+            $pluginName = $this->resolvePluginName($pluginRoot);
+
+            if ($this->pluginDirectoryExists($pluginName)) {
+                throw new InvalidArgumentException('Plugin already exists');
+            }
+
+            $this->removeBundledDependencies($pluginRoot);
+            $this->ensurePrivateDirectoryExists();
+            $this->publishPlugin($pluginRoot, $pluginName);
+
+            return $pluginName;
+        } finally {
+            $this->cleanupPluginWorkspace($workspace);
+        }
     }
 
     protected function registerPlugin(PluginEntity $entity)
@@ -562,15 +557,17 @@ class PluginHandler
         return str_replace($pluginNamePrefix, '', $pluginInformation['name']);
     }
 
-    private function checkExistAlreadyPlugin($name)
+    private function pluginDirectoryExists(string $pluginName): bool
     {
-        foreach ([$this->getPrivatesDir(), $this->getPluginsDir()] as $path) {
-            if ($this->filesystem()->exists($path.DIRECTORY_SEPARATOR.$name) === true) {
-                return false;
+        foreach ([$this->getPrivatesDir(), $this->getPluginsDir()] as $directory) {
+            $pluginPath = $directory.DIRECTORY_SEPARATOR.$pluginName;
+
+            if (is_link($pluginPath) || $this->filesystem()->exists($pluginPath)) {
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 
     private function ensurePrivateDirectoryExists(): void
@@ -590,83 +587,36 @@ class PluginHandler
         );
     }
 
-    private function fixExtracted($targetDir)
+    private function cleanupPluginWorkspace(string $directory): void
     {
-        $filesystem = $this->filesystem();
-
-        $tempDir = $targetDir.'_temp';
-
-        $filesystem->move($targetDir, $tempDir);
-
-        $directory = $this->searchPluginRootDirectory($tempDir);
-
-        $filesystem->move($directory, $targetDir.'/');
-
-        $filesystem->deleteDirectory($tempDir);
-    }
-
-    private function removeGarageDirectory($dir)
-    {
-        $this->filesystem()->deleteDirectory($dir);
-        $this->filesystem()->deleteDirectory($dir.'_temp');
-    }
-
-    private function extractZip(UploadedFile $uploadFile, $path)
-    {
-        $zip = new ZipArchive;
-
-        if (true !== $code = $zip->open($uploadFile)) {
-            throw new RuntimeException(
-                "Zip archive error [code: {$code}]",
-            );
+        if (! is_dir($directory)) {
+            return;
         }
 
         try {
-            $this->assertSafeArchiveEntries($zip);
-
-            if (! $zip->extractTo($path)) {
-                throw new RuntimeException('Failed to extract plugin ZIP archive');
+            if (! $this->filesystem()->deleteDirectory($directory) || is_dir($directory)) {
+                throw new RuntimeException('Failed to remove plugin workspace.');
             }
-        } finally {
-            $zip->close();
+        } catch (Throwable $error) {
+            // 정리 실패로 원래 설치 오류를 덮거나 설치가 끝난 플러그인을 다시 설치하지 않는다.
+            report($error);
         }
     }
 
-    private function assertSafeArchiveEntries(ZipArchive $zip): void
-    {
-        for ($index = 0; $index < $zip->numFiles; $index++) {
-            $entryName = $zip->getNameIndex($index);
-
-            if ($entryName === false || $this->hasUnsafeArchiveEntry($entryName)) {
-                throw new RuntimeException('Unsafe path in plugin ZIP archive');
-            }
-        }
-    }
-
-    private function hasUnsafeArchiveEntry(string $entryName): bool
-    {
-        $normalizedEntryName = str_replace('\\', '/', $entryName);
-
-        return $normalizedEntryName === ''
-            || strpos($normalizedEntryName, '/') === 0
-            || preg_match('/^[A-Za-z]:\//', $normalizedEntryName) === 1
-            || preg_match('#(^|/)\.\.?(/|$)#', $normalizedEntryName) === 1;
-    }
-
-    private function searchPluginRootDirectory($targetDir): string
+    private function findPluginRoot(string $directory): string
     {
         try {
-            $this->ensureRequiredFilesExist($targetDir);
+            $this->ensureRequiredFilesExist($directory);
 
-            return $targetDir;
+            return $directory;
         } catch (RuntimeException) {
-            // 현재 경로가 루트가 아니면 하위 디렉토리로 계속 내려간다.
+            // 필수 파일이 없으면 하위 디렉터리가 하나일 때만 탐색을 이어간다.
         }
 
-        $list = $this->filesystem()->directories($targetDir);
+        $subdirectories = $this->filesystem()->directories($directory);
 
-        if (count($list) === 1) {
-            return $this->searchPluginRootDirectory($list[0]);
+        if (count($subdirectories) === 1) {
+            return $this->findPluginRoot($subdirectories[0]);
         }
 
         throw new RuntimeException(
@@ -674,11 +624,16 @@ class PluginHandler
         );
     }
 
-    private function removeVendorDir($path)
+    private function removeBundledDependencies(string $pluginRoot): void
     {
-        $this->filesystem()->deleteDirectory(
-            $path.'/vendor',
-        );
+        $vendorDirectory = $pluginRoot.'/vendor';
+
+        if (
+            is_dir($vendorDirectory)
+            && (! $this->filesystem()->deleteDirectory($vendorDirectory) || is_dir($vendorDirectory))
+        ) {
+            throw new RuntimeException('Failed to remove bundled plugin dependencies.');
+        }
     }
 
     private function ensureRequiredFilesExist(string $targetDir): void
@@ -686,7 +641,7 @@ class PluginHandler
         foreach (PluginFiles::REQUIRED_FILES as $requireFile) {
             $requireFilePath = $targetDir.DIRECTORY_SEPARATOR.$requireFile;
 
-            if ($this->filesystem()->exists($requireFilePath) === false) {
+            if (! is_file($requireFilePath)) {
                 throw new RuntimeException(
                     sprintf(
                         'Required file "%s" not found in "%s"',
@@ -698,15 +653,26 @@ class PluginHandler
         }
     }
 
-    private function movePlugin(string $targetDir, string $pluginName)
+    private function publishPlugin(string $pluginRoot, string $pluginName): void
     {
-        $privateTargetDir = $this->getPrivatesDir().DIRECTORY_SEPARATOR.$pluginName;
+        $installPath = $this->getPrivatesDir().DIRECTORY_SEPARATOR.$pluginName;
 
-        $this->filesystem()->copyDirectory(
-            $targetDir,
-            $privateTargetDir,
-        );
+        // 같은 파일시스템에서 복사를 마친 뒤 디렉터리 이름을 바꿔 설치를 완료한다.
+        $staging = $this->getPrivatesDir().'/.xe-plugin-'.bin2hex(random_bytes(16));
+        if (! mkdir($staging, 0700)) {
+            throw new RuntimeException('Failed to stage plugin.');
+        }
 
-        $this->filesystem()->deleteDirectory($targetDir);
+        try {
+            if (
+                ! $this->filesystem()->copyDirectory($pluginRoot, $staging)
+                || $this->pluginDirectoryExists($pluginName)
+                || ! rename($staging, $installPath)
+            ) {
+                throw new RuntimeException('Failed to install plugin.');
+            }
+        } finally {
+            $this->cleanupPluginWorkspace($staging);
+        }
     }
 }
