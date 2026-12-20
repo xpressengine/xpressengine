@@ -1,4 +1,4 @@
-import Vue from 'vue';
+import Vue from 'vue'
 import _ from 'lodash'
 
 const types = {
@@ -14,6 +14,11 @@ const types = {
   SET_MEDIA: 'SET_MEDIA',
   SET_LIST_MODE: 'SET_LIST_MODE',
   SET_IMPORT_MODE: 'SET_IMPORT_MODE'
+}
+
+const normalizeList = items => {
+  if (!items) return []
+  return Array.isArray(items) ? items : Object.values(items)
 }
 
 const embedFilter = ['image/gif', 'image/jpeg', 'image/png', 'audio/%', 'video/%']
@@ -54,13 +59,15 @@ const getters = {
   listMode: state => {
     return state.listMode
   },
-  disk: state => (pathName = null) => {
-    if (pathName !== null) {
-      return state.disk.find(v => v.pathName === pathName)
-    }
+  disk:
+    state =>
+    (pathName = null) => {
+      if (pathName !== null) {
+        return state.disk.find(v => v.pathName === pathName)
+      }
 
-    return state.disk
-  },
+      return state.disk
+    },
   currentDisk: state => {
     state.disk.find(v => v.pathName === 'media') // @FIXME
   },
@@ -70,64 +77,66 @@ const getters = {
   filter: state => {
     return state.filter
   },
-  media: state => (id = null) => {
-    if (id !== null) {
-      return state.media.find(v => v.id === id)
-    }
+  media:
+    state =>
+    (id = null) => {
+      if (id !== null) {
+        return state.media.find(v => v.id === id)
+      }
 
-    return state.media
-  },
-  prevMedia: state => (id) => {
-    let idx = 0
+      return state.media
+    },
+  prevMedia: state => id => {
+    let mediaIndex = 0
 
-    idx = state.media.findIndex((v) => {
+    mediaIndex = state.media.findIndex(v => {
       if (v.id === id) {
         return true
       }
     })
 
-    idx = idx - 1
+    mediaIndex = mediaIndex - 1
 
-    if (idx < 0) {
-      idx = 0
+    if (mediaIndex < 0) {
+      mediaIndex = 0
     }
 
-    return state.media[idx]
+    return state.media[mediaIndex]
   },
-  nextMedia: state => (id) => {
-    let idx = 0
+  nextMedia: state => id => {
+    let mediaIndex = 0
 
-    idx = state.media.findIndex((v) => {
+    mediaIndex = state.media.findIndex(v => {
       if (v.id === id) {
         return true
       }
     })
 
-    idx = idx + 1
+    mediaIndex = mediaIndex + 1
 
-    if (idx > state.media.length - 1) {
-      idx = state.media.length - 1
+    if (mediaIndex > state.media.length - 1) {
+      mediaIndex = state.media.length - 1
     }
 
-    return state.media[idx]
+    return state.media[mediaIndex]
   },
-  folder (state) {
+  folder(state) {
     return state.folder
   },
-  path (state) {
+  path(state) {
     return state.path
   },
-  currentFolder (state) {
+  currentFolder(state) {
     return state.path[state.path.length - 1]
   },
-  parentFolder (state) {
+  parentFolder(state) {
     if (state.path.length <= 1) {
       return {}
     }
 
     return state.path[state.path.length - 2]
   },
-  paginate (state) {
+  paginate(state) {
     const paginate = state.paginate
     return {
       current: paginate.current_page,
@@ -146,17 +155,18 @@ const getters = {
 }
 
 const actions = {
-  changeListMode ({ commit, dispatch }, mode = LIST_MODE_USER) {
+  changeListMode({ commit, dispatch }, mode = LIST_MODE_USER) {
     commit(types.SET_LIST_MODE, mode)
     return dispatch('setFilter', {
       filter: { index_mode: mode },
       reset: true
     })
   },
-  changeImportMode ({ state, commit, dispatch }, mode = 'embed') {
+  changeImportMode({ state, commit, dispatch }, mode = 'embed') {
     if (state.importMode !== mode) {
       commit(types.SET_IMPORT_MODE, mode)
-      const mime = (mode === 'embed') ? ['image/gif', 'image/jpeg', 'image/png', 'audio/%', 'video/%'] : null
+      const mime =
+        mode === 'embed' ? ['image/gif', 'image/jpeg', 'image/png', 'audio/%', 'video/%'] : null
 
       return dispatch('setFilter', {
         filter: {
@@ -165,62 +175,53 @@ const actions = {
       })
     }
   },
-  setFilter ({ commit, dispatch, state }, payload = { filter: {}, reset: false }) {
+  setFilter({ commit, dispatch, state }, payload = { filter: {}, reset: false }) {
     commit(types.SET_FILTER, payload)
     return dispatch('loadData', state.filter)
   },
-  loadData ({ commit, state }, filter = {}) {
-    return new Promise((resolve, reject) => {
-      filter.index_mode = state.listMode
+  loadData({ commit, state }, filter = {}) {
+    filter.index_mode = state.listMode
+    filter.mime = state.importMode === 'embed' ? embedFilter : null
 
-      if (state.importMode === 'embed') {
-        filter.mime = ['image/gif', 'image/jpeg', 'image/png', 'audio/%', 'video/%']
-      } else {
-        filter.mime = null
-      }
-
-      window.XE.get('media_library.index', filter)
-        .then((response) => {
-          commit(types.SET_FOLDER_LIST, response.data.folder)
-          commit(types.SET_MEDIA_LIST, response.data.file.data)
-          commit(types.SET_PAGINATE, response.data.file)
-          commit(types.SET_PATH, response.data.path)
-          resolve()
-        })
+    return window.XE.get('media_library.index', filter).then(response => {
+      commit(types.SET_FOLDER_LIST, response.data.folder)
+      commit(types.SET_MEDIA_LIST, response.data.file.data)
+      commit(types.SET_PAGINATE, response.data.file)
+      commit(types.SET_PATH, response.data.path)
     })
   },
-  addMedia ({ commit }, payload) {
+  addMedia({ commit }, payload) {
     commit(types.ADD_MEDIA, payload)
   },
-  replaceMedia ({ commit }, payload) {
+  replaceMedia({ commit }, payload) {
     commit(types.SET_MEDIA, payload)
   },
-  deleteMedia ({ commit }, payload) {
+  deleteMedia({ commit }, payload) {
     commit(types.DELETE_FILE, payload)
   },
-  viewFolder ({ dispatch, getters }, payload) {
-    dispatch('setFilter', { filter: { folder_id: payload } }).then(function () {
+  viewFolder({ dispatch, getters }, payload) {
+    return dispatch('setFilter', { filter: { folder_id: payload } }).then(function () {
       return getters['parentFolder']
     })
   },
-  addFolder ({ commit }, payload) {
+  addFolder({ commit }, payload) {
     commit(types.ADD_FOLDER, payload)
   },
-  deleteFolder ({ commit }, folderId) {
-    window.XE.delete('media_library.drop', {
+  deleteFolder({ commit }, folderId) {
+    return window.XE.delete('media_library.drop', {
       target_ids: [folderId]
     }).then(() => {
-        commit(types.DELETE_FOLDER, folderId)
+      commit(types.DELETE_FOLDER, folderId)
     })
   },
-  viewDisk ({ dispatch, getters }, payload) {
-    dispatch('setFilter', { filter: { folder_id: getters['currentRoot'].id } }).then((a) => {
-    })
+  viewDisk({ dispatch, getters }, payload) {
+    const root = getters['currentRoot']
+    return dispatch('setFilter', { filter: { folder_id: root ? root.id : null } })
   }
 }
 
 const mutations = {
-  [types.SET_FILTER] (state, payload) {
+  [types.SET_FILTER](state, payload) {
     if (typeof payload.filter === 'undefined' || !payload.filter) {
       payload.filter = {}
     }
@@ -239,54 +240,59 @@ const mutations = {
       state.filter = { ...state.filter, ...payload.filter }
     }
   },
-  [types.SET_FOLDER_LIST] (state, payload) {
-    state.folder = payload
+  [types.SET_FOLDER_LIST](state, payload) {
+    state.folder = normalizeList(payload)
   },
-  [types.SET_MEDIA_LIST] (state, payload) {
-    state.media = payload
+  [types.SET_MEDIA_LIST](state, payload) {
+    state.media = normalizeList(payload)
   },
-  [types.SET_PAGINATE] (state, payload) {
+  [types.SET_PAGINATE](state, payload) {
     state.paginate = payload
   },
-  [types.SET_PATH] (state, payload) {
-    state.path = payload
+  [types.SET_PATH](state, payload) {
+    state.path = normalizeList(payload)
   },
-  [types.DELETE_FILE] (state, payload) {
+  [types.DELETE_FILE](state, payload) {
     let target = payload
 
     if (!Array.isArray(target)) {
       target = [target]
     }
 
-    _.forEach(target, (id) => {
-      state.media.splice(state.media.findIndex(item => item.id === id), 1)
+    _.forEach(target, id => {
+      const index = state.media.findIndex(item => item.id === id)
+      if (index !== -1) state.media.splice(index, 1)
     })
   },
-  [types.DELETE_FOLDER] (state, payload) {
+  [types.DELETE_FOLDER](state, payload) {
     let target = payload
 
     if (!Array.isArray(target)) {
       target = [target]
     }
 
-    _.forEach(target, (id) => {
-      Vue.delete(state.folder, id)
+    _.forEach(target, id => {
+      const index = state.folder.findIndex(item => item.id === id)
+      if (index !== -1) Vue.delete(state.folder, index)
     })
   },
-  [types.ADD_FOLDER] (state, payload) {
+  [types.ADD_FOLDER](state, payload) {
     state.folder.push(payload)
   },
-  [types.ADD_MEDIA] (state, payload) {
-    state.media = [...payload, state.media]
+  [types.ADD_MEDIA](state, payload) {
+    const media = Array.isArray(payload) ? payload : [payload]
+    state.media.unshift(...media)
   },
-  [types.SET_MEDIA] (state, payload) {
+  [types.SET_MEDIA](state, payload) {
     const mediaIndex = state.media.findIndex(item => item.id === payload.id)
-    state.media[mediaIndex] = Object.assign(state.media[mediaIndex], payload.data)
+    if (mediaIndex !== -1) {
+      Vue.set(state.media, mediaIndex, Object.assign({}, state.media[mediaIndex], payload.data))
+    }
   },
-  [types.SET_LIST_MODE] (state, mode = LIST_MODE_USER) {
+  [types.SET_LIST_MODE](state, mode = LIST_MODE_USER) {
     state.listMode = mode
   },
-  [types.SET_IMPORT_MODE] (state, mode = 'embed') {
+  [types.SET_IMPORT_MODE](state, mode = 'embed') {
     state.importMode = mode
   }
 }

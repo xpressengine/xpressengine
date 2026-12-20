@@ -1,7 +1,8 @@
 import { expect } from 'chai'
 import * as $$ from 'xe/utils'
+import config from 'xe/config'
 
-/* global describe, it */
+/* global describe, it, beforeEach, afterEach */
 
 describe('Utils', function () {
   it('lodash functions', function () {
@@ -65,7 +66,20 @@ describe('Utils', function () {
   })
 
   describe('asset', function () {
-    $$.setBaseURL('http://localhost')
+    let originalUrls
+    beforeEach(function () {
+      originalUrls = {
+        origin: config.getters['router/origin'],
+        assetsOrigin: config.getters['router/assetsOrigin']
+      }
+      config.dispatch('router/setUrl', {
+        origin: 'http://request.example.test',
+        assetsOrigin: 'http://localhost'
+      })
+    })
+    afterEach(function () {
+      config.dispatch('router/setUrl', originalUrls)
+    })
 
     it('eq', function () {
       expect($$.asset('http://localhost/script.js')).to.be.equal('http://localhost/script.js')

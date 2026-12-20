@@ -1,7 +1,7 @@
 import path from 'path'
 import webpack from 'webpack'
 import { VueLoaderPlugin } from 'vue-loader'
-import sass from 'sass'
+import * as sass from 'sass'
 
 const pathInfo = {
   root: path.resolve(__dirname, '../../'),

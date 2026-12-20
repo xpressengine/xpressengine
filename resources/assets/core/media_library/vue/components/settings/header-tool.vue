@@ -11,7 +11,7 @@
     <div class="media-library__search">
       <div class="media-library__input-group">
         <input v-model="searchKeyword" @keyup.13="search" type="text" class="media-library__input-text" placeholder="미디어 검색...">
-        <button type="button" class="media-library__button-text-remove"></button>
+        <button @click="clearSearch" :style="{ display: searchKeyword ? 'block' : 'none' }" type="button" class="media-library__button-text-remove" aria-label="검색어 지우기"></button>
       </div>
       <button @click="search" type="button" class="media-library__button media-library__button-icon media-library__button-icon--search">
         <i class="xi-search"></i>
@@ -131,67 +131,70 @@ export default {
         name: this.createFolderName,
         parent_id: this.$store.getters['media/currentFolder'].id
       }).then(response => {
-        this.$store.dispatch('media/addFolder', response.data[0]);
-      });
+        this.$store.dispatch('media/addFolder', response.data[0])
+      })
     },
-    moveFolder (folder_id) {
+    moveFolder(folder_id) {
       window.XE.post(['media_library.move_folder', { folder_id }], {
         disk: 'media',
         name: this.createFolderName,
         parent_id: this.$store.getters['media/currentFolder'].id
       }).then(response => {
-        this.$store.dispatch('media/addFolder', response.data[0]);
-      });
+        this.$store.dispatch('media/addFolder', response.data[0])
+      })
     },
-    toggleAttachArea () {
+    toggleAttachArea() {
       $('.media-library').trigger('hide.mobilePanel')
-      $('.media-library-upload').toggleClass('active');
+      $('.media-library-upload').toggleClass('active')
     },
-    clearSelected () {
+    clearSelected() {
       this.$root.clearSelectedMedia()
     },
-    dialogCreateFolder () {
+    dialogCreateFolder() {
       $('.media-library').trigger('hide.mobilePanel')
       EventBus.$emit('dialog.open', DialogCreateFolder)
     },
-    search () {
-      if (this.searchKeyword) {
-        this.$store.dispatch('media/setFilter', { filter: {keyword: this.searchKeyword} })
-      } else {
-        $('.media-library__search').addClass('search-open')
+    search() {
+      const keyword = this.searchKeyword.trim()
+      if (keyword) {
+        return this.$store.dispatch('media/setFilter', { filter: { keyword, page: 1 } })
       }
+      if (this.filterKeyword) {
+        return this.clearSearch()
+      }
+      $('.media-library__search').addClass('search-open')
     },
-    clearSearch () {
+    clearSearch() {
       this.searchKeyword = ''
       $('.media-library__search').removeClass('search-open')
-      this.$store.dispatch('media/setFilter', { filter: {keyword: null} })
+      return this.$store.dispatch('media/setFilter', { filter: { keyword: null, page: 1 } })
     },
-    showMobileUploadPanel () {
+    showMobileUploadPanel() {
       $('.media-library__button-group--state-upload').addClass('open')
-      $('.media-library-dimmed').show();
+      $('.media-library-dimmed').show()
 
       $('.media-library').one('hide.mobilePanel', function () {
         $('.media-library__button-group--state-upload').removeClass('open')
       })
     }
   },
-  mounted: function () {
-    this.$store.watch((state, getters) => {
-      this.searchKeyword = this.$store.getters['media/filter'].keyword || ''
-    })
-
-    this.$store.subscribe((mutation) => {
-      if (mutation.type === 'media/SET_PAGINATE') {
-        this.searchKeyword = this.$store.getters['media/filter'].keyword || ''
+  watch: {
+    filterKeyword: {
+      immediate: true,
+      handler(keyword) {
+        this.searchKeyword = keyword
       }
-    })
+    }
   },
   computed: {
-    currentFolder: function() {
+    filterKeyword() {
+      return this.$store.getters['media/filter'].keyword || ''
+    },
+    currentFolder: function () {
       if (this.$store.getters['media/currentFolder']) {
-        return this.$store.getters['media/currentFolder'].id;
+        return this.$store.getters['media/currentFolder'].id
       }
-      return null;
+      return null
     }
   },
   data() {
@@ -199,7 +202,7 @@ export default {
       createFolderName: '',
       csrfToken: XE.options.userToken,
       searchKeyword: ''
-    };
+    }
   }
-};
+}
 </script>

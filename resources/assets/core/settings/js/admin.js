@@ -6,28 +6,31 @@ $(document).ready(function () {
   var $dim = $('.dim')
 
   /* 사이드바 */
-  $sidebar.on('setting.sidebar.open', function () {
-    $sidebar.addClass('open')
-    $dim.show()
-    $('body').css('overflow', 'hidden')
-    $('html').css('position', 'fixed')
-  }).on('setting.sidebar.close', function () {
-    $sidebar.removeClass('open')
-    $dim.hide()
-    $('body').css('overflow', '')
-    $('html').css('position', '')
-  }).on('setting.sidebar.toggle', function () {
-    if ($(window).innerWidth() < 1068) {
-      $('body').removeClass('sidebar-collapse')
-      if ($sidebar.hasClass('open')) {
-        $sidebar.trigger('setting.sidebar.close')
+  $sidebar
+    .on('setting.sidebar.open', function () {
+      $sidebar.addClass('open')
+      $dim.show()
+      $('body').css('overflow', 'hidden')
+      $('html').css('position', 'fixed')
+    })
+    .on('setting.sidebar.close', function () {
+      $sidebar.removeClass('open')
+      $dim.hide()
+      $('body').css('overflow', '')
+      $('html').css('position', '')
+    })
+    .on('setting.sidebar.toggle', function () {
+      if ($(window).innerWidth() < 1068) {
+        $('body').removeClass('sidebar-collapse')
+        if ($sidebar.hasClass('open')) {
+          $sidebar.trigger('setting.sidebar.close')
+        } else {
+          $sidebar.trigger('setting.sidebar.open')
+        }
       } else {
-        $sidebar.trigger('setting.sidebar.open')
+        $('body').toggleClass('sidebar-collapse')
       }
-    } else {
-      $('body').toggleClass('sidebar-collapse')
-    }
-  })
+    })
 
   $dim.on('click', function () {
     $sidebar.trigger('setting.sidebar.close')
@@ -80,7 +83,7 @@ $(document).ready(function () {
   // // 이미지 업로드 미리보기 적용 (IE10 이상)
   // 이미지 업로드 미리보기 적용 (IE10 이상)
   if ('FileReader' in window) {
-    function readURL (input) {
+    function readURL(input) {
       if (input.files && input.files[0]) {
         // 읽기
         var reader = new FileReader()
@@ -89,9 +92,15 @@ $(document).ready(function () {
         // 로드 한 후
         reader.onload = function (e) {
           if (inputFileName == 'siteImage') {
-            $('.__basic-setting-preview-facebook__image').css('background-image', 'url(' + e.target.result + ')')
+            $('.__basic-setting-preview-facebook__image').css(
+              'background-image',
+              'url(' + e.target.result + ')'
+            )
           } else if (inputFileName == 'favicon') {
-            $('.__basic-setting-preview-favicon__image--thumbnail').css('background-image', 'url(' + e.target.result + ')')
+            $('.__basic-setting-preview-favicon__image--thumbnail').css(
+              'background-image',
+              'url(' + e.target.result + ')'
+            )
           }
         }
         reader.readAsDataURL(input.files[0])
@@ -112,47 +121,67 @@ $(document).ready(function () {
   var inputValueBrowserTitle = XE.Lang.trans('xe::browserTitle') // 기본값 : 브라우저의 제목
   var inputValueBrowserSubTitle = XE.Lang.trans('xe::browserSubTitle') // 기본값 : 브라우저의 부제목
   var inputValueDescription = XE.Lang.trans('xe::siteSettingSEOInputDescription') // 기본값 : 사이트 설명을 입력해주세요.
-  $(document).on('keyup', '.__preview-input .text > .input-group input, #site_address', function (e) {
-    var previewInputClass = $(this).parents('.__preview-input')
-    var inputValue = e.target.value
-    if (previewInputClass.hasClass('__preview-site-address')) {
-      // 사이트 url
-      if (inputValue == '') {
-        inputValue = inputValueSiteAddress
+  $(document).on(
+    'keyup',
+    '.__preview-input .text > .input-group input, #site_address',
+    function (e) {
+      var previewInputClass = $(this).parents('.__preview-input')
+      var inputValue = e.target.value
+      if (previewInputClass.hasClass('__preview-site-address')) {
+        // 사이트 url
+        if (inputValue == '') {
+          inputValue = inputValueSiteAddress
+        }
+        $('.__basic-setting-preview__url').text(inputValue)
+      } else if (previewInputClass.hasClass('__preview-browser-title')) {
+        // 브라우저 제목
+        if (inputValue == '') {
+          inputValue = inputValueBrowserTitle
+        }
+        $('.__basic-setting-preview__title--site-main').text(inputValue)
+      } else if (previewInputClass.hasClass('__preview-browser-subtitle')) {
+        // 브라우저 부제목
+        if (inputValue == '') {
+          inputValue = inputValueBrowserSubTitle
+        }
+        $('.__basic-setting-preview__title--site-sub').text(inputValue)
+      } else if (previewInputClass.hasClass('__preview-description')) {
+        // 브라우저 설명
+        if (inputValue == '') {
+          inputValue = inputValueDescription
+        }
+        $('.__basic-setting-preview__description').text(inputValue)
       }
-      $('.__basic-setting-preview__url').text(inputValue)
-    } else if (previewInputClass.hasClass('__preview-browser-title')) {
-      // 브라우저 제목
-      if (inputValue == '') {
-        inputValue = inputValueBrowserTitle
-      }
-      $('.__basic-setting-preview__title--site-main').text(inputValue)
-    } else if (previewInputClass.hasClass('__preview-browser-subtitle')) {
-      // 브라우저 부제목
-      if (inputValue == '') {
-        inputValue = inputValueBrowserSubTitle
-      }
-      $('.__basic-setting-preview__title--site-sub').text(inputValue)
-    } else if (previewInputClass.hasClass('__preview-description')) {
-      // 브라우저 설명
-      if (inputValue == '') {
-        inputValue = inputValueDescription
-      }
-      $('.__basic-setting-preview__description').text(inputValue)
     }
-  })
+  )
 
-  previewDataSettingInit(inputValueSiteAddress, inputValueBrowserTitle, inputValueBrowserSubTitle, inputValueDescription)
+  previewDataSettingInit(
+    inputValueSiteAddress,
+    inputValueBrowserTitle,
+    inputValueBrowserSubTitle,
+    inputValueDescription
+  )
 
   // 처음 화면 뜰 때 미리보기 기본세팅
-  function previewDataSettingInit (pInputValueSiteAddress, pInputValueBrowserTitle, pInputValueBrowserSubTitle, pInputValueDescription) {
+  function previewDataSettingInit(
+    pInputValueSiteAddress,
+    pInputValueBrowserTitle,
+    pInputValueBrowserSubTitle,
+    pInputValueDescription
+  ) {
     var mainTitleValue = $('#defaultSettingMainTitle').val() // 브라우저 제목
     var subTitleValue = $('#defaultSettingSubTitle').val() // 브라우저 부제목
     var descriptionValue = $('#defaultSettingDescription').val() // 설명
 
     $('.__basic-setting-preview__url').text(pInputValueSiteAddress)
-    $('.__basic-setting-preview__title--site-main').text(mainTitleValue == '' ? pInputValueBrowserTitle : mainTitleValue)
-    $('.__basic-setting-preview__title--site-sub').text(subTitleValue == '' ? pInputValueBrowserSubTitle : subTitleValue)
-    $('.__basic-setting-preview__description').text(descriptionValue == '' ? pInputValueDescription : descriptionValue)
+    $('.__basic-setting-preview__title--site-main').text(
+      mainTitleValue == '' ? pInputValueBrowserTitle : mainTitleValue
+    )
+    $('.__basic-setting-preview__title--site-sub').text(
+      subTitleValue == '' ? pInputValueBrowserSubTitle : subTitleValue
+    )
+    $('.__basic-setting-preview__description').text(
+      descriptionValue == '' ? pInputValueDescription : descriptionValue
+    )
   }
 })

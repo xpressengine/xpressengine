@@ -17,9 +17,12 @@ window.jQuery(function ($) {
     swiper.swipeNext()
   })
 
-  $('.swiper').hover(function () {
-    $('.swiper-button-white').animate({ opacity: 1 }, 250)
-  }, function () {
-    $('.swiper-button-white').animate({ opacity: 0 }, 250)
-  })
+  $('.swiper').hover(
+    function () {
+      $('.swiper-button-white').animate({ opacity: 1 }, 250)
+    },
+    function () {
+      $('.swiper-button-white').animate({ opacity: 0 }, 250)
+    }
+  )
 })

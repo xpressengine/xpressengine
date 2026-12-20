@@ -9,6 +9,7 @@
           ref="image"
           id="image-preview"
           :src="srcUrl"
+          @load="imageLoaded"
           class="media-library-layer-popup-detail-view__image"
           style="max-width: 100%;"
         />
@@ -33,24 +34,40 @@ import EventBus from '../eventBus'
 
 export default {
   props: ['media'],
-  data: function() {
+  data: function () {
     return {
       modeCommand: null,
-      srcUrl: null
+      srcUrl: null,
+      editorClosed: false
     }
   },
   methods: {
+    imageLoaded() {
+      const image = this.$refs.image
+      EventBus.$emit('photoeditor.image.change', {
+        command: 'resize',
+        width: image.naturalWidth,
+        height: image.naturalHeight
+      })
+    },
+    resizeImage({ width, height }) {
+      const canvas = convertImageToCanvas(this.$refs.image, width, height)
+      EventBus.$emit('photoeditor.image.change', { command: 'loading' })
+      canvas.toBlob(blob => {
+        if (this.editorClosed) return
+        const objectURL = URL.createObjectURL(blob)
+        this.$store.dispatch('media/replaceMedia', {
+          id: this.media.id,
+          data: { objectURL }
+        })
+        this.srcUrl = objectURL
+      })
+    },
     setMode(mode) {
       EventBus.$emit('photoeditor.setMode', mode)
     },
-    commandRotate() {
-      const canvas = convertImageToCanvas(document.getElementById('image-preview'))
-
-      canvas.toBlob(blob => {
-        const objectURL = URL.createObjectURL(blob)
-      })
-    },
     completeCrop() {
+      EventBus.$emit('photoeditor.image.change', { command: 'loading' })
       this.cropper.getCroppedCanvas().toBlob(blob => {
         const objectURL = URL.createObjectURL(blob)
 
@@ -71,9 +88,6 @@ export default {
       EventBus.$emit('photoeditor.modeCommand', {
         command: null
       })
-    },
-    completeEdit() {
-      EventBus.$emit('photoeditor.complete')
     },
     enableCrop() {
       this.modeCommand = 'crop'
@@ -101,28 +115,35 @@ export default {
           that.zoomRatio = event.detail.ratio
         },
         crop(event) {
-          const data = event.detail
+          const cropData = event.detail
 
           EventBus.$emit('photoeditor.image.change', {
             command: 'crop',
-            width: Math.round(data.width),
-            height: Math.round(data.height),
-            left: Math.round(data.x),
-            top: Math.round(data.y)
+            width: Math.round(cropData.width),
+            height: Math.round(cropData.height),
+            left: Math.round(cropData.x),
+            top: Math.round(cropData.y)
           })
         }
       })
     }
   },
-  mounted: function() {
+  mounted: function () {
     this.srcUrl = this.thumbnailUrl
     const that = this
-    const image = document.getElementById('image-preview')
+    const image = this.$refs.image
     this.cropper = null
 
     window.cropper = this.cropper
 
-    EventBus.$on('photoeditor.setMode', function(mode) {
+    this.editorListeners = {}
+    const on = (event, listener) => {
+      this.editorListeners[event] = listener
+      EventBus.$on(event, listener)
+    }
+    on('photoeditor.resize', this.resizeImage)
+
+    on('photoeditor.setMode', function (mode) {
       if (mode === 'crop') {
         that.cropper.enable()
       } else if (mode === 'resize') {
@@ -130,7 +151,7 @@ export default {
       }
     })
 
-    EventBus.$on('photoeditor.cropper.crop', payload => {
+    on('photoeditor.cropper.crop', payload => {
       this.enableCrop()
 
       let cropboxRatio = NaN
@@ -149,7 +170,7 @@ export default {
       this.cropper.crop()
     })
 
-    EventBus.$on('photoeditor.form.change', function(payload) {
+    on('photoeditor.form.change', function (payload) {
       this.enableCrop()
 
       let width = payload.width || null
@@ -171,20 +192,21 @@ export default {
       })
     })
 
-    EventBus.$on('photoeditor.cropper.setDragMode', function(mode) {
+    on('photoeditor.cropper.setDragMode', function (mode) {
       that.cropper.setDragMode(mode)
     })
 
-    EventBus.$on('photoeditor.cropper.rotate', function(degree) {
-      const canvas = rotateImage(document.getElementById('image-preview'), degree)
+    on('photoeditor.cropper.rotate', function (degree) {
+      const canvas = rotateImage(image, degree)
+      EventBus.$emit('photoeditor.image.change', { command: 'loading' })
 
       canvas.toBlob(blob => {
         const objectURL = URL.createObjectURL(blob)
-        document.getElementById('image-preview').src = objectURL
+        that.srcUrl = objectURL
       })
     })
 
-    EventBus.$on('photoeditor.saveImage', () => {
+    on('photoeditor.saveImage', () => {
       const canvas = convertImageToCanvas(document.getElementById('image-preview'))
       const dataUrl = canvas.toDataURL('image/jpeg')
       const blob = dataURItoBlob(dataUrl)
@@ -193,19 +215,30 @@ export default {
       let formData = new FormData()
       formData.append('file', blob, 'test.jpg')
 
-      XE.Request.axiosInstance.request({
-        url: window.XE.route('media_library.modify_file', { mediaLibraryFileId: this.$props.media.id }),
-        data: formData,
-        method: 'post',
-        headers: {
-          'X-CSRF-TOKEN': XE.options.userToken,
-          'Content-Type': `multipart/form-data`
-        }
-      }).then(res => {
-        EventBus.$emit('photoeditor.complete')
-        XE.toast('success', '저장했습니다.')
-      })
+      XE.Request.axiosInstance
+        .request({
+          url: window.XE.route('media_library.modify_file', {
+            mediaLibraryFileId: this.$props.media.id
+          }),
+          data: formData,
+          method: 'post',
+          headers: {
+            'X-CSRF-TOKEN': XE.options.userToken,
+            'Content-Type': `multipart/form-data`
+          }
+        })
+        .then(res => {
+          EventBus.$emit('photoeditor.complete')
+          XE.toast('success', '저장했습니다.')
+        })
     })
+  },
+  beforeDestroy() {
+    this.editorClosed = true
+    Object.keys(this.editorListeners).forEach(event => {
+      EventBus.$off(event, this.editorListeners[event])
+    })
+    if (this.cropper) this.cropper.destroy()
   },
   computed: {
     thumbnailUrl() {
@@ -214,22 +247,24 @@ export default {
   }
 }
 
-const convertImageToCanvas = function(image, degree) {
+const convertImageToCanvas = function (
+  image,
+  width = image.naturalWidth,
+  height = image.naturalHeight
+) {
   const canvas = document.createElement('canvas')
-  const width = image.naturalWidth
-  const height = image.naturalHeight
   canvas.width = width
   canvas.height = height
 
   const context = canvas.getContext('2d')
   context.save()
-  context.drawImage(image, 0, 0)
+  context.drawImage(image, 0, 0, width, height)
   context.restore()
 
   return canvas
 }
 
-const rotateImage = function(image, degree) {
+const rotateImage = function (image, degree) {
   const canvas = document.createElement('canvas')
   const width = image.naturalWidth
   const height = image.naturalHeight
@@ -248,17 +283,14 @@ const rotateImage = function(image, degree) {
 
 function dataURItoBlob(dataURI) {
   var byteString = atob(dataURI.split(',')[1])
-  var mimeString = dataURI
-    .split(',')[0]
-    .split(':')[1]
-    .split(';')[0]
-  var ab = new ArrayBuffer(byteString.length)
-  var ia = new Uint8Array(ab)
+  var mimeType = dataURI.split(',')[0].split(':')[1].split(';')[0]
+  var buffer = new ArrayBuffer(byteString.length)
+  var bytes = new Uint8Array(buffer)
   for (var i = 0; i < byteString.length; i++) {
-    ia[i] = byteString.charCodeAt(i)
+    bytes[i] = byteString.charCodeAt(i)
   }
 
-  var bb = new Blob([ab], { type: mimeString })
-  return bb
+  var blob = new Blob([buffer], { type: mimeType })
+  return blob
 }
 </script>

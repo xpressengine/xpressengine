@@ -105,7 +105,6 @@ a.xe-btn {
   }
 }
 
-
 // Alternate buttons
 // --------------------------------------------------
 
@@ -166,7 +165,6 @@ a.xe-btn {
   @include button-outline-variant($btn-fail-outline-color);
 }
 
-
 // Link buttons
 // -------------------------
 
@@ -208,7 +206,6 @@ a.xe-btn {
   }
 }
 
-
 // Button Sizes
 // --------------------------------------------------
 
@@ -225,7 +222,6 @@ a.xe-btn {
 .xe-btn-xs {
   @include button-size($padding-xs-vertical, $padding-xs-horizontal, $font-size-small, $line-height-small, $btn-border-radius-small);
 }
-
 
 // Block button
 // --------------------------------------------------

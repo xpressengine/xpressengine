@@ -8,7 +8,7 @@
     "eslint-fix": "gulp lint:fix-script",
     "build": "NODE_ENV=production gulp build -p",
     "watch": "gulp watch",
-    "align": "webpack --config dll.webpack.config.babel.js",
+    "align": "NODE_ENV=production gulp webpack:dll -p",
     "align2": "webpack --config webpack.config.babel.js"
   },
   "eslintConfig": {
@@ -74,6 +74,7 @@
     "eslint-plugin-standard": "^4.0.0",
     "expose-loader": "^0.7.5",
     "filesize": "^4.1.2",
+    "glob": "^7.2.3",
     "gulp": "^4.0.2",
     "gulp-autoprefixer": "^6.1.0",
     "gulp-babel": "^8.0.0",
@@ -83,7 +84,7 @@
     "gulp-jsdoc3": "^2.0.0",
     "gulp-load-plugins": "^1.6.0",
     "gulp-plumber": "^1.2.1",
-    "gulp-sass": "^5.1.0",
+    "gulp-sass": "^6.0.1",
     "gulp-sourcemaps": "^2.6.5",
     "gulp-stylelint": "^9.0.0",
     "jsdoc": "^3.6.4",
@@ -111,7 +112,6 @@
     "vue-template-compiler": "^2.7.16",
     "webpack": "^4.46.0",
     "webpack-cli": "^3.3.12",
-    "webpack-stream": "^5.2.1",
     "xe3-nested-sortable": "^1.0.0"
   },
   "optionalDependencies": {

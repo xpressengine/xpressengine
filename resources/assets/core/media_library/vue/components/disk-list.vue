@@ -34,19 +34,17 @@
 export default {
   props: ['listMode'],
   data: () => {
-    return {
-    }
+    return {}
   },
   methods: {
-    viewMyFiles (subject) {
+    viewMyFiles(subject) {
       this.$root.viewMyFiles(subject)
     },
 
-    viewDisk (disk, subject) {
+    viewDisk(disk, subject) {
       this.$root.viewDisk(disk, subject)
     }
   },
-  created: function () {
-  }
+  created: function () {}
 }
 </script>

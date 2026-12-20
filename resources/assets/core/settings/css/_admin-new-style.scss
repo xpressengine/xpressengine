@@ -114,7 +114,6 @@
   }
 
   .setting-area__footer {
-
   }
 
   .setting-button-box {
@@ -126,7 +125,7 @@
 // 테이블
 .table-scroll {
   overflow-x: auto;
-  min-height: 0.01%;  // Workaround for IE9 bug (see https://github.com/twbs/bootstrap/issues/14837)
+  min-height: 0.01%; // Workaround for IE9 bug (see https://github.com/twbs/bootstrap/issues/14837)
 }
 
 // 회원가입 세팅 테이블
@@ -178,7 +177,6 @@
 // 회원가입 탭 테이블
 .admin-table__signup {
   .col1 {
-
   }
 
   .col2 {
@@ -434,26 +432,21 @@
     }
 
     .setting-area__header {
-
     }
 
     .setting-area__body {
-
     }
 
     .setting-area__footer {
-
     }
 
     .setting-button-box {
-
     }
   }
 
   // 회원가입 탭 테이블
   .setting-table__signup {
     .col1 {
-
     }
 
     .col2 {

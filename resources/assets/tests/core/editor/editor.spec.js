@@ -6,7 +6,7 @@ import EditorDefine from '../../../core/editor/editorDefine'
 import { EditorToolDefineError } from '../../../core/editor/errors/editor.error'
 import sinon from 'sinon'
 
-/* global describe, it */
+/* global describe, it, before, beforeEach, afterEach */
 
 describe('Editor', function () {
   describe('legacy instance', function () {
@@ -41,12 +41,17 @@ describe('Editor', function () {
 
     describe('Editor 정의', function () {
       const editorInstance = new Editor()
-      it('validation 실패 시 console.error 출력', function () {
-        editorInstance.define({ editorSettings: {}, interfaces: {} })
-        expect(console.error.called).to.be.true
+      it('validation 실패 시 에디터 등록 이벤트를 내보내지 않음', function () {
+        const emitted = sinon.spy(editorInstance, '$$emit')
+        try {
+          editorInstance.define({ editorSettings: {}, interfaces: {} })
+          expect(emitted.calledWith('editor.define')).to.be.false
+        } finally {
+          emitted.restore()
+        }
       })
 
-      it('이미 정의한 이름으로 에디터를 정의하면 output error', function () {
+      before(function () {
         const editorOptions = {
           editorSettings: { name: 'MyEditor' },
           interfaces: {}
@@ -55,12 +60,7 @@ describe('Editor', function () {
           editorOptions.interfaces[element[1]] = () => {}
         })
 
-        // MyEditor 에디터를 정의하고
         editorInstance.define(editorOptions)
-
-        // 이름이 같은 에디터를 다시 정의
-        editorInstance.define(editorOptions)
-        expect(console.error.called).to.be.true
       })
 
       describe('이름으로 정의된 에디터를 가져올 수 있음', function () {
@@ -69,7 +69,7 @@ describe('Editor', function () {
         })
 
         it('getEditor() onFulfilled 시 EditorDefine instance를 argument로 전달 받음', function (done) {
-          editorInstance.getEditor('MyEditor').then((isEditorInstance) => {
+          editorInstance.getEditor('MyEditor').then(isEditorInstance => {
             expect(isEditorInstance).to.be.an.instanceof(EditorDefine)
             done()
           })

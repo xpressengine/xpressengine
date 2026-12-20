@@ -4,9 +4,7 @@ import lodash from 'lodash'
 
 export * from './_deprecated'
 
-export {
-  EventEmitter
-}
+export { EventEmitter }
 
 export const curry = lodash.curry
 export const debounce = lodash.debounce
@@ -26,7 +24,7 @@ export const trimStart = lodash.trimStart
  * @deprecated
  * @param {String} url
  */
-export function setBaseURL (url) {
+export function setBaseURL(url) {
   config.dispatch('router/changeOrigin', url)
 }
 
@@ -35,7 +33,7 @@ export function setBaseURL (url) {
  *
  * @param {object|function}
  */
-export function eventify (target) {
+export function eventify(target) {
   EventEmitter.eventify(target)
 }
 
@@ -44,7 +42,7 @@ export function eventify (target) {
  * @param {string} mime
  * @return {boolean}
  */
-export function isImage (mime) {
+export function isImage(mime) {
   return ['image/jpg', 'image/jpeg', 'image/png', 'image/gif', 'image/svg+xml'].includes(mime)
 }
 
@@ -53,7 +51,7 @@ export function isImage (mime) {
  * @param {string} mime
  * @return {boolean}
  */
-export function isVideo (mime) {
+export function isVideo(mime) {
   return ['video/mp4', 'video/webm', 'video/ogg'].includes(mime)
 }
 
@@ -62,7 +60,7 @@ export function isVideo (mime) {
  * @param {string} mime
  * @return {boolean}
  */
-export function isAudio (mime) {
+export function isAudio(mime) {
   return ['audio/mpeg', 'audio/ogg', 'audio/wav'].includes(mime)
 }
 
@@ -72,7 +70,7 @@ export function isAudio (mime) {
  * @return {string}
  * @FIXME
  */
-export function formatSizeUnits (bytes) {
+export function formatSizeUnits(bytes) {
   if (bytes >= 1073741824) {
     bytes = (bytes / 1073741824).toFixed(2) + 'GB'
   } else if (bytes >= 1048576) {
@@ -96,7 +94,7 @@ export function formatSizeUnits (bytes) {
  * @return {number}
  * @FIXME
  */
-export function sizeFormatToBytes (str) {
+export function sizeFormatToBytes(str) {
   var bytes = 0
 
   if (str.indexOf('GB') != -1) {
@@ -120,7 +118,7 @@ export function sizeFormatToBytes (str) {
  * @return {boolean}
  * @FIXME
  */
-export function isURL (url) {
+export function isURL(url) {
   return /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/.test(url)
 }
 
@@ -129,25 +127,25 @@ export function isURL (url) {
  * @param {string} url
  * @return {string}
  */
-export function asset (resourceUri) {
-  let result = ''
+export function asset(resourceUri) {
+  let assetUrl = ''
 
   // 절대 경로로 변경
   if (!isURL(resourceUri)) {
-    result = config.getters['router/assetsOrigin']
+    assetUrl = config.getters['router/assetsOrigin']
 
-    if (result.substr(-1) === '/') {
-      result = result.substr(0, -1)
+    if (assetUrl.substr(-1) === '/') {
+      assetUrl = assetUrl.substr(0, -1)
     }
 
     if (resourceUri.substr(0, 1) !== '/') {
-      result += '/'
+      assetUrl += '/'
     }
   }
 
-  result += resourceUri
+  assetUrl += resourceUri
 
-  return _.trimEnd(result.split(/[?#]/)[0], '/')
+  return _.trimEnd(assetUrl.split(/[?#]/)[0], '/')
 }
 
 const windowObjectReference = {}
@@ -175,13 +173,13 @@ const defaultWindowFeatures = {
  * @param      {string}  name      The name
  * @param      {object}  features  The features
  */
-export function openWindow (url, name = null, options = {}) {
+export function openWindow(url, name = null, options = {}) {
   let features = []
   options = Object.assign({}, defaultWindowFeatures, options)
 
   if (windowObjectReference[name] == null || windowObjectReference[name].closed) {
     _.mapValues(options, (value, key) => {
-      value = (value === false) ? 'no' : (value === true) ? 'yes' : value
+      value = value === false ? 'no' : value === true ? 'yes' : value
       features.push(key + '=' + value)
     })
     features = features.join(',')

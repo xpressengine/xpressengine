@@ -483,16 +483,16 @@ html {
   visibility: hidden;
 }
 
-.xe-form__label--requried::after {
+.xe-form__label--required::after {
   content: '*';
   color: #ff2c55;
 }
 
-.xe-form__input--requried {
+.xe-form__input--required {
   color: red;
 }
 
-.xe-form__input--requried::after {
+.xe-form__input--required::after {
   content: '*';
   color: #ff2c55;
 }

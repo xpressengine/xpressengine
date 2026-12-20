@@ -1,5 +1,6 @@
 import $ from 'jquery'
 import XE from 'xe'
+import _ from 'lodash'
 
 // TODO:: mouseover,
 
@@ -13,12 +14,13 @@ const Keys = {
 }
 
 class Permission {
-  constructor ({ $wrapper, key, userSearchUrl, groupSearchUrl, permission, type, vgroupAll }) {
+  constructor({ $wrapper, key, userSearchUrl, groupSearchUrl, permission, type, vgroupAll }) {
     this.$wrapper = $wrapper
     this.key = key
     this.userSearchUrl = userSearchUrl
     this.groupSearchUrl = groupSearchUrl
     this.permission = permission
+    this.permission.exceptGroup = this.permission.exceptGroup || []
     this.type = type
     this.vgroupAll = vgroupAll
     this.query = ''
@@ -30,7 +32,7 @@ class Permission {
     this.MIN_QUERY_LENGTH = 2
   }
 
-  bindEvents () {
+  bindEvents() {
     var _this = this
 
     this.$wrapper.on('change', '.chkModeAble', function (e) {
@@ -57,18 +59,18 @@ class Permission {
           var focusedIndex = 0
 
           switch (keyCode) {
-            case Keys.UP_ARROW :
+            case Keys.UP_ARROW:
               if (index == 0) {
                 focusedIndex = $ul.find('li').length - 1
               } else {
-                focusedIndex = (index - 1)
+                focusedIndex = index - 1
               }
 
               $this.data('index', focusedIndex)
               $ul.find('li').eq(focusedIndex).addClass('active').siblings().removeClass('active')
 
               break
-            case Keys.DOWN_ARROW :
+            case Keys.DOWN_ARROW:
               if (index == $ul.find('li').length - 1) {
                 focusedIndex = 0
               } else {
@@ -79,8 +81,8 @@ class Permission {
               $ul.find('li').eq(focusedIndex).addClass('active').siblings().removeClass('active')
 
               break
-            case Keys.ENTER :
-            case Keys.TAB :
+            case Keys.ENTER:
+            case Keys.TAB:
               e.preventDefault()
 
               if ($ul.find('li.active').length > 0) {
@@ -104,8 +106,8 @@ class Permission {
                   }
                   // group
                 } else {
-                  name = _this.type + 'Group'
-                  pType = 'group'
+                  name = _this.type + (dataInput === 'include' ? 'Group' : 'ExceptGroup')
+                  pType = dataInput === 'include' ? 'group' : 'exceptGroup'
                   prefix = '%'
                 }
 
@@ -131,9 +133,20 @@ class Permission {
                 })
 
                 if (!bSameWord) {
-                  $ul.closest('.ReactTags__tags').find('[name=' + name + ']').val(ids.join().trim())
-                  $ul.closest('.ReactTags__tags').find('.' + pType + 'Wrap')
-                    .append(`<span class="ReactTags__tag">${prefix + (tag.display_name || tag.name)}<a class="ReactTags__remove btnRemoveTag" data-id="${tag.id}">x</a></span>`)
+                  $ul
+                    .closest('.ReactTags__tags')
+                    .find('[name=' + name + ']')
+                    .val(ids.join().trim())
+                  $ul
+                    .closest('.ReactTags__tags')
+                    .find('.' + pType + 'Wrap')
+                    .append(
+                      `<span class="ReactTags__tag">${_.escape(
+                        prefix + (tag.display_name || tag.name)
+                      )}<a class="ReactTags__remove btnRemoveTag" data-id="${_.escape(
+                        tag.id
+                      )}">x</a></span>`
+                    )
                 }
 
                 $ul.remove()
@@ -143,7 +156,7 @@ class Permission {
               e.preventDefault() // prevent tab
 
               break
-            case Keys.ESCAPE :
+            case Keys.ESCAPE:
               _this[dataInput + 'SelectedIndex'] = 0
               $ul.parent().empty()
               $this.focus()
@@ -190,8 +203,8 @@ class Permission {
         }
         // group
       } else {
-        name = _this.type + 'Group'
-        pType = 'group'
+        name = _this.type + (dataInput === 'include' ? 'Group' : 'ExceptGroup')
+        pType = dataInput === 'include' ? 'group' : 'exceptGroup'
         prefix = '%'
       }
 
@@ -217,9 +230,18 @@ class Permission {
       })
 
       if (!bSameWord) {
-        $ul.closest('.ReactTags__tags').find('[name=' + name + ']').val(ids.join().trim())
-        $ul.closest('.ReactTags__tags').find('.' + pType + 'Wrap')
-          .append(`<span class="ReactTags__tag">${prefix + (tag.display_name || tag.name)}<a class="ReactTags__remove btnRemoveTag" data-id="${tag.id}">x</a></span>`)
+        $ul
+          .closest('.ReactTags__tags')
+          .find('[name=' + name + ']')
+          .val(ids.join().trim())
+        $ul
+          .closest('.ReactTags__tags')
+          .find('.' + pType + 'Wrap')
+          .append(
+            `<span class="ReactTags__tag">${_.escape(
+              prefix + (tag.display_name || tag.name)
+            )}<a class="ReactTags__remove btnRemoveTag" data-id="${_.escape(tag.id)}">x</a></span>`
+          )
       }
 
       $ul.remove()
@@ -232,13 +254,17 @@ class Permission {
       var keyCode = e.keyCode
 
       if (query.length >= _this.MIN_QUERY_LENGTH) {
-        if ([Keys.ENTER, Keys.TAB, Keys.UP_ARROW, Keys.DOWN_ARROW, Keys.ESCAPE, 37, 39].indexOf(keyCode) == -1) {
-          var temp = ''
-          temp += `<ul>`
-          temp += `<li>Searching ... <span class="spinner" role="spinner"><span class="spinner-icon"></span></span></li>`
-          temp += `</ul>`
+        if (
+          [Keys.ENTER, Keys.TAB, Keys.UP_ARROW, Keys.DOWN_ARROW, Keys.ESCAPE, 37, 39].indexOf(
+            keyCode
+          ) == -1
+        ) {
+          var permissionMarkup = ''
+          permissionMarkup += `<ul>`
+          permissionMarkup += `<li>Searching ... <span class="spinner" role="spinner"><span class="spinner-icon"></span></span></li>`
+          permissionMarkup += `</ul>`
 
-          $this.parent().find('.ReactTags__suggestions').html(temp)
+          $this.parent().find('.ReactTags__suggestions').html(permissionMarkup)
 
           var identifier = query.substr(0, 1)
           switch (identifier) {
@@ -252,7 +278,7 @@ class Permission {
               _this.searchGroup($this, query)
               break
 
-            default :
+            default:
               break
           }
         }
@@ -268,105 +294,80 @@ class Permission {
     })
   }
 
-  makeIt (item, query) {
+  makeIt(item, query) {
     var escapedRegex = query.trim().replace(/[-\\^$*+?.()|[\]{}]/g, '\\$&')
     var r = RegExp(escapedRegex, 'gi')
     var itemName = item.display_name || item.name
-
-    return itemName.replace(r, '<mark>$&</mark>')
+    var html = ''
+    var lastIndex = 0
+    itemName.replace(r, function (match, index) {
+      html += _.escape(itemName.slice(lastIndex, index)) + '<mark>' + _.escape(match) + '</mark>'
+      lastIndex = index + match.length
+      return match
+    })
+    return html + _.escape(itemName.slice(lastIndex))
   }
 
-  removeTag ($target) {
+  removeTag($target) {
     var _this = this
     var pType = $target.closest('.ReactTags__selected').data('ptype')
-    var id = $target.data('id')
+    var id = $target.find('.btnRemoveTag').attr('data-id')
     var name = ''
 
     switch (pType) {
-      case 'user' :
+      case 'user':
         name = _this.type + 'User'
         break
-      case 'except' :
+      case 'except':
         name = _this.type + 'Except'
         break
-      case 'group' :
+      case 'group':
         name = _this.type + 'Group'
+        break
+      case 'exceptGroup':
+        name = _this.type + 'ExceptGroup'
         break
     }
 
     var pTypes = _this.permission[pType]
 
-    pTypes.forEach(function (type, i) {
-      if (type.id !== id) {
-        _this.permission[pType].splice(i, 1)// .push(tag);
-      }
-    })
+    var index = pTypes.findIndex(tag => String(tag.id) === String(id))
+    if (index !== -1) pTypes.splice(index, 1)
 
     var ids = _this.permission[pType].map(function (tag) {
       return tag.id
     })
 
-    $target.closest('.ReactTags__tags').find('[name=' + name + ']').val(ids.join().trim())
+    $target
+      .closest('.ReactTags__tags')
+      .find('[name=' + name + ']')
+      .val(ids.join().trim())
     $target.remove()
   }
 
-  searchUser ($input, keyword) {
+  searchUser($input, keyword) {
     var _this = this
     var searchUserUrl = _this.userSearchUrl
 
     XE.ajax({
-      url: searchUserUrl + '/' + keyword,
+      url: searchUserUrl + '/' + encodeURIComponent(keyword),
       method: 'get',
       dataType: 'json',
       cache: false,
       success: function (data) {
         if (data.length > 0) {
-          var temp = ''
-          temp += `<ul data-target="user">`
+          var permissionMarkup = ''
+          permissionMarkup += `<ul data-target="user">`
 
           data.forEach(function (item, i) {
-            temp += `<li class="" data-tag='${JSON.stringify(item)}'>`
-            temp += `<span>${_this.makeIt(item, keyword)}</span>`
-            temp += `</li>`
+            permissionMarkup += `<li class="" data-tag='${_.escape(JSON.stringify(item))}'>`
+            permissionMarkup += `<span>${_this.makeIt(item, keyword)}</span>`
+            permissionMarkup += `</li>`
           })
 
-          temp += `</ul>`
+          permissionMarkup += `</ul>`
 
-          $input.parent().find('.ReactTags__suggestions').html(temp)
-        } else {
-          $input.parent().find('.ReactTags__suggestions').empty()
-        }
-      },
-      error: function (xhr, status, err) {
-
-      }
-    })
-  }
-
-  searchGroup ($input, keyword) {
-    var _this = this
-    var searchGroupUrl = _this.groupSearchUrl
-
-    XE.ajax({
-      url: searchGroupUrl + '/' + keyword,
-      method: 'get',
-      dataType: 'json',
-      cache: false,
-      success: function (data) {
-        // TODO:: view renderin
-        if (data.length > 0) {
-          var temp = ''
-          temp += `<ul data-target="group">`
-
-          data.forEach(function (item, i) {
-            temp += `<li data-tag='${JSON.stringify(item)}'>`
-            temp += `<span>${_this.makeIt(item, keyword)}</span>`
-            temp += `</li>`
-          })
-
-          temp += `</ul>`
-
-          $input.parent().find('.ReactTags__suggestions').html(temp)
+          $input.parent().find('.ReactTags__suggestions').html(permissionMarkup)
         } else {
           $input.parent().find('.ReactTags__suggestions').empty()
         }
@@ -375,7 +376,39 @@ class Permission {
     })
   }
 
-  render () {
+  searchGroup($input, keyword) {
+    var _this = this
+    var searchGroupUrl = _this.groupSearchUrl
+
+    XE.ajax({
+      url: searchGroupUrl + '/' + encodeURIComponent(keyword),
+      method: 'get',
+      dataType: 'json',
+      cache: false,
+      success: function (data) {
+        // TODO:: view renderin
+        if (data.length > 0) {
+          var permissionMarkup = ''
+          permissionMarkup += `<ul data-target="group">`
+
+          data.forEach(function (item, i) {
+            permissionMarkup += `<li data-tag='${_.escape(JSON.stringify(item))}'>`
+            permissionMarkup += `<span>${_this.makeIt(item, keyword)}</span>`
+            permissionMarkup += `</li>`
+          })
+
+          permissionMarkup += `</ul>`
+
+          $input.parent().find('.ReactTags__suggestions').html(permissionMarkup)
+        } else {
+          $input.parent().find('.ReactTags__suggestions').empty()
+        }
+      },
+      error: function (xhr, status, err) {}
+    })
+  }
+
+  render() {
     var _this = this
     var mode = this.permission.mode
     var rating = this.permission.rating
@@ -408,64 +441,92 @@ class Permission {
       return user.id
     })
 
-    var temp = ''
-    temp += `<div>`
+    var excludeGroups = this.permission.exceptGroup.map(function (group) {
+      return group.id
+    })
+
+    var permissionMarkup = ''
+    permissionMarkup += `<div>`
 
     if (modeEnable) {
-      var checked = (mode === 'inherit') ? 'checked="checked"' : ''
+      var checked = mode === 'inherit' ? 'checked="checked"' : ''
 
-      temp += `<div class="form-group">`
-      temp += `<div class="checkbox">`
-      temp += `<label><input type="checkbox" name="${this.type + 'Mode'}" class="chkModeAble" value="inherit" ${checked} /> ${XE.Lang.trans('xe::inheritMode')}</label>`
-      temp += `</div>`
-      temp += `</div>`
+      permissionMarkup += `<div class="form-group">`
+      permissionMarkup += `<div class="checkbox">`
+      permissionMarkup += `<label><input type="checkbox" name="${
+        this.type + 'Mode'
+      }" class="chkModeAble" value="inherit" ${checked} /> ${XE.Lang.trans(
+        'xe::inheritMode'
+      )}</label>`
+      permissionMarkup += `</div>`
+      permissionMarkup += `</div>`
     }
 
-    temp += `<div class="form-group">`
-    temp += `<label>${XE.Lang.trans('xe::userRating')}</label>`
-    temp += '<div class="radio">'
+    permissionMarkup += `<div class="form-group">`
+    permissionMarkup += `<label>${XE.Lang.trans('xe::userRating')}</label>`
+    permissionMarkup += '<div class="radio">'
     permissionTypes.forEach(function (permissionType) {
-      var checked = (permissionType.value == rating) ? 'checked' : ''
+      var checked = permissionType.value == rating ? 'checked' : ''
 
-      temp += `<label><input type="radio" ${(disabled) ? 'disabled="disabled"' : ''} name="${_this.type + 'Rating'}" value="${permissionType.value}" ${(checked) ? 'checked="checked"' : ''} /> ${permissionType.name} &nbsp;</label>`
+      permissionMarkup += `<label><input type="radio" ${disabled ? 'disabled="disabled"' : ''} name="${
+        _this.type + 'Rating'
+      }" value="${permissionType.value}" ${checked ? 'checked="checked"' : ''} /> ${
+        permissionType.name
+      } &nbsp;</label>`
     })
-    temp += `</div>`
-    temp += `</div>`
-    temp += `<div class="form-group">`
-    temp += `<label>${XE.Lang.trans('xe::includeUserOrGroup')}</label>`
-    temp += `<div class="ReactTags__tags">`
+    permissionMarkup += `</div>`
+    permissionMarkup += `</div>`
+    permissionMarkup += `<div class="form-group">`
+    permissionMarkup += `<label>${XE.Lang.trans('xe::includeUserOrGroup')}</label>`
+    permissionMarkup += `<div class="ReactTags__tags">`
 
-    temp += `<div class="ReactTags__selected groupWrap" data-ptype="group">`
+    permissionMarkup += `<div class="ReactTags__selected groupWrap" data-ptype="group">`
     this.permission.group.forEach(function (g) {
       var tag = g
       var label = '%' + (tag.display_name || tag.name)
 
-      temp += `<span class="ReactTags__tag">${label}<a href="#" class="ReactTags__remove btnRemoveTag" data-id="${tag.id}">x</a></span>`
+      permissionMarkup += `<span class="ReactTags__tag">${_.escape(
+        label
+      )}<a href="#" class="ReactTags__remove btnRemoveTag" data-id="${_.escape(
+        tag.id
+      )}">x</a></span>`
     })
-    temp += '</div>'
+    permissionMarkup += '</div>'
 
-    temp += '<div class="ReactTags__selected userWrap" data-ptype="user">'
+    permissionMarkup += '<div class="ReactTags__selected userWrap" data-ptype="user">'
     this.permission.user.forEach(function (tag) {
       var label = '@' + (tag.display_name || tag.name)
 
-      temp += `<span class="ReactTags__tag">${label}<a href="#" class="ReactTags__remove btnRemoveTag" data-id="${tag.id}|">x</a></span>`
+      permissionMarkup += `<span class="ReactTags__tag">${_.escape(
+        label
+      )}<a href="#" class="ReactTags__remove btnRemoveTag" data-id="${_.escape(
+        tag.id
+      )}">x</a></span>`
     })
-    temp += `</div>`
+    permissionMarkup += `</div>`
 
-    temp += `<div class="ReactTags__tagInput">`
-    temp += `<input type="text" placeholder="${this.placeholder}" class="form-control inputUserGroup" data-input="include" ${(disabled) ? 'disabled="disabled"' : ''} value="${this.query}" data-index="-1" />` // TODO:: PermissionInclude handleKeyDown
-    temp += `<div class="ReactTags__suggestions" data-input="include"></div>`
-    temp += `</div>` // ReactTags__tagInput
-    temp += `<input type="hidden" name="${this.type + 'Group'}" class="form-control includeGroups" value="${includeGroups.join().trim()}" />`
-    temp += `<input type="hidden" name="${this.type + 'User'}" class="form-control includeUsers" value="${includeUsers.join().trim()}" />`
-    temp += `</div>` // ReactTags__tags
-    temp += `</div>`// form-group
+    permissionMarkup += `<div class="ReactTags__tagInput">`
+    permissionMarkup += `<input type="text" placeholder="${_.escape(
+      this.placeholder
+    )}" class="form-control inputUserGroup" data-input="include" ${
+      disabled ? 'disabled="disabled"' : ''
+    } value="${_.escape(this.query)}" data-index="-1" />` // TODO:: PermissionInclude handleKeyDown
+    permissionMarkup += `<div class="ReactTags__suggestions" data-input="include"></div>`
+    permissionMarkup += `</div>` // ReactTags__tagInput
+    permissionMarkup += `<input type="hidden" name="${_.escape(
+      this.type + 'Group'
+    )}" class="form-control includeGroups" value="${_.escape(includeGroups.join().trim())}" />`
+    permissionMarkup += `<input type="hidden" name="${_.escape(
+      this.type + 'User'
+    )}" class="form-control includeUsers" value="${_.escape(includeUsers.join().trim())}" />`
+    permissionMarkup += `</div>` // ReactTags__tags
+    permissionMarkup += `</div>` // form-group
 
     if (this.vgroupAll.length >= 1) {
-      temp += `<div class="form-group">`
-      temp += `<label>${XE.Lang.trans('xe::includeVGroup')}</label>`
+      permissionMarkup += `<div class="form-group">`
+      permissionMarkup += `<label>${XE.Lang.trans('xe::includeVGroup')}</label>`
 
-      temp += _this.vgroupAll.map(function (data) {
+      permissionMarkup += _this.vgroupAll.map(function (data) {
         var checked = false
 
         var inArray = function (val, arr) {
@@ -482,36 +543,61 @@ class Permission {
           checked = true
         }
 
-        return `<label><input type="checkbox" ${(disabled) ? 'disabled="disabled"' : ''} name="${_this.type + 'VGroup[]'}" value="${data.id}" ${(checked) ? 'checked="checked"' : ''} /> ${data.title} &nbsp;</label>`
+        return `<label><input type="checkbox" ${
+          disabled ? 'disabled="disabled"' : ''
+        } name="${_this.type + 'VGroup[]'}" value="${data.id}" ${checked ? 'checked="checked"' : ''} /> ${data.title} &nbsp;</label>`
       })
 
-      temp += '</div>'
+      permissionMarkup += '</div>'
     }
 
-    temp += `<div class="form-group">`
-    temp += `<label>${XE.Lang.trans('xe::excludeUser')}</label>`
-    temp += `<div class="ReactTags__tags">`
-    temp += `<div class="ReactTags__selected exceptWrap" data-ptype="except">`
+    permissionMarkup += `<div class="form-group">`
+    permissionMarkup += `<label>${XE.Lang.trans('xe::excludeUserOrGroup')}</label>`
+    permissionMarkup += `<div class="ReactTags__tags">`
+    permissionMarkup += `<div class="ReactTags__selected exceptWrap" data-ptype="except">`
 
     this.permission.except.forEach(function (tag) {
       var label = tag.display_name || tag.name
       label = '@' + label
 
-      temp += `<span class="ReactTags__tag">${label}<a href="#" class="ReactTags__remove btnRemoveTag" data-id="${tag.id}">x</a></span>`
+      permissionMarkup += `<span class="ReactTags__tag">${_.escape(
+        label
+      )}<a href="#" class="ReactTags__remove btnRemoveTag" data-id="${_.escape(
+        tag.id
+      )}">x</a></span>`
     })
 
-    temp += `</div>`
-    temp += `<div class="ReactTags__tagInput">`
-    temp += `<input type="text" placeholder="${XE.Lang.trans('xe::explainExcludeUser')}" class="form-control inputUserGroup" data-input="exclude" ${(disabled) ? 'disabled="disabled"' : ''} data-index="-1" />` // TODO:: PermissionExclude handleKeyDown
-    temp += `<div class="ReactTags__suggestions" data-input="exclude"></div>`
-    temp += `</div>` // ReactTags__tagInput
-    temp += `<input type="hidden" name="${this.type + 'Except'}" class="form-control excludeUsers" value="${excludeUsers}" />`
-    temp += `</div>` // ReactTags__tags
-    temp += `</div>`// form-group
+    permissionMarkup += `</div>`
+    permissionMarkup += `<div class="ReactTags__selected exceptGroupWrap" data-ptype="exceptGroup">`
+    this.permission.exceptGroup.forEach(function (tag) {
+      var label = '%' + (tag.display_name || tag.name)
+      permissionMarkup += `<span class="ReactTags__tag">${_.escape(
+        label
+      )}<a href="#" class="ReactTags__remove btnRemoveTag" data-id="${_.escape(
+        tag.id
+      )}">x</a></span>`
+    })
+    permissionMarkup += `</div>`
+    permissionMarkup += `<div class="ReactTags__tagInput">`
+    permissionMarkup += `<input type="text" placeholder="${_.escape(
+      XE.Lang.trans('xe::explainExcludeUserOrGroup')
+    )}" class="form-control inputUserGroup" data-input="exclude" ${
+      disabled ? 'disabled="disabled"' : ''
+    } data-index="-1" />` // TODO:: PermissionExclude handleKeyDown
+    permissionMarkup += `<div class="ReactTags__suggestions" data-input="exclude"></div>`
+    permissionMarkup += `</div>` // ReactTags__tagInput
+    permissionMarkup += `<input type="hidden" name="${_.escape(
+      this.type + 'Except'
+    )}" class="form-control excludeUsers" value="${_.escape(excludeUsers.join().trim())}" />`
+    permissionMarkup += `<input type="hidden" name="${_.escape(
+      this.type + 'ExceptGroup'
+    )}" class="form-control excludeGroups" value="${_.escape(excludeGroups.join().trim())}" />`
+    permissionMarkup += `</div>` // ReactTags__tags
+    permissionMarkup += `</div>` // form-group
 
-    temp += `</div>`
+    permissionMarkup += `</div>`
 
-    this.$wrapper.html(temp)
+    this.$wrapper.html(permissionMarkup)
   }
 }
 
@@ -525,7 +611,15 @@ $('.__xe__uiobject_permission').each(function (i) {
   var groupSearchUrl = $this.data('groupUrl')
   var vgroupAll = $this.data('vgroupAll')
 
-  var p = new Permission({ $wrapper: $this, key, userSearchUrl, groupSearchUrl, permission, type, vgroupAll })
+  var p = new Permission({
+    $wrapper: $this,
+    key,
+    userSearchUrl,
+    groupSearchUrl,
+    permission,
+    type,
+    vgroupAll
+  })
   p.render()
   p.bindEvents()
 })

@@ -12,7 +12,7 @@
 import PathItem from './path-item.vue'
 
 const types = {
-  'DELETE_FOLDER' : 'DELETE_FOLDER'
+  'DELETE_FOLDER': 'DELETE_FOLDER'
 }
 
 export default {
@@ -20,22 +20,21 @@ export default {
   components: {
     PathItem
   },
-  data () {
+  data() {
     return {}
   },
   methods: {
-    view (event) {
-      this.$store.dispatch('media/setFilter', { filter: {folder_id: this.folder.id} })
+    view(event) {
+      this.$store.dispatch('media/setFilter', { filter: { folder_id: this.folder.id } })
     }
   },
   mutations: {
-    [types.DELETE_FOLDER] (state, folder) {
-    }
+    [types.DELETE_FOLDER](state, folder) {}
   },
   computed: {
-    items ({ $props }) {
+    items({ $props }) {
       return $props.pathItems
-    },
+    }
   }
 }
 </script>

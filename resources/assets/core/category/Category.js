@@ -16,6 +16,24 @@ var Category = (function (XE, $, Tree) {
    */
   var _config = {}
 
+  function renderLanguageEditor($editor) {
+    var label = $editor.closest('.form-group').find('label').first().text()
+    var observer = new MutationObserver(function () {
+      var $fields = $editor.find('input[type="text"], textarea')
+      if (!$fields.length) {
+        return
+      }
+
+      $fields.each(function () {
+        if (!this.hasAttribute('aria-label')) $(this).attr('aria-label', label)
+      })
+      observer.disconnect()
+    })
+
+    observer.observe($editor[0], { childList: true, subtree: true })
+    window.langEditorBoxRender($editor)
+  }
+
   return {
     /**
      * 카테고리 초기화
@@ -36,7 +54,7 @@ var Category = (function (XE, $, Tree) {
       })
 
       _$wrap.find('.lang-editor-box').each(function () {
-        window.langEditorBoxRender($(this)) // @FIXME
+        renderLanguageEditor($(this))
       })
 
       return this
@@ -65,31 +83,34 @@ var Category = (function (XE, $, Tree) {
         var $this = $(this)
 
         $this.closest('.__xe_item_wrap').removeClass('open')
-        $this.closest('.panel').find('.lang-editor-box').each(function () {
-          window.langEditorBoxRender($(this)) // @FIXME
-        })
+        $this
+          .closest('.panel')
+          .find('.lang-editor-box')
+          .each(function () {
+            renderLanguageEditor($(this))
+          })
       })
 
       _$wrap.on('click', '.btnSaveCategory', function () {
         var $this = $(this)
         var $form = $this.closest('.__xe_content_body').find('form')
-        var data = _this.formToJson($form)
+        var categoryInput = _this.formToJson($form)
 
         var $body = $form.closest('.__xe_content_body')
 
         if ($body.find('[name=type]').length > 0) {
-          data.type = $body.find('[name=type]').val()
+          categoryInput.type = $body.find('[name=type]').val()
         }
 
         if ($body.find('[name=id]').length > 0) {
-          data.id = $body.find('[name=id]').val()
+          categoryInput.id = $body.find('[name=id]').val()
         }
 
         if ($body.find('[name=parent_id]').length > 0) {
-          data.parent_id = $body.find('[name=parent_id]').val()
+          categoryInput.parent_id = $body.find('[name=parent_id]').val()
         }
 
-        _this.save(data)
+        _this.save(categoryInput)
       })
 
       _$wrap.on('click', '.btnRemoveCategory', function () {
@@ -105,21 +126,21 @@ var Category = (function (XE, $, Tree) {
         var item = $this.closest('.item').find('> .item-content').data('item')
 
         switch ($this.data('status')) {
-          case 'loading' :
+          case 'loading':
             break
-          case 'open' :
+          case 'open':
             _this.setIconByStatus($this, 'close')
             _this.closeNestedItem({
               $parent: $this.closest('.item')
             })
 
             break
-          case 'close' :
+          case 'close':
             _this.setIconByStatus($this, 'open')
             $this.closest('.item').find('> .item-container').show()
 
             break
-          default :
+          default:
             _this.setIconByStatus($this, 'loading')
             _this.load({
               $parent: $this.closest('.item'),
@@ -149,7 +170,7 @@ var Category = (function (XE, $, Tree) {
 
           $content.find('.__xe_content_body').html(_this.getFormTemplate(formData))
           $content.find('.lang-editor-box').each(function () {
-            window.langEditorBoxRender($(this)) // @FIXME
+            renderLanguageEditor($(this))
           })
 
           $this.data({ open: true })
@@ -180,7 +201,7 @@ var Category = (function (XE, $, Tree) {
 
           $content.find('.__xe_content_body').html(_this.getFormTemplate(formData))
           $content.find('.lang-editor-box').each(function () {
-            window.langEditorBoxRender($(this)) // @FIXME
+            renderLanguageEditor($(this))
           })
 
           $this.data({ open: true })
@@ -209,10 +230,17 @@ var Category = (function (XE, $, Tree) {
         '<h3 class="panel-title">카테고리</h3>',
         '</div>',
         '<div class="pull-right">',
-        '<button class="btn btn-primary btnOpenForm"><i class="xi-plus"></i><span>' + XE.Lang.trans('xe::addItem') + '</span></button>',
+        '<button class="btn btn-primary btnOpenForm"><i class="xi-plus"></i><span>' +
+          XE.Lang.trans('xe::addItem') +
+          '</span></button>',
         '</div>',
         '<div class="panel panel-edit __xe_content_body">',
-        _this.getFormTemplate({ title: XE.Lang.trans('xe::create'), closeButton: true, saveButton: true, type: 'add' }),
+        _this.getFormTemplate({
+          title: XE.Lang.trans('xe::create'),
+          closeButton: true,
+          saveButton: true,
+          type: 'add'
+        }),
         '</div>',
         '</div>',
         '<div class="panel-body __category_body">',
@@ -235,8 +263,12 @@ var Category = (function (XE, $, Tree) {
      * @return {string}
      */
     getFormTemplate: function (obj) {
-      var wordKeyProp = obj.hasOwnProperty('wordLangKey') ? 'data-lang-key="' + obj.wordLangKey + '"' : ''
-      var descriptionKeyProp = obj.hasOwnProperty('descriptionLangKey') ? 'data-lang-key="' + obj.descriptionLangKey + '"' : ''
+      var wordKeyProp = obj.hasOwnProperty('wordLangKey')
+        ? 'data-lang-key="' + obj.wordLangKey + '"'
+        : ''
+      var descriptionKeyProp = obj.hasOwnProperty('descriptionLangKey')
+        ? 'data-lang-key="' + obj.descriptionLangKey + '"'
+        : ''
 
       var template = ''
 
@@ -249,11 +281,17 @@ var Category = (function (XE, $, Tree) {
       template += '<div class="panel-body">'
       template += '<div class="form-group">'
       template += '<label>' + XE.Lang.trans('xe::word') + '</label>'
-      template += '<div class="lang-editor-box" data-name="word" data-autocomplete="false" ' + wordKeyProp + '></div>'
+      template +=
+        '<div class="lang-editor-box" data-name="word" data-autocomplete="false" data-placeholder="카테고리명을 입력하세요." ' +
+        wordKeyProp +
+        '></div>'
       template += '</div>'
       template += '<div class="form-group">'
       template += '<label>' + XE.Lang.trans('xe::description') + '</label>'
-      template += '<div class="lang-editor-box" data-name="description" data-autocomplete="false" data-multiline="true" ' + descriptionKeyProp + '></div>'
+      template +=
+        '<div class="lang-editor-box" data-name="description" data-autocomplete="false" data-multiline="true" ' +
+        descriptionKeyProp +
+        '></div>'
       template += '</div>'
       template += '</div>'
       template += '</form>'
@@ -262,19 +300,31 @@ var Category = (function (XE, $, Tree) {
       template += '<div class="pull-right">'
 
       if (obj.closeButton) {
-        template += '<button type="button" class="btn btn-default btnClose">' + XE.Lang.trans('xe::close') + '</button>'
+        template +=
+          '<button type="button" class="btn btn-default btnClose">' +
+          XE.Lang.trans('xe::close') +
+          '</button>'
       }
 
       if (obj.removeButton) {
-        template += '<button type="button" class="btn btn-default btnRemoveCategory">' + XE.Lang.trans('xe::delete') + '</button>'
+        template +=
+          '<button type="button" class="btn btn-default btnRemoveCategory">' +
+          XE.Lang.trans('xe::delete') +
+          '</button>'
       }
 
       if (obj.removeAllButton) {
-        template += '<button type="button" class="btn btn-default btnRemoveAllCategory">' + XE.Lang.trans('xe::subCategoryDestroy') + '</button>'
+        template +=
+          '<button type="button" class="btn btn-default btnRemoveAllCategory">' +
+          XE.Lang.trans('xe::subCategoryDestroy') +
+          '</button>'
       }
 
       if (obj.saveButton) {
-        template += '<button type="button" class="btn btn-primary btnSaveCategory">' + XE.Lang.trans('xe::save') + '</button>'
+        template +=
+          '<button type="button" class="btn btn-primary btnSaveCategory">' +
+          XE.Lang.trans('xe::save') +
+          '</button>'
       }
 
       template += '</div>'
@@ -370,7 +420,9 @@ var Category = (function (XE, $, Tree) {
 
           switch (item.type) {
             case 'add':
-              var $container = (item.hasOwnProperty('parent_id')) ? $('#item_' + item.parent_id) : $('.__category_body > .item-container')
+              var $container = item.hasOwnProperty('parent_id')
+                ? $('#item_' + item.parent_id)
+                : $('.__category_body > .item-container')
 
               if ($container.hasClass('open')) {
                 $container.removeClass('open')
@@ -378,17 +430,23 @@ var Category = (function (XE, $, Tree) {
 
               // +아이템 추가
               if ($container.hasClass('item-container')) {
-                Tree.add($container, {
-                  nested: false,
-                  items: [data],
-                  nodeTemplate: _this.getNodeTemplate
-                }, function () {
-                  _$wrap.find('.btnClose').trigger('click')
-                })
+                Tree.add(
+                  $container,
+                  {
+                    nested: false,
+                    items: [data],
+                    nodeTemplate: _this.getNodeTemplate
+                  },
+                  function () {
+                    _$wrap.find('.btnClose').trigger('click')
+                  }
+                )
 
-              // 하위 추가, 수정
+                // 하위 추가, 수정
               } else {
-                switch ($container.find('> .item-content .__xe_btn_toggle_children').data('status')) {
+                switch (
+                  $container.find('> .item-content .__xe_btn_toggle_children').data('status')
+                ) {
                   case 'open':
                     Tree.add($container, {
                       nested: true,
@@ -434,19 +492,19 @@ var Category = (function (XE, $, Tree) {
      * @param {object} params
      */
     load: function (params) {
-      var data = {}
+      var queryParameters = {}
       var $parent = params.$parent
       var $icon = params.$icon
       var id = params.id
 
       if (id) {
-        data.id = id
+        queryParameters.id = id
       }
 
       XE.ajax({
         url: _config.load,
         type: 'get',
-        data: data,
+        data: queryParameters,
         dataType: 'json',
         success: function (nodes) {
           if ($icon) {
@@ -458,10 +516,12 @@ var Category = (function (XE, $, Tree) {
 
             $parent.find('.item').remove()
 
-            $parent.append(Tree.getItemsTemplate({
-              items: nodes,
-              nodeTemplate: _this.getNodeTemplate
-            }))
+            $parent.append(
+              Tree.getItemsTemplate({
+                items: nodes,
+                nodeTemplate: _this.getNodeTemplate
+              })
+            )
           }
 
           if (params.isRoot) {
@@ -483,7 +543,7 @@ var Category = (function (XE, $, Tree) {
      * </pre>
      */
     move: function (obj) {
-      var data = {
+      var movePayload = {
         id: obj.itemId,
         parent_id: obj.parentId ? obj.parentId : '',
         ordering: obj.ordering
@@ -494,13 +554,15 @@ var Category = (function (XE, $, Tree) {
       XE.ajax({
         url: _config.move,
         type: 'post',
-        data: data,
+        data: movePayload,
         dataType: 'html',
         success: function (response) {
           Tree.setPrevent(false)
 
-          if ($('#item_' + data.parent_id).length > 0) {
-            var $icon = $('#item_' + data.parent_id).find('> .item-content .__xe_btn_toggle_children')
+          if ($('#item_' + movePayload.parent_id).length > 0) {
+            var $icon = $('#item_' + movePayload.parent_id).find(
+              '> .item-content .__xe_btn_toggle_children'
+            )
             var status = $icon.data('status')
 
             if (status !== 'open') {
@@ -509,7 +571,7 @@ var Category = (function (XE, $, Tree) {
           } else {
             var itemData = obj.item.find('> .item-content').data('item')
 
-            itemData.parentId = (obj.parentId) ? obj.parentId : null
+            itemData.parentId = obj.parentId ? obj.parentId : null
             itemData.ordering = obj.ordering
 
             obj.item.find('> .item-content').attr('data-item', JSON.stringify(itemData))

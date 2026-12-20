@@ -1,4 +1,4 @@
-import {assert, expect} from 'chai'
+import { assert, expect } from 'chai'
 import XE from 'xe'
 import Component from 'xe/component'
 import DynamicLoadManager from 'xe/dynamic-load-manager'
@@ -30,7 +30,7 @@ describe('XE', function () {
       })
 
       it('configure()로 옵션 설정이 가능 함', function () {
-        XE.configure({customProperty: true})
+        XE.configure({ customProperty: true })
         expect(XE.options.customProperty).to.be.true
       })
     })
@@ -116,7 +116,6 @@ describe('XE', function () {
 
     describe('isSameHost', function () {
       it('slash 및 protocol 생략해도 true', function (done) {
-
         XE.$$once('setup', function () {
           assert.equal(XE.isSameHost('http://localhost'), true)
           assert.equal(XE.isSameHost('http://localhost/'), true)

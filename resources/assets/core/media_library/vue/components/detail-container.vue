@@ -149,38 +149,39 @@ export default {
     }
   },
   computed: {
-    thumbnailUrl () {
-      return this.media.file.url;
+    thumbnailUrl() {
+      return this.media.file.url
       // return "/storage/app/public/media/" + this.media.file.path + "/" + this.media.file.filename;
     },
-    userName () {
-      return this.media.user.display_name;
+    userName() {
+      return this.media.user.display_name
     },
-    userProfileImage () {
-      return this.media.user.profile_image_url;
+    userProfileImage() {
+      return this.media.user.profile_image_url
     },
-    filesize () {
-      return filesize(this.media.file.size);
+    filesize() {
+      return filesize(this.media.file.size)
     }
   },
   methods: {
-    remove () {
-      this.$root.deleteMedia(this.id).then((res) => {
+    remove() {
+      this.$root.deleteMedia(this.id).then(res => {
         this.close()
       })
     },
-    close () {
+    close() {
       this.$root.hideDetailMedia()
     },
-    urlCopy (e) {
-      $(e.target).select();
-      if (typeof document.execCommand === "function") {
-          document.execCommand('copy');
-      }else{ //ie 대응
-          window.clipboardData.setData('Text', this.media.file.url);
+    urlCopy(e) {
+      $(e.target).select()
+      if (typeof document.execCommand === 'function') {
+        document.execCommand('copy')
+      } else {
+        //ie 대응
+        window.clipboardData.setData('Text', this.media.file.url)
       }
     },
-    save () {
+    save() {
       return new Promise((resolve, reject) => {
         window.XE.put(['media_library.update_file', { mediaLibraryFileId: this.media.id }], {
           file_id: this.media.id,
@@ -188,11 +189,10 @@ export default {
           caption: this.media.caption,
           alt_text: this.media.alt_text,
           description: this.media.description
+        }).then(response => {
+          XE.toast('success', response.data.message)
+          resolve()
         })
-          .then((response) => {
-            XE.toast('success', response.data.message)
-            resolve()
-          })
       })
     }
   }

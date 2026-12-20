@@ -5,13 +5,12 @@
 <script>
 export default {
   props: ['item'],
-  components: {
-  },
-  data () {
+  components: {},
+  data() {
     return {}
   },
   methods: {
-    view (event) {
+    view(event) {
       this.$store.dispatch('media/viewFolder', this.folder.id)
     }
   }

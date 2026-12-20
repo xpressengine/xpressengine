@@ -121,11 +121,11 @@
 </template>
 
 <script>
-import HeaderTool from "./settings/header-tool.vue";
-import FolderItem from "./folder-item.vue";
-import MediaItem from "./media-item.vue";
-import PathBreadcrumb from "./path-breadcrumb.vue";
-import Pagination from "./pagination.vue";
+import HeaderTool from './settings/header-tool.vue'
+import FolderItem from './folder-item.vue'
+import MediaItem from './media-item.vue'
+import PathBreadcrumb from './path-breadcrumb.vue'
+import Pagination from './pagination.vue'
 
 export default {
   components: {
@@ -144,22 +144,22 @@ export default {
       },
       indexMode: 2,
       parentFolder: {}
-    };
+    }
   },
   methods: {
-    changeListType (type = null) {
+    changeListType(type = null) {
       if (type) {
         this.listType = type
       } else {
-        this.listType = (this.listType === 'list') ? 'card' : 'list'
+        this.listType = this.listType === 'list' ? 'card' : 'list'
       }
     },
-    viewFolder (folderId) {
-      this.$store.dispatch("media/viewFolder", folderId).then((result) => {
+    viewFolder(folderId) {
+      this.$store.dispatch('media/viewFolder', folderId).then(result => {
         this.parentFolder = result
       })
     },
-    viewParentFolder () {
+    viewParentFolder() {
       const parentFolder = this.$store.getters['media/parentFolder']
       this.$store.dispatch('media/viewFolder', parentFolder.id)
     }
@@ -182,15 +182,15 @@ export default {
     })
   },
   computed: {
-    mediaItems () {
+    mediaItems() {
       return this.$store.state.media.media
     },
-    folderList () {
+    folderList() {
       return this.$store.state.media.folder
     },
-    pathItems () {
+    pathItems() {
       return this.$store.state.media.path
     }
   }
-};
+}
 </script>

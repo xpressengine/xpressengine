@@ -153,7 +153,6 @@
 
   // Customize the `:focus` state to imitate native WebKit styles.
 
-
   // Placeholder
   @include placeholder;
 
@@ -191,7 +190,6 @@ textarea.xe-form-control {
 }
 
 @mixin form-inline {
-
   // Kick in the inline
   @media (min-width: $screen-sm-min) {
     // Inline-block all the things for "inline"

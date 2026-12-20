@@ -18,7 +18,7 @@ const instances = new Map()
 * @borrows config as $$config
 */
 class App {
-  constructor () {
+  constructor() {
     if (instances.has(this.constructor.appName())) {
       return instances.get(this.constructor.appName())
     }
@@ -39,14 +39,14 @@ class App {
    * @static
    * @returns {String}
    */
-  static appName () {
+  static appName() {
     return 'Unknown'
   }
 
   /**
   * booting이 끝났는지 확인
   */
-  booted () {
+  booted() {
     return this[symbolBooted]
   }
 
@@ -54,8 +54,8 @@ class App {
   * @param {XE} XE
   * @returns {Promise}
   */
-  boot (XE) {
-    return new Promise((resolve) => {
+  boot(XE) {
+    return new Promise(resolve => {
       if (this[symbolBooted]) {
         resolve(this)
       } else {
@@ -66,8 +66,8 @@ class App {
             if (!plugin.booted) {
               plugin.boot(this.$$xe, this)
             }
-          } catch (e) {
-            console.debug('Error! Plugin boot failed')
+          } catch (error) {
+            throw new Error(`Error! Plugin boot failed - appName: ${name} / ${error.message}`)
           }
         })
 
@@ -82,7 +82,7 @@ class App {
   * @param {string} pointcut
   * @return {Aspect}
   */
-  intercept (pointcut, name = null, advice = null) {
+  intercept(pointcut, name = null, advice = null) {
     const inst = Aspect.aspect(pointcut, this[pointcut])
 
     this[pointcut] = inst.proxy
@@ -94,7 +94,7 @@ class App {
     return inst
   }
 
-  registerPlugin (plugin) {
+  registerPlugin(plugin) {
     this[symbolPlugins].set(plugin.name, plugin)
 
     try {

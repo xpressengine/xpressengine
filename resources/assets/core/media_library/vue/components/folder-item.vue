@@ -52,33 +52,36 @@ export default {
     return {}
   },
   methods: {
-    view (event) {
+    view(event) {
       this.$parent.viewFolder(this.folder.id)
     },
-    selectFolder (event) {
+    selectFolder(event) {
       if (event) {
         $(event.target).closest('li').toggleClass('active')
-        if ( $(event.target).closest('li').hasClass('active') ) {
+        if ($(event.target).closest('li').hasClass('active')) {
           this.$root.putSelectedMedia(this)
           $(event.target).closest('li').find('.media-library__input-checkbox').prop('checked', true)
         } else {
           this.$root.removeSelectedMedia(this)
-          $(event.target).closest('li').find('.media-library__input-checkbox').prop('checked', false)
+          $(event.target)
+            .closest('li')
+            .find('.media-library__input-checkbox')
+            .prop('checked', false)
         }
       }
     },
-    deleteFolder (event) {
+    deleteFolder(event) {
       this.$store.dispatch('media/deleteFolder', this.folder.id)
     }
   },
   computed: {
-    name ({ $props }) {
+    name({ $props }) {
       return $props.folder.name
     },
-    fileCount ({ $props }) {
+    fileCount({ $props }) {
       return $props.folder.file_count
     },
-    date ({ $props }) {
+    date({ $props }) {
       return moment($props.created_at).format('L')
     }
   }

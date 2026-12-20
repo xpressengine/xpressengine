@@ -7,8 +7,8 @@ export const CHANGE_ORIGIN = 'CHANGE_ORIGIN'
 export const STORE_ROUTES = 'STORE_ROUTES'
 
 const state = {
-  origin: (window && window.location) ? window.location.origin : '',
-  assetsOrigin: (window && window.location) ? window.location.origin : '',
+  origin: window && window.location ? window.location.origin : '',
+  assetsOrigin: window && window.location ? window.location.origin : '',
   fixedPrefix: 'plugin',
   settingsPrefix: 'settings',
   routes: {}

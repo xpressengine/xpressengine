@@ -77,10 +77,13 @@
         })
 
         _this.on('click', generateCode, function () {
-          WidgetCode.generate({
-            widgetForm: '#widgetForm',
-            skinForm: '#skinForm'
-          }, cb)
+          WidgetCode.generate(
+            {
+              widgetForm: '#widgetForm',
+              skinForm: '#skinForm'
+            },
+            cb
+          )
         })
 
         isBinding = true
@@ -92,7 +95,6 @@
 
       switch (typeof opt) {
         case 'string':
-
           // switch
           switch (opt) {
             case 'code':
@@ -100,10 +102,13 @@
               break
 
             case 'generate':
-              WidgetCode.generate({
-                widgetForm: widgetForm,
-                skinForm: skinForm
-              }, cb)
+              WidgetCode.generate(
+                {
+                  widgetForm: widgetForm,
+                  skinForm: skinForm
+                },
+                cb
+              )
               break
 
             case 'data':
@@ -115,10 +120,13 @@
       }
 
       this.generate = function (cb) {
-        WidgetCode.generate({
-          widgetForm: widgetForm,
-          skinForm: skinForm
-        }, cb)
+        WidgetCode.generate(
+          {
+            widgetForm: widgetForm,
+            skinForm: skinForm
+          },
+          cb
+        )
       }
 
       this.reset = function (code, callback) {
@@ -185,12 +193,17 @@
         var code = options.code
         var target = options.target
 
-        XE.page(url, target, {
-          type: 'post',
-          data: {
-            code: code
-          }
-        }, options.callback)
+        XE.page(
+          url,
+          target,
+          {
+            type: 'post',
+            data: {
+              code: code
+            }
+          },
+          options.callback
+        )
       },
 
       init: function () {

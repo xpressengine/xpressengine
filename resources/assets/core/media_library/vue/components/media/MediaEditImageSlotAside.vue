@@ -13,34 +13,46 @@
               <p
                 class="media-library-layer-popup-detail-info-content__description-text"
               >원본 이미지를 비율대로 크기를 줄일 수 있습니다.</p>
-              <p class="media-library-layer-popup-detail-info-content__description-text">
-                원본크기 :
+              <p class="media-library-layer-popup-detail-info-content__description-text"                >현재크기 :
                 <span
                   class="media-library-layer-popup-detail-info-content__size-text"
-                >{{ media.file.width }}x{{ media.file.height }}</span>
+                >{{ sourceWidth }}x{{ sourceHeight }}</span>
               </p>
             </div>
             <div class="media-library__input-group">
               <input
-                type="text"
+                type="number"
+                min="1"
+                :max="sourceWidth"
+                aria-label="너비"
                 class="media-library__input-text"
                 id="mediaLibraryDetailImageSize"
                 style="width: 80px;"
                 :value="imageWidth"
+                :disabled="!imageReady"
+                @input="changeImageSize('width', $event)"
               />
             </div>
             <span class="media-library-layer-popup-detail-info-content__etc-text">x</span>
             <div class="media-library__input-group">
               <input
-                type="text"
+                type="number"
+                min="1"
+                :max="sourceHeight"
+                aria-label="높이"
                 class="media-library__input-text"
                 style="width: 80px;"
                 :value="imageHeight"
+                :disabled="!imageReady"
+                @input="changeImageSize('height', $event)"
               />
             </div>
             <button
               type="button"
               class="media-library__button media-library__button--primary media-library__button--icon"
+              aria-label="크기 적용"
+              :disabled="!canResize"
+              @click="resizeImage"
             >
               <span class="media-library__button-icon media-library__button-icon--check"></span>
             </button>
@@ -87,22 +99,24 @@
     </div>
     <div class="media-library-layer-popup-detail-info-footer">
       <button @click="recovery" type="button" class="media-library__button media-library__button--subtle">취소</button>
-      <button @click="saveImage" type="button" class="media-library__button media-library__button--primary">저장하기</button>
+      <button @click="saveImage" :disabled="!imageReady" type="button" class="media-library__button media-library__button--primary">저장하기</button>
     </div>
   </div>
 </template>
 
 <script>
-import te from './MediaEditImageSlotBody.vue'
 import EventBus from '../eventBus'
 
 export default {
   props: ['media'],
-  data: function() {
+  data: function () {
     return {
       modeCommand: null,
       imageWidth: null,
       imageHeight: null,
+      sourceWidth: null,
+      sourceHeight: null,
+      imageReady: false,
       aspectRatio: NaN,
       cropWidth: null,
       cropHeight: null,
@@ -110,12 +124,25 @@ export default {
       cropTop: 0
     }
   },
-  mounted: function() {
-    this.cropWidth = this.imageWidth = this.media.file.width
-    this.cropHeight = this.imageHeight = this.media.file.height
+  mounted: function () {
+    this.cropWidth = this.imageWidth = this.sourceWidth = this.media.file.width
+    this.cropHeight = this.imageHeight = this.sourceHeight = this.media.file.height
+    this.aspectRatio = this.sourceWidth / this.sourceHeight
+    this.editorListeners = {}
+    const on = (event, listener) => {
+      this.editorListeners[event] = listener
+      EventBus.$on(event, listener)
+    }
 
-    EventBus.$on('photoeditor.image.change', payload => {
-      if (payload.command === 'crop') {
+    on('photoeditor.image.change', payload => {
+      if (payload.command === 'loading') {
+        this.imageReady = false
+      } else if (payload.command === 'resize') {
+        this.sourceWidth = this.imageWidth = payload.width
+        this.sourceHeight = this.imageHeight = payload.height
+        this.aspectRatio = payload.width / payload.height
+        this.imageReady = true
+      } else if (payload.command === 'crop') {
         this.cropWidth = this.imageWidth = payload.width
         this.cropHeight = this.imageHeight = payload.height
         this.cropLeft = payload.left
@@ -123,22 +150,61 @@ export default {
       }
     })
 
-    EventBus.$on('saved.photoeditor', payload => {
+    on('saved.photoeditor', payload => {
       EventBus.$emit('photoeditor.complete')
     })
 
-    EventBus.$on('photoeditor.modeCommand', payload => {
+    on('photoeditor.modeCommand', payload => {
       this.modeCommand = payload.command
     })
   },
+  beforeDestroy() {
+    Object.keys(this.editorListeners).forEach(event => {
+      EventBus.$off(event, this.editorListeners[event])
+    })
+  },
+  computed: {
+    canResize() {
+      const width = Number(this.imageWidth)
+      const height = Number(this.imageHeight)
+      return (
+        this.imageReady &&
+        Number.isInteger(width) &&
+        Number.isInteger(height) &&
+        width > 0 &&
+        height > 0 &&
+        width <= this.sourceWidth &&
+        height <= this.sourceHeight &&
+        (width !== this.sourceWidth || height !== this.sourceHeight)
+      )
+    }
+  },
   methods: {
+    changeImageSize(type, event) {
+      const value = event.target.value
+      this[type === 'width' ? 'imageWidth' : 'imageHeight'] = value
+      const size = Number(value)
+      if (!Number.isInteger(size) || size <= 0) return
+
+      this[type === 'width' ? 'imageHeight' : 'imageWidth'] = Math.max(
+        1,
+        Math.round(type === 'width' ? size / this.aspectRatio : size * this.aspectRatio)
+      )
+    },
+    resizeImage() {
+      if (!this.canResize) return
+      EventBus.$emit('photoeditor.resize', {
+        width: Number(this.imageWidth),
+        height: Number(this.imageHeight)
+      })
+    },
     changeCropSize(type, event) {
       EventBus.$emit('photoeditor.form.change', {
         command: 'crop',
         [type]: Math.round(event.target.value)
       })
     },
-    saveImage () {
+    saveImage() {
       EventBus.$emit('photoeditor.saveImage')
     },
     recovery() {

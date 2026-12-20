@@ -32,14 +32,14 @@ export default {
     }
   },
   methods: {
-    pageMove (page) {
+    pageMove(page) {
       if (page < 1) {
         page = 1
       } else if (page > this.paginate.last) {
         page = this.paginate.last
       }
 
-      this.$store.dispatch('media/setFilter', { filter: {file_page: page} })
+      this.$store.dispatch('media/setFilter', { filter: { file_page: page } })
     }
   },
   mounted: function () {
@@ -47,11 +47,11 @@ export default {
       this.paginate = this.$store.getters['media/paginate']
     })
 
-    this.$store.subscribe((mutation) => {
+    this.$store.subscribe(mutation => {
       if (mutation.type === 'media/SET_PAGINATE') {
         this.paginate = this.$store.getters['media/paginate']
       }
     })
   }
-};
+}
 </script>
