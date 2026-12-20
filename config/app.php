@@ -209,7 +209,7 @@ return [
         App\Providers\PermissionServiceProvider::class,
         Xpressengine\Presenter\Providers\PresenterServiceProvider::class,
         App\Providers\CategoryServiceProvider::class,
-        App\Providers\CaptchaServiceProvider::class,
+        Xpressengine\Captcha\Providers\CaptchaServiceProvider::class,
         Xpressengine\Widget\Providers\WidgetServiceProvider::class,
         App\Providers\CounterServiceProvider::class,
         Xpressengine\Tag\Providers\TagServiceProvider::class,
