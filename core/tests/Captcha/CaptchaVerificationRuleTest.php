@@ -75,22 +75,26 @@ class CaptchaVerificationRuleTest extends TestCase
         }
     }
 
-    public function testDisabledRulesSkipBackend(): void
+    public function testLegacyDisableSettingCannotBypassVerification(): void
     {
         $this->app->make('config')->set('captcha.disable', true);
         $captcha = m::mock(CaptchaManager::class);
-        $captcha->shouldNotReceive('verify');
+        $captcha->shouldReceive('verify')
+            ->twice()
+            ->with(null)
+            ->andReturn(false);
         $this->app->instance(CaptchaManager::class, $captcha);
         $factory = $this->app->make('validator');
         (new CaptchaValidationRuleProvider($this->app))->boot();
 
-        self::assertTrue($factory->make([], ['__logic' => [CaptchaVerificationRule::make()]])->passes());
-        self::assertTrue($factory->make([], ['__logic' => 'xe_captcha'])->passes());
+        self::assertTrue($factory->make([], [
+            '__logic' => [CaptchaVerificationRule::make()],
+        ])->fails());
+        self::assertTrue($factory->make([], ['__logic' => 'xe_captcha'])->fails());
     }
 
     public function testImplicitRulesValidateMissingFieldsWithSelectedDriver(): void
     {
-        $this->app->make('config')->set('captcha.disable', 'false');
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('verify')->twice()->with('naver')->andReturn(false);
         $this->app->instance(CaptchaManager::class, $captcha);
@@ -131,8 +135,9 @@ class CaptchaVerificationRuleTest extends TestCase
         $this->app->instance(
             'config',
             new Repository([
-                'app' => ['debug' => false],
-                'captcha' => ['disable' => false],
+                'app' => [
+                    'debug' => false,
+                ],
             ]),
         );
         $this->app->alias('config', ConfigRepository::class);

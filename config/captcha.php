@@ -12,9 +12,6 @@
  */
 
 return [
-    // Keep verification enabled unless explicitly disabled for a test environment.
-    'disable' => env('CAPTCHA_DISABLE', false),
-
     'xe' => [
         'driver' => env('XE_CAPTCHA_DRIVER', env('CAPTCHA_DEFAULT_DRIVER', 'google')),
         'apis' => [
