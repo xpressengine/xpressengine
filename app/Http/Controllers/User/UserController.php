@@ -29,6 +29,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 use Xpressengine\Config\ConfigManager;
+use Xpressengine\DynamicField\AbstractType;
 use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
@@ -622,8 +623,7 @@ final class UserController extends Controller
      */
     public function showAdditionField($field)
     {
-        $dynamicField = app(DynamicFieldHandler::class);
-        $fieldType = $dynamicField->get('user', $field);
+        $fieldType = $this->additionField($field);
 
         $user = request()->user();
         $id = $field;
@@ -639,8 +639,7 @@ final class UserController extends Controller
      */
     public function editAdditionField($field)
     {
-        $dynamicField = app(DynamicFieldHandler::class);
-        $fieldType = $dynamicField->get('user', $field);
+        $fieldType = $this->additionField($field);
 
         $user = request()->user();
         $id = $field;
@@ -657,12 +656,22 @@ final class UserController extends Controller
      */
     public function updateAdditionField(Request $request, $field)
     {
-        $inputs = $request->except([
-            '_token',
-            'rating',
-        ]);
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
 
-        $this->handler->update($request->user(), $inputs);
+        $fieldType = $this->additionField($field);
+        $rules = $fieldType->getRules();
+
+        // Dynamic field names must not collide with user columns or UserHandler operations.
+        $rules = array_diff_key($rules, $user->filter($rules));
+        unset($rules['group_id'], $rules['profile_img_file']);
+
+        $body = $request->isJson() ? $request->json()->all() : $request->post();
+        $inputs = array_intersect_key($body, $rules);
+        abort_if($inputs === [], 422);
+
+        validator($inputs, $rules)->validate();
+        $this->handler->update($user, $inputs);
         $showUrl = route('user.settings.additions.show', ['field' => $field]);
 
         return XePresenter::makeApi(
@@ -673,5 +682,15 @@ final class UserController extends Controller
                 'showUrl' => $showUrl,
             ],
         );
+    }
+
+    private function additionField(string $field): AbstractType
+    {
+        $type = app(DynamicFieldHandler::class)->get('user', $field);
+        if ($type === null || ! $type->isEnabled() || $type->getConfig()->get('id') !== $field) {
+            throw new NotFoundHttpException;
+        }
+
+        return $type;
     }
 }
