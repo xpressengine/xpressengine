@@ -1,32 +1,42 @@
 <?php
 
 /**
- * AbstractTypeTest
- *
- * PHP version 5
+ * Class AbstractTypeTest
  *
  * @category    DynamicField
  * @package     Xpressengine\Tests\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
  * @mainpage    DynamicField
  */
 
 namespace Xpressengine\Tests\DynamicField;
 
 use App\FieldTypes\Text;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Database\SQLiteConnection;
+use Illuminate\Support\Fluent;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\DynamicQuery;
 use Xpressengine\Database\ProxyManager;
 use Xpressengine\Database\VirtualConnection;
+use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\DynamicField\AbstractSkin;
 use Xpressengine\DynamicField\AbstractType;
 use Xpressengine\DynamicField\ColumnEntity;
+use Xpressengine\DynamicField\ConfigHandler;
+use Xpressengine\DynamicField\DynamicFieldHandler;
+use Xpressengine\DynamicField\RegisterHandler;
 
 /**
  * AbstractTypeTest
@@ -36,29 +46,21 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class AbstractTypeTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
-     * @var m\MockInterface|\Xpressengine\DynamicField\DynamicFieldHandler
+     * @var DynamicFieldHandler&m\MockInterface
      */
     protected $handler;
 
     /**
-     * @var m\MockInterface|\Xpressengine\DynamicField\RegisterHandler
+     * @var RegisterHandler&m\MockInterface
      */
     protected $registerHandler;
-
-    /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
 
     /**
      * set up
@@ -67,11 +69,13 @@ class AbstractTypeTest extends TestCase
      */
     public function setUp(): void
     {
+        /** @var RegisterHandler&m\MockInterface $registerHandler */
         $registerHandler = m::mock('Xpressengine\DynamicField\RegisterHandler');
         $registerHandler->shouldReceive('fireEvent');
 
         $this->registerHandler = $registerHandler;
 
+        /** @var DynamicFieldHandler&m\MockInterface $handler */
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler');
         $handler->shouldReceive('getRegisterHandler')->andReturn($registerHandler);
 
@@ -83,7 +87,7 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testAbstracts()
+    public function testTypeMetadata(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -101,7 +105,7 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testSkin()
+    public function testSkin(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -109,7 +113,7 @@ class AbstractTypeTest extends TestCase
 
         $typeInstance->setSkin($skinInstance);
 
-        $this->assertInstanceOf('Xpressengine\DynamicField\AbstractSkin', $typeInstance->getSkin());
+        $this->assertSame($skinInstance, $typeInstance->getSkin());
     }
 
     /**
@@ -117,15 +121,17 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testConfig()
+    public function testConfig(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
 
         $typeInstance->setConfig($config);
-        $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $typeInstance->getConfig());
+
+        $this->assertSame($config, $typeInstance->getConfig());
     }
 
     /**
@@ -138,26 +144,32 @@ class AbstractTypeTest extends TestCase
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('id');
         $config->shouldReceive('get')->with('revision')->andReturn(true);
 
         $typeInstance->setConfig($config);
 
+        /** @var ColumnEntity&m\MockInterface $column */
         $column = m::mock('Xpressengine\DynamicField\ColumnEntity');
         $column->shouldReceive('add');
-        $column->shouldReceive('get')->with('name')->andReturn('id');
+        $column->shouldReceive('value')->with('name')->andReturn('id');
 
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
         $configHandler->shouldReceive('isTableMethodCreate')->once()->andReturn(true);
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
+        /** @var SchemaBuilder&m\MockInterface $schemaBuilder */
         $schemaBuilder = m::mock('Illuminate\Database\Schema\Builder');
+        /** @var Blueprint&m\MockInterface $table */
         $table = m::mock('Illuminate\Database\Schema\Blueprint');
         $table->shouldReceive('primary');
         $table->shouldReceive('string');
         $table->shouldReceive('index');
+        /** @var Fluent&m\MockInterface $fluent */
         $fluent = m::mock('Illuminate\Support\Fluent');
         $fluent->shouldReceive('default');
         $table->shouldReceive('integer')->andReturn($fluent);
@@ -174,6 +186,7 @@ class AbstractTypeTest extends TestCase
             return true;
         }));
 
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $connection->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
 
@@ -188,30 +201,36 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testCreateByTAlertTableMethod()
+    public function testCreateByAlterTableMethod()
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('id');
         $config->shouldReceive('get')->with('revision')->andReturn(true);
 
         $typeInstance->setConfig($config);
 
+        /** @var ColumnEntity&m\MockInterface $column */
         $column = m::mock('Xpressengine\DynamicField\ColumnEntity');
         $column->shouldReceive('add');
 
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
         $configHandler->shouldReceive('isTableMethodCreate')->once()->andReturn(false);
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
+        /** @var SchemaBuilder&m\MockInterface $schemaBuilder */
         $schemaBuilder = m::mock('Illuminate\Database\Schema\Builder');
+        /** @var Blueprint&m\MockInterface $table */
         $table = m::mock('Illuminate\Database\Schema\Blueprint');
         $table->shouldReceive('primary');
         $table->shouldReceive('string');
         $table->shouldReceive('index');
+        /** @var Fluent&m\MockInterface $fluent */
         $fluent = m::mock('Illuminate\Support\Fluent');
         $fluent->shouldReceive('default');
         $table->shouldReceive('integer')->andReturn($fluent);
@@ -231,6 +250,7 @@ class AbstractTypeTest extends TestCase
             return true;
         }));
 
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $connection->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
 
@@ -245,7 +265,7 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testDropByDropTableMethod()
+    public function testDropByDropTableMethod(): void
     {
         //        $handler = $this->handler;
         //
@@ -255,22 +275,26 @@ class AbstractTypeTest extends TestCase
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('id');
         $config->shouldReceive('get')->with('revision')->andReturn(true);
 
         $typeInstance->setConfig($config);
 
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
         $configHandler->shouldReceive('isTableMethodCreate')->once()->andReturn(true);
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
+        /** @var SchemaBuilder&m\MockInterface $schemaBuilder */
         $schemaBuilder = m::mock('Illuminate\Database\Schema\Builder');
 
         $schemaBuilder->shouldReceive('hasTable')->andReturn(true);
         $schemaBuilder->shouldReceive('drop');
 
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $connection->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
 
@@ -295,25 +319,31 @@ class AbstractTypeTest extends TestCase
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('id');
         $config->shouldReceive('get')->with('revision')->andReturn(true);
 
         $typeInstance->setConfig($config);
 
+        /** @var ColumnEntity&m\MockInterface $column */
         $column = m::mock('Xpressengine\DynamicField\ColumnEntity');
         $column->shouldReceive('drop');
 
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
         $configHandler->shouldReceive('isTableMethodCreate')->once()->andReturn(false);
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
+        /** @var SchemaBuilder&m\MockInterface $schemaBuilder */
         $schemaBuilder = m::mock('Illuminate\Database\Schema\Builder');
+        /** @var Blueprint&m\MockInterface $table */
         $table = m::mock('Illuminate\Database\Schema\Blueprint');
         $table->shouldReceive('primary');
         $table->shouldReceive('string');
         $table->shouldReceive('index');
+        /** @var Fluent&m\MockInterface $fluent */
         $fluent = m::mock('Illuminate\Support\Fluent');
         $fluent->shouldReceive('default');
         $table->shouldReceive('integer')->andReturn($fluent);
@@ -333,6 +363,7 @@ class AbstractTypeTest extends TestCase
             return true;
         }));
 
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $connection->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
 
@@ -347,7 +378,7 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testInsert()
+    public function testInsert(): void
     {
         //        $handler = $this->handler;
         //
@@ -357,6 +388,7 @@ class AbstractTypeTest extends TestCase
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
         $config->shouldReceive('get')->with('group')->andReturn('group');
@@ -365,12 +397,20 @@ class AbstractTypeTest extends TestCase
 
         $typeInstance->setConfig($config);
 
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
 
+        /** @var QueryBuilder&m\MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
-        $query->shouldReceive('insert');
+        $inserted = null;
+        $query->shouldReceive('insert')->andReturnUsing(function (array $values) use (&$inserted) {
+            $inserted = $values;
 
+            return true;
+        });
+
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $connection->shouldReceive('table')->andReturn($query);
 
@@ -383,6 +423,13 @@ class AbstractTypeTest extends TestCase
         ];
 
         $typeInstance->insert($args);
+
+        $this->assertSame([
+            'field_id' => 'instance_id',
+            'target_id' => 'id',
+            'group' => 'group',
+            'id' => 'value'
+        ], $inserted);
     }
 
     /**
@@ -390,13 +437,15 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testUpdate()
+    public function testUpdate(): void
     {
         $registerHandler = $this->registerHandler;
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
         $config->shouldReceive('get')->with('group')->andReturn('group');
@@ -410,12 +459,14 @@ class AbstractTypeTest extends TestCase
 
         $typeInstance->setConfig($config);
 
+        /** @var QueryBuilder&m\MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
         $query->shouldReceive('where')->andReturnSelf();
         $query->shouldReceive('update');
         $query->shouldReceive('insert');
         $query->shouldReceive('first')->once()->andReturn(['id' => 'id']);
 
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $connection->shouldReceive('table')->andReturn($query);
 
@@ -451,12 +502,13 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testDelete()
+    public function testDelete(): void
     {
         $handler = $this->handler;
         $registerHandler = $this->registerHandler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
         $config->shouldReceive('get')->with('group')->andReturn('group');
@@ -470,13 +522,26 @@ class AbstractTypeTest extends TestCase
 
         $registerHandler->shouldReceive('getType')->andReturn($typeInstance);
 
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
         $configHandler->shouldReceive('getTableName')->andReturn('tableName');
 
+        /** @var QueryBuilder&m\MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
-        $query->shouldReceive('where')->andReturnSelf();
-        $query->shouldReceive('delete');
+        $where = null;
+        $deletedWhere = null;
+        $query->shouldReceive('where')->andReturnUsing(function (array $conditions) use ($query, &$where) {
+            $where = $conditions;
 
+            return $query;
+        });
+        $query->shouldReceive('delete')->andReturnUsing(function () use (&$where, &$deletedWhere) {
+            $deletedWhere = $where;
+
+            return 1;
+        });
+
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $connection->shouldReceive('table')->andReturn($query);
 
@@ -490,6 +555,12 @@ class AbstractTypeTest extends TestCase
                 'value' => 'id',
             ],
         ]);
+
+        $this->assertSame([
+            'target_id' => 'id',
+            'group' => 'group',
+            'field_id' => 'id'
+        ], $deletedWhere);
     }
 
     /**
@@ -497,14 +568,17 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testGet()
+    public function testGet(): void
     {
         $handler = $this->handler;
         $handler->shouldReceive('hasExistsTableName')->andReturn(false);
         $registerHandler = $this->registerHandler;
         $typeInstance = new TestType($handler);
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
+        /** @var SchemaBuilder&m\MockInterface $builder */
         $builder = m::mock('\Illuminate\Database\Schema\Builder');
 
         $connection->shouldReceive('getSchemaBuilder')->andReturn($builder);
@@ -513,6 +587,7 @@ class AbstractTypeTest extends TestCase
         $builder->shouldReceive('create');
         $builder->shouldReceive('rename');
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
         $config->shouldReceive('get')->with('use')->andReturn(true);
@@ -533,22 +608,31 @@ class AbstractTypeTest extends TestCase
 
         $connection->shouldReceive('getTablePrefix')->andReturn('tablePrefix');
 
+        /** @var DynamicQuery&m\MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
-        $query->shouldReceive('hasDynamicTable')->andReturn(false);
-        $query->shouldReceive('setDynamicTable');
+        $query->from = 'users';
+        $query->shouldReceive('hasDynamicTable')->twice()->with('group_instance_id')->andReturn(false);
+        $query->shouldReceive('setDynamicTable')->twice()->with('group_instance_id');
 
+        /** @var JoinClause&m\MockInterface $join */
         $join = m::mock('Illuminate\Database\Query\JoinClause');
-        $join->shouldReceive('on');
+        $join->shouldReceive('on')->twice()->with('users.id', '=', 'instance_id.target_id')->andReturnSelf();
+        $join->shouldReceive('where')->twice()->with('instance_id.field_id', 'instance_id')->andReturnSelf();
+        $query->shouldReceive('leftJoin')->twice()
+            ->with($typeInstance->getTableName().' as instance_id', m::type(\Closure::class))
+            ->andReturnUsing(function ($table, \Closure $callback) use ($query, $join) {
+                $callback($join);
 
-        $query->shouldReceive('leftJoin')->andReturnSelf();
-        $query->shouldReceive('selectRaw');
+                return $query;
+            });
+        $query->shouldReceive('selectRaw')->twice()
+            ->with('tablePrefixusers.*, tablePrefixinstance_id.id as instance_id_id')->andReturnSelf();
 
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $typeInstance->get($query));
-
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $typeInstance->first($query));
+        $this->assertSame($query, $typeInstance->get($query));
+        $this->assertSame($query, $typeInstance->first($query));
     }
 
-    public function testRequiredUserValueIsLoadedEvenWhenNotSortableOrSearchable(): void
+    public function testRequiredUserFieldLoadsWithoutSortOrSearch(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
@@ -583,8 +667,10 @@ class AbstractTypeTest extends TestCase
         ]);
 
         $user = $type->get($connection->table('users'))->first();
+
         $this->assertSame('Alice', $user->nickname_text);
         $config->set('required', false);
+
         $this->assertObjectNotHasProperty('nickname_text', $type->get($connection->table('users'))->first());
     }
 
@@ -593,11 +679,12 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testWheres()
+    public function testWheres(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
         $config->shouldReceive('get')->with('required')->andReturn(true);
@@ -605,15 +692,16 @@ class AbstractTypeTest extends TestCase
 
         $typeInstance->setConfig($config);
 
+        /** @var DynamicQuery&m\MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
-        $query->shouldReceive('where')->andReturnSelf();
+        $query->shouldReceive('where')->once()->with('instance_id.id', '=', 'value')->andReturnSelf();
 
         $params = [
             'id' => 'id',
-            'instanceIdId' => 'value',
+            'instance_id_id' => 'value',
         ];
 
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $typeInstance->wheres($query, $params));
+        $this->assertSame($query, $typeInstance->wheres($query, $params));
     }
 
     /**
@@ -621,11 +709,12 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testOrders()
+    public function testOrders(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
         $config->shouldReceive('get')->with('required')->andReturn(true);
@@ -633,14 +722,15 @@ class AbstractTypeTest extends TestCase
 
         $typeInstance->setConfig($config);
 
+        /** @var DynamicQuery&m\MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
-        $query->shouldReceive('orderBy')->andReturnSelf();
+        $query->shouldReceive('orderBy')->once()->with('instance_id_id', 'desc')->andReturnSelf();
 
         $params = [
             'instance_id_id' => 'desc',
         ];
 
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $typeInstance->orders($query, $params));
+        $this->assertSame($query, $typeInstance->orders($query, $params));
     }
 
     /**
@@ -648,11 +738,12 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testInsertRevision()
+    public function testInsertRevision(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
         $config->shouldReceive('get')->with('required')->andReturn(true);
@@ -661,12 +752,20 @@ class AbstractTypeTest extends TestCase
 
         $typeInstance->setConfig($config);
 
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
+        /** @var QueryBuilder&m\MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
-        $query->shouldReceive('insert');
+        $inserted = null;
+        $query->shouldReceive('insert')->andReturnUsing(function (array $values) use (&$inserted) {
+            $inserted = $values;
 
+            return true;
+        });
+
+        /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $connection->shouldReceive('table')->andReturn($query);
 
@@ -681,6 +780,15 @@ class AbstractTypeTest extends TestCase
         ];
 
         $typeInstance->insertRevision($args);
+
+        $this->assertSame([
+            'target_id' => 'id',
+            'group' => 'group',
+            'field_id' => 'instance_id',
+            'revision_id' => 'revisionId',
+            'revision_no' => 'revisionNo',
+            'id' => 'value'
+        ], $inserted);
     }
 
     /**
@@ -688,11 +796,12 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testJoinRevision()
+    public function testJoinRevision(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
 
+        /** @var ConfigEntity&m\MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('id')->andReturn('instance_id');
         $config->shouldReceive('get')->with('required')->andReturn(true);
@@ -702,21 +811,35 @@ class AbstractTypeTest extends TestCase
 
         $typeInstance->setConfig($config);
 
+        /** @var ConfigHandler&m\MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
         $configHandler->shouldReceive('getRevisionTableName')->andReturn('revisionTableName');
 
         $handler->shouldReceive('getConfigHandler')->andReturn($configHandler);
 
+        /** @var DynamicQuery&m\MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
-        $query->shouldReceive('hasDynamicTable')->andReturn(false);
-        $query->shouldReceive('setDynamicTable');
+        $query->from = 'documents';
+        $query->shouldReceive('hasDynamicTable')->once()->with('group_instance_id')->andReturn(false);
+        $query->shouldReceive('setDynamicTable')->once()->with('group_instance_id');
 
+        $table = $typeInstance->getRevisionTableName();
+        /** @var JoinClause&m\MockInterface $join */
         $join = m::mock('Illuminate\Database\Query\JoinClause');
-        $join->shouldReceive('on')->andReturnSelf();
+        $join->shouldReceive('on')->once()->with('documents.id', '=', $table.'.target_id')
+            ->ordered()->andReturnSelf();
+        $join->shouldReceive('on')->once()->with('documents.revision_id', '=', $table.'.revision_id')
+            ->ordered()->andReturnSelf();
+        $join->shouldReceive('on')->once()->with($table.'.group', '=', 'group')
+            ->ordered()->andReturnSelf();
+        $query->shouldReceive('leftJoin')->once()->with($table, m::type(\Closure::class))
+            ->andReturnUsing(function ($table, \Closure $callback) use ($query, $join) {
+                $callback($join);
 
-        $query->shouldReceive('leftJoin');
+                return $query;
+            });
 
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $typeInstance->joinRevision($query));
+        $this->assertSame($query, $typeInstance->joinRevision($query));
     }
 
     /**
@@ -724,7 +847,7 @@ class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testSettingsURI()
+    public function testSettingsURI(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -733,6 +856,16 @@ class AbstractTypeTest extends TestCase
     }
 }
 
+/**
+ * Class TestType
+ *
+ * @category    DynamicField
+ * @package     Xpressengine\Tests\DynamicField
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TestType extends AbstractType
 {
     /**
@@ -758,13 +891,16 @@ class TestType extends AbstractType
     /**
      * return columns
      *
-     * @return ColumnEntity[]
+     * @return array{
+     *     ColumnEntity&m\MockInterface
+     * }
      */
     public function getColumns()
     {
+        /** @var ColumnEntity&m\MockInterface $column */
         $column = m::mock('Xpressengine\DynamicField\ColumnEntity');
         $column->shouldReceive('add');
-        $column->shouldReceive('get')->with('name')->andReturn('id');
+        $column->shouldReceive('value')->with('name')->andReturn('id');
         $column->shouldReceive('drop');
 
         return [$column];
@@ -803,6 +939,16 @@ class TestType extends AbstractType
     }
 }
 
+/**
+ * Class TestSkin
+ *
+ * @category    DynamicField
+ * @package     Xpressengine\Tests\DynamicField
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TestSkin extends AbstractSkin
 {
     /**

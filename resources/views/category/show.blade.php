@@ -1,18 +1,29 @@
-@use('App\Facades\XeFrontend')
-
 @php
+    use Illuminate\Support\Js;
+
+    /**
+     * @var \Xpressengine\Category\Models\Category $category
+     */
+
+    use App\Facades\XeFrontend;
+
     XeFrontend::css([
         '/assets/core/lang/langEditorBox.css',
         '/assets/core/xe-ui-component/xe-ui-component.css',
     ])->load();
+
     XeFrontend::css('/assets/core/settings/css/admin_menu.css')
-        ->before('/assets/core/settings/css/admin.css')
+        ->after('/assets/core/settings/css/admin.css')
         ->load();
+
     XeFrontend::js(['/assets/core/lang/langEditorBox.bundle.js'])
         ->appendTo('head')
         ->load();
+
     XeFrontend::js('/assets/core/common/js/xe.tree.js')->appendTo('body')->load();
+
     XeFrontend::js('/assets/core/category/Category.js')->appendTo('body')->load();
+
     XeFrontend::translation([
         'xe::required',
         'xe::addItem',
@@ -31,7 +42,9 @@
 @endphp
 
 @section('page_title')
-    <h2>{{ xe_trans('xe::category') }}</h2>
+    <h2>
+        {{ xe_trans('xe::category') }}
+    </h2>
 @endsection
 
 @section('page_description')
@@ -41,15 +54,15 @@
 <div id="__xe_category-tree-container" class="panel board-category">
 </div>
 
-<script type="text/javascript">
+{{-- blade-formatter-disable --}}<script type="text/javascript">
     $(function () {
         Category.init({
-            load: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.children', ['id' => $category->id]))) }},
-            add: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.store', ['id' => $category->id]))) }},
-            modify: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.update', ['id' => $category->id]))) }},
-            remove: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => false]))) }},
-            removeAll: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => true]))) }},
-            move: {{ Illuminate\Support\Js::from((string) (route('manage.category.edit.item.move', ['id' => $category->id]))) }}
+            load: {{ Js::from((string) (route('manage.category.edit.item.children', ['id' => $category->id]))) }},
+            add: {{ Js::from((string) (route('manage.category.edit.item.store', ['id' => $category->id]))) }},
+            modify: {{ Js::from((string) (route('manage.category.edit.item.update', ['id' => $category->id]))) }},
+            remove: {{ Js::from((string) (route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => false]))) }},
+            removeAll: {{ Js::from((string) (route('manage.category.edit.item.destroy', ['id' => $category->id, 'force' => true]))) }},
+            move: {{ Js::from((string) (route('manage.category.edit.item.move', ['id' => $category->id]))) }}
         });
     });
-</script>
+</script>{{-- blade-formatter-enable --}}

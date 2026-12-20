@@ -1,16 +1,14 @@
 <?php
 
 /**
- * DraftServiceProvider.php
- *
- * PHP version 7
+ * Class DraftServiceProvider
  *
  * @category    Providers
  * @package     App\Providers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Providers;
@@ -22,6 +20,7 @@ use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\Draft\DraftHandler;
 use Xpressengine\Draft\DraftRepository;
 use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Keygen\Keygen;
 
 /**
  * Class DraftServiceProvider
@@ -31,29 +30,31 @@ use Xpressengine\Interception\InterceptionHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class DraftServiceProvider extends ServiceProvider
+final class DraftServiceProvider extends ServiceProvider
 {
     /**
      * Register the service provider.
      *
      * @return void
      */
-    public function register()
+    public function register(): void
     {
-        $this->app->singleton(DraftHandler::class, function ($app) {
-            return $this->createDraftHandler($app);
+        $this->app->singleton(DraftHandler::class, function (Application $app): DraftHandler {
+            $proxyClass = $app->make(InterceptionHandler::class)->proxy(
+                targetClass: DraftHandler::class,
+                alias: 'XeDraft',
+            );
+
+            $draftRepository = new DraftRepository(
+                $app->make(DatabaseHandler::class)->connection(),
+                $app->make(Keygen::class),
+            );
+
+            return new $proxyClass($draftRepository, $app->make(AuthManager::class));
         });
 
         $this->app->alias(DraftHandler::class, 'xe.draft');
-    }
-
-    private function createDraftHandler(Application $app): DraftHandler
-    {
-        $proxyClass = $app[InterceptionHandler::class]->proxy(DraftHandler::class, 'XeDraft');
-        $repository = new DraftRepository($app[DatabaseHandler::class]->connection(), $app['xe.keygen']);
-
-        return new $proxyClass($repository, $app[AuthManager::class]);
     }
 }

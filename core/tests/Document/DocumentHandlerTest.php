@@ -1,30 +1,47 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class DocumentHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Document
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Document;
 
-use ArrayIterator;
+use App\Facades\XeSite;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\VirtualConnectionInterface;
+use Xpressengine\Document\DocumentHandler;
+use Xpressengine\Document\Exceptions\DocumentNotFoundException;
+use Xpressengine\Document\Models\Document;
+use Xpressengine\Document\Models\Revision;
 
 /**
  * Class DocumentHandler
- * @package Xpressengine\Tests\Document
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Document
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
-#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class DocumentHandlerTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     protected $conn;
 
     protected $configHandler;
@@ -34,24 +51,15 @@ class DocumentHandlerTest extends TestCase
     protected $request;
 
     /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
-
-    /**
      * set up
      *
      * @return void
      */
     public function setUp(): void
     {
-        m::mock('alias:XeSite')->shouldReceive('getCurrentSiteKey')->andReturn('site-a');
+        m::mock('alias:'.XeSite::class)->shouldReceive('getCurrentSiteKey')->andReturn('site-a');
 
+        /** @var VirtualConnectionInterface&m\MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $conn->shouldReceive('beginTransaction');
         $conn->shouldReceive('commit');
@@ -71,12 +79,12 @@ class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetProperty()
+    public function testGetProperty(): void
     {
         $handler = $this->getHandler();
 
-        $this->assertInstanceOf('Xpressengine\Document\ConfigHandler', $handler->getConfigHandler());
-        $this->assertInstanceOf('Xpressengine\Document\InstanceManager', $handler->getInstanceManager());
+        $this->assertSame($this->configHandler, $handler->getConfigHandler());
+        $this->assertSame($this->instanceManager, $handler->getInstanceManager());
     }
 
     /**
@@ -84,59 +92,47 @@ class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testAdd()
+    public function testAdd(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';
-        $revision = true;
         $group = 'document-group';
+        $config = $this->getConfigEntity();
+        $config->shouldReceive('get')->with('revision')->andReturn(true);
+        $config->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
+        $config->shouldReceive('get')->with('group')->andReturn($group);
+        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId, 'site-a')->andReturn($config);
+        $this->request->shouldReceive('ip')->once()->andReturn('127.0.0.1');
 
-        $configEntity = $this->getConfigEntity();
-        $configEntity->shouldReceive('get')->with('revision')->andReturn($revision);
-        $configEntity->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
-        $configEntity->shouldReceive('get')->with('group')->andReturn($group);
-        $this->configHandler->shouldReceive('get')->andReturn(null);
-        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId, 'site-a')->andReturn($configEntity);
-
-        $this->request->shouldReceive('ip')->andReturn('127.0.0.1');
-
-        $this->instanceManager->shouldReceive('getDivisionTableName')
-            ->with($configEntity)->andReturn('new-division-table-name');
-        $handler = $this->getHandler();
-
-        $attributes = [
-            'id' => $docId,
-            'instance_id' => $instanceId,
-        ];
-
+        $attributes = ['id' => $docId, 'instance_id' => $instanceId];
+        $filled = $attributes + ['ipaddress' => '127.0.0.1'];
         $docModel = $this->getDocModel();
-        $docModel->shouldReceive('getAttribute')->once()->andReturn($instanceId);
-        $docModel->shouldReceive('setConfig');
-        $docModel->shouldReceive('fixedAttributes')->once()->with($attributes)->andReturn($attributes);
-        $docModel->shouldReceive('getAttribute')->andReturn($attributes);
-        $docModel->shouldReceive('checkRequired');
-        $docModel->shouldReceive('setProxyOptions');
-        $docModel->shouldReceive('fill');
-        $docModel->shouldReceive('save');
-        $docModel->shouldReceive('getDynamicAttributes')->andReturn([]);
         $docModel->shouldReceive('hasMacro')->andReturn(false);
-        $docModel->shouldReceive('getAttributes')->andReturn($attributes);
+        $docModel->shouldReceive('getAttribute')->with('id')->andReturn($docId);
+        $docModel->shouldReceive('getAttribute')->with('instance_id')->andReturn($instanceId);
+        $docModel->shouldReceive('fixedAttributes')->once()->with($attributes)->andReturn($attributes);
+        $docModel->shouldReceive('checkRequired')->once()->with($filled);
+        $docModel->shouldReceive('fill')->once()->with($filled);
+        $docModel->shouldReceive('setProxyOptions')->once()
+            ->with(['table' => Document::TABLE_NAME, 'id' => $instanceId]);
+        $docModel->shouldReceive('save')->once()->globally()->ordered();
+        $docModel->shouldReceive('getDynamicAttributes')->andReturn(['custom' => 'value']);
+        $docModel->shouldReceive('getAttributes')->andReturn($filled);
 
         $revisionModel = $this->getRevisionModel();
-        $revisionModel->shouldReceive('where')->andReturnSelf();
-        $revisionModel->shouldReceive('max')->andReturn(1);
-        $revisionModel->shouldReceive('setProxyOptions');
-        $revisionModel->shouldReceive('setAttribute');
-        $revisionModel->shouldReceive('fill');
-        $revisionModel->shouldReceive('save');
+        $revisionModel->shouldReceive('where')->once()->with('id', $docId)->andReturnSelf();
+        $revisionModel->shouldReceive('max')->once()->with('revision_no')->andReturn(1);
+        $revisionModel->shouldReceive('fill')->once()->with(['custom' => 'value'] + $filled);
+        $revisionModel->shouldReceive('setProxyOptions')->once()
+            ->with(['id' => $instanceId, 'group' => $group, 'revision' => true]);
+        $revisionModel->shouldReceive('setAttribute')->once()->with('revision_no', 2);
+        $revisionModel->shouldReceive('save')->once()->globally()->ordered();
 
-        $handler->shouldReceive('newModel')->andReturn($docModel);
-        $handler->shouldReceive('getRevisionModel')->andReturn($revisionModel);
-        $handler->shouldReceive('newRevisionModel')->andReturn($revisionModel);
+        $handler = $this->getHandler();
+        $handler->shouldReceive('newModel')->once()->andReturn($docModel);
+        $handler->shouldReceive('newRevisionModel')->twice()->andReturn($revisionModel);
 
-        $result = $handler->add($attributes);
-
-        $this->assertInstanceOf('Xpressengine\Document\Models\Document', $result);
+        $this->assertSame($docModel, $handler->add($attributes));
     }
 
     /**
@@ -144,76 +140,64 @@ class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPut()
+    public function testPut(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';
-        $revision = true;
         $group = 'document-group';
-        $content = 'content';
-
-        $configEntity = $this->getConfigEntity();
-        $configEntity->shouldReceive('get')->with('revision')->andReturn($revision);
-        $configEntity->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
-        $configEntity->shouldReceive('get')->with('group')->andReturn($group);
-        $this->configHandler->shouldReceive('get')->andReturn(null);
-        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId, 'site-a')->andReturn($configEntity);
-
-        $this->request->shouldReceive('ip')->andReturn('127.0.0.1');
-
-        $this->instanceManager->shouldReceive('getDivisionTableName')
-            ->with($configEntity)->andReturn('new-division-table-name');
-        $handler = $this->getHandler();
+        $content = '<p>content</p>';
+        $config = $this->getConfigEntity();
+        $config->shouldReceive('get')->with('revision')->andReturn(true);
+        $config->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
+        $config->shouldReceive('get')->with('group')->andReturn($group);
+        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId, 'site-a')->andReturn($config);
+        $this->request->shouldNotReceive('ip');
 
         $attributes = [
             'id' => $docId,
             'instance_id' => $instanceId,
+            'content' => $content,
+            'pure_content' => 'content',
+            'ipaddress' => '127.0.0.1',
         ];
-
         $docModel = $this->getDocModel();
+        $docModel->shouldReceive('hasMacro')->andReturn(false);
         $docModel->shouldReceive('getAttribute')->with('id')->andReturn($docId);
         $docModel->shouldReceive('getAttribute')->with('instance_id')->andReturn($instanceId);
         $docModel->shouldReceive('getAttribute')->with('content')->andReturn($content);
-        $docModel->shouldReceive('setConfig');
-        $docModel->shouldReceive('fixedAttributes')->with($attributes)->andReturn($attributes);
-        $docModel->shouldReceive('checkRequired');
-        $docModel->shouldReceive('setProxyOptions');
-        $docModel->shouldReceive('fill');
-        $docModel->shouldReceive('save');
-        $docModel->shouldReceive('getDynamicAttributes')->andReturn([]);
-        $docModel->shouldReceive('hasMacro')->andReturn(false);
-        $docModel->shouldReceive('getAttributes')->andReturn($attributes);
         $docModel->shouldReceive('getAttribute')->with('ipaddress')->andReturn('127.0.0.1');
-        $docModel->shouldReceive('setAttribute');
-        $docModel->shouldReceive('getPureContent')->andReturn($content);
-        $docModel->shouldReceive('setAttribute')->with('pureContent', $content);
-        $docModel->shouldReceive('toArray')->andReturn($attributes);
-        $docModel->shouldReceive('find')->with($docId)->andReturnSelf();
+        $docModel->shouldReceive('getPureContent')->once()->with($content)->andReturn('content');
+        $docModel->shouldReceive('setAttribute')->once()->with('pure_content', 'content');
+        $docModel->shouldReceive('getAttributes')->andReturn($attributes);
+        $docModel->shouldReceive('getDynamicAttributes')->andReturn(['custom' => 'updated']);
+        $docModel->shouldReceive('checkRequired')->once()->with($attributes);
+        $docModel->shouldReceive('setProxyOptions')->once()
+            ->with(['table' => Document::TABLE_NAME, 'id' => $instanceId]);
+        $docModel->shouldReceive('save')->once()->globally()->ordered();
 
         $revisionModel = $this->getRevisionModel();
-        $revisionModel->shouldReceive('where')->andReturnSelf();
-        $revisionModel->shouldReceive('max')->andReturn(1);
-        $revisionModel->shouldReceive('setProxyOptions');
-        $revisionModel->shouldReceive('setAttribute');
-        $revisionModel->shouldReceive('fill');
-        $revisionModel->shouldReceive('save');
+        $revisionModel->shouldReceive('where')->once()->with('id', $docId)->andReturnSelf();
+        $revisionModel->shouldReceive('max')->once()->with('revision_no')->andReturn(1);
+        $revisionModel->shouldReceive('fill')->once()->with(['custom' => 'updated'] + $attributes);
+        $revisionModel->shouldReceive('setProxyOptions')->once()
+            ->with(['id' => $instanceId, 'group' => $group, 'revision' => true]);
+        $revisionModel->shouldReceive('setAttribute')->once()->with('revision_no', 2);
+        $revisionModel->shouldReceive('save')->once()->globally()->ordered();
 
-        $handler->shouldReceive('newModel')->andReturn($docModel);
-        $handler->shouldReceive('getRevisionModel')->andReturn($revisionModel);
-        $handler->shouldReceive('newRevisionModel')->andReturn($revisionModel);
+        $handler = $this->getHandler();
+        $handler->shouldReceive('newRevisionModel')->twice()->andReturn($revisionModel);
 
-        $result = $handler->put($docModel);
-
-        $this->assertInstanceOf('Xpressengine\Document\Models\Document', $result);
+        $this->assertSame($docModel, $handler->put($docModel));
     }
 
-    public function testRefillingDocumentKeepsLaterMoveAndDynamicEdit()
+    public function testRefillPreservesMoveAndDynamicEdits(): void
     {
         $this->conn->shouldReceive('getSchema')->with('documents')->andReturn([
             'instance_id',
             'title',
         ]);
-        $doc = $this->getDocModel()->makePartial();
+        $doc = $this->getDocModel();
+        $doc->makePartial();
         $doc->fill([
             'instance_id' => 'old',
             'title' => 'title',
@@ -226,7 +210,7 @@ class DocumentHandlerTest extends TestCase
         $this->assertSame('edited', $doc->getDynamicAttributes()['more_text']);
     }
 
-    public function testDivisionCopiesStoredDatesAndHiddenColumnsOnly()
+    public function testDivisionCopiesStoredDatesAndHiddenColumnsOnly(): void
     {
         $stored = [
             'id' => 'doc',
@@ -239,7 +223,8 @@ class DocumentHandlerTest extends TestCase
             'ipaddress' => '127.0.0.1',
         ];
 
-        $doc = $this->getDocModel()->makePartial();
+        $doc = $this->getDocModel();
+        $doc->makePartial();
         $doc->shouldReceive('getAttribute')->with('instance_id')->andReturn('target');
         $doc->shouldReceive('getAttributes')->andReturn($stored + ['extra_text' => 'dynamic']);
         $doc->shouldNotReceive('toArray');
@@ -261,7 +246,7 @@ class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPutWithDifferentInstanceId()
+    public function testPutWithDifferentInstanceId(): void
     {
         $originInstanceId = 'origin-instance-id';
         $originDivisionTableName = 'origin-division-table-name';
@@ -339,7 +324,6 @@ class DocumentHandlerTest extends TestCase
         $revisionModel->shouldReceive('save');
 
         $handler->shouldReceive('newModel')->andReturn($newModel);
-        $handler->shouldReceive('getRevisionModel')->andReturn($revisionModel);
         $handler->shouldReceive('newRevisionModel')->andReturn($revisionModel);
 
         $result = $handler->put($docModel);
@@ -352,7 +336,7 @@ class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testRemove()
+    public function testRemove(): void
     {
         $handler = $this->getHandler();
 
@@ -370,7 +354,7 @@ class DocumentHandlerTest extends TestCase
         $docModel->shouldReceive('setProxyOptions');
         $docModel->shouldReceive('delete')->andReturn(1);
 
-        $handler->remove($docModel);
+        $this->assertSame(1, $handler->remove($docModel));
     }
 
     /**
@@ -378,7 +362,7 @@ class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGet()
+    public function testGet(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';
@@ -386,21 +370,23 @@ class DocumentHandlerTest extends TestCase
         $handler = $this->getHandler();
 
         $docModel = $this->getDocModel();
-        $docModel->shouldReceive('where')->andReturn($docModel);
-        $docModel->shouldReceive('first')->andReturn($docModel);
-        $handler->shouldReceive('newModel')->andReturn($docModel);
+        $docModel->shouldReceive('where')->once()->with('instance_id', '=', $instanceId)->andReturnSelf();
+        $docModel->shouldReceive('where')->once()->with('id', '=', $docId)->andReturnSelf();
+        $docModel->shouldReceive('first')->once()->andReturn($docModel);
+
+        $handler->shouldReceive('newModel')->once()->andReturn($docModel);
 
         $doc = $handler->get($docId, $instanceId);
 
-        $this->assertInstanceOf('\Xpressengine\Document\Models\Document', $doc);
+        $this->assertSame($docModel, $doc);
     }
 
     /**
      * test get
      */
-    public function testGetFailDocumentNotFound()
+    public function testGetRejectsMissingDocument(): void
     {
-        $this->expectException(\Xpressengine\Document\Exceptions\DocumentNotFoundException::class);
+        $this->expectException(DocumentNotFoundException::class);
         $docId = 'document-id';
         $instanceId = 'instance-id';
 
@@ -415,7 +401,7 @@ class DocumentHandlerTest extends TestCase
     }
 
     /**
-     * @return m\MockInterface|\Xpressengine\Document\Models\Document
+     * @return Document&m\MockInterface
      */
     private function getDocModel()
     {
@@ -426,7 +412,7 @@ class DocumentHandlerTest extends TestCase
     }
 
     /**
-     * @return m\MockInterface|\Xpressengine\Document\Models\Revision
+     * @return Revision&m\MockInterface
      */
     private function getRevisionModel()
     {
@@ -437,24 +423,9 @@ class DocumentHandlerTest extends TestCase
     }
 
     /**
-     * get User instance
-     *
-     * @return m\MockInterface|\Xpressengine\User\UserInterface
-     */
-    private function getUser()
-    {
-        $user = m::mock(
-            'Xpressengine\User\Models\User',
-            'Xpressengine\User\UserInterface',
-        );
-
-        return $user;
-    }
-
-    /**
      * get config entity
      *
-     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
+     * @return ConfigEntity&m\MockInterface
      */
     private function getConfigEntity()
     {
@@ -462,26 +433,9 @@ class DocumentHandlerTest extends TestCase
     }
 
     /**
-     * @param array $items items
-     *
-     * @return m\MockInterface|\Illuminate\Pagination\LengthAwarePaginator
-     */
-    private function getPaginator(array $items)
-    {
-        $paginator = m::mock('Illuminate\Pagination\LengthAwarePaginator');
-        $paginator->shouldReceive('offsetSet');
-
-        $arrayIterator = new ArrayIterator($items);
-
-        $paginator->shouldReceive('getIterator')->andReturn($arrayIterator);
-
-        return $paginator;
-    }
-
-    /**
      * get document handler instance
      *
-     * return DocumentHandler
+     * @return DocumentHandler&m\MockInterface
      */
     private function getHandler()
     {
@@ -490,14 +444,14 @@ class DocumentHandlerTest extends TestCase
         $instanceManager = $this->instanceManager;
         $request = $this->request;
 
+        /** @var DocumentHandler&m\MockInterface $handler */
         $handler = m::mock('Xpressengine\Document\DocumentHandler', [
             $conn,
             $configHandler,
             $instanceManager,
             $request,
-        ])
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
         return $handler;
     }

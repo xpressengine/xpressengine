@@ -1,9 +1,20 @@
 <?php
 
+/**
+ * Class DynamicFieldDdlTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
+use App\Facades\XeConfig;
 use App\FieldTypes\Text;
-use Composer\Autoload\ClassLoader;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Database\MySqlConnection;
@@ -16,44 +27,63 @@ use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Config\Repositories\CacheDecorator;
 use Xpressengine\Config\Repositories\DatabaseRepository;
+use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\DynamicField\ColumnDataType;
 use Xpressengine\DynamicField\ColumnEntity;
 use Xpressengine\DynamicField\ConfigHandler;
 use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\DynamicField\RegisterHandler;
-use Xpressengine\Translation\Loaders\LangFileLoader;
-use Xpressengine\Translation\Loaders\LangURLLoader;
-use Xpressengine\Translation\TransCachedDatabase;
-use Xpressengine\Translation\Translator;
+use Xpressengine\Migrations\DynamicFieldMigration;
+use Xpressengine\Plugin\PluginRegister;
 
+/**
+ * Class DynamicFieldDdlTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class DynamicFieldDdlTest extends TestCase
 {
     private $db;
+
     private $handler;
+
     private $type;
-    private $defaultConnection;
-    private $importerLoader;
-    private $importerStatics = [];
+
     private $trigger;
+
+    private ConfigManager $configManager;
 
     public static function transactionOutcomes(): array
     {
-        return ['commit' => [true], 'rollback' => [false]];
+        return [
+            'commit' => [true],
+            'rollback' => [false],
+        ];
     }
 
     #[DataProvider('transactionOutcomes')]
     public function testFirstFieldDdlDoesNotCommitCallerWrites(bool $commit): void
     {
         $this->assertCallerOutcome(fn () => $this->handler->create($this->field('first')), $commit);
+
         if (! $commit) {
             $this->handler->create($this->field('first'));
+
             $this->assertSame(1, count($this->handler->gets('user')));
         }
     }
 
     public static function missingTables(): array
     {
-        return ['type missing' => [false], 'revision missing' => [true]];
+        return [
+            'type missing' => [false],
+            'revision missing' => [true],
+        ];
     }
 
     #[DataProvider('missingTables')]
@@ -76,7 +106,7 @@ class DynamicFieldDdlTest extends TestCase
         $this->assertSame(2, count($this->handler->gets('user')));
     }
 
-    public function testSecondTableFailureCanBeRetriedWithoutLosingFirstTable(): void
+    public function testSecondTableFailureAllowsLosslessRetry(): void
     {
         $this->handler->getRegisterHandler()->add(RevisionFailureText::class);
         $type = new RevisionFailureText($this->handler);
@@ -94,18 +124,23 @@ class DynamicFieldDdlTest extends TestCase
         }
 
         $this->assertTrue($this->db->getPdo()->inTransaction());
+
         $this->assertSame(1, $this->db->transactionLevel());
         $this->db->rollBack();
+
         $this->assertSame(0, $this->db->table('caller_writes')->count());
 
         // Finish the failed caller transaction before inspecting/reusing newly published DDL.
         $schema = $this->db->getSchemaBuilder();
+
         $this->assertTrue($schema->hasTable($type->getTableName()));
         $this->assertFalse($schema->hasTable($type->getRevisionTableName()));
         $this->assertNull($this->handler->getConfigHandler()->get('user', 'first'));
         $pendingPrefix = $this->db->getTablePrefix().'pending_';
+
         $this->assertSame([], array_values(array_filter(
-            $schema->getTableListing(), fn ($table) => str_starts_with($table, $pendingPrefix),
+            $schema->getTableListing(),
+            fn ($table) => str_starts_with($table, $pendingPrefix),
         )));
         $row = $this->valueRow(false) + ['revision_id' => 'retained'];
         $this->db->table($type->getTableName())->insert($row);
@@ -114,6 +149,7 @@ class DynamicFieldDdlTest extends TestCase
         $this->db->beginTransaction();
         $this->db->table('caller_writes')->insert(['id' => 1]);
         $this->handler->create($this->field('first', RevisionFailureText::getId()));
+
         $this->assertTrue($this->db->getPdo()->inTransaction());
         $this->db->commit();
 
@@ -123,7 +159,7 @@ class DynamicFieldDdlTest extends TestCase
         $this->assertSame(1, $this->db->table('caller_writes')->count());
     }
 
-    public function testConfigFailureRollsBackParentAndRetryPreservesBothTables(): void
+    public function testConfigFailureRollsBackParentAndPreservesTables(): void
     {
         $prefix = $this->db->getTablePrefix();
         $this->trigger = $prefix.'reject_field';
@@ -139,6 +175,7 @@ class DynamicFieldDdlTest extends TestCase
         }
 
         $this->assertSame(0, $this->db->table('config')->where('name', '<>', 'dynamicField')->count());
+
         $this->assertSame(1, $this->db->table('config')->where('name', 'dynamicField')->count());
         $this->assertNull($this->handler->getConfigHandler()->get('user', 'first'));
         $this->assertNull($this->handler->getConfigHandler()->parent('user'));
@@ -165,150 +202,61 @@ class DynamicFieldDdlTest extends TestCase
         $this->assertSame(2, count($this->handler->gets('user')));
     }
 
-    public static function importerTableStates(): array
+    public function testLegacyMigrationPreservesSourceRowsAndRevisions(): void
     {
-        return [
-            'new tables commit' => [true, null],
-            'new tables rollback' => [false, null],
-            'type only commit' => [true, true],
-            'type only rollback' => [false, true],
-            'revision only commit' => [true, false],
-            'revision only rollback' => [false, false],
-        ];
-    }
-
-    #[DataProvider('importerTableStates')]
-    public function testRealImporterFirstFieldHonorsCallerTransaction(bool $commit, ?bool $keepType): void
-    {
-        $source = getenv('XE_IMPORTER_PATH') ?: base_path('plugins/importer');
-        if (! is_file($source.'/src/Importers/DynamicFieldResolveTrait.php')) {
-            $this->markTestSkipped('Requires the real Importer plugin; set XE_IMPORTER_PATH to its checkout.');
-        }
-
-        $this->importerLoader = new ClassLoader;
-        $this->importerLoader->addPsr4('Xpressengine\\Plugins\\Importer\\', $source.'/src');
-        $this->importerLoader->register();
-        $namespace = 'Xpressengine\\Plugins\\Importer\\';
-        $importerClass = $namespace.'Importers\\UserImporter';
-        $passwordClass = $namespace.'PasswordManager';
-        $importer = new $importerClass(app('xe.user'), app('xe.user.image'), new $passwordClass);
-        foreach (['handler', 'revision'] as $name) {
-            $property = new \ReflectionProperty($importer, $name);
-            $this->importerStatics[] = [$property, $property->getValue()];
-        }
-        $importer->setRevision(1);
-        $handlerClass = $namespace.'Handler';
-        $syncClass = $namespace.'Synchronizer';
-        $loggerClass = $namespace.'Logger';
-        $importer::setHandler(new $handlerClass(
-            new $syncClass,
-            new $loggerClass(sys_get_temp_dir().'/xe-ddl-unused.log'),
-        ));
+        $this->handler->create($this->field('legacy'));
+        $fieldConfig = $this->handler->getConfigHandler()->get('user', 'legacy');
+        $fieldConfig->set('revision', true);
+        $fieldConfig->set('migration', false);
+        $this->handler->getConfigHandler()->put($fieldConfig);
 
         $schema = $this->db->getSchemaBuilder();
-        $before = [];
-        if ($keepType !== null) {
-            $this->type->createTypeTable();
-            $before = $this->seedBothTables();
-            $missing = $keepType ? $this->type->getRevisionTableName() : $this->type->getTableName();
-            $schema->drop($missing);
-            unset($before[$missing]);
-        }
-        $schema->create('translation', function (Blueprint $table) {
-            $table->increments('id');
-            $table->string('namespace', 50);
-            $table->string('item', 100);
-            $table->string('locale', 6);
-            $table->text('value');
-            $table->boolean('multiline')->default(false);
-            $table->unique(['namespace', 'item', 'locale']);
+        $schema->create('field_user_legacy', function (Blueprint $table) {
+            $table->string('dynamic_field_target_id');
+            $table->string('legacy_text');
         });
-        $schema->create('importer_sync', function (Blueprint $table) {
-            $table->string('origin_id', 100)->primary();
-            $table->string('new_id', 36);
-            $table->text('data');
-            $table->timestamps();
-            $table->integer('revision')->default(1);
+        $schema->create('field_revision_user_legacy', function (Blueprint $table) {
+            $table->string('dynamic_field_target_id');
+            $table->string('legacy_text');
+            $table->string('revision_id');
+            $table->integer('revision_no');
         });
-        app()->instance('xe.dynamicField', $this->handler);
-        app()->instance('xe.translator', new Translator(
-            config('xe.lang'), app('xe.keygen'), new TransCachedDatabase($this->db),
-            new LangFileLoader(app('files')), new LangURLLoader,
-        ));
-        DB::setDefaultConnection('dynamic_field_test');
-        $values = ['id' => 'source-first', 'name' => 'first', 'title' => 'Imported field',
-            'type' => Text::getId(), 'required' => 'false'];
-        $xml = '<user_field>';
-        foreach ($values as $key => $value) {
-            $xml .= '<'.$key.'>'.base64_encode($value).'</'.$key.'>';
-        }
-        $xmlClass = $namespace.'XMLElement';
-        $info = new $xmlClass($xml.'</user_field>');
-        $method = new \ReflectionMethod($importer, 'importField');
+        $this->db->table('field_user_legacy')->insert([
+            'dynamic_field_target_id' => 'target',
+            'legacy_text' => 'original',
+        ]);
+        $this->db->table('field_revision_user_legacy')->insert([
+            'dynamic_field_target_id' => 'target',
+            'legacy_text' => 'historical',
+            'revision_id' => 'revision',
+            'revision_no' => 3,
+        ]);
 
-        $this->assertCallerOutcome(fn () => $method->invoke($importer, $info), $commit);
-        $this->assertSame($commit ? 1 : 0, $this->db->table('importer_sync')->count());
-        $this->assertSame($commit ? 1 : 0, $this->db->table('translation')->count());
-        $this->assertBothTablesUnchanged($before);
-        $method->invoke($importer, $info);
-        $this->assertSame(1, $this->db->table('importer_sync')->count());
-        $this->assertSame(1, count($this->handler->gets('user')));
-        $this->assertBothTablesUnchanged($before);
-    }
+        $originalConfig = app(ConfigManager::class);
+        $originalHandler = app(DynamicFieldHandler::class);
 
-    private function assertCallerOutcome(callable $create, bool $commit): void
-    {
-        $this->db->beginTransaction();
-        $this->db->table('caller_writes')->insert(['id' => 1]);
-        $create();
-        $this->assertSame(1, $this->db->transactionLevel());
-        $this->assertTrue($this->db->getPdo()->inTransaction());
-        $this->assertNotNull($this->handler->getConfigHandler()->get('user', 'first'));
-        if ($commit) {
-            $this->db->commit();
-        } else {
-            $this->db->rollBack();
-        }
-        $this->assertSame(0, $this->db->transactionLevel());
-        $this->assertSame($commit ? 1 : 0, $this->db->table('caller_writes')->count());
-        $this->assertSame($commit, $this->handler->getConfigHandler()->get('user', 'first') !== null);
-        $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getTableName()));
-        $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getRevisionTableName()));
-    }
+        try {
+            XeConfig::swap($this->configManager);
+            $this->app->instance(DynamicFieldHandler::class, $this->handler);
+            $migration = new DynamicFieldMigration;
+            $migration->update();
+            $migration->update();
 
-    private function field(string $id, string $type = 'fieldType/xpressengine@Text'): ConfigEntity
-    {
-        $config = $this->handler->getConfigHandler()->getDefault();
-        foreach ([
-            'id' => $id, 'group' => 'user', 'typeId' => $type,
-            'skinId' => 'fieldType/xpressengine@Text/fieldSkin/xpressengine@TextDefault',
-        ] as $key => $value) {
-            $config->set($key, $value);
-        }
-        return $config;
-    }
+            $values = $this->db->table($this->type->getTableName())->where('field_id', 'legacy');
+            $revisions = $this->db->table($this->type->getRevisionTableName())->where('field_id', 'legacy');
 
-    private function valueRow(bool $revision): array
-    {
-        $row = ['field_id' => 'existing', 'target_id' => 'target', 'group' => 'user', 'text' => 'preserved'];
-        return $revision ? $row + ['revision_id' => 'revision', 'revision_no' => 3] : $row;
-    }
-
-    private function seedBothTables(): array
-    {
-        $before = [];
-        foreach ([$this->type->getTableName(), $this->type->getRevisionTableName()] as $revision => $table) {
-            $this->db->table($table)->insert($this->valueRow((bool) $revision));
-            $before[$table] = (array) $this->db->table($table)->first();
-        }
-        return $before;
-    }
-
-    private function assertBothTablesUnchanged(array $before): void
-    {
-        foreach ($before as $table => $row) {
-            $this->assertSame(1, $this->db->table($table)->count());
-            $this->assertSame($row, (array) $this->db->table($table)->first());
+            $this->assertSame(1, $values->count());
+            $this->assertSame('original', $values->value('text'));
+            $this->assertSame(1, $revisions->count());
+            $this->assertSame('historical', $revisions->value('text'));
+            $this->assertSame('revision', $revisions->value('revision_id'));
+            $this->assertSame(3, (int) $revisions->value('revision_no'));
+            $this->assertTrue($this->handler->getConfigHandler()->get('user', 'legacy')->get('migration'));
+            $this->assertSame('original', $this->db->table('field_user_legacy')->value('legacy_text'));
+            $this->assertSame('historical', $this->db->table('field_revision_user_legacy')->value('legacy_text'));
+        } finally {
+            XeConfig::swap($originalConfig);
+            $this->app->instance(DynamicFieldHandler::class, $originalHandler);
         }
     }
 
@@ -316,31 +264,39 @@ class DynamicFieldDdlTest extends TestCase
     {
         parent::setUp();
         $connection = DB::connection();
+
         if (! $connection instanceof MySqlConnection) {
             $this->markTestSkipped('Requires MySQL or MariaDB.');
         }
-        $this->defaultConnection = DB::getDefaultConnection();
         $config = $connection->getConfig();
         unset($config['name']);
         $config['prefix'] = 'xe_ddl_'.bin2hex(random_bytes(6)).'_';
         config(['database.connections.dynamic_field_test' => $config]);
-        $this->db = app('xe.db')->connection('dynamic_field_test');
+        $this->db = app(DatabaseHandler::class)->connection('dynamic_field_test');
         $schema = $this->db->getSchemaBuilder();
         $schema->create('config', function (Blueprint $table) {
             $table->string('site_key', 50)->default('default');
             $table->string('name');
             $table->longText('vars');
-            $table->primary(['site_key', 'name']);
+            $table->primary([
+                'site_key',
+                'name',
+            ]);
         });
         $schema->create('caller_writes', fn (Blueprint $table) => $table->integer('id')->primary());
         $manager = new ConfigManager(new CacheDecorator(
-            new DatabaseRepository($this->db), new Repository(new ArrayStore),
+            new DatabaseRepository($this->db),
+            new Repository(new ArrayStore),
         ));
         $manager->add('dynamicField', []);
-        $register = app('xe.pluginRegister');
+        $this->configManager = $manager;
+        $register = app(PluginRegister::class);
         $this->handler = new DynamicFieldHandler(
-            $this->db, new ConfigHandler($this->db, $manager),
-            new RegisterHandler($register, app('events')), app('view'), $register,
+            $this->db,
+            new ConfigHandler($this->db, $manager),
+            new RegisterHandler($register, app('events')),
+            app('view'),
+            $register,
         );
         $this->type = new Text($this->handler);
     }
@@ -351,41 +307,125 @@ class DynamicFieldDdlTest extends TestCase
             while ($this->db->transactionLevel() > 0) {
                 $this->db->rollBack();
             }
+
             if ($this->trigger) {
                 $this->db->unprepared('DROP TRIGGER IF EXISTS `'.$this->trigger.'`');
             }
             $schema = $this->db->getSchemaBuilder();
             $failureType = new RevisionFailureText($this->handler);
+
             foreach ([$this->type->getTableName(), $this->type->getRevisionTableName(),
                 $failureType->getTableName(), $failureType->getRevisionTableName(),
-                'config', 'caller_writes', 'translation', 'importer_sync'] as $table) {
+                'field_user_legacy', 'field_revision_user_legacy',
+                'config', 'caller_writes'] as $table) {
                 $schema->dropIfExists($table);
             }
-            DB::setDefaultConnection($this->defaultConnection);
             DB::purge('dynamic_field_test');
-        }
-        foreach ($this->importerStatics as [$property, $value]) {
-            $property->setValue(null, $value);
-        }
-        if ($this->importerLoader) {
-            $this->importerLoader->unregister();
         }
         RevisionFailureText::$failRevision = false;
         parent::tearDown();
     }
+
+    private function assertCallerOutcome(callable $create, bool $commit): void
+    {
+        $this->db->beginTransaction();
+        $this->db->table('caller_writes')->insert(['id' => 1]);
+        $create();
+
+        $this->assertSame(1, $this->db->transactionLevel());
+        $this->assertTrue($this->db->getPdo()->inTransaction());
+        $this->assertNotNull($this->handler->getConfigHandler()->get('user', 'first'));
+
+        if ($commit) {
+            $this->db->commit();
+        } else {
+            $this->db->rollBack();
+        }
+        $this->assertSame(0, $this->db->transactionLevel());
+
+        $this->assertSame($commit ? 1 : 0, $this->db->table('caller_writes')->count());
+        $this->assertSame($commit, $this->handler->getConfigHandler()->get('user', 'first') !== null);
+        $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getTableName()));
+        $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getRevisionTableName()));
+    }
+
+    private function field(string $id, string $type = 'fieldType/xpressengine@Text'): ConfigEntity
+    {
+        $config = $this->handler->getConfigHandler()->getDefault();
+
+        foreach ([
+            'id' => $id, 'group' => 'user', 'typeId' => $type,
+            'skinId' => 'fieldType/xpressengine@Text/fieldSkin/xpressengine@TextDefault',
+        ] as $key => $value) {
+            $config->set($key, $value);
+        }
+
+        return $config;
+    }
+
+    private function valueRow(bool $revision): array
+    {
+        $row = [
+            'field_id' => 'existing',
+            'target_id' => 'target',
+            'group' => 'user',
+            'text' => 'preserved',
+        ];
+
+        return $revision ? $row + [
+            'revision_id' => 'revision',
+            'revision_no' => 3,
+        ] : $row;
+    }
+
+    private function seedBothTables(): array
+    {
+        $before = [];
+
+        foreach ([
+            $this->type->getTableName(),
+            $this->type->getRevisionTableName(),
+        ] as $revision => $table) {
+            $this->db->table($table)->insert($this->valueRow((bool) $revision));
+            $before[$table] = (array) $this->db->table($table)->first();
+        }
+
+        return $before;
+    }
+
+    private function assertBothTablesUnchanged(array $before): void
+    {
+        foreach ($before as $table => $row) {
+            $this->assertSame(1, $this->db->table($table)->count());
+            $this->assertSame($row, (array) $this->db->table($table)->first());
+        }
+    }
 }
 
+/**
+ * Class RevisionFailureText
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class RevisionFailureText extends Text
 {
     protected static $id = 'fieldType/ddl@Failure';
+
     public static bool $failRevision = false;
 
     public function getColumns()
     {
         $columns = parent::getColumns();
+
         if (self::$failRevision) {
             $columns['revision_id'] = new ColumnEntity('revision_id', ColumnDataType::STRING);
         }
+
         return $columns;
     }
 }

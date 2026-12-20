@@ -1,21 +1,19 @@
 <?php
 
 /**
- * Number.php
- *
- * PHP version 7
+ * Class Number
  *
  * @category    FieldTypes
  * @package     App\FieldTypes
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldTypes;
 
-use View;
+use Illuminate\Support\Facades\View;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\DynamicField\AbstractType;
 use Xpressengine\DynamicField\ColumnDataType;
@@ -29,7 +27,7 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Number extends AbstractType
 {
@@ -88,6 +86,6 @@ class Number extends AbstractType
      */
     public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamic-field.number.create-type', ['config' => $config])->render();
+        return View::make('dynamicField/number/createType', ['config' => $config])->render();
     }
 }

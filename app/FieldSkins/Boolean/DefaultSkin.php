@@ -1,15 +1,14 @@
 <?php
+
 /**
- * DefaultSkin.php
- *
- * PHP version 7
+ * Class DefaultSkin
  *
  * @category    FieldSkins
  * @package     App\FieldSkins\Boolean
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldSkins\Boolean;
@@ -24,7 +23,7 @@ use Xpressengine\DynamicField\AbstractSkin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DefaultSkin extends AbstractSkin
 {
@@ -47,7 +46,7 @@ class DefaultSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamic-field/boolean/default';
+        return 'dynamicField/boolean/default';
     }
 
     /**
@@ -67,9 +66,10 @@ class DefaultSkin extends AbstractSkin
      */
     public function search(array $args)
     {
-        $dataKey = $this->config->get('id') . '_boolean';
+        $dataKey = $this->config->get('id').'_boolean';
+
         if (isset($args[$dataKey]) === true) {
-            $args[$dataKey] = (int)$args[$dataKey];
+            $args[$dataKey] = (int) $args[$dataKey];
         }
 
         return parent::search($args);

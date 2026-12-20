@@ -1,21 +1,19 @@
 <?php
 
 /**
- * Text.php
- *
- * PHP version 7
+ * Class Text
  *
  * @category    FieldTypes
  * @package     App\FieldTypes
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldTypes;
 
-use View;
+use Illuminate\Support\Facades\View;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\DynamicField\AbstractType;
 use Xpressengine\DynamicField\ColumnDataType;
@@ -29,7 +27,7 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Text extends AbstractType
 {
@@ -86,6 +84,6 @@ class Text extends AbstractType
      */
     public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamic-field.text.create-type', ['config' => $config])->render();
+        return View::make('dynamicField/text/createType', ['config' => $config])->render();
     }
 }

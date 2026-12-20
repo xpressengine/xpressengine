@@ -1,47 +1,50 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class TrashManagerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Trash
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Trash;
 
 use Mockery as M;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Database\VirtualConnectionInterface;
+use Xpressengine\Register\Container;
 use Xpressengine\Trash\RecycleBinInterface;
 use Xpressengine\Trash\TrashManager;
 
 /**
  * Class TrashManagerTest
- * @package Xpressengine\Tests\Trash
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Trash
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class TrashManagerTest extends TestCase
 {
-    /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
     /**
      * test trash manager
      *
      * @return void
      */
-    public function testTrashManager()
+    public function testRegisterRetrieveAndCleanBins(): void
     {
-        $container = m::mock('Xpressengine\Register\Container');
+        /** @var Container&MockInterface $container */
+        $container = M::mock('Xpressengine\Register\Container');
         $container->shouldReceive('add');
         $container->shouldReceive('push');
         $container->shouldReceive('set');
@@ -49,7 +52,8 @@ class TrashManagerTest extends TestCase
             Bin::class,
         ]);
 
-        $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var VirtualConnectionInterface&MockInterface $conn */
+        $conn = M::mock('Xpressengine\Database\VirtualConnectionInterface');
 
         $trash = new TrashManager($container, $conn);
 
@@ -58,9 +62,11 @@ class TrashManagerTest extends TestCase
         $this->assertEquals(1, count($trash->gets()));
 
         $bin = $trash->get('test');
+
         $this->assertEquals('test', $bin::name());
 
         $bins = $trash->bins();
+
         $this->assertEquals(Bin::class, $bins['test']);
 
         $trash->clean();
@@ -71,11 +77,13 @@ class TrashManagerTest extends TestCase
 
 /**
  * Class Waste
- * @package Xpressengine\Tests\Trash
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Trash
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class Bin implements RecycleBinInterface
 {

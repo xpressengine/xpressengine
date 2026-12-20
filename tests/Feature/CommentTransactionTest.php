@@ -1,19 +1,42 @@
 <?php
 
+/**
+ * Class CommentTransactionTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
 use Illuminate\Database\MySqlConnection;
 use Illuminate\Support\Facades\DB;
 use PDOException;
 use Tests\TestCase;
+use Xpressengine\Database\DatabaseHandler;
+use Xpressengine\Plugin\PluginHandler;
 
+/**
+ * Class CommentTransactionTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class CommentTransactionTest extends TestCase
 {
     private $db;
 
     private $plugin;
 
-    public function testImplicitCommitReturnsResultAndCompletesOnlyItsOwnCallbacks()
+    public function testImplicitCommitCompletesOnlyOwnedCallbacks()
     {
         $commits = 0;
 
@@ -42,7 +65,7 @@ class CommentTransactionTest extends TestCase
         $this->assertSame(1, $commits);
     }
 
-    public function testCallbackExceptionAfterDdlIsNotReplacedByRollbackFailure()
+    public function testDdlRollbackPreservesCallbackException(): void
     {
         $error = new PDOException('There is no active transaction');
 
@@ -63,7 +86,7 @@ class CommentTransactionTest extends TestCase
         $this->assertSame(0, $this->db->transactionLevel());
     }
 
-    public function testMissingTransactionWithoutDdlIsNotSuccess()
+    public function testMissingTransactionWithoutDdlFails()
     {
         $called = false;
 
@@ -88,7 +111,7 @@ class CommentTransactionTest extends TestCase
         $this->assertFalse($called);
     }
 
-    public function testRetryPropagatesSecondCallbackFailure()
+    public function testRetryPropagatesSecondCallbackFailure(): void
     {
         $attempt = 0;
         $error = new PDOException('There is no active transaction');
@@ -123,8 +146,8 @@ class CommentTransactionTest extends TestCase
         unset($config['name']);
         $config['prefix'] = 'xe_test_'.bin2hex(random_bytes(6)).'_';
         config(['database.connections.comment_test' => $config]);
-        $this->db = app('xe.db')->connection('comment_test');
-        $this->plugin = app('xe.plugin')->getPlugin('comment')->getObject();
+        $this->db = app(DatabaseHandler::class)->connection('comment_test');
+        $this->plugin = app(PluginHandler::class)->getPlugin('comment')->getObject();
     }
 
     protected function tearDown(): void

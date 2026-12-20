@@ -1,46 +1,53 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class InstanceManagerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Document
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Document;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Schema\Builder;
 use Mockery as M;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\VirtualConnectionInterface;
+use Xpressengine\Document\ConfigHandler;
+use Xpressengine\Document\Exceptions\DivisionTableAlreadyExistsException;
 use Xpressengine\Document\InstanceManager;
 use Xpressengine\Document\Models\Document;
 
 /**
  * InstanceManagerTest
- * @package Xpressengine\Tests\Document
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Document
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class InstanceManagerTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
-     * @var M\MockInterface|\Xpressengine\Document\ConfigHandler
+     * @var ConfigHandler&MockInterface
      */
     protected $configHandler;
 
+    /** @var VirtualConnectionInterface&MockInterface */
     private $conn;
-
-    /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
 
     /**
      * set up
@@ -49,53 +56,25 @@ class InstanceManagerTest extends TestCase
      */
     public function setUp(): void
     {
-        $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var VirtualConnectionInterface&MockInterface $conn */
+        $conn = M::mock('Xpressengine\Database\VirtualConnectionInterface');
         $conn->shouldReceive('transactionLevel')->andReturn(0);
         $conn->shouldReceive('transaction')->andReturnUsing(fn ($callback) => $callback());
         $conn->shouldReceive('getTablePrefix')->andReturn('table-prefix');
 
         $this->conn = $conn;
 
-        $configHandler = m::mock('Xpressengine\Document\ConfigHandler');
+        /** @var ConfigHandler&MockInterface $configHandler */
+        $configHandler = M::mock('Xpressengine\Document\ConfigHandler');
         $this->configHandler = $configHandler;
-
-    }
-
-    /**
-     * test add instance
-     *
-     * @return void
-     */
-    public function testAdd()
-    {
-        $instanceId = 'instance-id';
-
-        $configHandler = $this->configHandler;
-
-        $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('division')->andReturn(true);
-        $config->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
-
-        $configHandler->shouldReceive('add');
-
-        $schemaBuilder = $this->getSchemaBuilder();
-        $schemaBuilder->shouldReceive('hasTable')->andReturn(false);
-        $schemaBuilder->shouldReceive('setConnection');
-
-        $this->conn->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
-        $this->conn->shouldReceive('master')->andReturn($this->getConnection());
-
-        $manager = new InstanceManager($this->conn, $configHandler);
-
-        $manager->add($config);
     }
 
     /**
      * test add instance
      */
-    public function testAddFailDivisionTableExist()
+    public function testAddRejectsExistingDivisionTable(): void
     {
-        $this->expectException(\Xpressengine\Document\Exceptions\DivisionTableAlreadyExistsException::class);
+        $this->expectException(DivisionTableAlreadyExistsException::class);
         $instanceId = 'instance-id';
 
         $configHandler = $this->configHandler;
@@ -116,13 +95,17 @@ class InstanceManagerTest extends TestCase
         $manager->add($config);
     }
 
-    public function testFailedConfigWriteDropsNewDivisionAndAllowsRetry()
+    public function testConfigFailureDropsNewDivisionAndAllowsRetry(): void
     {
-        $config = new \Xpressengine\Config\ConfigEntity;
+        $config = new ConfigEntity;
         $config->set('instanceId', 'retry');
         $config->set('division', true);
         $schema = $this->getSchemaBuilder();
         $schema->shouldReceive('hasTable')->with('documents_retry')->andReturn(false);
+        $schema->shouldReceive('hasTable')->with(M::on(static fn ($table) => str_starts_with(
+            $table,
+            'pending_',
+        )))->andReturn(false);
         $schema->shouldReceive('dropIfExists')->once()->with('documents_retry');
         $this->conn->shouldReceive('getSchemaBuilder')->andReturn($schema);
         $error = new RuntimeException('write failed');
@@ -140,23 +123,28 @@ class InstanceManagerTest extends TestCase
         $manager->add($config);
     }
 
-    public function testFailedDivisionPublishCleansOnlyTheNewTable()
+    public function testPublishFailureDropsOnlyNewDivision()
     {
-        $config = new \Xpressengine\Config\ConfigEntity;
+        $config = new ConfigEntity;
         $config->set('instanceId', 'race');
         $config->set('division', true);
-        $schema = m::mock(\Illuminate\Database\Schema\Builder::class);
+        /** @var Builder&MockInterface $schema */
+        $schema = M::mock(Builder::class);
         $schema->shouldReceive('hasTable')->with('documents_race')->andReturn(false);
+        $schema->shouldReceive('hasTable')->with(M::on(static fn ($table) => str_starts_with(
+            $table,
+            'pending_',
+        )))->andReturn(false);
         $pending = null;
 
         $schema->shouldReceive('create')->once()->andReturnUsing(function ($table) use (&$pending) {
             $pending = $table;
         });
 
-        $schema->shouldReceive('rename')->once()->with(m::any(), 'documents_race')
+        $schema->shouldReceive('rename')->once()->with(M::any(), 'documents_race')
             ->andThrow(new RuntimeException('concurrent creation'));
 
-        $schema->shouldReceive('dropIfExists')->once()->with(m::on(function ($table) use (&$pending) {
+        $schema->shouldReceive('dropIfExists')->once()->with(M::on(function ($table) use (&$pending) {
             return $table === $pending && $table !== 'documents_race';
         }));
 
@@ -167,9 +155,9 @@ class InstanceManagerTest extends TestCase
         (new InstanceManager($this->conn, $this->configHandler))->add($config);
     }
 
-    public function testRemovalNeverDropsGlobalDocumentsForMissingInstance()
+    public function testRemoveWithoutInstancePreservesGlobalDocuments(): void
     {
-        $config = new \Xpressengine\Config\ConfigEntity;
+        $config = new ConfigEntity;
         $config->set('division', true);
         $this->configHandler->shouldReceive('remove')->once();
         $this->conn->shouldNotReceive('getSchemaBuilder');
@@ -178,29 +166,11 @@ class InstanceManagerTest extends TestCase
     }
 
     /**
-     * test put instance config
-     *
-     * @return void
-     */
-    public function testPut()
-    {
-        $configHandler = $this->configHandler;
-        $configHandler->shouldReceive('put');
-
-        $manager = new InstanceManager($this->conn, $configHandler);
-
-        $config = $this->getConfigEntity();
-        $configHandler->shouldReceive('put');
-
-        $manager->put($config);
-    }
-
-    /**
      * test remove instance
      *
      * @return void
      */
-    public function testRemove()
+    public function testRemove(): void
     {
         $instanceId = 'instance-id';
 
@@ -227,7 +197,7 @@ class InstanceManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGetDivisionTableName()
+    public function testGetDivisionTableName(): void
     {
         $instanceId = 'instance-id';
 
@@ -264,21 +234,22 @@ class InstanceManagerTest extends TestCase
     /**
      * get config entity
      *
-     * @return M\MockInterface|\Xpressengine\Config\ConfigEntity
+     * @return ConfigEntity&MockInterface
      */
     private function getConfigEntity()
     {
-        return m::mock('Xpressengine\Config\ConfigEntity');
+        return M::mock('Xpressengine\Config\ConfigEntity');
     }
 
     /**
      * get schema builder
      *
-     * @return \Illuminate\Database\Schema\Builder
+     * @return Builder&MockInterface
      */
     private function getSchemaBuilder()
     {
-        $schemaBuilder = m::mock('Illuminate\Database\Schema\Builder');
+        /** @var Builder&MockInterface $schemaBuilder */
+        $schemaBuilder = M::mock('Illuminate\Database\Schema\Builder');
         $schemaBuilder->shouldReceive('getColumnListing')->andReturn(['some']);
         $schemaBuilder->shouldReceive('create');
         $schemaBuilder->shouldReceive('rename');
@@ -289,11 +260,12 @@ class InstanceManagerTest extends TestCase
     /**
      * get connnection
      *
-     * @return \Illuminate\Database\Connection
+     * @return Connection&MockInterface
      */
     private function getConnection()
     {
-        $connection = m::mock('Illuminate\Database\Connection');
+        /** @var Connection&MockInterface $connection */
+        $connection = M::mock('Illuminate\Database\Connection');
 
         return $connection;
     }

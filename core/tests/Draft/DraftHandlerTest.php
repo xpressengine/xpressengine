@@ -1,32 +1,53 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class DraftHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Draft
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Draft;
 
+use Illuminate\Auth\AuthManager;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Draft\DraftEntity;
 use Xpressengine\Draft\DraftHandler;
+use Xpressengine\Draft\DraftRepository;
+use Xpressengine\User\UserInterface;
 
-class DraftHandlerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class DraftHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Draft
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class DraftHandlerTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testGet()
+    public function testGet(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
 
+        /** @var DraftEntity&MockInterface $mockEntity1 */
         $mockEntity1 = m::mock('Xpressengine\Draft\DraftEntity');
+        /** @var DraftEntity&MockInterface $mockEntity2 */
         $mockEntity2 = m::mock('Xpressengine\Draft\DraftEntity');
 
+        /** @var UserInterface&MockInterface $mockUser */
         $mockUser = m::mock('Xpressengine\User\UserInterface');
         $mockUser->shouldReceive('getId')->andReturn('userId');
 
@@ -46,11 +67,12 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, count($drafts));
     }
 
-    public function testGetById()
+    public function testGetById(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
 
+        /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
 
         $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturn($mockEntity);
@@ -65,6 +87,7 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
 
+        /** @var UserInterface&MockInterface $mockUser */
         $mockUser = m::mock('Xpressengine\User\UserInterface');
         $mockUser->shouldReceive('getId')->andReturn('userId');
 
@@ -83,11 +106,12 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->set('someKey', 'foo', ['baz' => 'qux']);
     }
 
-    public function testSetReturnsNullWhenUserIsGuest()
+    public function testSetReturnsNullWhenUserIsGuest(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
 
+        /** @var UserInterface&MockInterface $mockUser */
         $mockUser = m::mock('Xpressengine\User\UserInterface');
         $mockUser->shouldReceive('getId')->andReturn('userId');
 
@@ -98,7 +122,7 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertNull($result);
     }
 
-    public function testPut()
+    public function testPut(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
@@ -107,6 +131,7 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
 
         $this->assertNull($instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo'));
 
+        /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
         $mockEntity->shouldReceive('offsetSet');
         $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturn($mockEntity);
@@ -115,11 +140,12 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo', ['baz' => 'qux']);
     }
 
-    public function testRemove()
+    public function testRemove(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
 
+        /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
 
         $repo->shouldReceive('delete')->once()->with($mockEntity);
@@ -127,14 +153,17 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->remove($mockEntity);
     }
 
-    public function testExists()
+    public function testExists(): void
     {
         list($repo, $auth) = $this->getMocks();
         $instance = new DraftHandler($repo, $auth);
 
+        /** @var DraftEntity&MockInterface $mockEntity1 */
         $mockEntity1 = m::mock('Xpressengine\Draft\DraftEntity');
+        /** @var DraftEntity&MockInterface $mockEntity2 */
         $mockEntity2 = m::mock('Xpressengine\Draft\DraftEntity');
 
+        /** @var UserInterface&MockInterface $mockUser */
         $mockUser = m::mock('Xpressengine\User\UserInterface');
         $mockUser->shouldReceive('getId')->andReturn('userId');
 
@@ -153,6 +182,12 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($instance->exists('someKey'));
     }
 
+    /**
+     * @return array{
+     *     0: DraftRepository&MockInterface,
+     *     1: AuthManager&MockInterface
+     * }
+     */
     private function getMocks()
     {
         return [

@@ -212,7 +212,7 @@ return [
         App\Providers\CaptchaServiceProvider::class,
         Xpressengine\Widget\Providers\WidgetServiceProvider::class,
         App\Providers\CounterServiceProvider::class,
-        App\Providers\TagServiceProvider::class,
+        Xpressengine\Tag\Providers\TagServiceProvider::class,
         App\Providers\ToggleMenuServiceProvider::class,
         App\Providers\DraftServiceProvider::class,
         App\Providers\TrashServiceProvider::class,

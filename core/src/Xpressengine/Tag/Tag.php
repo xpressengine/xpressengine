@@ -1,20 +1,4 @@
 <?php
-/**
- * This file is tag model class
- *
- * PHP version 7
- *
- * @category    Tag
- * @package     Xpressengine\Tag
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Tag;
-
-use Xpressengine\Database\Eloquent\DynamicModel;
 
 /**
  * Class Tag
@@ -24,59 +8,20 @@ use Xpressengine\Database\Eloquent\DynamicModel;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class Tag extends DynamicModel
+
+declare(strict_types=1);
+
+namespace Xpressengine\Tag;
+
+/**
+ * 평면 네임스페이스를 그대로 참조하는 오래된 모델 import를 위한 호환 alias다.
+ *
+ * 신규 코드는 `Xpressengine\Tag\Models\Tag`를 직접 사용한다.
+ *
+ * @see Models\Tag
+ */
+class Tag extends Models\Tag
 {
-    /**
-     * The table associated with the model.
-     *
-     * @var string
-     */
-    protected $table = 'tags';
-
-    /**
-     * The table associated with the model for morph.
-     *
-     * @var string
-     */
-    protected $taggableTable = 'taggables';
-
-    /**
-     * Indicates if the model should be timestamped.
-     *
-     * @var bool
-     */
-    public $timestamps = false;
-
-    /**
-     * The attributes that aren't mass assignable.
-     *
-     * @var array
-     */
-    protected $guarded = ['id', 'count'];
-
-    /**
-     * Used count of model
-     *
-     * @return int
-     */
-    public function getCount()
-    {
-        if (array_key_exists('cnt', $this->getAttributes())) {
-            return $this->getAttribute('cnt');
-        }
-
-        return $this->getAttribute('count');
-    }
-
-    /**
-     * Returns table
-     *
-     * @return string
-     */
-    public function getTaggableTable()
-    {
-        return $this->taggableTable;
-    }
 }

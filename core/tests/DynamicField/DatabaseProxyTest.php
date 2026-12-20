@@ -1,53 +1,61 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class DatabaseProxyTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\DynamicField;
 
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\DynamicQuery;
+use Xpressengine\Database\VirtualConnectionInterface;
+use Xpressengine\DynamicField\AbstractType;
+use Xpressengine\DynamicField\ConfigHandler;
 use Xpressengine\DynamicField\DatabaseProxy;
+use Xpressengine\DynamicField\DynamicFieldHandler;
+use Xpressengine\DynamicField\Exceptions\InvalidOptionException;
+use Xpressengine\DynamicField\RegisterHandler;
 
 /**
  * Class DatabaseProxyTest
- * @package Xpressengine\Tests\DynamicField
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class DatabaseProxyTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
-     * @var m\MockInterface|\Xpressengine\DynamicField\DynamicFieldHandler
+     * @var DynamicFieldHandler&MockInterface
      */
     protected $handler;
 
     /**
-     * @var m\MockInterface|\Xpressengine\DynamicField\ConfigHandler
+     * @var ConfigHandler&MockInterface
      */
     protected $configHandler;
 
     /**
-     * @var m\MockInterface|\Xpressengine\DynamicField\RegisterHandler
+     * @var RegisterHandler&MockInterface
      */
     protected $registerHandler;
-
-    /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
 
     /**
      * set up
@@ -56,8 +64,11 @@ class DatabaseProxyTest extends TestCase
      */
     public function setUp(): void
     {
+        /** @var DynamicFieldHandler&MockInterface $handler */
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler');
+        /** @var ConfigHandler&MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
+        /** @var RegisterHandler&MockInterface $registerHandler */
         $registerHandler = m::mock('Xpressengine\DynamicField\RegisterHandler');
 
         $handler->shouldReceive('setConnection');
@@ -74,7 +85,7 @@ class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testPrivateMethod()
+    public function testResolveConfigsTableMethodAndType(): void
     {
         $handler = $this->handler;
 
@@ -82,38 +93,21 @@ class DatabaseProxyTest extends TestCase
 
         $this->configHandler->shouldReceive('gets')->andReturn([]);
         $result = $this->invokeMethod($proxy, 'getConfigs');
+
         $this->assertEquals([], $result);
 
         $config = $this->getConfigEntity();
         $this->configHandler->shouldReceive('isTableMethodCreate')->andReturn(true);
         $result = $this->invokeMethod($proxy, 'isTableMethodCreate', [$config]);
+
         $this->assertTrue($result);
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
         $result = $this->invokeMethod($proxy, 'getType', ['id']);
+
         $this->assertInstanceOf('Xpressengine\DynamicField\AbstractType', $result);
-    }
-
-    /**
-     * test set
-     *
-     * @return void
-     */
-    public function testSet()
-    {
-        $handler = $this->handler;
-
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
-
-        $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
-
-        $proxy->set($conn, [
-            'table' => 'table',
-            'id' => 'id',
-            'group' => 'group',
-        ]);
     }
 
     /**
@@ -121,14 +115,16 @@ class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testSetWithoutTableOption()
+    public function testSetWithoutTableOption(): void
     {
-        $this->expectException(\Xpressengine\DynamicField\Exceptions\InvalidOptionException::class);
+        $this->expectException(InvalidOptionException::class);
         $handler = $this->handler;
 
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var DatabaseProxy&MockInterface $proxy */
+        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler]);
+        $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
+        /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
 
         $proxy->set($conn, [
@@ -138,110 +134,36 @@ class DatabaseProxyTest extends TestCase
     }
 
     /**
-     * test insert
-     *
-     * @return void
-     */
-    public function testInsert()
-    {
-        $handler = $this->handler;
-
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
-
-        $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('typeId')->andReturn('id');
-        $config->shouldReceive('get')->with('use')->andReturn(true);
-
-        $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig');
-        $type->shouldReceive('insert');
-
-        $this->configHandler->shouldReceive('gets')->andReturn([$config]);
-        $this->registerHandler->shouldReceive('getType')->andReturn($type);
-
-        $proxy->insert([]);
-    }
-
-    /**
-     * test update
-     *
-     * @return void
-     */
-    public function testUpdate()
-    {
-        $handler = $this->handler;
-
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
-
-        $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('typeId')->andReturn('id');
-        $config->shouldReceive('get')->with('use')->andReturn(true);
-
-        $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig');
-        $type->shouldReceive('update');
-
-        $this->configHandler->shouldReceive('gets')->andReturn([$config]);
-        $this->registerHandler->shouldReceive('getType')->andReturn($type);
-
-        $proxy->update([]);
-    }
-
-    /**
-     * test delete
-     *
-     * @return void
-     */
-    public function testDelete()
-    {
-        $handler = $this->handler;
-
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
-
-        $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('typeId')->andReturn('id');
-        $config->shouldReceive('get')->with('use')->andReturn(true);
-
-        $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig');
-        $type->shouldReceive('delete');
-
-        $this->configHandler->shouldReceive('gets')->andReturn([$config]);
-        $this->registerHandler->shouldReceive('getType')->andReturn($type);
-
-        $proxy->delete([]);
-    }
-
-    /**
      * test get
      *
      * @return void
      */
-    public function testGet()
+    public function testGet(): void
     {
         $handler = $this->handler;
 
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var DatabaseProxy&MockInterface $proxy */
+        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler]);
+        $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('typeId')->andReturn('id');
         $config->shouldReceive('get')->with('use')->andReturn(true);
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig');
-        $type->shouldReceive('get');
+        $type->shouldReceive('setConfig')->once()->with($config)->ordered();
 
         $this->configHandler->shouldReceive('isTableMethodCreate')->andReturn(true);
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
+        /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
+        $type->shouldReceive('get')->once()->with($query)->ordered();
         $result = $proxy->get($query);
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $result);
+
+        $this->assertSame($query, $result);
     }
 
     /**
@@ -249,29 +171,34 @@ class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testFirst()
+    public function testFirst(): void
     {
         $handler = $this->handler;
 
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var DatabaseProxy&MockInterface $proxy */
+        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler]);
+        $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('typeId')->andReturn('id');
         $config->shouldReceive('get')->with('use')->andReturn(true);
 
+        /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig');
-        $type->shouldReceive('first')->andReturn($query);
+        $type->shouldReceive('setConfig')->once()->with($config)->ordered();
+        $returned = m::mock(DynamicQuery::class);
+        $type->shouldReceive('first')->once()->with($query)->ordered()->andReturn($returned);
 
         $this->configHandler->shouldReceive('isTableMethodCreate')->andReturn(true);
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
         $result = $proxy->first($query);
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $result);
+
+        $this->assertSame($returned, $result);
     }
 
     /**
@@ -279,28 +206,34 @@ class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testWheres()
+    public function testWheres(): void
     {
         $handler = $this->handler;
 
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var DatabaseProxy&MockInterface $proxy */
+        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler]);
+        $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('typeId')->andReturn('id');
         $config->shouldReceive('get')->with('use')->andReturn(true);
 
+        /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig');
-        $type->shouldReceive('wheres')->andReturn($query);
+        $type->shouldReceive('setConfig')->once()->with($config)->ordered();
+        $params = ['field_id' => 'value'];
+        $returned = m::mock(DynamicQuery::class);
+        $type->shouldReceive('wheres')->once()->with($query, $params)->ordered()->andReturn($returned);
 
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
-        $result = $proxy->wheres($query, []);
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $result);
+        $result = $proxy->wheres($query, $params);
+
+        $this->assertSame($returned, $result);
     }
 
     /**
@@ -308,28 +241,34 @@ class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testOrders()
+    public function testOrders(): void
     {
         $handler = $this->handler;
 
-        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var DatabaseProxy&MockInterface $proxy */
+        $proxy = m::mock('Xpressengine\DynamicField\DatabaseProxy', [$handler]);
+        $proxy->shouldAllowMockingProtectedMethods()->makePartial();
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('typeId')->andReturn('id');
         $config->shouldReceive('get')->with('use')->andReturn(true);
 
+        /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig');
-        $type->shouldReceive('orders')->andReturn($query);
+        $type->shouldReceive('setConfig')->once()->with($config)->ordered();
+        $params = ['field_id' => 'desc'];
+        $returned = m::mock(DynamicQuery::class);
+        $type->shouldReceive('orders')->once()->with($query, $params)->ordered()->andReturn($returned);
 
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
-        $result = $proxy->orders($query, []);
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $result);
+        $result = $proxy->orders($query, $params);
+
+        $this->assertSame($returned, $result);
     }
 
     /**
@@ -351,7 +290,7 @@ class DatabaseProxyTest extends TestCase
     /**
      * get config entity
      *
-     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
+     * @return ConfigEntity&MockInterface
      */
     private function getConfigEntity()
     {

@@ -1,21 +1,19 @@
 <?php
 
 /**
- * CellPhoneNumber.php
- *
- * PHP version 7
+ * Class CellPhoneNumber
  *
  * @category    FieldTypes
  * @package     App\FieldTypes
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldTypes;
 
-use View;
+use Illuminate\Support\Facades\View;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\DynamicField\AbstractType;
 use Xpressengine\DynamicField\ColumnDataType;
@@ -29,7 +27,7 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CellPhoneNumber extends AbstractType
 {
@@ -111,7 +109,7 @@ class CellPhoneNumber extends AbstractType
      */
     public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamic-field.cell-phone-number.create-type', ['config' => $config])->render();
+        return View::make('dynamicField/cellPhoneNumber/createType', ['config' => $config])->render();
     }
 
     /**
@@ -139,7 +137,6 @@ class CellPhoneNumber extends AbstractType
 
             $area = substr($value, 0, 3);
             $exchange = substr($value, 3, $len - 7);
-            $suffix = substr($value, -4);
 
             $areas = [
                 '010',

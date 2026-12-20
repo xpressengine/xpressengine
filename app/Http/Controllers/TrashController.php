@@ -1,22 +1,4 @@
 <?php
-/**
- * TrashController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers;
-
-use XeTrash;
-use Request;
-use XePresenter;
 
 /**
  * Class TrashController
@@ -26,14 +8,33 @@ use XePresenter;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Http\Controllers;
+
+use App\Facades\XePresenter;
+use App\Facades\XeTrash;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Request;
+use Xpressengine\Presenter\Presentable;
+
+/**
+ * Class TrashController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class TrashController extends Controller
 {
     /**
      * Show the list.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index()
     {
@@ -47,12 +48,13 @@ class TrashController extends Controller
     /**
      * Empty the trash
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function clean()
     {
         // id 는 배열로 넘어옴
-        $ids = Request::get('ids');
+        $ids = Request::input('ids');
+
         if (count($ids) == 0) {
             // 에러
         }
@@ -67,8 +69,8 @@ class TrashController extends Controller
 
         XeTrash::clean($baskets);
 
-        if (Request::get('redirect') != null) {
-            return redirect(Request::get('redirect'));
+        if (Request::input('redirect') != null) {
+            return redirect(Request::input('redirect'));
         } else {
             return redirect()->route('manage.trash.index');
         }

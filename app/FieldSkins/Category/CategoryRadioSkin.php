@@ -1,19 +1,19 @@
 <?php
+
 /**
- * CategoryRadioSkin.php
- *
- * PHP version 7
+ * Class CategoryRadioSkin
  *
  * @category    FieldSkins
  * @package     App\FieldSkins\Category
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldSkins\Category;
 
+use Illuminate\View\View;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\DynamicField\AbstractSkin;
 
@@ -25,12 +25,14 @@ use Xpressengine\DynamicField\AbstractSkin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CategoryRadioSkin extends AbstractSkin
 {
     protected static $id = 'fieldType/xpressengine@Category/fieldSkin/xpressengine@radio';
+
     protected $name = 'Category radio';
+
     protected $description = '카테고리 라디오 스킨';
 
     /**
@@ -50,7 +52,7 @@ class CategoryRadioSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamic-field/category/radio';
+        return 'dynamicField/category/radio';
     }
 
     /**
@@ -69,7 +71,7 @@ class CategoryRadioSkin extends AbstractSkin
      *
      * @param array $args parameters
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function create(array $args)
     {
@@ -85,7 +87,7 @@ class CategoryRadioSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args parameters
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function edit(array $args)
     {
@@ -101,15 +103,16 @@ class CategoryRadioSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args arguments
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function show(array $args)
     {
         $this->setCategoryId();
 
         $items = $this->getCategoryItems();
-        $selectedCategoryItemId = $args[$this->config->get('id') . '_item_id'];
+        $selectedCategoryItemId = $args[$this->config->get('id').'_item_id'];
         $selectedItemText = '';
+
         foreach ($items as $item) {
             if ($item['value'] == $selectedCategoryItemId) {
                 $selectedItemText = $item['text'];
@@ -158,6 +161,7 @@ class CategoryRadioSkin extends AbstractSkin
     {
         $items = [];
         $categoryItems = Category::find($this->config->get('category_id'))->items;
+
         foreach ($categoryItems as $categoryItem) {
             $items[] = [
                 'value' => $categoryItem->id,

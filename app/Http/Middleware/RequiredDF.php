@@ -1,25 +1,26 @@
 <?php
 
 /**
- * RequiredDF.php
- *
- * PHP version 7
+ * Class RequiredDF
  *
  * @category    Middleware
  * @package     App\Http\Middleware
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Middleware;
 
 use App\Facades\XeDynamicField;
 use Closure;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Xpressengine\User\UserInterface;
 
 /**
  * Class RequiredDF
@@ -29,27 +30,34 @@ use Illuminate\Support\Facades\Validator;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class RequiredDF
+final class RequiredDF
 {
     /**
      * Handle an incoming request.
      *
-     * @param \Illuminate\Http\Request $request request
+     * @param Request $request request
      * @param Closure $next to be called next
      *
      * @return mixed
      */
     public function handle($request, Closure $next)
     {
-        if (Auth::check()
-            && ! Auth::user()->isAdmin()
+        if (! Auth::check()) {
+            return $next($request);
+        }
+
+        /** @var UserInterface&Model $user */
+        $user = Auth::user();
+
+        if (
+            ! $user->isAdmin()
             && ! $request->routeIs(app('config')->get('xe.dynamicField.required.exceptRouteNames'))
         ) {
             $fields = XeDynamicField::gets('user');
 
-            if (count($fields) < 1) {
+            if (blank($fields)) {
                 return $next($request);
             }
 
@@ -65,7 +73,10 @@ class RequiredDF
                 return 'required';
             });
 
-            if (Validator::make(Auth::user()->getAttributes(), $rules->all())->fails()) {
+            /** @var UserInterface&Model $user */
+            $user = Auth::user();
+
+            if (Validator::make($user->getAttributes(), $rules->all())->fails()) {
                 return redirect()->route('auth.register.add');
             }
         }

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * EmailSkin.php
- *
- * PHP version 7
+ * Class EmailSkin
  *
  * @category    FieldSkins
  * @package     App\FieldSkins\Text
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldSkins\Text;
@@ -19,21 +18,20 @@ use Xpressengine\DynamicField\AbstractSkin;
 /**
  * Class EmailSkin
  *
- * PHP version 7
- *
  * @category    FieldSkins
  * @package     App\FieldSkins\Text
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class EmailSkin extends AbstractSkin
 {
     protected static $id = 'fieldType/xpressengine@Text/fieldSkin/xpressengine@TextEmail';
-    protected $name = 'Text default';
-    protected $description = '문자열 이메일 스킨';
 
+    protected $name = 'Text default';
+
+    protected $description = '문자열 이메일 스킨';
 
     /**
      * get name of skin
@@ -52,7 +50,7 @@ class EmailSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamic-field/text/email';
+        return 'dynamicField/text/email';
     }
 
     /**

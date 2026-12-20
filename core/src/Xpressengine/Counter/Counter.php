@@ -1,16 +1,14 @@
 <?php
 
 /**
- * Counter
- *
- * PHP version 7
+ * Class Counter
  *
  * @category    Counter
  * @package     Xpressengine\Counter
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Counter;
@@ -36,7 +34,7 @@ use Xpressengine\User\UserInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Counter
 {
@@ -192,7 +190,13 @@ class Counter
         $this->checkOption($option);
         $this->checkGuest($user);
 
-        if ($this->guest === true && ($user === null || $user instanceof Guest)) {
+        if (
+            $this->guest === true
+            && (
+                $user === null
+                || $user instanceof Guest
+            )
+        ) {
             $this->newModel()
                 ->where('target_id', $targetId)
                 ->where('ipaddress', $this->request->ip())
@@ -221,7 +225,13 @@ class Counter
      */
     public function get($targetId, ?UserInterface $user = null, $option = '')
     {
-        if ($this->guest === true && ($user === null || $user instanceof Guest)) {
+        if (
+            $this->guest === true
+            && (
+                $user === null
+                || $user instanceof Guest
+            )
+        ) {
             return $this->newModel()
                 ->where('target_id', $targetId)
                 ->where('ipaddress', $this->request->ip())
@@ -249,7 +259,13 @@ class Counter
      */
     public function getByName($targetId, ?UserInterface $user = null)
     {
-        if ($this->guest === true && ($user === null || $user instanceof Guest)) {
+        if (
+            $this->guest === true
+            && (
+                $user === null
+                || $user instanceof Guest
+            )
+        ) {
             return $this->newModel()
                 ->where('target_id', $targetId)
                 ->where('ipaddress', $this->request->ip())
@@ -308,7 +324,6 @@ class Counter
         } else {
             $userId = $user->getId();
         }
-
         $counterLog = $query->where('user_id', $userId)->first();
 
         if ($counterLog !== null) {
@@ -393,7 +408,13 @@ class Counter
      */
     protected function checkGuest(?UserInterface $user = null)
     {
-        if ($this->guest == false && ($user == null || $user instanceof Guest)) {
+        if (
+            $this->guest == false
+            && (
+                $user == null
+                || $user instanceof Guest
+            )
+        ) {
             throw new GuestNotSupportException(['name' => $this->name]);
         }
     }
