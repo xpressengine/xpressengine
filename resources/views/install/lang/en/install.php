@@ -1,11 +1,22 @@
 <?php
 
+/**
+ * This file defines install.php.
+ *
+ * @category    Resources
+ * @package     Resources\Views\Install\Lang\En
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 return [
     'localeExpression' => 'English',
     'checkForInstall' => 'Check your server status for XE installation.',
 
     'systemCheck' => 'System check',
-    'checkPHPVersion' => 'PHP 8.3 or later is required.',
+    'checkPHPVersion' => 'Check PHP version.',
     'checkDirPermission' => 'Check directory permission.',
     'checkPHPExtPDO' => 'PDO, (pdo_mysql or pdo_cubrid) PHP Extension is required.',
     'checkPHPExtCURL' => 'cURL PHP Extension is required.',
@@ -35,10 +46,53 @@ return [
     'inputDBUser' => 'Input database user name.',
     'inputDBPassword' => 'Input database password.',
     'inputDBCharset' => 'Input database charset.',
+    'directInput' => 'Direct Input',
     'inputDBPrefix' => 'Input database table prefix.',
     'inputAdminEmail' => 'Input email address.',
     'inputAdminID' => 'Input ID.',
     'inputAdminName' => 'Input the name for display.',
     'inputAdminPassword' => 'Input password.',
     'reInputAdminPassword' => 'Input password again.',
+
+    'database' => 'Database Engine',
+    'driver' => 'Database Engine',
+    'driverTooltip' => '',
+    'host' => 'Host Address',
+    'hostTooltip' => '',
+    'port' => 'Port Number',
+    'portTooltip' => '',
+    'databaseName' => 'Database Name',
+    'databaseNameTooltip' => '',
+    'databaseUserName' => 'Database Account',
+    'databaseUserNameTooltip' => '',
+    'databasePassword' => 'Database Password',
+    'databasePasswordTooltip' => '',
+    'databaseCharset' => 'Character Set',
+    'databaseCharsetTooltip' => '',
+    'tablePrefix' => 'Table Prefix',
+    'tablePrefixTooltip' => '',
+    'connectionTest' => 'Test Connectivity',
+    'connectionTestTooltip' => '',
+    'websiteInfo' => 'Service Configuration',
+    'siteAddress' => 'Service Endpoint URL',
+    'siteAddressTooltip' => '',
+    'timeZone' => 'System Time Zone',
+    'timeZoneTooltip' => '',
+    'administrator' => 'Superuser Account',
+    'email' => 'Email Address',
+    'emailTooltip' => '',
+    'id' => 'Superuser ID',
+    'idTooltip' => '',
+    'nickname' => 'Display Name',
+    'nicknameTooltip' => '',
+    'adminPassword' => 'Superuser Password',
+    'adminPasswordTooltip' => '',
+    'passwordCheck' => 'Confirm Password',
+    'passwordCheckTooltip' => '',
+    'testConnection' => 'Test Connection',
+    'testingConnection' => 'Testing...',
+    'start' => 'START',
+    'next' => 'NEXT',
+    'testDatabase' => 'Test database connection',
 ];
+

@@ -1,14 +1,34 @@
 <?php
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2019 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class Board
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin\Sample
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
+/*
+ * Original attribution and license notices:
+ * @copyright 2019 Copyright XEHub Corp. <https://www.xehub.io>
+ */
 
 namespace Xpressengine\Tests\Plugin\Sample;
 
+use Illuminate\Support\Facades\View;
+
+/**
+ * Class Board
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin\Sample
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class Board
 {
 
@@ -28,7 +48,7 @@ class Board
 
     public function getSetting($bid)
     {
-        return \View::make('hello');
+        return View::make('hello');
     }
 
     public function getList($bid)

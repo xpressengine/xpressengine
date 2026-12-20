@@ -1,20 +1,128 @@
 <?php
 
+/**
+ * Class ComposerProcessTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
-use App\Console\Commands\ComposerRunTrait;
+use App\Console\Commands\Operation\Concerns\RunsComposer;
+use Illuminate\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
+use Mockery;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Tests\TestCase;
+use Xpressengine\Config\ConfigManager;
 use Xpressengine\Plugin\Composer\Composer;
 
+/**
+ * Class ComposerProcessTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class ComposerProcessTest extends TestCase
 {
-    public function testFirstInstallFailsWithoutDiscardingMissingSiteRequirements(): void
+    public function testStoreAuthenticationIsAvailableBeforeUpdatesAndInstalls(): void
     {
         $runner = new class
         {
-            use ComposerRunTrait { runComposer as public; }
+            use RunsComposer { runComposer as public; }
+        };
+
+        $dir = sys_get_temp_dir().'/xe-composer-auth-'.bin2hex(random_bytes(8));
+        mkdir($dir, 0700);
+        $manager = app(ConfigManager::class);
+        $token = 'xe-test-token-'.bin2hex(random_bytes(8));
+        $config = Mockery::mock($manager);
+        $config->shouldReceive('get')->with('plugin')->twice()->andReturn(new Repository(['site_token' => $token]));
+        $scripts = json_decode(
+            file_get_contents(base_path('composer.json')),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        )['scripts'];
+        $manifest = [
+            'name' => 'xe/authentication-test',
+            'repositories' => [['packagist.org' => false]],
+            'autoload' => ['classmap' => ['Probe.php']],
+            'scripts' => [],
+        ];
+
+        foreach ([
+            'pre-update-cmd',
+            'pre-install-cmd',
+        ] as $event) {
+            $manifest['scripts'][$event] = [
+                ...($scripts[$event] ?? []),
+                'ComposerAuthenticationProbe::record',
+            ];
+        }
+
+        try {
+            $this->app->instance(ConfigManager::class, $config);
+            file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+            file_put_contents($dir.'/expected-token-hash', hash('sha256', $token));
+            file_put_contents($dir.'/Probe.php', <<<'PHP'
+<?php
+class ComposerAuthenticationProbe
+{
+    public static function record(\Composer\Script\Event $event)
+    {
+        $io = $event->getIO();
+        $authenticated = $io->hasAuthentication('store.xehub.io')
+            && hash('sha256', $io->getAuthentication('store.xehub.io')['username'])
+                === file_get_contents(__DIR__.'/expected-token-hash')
+            && $io->getAuthentication('store.xehub.io')['password'] === null;
+        file_put_contents(__DIR__.'/result.json', json_encode([$event->getName(), $authenticated]));
+    }
+}
+PHP);
+
+            foreach ([
+                'update',
+                'install',
+            ] as $command) {
+                $output = new BufferedOutput;
+                $code = $runner->runComposer([
+                    'command' => $command,
+                    '--working-dir' => $dir,
+                ], true, $output);
+                $log = $output->fetch();
+
+                $this->assertSame(0, $code, $log);
+                $this->assertSame(
+                    [
+                        'pre-'.$command.'-cmd',
+                        true,
+                    ],
+                    json_decode(file_get_contents($dir.'/result.json'), true, 512, JSON_THROW_ON_ERROR),
+                );
+                $this->assertStringNotContainsString($token, $log);
+                unlink($dir.'/result.json');
+            }
+        } finally {
+            $this->app->instance(ConfigManager::class, $manager);
+            (new Filesystem)->deleteDirectory($dir);
+        }
+    }
+
+    public function testFailedFirstInstallPreservesMissingSiteRequirements(): void
+    {
+        $runner = new class
+        {
+            use RunsComposer { runComposer as public; }
         };
 
         $dir = sys_get_temp_dir().'/xe-merge-'.bin2hex(random_bytes(8));
@@ -25,7 +133,10 @@ class ComposerProcessTest extends TestCase
         $root = [
             'name' => 'xe/merge-test',
             'repositories' => [
-                ['type' => 'path', 'url' => base_path('vendor/'.$plugin)],
+                [
+                    'type' => 'path',
+                    'url' => base_path('vendor/'.$plugin),
+                ],
                 ['packagist.org' => false],
             ],
             'require' => [$plugin => '*@dev'],
@@ -42,6 +153,7 @@ class ComposerProcessTest extends TestCase
                 '--working-dir' => $dir,
                 '--no-install' => true,
             ], false, $output);
+
             $this->assertSame(0, $code, $output->fetch());
             $lock = file_get_contents($dir.'/composer.lock');
 
@@ -66,7 +178,7 @@ class ComposerProcessTest extends TestCase
     {
         $runner = new class
         {
-            use ComposerRunTrait { runComposer as public; }
+            use RunsComposer { runComposer as public; }
         };
 
         $dir = sys_get_temp_dir().'/xe-composer-'.bin2hex(random_bytes(8));
@@ -92,6 +204,7 @@ class ComposerProcessTest extends TestCase
 
         $manifest = [
             'name' => 'xe/isolated-update',
+            'version' => '1.0.0',
             'repositories' => [['packagist.org' => false]],
             'require' => ['xe/missing-package' => '1.0.0'],
             'autoload' => ['classmap' => ['Probe.php']],
@@ -110,18 +223,36 @@ class ComposerProcessProbe
 }
 PHP);
             file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
-            $this->assertSame(2, $runner->runComposer($inputs, true, $output));
-            $this->assertStringContainsString('xe/missing-package', $output->fetch());
+            $failedOutput = new BufferedOutput;
+
+            $this->assertSame(2, $runner->runComposer($inputs, true, $failedOutput));
+            $this->assertStringContainsString('xe/missing-package', $failedOutput->fetch());
             $this->assertFileDoesNotExist($dir.'/composer.lock');
             $this->assertSame($before, $environment());
 
             unset($manifest['require']);
             file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+
             $this->assertSame(0, $runner->runComposer($inputs, false, $output), $output->fetch());
             [$pid, $skip] = json_decode(file_get_contents($dir.'/result.json'), true, 512, JSON_THROW_ON_ERROR);
+
             $this->assertNotSame(getmypid(), $pid);
             $this->assertFalse($skip);
             $this->assertFileExists($dir.'/composer.lock');
+
+            $showOutput = new BufferedOutput;
+
+            $this->assertSame(0, $runner->runComposer([
+                'command' => 'show',
+                '--working-dir' => $dir,
+                '--self' => true,
+                '--format' => 'json',
+            ], true, $showOutput));
+            // runComposer combines Composer diagnostics (including Xdebug warnings) and JSON.
+            $this->assertSame(1, preg_match('/^\{.*\}\r?$/ms', $showOutput->fetch(), $matches));
+            $package = json_decode($matches[0], true, 512, JSON_THROW_ON_ERROR);
+
+            $this->assertSame($manifest['name'], $package['name']);
             $this->assertSame($before, $environment());
         } finally {
             (new Filesystem)->deleteDirectory($dir);

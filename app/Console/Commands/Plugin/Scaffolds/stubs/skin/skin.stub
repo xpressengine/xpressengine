@@ -1,0 +1,10 @@
+<?php
+
+namespace DummyNamespace;
+
+use Xpressengine\Skin\Constructs\GenericSkin;
+
+final class DummyClass extends GenericSkin
+{
+    protected static $path = 'DummyPluginId/DummySkinDirname';
+}

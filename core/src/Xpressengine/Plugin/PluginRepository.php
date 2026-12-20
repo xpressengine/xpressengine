@@ -1,16 +1,14 @@
 <?php
 
 /**
- * PluginRepository.php
- *
- * PHP version 7
+ * Class PluginRepository
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Plugin;
@@ -28,14 +26,14 @@ use ParseError;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class PluginRepository
 {
     /**
      * The filesystem instance.
      *
-     * @var \Illuminate\Filesystem\Filesystem
+     * @var Filesystem
      */
     protected $files;
 
@@ -107,40 +105,24 @@ class PluginRepository
      *
      * @param bool $force re-build the manifest
      * @return void
-     * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
+     * @throws FileNotFoundException
      */
     protected function loadManifest($force)
     {
-        $data = $force ? null : $this->readManifest();
+        $cached = ! $force && $this->files->isFile($this->manifestPath) ? $this->readManifest() : null;
+        $manifest = $this->scanner->refreshManifest($cached ?? []);
 
-        if ($data === null) {
-            $this->build();
-            $data = $this->files->getRequire($this->manifestPath);
-        } else {
-            $refreshed = $this->scanner->refreshManifest($data);
-            if ($refreshed !== $data) {
-                $this->write($refreshed);
-            }
-            $data = $refreshed;
+        if ($manifest !== $cached) {
+            $this->write($manifest);
         }
 
-        $manifest = [];
+        $plugins = [];
 
-        foreach ($data as $id => $item) {
-            $manifest[$id] = $this->createEntity($id, $item['path'], $item['class'], $item['metaData'] ?? []);
+        foreach ($manifest as $id => $item) {
+            $plugins[$id] = $this->createEntity($id, $item['path'], $item['class'], $item['metaData'] ?? []);
         }
 
-        $this->manifest = $manifest;
-    }
-
-    /**
-     * Build the manifest and write it to disk.
-     *
-     * @return void
-     */
-    protected function build()
-    {
-        $this->write($this->scanner->refreshManifest([]));
+        $this->manifest = $plugins;
     }
 
     /**
@@ -164,8 +146,10 @@ class PluginRepository
         $contents = '<?php return '.var_export($manifest, true).';';
 
         try {
-            if ($this->files->put($temporary, $contents) !== strlen($contents)
-                || ! $this->files->move($temporary, $path)) {
+            if (
+                $this->files->put($temporary, $contents) !== strlen($contents)
+                || ! $this->files->move($temporary, $path)
+            ) {
                 throw new Exception("Cannot publish the plugin manifest at {$path}.");
             }
         } finally {

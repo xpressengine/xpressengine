@@ -1,17 +1,20 @@
 <?php
 
 /**
- * PluginSeedCommand.php
- *
- * PHP version 7
+ * Class PluginSeedCommand
  *
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Seeds
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Console\Commands\Plugin\Seeds;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use ReflectionClass;
 use ReflectionException;
@@ -22,35 +25,28 @@ use Xpressengine\Plugin\PluginHandler;
 /**
  * 지정한 플러그인의 database seeder를 실행한다.
  *
- * [책임과 범위]
- * - Laravel db:seed 명령을 사용하되 실행할 seeder 클래스를 플러그인 네임스페이스 안에서 해석한다.
- * - 플러그인 조회와 seed 클래스명 조립을 이 명령 안에서 처리한다.
+ * @category    Commands
+ * @package     App\Console\Commands\Plugin\Seeds
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+#[Signature('plugin:seed {plugin : The name of the plugin}
+    {--class= : The class name of the root seeder}
+    {--database= : The database connection to use}
+    {--force : Force the operation to run when in production}')]
+#[Description('Seed the plugin\'s database with records')]
 final class PluginSeedCommand extends Command
 {
-    /**
-     * 플러그인 seed 실행에 필요한 인자와 옵션을 한곳에서 선언한다.
-     *
-     * @var string
-     */
-    protected $signature = 'plugin:seed {plugin : The name of the plugin}
-                        {--class= : The class name of the root seeder}
-                        {--database= : The database connection to use}
-                        {--force : Force the operation to run when in production}';
 
-    /**
-     * Artisan 명령어 목록에 표시할 설명이다.
-     *
-     * @var string
-     */
-    protected $description = 'Seed the plugin\'s database with records';
 
     /**
      * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
      *
      * @var PluginHandler
      */
-    private $pluginHandler;
+    private PluginHandler $pluginHandler;
 
     /**
      * 플러그인 seed 명령에 필요한 의존성을 초기화한다.
@@ -70,7 +66,7 @@ final class PluginSeedCommand extends Command
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      * @throws ReflectionException 플러그인 진입 클래스의 네임스페이스를 해석할 수 없을 때 발생한다.
      */
-    public function handle()
+    public function handle(): int
     {
         $plugin = $this->resolvePlugin();
         $name = $this->getSeederClassName();
@@ -85,7 +81,7 @@ final class PluginSeedCommand extends Command
             }
         }
 
-        $resolver = $this->laravel['db'];
+        $resolver = $this->laravel->make('db');
         $previous = $resolver->getDefaultConnection();
 
         try {

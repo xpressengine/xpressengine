@@ -1,33 +1,33 @@
 <?php
 
 /**
- * PluginManageController
+ * Class PluginManageController
  *
- * PHP version 7
- *
- * @category  Controllers
- * @package   App\Http\Controllers\Plugin
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Controllers
+ * @package     App\Http\Controllers\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers\Plugin;
 
+use App\Facades\XePresenter;
 use App\Http\Controllers\ArtisanBackgroundHelper;
 use App\Http\Controllers\Controller;
-use Artisan;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Artisan;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use XePresenter;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Http\Request;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
 /**
@@ -35,10 +35,10 @@ use Xpressengine\Support\Exceptions\XpressengineException;
  *
  * @category    Controllers
  * @package     App\Http\Controllers\Plugin
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
 class PluginManageController extends Controller
 {
@@ -85,7 +85,7 @@ class PluginManageController extends Controller
 
         app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-form.js')->load();
         app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-page.js')->load();
-        app('xe.frontend')->js('assets/core/plugin/js/plugin-index.js')->before(
+        app('xe.frontend')->js('assets/core/plugin/js/plugin-index.js')->after(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
                 'assets/core/xe-ui-component/js/xe-form.js',
@@ -100,16 +100,20 @@ class PluginManageController extends Controller
      * @param PluginHandler $handler plugin handler
      * @param PluginProvider $provider plugin provider
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function show($pluginId, PluginHandler $handler, PluginProvider $provider)
     {
         // refresh plugin cache
         $handler->getAllPlugins(true);
 
-        $componentTypes = $this->getComponentTypes();
-
         $plugin = $handler->getPlugin($pluginId);
+
+        if ($plugin === null) {
+            throw new HttpException(Response::HTTP_NOT_FOUND, xe_trans('xe::pluginNotFound', ['plugin' => $pluginId]));
+        }
+
+        $componentTypes = $this->getComponentTypes();
 
         $provider->sync($plugin);
 
@@ -126,7 +130,7 @@ class PluginManageController extends Controller
      */
     public function getActivate(Request $request, PluginHandler $handler)
     {
-        $pluginIds = $request->get('pluginId');
+        $pluginIds = $request->query('pluginId');
         $pluginIds = explode(',', $pluginIds);
 
         $collection = $handler->getAllPlugins(true);
@@ -140,28 +144,15 @@ class PluginManageController extends Controller
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
     public function activate(Request $request, PluginHandler $handler, InterceptionHandler $interceptionHandler)
     {
-        $handler->getAllPlugins(true);
-
-        $pluginIds = $request->get('pluginId');
-
-        if (empty($pluginIds)) {
-            throw new HttpException(422, xe_trans('xe::noPluginsSelected'));
-        }
-
-        $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($pluginIds);
+        $plugins = $this->selectedPlugins($request, $handler);
 
         try {
-            foreach ($plugins as $id => $plugin) {
-                if ($plugin === null) {
-                    throw new HttpException(422, xe_trans('xe::pluginNotFound', ['plugin' => $id]));
-                }
-
+            foreach ($plugins as $plugin) {
                 if (! $plugin->isActivated()) {
                     $handler->activatePlugin($plugin->getId());
                 }
@@ -170,8 +161,6 @@ class PluginManageController extends Controller
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (Exception $e) {
-            throw $e;
         }
 
         return redirect()->back()->with('alert', [
@@ -188,7 +177,7 @@ class PluginManageController extends Controller
      */
     public function getDeactivate(Request $request, PluginHandler $handler)
     {
-        $pluginIds = $request->get('pluginId');
+        $pluginIds = $request->query('pluginId');
         $pluginIds = explode(',', $pluginIds);
 
         $collection = $handler->getAllPlugins(true);
@@ -202,28 +191,15 @@ class PluginManageController extends Controller
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
     public function deactivate(Request $request, PluginHandler $handler, InterceptionHandler $interceptionHandler)
     {
-        $handler->getAllPlugins(true);
-
-        $pluginIds = $request->get('pluginId');
-
-        if (empty($pluginIds)) {
-            throw new HttpException(422, xe_trans('xe::noPluginsSelected'));
-        }
-
-        $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($pluginIds);
+        $plugins = $this->selectedPlugins($request, $handler);
 
         try {
-            foreach ($plugins as $id => $plugin) {
-                if ($plugin === null) {
-                    throw new HttpException(422, xe_trans('xe::pluginNotFound', ['plugin' => $id]));
-                }
-
+            foreach ($plugins as $plugin) {
                 if ($plugin->isActivated()) {
                     $handler->deactivatePlugin($plugin->getId());
                 }
@@ -232,8 +208,6 @@ class PluginManageController extends Controller
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (Exception $e) {
-            throw $e;
         }
 
         return redirect()->back()->with(
@@ -253,7 +227,7 @@ class PluginManageController extends Controller
      */
     public function getDelete(Request $request, PluginHandler $handler)
     {
-        $pluginIds = $request->get('pluginId');
+        $pluginIds = $request->query('pluginId');
         $pluginIds = explode(',', $pluginIds);
 
         $collection = $handler->getAllPlugins(true);
@@ -267,7 +241,7 @@ class PluginManageController extends Controller
      * @param PluginHandler $handler plugin handler
      * @param Operator $operator operator
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function delete(Request $request, PluginHandler $handler, Operator $operator)
     {
@@ -275,28 +249,11 @@ class PluginManageController extends Controller
             throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
         }
 
-        $handler->getAllPlugins(true);
-
-        $pluginIds = $request->get('pluginId', []);
-        $force = $request->get('force');
-
-        if (empty($pluginIds)) {
-            throw new HttpException(422, xe_trans('xe::noPluginsSelected'));
-        }
-
-        $collection = $handler->getAllPlugins(true);
-
-        $plugins = $collection->getList($pluginIds);
-
-        foreach ($plugins as $id => $plugin) {
-            if ($plugin === null) {
-                throw new HttpException(422, xe_trans('xe::pluginNotFound', ['plugin' => $id]));
-            }
-        }
+        $plugins = $this->selectedPlugins($request, $handler);
 
         $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:uninstall', [
-            'plugin' => $pluginIds,
-            '--force' => ! ! $force,
+            'plugin' => array_keys($plugins),
+            '--force' => $request->boolean('force'),
             '--no-interaction' => true,
         ]);
 
@@ -315,7 +272,7 @@ class PluginManageController extends Controller
      * @param Request $request request
      * @param Operator $operator Operator instance
      * @param PluginHandler $handler PluginHandler instance
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function download(Request $request, Operator $operator, PluginHandler $handler)
     {
@@ -323,11 +280,11 @@ class PluginManageController extends Controller
             throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
         }
 
-        $data = $request->get('plugin');
+        $pluginSelections = $request->input('plugin', []);
         $plugins = [];
 
-        foreach ($data as $id => $info) {
-            if (array_get($info, 'update', false)) {
+        foreach ($pluginSelections as $id => $pluginSelection) {
+            if (array_get($pluginSelection, 'update', false)) {
                 if (! $handler->getPlugin($id)) {
                     return back()->with('alert', [
                         'type' => 'danger',
@@ -335,11 +292,11 @@ class PluginManageController extends Controller
                     ]);
                 }
 
-                $plugins[$id] = $id.':'.array_get($info, 'version');
+                $plugins[$id] = $id.':'.array_get($pluginSelection, 'version');
             }
         }
 
-        if (empty($plugins)) {
+        if (blank($plugins)) {
             return back()->with('alert', [
                 'type' => 'danger',
                 'message' => xe_trans('xe::noPluginsSelected'),
@@ -361,56 +318,11 @@ class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
-     * @param PluginHandler $handler plugin handler
-     * @param PluginProvider $provider plugin provider
-     * @param Operator $operator operator
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function install(
-        Request $request,
-        PluginHandler $handler,
-        PluginProvider $provider,
-        Operator $operator,
-    ) {
-        if ($operator->isLocked()) {
-            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-        }
-
-        $pluginIds = $request->get('pluginId');
-
-        $handler->getAllPlugins(true);
-
-        // 자료실에서 플러그인 정보 조회
-        $pluginsData = $provider->findAll($pluginIds);
-
-        if ($pluginsData === null) {
-            throw new HttpException(422, xe_trans('xe::notFoundPluginFromMarket'));
-        }
-
-        $pluginIds = array_pluck($pluginsData, 'plugin_id');
-
-        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:install', [
-            'plugin' => $pluginIds,
-            '--no-interaction' => true,
-        ]);
-
-        return redirect()->route('settings.operation.index')->with(
-            'alert',
-            [
-                'type' => 'success',
-                'message' => xe_trans('xe::installingPlugin'),
-            ],
-        );
-    }
-
-    /**
      * @param string $pluginId plugin id
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
     public function putActivatePlugin($pluginId, PluginHandler $handler, InterceptionHandler $interceptionHandler)
@@ -420,8 +332,6 @@ class PluginManageController extends Controller
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (Exception $e) {
-            throw $e;
         }
 
         return redirect()->back()->with('alert', [
@@ -435,7 +345,7 @@ class PluginManageController extends Controller
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
     public function putDeactivatePlugin($pluginId, PluginHandler $handler, InterceptionHandler $interceptionHandler)
@@ -445,8 +355,6 @@ class PluginManageController extends Controller
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (Exception $e) {
-            throw $e;
         }
 
         return redirect()->back()->with(
@@ -463,7 +371,7 @@ class PluginManageController extends Controller
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
     public function putUpdatePlugin($pluginId, PluginHandler $handler, InterceptionHandler $interceptionHandler)
@@ -473,8 +381,6 @@ class PluginManageController extends Controller
             $interceptionHandler->clearProxies();
         } catch (XpressengineException $e) {
             throw new HttpException(Response::HTTP_FORBIDDEN, $e->getMessage(), $e);
-        } catch (Exception $e) {
-            throw $e;
         }
 
         return redirect()->back()->with(
@@ -491,7 +397,7 @@ class PluginManageController extends Controller
      * @param Operator $operator operator
      * @param string $pluginId plugin id
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function renewPlugin(PluginHandler $handler, Operator $operator, $pluginId)
     {
@@ -529,7 +435,7 @@ class PluginManageController extends Controller
      */
     public function getUpload(Request $request)
     {
-        $typeName = xe_trans('xe::'.$request->get('type'));
+        $typeName = xe_trans('xe::'.$request->query('type'));
 
         return api_render('common.upload_popup', ['typeName' => $typeName]);
     }
@@ -539,7 +445,7 @@ class PluginManageController extends Controller
      * @param PluginHandler $pluginHandler plugin handler
      * @param Operator $operator operator
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function postUpload(Request $request, PluginHandler $pluginHandler, Operator $operator)
     {
@@ -580,7 +486,7 @@ class PluginManageController extends Controller
     /**
      * Show the create form for the new plugin.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function getMakePlugin()
     {
@@ -591,7 +497,7 @@ class PluginManageController extends Controller
      * Make new plugin.
      *
      * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function makePlugin(Request $request, Operator $operator)
     {
@@ -605,20 +511,20 @@ class PluginManageController extends Controller
         ]);
 
         $parameters = [
-            'name' => $request->get('name'),
-            'vendor' => $request->get('vendor'),
+            'name' => $request->input('name'),
+            'vendor' => $request->input('vendor'),
             '--no-interaction' => true,
         ];
 
-        if ($ns = $request->get('namespace')) {
-            $parameters['--namespace'] = $ns;
+        if ($namespace = $request->input('namespace')) {
+            $parameters['--namespace'] = $namespace;
         }
 
-        if ($title = $request->get('title')) {
+        if ($title = $request->input('title')) {
             $parameters['--title'] = $title;
         }
 
-        $this->runArtisanOperation($operator->setPrivateMode(false), 'make:plugin', $parameters);
+        $this->runArtisanOperation($operator->setPrivateMode(false), 'plugin:make:plugin', $parameters);
 
         return redirect()->route('settings.operation.index')
             ->with('alert', [
@@ -631,7 +537,7 @@ class PluginManageController extends Controller
      * Show the create form for the new theme.
      *
      * @param PluginHandler $handler PluginHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function getMakeTheme(PluginHandler $handler)
     {
@@ -645,7 +551,7 @@ class PluginManageController extends Controller
      * Make new theme.
      *
      * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function makeTheme(Request $request)
     {
@@ -655,39 +561,39 @@ class PluginManageController extends Controller
         ]);
 
         $parameters = [
-            'plugin' => $request->get('plugin'),
-            'name' => $request->get('name'),
+            'plugin' => $request->input('plugin'),
+            'name' => $request->input('name'),
             '--no-interaction' => true,
         ];
 
-        if ($id = $request->get('id')) {
+        if ($id = $request->input('id')) {
             $parameters['--id'] = $id;
         }
 
-        if ($path = $request->get('path')) {
+        if ($path = $request->input('path')) {
             $parameters['--path'] = $path;
         }
 
-        if ($class = $request->get('class')) {
+        if ($class = $request->input('class')) {
             $parameters['--class'] = $class;
         }
 
-        if ($title = $request->get('title')) {
+        if ($title = $request->input('title')) {
             $parameters['--title'] = $title;
         }
 
-        if ($description = $request->get('description')) {
+        if ($description = $request->input('description')) {
             $parameters['--description'] = $description;
         }
 
-        return $this->makeComponent('make:theme', $parameters);
+        return $this->makeComponent('plugin:make:theme', $parameters);
     }
 
     /**
      * Show the create form for the new skin.
      *
      * @param PluginHandler $handler PluginHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function getMakeSkin(PluginHandler $handler)
     {
@@ -713,12 +619,12 @@ class PluginManageController extends Controller
      * Make new skin.
      *
      * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function makeSkin(Request $request)
     {
-        if ($request->get('target') === '__direct') {
-            $request->merge(['target' => $request->get('target_direct')]);
+        if ($request->input('target') === '__direct') {
+            $request->merge(['target' => $request->input('target_direct')]);
         }
 
         $this->validate($request, [
@@ -728,48 +634,33 @@ class PluginManageController extends Controller
         ]);
 
         $parameters = [
-            'plugin' => $request->get('plugin'),
-            'name' => $request->get('name'),
-            'target' => $request->get('target'),
+            'plugin' => $request->input('plugin'),
+            'name' => $request->input('name'),
+            'target' => $request->input('target'),
             '--no-interaction' => true,
         ];
 
-        if ($id = $request->get('id')) {
+        if ($id = $request->input('id')) {
             $parameters['--id'] = $id;
         }
 
-        if ($path = $request->get('path')) {
+        if ($path = $request->input('path')) {
             $parameters['--path'] = $path;
         }
 
-        if ($class = $request->get('class')) {
+        if ($class = $request->input('class')) {
             $parameters['--class'] = $class;
         }
 
-        if ($title = $request->get('title')) {
+        if ($title = $request->input('title')) {
             $parameters['--title'] = $title;
         }
 
-        if ($description = $request->get('description')) {
+        if ($description = $request->input('description')) {
             $parameters['--description'] = $description;
         }
 
-        return $this->makeComponent('make:skin', $parameters);
-    }
-
-    /**
-     * @param Operator $operator operator
-     * @param bool $private is private
-     *
-     * @return string
-     */
-    protected function prepareOperation(Operator $operator, $private = false)
-    {
-        $startTime = now()->format('YmdHis');
-        $logFile = "logs/plugin-{$startTime}.log";
-        $private ? $operator->setPrivateMode($logFile, false) : $operator->setPluginMode($logFile, false);
-
-        return $logFile;
+        return $this->makeComponent('plugin:make:skin', $parameters);
     }
 
     /**
@@ -793,6 +684,27 @@ class PluginManageController extends Controller
         ];
 
         return $componentTypes;
+    }
+
+    private function selectedPlugins(Request $request, PluginHandler $handler): array
+    {
+        $pluginIds = $request->input('pluginId');
+
+        if (! is_array($pluginIds) || ! $pluginIds) {
+            throw new HttpException(422, xe_trans('xe::noPluginsSelected'));
+        }
+
+        $request->validate(['pluginId.*' => 'required|string|distinct']);
+        $plugins = $handler->getAllPlugins(true)->getList($pluginIds);
+
+        // getList omits unknown IDs. Check the whole selection before changing any plugin.
+        foreach ($pluginIds as $id) {
+            if (! isset($plugins[$id])) {
+                throw new HttpException(422, xe_trans('xe::pluginNotFound', ['plugin' => $id]));
+            }
+        }
+
+        return $plugins;
     }
 
     private function makeComponent(string $command, array $parameters)

@@ -1,16 +1,20 @@
 <?php
 
 /**
- * PluginMigrator.php
- *
- * PHP version 7
+ * Class PluginMigrator
  *
  * @category    Commands
- * @package     App\Console\Commands
- * @author      XE Contributor - darron1217 <darron1217@gmail.com>
+ * @package     Xpressengine\Plugin\Migrations
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
+ * @author XE Contributor - darron1217 <darron1217@gmail.com>
+ * @author darron1217 (developers) <darron1217@gmail.com>
  */
 
 namespace Xpressengine\Plugin\Migrations;
@@ -23,10 +27,10 @@ use Illuminate\Database\Migrations\Migrator;
  *
  * @category    Commands
  * @package     Xpressengine\Plugin\Migrations
- * @author      darron1217 (developers) <darron1217@gmail.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
 class PluginMigrator extends Migrator
 {
@@ -75,7 +79,7 @@ class PluginMigrator extends Migrator
         // Keep Laravel's repository rows intact for rollbackMigrations.
         $migrations = collect($migrations)->whereInStrict('migration', $fileList)->all();
 
-        if (count($migrations) === 0) {
+        if (blank($migrations)) {
             $this->write(Info::class, 'Nothing to rollback.');
 
             return [];
@@ -99,7 +103,7 @@ class PluginMigrator extends Migrator
         // 플러그인 폴더에 있는 마이그레이션 파일만 찾음
         $migrations = collect($migrations)->intersect($fileList)->all();
 
-        if (count($migrations) === 0) {
+        if (blank($migrations)) {
             $this->write(Info::class, 'Nothing to rollback.');
 
             return [];

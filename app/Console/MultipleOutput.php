@@ -1,16 +1,14 @@
 <?php
 
 /**
- * MultipleOutput.php
- *
- * PHP version 7
+ * Class MultipleOutput
  *
  * @category    Console
  * @package     App\Console
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Console;
@@ -28,7 +26,7 @@ use Traversable;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class MultipleOutput implements OutputInterface
 {
@@ -82,7 +80,7 @@ class MultipleOutput implements OutputInterface
      */
     public function writeln(string|iterable $messages, int $options = 0): void
     {
-        $this->write($messages, true, $options);
+        $this->write(messages: $messages, newline: true, options: $options);
     }
 
     /**
@@ -105,16 +103,20 @@ class MultipleOutput implements OutputInterface
      */
     public function getVerbosity(): int
     {
-        $output = $this->rep();
+        if (! $output = $this->rep()) {
+            return self::VERBOSITY_NORMAL;
+        }
 
-        return $output ? $output->getVerbosity() : static::VERBOSITY_NORMAL;
+        return $output->getVerbosity();
     }
 
     public function isSilent(): bool
     {
-        $output = $this->rep();
+        if (! $output = $this->rep()) {
+            return false;
+        }
 
-        return $output && $output->isSilent();
+        return $output->isSilent();
     }
 
     /**
@@ -124,9 +126,11 @@ class MultipleOutput implements OutputInterface
      */
     public function isQuiet(): bool
     {
-        $output = $this->rep();
+        if (! $output = $this->rep()) {
+            return false;
+        }
 
-        return $output && $output->isQuiet();
+        return $output->isQuiet();
     }
 
     /**
@@ -136,9 +140,11 @@ class MultipleOutput implements OutputInterface
      */
     public function isVerbose(): bool
     {
-        $output = $this->rep();
+        if (! $output = $this->rep()) {
+            return false;
+        }
 
-        return $output && $output->isVerbose();
+        return $output->isVerbose();
     }
 
     /**
@@ -148,9 +154,11 @@ class MultipleOutput implements OutputInterface
      */
     public function isVeryVerbose(): bool
     {
-        $output = $this->rep();
+        if (! $output = $this->rep()) {
+            return false;
+        }
 
-        return $output && $output->isVeryVerbose();
+        return $output->isVeryVerbose();
     }
 
     /**
@@ -160,9 +168,11 @@ class MultipleOutput implements OutputInterface
      */
     public function isDebug(): bool
     {
-        $output = $this->rep();
+        if (! $output = $this->rep()) {
+            return false;
+        }
 
-        return $output && $output->isDebug();
+        return $output->isDebug();
     }
 
     /**
@@ -185,9 +195,11 @@ class MultipleOutput implements OutputInterface
      */
     public function isDecorated(): bool
     {
-        $output = $this->rep();
+        if (! $output = $this->rep()) {
+            return false;
+        }
 
-        return $output && $output->isDecorated();
+        return $output->isDecorated();
     }
 
     /**
@@ -210,9 +222,11 @@ class MultipleOutput implements OutputInterface
      */
     public function getFormatter(): OutputFormatterInterface
     {
-        $output = $this->rep();
+        if (! $output = $this->rep()) {
+            return new OutputFormatter;
+        }
 
-        return $output ? $output->getFormatter() : new OutputFormatter;
+        return $output->getFormatter();
     }
 
     /**

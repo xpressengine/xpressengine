@@ -1,56 +1,86 @@
+@php
+    /**
+     * @var \Illuminate\Contracts\Pagination\LengthAwarePaginator $paginator
+     */
+    /**
+     * @var int $i
+     */
+@endphp
+
 @if ($paginator->hasPages())
-    @php
-        $currentPage = $paginator->currentPage();
-        $lastPage = $paginator->lastPage();
-        $firstVisible = max(1, $currentPage - 2);
-        $lastVisible = min($lastPage, $currentPage + 2);
-    @endphp
-    <ul class="pagination">
-        {{-- Previous Page Link --}}
-        @if ($paginator->onFirstPage())
-            <li class="disabled"><span>«</span></li>
-        @else
-            <li>
-                <a href="{{ $paginator->previousPageUrl() }}" rel="prev">
-                    «
-                </a>
-            </li>
-        @endif
-
-        @if ($firstVisible > 1)
-            <li class="hidden-xs">
-                <a href="{{ $paginator->url(1) }}">
-                    1
-                </a>
-            </li>
-        @endif
-        @if ($firstVisible > 2)
-            <li><span>...</span></li>
-        @endif
-        @for ($page = $firstVisible; $page <= $lastVisible; $page++)
-            @if ($page == $currentPage)
-                <li class="active"><span>{{ $page }}</span></li>
+    <nav
+            class="plugin-pagination"
+            role="navigation"
+            aria-label="{{ xe_trans('xe::paginationLabel') }}"
+    >
+        <ul class="pagination">
+            {{-- Previous Page Link --}}
+            @if ($paginator->onFirstPage())
+                <li class="page-item disabled" aria-disabled="true">
+                    <span class="page-link" aria-label="{{ xe_trans('xe::prev') }}"><i
+                            class="xi-angle-left"
+                        ></i><span class="sr-only">{{ xe_trans('xe::prev') }}</span></span>
+                </li>
             @else
-                <li><a href="{{ $paginator->url($page) }}">{{ $page }}</a></li>
+                <li class="page-item">
+                    <a
+                            class="page-link"
+                            href="{{ $paginator->previousPageUrl() }}"
+                            rel="prev"
+                            aria-label="{{ xe_trans('xe::prev') }}"
+                    ><i class="xi-angle-left"></i><span
+                            class="sr-only">{{ xe_trans('xe::prev') }}</span></a>
+                </li>
             @endif
-        @endfor
-        @if ($lastVisible < $lastPage - 1)
-            <li><span>...</span></li>
-        @endif
-        @if ($lastVisible < $lastPage)
-            <li class="hidden-xs"><a href="{{ $paginator->url($lastPage) }}">{{ $lastPage }}</a>
-            </li>
-        @endif
 
-        {{-- Next Page Link --}}
-        @if ($paginator->hasMorePages())
-            <li>
-                <a href="{{ $paginator->nextPageUrl() }}" rel="next">
-                    »
-                </a>
-            </li>
-        @else
-            <li class="disabled"><span>»</span></li>
-        @endif
-    </ul>
+            @if ($paginator->currentPage() > 3)
+                <li class="page-item hidden-xs"><a class="page-link"
+                        href="{{ $paginator->url(1) }}">1</a></li>
+            @endif
+            @if ($paginator->currentPage() > 4)
+                <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span>
+                </li>
+            @endif
+            @for ($i = max(1, $paginator->currentPage() - 2); $i <= min($paginator->lastPage(), $paginator->currentPage() + 2); $i++)
+                @if ($i == $paginator->currentPage())
+                    <li class="page-item active" aria-current="page"><span
+                            class="page-link">{{ $i }}</span></li>
+                @else
+                    <li class="page-item"><a
+                            class="page-link"
+                            href="{{ $paginator->url($i) }}"
+                            aria-label="{{ xe_trans('xe::pageCount') }} {{ $i }}"
+                        >{{ $i }}</a></li>
+                @endif
+            @endfor
+            @if ($paginator->currentPage() < $paginator->lastPage() - 3)
+                <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span>
+                </li>
+            @endif
+            @if ($paginator->currentPage() < $paginator->lastPage() - 2)
+                <li class="page-item hidden-xs"><a class="page-link"
+                        href="{{ $paginator->url($paginator->lastPage()) }}"
+                    >{{ $paginator->lastPage() }}</a></li>
+            @endif
+
+            {{-- Next Page Link --}}
+            @if ($paginator->hasMorePages())
+                <li class="page-item">
+                    <a
+                            class="page-link"
+                            href="{{ $paginator->nextPageUrl() }}"
+                            rel="next"
+                            aria-label="{{ xe_trans('xe::next') }}"
+                    ><i class="xi-angle-right"></i><span
+                            class="sr-only">{{ xe_trans('xe::next') }}</span></a>
+                </li>
+            @else
+                <li class="page-item disabled" aria-disabled="true">
+                    <span class="page-link" aria-label="{{ xe_trans('xe::next') }}"><i
+                            class="xi-angle-right"
+                        ></i><span class="sr-only">{{ xe_trans('xe::next') }}</span></span>
+                </li>
+            @endif
+        </ul>
+    </nav>
 @endif

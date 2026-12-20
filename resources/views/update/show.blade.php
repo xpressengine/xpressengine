@@ -1,5 +1,25 @@
+@php
+    /**
+     * @var bool $available
+     */
+    /**
+     * @var string $coreStatus
+     */
+    /**
+     * @var string $installedVersion
+     */
+    /**
+     * @var string|null $latest
+     */
+    /**
+     * @var array<array-key, \Xpressengine\Plugin\PluginEntity>|null $plugins
+     */
+@endphp
+
 @section('page_title')
-    <h2>{{ xe_trans('xe::updates') }}</h2>
+    <h2>
+        {{ xe_trans('xe::updates') }}
+    </h2>
 @endsection
 
 <div class="container-fluid container-fluid--part">
@@ -16,11 +36,15 @@
                 @if ($coreStatus === 'conflict')
                     @include('update.case.conflict')
                 @elseif ($coreStatus === 'stale' || $coreStatus === 'unavailable')
-                    <h3>{{ xe_trans('xe::coreReleaseCheck') }}</h3>
+                    <h3>
+                        {{ xe_trans('xe::coreReleaseCheck') }}
+                    </h3>
                     <div class="panel">
                         <div class="panel-body">
-                            <p><strong>{{ xe_trans('xe::currentInstalledVersion') }} : {{ $installedVersion }}</strong></p>
-                            <p><strong>{{ xe_trans('xe::downloadedVersion') }} : {{ __XE_VERSION__ }}</strong></p>
+                            <p><strong>{{ xe_trans('xe::currentInstalledVersion') }} :
+                                    {{ $installedVersion }}</strong></p>
+                            <p><strong>{{ xe_trans('xe::downloadedVersion') }} :
+                                    {{ __XE_VERSION__ }}</strong></p>
                             <p class="help-block">
                                 @if ($coreStatus === 'stale')
                                     {{ xe_trans('xe::coreReleaseIndexBehind', ['version' => $latest]) }}
@@ -37,8 +61,12 @@
                 @endif
 
                 @if ($plugins === null)
-                    <h3>{{ xe_trans('xe::updatePlugin') }}</h3>
-                    <p class="help-block">{{ xe_trans('xe::pluginReleaseCheckFailed') }}</p>
+                    <h3>
+                        {{ xe_trans('xe::updatePlugin') }}
+                    </h3>
+                    <p class="help-block">
+                        {{ xe_trans('xe::pluginReleaseCheckFailed') }}
+                    </p>
                 @else
                     @include('update.plugin.index')
                 @endif

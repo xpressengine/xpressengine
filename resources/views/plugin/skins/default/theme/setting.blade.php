@@ -1,9 +1,22 @@
+@php
+    /**
+     * @var array{
+     *     desktop: string|null,
+     *     mobile: string|null
+     * } $selectedTheme
+     */
+@endphp
+
 @section('page_title')
-    <h2>{{ xe_trans('xe::settingTheme') }}</h2>
+    <h2>
+        {{ xe_trans('xe::settingTheme') }}
+    </h2>
 @endsection
 
 @section('page_description')
-    <small>{!! xe_trans('xe::settingThemeDescription') !!}</small>
+    <small>
+        {!! xe_trans('xe::settingThemeDescription') !!}
+    </small>
 @endsection
 
 @if (file_exists(app_storage_path('theme_preview.json')))
@@ -14,11 +27,11 @@
     <div class="row">
         <div class="col-sm-12">
             <form
-                role="form"
-                action="{{ route('settings.update.theme') }}"
-                method="post"
-                id="__xe_settingForm"
-                enctype="multipart/form-data"
+                    role="form"
+                    action="{{ route('settings.update.theme') }}"
+                    method="post"
+                    id="__xe_settingForm"
+                    enctype="multipart/form-data"
             >
                 @csrf
 
@@ -29,7 +42,9 @@
                         <div class="panel-footer">
                             <div class="pull-right">
                                 <button type="submit"
-                                    class="btn btn-primary btn-lg">{{ xe_trans('xe::save') }}</button>
+                                    class="btn btn-primary btn-lg">
+                                    {{ xe_trans('xe::save') }}
+                                </button>
                             </div>
                         </div>
                     </div>

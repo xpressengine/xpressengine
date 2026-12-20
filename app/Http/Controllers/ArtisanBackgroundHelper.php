@@ -1,16 +1,14 @@
 <?php
 
 /**
- * ArtisanBackgroundHelper.php
- *
- * PHP version 7
+ * Trait ArtisanBackgroundHelper
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers;
@@ -35,7 +33,7 @@ use Xpressengine\Foundation\Operator;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 trait ArtisanBackgroundHelper
 {
@@ -46,8 +44,8 @@ trait ArtisanBackgroundHelper
      */
     public function availableProcess(): bool
     {
-        return config('xe.console_allow_url_fopen')
-            && (new PhpExecutableFinder)->find(false) !== false;
+        return $this->hasPhpBinary()
+            && $this->allowsConsoleUrlFopen();
     }
 
     /**
@@ -62,14 +60,14 @@ trait ArtisanBackgroundHelper
     {
         app()->terminating(
             function () use ($command, $parameters, $callback) {
-                $result = $this->runArtisanCommand($command, $parameters);
+                // In-process dispatch can throw before the command claims its operation.
+                $exitCode = 1;
 
-                $this->callArtisanCallback(
-                    $callback,
-                    $result,
-                    $command,
-                    $parameters,
-                );
+                try {
+                    $exitCode = $this->runArtisanCommand($command, $parameters);
+                } finally {
+                    $this->callArtisanCallback($callback, $exitCode, $command, $parameters);
+                }
             },
         );
     }
@@ -83,9 +81,18 @@ trait ArtisanBackgroundHelper
      */
     protected function runByApp(string $command, array $parameters): int
     {
-        ignore_user_abort(true);
+        $previousTimeLimit = $this->configureRunByAppTimeLimit();
 
-        return Artisan::call($command, $parameters);
+        $previousIgnoreAbort = ignore_user_abort(true);
+
+        try {
+            $this->flushResponseBufferIfPossible();
+
+            return Artisan::call($command, $parameters);
+        } finally {
+            ignore_user_abort((bool) $previousIgnoreAbort);
+            $this->restoreTimeLimit($previousTimeLimit);
+        }
     }
 
     /**
@@ -104,7 +111,11 @@ trait ArtisanBackgroundHelper
             $artisan = base_path($artisan);
         }
 
-        if (! $php || ! is_file($artisan) || ! is_readable($artisan)) {
+        if (
+            ! $php
+            || ! is_file($artisan)
+            || ! is_readable($artisan)
+        ) {
             Log::error('Artisan executable unavailable.', ['command' => $command]);
 
             return 1;
@@ -123,17 +134,17 @@ trait ArtisanBackgroundHelper
             }
 
             // 이미 종료된 프로세스의 결과만 수집한다.
-            $result = $process->wait()->exitCode() ?? 1;
+            $exitCode = $process->wait()->exitCode() ?? 1;
 
-            if ($result !== 0) {
+            if ($exitCode !== 0) {
                 Log::error('Artisan exited at startup.', [
                     'command' => $command,
-                    'exit' => $result,
+                    'exit' => $exitCode,
                 ]);
             }
 
-            return $result;
-        } catch (ProcessTimedOutException|SymfonyTimeoutException $e) {
+            return $exitCode;
+        } catch (ProcessTimedOutException|SymfonyTimeoutException) {
             // start()는 Symfony 예외를 직접 던진다. 시작 여부가 불확실하므로 재시도하지 않는다.
             Log::warning('Artisan startup timed out.', ['command' => $command]);
 
@@ -157,8 +168,8 @@ trait ArtisanBackgroundHelper
         $id = $operator->getId();
         $parameters['--operation-id'] = $id;
 
-        $this->runArtisan($command, $parameters, function (int $result) use ($operator, $id, $command) {
-            if ($result === 0) {
+        $this->runArtisan($command, $parameters, function (int $exitCode) use ($operator, $id, $command) {
+            if ($exitCode === 0) {
                 return;
             }
 
@@ -167,7 +178,7 @@ trait ArtisanBackgroundHelper
             if ($operator->failPending($id, $logFile)) {
                 file_put_contents(
                     storage_path($logFile),
-                    "Unable to start Artisan command [{$command}] (exit {$result}).\n",
+                    "Unable to start Artisan command [{$command}] (exit {$exitCode}).\n",
                 );
             }
         });
@@ -190,7 +201,7 @@ trait ArtisanBackgroundHelper
      */
     private function callArtisanCallback(
         ?callable $callback,
-        int $result,
+        int $exitCode,
         string $command,
         array $parameters,
     ): void {
@@ -198,7 +209,7 @@ trait ArtisanBackgroundHelper
             return;
         }
 
-        call_user_func($callback, $result, $command, $parameters);
+        call_user_func($callback, $exitCode, $command, $parameters);
     }
 
     /**
@@ -242,5 +253,52 @@ trait ArtisanBackgroundHelper
         }
 
         return $arguments;
+    }
+
+    private function hasPhpBinary(): bool
+    {
+        return (new PhpExecutableFinder)->find(false) !== false;
+    }
+
+    private function allowsConsoleUrlFopen(): bool
+    {
+        return (bool) config('xe.console_allow_url_fopen');
+    }
+
+    private function configureRunByAppTimeLimit(): int|false
+    {
+        $limit = (int) config('xe.console_run_by_app_time_limit', 0);
+
+        if ($limit <= 0 || ! function_exists('set_time_limit') || ! function_exists('ini_get')) {
+            return false;
+        }
+
+        $previous = (int) ini_get('max_execution_time');
+
+        return @set_time_limit($limit) ? $previous : false;
+    }
+
+    private function restoreTimeLimit(int|false $previous): void
+    {
+        if ($previous === false) {
+            return;
+        }
+
+        @set_time_limit($previous);
+    }
+
+    private function flushResponseBufferIfPossible(): void
+    {
+        if (function_exists('fastcgi_finish_request')) {
+            $isFpm = function_exists('php_sapi_name') && strpos(php_sapi_name(), 'fpm') !== false;
+
+            if ($isFpm) {
+                while (ob_get_level() > 0 && @ob_end_flush()) {
+                    // A non-removable buffer must not block command dispatch.
+                }
+                @flush();
+                fastcgi_finish_request();
+            }
+        }
     }
 }

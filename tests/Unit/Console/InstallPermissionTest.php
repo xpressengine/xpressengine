@@ -1,0 +1,135 @@
+<?php
+
+/**
+ * Class InstallPermissionTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit\Console
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace Tests\Unit\Console;
+
+use App\Console\Commands\XeInstallCommand;
+use Illuminate\Config\Repository;
+use Illuminate\Console\OutputStyle;
+use Illuminate\Container\Container;
+use Illuminate\Filesystem\Filesystem;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Xpressengine\Foundation\Application;
+
+/**
+ * Class InstallPermissionTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit\Console
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://xpressengine.io
+ */
+class InstallPermissionTest extends TestCase
+{
+    #[DataProvider('permissionPrompts')]
+    public function testBothPermissionPromptsValidateBeforeChmod(
+        string $method,
+        string $directory,
+        string $answer,
+        int $expected,
+    ): void {
+        $root = sys_get_temp_dir().'/xe-install-permission-'.bin2hex(random_bytes(8));
+        $files = new Filesystem;
+        $files->makeDirectory($root.'/'.$directory.'/nested', 0700, true);
+        $previous = Container::getInstance();
+        $app = new Application($root);
+        $app->instance('config', new Repository);
+        $command = new XeInstallCommand($files);
+        $command->setLaravel($app);
+        $input = new ArrayInput([]);
+        $output = new BufferedOutput;
+        $stream = fopen('php://memory', 'r+');
+        $inputs = $answer === 'invalid' ? [
+            '888', '999', '1755', '07777', 'abc', '755 --reference=/tmp',
+            '755; touch '.$root.'/injected', '0755',
+        ] : [$answer];
+        fwrite($stream, implode("\n", $inputs)."\n");
+        rewind($stream);
+        $input->setStream($stream);
+        $command->setInput($input);
+        $command->setOutput(new OutputStyle($input, $output));
+
+        try {
+            (new ReflectionMethod(XeInstallCommand::class, $method))->invoke($command);
+            clearstatcache();
+
+            $this->assertSame($expected, fileperms($root.'/'.$directory) & 0777);
+            $this->assertSame($expected, fileperms($root.'/'.$directory.'/nested') & 0777);
+            $this->assertFileDoesNotExist($root.'/injected');
+
+            if ($answer === 'invalid') {
+                $this->assertSame(7, substr_count($output->fetch(), 'Invalid value for directory.permission.'));
+            }
+        } finally {
+            fclose($stream);
+            Container::setInstance($previous);
+            $files->deleteDirectory($root);
+        }
+    }
+
+    public function testInstallConfigRoundTripsQuotedKeysAndNestedScalars(): void
+    {
+        $command = new XeInstallCommand(new Filesystem);
+        $settings = [
+            "quoted'key" => [
+                0 => "line one\nline two",
+                'password' => "backslash\\ and ' quote",
+                'enabled' => false,
+                'unset' => null,
+            ],
+        ];
+        $contents = (new ReflectionMethod(XeInstallCommand::class, 'buildConfigFileContents'))
+            ->invoke($command, $settings);
+        $path = tempnam(sys_get_temp_dir(), 'xe-install-config-');
+
+        try {
+            file_put_contents($path, $contents);
+
+            $this->assertSame($settings, require $path);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    public static function permissionPrompts(): array
+    {
+        $cases = [];
+
+        foreach ([
+            'applyStorageDirectoryPermission' => 'storage',
+            'applyBootstrapCacheDirectoryPermission' => 'bootstrap/cache',
+        ] as $method => $directory) {
+            foreach ([
+                '755' => 0755,
+                '0755' => 0755,
+                '' => 0707,
+                'invalid' => 0755,
+            ] as $answer => $expected) {
+                $cases[$method.':'.$answer] = [
+                    $method,
+                    $directory,
+                    (string) $answer,
+                    $expected,
+                ];
+            }
+        }
+
+        return $cases;
+    }
+}

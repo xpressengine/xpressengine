@@ -1,15 +1,14 @@
 <?php
+
 /**
- * ComponentTrait trait. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Trait ComponentTrait
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Plugin;
@@ -22,7 +21,7 @@ namespace Xpressengine\Plugin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 trait ComponentTrait
 {
@@ -85,14 +84,15 @@ trait ComponentTrait
         if (property_exists(static::class, 'componentInfo')) {
             return array_get(static::$componentInfo, $key);
         }
+
         return array_get(self::$componentInfo, static::class.'.'.$key);
     }
 
     /**
      * information을 추가하거나 수정한다.
      *
-     * @param string $key   추가하거나 수정할 information의 key
-     * @param mixed  $value 추가하거나 수정할 information의 value
+     * @param string $key 추가하거나 수정할 information의 key
+     * @param mixed $value 추가하거나 수정할 information의 value
      *
      * @return void
      */
@@ -119,7 +119,6 @@ trait ComponentTrait
     public static function boot()
     {
     }
-
 
     /**
      * return settings manage uri

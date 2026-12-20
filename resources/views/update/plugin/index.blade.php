@@ -1,17 +1,36 @@
-<h3>{{ xe_trans('xe::updatePlugin') }}</h3>
+@php
+    /**
+     * @var array<array-key, \Xpressengine\Plugin\PluginEntity> $plugins
+     */
+    /**
+     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     */
+@endphp
+
+<h3>
+    {{ xe_trans('xe::updatePlugin') }}
+</h3>
 @if (count($plugins) < 1)
     <div class="panel">
         <div class="panel-body">
             <div>
-                <p class="help-block">{{ xe_trans('xe::noExtensionToUpdate') }}</p>
+                <p class="help-block">
+                    {{ xe_trans('xe::noExtensionToUpdate') }}
+                </p>
                 <a
-                    href="{{ route('settings.extension.install') }}">{{ xe_trans('xe::installNewExtension') }}</a>
+                    href="{{ route('settings.extension.install') }}">
+                    {{ xe_trans('xe::installNewExtension') }}
+                </a>
             </div>
 
             <div>
-                <p class="help-block">{{ xe_trans('xe::noThemeToUpdate') }}</p>
+                <p class="help-block">
+                    {{ xe_trans('xe::noThemeToUpdate') }}
+                </p>
                 <a
-                    href="{{ route('settings.theme.install') }}">{{ xe_trans('xe::installNewTheme') }}</a>
+                    href="{{ route('settings.theme.install') }}">
+                    {{ xe_trans('xe::installNewTheme') }}
+                </a>
             </div>
         </div>
     </div>
@@ -29,7 +48,9 @@
                     {{ xe_trans('xe::selectPluginToUpdateAndClick') }}
                 </p>
                 <button type="submit"
-                    class="xe-btn xe-btn-positive-outline xe-btn-lg">{{ xe_trans('xe::updatePlugin') }}</button>
+                    class="xe-btn xe-btn-positive-outline xe-btn-lg">
+                    {{ xe_trans('xe::updatePlugin') }}
+                </button>
             </div>
 
             <div style="padding: 14px 20px;">
@@ -48,7 +69,7 @@
         </div>
     </form>
 
-    <script>
+    {{-- blade-formatter-disable --}}<script>
     jQuery(function ($) {
       $('.__xe_chk-all', '#__xe_form-update-plugins').on('change', function () {
         const $items = $('input[type=checkbox]', $(this).closest('form')).not(this);
@@ -66,5 +87,5 @@
         }
       });
     })
-</script>
+</script>{{-- blade-formatter-enable --}}
 @endif

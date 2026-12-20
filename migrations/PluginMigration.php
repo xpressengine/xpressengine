@@ -1,21 +1,21 @@
 <?php
+
 /**
- * PluginMigration.php
- *
- * PHP version 7
+ * Class PluginMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
-use Illuminate\Database\Schema\Blueprint;
-use Schema;
+use Illuminate\Support\Facades\DB;
 use Xpressengine\Support\Migration;
 
 /**
@@ -26,17 +26,28 @@ use Xpressengine\Support\Migration;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class PluginMigration extends Migration
+final class PluginMigration extends Migration
 {
-    /**
-     * Run after installation.
-     *
-     * @return void
-     */
-    public function installed($site_key = 'default')
+    public function installed(string $siteKey = 'default'): void
     {
-        \DB::table('config')->insert(['name' => 'plugin', 'vars' => '{"composer_home":"storage\/framework\/.composer"}', 'site_key' => $site_key]);
+        $this->seedPluginConfig(
+            $siteKey,
+        );
+    }
+
+    private function seedPluginConfig(string $siteKey): void
+    {
+        $pluginConfigVars = json_encode(
+            value: ['composer_home' => 'storage/framework/.composer'],
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        DB::table('config')->insertOrIgnore([
+            'name' => 'plugin',
+            'vars' => $pluginConfigVars,
+            'site_key' => $siteKey,
+        ]);
     }
 }

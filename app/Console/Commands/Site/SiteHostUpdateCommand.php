@@ -1,56 +1,48 @@
 <?php
 
 /**
- * SiteHostUpdateCommand.php
- *
- * PHP version 7
+ * Class SiteHostUpdateCommand
  *
  * @category    Command
  * @package     App\Console\Commands\Site
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Console\Commands\Site;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
-use Symfony\Component\Console\Input\InputOption;
 use Xpressengine\Site\SiteHandler;
 
 /**
  * 사이트 키에 연결된 host 정보를 갱신한다.
  *
- * [책임과 범위]
- * - 명령 입력으로 받은 siteKey에 해당하는 사이트 정보를 조회한다.
- * - host 형식을 검증한 뒤 SiteHandler에 갱신을 위임한다.
- *
  * @category    Command
  * @package     App\Console\Commands\Site
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+#[Signature('site:host-update
+    {--siteKey=default : Site key}
+    {--host= : Host information to be changed}')]
+#[Description('Update site host information')]
 final class SiteHostUpdateCommand extends Command
 {
-    protected $name = 'site:host-update';
 
-    /**
-     * Artisan 명령어 목록에 표시할 설명이다.
-     *
-     * @var string
-     */
-    protected $description = 'Update site host information';
 
     /**
      * 사이트 조회와 갱신을 담당한다.
      *
      * @var SiteHandler
      */
-    private $siteHandler;
+    private SiteHandler $siteHandler;
 
     /**
      * 사이트 host 갱신 명령에 필요한 의존성을 초기화한다.
@@ -64,67 +56,54 @@ final class SiteHostUpdateCommand extends Command
 
     /**
      * 선택한 사이트의 host 정보를 검증 후 갱신한다.
-     *
-     * @return int
      */
-    public function handle()
+    public function handle(): int
     {
         $siteKey = $this->getSiteKeyOption();
 
         if ($siteKey === '') {
-            $this->error('The site key must not be empty.');
+            $this->components->error('The site key must not be empty.');
 
-            return 1;
+            return self::FAILURE;
         }
-
         $host = $this->getHostOption();
 
         try {
             $host = $this->validateHost($host);
-        } catch (InvalidArgumentException $e) {
-            $this->error(
+
+        } catch (InvalidArgumentException) {
+
+            $this->components->error(
                 "{$host} is incorrect host format. ex) example.com ",
             );
 
-            return 1;
+            return self::FAILURE;
         }
 
-        $site = $this->siteHandler->find($siteKey);
+        $site = $this->siteHandler->find(
+            $siteKey,
+        );
 
         if ($site === null) {
-            $this->error(
+            $this->components->error(
                 "Cannot find site information. (find key :{$siteKey})",
             );
 
-            return 1;
+            return self::FAILURE;
         }
 
-        $this->siteHandler->update($site, [
-            'host' => $host,
-        ]);
+        $this->components->task(
+            'Update site host',
+            fn () => $this->siteHandler->update($site, [
+                'host' => $host,
+            ]),
+        );
 
-        $this->comment($this->description);
+        $this->components->info(
+            $this->description,
+        );
 
-        return 0;
-    }
-
-    protected function getOptions(): array
-    {
-        return [
-            [
-                'siteKey',
-                null,
-                InputOption::VALUE_REQUIRED,
-                'Site key',
-                'default',
-            ],
-            [
-                'host',
-                null,
-                InputOption::VALUE_REQUIRED,
-                'Host information to be changed',
-            ],
-        ];
+        return self::SUCCESS;
     }
 
     /**
@@ -154,7 +133,7 @@ final class SiteHostUpdateCommand extends Command
         if (
             preg_match("/^([a-z\d](-*[a-z\d])*)(\.([a-z\d](-*[a-z\d])*))*$/i", $host)
             && preg_match('/^.{1,253}$/', $host)
-            && preg_match("/^[^\.]{1,63}(\.[^\.]{1,63})*$/", $host)
+            && preg_match("/^[^.]{1,63}(\.[^.]{1,63})*$/", $host)
         ) {
             return $host;
         }
