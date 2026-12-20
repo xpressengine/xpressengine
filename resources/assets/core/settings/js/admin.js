@@ -80,8 +80,7 @@ $(document).ready(function () {
     $(this).parent('.notice').remove()
   })
 
-  // // 이미지 업로드 미리보기 적용 (IE10 이상)
-  // 이미지 업로드 미리보기 적용 (IE10 이상)
+  // 이미지 업로드 미리보기 적용
   if ('FileReader' in window) {
     function readURL(input) {
       if (input.files && input.files[0]) {

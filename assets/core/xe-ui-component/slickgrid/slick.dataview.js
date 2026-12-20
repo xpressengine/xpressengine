@@ -39,7 +39,6 @@
     var updated = null;     // updated item ids
     var suspend = false;    // suspends the recalculation
     var sortAsc = true;
-    var fastSortField;
     var sortComparer;
     var refreshHints = {};
     var prevRefreshHints = {};
@@ -161,7 +160,6 @@
     function sort(comparer, ascending) {
       sortAsc = ascending;
       sortComparer = comparer;
-      fastSortField = null;
       if (ascending === false) {
         items.reverse();
       }
@@ -174,39 +172,21 @@
       refresh();
     }
 
-    /***
-     * Provides a workaround for the extremely slow sorting in IE.
-     * Does a [lexicographic] sort on a give column by temporarily overriding Object.prototype.toString
-     * to return the value of that field and then doing a native Array.sort().
-     */
+    // Keep the public field-based sort lexicographic, including numeric fields.
     function fastSort(field, ascending) {
-      sortAsc = ascending;
-      fastSortField = field;
-      sortComparer = null;
-      var oldToString = Object.prototype.toString;
-      Object.prototype.toString = (typeof field == "function") ? field : function () {
-        return this[field]
+      var getValue = typeof field === "function" ? field : function () {
+        return this[field];
       };
-      // an extra reversal for descending sort keeps the sort stable
-      // (assuming a stable native sort implementation, which isn't true in some cases)
-      if (ascending === false) {
-        items.reverse();
-      }
-      items.sort();
-      Object.prototype.toString = oldToString;
-      if (ascending === false) {
-        items.reverse();
-      }
-      idxById = {};
-      updateIdxById();
-      refresh();
+      sort(function (a, b) {
+        var left = String(getValue.call(a));
+        var right = String(getValue.call(b));
+        return left < right ? -1 : left > right ? 1 : 0;
+      }, ascending);
     }
 
     function reSort() {
       if (sortComparer) {
         sort(sortComparer, sortAsc);
-      } else if (fastSortField) {
-        fastSort(fastSortField, sortAsc);
       }
     }
 

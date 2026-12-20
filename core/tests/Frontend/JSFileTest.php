@@ -38,22 +38,6 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_target()
-    {
-        $this->jsFile->target('gt IE 10')->load();
-
-        $output = JSFile::output('body.append');
-
-        $this->assertEquals(
-            '<!--[if gt IE 10]><!--><script src="path/to/file1.js"></script>
-<!--<![endif]--><!--[if gt IE 10]><!--><script src="path/to/file2.js"></script>
-<!--<![endif]--><!--[if gt IE 10]><!--><script src="path/to/file3.js"></script>
-<!--<![endif]--><!--[if gt IE 10]><!--><script src="path/to/file4.js"></script>
-<!--<![endif]-->',
-            trim($output),
-        );
-    }
-
     public function test_append_to()
     {
         $jsfile = new JSFile('path/to/afterfile.js');
@@ -96,7 +80,7 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
 
     public function test_before()
     {
-        $this->jsFile->target('gt IE 10')->load();
+        $this->jsFile->load();
 
         $jsfile = new JSFile('path/to/beforefile.js');
         $jsfile->before('path/to/file3.js')->load();
@@ -104,12 +88,11 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         $output = JSFile::output('body.append');
 
         $this->assertEquals(
-            '<!--[if gt IE 10]><!--><script src="path/to/file1.js"></script>
-<!--<![endif]--><!--[if gt IE 10]><!--><script src="path/to/file2.js"></script>
-<!--<![endif]--><script src="path/to/beforefile.js"></script>
-<!--[if gt IE 10]><!--><script src="path/to/file3.js"></script>
-<!--<![endif]--><!--[if gt IE 10]><!--><script src="path/to/file4.js"></script>
-<!--<![endif]-->',
+            '<script src="path/to/file1.js"></script>
+<script src="path/to/file2.js"></script>
+<script src="path/to/beforefile.js"></script>
+<script src="path/to/file3.js"></script>
+<script src="path/to/file4.js"></script>',
             trim($output),
         );
     }
@@ -141,7 +124,7 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
 
     public function test_after()
     {
-        $this->jsFile->target('gt IE 10')->load();
+        $this->jsFile->load();
 
         $jsfile = new JSFile('path/to/afterfile.js');
         $jsfile->after('path/to/file3.js')->load();
@@ -149,12 +132,11 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         $output = JSFile::output('body.append');
 
         $this->assertEquals(
-            '<!--[if gt IE 10]><!--><script src="path/to/file1.js"></script>
-<!--<![endif]--><!--[if gt IE 10]><!--><script src="path/to/file2.js"></script>
-<!--<![endif]--><!--[if gt IE 10]><!--><script src="path/to/file3.js"></script>
-<!--<![endif]--><script src="path/to/afterfile.js"></script>
-<!--[if gt IE 10]><!--><script src="path/to/file4.js"></script>
-<!--<![endif]-->',
+            '<script src="path/to/file1.js"></script>
+<script src="path/to/file2.js"></script>
+<script src="path/to/file3.js"></script>
+<script src="path/to/afterfile.js"></script>
+<script src="path/to/file4.js"></script>',
             trim($output),
         );
     }
@@ -201,7 +183,10 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
 
         $output = $jsfile->output('body.append', true);
 
-        $this->assertEquals('<script src="path/to/file1.js" type="javascript/abc"></script>', trim($output));
+        $this->assertEquals(
+            '<script src="path/to/file1.js" type="javascript/abc"></script>',
+            trim($output),
+        );
     }
 
     public function test_output_has_no_html_comment()

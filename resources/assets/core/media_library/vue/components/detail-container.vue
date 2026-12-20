@@ -176,9 +176,6 @@ export default {
       $(e.target).select()
       if (typeof document.execCommand === 'function') {
         document.execCommand('copy')
-      } else {
-        //ie 대응
-        window.clipboardData.setData('Text', this.media.file.url)
       }
     },
     save() {

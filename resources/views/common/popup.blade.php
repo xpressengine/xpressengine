@@ -62,7 +62,6 @@
     {{-- META --}}
     <meta charset="utf-8">
     <meta name="Generator" content="XpressEngine 3">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
     {!! XeFrontend::output('meta') !!}
     {!! XeFrontend::output('preload') !!}

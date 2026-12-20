@@ -25,7 +25,6 @@ use Xpressengine\Presenter\Html\Tags\Concerns\LocatableTrait;
 use Xpressengine\Presenter\Html\Tags\Concerns\MinifyTrait;
 use Xpressengine\Presenter\Html\Tags\Concerns\ParameterTrait;
 use Xpressengine\Presenter\Html\Tags\Concerns\SortTrait;
-use Xpressengine\Presenter\Html\Tags\Concerns\TargetTrait;
 
 /**
  * CSS 자산(CSS 파일)을 location(head.append, async.append 등) 단위로 관리하고,
@@ -48,7 +47,6 @@ final class CSSFile
     use MinifyTrait;
     use ParameterTrait;
     use SortTrait;
-    use TargetTrait;
 
     /**
      * location 별 CSSFile 객체 목록
@@ -322,26 +320,17 @@ final class CSSFile
 
     /**
      * <link> HTML 태그를 생성한다.
-     *
-     * tag 자체는 spatie/laravel-html의 Element builder에 맡기고,
-     * IE conditional comment 호환 래핑만 별도 문자열로 처리한다.
      */
     public function render(string $file, bool $minified = false): string
     {
         $file = $this->getFile($file, $minified);
 
-        $tag = Element::withTag('link')
+        return Element::withTag('link')
             ->attributes(
                 attributes: ['href' => $this->buildSource($file)] + $this->attributes,
             )
             ->render()
             ->toHtml().PHP_EOL;
-
-        if (filled($this->target)) {
-            $tag = $this->wrapWithTarget($tag);
-        }
-
-        return $tag;
     }
 
     /**
@@ -485,21 +474,5 @@ final class CSSFile
         } catch (Throwable) {
             return $file;
         }
-    }
-
-    /**
-     * IE conditional comment 대상 자산을 기존 출력 형식과 동일하게 감싼다.
-     */
-    private function wrapWithTarget(string $tag): string
-    {
-        if ($this->target === null) {
-            return $tag;
-        }
-
-        if (stripos($this->target, 'gt') === 0) {
-            return '<!--[if '.$this->target.']><!-->'.$tag.'<!--<![endif]-->';
-        }
-
-        return '<!--[if '.$this->target.']>'.$tag.'<![endif]-->';
     }
 }
