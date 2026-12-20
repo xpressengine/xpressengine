@@ -36,7 +36,7 @@ use Xpressengine\Log\Stores\LogStore;
 final class RequestPayloadTest extends TestCase
 {
     #[DataProvider('proxyContexts')]
-    public function testPersistenceSeparatesTrustedIpAndRawNetworkContext(
+    public function test_persistence_separates_trusted_ip_and_raw_network_context(
         array $proxies,
         string $expectedIp
     ): void {
@@ -108,7 +108,7 @@ final class RequestPayloadTest extends TestCase
         ];
     }
 
-    public function testMasksNestedSecretsWithoutUserOrRoute(): void
+    public function test_masks_nested_secrets_without_user_or_route(): void
     {
         $request = Request::create('/', 'POST', [
             'profile' => [
@@ -129,7 +129,7 @@ final class RequestPayloadTest extends TestCase
         $this->assertNull($payload['data']['route']);
     }
 
-    public function testMaskedQueryParametersAreNotRetainedInTheUrl(): void
+    public function test_masked_query_parameters_are_not_retained_in_the_url(): void
     {
         $request = Request::create(
             'https://example.test/settings?form[access_token]=private&tab=account'
@@ -141,7 +141,7 @@ final class RequestPayloadTest extends TestCase
         self::assertSame('account', $payload['parameters']['tab']);
     }
 
-    public function testOversizedOrUnencodableParametersAreTruncated(): void
+    public function test_oversized_or_unencodable_parameters_are_truncated(): void
     {
         foreach ([
             ['large' => str_repeat(

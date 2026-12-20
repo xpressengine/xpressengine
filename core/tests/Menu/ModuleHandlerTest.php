@@ -15,7 +15,6 @@ declare(strict_types=1);
 
 namespace Xpressengine\Tests\Menu;
 
-use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -31,8 +30,7 @@ final class ModuleHandlerTest extends TestCase
     /**
      * 등록된 메뉴 모듈 클래스 목록을 그대로 반환한다.
      */
-    #[Test]
-    public function listsRegisteredModules(): void
+    public function test_lists_registered_modules(): void
     {
         $moduleClasses = [stdClass::class];
 
@@ -47,8 +45,7 @@ final class ModuleHandlerTest extends TestCase
     /**
      * 등록된 각 모듈 클래스에서 이름·설명·스크린샷 정보를 구성한다.
      */
-    #[Test]
-    public function listsModuleMetadata(): void
+    public function test_lists_module_metadata(): void
     {
         $this->register->expects($this->once())
             ->method('get')
@@ -71,8 +68,7 @@ final class ModuleHandlerTest extends TestCase
     /**
      * 모듈 ID에 등록된 클래스명을 반환한다.
      */
-    #[Test]
-    public function returnsRegisteredModuleClass(): void
+    public function test_returns_registered_module_class(): void
     {
         $moduleClass = stdClass::class;
 
@@ -90,8 +86,7 @@ final class ModuleHandlerTest extends TestCase
     /**
      * 등록된 클래스의 메뉴 모듈 객체를 생성한다.
      */
-    #[Test]
-    public function createsRegisteredModule(): void
+    public function test_creates_registered_module(): void
     {
         $this->register->expects($this->once())
             ->method('get')
@@ -107,8 +102,7 @@ final class ModuleHandlerTest extends TestCase
     /**
      * 모듈 생성 시 생성자 의존성을 컨테이너에서 주입한다.
      */
-    #[Test]
-    public function injectsModuleDependencies(): void
+    public function test_injects_module_dependencies(): void
     {
         $this->register->expects($this->once())
             ->method('get')
@@ -124,8 +118,7 @@ final class ModuleHandlerTest extends TestCase
     /**
      * 등록되지 않은 모듈 ID 요청은 예외를 발생시킨다.
      */
-    #[Test]
-    public function rejectsUnknownModule(): void
+    public function test_rejects_unknown_module(): void
     {
         $this->register->expects($this->once())
             ->method('get')

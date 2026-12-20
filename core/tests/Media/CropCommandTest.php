@@ -35,21 +35,21 @@ final class CropCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetName(): void
+    public function test_get_name(): void
     {
         $instance = new CropCommand;
 
         $this->assertEquals('crop', $instance->getName());
     }
 
-    public function testGetMethod(): void
+    public function test_get_method(): void
     {
         $instance = new CropCommand;
 
         $this->assertEquals('crop', $instance->getMethod());
     }
 
-    public function testGetExecArgs(): void
+    public function test_get_exec_args(): void
     {
         $instance = new CropCommand;
 

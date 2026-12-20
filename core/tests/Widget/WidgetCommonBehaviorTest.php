@@ -89,7 +89,7 @@ final class WidgetCommonBehaviorTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testLocaleListsReachTheRealWidgetFilter(): void
+    public function test_locale_lists_reach_the_real_widget_filter(): void
     {
         $widget = new class extends AbstractWidget
         {
@@ -191,7 +191,7 @@ final class WidgetCommonBehaviorTest extends TestCase
     }
 
     #[DataProvider('invalidWidgetRenderArguments')]
-    public function testWidgetRendererRejectsInvalidPublicMetadata(array $arguments): void
+    public function test_widget_renderer_rejects_invalid_public_metadata(array $arguments): void
     {
         app()->instance(PluginRegister::class, Mockery::mock(PluginRegister::class));
         app()->instance(AuthFactory::class, Mockery::mock(AuthFactory::class));
@@ -203,7 +203,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $widget->render();
     }
 
-    public function testConfiguredAndRuntimeWidgetErrorRatingsAreHonored(): void
+    public function test_configured_and_runtime_widget_error_ratings_are_honored(): void
     {
         app()->instance('config', new Repository([
             'xe' => [
@@ -280,7 +280,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('permitted error', $handler->render('missing'));
     }
 
-    public function testConstructorsReceiveConfigurationAndInjectedDependencies(): void
+    public function test_constructors_receive_configuration_and_injected_dependencies(): void
     {
         $dependency = new stdClass;
         app()->instance(stdClass::class, $dependency);
@@ -302,7 +302,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('configuration', $widget->render());
     }
 
-    public function testStringSettingsViewsReceiveArgumentsAndWidgetClass(): void
+    public function test_string_settings_views_receive_arguments_and_widget_class(): void
     {
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldNotReceive('report');
@@ -348,7 +348,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame($settingsView, $widget->renderSetting($widget->setting()));
     }
 
-    public function testMissingWidgetSchemaKeepsSettingsWithoutReportingAnError(): void
+    public function test_missing_widget_schema_keeps_settings_without_reporting_an_error(): void
     {
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldNotReceive('report');
@@ -368,7 +368,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('', $widget->renderSetting());
     }
 
-    public function testWidgetSchemaErrorsAreReportedAndKeepSettings(): void
+    public function test_widget_schema_errors_are_reported_and_keep_settings(): void
     {
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldReceive('report')->once()->with(Mockery::on(
@@ -401,7 +401,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('Dashboard', $widget->render());
     }
 
-    public function testWidgetAndThemeRenderersReceiveNormalizedFileSettings(): void
+    public function test_widget_and_theme_renderers_receive_normalized_file_settings(): void
     {
         /** @var File&MockInterface $file */
         $file = Mockery::mock(File::class);
@@ -504,7 +504,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('missing-file', $theme->render());
     }
 
-    public function testBoxControlsExcludeOtherSitesBoxes(): void
+    public function test_box_controls_exclude_other_sites_boxes(): void
     {
         app()->instance(SiteHandler::class, new class
         {
@@ -564,7 +564,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertStringContainsString(' disabled', $empty);
     }
 
-    public function testHistoryEditorRetainsUnavailableWidgetAndSkinSettings(): void
+    public function test_history_editor_retains_unavailable_widget_and_skin_settings(): void
     {
         app()->instance(WidgetHandler::class, new class
         {

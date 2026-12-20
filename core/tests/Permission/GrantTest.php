@@ -20,7 +20,7 @@ use Xpressengine\Permission\Grant;
 
 final class GrantTest extends TestCase
 {
-    public function testLegacySetPreservesEmptyOptions(): void
+    public function test_legacy_set_preserves_empty_options(): void
     {
         $grant = new Grant;
 
@@ -31,7 +31,7 @@ final class GrantTest extends TestCase
         ], $grant->get('access'));
     }
 
-    public function testSetWithTwoArgumentsStillSetsWholeActionValue(): void
+    public function test_set_with_two_arguments_still_sets_whole_action_value(): void
     {
         $grant = new Grant;
 
@@ -40,7 +40,7 @@ final class GrantTest extends TestCase
         self::assertSame(Grant::RATING_TYPE, $grant->get('access'));
     }
 
-    public function testExceptWithOneArgumentUsesFluentKeyExclusion(): void
+    public function test_except_with_one_argument_uses_fluent_key_exclusion(): void
     {
         $grant = new Grant([
             'access' => Grant::RATING_TYPE,
@@ -52,7 +52,7 @@ final class GrantTest extends TestCase
         ], $grant->except('edit'));
     }
 
-    public function testExceptWithTwoArgumentsAddsLegacyExceptPayload(): void
+    public function test_except_with_two_arguments_adds_legacy_except_payload(): void
     {
         $grant = new Grant;
 

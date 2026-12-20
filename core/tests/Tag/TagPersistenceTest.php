@@ -62,7 +62,7 @@ final class TagPersistenceTest extends TestCase
 
     private $previousFacadeApplication;
 
-    public function testClearingInstancePreservesOtherAttachmentsAndCounts(): void
+    public function test_clearing_instance_preserves_other_attachments_and_counts(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -99,7 +99,7 @@ final class TagPersistenceTest extends TestCase
         self::assertSame([], $this->handler->fetchByTaggable('shared', 'B')->modelKeys());
     }
 
-    public function testAttachedGetterScopesInstancesAndSkipsOrphans(): void
+    public function test_attached_getter_scopes_instances_and_skips_orphans(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -135,7 +135,7 @@ final class TagPersistenceTest extends TestCase
         self::assertSame([2], $this->handler->fetchAttachedTags('shared', 'B')->modelKeys());
     }
 
-    public function testSyncPreservesForeignTagsOnInvalidPivots(): void
+    public function test_sync_preserves_foreign_tags_on_invalid_pivots(): void
     {
         $this->database->table('tags')->insert([
             'id' => 1,
@@ -156,7 +156,7 @@ final class TagPersistenceTest extends TestCase
         self::assertSame(1, $this->database->table('tags')->value('count'));
     }
 
-    public function testWordGetterPreservesExactCaseAndInstanceBoundaries(): void
+    public function test_word_getter_preserves_exact_case_and_instance_boundaries(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -190,7 +190,7 @@ final class TagPersistenceTest extends TestCase
         self::assertSame([], $this->handler->fetchByWords([], 'A')->modelKeys());
     }
 
-    public function testPopularGetterRanksByUsage(): void
+    public function test_popular_getter_ranks_by_usage(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -223,7 +223,7 @@ final class TagPersistenceTest extends TestCase
         ], $this->handler->fetchPopular(take: 2)->modelKeys());
     }
 
-    public function testReattachingTagsPreservesCountsAndOrdersMixedAttachments(): void
+    public function test_reattaching_tags_preserves_counts_and_orders_mixed_attachments(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -263,7 +263,7 @@ final class TagPersistenceTest extends TestCase
         );
     }
 
-    public function testAttachFailureRollsBackPivotsAndCounts(): void
+    public function test_attach_failure_rolls_back_pivots_and_counts(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -304,7 +304,7 @@ final class TagPersistenceTest extends TestCase
             ->all());
     }
 
-    public function testFinalConsonantTagMatchesAJamoAutocompletePrefix(): void
+    public function test_final_consonant_tag_matches_a_jamo_autocomplete_prefix(): void
     {
         $decomposer = new SimpleDecomposer;
 

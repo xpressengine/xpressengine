@@ -27,7 +27,7 @@ use Xpressengine\User\Rating;
 
 final class MenuImageIntegrationTest extends ApplicationUserTestCase
 {
-    public function testMenuImagesPersistOnlyAfterImageValidation(): void
+    public function test_menu_images_persist_only_after_image_validation(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
 
@@ -80,7 +80,7 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
         $this->assertTrue($disk->exists($file->getPathname()));
     }
 
-    public function testRejectedMenuImageUploadDoesNotBecomePendingInput(): void
+    public function test_rejected_menu_image_upload_does_not_become_pending_input(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
 

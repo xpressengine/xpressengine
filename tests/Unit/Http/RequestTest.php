@@ -32,7 +32,7 @@ use Xpressengine\Http\Request;
  */
 final class RequestTest extends TestCase
 {
-    public function testOriginInputKeepsInitialSnapshotAfterRequestMutation(): void
+    public function test_origin_input_keeps_initial_snapshot_after_request_mutation(): void
     {
         $request = Request::createFromBase(
             SymfonyRequest::create('/ko/example', 'POST', ['title' => 'initial']),
@@ -44,14 +44,14 @@ final class RequestTest extends TestCase
         self::assertSame('initial', $request->originInput('title'));
     }
 
-    public function testManageRequestIsFalseWithoutConfig(): void
+    public function test_manage_request_is_false_without_config(): void
     {
         $request = Request::createFromBase(SymfonyRequest::create('/settings', 'GET'));
 
         self::assertFalse($request->isManageRequest());
     }
 
-    public function testIsManageRequestUsesConfiguredSettingsPrefix(): void
+    public function test_is_manage_request_uses_configured_settings_prefix(): void
     {
         $request = Request::createFromBase(SymfonyRequest::create('/settings/users', 'GET'));
         $request->setConfig(new ConfigRepository([
@@ -61,7 +61,7 @@ final class RequestTest extends TestCase
         self::assertTrue($request->isManageRequest());
     }
 
-    public function testPathOmitsLocaleSegmentWhenEnabled(): void
+    public function test_path_omits_locale_segment_when_enabled(): void
     {
         $request = Request::createFromBase(SymfonyRequest::create('/ko/users/profile', 'GET'));
         $request->enableLocaleSegment();
@@ -71,7 +71,7 @@ final class RequestTest extends TestCase
         self::assertSame('ko', $request->getLocale());
     }
 
-    public function testDefaultMobileResolverReturnsFalse(): void
+    public function test_default_mobile_resolver_returns_false(): void
     {
         $request = Request::createFromBase(SymfonyRequest::create('/sample', 'GET'));
 

@@ -28,7 +28,7 @@ use Xpressengine\Http\Request;
  */
 final class RedirectHelperTest extends TestCase
 {
-    public function testJsonDataAndSessionFlashesStaySeparate(): void
+    public function test_json_data_and_session_flashes_stay_separate(): void
     {
         $target = secure_url('articles/42');
         $json = Request::create(

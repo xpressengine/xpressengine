@@ -55,7 +55,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testUserLoginUpgradeResumesWithoutChangingReservedIds(string $engine): void
+    public function test_user_login_upgrade_resumes_without_changing_reserved_ids(string $engine): void
     {
         $this->useEngine($engine);
         $this->legacyUsers(true, true, true);
@@ -127,7 +127,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testLoginBackfillHandlesNullEmailsAndDuplicatePrefixes(string $engine): void
+    public function test_login_backfill_handles_null_emails_and_duplicate_prefixes(string $engine): void
     {
         $this->useEngine($engine);
         $this->legacyUsers(false, true, true);
@@ -176,7 +176,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('partialTerms')]
-    public function testTermRepairKeepsOptionalTermsAndDescriptions(
+    public function test_term_repair_keeps_optional_terms_and_descriptions(
         string $engine,
         bool $hasRequirement
     ): void
@@ -227,7 +227,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testDisplayNameIndexRemovalPreservesUsers(string $engine): void
+    public function test_display_name_index_removal_preserves_users(string $engine): void
     {
         $this->useEngine($engine);
         $this->legacyUsers(true, true, true);
@@ -264,7 +264,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testDefaultSiteKeepsAuthorityPortAndExistingHost(string $engine): void
+    public function test_default_site_keeps_authority_port_and_existing_host(string $engine): void
     {
         $this->useEngine($engine);
         $this->app['config']->set('app.url', 'https://[::1]:8443/subdirectory');
@@ -298,7 +298,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('partialTimestamps')]
-    public function testPartialSiteTimestampRepairPreservesExistingValues(
+    public function test_partial_site_timestamp_repair_preserves_existing_values(
         string $engine,
         string $existing
     ): void {

@@ -41,7 +41,7 @@ final class UserProfileTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testGuestsAndOtherUsersCannotChangeProfile(): void
+    public function test_guests_and_other_users_cannot_change_profile(): void
     {
         $target = $this->user();
         $disk = Storage::fake(config('xe.user.profileImage.storage.disk'));
@@ -69,7 +69,7 @@ final class UserProfileTest extends TestCase
         $this->assertSame([], $disk->allFiles());
     }
 
-    public function testOwnerUpdatesIgnoreQueryAndExtraFields(): void
+    public function test_owner_updates_ignore_query_and_extra_fields(): void
     {
         $owner = $this->user();
         $disk = Storage::fake(config('xe.user.profileImage.storage.disk'));
@@ -105,7 +105,7 @@ final class UserProfileTest extends TestCase
         $this->assertSame(config('xe.user.profileImage.size.height'), $encoded[1]);
     }
 
-    public function testInvalidUploadOrIntroductionPreservesProfile(): void
+    public function test_invalid_upload_or_introduction_preserves_profile(): void
     {
         $owner = $this->user();
         $url = '/@'.$owner->id;
@@ -132,7 +132,7 @@ final class UserProfileTest extends TestCase
         ]);
     }
 
-    public function testUserEditPermissionDoesNotGrantProfileOwnership(): void
+    public function test_user_edit_permission_does_not_grant_profile_ownership(): void
     {
         $target = $this->user();
         $manager = $this->user(Rating::MANAGER);
@@ -165,7 +165,7 @@ final class UserProfileTest extends TestCase
         $this->assertSame('Original', $target->fresh()->introduction);
     }
 
-    public function testIntroductionsArePurifiedWithoutWebMiddleware(): void
+    public function test_introductions_are_purified_without_web_middleware(): void
     {
         $user = $this->user();
 
@@ -180,7 +180,7 @@ final class UserProfileTest extends TestCase
         ]);
     }
 
-    public function testProfileSanitizesStoredMarkupAndKeepsFormatting(): void
+    public function test_profile_sanitizes_stored_markup_and_keeps_formatting(): void
     {
         $user = $this->user();
         DB::table('user')->where('id', $user->id)->update([
@@ -192,7 +192,7 @@ final class UserProfileTest extends TestCase
             ->assertDontSee('legacyProfile()', false);
     }
 
-    public function testPurifyingKeepsQueryAndBodySeparateAndSanitizesBoth(): void
+    public function test_purifying_keeps_query_and_body_separate_and_sanitizes_both(): void
     {
         $this->app->make('router')->post('/profile-input', function () {
             return [
@@ -225,7 +225,7 @@ final class UserProfileTest extends TestCase
             ]);
     }
 
-    public function testPasswordChangeRejectsMissingOrWrongCurrentPassword(): void
+    public function test_password_change_rejects_missing_or_wrong_current_password(): void
     {
         $owner = $this->user();
         $hash = app('hash')->make('Original123!');

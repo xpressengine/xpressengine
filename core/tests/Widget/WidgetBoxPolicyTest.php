@@ -40,7 +40,7 @@ final class WidgetBoxPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testUpdateChecksWidgetBoxPermission(): void
+    public function test_update_checks_widget_box_permission(): void
     {
         $calls = [];
         $permissionHandler = new WidgetBoxPolicyPermissionHandlerDouble(
@@ -73,7 +73,7 @@ final class WidgetBoxPolicyTest extends TestCase
         self::assertSame([['widgetbox.main', 'default']], $calls);
     }
 
-    public function testUpdateDeniesWidgetBoxWithoutPermission(): void
+    public function test_update_denies_widget_box_without_permission(): void
     {
         $permissionHandler = new WidgetBoxPolicyPermissionHandlerDouble;
         $policy = new WidgetBoxPolicy(
@@ -88,7 +88,7 @@ final class WidgetBoxPolicyTest extends TestCase
         );
     }
 
-    public function testWidgetServiceProviderRegistersWidgetBoxPolicy(): void
+    public function test_widget_service_provider_registers_widget_box_policy(): void
     {
         /** @var GateContract&MockInterface $gate */
         $gate = Mockery::mock(GateContract::class);

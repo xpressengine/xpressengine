@@ -62,7 +62,7 @@ final class ThemeHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetTheme(): void
+    public function test_get_theme(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')
@@ -88,7 +88,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertSame(RedThemeFixture::class, $theme->getComponentClass());
     }
 
-    public function testGetAllTheme(): void
+    public function test_get_all_theme(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')
@@ -104,7 +104,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertEquals($id, $theme->getId());
     }
 
-    public function testSelectedTheme(): void
+    public function test_selected_theme(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')
@@ -127,7 +127,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertEquals($id, $currentTheme->getId());
     }
 
-    public function testDeselectTheme(): void
+    public function test_deselect_theme(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')
@@ -158,7 +158,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertEquals('theme/xpressengine@blank', $handler->getSelectedTheme()->getId());
     }
 
-    public function testSetSiteTheme(): void
+    public function test_set_site_theme(): void
     {
         $config = $this->getConfig();
         $stored = [];
@@ -191,7 +191,7 @@ final class ThemeHandlerTest extends TestCase
         ], $stored);
     }
 
-    public function testGetSiteTheme(): void
+    public function test_get_site_theme(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('getVal')
@@ -213,7 +213,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertCount(2, $this->getHandler(null, $config)->getSiteThemeId());
     }
 
-    public function testMissingSiteThemeDoesNotReusePreviousSelection(): void
+    public function test_missing_site_theme_does_not_reuse_previous_selection(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('getVal')
@@ -229,7 +229,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertNull($handler->getSelectedTheme());
     }
 
-    public function testPlainLaravelRequestDefaultsToDesktop(): void
+    public function test_plain_laravel_request_defaults_to_desktop(): void
     {
         $previous = Container::getInstance();
         $container = new Container;
@@ -245,7 +245,7 @@ final class ThemeHandlerTest extends TestCase
         }
     }
 
-    public function testExplicitDeviceTakesPriorityOverTheMobileResolver(): void
+    public function test_explicit_device_takes_priority_over_the_mobile_resolver(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('getVal')
@@ -266,7 +266,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertSame('theme/pluginA@blue', $handler->getSelectedTheme()->getId());
     }
 
-    public function testInstanceCacheUsesFullIdAndClearsOnWrite(): void
+    public function test_instance_cache_uses_full_id_and_clears_on_write(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')
@@ -291,7 +291,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertNotSame($first, $handler->getTheme('theme/pluginA@blue.0'));
     }
 
-    public function testGetThemeInstance(): void
+    public function test_get_theme_instance(): void
     {
         $config = $this->getConfig();
         $instance = new ConfigEntity(['name' => 'theme.settings.theme/pluginA@blue']);
@@ -307,7 +307,7 @@ final class ThemeHandlerTest extends TestCase
         );
     }
 
-    public function testSetThemeConfig(): void
+    public function test_set_theme_config(): void
     {
         $config = $this->getConfig();
         $stored = [];
@@ -327,7 +327,7 @@ final class ThemeHandlerTest extends TestCase
         ], $stored);
     }
 
-    public function testSetThemeConfigValue(): void
+    public function test_set_theme_config_value(): void
     {
         $config = $this->getConfig();
         $stored = [];
@@ -348,7 +348,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertSame(['theme.settings.theme/pluginA@blue.mainmenu' => 'config'], $stored);
     }
 
-    public function testExplicitNullThemeValueAndLegacyArrayPayload(): void
+    public function test_explicit_null_theme_value_and_legacy_array_payload(): void
     {
         $config = $this->getConfig();
         $stored = [];
@@ -379,7 +379,7 @@ final class ThemeHandlerTest extends TestCase
         ], $stored);
     }
 
-    public function testCheckingMissingInstanceDoesNotCreateDefaults(): void
+    public function test_checking_missing_instance_does_not_create_defaults(): void
     {
         $config = $this->getConfig();
         $config->shouldReceive('get')
@@ -392,7 +392,7 @@ final class ThemeHandlerTest extends TestCase
         $this->assertFalse($handler->hasThemeInstance('theme/pluginA@blue'));
     }
 
-    public function testIsolatedConfigurationSavesRefreshSelection(): void
+    public function test_isolated_configuration_saves_refresh_selection(): void
     {
         $component = new class extends AbstractTheme
         {

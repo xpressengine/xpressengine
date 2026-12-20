@@ -28,7 +28,7 @@ use Xpressengine\Support\Singleton;
  */
 final class SingletonTest extends TestCase
 {
-    public function testInstanceSharesState(): void
+    public function test_instance_shares_state(): void
     {
         $sample1 = SampleSingleton::instance();
         $sample1->set('foo', 'bar');
@@ -45,7 +45,7 @@ final class SingletonTest extends TestCase
         ], $sample3->getAttributes());
     }
 
-    public function testSubclassInstanceSharesState(): void
+    public function test_subclass_instance_shares_state(): void
     {
         $sample1 = SampleSingleton2::instance();
         $sample1->set('aaa', 'bbb');
@@ -62,7 +62,7 @@ final class SingletonTest extends TestCase
         ], $sample3->getAttributes());
     }
 
-    public function testSubclassInstancesKeepSeparateState(): void
+    public function test_subclass_instances_keep_separate_state(): void
     {
         $sample1 = SampleSingleton::instance();
         $sample1->set('foo', 'bar');

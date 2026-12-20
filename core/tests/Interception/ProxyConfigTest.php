@@ -28,7 +28,7 @@ use Xpressengine\Interception\Proxy\ProxyConfig;
  */
 final class ProxyConfigTest extends TestCase
 {
-    public function testGetTargetMethods(): void
+    public function test_get_target_methods(): void
     {
         $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
         $methods = $config->getTargetMethods();
@@ -41,7 +41,7 @@ final class ProxyConfigTest extends TestCase
         $this->assertTrue($methods['funC']->isProtected());
     }
 
-    public function testGetTargetName(): void
+    public function test_get_target_name(): void
     {
         $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
         $name = $config->getTargetName();
@@ -49,7 +49,7 @@ final class ProxyConfigTest extends TestCase
         $this->assertEquals('Xpressengine\Tests\ProxyConfigTest\TestTargetClass', $name);
     }
 
-    public function testGetProxyName(): void
+    public function test_get_proxy_name(): void
     {
         $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
         $name = $config->getProxyName();
@@ -57,7 +57,7 @@ final class ProxyConfigTest extends TestCase
         $this->assertEquals('Proxy_Xpressengine_Tests_ProxyConfigTest_TestTargetClass', $name);
     }
 
-    public function testGetTargetPath(): void
+    public function test_get_target_path(): void
     {
         $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
         $path = $config->getTargetPath();

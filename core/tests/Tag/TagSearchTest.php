@@ -40,7 +40,7 @@ use Xpressengine\Tag\TagHandler;
 final class TagSearchTest extends TestCase
 {
     #[RequiresPhpExtension('pdo_sqlite')]
-    public function testAutocompleteMatchesSqlMetacharactersLiterally(): void
+    public function test_autocomplete_matches_sql_metacharacters_literally(): void
     {
         $connection = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection->statement(

@@ -53,7 +53,7 @@ final class TypedProxyTest extends TestCase
 
     private $handler;
 
-    public function testProviderAliasAdviceReachesFqcnProxy(): void
+    public function test_provider_alias_advice_reaches_fqcn_proxy(): void
     {
         $previous = Container::getInstance();
         $root = sys_get_temp_dir().'/xe-configured-alias-'.bin2hex(random_bytes(8));
@@ -107,7 +107,7 @@ final class TypedProxyTest extends TestCase
         }
     }
 
-    public function testConfigOffsetsCastAndRestoreInheritedValues(): void
+    public function test_config_offsets_cast_and_restore_inherited_values(): void
     {
         $class = $this->handler->proxy(ConfigEntity::class);
         $config = new $class(['name' => 'site.board']);
@@ -133,7 +133,7 @@ final class TypedProxyTest extends TestCase
         $this->assertNull($config['title']);
     }
 
-    public function testPermissionOffsetsPreserveReadonlyInheritedGrants(): void
+    public function test_permission_offsets_preserve_readonly_inherited_grants(): void
     {
         $child = new Permission([
             'name' => 'site.board',
@@ -158,7 +158,7 @@ final class TypedProxyTest extends TestCase
         $this->assertNull($permission['delete']);
     }
 
-    public function testConfigJsonOmitsClosures(): void
+    public function test_config_json_omits_closures(): void
     {
         $class = $this->handler->proxy(ConfigVO::class);
 
@@ -170,7 +170,7 @@ final class TypedProxyTest extends TestCase
         $this->assertSame(['enabled' => false], json_decode(json_encode($config), true));
     }
 
-    public function testSettingsJsonPreservesChildKeysAndParentIds(): void
+    public function test_settings_json_preserves_child_keys_and_parent_ids(): void
     {
         $class = $this->handler->proxy(SettingsMenu::class);
         $menu = new $class(['id' => 'site']);
@@ -188,7 +188,7 @@ final class TypedProxyTest extends TestCase
         ], json_decode(json_encode($menu), true));
     }
 
-    public function testVariadicsPreserveKeysAndOmittedDefaults(): void
+    public function test_variadics_preserve_keys_and_omitted_defaults(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
         $original = new VariadicTarget;
@@ -222,7 +222,7 @@ final class TypedProxyTest extends TestCase
         ));
     }
 
-    public function testAdviceForwardsMixedKeysAndMagicCalls(): void
+    public function test_advice_forwards_mixed_keys_and_magic_calls(): void
     {
         $seen = [];
 
@@ -259,7 +259,7 @@ final class TypedProxyTest extends TestCase
         ], $seen);
     }
 
-    public function testVoidMagicCallForwardsMethodNameAndNamedArguments(): void
+    public function test_void_magic_call_forwards_method_name_and_named_arguments(): void
     {
         $this->handler
             ->addAdvisor(VoidMagicTarget::class.'@record', 'record', static fn ($next, $args) => $next($args));
@@ -275,7 +275,7 @@ final class TypedProxyTest extends TestCase
         ], $proxy->lastCall);
     }
 
-    public function testFixedAndVariadicReferencesReachTheCaller(): void
+    public function test_fixed_and_variadic_references_reach_the_caller(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
         $proxy = new $class;
@@ -298,7 +298,7 @@ final class TypedProxyTest extends TestCase
         ]);
     }
 
-    public function testNamedArgumentReachesANeverReturningMethod(): void
+    public function test_named_argument_reaches_a_never_returning_method(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
 
@@ -308,7 +308,7 @@ final class TypedProxyTest extends TestCase
         (new $class)->fail(reason: 'offline');
     }
 
-    public function testAdviceUpdatesReferencesAroundTarget(): void
+    public function test_advice_updates_references_around_target(): void
     {
         $this->handler->addAdvisor(
             VariadicTarget::class.'@increment',
@@ -341,7 +341,7 @@ final class TypedProxyTest extends TestCase
         ]);
     }
 
-    public function testAdvisorChangesInvalidateChainsAndResolveAliases(): void
+    public function test_advisor_changes_invalidate_chains_and_resolve_aliases(): void
     {
         $class = $this->handler->proxy(ReadonlyTarget::class, 'ReadonlyAlias');
 
@@ -372,7 +372,7 @@ final class TypedProxyTest extends TestCase
         $this->assertSame(21, $proxy->read());
     }
 
-    public function testReadonlyInterceptionPreservesProtectedVisibility(): void
+    public function test_readonly_interception_preserves_protected_visibility(): void
     {
         $this->handler->addAdvisor(
             ReadonlyTarget::class.'@answer',
@@ -387,7 +387,7 @@ final class TypedProxyTest extends TestCase
         $this->assertTrue((new ReflectionMethod($class, 'answer'))->isProtected());
     }
 
-    public function testRequestLocaleRequiresPresentEnabledSegment(): void
+    public function test_request_locale_requires_present_enabled_segment(): void
     {
         $class = $this->handler->proxy(Request::class);
         $request = $class::create('/ko/news/42');

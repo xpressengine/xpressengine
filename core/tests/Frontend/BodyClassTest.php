@@ -30,7 +30,7 @@ use Xpressengine\Presenter\Html\Tags\BodyClass;
  */
 final class BodyClassTest extends TestCase
 {
-    public function testConstruct()
+    public function test_constructor_stores_the_body_class()
     {
         $tag = new BodyClass('sm');
 
@@ -42,15 +42,15 @@ final class BodyClassTest extends TestCase
         return $tag;
     }
 
-    #[Depends('testConstruct')]
-    public function testOutputSimple(BodyClass $tag): void
+    #[Depends('test_constructor_stores_the_body_class')]
+    public function test_output_simple(BodyClass $tag): void
     {
         $output = BodyClass::output();
 
         $this->assertEquals('sm', $output);
     }
 
-    public function testUnload(): void
+    public function test_unload(): void
     {
         new BodyClass('sm');
 

@@ -45,7 +45,7 @@ final class RouteCacheTest extends TestCase
         }
     }
 
-    public function testHttpCacheExcludesPostBootRoutes(): void
+    public function test_http_cache_excludes_post_boot_routes(): void
     {
         $this->assertFalse($this->app->runningInConsole());
 

@@ -39,7 +39,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class VerifyCsrfTokenTest extends TestCase
 {
-    public function testRejectsWritesWithoutSessionCsrfToken(): void
+    public function test_rejects_writes_without_session_csrf_token(): void
     {
         $application = $this->createStub(Application::class);
         $application->method('runningInConsole')->willReturn(false);
@@ -59,7 +59,7 @@ final class VerifyCsrfTokenTest extends TestCase
         );
     }
 
-    public function testMatchingTokenQueuesXsrfCookie(): void
+    public function test_matching_token_queues_xsrf_cookie(): void
     {
         $application = $this->createStub(Application::class);
         $application->method('runningInConsole')->willReturn(false);

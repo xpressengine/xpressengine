@@ -67,7 +67,7 @@ final class DynamicFieldDdlTest extends TestCase
     }
 
     #[DataProvider('transactionOutcomes')]
-    public function testFirstFieldDdlDoesNotCommitCallerWrites(bool $commit): void
+    public function test_first_field_ddl_does_not_commit_caller_writes(bool $commit): void
     {
         $this->assertCallerOutcome(fn () => $this->handler->create($this->field('first')), $commit);
 
@@ -87,7 +87,7 @@ final class DynamicFieldDdlTest extends TestCase
     }
 
     #[DataProvider('missingTables')]
-    public function testMissingTableIsRepairedWithoutReplacingExistingData(bool $keepType): void
+    public function test_missing_table_is_repaired_without_replacing_existing_data(bool $keepType): void
     {
         $this->type->createTypeTable();
         $kept = $keepType ? $this->type->getTableName() : $this->type->getRevisionTableName();
@@ -109,7 +109,7 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertSame(2, count($this->handler->gets('user')));
     }
 
-    public function testSecondTableFailureAllowsLosslessRetry(): void
+    public function test_second_table_failure_allows_lossless_retry(): void
     {
         $this->handler->getRegisterHandler()
             ->add(RevisionFailureText::class);
@@ -171,7 +171,7 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertSame(1, $this->db->table('caller_writes')->count());
     }
 
-    public function testConfigFailureRollsBackParentAndPreservesTables(): void
+    public function test_config_failure_rolls_back_parent_and_preserves_tables(): void
     {
         $prefix = $this->db->getTablePrefix();
         $this->trigger = $prefix.'reject_field';
@@ -217,7 +217,7 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertBothTablesUnchanged($before);
     }
 
-    public function testExistingSharedTablesAndRevisionsSurviveAnotherField(): void
+    public function test_existing_shared_tables_and_revisions_survive_another_field(): void
     {
         $this->handler->create($this->field('first'));
 
@@ -229,7 +229,7 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertSame(2, count($this->handler->gets('user')));
     }
 
-    public function testLegacyMigrationPreservesSourceRowsAndRevisions(): void
+    public function test_legacy_migration_preserves_source_rows_and_revisions(): void
     {
         $this->handler->create($this->field('legacy'));
 

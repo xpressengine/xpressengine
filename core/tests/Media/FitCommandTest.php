@@ -34,21 +34,21 @@ final class FitCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetName(): void
+    public function test_get_name(): void
     {
         $instance = new FitCommand;
 
         $this->assertEquals('fit', $instance->getName());
     }
 
-    public function testGetMethod(): void
+    public function test_get_method(): void
     {
         $instance = new FitCommand;
 
         $this->assertEquals('fit', $instance->getMethod());
     }
 
-    public function testGetExecArgs(): void
+    public function test_get_exec_args(): void
     {
         $instance = new FitCommand;
 

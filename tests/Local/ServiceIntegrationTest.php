@@ -141,7 +141,7 @@ final class ServiceIntegrationTest extends TestCase
         }
     }
 
-    public function testLegacySmtpDeliversUnicodeBodyAndAttachmentOverTheSocket(): void
+    public function test_legacy_smtp_delivers_unicode_body_and_attachment_over_the_socket(): void
     {
         $api = new Client([
             'base_uri' => self::$settings['mailpit_url'],
@@ -195,7 +195,7 @@ final class ServiceIntegrationTest extends TestCase
         self::assertStringContainsString(base64_encode($attachment), $raw);
     }
 
-    public function testBadSmtpCredentialsBlockDeliveryAndFallback(): void
+    public function test_bad_smtp_credentials_block_delivery_and_fallback(): void
     {
         $config = self::$app['config']->get('mail.mailers.smtp');
         $config['password'] = 'incorrect-local-password';
@@ -240,7 +240,7 @@ final class ServiceIntegrationTest extends TestCase
         }
     }
 
-    public function testS3RoundTripPreservesBytesAndMetadata(): void
+    public function test_s3_round_trip_preserves_bytes_and_metadata(): void
     {
         $storage = self::$app[Storage::class];
         $filesystem = self::$app[FilesystemHandler::class];
@@ -279,7 +279,7 @@ final class ServiceIntegrationTest extends TestCase
         $filesystem->read($file);
     }
 
-    public function testExtensionlessImageGetsItsMimeDerivedSuffixOnS3(): void
+    public function test_extensionless_image_gets_its_mime_derived_suffix_on_s3(): void
     {
         $path = tempnam(sys_get_temp_dir(), 'xe-local-png-');
         $image = imagecreatetruecolor(2, 2);
@@ -336,7 +336,7 @@ final class ServiceIntegrationTest extends TestCase
     }
 
     #[DataProvider('googleResponses')]
-    public function testGoogleProtocolResponseAndHostnameValidation(
+    public function test_google_protocol_response_and_hostname_validation(
         string $token,
         bool $expected
     ): void {

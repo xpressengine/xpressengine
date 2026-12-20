@@ -67,7 +67,7 @@ final class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('debugHtmlCases')]
-    public function testDebugDetailsRequireStrictModeOutsideMaintenance(
+    public function test_debug_details_require_strict_mode_outside_maintenance(
         bool|string $debug,
         int $status,
         bool $hasTrace
@@ -110,7 +110,7 @@ final class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('jsonDebugModes')]
-    public function testHttpExceptionsKeepJsonNegotiationAndHeaders(bool $debug): void
+    public function test_http_exceptions_keep_json_negotiation_and_headers(bool $debug): void
     {
         config(['app.debug' => $debug]);
 
@@ -156,7 +156,7 @@ final class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('previousPages')]
-    public function testBackNavigationComparesPathsNotQueries(
+    public function test_back_navigation_compares_paths_not_queries(
         ?string $previous,
         bool $goHome
     ): void {

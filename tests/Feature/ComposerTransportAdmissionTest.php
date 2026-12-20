@@ -120,7 +120,7 @@ final class ComposerTransportAdmissionTest extends TestCase
     private $previousFacadeApp;
 
     #[DataProvider('transports')]
-    public function testComposerPreflightAcceptsEitherTransport(
+    public function test_composer_preflight_accepts_either_transport(
         bool $curl,
         string $streams,
         bool $available
@@ -223,7 +223,7 @@ final class ComposerTransportAdmissionTest extends TestCase
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
     #[DataProvider('transports')]
-    public function testBothRealPresentationsReportTransportAvailability(
+    public function test_both_real_presentations_report_transport_availability(
         bool $curl,
         string $streams,
         bool $available

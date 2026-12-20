@@ -29,7 +29,7 @@ use Xpressengine\Support\Tree\Tree;
  */
 final class TreeTest extends TestCase
 {
-    public function testMissingAndRemovedOffsetsReturnNull(): void
+    public function test_missing_and_removed_offsets_return_null(): void
     {
         $tree = new Tree;
         $menu = new SettingsMenu(['id' => 'settings']);
@@ -48,7 +48,7 @@ final class TreeTest extends TestCase
         $this->assertNull($tree['settings']);
     }
 
-    public function testChildLookupSerializesOnlyUnderParent(): void
+    public function test_child_lookup_serializes_only_under_parent(): void
     {
         $child = new SettingsMenu(['id' => 'settings.users']);
         $parent = new SettingsMenu(['id' => 'settings']);

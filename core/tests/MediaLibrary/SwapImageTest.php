@@ -102,7 +102,7 @@ final class SwapImageTest extends ModelTestCase
     }
 
     #[DataProvider('placements')]
-    public function testReplacementPreservesOriginalTrackingAcrossAdapters(string $replacementDisk): void
+    public function test_replacement_preserves_original_tracking_across_adapters(string $replacementDisk): void
     {
         [$entry, $replacement] = $this->files($replacementDisk);
 
@@ -137,7 +137,7 @@ final class SwapImageTest extends ModelTestCase
     }
 
     #[DataProvider('placements')]
-    public function testOuterRollbackRestoresContentAndMetadata(string $replacementDisk): void
+    public function test_outer_rollback_restores_content_and_metadata(string $replacementDisk): void
     {
         [$entry, $replacement] = $this->files($replacementDisk);
 
@@ -150,7 +150,7 @@ final class SwapImageTest extends ModelTestCase
         $this->assertUnchanged($replacementDisk, $entry);
     }
 
-    public function testMetadataFailureRestoresSwappedFiles(): void
+    public function test_metadata_failure_restores_swapped_files(): void
     {
         [$entry, $replacement] = $this->files('media');
 
@@ -171,7 +171,7 @@ final class SwapImageTest extends ModelTestCase
         $this->assertUnchanged('media', $entry);
     }
 
-    public function testRepeatedReplacementsKeepOriginalUntilCommit(): void
+    public function test_repeated_replacements_keep_original_until_commit(): void
     {
         [$entry, $replacement] = $this->files('other');
 
@@ -210,7 +210,7 @@ final class SwapImageTest extends ModelTestCase
         $this->assertFalse(DB::table('files_image')->where('file_id', 'latest')->exists());
     }
 
-    public function testAdapterMoveFailureRestoresContent(): void
+    public function test_adapter_move_failure_restores_content(): void
     {
         [$entry, $replacement] = $this->files('media');
 
@@ -239,7 +239,7 @@ final class SwapImageTest extends ModelTestCase
         $this->assertFalse($disk->exists('images/swap-temporary'));
     }
 
-    public function testCrossDiskWriteFailureRestoresBothFiles(): void
+    public function test_cross_disk_write_failure_restores_both_files(): void
     {
         [$entry, $replacement] = $this->files('other');
 

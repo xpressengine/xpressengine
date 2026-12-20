@@ -42,7 +42,7 @@ final class UserProviderTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testRetrieveByCredentialsReturnsUser(): void
+    public function test_retrieve_by_credentials_returns_user(): void
     {
         $user = $this->getUser();
         $query = $this->makeQuery();
@@ -71,7 +71,7 @@ final class UserProviderTest extends TestCase
         $this->assertEquals($user, $provider->retrieveByCredentials($credentials));
     }
 
-    public function testRetrieveByCredentialsWithEmailReturnsUser()
+    public function test_retrieve_by_credentials_with_email_returns_user()
     {
         $email = 'foo@xpressengine.com';
         $user = $this->getUser();
@@ -112,7 +112,7 @@ final class UserProviderTest extends TestCase
         $this->assertEquals($user, $provider->retrieveByCredentials($credentials));
     }
 
-    public function testRetrieveByCredentialsWithLoginIdReturnsUser(): void
+    public function test_retrieve_by_credentials_with_login_id_returns_user(): void
     {
         $user = $this->getUser();
         $query = $this->makeQuery();
@@ -157,7 +157,7 @@ final class UserProviderTest extends TestCase
         }
     }
 
-    public function testListenerReplacesUserAfterEmailConditionMismatch(): void
+    public function test_listener_replaces_user_after_email_condition_mismatch(): void
     {
         $credentials = [
             'email' => 'member@example.org',
@@ -192,7 +192,7 @@ final class UserProviderTest extends TestCase
         $this->assertSame($replacement, $provider->retrieveByCredentials($credentials));
     }
 
-    public function testQueryUsesStatusListAndIgnoresPasswordFields(): void
+    public function test_query_uses_status_list_and_ignores_password_fields(): void
     {
         $user = $this->getUser();
         $query = $this->makeQuery();

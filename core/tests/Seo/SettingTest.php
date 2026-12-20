@@ -34,7 +34,7 @@ final class SettingTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testExistsCachesResolvedConfiguration(): void
+    public function test_exists_caches_resolved_configuration(): void
     {
         [
             $configManager,
@@ -70,7 +70,7 @@ final class SettingTest extends TestCase
         self::assertTrue($instance->exists());
     }
 
-    public function testGetReturnsDefaultWhenSettingDoesNotExist(): void
+    public function test_get_returns_default_when_setting_does_not_exist(): void
     {
         [
             $configManager,
@@ -95,7 +95,7 @@ final class SettingTest extends TestCase
         self::assertSame('fallback', $instance->get('title', 'fallback'));
     }
 
-    public function testSetAddsUuidWhenMissing(): void
+    public function test_set_adds_uuid_when_missing(): void
     {
         [
             $configManager,
@@ -136,7 +136,7 @@ final class SettingTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testGetAllReturnsStoredConfiguration(): void
+    public function test_get_all_returns_stored_configuration(): void
     {
         [
             $configManager,
@@ -170,7 +170,7 @@ final class SettingTest extends TestCase
         ], $instance->getAll());
     }
 
-    public function testGetSiteImageBuildsImageFromFirstStoredFile(): void
+    public function test_get_site_image_builds_image_from_first_stored_file(): void
     {
         [
             $configManager,
@@ -218,7 +218,7 @@ final class SettingTest extends TestCase
         self::assertSame($image, $instance->getSiteImage());
     }
 
-    public function testSetSiteImageRebindsStoredImage(): void
+    public function test_set_site_image_rebinds_stored_image(): void
     {
         [
             $configManager,

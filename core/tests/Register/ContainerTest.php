@@ -29,7 +29,7 @@ use Xpressengine\Register\Container;
  */
 final class ContainerTest extends TestCase
 {
-    public function testBulkKeysAndNestedUpdatesShareTheSameItems(): void
+    public function test_bulk_keys_and_nested_updates_share_the_same_items(): void
     {
         $container = new Container;
         $container->set([
@@ -44,7 +44,7 @@ final class ContainerTest extends TestCase
         ], $container['plugins']);
     }
 
-    public function testPush()
+    public function test_push_groups_named_entries_under_the_same_key()
     {
         $container = new Container;
 
@@ -66,16 +66,13 @@ final class ContainerTest extends TestCase
         return $container;
     }
 
-    /**
-     * testHas
-     */
-    #[Depends('testPush')]
-    public function testHasRegisteredKey($container): void
+    #[Depends('test_push_groups_named_entries_under_the_same_key')]
+    public function test_has_registered_key($container): void
     {
         $this->assertTrue($container->has('module/board/skin'));
     }
 
-    public function testPrepend(): void
+    public function test_prepend(): void
     {
         $container = new Container;
 
@@ -99,7 +96,7 @@ final class ContainerTest extends TestCase
         ], $items);
     }
 
-    public function testSetRegistryEntry(): void
+    public function test_set_registry_entry(): void
     {
         $container = new Container;
 
@@ -116,7 +113,7 @@ final class ContainerTest extends TestCase
         $this->assertEquals(['a/b' => 'C'], $items);
     }
 
-    public function testAddRegistryEntry(): void
+    public function test_add_registry_entry(): void
     {
         $container = new Container;
 
@@ -133,7 +130,7 @@ final class ContainerTest extends TestCase
         $this->assertEquals(['a/b' => 'B'], $items);
     }
 
-    public function testPushOnlyValue()
+    public function test_push_only_value()
     {
         $container = new Container;
 
@@ -155,7 +152,7 @@ final class ContainerTest extends TestCase
         return $container;
     }
 
-    public function testListRegistryEntries(): void
+    public function test_list_registry_entries(): void
     {
         $container = new Container;
         $container->add('a', 'b');

@@ -101,7 +101,7 @@ final class CoreUpdateStatusTest extends TestCase
     }
 
     #[DataProvider('releases')]
-    public function testAdminStatusDistinguishesRemoteAndLocalVersions(
+    public function test_admin_status_distinguishes_remote_and_local_versions(
         ?string $installed,
         string $index,
         string $status,
@@ -117,7 +117,7 @@ final class CoreUpdateStatusTest extends TestCase
         ], $provider->getCoreUpdateStatus($installed));
     }
 
-    public function testNetworkFailureReturnsUnavailableStatus(): void
+    public function test_network_failure_returns_unavailable_status(): void
     {
         $provider = $this->provider(new ConnectException(
             'Timeout',
@@ -131,14 +131,14 @@ final class CoreUpdateStatusTest extends TestCase
         ], $provider->getCoreUpdateStatus('3.1.3'));
     }
 
-    public function testUnsuccessfulResponseRejectsListedUpdates(): void
+    public function test_unsuccessful_response_rejects_listed_updates(): void
     {
         $provider = $this->provider(new Response(206, [], '3.1.4.zip'));
 
         $this->assertSame('unavailable', $provider->getCoreUpdateStatus('3.1.3')['coreStatus']);
     }
 
-    public function testLocalConflictRemainsVisibleDuringOutage(): void
+    public function test_local_conflict_remains_visible_during_outage(): void
     {
         $provider = $this->provider(new Response(503));
 

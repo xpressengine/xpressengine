@@ -44,7 +44,7 @@ final class TempFileCreatorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreationDestructionAndCleanup(): void
+    public function test_creation_destruction_and_cleanup(): void
     {
         $temps = new TempFileFactory(new CreateTempFileAction(new Filesystem));
         $file = $temps->create("custom\0bytes");
@@ -64,7 +64,7 @@ final class TempFileCreatorTest extends TestCase
         $this->assertFileDoesNotExist($pending->getPathname());
     }
 
-    public function testTerminationCleansTemporaryMediaAfterDecoderFailure(): void
+    public function test_termination_cleans_temporary_media_after_decoder_failure(): void
     {
         $previous = Container::getInstance();
         $app = new Application(dirname(__DIR__, 3));
@@ -118,7 +118,7 @@ final class TempFileCreatorTest extends TestCase
         }
     }
 
-    public function testTerminationRemovesContentAndUnfinishedOutputs(): void
+    public function test_termination_removes_content_and_unfinished_outputs(): void
     {
         $previous = Container::getInstance();
         $app = new Application(dirname(__DIR__, 3));

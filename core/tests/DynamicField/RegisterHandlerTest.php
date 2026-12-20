@@ -69,7 +69,7 @@ final class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetType(): void
+    public function test_get_type(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -104,7 +104,7 @@ final class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetSkin(): void
+    public function test_get_skin(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -137,7 +137,7 @@ final class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetTypes(): void
+    public function test_get_types(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -178,7 +178,7 @@ final class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetSkins(): void
+    public function test_get_skins(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -229,7 +229,7 @@ final class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetSkinsByType(): void
+    public function test_get_skins_by_type(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;

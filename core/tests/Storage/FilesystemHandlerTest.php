@@ -42,7 +42,7 @@ final class FilesystemHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testReadFile(): void
+    public function test_read_file(): void
     {
         list($filesystem) = $this->getMocks();
 
@@ -74,7 +74,7 @@ final class FilesystemHandlerTest extends TestCase
     }
 
     #[DataProvider('localDisks')]
-    public function testLocalReadDistinguishesBytesFromFailure(bool $throw): void
+    public function test_local_read_distinguishes_bytes_from_failure(bool $throw): void
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
         $manager = new FilesystemManager(new Container);
@@ -146,7 +146,7 @@ final class FilesystemHandlerTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin|BSD')]
-    public function testOnlyNewPublicUploadDirectoriesPermitTraversal(): void
+    public function test_only_new_public_upload_directories_permit_traversal(): void
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
         $manager = new FilesystemManager(new Container);
@@ -239,7 +239,7 @@ final class FilesystemHandlerTest extends TestCase
         }
     }
 
-    public function testStoreFile(): void
+    public function test_store_file(): void
     {
         list($filesystem) = $this->getMocks();
 
@@ -260,7 +260,7 @@ final class FilesystemHandlerTest extends TestCase
         $instance->store('content', 'attached/filenamestring', 'local');
     }
 
-    public function testDeleteFile(): void
+    public function test_delete_file(): void
     {
         list($filesystem) = $this->getMocks();
 
@@ -293,7 +293,7 @@ final class FilesystemHandlerTest extends TestCase
         $this->assertTrue($instance->delete($mockFile));
     }
 
-    public function testFileExists(): void
+    public function test_file_exists(): void
     {
         list($filesystem) = $this->getMocks();
 

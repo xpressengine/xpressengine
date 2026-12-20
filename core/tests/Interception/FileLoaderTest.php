@@ -32,7 +32,7 @@ use Xpressengine\Interception\Proxy\ProxyDefinition;
  */
 final class FileLoaderTest extends TestCase
 {
-    public function testGeneratedCodeUsesPrivatePermissions(): void
+    public function test_generated_code_uses_private_permissions(): void
     {
         $directory = sys_get_temp_dir().'/xe-proxy-'.bin2hex(random_bytes(8));
 
@@ -59,7 +59,7 @@ final class FileLoaderTest extends TestCase
         }
     }
 
-    public function testSymlinkedProxyDirectoryIsNotLoadedOrWritten(): void
+    public function test_symlinked_proxy_directory_is_not_loaded_or_written(): void
     {
         if (PHP_OS_FAMILY === 'Windows') {
             $this->markTestSkipped('Creating symbolic links requires host privileges on Windows.');

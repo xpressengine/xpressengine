@@ -21,7 +21,7 @@ use Xpressengine\Http\Request;
 
 final class DraftIntegrationTest extends ApplicationUserTestCase
 {
-    public function testDraftFailuresHideExceptionDetails(): void
+    public function test_draft_failures_hide_exception_details(): void
     {
         $this->actingAs($this->user());
 

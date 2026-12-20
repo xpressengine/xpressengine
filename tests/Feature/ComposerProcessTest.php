@@ -34,7 +34,7 @@ use Xpressengine\Plugin\Composer\Composer;
  */
 final class ComposerProcessTest extends TestCase
 {
-    public function testStoreAuthenticationIsAvailableBeforeUpdatesAndInstalls(): void
+    public function test_store_authentication_is_available_before_updates_and_installs(): void
     {
         $runner = new class
         {
@@ -142,7 +142,7 @@ PHP);
         }
     }
 
-    public function testFailedFirstInstallPreservesMissingSiteRequirements(): void
+    public function test_failed_first_install_preserves_missing_site_requirements(): void
     {
         $runner = new class
         {
@@ -219,7 +219,7 @@ PHP);
         }
     }
 
-    public function testSolverFailureAndRetryPreserveTheCallerEnvironment(): void
+    public function test_solver_failure_and_retry_preserve_the_caller_environment(): void
     {
         $runner = new class
         {

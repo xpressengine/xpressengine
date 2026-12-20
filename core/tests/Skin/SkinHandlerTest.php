@@ -57,14 +57,14 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
      */
     protected $handler;
 
-    public function testGetSkin()
+    public function test_get_skin()
     {
         $id = 'module/pluginA@board/skin/pluginA@blue';
 
         $this->assertEquals($id, $this->handler->get($id)->getId());
     }
 
-    public function testGetList()
+    public function test_get_list()
     {
         $skins = $this->handler->getList('module/pluginA@board');
 
@@ -75,14 +75,14 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('module/pluginA@board/skin/pluginA@blue', $skin->getId());
     }
 
-    public function testGetListOfSettingsSkin()
+    public function test_get_list_of_settings_skin()
     {
         $skins = $this->handler->getList('module/pluginA@board', true);
 
         $this->assertEmpty($skins);
     }
 
-    public function testGetListSupportingMobile()
+    public function test_get_list_supporting_mobile()
     {
         $target = 'module/pluginA@real';
         $skins = $this->handler->getListSupportingMobile($target, true);
@@ -91,7 +91,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('module/pluginA@real/settingsSkin/test', reset($skins)->getId());
     }
 
-    public function testGetListSupportingDesktop()
+    public function test_get_list_supporting_desktop()
     {
         $target = 'module/pluginA@real';
         $skins = $this->handler->getListSupportingDesktop($target, true);
@@ -100,7 +100,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(SkinHandlerRealSettingsTestSkin::class, reset($skins)->getClass());
     }
 
-    public function testSetDefaultSkin()
+    public function test_set_default_skin()
     {
         $skinId = 'module/a/skin/default';
         $this->handler->setDefaultSkin('module/a', $skinId);
@@ -109,7 +109,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($skinId, $defaultSkinStore->getSkin('module/a'));
     }
 
-    public function testSetDefaultSettingsSkin()
+    public function test_set_default_settings_skin()
     {
         $skinId = 'module/a/skin/default';
         $this->handler->setDefaultSettingsSkin('module/a', $skinId);
@@ -118,7 +118,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($skinId, $defaultSkinStore->getSettingsSkin('module/a'));
     }
 
-    public function testGetAssignedSkinWithoutStoredData()
+    public function test_get_assigned_skin_without_stored_data()
     {
         $key = 'module/pluginA@real';
 
@@ -143,7 +143,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertNull(SkinHandlerTestSkin::$defaultSkin);
     }
 
-    public function testGetAssignedSkinFromStorage()
+    public function test_get_assigned_skin_from_storage()
     {
         $key = 'module/pluginA@real';
 
@@ -167,7 +167,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(['config'], $skinObj->setting());
     }
 
-    public function testGetAssignedKeepsExternalPluginCompatibility()
+    public function test_get_assigned_keeps_external_plugin_compatibility()
     {
         $key = 'module/pluginA@real';
 
@@ -191,7 +191,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(['config'], $skinObj->setting());
     }
 
-    public function testMissingInstanceSelectionUsesTarget()
+    public function test_missing_instance_selection_uses_target()
     {
         $key = 'module/pluginA@real';
         $instanceKey = $key.SkinTarget::INSTANCE_DELIMITER.'notice';
@@ -221,7 +221,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf(AbstractSkin::class, SkinHandlerTestSkin::$defaultSkin);
     }
 
-    public function testGetAssignedSkinForMissingSkin()
+    public function test_get_assigned_skin_for_missing_skin()
     {
         $key = 'noskin';
 
@@ -239,7 +239,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->handler->getAssignedSkinEntity($key, null);
     }
 
-    public function testGetAssignedSettings()
+    public function test_get_assigned_settings()
     {
         $key = 'module/pluginA@real';
 
@@ -249,7 +249,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEmpty($skinObj->setting());
     }
 
-    public function testAssign()
+    public function test_assign()
     {
         $key = 'module/pluginA@real';
         $instanceId = 'notice';
@@ -270,7 +270,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testMergeKey()
+    public function test_merge_key()
     {
         $d = SkinTarget::INSTANCE_DELIMITER;
 

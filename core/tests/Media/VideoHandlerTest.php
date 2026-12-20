@@ -45,7 +45,7 @@ final class VideoHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetPictureRejectsNonVideo(): void
+    public function test_get_picture_rejects_non_video(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 
@@ -63,7 +63,7 @@ final class VideoHandlerTest extends TestCase
         }
     }
 
-    public function testGetPicture(): void
+    public function test_get_picture(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 
@@ -81,7 +81,7 @@ final class VideoHandlerTest extends TestCase
         $instance->getPicture($mockVideo);
     }
 
-    public function testMakeRejectsUnsupportedFile(): void
+    public function test_make_rejects_unsupported_file(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 
@@ -117,7 +117,7 @@ final class VideoHandlerTest extends TestCase
         }
     }
 
-    public function testMakeVideo(): void
+    public function test_make_video(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 
@@ -193,7 +193,7 @@ final class VideoHandlerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Media\Models\Video', $video);
     }
 
-    public function testExtractInformation(): void
+    public function test_extract_information(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
 

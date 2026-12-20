@@ -23,7 +23,7 @@ use Xpressengine\Presenter\Html\Tags\JSVariable;
 
 final class JSVariableTest extends TestCase
 {
-    public function testVariablesPreventScriptEscapeAndIsolateLocations(): void
+    public function test_variables_prevent_script_escape_and_isolate_locations(): void
     {
         $property = new ReflectionProperty(JSVariable::class, 'variables');
         $previous = $property->getValue();
@@ -60,7 +60,7 @@ final class JSVariableTest extends TestCase
         }
     }
 
-    public function testOutputsVariableToBodyAppendByDefault(): void
+    public function test_outputs_variable_to_body_append_by_default(): void
     {
         (new JSVariable('foo', 'bar'))->load();
 
@@ -70,7 +70,7 @@ final class JSVariableTest extends TestCase
         );
     }
 
-    public function testOutputsVariableToSpecifiedLocation(): void
+    public function test_outputs_variable_to_specified_location(): void
     {
         (new JSVariable('foo', 'bar'))->location(OutputLocation::HEAD_APPEND)
             ->load();
@@ -82,7 +82,7 @@ final class JSVariableTest extends TestCase
         );
     }
 
-    public function testOverwritesSameKeyInSameLocation(): void
+    public function test_overwrites_same_key_in_same_location(): void
     {
         (new JSVariable('foo', 'first'))->load();
         (new JSVariable('foo', 'second'))->load();
@@ -96,7 +96,7 @@ final class JSVariableTest extends TestCase
         );
     }
 
-    public function testSerializesArrayValues(): void
+    public function test_serializes_array_values(): void
     {
         (new JSVariable('foo', [
             'name' => 'XE',

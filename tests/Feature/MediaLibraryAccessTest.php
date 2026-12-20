@@ -65,7 +65,7 @@ final class MediaLibraryAccessTest extends TestCase
 
     private string $site;
 
-    public function testMemberCanBrowseNewAndLegacyRootFoldersOnly(): void
+    public function test_member_can_browse_new_and_legacy_root_folders_only(): void
     {
         $this->actingAs($this->owner);
 
@@ -82,7 +82,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->handler->getFolderItem($this->folder());
     }
 
-    public function testGuestsCannotBrowseDownloadOrWriteLibraryItems(): void
+    public function test_guests_cannot_browse_download_or_write_library_items(): void
     {
         $file = $this->file();
 
@@ -100,7 +100,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertTrue(Storage::disk('media')->exists($file->file->getPathname()));
     }
 
-    public function testRepositoryRejectsNonXeUserBeforeBuildingFileFilters(): void
+    public function test_repository_rejects_non_xe_user_before_building_file_filters(): void
     {
         $guard = $this->createStub(Guard::class);
         $guard->method('user')
@@ -113,7 +113,7 @@ final class MediaLibraryAccessTest extends TestCase
         app(MediaLibraryFileRepository::class)->getItems([]);
     }
 
-    public function testSvgPreviewsReadOriginalBytesFromTheFilesDisk(): void
+    public function test_svg_previews_read_original_bytes_from_the_files_disk(): void
     {
         $this->actingAs($this->owner);
 
@@ -135,7 +135,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function testMissingSvgDoesNotPreventListingOtherFiles(): void
+    public function test_missing_svg_does_not_prevent_listing_other_files(): void
     {
         $this->actingAs($this->owner);
         $missing = $this->file();
@@ -161,7 +161,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame([$other->id], array_column($items->items(), 'id'));
     }
 
-    public function testSvgReadFailureDoesNotCreateAnEmptyDataUrl(): void
+    public function test_svg_read_failure_does_not_create_an_empty_data_url(): void
     {
         $this->actingAs($this->owner);
         $file = $this->file();
@@ -190,7 +190,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function testSharingAllowsReadingButRejectsOriginalChanges(): void
+    public function test_sharing_allows_reading_but_rejects_original_changes(): void
     {
         $file = $this->file();
         $reader = $this->user();
@@ -238,7 +238,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame('renamed', $file->fresh()->title);
     }
 
-    public function testMixedSelectionsRequireAuthorizationBeforeMutation(): void
+    public function test_mixed_selections_require_authorization_before_mutation(): void
     {
         $this->actingAs($this->owner);
         $owned = $this->file(folder: $this->folder());
@@ -266,7 +266,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function testOwnerDeletingLibraryEntryKeepsTheDocumentAttachment(): void
+    public function test_owner_deleting_library_entry_keeps_the_document_attachment(): void
     {
         $this->actingAs($this->owner);
         $file = $this->file();
@@ -301,7 +301,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame('original', Storage::disk('media')->get($file->file->getPathname()));
     }
 
-    public function testEditorInstanceWithoutAnUploadGrantCannotCreateMedia(): void
+    public function test_editor_instance_without_an_upload_grant_cannot_create_media(): void
     {
         $this->actingAs($this->owner);
 
@@ -313,7 +313,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertSame([], Storage::disk('media')->allFiles());
     }
 
-    public function testGrantedCommentUploadPreservesOwnershipAndDownload(): void
+    public function test_granted_comment_upload_preserves_ownership_and_download(): void
     {
         $instanceId = (string) Str::uuid();
         app(ConfigManager::class)->set('comment.'.$instanceId, ['instanceId' => $instanceId]);
@@ -337,7 +337,7 @@ final class MediaLibraryAccessTest extends TestCase
             ->assertOk();
     }
 
-    public function testRollingBackAnUploadRemovesTheRegisteredFileAndItsBytes(): void
+    public function test_rolling_back_an_upload_removes_the_registered_file_and_its_bytes(): void
     {
         $this->actingAs($this->owner);
 
@@ -365,7 +365,7 @@ final class MediaLibraryAccessTest extends TestCase
         $this->assertFalse(Storage::disk('media')->exists($path));
     }
 
-    public function testUnknownSearchTargetIsRejectedBeforeQueryingFiles(): void
+    public function test_unknown_search_target_is_rejected_before_querying_files(): void
     {
         $this->actingAs($this->owner);
 
@@ -381,7 +381,7 @@ final class MediaLibraryAccessTest extends TestCase
             ->assertOk();
     }
 
-    public function testAdminSearchAndAccessStaySiteScoped(): void
+    public function test_admin_search_and_access_stay_site_scoped(): void
     {
         $own = $this->file();
         $other = $this->file(owner: $this->user());
@@ -426,7 +426,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function testFolderChangesRejectSiteReassignmentAndMixedSubtrees(): void
+    public function test_folder_changes_reject_site_reassignment_and_mixed_subtrees(): void
     {
         $folder = $this->folder();
 
@@ -474,7 +474,7 @@ final class MediaLibraryAccessTest extends TestCase
         }
     }
 
-    public function testForeignDestinationIsRejectedBeforeWritingAnUpload(): void
+    public function test_foreign_destination_is_rejected_before_writing_an_upload(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
         $request = Request::create('/', 'POST', ['folder_id' => $this->folder('other')], [], [

@@ -24,7 +24,7 @@ use Xpressengine\Seo\SeoMetadata;
 
 final class StructuredDataBuilderTest extends TestCase
 {
-    public function testStructuredDataCannotCloseItsScriptElement(): void
+    public function test_structured_data_cannot_close_its_script_element(): void
     {
         $previous = Container::getInstance();
         $urls = $this->createStub(UrlGenerator::class);

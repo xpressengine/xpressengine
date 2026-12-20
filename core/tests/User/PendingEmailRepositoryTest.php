@@ -35,7 +35,7 @@ final class PendingEmailRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreatePendingEmail()
+    public function test_create_pending_email()
     {
         $data = [
             'foo' => 'foo',
@@ -63,7 +63,7 @@ final class PendingEmailRepositoryTest extends TestCase
         $this->assertEquals($email, $repo->create($user, $data));
     }
 
-    public function testFindByUserId(): void
+    public function test_find_by_user_id(): void
     {
         $userId = '123';
         $repo = $this->makeRepository();
@@ -86,7 +86,7 @@ final class PendingEmailRepositoryTest extends TestCase
         $this->assertEquals($email, $repo->findByUserId($userId));
     }
 
-    public function testFindByAddress(): void
+    public function test_find_by_address(): void
     {
         $address = 'email@address.com';
         $expected = 'foo';
@@ -110,7 +110,7 @@ final class PendingEmailRepositoryTest extends TestCase
         $this->assertEquals($expected, $repo->findByAddress($address));
     }
 
-    public function testDeleteByUserIds(): void
+    public function test_delete_by_user_ids(): void
     {
         $userId = '123';
         $repo = $this->makeRepository();

@@ -38,7 +38,7 @@ final class ColumnEntityTest extends TestCase
      *
      * @return void
      */
-    public function testAddAndDropColumn(): void
+    public function test_add_and_drop_column(): void
     {
         $connection = m::mock(\Illuminate\Database\Connection::class);
         $connection->shouldReceive('getSchemaGrammar')->andReturn(

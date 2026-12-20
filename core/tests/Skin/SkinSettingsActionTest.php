@@ -32,7 +32,7 @@ use Xpressengine\Storage\Storage;
 
 final class SkinSettingsActionTest extends TestCase
 {
-    public function testSaveConfigStoresUploadedFileReference(): void
+    public function test_save_config_stores_uploaded_file_reference(): void
     {
         $configStore = $this->createMock(ConfigManager::class);
         $skinConfigStore = $this->skinConfigStore();
@@ -103,7 +103,7 @@ final class SkinSettingsActionTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testDeleteMarkerClearsConfigAndBoundFile(): void
+    public function test_delete_marker_clears_config_and_bound_file(): void
     {
         $configStore = $this->createMock(ConfigManager::class);
         $skinConfigStore = $this->skinConfigStore();

@@ -36,7 +36,7 @@ final class SpotlightServiceTest extends TestCase
 {
     private SpotlightService $spotlightService;
 
-    public function testSearchAppliesKeywordAndLinkFilters(): void
+    public function test_search_applies_keyword_and_link_filters(): void
     {
         $results = $this->spotlightService->search('analytics', '/analytics');
 
@@ -44,7 +44,7 @@ final class SpotlightServiceTest extends TestCase
         $this->assertSame('dashboard.analytics', $results->first()?->getId());
     }
 
-    public function testGetOrFailReturnsEntityById(): void
+    public function test_get_or_fail_returns_entity_by_id(): void
     {
         $entity = $this->spotlightService->getOrFail('settings.general');
 
@@ -52,7 +52,7 @@ final class SpotlightServiceTest extends TestCase
         $this->assertSame('/settings/general', $entity->getLink());
     }
 
-    public function testGetOrFailThrowsForMissingEntity(): void
+    public function test_get_or_fail_throws_for_missing_entity(): void
     {
         $this->expectException(SpotlightNotFoundException::class);
 

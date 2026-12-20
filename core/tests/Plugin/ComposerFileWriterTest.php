@@ -40,7 +40,7 @@ final class ComposerFileWriterTest extends TestCase
 
     private PluginScanner $scanner;
 
-    public function testCorruptSettingsAreReadOnlyOnUseAndCanBeRepaired(): void
+    public function test_corrupt_settings_are_read_only_on_use_and_can_be_repaired(): void
     {
         file_put_contents($this->file, '{broken');
 
@@ -62,7 +62,7 @@ final class ComposerFileWriterTest extends TestCase
         $this->assertSame('2.0', $writer->get('require.vendor/a'));
     }
 
-    public function testEmptyPathReadsTheRootWithoutCreatingAnEmptySetting(): void
+    public function test_empty_path_reads_the_root_without_creating_an_empty_setting(): void
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->set('extra.site', 'default');
@@ -78,7 +78,7 @@ final class ComposerFileWriterTest extends TestCase
         ], $reloaded->get(''));
     }
 
-    public function testRollbackRestoresOriginalBytesOrAbsence(): void
+    public function test_rollback_restores_original_bytes_or_absence(): void
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->addRequire('vendor/a', '1.0')->write();
@@ -96,7 +96,7 @@ final class ComposerFileWriterTest extends TestCase
         $this->assertSame($original, file_get_contents($this->file));
     }
 
-    public function testRollbackCannotOverwriteAnotherWritersChanges(): void
+    public function test_rollback_cannot_overwrite_another_writers_changes(): void
     {
         $first = new ComposerFileWriter($this->file, $this->scanner);
         $first->addRequire('vendor/a', '1.0')->write();
@@ -119,7 +119,7 @@ final class ComposerFileWriterTest extends TestCase
         }
     }
 
-    public function testSyncRebuildsPackageMapsAndPreservesOtherSettings(): void
+    public function test_sync_rebuilds_package_maps_and_preserves_other_settings(): void
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->reset()->write(true);
@@ -168,7 +168,7 @@ final class ComposerFileWriterTest extends TestCase
         $this->assertSame('사이트', $reloaded->get('extra.site'));
     }
 
-    public function testUpdateAndRollbackPreserveLiteralPackageNames(): void
+    public function test_update_and_rollback_preserve_literal_package_names(): void
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->addRequire('vendor/a.b', '1.0')
@@ -197,7 +197,7 @@ final class ComposerFileWriterTest extends TestCase
         ], $writer->get('require'));
     }
 
-    public function testMalformedReloadCannotBeOverwrittenByCommandRollback(): void
+    public function test_malformed_reload_cannot_be_overwritten_by_command_rollback(): void
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->addRequire('vendor/a', '1.0')->write();
@@ -215,7 +215,7 @@ final class ComposerFileWriterTest extends TestCase
         }
     }
 
-    public function testInvalidPluginMetadataCannotReplaceExistingSettings(): void
+    public function test_invalid_plugin_metadata_cannot_replace_existing_settings(): void
     {
         $original = '{"require":{"vendor/a":"1.0"}}';
         file_put_contents($this->file, $original);
@@ -237,7 +237,7 @@ final class ComposerFileWriterTest extends TestCase
         }
     }
 
-    public function testWriteFailuresPreserveRollbackSnapshot(): void
+    public function test_write_failures_preserve_rollback_snapshot(): void
     {
         $original = '{"require":{"vendor/a":"1.0"}}';
         file_put_contents($this->file, $original);

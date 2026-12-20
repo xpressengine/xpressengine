@@ -32,7 +32,7 @@ final class FormRenderingIntegrationTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testRatingsKeepIndependentSubmittedValuesWhenReadonly(): void
+    public function test_ratings_keep_independent_submitted_values_when_readonly(): void
     {
         $rating = uio('formFeedback', [
             'name' => 'scores.first',
@@ -75,7 +75,7 @@ final class FormRenderingIntegrationTest extends TestCase
         $this->assertFalse($second->hasAttribute('disabled'));
     }
 
-    public function testDateAndTimeInputsShareConstructorContract(): void
+    public function test_date_and_time_inputs_share_constructor_contract(): void
     {
         foreach ([
             [
@@ -111,7 +111,7 @@ final class FormRenderingIntegrationTest extends TestCase
         }
     }
 
-    public function testEditorStylesRejectDeclarationAndClosingTagInjection(): void
+    public function test_editor_styles_reject_declaration_and_closing_tag_injection(): void
     {
         $config = new ConfigEntity;
         $config->set('fontSize', '12px;} </style><script>badEditorStyle()</script>');

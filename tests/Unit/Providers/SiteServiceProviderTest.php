@@ -43,7 +43,7 @@ final class SiteServiceProviderTest extends TestCase
     private ?Container $previousContainer = null;
 
     #[DataProvider('registeredHosts')]
-    public function testHttpBootResolvesTheRegisteredSite(
+    public function test_http_boot_resolves_the_registered_site(
         string $url,
         string $scriptName,
         array $lookups,
@@ -106,7 +106,7 @@ final class SiteServiceProviderTest extends TestCase
         ];
     }
 
-    public function testHttpBootReturns404ForAnUnregisteredHostname(): void
+    public function test_http_boot_returns_404_for_an_unregistered_hostname(): void
     {
         $repository = $this->createStub(SiteRepository::class);
         $repository->method('findBy')->willReturn(null);

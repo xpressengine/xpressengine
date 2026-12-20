@@ -86,7 +86,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
     private $previousAliasLoader;
 
-    public function testUnknownDriverErrorIncludesRuntimeExtensions(): void
+    public function test_unknown_driver_error_includes_runtime_extensions(): void
     {
         $manager = $this->app->make(CaptchaManager::class);
         $manager->extend('site_challenge', static fn () => m::mock(CaptchaDriver::class));
@@ -97,7 +97,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         $manager->setDefaultDriver('unknown');
     }
 
-    public function testRegistrationRendersRawChallengeMarkup(): void
+    public function test_registration_renders_raw_challenge_markup(): void
     {
         $this->app->make('config')->set('captcha.apis.google', [
             'siteKey' => 'public',
@@ -128,7 +128,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertStringNotContainsString('private', $html);
     }
 
-    public function testRemovedDriverIsIgnoredAtBootWithoutLosingCredentials(): void
+    public function test_removed_driver_is_ignored_at_boot_without_losing_credentials(): void
     {
         $store = $this->app->make(CaptchaPersistedConfigStore::class);
         $store->persistCaptchaConfig([
@@ -163,7 +163,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertTrue($this->settings->configuredSecrets()['google']['secretKey']);
     }
 
-    public function testInactiveSecretsStayHiddenAndUnchanged(): void
+    public function test_inactive_secrets_stay_hidden_and_unchanged(): void
     {
         $store = $this->app->make(CaptchaPersistedConfigStore::class);
         $payload = $store->loadCaptchaConfig();
@@ -198,7 +198,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertSame('new-site', $store->loadDriverConfigs()['google']['siteKey']);
     }
 
-    public function testSavedSettingsReachFreshDrivers(): void
+    public function test_saved_settings_reach_fresh_drivers(): void
     {
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);
@@ -225,7 +225,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertStringContainsString('data-sitekey="saved-site"', $captcha->render());
     }
 
-    public function testCanonicalSettingsPreserveAndRotateCredentials(): void
+    public function test_canonical_settings_preserve_and_rotate_credentials(): void
     {
         $this->app->make('config')->set('captcha', [
             'driver' => 'google',
@@ -280,7 +280,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertTrue((new CaptchaManager($this->app))->available('google'));
     }
 
-    public function testCustomFieldsUpdateWithoutExposingSecrets(): void
+    public function test_custom_fields_update_without_exposing_secrets(): void
     {
         $captcha = $this->app->make(CaptchaManager::class);
         $captcha->extend('custom', static fn () => m::mock(CaptchaDriver::class));
@@ -373,7 +373,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         );
     }
 
-    public function testRejectsUnregisteredDriversAndUnconfiguredFields(): void
+    public function test_rejects_unregistered_drivers_and_unconfigured_fields(): void
     {
         $captcha = $this->app->make(CaptchaManager::class);
         $captcha->extend('custom', static fn () => m::mock(CaptchaDriver::class));

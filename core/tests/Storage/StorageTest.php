@@ -48,7 +48,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testUploadReturnsFileInstanceWhenFileIsValid()
+    public function test_upload_returns_file_instance_when_file_is_valid()
     {
         [
             $repo,
@@ -127,7 +127,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
     }
 
-    public function testUploadGuessesMissingExtension()
+    public function test_upload_guesses_missing_extension()
     {
         [
             $repo,
@@ -200,7 +200,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
     }
 
-    public function testUploadRejectsInvalidFile()
+    public function test_upload_rejects_invalid_file()
     {
         [
             $repo,
@@ -245,7 +245,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testUploadThrowsOnWriteFailure()
+    public function test_upload_throws_on_write_failure()
     {
         [
             $repo,
@@ -315,7 +315,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testCreateFile()
+    public function test_create_file()
     {
         [
             $repo,
@@ -370,7 +370,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('Xpressengine\Storage\Models\File', $file);
     }
 
-    public function testDownloadRejectsMissingFile()
+    public function test_download_rejects_missing_file()
     {
         [
             $repo,
@@ -411,7 +411,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testDeleteFile()
+    public function test_delete_file()
     {
         [
             $repo,
@@ -503,7 +503,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($result);
     }
 
-    public function testBindFile()
+    public function test_bind_file()
     {
         [
             $repo,
@@ -548,7 +548,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $instance->bind('fileable-id', $mockFile);
     }
 
-    public function testUnBindNotRemovedFileWhenFlagFalse()
+    public function test_un_bind_not_removed_file_when_flag_false()
     {
         [
             $repo,
@@ -602,7 +602,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $instance->unBind('fileable-id', $mockFile);
     }
 
-    public function testUnBindWillRemovedFileWhenFlagTrue()
+    public function test_un_bind_will_removed_file_when_flag_true()
     {
         [
             $repo,
@@ -664,7 +664,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $instance->unBind('fileable-id', $mockFile, true);
     }
 
-    public function testUninferrableUploadDoesNotAppendATrailingDot()
+    public function test_uninferrable_upload_does_not_append_a_trailing_dot()
     {
         list(
             $repo,
@@ -722,7 +722,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         ));
     }
 
-    public function testForcedUploadRejectsImageRenameToServerConfig(): void
+    public function test_forced_upload_rejects_image_rename_to_server_config(): void
     {
         $storage = $this->makeStorage(...$this->getMocks());
 
@@ -738,7 +738,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testForcedUploadDetectsActualMimeAndRejectsExecutables()
+    public function test_forced_upload_detects_actual_mime_and_rejects_executables()
     {
         list(
             $repo,
@@ -808,7 +808,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testCreatePropagatesWriteFailureWithoutRegistration(): void
+    public function test_create_propagates_write_failure_without_registration(): void
     {
         list($repo, $handler, $keygen, $distributor, , $response, $filter) = $this->getMocks();
 
@@ -854,7 +854,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testCreateRejectsAPathInTheFilenameBeforeWriting(): void
+    public function test_create_rejects_a_path_in_the_filename_before_writing(): void
     {
         list(
             $repo,
@@ -888,7 +888,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testStreamDownloadSendsBytesAndClosesTheSource(): void
+    public function test_stream_download_sends_bytes_and_closes_the_source(): void
     {
         list(
             $repo,
@@ -951,7 +951,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse(is_resource($stream));
     }
 
-    public function testRegistrationFailureRemovesOnlyNewFiles()
+    public function test_registration_failure_removes_only_new_files()
     {
         $root = sys_get_temp_dir().'/xe-register-'.bin2hex(random_bytes(8));
         $manager = new FilesystemManager(new Container);

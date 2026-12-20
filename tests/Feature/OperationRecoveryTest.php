@@ -47,7 +47,7 @@ final class OperationRecoveryTest extends TestCase
 
     private Operator $operator;
 
-    public function testExpiredWorkerPollingPreservesStateAndMasksOutput(): void
+    public function test_expired_worker_polling_preserves_state_and_masks_output(): void
     {
         $this->admin();
         $lease = $this->operation();
@@ -87,7 +87,7 @@ final class OperationRecoveryTest extends TestCase
         }
     }
 
-    public function testOperationStatesKeepDistinctFollowUpActions(): void
+    public function test_operation_states_keep_distinct_follow_up_actions(): void
     {
         $this->admin();
         $this->operator->setPluginMode(false)->save();
@@ -153,7 +153,7 @@ final class OperationRecoveryTest extends TestCase
             ->assertDontSee('private-value');
     }
 
-    public function testRecoverySeparatesRetryAndRejectsReplacementOwners(): void
+    public function test_recovery_separates_retry_and_rejects_replacement_owners(): void
     {
         $this->admin();
         $lease = $this->operation();
@@ -197,7 +197,7 @@ final class OperationRecoveryTest extends TestCase
         );
     }
 
-    public function testNonAdministratorsCannotReadOrRecoverOperations(): void
+    public function test_non_administrators_cannot_read_or_recover_operations(): void
     {
         $lease = $this->operation();
         fclose($lease);
@@ -235,7 +235,7 @@ final class OperationRecoveryTest extends TestCase
         );
     }
 
-    public function testRecoveryRequiresValidCsrfWithoutBypass(): void
+    public function test_recovery_requires_valid_csrf_without_bypass(): void
     {
         $this->admin();
         $lease = $this->operation();
@@ -270,7 +270,7 @@ final class OperationRecoveryTest extends TestCase
         ])->assertOk();
     }
 
-    public function testForceSkipsOnlyConfirmationAndLogCommandKeepsHtmlLiteral(): void
+    public function test_force_skips_only_confirmation_and_log_command_keeps_html_literal(): void
     {
         $lease = $this->operation();
         $original = file_get_contents($this->directory.'/app/operations.json');
@@ -313,7 +313,7 @@ final class OperationRecoveryTest extends TestCase
         );
     }
 
-    public function testCorruptStateAllowsOrdinaryArtisanAndReadOnlyDiagnostics(): void
+    public function test_corrupt_state_allows_ordinary_artisan_and_read_only_diagnostics(): void
     {
         file_put_contents($this->directory.'/app/operations.json', '{"lock":');
 
@@ -339,7 +339,7 @@ final class OperationRecoveryTest extends TestCase
             ->assertJsonPath('data.recoverable', false);
     }
 
-    public function testCoreUpdateHistoryLinksWithoutRenderingLogHtml(): void
+    public function test_core_update_history_links_without_rendering_log_html(): void
     {
         $lease = $this->operation();
         fclose($lease);

@@ -60,7 +60,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testMakeCounter(): void
+    public function test_make_counter(): void
     {
         /** @var InterceptionHandler&MockInterface $interception */
         $interception = M::mock(InterceptionHandler::class);
@@ -79,7 +79,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testAddCounter(): void
+    public function test_add_counter(): void
     {
         $counter = $this->getCounter('test');
 
@@ -114,7 +114,7 @@ final class CounterTest extends TestCase
     /**
      * counter 가 guest 에 대한 처리를 지원하지 않을 때
      */
-    public function testAddRejectsGuests(): void
+    public function test_add_rejects_guests(): void
     {
         $this->expectException(GuestNotSupportException::class);
 
@@ -133,7 +133,7 @@ final class CounterTest extends TestCase
     /**
      * counter 가 지원하지 않는 option 을 사하여 등록할 때
      */
-    public function testAddRejectsOptionWithoutConfiguredOptions(): void
+    public function test_add_rejects_option_without_configured_options(): void
     {
         $this->expectException(InvalidOptionException::class);
 
@@ -149,7 +149,7 @@ final class CounterTest extends TestCase
     /**
      * counter options 를 잡고 있고, 지원하지 않는 option 을 사하여 등록할 때
      */
-    public function testAddRejectsUnlistedOption(): void
+    public function test_add_rejects_unlisted_option(): void
     {
         $this->expectException(InvalidOptionException::class);
 
@@ -170,7 +170,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGetCounter(): void
+    public function test_get_counter(): void
     {
         $counter = $this->getCounter('test');
         $targetId = 'targetId';
@@ -209,7 +209,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGetByName(): void
+    public function test_get_by_name(): void
     {
         $counter = $this->getCounter('test');
         $targetId = 'targetId';
@@ -247,7 +247,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testHasCounter(): void
+    public function test_has_counter(): void
     {
         $counter = $this->getCounter('test');
         $targetId = 'targetId';
@@ -276,7 +276,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testRemoveCounter(): void
+    public function test_remove_counter(): void
     {
         $counterName = 'test';
         $counter = $this->getCounter($counterName);
@@ -343,7 +343,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGetPoint(): void
+    public function test_get_point(): void
     {
         $counterName = 'test';
         $counter = $this->getCounter($counterName);
@@ -366,7 +366,7 @@ final class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGetUsers(): void
+    public function test_get_users(): void
     {
         $counterName = 'test';
         $counter = $this->getCounter($counterName);

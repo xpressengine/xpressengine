@@ -60,7 +60,7 @@ final class OperationalCommandTest extends TestCase
     private Filesystem $files;
 
     #[DataProvider('operationalCommands')]
-    public function testDatabasePreflightFailureAbortsBeforeMutation(
+    public function test_database_preflight_failure_aborts_before_mutation(
         string $name,
         string $operation
     ): void {
@@ -155,7 +155,7 @@ final class OperationalCommandTest extends TestCase
     }
 
     #[DataProvider('quotedIdentifiers')]
-    public function testCharsetConversionQuotesIdentifiersAndBindsDatabase(
+    public function test_charset_conversion_quotes_identifiers_and_binds_database(
         string $database,
         string $table
     ): void {
@@ -201,7 +201,7 @@ final class OperationalCommandTest extends TestCase
     }
 
     #[DataProvider('invalidEncodings')]
-    public function testInvalidEncodingsAreRejectedBeforeDatabaseAccess(
+    public function test_invalid_encodings_are_rejected_before_database_access(
         string $charset,
         string $collation
     ): void {
@@ -250,7 +250,7 @@ final class OperationalCommandTest extends TestCase
         ];
     }
 
-    public function testHealthyPreflightPreservesCacheClearBehavior(): void
+    public function test_healthy_preflight_preserves_cache_clear_behavior(): void
     {
         $this->setDatabaseHealth(true);
         $cache = $this->app['cache']->store('array');
@@ -269,7 +269,7 @@ final class OperationalCommandTest extends TestCase
         $this->assertNull($cache->get('operational-sentinel'));
     }
 
-    public function testHealthyPreflightPreservesComposerFileWriting(): void
+    public function test_healthy_preflight_preserves_composer_file_writing(): void
     {
         $this->setDatabaseHealth(true);
         $path = $this->root.'/composer.json';
@@ -284,7 +284,7 @@ final class OperationalCommandTest extends TestCase
         );
     }
 
-    public function testLockOnlyClearPreservesCachedValues(): void
+    public function test_lock_only_clear_preserves_cached_values(): void
     {
         $this->setDatabaseHealth(true);
         $cache = $this->app['cache']->store('array');
@@ -307,7 +307,7 @@ final class OperationalCommandTest extends TestCase
         $this->assertTrue($cache->lock('operational-lock', 60)->get());
     }
 
-    public function testFailedCacheFlushPreservesProxiesAndReportsFailure(): void
+    public function test_failed_cache_flush_preserves_proxies_and_reports_failure(): void
     {
         $this->setDatabaseHealth(true);
 
@@ -347,7 +347,7 @@ final class OperationalCommandTest extends TestCase
         );
     }
 
-    public function testLoadedConnectionsTrimAndDeduplicateSchemaNames(): void
+    public function test_loaded_connections_trim_and_deduplicate_schema_names(): void
     {
         $this->setDatabaseHealth(true);
 
@@ -398,7 +398,7 @@ final class OperationalCommandTest extends TestCase
     }
 
     #[DataProvider('operationTimeoutSettings')]
-    public function testLegacySecondsOverrideSourceMinutes(
+    public function test_legacy_seconds_override_source_minutes(
         ?int $seconds,
         int $minutes,
         int $expected

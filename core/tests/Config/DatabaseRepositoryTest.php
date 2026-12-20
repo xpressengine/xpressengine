@@ -36,7 +36,7 @@ final class DatabaseRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFindReturnsConfig(): void
+    public function test_find_returns_config(): void
     {
         list($conn) = $this->getMocks();
 
@@ -69,7 +69,7 @@ final class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $config->get('perPage'));
     }
 
-    public function testFetchAncestorReturnsConfigArray(): void
+    public function test_fetch_ancestor_returns_config_array(): void
     {
         list($conn) = $this->getMocks();
 
@@ -106,7 +106,7 @@ final class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(5, $configs[0]->get('perPage'));
     }
 
-    public function testFetchDescendantReturnsConfigArray(): void
+    public function test_fetch_descendant_returns_config_array(): void
     {
         list($conn) = $this->getMocks();
 
@@ -147,7 +147,7 @@ final class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $configs[0]->get('perPage'));
     }
 
-    public function testSaveInsertsMissingConfig(): void
+    public function test_save_inserts_missing_config(): void
     {
         list($conn) = $this->getMocks();
 
@@ -188,7 +188,7 @@ final class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $config->get('perPage'));
     }
 
-    public function testSaveUpdatesExistingConfig(): void
+    public function test_save_updates_existing_config(): void
     {
         list($conn) = $this->getMocks();
 
@@ -242,7 +242,7 @@ final class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(5, $config->get('perPage'));
     }
 
-    public function testClearLike(): void
+    public function test_clear_like(): void
     {
         list($conn) = $this->getMocks();
 
@@ -278,7 +278,7 @@ final class DatabaseRepositoryTest extends TestCase
         $instance->clearLike($mockConfig, ['board.instance1.sub2']);
     }
 
-    public function testRemoveStoredConfig()
+    public function test_remove_stored_config()
     {
         list($conn) = $this->getMocks();
 
@@ -317,7 +317,7 @@ final class DatabaseRepositoryTest extends TestCase
         $instance->remove('default', 'board.instance1');
     }
 
-    public function testFoster()
+    public function test_foster()
     {
         list($conn) = $this->getMocks();
 
@@ -377,7 +377,7 @@ final class DatabaseRepositoryTest extends TestCase
         $instance->foster($mockConfig, 'to');
     }
 
-    public function testAffiliate()
+    public function test_affiliate()
     {
         list($conn) = $this->getMocks();
 

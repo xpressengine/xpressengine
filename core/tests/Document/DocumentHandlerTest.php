@@ -81,7 +81,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetProperty(): void
+    public function test_get_property(): void
     {
         $handler = $this->getHandler();
 
@@ -94,7 +94,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testAddDocument(): void
+    public function test_add_document(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';
@@ -187,7 +187,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPutDocument(): void
+    public function test_put_document(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';
@@ -285,7 +285,7 @@ final class DocumentHandlerTest extends TestCase
         $this->assertSame($docModel, $handler->put($docModel));
     }
 
-    public function testRefillPreservesMoveAndDynamicEdits(): void
+    public function test_refill_preserves_move_and_dynamic_edits(): void
     {
         $this->conn->shouldReceive('getSchema')->with('documents')->andReturn([
             'instance_id',
@@ -306,7 +306,7 @@ final class DocumentHandlerTest extends TestCase
         $this->assertSame('edited', $doc->getDynamicAttributes()['more_text']);
     }
 
-    public function testDivisionCopiesStoredDatesAndHiddenColumnsOnly(): void
+    public function test_division_copies_stored_dates_and_hidden_columns_only(): void
     {
         $stored = [
             'id' => 'doc',
@@ -358,7 +358,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPutWithDifferentInstanceId(): void
+    public function test_put_with_different_instance_id(): void
     {
         $originInstanceId = 'origin-instance-id';
         $originDivisionTableName = 'origin-division-table-name';
@@ -492,7 +492,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testRemoveDocument(): void
+    public function test_remove_document(): void
     {
         $handler = $this->getHandler();
 
@@ -526,7 +526,7 @@ final class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetDocument(): void
+    public function test_get_document(): void
     {
         $docId = 'document-id';
         $instanceId = 'instance-id';
@@ -554,7 +554,7 @@ final class DocumentHandlerTest extends TestCase
     /**
      * test get
      */
-    public function testGetRejectsMissingDocument(): void
+    public function test_get_rejects_missing_document(): void
     {
         $this->expectException(DocumentNotFoundException::class);
 

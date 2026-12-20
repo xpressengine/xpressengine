@@ -23,7 +23,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
      */
     protected $cssFile;
 
-    public function testRenderingPreservesOrderAndSecurityAttributes(): void
+    public function test_rendering_preserves_order_and_security_attributes(): void
     {
         (new CSSFile('first.css'))->prependTo('head')
             ->nonce('a" unsafe="b')
@@ -44,7 +44,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('', CSSFile::output());
     }
 
-    public function testLocationsSeparateMinifiedAndAsyncFiles(): void
+    public function test_locations_separate_minified_and_async_files(): void
     {
         (new CSSFile('default.css'))->min('default.min.css')->load();
         (new CSSFile('early.css'))->prependTo('head')->load();
@@ -63,7 +63,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(['late.css'], CSSFile::getFileList('body.append'));
     }
 
-    public function testOutput()
+    public function test_output()
     {
         $this->cssFile->load();
 
@@ -78,7 +78,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testBefore()
+    public function test_before()
     {
         $this->cssFile->load();
 
@@ -97,7 +97,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testBeforeKeepsOrderWhenTargetLoadsLater()
+    public function test_before_keeps_order_when_target_loads_later()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->load();
@@ -122,7 +122,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testAfter()
+    public function test_orders_assets_after_the_specified_dependency()
     {
         $this->cssFile->load();
 
@@ -141,7 +141,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testAfterKeepsOrderWhenTargetLoadsLater()
+    public function test_after_keeps_order_when_target_loads_later()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->load();
@@ -166,7 +166,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testMin()
+    public function test_renders_the_minified_asset_path()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->min('path/to/file1.min.css')->load();
@@ -179,7 +179,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testType()
+    public function test_renders_the_configured_mime_type()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->type('text/abc')->load();
@@ -192,7 +192,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testOutputHasNoHtmlComment()
+    public function test_output_has_no_html_comment()
     {
         (new CSSFile('path/to/file1.css'))->load();
 

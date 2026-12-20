@@ -33,7 +33,7 @@ final class WidgetBoxHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testPresenterRegistrationUsesRegisterContainer(): void
+    public function test_presenter_registration_uses_register_container(): void
     {
         /** @var Container&MockInterface $container */
         $container = Mockery::mock(Container::class);

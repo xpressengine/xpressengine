@@ -56,7 +56,7 @@ final class JsonPresenterTest extends TestCase
      *
      * @return void
      */
-    public function testRenderer(): void
+    public function test_renderer(): void
     {
         $presenter = $this->presenter;
         $renderer = new JsonPresenter($presenter);
@@ -76,7 +76,7 @@ final class JsonPresenterTest extends TestCase
         $this->assertEquals('value1', json_decode($result, true)['key1']);
     }
 
-    public function testRenderPreservesScalarsAndConvertsNestedObjects(): void
+    public function test_render_preserves_scalars_and_converts_nested_objects(): void
     {
         $this->presenter->shouldReceive('getData')->andReturn([
             'label' => '0',

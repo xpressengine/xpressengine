@@ -35,7 +35,7 @@ use Tests\Support\RenderingTestCase;
 #[PreserveGlobalState(false)]
 final class SkinRenderingTest extends RenderingTestCase
 {
-    public function testSkinRenderReceivesNormalizedConfiguration(): void
+    public function test_skin_render_receives_normalized_configuration(): void
     {
         $skin = new class(['hero' => 'file-one']) extends GenericSkin
         {
@@ -56,7 +56,7 @@ final class SkinRenderingTest extends RenderingTestCase
         $this->assertSame('/media/file-one', $skin->setView('preview')->render());
     }
 
-    public function testSkinSettingsPreserveUploadAndDeletionLifecycle(): void
+    public function test_skin_settings_preserve_upload_and_deletion_lifecycle(): void
     {
         $this->app['config']->set('skin.storage', [
             'path' => 'skins',
@@ -153,7 +153,7 @@ final class SkinRenderingTest extends RenderingTestCase
         ], $config);
     }
 
-    public function testSkinRejectsInvalidStorageSegmentBeforeUpload(): void
+    public function test_skin_rejects_invalid_storage_segment_before_upload(): void
     {
         /** @var ConfigManager&MockInterface $store */
         $store = Mockery::mock(ConfigManager::class);

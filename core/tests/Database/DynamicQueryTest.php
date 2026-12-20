@@ -74,7 +74,7 @@ final class DynamicQueryTest extends TestCase
     {
     }
 
-    public function testSelectAndCursorUseRequestedFetchMode(): void
+    public function test_select_and_cursor_use_requested_fetch_mode(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
@@ -100,7 +100,7 @@ final class DynamicQueryTest extends TestCase
         $this->assertSame('XE', $connection->select($query, ['XE'])[0]->title);
     }
 
-    public function testDynamicAndAliasedQueriesShareTransaction(): void
+    public function test_dynamic_and_aliased_queries_share_transaction(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $db->statement('create table posts (id integer primary key)');
@@ -118,7 +118,7 @@ final class DynamicQueryTest extends TestCase
         $this->assertSame(7, $result);
     }
 
-    public function testPaginateHonorsPageAndOptionalTotal(): void
+    public function test_paginate_honors_page_and_optional_total(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $db->statement('create table posts (id integer primary key, visible integer)');
@@ -207,7 +207,7 @@ final class DynamicQueryTest extends TestCase
         }
     }
 
-    public function testJoinedDeleteScopesProxyDataToBaseRow(): void
+    public function test_joined_delete_scopes_proxy_data_to_base_row(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $db->statement('create table posts (id integer primary key)');
@@ -252,7 +252,7 @@ final class DynamicQueryTest extends TestCase
         $this->assertSame([2], $db->table('fields')->pluck('target_id')->all());
     }
 
-    public function testJoinedDeleteRejectsAmbiguousBaseIds(): void
+    public function test_joined_delete_rejects_ambiguous_base_ids(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $db->statement('create table posts (id integer primary key)');
@@ -288,7 +288,7 @@ final class DynamicQueryTest extends TestCase
         }
     }
 
-    public function testScalarHonorsBindingsConnectionAndEmptyValues(): void
+    public function test_scalar_honors_bindings_connection_and_empty_values(): void
     {
         $write = new PDO('sqlite::memory:');
         $read = new PDO('sqlite::memory:');
@@ -318,7 +318,7 @@ final class DynamicQueryTest extends TestCase
      *
      * @return void
      */
-    public function testSetProxy(): void
+    public function test_set_proxy(): void
     {
         $query = $this->getInstance();
 
@@ -377,7 +377,7 @@ final class DynamicQueryTest extends TestCase
      *
      * @return void
      */
-    public function testWithoutDynamicAndProxy(): void
+    public function test_without_dynamic_and_proxy(): void
     {
         /** @var Processor&m\MockInterface $processor */
         $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
@@ -443,7 +443,7 @@ final class DynamicQueryTest extends TestCase
      *
      * @return void
      */
-    public function testWithDynamicWithoutProxy(): void
+    public function test_with_dynamic_without_proxy(): void
     {
         $params = ['some' => 'some'];
 
@@ -519,7 +519,7 @@ final class DynamicQueryTest extends TestCase
      *
      * @return void
      */
-    public function testWithDynamicAndProxy(): void
+    public function test_with_dynamic_and_proxy(): void
     {
         $params = ['some' => 'some'];
 

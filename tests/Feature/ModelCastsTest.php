@@ -43,7 +43,7 @@ final class ModelCastsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testDocumentFlagsCoexistWithDynamicAttributes(): void
+    public function test_document_flags_coexist_with_dynamic_attributes(): void
     {
         $flags = [
             'status' => 30,
@@ -76,7 +76,7 @@ final class ModelCastsTest extends TestCase
         $this->assertAttributes($saved, $flags + ['extra_score' => 7]);
     }
 
-    public function testMenuActivationStaysNumericAndTermFlagsStayBoolean(): void
+    public function test_menu_activation_stays_numeric_and_term_flags_stay_boolean(): void
     {
         $item = new MenuItem([
             'menu_id' => 'test',
@@ -103,7 +103,7 @@ final class ModelCastsTest extends TestCase
         ]);
     }
 
-    public function testLogPreservesNestedRequestData(): void
+    public function test_log_preserves_nested_request_data(): void
     {
         $fields = [
             'parameters' => [
@@ -127,7 +127,7 @@ final class ModelCastsTest extends TestCase
         $this->assertRoundTrip($log, $fields);
     }
 
-    public function testMediaAndMetadataReadTheSameStructuredValues(): void
+    public function test_media_and_metadata_read_the_same_structured_values(): void
     {
         $audio = [
             'audio' => [
@@ -173,7 +173,7 @@ final class ModelCastsTest extends TestCase
         }
     }
 
-    public function testWidgetHistorySnapshotsStaySiteScoped(): void
+    public function test_widget_history_snapshots_stay_site_scoped(): void
     {
         $id = (string) Str::uuid();
 

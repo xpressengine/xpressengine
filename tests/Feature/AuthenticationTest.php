@@ -33,7 +33,7 @@ use Tests\TestCase;
  */
 final class AuthenticationTest extends TestCase
 {
-    public function testGuestCanOpenLoginForm(): void
+    public function test_guest_can_open_login_form(): void
     {
         $this->get('/auth/login')
             ->assertStatus(200)
@@ -42,13 +42,13 @@ final class AuthenticationTest extends TestCase
             ->assertSee('name="password"', false);
     }
 
-    public function testRetiredPreRegistrationEmailConfirmationIsUnavailable(): void
+    public function test_retired_pre_registration_email_confirmation_is_unavailable(): void
     {
         $this->post('/auth/register/confirm', ['email' => 'retired@example.test'])
             ->assertNotFound();
     }
 
-    public function testGuestCannotAccessDashboard(): void
+    public function test_guest_cannot_access_dashboard(): void
     {
         $this->get('/settings/dashboard')
             ->assertRedirect(route('login'))

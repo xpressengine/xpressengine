@@ -25,7 +25,7 @@ use Xpressengine\Skin\SkinFactory;
 
 final class SkinFactoryTest extends TestCase
 {
-    public function testMakeSkinComponent(): void
+    public function test_make_skin_component(): void
     {
         $factory = new SkinFactory(new Container);
 
@@ -35,7 +35,7 @@ final class SkinFactoryTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $skin->setting());
     }
 
-    public function testMakeRejectsInvalidSkinClass(): void
+    public function test_make_rejects_invalid_skin_class(): void
     {
         $factory = new SkinFactory(new Container);
 
@@ -44,7 +44,7 @@ final class SkinFactoryTest extends TestCase
         $factory->make(stdClass::class);
     }
 
-    public function testSkinEntityFactoryWrapsSkinComponent(): void
+    public function test_skin_entity_factory_wraps_skin_component(): void
     {
         $factory = new SkinEntityFactory(
             new SkinFactory(new Container),
@@ -57,7 +57,7 @@ final class SkinFactoryTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $skinEntity->setting());
     }
 
-    public function testSkinEntityFactoryMakesManyEntities(): void
+    public function test_skin_entity_factory_makes_many_entities(): void
     {
         $factory = new SkinEntityFactory(
             new SkinFactory(new Container),

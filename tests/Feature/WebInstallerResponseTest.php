@@ -21,7 +21,7 @@ final class WebInstallerResponseTest extends TestCase
 
     private string $ownedStorage;
 
-    public function testCompletedInstallationRedirectsToTheSite(): void
+    public function test_completed_installation_redirects_to_the_site(): void
     {
         Artisan::shouldReceive('call')
             ->once()
@@ -54,7 +54,7 @@ final class WebInstallerResponseTest extends TestCase
     }
 
     #[DataProvider('incompleteInstallations')]
-    public function testIncompleteInstallationDoesNotRedirect(
+    public function test_incomplete_installation_does_not_redirect(
         int $exitCode,
         bool $hasMarker
     ): void {
@@ -75,7 +75,7 @@ final class WebInstallerResponseTest extends TestCase
         self::assertStringContainsString('Installation failed.', $response->getContent());
     }
 
-    public function testInstallerExceptionDoesNotExposeCredentials(): void
+    public function test_installer_exception_does_not_expose_credentials(): void
     {
         $secret = 'private-database-credential';
 

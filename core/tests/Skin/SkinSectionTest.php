@@ -23,7 +23,7 @@ use Xpressengine\Skin\SkinHandler;
 
 final class SkinSectionTest extends TestCase
 {
-    public function testLegacyAppWrapperAliasIsAvailable(): void
+    public function test_legacy_app_wrapper_alias_is_available(): void
     {
         $legacyClass = 'App\\Http\\Sections\\SkinSection';
 
@@ -34,7 +34,7 @@ final class SkinSectionTest extends TestCase
         );
     }
 
-    public function testLegacyConstructorAcceptsTargetAndInstanceId(): void
+    public function test_legacy_constructor_accepts_target_and_instance_id(): void
     {
         $section = new CoreSkinSection(
             target: 'module/board',

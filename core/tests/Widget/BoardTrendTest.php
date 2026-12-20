@@ -22,7 +22,7 @@ use Xpressengine\Widget\Components\Widgets\BoardTrend;
 
 final class BoardTrendTest extends TestCase
 {
-    public function testBuildDatesReturnsSevenDayWindow(): void
+    public function test_build_dates_returns_seven_day_window(): void
     {
         $widget = new BoardTrend;
         $method = new ReflectionMethod($widget, 'buildDates');
@@ -35,7 +35,7 @@ final class BoardTrendTest extends TestCase
         self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $dates[6]);
     }
 
-    public function testNoPostsYieldEmptyTrends(): void
+    public function test_no_posts_yield_empty_trends(): void
     {
         $widget = new BoardTrend;
 

@@ -36,7 +36,7 @@ final class UserEmailRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreateUserEmail(): void
+    public function test_create_user_email(): void
     {
         $data = [
             'foo' => 'foo',
@@ -60,7 +60,7 @@ final class UserEmailRepositoryTest extends TestCase
         $this->assertEquals($email, $repo->create($user, $data));
     }
 
-    public function testFindByUserId(): void
+    public function test_find_by_user_id(): void
     {
         $userId = '123';
         $emails = ['foo'];
@@ -84,7 +84,7 @@ final class UserEmailRepositoryTest extends TestCase
         $this->assertEquals($emails, $repo->findByUserId($userId));
     }
 
-    public function testFindByAddress(): void
+    public function test_find_by_address(): void
     {
         $address = 'email@address.com';
         $expected = 'foo';
@@ -108,10 +108,7 @@ final class UserEmailRepositoryTest extends TestCase
         $this->assertEquals($expected, $repo->findByAddress($address));
     }
 
-    /**
-     * testDeleteWhenEmailIsMainEmail
-     */
-    public function testDeleteWhenEmailIsMainEmail(): void
+    public function test_delete_when_email_is_main_email(): void
     {
         $this->expectException(CannotDeleteMainEmailOfUserException::class);
 
@@ -140,7 +137,7 @@ final class UserEmailRepositoryTest extends TestCase
         $repo->delete($email);
     }
 
-    public function testDeleteUserEmail(): void
+    public function test_delete_user_email(): void
     {
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);
@@ -170,7 +167,7 @@ final class UserEmailRepositoryTest extends TestCase
         $repo->delete($email);
     }
 
-    public function testDeleteByUserIds(): void
+    public function test_delete_by_user_ids(): void
     {
         $userId = '123';
         $repo = $this->makeRepository();

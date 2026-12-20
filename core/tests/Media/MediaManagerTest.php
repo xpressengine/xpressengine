@@ -50,7 +50,7 @@ final class MediaManagerTest extends TestCase
         $this->handler = m::mock('Xpressengine\Media\Handlers\AbstractHandler');
     }
 
-    public function testGetHandlerRejectsUnknownType(): void
+    public function test_get_handler_rejects_unknown_type(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -66,7 +66,7 @@ final class MediaManagerTest extends TestCase
         }
     }
 
-    public function testGetHandler(): void
+    public function test_get_handler(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -78,7 +78,7 @@ final class MediaManagerTest extends TestCase
         $this->assertSame($this->handler, $handler);
     }
 
-    public function testGetHandlerByFileRejectsUnknownType(): void
+    public function test_get_handler_by_file_rejects_unknown_type(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -110,7 +110,7 @@ final class MediaManagerTest extends TestCase
         }
     }
 
-    public function testGetHandlerByFile(): void
+    public function test_get_handler_by_file(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -139,7 +139,7 @@ final class MediaManagerTest extends TestCase
         $instance->getHandlerByFile($mockFile);
     }
 
-    public function testGetFileType(): void
+    public function test_get_file_type(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -177,7 +177,7 @@ final class MediaManagerTest extends TestCase
         $this->assertNull($instance->getFileType($mockFile2));
     }
 
-    public function testMakeMedia(): void
+    public function test_make_media(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -205,7 +205,7 @@ final class MediaManagerTest extends TestCase
         $instance->make($mockFile);
     }
 
-    public function testIs(): void
+    public function test_recognizes_media_files_by_mime_type(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -243,7 +243,7 @@ final class MediaManagerTest extends TestCase
         $this->assertFalse($instance->is($mockFile2));
     }
 
-    public function testCreateThumbnailsReturnsEmptyWithoutPicture(): void
+    public function test_create_thumbnails_returns_empty_without_picture(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
@@ -274,7 +274,7 @@ final class MediaManagerTest extends TestCase
         $this->assertEquals([], $instance->createThumbnails($mockMedia));
     }
 
-    public function testCreateThumbnails()
+    public function test_create_thumbnails()
     {
         list($storage, $factory, $config) = $this->getMocks();
 

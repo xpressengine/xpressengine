@@ -127,7 +127,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         return $app;
     }
 
-    public function testOwnerCanUpdateOwnProfileViaRoute(): void
+    public function test_owner_can_update_own_profile_via_route(): void
     {
         VerifyCsrfToken::setExcept('@*');
 
@@ -157,7 +157,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         self::assertSame('updated-by-owner', $row['introduction']);
     }
 
-    public function testOwnerCanUpdateOwnProfileViaDisplayNameAliasRoute(): void
+    public function test_owner_can_update_own_profile_via_display_name_alias_route(): void
     {
         VerifyCsrfToken::setExcept('@*');
 
@@ -187,7 +187,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         self::assertSame('updated-by-alias', $row['introduction']);
     }
 
-    public function testGuestCannotUpdateOtherProfileViaRoute(): void
+    public function test_guest_cannot_update_other_profile_via_route(): void
     {
         VerifyCsrfToken::setExcept('@*');
 
@@ -220,7 +220,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         self::assertSame('target-introduction', $row['introduction']);
     }
 
-    public function testAdminCanUpdateOtherProfileViaRoute(): void
+    public function test_admin_can_update_other_profile_via_route(): void
     {
         VerifyCsrfToken::setExcept('@*');
 

@@ -29,11 +29,11 @@ use Xpressengine\Routing\InstanceConfig;
 final class MenuConfigTest extends TestCase
 {
     /**
-     * testMenuConfig
+     *
      *
      * @return void
      */
-    public function testMenuConfig(): void
+    public function test_menu_config(): void
     {
         /**
          * @var InstanceConfig $instanceConfig;

@@ -33,7 +33,7 @@ use Xpressengine\User\UserInterface;
 final class PermissionPolicyTest extends TestCase
 {
     #[DataProvider('grantCases')]
-    public function testInstanceGateRequiresActionGrant(
+    public function test_instance_gate_requires_action_grant(
         ?array $grants,
         array $ancestors,
         string $action,

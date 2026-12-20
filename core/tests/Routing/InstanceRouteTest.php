@@ -28,11 +28,11 @@ use Xpressengine\Routing\InstanceRoute;
 final class InstanceRouteTest extends TestCase
 {
     /**
-     * testInstanceRoute
+     *
      *
      * @return void
      */
-    public function testInstanceRoute()
+    public function test_instance_route()
     {
         $instanceRoute = new InstanceRoute;
         $instanceRoute->setRawAttributes(

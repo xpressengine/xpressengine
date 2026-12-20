@@ -26,7 +26,7 @@ use Xpressengine\Widget\Components\Widgets\UserInfo;
 
 final class RecentMembersIntegrationTest extends ApplicationUserTestCase
 {
-    public function testRecentMembersCountThirtyDaySiteMemberships(): void
+    public function test_recent_members_count_thirty_day_site_memberships(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
 

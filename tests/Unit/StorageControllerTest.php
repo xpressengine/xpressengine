@@ -41,7 +41,7 @@ final class StorageControllerTest extends TestCase
     }
 
     #[DataProvider('readers')]
-    public function testAccessBeforeReadingContent(
+    public function test_access_before_reading_content(
         string $disk,
         ?string $id,
         string $site,

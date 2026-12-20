@@ -73,7 +73,7 @@ final class InstanceManagerTest extends TestCase
     /**
      * test add instance
      */
-    public function testAddRejectsExistingDivisionTable(): void
+    public function test_add_rejects_existing_division_table(): void
     {
         $this->expectException(DivisionTableAlreadyExistsException::class);
 
@@ -100,7 +100,7 @@ final class InstanceManagerTest extends TestCase
         $manager->add($config);
     }
 
-    public function testConfigFailureDropsNewDivisionAndAllowsRetry(): void
+    public function test_config_failure_drops_new_division_and_allows_retry(): void
     {
         $config = new ConfigEntity;
         $config->set('instanceId', 'retry');
@@ -137,7 +137,7 @@ final class InstanceManagerTest extends TestCase
         $manager->add($config);
     }
 
-    public function testPublishFailureDropsOnlyNewDivision()
+    public function test_publish_failure_drops_only_new_division()
     {
         $config = new ConfigEntity;
         $config->set('instanceId', 'race');
@@ -179,7 +179,7 @@ final class InstanceManagerTest extends TestCase
         (new InstanceManager($this->conn, $this->configHandler))->add($config);
     }
 
-    public function testRemoveWithoutInstancePreservesGlobalDocuments(): void
+    public function test_remove_without_instance_preserves_global_documents(): void
     {
         $config = new ConfigEntity;
         $config->set('division', true);
@@ -196,7 +196,7 @@ final class InstanceManagerTest extends TestCase
      *
      * @return void
      */
-    public function testRemoveDocumentInstance(): void
+    public function test_remove_document_instance(): void
     {
         $instanceId = 'instance-id';
 
@@ -228,7 +228,7 @@ final class InstanceManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGetDivisionTableName(): void
+    public function test_get_division_table_name(): void
     {
         $instanceId = 'instance-id';
 

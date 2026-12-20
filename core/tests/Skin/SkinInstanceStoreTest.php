@@ -40,7 +40,7 @@ final class SkinInstanceStoreTest extends TestCase
      */
     protected $store;
 
-    public function testGetSelectedSkin(): void
+    public function test_get_selected_skin(): void
     {
         $key = 'module/board';
 
@@ -59,7 +59,7 @@ final class SkinInstanceStoreTest extends TestCase
         $this->assertEquals('desktopSkin', $ret);
     }
 
-    public function testSetSelectedSkin(): void
+    public function test_set_selected_skin(): void
     {
         $key = 'module/board';
 
@@ -96,7 +96,7 @@ final class SkinInstanceStoreTest extends TestCase
         );
     }
 
-    public function testGetConfigs(): void
+    public function test_get_configs(): void
     {
         $key = 'module/board';
 
@@ -115,7 +115,7 @@ final class SkinInstanceStoreTest extends TestCase
         $this->assertEquals(['mobileSkinConfig'], $ret);
     }
 
-    public function testSetConfigs(): void
+    public function test_set_configs(): void
     {
         $key = 'module/board';
 

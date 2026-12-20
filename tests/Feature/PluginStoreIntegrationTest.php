@@ -27,7 +27,7 @@ use Xpressengine\User\Rating;
 final class PluginStoreIntegrationTest extends PluginSandboxTestCase
 {
     #[DataProvider('legacyPluginEntryRoutes')]
-    public function testLegacyPluginRoutesRedirectToStore(string $route): void
+    public function test_legacy_plugin_routes_redirect_to_store(string $route): void
     {
         $this->withoutMiddleware();
 
@@ -41,7 +41,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         yield 'installed plugins' => ['settings.plugins.installed'];
     }
 
-    public function testLegacyInstallerRouteRendersForm(): void
+    public function test_legacy_installer_route_renders_form(): void
     {
         $this->app->instance(PluginHandler::class, $this->handler);
 
@@ -72,7 +72,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
     }
 
     #[DataProvider('legacyPluginSearches')]
-    public function testLegacyPluginSearchPreservesItsQueryAndPartialResponse(
+    public function test_legacy_plugin_search_preserves_its_query_and_partial_response(
         array $query,
         array $filters,
         ?string $filter,
@@ -179,7 +179,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         ];
     }
 
-    public function testLegacyPurchasesWithoutTokenKeepSettingsLink(): void
+    public function test_legacy_purchases_without_token_keep_settings_link(): void
     {
         $config = app(ConfigManager::class)->get('plugin');
         $config->set('site_token', null);
@@ -205,7 +205,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         );
     }
 
-    public function testStorePaginationPreservesSortWithoutExposingCredentials(): void
+    public function test_store_pagination_preserves_sort_without_exposing_credentials(): void
     {
         $config = app(ConfigManager::class)->get('plugin');
         $config->set('site_token', 'server-store-token');
@@ -244,7 +244,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $this->assertArrayNotHasKey('site_token', $query);
     }
 
-    public function testUnknownStorePackageDoesNotStartAnOperation(): void
+    public function test_unknown_store_package_does_not_start_an_operation(): void
     {
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->app->instance(Operator::class, $this->operator);
@@ -265,7 +265,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $this->assertNull($this->operator->getOperation());
     }
 
-    public function testLegacyInstallQueuesCanonicalPackagesAndShowsProgress(): void
+    public function test_legacy_install_queues_canonical_packages_and_shows_progress(): void
     {
         $this->app['config']->set('xe.console_allow_url_fopen', false);
 

@@ -42,7 +42,7 @@ final class RenderSettingsSkinActionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testSettingsFormUsesSkinConfig(): void
+    public function test_settings_form_uses_skin_config(): void
     {
         $skinId = 'module/a/skin/test';
         $skinInstanceId = 'module-a-instance';
@@ -60,7 +60,7 @@ final class RenderSettingsSkinActionTest extends TestCase
         );
     }
 
-    public function testSettingsErrorsAreReportedAndShownToManagers(): void
+    public function test_settings_errors_are_reported_and_shown_to_managers(): void
     {
         $skinId = 'module/a/skin/failing';
         $skinInstanceId = 'module-a-instance';
@@ -98,7 +98,7 @@ final class RenderSettingsSkinActionTest extends TestCase
         );
     }
 
-    public function testRenderSettingHidesErrorFromGuestRatings(): void
+    public function test_render_setting_hides_error_from_guest_ratings(): void
     {
         $skinId = 'module/a/skin/failing';
         $skinInstanceId = 'module-a-instance';

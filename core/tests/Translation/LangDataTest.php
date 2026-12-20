@@ -28,7 +28,7 @@ use Xpressengine\Translation\LangData;
  */
 final class LangDataTest extends TestCase
 {
-    public function testLangData(): void
+    public function test_lang_data(): void
     {
         $data = [
             'previous' => [

@@ -41,7 +41,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetDefaultWithAndWithoutStoredConfig(): void
+    public function test_get_default_with_and_without_stored_config(): void
     {
         /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
@@ -65,7 +65,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testAddFieldConfig(): void
+    public function test_add_field_config(): void
     {
         $values = [
             'group' => 'group',
@@ -108,7 +108,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPutFieldConfig(): void
+    public function test_put_field_config(): void
     {
         $values = [
             'group' => 'group',
@@ -143,7 +143,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetFieldConfig(): void
+    public function test_get_field_config(): void
     {
         /** @var ConfigEntity&MockInterface $parent */
         $parent = m::mock('Xpressengine\Config\ConfigEntity');
@@ -186,7 +186,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testSetParent(): void
+    public function test_set_parent(): void
     {
         /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
@@ -206,7 +206,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetValues(): void
+    public function test_get_values(): void
     {
         /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');

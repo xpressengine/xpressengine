@@ -41,7 +41,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
     use DatabaseTransactions;
 
     #[DataProvider('permissionsAndActors')]
-    public function testManagementRoutesRequireTargetGrant(string $state, string $actor): void
+    public function test_management_routes_require_target_grant(string $state, string $actor): void
     {
         $permissions = app(PermissionHandler::class);
         $permissions->register('widgetbox', new Grant);
@@ -183,7 +183,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         }
     }
 
-    public function testPreviewRejectsUnregisteredPresenters(): void
+    public function test_preview_rejects_unregistered_presenters(): void
     {
         $user = new User;
         $user->id = 'editor';
@@ -229,7 +229,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         }
     }
 
-    public function testManagementRejectsForeignWidgetOrSiteGrants(): void
+    public function test_management_rejects_foreign_widget_or_site_grants(): void
     {
         $permissions = app(PermissionHandler::class);
         $permissions->register('widgetbox', new Grant);
@@ -285,7 +285,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         );
     }
 
-    public function testInheritedEditAllowsUpdatesButNotDelegation(): void
+    public function test_inherited_edit_allows_updates_but_not_delegation(): void
     {
         $permissions = app(PermissionHandler::class);
         $permissions->register(

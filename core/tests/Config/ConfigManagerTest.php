@@ -38,7 +38,7 @@ final class ConfigManagerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testAddCreatesConfig(): void
+    public function test_add_creates_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -69,7 +69,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
     }
 
-    public function testAddRejectsDuplicateConfig(): void
+    public function test_add_rejects_duplicate_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -95,7 +95,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testGetValReturnsDefaultWhenMissing(): void
+    public function test_get_val_returns_default_when_missing(): void
     {
         [$repo] = $this->getMocks();
 
@@ -110,7 +110,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals(10, $val);
     }
 
-    public function testGetValReturnsValueWhenExists(): void
+    public function test_get_val_returns_value_when_exists(): void
     {
         [$repo] = $this->getMocks();
 
@@ -145,7 +145,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals(10, $val);
     }
 
-    public function testGetPureValReturnsPureValue(): void
+    public function test_get_pure_val_returns_pure_value(): void
     {
         [$repo] = $this->getMocks();
 
@@ -180,7 +180,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals(0, $val);
     }
 
-    public function testGetReturnsEntity(): void
+    public function test_get_returns_entity(): void
     {
         [$repo] = $this->getMocks();
 
@@ -211,7 +211,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
     }
 
-    public function testGetOrNewCreatesMissingEntity(): void
+    public function test_get_or_new_creates_missing_entity(): void
     {
         [$repo] = $this->getMocks();
 
@@ -234,7 +234,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals('board.notice', $config->name);
     }
 
-    public function testSetValRejectsInvalidKey(): void
+    public function test_set_val_rejects_invalid_key(): void
     {
         [$repo] = $this->getMocks();
 
@@ -252,7 +252,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testSetConfig(): void
+    public function test_set_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -280,7 +280,7 @@ final class ConfigManagerTest extends TestCase
         $instance->setVal('board.notice.listCount', 20, false, null, 'default');
     }
 
-    public function testSetValCreatesMissingConfig(): void
+    public function test_set_val_creates_missing_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -307,7 +307,7 @@ final class ConfigManagerTest extends TestCase
         $instance->setVal('board.manage', 'me', false, null, 'default');
     }
 
-    public function testSetToDesc(): void
+    public function test_set_to_desc(): void
     {
         [$repo] = $this->getMocks();
 
@@ -379,7 +379,7 @@ final class ConfigManagerTest extends TestCase
         $instance->setVal('board.notice.listCount', 20, true, null, 'default');
     }
 
-    public function testSetUpdatesValues()
+    public function test_set_updates_values()
     {
         [$repo] = $this->getMocks();
 
@@ -446,7 +446,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals('called', $config->get('callable'));
     }
 
-    public function testSetCreatesMissingConfig(): void
+    public function test_set_creates_missing_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -489,7 +489,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals(true, $config->get('downloadable'));
     }
 
-    public function testPutRejectsMissingConfig(): void
+    public function test_put_rejects_missing_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -512,7 +512,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testPutReplacesValues(): void
+    public function test_put_replaces_values(): void
     {
         [$repo] = $this->getMocks();
 
@@ -555,7 +555,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals(true, $config->downloadable);
     }
 
-    public function testModifyConfig(): void
+    public function test_modify_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -583,7 +583,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
     }
 
-    public function testModifyRejectsMissingConfig(): void
+    public function test_modify_rejects_missing_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -608,7 +608,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testConveyClearsDescendantsWithoutSelectedKeys()
+    public function test_convey_clears_descendants_without_selected_keys()
     {
         [$repo] = $this->getMocks();
 
@@ -647,7 +647,7 @@ final class ConfigManagerTest extends TestCase
         ]);
     }
 
-    public function testConveyUpdatesOnlyExplicitlySelectedDescendants(): void
+    public function test_convey_updates_only_explicitly_selected_descendants(): void
     {
         [$repo] = $this->getMocks();
 
@@ -690,7 +690,7 @@ final class ConfigManagerTest extends TestCase
         ]);
     }
 
-    public function testRemoveConfig(): void
+    public function test_remove_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -709,7 +709,7 @@ final class ConfigManagerTest extends TestCase
         $instance->remove($mockConfig);
     }
 
-    public function testRemoveByName(): void
+    public function test_remove_by_name(): void
     {
         [$repo] = $this->getMocks();
 
@@ -734,7 +734,7 @@ final class ConfigManagerTest extends TestCase
         $instance->removeByName('board.notice', 'default');
     }
 
-    public function testChildrenReturnsAdjacencyConfigs(): void
+    public function test_children_returns_adjacency_configs(): void
     {
         [$repo] = $this->getMocks();
 
@@ -781,7 +781,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals('board.notice.bd2', $children[1]->name);
     }
 
-    public function testValidatingRejectsInvalidConfig(): void
+    public function test_validating_rejects_invalid_config(): void
     {
         [$repo] = $this->getMocks();
 
@@ -806,7 +806,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testSortConfigs(): void
+    public function test_sort_configs(): void
     {
         [$repo] = $this->getMocks();
 
@@ -852,7 +852,7 @@ final class ConfigManagerTest extends TestCase
         $this->assertEquals(0, next($configs)->getDepth());
     }
 
-    public function testMoveRejectsUnknownDestination(): void
+    public function test_move_rejects_unknown_destination(): void
     {
         [$repo] = $this->getMocks();
 
@@ -879,7 +879,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testMoveRejectsParentlessChild(): void
+    public function test_move_rejects_parentless_child(): void
     {
         [$repo] = $this->getMocks();
 
@@ -899,7 +899,7 @@ final class ConfigManagerTest extends TestCase
         }
     }
 
-    public function testMoveFromTopToAnotherChild(): void
+    public function test_move_from_top_to_another_child(): void
     {
         [$repo] = $this->getMocks();
 
@@ -943,7 +943,7 @@ final class ConfigManagerTest extends TestCase
         $instance->move($mockConfig, 'board');
     }
 
-    public function testMoveFromChildToTop(): void
+    public function test_move_from_child_to_top(): void
     {
         [$repo] = $this->getMocks();
 
@@ -972,7 +972,7 @@ final class ConfigManagerTest extends TestCase
         $instance->move($mockConfig);
     }
 
-    public function testMoveFromChildToAnotherChild(): void
+    public function test_move_from_child_to_another_child(): void
     {
         [$repo] = $this->getMocks();
 

@@ -29,7 +29,7 @@ use Xpressengine\Support\Entity;
  */
 final class EntityTest extends TestCase
 {
-    public function testHydrationPreservesGuardedValuesAndFillRespectsAllowlist(): void
+    public function test_hydration_preserves_guarded_values_and_fill_respects_allowlist(): void
     {
         $entity = new class([
             'id' => 7,

@@ -24,7 +24,7 @@ use Xpressengine\Skin\SkinHandler;
 
 final class SkinSelectTest extends TestCase
 {
-    public function testRenderOutputsSkinOptions(): void
+    public function test_render_outputs_skin_options(): void
     {
         $select = new CoreSkinSelect(
             $this->makeSkinHandler(),
@@ -45,7 +45,7 @@ final class SkinSelectTest extends TestCase
         $this->assertStringContainsString('<option value="mobile">Mobile Skin</option>', $html);
     }
 
-    public function testRenderPrefersSelectedOverValue(): void
+    public function test_render_prefers_selected_over_value(): void
     {
         $select = new CoreSkinSelect(
             $this->makeSkinHandler(),

@@ -28,7 +28,7 @@ use Xpressengine\Theme\ThemeEntity;
  */
 final class ThemeEntityTest extends TestCase
 {
-    public function testGetters(): void
+    public function test_getters(): void
     {
         $entity = new ThemeEntity(new TestTheme);
 
@@ -39,7 +39,7 @@ final class ThemeEntityTest extends TestCase
         $this->assertEquals('http://foo.bar', $entity->getSettingsURI());
     }
 
-    public function testSupports(): void
+    public function test_supports(): void
     {
         $entity = new ThemeEntity(new TestTheme);
 
@@ -49,7 +49,7 @@ final class ThemeEntityTest extends TestCase
         $this->assertTrue($entity->supportMobile());
     }
 
-    public function testGetTheme(): void
+    public function test_get_theme(): void
     {
         $component = new TestTheme;
         $entity = new ThemeEntity($component);
@@ -57,7 +57,7 @@ final class ThemeEntityTest extends TestCase
         $this->assertSame($component, $entity->getTheme());
     }
 
-    public function testToArray(): void
+    public function test_to_array(): void
     {
         $entity = new ThemeEntity(new TestTheme);
 

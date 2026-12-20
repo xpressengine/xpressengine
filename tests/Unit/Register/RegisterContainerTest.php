@@ -33,7 +33,7 @@ final class RegisterContainerTest extends TestCase
 {
     private Container $container;
 
-    public function testSetAndGetWithDotNotation(): void
+    public function test_set_and_get_with_dot_notation(): void
     {
         $this->container->set('user.profile.name', 'xe');
 
@@ -41,7 +41,7 @@ final class RegisterContainerTest extends TestCase
         $this->assertSame('xe', $this->container->get('user.profile.name'));
     }
 
-    public function testAddDoesNotOverwriteExistingValue(): void
+    public function test_add_does_not_overwrite_existing_value(): void
     {
         $this->container->set('site.title', 'old');
         $this->container->add('site.title', 'new');
@@ -49,7 +49,7 @@ final class RegisterContainerTest extends TestCase
         $this->assertSame('old', $this->container->get('site.title'));
     }
 
-    public function testPrependAndPushMutateArrayValue(): void
+    public function test_prepend_and_push_mutate_array_value(): void
     {
         $this->container->set('menus.main', ['b']);
         $this->container->prepend('menus.main', 'a');
@@ -62,7 +62,7 @@ final class RegisterContainerTest extends TestCase
         ], $this->container->get('menus.main'));
     }
 
-    public function testPushWithIdentifierStoresAssociativeItem(): void
+    public function test_push_with_identifier_stores_associative_item(): void
     {
         $this->container->set('plugins', []);
         $this->container->push('plugins', 'board', ['enabled' => true]);
@@ -70,7 +70,7 @@ final class RegisterContainerTest extends TestCase
         $this->assertSame(['enabled' => true], $this->container->get('plugins.board'));
     }
 
-    public function testPrependThrowsWhenTargetValueIsNotArray(): void
+    public function test_prepend_throws_when_target_value_is_not_array(): void
     {
         $this->container->set('menus.main', 'not-array');
 
@@ -79,7 +79,7 @@ final class RegisterContainerTest extends TestCase
         $this->container->prepend('menus.main', 'a');
     }
 
-    public function testArrayAccessNormalizesScalarOffset(): void
+    public function test_array_access_normalizes_scalar_offset(): void
     {
         $this->container[100] = 'value';
 
@@ -88,7 +88,7 @@ final class RegisterContainerTest extends TestCase
         $this->assertSame('value', $this->container->get('100'));
     }
 
-    public function testArrayAccessIgnoresUnsupportedOffsetType(): void
+    public function test_array_access_ignores_unsupported_offset_type(): void
     {
         $this->container[[]] = 'ignored';
 

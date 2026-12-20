@@ -21,7 +21,7 @@ use Symfony\Component\Process\Process;
 
 final class DoctorCommandTest extends TestCase
 {
-    public function testSkippingTheDatabaseStillChecksPhpExtensions(): void
+    public function test_skipping_the_database_still_checks_php_extensions(): void
     {
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
 
@@ -44,7 +44,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame('ok', $statuses['PHP extension: simplexml']);
     }
 
-    public function testMissingMathExtensionFailsWithoutAConnectionAttempt(): void
+    public function test_missing_math_extension_fails_without_a_connection_attempt(): void
     {
         $script = <<<'PHP'
             namespace Xpressengine\Doctor\Diagnostics;
@@ -79,7 +79,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame('skipped', $checks['Database connection']['status']);
     }
 
-    public function testReleaseAndProjectSpaceErrorsAreDistinct(): void
+    public function test_release_and_project_space_errors_are_distinct(): void
     {
         $script = <<<'PHP'
             namespace Xpressengine\Doctor\Diagnostics;

@@ -37,7 +37,7 @@ use Xpressengine\Support\Exceptions\HttpXpressengineException;
  */
 final class ExceptionResponseTest extends TestCase
 {
-    public function testEarlyJsonResponseKeepsHttpHeadersAndHidesServerErrors(): void
+    public function test_early_json_response_keeps_http_headers_and_hides_server_errors(): void
     {
         $handler = new Handler(new Container);
         $request = Request::create(
@@ -62,7 +62,7 @@ final class ExceptionResponseTest extends TestCase
         );
     }
 
-    public function testPrepareEventsReceiveOriginalThenRenderedExceptions(): void
+    public function test_prepare_events_receive_original_then_rendered_exceptions(): void
     {
         $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));
@@ -108,7 +108,7 @@ final class ExceptionResponseTest extends TestCase
         ], $seen);
     }
 
-    public function testFailingOrReentrantListenersPreserveOriginalResponse(): void
+    public function test_failing_or_reentrant_listeners_preserve_original_response(): void
     {
         $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));
@@ -154,7 +154,7 @@ final class ExceptionResponseTest extends TestCase
         );
     }
 
-    public function testHeadSuppressesExceptionResponseOutsideRouter(): void
+    public function test_head_suppresses_exception_response_outside_router(): void
     {
         $handler = new Handler(new Container);
         $error = new HttpResponseException(new Response('body', 405, ['Allow' => 'POST']));

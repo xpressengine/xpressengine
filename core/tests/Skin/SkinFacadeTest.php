@@ -24,7 +24,7 @@ use Xpressengine\Skin\SkinHandler;
 
 final class SkinFacadeTest extends TestCase
 {
-    public function testLegacyAndCoreFacadesResolveSameHandlerInstance(): void
+    public function test_legacy_and_core_facades_resolve_same_handler_instance(): void
     {
         $container = new Container;
         $handler = $this->createStub(SkinHandler::class);

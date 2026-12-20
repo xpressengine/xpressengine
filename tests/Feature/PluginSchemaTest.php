@@ -33,7 +33,7 @@ use Xpressengine\Plugin\PluginHandler;
  */
 final class PluginSchemaTest extends PluginSandboxTestCase
 {
-    public function testPluginMigrationOnlyLoadsAnExplicitSchema(): void
+    public function test_plugin_migration_only_loads_an_explicit_schema(): void
     {
         $files = new Filesystem;
         $directory = storage_path('database');

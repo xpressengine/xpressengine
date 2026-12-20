@@ -39,7 +39,7 @@ final class CacheDecoratorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFind()
+    public function test_finds_configuration_by_key()
     {
         list($repo, $cache) = $this->getMocks();
 
@@ -90,7 +90,7 @@ final class CacheDecoratorTest extends TestCase
         $this->assertNull($config);
     }
 
-    public function testFetchAncestor(): void
+    public function test_fetch_ancestor(): void
     {
         list($repo, $cache) = $this->getMocks();
 
@@ -122,7 +122,7 @@ final class CacheDecoratorTest extends TestCase
         $this->assertInstanceOf('stdClass', $ancestor[0]);
     }
 
-    public function testFetchDescendant(): void
+    public function test_fetch_descendant(): void
     {
         list($repo, $cache) = $this->getMocks();
 
@@ -172,7 +172,7 @@ final class CacheDecoratorTest extends TestCase
         $this->assertEquals(3, count($descendant));
     }
 
-    public function testRolledBackConfigIsNotPublishedToCache(): void
+    public function test_rolled_back_config_is_not_published_to_cache(): void
     {
         /** @var DatabaseRepository&MockInterface $repo */
         $repo = m::mock(DatabaseRepository::class);

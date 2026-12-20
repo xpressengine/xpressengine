@@ -24,7 +24,7 @@ use Xpressengine\Tag\Models\Tag;
 
 final class FetchTagsActionTest extends TestCase
 {
-    public function testTagCollectionPreservesEloquentCollectionContract(): void
+    public function test_tag_collection_preserves_eloquent_collection_contract(): void
     {
         $tag = new Tag;
         $otherModel = new class extends Model
@@ -46,7 +46,7 @@ final class FetchTagsActionTest extends TestCase
         self::assertSame($tag, $result->first());
     }
 
-    public function testLikePrefixEscapesWildcardsAndEscapeChar(): void
+    public function test_like_prefix_escapes_wildcards_and_escape_char(): void
     {
         $action = new FetchTagsAction;
 

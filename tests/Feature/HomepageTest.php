@@ -33,7 +33,7 @@ use Tests\TestCase;
  */
 final class HomepageTest extends TestCase
 {
-    public function testHomepageRendersHtml(): void
+    public function test_homepage_renders_html(): void
     {
         $this->get('/')
             ->assertOk()

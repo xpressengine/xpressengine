@@ -29,11 +29,11 @@ use Xpressengine\Routing\InstanceConfig;
 final class InstanceConfigTest extends TestCase
 {
     /**
-     * testInstanceConfig
+     *
      *
      * @return void
      */
-    public function testInstanceConfig(): void
+    public function test_instance_config(): void
     {
         /**
          * @var InstanceConfig $instanceConfig

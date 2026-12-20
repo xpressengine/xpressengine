@@ -36,7 +36,7 @@ use Xpressengine\Translation\Translator;
 
 final class PublicMetadataResolverTest extends TestCase
 {
-    public function testMissingMenuItemUsesFrontendTitle(): void
+    public function test_missing_menu_item_uses_frontend_title(): void
     {
         $siteHandler = $this->createMock(SiteHandler::class);
         $presenter = $this->createMock(Presenter::class);
@@ -102,7 +102,7 @@ final class PublicMetadataResolverTest extends TestCase
         self::assertSame([], $metadata->images);
     }
 
-    public function testToDataDoesNotDuplicateTheSamePublicTitle(): void
+    public function test_to_data_does_not_duplicate_the_same_public_title(): void
     {
         $siteHandler = $this->createMock(SiteHandler::class);
         $presenter = $this->createMock(Presenter::class);
@@ -168,7 +168,7 @@ final class PublicMetadataResolverTest extends TestCase
         self::assertSame('XE3', $metadata->pageTitle);
     }
 
-    public function testLegacyBrowserTitlesStaySeparateFromMetadata(): void
+    public function test_legacy_browser_titles_stay_separate_from_metadata(): void
     {
         $previous = Container::getInstance();
         $app = new Container;
@@ -238,7 +238,7 @@ final class PublicMetadataResolverTest extends TestCase
         }
     }
 
-    public function testToDataAppendsCurrentMenuTitleToSeoUsableTitle(): void
+    public function test_to_data_appends_current_menu_title_to_seo_usable_title(): void
     {
         $siteHandler = $this->createStub(SiteHandler::class);
         $presenter = $this->createStub(Presenter::class);

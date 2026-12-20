@@ -31,7 +31,7 @@ use Xpressengine\Spotlight\SpotlightEntity;
  */
 final class SpotlightServiceTest extends TestCase
 {
-    public function testContainerSuppliesSearchAndDetails(): void
+    public function test_container_supplies_search_and_details(): void
     {
         $container = new SpotlightContainer;
         $container->add(new SpotlightEntity('first', 'First item', null, '/first'));
@@ -48,7 +48,7 @@ final class SpotlightServiceTest extends TestCase
         self::assertSame('first', $service->search(null, '/first')->first()->getId());
     }
 
-    public function testMissingItemIsNotReadFromAnotherContainer(): void
+    public function test_missing_item_is_not_read_from_another_container(): void
     {
         $service = new SpotlightService(new SpotlightContainer);
 

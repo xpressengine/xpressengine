@@ -32,7 +32,7 @@ use Xpressengine\Foundation\Operator;
  */
 final class CoreUpdateLockTest extends TestCase
 {
-    public function testInterruptedUpdateRequiresOwnerSafeRecoveryBeforeRetry(): void
+    public function test_interrupted_update_requires_owner_safe_recovery_before_retry(): void
     {
         $app = $this->app;
         $storage = $app->storagePath();

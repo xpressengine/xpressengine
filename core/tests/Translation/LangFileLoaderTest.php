@@ -33,7 +33,7 @@ final class LangFileLoaderTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFileLoad(): void
+    public function test_file_load(): void
     {
         $fileSystem = $this->getFileSystem();
         $fileSystem->shouldReceive('isFile')

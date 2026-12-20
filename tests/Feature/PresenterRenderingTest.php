@@ -45,7 +45,7 @@ use Tests\Support\RenderingTestCase;
 #[PreserveGlobalState(false)]
 final class PresenterRenderingTest extends RenderingTestCase
 {
-    public function testPresenterPreservesGeneratedControllerTitle(): void
+    public function test_presenter_preserves_generated_controller_title(): void
     {
         $generator = new ProxyGenerator(
             new EvalLoader,
@@ -156,7 +156,7 @@ final class PresenterRenderingTest extends RenderingTestCase
         );
     }
 
-    public function testStringThemeResponsesRenderCommonWrapper(): void
+    public function test_string_theme_responses_render_common_wrapper(): void
     {
         file_put_contents($this->directory.'/inner.blade.php', '<p>skin content</p>');
 
@@ -216,7 +216,7 @@ final class PresenterRenderingTest extends RenderingTestCase
         $this->assertStringNotContainsString('skin content', $html);
     }
 
-    public function testUnsupportedPresenterFormatRendersHttpNotAcceptable(): void
+    public function test_unsupported_presenter_format_renders_http_not_acceptable(): void
     {
         $request = Request::create(
             '/',

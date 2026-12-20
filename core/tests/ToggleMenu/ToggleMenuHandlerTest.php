@@ -34,7 +34,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testZeroInstanceClearsOverridesAndInherits(): void
+    public function test_zero_instance_clears_overrides_and_inherits(): void
     {
         [
             $config,
@@ -56,7 +56,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         self::assertTrue($handler->inheritsActivationFromParent('target', '0'));
     }
 
-    public function testActivationNormalizesAndDeduplicatesItemKeys(): void
+    public function test_activation_normalizes_and_deduplicates_item_keys(): void
     {
         [
             $config,
@@ -88,7 +88,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         ));
     }
 
-    public function testGetItems()
+    public function test_get_items()
     {
         [
             $configStore,
@@ -131,7 +131,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, count($items));
     }
 
-    public function testGetItemsRejectsInvalidToggleMenus()
+    public function test_get_items_rejects_invalid_toggle_menus()
     {
         [
             $configStore,
@@ -179,7 +179,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testGetDeactivated()
+    public function test_get_deactivated()
     {
         [
             $configStore,
@@ -218,7 +218,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('someTypemenu/xe@somemenu3', current($keys));
     }
 
-    public function testGetActivatedIgnoresInvalidActivationConfig()
+    public function test_get_activated_ignores_invalid_activation_config()
     {
         [
             $configStore,

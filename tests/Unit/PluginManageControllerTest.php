@@ -33,7 +33,7 @@ final class PluginManageControllerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testUploadFailureIsReportedWithoutDisclosingTheWorkspace(): void
+    public function test_upload_failure_is_reported_without_disclosing_the_workspace(): void
     {
         $app = new Container;
         Container::setInstance($app);

@@ -50,7 +50,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
 #[PreserveGlobalState(false)]
 final class WidgetBoxTest extends ModelTestCase
 {
-    public function testSameIdHasIndependentContentAndHistoryPerSite(): void
+    public function test_same_id_has_independent_content_and_history_per_site(): void
     {
         $attributes = [
             'id' => 'shared',
@@ -107,7 +107,7 @@ final class WidgetBoxTest extends ModelTestCase
         $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($second)->count());
     }
 
-    public function testUpdateAndDeleteRejectMissingSiteKey(): void
+    public function test_update_and_delete_reject_missing_site_key(): void
     {
         $box = WidgetBox::create([
             'id' => 'shared',
@@ -149,7 +149,7 @@ final class WidgetBoxTest extends ModelTestCase
         $this->assertSame(0, WidgetBoxHistory::count());
     }
 
-    public function testLegacySiteCollisionBlocksBackfillUntilResolved(): void
+    public function test_legacy_site_collision_blocks_backfill_until_resolved(): void
     {
         Schema::drop('widgetbox');
 
@@ -200,7 +200,7 @@ final class WidgetBoxTest extends ModelTestCase
     }
 
     #[DataProvider('layouts')]
-    public function testPresenterChangePreservesRowsAndHistory(
+    public function test_presenter_change_preserves_rows_and_history(
         $from,
         $to,
         $original,
@@ -237,7 +237,7 @@ final class WidgetBoxTest extends ModelTestCase
         }
     }
 
-    public function testDefaultDashboardNormalizesRowsWithoutLosingWidgets(): void
+    public function test_default_dashboard_normalizes_rows_without_losing_widgets(): void
     {
         $expectedRows = WidgetboxMigration::getDefaultDashboard();
         $legacyRows = array_column($expectedRows, 'cols');
@@ -251,7 +251,7 @@ final class WidgetBoxTest extends ModelTestCase
         $this->assertSame($expectedRows, $box->fresh()->content);
     }
 
-    public function testOutputOnlyPresenterCannotReplaceTheLayoutRenderer(): void
+    public function test_output_only_presenter_cannot_replace_the_layout_renderer(): void
     {
         $box = new WidgetBox([
             'content' => [
@@ -276,7 +276,7 @@ final class WidgetBoxTest extends ModelTestCase
         $this->assertStringContainsString('xe-col-md-12', $presenter->render());
     }
 
-    public function testCreationRepairsLegacyPresenterAndRootColumns(): void
+    public function test_creation_repairs_legacy_presenter_and_root_columns(): void
     {
         $column = [
             'grid' => [

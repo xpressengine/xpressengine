@@ -27,7 +27,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetPermission()
+    public function test_get_permission()
     {
         [$repo] = $this->getMocks();
 
@@ -58,7 +58,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($mockParent, $permission->getParent());
     }
 
-    public function testSetAncestor()
+    public function test_set_ancestor()
     {
         [$repo] = $this->getMocks();
 
@@ -84,7 +84,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($mockParent, $mockPermission->getParent());
     }
 
-    public function testGetOrNewPermission()
+    public function test_get_or_new_permission()
     {
         [$repo] = $this->getMocks();
 
@@ -105,7 +105,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('plugin.dummy', $permission->name);
     }
 
-    public function testRegisterInsertsMissingPermission()
+    public function test_register_inserts_missing_permission()
     {
         [$repo] = $this->getMocks();
 
@@ -145,7 +145,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testRegisterUpdatesExistingPermission()
+    public function test_register_updates_existing_permission()
     {
         [$repo] = $this->getMocks();
 
@@ -188,7 +188,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testDestroyPermission()
+    public function test_destroy_permission()
     {
         [$repo] = $this->getMocks();
 
@@ -214,7 +214,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testMoveRejectsInvalidDestination()
+    public function test_move_rejects_invalid_destination()
     {
         [$repo] = $this->getMocks();
 
@@ -243,7 +243,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testMoveRequiresParentBelowRoot()
+    public function test_move_requires_parent_below_root()
     {
         [$repo] = $this->getMocks();
 
@@ -260,7 +260,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testMoveFromTopToAnotherChild()
+    public function test_move_from_top_to_another_child()
     {
         [$repo] = $this->getMocks();
 
@@ -290,7 +290,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testMoveFromChildToTop()
+    public function test_move_from_child_to_top()
     {
         [$repo] = $this->getMocks();
 
@@ -310,7 +310,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testMoveFromChildToAnotherChild()
+    public function test_move_from_child_to_another_child()
     {
         [$repo] = $this->getMocks();
 

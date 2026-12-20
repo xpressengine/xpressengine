@@ -43,7 +43,7 @@ final class PluginRepositoryTest extends TestCase
     private string $cache;
 
     #[DataProvider('metadataTimestampOffsets')]
-    public function testMetadataChangesRefreshThemeWithoutTimestampBump(
+    public function test_metadata_changes_refresh_theme_without_timestamp_bump(
         int $offset
     ): void
     {
@@ -85,7 +85,7 @@ final class PluginRepositoryTest extends TestCase
         yield 'older timestamp' => [-60];
     }
 
-    public function testTimestampOnlyChangesReuseManifest(): void
+    public function test_timestamp_only_changes_reuse_manifest(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
 
@@ -107,7 +107,7 @@ final class PluginRepositoryTest extends TestCase
         self::assertSame($timestamp, $this->files->lastModified($this->cache));
     }
 
-    public function testLegacyManifestIsRebuiltFromOlderMetadata(): void
+    public function test_legacy_manifest_is_rebuilt_from_older_metadata(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
 
@@ -135,7 +135,7 @@ final class PluginRepositoryTest extends TestCase
         );
     }
 
-    public function testRemovedSourcesReconcileCachedAndInMemoryEntries(): void
+    public function test_removed_sources_reconcile_cached_and_in_memory_entries(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
 

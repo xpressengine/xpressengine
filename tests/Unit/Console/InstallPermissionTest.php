@@ -38,7 +38,7 @@ use Xpressengine\Foundation\Application;
 final class InstallPermissionTest extends TestCase
 {
     #[DataProvider('permissionPrompts')]
-    public function testBothPermissionPromptsValidateBeforeChmod(
+    public function test_both_permission_prompts_validate_before_chmod(
         string $method,
         string $directory,
         string $answer,
@@ -94,7 +94,7 @@ final class InstallPermissionTest extends TestCase
         }
     }
 
-    public function testInstallConfigRoundTripsQuotedKeysAndNestedScalars(): void
+    public function test_install_config_round_trips_quoted_keys_and_nested_scalars(): void
     {
         $command = new XeInstallCommand(new Filesystem);
         $settings = [

@@ -48,7 +48,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
 {
     private CommandTester $command;
 
-    public function testWorkerLeaseSurvivesExpiryAndMasksFailure(): void
+    public function test_worker_lease_survives_expiry_and_masks_failure(): void
     {
         $command = new class(
             $this->operator,
@@ -119,7 +119,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         );
     }
 
-    public function testFailedThemeAndSkinCommandsReportDanger(): void
+    public function test_failed_theme_and_skin_commands_report_danger(): void
     {
         /** @var ConsoleKernel $kernel */
         $kernel = $this->app->make(Kernel::class);
@@ -159,7 +159,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         }
     }
 
-    public function testDelayedOrFailedLaunchRejectsReplacementRequests(): void
+    public function test_delayed_or_failed_launch_rejects_replacement_requests(): void
     {
         $launcher = new class
         {
@@ -220,7 +220,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         );
     }
 
-    public function testMakeCleanupStopsAtComposerSuccessOrOwnershipChange(): void
+    public function test_make_cleanup_stops_at_composer_success_or_ownership_change(): void
     {
         $command = new class(app('files'), $this->operator, $this->handler, app(
             PluginProvider::class,
@@ -350,7 +350,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         });
     }
 
-    public function testUninstallRequiresEveryRequestedPackageToBeRemoved(): void
+    public function test_uninstall_requires_every_requested_package_to_be_removed(): void
     {
         $this->createPluginFixture('retained');
         $this->createPluginFixture('removed');
@@ -419,7 +419,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->assertFalse($this->operator->isLocked());
     }
 
-    public function testInvalidOperationsCannotRollBackOtherCommands(): void
+    public function test_invalid_operations_cannot_roll_back_other_commands(): void
     {
         $original = file_get_contents($this->writer->getPath());
 
@@ -449,7 +449,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->assertSame($original, file_get_contents($this->writer->getPath()));
     }
 
-    public function testReplacementLockSurvivesFailureAndAllowsRetry(): void
+    public function test_replacement_lock_survives_failure_and_allows_retry(): void
     {
         $original = file_get_contents($this->writer->getPath());
 

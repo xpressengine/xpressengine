@@ -138,7 +138,7 @@ final class HtmlPresenterTest extends TestCase
      *
      * @return void
      */
-    public function testRenderer(): void
+    public function test_renderer(): void
     {
         $presenter = $this->presenter;
         $seo = $this->seo;

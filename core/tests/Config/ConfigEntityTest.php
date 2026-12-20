@@ -28,7 +28,7 @@ use Xpressengine\Config\ConfigEntity;
  */
 final class ConfigEntityTest extends TestCase
 {
-    public function testInheritedValuesSupportSelectionAndIteration(): void
+    public function test_inherited_values_support_selection_and_iteration(): void
     {
         $parent = new ConfigEntity([
             'name' => 'site',
@@ -88,7 +88,7 @@ final class ConfigEntityTest extends TestCase
         );
     }
 
-    public function testFillUpdatesVariablesAndPreservesName(): void
+    public function test_fill_updates_variables_and_preserves_name(): void
     {
         $config = new ConfigEntity([
             'name' => 'site',

@@ -33,7 +33,7 @@ final class MetaTest extends TestCase
      */
     protected $meta;
 
-    public function testDuplicateAlias(): void
+    public function test_duplicate_alias(): void
     {
         $meta = new Meta('a');
         $meta->httpEquiv('httpEquiv')->content('aa')->load();
@@ -58,7 +58,7 @@ final class MetaTest extends TestCase
         );
     }
 
-    public function testUnload(): void
+    public function test_unload(): void
     {
         $meta = new Meta('a');
         $meta->httpEquiv('httpEquiv')->content('aa')->load();
@@ -86,7 +86,7 @@ final class MetaTest extends TestCase
         );
     }
 
-    public function testOutput(): void
+    public function test_output(): void
     {
         $meta = new Meta;
         $meta->name('keyword')->content('key, word')->load();
@@ -94,7 +94,7 @@ final class MetaTest extends TestCase
         $this->assertEquals('<meta name="keyword" content="key, word">', trim(Meta::output()));
     }
 
-    public function testCharset(): void
+    public function test_charset(): void
     {
         $meta = new Meta;
         $meta->charset('UTF-8')->load();
@@ -104,7 +104,7 @@ final class MetaTest extends TestCase
         $this->assertEquals('<meta charset="UTF-8">', trim($output));
     }
 
-    public function testProperty(): void
+    public function test_property(): void
     {
         $meta = new Meta;
         $meta->property('keywords')->load();
@@ -114,7 +114,7 @@ final class MetaTest extends TestCase
         $this->assertEquals('<meta property="keywords">', trim($output));
     }
 
-    public function testOutputMulti(): void
+    public function test_output_multi(): void
     {
         $meta = new Meta;
         $meta->name('keyword')->content('k,e,y')->load();

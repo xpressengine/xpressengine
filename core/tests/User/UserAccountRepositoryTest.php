@@ -34,7 +34,7 @@ final class UserAccountRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreateUserAccount(): void
+    public function test_create_user_account(): void
     {
         $data = [
             'foo' => 'foo',
@@ -62,7 +62,7 @@ final class UserAccountRepositoryTest extends TestCase
         $this->assertEquals($account, $repo->create($user, $data));
     }
 
-    public function testFindByUserId(): void
+    public function test_find_by_user_id(): void
     {
         $userId = '123';
         $accounts = ['foo'];
@@ -86,7 +86,7 @@ final class UserAccountRepositoryTest extends TestCase
         $this->assertEquals($accounts, $repo->findByUserId($userId));
     }
 
-    public function testDeleteByUserIds(): void
+    public function test_delete_by_user_ids(): void
     {
         $userId = '123';
         $repo = $this->makeRepository();

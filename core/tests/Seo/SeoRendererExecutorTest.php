@@ -27,7 +27,7 @@ final class SeoRendererExecutorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testExecuteRunsAllRegisteredRenderers(): void
+    public function test_execute_runs_all_registered_renderers(): void
     {
         /** @var Renderer&MockInterface $firstRenderer */
         $firstRenderer = m::mock(Renderer::class);

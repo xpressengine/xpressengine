@@ -38,7 +38,7 @@ use Xpressengine\Media\Thumbnailer;
  */
 final class ThumbnailerTest extends TestCase
 {
-    public function testGenerateRejectsMissingCommand(): void
+    public function test_generate_rejects_missing_command(): void
     {
         $instance = new Thumbnailer;
 
@@ -57,7 +57,7 @@ final class ThumbnailerTest extends TestCase
     // Isolate the static image manager without copying the entire suite's static state.
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testGenerate(): void
+    public function test_generate(): void
     {
         Thumbnailer::setManager(ImageManager::gd());
 

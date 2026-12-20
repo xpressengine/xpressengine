@@ -48,7 +48,7 @@ final class GoogleRecaptchaTest extends TestCase
     }
 
     #[DataProvider('requestTransports')]
-    public function testVerify(string $method, bool $json): void
+    public function test_verify(string $method, bool $json): void
     {
         $request = $this->makeRequest($method, $json, 'val');
         /** @var ReCaptcha&MockInterface $client */
@@ -80,7 +80,7 @@ final class GoogleRecaptchaTest extends TestCase
     }
 
     #[DataProvider('requestTransports')]
-    public function testArrayResponseSkipsGoogle(string $method, bool $json): void
+    public function test_array_response_skips_google(string $method, bool $json): void
     {
         $request = $this->makeRequest($method, $json, ['not-a-token']);
         /** @var ReCaptcha&MockInterface $client */
@@ -99,7 +99,7 @@ final class GoogleRecaptchaTest extends TestCase
         $this->assertSame([], $instance->errors());
     }
 
-    public function testEscapesSiteKeyWhenRendering(): void
+    public function test_escapes_site_key_when_rendering(): void
     {
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);

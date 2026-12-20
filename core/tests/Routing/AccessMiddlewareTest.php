@@ -32,7 +32,7 @@ use Xpressengine\Routing\Middlewares\AccessMiddleware;
  */
 final class AccessMiddlewareTest extends TestCase
 {
-    public function testMissingMenuRejectsRequestBeforeNextHandler(): void
+    public function test_missing_menu_rejects_request_before_next_handler(): void
     {
         InstanceConfig::instance()->reset();
 

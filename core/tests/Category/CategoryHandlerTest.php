@@ -36,7 +36,7 @@ final class CategoryHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testDeleteCate(): void
+    public function test_delete_cate(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -74,7 +74,7 @@ final class CategoryHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testHierarchiesReuseParentsAndDistinguishSameNamedChildren(): void
+    public function test_hierarchies_reuse_parents_and_distinguish_same_named_children(): void
     {
         /** @var CategoryHandler&MockInterface $handler */
         $handler = m::mock(CategoryHandler::class, $this->getMocks());
@@ -127,7 +127,7 @@ final class CategoryHandlerTest extends TestCase
         $this->assertNotSame($items->get('A.News')->id, $items->get('B.News')->id);
     }
 
-    public function testUpdateItem(): void
+    public function test_update_item(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -150,7 +150,7 @@ final class CategoryHandlerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Category\Models\CategoryItem', $item);
     }
 
-    public function testForceDeleteItemRemovesDescendants(): void
+    public function test_force_delete_item_removes_descendants(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -180,7 +180,7 @@ final class CategoryHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testDeleteItemReparentsDescendants(): void
+    public function test_delete_item_reparents_descendants(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -220,7 +220,7 @@ final class CategoryHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testMoveToRejectsSelfParent(): void
+    public function test_move_to_rejects_self_parent(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -246,7 +246,7 @@ final class CategoryHandlerTest extends TestCase
         }
     }
 
-    public function testMoveTo(): void
+    public function test_move_to(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 

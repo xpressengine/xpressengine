@@ -27,7 +27,7 @@ use Xpressengine\UIObject\Blade\UIObjectViewComponent;
 
 final class UIObjectBladeBridgeTest extends TestCase
 {
-    public function testRegisterAliasAddsUioComponentClassAlias(): void
+    public function test_register_alias_adds_uio_component_class_alias(): void
     {
         $app = new \Illuminate\Foundation\Application(sys_get_temp_dir());
         $config = new Repository([

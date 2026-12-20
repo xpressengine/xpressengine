@@ -46,7 +46,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetConfig(): void
+    public function test_get_config(): void
     {
         $parentConfig = M::mock('Xpressengine\Config\ConfigEntity');
 
@@ -96,7 +96,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testAddConfig(): void
+    public function test_add_config(): void
     {
         $values = [
             'instanceId' => 'instance1',
@@ -147,7 +147,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPutRejectsMissingConfig(): void
+    public function test_put_rejects_missing_config(): void
     {
         $this->expectException(ConfigNotFoundException::class);
 
@@ -173,7 +173,7 @@ final class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPutRejectsMissingConfigWithChangedInstanceId(): void
+    public function test_put_rejects_missing_config_with_changed_instance_id(): void
     {
         $this->expectException(ConfigNotFoundException::class);
 

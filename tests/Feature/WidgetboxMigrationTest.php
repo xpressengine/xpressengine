@@ -40,7 +40,7 @@ use Xpressengine\Widget\WidgetBoxHandler;
 final class WidgetboxMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
-    public function testWidgetboxConflictRecovery(string $engine): void
+    public function test_widgetbox_conflict_recovery(string $engine): void
     {
         $this->useEngine($engine);
 
@@ -105,7 +105,7 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testWidgetboxSiteIsolationAndOwnership(string $engine): void
+    public function test_widgetbox_site_isolation_and_ownership(string $engine): void
     {
         $this->useEngine($engine);
 

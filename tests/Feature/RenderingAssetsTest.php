@@ -30,7 +30,7 @@ use Tests\Support\RenderingTestCase;
 #[PreserveGlobalState(false)]
 final class RenderingAssetsTest extends RenderingTestCase
 {
-    public function testPluginAssetsLoadAfterTheirRealUiDependencies(): void
+    public function test_plugin_assets_load_after_their_real_ui_dependencies(): void
     {
         $frontend = $this->app[FrontendHandler::class];
         $skin = new class extends PluginSettingsSkin
@@ -65,7 +65,7 @@ final class RenderingAssetsTest extends RenderingTestCase
         );
     }
 
-    public function testCategoryAndToggleViewsPreserveAssetOrder(): void
+    public function test_category_and_toggle_views_preserve_asset_order(): void
     {
         $routes = $this->routes;
 
@@ -142,7 +142,7 @@ final class RenderingAssetsTest extends RenderingTestCase
         );
     }
 
-    public function testPublicWrapperPreservesThemeViewport(): void
+    public function test_public_wrapper_preserves_theme_viewport(): void
     {
         $this->app[FrontendHandler::class]->meta()
             ->name('viewport')
@@ -156,7 +156,7 @@ final class RenderingAssetsTest extends RenderingTestCase
         $this->assertSame('width=720', $viewports->item(0)->getAttribute('content'));
     }
 
-    public function testPublicWrapperPreservesCustomHeadViewport(): void
+    public function test_public_wrapper_preserves_custom_head_viewport(): void
     {
         $this->app[FrontendHandler::class]->html()->content(
             "<meta content='width=640' name='viewport'>"
@@ -170,7 +170,7 @@ final class RenderingAssetsTest extends RenderingTestCase
         $this->assertSame('width=640', $viewports->item(0)->getAttribute('content'));
     }
 
-    public function testSettingsWrapperDoesNotSupplyPublicViewport(): void
+    public function test_settings_wrapper_does_not_supply_public_viewport(): void
     {
         $html = $this->app['view']->make('common.base', [
             'content' => '',
@@ -192,7 +192,7 @@ final class RenderingAssetsTest extends RenderingTestCase
     }
 
     #[DataProvider('wrappers')]
-    public function testCommonWrappersRenderPublishedAliasesAndCssSlots(string $wrapper): void
+    public function test_common_wrappers_render_published_aliases_and_css_slots(string $wrapper): void
     {
         $frontend = $this->app[FrontendHandler::class];
 

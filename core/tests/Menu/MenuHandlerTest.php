@@ -29,7 +29,6 @@ namespace Xpressengine\Tests\Menu;
 use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
-use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Xpressengine\Menu\Exceptions\CanNotDeleteMenuEntityHaveChildException;
@@ -46,8 +45,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 하위 항목이 없는 메뉴를 삭제하고 연결된 테마 설정도 제거한다.
      */
-    #[Test]
-    public function deletesMenuAndTheme(): void
+    public function test_deletes_menu_and_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -82,8 +80,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 하위 메뉴 항목이 남은 메뉴 삭제를 거부한다.
      */
-    #[Test]
-    public function rejectsMenuDeletionWithItems(): void
+    public function test_rejects_menu_deletion_with_items(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -118,8 +115,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴 ID와 메뉴 유형 데이터를 포함해 새 메뉴 항목을 저장한다.
      */
-    #[Test]
-    public function createsMenuItemWithTypeData(): void
+    public function test_creates_menu_item_with_type_data(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -175,8 +171,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 기존 메뉴 항목과 메뉴 유형 데이터를 갱신한다.
      */
-    #[Test]
-    public function updatesMenuItemWithTypeData(): void
+    public function test_updates_menu_item_with_type_data(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -218,8 +213,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 자식이 없는 메뉴 항목과 유형 데이터를 삭제한다.
      */
-    #[Test]
-    public function deletesMenuItemWithTypeData(): void
+    public function test_deletes_menu_item_with_type_data(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -252,8 +246,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 자식 항목이 있는 메뉴 항목의 삭제를 거부한다.
      */
-    #[Test]
-    public function rejectsMenuItemDeletionWithChildren(): void
+    public function test_rejects_menu_item_deletion_with_children(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -270,8 +263,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 형제 항목을 지정 위치에 배치하고 모든 ordering 값을 저장한다.
      */
-    #[Test]
-    public function persistsSiblingOrdering(): void
+    public function test_persists_sibling_ordering(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -293,8 +285,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 다른 메뉴의 부모로 이동하려는 요청은 계층을 변경하지 않고 거부한다.
      */
-    #[Test]
-    public function rejectsCrossMenuParent(): void
+    public function test_rejects_cross_menu_parent(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -335,8 +326,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * route 사용 모듈 저장 시 모듈 데이터와 instance route를 함께 만든다.
      */
-    #[Test]
-    public function createsRouteForRouteableType(): void
+    public function test_creates_route_for_routeable_type(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -425,8 +415,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * route를 사용하지 않는 모듈 저장 시 instance route를 만들지 않는다.
      */
-    #[Test]
-    public function skipsRouteForNonRouteableType(): void
+    public function test_skips_route_for_non_routeable_type(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -494,8 +483,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * route 사용 모듈 갱신 시 instance route URL을 새 메뉴 URL로 변경한다.
      */
-    #[Test]
-    public function updatesRouteForRouteableType(): void
+    public function test_updates_route_for_routeable_type(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -563,8 +551,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * route를 사용하지 않는 모듈 갱신 시 instance route를 건드리지 않는다.
      */
-    #[Test]
-    public function doesNotUpdateRouteForNonRouteableType(): void
+    public function test_does_not_update_route_for_non_routeable_type(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -619,8 +606,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴 항목을 새 부모 아래로 이동한다.
      */
-    #[Test]
-    public function movesMenuItemToNewParent(): void
+    public function test_moves_menu_item_to_new_parent(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -704,8 +690,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴의 데스크톱·모바일 테마를 저장한다.
      */
-    #[Test]
-    public function setsMenuTheme(): void
+    public function test_sets_menu_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -739,8 +724,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴에 연결된 테마 설정을 반환한다.
      */
-    #[Test]
-    public function returnsMenuTheme(): void
+    public function test_returns_menu_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -776,8 +760,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴의 데스크톱·모바일 테마를 갱신한다.
      */
-    #[Test]
-    public function updatesMenuTheme(): void
+    public function test_updates_menu_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -821,8 +804,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴에 연결된 테마 설정을 삭제한다.
      */
-    #[Test]
-    public function deletesMenuTheme(): void
+    public function test_deletes_menu_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -855,8 +837,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴 항목의 데스크톱·모바일 테마를 저장한다.
      */
-    #[Test]
-    public function setsMenuItemTheme(): void
+    public function test_sets_menu_item_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -889,8 +870,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴 항목에 연결된 테마 설정을 반환한다.
      */
-    #[Test]
-    public function returnsMenuItemTheme(): void
+    public function test_returns_menu_item_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -925,8 +905,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴 항목의 데스크톱·모바일 테마를 갱신한다.
      */
-    #[Test]
-    public function updatesMenuItemTheme(): void
+    public function test_updates_menu_item_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -969,8 +948,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 메뉴 항목에 연결된 테마 설정을 삭제한다.
      */
-    #[Test]
-    public function deletesMenuItemTheme(): void
+    public function test_deletes_menu_item_theme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 
@@ -1002,8 +980,7 @@ final class MenuHandlerTest extends TestCase
     /**
      * 대상 메뉴 항목 다음 위치로 메뉴 항목 설정을 이동한다.
      */
-    #[Test]
-    public function movesMenuItemConfigAfterTarget(): void
+    public function test_moves_menu_item_config_after_target(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
 

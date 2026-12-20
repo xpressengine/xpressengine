@@ -33,7 +33,7 @@ use Xpressengine\Site\SiteHandler;
 
 final class PresenterProvidersTest extends TestCase
 {
-    public function testRegisterBindsPresenterRelatedProviders(): void
+    public function test_register_binds_presenter_related_providers(): void
     {
         $app = new Application(dirname(__DIR__, 3));
 
@@ -48,7 +48,7 @@ final class PresenterProvidersTest extends TestCase
         self::assertTrue($app->bound('xe.redirect'));
     }
 
-    public function testPageTitleFallsBackToSiteTitle(): void
+    public function test_page_title_falls_back_to_site_title(): void
     {
         $previousFacadeApp = Facade::getFacadeApplication();
         $previousTitle = Title::output();

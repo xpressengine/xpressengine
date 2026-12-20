@@ -34,21 +34,21 @@ final class SpillCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetName(): void
+    public function test_get_name(): void
     {
         $instance = new SpillCommand;
 
         $this->assertEquals('spill', $instance->getName());
     }
 
-    public function testGetMethod(): void
+    public function test_get_method(): void
     {
         $instance = new SpillCommand;
 
         $this->assertEquals('resize', $instance->getMethod());
     }
 
-    public function testGetExecArgs(): void
+    public function test_get_exec_args(): void
     {
         $instance = new SpillCommand;
 

@@ -21,7 +21,7 @@ use Xpressengine\Skin\Constructs\GenericSkin as BaseGenericSkin;
 
 final class SupportInfoTraitFileLoadingTest extends TestCase
 {
-    public function testInheritedInfoSlotLoadsLegacyInfoFile(): void
+    public function test_inherited_info_slot_loads_legacy_info_file(): void
     {
         self::assertSame([
             'support' => [
@@ -31,7 +31,7 @@ final class SupportInfoTraitFileLoadingTest extends TestCase
         ], LegacyInfoFileSkin::info());
     }
 
-    public function testInfoPhpIsLoadedWhenDeclaredInfoIsEmptyArray(): void
+    public function test_info_php_is_loaded_when_declared_info_is_empty_array(): void
     {
         LegacyDeclaredInfoFileSkin::seedInfo([]);
 
@@ -43,7 +43,7 @@ final class SupportInfoTraitFileLoadingTest extends TestCase
         ], LegacyDeclaredInfoFileSkin::info());
     }
 
-    public function testInfoPhpIsLoadedWhenDeclaredInfoIsNull(): void
+    public function test_info_php_is_loaded_when_declared_info_is_null(): void
     {
         LegacyDeclaredInfoFileSkin::seedNullableInfo(null);
 

@@ -62,7 +62,7 @@ final class PluginGeneratorTest extends TestCase
     private PluginEntity $plugin;
 
     #[DataProvider('scaffoldNames')]
-    public function testScaffoldDispatchValidatesIdentifiers(
+    public function test_scaffold_dispatch_validates_identifiers(
         string $command,
         bool $plugin
     ): void {
@@ -155,7 +155,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('scaffoldRefreshOutcomes')]
-    public function testScaffoldRegistersMetadataAndRestoresDirectoryOnFailure(bool $fail): void
+    public function test_scaffold_registers_metadata_and_restores_directory_on_failure(bool $fail): void
     {
         $manifest = $this->files->get($this->root.'/composer.json');
         $directory = $this->root.'/src/Themes/Example';
@@ -241,7 +241,7 @@ final class PluginGeneratorTest extends TestCase
         ];
     }
 
-    public function testFluentGeneratorUsesPluginAutoloadRoot(): void
+    public function test_fluent_generator_uses_plugin_autoload_root(): void
     {
         $this->files->put(
             $this->root.'/class.stub',
@@ -267,7 +267,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('classGenerators')]
-    public function testGeneratedTypesAreAutoloadableFromThePlugin(string $kind): void
+    public function test_generated_types_are_autoloadable_from_the_plugin(string $kind): void
     {
         $this->artisan('plugin:make:'.$kind, [
             'plugin' => 'fixture',
@@ -304,7 +304,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('matchingTestGenerators')]
-    public function testMatchingTestsStayInThePlugin(
+    public function test_matching_tests_stay_in_the_plugin(
         string $kind,
         string $directory,
         string $flag
@@ -387,7 +387,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('mailViewGenerators')]
-    public function testGeneratedMailConsumersRenderPluginViews(
+    public function test_generated_mail_consumers_render_plugin_views(
         string $kind,
         string $option,
         string $directory
@@ -472,7 +472,7 @@ final class PluginGeneratorTest extends TestCase
         ];
     }
 
-    public function testSameNameMailViewsStayPluginScoped(): void
+    public function test_same_name_mail_views_stay_plugin_scoped(): void
     {
         $otherRoot = $this->root.'/other';
         $otherNamespace = $this->namespace.'Other\\';
@@ -535,7 +535,7 @@ final class PluginGeneratorTest extends TestCase
         $this->assertSame('other message', (new $second)->render());
     }
 
-    public function testMailViewsRejectSymlinksOutsidePlugin(): void
+    public function test_mail_views_reject_symlinks_outside_plugin(): void
     {
         $host = sys_get_temp_dir().'/xe-generator-host-'.bin2hex(random_bytes(8));
         $this->files->makeDirectory($host, 0700, true);
@@ -569,7 +569,7 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
-    public function testModelFactoryAndRelatedFilesWorkInsideThePlugin(): void
+    public function test_model_factory_and_related_files_work_inside_the_plugin(): void
     {
         $this->artisan('plugin:make:model', [
             'plugin' => 'fixture',
@@ -593,7 +593,7 @@ final class PluginGeneratorTest extends TestCase
         );
     }
 
-    public function testConfigAndViewNamesStayInsideThePlugin(): void
+    public function test_config_and_view_names_stay_inside_the_plugin(): void
     {
         $this->artisan('plugin:make:config', [
             'plugin' => 'fixture',
@@ -616,7 +616,7 @@ final class PluginGeneratorTest extends TestCase
         );
     }
 
-    public function testGeneratedComponentRendersPluginNamespacedView(): void
+    public function test_generated_component_renders_plugin_namespaced_view(): void
     {
         $this->artisan('plugin:make:component', [
             'plugin' => 'fixture',
@@ -633,7 +633,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('tableGenerators')]
-    public function testGeneratedTableMigrationsExecuteOnSqlite(
+    public function test_generated_table_migrations_execute_on_sqlite(
         string $kind,
         string $table
     ): void {
@@ -701,7 +701,7 @@ final class PluginGeneratorTest extends TestCase
         ];
     }
 
-    public function testMigrationUsesPluginPathOutsideApplicationBase(): void
+    public function test_migration_uses_plugin_path_outside_application_base(): void
     {
         $this->artisan('plugin:make:migration', [
             'plugin' => 'fixture',
@@ -736,7 +736,7 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
-    public function testCustomMigrationDirectoryCannotEscapeThePlugin(): void
+    public function test_custom_migration_directory_cannot_escape_the_plugin(): void
     {
         $outside = $this->root.'-outside';
         $this->files->makeDirectory($outside, 0700);
@@ -758,7 +758,7 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
-    public function testMissingMigrationPathSkipsDatabaseSetup(): void
+    public function test_missing_migration_path_skips_database_setup(): void
     {
         $database = $this->app['db'];
         $previous = $database->getDefaultConnection();
@@ -796,7 +796,7 @@ final class PluginGeneratorTest extends TestCase
         }
     }
 
-    public function testReusedCommandResolvesEachPluginAgain(): void
+    public function test_reused_command_resolves_each_plugin_again(): void
     {
         $otherRoot = $this->root.'/other';
         $this->files->makeDirectory($otherRoot, 0700, true);
@@ -850,7 +850,7 @@ final class PluginGeneratorTest extends TestCase
     }
 
     #[DataProvider('escapingPaths')]
-    public function testAutoloadCannotRedirectGeneratedCodeOutsidePlugin(string $path): void
+    public function test_autoload_cannot_redirect_generated_code_outside_plugin(string $path): void
     {
         $this->writeComposer($path);
 
@@ -869,7 +869,7 @@ final class PluginGeneratorTest extends TestCase
         ];
     }
 
-    public function testRootAutoloadMappingAndArrayPathsAreSupported(): void
+    public function test_root_autoload_mapping_and_array_paths_are_supported(): void
     {
         $this->assertSame(
             $this->root.'/src/Item.php',

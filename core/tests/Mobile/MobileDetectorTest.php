@@ -38,7 +38,7 @@ final class MobileDetectorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testExplicitSelectionOverridesCookieAndPersists(): void
+    public function test_explicit_selection_overrides_cookie_and_persists(): void
     {
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
@@ -54,7 +54,7 @@ final class MobileDetectorTest extends TestCase
         self::assertSame(DeviceMode::DESKTOP, $detector->detectDeviceMode($request));
     }
 
-    public function testInvalidSelectionUsesCookieWithoutQueuing(): void
+    public function test_invalid_selection_uses_cookie_without_queuing(): void
     {
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
@@ -72,7 +72,7 @@ final class MobileDetectorTest extends TestCase
         self::assertFalse($detector->detect(Request::create('/')));
     }
 
-    public function testForcedAgentDetectionUsesEachCurrentRequest(): void
+    public function test_forced_agent_detection_uses_each_current_request(): void
     {
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);

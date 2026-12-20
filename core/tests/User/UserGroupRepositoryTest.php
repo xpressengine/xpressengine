@@ -36,7 +36,7 @@ final class UserGroupRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testDeleteUserGroup(): void
+    public function test_delete_user_group(): void
     {
         $repo = $this->makeRepository();
 
@@ -48,7 +48,7 @@ final class UserGroupRepositoryTest extends TestCase
         $this->assertTrue($repo->delete($group));
     }
 
-    public function testDeleteWhenGroupIsNotSaved(): void
+    public function test_delete_when_group_is_not_saved(): void
     {
         $repo = $this->makeRepository();
 
@@ -60,7 +60,7 @@ final class UserGroupRepositoryTest extends TestCase
         $this->assertTrue($repo->delete($group));
     }
 
-    public function testAddUser(): void
+    public function test_add_user(): void
     {
         $repo = $this->makeRepository();
 
@@ -71,7 +71,7 @@ final class UserGroupRepositoryTest extends TestCase
         $this->assertEquals($group, $repo->addUser($group, $user));
     }
 
-    public function testExceptUser(): void
+    public function test_except_user(): void
     {
         $repo = $this->makeRepository();
 

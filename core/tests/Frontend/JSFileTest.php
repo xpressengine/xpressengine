@@ -23,7 +23,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
      */
     protected $jsFile;
 
-    public function testOutput()
+    public function test_output()
     {
         $this->jsFile->load();
 
@@ -38,7 +38,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testAppendTo()
+    public function test_append_to()
     {
         $jsfile = new JSFile('path/to/afterfile.js');
         $jsfile->appendTo('head')->load();
@@ -60,7 +60,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('<script src="path/to/afterfile.js"></script>', trim($output));
     }
 
-    public function testPrependTo()
+    public function test_prepend_to()
     {
         $jsfile = new JSFile('path/to/file1.js');
         $jsfile->prependTo('body')->load();
@@ -82,7 +82,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('<script src="path/to/file1.js"></script>', trim($output));
     }
 
-    public function testBefore()
+    public function test_before()
     {
         $this->jsFile->load();
 
@@ -101,7 +101,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testBeforeKeepsOrderWhenTargetLoadsLater()
+    public function test_before_keeps_order_when_target_loads_later()
     {
         $jsfile = new JSFile('path/to/file1.js');
         $jsfile->load();
@@ -126,7 +126,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testAfter()
+    public function test_orders_assets_after_the_specified_dependency()
     {
         $this->jsFile->load();
 
@@ -145,7 +145,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testAfterKeepsOrderWhenTargetLoadsLater()
+    public function test_after_keeps_order_when_target_loads_later()
     {
         $jsfile = new JSFile('path/to/file1.js');
         $jsfile->load();
@@ -170,7 +170,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testMin()
+    public function test_renders_the_minified_asset_path()
     {
         $jsfile = new JSFile('path/to/file1.js');
         $jsfile->min('path/to/file1.min.js')->load();
@@ -180,7 +180,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('<script src="path/to/file1.min.js"></script>', trim($output));
     }
 
-    public function testType()
+    public function test_renders_the_configured_mime_type()
     {
         $jsfile = new JSFile('path/to/file1.js');
         $jsfile->type('javascript/abc')->load();
@@ -193,7 +193,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testOutputHasNoHtmlComment()
+    public function test_output_has_no_html_comment()
     {
         (new JSFile('path/to/file1.js'))->load();
 

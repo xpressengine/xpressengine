@@ -33,14 +33,14 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testGetId()
+    public function test_returns_the_plugin_id()
     {
         $entity = $this->makeEntity();
 
         $this->assertEquals('plugin_sample', $entity->getId());
     }
 
-    public function testGetClass()
+    public function test_get_class()
     {
         $entity = $this->makeEntity();
 
@@ -50,7 +50,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testGetPluginObject()
+    public function test_get_plugin_object()
     {
         $entity = $this->makeEntity();
         $plugin = $entity->getObject();
@@ -69,7 +69,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         return $plugin;
     }
 
-    public function testComposerAutoloadFilesRunOnceAcrossPluginCopies(): void
+    public function test_composer_autoload_files_run_once_across_plugin_copies(): void
     {
         $files = new Filesystem;
         $suffix = bin2hex(random_bytes(8));
@@ -135,7 +135,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testCheckUpdate()
+    public function test_check_update()
     {
         $entity = $this->makeEntity();
         $entity->setInstalledVersion('2.0.0');
@@ -143,7 +143,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($entity->checkUpdate());
     }
 
-    public function testToArray()
+    public function test_to_array()
     {
         $entity = $this->makeEntity();
         $entity->setStatus(\Xpressengine\Plugin\PluginHandler::STATUS_ACTIVATED);
@@ -157,7 +157,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         ], $entity->toArray());
     }
 
-    public function testGetMetaData()
+    public function test_get_meta_data()
     {
         $entity = $this->makeEntity();
 
@@ -167,7 +167,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         $this->assertNull($entity->getMetaData('extra.xpressengine.missing'));
     }
 
-    public function testGetComponentList()
+    public function test_get_component_list()
     {
         $entity = $this->makeEntity();
         $expected = $this->getMetaData()['extra']['xpressengine']['component'];
@@ -179,7 +179,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         ], $entity->getComponentList('module'));
     }
 
-    public function testGetters()
+    public function test_getters()
     {
         $entity = $this->makeEntity();
         $metadata = $this->getMetaData();

@@ -36,7 +36,7 @@ final class UserRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreateWithPassword(): void
+    public function test_create_with_password(): void
     {
         $data = [
             'foo' => 'foo',
@@ -69,7 +69,7 @@ final class UserRepositoryTest extends TestCase
         $this->assertEquals($user, $repo->create($data));
     }
 
-    public function testCreateWithoutPassword(): void
+    public function test_create_without_password(): void
     {
         $data = [
             'foo' => 'foo',
@@ -91,7 +91,7 @@ final class UserRepositoryTest extends TestCase
         $this->assertEquals($user, $repo->create($data));
     }
 
-    public function testUpdateWithoutPassword(): void
+    public function test_update_without_password(): void
     {
         $data = [
             'foo' => 'foo',
@@ -117,7 +117,7 @@ final class UserRepositoryTest extends TestCase
         $this->assertEquals($user, $repo->update($user, $data));
     }
 
-    public function testUpdateWithSamePassword(): void
+    public function test_update_with_same_password(): void
     {
         $data = [
             'foo' => 'foo',
@@ -149,7 +149,7 @@ final class UserRepositoryTest extends TestCase
         $this->assertEquals($user, $repo->update($user, $data));
     }
 
-    public function testUpdateWithDifferentPassword(): void
+    public function test_update_with_different_password(): void
     {
         $data = [
             'foo' => 'foo',
@@ -189,7 +189,7 @@ final class UserRepositoryTest extends TestCase
         $this->assertEquals($user, $repo->update($user, $data));
     }
 
-    public function testFindByEmail()
+    public function test_find_by_email()
     {
         $repo = $this->makeRepository();
 
@@ -219,7 +219,7 @@ final class UserRepositoryTest extends TestCase
         $this->assertEquals($user, $repo->findByEmail('foo@email.com'));
     }
 
-    public function testSearchByEmailPrefix()
+    public function test_search_by_email_prefix()
     {
         $repo = $this->makeRepository();
 

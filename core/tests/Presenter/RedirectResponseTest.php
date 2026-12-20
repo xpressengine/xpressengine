@@ -30,7 +30,7 @@ use Xpressengine\Presenter\RedirectResponse;
  */
 final class RedirectResponseTest extends TestCase
 {
-    public function testHtmlKeepsTheRedirectAndLocation(): void
+    public function test_html_keeps_the_redirect_and_location(): void
     {
         $request = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
         $response = new RedirectResponse('/articles/42');
@@ -41,7 +41,7 @@ final class RedirectResponseTest extends TestCase
         $this->assertSame('/articles/42', $response->headers->get('Location'));
     }
 
-    public function testJsonRetainsResponseWithDataAndTargetLink(): void
+    public function test_json_retains_response_with_data_and_target_link(): void
     {
         $request = Request::create(
             '/save',
@@ -74,7 +74,7 @@ final class RedirectResponseTest extends TestCase
         ], json_decode($response->getContent(), true));
     }
 
-    public function testSymfonyHeadRequestPreparesJsonWithoutABody(): void
+    public function test_symfony_head_request_prepares_json_without_a_body(): void
     {
         $request = SymfonyRequest::create(
             '/save',

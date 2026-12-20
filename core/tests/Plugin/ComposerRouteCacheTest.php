@@ -48,7 +48,7 @@ final class ComposerRouteCacheTest extends TestCase
     #[DataProvider('cacheLocations')]
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testAutoloadDumpRemovesRoutesWithoutBooting(
+    public function test_autoload_dump_removes_routes_without_booting(
         ?string $dotenvPath,
         bool $insideArtisan
     ): void

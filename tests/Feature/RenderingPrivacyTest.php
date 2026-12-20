@@ -64,7 +64,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
     }
 
     #[DataProvider('privacyCases')]
-    public function testSkinAndMissingUioRespectDebugRatingPrivacy(
+    public function test_skin_and_missing_uio_respect_debug_rating_privacy(
         bool $debug,
         string $rating,
         bool $visible
@@ -153,7 +153,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
     }
 
     #[DataProvider('privacyCases')]
-    public function testUiObjectErrorsStayPrivateOutsideAuthorizedDebug(
+    public function test_ui_object_errors_stay_private_outside_authorized_debug(
         bool $debug,
         string $rating,
         bool $visible
@@ -197,7 +197,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
         $this->assertSame('', (string) $object);
     }
 
-    public function testUiObjectChecksAliasAndRegistryBeforeHandler(): void
+    public function test_ui_object_checks_alias_and_registry_before_handler(): void
     {
         $this->app['config']->set('app.debug', true);
         $this->app['config']->set('xe.uiobject.aliases', ['missing' => 'test@missing']);

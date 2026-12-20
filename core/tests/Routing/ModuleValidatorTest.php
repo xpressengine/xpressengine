@@ -36,11 +36,11 @@ final class ModuleValidatorTest extends TestCase
     use MockeryPHPUnitIntegration;
 
     /**
-     * testHomeStaticRouteUri
+     *
      *
      * @return void
      */
-    public function testHomeStaticRouteUri()
+    public function test_home_static_route_uri()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
@@ -61,11 +61,11 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     * testRootNotMatchUri
+     *
      *
      * @return void
      */
-    public function testRootUriMismatch()
+    public function test_root_uri_mismatch()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
@@ -88,11 +88,11 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     * testRootMatchUri
+     *
      *
      * @return void
      */
-    public function testRootMatchUri()
+    public function test_root_match_uri()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
@@ -116,11 +116,11 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     * testAboutUsNotMatchUri
+     *
      *
      * @return void
      */
-    public function testAboutUsUriMismatch()
+    public function test_about_us_uri_mismatch()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
@@ -143,11 +143,11 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     * testAboutUsNotMatchUriNoModuleAttr
+     *
      *
      * @return void
      */
-    public function testAboutUsUriMismatchWithoutModule()
+    public function test_about_us_uri_mismatch_without_module()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 
@@ -168,11 +168,11 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     * testBoardMatchUri
+     *
      *
      * @return void
      */
-    public function testBoardMatchUri()
+    public function test_board_match_uri()
     {
         [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
 

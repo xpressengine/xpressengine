@@ -30,7 +30,7 @@ namespace Xpressengine\Tests\Frontend {
 
     final class FrontendHandlerTest extends TestCase
     {
-        public function testConstructInitializesRegisteredTags(): void
+        public function test_construct_initializes_registered_tags(): void
         {
             TagStub::$initCount = 0;
 
@@ -40,7 +40,7 @@ namespace Xpressengine\Tests\Frontend {
             self::assertSame($this->tagList(), $this->readProperty($frontend, 'tags'));
         }
 
-        public function testAddTagInitializesRegisteredClass(): void
+        public function test_add_tag_initializes_registered_class(): void
         {
             TagStub::$initCount = 0;
 
@@ -51,7 +51,7 @@ namespace Xpressengine\Tests\Frontend {
             self::assertSame($this->tagList(), $this->readProperty($frontend, 'tags'));
         }
 
-        public function testAddTagOverwritesExistingMapping(): void
+        public function test_add_tag_overwrites_existing_mapping(): void
         {
             TagStub::$initCount = 0;
 
@@ -65,7 +65,7 @@ namespace Xpressengine\Tests\Frontend {
             ], $this->readProperty($frontend, 'tags'));
         }
 
-        public function testMagicMethodCreatesTagInstance(): void
+        public function test_magic_method_creates_tag_instance(): void
         {
             TagStub::$files = [];
 
@@ -76,7 +76,7 @@ namespace Xpressengine\Tests\Frontend {
             self::assertSame(['path/to/file.js'], TagStub::$files);
         }
 
-        public function testMagicMethodReusesCachedReflectionClass(): void
+        public function test_magic_method_reuses_cached_reflection_class(): void
         {
             $frontend = new FrontendHandler($this->tagList());
 
@@ -90,21 +90,21 @@ namespace Xpressengine\Tests\Frontend {
             self::assertInstanceOf(ReflectionClass::class, $reflectionCache[TagStub::class]);
         }
 
-        public function testOutputDelegatesToRegisteredTag(): void
+        public function test_output_delegates_to_registered_tag(): void
         {
             $frontend = new FrontendHandler($this->tagList());
 
             self::assertSame('hi', $frontend->output('js', 'body.prepend'));
         }
 
-        public function testOutputReturnsNullForUnregisteredOptionalSlot(): void
+        public function test_output_returns_null_for_unregistered_optional_slot(): void
         {
             $frontend = new FrontendHandler($this->tagList());
 
             self::assertNull($frontend->output('missing'));
         }
 
-        public function testMagicMethodThrowsClearExceptionForUnknownTag(): void
+        public function test_magic_method_throws_clear_exception_for_unknown_tag(): void
         {
             $frontend = new FrontendHandler($this->tagList());
 
@@ -114,7 +114,7 @@ namespace Xpressengine\Tests\Frontend {
             $frontend->__call('missing', []);
         }
 
-        public function testConstructRejectsTagWithoutInit(): void
+        public function test_construct_rejects_tag_without_init(): void
         {
             $this->expectException(InvalidFrontendTagException::class);
             $this->expectExceptionMessage(

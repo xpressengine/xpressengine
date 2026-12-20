@@ -22,7 +22,7 @@ use Xpressengine\Presenter\Html\Tags\Translation;
 
 final class TranslationTest extends TestCase
 {
-    public function testOutputUsesHexEncodedJson(): void
+    public function test_output_uses_hex_encoded_json(): void
     {
         new Translation('frontend.dangerous');
 

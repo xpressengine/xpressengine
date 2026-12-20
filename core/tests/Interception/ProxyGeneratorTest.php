@@ -24,7 +24,7 @@ use Xpressengine\Interception\Proxy\ProxyGenerator;
 
 final class ProxyGeneratorTest extends TestCase
 {
-    public function testGenerateWithEvalLoader(): void
+    public function test_generate_with_eval_loader(): void
     {
         $generator = new ProxyGenerator(
             new EvalLoader,
@@ -36,7 +36,7 @@ final class ProxyGeneratorTest extends TestCase
         $this->assertInstanceOf(EvalTarget::class, new $class);
     }
 
-    public function testFileCacheSkipsOldSignaturesAndClearsGeneratedFiles(): void
+    public function test_file_cache_skips_old_signatures_and_clears_generated_files(): void
     {
         $directory = sys_get_temp_dir().'/xe-generation-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);

@@ -44,7 +44,7 @@ final class PresenterTest extends TestCase
 
     protected InstanceConfig $instanceConfig;
 
-    public function testGettersExposeConstructorDependencies(): void
+    public function test_getters_expose_constructor_dependencies(): void
     {
         $presenter = $this->createPresenter();
 
@@ -56,7 +56,7 @@ final class PresenterTest extends TestCase
         self::assertSame($this->settings, $presenter->getSettingsHandler());
     }
 
-    public function testRegisterStoresFactoryByFormat(): void
+    public function test_register_stores_factory_by_format(): void
     {
         $presenter = $this->createPresenter();
         $presenter->register(
@@ -70,7 +70,7 @@ final class PresenterTest extends TestCase
         self::assertInstanceOf(Closure::class, $factories['html']);
     }
 
-    public function testSetSkinTargetIdUpdatesTargetOnly(): void
+    public function test_set_skin_target_id_updates_target_only(): void
     {
         $presenter = $this->createPresenter();
         $presenter->setSkinTargetId('board');
@@ -79,7 +79,7 @@ final class PresenterTest extends TestCase
         self::assertFalse($presenter->getIsSettings());
     }
 
-    public function testResetSkinTargetPreservesSettingsMode(): void
+    public function test_reset_skin_target_preserves_settings_mode(): void
     {
         $presenter = $this->createPresenter();
         $presenter->setSettingsSkinTargetId('settings.board');
@@ -90,7 +90,7 @@ final class PresenterTest extends TestCase
         self::assertTrue($presenter->getIsSettings());
     }
 
-    public function testSetSettingsSkinTargetIdEnablesSettingsMode(): void
+    public function test_set_settings_skin_target_id_enables_settings_mode(): void
     {
         $presenter = $this->createPresenter();
         $presenter->setSettingsSkinTargetId('settings.board');
@@ -99,7 +99,7 @@ final class PresenterTest extends TestCase
         self::assertTrue($presenter->getIsSettings());
     }
 
-    public function testHtmlRenderPartialTogglesRenderType(): void
+    public function test_html_render_partial_toggles_render_type(): void
     {
         $presenter = $this->createPresenter();
 
@@ -112,7 +112,7 @@ final class PresenterTest extends TestCase
         self::assertSame(Presenter::RENDER_ALL, $presenter->getRenderType());
     }
 
-    public function testHtmlRenderPopupTogglesRenderType(): void
+    public function test_html_render_popup_toggles_render_type(): void
     {
         $presenter = $this->createPresenter();
 
@@ -125,7 +125,7 @@ final class PresenterTest extends TestCase
         self::assertSame(Presenter::RENDER_ALL, $presenter->getRenderType());
     }
 
-    public function testShareMergesScalarAndArrayValues(): void
+    public function test_share_merges_scalar_and_array_values(): void
     {
         $presenter = $this->createPresenter();
 
@@ -139,7 +139,7 @@ final class PresenterTest extends TestCase
         ], $presenter->getShared());
     }
 
-    public function testMakeVariantsSelectPresenterAndStoreViewState(): void
+    public function test_make_variants_select_presenter_and_store_view_state(): void
     {
         $presenter = $this->createPresenter();
         $presenter->register(
@@ -182,7 +182,7 @@ final class PresenterTest extends TestCase
         self::assertSame('plugins.board.index', $presenter->getId());
     }
 
-    public function testGetRejectsUnknownRequestFormat(): void
+    public function test_get_rejects_unknown_request_format(): void
     {
         $presenter = $this->createPresenter();
 
@@ -193,7 +193,7 @@ final class PresenterTest extends TestCase
         $this->invokeProtectedMethod($presenter, 'get');
     }
 
-    public function testInvalidPresenterRaisesDomainException(): void
+    public function test_invalid_presenter_raises_domain_exception(): void
     {
         $presenter = $this->createPresenter();
         $presenter->register(
@@ -206,7 +206,7 @@ final class PresenterTest extends TestCase
         $presenter->getPresenter('html');
     }
 
-    public function testToggleWidgetParsing(): void
+    public function test_toggle_widget_parsing(): void
     {
         $presenter = $this->createPresenter();
 

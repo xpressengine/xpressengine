@@ -46,7 +46,7 @@ use Xpressengine\Translation\Translator;
  */
 final class AbstractEditorTest extends TestCase
 {
-    public function testLoadTools(): void
+    public function test_load_tools(): void
     {
         [
             $editors,
@@ -90,7 +90,7 @@ final class AbstractEditorTest extends TestCase
         $this->invokedMethod($instance, 'loadTools');
     }
 
-    public function testGetTools(): void
+    public function test_get_tools(): void
     {
         $editors = $this->createMock(EditorHandler::class);
         [
@@ -135,7 +135,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertEquals([$mockTool], $tools);
     }
 
-    public function testRender(): void
+    public function test_render(): void
     {
         $events = $this->createMock(Dispatcher::class);
         [
@@ -188,12 +188,12 @@ final class AbstractEditorTest extends TestCase
         $this->assertEquals('<div>content body</div><script></script>', $content);
     }
 
-    public function testResolveImageDefaultsToEmptyArrayWithoutResolver(): void
+    public function test_resolve_image_defaults_to_empty_array_without_resolver(): void
     {
         $this->assertSame([], AbstractEditor::resolveImage(['image-1']));
     }
 
-    public function testLegacyAbstractEditorRemainsExtensible(): void
+    public function test_legacy_abstract_editor_remains_extensible(): void
     {
         $legacyClass = \Xpressengine\Editor\AbstractEditor::class;
 
@@ -201,7 +201,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertSame(AbstractEditor::class, get_parent_class($legacyClass));
     }
 
-    public function testLegacyAbstractToolRemainsExtensible(): void
+    public function test_legacy_abstract_tool_remains_extensible(): void
     {
         $legacyClass = \Xpressengine\Editor\AbstractTool::class;
 
@@ -209,7 +209,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertSame(AbstractTool::class, get_parent_class($legacyClass));
     }
 
-    public function testIsPrivilegedDefaultsToFalseWithoutDeterminer(): void
+    public function test_is_privileged_defaults_to_false_without_determiner(): void
     {
         [
             $editors,
@@ -226,7 +226,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertFalse($dummy->isPrivileged());
     }
 
-    public function testNormalizesUploadSizeAndExtensions(): void
+    public function test_normalizes_upload_size_and_extensions(): void
     {
         [
             $editors,
@@ -257,7 +257,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertFalse($dummy->isOverUploadedFileMaxSize(1));
     }
 
-    public function testPrivilegedOptionsUseInheritedFileSizeLimit(): void
+    public function test_privileged_options_use_inherited_file_size_limit(): void
     {
         [
             $editors,
@@ -292,7 +292,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertSame(2.0, $options['fileMaxSize']);
     }
 
-    public function testAcceptsAllowedFileSizeAndExtension(): void
+    public function test_accepts_allowed_file_size_and_extension(): void
     {
         [
             $editors,
@@ -350,7 +350,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertTrue($extensionlessValidator->passes());
     }
 
-    public function testCompileEscapesHashtagTextAndAttributes(): void
+    public function test_compile_escapes_hashtag_text_and_attributes(): void
     {
         $content = '<span class="__xe_hashtag">#a" data-extra="b &lt;em&gt;tag&lt;/em&gt;</span>';
 
@@ -361,7 +361,7 @@ final class AbstractEditorTest extends TestCase
         );
     }
 
-    public function testCompilePreservesHashtagMarkupAndEntityDepth(): void
+    public function test_compile_preserves_hashtag_markup_and_entity_depth(): void
     {
         $content = '<p><strong>A &amp; B</strong> <span class="__xe_hashtag">#XE</span> '
             .'<span class="__xe_hashtag">#한글&amp;C++ &amp;lt;</span></p>';
@@ -373,7 +373,7 @@ final class AbstractEditorTest extends TestCase
         );
     }
 
-    public function testCompileLeavesPlainTextHashtagMarkupEscaped(): void
+    public function test_compile_leaves_plain_text_hashtag_markup_escaped(): void
     {
         $content = '<span class="__xe_hashtag">#XE</span>';
 
@@ -383,7 +383,7 @@ final class AbstractEditorTest extends TestCase
         );
     }
 
-    public function testInitializationEscapesScriptPayload(): void
+    public function test_initialization_escapes_script_payload(): void
     {
         $editor = new Dummy(...$this->getMocks());
         $editor->setConfig(new ConfigEntity([
@@ -407,7 +407,7 @@ final class AbstractEditorTest extends TestCase
         $this->assertStringContainsString('\\u003C', $script);
     }
 
-    public function testUploadInheritsLimitsAndNormalizesExtensions(): void
+    public function test_upload_inherits_limits_and_normalizes_extensions(): void
     {
         $parent = new ConfigEntity([
             'name' => 'editor',

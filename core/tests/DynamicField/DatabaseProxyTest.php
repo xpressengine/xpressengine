@@ -87,7 +87,7 @@ final class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testResolveConfigsTableMethodAndType(): void
+    public function test_resolve_configs_table_method_and_type(): void
     {
         $handler = $this->handler;
 
@@ -122,7 +122,7 @@ final class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testSetWithoutTableOption(): void
+    public function test_set_without_table_option(): void
     {
         $this->expectException(InvalidOptionException::class);
 
@@ -146,7 +146,7 @@ final class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testGet(): void
+    public function test_returns_the_query_from_the_database_proxy(): void
     {
         $handler = $this->handler;
 
@@ -189,7 +189,7 @@ final class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testFirst(): void
+    public function test_returns_the_first_query_result(): void
     {
         $handler = $this->handler;
 
@@ -235,7 +235,7 @@ final class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testWheres(): void
+    public function test_wheres(): void
     {
         $handler = $this->handler;
 
@@ -280,7 +280,7 @@ final class DatabaseProxyTest extends TestCase
      *
      * @return void
      */
-    public function testOrders(): void
+    public function test_orders(): void
     {
         $handler = $this->handler;
 

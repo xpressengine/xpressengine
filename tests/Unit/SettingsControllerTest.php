@@ -36,7 +36,7 @@ use Xpressengine\Site\SiteHandler;
 final class SettingsControllerTest extends TestCase
 {
     #[DataProvider('siteTitleInputs')]
-    public function testSiteTitleUpdatesOnlyWhenProvided(
+    public function test_site_title_updates_only_when_provided(
         array $inputs,
         ?string $expectedTitle
     ): void {

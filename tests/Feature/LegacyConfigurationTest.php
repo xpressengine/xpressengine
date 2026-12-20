@@ -112,7 +112,7 @@ final class LegacyConfigurationTest extends TestCase
     }
 
     #[DataProvider('smtpSettings')]
-    public function testLegacyOptionsReachTheTransport(
+    public function test_legacy_options_reach_the_transport(
         array $mail,
         bool $tls,
         bool $auto,
@@ -178,7 +178,7 @@ final class LegacyConfigurationTest extends TestCase
     }
 
     #[DataProvider('routeExceptions')]
-    public function testRequiredFieldsExemptOnlyConfiguredRouteForms(
+    public function test_required_fields_exempt_only_configured_route_forms(
         array $names,
         array $expected
     ): void {
@@ -196,7 +196,7 @@ final class LegacyConfigurationTest extends TestCase
         );
     }
 
-    public function testSiteSessionCookieOverridesTheDefault(): void
+    public function test_site_session_cookie_overrides_the_default(): void
     {
         $config = $this->loadOverrides('session', ['cookie' => 'custom_session']);
 

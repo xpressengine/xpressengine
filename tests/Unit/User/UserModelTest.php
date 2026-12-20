@@ -34,7 +34,7 @@ final class UserModelTest extends TestCase
 {
     private Application $app;
 
-    public function testDateAttributesAreCastToCarbonInstances(): void
+    public function test_date_attributes_are_cast_to_carbon_instances(): void
     {
         $user = $this->newUserWithoutDynamicFill();
         $user->setRawAttributes([
@@ -51,7 +51,7 @@ final class UserModelTest extends TestCase
         self::assertSame('2026-05-17 13:45:01', $user->login_at->format('Y-m-d H:i:s'));
     }
 
-    public function testZeroLoginAtDateRemainsNullableForLegacyRows(): void
+    public function test_zero_login_at_date_remains_nullable_for_legacy_rows(): void
     {
         $user = $this->newUserWithoutDynamicFill();
         $user->setRawAttributes([

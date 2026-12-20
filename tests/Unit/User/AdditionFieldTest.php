@@ -73,7 +73,7 @@ final class AdditionFieldTest extends TestCase
             ->setValue($this->controller, $this->handler);
     }
 
-    public function testOnlySelectedAddressColumnsReachTheAuthenticatedUser(): void
+    public function test_only_selected_address_columns_reach_the_authenticated_user(): void
     {
         $address = ['home_postcode' => '01234', 'home_address1' => 'Seoul'];
         $request = Request::create('/?home_address2=query', 'PUT', $address + [
@@ -103,7 +103,7 @@ final class AdditionFieldTest extends TestCase
     }
 
     #[DataProvider('denied')]
-    public function testInvalidUpdatesDoNotReachUserHandler(
+    public function test_invalid_updates_do_not_reach_user_handler(
         string $field,
         bool $member,
         array $input,

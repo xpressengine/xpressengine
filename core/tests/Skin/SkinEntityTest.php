@@ -28,7 +28,7 @@ use Xpressengine\Skin\SkinEntity;
  */
 final class SkinEntityTest extends TestCase
 {
-    public function testGetters(): void
+    public function test_getters(): void
     {
         $entity = new SkinEntity(new TestSkin);
 
@@ -38,7 +38,7 @@ final class SkinEntityTest extends TestCase
         $this->assertEquals('http://foo.bar', $entity->getSettingsURI());
     }
 
-    public function testSupports(): void
+    public function test_supports(): void
     {
         $entity = new SkinEntity(new TestSkin);
 
@@ -48,7 +48,7 @@ final class SkinEntityTest extends TestCase
         $this->assertTrue($entity->support('mobile'));
     }
 
-    public function testGetSkinPreservesRuntimeState(): void
+    public function test_get_skin_preserves_runtime_state(): void
     {
         $entity = new SkinEntity(new TestSkin);
 
@@ -57,7 +57,7 @@ final class SkinEntityTest extends TestCase
         $this->assertSame(['label' => 'Changed'], $entity->getSkin()->setting());
     }
 
-    public function testToArray(): void
+    public function test_to_array(): void
     {
         $entity = new SkinEntity(new TestSkin);
 

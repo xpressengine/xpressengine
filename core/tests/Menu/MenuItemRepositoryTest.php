@@ -34,7 +34,7 @@ final class MenuItemRepositoryTest extends TestCase
 {
     use \Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 
-    public function testExternalLinksCannotMatchLocalRoutes(): void
+    public function test_external_links_cannot_match_local_routes(): void
     {
         $items = new class(
             Mockery::mock(IdentifierGenerator::class),

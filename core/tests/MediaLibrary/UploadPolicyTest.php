@@ -36,7 +36,7 @@ final class UploadPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testWildcardAtFirstPositionBlocksUploads(): void
+    public function test_wildcard_at_first_position_blocks_uploads(): void
     {
         $this->withConfig([
             'max_size' => null,
@@ -53,7 +53,7 @@ final class UploadPolicyTest extends TestCase
         });
     }
 
-    public function testNumericZeroIsNotAnEmptyExtension(): void
+    public function test_numeric_zero_is_not_an_empty_extension(): void
     {
         $this->withConfig(['disallow_extensions' => ', 0, '], function () {
             $file = new UploadedFile(
@@ -77,7 +77,7 @@ final class UploadPolicyTest extends TestCase
         });
     }
 
-    public function testSizeAndCaseInsensitiveExtensions(): void
+    public function test_size_and_case_insensitive_extensions(): void
     {
         $this->withConfig([
             'max_size' => 1,

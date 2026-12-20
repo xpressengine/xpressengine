@@ -76,7 +76,7 @@ final class SiteSelectionTest extends TestCase
     }
 
     #[DataProvider('siteUrls')]
-    public function testInstalledHostSelectsMatchingSite(
+    public function test_installed_host_selects_matching_site(
         string $input,
         string $url,
         string $path
@@ -113,7 +113,7 @@ final class SiteSelectionTest extends TestCase
         $this->assertSame('default', app(SiteHandler::class)->getCurrentSiteKey());
     }
 
-    public function testExplicitAuthorityOverridesPortlessSiteMatch(): void
+    public function test_explicit_authority_overrides_portless_site_match(): void
     {
         DB::table('site')->insert([
             [
@@ -140,7 +140,7 @@ final class SiteSelectionTest extends TestCase
         }
     }
 
-    public function testUnknownHostWithoutDefaultRejectsOtherSites(): void
+    public function test_unknown_host_without_default_rejects_other_sites(): void
     {
         DB::table('site')->where('site_key', 'default')->delete();
 

@@ -36,7 +36,7 @@ use Xpressengine\User\UserInterface;
 
 final class RenderUIObjectActionTest extends TestCase
 {
-    public function testRenderReturnsUiObjectHtmlString(): void
+    public function test_render_returns_ui_object_html_string(): void
     {
         $action = $this->makeAction(debug: false);
 
@@ -45,7 +45,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('<div>template</div>', $html->toHtml());
     }
 
-    public function testMissingUiObjectRendersEmptyOutsideDebug(): void
+    public function test_missing_ui_object_renders_empty_outside_debug(): void
     {
         $action = $this->makeAction(debug: false);
 
@@ -54,7 +54,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('', $html->toHtml());
     }
 
-    public function testDebugShowsMissingUiObjectMessage(): void
+    public function test_debug_shows_missing_ui_object_message(): void
     {
         $action = $this->makeAction(debug: true);
 
@@ -63,7 +63,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('UI오브젝트[missing]를 찾을 수 없습니다', $html->toHtml());
     }
 
-    public function testDebugHidesMissingUiObjectFromGuests(): void
+    public function test_debug_hides_missing_ui_object_from_guests(): void
     {
         $action = $this->makeAction(
             debug: true,
@@ -75,7 +75,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('', $html->toHtml());
     }
 
-    public function testRenderUsesConfiguredErrorDisplayRating(): void
+    public function test_render_uses_configured_error_display_rating(): void
     {
         $action = $this->makeAction(
             debug: true,
@@ -88,7 +88,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('UI오브젝트[missing]를 찾을 수 없습니다', $html->toHtml());
     }
 
-    public function testRenderRethrowsNonNotFoundExceptions(): void
+    public function test_render_rethrows_non_not_found_exceptions(): void
     {
         $action = $this->makeAction(debug: true);
 
@@ -97,7 +97,7 @@ final class RenderUIObjectActionTest extends TestCase
         $action->render('uiobject|xpressengine@invalid');
     }
 
-    public function testUioHelperDelegatesToRenderAction(): void
+    public function test_uio_helper_delegates_to_render_action(): void
     {
         $container = new Container;
         $container->instance(RenderUIObjectAction::class, $this->makeAction(debug: false));

@@ -44,7 +44,7 @@ final class ImageHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetPictureRejectsNonImage(): void
+    public function test_get_picture_rejects_non_image(): void
     {
         list($repo, $storage) = $this->getMocks();
 
@@ -62,7 +62,7 @@ final class ImageHandlerTest extends TestCase
         }
     }
 
-    public function testGetPicture(): void
+    public function test_get_picture(): void
     {
         list($repo, $storage) = $this->getMocks();
 
@@ -75,7 +75,7 @@ final class ImageHandlerTest extends TestCase
         $this->assertEquals('content', $instance->getPicture($mockImage));
     }
 
-    public function testCreateThumbnails()
+    public function test_create_thumbnails()
     {
         list($repo, $storage) = $this->getMocks();
 
@@ -147,7 +147,7 @@ final class ImageHandlerTest extends TestCase
         $instance->createThumbnails($imageContent, $mockCommand);
     }
 
-    public function testMakeRejectsUnsupportedFile(): void
+    public function test_make_rejects_unsupported_file(): void
     {
         list($repo, $storage) = $this->getMocks();
 
@@ -181,7 +181,7 @@ final class ImageHandlerTest extends TestCase
         }
     }
 
-    public function testMakeImage(): void
+    public function test_make_image(): void
     {
         list($repo, $storage) = $this->getMocks();
 
@@ -216,7 +216,7 @@ final class ImageHandlerTest extends TestCase
         $instance->make($mockFile);
     }
 
-    public function testSetMetaData(): void
+    public function test_set_meta_data(): void
     {
         list($repo, $storage) = $this->getMocks();
 

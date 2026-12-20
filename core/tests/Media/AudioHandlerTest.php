@@ -43,7 +43,7 @@ final class AudioHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testMakeRejectsUnsupportedFile(): void
+    public function test_make_rejects_unsupported_file(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
 
@@ -77,7 +77,7 @@ final class AudioHandlerTest extends TestCase
         }
     }
 
-    public function testMakeAudio(): void
+    public function test_make_audio(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
 
@@ -142,7 +142,7 @@ final class AudioHandlerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Media\Models\Audio', $audio);
     }
 
-    public function testExtractInformation(): void
+    public function test_extract_information(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
 

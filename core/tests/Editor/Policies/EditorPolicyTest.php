@@ -40,7 +40,7 @@ final class EditorPolicyTest extends TestCase
 
     private MockInterface $mock;
 
-    public function testDisabledUploadSkipsPermissionCheck(): void
+    public function test_disabled_upload_skips_permission_check(): void
     {
         $mock = $this->makeRepository();
         $mock->shouldNotReceive('findByName');
@@ -62,7 +62,7 @@ final class EditorPolicyTest extends TestCase
         );
     }
 
-    public function testUploadAllowedWithPermission(): void
+    public function test_upload_allowed_with_permission(): void
     {
         $user = $this->makeUser();
         $editor = $this->makeEditor(
@@ -107,7 +107,7 @@ final class EditorPolicyTest extends TestCase
         self::assertTrue($editorPolicy->upload($user, $editor));
     }
 
-    public function testDownloadAllowedWithoutPermissionRule(): void
+    public function test_download_allowed_without_permission_rule(): void
     {
         $user = $this->makeUser();
         $editor = $this->makeEditor(instanceId: 'editor.main');

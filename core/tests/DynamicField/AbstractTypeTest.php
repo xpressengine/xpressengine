@@ -88,7 +88,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testTypeMetadata(): void
+    public function test_type_metadata(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -109,7 +109,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testSkin(): void
+    public function test_returns_the_configured_skin(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -125,7 +125,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testConfig(): void
+    public function test_config(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -143,7 +143,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testCreateFieldWithNewTable()
+    public function test_create_field_with_new_table()
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -214,7 +214,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testCreateFieldOnExistingTable()
+    public function test_create_field_on_existing_table()
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -287,7 +287,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testDropFieldWithTable(): void
+    public function test_drop_field_with_table(): void
     {
         //        $handler = $this->handler;
         //
@@ -337,7 +337,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testDropFieldFromExistingTable()
+    public function test_drop_field_from_existing_table()
     {
         //        $handler = $this->handler;
         //
@@ -415,7 +415,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testInsertFieldValue(): void
+    public function test_insert_field_value(): void
     {
         //        $handler = $this->handler;
         //
@@ -480,7 +480,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testUpdateFieldValue(): void
+    public function test_update_field_value(): void
     {
         $registerHandler = $this->registerHandler;
         $handler = $this->handler;
@@ -554,7 +554,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testDeleteFieldValue(): void
+    public function test_delete_field_value(): void
     {
         $handler = $this->handler;
         $registerHandler = $this->registerHandler;
@@ -631,7 +631,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testGetFieldValue(): void
+    public function test_get_field_value(): void
     {
         $handler = $this->handler;
         $handler->shouldReceive('hasExistsTableName')->andReturn(false);
@@ -721,7 +721,7 @@ final class AbstractTypeTest extends TestCase
         $this->assertSame($query, $typeInstance->first($query));
     }
 
-    public function testRequiredUserFieldLoadsWithoutSortOrSearch(): void
+    public function test_required_user_field_loads_without_sort_or_search(): void
     {
         $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
@@ -777,7 +777,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testWheres(): void
+    public function test_wheres(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -814,7 +814,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testOrders(): void
+    public function test_orders(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -850,7 +850,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testInsertRevision(): void
+    public function test_insert_revision(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -914,7 +914,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testJoinRevision(): void
+    public function test_join_revision(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);
@@ -981,7 +981,7 @@ final class AbstractTypeTest extends TestCase
      *
      * @return void
      */
-    public function testSettingsURI(): void
+    public function test_settings_uri(): void
     {
         $handler = $this->handler;
         $typeInstance = new TestType($handler);

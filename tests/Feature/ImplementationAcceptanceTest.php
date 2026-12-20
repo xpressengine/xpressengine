@@ -37,7 +37,7 @@ final class ImplementationAcceptanceTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testAuthenticationRebuildAvoidsDuplicateLoginHistory(): void
+    public function test_authentication_rebuild_avoids_duplicate_login_history(): void
     {
         $user = User::query()->firstOrFail();
 
@@ -74,7 +74,7 @@ final class ImplementationAcceptanceTest extends TestCase
         $this->assertSame('Implementation acceptance', $entry->user_agent);
     }
 
-    public function testEnabledQueryLoggingRetainsLiteralReplacementCharacters(): void
+    public function test_enabled_query_logging_retains_literal_replacement_characters(): void
     {
         $events = $this->app['events'];
         $listeners = $events->getRawListeners()[QueryExecuted::class] ?? [];

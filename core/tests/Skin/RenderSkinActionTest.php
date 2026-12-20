@@ -46,7 +46,7 @@ final class RenderSkinActionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testRenderTargetSkinUsesAssignedSkinFromStore(): void
+    public function test_render_target_skin_uses_assigned_skin_from_store(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -74,7 +74,7 @@ final class RenderSkinActionTest extends TestCase
         $this->assertSame('boardList', $rendered);
     }
 
-    public function testSkinErrorsAreReportedAndShownToManagers(): void
+    public function test_skin_errors_are_reported_and_shown_to_managers(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -122,7 +122,7 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function testRenderTargetSkinHidesErrorFromGuestRatings(): void
+    public function test_render_target_skin_hides_error_from_guest_ratings(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -161,7 +161,7 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function testFailedErrorViewReturnsEmptyStringOutsideDebug(): void
+    public function test_failed_error_view_returns_empty_string_outside_debug(): void
     {
         $container = new \Illuminate\Foundation\Application(dirname(__DIR__, 3));
         $container->instance(
@@ -213,7 +213,7 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function testNondefaultSkinReceivesDefaultEntity(): void
+    public function test_nondefault_skin_receives_default_entity(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -248,7 +248,7 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function testMissingDefaultUsesFirstSettingsSkin(): void
+    public function test_missing_default_uses_first_settings_skin(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);

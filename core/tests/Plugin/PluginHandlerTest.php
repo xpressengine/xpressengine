@@ -37,7 +37,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testUploadInstallsOnlyValidatedRoot(): void
+    public function test_upload_installs_only_validated_root(): void
     {
         $previous = Container::getInstance();
         $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
@@ -137,7 +137,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testIsActivated()
+    public function test_is_activated()
     {
         $pluginId = 'plugin_sample';
 
@@ -163,7 +163,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function testActivationRejectsMissingPlugin()
+    public function test_activation_rejects_missing_plugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -180,7 +180,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function testActivationRejectsActivePlugin()
+    public function test_activation_rejects_active_plugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -203,7 +203,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function testActivatePlugin()
+    public function test_activate_plugin()
     {
         $pluginId = 'plugin_sample';
         $entity = $this->makeEntity(
@@ -245,7 +245,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function testDeactivationRejectsInactivePlugin()
+    public function test_deactivation_rejects_inactive_plugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -268,7 +268,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function testDeactivatePlugin()
+    public function test_deactivate_plugin()
     {
         $pluginId = 'plugin_sample';
 

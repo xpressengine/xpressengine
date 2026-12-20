@@ -29,14 +29,14 @@ use Xpressengine\User\Rating;
  */
 final class RatingTest extends TestCase
 {
-    public function testCompare(): void
+    public function test_compare(): void
     {
         $this->assertEquals(-1, Rating::compare(Rating::GUEST, Rating::USER));
         $this->assertEquals(1, Rating::compare(Rating::USER, Rating::GUEST));
         $this->assertEquals(0, Rating::compare(Rating::USER, Rating::USER));
     }
 
-    public function testCompareRejectsUnknownRating(): void
+    public function test_compare_rejects_unknown_rating(): void
     {
         $this->expectException(UnknownCriterionException::class);
 

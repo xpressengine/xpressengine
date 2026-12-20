@@ -22,7 +22,7 @@ final class IconFileTest extends \PHPUnit\Framework\TestCase
      */
     protected $iconFile;
 
-    public function testAppleIconsRetainEachDeclaredSize(): void
+    public function test_apple_icons_retain_each_declared_size(): void
     {
         (new IconFile('small.png'))->appleTouchIcon()
             ->sizes('57x57')
@@ -37,7 +37,7 @@ final class IconFileTest extends \PHPUnit\Framework\TestCase
         $this->assertStringContainsString('sizes="180x180" href="large.png"', $output);
     }
 
-    public function testOutput(): void
+    public function test_output(): void
     {
         $iconFile = new IconFile('path/to/file.ico');
         $iconFile->load();
@@ -50,7 +50,7 @@ final class IconFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSizes()
+    public function test_renders_the_configured_icon_sizes()
     {
         $this->iconFile->appleTouchIcon()->sizes('57x57')->load();
         $output = $this->iconFile->output();
@@ -61,7 +61,7 @@ final class IconFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testType()
+    public function test_renders_the_configured_mime_type()
     {
         $this->iconFile->type('image/png')->load();
         $output = $this->iconFile->output();

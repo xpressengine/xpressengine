@@ -25,7 +25,7 @@ final class SafeModeTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testRecoverySelectorsSeparateActiveAndInactivePlugins(): void
+    public function test_recovery_selectors_separate_active_and_inactive_plugins(): void
     {
         $this->app->register(SafeModeServiceProvider::class);
         $this->app->make('router')->getRoutes()->refreshNameLookups();

@@ -35,7 +35,7 @@ final class TranslatorTest extends TranslationTestCase
 {
     private $t = null;
 
-    public function testTrans(): void
+    public function test_translates_message_keys(): void
     {
         $this->assertEquals('unknown', $this->t->trans('test::unknown'));
         $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
@@ -62,7 +62,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertEquals('There are many', $this->t->transChoice('test::choice', 9_999));
     }
 
-    public function testPluralBoundsPreserveTextAndCount(): void
+    public function test_plural_bounds_preserve_text_and_count(): void
     {
         $this->assertSame('Information: -1', $this->t->transChoice('test::limits', -1));
         $this->assertSame('Information: 0', $this->t->transChoice('test::limits', 0));
@@ -83,7 +83,7 @@ final class TranslatorTest extends TranslationTestCase
         ));
     }
 
-    public function testLocales(): void
+    public function test_locales(): void
     {
         $this->assertEquals('en', $this->t->getLocale());
 
@@ -115,7 +115,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->t->setLocales([]);
     }
 
-    public function testPreprocessorPairsTranslationsBySequence(): void
+    public function test_preprocessor_pairs_translations_by_sequence(): void
     {
         $inputs = [
             'xe_lang_preprocessor://form/seq/2/locale/ko' => '본문',
@@ -137,7 +137,7 @@ final class TranslatorTest extends TranslationTestCase
         ], $this->t->getPreprocessorValues($inputs, 'ko'));
     }
 
-    public function testPreprocessorReturnsNullForMissingLocale(): void
+    public function test_preprocessor_returns_null_for_missing_locale(): void
     {
         $this->assertSame(['title' => null], $this->t->getPreprocessorValues([
             'xe_lang_preprocessor://form/seq/1/name' => 'title',
@@ -145,7 +145,7 @@ final class TranslatorTest extends TranslationTestCase
         ], 'en'));
     }
 
-    public function testGetOriginalLine(): void
+    public function test_get_original_line(): void
     {
         $this->t->setLocale('en');
 
@@ -159,13 +159,13 @@ final class TranslatorTest extends TranslationTestCase
         );
     }
 
-    public function testGenUserKey(): void
+    public function test_gen_user_key(): void
     {
         $this->assertEquals(strlen($this->t->genUserKey()), strlen('user::') + 36);
         $this->assertNotEquals($this->t->genUserKey(), $this->t->genUserKey());
     }
 
-    public function testSave(): void
+    public function test_saved_messages_can_be_translated(): void
     {
         $this->assertEquals('message', $this->t->trans('temp::message'));
 
@@ -180,7 +180,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertEquals('A temp message~!', $this->t->trans('message'));
     }
 
-    public function testEmptyAndZeroTranslationsRemainPresent(): void
+    public function test_empty_and_zero_translations_remain_present(): void
     {
         $translator = $this->createTranslator(
             [
@@ -214,7 +214,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertSame('missing', $translator->get('edge::missing', ['name' => 'member']));
     }
 
-    public function testXeAndLaravelImportsPreservePhpAndJson(): void
+    public function test_xe_and_laravel_imports_preserve_php_and_json(): void
     {
         $root = sys_get_temp_dir().'/xe-language-import-'.bin2hex(random_bytes(8));
         mkdir($root.'/en', 0777, true);

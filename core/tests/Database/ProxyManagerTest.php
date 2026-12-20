@@ -72,7 +72,7 @@ final class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testRegister(): void
+    public function test_register(): void
     {
         $register = new Container;
         $proxyManager = ProxyManager::instance($register);
@@ -89,7 +89,7 @@ final class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGetProxies(): void
+    public function test_get_proxies(): void
     {
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
@@ -110,7 +110,7 @@ final class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGetProxy(): void
+    public function test_get_proxy(): void
     {
         $this->expectException(NotExistsProxyException::class);
 
@@ -138,7 +138,7 @@ final class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testProxyInterface(): void
+    public function test_proxy_interface(): void
     {
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);

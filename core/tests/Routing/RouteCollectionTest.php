@@ -40,11 +40,11 @@ final class RouteCollectionTest extends TestCase
     use MockeryPHPUnitIntegration;
 
     /**
-     * testRouteAddLookup
+     *
      *
      * @return void
      */
-    public function testRouteAddLookup(): void
+    public function test_route_add_lookup(): void
     {
         /**
          * @var RouteCollection $collection;
@@ -78,11 +78,11 @@ final class RouteCollectionTest extends TestCase
     }
 
     /**
-     * testRouteAddLookupNoSource
+     *
      *
      * @return void
      */
-    public function testRouteAddLookupNoSource(): void
+    public function test_route_add_lookup_no_source(): void
     {
         /**
          * @var RouteCollection $collection;
@@ -109,7 +109,7 @@ final class RouteCollectionTest extends TestCase
         $this->assertEquals(['get'], $sourceRoute->methods());
     }
 
-    public function testFirstNameAndControllerSurviveLookupRefresh(): void
+    public function test_first_name_and_controller_survive_lookup_refresh(): void
     {
         $routes = new RouteCollection;
 
@@ -135,7 +135,7 @@ final class RouteCollectionTest extends TestCase
         $this->assertSame($first, $routes->getByAction('UserController@index'));
     }
 
-    public function testModuleNamesStayScopedAcrossRefreshAndFluentNaming(): void
+    public function test_module_names_stay_scoped_across_refresh_and_fluent_naming(): void
     {
         $routes = new RouteCollection;
         $urls = new UrlGenerator($routes, Request::create('https://xe.test'));
@@ -166,7 +166,7 @@ final class RouteCollectionTest extends TestCase
         $this->assertSame('/about/pages', $urls->route('page.index', ['about'], false));
     }
 
-    public function testInstanceRouteNamesMatchTheirModuleScopedLookups(): void
+    public function test_instance_route_names_match_their_module_scoped_lookups(): void
     {
         $previous = Container::getInstance();
 
@@ -203,7 +203,7 @@ final class RouteCollectionTest extends TestCase
         }
     }
 
-    public function testDomainRoutesSurviveLookupRefreshAndSharedCache(): void
+    public function test_domain_routes_survive_lookup_refresh_and_shared_cache(): void
     {
         $routes = new RouteCollection;
         $fallback = $routes->add(new Route('GET', 'settings', [
@@ -238,7 +238,7 @@ final class RouteCollectionTest extends TestCase
         );
     }
 
-    public function testSharedCacheExcludesSiteSpecificPluginRoutes(): void
+    public function test_shared_cache_excludes_site_specific_plugin_routes(): void
     {
         $routes = new RouteCollection;
         $routes->add(new Route('GET', 'settings', [

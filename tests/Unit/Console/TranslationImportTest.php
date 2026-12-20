@@ -40,7 +40,7 @@ final class TranslationImportTest extends TestCase
 
     private string $originalBase;
 
-    public function testDirectoryImportOnlyPassesPhpSourcesAndForwardsForce(): void
+    public function test_directory_import_only_passes_php_sources_and_forwards_force(): void
     {
         $directory = $this->root.'/plugins/fixture/langs';
         $this->files->put($directory.'/en.php', '<?php return [];');
@@ -63,7 +63,7 @@ final class TranslationImportTest extends TestCase
         ]));
     }
 
-    public function testSymlinkedSourceOutsidePluginAbortsBeforeAnyImport(): void
+    public function test_symlinked_source_outside_plugin_aborts_before_any_import(): void
     {
         $directory = $this->root.'/plugins/fixture/langs';
         $this->files->put($directory.'/en.php', '<?php return [];');
@@ -81,7 +81,7 @@ final class TranslationImportTest extends TestCase
         $this->assertStringContainsString('Invalid path.', $tester->getDisplay());
     }
 
-    public function testExplicitSourceOutsidePluginIsRejected(): void
+    public function test_explicit_source_outside_plugin_is_rejected(): void
     {
         $this->files->put($this->root.'/outside.php', '<?php return [];');
 

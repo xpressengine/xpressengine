@@ -36,7 +36,7 @@ final class UserDateTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testLoginPersistsDatesWithoutExposingThemInPublicJson(): void
+    public function test_login_persists_dates_without_exposing_them_in_public_json(): void
     {
         $id = (string) Str::uuid();
 
@@ -90,7 +90,7 @@ final class UserDateTest extends TestCase
         $this->assertSame($passwordTime->toJSON(), $dates['password_updated_at']);
     }
 
-    public function testLegacyZeroDatesAreNotRecordedEvents(): void
+    public function test_legacy_zero_dates_are_not_recorded_events(): void
     {
         // 엄격 모드에서도 기존 DB의 0 날짜를 그대로 읽는다.
         $user = (new User)->newFromBuilder([

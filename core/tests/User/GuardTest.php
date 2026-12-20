@@ -40,7 +40,7 @@ final class GuardTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCheckAuthenticatesAssignedUser(): void
+    public function test_check_authenticates_assigned_user(): void
     {
         /** @var User&MockInterface $user */
         $user = m::mock(User::class);
@@ -51,7 +51,7 @@ final class GuardTest extends TestCase
         $this->assertFalse($mock->guest());
     }
 
-    public function testUserReturnsCachedUser(): void
+    public function test_user_returns_cached_user(): void
     {
         /** @var User&MockInterface $user */
         $user = m::mock(User::class);
@@ -61,7 +61,7 @@ final class GuardTest extends TestCase
         $this->assertEquals($user, $mock->user());
     }
 
-    public function testUserReturnsGuestWithoutSession(): void
+    public function test_user_returns_guest_without_session(): void
     {
         $mock = $this->getGuard();
         /** @var Session&MockInterface $session */
@@ -71,7 +71,7 @@ final class GuardTest extends TestCase
         $this->assertInstanceOf(Guest::class, $mock->user());
     }
 
-    public function testUserCachesRetrievedUser(): void
+    public function test_user_caches_retrieved_user(): void
     {
         $mock = $this->getGuard();
         /** @var Session&MockInterface $session */
@@ -91,7 +91,7 @@ final class GuardTest extends TestCase
         $this->assertEquals($user, $mock->getUser());
     }
 
-    public function testIdReturnsAssignedUserIdentifier(): void
+    public function test_id_returns_assigned_user_identifier(): void
     {
         /** @var User&MockInterface $user */
         $user = m::mock(User::class);
@@ -107,7 +107,7 @@ final class GuardTest extends TestCase
         $this->assertEquals(1, $mock->id());
     }
 
-    public function testIdReturnsNullWithoutUser(): void
+    public function test_id_returns_null_without_user(): void
     {
         $mock = $this->getGuard();
         /** @var Session&MockInterface $session */
@@ -117,7 +117,7 @@ final class GuardTest extends TestCase
         $this->assertEquals(null, $mock->id());
     }
 
-    public function testLogoutRemovesSessionTokenAndRememberMeCookie(): void
+    public function test_logout_removes_session_token_and_remember_me_cookie(): void
     {
         list($session, $provider, $adminAuth, $request) = $this->getMocks();
 

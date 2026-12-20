@@ -30,7 +30,7 @@ final class StorageSpaceTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testBuildRenderDataIncludesViewContractValues(): void
+    public function test_build_render_data_includes_view_contract_values(): void
     {
         /** @var ConfigRepository&MockInterface $configRepository */
         $configRepository = Mockery::mock(ConfigRepository::class);

@@ -50,7 +50,7 @@ final class ThemeInstanceTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testCreationControllersStartEmptyThemesAtZero(): void
+    public function test_creation_controllers_start_empty_themes_at_zero(): void
     {
         foreach ([
             [
@@ -142,7 +142,7 @@ final class ThemeInstanceTest extends TestCase
         }
     }
 
-    public function testThemeUploadKeepsClientNameAndBindsGeneratedName(): void
+    public function test_theme_upload_keeps_client_name_and_binds_generated_name(): void
     {
         $disk = Storage::fake('theme-uploads');
 
@@ -174,7 +174,7 @@ final class ThemeInstanceTest extends TestCase
         $disk->assertExists($file->getPathname());
     }
 
-    public function testSchemaSettingsAllowOverridesOfStoredValues(): void
+    public function test_schema_settings_allow_overrides_of_stored_values(): void
     {
         $theme = new class extends GenericTheme
         {
@@ -203,7 +203,7 @@ final class ThemeInstanceTest extends TestCase
         $this->assertSame('Original', $entity->setting()->get('caption'));
     }
 
-    public function testNewSiteCanSelectDeviceThemesIndependently(): void
+    public function test_new_site_can_select_device_themes_independently(): void
     {
         $siteKey = 'theme-'.Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
@@ -231,7 +231,7 @@ final class ThemeInstanceTest extends TestCase
         $this->assertSame('theme/test@mobile.1', $handler->getSiteThemeId('mobile'));
     }
 
-    public function testSelectorOffersCreationAndUnconfiguredThemes(): void
+    public function test_selector_offers_creation_and_unconfigured_themes(): void
     {
         $configurable = new ThemeEntity(new class extends FirstThemeFixture
         {
@@ -276,7 +276,7 @@ final class ThemeInstanceTest extends TestCase
         $this->assertStringContainsString('data-config-id="theme/test@plain"', $html);
     }
 
-    public function testThemeErrorTemplateEscapesExceptionMessages(): void
+    public function test_theme_error_template_escapes_exception_messages(): void
     {
         $html = view(
             'theme.error',

@@ -53,7 +53,7 @@ final class UIObjectBladeTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testBladeAliasesRenderBooleanAttributesAndSlots(): void
+    public function test_blade_aliases_render_boolean_attributes_and_slots(): void
     {
         class_alias(XeUI::class, 'XeUI');
 

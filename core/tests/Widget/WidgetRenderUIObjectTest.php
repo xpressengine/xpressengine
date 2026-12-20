@@ -47,7 +47,7 @@ final class WidgetRenderUIObjectTest extends TestCase
 
     private UserInterface&MockInterface $user;
 
-    public function testRenderRebuildsWidgetAttributesFromTopLevelInput(): void
+    public function test_render_rebuilds_widget_attributes_from_top_level_input(): void
     {
         $arguments = [
             'id' => 'widget/xpressengine@welcomeMessage',
@@ -115,7 +115,7 @@ final class WidgetRenderUIObjectTest extends TestCase
         self::assertSame('rendered', $widgetRenderUIObject->render());
     }
 
-    public function testWidgetAttributesIncludeArrayLocale(): void
+    public function test_widget_attributes_include_array_locale(): void
     {
         /** @var Mockery\Expectation $pluginExpectation */
         $pluginExpectation = $this->pluginRegister->shouldReceive('get');
@@ -155,7 +155,7 @@ final class WidgetRenderUIObjectTest extends TestCase
         self::assertSame('rendered', $widgetRenderUIObject->render());
     }
 
-    public function testRejectsMissingOrBlankMetadata(): void
+    public function test_rejects_missing_or_blank_metadata(): void
     {
         $this->pluginRegister->shouldNotReceive('get');
 
@@ -209,7 +209,7 @@ final class WidgetRenderUIObjectTest extends TestCase
         }
     }
 
-    public function testRenderThrowsForLegacyOnlyInputContract(): void
+    public function test_render_throws_for_legacy_only_input_contract(): void
     {
         $this->pluginRegister->shouldNotReceive('get');
 

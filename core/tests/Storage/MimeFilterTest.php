@@ -60,7 +60,7 @@ final class MimeFilterTest extends TestCase
         }
     }
 
-    public function testLegacyMimeMapKeepsOrdinaryFilesAndBlocksScriptTypes(): void
+    public function test_legacy_mime_map_keeps_ordinary_files_and_blocks_script_types(): void
     {
         $config = new Repository([
             'filesystems' => [
@@ -90,7 +90,7 @@ final class MimeFilterTest extends TestCase
         self::assertFalse($policy->allows($file, 'txt', 'none'));
     }
 
-    public function testConfiguredBlocksApplyEvenWithoutMimeConsistencyChecks(): void
+    public function test_configured_blocks_apply_even_without_mime_consistency_checks(): void
     {
         $config = new Repository;
         $policy = new MimeFilter(new FilesystemConfigStore($config));
@@ -121,7 +121,7 @@ final class MimeFilterTest extends TestCase
         self::assertFalse($policy->allows($file, 'txt', 'none'));
     }
 
-    public function testCustomBlocksExtendDefaultsInEveryMode(): void
+    public function test_custom_blocks_extend_defaults_in_every_mode(): void
     {
         $config = new Repository;
         $config->set('filesystems.mimes', [
@@ -152,7 +152,7 @@ final class MimeFilterTest extends TestCase
         }
     }
 
-    public function testInvalidBlocksRejectUploadsAndLogWithoutExposingValues(): void
+    public function test_invalid_blocks_reject_uploads_and_log_without_exposing_values(): void
     {
         $config = new Repository;
         $config->set('filesystems.mimes.white', ['txt' => 'text/plain']);
@@ -185,7 +185,7 @@ final class MimeFilterTest extends TestCase
         }
     }
 
-    public function testFilenamePolicyChecksAllExtensionsAndReservedNames(): void
+    public function test_filename_policy_checks_all_extensions_and_reserved_names(): void
     {
         $config = new Repository;
         $config->set('filesystems.mimes.blocked', ['custom' => 'application/custom']);
@@ -212,7 +212,7 @@ final class MimeFilterTest extends TestCase
     }
 
     #[DataProvider('uploads')]
-    public function testUploadPolicy(
+    public function test_upload_policy(
         string $filter,
         string $extension,
         string $mime,

@@ -80,7 +80,7 @@ final class HandlerResponseTest extends TestCase
         }
     }
 
-    public function testGuestSettingsAccessRedirectsToLoginWithAlert(): void
+    public function test_guest_settings_access_redirects_to_login_with_alert(): void
     {
         $request = Request::create(
             uri: route('settings.user.index'),
@@ -110,7 +110,7 @@ final class HandlerResponseTest extends TestCase
         ], app('session.store')->get('alert'));
     }
 
-    public function testNonGuestAccessDenialStaysOnXeErrorPage(): void
+    public function test_non_guest_access_denial_stays_on_xe_error_page(): void
     {
         $request = Request::create(
             uri: '/settings/restricted',
@@ -134,7 +134,7 @@ final class HandlerResponseTest extends TestCase
         );
     }
 
-    public function testDebugHttp500RendersExceptionDetailsAndTrace(): void
+    public function test_debug_http_500_renders_exception_details_and_trace(): void
     {
         config(['app.debug' => true]);
 
@@ -157,7 +157,7 @@ final class HandlerResponseTest extends TestCase
         self::assertStringContainsString(__FUNCTION__, $content);
     }
 
-    public function testDebugHttp500JsonRequestKeepsJsonResponse(): void
+    public function test_debug_http_500_json_request_keeps_json_response(): void
     {
         config(['app.debug' => true]);
 
@@ -180,7 +180,7 @@ final class HandlerResponseTest extends TestCase
         self::assertJson((string)$response->getContent());
     }
 
-    public function testDebugHttp404RendersExceptionDetails(): void
+    public function test_debug_http_404_renders_exception_details(): void
     {
         config(['app.debug' => true]);
 
@@ -200,7 +200,7 @@ final class HandlerResponseTest extends TestCase
         self::assertStringContainsString(__FUNCTION__, $content);
     }
 
-    public function testDebugDisabledHttp500UsesXeErrorPage(): void
+    public function test_debug_disabled_http_500_uses_xe_error_page(): void
     {
         config(['app.debug' => false]);
 
@@ -220,7 +220,7 @@ final class HandlerResponseTest extends TestCase
         self::assertStringNotContainsString(__FUNCTION__, $content);
     }
 
-    public function testDebugHttp503KeepsXeMaintenancePage(): void
+    public function test_debug_http_503_keeps_xe_maintenance_page(): void
     {
         config(['app.debug' => true]);
 

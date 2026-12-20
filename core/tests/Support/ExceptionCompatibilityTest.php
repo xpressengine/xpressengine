@@ -21,7 +21,7 @@ use Xpressengine\Support\Exceptions\XpressengineException;
 
 final class ExceptionCompatibilityTest extends TestCase
 {
-    public function testHttpExceptionInterpolatesDeclaredMessageAndRetainsCause(): void
+    public function test_http_exception_interpolates_declared_message_and_retains_cause(): void
     {
         $cause = new RuntimeException('offline');
         $error = new class([
@@ -38,7 +38,7 @@ final class ExceptionCompatibilityTest extends TestCase
         $this->assertSame($cause, $error->getPrevious());
     }
 
-    public function testCustomMessagePreservesCauseAndHeaders(): void
+    public function test_custom_message_preserves_cause_and_headers(): void
     {
         $cause = new Error('offline');
         $error = HttpXpressengineException::withMessage(

@@ -23,7 +23,7 @@ use Xpressengine\Interception\Proxy\ProxyGenerator;
 
 final class MethodDefinitionPassTest extends TestCase
 {
-    public function testGeneratedOverridesRespectParameterTypesAndVisibility(): void
+    public function test_generated_overrides_respect_parameter_types_and_visibility(): void
     {
         $generator = new ProxyGenerator(
             new EvalLoader,

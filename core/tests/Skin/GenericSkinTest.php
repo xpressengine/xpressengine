@@ -59,7 +59,7 @@ final class GenericSkinTest extends TestCase
     }
 
     #[DataProvider('unsafeFiles')]
-    public function testRejectsUnsafeTemplatePaths(string $path): void
+    public function test_rejects_unsafe_template_paths(string $path): void
     {
         $skin = new class extends GenericSkin
         {
@@ -70,7 +70,7 @@ final class GenericSkinTest extends TestCase
         $skin->setFile($path);
     }
 
-    public function testRelativePhpFileOverridesView(): void
+    public function test_relative_php_file_overrides_view(): void
     {
         $previous = Container::getInstance();
 
@@ -102,7 +102,7 @@ final class GenericSkinTest extends TestCase
         }
     }
 
-    public function testCustomMethodsReceiveViewAndInjectedDependencies(): void
+    public function test_custom_methods_receive_view_and_injected_dependencies(): void
     {
         $previous = Container::getInstance();
 
@@ -140,7 +140,7 @@ final class GenericSkinTest extends TestCase
         }
     }
 
-    public function testResolverBindsNamedViewAndRejectsInvalidParameters(): void
+    public function test_resolver_binds_named_view_and_rejects_invalid_parameters(): void
     {
         $skin = new class extends GenericSkin
         {
@@ -162,7 +162,7 @@ final class GenericSkinTest extends TestCase
         $this->assertNull((new SkinMethodResolver)->resolve($skin, 'page', [], true));
     }
 
-    public function testFrameworkMutatorsCannotBeDispatchedAsSkinViews(): void
+    public function test_framework_mutators_cannot_be_dispatched_as_skin_views(): void
     {
         $skin = new class(['secret']) extends AbstractSkin
         {

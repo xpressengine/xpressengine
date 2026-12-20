@@ -25,7 +25,7 @@ use Xpressengine\Skin\Renderers\SkinMethodResolver;
 
 final class SkinMethodResolverTest extends TestCase
 {
-    public function testLegacyViewIdResolvesProtectedRenderer(): void
+    public function test_legacy_view_id_resolves_protected_renderer(): void
     {
         $resolver = new SkinMethodResolver;
         $skin = new TestResolverSkin;
@@ -40,7 +40,7 @@ final class SkinMethodResolverTest extends TestCase
         $this->assertSame('boardList', $render());
     }
 
-    public function testRejectsUnsupportedViewIdentifierCharacters(): void
+    public function test_rejects_unsupported_view_identifier_characters(): void
     {
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('contains unsupported characters');
@@ -52,7 +52,7 @@ final class SkinMethodResolverTest extends TestCase
         );
     }
 
-    public function testPassOptionalViewArgument(): void
+    public function test_pass_optional_view_argument(): void
     {
         $resolver = new SkinMethodResolver;
         $skin = new TestResolverSkin;
@@ -68,7 +68,7 @@ final class SkinMethodResolverTest extends TestCase
         $this->assertSame('edit', $render());
     }
 
-    public function testPassRequiredViewArgument(): void
+    public function test_pass_required_view_argument(): void
     {
         $resolver = new SkinMethodResolver;
 
@@ -83,7 +83,7 @@ final class SkinMethodResolverTest extends TestCase
         $this->assertSame('edit', $render());
     }
 
-    public function testRejectsViewArgumentWithNonStringType(): void
+    public function test_rejects_view_argument_with_non_string_type(): void
     {
         $render = (new SkinMethodResolver)->resolve(
             skin: new TestNonStringViewResolverSkin,
@@ -95,7 +95,7 @@ final class SkinMethodResolverTest extends TestCase
         $this->assertNull($render);
     }
 
-    public function testUnionKeepsViewAndLazyRenderable(): void
+    public function test_union_keeps_view_and_lazy_renderable(): void
     {
         $skin = new class implements Renderable, Htmlable
         {
@@ -126,7 +126,7 @@ final class SkinMethodResolverTest extends TestCase
         self::assertSame('details', $result->render());
     }
 
-    public function testExposesOnlyResolveAsPublicApi(): void
+    public function test_exposes_only_resolve_as_public_api(): void
     {
         $methods = array_map(
             static fn (ReflectionMethod $method): string => $method->getName(),

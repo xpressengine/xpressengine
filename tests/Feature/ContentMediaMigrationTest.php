@@ -38,7 +38,7 @@ use Xpressengine\Storage\Models\File;
 final class ContentMediaMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
-    public function testInstallRerunPreservesStoredFilesCategoriesAndSite(string $engine): void
+    public function test_install_rerun_preserves_stored_files_categories_and_site(string $engine): void
     {
         $this->useEngine($engine);
 
@@ -105,7 +105,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testMissingSiteKeysPreserveLegacyRows(string $engine): void
+    public function test_missing_site_keys_preserve_legacy_rows(string $engine): void
     {
         $this->useEngine($engine);
 
@@ -153,7 +153,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testMediaRepairKeepsMetadataAndPublicRootLookup(string $engine): void
+    public function test_media_repair_keeps_metadata_and_public_root_lookup(string $engine): void
     {
         $this->useEngine($engine);
 
@@ -230,7 +230,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testMediaBindingRepairAvoidsDuplicateLinkCounts(string $engine): void
+    public function test_media_binding_repair_avoids_duplicate_link_counts(string $engine): void
     {
         $this->useEngine($engine);
         [$migration, $storage, $root] = $this->mediaLibraryWithStorage();
@@ -295,7 +295,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testMediaBindingFailureRollsBackAndAllowsRetry(string $engine): void
+    public function test_media_binding_failure_rolls_back_and_allows_retry(string $engine): void
     {
         $this->useEngine($engine);
         [$migration, $storage, $root] = $this->mediaLibraryWithStorage();

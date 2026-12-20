@@ -36,7 +36,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testUrl()
+    public function test_builds_the_file_url()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
 
@@ -64,7 +64,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('/url/path/1', $url);
     }
 
-    public function testLocalPrivatePathUsesTheProtectedRouteEvenWithADiskUrl(): void
+    public function test_local_private_path_uses_the_protected_route_even_with_a_disk_url(): void
     {
         [$urls, $config] = $this->getMocks();
 
@@ -84,7 +84,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
         self::assertSame('/file/report', (new UrlMaker($urls, $config))->url($file));
     }
 
-    public function testRoute()
+    public function test_generates_a_file_route_using_the_file_key()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
 
@@ -106,7 +106,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('/file/1', $url);
     }
 
-    public function testGetUrl()
+    public function test_get_url()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
 

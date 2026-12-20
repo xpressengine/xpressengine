@@ -50,7 +50,7 @@ final class PluginAuthorizationTest extends TestCase
     private string $directory;
 
     #[DataProvider('untrustedPermissions')]
-    public function testUntrustedPluginMutationsLeaveFilesAndStateUntouched(
+    public function test_untrusted_plugin_mutations_leave_files_and_state_untouched(
         string $state,
         bool $member
     ): void {
@@ -146,7 +146,7 @@ final class PluginAuthorizationTest extends TestCase
         }
     }
 
-    public function testLegacyStoreRoutesRequirePluginPermission(): void
+    public function test_legacy_store_routes_require_plugin_permission(): void
     {
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldNotReceive('search');
@@ -205,7 +205,7 @@ final class PluginAuthorizationTest extends TestCase
         }
     }
 
-    public function testPermissionSettingsDoNotGrantPluginManagement(): void
+    public function test_permission_settings_do_not_grant_plugin_management(): void
     {
         $permissions = app(PermissionHandler::class);
 
@@ -244,7 +244,7 @@ final class PluginAuthorizationTest extends TestCase
     }
 
     #[DataProvider('authorizedPermissions')]
-    public function testAdminsAndDelegatesReachMutationValidation(
+    public function test_admins_and_delegates_reach_mutation_validation(
         string $state,
         string $actor
     ): void {

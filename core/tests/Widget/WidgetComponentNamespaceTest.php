@@ -39,7 +39,7 @@ use Xpressengine\Widget\Constructs\AbstractWidget;
 
 final class WidgetComponentNamespaceTest extends TestCase
 {
-    public function testCoreWidgetComponentsKeepExistingComponentIds(): void
+    public function test_core_widget_components_keep_existing_component_ids(): void
     {
         self::assertSame('widget/xpressengine@contentInfo', ContentInfo::getId());
         self::assertSame('widget/xpressengine@downloadRank', DownloadRank::getId());
@@ -72,7 +72,7 @@ final class WidgetComponentNamespaceTest extends TestCase
         self::assertTrue(is_subclass_of(BoardTrend::class, AbstractWidget::class));
     }
 
-    public function testCoreWidgetSkinsKeepComponentIds(): void
+    public function test_core_widget_skins_keep_component_ids(): void
     {
         self::assertSame(
             'widget/xpressengine@contentInfo/skin/xpressengine@default',

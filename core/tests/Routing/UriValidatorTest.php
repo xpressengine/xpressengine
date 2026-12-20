@@ -40,11 +40,11 @@ final class UriValidatorTest extends TestCase
     protected $request;
 
     /**
-     * testRootUri
+     *
      *
      * @return void
      */
-    public function testRootUri()
+    public function test_root_uri()
     {
         /**
          * @var Route $route;
@@ -71,7 +71,7 @@ final class UriValidatorTest extends TestCase
      *
      * @return void
      */
-    public function testRootUriDoesNotMatchNestedInstanceRoutes()
+    public function test_root_uri_does_not_match_nested_instance_routes()
     {
         $this->request->shouldReceive('is')->with('/')->andReturn(true);
 
@@ -84,11 +84,11 @@ final class UriValidatorTest extends TestCase
     }
 
     /**
-     * testHomeUri
+     *
      *
      * @return void
      */
-    public function testHomeUri()
+    public function test_home_uri()
     {
         /**
          * @var Route $route;

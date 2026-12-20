@@ -33,7 +33,7 @@ use Xpressengine\Keygen\Keygen;
  */
 final class KeygenTest extends TestCase
 {
-    public function testGenerateReturnsUuidString(): void
+    public function test_generate_returns_uuid_string(): void
     {
         $generator = new Keygen;
 
@@ -47,7 +47,7 @@ final class KeygenTest extends TestCase
         $this->assertSame(4, $fields->getVersion());
     }
 
-    public function testGenerateRejectsUnknownMode(): void
+    public function test_generate_rejects_unknown_mode(): void
     {
         $generator = Keygen::makeMode('not-a-generator');
 
@@ -56,7 +56,7 @@ final class KeygenTest extends TestCase
         $generator->generate();
     }
 
-    public function testGenerateSupportsNewUuidAndSortableModes(): void
+    public function test_generate_supports_new_uuid_and_sortable_modes(): void
     {
         foreach ([
             6,
@@ -77,7 +77,7 @@ final class KeygenTest extends TestCase
         $this->assertTrue(Ulid::isValid(Keygen::makeMode('ulid')->generate()));
     }
 
-    public function testNamespacedIdsUseTheConfiguredName(): void
+    public function test_namespaced_ids_use_the_configured_name(): void
     {
         $expected = Uuid::uuid5(Uuid::NAMESPACE_DNS, 'site-A')->toString();
 
@@ -87,14 +87,14 @@ final class KeygenTest extends TestCase
         ))->generate());
     }
 
-    public function testNumericStringsAreNotUuidVersions(): void
+    public function test_numeric_strings_are_not_uuid_versions(): void
     {
         $this->expectException(UnsupportedGenerationModeException::class);
 
         Keygen::makeMode('5')->generate();
     }
 
-    public function testInvalidVersionIncludesTheRequestedNumber(): void
+    public function test_invalid_version_includes_the_requested_number(): void
     {
         $generator = Keygen::makeVersion(0);
 

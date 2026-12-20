@@ -34,7 +34,7 @@ final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testAllotReturnsDefaultDiskWhenDivisionNotEnable()
+    public function test_allot_returns_default_disk_when_division_not_enable()
     {
         [$filesystemConfigStore, $fileRepository] = $this->getMocks();
 
@@ -56,7 +56,7 @@ final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('local', $disk);
     }
 
-    public function testAllotReturnsNextDiskWhenDivisionEnable()
+    public function test_allot_returns_next_disk_when_division_enable()
     {
         [$filesystemConfigStore, $fileRepository] = $this->getMocks();
 

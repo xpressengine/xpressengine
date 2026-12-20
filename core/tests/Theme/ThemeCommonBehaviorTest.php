@@ -60,7 +60,7 @@ final class ThemeCommonBehaviorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testConstructorInjectsDependenciesAndRunsInitialization(): void
+    public function test_constructor_injects_dependencies_and_runs_initialization(): void
     {
         $previous = Container::getInstance();
 
@@ -82,7 +82,7 @@ final class ThemeCommonBehaviorTest extends TestCase
         }
     }
 
-    public function testThemeInitializationReceivesInstanceConfiguration(): void
+    public function test_theme_initialization_receives_instance_configuration(): void
     {
         $previous = Container::getInstance();
 
@@ -112,7 +112,7 @@ final class ThemeCommonBehaviorTest extends TestCase
         }
     }
 
-    public function testFailuresReportAndRespectDebugRatingPrivacy(): void
+    public function test_failures_report_and_respect_debug_rating_privacy(): void
     {
         $previous = Container::getInstance();
         $previousFacade = Facade::getFacadeApplication();
@@ -222,7 +222,7 @@ final class ThemeCommonBehaviorTest extends TestCase
         }
     }
 
-    public function testFileDeletionPreservesOtherBindings(): void
+    public function test_file_deletion_preserves_other_bindings(): void
     {
         $previous = Container::getInstance();
 

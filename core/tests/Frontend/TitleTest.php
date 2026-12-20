@@ -28,7 +28,7 @@ use Xpressengine\Presenter\Html\Tags\Title;
  */
 final class TitleTest extends TestCase
 {
-    public function testConstructAndOutput(): void
+    public function test_construct_and_output(): void
     {
         new Title('hi');
 
@@ -37,7 +37,7 @@ final class TitleTest extends TestCase
         $this->assertEquals('hi', $output);
     }
 
-    public function testInit(): void
+    public function test_renders_the_initial_title(): void
     {
         new Title('hi');
 

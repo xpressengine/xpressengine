@@ -46,7 +46,7 @@ final class TransCacheTest extends TestCase
 
     private TransCachedDatabase $repository;
 
-    public function testRebuildDoesNotRepublishStaleWritesAtDestruction(): void
+    public function test_rebuild_does_not_republish_stale_writes_at_destruction(): void
     {
         $store = new Repository(new ArrayStore);
         $cache = new TransCache($store, $this->repository);
@@ -70,7 +70,7 @@ final class TransCacheTest extends TestCase
         self::assertSame('New title', $nextRequest->getLine('catalog', 'title', 'en'));
     }
 
-    public function testWritesAfterARebuildRemainVisibleInTheNextRequest(): void
+    public function test_writes_after_a_rebuild_remain_visible_in_the_next_request(): void
     {
         $store = new Repository(new ArrayStore);
         $cache = new TransCache($store, $this->repository);

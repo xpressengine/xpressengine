@@ -40,7 +40,7 @@ final class RegistrationTranslationSettingsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testPasswordMinimumIsDisplayedRegardlessOfRulePosition(): void
+    public function test_password_minimum_is_displayed_regardless_of_rule_position(): void
     {
         $manager = new User;
         $manager->rating = Rating::MANAGER;
@@ -75,7 +75,7 @@ final class RegistrationTranslationSettingsTest extends TestCase
         }
     }
 
-    public function testRegistrationChangeKeepsTranslationNotEditorFields(): void
+    public function test_registration_change_keeps_translation_not_editor_fields(): void
     {
         $manager = new User;
         $manager->rating = Rating::MANAGER;

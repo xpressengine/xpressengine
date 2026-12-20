@@ -45,7 +45,7 @@ final class CaptchaManagerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreateGoogleDriver(): void
+    public function test_create_google_driver(): void
     {
         $app = $this->getContainer();
         $app->instance('request', m::mock('Illuminate\Http\Request'));
@@ -60,7 +60,7 @@ final class CaptchaManagerTest extends TestCase
         $this->assertInstanceOf(GoogleRecaptcha::class, $driver);
     }
 
-    public function testGetAndSetDefaultDriver(): void
+    public function test_get_and_set_default_driver(): void
     {
         $instance = new CaptchaManager($this->getContainer());
 
@@ -72,7 +72,7 @@ final class CaptchaManagerTest extends TestCase
         $this->assertEquals('another', $instance->getDefaultDriver());
     }
 
-    public function testRuntimeConfigUpdatesTargetOnlyTheActiveNamespace(): void
+    public function test_runtime_config_updates_target_only_the_active_namespace(): void
     {
         foreach (['captcha', 'captcha.xe'] as $key) {
             $config = new Repository;
@@ -109,7 +109,7 @@ final class CaptchaManagerTest extends TestCase
         }
     }
 
-    public function testBuiltinDriversExcludeManagerFactory(): void
+    public function test_builtin_drivers_exclude_manager_factory(): void
     {
         $instance = new CaptchaManager($this->getContainer());
 
@@ -121,7 +121,7 @@ final class CaptchaManagerTest extends TestCase
         $this->assertFalse($instance->supportsDriver(''));
     }
 
-    public function testMissingConfigThrowsOnlyInDebug(): void
+    public function test_missing_config_throws_only_in_debug(): void
     {
         $app = $this->getContainer();
         $instance = new CaptchaManager($app);
@@ -141,7 +141,7 @@ final class CaptchaManagerTest extends TestCase
         $instance->available('google');
     }
 
-    public function testUnknownDriverCannotReplaceValidDefault(): void
+    public function test_unknown_driver_cannot_replace_valid_default(): void
     {
         $manager = new CaptchaManager($this->getContainer());
 
@@ -151,7 +151,7 @@ final class CaptchaManagerTest extends TestCase
         $manager->setDefaultDriver('unknown');
     }
 
-    public function testBootLoadsOnlyRegisteredSavedDrivers(): void
+    public function test_boot_loads_only_registered_saved_drivers(): void
     {
         $app = $this->getContainer();
         $stored = [

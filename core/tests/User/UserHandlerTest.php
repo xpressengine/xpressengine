@@ -69,7 +69,7 @@ namespace Xpressengine\Tests\User {
         /**
          * @noinspection DuplicatedCode
          */
-        public function testCreateUser(): void
+        public function test_create_user(): void
         {
             $hasher = $this->getHasher();
 
@@ -125,7 +125,7 @@ namespace Xpressengine\Tests\User {
          */
         #[TestWith([false], 'no pending email')]
         #[TestWith([true], 'remove existing pending email')]
-        public function testCreateWithEmail(bool $hasPendingEmail): void
+        public function test_create_with_email(bool $hasPendingEmail): void
         {
             $hasher = $this->getHasher();
             $hasher->shouldReceive('make')
@@ -214,7 +214,7 @@ namespace Xpressengine\Tests\User {
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
-        public function testCreateWithGroups(): void
+        public function test_create_with_groups(): void
         {
             $hasher = $this->getHasher();
             $hasher->shouldReceive('make')
@@ -269,7 +269,7 @@ namespace Xpressengine\Tests\User {
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
-        public function testCreateWithAccounts(): void
+        public function test_create_with_accounts(): void
         {
             $hasher = $this->getHasher();
             $hasher->shouldReceive('make')
@@ -351,7 +351,7 @@ namespace Xpressengine\Tests\User {
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
-        public function testValidateForCreateRejectsMissingStatus(): void
+        public function test_validate_for_create_rejects_missing_status(): void
         {
             $this->expectException(InvalidArgumentException::class);
 
@@ -364,7 +364,7 @@ namespace Xpressengine\Tests\User {
             $handler->validateForCreate($data);
         }
 
-        public function testValidateForCreateRequiresEmailOrAccount(): void
+        public function test_validate_for_create_requires_email_or_account(): void
         {
             $this->expectException(InvalidArgumentException::class);
 
@@ -378,7 +378,7 @@ namespace Xpressengine\Tests\User {
             $handler->validateForCreate($data);
         }
 
-        public function testEmailLoginRejectsExistingLoginIdAddress(): void
+        public function test_email_login_rejects_existing_login_id_address(): void
         {
             $translator = new Translator(new ArrayLoader, 'en');
             $validator = new ValidationFactory($translator);
@@ -410,7 +410,7 @@ namespace Xpressengine\Tests\User {
             }
         }
 
-        public function testEmailLoginAllowsNonLoginIdAddress(): void
+        public function test_email_login_allows_non_login_id_address(): void
         {
             $translator = new Translator(new ArrayLoader, 'en');
             $validator = new ValidationFactory($translator);
@@ -432,7 +432,7 @@ namespace Xpressengine\Tests\User {
             ]));
         }
 
-        public function testCallMagicMethod(): void
+        public function test_call_magic_method(): void
         {
             $handler = $this->getHandler();
             /** @var UserRepositoryInterface&MockInterface $users */

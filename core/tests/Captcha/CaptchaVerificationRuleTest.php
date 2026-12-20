@@ -54,7 +54,7 @@ final class CaptchaVerificationRuleTest extends TestCase
 
     private $previousFacadeApp;
 
-    public function testRegistrationTransportFailureUsesLogicValidationField(): void
+    public function test_registration_transport_failure_uses_logic_validation_field(): void
     {
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('available')->once()->andReturn(true);
@@ -81,7 +81,7 @@ final class CaptchaVerificationRuleTest extends TestCase
         }
     }
 
-    public function testLegacyDisableSettingCannotBypassVerification(): void
+    public function test_legacy_disable_setting_cannot_bypass_verification(): void
     {
         $this->app->make('config')->set('captcha.disable', true);
 
@@ -101,7 +101,7 @@ final class CaptchaVerificationRuleTest extends TestCase
         self::assertTrue($factory->make([], ['__logic' => 'xe_captcha'])->fails());
     }
 
-    public function testImplicitRulesValidateMissingFieldsWithSelectedDriver(): void
+    public function test_implicit_rules_validate_missing_fields_with_selected_driver(): void
     {
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('verify')
@@ -119,7 +119,7 @@ final class CaptchaVerificationRuleTest extends TestCase
         self::assertTrue($factory->make([], ['__logic' => 'xe_captcha:google'])->fails());
     }
 
-    public function testDebugRegistrationStillFailsClosedOnTransportErrors(): void
+    public function test_debug_registration_still_fails_closed_on_transport_errors(): void
     {
         $this->app->make('config')->set('app.debug', true);
 

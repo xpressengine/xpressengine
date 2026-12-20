@@ -50,7 +50,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testNewRootUsesNullParentAndLegacyRootIsReused(): void
+    public function test_new_root_uses_null_parent_and_legacy_root_is_reused(): void
     {
         MediaLibraryFolder::setKeyGen(new readonly class extends Keygen
         {
@@ -86,7 +86,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
     }
 
     #[DataProvider('searchTransports')]
-    public function testFolderSearchMatchesLiteralSpecialCharacters(
+    public function test_folder_search_matches_literal_special_characters(
         string $method,
         bool $json
     ): void {
@@ -144,14 +144,14 @@ final class MediaLibraryMetadataTest extends ModelTestCase
         }
     }
 
-    public function testUnknownSearchTargetCannotBroadenTheSearch(): void
+    public function test_unknown_search_target_cannot_broaden_the_search(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
         MediaLibraryFile::query()->whereSearchTarget('user_id', 'owner');
     }
 
-    public function testRenameToZeroPreservesDisplayedAndStoredTitle(): void
+    public function test_rename_to_zero_preserves_displayed_and_stored_title(): void
     {
         DB::table('media_library_files')->insert([
             'id' => 'entry',

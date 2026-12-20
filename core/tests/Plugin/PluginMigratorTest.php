@@ -32,7 +32,7 @@ use Xpressengine\Plugin\Migrations\PluginMigrator;
  */
 final class PluginMigratorTest extends TestCase
 {
-    public function testRollbackPreservesOrderAndOtherPlugins(): void
+    public function test_rollback_preserves_order_and_other_plugins(): void
     {
         $capsule = new Manager;
         $capsule->addConnection([

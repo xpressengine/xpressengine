@@ -21,7 +21,7 @@ final class LocalizedValidationIntegrationTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testLangRequiredPreservesCustomErrorMessage(): void
+    public function test_lang_required_preserves_custom_error_message(): void
     {
         $validator = app('validator')->make(
             ['itemTitle' => ''],
@@ -38,7 +38,7 @@ final class LocalizedValidationIntegrationTest extends TestCase
         );
     }
 
-    public function testLocalizedRequiredValuesUseDefaultLocale(): void
+    public function test_localized_required_values_use_default_locale(): void
     {
         $locale = app(Translator::class)->getLocale();
         $make = static fn ($value) => app('validator')->make(

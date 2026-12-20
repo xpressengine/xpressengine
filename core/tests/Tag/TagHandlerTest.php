@@ -28,7 +28,7 @@ use Xpressengine\Tag\TagHandler;
 
 final class TagHandlerTest extends TestCase
 {
-    public function testSetDelegatesToAction(): void
+    public function test_set_delegates_to_action(): void
     {
         $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag]);
 
@@ -55,7 +55,7 @@ final class TagHandlerTest extends TestCase
         self::assertSame($expected, $handler->set('taggable-id', ['laravel']));
     }
 
-    public function testSimilarDelegatesToStoreWithDecomposedWord(): void
+    public function test_similar_delegates_to_store_with_decomposed_word(): void
     {
         $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag]);
 
@@ -91,7 +91,7 @@ final class TagHandlerTest extends TestCase
         self::assertSame($expected, $handler->similar('가', 10, 'board'));
     }
 
-    public function testFetchByTagDelegatesToFetchTaggablesAction(): void
+    public function test_fetch_by_tag_delegates_to_fetch_taggables_action(): void
     {
         $expected = new BaseCollection([(object) ['taggable_id' => 'board-1']]);
 
@@ -118,7 +118,7 @@ final class TagHandlerTest extends TestCase
         self::assertSame($expected, $handler->fetchByTag(7));
     }
 
-    public function testDetachDelegatesToSyncTaggablesAction(): void
+    public function test_detach_delegates_to_sync_taggables_action(): void
     {
         $tags = [new \Xpressengine\Tag\Models\Tag];
 
