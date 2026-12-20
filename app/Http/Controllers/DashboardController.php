@@ -15,6 +15,7 @@ namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Xpressengine\Migrations\WidgetboxMigration;
 use Xpressengine\Permission\Grant;
@@ -34,7 +35,7 @@ use Xpressengine\Widget\WidgetBoxHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DashboardController extends Controller
+final class DashboardController extends Controller
 {
     /**
      * Show the dashboard.
@@ -45,7 +46,7 @@ class DashboardController extends Controller
     public function index(WidgetBoxHandler $handler)
     {
         $widgetboxPrefix = 'dashboard-';
-        $userId = auth()->id();
+        $userId = Auth::id();
         $id = $widgetboxPrefix.$userId;
         $widgetbox = $handler->find($id);
         $permission = app(PermissionHandler::class);

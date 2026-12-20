@@ -36,7 +36,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DynamicFieldController extends Controller
+final class DynamicFieldController extends Controller
 {
     /**
      * Show list of dynamic field.

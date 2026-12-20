@@ -27,7 +27,7 @@ use Xpressengine\Http\Request;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class FieldTypeController extends Controller
+final class FieldTypeController extends Controller
 {
     public function storeCategory(Request $request, CategoryHandler $categoryHandler)
     {

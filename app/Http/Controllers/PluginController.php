@@ -31,7 +31,7 @@ use Xpressengine\Plugin\PluginProvider;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PluginController extends Controller
+final class PluginController extends Controller
 {
     use ArtisanBackgroundHelper;
 

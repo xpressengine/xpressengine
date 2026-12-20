@@ -33,7 +33,7 @@ use Xpressengine\Presenter\Presentable;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class PluginInstallController extends Controller
+final class PluginInstallController extends Controller
 {
     /**
      * PluginInstallController constructor.

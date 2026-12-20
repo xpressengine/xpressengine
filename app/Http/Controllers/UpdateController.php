@@ -43,7 +43,7 @@ use Xpressengine\Support\LogMasker;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UpdateController extends Controller
+final class UpdateController extends Controller
 {
     use ArtisanBackgroundHelper;
 
@@ -61,7 +61,7 @@ class UpdateController extends Controller
         ReleaseProvider $releaseProvider,
         PluginHandler $handler,
         PluginProvider $provider,
-    ) {
+    ): Presentable|RedirectResponse {
         if ($operator->isInProgress()) {
             return redirect()->route('settings.operation.index');
         }
@@ -226,6 +226,7 @@ class UpdateController extends Controller
     public function progress(Operator $operator, OperationErrorClassifier $classifier, Doctor $doctor)
     {
         $status = $operator->status();
+
         $log = $status['diagnostic']
             ? [
                 'text' => null,
@@ -233,18 +234,26 @@ class UpdateController extends Controller
                 'truncated' => false,
             ]
             : $operator->readLog($status['id'], storage_path());
+
         $inProgress = $status['process'] === 'running'
             || in_array($status['status'], [
                 'ready',
                 'running',
             ], true);
+
         $succeed = $status['status'] === 'succeed' && $status['process'] !== 'running';
-        $retry = $this->operationRetry($operator, $status);
+
+        $retry = $this->operationRetry(
+            $operator,
+            $status,
+        );
+
         $retryReason = $retry === null
             ? 'Retry is separate from recovery. Review the cause and installed packages; core resume requires the matching local release newer than the installed version.'
             : 'Review the core update options before resuming the matching local release.';
 
         $failed = ! $inProgress && in_array($status['status'], ['failed', 'expired'], true);
+
         $error = $failed ? $this->buildErrorSummary(
             $classifier,
             $doctor,

@@ -61,7 +61,7 @@ use Xpressengine\User\UserRegisterHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RegisterController extends Controller
+final class RegisterController extends Controller
 {
     use RedirectsUsers;
 
@@ -417,7 +417,7 @@ class RegisterController extends Controller
 
         $inputs = $this->validate($request, $rules->all());
 
-        /** @var UserInterface $user */
+        /** @var User $user */
         $user = auth()->guard()->user();
         $this->handler->update($user, $inputs);
 

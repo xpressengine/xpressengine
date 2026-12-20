@@ -35,7 +35,7 @@ use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class GroupController extends Controller
+final class GroupController extends Controller
 {
     /**
      * @var UserGroupRepository

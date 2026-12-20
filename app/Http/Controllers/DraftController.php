@@ -19,7 +19,7 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
-use Xpressengine\User\UserInterface;
+use Xpressengine\User\Models\User;
 
 /**
  * Class DraftController
@@ -31,13 +31,13 @@ use Xpressengine\User\UserInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DraftController extends Controller
+final class DraftController extends Controller
 {
     /**
      * Show registered the draft data.
      *
      * @param Request $request request
-     * @return Presentable
+     * @return Presentable|null
      */
     public function index(Request $request)
     {
@@ -92,7 +92,7 @@ class DraftController extends Controller
     {
         if (Auth::guest() !== true) {
             if ($old = XeDraft::getById($draftId)) {
-                /** @var UserInterface $user */
+                /** @var User $user */
                 $user = Auth::user();
 
                 if ($old->user_id == $user->getId()) {
@@ -120,7 +120,7 @@ class DraftController extends Controller
     {
         if (Auth::guest() !== true) {
             if ($draft = XeDraft::getById($draftId)) {
-                /** @var UserInterface $user */
+                /** @var User $user */
                 $user = Auth::user();
 
                 if ($user->getId() == $draft->user_id) {

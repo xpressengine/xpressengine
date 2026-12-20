@@ -15,12 +15,11 @@ namespace App\Http\Middleware;
 
 use App\Facades\XeDynamicField;
 use Closure;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
-use Xpressengine\User\UserInterface;
+use Xpressengine\User\Models\User;
 
 /**
  * Class RequiredDF
@@ -48,7 +47,7 @@ final class RequiredDF
             return $next($request);
         }
 
-        /** @var UserInterface&Model $user */
+        /** @var User $user */
         $user = Auth::user();
 
         if (
@@ -73,7 +72,7 @@ final class RequiredDF
                 return 'required';
             });
 
-            /** @var UserInterface&Model $user */
+            /** @var User $user */
             $user = Auth::user();
 
             if (Validator::make($user->getAttributes(), $rules->all())->fails()) {

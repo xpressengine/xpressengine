@@ -46,7 +46,7 @@ use Xpressengine\User\UserHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PasswordController extends Controller
+final class PasswordController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
