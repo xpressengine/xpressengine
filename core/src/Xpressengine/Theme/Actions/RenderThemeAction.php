@@ -21,7 +21,6 @@ use Illuminate\View\View;
 use Throwable;
 use Xpressengine\Theme\ThemeEntity;
 use Xpressengine\Theme\ThemeHandler;
-use Xpressengine\Theme\Values\ThemeInstanceName;
 use Xpressengine\User\Models\Guest;
 use Xpressengine\User\UserInterface;
 
@@ -42,7 +41,6 @@ final readonly class RenderThemeAction
      */
     public function __construct(
         private ThemeHandler $themeHandler,
-        private ResolveThemeAction $resolveThemeAction,
         private ThemeErrorResponseAction $themeErrorResponseAction,
         private Guard $guard,
     ) {
@@ -70,39 +68,6 @@ final readonly class RenderThemeAction
     }
 
     /**
-     * Theme instance name으로 ThemeEntity를 해석한 뒤 content를 감싼다.
-     *
-     * @throws BindingResolutionException
-     * @throws Throwable
-     */
-    public function renderThemeInstance(string $themeInstanceName, mixed $content): mixed
-    {
-        return $this->executeWithErrorPolicy(
-            callback: function () use ($themeInstanceName, $content): mixed {
-                $theme = $this->resolveThemeEntity($themeInstanceName);
-
-                if (! $theme instanceof ThemeEntity) {
-                    return $content;
-                }
-
-                return $this->renderThemeEntity($theme, $content);
-            },
-        );
-    }
-
-    /**
-     * Theme instance 저장 name 또는 공개 id를 ThemeEntity로 해석한다.
-     *
-     * @throws BindingResolutionException
-     */
-    private function resolveThemeEntity(string $themeInstanceName): ?ThemeEntity
-    {
-        return $this->resolveThemeAction->resolve(
-            $this->resolveThemeInstanceId($themeInstanceName),
-        );
-    }
-
-    /**
      * Theme view에 content 슬롯을 주입한다.
      */
     private function renderThemeEntity(ThemeEntity $theme, mixed $content): mixed
@@ -114,18 +79,6 @@ final readonly class RenderThemeAction
         }
 
         return $themeView;
-    }
-
-    /**
-     * ConfigManager 저장 name을 공개 theme instance id로 되돌린다.
-     */
-    private function resolveThemeInstanceId(string $themeInstanceName): string
-    {
-        if (! str_starts_with($themeInstanceName, ThemeInstanceName::prefix())) {
-            return $themeInstanceName;
-        }
-
-        return substr($themeInstanceName, strlen(ThemeInstanceName::prefix()));
     }
 
     /**
