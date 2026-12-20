@@ -1,30 +1,46 @@
-@use('App\Facades\XeFrontend')
+@php
+    use App\Facades\XeFrontend;
+
+    /**
+     * @var \Illuminate\Support\Fluent $token
+     */
+    /**
+     * @var mixed $code
+     */
+@endphp
+
 
 <input
-    type="hidden"
-    name="register_token"
-    data-register-email="{{ $token->email }}"
-    value="{{ $token->id }}"
->
-<h4>{{ xe_trans('xe::inputEmailConfirmCode') }}</h4>
+        type="hidden"
+        name="register_token"
+        data-register-email="{{ $token->email }}"
+        value="{{ $token->id }}"
+/>
+<h4>
+    {{ xe_trans('xe::inputEmailConfirmCode') }}
+</h4>
 <div>
     <div class="auth-group">
-        <p>{{ xe_trans('xe::inputEmailConfirmCodeDescription', ['email' => $token->email]) }}</p>
-        <label for="code" class="xe-sr-only">{{ xe_trans('xe::confirmCode') }}</label>
+        <p>
+            {{ xe_trans('xe::inputEmailConfirmCodeDescription', ['email' => $token->email]) }}
+        </p>
+        <label for="code" class="xe-sr-only">
+            {{ xe_trans('xe::confirmCode') }}
+        </label>
         <input
-            type="text"
-            id="code"
-            class="xe-form-control"
-            placeholder="{{ xe_trans('xe::confirmCode') }}"
-            name="code"
-            autocomplete="one-time-code"
-            value="{{ $code ?? '' }}"
-        >
+                type="text"
+                id="code"
+                class="xe-form-control"
+                placeholder="{{ xe_trans('xe::confirmCode') }}"
+                name="code"
+                autocomplete="one-time-code"
+                value="{{ $code ?? '' }}"
+        />
     </div>
 </div>
 <hr>
 
-@php
+{{-- blade-formatter-disable --}}@php
     XeFrontend::html('email.setter')->content(<<<'HTML'
 <script>
     jQuery(function () {
@@ -39,4 +55,4 @@
 </script>
 HTML
     )->load();
-@endphp
+@endphp{{-- blade-formatter-enable --}}

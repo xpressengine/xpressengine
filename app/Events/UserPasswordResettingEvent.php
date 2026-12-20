@@ -1,29 +1,29 @@
 <?php
+
 /**
- * PreResetUserPasswordEvent.php
- *
- * PHP version 7
+ * Class UserPasswordResettingEvent
  *
  * @category    Events
  * @package     App\Events
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
+
 namespace App\Events;
 
 /**
- * Class PreResetUserPasswordEvent
+ * Class UserPasswordResettingEvent
  *
  * @category    Events
  * @package     App\Events
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
-class PreResetUserPasswordEvent
+class UserPasswordResettingEvent
 {
     public $credentials;
 

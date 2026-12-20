@@ -1,3 +1,9 @@
+@php
+    /**
+     * @var \Xpressengine\User\Models\Term $term
+     */
+@endphp
+
 {{-- prettier-ignore-start --}}
 <style>
     .term-content-container {margin:20px 0;}
@@ -7,10 +13,12 @@
 {{-- prettier-ignore-end --}}
 <div class="container terms " data-term-id="{{ $term->id }}">
     <div class="term-content-container">
-        <h2 class="title">{{ xe_trans($term->title) }}</h2>
+        <h2 class="title">
+            {{ xe_trans($term->title) }}
+        </h2>
         <hr />
         <div class="content">
-            {!! nl2br(xe_trans($term->content)) !!}
+            {!! xe_trans($term->content) !!}
         </div>
     </div>
 </div>

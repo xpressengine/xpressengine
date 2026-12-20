@@ -1,21 +1,42 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class UserRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\User;
 
+use Illuminate\Database\Eloquent\Builder;
 use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\User\Models\User;
+use Xpressengine\User\Models\UserEmail;
 use Xpressengine\User\Repositories\UserRepository;
 
-class UserRepositoryTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class UserRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class UserRepositoryTest extends TestCase
 {
-    public function testCreateWithPassword()
+    use MockeryPHPUnitIntegration;
+
+    public function testCreateWithPassword(): void
     {
         $data = [
             'foo' => 'foo',
@@ -41,10 +62,9 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var User $user */
         /** @var UserRepository $repo */
         $this->assertEquals($user, $repo->create($data));
-
     }
 
-    public function testCreateWithoutPassword()
+    public function testCreateWithoutPassword(): void
     {
         $data = [
             'foo' => 'foo',
@@ -63,7 +83,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($user, $repo->create($data));
     }
 
-    public function testUpdateWithoutPassword()
+    public function testUpdateWithoutPassword(): void
     {
         $data = [
             'foo' => 'foo',
@@ -83,7 +103,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($user, $repo->update($user, $data));
     }
 
-    public function testUpdateWithSamePassword()
+    public function testUpdateWithSamePassword(): void
     {
         $data = [
             'foo' => 'foo',
@@ -106,7 +126,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($user, $repo->update($user, $data));
     }
 
-    public function testUpdateWithDifferentPassword()
+    public function testUpdateWithDifferentPassword(): void
     {
         $data = [
             'foo' => 'foo',
@@ -188,22 +208,18 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($user, $repo->searchByEmailPrefix('foo'));
     }
 
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
-    }
-
     /**
      * getRepository
      *
      * @param null $model
      *
-     * @return Mockery\MockInterface
+     * @return UserRepository&MockInterface
      */
     protected function makeRepository()
     {
-        $repo = Mockery::mock('\Xpressengine\User\Repositories\UserRepository')->makePartial();
+        /** @var UserRepository&MockInterface $repo */
+        $repo = Mockery::mock('\Xpressengine\User\Repositories\UserRepository');
+        $repo->makePartial();
 
         return $repo;
     }
@@ -211,17 +227,17 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * makeUser
      *
-     * @return Mockery\MockInterface
+     * @return User&MockInterface
      */
     private function makeUser()
     {
-        return Mockery::mock(\Xpressengine\User\Models\User::class);
+        return Mockery::mock(User::class);
     }
 
     /**
      * makeEmail
      *
-     * @return Mockery\MockInterface
+     * @return UserEmail&MockInterface
      */
     private function makeEmail()
     {
@@ -231,7 +247,7 @@ class UserRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * makeQuery
      *
-     * @return Mockery\MockInterface
+     * @return Builder&MockInterface
      */
     private function makeQuery()
     {

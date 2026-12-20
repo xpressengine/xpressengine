@@ -1,88 +1,92 @@
 <?php
 
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class UserProvider
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User;
 
 use Illuminate\Auth\EloquentUserProvider;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Hashing\Hasher as HasherContract;
+use Illuminate\Support\Arr;
 use SensitiveParameter;
 use Xpressengine\User\Contracts\CanResetPassword;
 use Xpressengine\User\Events\UserRetrievedEvent;
 
 /**
- * 이 클래스는 Auth(Guard)에 회원정보를 제공하는 역할을 한다.
+ * Class UserProvider
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserProvider extends EloquentUserProvider
 {
-    public $dispatcher;
+    public Dispatcher $dispatcher;
 
-    /**
-     * Create a new database user provider.
-     *
-     * @param \Illuminate\Contracts\Hashing\Hasher $hasher hasher
-     * @param string $model model
-     * @param \Illuminate\Contracts\Events\Dispatcher $dispatcher dispatcher
-     * @return void
-     */
     public function __construct(HasherContract $hasher, $model, Dispatcher $dispatcher)
     {
         parent::__construct($hasher, $model);
         $this->dispatcher = $dispatcher;
     }
 
-    /**
-     * Retrieve a user by the given credentials.
-     *
-     * @param array $credentials credentials for retrieving
-     *
-     * @return \Illuminate\Contracts\Auth\Authenticatable|null user entity
-     */
     public function retrieveByCredentials(
         #[SensitiveParameter]
         array $credentials,
-    ) {
+    ): CanResetPassword|Authenticatable|null {
         $query = $this->createModel()->newQuery();
+        $where = array_filter(
+            $credentials,
+            function ($key) {
+                return ! str_contains($key, 'password');
+            },
+            ARRAY_FILTER_USE_KEY,
+        );
 
-        $where = [];
-
-        foreach ($credentials as $key => $value) {
-            if (! str_contains($key, 'password')) {
-                $where[$key] = $value;
-            }
-        }
-
-        if (isset($where['status']) && ! is_array($where['status'])) {
-            $where['status'] = [$where['status']];
+        if (isset($where['status'])) {
+            $where['status'] = Arr::wrap($where['status']);
         }
 
         if (isset($where['email'])) {
             $email = $where['email'];
             unset($where['email']);
 
-            $user = $this->findByEmailOrLoginId($query, $email);
+            if (! str_contains($email, '@')) {
+                $user = app(UserHandler::class)->isUseLoginId() === true
+                    ? $query->where('login_id', $email)->first() : null;
+            } else {
+                $user = $query->whereHas('emails', function ($q) use ($email) {
+                    $q->where('address', $email);
+                })->first();
+            }
 
-            if ($user !== null && ! $this->matchesConditions($user, $where)) {
-                $user = null;
+            if ($user !== null) {
+                foreach ($where as $key => $value) {
+                    if ($key === 'status') {
+                        if (in_array($user->status, $value)) {
+                            continue;
+                        }
+                    } else {
+                        if ($user->$key === $value) {
+                            continue;
+                        }
+                    }
+                    $user = null;
+
+                    break;
+                }
             }
 
             if ($user instanceof CanResetPassword) {
@@ -90,55 +94,18 @@ class UserProvider extends EloquentUserProvider
             }
         } else {
             foreach ($where as $key => $value) {
-                if ($key === 'status') {
-                    $query->whereIn($key, $value);
-                } else {
-                    $query->where($key, $value);
+                if (! str_contains($key, 'password')) {
+                    if ($key === 'status') {
+                        $query->whereIn($key, $value);
+                    } else {
+                        $query->where($key, $value);
+                    }
                 }
             }
-
             $user = $query->first();
         }
-
-        // 플러그인이 이벤트에서 조회 결과를 참조로 바꿀 수 있다.
         $this->dispatcher->dispatch(new UserRetrievedEvent($user, $credentials));
 
         return $user;
-    }
-
-    private function findByEmailOrLoginId(
-        $query,
-        #[SensitiveParameter]
-        $email,
-    ) {
-        if (! str_contains($email, '@')) {
-            if (app('xe.user')->isUseLoginId() !== true) {
-                return null;
-            }
-
-            return $query->where('login_id', $email)->first();
-        }
-
-        return $query->whereHas('emails', function ($query) use ($email) {
-            $query->where('address', $email);
-        })->first();
-    }
-
-    private function matchesConditions(
-        $user,
-        #[SensitiveParameter]
-        array $conditions,
-    ): bool {
-        foreach ($conditions as $key => $value) {
-            $matches = $key === 'status'
-                ? in_array($user->status, $value)
-                : $user->$key === $value;
-
-            if (! $matches) {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

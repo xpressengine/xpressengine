@@ -1,284 +1,318 @@
 <?php
-/**
- * This file is a cache decorator.
- *
- * PHP version 7
- *
- * @category    Permission
- * @package     Xpressengine\Permission
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Permission\Repositories;
-
-use Illuminate\Contracts\Cache\Repository as CacheContract;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
-use Xpressengine\Permission\Permission;
-use Xpressengine\Permission\PermissionRepository;
 
 /**
  * Class CacheDecorator
  *
  * @category    Permission
- * @package     Xpressengine\Permission
+ * @package     Xpressengine\Permission\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class CacheDecorator implements PermissionRepository
+
+declare(strict_types=1);
+
+namespace Xpressengine\Permission\Repositories;
+
+use Illuminate\Contracts\Cache\Repository as CacheContract;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use JsonException;
+use Psr\SimpleCache\InvalidArgumentException;
+use Throwable;
+use Xpressengine\Permission\Permission;
+use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
+
+/**
+ * 권한 저장소 조회를 캐시 계층으로 감싸는 데코레이터.
+ *
+ * 읽기 경로는 "요청 스코프 1차 캐시 + 영속 캐시 + 영속 저장소" 순으로 폴백한다.
+ * 쓰기 계열 연산은 대상 루트 캐시 묶음을 즉시 무효화해 캐시 오염을 막는다.
+ */
+final class CacheDecorator implements PermissionRepository
 {
     /**
-     * PermissionRepository instance
-     *
-     * @var PermissionRepository
+     * 캐시 네임스페이스 접두어.
      */
-    protected $repo;
+    private string $cacheNamespace = 'permission';
 
     /**
-     * Cache instance
+     * 요청 스코프에서 동일 요청 내 중복 조회를 피하기 위한 1회성 버킷.
      *
-     * @var CacheContract
+     * @var array<string, array<int, Permission>>
      */
-    protected $cache;
+    private array $requestScopeCacheBuckets = [];
 
     /**
-     * expire time
+     * 데코레이터가 감싸는 원본 저장소와 영속 캐시 저장소를 구성한다.
      *
-     * @var int
+     * 원본 저장소는 유일한 진실 공급자이며, TTL은 영속 캐시의 노후화를 제어한다.
      */
-    protected $seconds;
-
-    /**
-     * Prefix for cache key
-     *
-     * @var string
-     */
-    protected $prefix = 'permission';
-
-    /**
-     * memory cache
-     *
-     * @var array
-     */
-    protected $bag = [];
-
-    /**
-     * CacheDecorator constructor.
-     *
-     * @param  PermissionRepository  $repo  PermissionRepository instance
-     * @param  CacheContract  $cache  Cache instance
-     * @param  int  $seconds  expire time
-     */
-    public function __construct(PermissionRepository $repo, CacheContract $cache, int $seconds = 3600)
-    {
-        $this->repo = $repo;
-        $this->cache = $cache;
-        $this->seconds = $seconds;
+    public function __construct(
+        /**
+         * 원본 권한 저장소.
+         */
+        private readonly PermissionRepository $permissionRepository,
+        /**
+         * 영속 캐시 저장소.
+         */
+        private readonly CacheContract $cacheContract,
+        /**
+         * 캐시 TTL(초).
+         */
+        private readonly int $cacheTtlSeconds = 3_600,
+    ) {
     }
 
     /**
-     * Find a registered by type and name
+     * 단건 조회는 대상 권한이 속한 루트 단위 캐시 그룹을 재사용한다.
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  target name
-     * @return Permission
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws Throwable
      */
-    public function findByName($siteKey, $name)
+    public function findByName(?string $siteKey, string $permissionName): ?Permission
     {
-        $data = $this->getData($siteKey, $this->getHead($name));
+        $permissionSet = $this->getCachedPermissionSetForRoot(
+            $siteKey,
+            $this->resolveRootPermissionName($permissionName),
+        );
 
-        return Arr::first($data, static function ($item, $idx) use ($name) {
-            return $item->name === $name;
-        });
+        return Arr::first(
+            $permissionSet,
+            static fn (Permission $permission): bool => $permission->name === $permissionName,
+        );
     }
 
     /**
-     * Insert register information
+     * 다건 조회는 내부적으로 단건 조회를 재사용한다.
      *
-     * @param  Permission  $item  permission instance
-     * @return Permission
+     * @param array<int, string> $permissionNames
+     * @return Collection<int, Permission>
      */
-    public function insert(Permission $item)
+    public function getByNames(?string $siteKey, array $permissionNames): Collection
     {
-        $this->erase($item->site_key, $item->name);
+        $cachedPermissions = collect($permissionNames)->map(
+            fn (string $permissionName): ?Permission => $this->findByName($siteKey, $permissionName),
+        )->filter(
+            static fn (?Permission $permission): bool => $permission instanceof Permission,
+        );
 
-        return $this->repo->insert($item);
+        return $cachedPermissions->values();
     }
 
     /**
-     * Update register information
+     * 생성(write) 연산은 대상 루트 캐시를 무효화한 뒤 원본 저장소에 위임한다.
      *
-     * @param  Permission  $item  permission instance
-     * @return Permission
+     * @throws JsonException
+     * @throws Throwable
      */
-    public function update(Permission $item)
+    public function insert(Permission $permission): Permission
     {
-        $this->erase($item->site_key, $item->name);
+        $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
 
-        return $this->repo->update($item);
+        return $this->permissionRepository->insert($permission);
     }
 
     /**
-     * Delete register information
+     * 갱신(write) 연산은 대상 루트 캐시를 무효화한 뒤 원본 저장소에 위임한다.
      *
-     * @param  Permission  $item  permission instance
-     * @return int affecting statement
+     * @throws JsonException
+     * @throws Throwable
      */
-    public function delete(Permission $item)
+    public function update(Permission $permission): Permission
     {
-        $this->erase($item->site_key, $item->name);
+        $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
 
-        return $this->repo->delete($item);
+        return $this->permissionRepository->update($permission);
     }
 
     /**
-     * Returns ancestor of item
+     * 삭제(write) 연산은 대상 루트 캐시를 무효화한 뒤 원본 저장소에 위임한다.
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  target name
-     * @return array
+     * @throws Throwable
      */
-    public function fetchAncestor($siteKey, $name)
+    public function delete(Permission $permission): int
     {
-        $data = $this->getData($siteKey, $this->getHead($name));
+        $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
 
-        return Arr::where($data, static function ($item, $idx) use ($name) {
-            return Str::startsWith($name, $item->name.'.') && $name !== $item->name;
-        });
+        return $this->permissionRepository->delete($permission);
     }
 
     /**
-     * Returns descendant of item
+     * 대상 권한의 상위(ancestor) 목록을 동일 루트 캐시 그룹에서 필터링해 반환한다.
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  target name
-     * @return array
+     * @return array<int, Permission>
+     *
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws Throwable
      */
-    public function fetchDescendant($siteKey, $name)
+    public function fetchAncestor(?string $siteKey, string $permissionName): array
     {
-        $data = $this->getData($siteKey, $this->getHead($name));
+        $permissionSet = $this->getCachedPermissionSetForRoot(
+            $siteKey,
+            $this->resolveRootPermissionName($permissionName),
+        );
 
-        return Arr::where($data, static function ($item, $idx) use ($name) {
-            return Str::startsWith($item->name, $name.'.') && $name !== $item->name;
-        });
+        return Arr::where(
+            $permissionSet,
+            static fn (Permission $permission): bool => Str::startsWith($permissionName, $permission->name.'.') && $permissionName !== $permission->name,
+        );
     }
 
     /**
-     * Parent Changing with descendant
+     * 대상 권한의 하위(descendant) 목록을 동일 루트 캐시 그룹에서 필터링해 반환한다.
      *
-     * @param  Permission  $item  permission instance
-     * @param  string  $to  parent name
-     * @return void
+     * @return array<int, Permission>
+     *
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws Throwable
      */
-    public function foster(Permission $item, $to)
+    public function fetchDescendant(?string $siteKey, string $permissionName): array
     {
-        $this->erase($item->site_key, $item->name);
-        $this->erase($item->site_key, $to);
+        $permissionSet = $this->getCachedPermissionSetForRoot(
+            $siteKey,
+            $this->resolveRootPermissionName($permissionName),
+        );
 
-        $this->repo->foster($item, $to);
+        return Arr::where(
+            $permissionSet,
+            static fn (Permission $permission): bool => Str::startsWith($permission->name, $permissionName.'.') && $permissionName !== $permission->name,
+        );
     }
 
     /**
-     * affiliated to another registered
+     * 하위 권한을 다른 부모로 재배치할 때 계층 캐시가 쉽게 불일치해질 수 있어
+     * 이동 대상과 목적지 루트를 모두 무효화한 뒤 원본 저장소를 호출한다.
      *
-     * @param  Permission  $item  permission instance
-     * @param  string  $to  parent name
-     * @return void
+     * @throws Throwable
      */
-    public function affiliate(Permission $item, $to)
+    public function foster(Permission $permission, ?string $targetParentName): void
     {
-        $this->erase($item->site_key, $item->name);
-        $this->erase($item->site_key, $to);
+        $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
+        $this->invalidateRootPermissionCache($permission->site_key, $targetParentName);
 
-        $this->repo->affiliate($item, $to);
+        $this->permissionRepository->foster($permission, $targetParentName);
     }
 
     /**
-     * get cached data
+     * 부모를 재연결(affiliate)할 때도 관련 루트 캐시를 무효화한 뒤 원본 저장소를 호출한다.
      *
-     * @param  string  $siteKey  site key
-     * @param  string  $head  root name
-     * @return array
+     * @throws Throwable
      */
-    protected function getData($siteKey, $head)
+    public function affiliate(Permission $permission, ?string $targetParentName): void
     {
-        $key = $this->makeKey($siteKey, $head);
+        $this->invalidateRootPermissionCache($permission->site_key, $permission->name);
+        $this->invalidateRootPermissionCache($permission->site_key, $targetParentName);
 
-        if (isset($this->bag[$key]) === false) {
-            $cacheKey = $this->getCacheKey($key);
-            $data = $this->cache->get($cacheKey);
+        $this->permissionRepository->affiliate($permission, $targetParentName);
+    }
 
-            if ($data === null) {
-                $item = $this->repo->findByName($siteKey, $head);
+    /**
+     * 루트 단위 캐시 묶음을 조회한다.
+     *
+     * 1) 요청 스코프 버킷 조회
+     * 2) 영속 캐시 조회
+     * 3) 영속 캐시 미스 시 원본 저장소에서 루트+하위 목록을 조립해 영속 캐시 갱신
+     *
+     * @return array<int, Permission>
+     *
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws Throwable
+     */
+    private function getCachedPermissionSetForRoot(?string $siteKey, string $rootPermissionName): array
+    {
+        $rootCacheBucketKey = $this->buildRequestScopeBucketKey(
+            $siteKey,
+            $rootPermissionName,
+        );
 
-                if ($item === null) {
+        // 요청 스코프 버킷은 같은 요청 내 동일 루트 조회를 한 번만 수행한다.
+        if (! isset($this->requestScopeCacheBuckets[$rootCacheBucketKey])) {
+            $persistentCacheKey = $this->buildPersistentCacheKey($rootCacheBucketKey);
+            $cachedPermissionSet = $this->cacheContract->get($persistentCacheKey);
+
+            // 영속 캐시에 miss가 발생하면 루트 권한을 조회하고, 없으면 빈 결과로 종료한다.
+            // 존재하면 하위 권한까지 함께 읽어 루트 캐시 묶음을 구성한 뒤 영속 캐시에 저장한다.
+            if ($cachedPermissionSet === null) {
+                $rootPermission = $this->permissionRepository->findByName(
+                    $siteKey,
+                    $rootPermissionName,
+                );
+
+                if ($rootPermission === null) {
                     return [];
                 }
 
-                $descendant = $this->repo->fetchDescendant($siteKey, $head);
-                $data = array_merge([$item], $descendant);
-                $this->cache->put($cacheKey, $data, $this->seconds);
+                $descendantPermissions = $this->permissionRepository->fetchDescendant(
+                    $siteKey,
+                    $rootPermissionName,
+                );
+
+                $cachedPermissionSet = array_merge([$rootPermission], $descendantPermissions);
+
+                $this->cacheContract->put(
+                    key: $persistentCacheKey,
+                    value: $cachedPermissionSet,
+                    ttl: $this->cacheTtlSeconds,
+                );
             }
 
-            $this->bag[$key] = $data;
+            $this->requestScopeCacheBuckets[$rootCacheBucketKey] = $cachedPermissionSet;
         }
 
-        return $this->bag[$key];
+        return $this->requestScopeCacheBuckets[$rootCacheBucketKey];
     }
 
     /**
-     * Remove cache data
-     *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  target name
-     * @return void
+     * siteKey와 root 이름 기준으로 요청 스코프 버킷 키를 조합한다.
      */
-    protected function erase($siteKey, $name)
+    private function buildRequestScopeBucketKey(?string $siteKey, string $rootPermissionName): string
     {
-        $key = $this->makeKey($siteKey, $this->getHead($name));
-
-        unset($this->bag[$key]);
-        $this->cache->forget($this->getCacheKey($key));
+        return serialize([$siteKey, $rootPermissionName]);
     }
 
     /**
-     * parse name to head and segments
-     *
-     * @param  string  $name  the name
-     * @return string
+     * 영속 캐시 네임스페이스를 고려해 저장소 키를 구성한다.
      */
-    private function getHead($name)
+    private function buildPersistentCacheKey(string $bucketKey): string
     {
-        $segments = explode('.', $name);
-
-        return reset($segments);
+        return $this->cacheNamespace.'@'.$bucketKey;
     }
 
     /**
-     * Make key by combination of site key and target name
-     *
-     * @param  string  $siteKey  site key
-     * @param  string  $name  target name
-     * @return string
+     * 권한명 기준으로 캐시 묶음의 공유 루트를 계산한다.
      */
-    protected function makeKey($siteKey, $name)
+    private function resolveRootPermissionName(string $permissionName): string
     {
-        return $siteKey.':'.$name;
+        $permissionSegments = Str::of($permissionName)->explode('.')->all();
+
+        return (string) reset($permissionSegments);
     }
 
     /**
-     * String for cache key
-     *
-     * @param  string  $keyword  keyword
-     * @return string
+     * 루트 캐시 묶음을 요청 스코프/영속 캐시에서 함께 삭제해 갱신 후 일관성을 유지한다.
      */
-    protected function getCacheKey($keyword)
+    private function invalidateRootPermissionCache(?string $siteKey, ?string $permissionName): void
     {
-        return $this->prefix.'@'.$keyword;
+        if (blank($permissionName)) {
+            return;
+        }
+
+        $rootCacheBucketKey = $this->buildRequestScopeBucketKey(
+            siteKey: $siteKey,
+            rootPermissionName: $this->resolveRootPermissionName($permissionName),
+        );
+
+        unset($this->requestScopeCacheBuckets[$rootCacheBucketKey]);
+
+        $this->cacheContract->forget(
+            $this->buildPersistentCacheKey($rootCacheBucketKey),
+        );
     }
 }

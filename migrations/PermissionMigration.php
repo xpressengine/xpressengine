@@ -1,21 +1,22 @@
 <?php
+
 /**
- * PermissionMigration.php
- *
- * PHP version 7
+ * Class PermissionMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
-use Schema;
+use Illuminate\Support\Facades\Schema;
 use Xpressengine\Support\Migration;
 
 /**
@@ -26,28 +27,55 @@ use Xpressengine\Support\Migration;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class PermissionMigration extends Migration
+final class PermissionMigration extends Migration
 {
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    private const string SITE_KEY_COLUMN = 'site_key';
+
+    public function install(): void
     {
-        Schema::create('permissions', function (Blueprint $table) {
-            $table->engine = "InnoDB";
+        $this->createPermissions();
 
-            $table->increments('id')->comment('ID');
-            $table->string('site_key', 50)->default('default')->comment('site key. for multi web site support.');
-            $table->string('name')->comment('permission name');
-            $table->text('grants')->comment('grant information. JSON data type.');
-            $table->timestamp('created_at')->nullable()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->comment('updated date');
+    }
 
-            $table->unique(['site_key', 'name']);
-        });
+    private function createPermissions(): void
+    {
+        if (Schema::hasTable('permissions')) {
+            return;
+        }
+
+        Schema::create(
+            table: 'permissions',
+            callback: function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string(self::SITE_KEY_COLUMN, 50)
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->string('name')
+                    ->comment('permission name');
+
+                $blueprint->text('grants')
+                    ->comment('grant information. JSON data type.');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('created date');
+
+                $blueprint->timestamp('updated_at')
+                    ->nullable()
+                    ->comment('updated date');
+
+                $blueprint->unique([
+                    self::SITE_KEY_COLUMN,
+                    'name',
+                ]);
+            },
+        );
     }
 }

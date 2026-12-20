@@ -1,7 +1,19 @@
 <?php
 
+/**
+ * Class LoginRehashTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
+use Illuminate\Auth\Passwords\PasswordBroker as ResetPasswordBroker;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +24,16 @@ use Illuminate\Support\Str;
 use Tests\TestCase;
 use Xpressengine\User\Models\User;
 
+/**
+ * Class LoginRehashTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class LoginRehashTest extends TestCase
 {
     use DatabaseTransactions;
@@ -22,15 +44,17 @@ class LoginRehashTest extends TestCase
 
     private array $credentials;
 
-    public function testOnlySuccessfulLoginUpgradesCostWithoutChangingPasswordAge(): void
+    public function testSuccessfulLoginRehashPreservesPasswordAge(): void
     {
         $guard = Auth::guard('web');
+
         $this->assertFalse($guard->attempt(['password' => 'wrong'] + $this->credentials));
         $this->assertSame($this->originalHash, User::findOrFail($this->id)->password);
         $this->assertSame(0, $this->loginCount());
 
         $this->assertTrue($guard->attempt($this->credentials));
         $user = User::findOrFail($this->id);
+
         $this->assertNotSame($this->originalHash, $user->password);
         $this->assertFalse(Hash::needsRehash($user->password));
         $this->assertTrue(Hash::check($this->credentials['password'], $user->password));
@@ -38,6 +62,7 @@ class LoginRehashTest extends TestCase
         $this->assertSame(1, $this->loginCount());
 
         $guard->logout();
+
         $this->assertTrue($guard->attempt($this->credentials));
         $this->assertSame($user->password, User::findOrFail($this->id)->password);
         $this->assertSame(2, $this->loginCount());
@@ -46,37 +71,46 @@ class LoginRehashTest extends TestCase
     public function testDisablingRehashPreservesAnOlderHash(): void
     {
         config(['hashing.rehash_on_login' => false]);
+
         $this->assertTrue(Auth::guard('web')->attempt($this->credentials));
         $this->assertSame($this->originalHash, User::findOrFail($this->id)->password);
         $this->assertSame(1, $this->loginCount());
     }
 
-    public function testResetTokenExpiresAfterTheConfiguredNumberOfMinutes(): void
+    public function testResetTokenRespectsConfiguredExpiry(): void
     {
         $issuedAt = $this->freezeSecond();
+        /** @var ResetPasswordBroker $broker */
         $broker = Password::broker();
+        /** @var User $user */
         $user = $broker->getUser(['email' => $this->credentials['email']]);
         $token = $broker->createToken($user);
 
         $expiresAt = $issuedAt->copy()->addMinutes(config('auth.passwords.users.expire'));
         $this->travelTo($expiresAt->copy()->subSecond());
+
         $this->assertTrue($broker->tokenExists($user, $token));
 
         $this->travelTo($expiresAt->addSecond());
+
         $this->assertFalse($broker->tokenExists($user, $token));
     }
 
-    public function testPasswordResetUsesTheVerifiedEmailAndUpdatesPasswordAge(): void
+    public function testVerifiedEmailResetUpdatesPasswordAge(): void
     {
         config(['xe.user.registrationAutoLogin' => true]);
         $email = $this->credentials['email'];
-        $user = Password::broker()->getUser(['email' => $email]);
+        /** @var ResetPasswordBroker $broker */
+        $broker = Password::broker();
+        /** @var User $user */
+        $user = $broker->getUser(['email' => $email]);
+
         $this->assertSame($email, $user->getEmailForPasswordReset());
         $password = 'Reset!42Secure';
 
         $credentials = [
             'email' => $email,
-            'token' => Password::broker()->createToken($user),
+            'token' => $broker->createToken($user),
             'password' => $password,
             'password_confirmation' => $password,
         ];
@@ -84,6 +118,7 @@ class LoginRehashTest extends TestCase
         $this->post('/auth/password', $credentials)->assertSessionHas('status', PasswordBroker::PASSWORD_RESET);
 
         $saved = User::findOrFail($this->id);
+
         $this->assertTrue(Hash::check($password, $saved->password));
         $this->assertFalse(Hash::check($this->credentials['password'], $saved->password));
         $this->assertFalse(Hash::needsRehash($saved->password));

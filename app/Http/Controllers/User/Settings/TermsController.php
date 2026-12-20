@@ -1,25 +1,27 @@
 <?php
+
 /**
- * TermsController.php
- *
- * PHP version 7
+ * Class TermsController
  *
  * @category    Controllers
  * @package     App\Http\Controllers\User\Settings
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers\User\Settings;
 
+use App\Facades\XeDB;
+use App\Facades\XeLang;
+use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use XeDB;
-use XeLang;
-use XePresenter;
 use Xpressengine\Http\Request;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\Models\Term;
 use Xpressengine\User\TermsHandler;
 
@@ -31,7 +33,7 @@ use Xpressengine\User\TermsHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class TermsController extends Controller
 {
@@ -53,7 +55,7 @@ class TermsController extends Controller
     /**
      * Show list for registered terms.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index()
     {
@@ -65,12 +67,12 @@ class TermsController extends Controller
     /**
      * Show the term registration form.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function create()
     {
         return XePresenter::make('user.settings.setting.terms.create', [
-            'locales' => XeLang::getLocales()
+            'locales' => XeLang::getLocales(),
         ]);
     }
 
@@ -78,7 +80,7 @@ class TermsController extends Controller
      * Create a term.
      *
      * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function store(Request $request)
     {
@@ -86,15 +88,15 @@ class TermsController extends Controller
 
         $last = $this->handler->lastOrder();
         $this->handler->create([
-            'title' => $request->get('title'),
-            'description' => $request->get('description'),
-            'content' => $request->get('content'),
-            'is_require' => $request->get('is_require') === 'require',
-            'order' => $last ? $last + 1 : 0
+            'title' => $request->input('title'),
+            'description' => $request->input('description'),
+            'content' => $request->input('content'),
+            'is_require' => $request->input('is_require') === 'require',
+            'order' => $last === null ? 0 : $last + 1,
         ]);
 
         return redirect()->route('settings.user.setting.terms.index')->with('alert', [
-            'type' => 'success', 'message' => xe_trans('xe::saved')
+            'type' => 'success', 'message' => xe_trans('xe::saved'),
         ]);
     }
 
@@ -102,14 +104,14 @@ class TermsController extends Controller
      * Show edit form for the term
      *
      * @param string $id identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function edit($id)
     {
         $term = $this->handler->find($id);
 
         return XePresenter::make('user.settings.setting.terms.edit', [
-            'term' => $term
+            'term' => $term,
         ]);
     }
 
@@ -117,26 +119,26 @@ class TermsController extends Controller
      * Update a term.
      *
      * @param Request $request request
-     * @param string  $id      identifier
-     * @return \Illuminate\Http\RedirectResponse
+     * @param string $id identifier
+     * @return RedirectResponse
      */
     public function update(Request $request, $id)
     {
-        if (!$term = $this->handler->find($id)) {
-            throw new HttpException(422, "undefined [#$id]");
+        if (! $term = $this->handler->find($id)) {
+            throw new HttpException(422, "undefined [#{$id}]");
         }
 
         $this->validate($request, ['title' => 'langRequired']);
 
         $this->handler->update($term, [
-            'title' => $request->get('title'),
-            'description' => $request->get('description'),
-            'content' => $request->get('content'),
-            'is_require' => $request->get('is_require') === 'require'
+            'title' => $request->input('title'),
+            'description' => $request->input('description'),
+            'content' => $request->input('content'),
+            'is_require' => $request->input('is_require') === 'require',
         ]);
 
         return redirect()->route('settings.user.setting.terms.index')->with('alert', [
-            'type' => 'success', 'message' => xe_trans('xe::saved')
+            'type' => 'success', 'message' => xe_trans('xe::saved'),
         ]);
     }
 
@@ -144,18 +146,18 @@ class TermsController extends Controller
      * Destroy terms.
      *
      * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function destroies(Request $request)
     {
         XeDB::transaction(function () use ($request) {
-            foreach ($request->get('id', []) as $id) {
+            foreach ($request->input('id', []) as $id) {
                 $this->handler->delete($this->handler->find($id));
             }
         });
 
         return redirect()->route('settings.user.setting.terms.index')->with('alert', [
-            'type' => 'success', 'message' => xe_trans('xe::deleted')
+            'type' => 'success', 'message' => xe_trans('xe::deleted'),
         ]);
     }
 
@@ -163,29 +165,24 @@ class TermsController extends Controller
      * Set enables terms.
      *
      * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function enable(Request $request)
     {
         XeDB::transaction(function () use ($request) {
-            $orders = array_flip(array_wrap($request->get('orders')));
-            $enables = $request->get('enable') ?: [];
+            $orders = array_flip(array_wrap($request->input('orders')));
+            $enables = $request->input('enable') ?: [];
 
-            /** @var \Illuminate\Database\Eloquent\Collection $terms */
+            /** @var Collection $terms */
             $terms = $this->handler->all()->sortBy(function (Term $term, int $key) use ($orders) {
                 return array_get($orders, $term->id) ?? $key;
             });
 
-            list($enableTerms, $disableTerms) = $terms->partition(function ($term) use ($enables) {
-                return in_array($term->id, $enables);
-            });
-
-            $this->handler->enable($enableTerms->values());
-            $this->handler->disable($disableTerms->values());
+            $this->handler->arrange($terms->values(), array_wrap($enables));
         });
 
         return redirect()->route('settings.user.setting.terms.index')->with('alert', [
-            'type' => 'success', 'message' => xe_trans('xe::saved')
+            'type' => 'success', 'message' => xe_trans('xe::saved'),
         ]);
     }
 }

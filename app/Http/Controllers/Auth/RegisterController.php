@@ -1,37 +1,44 @@
 <?php
 
 /**
- * RegisterController.php
- *
- * PHP version 7
+ * Class RegisterController
  *
  * @category    Controllers
  * @package     App\Http\Controllers\Auth
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
+ */
+
 namespace App\Http\Controllers\Auth;
 
+use App\Facades\XeConfig;
+use App\Facades\XeDB;
+use App\Facades\XeDynamicField;
+use App\Facades\XeFrontend;
+use App\Facades\XePresenter;
+use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
-use Auth;
-use DB;
 use Exception;
-use Illuminate\Contracts\Auth\Guard;
+use Illuminate\Auth\AuthManager;
 use Illuminate\Foundation\Auth\RedirectsUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use XeConfig;
-use XeDB;
-use XeDynamicField;
-use XeFrontend;
-use XePresenter;
-use XeTheme;
+use Xpressengine\Config\ConfigManager;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\EmailBroker;
 use Xpressengine\User\Exceptions\EmailAlreadyExistsException;
@@ -49,17 +56,19 @@ use Xpressengine\User\UserRegisterHandler;
  *
  * @category    Controllers
  * @package     App\Http\Controllers\Auth
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class RegisterController extends Controller
 {
     use RedirectsUsers;
 
     /**
-     * The Guard implementation.
+     * The authentication manager.
      *
-     * @var Guard
+     * @var AuthManager
      */
     protected $auth;
 
@@ -91,9 +100,9 @@ class RegisterController extends Controller
     public function __construct()
     {
         $this->auth = app('auth');
-        $this->handler = app('xe.user');
-        $this->emailBroker = app('xe.auth.email');
-        $this->termsHandler = app('xe.terms');
+        $this->handler = app(UserHandler::class);
+        $this->emailBroker = app(EmailBroker::class);
+        $this->termsHandler = app(TermsHandler::class);
 
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/auth');
@@ -138,7 +147,7 @@ class RegisterController extends Controller
         $request->session()->forget('user_agree_terms');
 
         // 약관을 회원정보 입력 전에 받는 경우 처리
-        $agreeType = app('xe.config')->getVal(
+        $agreeType = app(ConfigManager::class)->getVal(
             'user.register.term_agree_type',
             UserRegisterHandler::TERM_AGREE_WITH,
         );
@@ -156,10 +165,15 @@ class RegisterController extends Controller
             }
         }
 
-        if ($agreeType === UserRegisterHandler::TERM_AGREE_PRE && count($terms) > 0  // 가입 정보 이전에 약관 동의 출력 여부
+        if (
+            $agreeType === UserRegisterHandler::TERM_AGREE_PRE
+            && $terms->isNotEmpty()  // 가입 정보 이전에 약관 동의 출력 여부
             && (
                 $isAllRequireTermAgree === false // 필수 조건이 있는데 선택 안했을 경우
-                || ($requireTerms->count() === 0 && $request->session()->has('pass_agree') === false)
+                || (
+                    $requireTerms->isEmpty()
+                    && $request->session()->has('pass_agree') === false
+                )
             )
             // 약관에 선택 약관만 존재하는데 session에 약관 동의에 대한 데이터가 없을 경우
         ) {
@@ -198,64 +212,6 @@ class RegisterController extends Controller
     }
 
     /**
-     * 회원가입시 이메일 인증 요청 처리
-     *
-     * @param Request $request request
-     * @param RegisterTokenRepository $tokenRepository RegisterTokenRepository instance
-     * @return RedirectResponse
-     * @throws Exception
-     *
-     * @deprecated since 3.0.8 회원가입 하기 전 이메일 인증 기능 삭제
-     */
-    public function postRegisterConfirm(Request $request, RegisterTokenRepository $tokenRepository)
-    {
-        $this->validate($request, ['email' => 'required|email']);
-
-        $email = $request->get('email');
-
-        try {
-            $this->handler->validateEmail($email);
-        } catch (Exception) {
-            throw new HttpException(400, xe_trans('xe::emailAlreadyExists'));
-        }
-
-        $mail = $this->handler->pendingEmails()->findByAddress($email);
-
-        if ($mail === null) {
-            DB::beginTransaction();
-
-            try {
-                $mailData = ['address' => $email];
-                $user = new User;
-                $user->id = app('xe.keygen')->generate();
-                $mail = $this->handler->createEmail($user, $mailData, false);
-            } catch (Exception $e) {
-                DB::rollBack();
-
-                throw $e;
-            }
-
-            DB::commit();
-        }
-
-        $token = $tokenRepository->create('email', [
-            'email' => $email,
-            'user_id' => $mail->user_id,
-        ]);
-
-        $this->emailBroker->sendEmailForRegister($mail, $token);
-
-        return redirect()->route('auth.register', ['token' => $token['id']])->with(
-            [
-                'alert' => [
-                    'type' => 'success',
-                    'message' => xe_trans('xe::msgEmailSendComplete'),
-                ],
-            ],
-        );
-    }
-
-    /**
      * Handle a registration request for the application.
      *
      * @param Request $request request
@@ -276,7 +232,7 @@ class RegisterController extends Controller
             );
         }
 
-        $config = app('xe.config')->get('user.register');
+        $config = app(ConfigManager::class)->get('user.register');
 
         // 활성화된 가입폼 가져오기
         $parts = $this->handler->getRegisterParts();
@@ -335,6 +291,8 @@ class RegisterController extends Controller
         }
 
         // login
+        $request->session()->forget('url.intended');
+
         if (app('config')->get('xe.user.registrationAutoLogin') === true) {
             $this->auth->login($user);
 
@@ -347,7 +305,7 @@ class RegisterController extends Controller
             }
         }
 
-        return redirect()->intended(($this->redirectPath()));
+        return redirect($this->redirectPath());
     }
 
     /**
@@ -359,7 +317,7 @@ class RegisterController extends Controller
      */
     public function getSendApproveEmail(Request $request)
     {
-        $address = $request->get('email');
+        $address = $request->input('email');
         $email = $this->handler->pendingEmails()->findByAddress($address);
 
         $user = $email->user;
@@ -384,7 +342,7 @@ class RegisterController extends Controller
      */
     public function postApproveEmail(Request $request, RegisterTokenRepository $tokenRepository)
     {
-        $tokenId = $request->get('token');
+        $tokenId = $request->query('token');
 
         if (! $token = $tokenRepository->find($tokenId)) {
             throw new HttpException(400, xe_trans('xe::msgTokenIsInvalid'));
@@ -393,7 +351,7 @@ class RegisterController extends Controller
         $emailAddress = $token->email;
         $email = $this->handler->pendingEmails()->findByAddress($emailAddress);
 
-        $code = $request->get('code');
+        $code = $request->query('code');
 
         XeDB::beginTransaction();
 
@@ -435,7 +393,10 @@ class RegisterController extends Controller
             return $field->getRules();
         })->collapse()->all());
 
-        $userData = array_merge(request()->all(), Auth::user()->getAttributes());
+        $userData = request()->all();
+        /** @var User $user */
+        $user = Auth::user();
+        $userData = array_merge($userData, $user->getAttributes());
 
         return XePresenter::make('register.add-info', compact('fields', 'userData'));
     }
@@ -456,7 +417,9 @@ class RegisterController extends Controller
 
         $inputs = $this->validate($request, $rules->all());
 
-        $this->handler->update(auth()->user(), $inputs);
+        /** @var UserInterface $user */
+        $user = auth()->guard()->user();
+        $this->handler->update($user, $inputs);
 
         return redirect($this->redirectPath());
     }
@@ -481,7 +444,7 @@ class RegisterController extends Controller
             $this->validate($request, ['email' => 'email']);
 
             // 인증 요청중인 이메일이 있는지 확인
-            $useEmailConfirm = app('xe.config')->getVal('user.register.guard_forced') === true;
+            $useEmailConfirm = app(ConfigManager::class)->getVal('user.register.guard_forced') === true;
 
             if ($useEmailConfirm) {
                 if ($request->user()->getPendingEmail() !== null) {
@@ -527,7 +490,7 @@ class RegisterController extends Controller
     {
         $valid = true;
         $message = 'xe::usableDisplayName';
-        $displayName = trim($request->get('display_name'));
+        $displayName = trim($request->input('display_name'));
 
         try {
             $this->handler->validateDisplayName($displayName);
@@ -536,10 +499,12 @@ class RegisterController extends Controller
             $message = Arr::first($exception->errors()['display_name']);
         }
 
+        $displayNameCaption = xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'));
+
         return XePresenter::makeApi(
             [
                 'type' => 'success',
-                'message' => xe_trans($message),
+                'message' => xe_trans($message, ['displayName' => $displayNameCaption]),
                 'displayName' => $displayName,
                 'valid' => $valid,
             ],
@@ -589,7 +554,7 @@ class RegisterController extends Controller
      */
     protected function getRegisterForm(Request $request)
     {
-        $config = app('xe.config')->get('user.register');
+        $config = app(ConfigManager::class)->get('user.register');
 
         // 활성화된 가입폼 가져오기
         $parts = $this->handler->getRegisterParts();
@@ -597,7 +562,7 @@ class RegisterController extends Controller
 
         $parts = collect($parts)->filter(function ($part, $key) use ($activated) {
             return in_array($key, $activated) || $part::isImplicit();
-        })->sortBy(function ($part, $key) use ($activated) {
+        })->sortBy(function ($_part, $key) use ($activated) {
             return array_search($key, $activated);
         })->map(function ($part) use ($request) {
             return new $part($request);
@@ -618,7 +583,7 @@ class RegisterController extends Controller
             }
         }
 
-        if (count($userAgreeTerms) > 0) {
+        if (filled($userAgreeTerms)) {
             $request->session()->put('user_agree_terms', $userAgreeTerms);
         }
 
@@ -648,7 +613,7 @@ class RegisterController extends Controller
      */
     protected function sendApproveEmail(UserInterface $user)
     {
-        $tokenRepository = app('xe.user.register.tokens');
+        $tokenRepository = app(RegisterTokenRepository::class);
 
         $mail = $this->handler->createEmail($user, ['address' => $user->email], false);
 

@@ -1,37 +1,39 @@
 <?php
 
 /**
- * UserController.php
- *
- * PHP version 7
+ * Class UserController
  *
  * @category    Controllers
  * @package     App\Http\Controllers\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers\User;
 
+use App\Facades\XeDB;
+use App\Facades\XePresenter;
+use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
-use Auth;
 use Closure;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Psr\Container\ContainerExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use XeDB;
-use XePresenter;
-use XeTheme;
+use Throwable;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
+use Xpressengine\User\EmailBroker;
 use Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException;
 use Xpressengine\User\Exceptions\CannotDeleteUserHavingSuperRatingException;
 use Xpressengine\User\Exceptions\DisplayNameAlreadyExistsException;
@@ -41,10 +43,13 @@ use Xpressengine\User\Exceptions\InvalidPasswordException;
 use Xpressengine\User\Exceptions\PendingEmailAlreadyExistsException;
 use Xpressengine\User\Exceptions\PendingEmailNotExistsException;
 use Xpressengine\User\HttpUserException;
+use Xpressengine\User\Models\User;
+use Xpressengine\User\PasswordValidator;
 use Xpressengine\User\Repositories\PendingEmailRepositoryInterface;
 use Xpressengine\User\Repositories\UserAccountRepositoryInterface;
 use Xpressengine\User\Repositories\UserEmailRepositoryInterface;
 use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
+use Xpressengine\User\Repositories\UserRepository;
 use Xpressengine\User\Repositories\UserRepositoryInterface;
 use Xpressengine\User\UserHandler;
 
@@ -56,12 +61,12 @@ use Xpressengine\User\UserHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserController extends Controller
 {
     /**
-     * @var UserRepositoryInterface
+     * @var UserRepository
      */
     protected $users;
 
@@ -95,12 +100,12 @@ class UserController extends Controller
      */
     public function __construct()
     {
-        $this->handler = app('xe.user');
-        $this->users = app('xe.users');
-        $this->groups = app('xe.user.groups');
-        $this->emails = app('xe.user.emails');
-        $this->pendingMails = app('xe.user.pendingEmails');
-        $this->accounts = app('xe.user.accounts');
+        $this->handler = app(UserHandler::class);
+        $this->users = app(UserRepositoryInterface::class);
+        $this->groups = app(UserGroupRepositoryInterface::class);
+        $this->emails = app(UserEmailRepositoryInterface::class);
+        $this->pendingMails = app(PendingEmailRepositoryInterface::class);
+        $this->accounts = app(UserAccountRepositoryInterface::class);
 
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/settings');
@@ -152,7 +157,7 @@ class UserController extends Controller
      */
     public function updateDisplayName(Request $request)
     {
-        $displayName = $request->get('name');
+        $displayName = $request->input('name');
         $displayName = str_replace('  ', ' ', trim($displayName));
 
         XeDB::beginTransaction();
@@ -188,9 +193,9 @@ class UserController extends Controller
     {
         $valid = true;
         $message = 'xe::usableDisplayName';
-        $displayNameCaption = xe_trans(app('xe.config')->getVal('user.register.display_name_caption'));
+        $displayNameCaption = xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'));
 
-        $displayName = $request->get('display_name') ?? $request->get('name');
+        $displayName = $request->input('display_name') ?? $request->input('name');
         $displayName = trim($displayName);
 
         try {
@@ -200,7 +205,7 @@ class UserController extends Controller
             $message = $e->getMessage();
         } catch (InvalidDisplayNameException) {
             $valid = false;
-            $message = xe_trans('xe::invalidDisplayName');
+            $message = 'xe::invalidDisplayName';
         } catch (ValidationException $exception) {
             $valid = false;
             $message = Arr::first($exception->errors()['display_name']);
@@ -223,54 +228,81 @@ class UserController extends Controller
      */
     public function updatePassword(Request $request)
     {
+        /** @var User|null $user */
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            throw new HttpException(401, 'Unauthenticated.');
+        }
+
+        // 로컬 비밀번호가 없는 계정을 고려해 현재 비밀번호는 입력된 경우에만 형식을 검증한다.
         $this->validate($request, [
-            'password' => 'required|confirmed|xe_password',
+            'current_password' => [
+                'sometimes',
+                'nullable',
+                'string',
+            ],
+            'password' => [
+                'required',
+                'confirmed',
+                'xe_password',
+            ],
         ]);
 
-        $password = $request->get('password');
-        $currentPassword = $request->get('current_password');
+        $password = $request->input('password');
+        $currentPassword = $request->input('current_password');
+        $currentAuthPassword = $user->getAuthPassword();
 
-        $result = true;
-        $message = 'success';
-        $target = null;
+        // 소셜 로그인 등 로컬 비밀번호가 없는 계정은 현재 비밀번호 검증을 건너뛴다.
+        if ($currentAuthPassword !== null && $currentAuthPassword !== '') {
+            if ($currentPassword === null || $currentPassword === '') {
+                return XePresenter::makeApi([
+                    'type' => 'success',
+                    'result' => false,
+                    'message' => xe_trans('xe::currentPasswordIncorrect'),
+                    'target' => 'current_password',
+                ]);
+            }
 
-        if (empty($request->user()->getAuthPassword()) === false) {
             $credentials = [
-                'id' => $request->user()->getId(),
+                'id' => $user->getId(),
                 'password' => $currentPassword,
             ];
 
             if (Auth::validate($credentials) === false) {
-                $message = xe_trans('xe::currentPasswordIncorrect');
-                $target = 'current_password';
-                $result = false;
+                return XePresenter::makeApi([
+                    'type' => 'success',
+                    'result' => false,
+                    'message' => xe_trans('xe::currentPasswordIncorrect'),
+                    'target' => 'current_password',
+                ]);
             }
         }
 
-        if ($result === true) {
-            XeDB::beginTransaction();
+        // 현재 비밀번호 검증을 통과한 경우에만 비밀번호 갱신을 진행한다.
+        XeDB::beginTransaction();
 
-            try {
-                // save password
-                $this->handler->update($request->user(), compact('password'));
-            } catch (InvalidPasswordException $e) {
-                XeDB::rollback();
-
-                throw new HttpException(422, $e->getMessage(), $e);
-            } catch (Exception $e) {
-                XeDB::rollback();
-
-                throw $e;
-            }
+        try {
+            $this->handler->update($user, [
+                'password' => $password,
+            ]);
 
             XeDB::commit();
+        } catch (InvalidPasswordException $e) {
+            XeDB::rollback();
+
+            throw new HttpException(422, $e->getMessage(), $e);
+        } catch (Throwable $e) {
+            XeDB::rollback();
+
+            throw $e;
         }
 
         return XePresenter::makeApi([
             'type' => 'success',
-            'result' => $result,
-            'message' => $message,
-            'target' => $target,
+            'result' => true,
+            'message' => 'success',
+            'target' => null,
         ]);
     }
 
@@ -297,7 +329,7 @@ class UserController extends Controller
             return XePresenter::makeApi(
                 [
                     'type' => 'success',
-                    'message' => app('xe.password.validator')->getMessage(),
+                    'message' => app(PasswordValidator::class)->getMessage(),
                     'valid' => false,
                 ],
             );
@@ -312,7 +344,7 @@ class UserController extends Controller
      */
     public function updateMainMail(Request $request)
     {
-        $address = $request->get('address');
+        $address = $request->input('address');
 
         if ($request->user()->email === $address) {
             $e = new InvalidArgumentException;
@@ -387,7 +419,7 @@ class UserController extends Controller
         $this->validate($request, ['address' => 'email|required'], [], ['address' => xe_trans('xe::email')]);
 
         // 이미 인증 요청중인 이메일이 있는지 확인한다.
-        $useEmailConfirm = app('xe.config')->getVal('user.common.guard_forced') === true;
+        $useEmailConfirm = app(ConfigManager::class)->getVal('user.common.guard_forced') === true;
 
         if ($useEmailConfirm && $request->user()->getPendingEmail() !== null) {
             throw new PendingEmailAlreadyExistsException;
@@ -402,7 +434,7 @@ class UserController extends Controller
             $mail = $this->handler->createEmail($request->user(), $input, ! $useEmailConfirm);
 
             if ($useEmailConfirm) {
-                app('xe.auth.email')->sendEmailForAddingEmail($mail);
+                app(EmailBroker::class)->sendEmailForAddingEmail($mail);
             }
         } catch (Exception $e) {
             XeDB::rollback();
@@ -424,7 +456,7 @@ class UserController extends Controller
      */
     public function confirmMail(Request $request)
     {
-        $code = $request->get('code');
+        $code = $request->input('code');
         $pendingMail = $request->user()->getPendingEmail();
 
         if ($pendingMail === null) {
@@ -434,7 +466,7 @@ class UserController extends Controller
         XeDB::beginTransaction();
 
         try {
-            app('xe.auth.email')->confirmEmail($pendingMail, $code);
+            app(EmailBroker::class)->confirmEmail($pendingMail, $code);
         } catch (InvalidConfirmationCodeException $e) {
             $e = new InvalidArgumentHttpException;
             $e->setMessage(xe_trans('xe::invalidConfirmationCodeCheckAndRetry'));
@@ -465,7 +497,7 @@ class UserController extends Controller
             throw new PendingEmailNotExistsException;
         }
 
-        app('xe.auth.email')->sendEmailForAddingEmail($pendingMail);
+        app(EmailBroker::class)->sendEmailForAddingEmail($pendingMail);
 
         return XePresenter::makeApi(['message' => xe_trans('xe::resended')]);
     }
@@ -479,7 +511,7 @@ class UserController extends Controller
      */
     public function deleteMail(Request $request)
     {
-        $address = $request->get('address');
+        $address = $request->input('address');
 
         // 해당회원이 가진 이메일을 찾는다.
         $selected = null;
@@ -548,7 +580,7 @@ class UserController extends Controller
      */
     public function leave(Request $request)
     {
-        $confirm = $request->get('confirm_leave');
+        $confirm = $request->input('confirm_leave');
 
         if ($confirm !== 'Y') {
             $e = new InvalidArgumentException;
@@ -590,7 +622,7 @@ class UserController extends Controller
      */
     public function showAdditionField($field)
     {
-        $dynamicField = app('xe.dynamicField');
+        $dynamicField = app(DynamicFieldHandler::class);
         $fieldType = $dynamicField->get('user', $field);
 
         $user = request()->user();
@@ -607,7 +639,7 @@ class UserController extends Controller
      */
     public function editAdditionField($field)
     {
-        $dynamicField = app('xe.dynamicField');
+        $dynamicField = app(DynamicFieldHandler::class);
         $fieldType = $dynamicField->get('user', $field);
 
         $user = request()->user();

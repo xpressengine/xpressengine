@@ -1,21 +1,19 @@
 <?php
 
 /**
- * Term.php
- *
- * PHP version 7
+ * Class Term
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Models;
 
-use XeSite;
+use App\Facades\XeSite;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
 /**
@@ -26,60 +24,23 @@ use Xpressengine\Database\Eloquent\DynamicModel;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Term extends DynamicModel
 {
-    /**
-     * Indicates if the IDs are auto-incrementing.
-     *
-     * @var bool
-     */
     public $incrementing = false;
 
-    /**
-     * Indicates if the model should be timestamped.
-     *
-     * @var bool
-     */
     public $timestamps = false;
 
-    /**
-     * The table associated with the model.
-     *
-     * @var string
-     */
     protected $table = 'user_terms';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
-        'key',
-        'locale',
-        'title',
-        'content',
-        'description',
-        'order',
-        'is_enabled',
-        'is_require',
-        'site_key',
+        'key', 'locale', 'title', 'content', 'description', 'order',
+        'is_enabled', 'is_require', 'site_key',
     ];
 
-    /**
-     * The "type" of the auto-incrementing ID.
-     *
-     * @var string
-     */
     protected $keyType = 'string';
 
-    /**
-     * get is term require
-     *
-     * @return bool
-     */
     public function isRequire()
     {
         return $this->getAttribute('is_require') === true;
@@ -93,19 +54,14 @@ class Term extends DynamicModel
         ]);
     }
 
-    /**
-     * @return void
-     */
     protected static function boot()
     {
         parent::boot();
-
         $currentSiteKeyResolver = static function ($model) {
             if (isset($model->site_key) === false) {
                 $model->site_key = XeSite::getCurrentSiteKey();
             }
         };
-
         static::creating($currentSiteKeyResolver);
         static::updating($currentSiteKeyResolver);
         static::saving($currentSiteKeyResolver);

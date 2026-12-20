@@ -1,19 +1,21 @@
 <?php
+
 /**
- * TermsRepository.php
- *
- * PHP version 7
+ * Class TermsRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
+use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Xpressengine\Support\EloquentRepositoryTrait;
 
 /**
@@ -24,7 +26,7 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class TermsRepository
 {
@@ -33,11 +35,11 @@ class TermsRepository
     /**
      * Return all terms
      *
-     * @return \Illuminate\Database\Eloquent\Collection|static[]
+     * @return Collection
      */
     public function all()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->orderBy('order')->orderBy('id')->get();
+        return $this->query()->where('site_key', XeSite::getCurrentSiteKey())->orderBy('order')->orderBy('id')->get();
     }
 
     /**
@@ -47,7 +49,7 @@ class TermsRepository
      */
     public function lastOrder()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->max('order');
+        return $this->query()->where('site_key', XeSite::getCurrentSiteKey())->max('order');
     }
 
     /**
@@ -57,34 +59,58 @@ class TermsRepository
      */
     public function lastDisabledOrder()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->where('is_enabled', false)->max('order');
+        return $this->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey(),
+        )->where(
+            'is_enabled',
+            false,
+        )->max('order');
     }
 
     /**
      * Return enabled terms item
      *
-     * @return \Illuminate\Database\Eloquent\Collection|static[]
+     * @return Collection
      */
     public function fetchEnabled()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->where('is_enabled', true)->orderBy('order')->get();
+        return $this->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey(),
+        )->where(
+            'is_enabled',
+            true,
+        )->orderBy('order')->get();
     }
 
     /**
      * Return enabled and requrie terms item
      *
-     * @return \Illuminate\Database\Eloquent\Collection|static[]
+     * @return Collection
      */
     public function fetchRequireEnabled()
     {
-        return $this->query()->where('site_key',\XeSite::getCurrentSiteKey())->where([['is_enabled', true], ['is_require', true]])->orderBy('order')->get();
+        return $this->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey(),
+        )->where([
+            [
+                'is_enabled',
+                true,
+            ],
+            [
+                'is_require',
+                true,
+            ],
+        ])->orderBy('order')->get();
     }
 
     /**
      * Create new item
      *
      * @param array $attributes attributes
-     * @return \Illuminate\Database\Eloquent\Model
+     * @return Model
      */
     public function create($attributes)
     {

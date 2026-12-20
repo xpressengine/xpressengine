@@ -1,3 +1,12 @@
+@php
+    /**
+     * @var iterable<\Xpressengine\DynamicField\AbstractType> $dynamicFields
+     */
+    /**
+     * @var \Xpressengine\DynamicField\AbstractType $dynamicField
+     */
+@endphp
+
 @expose_route('manage.dynamicField.index')
 @expose_route('manage.dynamicField.update')
 @expose_route('manage.dynamicField.getEditInfo')
@@ -21,10 +30,10 @@
     <ul class="sort-list sort-list--custom-item __udfield-items">
         @foreach ($dynamicFields as $dynamicField)
             <li
-                class="__udfield-item"
-                data-field-id="{{ $dynamicField->getConfig()->get('id') }}"
-                data-field-typeid="{{ $dynamicField->getConfig()->get('typeId') }}"
-                data-field-skinid="{{ $dynamicField->getConfig()->get('skinId') }}"
+                    class="__udfield-item"
+                    data-field-id="{{ $dynamicField->getConfig()->get('id') }}"
+                    data-field-typeid="{{ $dynamicField->getConfig()->get('typeId') }}"
+                    data-field-skinid="{{ $dynamicField->getConfig()->get('skinId') }}"
             >
                 <div class="sort-list__handler">
                     <button type="button"
@@ -58,33 +67,33 @@
                 <div class="sort-list__checkradio">
                     <label class="xu-label-checkradio">
                         <input
-                            type="checkbox"
-                            class="__udfield-use"
-                            name="dynamic_fields[{{ $dynamicField->getConfig()->get('id') }}]"
-                            @checked($dynamicField->getConfig()->get('use') === true)
-                        >
+                                type="checkbox"
+                                class="__udfield-use"
+                                name="dynamic_fields[{{ $dynamicField->getConfig()->get('id') }}]"
+                                @checked($dynamicField->getConfig()->get('use') === true)
+                        />
                         <span class="xu-label-checkradio__helper"></span>
                     </label>
                 </div>
                 <div class="sort-list__checkradio">
                     <label class="xu-label-checkradio">
                         <input
-                            type="checkbox"
-                            class="__udfield-require"
-                            name="df_required[{{ $dynamicField->getConfig()->get('id') }}]"
-                            @checked($dynamicField->getConfig()->get('required') === true)
-                        >
+                                type="checkbox"
+                                class="__udfield-require"
+                                name="df_required[{{ $dynamicField->getConfig()->get('id') }}]"
+                                @checked($dynamicField->getConfig()->get('required') === true)
+                        />
                         <span class="xu-label-checkradio__helper"></span>
                     </label>
                 </div>
                 <div class="sort-list__checkradio">
                     <label class="xu-label-checkradio">
                         <input
-                            type="checkbox"
-                            class="__udfield-protect"
-                            name="df_protect[{{ $dynamicField->getConfig()->get('id') }}]"
-                            @checked($dynamicField->getConfig()->get('protect') === true)
-                        >
+                                type="checkbox"
+                                class="__udfield-protect"
+                                name="df_protect[{{ $dynamicField->getConfig()->get('id') }}]"
+                                @checked($dynamicField->getConfig()->get('protect') === true)
+                        />
                         <span class="xu-label-checkradio__helper"></span>
                     </label>
                 </div>
@@ -94,9 +103,9 @@
 
     <div>
         <button
-            type="button"
-            class="xu-button xu-button--link __udfield-add"
-            style="margin-top: 16px;"
+                type="button"
+                class="xu-button xu-button--link __udfield-add"
+                style="margin-top: 16px;"
         >
             <span class="xu-button__text">{{ xe_trans('xe::customItems') }}
                 {{ xe_trans('xe::add') }}</span>

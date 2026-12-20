@@ -1,3 +1,18 @@
+@php
+    /**
+     * @var iterable<string, class-string<\Xpressengine\User\Parts\RegisterFormPart>> $parts
+     */
+    /**
+     * @var array<int, string> $activated
+     */
+    /**
+     * @var string $key
+     */
+    /**
+     * @var class-string<\Xpressengine\User\Parts\RegisterFormPart> $part
+     */
+@endphp
+
 <!-- 드래그 리스트 -->
 <ul class="sort-list sort-list--custom-item __ui-sortable">
     @foreach ($parts as $key => $part)
@@ -12,20 +27,23 @@
                 </button>
             </div>
             <p class="sort-list__text">{{ xe_trans($part::NAME) }}
-                <small>{{ xe_trans($part::DESCRIPTION) }}</small>
+
+                <small>
+                    {{ xe_trans($part::DESCRIPTION) }}
+                </small>
             </p>
             <div class="sort-list__checkradio">
                 @if ($part::isImplicit())
                     <label class="xu-label-checkradio xu-label-checkradio--disabled">
                         <input
-                            type="hidden"
-                            value="on"
-                            name="forms[{{ $key }}]"
-                        >
+                                type="hidden"
+                                value="on"
+                                name="forms[{{ $key }}]"
+                        />
                         <input
-                            type="checkbox"
-                            checked="checked"
-                            disabled
+                                type="checkbox"
+                                checked="checked"
+                                disabled
                         />
                         <span class="xu-label-checkradio__helper"></span>
                     </label>
@@ -37,10 +55,10 @@
                 @else
                     <label class="xu-label-checkradio">
                         <input
-                            type="checkbox"
-                            name="forms[{{ $key }}]"
-                            value="on"
-                            @checked(in_array($key, $activated))
+                                type="checkbox"
+                                name="forms[{{ $key }}]"
+                                value="on"
+                                @checked(in_array($key, $activated))
                         />
                         <span class="xu-label-checkradio__helper"></span>
                     </label>

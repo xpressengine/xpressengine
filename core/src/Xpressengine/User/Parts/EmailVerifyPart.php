@@ -1,41 +1,46 @@
 <?php
-/**
- * EmailVerifyPart.php
- *
- * PHP version 7
- *
- * @category    User
- * @package     Xpressengine\User
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\User\Parts;
-
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use Xpressengine\Http\Request;
 
 /**
  * Class EmailVerifyPart
  *
  * @category    User
+ * @package     Xpressengine\User\Parts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace Xpressengine\User\Parts;
+
+use Illuminate\Support\Fluent;
+use Illuminate\Support\HtmlString;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Xpressengine\Http\Request;
+use Xpressengine\Translation\Translator;
+use Xpressengine\User\Models\UserEmail;
+use Xpressengine\User\Repositories\RegisterTokenRepository;
+use Xpressengine\User\UserHandler;
+
+/**
+ * Class EmailVerifyPart
+ *
+ * @deprecated since 3.0.8 회원가입 전 이메일 인증 기능 삭제
+ *
+ * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- *
- * @deprecated since 3.0.8 회원가입 전 이메일 인증 기능 삭제
+ * @link        https://www.xpressengine.com/
  */
 class EmailVerifyPart extends RegisterFormPart
 {
-    const ID = 'email';
+    const string ID = 'email';
 
-    const NAME = 'xe::emailConfirmationCode';
+    const string NAME = 'xe::emailConfirmationCode';
 
-    const DESCRIPTION = 'xe::descEmailConfirmationCode';
+    const string DESCRIPTION = 'xe::descEmailConfirmationCode';
 
     /**
      * Indicates if the form part is implicit
@@ -66,27 +71,11 @@ class EmailVerifyPart extends RegisterFormPart
     /**
      * Get the html string of the form part
      *
-     * @return \Illuminate\Support\HtmlString|string
+     * @return HtmlString|string
      */
     public function render()
     {
         return $this->isEnabled() ? parent::render() : '';
-    }
-
-    /**
-     * Get data for form part view
-     *
-     * @return array
-     */
-    protected function data()
-    {
-        if (!$token = $this->getToken($this->request->get('token'))) {
-            throw new HttpException(400, $this->service('xe.translator')->trans('xe::msgTokenIsInvalid'));
-        }
-
-        $code = $this->request->get('code');
-
-        return compact('token', 'code');
     }
 
     /**
@@ -96,7 +85,10 @@ class EmailVerifyPart extends RegisterFormPart
      */
     public function rules()
     {
-        return $this->isEnabled() ? ['register_token' => 'required', 'code' => 'required'] : [];
+        return $this->isEnabled() ? [
+            'register_token' => 'required',
+            'code' => 'required',
+        ] : [];
     }
 
     /**
@@ -109,9 +101,11 @@ class EmailVerifyPart extends RegisterFormPart
         parent::validate();
 
         $returns = [];
+
         if ($this->isEnabled()) {
-            $lang = $this->service('xe.translator');
-            if (!$token = $this->getToken($this->request->get('register_token'))) {
+            $lang = $this->service(Translator::class);
+
+            if (! $token = $this->getToken($this->request->input('register_token'))) {
                 throw new HttpException(400, $lang->trans('xe::msgUnknownTokenForSignUp'));
             }
 
@@ -127,10 +121,26 @@ class EmailVerifyPart extends RegisterFormPart
     }
 
     /**
+     * Get data for form part view
+     *
+     * @return array
+     */
+    protected function data()
+    {
+        if (! $token = $this->getToken($this->request->query('token'))) {
+            throw new HttpException(400, $this->service(Translator::class)->trans('xe::msgTokenIsInvalid'));
+        }
+
+        $code = $this->request->query('code');
+
+        return compact('token', 'code');
+    }
+
+    /**
      * Get a token for register
      *
      * @param string $id id
-     * @return mixed
+     * @return Fluent|null
      */
     protected function getToken($id)
     {
@@ -144,7 +154,7 @@ class EmailVerifyPart extends RegisterFormPart
      */
     protected function isEnabled()
     {
-//        return $this->service('xe.config')->get('user.register')->get('guard_forced', false);
+        //        return $this->service('xe.config')->get('user.register')->get('guard_forced', false);
         return false;
     }
 
@@ -152,7 +162,7 @@ class EmailVerifyPart extends RegisterFormPart
      * Determine if the given address and code is available
      *
      * @param string $address email address
-     * @param string $code    code for verify
+     * @param string $code code for verify
      * @return bool
      */
     protected function verify($address, $code)
@@ -164,11 +174,11 @@ class EmailVerifyPart extends RegisterFormPart
      * Get the email object for the given address
      *
      * @param string $address email address
-     * @return \Xpressengine\User\Models\UserEmail|null
+     * @return UserEmail|null
      */
     protected function getEmail($address)
     {
-        return $this->service('xe.user')->pendingEmails()->findByAddress($address);
+        return $this->service(UserHandler::class)->pendingEmails()->findByAddress($address);
     }
 
     /**
@@ -181,7 +191,7 @@ class EmailVerifyPart extends RegisterFormPart
         intercept('XeUser@create', 'delete_token', function ($method, $data) {
             $user = $method($data);
 
-            if ($id = $this->request->get('register_token')) {
+            if ($id = $this->request->input('register_token')) {
                 $this->getTokenRepo()->delete($id);
             }
 
@@ -192,10 +202,10 @@ class EmailVerifyPart extends RegisterFormPart
     /**
      * Get the token repository
      *
-     * @return \Xpressengine\User\Repositories\RegisterTokenRepository
+     * @return RegisterTokenRepository
      */
     protected function getTokenRepo()
     {
-        return $this->service('xe.user.register.tokens');
+        return $this->service(RegisterTokenRepository::class);
     }
 }

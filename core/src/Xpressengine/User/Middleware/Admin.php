@@ -1,21 +1,22 @@
 <?php
+
 /**
- * This file is account interface
- *
- * PHP version 7
+ * Class Admin
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Middleware
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
 namespace Xpressengine\User\Middleware;
 
 use Closure;
-use Illuminate\Http\Request;
 use Illuminate\Contracts\Auth\Guard;
+use Illuminate\Http\Request;
+use Xpressengine\User\Guard as UserGuard;
 
 /**
  * 관리자 2단계 인증 미들웨어
@@ -25,21 +26,21 @@ use Illuminate\Contracts\Auth\Guard;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Admin
 {
     /**
      * The Guard implementation.
      *
-     * @var Guard
+     * @var UserGuard
      */
     protected $auth;
 
     /**
      * Create a new middleware instance.
      *
-     * @param  Guard $auth authmanager
+     * @param UserGuard $auth authmanager
      *
      * @return void
      */
@@ -51,14 +52,14 @@ class Admin
     /**
      * Handle an incoming request.
      *
-     * @param  Request $request request
-     * @param  Closure $next    next middleware caller
+     * @param Request $request request
+     * @param Closure $next next middleware caller
      *
      * @return mixed
      */
     public function handle($request, Closure $next)
     {
-        if (!$this->auth->check()) {
+        if (! $this->auth->check()) {
             if ($request->ajax()) {
                 return response('Unauthorized.', 401);
             } else {
@@ -66,7 +67,7 @@ class Admin
             }
         }
 
-        if (!$this->auth->checkAdminAuth(true)) {
+        if (! $this->auth->checkAdminAuth(true)) {
             if ($request->ajax()) {
                 return response('Unauthorized.', 401);
             } else {

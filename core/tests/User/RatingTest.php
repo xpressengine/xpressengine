@@ -1,28 +1,44 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class RatingTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\User;
 
+use PHPUnit\Framework\TestCase;
+use Xpressengine\User\Exceptions\UnknownCriterionException;
 use Xpressengine\User\Rating;
 
-class RatingTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class RatingTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class RatingTest extends TestCase
 {
-    public function testCampare()
+    public function testCompare(): void
     {
         $this->assertEquals(-1, Rating::compare(Rating::GUEST, Rating::USER));
         $this->assertEquals(1, Rating::compare(Rating::USER, Rating::GUEST));
         $this->assertEquals(0, Rating::compare(Rating::USER, Rating::USER));
     }
 
-    public function testCampareThrowException()
+    public function testCompareRejectsUnknownRating(): void
     {
-        $this->expectException(\Xpressengine\User\Exceptions\UnknownCriterionException::class);
+        $this->expectException(UnknownCriterionException::class);
         Rating::compare(Rating::USER, 'foo');
     }
 }

@@ -1,30 +1,34 @@
 <?php
+
 /**
- * ProfileController.php
- *
- * PHP version 7
+ * Class ProfileController
  *
  * @category    Controllers
  * @package     App\Http\Controllers\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers\User;
 
+use App\Facades\XeDB;
+use App\Facades\XePresenter;
+use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
-use Auth;
+use Exception;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use XePresenter;
-use XeTheme;
-use XeDB;
 use Xpressengine\Permission\Instance;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\Exceptions\UserNotFoundException;
+use Xpressengine\User\Guard;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\UserHandler;
+use Xpressengine\User\UserImageHandler;
 use Xpressengine\Widget\WidgetBoxHandler;
 
 /**
@@ -35,7 +39,7 @@ use Xpressengine\Widget\WidgetBoxHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class ProfileController extends Controller
 {
@@ -49,7 +53,7 @@ class ProfileController extends Controller
      */
     public function __construct()
     {
-        $this->handler = app('xe.user');
+        $this->handler = app(UserHandler::class);
 
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/profile');
@@ -60,9 +64,9 @@ class ProfileController extends Controller
     /**
      * Show profile of user.
      *
-     * @param string           $user    user id
+     * @param string $user user id
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index($user, WidgetBoxHandler $handler)
     {
@@ -77,10 +81,10 @@ class ProfileController extends Controller
     /**
      * Update user profile.
      *
-     * @param string  $userId  user id
+     * @param string $userId user id
      * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Exception
+     * @return RedirectResponse
+     * @throws Exception
      */
     public function update($userId, Request $request)
     {
@@ -88,21 +92,25 @@ class ProfileController extends Controller
         abort_unless($this->getGrant($user)['modify'], 403);
 
         // Only the submitted body and uploaded file can change a profile.
-        $input = $request->isJson() ? $request->json()->all() : $request->post();
-        $input['profile_img_file'] = $request->file('profile_img_file');
-        $data = validator($input, [
+        $profileInput = $request->isJson() ? $request->json()->all() : $request->post();
+        $profileInput['profile_img_file'] = $request->file('profile_img_file');
+        $validatedProfile = validator($profileInput, [
             'display_name' => 'required|string|max:255',
             'introduction' => 'nullable|string',
             'profile_img_file' => 'nullable|image',
         ])->validate();
 
-        XeDB::transaction(function () use ($user, $data) {
-            $this->handler->update($user, $data);
+        XeDB::transaction(function () use ($user, $validatedProfile) {
+            if ($profileFile = $validatedProfile['profile_img_file'] ?? null) {
+                $user->profile_image_id = app(UserImageHandler::class)->updateUserProfileImage($user, $profileFile);
+            }
+            unset($validatedProfile['profile_img_file']);
+            $this->handler->update($user, $validatedProfile);
         });
 
         return redirect()->route('user.profile', [$user->getId()])->with('alert', [
             'type' => 'success',
-            'message' => xe_trans('xe::saved')
+            'message' => xe_trans('xe::saved'),
         ]);
     }
 
@@ -115,12 +123,14 @@ class ProfileController extends Controller
     protected function retrieveUser($id)
     {
         $user = $this->handler->users()->find($id);
+
         if ($user === null) {
             $user = $this->handler->users()->where(['display_name' => $id])->first();
         }
 
         if ($user === null) {
-            $e = new UserNotFoundException();
+            $e = new UserNotFoundException;
+
             throw new HttpException(404, xe_trans('xe::userNotFound'), $e);
         }
 
@@ -136,16 +146,20 @@ class ProfileController extends Controller
     protected function getGrant(User $user)
     {
         if (! Auth::check()) {
-            return ['modify' => false, 'manage' => false];
+            return [
+                'modify' => false,
+                'manage' => false,
+            ];
         }
 
-        $logged = Auth::user();
-        $manage = $logged->isAdmin()
-            || ($logged->isManager() && $logged->can('access', new Instance('settings.user.edit')));
+        /** @var Guard $guard */
+        $guard = Auth::guard();
+        $logged = $guard->user();
+        $isAdmin = $logged->isAdmin();
 
         return [
-            'modify' => $logged->getId() === $user->getId() || $manage,
-            'manage' => $manage,
+            'modify' => $isAdmin || $logged->getId() === $user->getId(),
+            'manage' => $isAdmin || ($logged->isManager() && $logged->can('access', new Instance('settings.user.edit'))),
         ];
     }
 }

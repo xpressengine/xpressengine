@@ -1,33 +1,71 @@
 <?php
 
+/**
+ * Class PermissionSupportTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
 namespace Xpressengine\Tests\Permission;
 
-use Illuminate\Http\Request;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\PermissionSupport;
 
-class PermissionSupportTest extends TestCase
+final class PermissionSupportTest extends TestCase
 {
-    public function testExcludedGroupsAndArrayInputsSurvivePermissionFormSubmission(): void
+    public function test_make_grant_data_parses_ability_prefixed_inputs(): void
     {
-        $support = new class {
-            use PermissionSupport;
-            public function grants(Request $request) { return $this->makeGrantData($request, 'edit'); }
-        };
-        $data = $support->grants(new Request([
-            'editMode' => 'manual',
-            'editRating' => 'user',
-            'editGroup' => 'editors,,0',
-            'editUser' => ['member'],
-            'editExcept' => null,
-            'editExceptGroup' => 'blocked,other',
-        ]));
-        $grant = (new Grant)->set('edit', $data);
-        $this->assertSame(['editors', '0'], $grant['edit'][Grant::GROUP_TYPE]);
-        $this->assertSame(['member'], $grant['edit'][Grant::USER_TYPE]);
-        $this->assertSame([], $grant['edit'][Grant::EXCEPT_TYPE]);
-        $this->assertSame(['blocked', 'other'], $grant['edit'][Grant::EXCEPT_GROUP_TYPE]);
-        $this->assertNull($support->grants(new Request(['editMode' => 'inherit'])));
+        $support = new PermissionSupportTestStub;
+
+        $grantData = $support->makeGrantDataForTest([
+            'accessMode' => 'manual',
+            'accessRating' => 'guest',
+            'accessGroup' => 'group-a,group-b',
+            'accessUser' => 'user-a',
+            'accessExcept' => 'user-b',
+            'accessExceptGroup' => 'group-c',
+            'accessVGroup' => ['virtual-a'],
+        ], 'access');
+
+        self::assertSame([
+            Grant::RATING_TYPE => 'guest',
+            Grant::GROUP_TYPE => ['group-a', 'group-b'],
+            Grant::USER_TYPE => ['user-a'],
+            Grant::EXCEPT_TYPE => ['user-b'],
+            Grant::EXCEPT_GROUP_TYPE => ['group-c'],
+            Grant::VGROUP_TYPE => ['virtual-a'],
+        ], $grantData);
+    }
+
+    public function test_make_grant_data_returns_null_for_inherited_ability(): void
+    {
+        $support = new PermissionSupportTestStub;
+
+        self::assertNull($support->makeGrantDataForTest([
+            'accessMode' => 'inherit',
+            'accessRating' => 'guest',
+        ], 'access'));
+    }
+}
+
+final class PermissionSupportTestStub
+{
+    use PermissionSupport;
+
+    /**
+     * @param array<string, mixed> $inputs
+     * @return array<string, mixed>|null
+     */
+    public function makeGrantDataForTest(array $inputs, string $ability): ?array
+    {
+        return $this->makeGrantData($inputs, $ability);
     }
 }

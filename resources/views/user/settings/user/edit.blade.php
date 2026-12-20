@@ -1,13 +1,46 @@
-@use('App\Facades\XeFrontend')
+@php
+    use Xpressengine\Config\ConfigManager;
+
+    /**
+     * @var \Xpressengine\User\Models\User $user
+     */
+    /**
+     * @var array<array-key, array<string, mixed>> $status
+     */
+    /**
+     * @var array<array-key, array<string, mixed>> $ratings
+     */
+    /**
+     * @var array<array-key, array<string, mixed>> $groups
+     */
+    /**
+     * @var array<string, \Xpressengine\DynamicField\AbstractType> $fieldTypes
+     */
+    /**
+     * @var \Xpressengine\DynamicField\AbstractType $fieldType
+     */
+    /**
+     * @var \Xpressengine\User\Models\UserAccount $account
+     */
+    /**
+     * @var array{
+     *     width: int,
+     *     height: int
+     * } $profileImgSize
+     */
+    use Xpressengine\User\UserHandler;
+    use App\Facades\XeFrontend;
+@endphp
+
 
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <form
-            class="form"
-            name="fUserEdit"
-            method="post"
-            action="{{ route('settings.user.update', [$user->id]) }}"
-            enctype="multipart/form-data"
+                class="form"
+                name="fUserEdit"
+                method="post"
+                action="{{ route('settings.user.update', [$user->id]) }}"
+                enctype="multipart/form-data"
         >
             @method('put')
             @csrf
@@ -24,14 +57,14 @@
                             <div class="row">
                                 <div class="col-sm-6">
                                     {{-- displayName --}}
-                                    @if (app('xe.user')->isUseDisplayName() === true)
+                                    @if (app(UserHandler::class)->isUseDisplayName() === true)
                                         <div class="form-group">
                                             {!! uio('formText', [
                                                 'id' => '__xe_displayName',
-                                                'label' => xe_trans(app('xe.config')->getVal('user.register.display_name_caption')),
+                                                'label' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')),
                                                 'placeholder' => xe_trans('xe::enterDisplayName', [
                                                     'displayNameCaption' => xe_trans(
-                                                        app('xe.config')->getVal('user.register.display_name_caption'),
+                                                        app(ConfigManager::class)->getVal('user.register.display_name_caption'),
                                                     ),
                                                 ]),
                                                 'value' => $user->display_name,
@@ -41,17 +74,19 @@
                                     @endif
 
                                     <div class="form-group">
-                                        <label>{{ xe_trans('xe::email') }}</label>
+                                        <label>
+                                            {{ xe_trans('xe::email') }}
+                                        </label>
                                         {{-- email --}}
                                         <div
-                                            id="__xe_emailSetting"
-                                            data-user-id="{{ $user->id }}"
-                                            data-email="{{ $user->email }}"
+                                                id="__xe_emailSetting"
+                                                data-user-id="{{ $user->id }}"
+                                                data-email="{{ $user->email }}"
                                         ></div>
                                     </div>
 
                                     {{-- login_id --}}
-                                    @if (app('xe.user')->isUseLoginId() === true)
+                                    @if (app(UserHandler::class)->isUseLoginId() === true)
                                         {!! uio('formText', [
                                             'id' => '__xe_loginId',
                                             'label' => xe_trans('xe::id'),
@@ -91,7 +126,9 @@
                                     {{-- accounts --}}
                                     @if (count($user->accounts))
                                         <div class="form-group">
-                                            <label>{{ xe_trans('xe::connectedAccount') }}</label>
+                                            <label>
+                                                {{ xe_trans('xe::connectedAccount') }}
+                                            </label>
                                             <ul class="list-group">
                                                 @foreach ($user->accounts as $account)
                                                     <li class="list-group-item"><span
@@ -154,9 +191,14 @@
                             <div class="pull-right">
                                 <a href="{{ route('settings.user.index') }}"
                                     class="btn btn-default btn-lg"
-                                >{{ xe_trans('xe::cancel') }}</a>
+                                >
+                                    {{ xe_trans('xe::cancel') }}
+                                </a>
+
                                 <button type="submit"
-                                    class="btn btn-primary btn-lg">{{ xe_trans('xe::save') }}</button>
+                                    class="btn btn-primary btn-lg">
+                                    {{ xe_trans('xe::save') }}
+                                </button>
                             </div>
                         </div>
                     </div>

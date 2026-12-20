@@ -1,28 +1,40 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class UserAccountRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\User;
 
 use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\Repositories\UserAccountRepository;
 
-class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class UserAccountRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class UserAccountRepositoryTest extends TestCase
 {
-    public function testConstruct()
-    {
-        /** @var UserAccountRepository $repo */
-        $repo = new UserAccountRepository('foo');
-        $this->assertInstanceOf('Xpressengine\User\Repositories\UserAccountRepository', $repo);
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testCreate()
+    public function testCreate(): void
     {
         $data = [
             'foo' => 'foo',
@@ -45,10 +57,9 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var UserAccountRepository $repo */
         /** @var User $user */
         $this->assertEquals($account, $repo->create($user, $data));
-
     }
 
-    public function testFindByUserId()
+    public function testFindByUserId(): void
     {
         $userId = '123';
         $accounts = ['foo'];
@@ -66,7 +77,7 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($accounts, $repo->findByUserId($userId));
     }
 
-    public function testDeleteByUserIds()
+    public function testDeleteByUserIds(): void
     {
         $userId = '123';
         $repo = $this->makeRepository();
@@ -83,18 +94,12 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(1, $repo->deleteByUserIds($userId));
     }
 
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
-    }
-
     /**
      * getRepository
      *
      * @param null $model
      *
-     * @return Mockery\MockInterface
+     * @return MockInterface
      */
     protected function makeRepository()
     {
@@ -106,7 +111,7 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * makeUser
      *
-     * @return Mockery\MockInterface
+     * @return MockInterface
      */
     private function makeUser()
     {
@@ -116,7 +121,7 @@ class UserAccountRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * makeAccount
      *
-     * @return Mockery\MockInterface
+     * @return MockInterface
      */
     private function makeAccount()
     {

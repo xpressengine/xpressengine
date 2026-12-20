@@ -206,7 +206,9 @@ return [
         App\Providers\UserServiceProvider::class,
         Xpressengine\Storage\Providers\StorageServiceProvider::class,
         App\Providers\MediaServiceProvider::class,
-        App\Providers\PermissionServiceProvider::class,
+        Xpressengine\Permission\Providers\BindServiceProvider::class,
+        Xpressengine\Permission\Providers\ComponentServiceProvider::class,
+        Xpressengine\Permission\Providers\PolicyServiceProvider::class,
         Xpressengine\Presenter\Providers\PresenterServiceProvider::class,
         App\Providers\CategoryServiceProvider::class,
         Xpressengine\Captcha\Providers\CaptchaServiceProvider::class,
@@ -275,6 +277,7 @@ return [
         'Agent' => Asika\Agent\Facades\Agent::class,
 
         'XeUser' => App\Facades\XeUser::class,
+        'XePermission' => App\Facades\XePermission::class,
         'XePlugin' => App\Facades\XePlugin::class,
         'XeInterception' => App\Facades\XeInterception::class,
         'XeUI' => App\Facades\XeUI::class,
