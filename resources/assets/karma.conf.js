@@ -3,10 +3,6 @@ const webpack = require('webpack')
 const path = require('path')
 const glob = require('glob')
 const webpackConfig = require('./webpack.config.babel').default
-const { VueLoaderPlugin } = require('vue-loader')
-const commonConfig = require('./dll.webpack.config.babel').default.find(
-  config => config.name === 'common'
-)
 const testFiles = process.env.XE_TEST_FILES
   ? process.env.XE_TEST_FILES.split(',')
       .map(file => file.trim())
@@ -56,18 +52,10 @@ module.exports = function (config) {
     webpack: {
       mode: 'development',
       devtool: 'inline-source-map',
-      module: {
-        rules: [
-          ...webpackConfig.module.rules,
-          ...commonConfig.module.rules.filter(rule => rule.test.test('.vue'))
-        ]
-      },
+      module: webpackConfig.module,
       resolve: webpackConfig.resolve,
       externals: webpackConfig.externals,
-      plugins: [
-        ...webpackConfig.plugins.filter(plugin => plugin instanceof webpack.DllReferencePlugin),
-        new VueLoaderPlugin()
-      ],
+      plugins: webpackConfig.plugins.filter(plugin => plugin instanceof webpack.DllReferencePlugin),
       watch: false
     },
     webpackServer: {

@@ -14,7 +14,7 @@ import DynamicLoadManager from 'xe/dynamic-load-manager'
 import Form from 'xe/form'
 import Griper from 'xe/griper'
 import Lang from 'xe/lang'
-import MediaLibrary from 'xe/media_library'
+import MediaLibrary from 'xe/media_library/proxy'
 import Progress from 'xe/common/js/progress'
 import Request, { parseResponseData, extractErrorMessage } from 'xe/request'
 import Router from 'xe/router'
@@ -117,6 +117,13 @@ class XE {
       return new Promise(resolve => {
         this.$$once(`app.registered:${name}`, () => resolve())
       }).then(() => this.app(name, callback))
+    }
+
+    if (app instanceof MediaLibrary) {
+      return app.boot(this, this.options).then(() => app.load()).then(instance => {
+        if (typeof callback === 'function') callback(instance)
+        return instance
+      })
     }
 
     if (typeof callback === 'function') {

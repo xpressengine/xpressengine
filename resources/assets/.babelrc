@@ -3,15 +3,7 @@
     [
       "@babel/preset-env",
       {
-        "targets": [
-          "last 3 versions",
-          "not ie > 0",
-          "not ie_mob > 0"
-        ],
-        "useBuiltIns": "usage",
-        "corejs": {
-          "version": 3
-        }
+        "useBuiltIns": false
       }
     ]
   ],
@@ -19,7 +11,7 @@
     "@babel/plugin-proposal-class-properties",
     ["@babel/plugin-transform-runtime", {
       "regenerator": true,
-      "corejs": 3
+      "corejs": false
     }]
   ]
 }

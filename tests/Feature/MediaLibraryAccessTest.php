@@ -337,6 +337,36 @@ final class MediaLibraryAccessTest extends TestCase
             ->assertOk();
     }
 
+    public function test_only_admin_can_delete_an_unshared_upload_through_the_library_api(): void
+    {
+        $disk = Storage::disk('media');
+        $contents = 'private media library upload';
+
+        $this->actingAs($this->owner)->post(route('media_library.upload'), [
+            'file' => UploadedFile::fake()->createWithContent('private.txt', $contents),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $entry = MediaLibraryFile::where('user_id', $this->owner->id)->sole();
+        $path = $entry->file->getPathname();
+        $download = route('media_library.download_file', [$entry->id]);
+        $drop = route('media_library.drop');
+        $selection = ['target_ids' => [$entry->id]];
+
+        $this->get($download)->assertOk();
+        $this->deleteJson($drop, $selection)->assertForbidden();
+
+        $this->actingAs($this->user())->getJson($download)->assertNotFound();
+        $this->deleteJson($drop, $selection)->assertForbidden();
+        $this->assertSame($contents, $disk->get($path));
+
+        $this->actingAs($this->user(Rating::SUPER))->deleteJson($drop, $selection)->assertOk();
+
+        $this->assertNull($entry->fresh());
+        $this->assertFalse(DB::table('files')->where('id', $entry->file_id)->exists());
+        $this->assertFalse($disk->exists($path));
+        $this->actingAs($this->owner)->getJson($download)->assertNotFound();
+    }
+
     public function test_rolling_back_an_upload_removes_the_registered_file_and_its_bytes(): void
     {
         $this->actingAs($this->owner);

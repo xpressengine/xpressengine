@@ -1,5 +1,3 @@
-import Vue from 'vue'
-import _ from 'lodash'
 
 const types = {
   SET_FILTER: 'SET_FILTER',
@@ -25,8 +23,6 @@ const embedFilter = ['image/gif', 'image/jpeg', 'image/png', 'audio/%', 'video/%
 
 export const LIST_MODE_ADMIN = 1
 export const LIST_MODE_USER = 2
-
-const FILTER_RESET = true
 
 /**
  * 필터 초기 값
@@ -165,8 +161,7 @@ const actions = {
   changeImportMode({ state, commit, dispatch }, mode = 'embed') {
     if (state.importMode !== mode) {
       commit(types.SET_IMPORT_MODE, mode)
-      const mime =
-        mode === 'embed' ? ['image/gif', 'image/jpeg', 'image/png', 'audio/%', 'video/%'] : null
+      const mime = mode === 'embed' ? embedFilter : null
 
       return dispatch('setFilter', {
         filter: {
@@ -180,10 +175,11 @@ const actions = {
     return dispatch('loadData', state.filter)
   },
   loadData({ commit, state }, filter = {}) {
-    filter.index_mode = state.listMode
-    filter.mime = state.importMode === 'embed' ? embedFilter : null
-
-    return window.XE.get('media_library.index', filter).then(response => {
+    return window.XE.get('media_library.index', {
+      ...filter,
+      index_mode: state.listMode,
+      mime: state.importMode === 'embed' ? embedFilter : null
+    }).then(response => {
       commit(types.SET_FOLDER_LIST, response.data.folder)
       commit(types.SET_MEDIA_LIST, response.data.file.data)
       commit(types.SET_PAGINATE, response.data.file)
@@ -259,7 +255,7 @@ const mutations = {
       target = [target]
     }
 
-    _.forEach(target, id => {
+    target.forEach(id => {
       const index = state.media.findIndex(item => item.id === id)
       if (index !== -1) state.media.splice(index, 1)
     })
@@ -271,9 +267,9 @@ const mutations = {
       target = [target]
     }
 
-    _.forEach(target, id => {
+    target.forEach(id => {
       const index = state.folder.findIndex(item => item.id === id)
-      if (index !== -1) Vue.delete(state.folder, index)
+      if (index !== -1) state.folder.splice(index, 1)
     })
   },
   [types.ADD_FOLDER](state, payload) {
@@ -286,7 +282,7 @@ const mutations = {
   [types.SET_MEDIA](state, payload) {
     const mediaIndex = state.media.findIndex(item => item.id === payload.id)
     if (mediaIndex !== -1) {
-      Vue.set(state.media, mediaIndex, Object.assign({}, state.media[mediaIndex], payload.data))
+      state.media[mediaIndex] = { ...state.media[mediaIndex], ...payload.data }
     }
   },
   [types.SET_LIST_MODE](state, mode = LIST_MODE_USER) {

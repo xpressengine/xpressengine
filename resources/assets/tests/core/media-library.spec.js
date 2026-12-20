@@ -1,17 +1,9 @@
 import { expect } from 'chai'
-import Vue from 'vue'
-import Vuex from 'vuex'
 import XE from 'xe'
 import { xeSetupOptions } from './sample'
-import { module as mediaModule } from 'xe/media_library/store'
-import EventBus from 'xe/media_library/vue/components/eventBus'
-import Header from 'xe/media_library/vue/components/settings/header-tool.vue'
-import ImageBody from 'xe/media_library/vue/components/media/MediaEditImageSlotBody.vue'
-import ImageAside from 'xe/media_library/vue/components/media/MediaEditImageSlotAside.vue'
+import { createMediaLibraryElement, store } from 'xe/media_library/lit/app'
 
 /* global describe, it, beforeEach, afterEach */
-
-Vue.use(Vuex)
 
 const setup = () => {
   XE.setup(xeSetupOptions)
@@ -23,52 +15,39 @@ const setup = () => {
     }
   })
 }
-const settle = () => Vue.nextTick().then(() => Vue.nextTick())
+const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 const input = (element, value) => {
   element.value = value
   element.dispatchEvent(new Event('input', { bubbles: true }))
 }
-const file = { id: 'image', file: { width: 120, height: 80, url: '/test-image.png' } }
-const createStore = (filter = {}) =>
-  new Vuex.Store({
-    modules: {
-      media: {
-        ...mediaModule,
-        state: {
-          listMode: 1,
-          importMode: 'download',
-          disk: [],
-          path: [{ id: 'folder' }],
-          folder: [],
-          media: [{ ...file }],
-          paginate: {},
-          filter: { folder_id: 'folder', index_mode: 1, page: 3, keyword: 'match', ...filter }
-        }
-      }
-    }
-  })
 
-const mount = (store, render) => {
-  const root = new Vue({
-    store,
-    data: () => ({ listType: 'card', selectedMedia: [] }),
-    render
-  }).$mount()
-  document.body.appendChild(root.$el)
-  return root
+let originalMedia
+const setupMedia = () => {
+  setup()
+  originalMedia = { ...store.state.media }
+  Object.assign(store.state.media, {
+    listMode: 1,
+    importMode: 'download',
+    disk: [],
+    path: [{ id: 'folder' }],
+    folder: [],
+    media: [{ id: 'image', ext: 'png', file: { width: 120, height: 80, url: '/test-image.png' } }],
+    paginate: {},
+    filter: { folder_id: 'folder', index_mode: 1, page: 3, file_page: 3, keyword: 'match' }
+  })
 }
-const destroy = root => {
-  root.$destroy()
-  root.$el.remove()
+const mount = () => {
+  const root = createMediaLibraryElement({ renderMode: 'settings' })
+  document.body.appendChild(root)
+  return root
 }
 
 describe('Media library search controls', function () {
-  let root, store, originalGet, requests
+  let root, originalGet, requests
   const files = [{ id: 'match' }, { id: 'other' }]
 
-  beforeEach(function () {
-    setup()
-    store = createStore()
+  beforeEach(async function () {
+    setupMedia()
     requests = []
     originalGet = window.XE.get
     window.XE.get = (route, filter) => {
@@ -82,11 +61,13 @@ describe('Media library search controls', function () {
         }
       })
     }
-    root = mount(store, h => h(Header, { props: { indexMode: 1, renderMode: 'settings' } }))
+    root = mount()
+    await root.updateComplete
   })
 
   afterEach(function () {
-    destroy(root)
+    root.remove()
+    Object.assign(store.state.media, originalMedia)
     window.XE.get = originalGet
   })
 
@@ -94,22 +75,22 @@ describe('Media library search controls', function () {
     const style = document.createElement('style')
     style.textContent =
       '.media-library__input-group > .media-library__button-text-remove { display: none; }'
-    root.$el.appendChild(style)
-    root.$el.querySelector('input').blur()
-    const clear = root.$el.querySelector('[aria-label="검색어 지우기"]')
+    root.appendChild(style)
+    root.querySelector('.media-library__search input').blur()
+    const clear = root.querySelector('[aria-label="검색어 지우기"]')
     expect(window.getComputedStyle(clear).display).not.to.equal('none')
     clear.click()
     await settle()
-    expect(root.$el.querySelector('input').value).to.equal('')
+    expect(root.querySelector('.media-library__search input').value).to.equal('')
     expect(store.state.media.media).to.deep.equal(files)
     expect(requests).to.have.length(1)
-    expect(requests[0]).to.include({ keyword: null, page: 1, folder_id: 'folder', index_mode: 1 })
+    expect(requests[0]).to.include({ keyword: null, page: 1, file_page: 1, folder_id: 'folder', index_mode: 1 })
   })
   ;['', '   '].forEach(query => {
     it(`restores the first folder page when Enter submits ${JSON.stringify(
       query
     )}`, async function () {
-      const field = root.$el.querySelector('input')
+      const field = root.querySelector('.media-library__search input')
       input(field, query)
       field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, bubbles: true }))
       await settle()
@@ -119,50 +100,48 @@ describe('Media library search controls', function () {
   })
 
   it('submits a trimmed query from the first page without changing its folder', async function () {
-    input(root.$el.querySelector('input'), ' new query ')
-    root.$el.querySelector('.media-library__button-icon--search').click()
+    input(root.querySelector('.media-library__search input'), ' new query ')
+    root.querySelector('.media-library__button-icon--search').click()
     await settle()
-    expect(requests[0]).to.include({ keyword: 'new query', page: 1, folder_id: 'folder' })
-    expect(root.$el.querySelector('input').value).to.equal('new query')
+    expect(requests[0]).to.include({ keyword: 'new query', page: 1, file_page: 1, folder_id: 'folder' })
+    expect(root.querySelector('.media-library__search input').value).to.equal('new query')
     expect(store.state.media.media).to.deep.equal(files.slice(0, 1))
   })
 
   it('opens an empty mobile search without requesting or changing the current folder', async function () {
     store.commit('media/SET_FILTER', { filter: { keyword: null } })
     await settle()
-    root.$el.querySelector('.media-library__button-icon--search').click()
+    root.querySelector('.media-library__button-icon--search').click()
     expect(
-      root.$el.querySelector('.media-library__search').classList.contains('search-open')
+      root.querySelector('.media-library__search').classList.contains('search-open')
     ).to.equal(true)
     expect(requests).to.have.length(0)
     expect(store.state.media.filter.folder_id).to.equal('folder')
   })
 
   it('does not overwrite an unsent query when pagination data arrives', async function () {
-    input(root.$el.querySelector('input'), 'pending query')
+    input(root.querySelector('.media-library__search input'), 'pending query')
     store.commit('media/SET_PAGINATE', { current_page: 2 })
     await settle()
-    expect(root.$el.querySelector('input').value).to.equal('pending query')
+    expect(root.querySelector('.media-library__search input').value).to.equal('pending query')
     store.commit('media/SET_FILTER', { filter: { keyword: 'external query' } })
     await settle()
-    expect(root.$el.querySelector('input').value).to.equal('external query')
+    expect(root.querySelector('.media-library__search input').value).to.equal('external query')
   })
 })
 
 describe('Media image resize editor', function () {
-  let root, store, originalContext, originalToBlob, originalToDataURL, originalObjectURL
+  let root, originalContext, originalToBlob, originalToDataURL, originalObjectURL, originalRevoke
   let originalRequest, originalToast, canvases, pendingBlobs, uploads
 
-  const open = () => {
-    root = mount(store, h =>
-      h('div', [
-        h(ImageBody, { props: { media: store.state.media.media[0] } }),
-        h(ImageAside, { props: { media: store.state.media.media[0] } })
-      ])
-    )
+  const open = async () => {
+    root = mount()
+    root.showDetailMedia('image')
+    root.startEditImage()
+    await root.updateComplete
   }
   const loaded = async (width, height) => {
-    const image = root.$el.querySelector('#image-preview')
+    const image = root.querySelector('#image-preview')
     Object.defineProperties(image, {
       naturalWidth: { value: width, configurable: true },
       naturalHeight: { value: height, configurable: true }
@@ -171,15 +150,14 @@ describe('Media image resize editor', function () {
     await settle()
   }
   const apply = async (axis, size) => {
-    input(root.$el.querySelector(`[aria-label="${axis}"]`), size)
+    input(root.querySelector(`[aria-label="${axis}"]`), size)
     await settle()
-    root.$el.querySelector('[aria-label="크기 적용"]').click()
+    root.querySelector('[aria-label="크기 적용"]').click()
     await settle()
   }
 
-  beforeEach(function () {
-    setup()
-    store = createStore()
+  beforeEach(async function () {
+    setupMedia()
     canvases = []
     pendingBlobs = []
     uploads = []
@@ -187,6 +165,8 @@ describe('Media image resize editor', function () {
     originalToBlob = HTMLCanvasElement.prototype.toBlob
     originalToDataURL = HTMLCanvasElement.prototype.toDataURL
     originalObjectURL = URL.createObjectURL
+    originalRevoke = URL.revokeObjectURL
+    URL.revokeObjectURL = url => expect(url).to.equal('blob:resized-test-image')
     originalRequest = window.XE.Request.axiosInstance.request
     originalToast = window.XE.toast
     HTMLCanvasElement.prototype.getContext = function () {
@@ -212,16 +192,19 @@ describe('Media image resize editor', function () {
       return Promise.resolve({})
     }
     window.XE.toast = () => {}
-    open()
+    await open()
   })
 
   afterEach(function () {
-    destroy(root)
+    root.remove()
+    Object.assign(store.state.media, originalMedia)
     HTMLCanvasElement.prototype.getContext = originalContext
     HTMLCanvasElement.prototype.toBlob = originalToBlob
     HTMLCanvasElement.prototype.toDataURL = originalToDataURL
     if (originalObjectURL) URL.createObjectURL = originalObjectURL
     else delete URL.createObjectURL
+    if (originalRevoke) URL.revokeObjectURL = originalRevoke
+    else delete URL.revokeObjectURL
     window.XE.Request.axiosInstance.request = originalRequest
     window.XE.toast = originalToast
   })
@@ -232,8 +215,8 @@ describe('Media image resize editor', function () {
     const record = canvases[0]
     expect([record.canvas.width, record.canvas.height]).to.deep.equal([60, 40])
     expect(record.drawn[0].slice(1)).to.deep.equal([0, 0, 60, 40])
-    expect(root.$el.querySelector('[aria-label="높이"]').value).to.equal('40')
-    const save = Array.from(root.$el.querySelectorAll('button')).find(
+    expect(root.querySelector('[aria-label="높이"]').value).to.equal('40')
+    const save = Array.from(root.querySelectorAll('button')).find(
       b => b.textContent === '저장하기'
     )
     expect(save.disabled).to.equal(true)
@@ -250,12 +233,12 @@ describe('Media image resize editor', function () {
 
   it('uses rotated natural dimensions when a height input drives the resize', async function () {
     await loaded(120, 80)
-    EventBus.$emit('photoeditor.cropper.rotate', -90)
+    root.querySelector('.media-library__button-icon--rotation').closest('button').click()
     expect([canvases[0].canvas.width, canvases[0].canvas.height]).to.deep.equal([80, 120])
     pendingBlobs.shift()(new Blob(['rotated']))
     await loaded(80, 120)
     await apply('높이', '60')
-    expect(root.$el.querySelector('[aria-label="너비"]').value).to.equal('40')
+    expect(root.querySelector('[aria-label="너비"]').value).to.equal('40')
     expect([canvases[1].canvas.width, canvases[1].canvas.height]).to.deep.equal([40, 60])
   })
 
@@ -263,7 +246,7 @@ describe('Media image resize editor', function () {
     await loaded(120, 80)
     for (const value of ['', '0', '-1', '1.5', '121']) {
       await apply('너비', value)
-      expect(root.$el.querySelector('[aria-label="크기 적용"]').disabled).to.equal(true)
+      expect(root.querySelector('[aria-label="크기 적용"]').disabled).to.equal(true)
     }
     expect(canvases).to.have.length(0)
   })
@@ -272,12 +255,12 @@ describe('Media image resize editor', function () {
     await loaded(120, 80)
     await apply('너비', '60')
     const pending = pendingBlobs.shift()
-    destroy(root)
+    root.remove()
     pending(new Blob(['discarded']))
     expect(store.state.media.media[0].objectURL).to.equal(undefined)
-    open()
+    await open()
     await loaded(120, 80)
-    const save = Array.from(root.$el.querySelectorAll('button')).find(
+    const save = Array.from(root.querySelectorAll('button')).find(
       b => b.textContent === '저장하기'
     )
     save.click()
