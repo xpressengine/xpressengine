@@ -1,16 +1,14 @@
 <?php
 
 /**
- * Cache Decorator class
- *
- * PHP version 7
+ * Class CacheDecorator
  *
  * @category    Config
- * @package     Xpressengine\Config
+ * @package     Xpressengine\Config\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config\Repositories;
@@ -31,7 +29,7 @@ use Xpressengine\Config\ConfigRepository;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CacheDecorator implements ConfigRepository
 {
@@ -90,7 +88,7 @@ class CacheDecorator implements ConfigRepository
      * @param string $siteKey site key
      * @param string $name the name
      * @return ConfigEntity
-     * @throws \Psr\SimpleCache\InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public function find($siteKey, $name)
     {
@@ -111,7 +109,7 @@ class CacheDecorator implements ConfigRepository
      * @param string $siteKey site key
      * @param string $name the name
      * @return array
-     * @throws \Psr\SimpleCache\InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public function fetchAncestor($siteKey, $name)
     {
@@ -132,7 +130,7 @@ class CacheDecorator implements ConfigRepository
      * @param string $siteKey site key
      * @param string $name the name
      * @return array
-     * @throws \Psr\SimpleCache\InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public function fetchDescendant($siteKey, $name)
     {

@@ -1,22 +1,22 @@
 <?php
 
 /**
- * DynamicQuery
- *
- * PHP version 7
+ * Class DynamicQuery
  *
  * @category    Database
  * @package     Xpressengine\Database
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Database;
 
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use LogicException;
+use stdClass;
 
 /**
  * DynamicQuery
@@ -26,7 +26,7 @@ use LogicException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DynamicQuery extends Builder
 {
@@ -196,15 +196,18 @@ class DynamicQuery extends Builder
             return parent::insert($args);
         }
 
-        $insert = $this->filter($args, $this->schema());
-        $result = count($insert) > 0 ? parent::insert($insert) : true;
+        $inserted = true;
+
+        if (filled($insert = $this->filter($args, $this->schema()))) {
+            $inserted = parent::insert($insert);
+        }
 
         if ($this->proxy === true) {
             // autoincrement 가 primary key 일 경우 처리 할 것은?
             $this->getProxyManager()->insert($args);
         }
 
-        return $result;
+        return $inserted;
     }
 
     /**
@@ -220,15 +223,18 @@ class DynamicQuery extends Builder
             return parent::insertGetId($args, $sequence);
         }
 
-        $insert = $this->filter($args, $this->schema());
-        $result = count($insert) > 0 ? parent::insertGetId($args, $sequence) : 0;
+        $insertedId = 0;
+
+        if (filled($this->filter($args, $this->schema()))) {
+            $insertedId = parent::insertGetId($args, $sequence);
+        }
 
         if ($this->proxy === true) {
             // autoincrement 가 primary key 일 경우 처리 할 것은?
             $this->getProxyManager()->insert($args);
         }
 
-        return $result;
+        return $insertedId;
     }
 
     /**
@@ -243,15 +249,18 @@ class DynamicQuery extends Builder
             return parent::update($args);
         }
 
-        $update = $this->filter($args, $this->schema());
-        $result = count($update) > 0 ? parent::update($update) : 0;
+        $updatedCount = 0;
+
+        if (filled($update = $this->filter($args, $this->schema()))) {
+            $updatedCount = parent::update($update);
+        }
 
         if ($this->proxy === true) {
-            $wheres = $this->wheres ?? [];
+            $wheres = $this->wheres === null ? [] : $this->wheres;
             $this->getProxyManager()->update($args, $wheres);
         }
 
-        return $result;
+        return $updatedCount;
     }
 
     /**
@@ -278,50 +287,20 @@ class DynamicQuery extends Builder
         }
 
         $target = $this->joins ? $this->joinedDeleteTarget() : null;
-        $result = parent::delete($id);
+        $deletedCount = parent::delete($id);
 
-        if ($target === null || $result > 0) {
+        if ($target === null || $deletedCount > 0) {
             $this->getProxyManager()->delete($target === null ? ($this->wheres ?? []) : [$target]);
         }
 
-        return $result;
-    }
-
-    /**
-     * A proxy cannot replay a join. Only forward the base row's ID, never a joined table's ID.
-     */
-    private function joinedDeleteTarget(): array
-    {
-        $target = null;
-
-        foreach ($this->wheres as $where) {
-            if (
-                $where['boolean'] !== 'and' || $where['type'] !== 'Basic'
-                || ! is_string($where['column']) || ! is_scalar($where['value'])
-            ) {
-                throw new LogicException('Joined proxy deletes require simple AND conditions and a single base table ID.');
-            }
-
-            if ($where['operator'] === '=' && ($where['column'] === 'id' || $where['column'] === $this->from.'.id')) {
-                $target = $where;
-            }
-        }
-
-        if ($target === null) {
-            throw new LogicException('Joined proxy deletes require a single base table ID.');
-        }
-
-        // The proxy receives the base column, not a schema-qualified SQL identifier.
-        $target['column'] = 'id';
-
-        return $target;
+        return $deletedCount;
     }
 
     /**
      * get list
      *
      * @param string $columns get columns list
-     * @return array|static[]
+     * @return int
      */
     public function count($columns = '*')
     {
@@ -340,7 +319,7 @@ class DynamicQuery extends Builder
      * get list
      *
      * @param array $columns get columns list
-     * @return array|static[]
+     * @return Collection<int, stdClass>
      */
     public function get($columns = ['*'])
     {
@@ -404,19 +383,77 @@ class DynamicQuery extends Builder
         $page = null,
         $total = null,
     ) {
-        if (! $this->dynamic || ! $this->proxy) {
-            return parent::paginate($perPage, $columns, $pageName, $page, $total);
-        }
-
-        // 건수와 목록에 같은 조인을 쓰되 각 쿼리의 get()에서 다시 추가하지 않는다.
-        $this->getProxyManager()->get($this);
-        $this->proxy = false;
+        $proxy = $this->preparePagination();
 
         try {
             return parent::paginate($perPage, $columns, $pageName, $page, $total);
         } finally {
-            $this->proxy = true;
+            $this->proxy = $proxy;
         }
+    }
+
+    public function simplePaginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null)
+    {
+        $proxy = $this->preparePagination();
+
+        try {
+            return parent::simplePaginate($perPage, $columns, $pageName, $page);
+        } finally {
+            $this->proxy = $proxy;
+        }
+    }
+
+    /**
+     * A proxy cannot replay a join. Only forward the base row's ID, never a joined table's ID.
+     */
+    private function joinedDeleteTarget(): array
+    {
+        $target = null;
+
+        foreach ($this->wheres as $where) {
+            if (
+                $where['boolean'] !== 'and'
+                || $where['type'] !== 'Basic'
+                || ! is_string($where['column'])
+                || ! is_scalar($where['value'])
+            ) {
+                throw new LogicException('Joined proxy deletes require simple AND conditions and a single base table ID.');
+            }
+
+            if (
+                $where['operator'] === '='
+                && (
+                    $where['column'] === 'id'
+                    || $where['column'] === $this->from.'.id'
+                )
+            ) {
+                $target = $where;
+            }
+        }
+
+        throw_if(
+            $target === null,
+            LogicException::class,
+            'Joined proxy deletes require a single base table ID.',
+        );
+
+        // The proxy receives the base column, not a schema-qualified SQL identifier.
+        $target['column'] = 'id';
+
+        return $target;
+    }
+
+    private function preparePagination(): bool
+    {
+        $proxy = $this->proxy;
+
+        // 페이지 범위를 정하기 전에 조인을 적용하고, 내부 get()에서 중복 적용하지 않는다.
+        if ($this->dynamic && $proxy) {
+            $this->getProxyManager()->get($this);
+            $this->proxy = false;
+        }
+
+        return $proxy;
     }
 
     /**
@@ -451,7 +488,7 @@ class DynamicQuery extends Builder
         foreach ($args as $column => $value) {
             // 컬럼 이름은 문자열만 가능.
             if (is_string($column) && in_array($column, $columns)) {
-                $pure[$column] = $args[$column];
+                $pure[$column] = $value;
             }
         }
 

@@ -1,25 +1,51 @@
 <?php
 
+/**
+ * Class FileLoaderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Interception;
 
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Xpressengine\Interception\Proxy\Definition;
-use Xpressengine\Interception\Proxy\Loader\FileLoader;
+use Xpressengine\Interception\Proxy\Loaders\FileLoader;
 use Xpressengine\Interception\Proxy\ProxyConfig;
+use Xpressengine\Interception\Proxy\ProxyDefinition;
 
+/**
+ * Class FileLoaderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class FileLoaderTest extends TestCase
 {
-    public function testGeneratedCodeIsPublishedWithPrivatePermissions(): void
+    public function testGeneratedCodeUsesPrivatePermissions(): void
     {
         $directory = sys_get_temp_dir().'/xe-proxy-'.bin2hex(random_bytes(8));
+
         try {
             $loader = new FileLoader($directory);
             $config = new ProxyConfig(FileLoaderTarget::class);
             $class = $config->getProxyName();
-            $loader->load(new Definition($config, '<?php class '.$class.' extends '.FileLoaderTarget::class.' {}'));
+            $loader->load(
+                new ProxyDefinition($config, '<?php class '.$class.' extends '.FileLoaderTarget::class.' {}')
+            );
+
             $this->assertSame(42, (new $class)->answer());
+
             if (PHP_OS_FAMILY !== 'Windows') {
                 $this->assertSame(0700, fileperms($directory) & 0777);
                 $this->assertSame(0600, fileperms($loader->getProxyPath($class)) & 0777);
@@ -37,11 +63,12 @@ class FileLoaderTest extends TestCase
         $root = sys_get_temp_dir().'/xe-proxy-link-'.bin2hex(random_bytes(8));
         mkdir($root.'/outside', 0700, true);
         symlink($root.'/outside', $root.'/proxies');
+
         try {
             $config = new ProxyConfig(FileLoaderTarget::class);
             $loader = new FileLoader($root.'/proxies');
             $this->expectException(RuntimeException::class);
-            $loader->load(new Definition($config, '<?php'));
+            $loader->load(new ProxyDefinition($config, '<?php'));
         } finally {
             $this->assertSame([], glob($root.'/outside/*'));
             unlink($root.'/proxies');
@@ -50,6 +77,16 @@ class FileLoaderTest extends TestCase
     }
 }
 
+/**
+ * Class FileLoaderTarget
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class FileLoaderTarget
 {
     public function answer(): int

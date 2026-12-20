@@ -1,16 +1,14 @@
 <?php
 
 /**
- * Class Support
- *
- * PHP version 7
+ * Class Purifier
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
@@ -28,7 +26,7 @@ use Illuminate\Container\Container;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Purifier
 {
@@ -153,7 +151,9 @@ class Purifier
      *
      * @return void
      */
-    /** Preserve trusted styles explicitly; untrusted input must use the default policy. */
+    /**
+     * Preserve trusted styles explicitly; untrusted input must use the default policy.
+     */
     public function allowStyleBlocks()
     {
         $this->preserveStyleBlocks = true;
@@ -161,7 +161,9 @@ class Purifier
         return $this;
     }
 
-    /** Preserve trusted scripts explicitly; never enable this for untrusted editor input. */
+    /**
+     * Preserve trusted scripts explicitly; never enable this for untrusted editor input.
+     */
     public function allowScriptBlocks()
     {
         $this->preserveScriptBlocks = true;
@@ -183,27 +185,22 @@ class Purifier
      */
     public function purify($content)
     {
-        $blocks = [];
-        if ($this->preserveStyleBlocks || $this->preserveScriptBlocks) {
-            $nonce = bin2hex(random_bytes(16));
-            $content = preg_replace_callback(
-                '#<(style|script)\b[^>]*>.*?</\1\s*>#is',
-                function (array $matches) use (&$blocks, $nonce) {
-                    $type = strtolower($matches[1]);
-                    if (($type === 'style' && ! $this->preserveStyleBlocks)
-                        || ($type === 'script' && ! $this->preserveScriptBlocks)) {
-                        return $matches[0];
-                    }
-                    $token = '__XE_BLOCK_'.$nonce.'_'.count($blocks).'__';
-                    $blocks[$token] = $matches[0];
+        $styleBlocks = [];
+        $scriptBlocks = [];
 
-                    return $token;
-                },
-                $content,
-            );
+        // style 블록은 purifier가 내용을 분해하지 않도록 임시 토큰으로 보호한다.
+        if ($this->preserveStyleBlocks === true) {
+            $content = $this->protectStyleBlocks($content, $styleBlocks);
         }
 
-        if ($this->app['request']->user()?->isAdmin() === true) {
+        // script 블록도 동일한 방식으로 보호한 뒤 정제 후 복원한다.
+        if ($this->preserveScriptBlocks === true) {
+            $content = $this->protectScriptBlocks($content, $scriptBlocks);
+        }
+
+        $isAdmin = $this->app['request']->user()?->isAdmin() ?? false;
+
+        if ($isAdmin === true) {
             $this->config->set('HTML.Nofollow', true);
         }
 
@@ -219,7 +216,17 @@ class Purifier
 
         $content = $purifier->purify($content);
 
-        return $blocks === [] ? $content : strtr($content, $blocks);
+        // 보호한 style 블록을 정제 결과에 다시 되돌린다.
+        if ($styleBlocks !== []) {
+            $content = $this->restoreStyleBlocks($content, $styleBlocks);
+        }
+
+        // 보호한 script 블록도 같은 방식으로 원문에 복원한다.
+        if ($scriptBlocks !== []) {
+            $content = $this->restoreScriptBlocks($content, $scriptBlocks);
+        }
+
+        return $content;
     }
 
     /**
@@ -262,5 +269,45 @@ class Purifier
         if ($key !== false) {
             unset($this->modules[$key]);
         }
+    }
+
+    private function protectStyleBlocks($content, array &$styleBlocks)
+    {
+        return $this->protectBlocks($content, 'style', $styleBlocks);
+    }
+
+    private function restoreStyleBlocks($content, array $styleBlocks)
+    {
+        return strtr($content, $styleBlocks);
+    }
+
+    private function protectScriptBlocks($content, array &$scriptBlocks)
+    {
+        return $this->protectBlocks($content, 'script', $scriptBlocks);
+    }
+
+    private function restoreScriptBlocks($content, array $scriptBlocks)
+    {
+        return strtr($content, $scriptBlocks);
+    }
+
+    private function protectBlocks($content, string $type, array &$blocks): string
+    {
+        $nonce = null;
+
+        return (string) preg_replace_callback(
+            '#<(style|script)\b[^>]*>.*?</\1\s*>#is',
+            static function (array $matches) use ($type, &$blocks, &$nonce) {
+                if (strtolower($matches[1]) !== $type) {
+                    return $matches[0];
+                }
+                $nonce ??= bin2hex(random_bytes(16));
+                $token = '__XE_'.strtoupper($type).'_BLOCK_'.$nonce.'_'.count($blocks).'__';
+                $blocks[$token] = $matches[0];
+
+                return $token;
+            },
+            $content,
+        );
     }
 }

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Class Support
- *
- * PHP version 7
+ * Class Html5
  *
  * @category    Support
- * @package     Xpressengine\Support
+ * @package     Xpressengine\Support\PurifierModules
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support\PurifierModules;
@@ -24,7 +23,7 @@ use HTMLPurifier_HTMLModule;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Html5 extends HTMLPurifier_HTMLModule
 {
@@ -39,20 +38,20 @@ class Html5 extends HTMLPurifier_HTMLModule
      */
     public function setup($config)
     {
-        $this->addElement('video', 'Block', 'Flow', 'Common', array(
-            'src'      => 'URI',
-            'width'    => 'Length',
-            'height'   => 'Length',
-            'controls' => 'Bool',
-            'reload' => 'Bool'
-        ));
-        $this->addElement('audio', 'Block', 'Flow', 'Common', array(
-            'src'      => 'URI',
-            'controls' => 'Bool',
-        ));
-        $this->addElement('source', 'Block', 'Empty', 'Common', array(
+        $this->addElement('video', 'Block', 'Flow', 'Common', [
             'src' => 'URI',
-            'type' => 'Text'
-        ));
+            'width' => 'Length',
+            'height' => 'Length',
+            'controls' => 'Bool',
+            'reload' => 'Bool',
+        ]);
+        $this->addElement('audio', 'Block', 'Flow', 'Common', [
+            'src' => 'URI',
+            'controls' => 'Bool',
+        ]);
+        $this->addElement('source', 'Block', 'Empty', 'Common', [
+            'src' => 'URI',
+            'type' => 'Text',
+        ]);
     }
 }

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Config Repository
- *
- * PHP version 7
+ * Interface ConfigRepository
  *
  * @category    Config
  * @package     Xpressengine\Config
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config;
@@ -22,7 +21,7 @@ namespace Xpressengine\Config;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface ConfigRepository
 {
@@ -30,7 +29,7 @@ interface ConfigRepository
      * search getter
      *
      * @param string $siteKey site key
-     * @param string $name    the name
+     * @param string $name the name
      * @return ConfigEntity
      */
     public function find($siteKey, $name);
@@ -39,7 +38,7 @@ interface ConfigRepository
      * search ancestors getter
      *
      * @param string $siteKey site key
-     * @param string $name    the name
+     * @param string $name the name
      * @return array
      */
     public function fetchAncestor($siteKey, $name);
@@ -48,7 +47,7 @@ interface ConfigRepository
      * search descendants getter
      *
      * @param string $siteKey site key
-     * @param string $name    the name
+     * @param string $name the name
      * @return array
      */
     public function fetchDescendant($siteKey, $name);
@@ -64,8 +63,8 @@ interface ConfigRepository
     /**
      * clear all just descendants vars
      *
-     * @param ConfigEntity $config  config object
-     * @param array        $excepts target to the except
+     * @param ConfigEntity $config config object
+     * @param array $excepts target to the except
      * @return void
      */
     public function clearLike(ConfigEntity $config, $excepts = []);
@@ -74,7 +73,7 @@ interface ConfigRepository
      * remove
      *
      * @param string $siteKey site key
-     * @param string $name    the name
+     * @param string $name the name
      * @return void
      */
     public function remove($siteKey, $name);
@@ -83,7 +82,7 @@ interface ConfigRepository
      * Parent Changing with descendant
      *
      * @param ConfigEntity $config config object
-     * @param string       $to     to config prefix
+     * @param string $to to config prefix
      * @return void
      */
     public function foster(ConfigEntity $config, $to);
@@ -92,7 +91,7 @@ interface ConfigRepository
      * affiliated to another config
      *
      * @param ConfigEntity $config config object
-     * @param string       $to     parent name
+     * @param string $to parent name
      * @return void
      */
     public function affiliate(ConfigEntity $config, $to);

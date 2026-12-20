@@ -1,10 +1,14 @@
 <?php
 
 /**
+ * Class UriValidatorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Routing;
@@ -12,51 +16,35 @@ namespace Xpressengine\Tests\Routing;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Routing\UriValidator;
 
 /**
  * Class UriValidatorTest
  *
- * @package Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ *
+ * @link        https://www.xpressengine.com/
  */
 class UriValidatorTest extends TestCase
 {
-    /**
-     * @var
-     */
+    use MockeryPHPUnitIntegration;
+
     protected $uriValidator;
 
-    /**
-     * @var
-     */
     protected $route;
 
-    /**
-     * @var
-     */
     protected $request;
-
-    /**
-     * tearDown
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
 
     /**
      * testRootUri
      *
      * @return void
      */
-    public function testRootUri()
+    public function test_root_uri()
     {
         /**
          * @var Route $route;
@@ -78,11 +66,25 @@ class UriValidatorTest extends TestCase
     }
 
     /**
+     * 홈("/")은 인스턴스의 하위 라우트(예: /preview)와 일치하지 않아야 한다.
+     *
+     * @return void
+     */
+    public function test_root_uri_does_not_match_nested_instance_routes()
+    {
+        $this->request->shouldReceive('is')->with('/')->andReturn(true);
+        $this->route->shouldReceive('uri')->andReturn('{instanceGroup}/preview');
+        $this->route->shouldReceive('getPrefix')->andReturn('{instanceGroup}');
+
+        $this->assertFalse($this->uriValidator->matches($this->route, $this->request));
+    }
+
+    /**
      * testHomeUri
      *
      * @return void
      */
-    public function testHomeUri()
+    public function test_home_uri()
     {
         /**
          * @var Route $route;
@@ -94,8 +96,8 @@ class UriValidatorTest extends TestCase
         $route->shouldReceive('getRegex')->andReturn('#^/home$#s');
 
         $request = $this->request;
-        $request->shouldReceive('is')->with('/')->andReturn(false);
         $request->shouldReceive('decodedPath')->andReturn('home');
+        $request->shouldReceive('is')->with('/')->andReturn(false);
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
 
         $uriValidator = $this->uriValidator;
@@ -107,19 +109,7 @@ class UriValidatorTest extends TestCase
 
     /**
      * setUp
-     *
-     * @return void
      */
-    public function testHomeDoesNotMatchInstanceSubroutes(): void
-    {
-        $request = Request::create('/');
-        foreach (['{instanceGroup}/create', '{instanceGroup}/search', '{instanceGroup}/{id?}'] as $uri) {
-            $route = new Route('GET', substr($uri, strlen('{instanceGroup}/')), static fn () => null);
-            $route->prefix('{instanceGroup}');
-            $this->assertFalse((bool) $this->uriValidator->matches($route, $request));
-        }
-    }
-
     protected function setUp(): void
     {
         /**

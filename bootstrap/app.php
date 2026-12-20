@@ -6,12 +6,61 @@
  * PHP version 7
  *
  * @category    Bootstrap
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Bootstrap
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
+ */
+
+use App\Console\Kernel as AppConsoleKernel;
+use App\Exceptions\Handler;
+use App\Http\Kernel;
+use App\Http\Middleware\AsyncExpose;
+use App\Http\Middleware\EncryptCookies;
+use App\Http\Middleware\HttpProtocol;
+use App\Http\Middleware\LangPreprocessor;
+use App\Http\Middleware\Purifying;
+use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\RequiredDF;
+use App\Http\Middleware\ShareLocalizeSession;
+use App\Http\Middleware\TrimStrings;
+use App\Http\Middleware\VerifyCsrfToken;
+use App\Http\Middleware\XeThrottleRequests;
+use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Auth\Middleware\AuthenticateWithBasicAuth;
+use Illuminate\Auth\Middleware\Authorize;
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Foundation\Configuration\ApplicationBuilder;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks;
+use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
+use Illuminate\Foundation\Http\Middleware\ValidatePostSize;
+use Illuminate\Http\Middleware\HandleCors;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ValidateSignature;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Http\Request;
+use Xpressengine\Routing\Middlewares\AccessMiddleware;
+use Xpressengine\Seo\Middlewares\FreezeSeo;
+use Xpressengine\Settings\SettingsMiddleware;
+use Xpressengine\Support\Exceptions\HttpXpressengineException;
 
 /*
  * Define Xpressengine Version
@@ -41,23 +90,87 @@ Request::setFactory(static function (
     );
 });
 
-// configure()는 기본 커널과 명령 탐색을 함께 등록한다. XE는 두 커널에서
-// 설치 상태에 따라 공급자와 사이트별 플러그인 명령을 직접 등록한다.
-$app = new Application(dirname(__DIR__));
+// XE owns command discovery and route loading; use the source configuration graph
+// without configure() implicitly installing a second command/routing lifecycle.
+$app = (new ApplicationBuilder(new Application(dirname(__DIR__))))
+    ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->dontReport([
+            HttpException::class,
+            HttpXpressengineException::class,
+            ModelNotFoundException::class,
+        ]);
+    })
+    ->withMiddleware(function (Middleware $middleware) {
+        // Trusted proxies are configured after LoadConfiguration, before providers
+        // resolve site hosts and URLs; do not process them a second time here.
+        $middleware->use([
+            InvokeDeferredCallbacks::class,
+            HandleCors::class,
+            PreventRequestsDuringMaintenance::class,
+            ValidatePostSize::class,
+            TrimStrings::class,
+            ConvertEmptyStringsToNull::class,
+        ]);
+
+        $middleware->group('web', [
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ShareLocalizeSession::class,
+            ShareErrorsFromSession::class,
+            SubstituteBindings::class,
+            HttpProtocol::class,
+            RequiredDF::class,
+            VerifyCsrfToken::class,
+            LangPreprocessor::class,
+            Purifying::class,
+            'xe.seo.freeze:manage',
+            AsyncExpose::class,
+        ]);
+
+        $middleware->group('api', [
+            'throttle:60,1',
+            'bindings',
+        ]);
+
+        $middleware->group('safe', [
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+            SubstituteBindings::class,
+            VerifyCsrfToken::class,
+        ]);
+
+        $middleware->alias([
+            'auth' => Authenticate::class,
+            'auth.basic' => AuthenticateWithBasicAuth::class,
+            'bindings' => SubstituteBindings::class,
+            'can' => Authorize::class,
+            'guest' => RedirectIfAuthenticated::class,
+            'throttle' => XeThrottleRequests::class,
+            'signed' => ValidateSignature::class,
+            'verified' => EnsureEmailIsVerified::class,
+            'settings' => SettingsMiddleware::class,
+            'access' => AccessMiddleware::class,
+            'xe.seo.freeze' => FreezeSeo::class,
+        ]);
+    })
+    ->create();
 
 $app->singleton(
-    Illuminate\Contracts\Http\Kernel::class,
-    App\Http\Kernel::class,
+    HttpKernel::class,
+    Kernel::class,
 );
 
 $app->singleton(
-    Illuminate\Contracts\Console\Kernel::class,
-    App\Console\Kernel::class,
+    ConsoleKernel::class,
+    AppConsoleKernel::class,
 );
 
 $app->singleton(
-    Illuminate\Contracts\Debug\ExceptionHandler::class,
-    App\Exceptions\Handler::class,
+    ExceptionHandler::class,
+    Handler::class,
 );
 
 return $app;

@@ -1,105 +1,107 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class InterceptionHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Interception;
 
-use Mockery;
-use Xpressengine\Interception\Advisor;
-use Xpressengine\Interception\AdvisorCollection;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Interception\Advisor\AdvisorRegistry;
+use Xpressengine\Interception\AdvisorChainExecutor;
+use Xpressengine\Interception\Exceptions\DuplicateAdvisorNameException;
 use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
+use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
+use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class InterceptionHandlerTest extends \PHPUnit\Framework\TestCase
+class InterceptionHandlerTest extends TestCase
 {
-    public function testConstruct()
-    {
-        $interceptor = $this->getHandler();
+    private InterceptionHandler $handler;
 
-        $this->assertInstanceOf(InterceptionHandler::class, $interceptor);
+    public function testAdvisorNamesAreUniqueAcrossPointcuts(): void
+    {
+        $advice = static fn ($next) => $next();
+        $this->handler->addAdvisor('Document@insert', 'audit', $advice);
+        $this->expectException(DuplicateAdvisorNameException::class);
+        $this->handler->addAdvisor('Document@delete', 'audit', $advice);
     }
 
-    public function testGetAdvisorCollection()
+    public function testPriorityAndForwardingAreScopedToEachPointcut(): void
     {
-        $this->assertInstanceOf(AdvisorCollection::class, $this->getHandler()->getAdvisorCollection());
-    }
-
-    public function testAddAdvisor()
-    {
-
-        $collection = $this->getCollection();
-        $collection->shouldReceive('put')->once()->with(
-            Mockery::type(Advisor::class),
-            [
-                'before' => null,
-                'after' => null,
-            ],
-        )->andReturnNull();
-
-        $interceptor = $this->getHandler($collection);
-
-        $advisor = $interceptor->addAdvisor(
-            'Xpressengine\Tests\Interception\Document@insertDocument',
-            'spamfilter',
-            function ($target, $args) {
-                return $target($args);
-            },
+        $registry = $this->handler->getAdvisorCollection();
+        $first = $this->handler->addAdvisor('Document@insert', 'first', static fn ($next, $id) => 'a'.$next($id));
+        $second = $this->handler->addAdvisor(
+            ['Document@insert', 'Document@delete'],
+            ['second' => ['before' => ['first', 'third']]],
+            static fn ($next, $id) => 'b'.$next($id + 1),
         );
+        $third = $this->handler
+            ->addAdvisor('Document@delete', ['third' => 'first'], static fn ($next, $id) => 'c'.$next($id));
 
-        $this->assertInstanceOf(Advisor::class, $advisor);
-        $this->assertEquals('spamfilter', $advisor->getName());
+        $insert = $registry->getAdvisorIterator('Document@insert');
+
+        $this->assertSame(['first', 'second'], $insert->getAll());
+        $this->assertSame($first, $insert->next());
+        $this->assertSame($second, $insert->next());
+        $this->assertNull($insert->next());
+        $delete = $registry->getAdvisorIterator('Document@delete');
+
+        $this->assertSame($third, $delete->next());
+        $this->assertSame($second, $delete->next());
+        $this->assertNull($delete->next());
+
+        $origin = static fn ($method, $id) => $method.':'.$id;
+        $chain = new AdvisorChainExecutor('insert', $registry->getAdvisorIterator('Document@insert'));
+
+        $this->assertSame('abinsert:8', $chain->callProxy([7], $origin));
+        $empty = new AdvisorChainExecutor('read', $registry->getAdvisorIterator('Document@read'));
+
+        $this->assertSame('read:7', $empty->callProxy([7], $origin));
     }
 
-    public function testProxy()
+    public function testProxyResolvesAdvisorsRegisteredBeforeAlias(): void
     {
-        $collection = $this->getCollection();
-        $targetClassName = '\Xpressengine\Tests\Interception\TestTargetClass';
-        $collection->shouldReceive('setAlias')
-            ->with('TestTarget', $targetClassName)
-            ->andReturnNull();
+        $advisor = $this->handler->addAdvisor('Document@insert', 'audit', static fn ($next) => $next());
+        $registry = $this->handler->getAdvisorCollection();
 
-        $generator = $this->getGenerator();
-        $generator->shouldReceive('generate')->with($targetClassName)->andReturn('ProxyClassName');
+        $this->assertSame($advisor, $registry->getAdvisorIterator('Document@insert')->next());
+        $proxy = $this->handler->proxy(HandlerTarget::class, 'Document');
 
-        $handler = $this->getHandler($collection, $generator);
+        $this->assertTrue(is_subclass_of($proxy, HandlerTarget::class));
+        $this->assertSame([HandlerTarget::class => $proxy], $this->handler->getProxyList());
+        $this->assertSame(['Document' => HandlerTarget::class], $registry->getAliasList());
 
-        $this->assertEquals('ProxyClassName', $handler->proxy($targetClassName, 'TestTarget'));
-    }
+        foreach (['Document', HandlerTarget::class] as $name) {
+            $iterator = $registry->getAdvisorIterator($name.'@insert');
 
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
-    }
-
-    protected function getHandler($advisorCollection = null, $generator = null)
-    {
-
-        if ($advisorCollection === null) {
-            $advisorCollection = $this->getCollection();
+            $this->assertSame($advisor, $iterator->next());
+            $this->assertNull($iterator->next());
         }
-
-        if ($generator === null) {
-            $generator = $this->getGenerator();
-        }
-
-        return new InterceptionHandler($advisorCollection, $generator);
     }
 
-    private function getCollection()
+    protected function setUp(): void
     {
-        $m = Mockery::mock(AdvisorCollection::class);
-
-        return $m;
+        parent::setUp();
+        $this->handler = new InterceptionHandler(
+            new AdvisorRegistry,
+            new ProxyGenerator(new EvalLoader, [new ClassPipe, new MethodDefinitionPipe]),
+        );
     }
+}
 
-    private function getGenerator()
+class HandlerTarget
+{
+    public function insert(int $id): int
     {
-        return Mockery::mock(ProxyGenerator::class);
+        return $id;
     }
 }

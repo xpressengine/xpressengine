@@ -1,16 +1,14 @@
 <?php
 
 /**
- * ModuleValidator
+ * Class ModuleValidator
  *
- * PHP version 7
- *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing;
@@ -28,8 +26,8 @@ use Xpressengine\Site\SiteHandler;
  * @package     Xpressengine\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class ModuleValidator implements ValidatorInterface
 {
@@ -38,17 +36,17 @@ class ModuleValidator implements ValidatorInterface
     /**
      * this is not instance route
      */
-    const THIS_IS_NOT_INSTANCE_ROUTE = true;
+    const bool THIS_IS_NOT_INSTANCE_ROUTE = true;
 
     /**
      * route not match
      */
-    const NOT_MATCH_INSTANCE_ROUTE_SOURCE = false;
+    const bool NOT_MATCH_INSTANCE_ROUTE_SOURCE = false;
 
     /**
      * route match
      */
-    const INSTANCE_ROUTE_MATCHED = true;
+    const bool INSTANCE_ROUTE_MATCHED = true;
 
     /**
      * @var RouteRepository
@@ -97,7 +95,7 @@ class ModuleValidator implements ValidatorInterface
             } else {
                 return static::INSTANCE_ROUTE_MATCHED;
             }
-        } catch (Exception $e) {
+        } catch (Exception) {
             return false;
         }
     }
@@ -111,8 +109,7 @@ class ModuleValidator implements ValidatorInterface
         $siteKey = $this->siteHandler->getCurrentSiteKey();
 
         if ($firstSegment === null) {
-            $homeId = $this->siteHandler->getHomeInstanceId();
-            $instanceRoute = $homeId === null ? null : $this->routeRepo->findByInstanceId($homeId);
+            $instanceRoute = $this->getHomeInstanceRoute();
         } else {
             $instanceRoute = $this->routeRepo->findByUrlAndSiteKey($firstSegment, $siteKey);
         }
@@ -158,5 +155,12 @@ class ModuleValidator implements ValidatorInterface
         $actions = $route->getAction();
 
         return $actions['module'];
+    }
+
+    private function getHomeInstanceRoute(): ?InstanceRoute
+    {
+        $homeInstanceId = $this->siteHandler->getHomeInstanceId();
+
+        return $homeInstanceId === null ? null : $this->routeRepo->findByInstanceId($homeInstanceId);
     }
 }

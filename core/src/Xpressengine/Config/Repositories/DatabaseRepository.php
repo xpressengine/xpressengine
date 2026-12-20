@@ -1,16 +1,14 @@
 <?php
 
 /**
- * Database Repository class
- *
- * PHP version 7
+ * Class DatabaseRepository
  *
  * @category    Config
- * @package     Xpressengine\Config
+ * @package     Xpressengine\Config\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config\Repositories;
@@ -27,7 +25,7 @@ use XpressEngine\Database\VirtualConnectionInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DatabaseRepository implements ConfigRepository
 {
@@ -94,7 +92,7 @@ class DatabaseRepository implements ConfigRepository
     {
         $ancestorNames = $this->resolveAncestorNames($name);
 
-        if (empty($ancestorNames) === true) {
+        if (blank($ancestorNames)) {
             return [];
         }
 
@@ -217,9 +215,9 @@ class DatabaseRepository implements ConfigRepository
                 },
             );
 
-        $arr = explode('.', $config->name);
-        array_pop($arr);
-        $from = implode('.', $arr);
+        $nameSegments = explode('.', $config->name);
+        array_pop($nameSegments);
+        $from = implode('.', $nameSegments);
 
         if ($to === null) {
             $query->update([
@@ -228,18 +226,15 @@ class DatabaseRepository implements ConfigRepository
                     $this->quoteSqlString($from),
                 )),
             ]);
-
-            return;
+        } else {
+            $query->update([
+                'name' => $this->conn->raw(sprintf(
+                    'concat(%s, substr(`name`, length(%s) + 1))',
+                    $this->quoteSqlString($to),
+                    $this->quoteSqlString($from),
+                )),
+            ]);
         }
-
-        $query->update([
-            'name' => $this->conn->raw(sprintf(
-                'concat(%s, substr(`name`, length(%s) + 1))',
-                $this->quoteSqlString($to),
-                $this->quoteSqlString($from),
-            )),
-        ]);
-
     }
 
     /**
@@ -252,23 +247,21 @@ class DatabaseRepository implements ConfigRepository
      */
     public function affiliate(ConfigEntity $config, $to = null)
     {
-        if ($to === null) {
-            return;
+        if ($to !== null) {
+            $this->conn->table($this->table)
+                ->where('site_key', $config->site_key)
+                ->where(function ($query) use ($config) {
+                    $query->where('name', $config->name)
+                        ->orWhere('name', 'like', $config->name.'.%');
+                })
+                ->update([
+                    'name' => $this->conn->raw(sprintf(
+                        'concat(%s, %s, `name`)',
+                        $this->quoteSqlString($to),
+                        $this->quoteSqlString('.'),
+                    )),
+                ]);
         }
-
-        $this->conn->table($this->table)
-            ->where('site_key', $config->site_key)
-            ->where(function ($query) use ($config) {
-                $query->where('name', $config->name)
-                    ->orWhere('name', 'like', $config->name.'.%');
-            })
-            ->update([
-                'name' => $this->conn->raw(sprintf(
-                    'concat(%s, %s, `name`)',
-                    $this->quoteSqlString($to),
-                    $this->quoteSqlString('.'),
-                )),
-            ]);
     }
 
     /**
@@ -300,7 +293,7 @@ class DatabaseRepository implements ConfigRepository
     {
         $diff = $config->getDirty();
 
-        if (count($diff) > 0) {
+        if (filled($diff)) {
             $this->conn->table($this->table)
                 ->where('site_key', $config->site_key)
                 ->where('name', $config->name)
@@ -356,7 +349,7 @@ class DatabaseRepository implements ConfigRepository
      *
      * @return string
      */
-    private function quoteSqlString($value)
+    private function quoteSqlString(string $value): string
     {
         return sprintf("'%s'", str_replace(
             [

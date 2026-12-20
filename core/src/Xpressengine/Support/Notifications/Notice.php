@@ -1,19 +1,19 @@
 <?php
+
 /**
- * Notice.php
+ * Class Notice
  *
- * PHP version 7
- *
- * @category    User
- * @package     Xpressengine\Support
+ * @category    Support
+ * @package     Xpressengine\Support\Notifications
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support\Notifications;
 
+use Xpressengine\Site\SiteHandler;
 use Xpressengine\Support\CustomizableMailNotification;
 
 /**
@@ -24,7 +24,7 @@ use Xpressengine\Support\CustomizableMailNotification;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Notice extends CustomizableMailNotification
 {
@@ -52,8 +52,8 @@ class Notice extends CustomizableMailNotification
     /**
      * Create a notification instance.
      *
-     * @param string $email    email
-     * @param string $title    title
+     * @param string $email email
+     * @param string $title title
      * @param string $contents content
      */
     public function __construct($email, $title, $contents)
@@ -61,17 +61,6 @@ class Notice extends CustomizableMailNotification
         $this->email = $email;
         $this->title = $title;
         $this->contents = $contents;
-    }
-
-    /**
-     * Get data for message
-     *
-     * @param mixed $notifiable notifiable
-     * @return array
-     */
-    protected function getData($notifiable)
-    {
-        return ['mail' => $this->email, 'title' => $this->title, 'contents' => $this->contents];
     }
 
     /**
@@ -92,7 +81,7 @@ class Notice extends CustomizableMailNotification
      */
     public function getDefaultSubject($notifiable)
     {
-        return xe_trans(app('xe.site')->getSiteConfig()->get('site_title')).' '.xe_trans('xe::notification');
+        return xe_trans(app(SiteHandler::class)->getSiteConfig()->get('site_title')).' '.xe_trans('xe::notification');
     }
 
     /**
@@ -103,5 +92,20 @@ class Notice extends CustomizableMailNotification
     public static function setSubjectResolverToNull()
     {
         static::$subjectResolver = null;
+    }
+
+    /**
+     * Get data for message
+     *
+     * @param mixed $notifiable notifiable
+     * @return array
+     */
+    protected function getData($notifiable)
+    {
+        return [
+            'mail' => $this->email,
+            'title' => $this->title,
+            'contents' => $this->contents,
+        ];
     }
 }

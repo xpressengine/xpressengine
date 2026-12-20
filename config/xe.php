@@ -1,15 +1,15 @@
 <?php
 
+use Xpressengine\Theme\Components\Themes\BlankTheme;
 /**
- * xe.php
- *
- * PHP version 7
+ * This file defines xe.php.
  *
  * @category    Config
+ * @package     Config
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 return [
@@ -285,6 +285,12 @@ return [
                 'description' => '관리자 권한을 가진 회원이 실행한 작업을 볼 수 있습니다.',
                 'ordering' => 500,
             ],
+            'setting.captcha' => [
+                'title' => 'xe::captcha',
+                'display' => true,
+                'description' => 'CAPTCHA',
+                'ordering' => 550,
+            ],
             'setting.editor' => [
                 'title' => 'xe::editorSetting',
                 'display' => true,
@@ -435,6 +441,7 @@ return [
         ],
         'operation' => [
             'time_limit' => 1_200,
+            'max_minutes' => 30,
         ],
         'sensitive' => false,
     ],
@@ -465,6 +472,16 @@ return [
             'captcha' => 'uiobject/xpressengine@captcha',
             'widget' => 'uiobject/xpressengine@widgetGenerator',
             'widgetbox' => 'uiobject/xpressengine@widgetbox',
+            'widgetRender' => 'uiobject/xpressengine@widgetRender',
+            'formDate' => 'uiobject/xpressengine@formDate',
+            'formDatetime' => 'uiobject/xpressengine@formDatetime',
+            'formTime' => 'uiobject/xpressengine@formTime',
+            'formInputHidden' => 'uiobject/xpressengine@formInputHidden',
+            'formEditor' => 'uiobject/xpressengine@formEditor',
+            'formFeedback' => 'uiobject/xpressengine@formFeedback',
+        ],
+        'error' => [
+            'display_ratings' => [],
         ],
     ],
 
@@ -479,19 +496,31 @@ return [
             'disk' => 'local',
             'path' => 'public/skin/',
         ],
+        'error' => [
+            'display_ratings' => [],
+        ],
     ],
 
     'theme' => [
-        'blank' => 'App\Themes\BlankTheme',
+        'blank' => BlankTheme::class,
         'storage' => [
             'disk' => 'local',
             'path' => 'public/theme/',
+        ],
+        'error' => [
+            'display_ratings' => [],
         ],
     ],
 
     'editor' => [
         'default' => 'editor/xpressengine@textarea',
         'gif_origin' => true,
+    ],
+
+    'widget' => [
+        'error' => [
+            'display_ratings' => [],
+        ],
     ],
 
     'HtmlWrapper' => [

@@ -1,16 +1,14 @@
 <?php
 
 /**
- * This file is abstract class for entity.
- *
- * PHP version 7
+ * Class Entity
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
@@ -26,7 +24,7 @@ use Illuminate\Support\Fluent;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class Entity extends Fluent
 {
@@ -72,16 +70,13 @@ abstract class Entity extends Fluent
      */
     public function __construct($attributes = [])
     {
-        // 초기 속성은 XE의 대량 할당 제한을 거치지 않고 복원한다.
-        parent::fill($attributes);
+        $this->attributes = [];
+
+        foreach ($attributes as $key => $value) {
+            $this->attributes[$key] = $value;
+        }
 
         $this->syncOriginal();
-    }
-
-    // 기존 XE 엔티티는 속성을 읽을 때 재정의한 get()을 거친다.
-    public function __get($key)
-    {
-        return $this->get($key);
     }
 
     /**
@@ -114,9 +109,9 @@ abstract class Entity extends Fluent
      */
     public function fill($attributes)
     {
-        foreach ($attributes as $key => $val) {
+        foreach ($attributes as $key => $value) {
             if ($this->isFillable($key)) {
-                $this->attributes[$key] = $val;
+                $this->attributes[$key] = $value;
             }
         }
 
@@ -139,7 +134,7 @@ abstract class Entity extends Fluent
             return false;
         }
 
-        return empty($this->fillable);
+        return blank($this->fillable);
     }
 
     /**

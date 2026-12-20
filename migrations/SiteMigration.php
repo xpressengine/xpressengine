@@ -1,22 +1,25 @@
 <?php
+
 /**
- * SiteMigration.php
- *
- * PHP version 7
+ * Class SiteMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
-use Schema;
-use DB;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 use Xpressengine\Support\Migration;
 
 /**
@@ -27,79 +30,142 @@ use Xpressengine\Support\Migration;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class SiteMigration extends Migration
+final class SiteMigration extends Migration
 {
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    private const string SITE_TABLE = 'site';
+
+    private const string SITE_KEY_COLUMN = 'site_key';
+
+    private const string HOST_COLUMN = 'host';
+
+    private const string CREATED_AT_COLUMN = 'created_at';
+
+    private const string UPDATED_AT_COLUMN = 'updated_at';
+
+    private const string DEFAULT_SITE_KEY = 'default';
+
+    public function install(): void
     {
-        Schema::create('site', function (Blueprint $table) {
-            $table->engine = "InnoDB";
-
-            $table->string('site_key')->comment('site key');
-            $table->string('host')->commet('host');
-            $table->timestamp('created_at')->default(DB::raw('CURRENT_TIMESTAMP'))->nullable()->comment('site created date');
-            $table->timestamp('updated_at')->default(DB::raw('CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP'))->nullable()->comment('site updated date');
-
-            $table->index('created_at');
-            $table->index('updated_at');
-            $table->primary('site_key');
-        });
+        $this->createSite();
     }
 
-    /**
-     * Run after installation.
-     *
-     * @return void
-     */
-    public function installed($site_key = false)
+    public function installed(string|bool $siteKey = false): void
     {
-        if($site_key !== false) return;
-        $url = \Config::get('app.url');
-        $url = preg_replace('#^https?://#', '', $url);
-        \DB::table('site')->insert(['host' => $url, 'site_key' => 'default']);
-    }
-
-    /**
-     * check updated
-     *
-     * @param null $installedVersion installed version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
-    {
-        // for 3.0.15
-        if (Schema::hasColumn('site', 'created_at') == false) {
-            return false;
+        if ($siteKey !== false && $siteKey !== self::DEFAULT_SITE_KEY) {
+            return;
         }
 
-        return true;
+        $this->storeDefaultSite();
     }
 
-    /**
-     * run update
-     *
-     * @param null $installedVersion installed version
-     *
-     * @return void
-     */
-    public function update($installedVersion = null)
+    public function checkUpdated($installedVersion = null): bool
     {
-        // for 3.0.15
-        if (Schema::hasColumn('site', 'created_at') == false) {
-            Schema::table('site', function (Blueprint $table) {
-                $table->timestamp('created_at')->default(DB::raw('CURRENT_TIMESTAMP'))->nullable()->comment('site created date');
-                $table->timestamp('updated_at')->default(DB::raw('CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP'))->nullable()->comment('site updated date');
+        return $this->hasCreatedAtColumn()
+            && Schema::hasColumn(self::SITE_TABLE, self::UPDATED_AT_COLUMN);
+    }
 
-                $table->index('created_at');
-                $table->index('updated_at');
-            });
+    private function hasCreatedAtColumn(): bool
+    {
+        return Schema::hasColumn(
+            table: self::SITE_TABLE,
+            column: self::CREATED_AT_COLUMN,
+        );
+    }
+
+    public function update($installedVersion = null): void
+    {
+        if (! $this->checkUpdated($installedVersion)) {
+            $this->createTimestampColumns();
+        }
+    }
+
+    private function createSite(): void
+    {
+        if (Schema::hasTable(self::SITE_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            table: self::SITE_TABLE,
+            callback: function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->string(self::SITE_KEY_COLUMN)
+                    ->comment('site key');
+
+                $blueprint->string(self::HOST_COLUMN)
+                    ->comment('host');
+
+                $this->addTimestampColumns($blueprint);
+
+                $blueprint->primary(self::SITE_KEY_COLUMN);
+            },
+        );
+    }
+
+    private function storeDefaultSite(): void
+    {
+        $url = (string) Config::get('app.url');
+        $host = parse_url($url, PHP_URL_HOST);
+
+        if (! is_string($host) || $host === '') {
+            throw new RuntimeException('Unable to extract a host from app.url.');
+        }
+
+        $port = parse_url($url, PHP_URL_PORT);
+
+        if ($port !== null) {
+            $host .= ':'.$port;
+        }
+
+        DB::table(self::SITE_TABLE)->insertOrIgnore([
+            self::HOST_COLUMN => $host,
+            self::SITE_KEY_COLUMN => self::DEFAULT_SITE_KEY,
+        ]);
+    }
+
+    private function createTimestampColumns(): void
+    {
+        Schema::table(
+            table: self::SITE_TABLE,
+            callback: function (Blueprint $blueprint): void {
+                $this->addTimestampColumns($blueprint, Schema::getConnection()->getDriverName() !== 'sqlite');
+            },
+        );
+    }
+
+    private function addTimestampColumns(Blueprint $blueprint, bool $currentDefault = true): void
+    {
+        if (! Schema::hasColumn(self::SITE_TABLE, self::CREATED_AT_COLUMN)) {
+            $createdAt = $blueprint->timestamp(self::CREATED_AT_COLUMN)
+                ->nullable()
+                ->comment('site created date');
+
+            if ($currentDefault) {
+                $createdAt->useCurrent();
+            }
+            $blueprint->index(self::CREATED_AT_COLUMN);
+        }
+
+        if (! Schema::hasColumn(self::SITE_TABLE, self::UPDATED_AT_COLUMN)) {
+            $updatedAt = $blueprint->timestamp(self::UPDATED_AT_COLUMN)
+                ->nullable()
+                ->comment('site updated date');
+
+            if ($currentDefault) {
+                $updatedAt->useCurrent();
+            }
+
+            if (in_array(Schema::getConnection()->getDriverName(), [
+                'mysql',
+                'mariadb',
+            ], true)) {
+                $updatedAt->useCurrentOnUpdate();
+            }
+
+            $blueprint->index(self::UPDATED_AT_COLUMN);
         }
     }
 }

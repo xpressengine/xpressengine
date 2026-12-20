@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class LegacyConfigurationTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
 use App\Bootstrappers\LoadConfiguration;
@@ -8,6 +19,16 @@ use Illuminate\Contracts\Foundation\Application;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
+/**
+ * Class LegacyConfigurationTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class LegacyConfigurationTest extends TestCase
 {
     public static function smtpSettings(): array
@@ -152,7 +173,7 @@ class LegacyConfigurationTest extends TestCase
     }
 
     #[DataProvider('routeExceptions')]
-    public function testRequiredFieldsOnlyExemptConfiguredRoutesAndTheirFormSubmission(array $names, array $expected): void
+    public function testRequiredFieldsExemptOnlyConfiguredRouteForms(array $names, array $expected): void
     {
         $config = $this->loadOverrides('xe', [
             'dynamicField' => [
@@ -201,6 +222,16 @@ class LegacyConfigurationTest extends TestCase
     }
 }
 
+/**
+ * Class LegacyConfigurationLoader
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class LegacyConfigurationLoader extends LoadConfiguration
 {
     public function __construct(

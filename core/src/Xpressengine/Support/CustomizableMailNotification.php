@@ -1,21 +1,20 @@
 <?php
+
 /**
- * CustomizableNotification.php
- *
- * PHP version 7
+ * Class CustomizableMailNotification
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
 
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 /**
  * Abstract class CustomizableNotification
@@ -25,7 +24,7 @@ use Illuminate\Notifications\Messages\MailMessage;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class CustomizableMailNotification extends Notification
 {
@@ -83,26 +82,6 @@ abstract class CustomizableMailNotification extends Notification
     }
 
     /**
-     * Resolve a message of the notification
-     *
-     * @param mixed $notifiable notifiable
-     * @return MailMessage
-     */
-    protected function resolveMessage($notifiable)
-    {
-        $data = $this->getData($notifiable);
-        $message = $this->createMessage();
-
-        if ($resolver = static::getMessageResolver()) {
-            return call_user_func_array($resolver, ['message' => $message] + $data);
-        }
-
-        return $message
-            ->view(static::getView() ?: $this->getDefaultView(), $data)
-            ->subject($this->subject($notifiable));
-    }
-
-    /**
      * Set the message resolver
      *
      * @param callable $resolver message resolver
@@ -122,14 +101,6 @@ abstract class CustomizableMailNotification extends Notification
     {
         return static::$messageResolver;
     }
-
-    /**
-     * Get data for message
-     *
-     * @param mixed $notifiable notifiable
-     * @return array
-     */
-    abstract protected function getData($notifiable);
 
     /**
      * Set the view name for message
@@ -181,37 +152,12 @@ abstract class CustomizableMailNotification extends Notification
     }
 
     /**
-     * Get a subject for message
-     *
-     * @param mixed $notifiable notifiable
-     * @return string
-     */
-    protected function subject($notifiable)
-    {
-        if (static::$subjectResolver) {
-            return call_user_func(static::$subjectResolver, $notifiable, $this);
-        }
-
-        return $this->getDefaultSubject($notifiable);
-    }
-
-    /**
      * Get the default subject for message.
      *
      * @param mixed $notifiable notifiable
      * @return string
      */
     abstract public function getDefaultSubject($notifiable);
-
-    /**
-     * Create a new instance of the message.
-     *
-     * @return MailMessage
-     */
-    protected function createMessage()
-    {
-        return new MailMessage;
-    }
 
     /**
      * Get channels for the notification
@@ -268,5 +214,58 @@ abstract class CustomizableMailNotification extends Notification
     public static function setDefaultChannel($channels)
     {
         static::$defaultChannel = is_array($channels) ? $channels : [$channels];
+    }
+
+    /**
+     * Resolve a message of the notification
+     *
+     * @param mixed $notifiable notifiable
+     * @return MailMessage
+     */
+    protected function resolveMessage($notifiable)
+    {
+        $data = $this->getData($notifiable);
+        $message = $this->createMessage();
+
+        if ($resolver = static::getMessageResolver()) {
+            return call_user_func_array($resolver, ['message' => $message] + $data);
+        }
+
+        return $message
+            ->view(static::getView() ?: $this->getDefaultView(), $data)
+            ->subject($this->subject($notifiable));
+    }
+
+    /**
+     * Get data for message
+     *
+     * @param mixed $notifiable notifiable
+     * @return array
+     */
+    abstract protected function getData($notifiable);
+
+    /**
+     * Get a subject for message
+     *
+     * @param mixed $notifiable notifiable
+     * @return string
+     */
+    protected function subject($notifiable)
+    {
+        if (static::$subjectResolver) {
+            return call_user_func(static::$subjectResolver, $notifiable, $this);
+        }
+
+        return $this->getDefaultSubject($notifiable);
+    }
+
+    /**
+     * Create a new instance of the message.
+     *
+     * @return MailMessage
+     */
+    protected function createMessage()
+    {
+        return new MailMessage;
     }
 }

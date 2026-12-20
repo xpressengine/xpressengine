@@ -1,22 +1,23 @@
 <?php
+
 /**
- * SiteServiceProvider.php
- *
- * PHP version 7
+ * Class SiteServiceProvider
  *
  * @category    Providers
  * @package     App\Providers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Xpressengine\Config\ConfigManager;
 use Xpressengine\Http\Request;
+use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Site\Site;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Site\SiteRepository;
@@ -29,9 +30,9 @@ use Xpressengine\Site\SiteRepository;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class SiteServiceProvider extends ServiceProvider
+final class SiteServiceProvider extends ServiceProvider
 {
     /**
      * Service Provider Boot
@@ -42,16 +43,37 @@ class SiteServiceProvider extends ServiceProvider
     {
         SiteRepository::setModel(Site::class);
 
-        $sites = $this->app->make('xe.site');
+        $sites = $this->app->make(SiteHandler::class);
         $console = $this->app->runningInConsole();
         $site = null;
+
         if (! $console) {
             /** @var Request $request */
             $request = $this->app->make('request');
-            $site = $sites->findBy('host', $request->getHttpHost().$request->getBasePath());
+            $authority = $request->getHttpHost();
+            $hostname = $request->getHost();
+            $basePath = $request->getBasePath();
+            $hosts = [
+                $authority.$basePath,
+                $hostname.$basePath,
+            ];
+
+            if ($basePath !== '') {
+                $hosts[] = $authority;
+                $hosts[] = $hostname;
+            }
+
+            foreach (array_unique($hosts) as $host) {
+                $site = $sites->findBy('host', $host);
+
+                if ($site !== null) {
+                    break;
+                }
+            }
         }
 
         $site ??= $sites->findBy('site_key', 'default');
+
         if ($site !== null) {
             $sites->setCurrentSite($site);
         } elseif (! $console) {
@@ -67,8 +89,9 @@ class SiteServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(SiteHandler::class, function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(SiteHandler::class, 'XeSite');
-            return new $proxyClass(new SiteRepository(), $app['xe.config']);
+            $proxyClass = $app[InterceptionHandler::class]->proxy(SiteHandler::class, 'XeSite');
+
+            return new $proxyClass(new SiteRepository, $app[ConfigManager::class]);
         });
         $this->app->alias(SiteHandler::class, 'xe.site');
     }

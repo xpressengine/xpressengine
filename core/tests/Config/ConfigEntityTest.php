@@ -1,13 +1,34 @@
 <?php
 
+/**
+ * Class ConfigEntityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Config;
 
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
 
+/**
+ * Class ConfigEntityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class ConfigEntityTest extends TestCase
 {
-    public function testInheritedValuesAreMergedBeforeKeySelectionAndIteration(): void
+    public function testInheritedValuesSupportSelectionAndIteration(): void
     {
         $parent = new ConfigEntity([
             'name' => 'site',
@@ -49,14 +70,16 @@ class ConfigEntityTest extends TestCase
         $this->assertSame('Site', $child['title']);
         $this->assertFalse($child['enabled']);
         unset($child['enabled']);
+
         $this->assertTrue($child['enabled']);
         $child['enabled'] = 'false';
+
         $this->assertFalse($child['enabled']);
         $this->assertTrue($parent['enabled']);
         $this->assertArrayNotHasKey('title', json_decode($child->getAttributes()['vars'], true));
     }
 
-    public function testFillRefreshesOnlySuppliedVariablesWithoutReplacingConfigName(): void
+    public function testFillUpdatesVariablesAndPreservesName(): void
     {
         $config = new ConfigEntity([
             'name' => 'site',
@@ -73,6 +96,7 @@ class ConfigEntityTest extends TestCase
         $this->assertSame(['limit' => 0], $config->all());
         $config['enabled'] = 'false';
         $config->fill(['site_key' => 'default']);
+
         $this->assertSame([
             'limit' => 0,
             'enabled' => false,

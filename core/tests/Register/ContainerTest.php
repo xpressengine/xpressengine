@@ -1,33 +1,51 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ContainerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Register
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Register;
 
-use Mockery;
-use ReflectionObject;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Register\Container;
 
-class ContainerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class ContainerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Register
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class ContainerTest extends TestCase
 {
-    public function testConstruct()
+    public function testBulkKeysAndNestedUpdatesShareTheSameItems(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
+        $container->set(['plugins.board' => 'board', 'plugins.comment' => 'comment']);
+        $container->add('plugins.board', 'other');
+
+        $this->assertSame(['board' => 'board', 'comment' => 'comment'], $container['plugins']);
     }
 
     public function testPush()
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->push('module/board/skin', 'blue', 'My\\Class\\Blue');
         $container->push('module/board/skin', 'white', 'My\\Class\\White');
 
-        $repo = $this->getRepoProperty($container);
+        $repo = $container->all();
 
         $this->assertEquals(
             [
@@ -45,25 +63,25 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
     /**
      * testHas
      */
-    #[\PHPUnit\Framework\Attributes\Depends('testPush')]
-    public function testHas($container)
+    #[Depends('testPush')]
+    public function testHas($container): void
     {
         $this->assertTrue($container->has('module/board/skin'));
     }
 
-    public function testPrepend()
+    public function testPrepend(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->prepend('a/b', 'B');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
         $this->assertEquals(['a/b' => ['B']], $items);
 
         $container->prepend('a/b', 'C');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
         $this->assertEquals([
             'a/b' => [
@@ -73,48 +91,48 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
         ], $items);
     }
 
-    public function testSet()
+    public function testSet(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->set('a/b', 'B');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
         $this->assertEquals(['a/b' => 'B'], $items);
 
         $container->set('a/b', 'C');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
         $this->assertEquals(['a/b' => 'C'], $items);
     }
 
-    public function testAdd()
+    public function testAdd(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->add('a/b', 'B');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
         $this->assertEquals(['a/b' => 'B'], $items);
 
         $container->add('a/b', 'C');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
         $this->assertEquals(['a/b' => 'B'], $items);
     }
 
     public function testPushOnlyValue()
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->push('module/board/skin', 'My\\Class\\Blue');
         $container->push('module/board/skin', 'My\\Class\\White');
 
-        $repo = $this->getRepoProperty($container);
+        $repo = $container->all();
 
         $this->assertEquals(
             [
@@ -129,24 +147,11 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
         return $container;
     }
 
-    public function testAll()
+    public function testAll(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
         $container->add('a', 'b');
+
         $this->assertEquals(['a' => 'b'], $container->all());
-    }
-
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
-    }
-
-    protected function getRepoProperty($container)
-    {
-        $refl = new ReflectionObject($container);
-        $repoProp = $refl->getProperty('items');
-
-        return $repoProp->getValue($container);
     }
 }
