@@ -33,6 +33,7 @@ final class InterceptionHandlerTest extends TestCase
         $this->handler->addAdvisor('Document@insert', 'audit', $advice);
 
         $this->expectException(DuplicateAdvisorNameException::class);
+
         $this->handler->addAdvisor('Document@delete', 'audit', $advice);
     }
 
@@ -44,6 +45,7 @@ final class InterceptionHandlerTest extends TestCase
             'first',
             static fn ($next, $id) => 'a'.$next($id),
         );
+
         $second = $this->handler->addAdvisor(
             ['Document@insert', 'Document@delete'],
             [
@@ -53,6 +55,7 @@ final class InterceptionHandlerTest extends TestCase
             ],
             static fn ($next, $id) => 'b'.$next($id + 1),
         );
+
         $third = $this->handler
             ->addAdvisor('Document@delete', ['third' => 'first'], static fn ($next, $id) => 'c'.$next($id));
 
@@ -62,6 +65,7 @@ final class InterceptionHandlerTest extends TestCase
         $this->assertSame($first, $insert->next());
         $this->assertSame($second, $insert->next());
         $this->assertNull($insert->next());
+
         $delete = $registry->getAdvisorIterator('Document@delete');
 
         $this->assertSame($third, $delete->next());
@@ -75,7 +79,11 @@ final class InterceptionHandlerTest extends TestCase
         );
 
         $this->assertSame('abinsert:8', $chain->callProxy([7], $origin));
-        $empty = new AdvisorChainExecutor('read', $registry->getAdvisorIterator('Document@read'));
+
+        $empty = new AdvisorChainExecutor(
+            'read',
+            $registry->getAdvisorIterator('Document@read')
+        );
 
         $this->assertSame('read:7', $empty->callProxy([7], $origin));
     }
@@ -87,9 +95,11 @@ final class InterceptionHandlerTest extends TestCase
             'audit',
             static fn ($next) => $next(),
         );
+
         $registry = $this->handler->getAdvisorCollection();
 
         $this->assertSame($advisor, $registry->getAdvisorIterator('Document@insert')->next());
+
         $proxy = $this->handler->proxy(HandlerTarget::class, 'Document');
 
         $this->assertTrue(is_subclass_of($proxy, HandlerTarget::class));
@@ -107,6 +117,7 @@ final class InterceptionHandlerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->handler = new InterceptionHandler(
             new AdvisorRegistry,
             new ProxyGenerator(new EvalLoader, [new ClassPipe, new MethodDefinitionPipe]),

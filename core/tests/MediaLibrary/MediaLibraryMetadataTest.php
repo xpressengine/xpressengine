@@ -59,6 +59,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
                 return 'root';
             }
         });
+
         (new MediaLibraryMigration)->init();
 
         $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
@@ -68,6 +69,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
         $this->assertSame(['root'], $root->ancestors(false)->get()->modelKeys());
 
         $root->update(['parent_id' => '']);
+
         (new MediaLibraryMigration)->init();
 
         $this->assertSame('root', (new MediaLibraryFolderRepository)->getRootFolderItem()->id);
@@ -84,8 +86,10 @@ final class MediaLibraryMetadataTest extends ModelTestCase
     }
 
     #[DataProvider('searchTransports')]
-    public function testFolderSearchMatchesLiteralSpecialCharacters(string $method, bool $json): void
-    {
+    public function testFolderSearchMatchesLiteralSpecialCharacters(
+        string $method,
+        bool $json
+    ): void {
         $names = [
             'percent' => 'literal%name',
             'underscore' => 'literal_name',
@@ -104,6 +108,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
                 'ordering' => 0,
             ]);
         }
+
         DB::table('media_library_folders')->insert([
             'id' => 'foreign',
             'parent_id' => '',
@@ -112,6 +117,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
             'ordering' => 0,
             'site_key' => 'foreign',
         ]);
+
         $repository = new MediaLibraryFolderRepository;
 
         foreach ([
@@ -141,6 +147,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
     public function testUnknownSearchTargetCannotBroadenTheSearch(): void
     {
         $this->expectException(InvalidArgumentException::class);
+
         MediaLibraryFile::query()->whereSearchTarget('user_id', 'owner');
     }
 
@@ -180,9 +187,11 @@ final class MediaLibraryMetadataTest extends ModelTestCase
         if (! class_exists('DB', false)) {
             class_alias(DB::class, 'DB');
         }
+
         $site = m::mock(SiteHandler::class);
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         XeSite::swap($site);
+
         (new MediaLibraryMigration)->install();
     }
 }

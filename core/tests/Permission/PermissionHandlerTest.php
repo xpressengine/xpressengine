@@ -30,12 +30,14 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testGetPermission()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $mockPermission = new Permission([
             'site_key' => 'default',
             'name' => 'plugin.dummy',
         ]);
+
         $mockParent = new Permission([
             'site_key' => 'default',
             'name' => 'plugin',
@@ -59,6 +61,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testSetAncestor()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $mockPermission = new Permission([
@@ -84,6 +87,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testGetOrNewPermission()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $repo->shouldReceive('findByName')
@@ -104,6 +108,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testRegisterInsertsMissingPermission()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $grant = new Grant;
@@ -114,6 +119,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
             'site_key' => 'default',
             'name' => 'plugin.dummy',
         ]);
+
         $mockParent = new Permission([
             'site_key' => 'default',
             'name' => 'plugin',
@@ -127,7 +133,9 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('default', 'plugin')
             ->andReturn($mockParent);
-        $repo->shouldReceive('fetchAncestor')->once()->andReturn([$mockParent]);
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->andReturn([$mockParent]);
         $repo->shouldReceive('insert')->once()->with(m::on(function ($value) {
             return $value instanceof Permission;
         }))->andReturn($mockPermission);
@@ -140,6 +148,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testRegisterUpdatesExistingPermission()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $grant = new Grant;
@@ -182,6 +191,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testDestroyPermission()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $mockPermission = new Permission([
@@ -207,6 +217,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMoveRejectsInvalidDestination()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $mockPermission = new Permission([
@@ -235,6 +246,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMoveRequiresParentBelowRoot()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $mockPermission = new Permission(['name' => 'plugin.name']);
@@ -251,6 +263,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMoveFromTopToAnotherChild()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $mockPermission = new Permission([
@@ -280,6 +293,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMoveFromChildToTop()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $mockParent = new Permission(['name' => 'plugin']);
@@ -287,7 +301,9 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $mockPermission = new Permission(['name' => 'plugin.name']);
         $mockPermission->addParent($mockParent);
 
-        $repo->shouldReceive('foster')->once()->with($mockPermission, null);
+        $repo->shouldReceive('foster')
+            ->once()
+            ->with($mockPermission, null);
 
         $instance->move($mockPermission);
 
@@ -297,6 +313,7 @@ final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMoveFromChildToAnotherChild()
     {
         [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
         $mockParent = new Permission(['name' => 'plugin']);

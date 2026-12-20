@@ -46,9 +46,11 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         $output = JSFile::output('head.prepend');
 
         $this->assertEquals('', $output);
+
         $output = JSFile::output('body.prepend');
 
         $this->assertEquals('', $output);
+
         $output = JSFile::output('body.append');
 
         $this->assertEquals('', $output);
@@ -66,9 +68,11 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
         $output = JSFile::output('head.prepend');
 
         $this->assertEquals('', $output);
+
         $output = JSFile::output('head.append');
 
         $this->assertEquals('', $output);
+
         $output = JSFile::output('body.append');
 
         $this->assertEquals('', $output);
@@ -208,6 +212,7 @@ final class JSFileTest extends \PHPUnit\Framework\TestCase
     protected function setUp(): void
     {
         JSFile::init();
+
         $this->jsFile = new JSFile([
             'path/to/file1.js',
             'path/to/file2.js',

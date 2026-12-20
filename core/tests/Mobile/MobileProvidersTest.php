@@ -51,9 +51,11 @@ final class MobileProvidersTest extends TestCase
             $app = new Application;
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstance('blade.compiler');
+
             $cookies = new CookieJar;
             $app->instance('cookie', $cookies);
             $app->instance('request', Request::create('/?_m=1'));
+
             $blade = new BladeCompiler($files, sys_get_temp_dir());
             $app->instance('blade.compiler', $blade);
             $app->register(MobileServiceProvider::class);
@@ -63,6 +65,7 @@ final class MobileProvidersTest extends TestCase
 
             self::assertInstanceOf(MobileDetect::class, $app->make(MobileDetect::class));
             self::assertSame($app->make(MobileDetector::class), $app->make('xe.mobile'));
+
             $files->put($template, $blade->compileString(
                 '@mobileonly mobile @endmobileonly @desktoponly desktop @enddesktoponly',
             ));
@@ -70,6 +73,7 @@ final class MobileProvidersTest extends TestCase
 
             self::assertSame('mobile', trim($engine->get($template)));
             self::assertSame('1', $cookies->queued('mobile')->getValue());
+
             $app->instance('request', Request::create(
                 '/?_m=0',
                 cookies: ['mobile' => '1'],
@@ -79,6 +83,7 @@ final class MobileProvidersTest extends TestCase
             self::assertSame('0', $cookies->queued('mobile')->getValue());
         } finally {
             $files->delete($template);
+
             Facade::clearResolvedInstance('blade.compiler');
             Facade::setFacadeApplication($facadeApp);
             Container::setInstance($previous);
@@ -101,6 +106,7 @@ final class MobileProvidersTest extends TestCase
                 cookies: ['mobile' => $cookie],
             )));
         }
+
         self::assertNull($store->resolve(Request::create('/')));
 
         self::assertFalse($cookies->hasQueued('mobile'));

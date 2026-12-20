@@ -47,7 +47,10 @@ final class ThumbnailerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Media\Exceptions\PropertyNotSetException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Media\Exceptions\PropertyNotSetException',
+                $e
+            );
         }
     }
 
@@ -57,6 +60,7 @@ final class ThumbnailerTest extends TestCase
     public function testGenerate(): void
     {
         Thumbnailer::setManager(ImageManager::gd());
+
         $source = file_get_contents(__DIR__.'/sample.png');
         $resize = new StretchCommand;
         $resize->setDimension(new Dimension(200, 100));
@@ -84,6 +88,7 @@ final class ThumbnailerTest extends TestCase
             ],
         ] as [$command, $width, $height]) {
             $command->setDimension(new Dimension(60, 40));
+
             $output = (new Thumbnailer)->setOrigin($source)
                 ->addCommand($resize)
                 ->addCommand($command)

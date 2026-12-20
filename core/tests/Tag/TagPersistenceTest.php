@@ -88,6 +88,7 @@ final class TagPersistenceTest extends TestCase
                 'taggable_id' => 'shared',
             ],
         ]);
+
         $result = $this->handler->set('shared', [], 'B');
 
         self::assertSame([], $result->modelKeys());
@@ -148,6 +149,7 @@ final class TagPersistenceTest extends TestCase
         ]);
 
         self::assertSame([], $this->handler->fetchByTaggable('shared')->modelKeys());
+
         $this->handler->set('shared', []);
 
         self::assertSame(1, $this->database->table('taggables')->count());
@@ -250,7 +252,11 @@ final class TagPersistenceTest extends TestCase
             })()
         );
 
-        self::assertSame([2, 3, 1], $this->handler->fetchByTaggable('target')->modelKeys());
+        self::assertSame([
+            2,
+            3,
+            1
+        ], $this->handler->fetchByTaggable('target')->modelKeys());
         self::assertSame(
             [1, 1, 1],
             $this->database->table('tags')->orderBy('id')->pluck('count')->all(),
@@ -273,7 +279,9 @@ final class TagPersistenceTest extends TestCase
         ]);
         $this->database
             ->unprepared(
-                "CREATE TRIGGER reject_second_tag BEFORE INSERT ON taggables WHEN NEW.tag_id = 2 BEGIN SELECT RAISE(ABORT, 'reject second tag'); END"
+                "CREATE TRIGGER reject_second_tag BEFORE INSERT ON taggables "
+                ."WHEN NEW.tag_id = 2 "
+                ."BEGIN SELECT RAISE(ABORT, 'reject second tag'); END"
             );
 
         try {
@@ -290,12 +298,16 @@ final class TagPersistenceTest extends TestCase
         self::assertSame([
             0,
             0,
-        ], $this->database->table('tags')->orderBy('id')->pluck('count')->all());
+        ], $this->database->table('tags')
+            ->orderBy('id')
+            ->pluck('count')
+            ->all());
     }
 
     public function testFinalConsonantTagMatchesAJamoAutocompletePrefix(): void
     {
         $decomposer = new SimpleDecomposer;
+
         $this->database->table('tags')->insert([
             [
                 'id' => 1,
@@ -311,6 +323,7 @@ final class TagPersistenceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previousContainer = Container::getInstance();
         $this->previousFacadeApplication = Facade::getFacadeApplication();
 
@@ -336,12 +349,25 @@ final class TagPersistenceTest extends TestCase
 
         $this->database
             ->statement(
-                "CREATE TABLE tags (id INTEGER PRIMARY KEY, word TEXT COLLATE NOCASE, decomposed TEXT, count INTEGER DEFAULT 0, instance_id TEXT, site_key TEXT DEFAULT 'default')"
+                "CREATE TABLE tags ("
+                ."id INTEGER PRIMARY KEY, "
+                ."word TEXT COLLATE NOCASE, "
+                ."decomposed TEXT, "
+                ."count INTEGER DEFAULT 0, "
+                ."instance_id TEXT, "
+                ."site_key TEXT DEFAULT 'default')"
             );
 
         $this->database
             ->statement(
-                "CREATE TABLE taggables (id INTEGER PRIMARY KEY, tag_id INTEGER, taggable_id TEXT, position INTEGER DEFAULT 0, created_at TEXT, site_key TEXT DEFAULT 'default', UNIQUE(tag_id, taggable_id))"
+                "CREATE TABLE taggables ("
+                ."id INTEGER PRIMARY KEY, "
+                ."tag_id INTEGER, "
+                ."taggable_id TEXT, "
+                ."position INTEGER DEFAULT 0, "
+                ."created_at TEXT, "
+                ."site_key TEXT DEFAULT 'default', "
+                ."UNIQUE(tag_id, taggable_id))"
             );
 
         TagPersistenceTestTag::$database = new VirtualConnection(
@@ -375,6 +401,7 @@ final class TagPersistenceTest extends TestCase
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->previousFacadeApplication);
         Container::setInstance($this->previousContainer);
+
         parent::tearDown();
     }
 }

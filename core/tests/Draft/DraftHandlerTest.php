@@ -40,6 +40,7 @@ final class DraftHandlerTest extends TestCase
     public function testGetDraft(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var DraftEntity&MockInterface $mockEntity1 */
@@ -70,6 +71,7 @@ final class DraftHandlerTest extends TestCase
     public function testGetById(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var DraftEntity&MockInterface $mockEntity */
@@ -88,6 +90,7 @@ final class DraftHandlerTest extends TestCase
     public function testSetDraft()
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var UserInterface&MockInterface $mockUser */
@@ -112,6 +115,7 @@ final class DraftHandlerTest extends TestCase
     public function testSetReturnsNullWhenUserIsGuest(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var UserInterface&MockInterface $mockUser */
@@ -128,6 +132,7 @@ final class DraftHandlerTest extends TestCase
     public function testPutDraft(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         $repo->shouldReceive('find')
@@ -140,6 +145,7 @@ final class DraftHandlerTest extends TestCase
         /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
         $mockEntity->shouldReceive('offsetSet');
+
         $repo->shouldReceive('find')
             ->once()
             ->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
@@ -155,6 +161,7 @@ final class DraftHandlerTest extends TestCase
     public function testRemoveDraft(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var DraftEntity&MockInterface $mockEntity */
@@ -168,6 +175,7 @@ final class DraftHandlerTest extends TestCase
     public function testDraftExists(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var DraftEntity&MockInterface $mockEntity1 */

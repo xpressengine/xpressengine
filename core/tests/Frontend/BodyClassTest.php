@@ -53,11 +53,13 @@ final class BodyClassTest extends TestCase
     public function testUnload(): void
     {
         new BodyClass('sm');
+
         $tag2 = new BodyClass('md');
 
         $output = BodyClass::output();
 
         $this->assertEquals('sm md', $output);
+
         $tag2->unload();
 
         $output = BodyClass::output();

@@ -64,6 +64,7 @@ final class WidgetBoxTest extends TestCase
 
         foreach ($sites as $i => $site) {
             app(SiteHandler::class)->setCurrentSite($site);
+
             $handler->create([
                 'id' => $id,
                 'content' => [
@@ -133,6 +134,7 @@ final class WidgetBoxTest extends TestCase
     {
         $siteKey = 'history-'.Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
+
         $widget = [
             '@attributes' => [
                 'id' => 'widget/missing@widget',
@@ -140,6 +142,7 @@ final class WidgetBoxTest extends TestCase
             ],
             'content' => '<strong>saved</strong>',
         ];
+
         $content = [
             [
                 'cols' => [
@@ -152,22 +155,27 @@ final class WidgetBoxTest extends TestCase
                 ],
             ],
         ];
+
         $box = app(WidgetBoxHandler::class)->create([
             'id' => (string) Str::uuid(),
             'content' => $content,
         ]);
 
         app(WidgetBoxHandler::class)->update($box, ['content' => []]);
+
         $history = WidgetBoxHistory::whereWidgetbox($box)->sole();
+
         Gate::shouldReceive('denies')->once()->with(
             'update',
             Mockery::on(static fn ($model) => $model instanceof WidgetBox
                 && $model->getKey() === $box->getKey() && $model->getSiteKey() === $siteKey),
         )->andReturn(false);
+
         app(WidgetBoxHistoryController::class)->code(
             app(WidgetBoxHandler::class),
             $history->getKey(),
         );
+
         $payload = XePresenter::getData();
 
         $restored = $payload['data'][0]['cols'][0]['widgets'][0];
@@ -184,6 +192,7 @@ final class WidgetBoxTest extends TestCase
     {
         $id = (string) Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $id]));
+
         $handler = app(WidgetBoxHandler::class);
         $handler->create(['id' => $id])->update([
             'content' => [
@@ -194,6 +203,7 @@ final class WidgetBoxTest extends TestCase
         ]);
 
         $stale = $handler->find($id, ['id']);
+
         WidgetBox::where('site_key', $id)->where('id', $id)->delete();
 
         try {
@@ -213,6 +223,7 @@ final class WidgetBoxTest extends TestCase
     {
         $registry = new RegisterContainer;
         $this->app->instance(PluginRegister::class, new PluginRegister($registry));
+
         $registry->set('widget/news_client@news', 'NewsWidget');
 
         $widgets = WidgetboxMigration::getDefaultDashboard()[1]['cols'][1]['widgets'];
@@ -223,6 +234,7 @@ final class WidgetBoxTest extends TestCase
         );
 
         $registry->set('widget/news_client@news/skin/news_client@default', 'NewsSkin');
+
         $widgets = WidgetboxMigration::getDefaultDashboard()[1]['cols'][1]['widgets'];
 
         $this->assertSame('widget/news_client@news', $widgets[1]['@attributes']['id']);
@@ -237,6 +249,7 @@ final class WidgetBoxTest extends TestCase
         $user = new User;
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
+
         $handler = app(WidgetBoxHandler::class);
         $handler->create([
             'id' => 'dashboard',
@@ -246,6 +259,7 @@ final class WidgetBoxTest extends TestCase
                 ],
             ],
         ], 'a-'.$user->id);
+
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => 'b-'.$user->id]));
 
         app(DashboardController::class)->index($handler);
@@ -261,8 +275,10 @@ final class WidgetBoxTest extends TestCase
         $user = new User;
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
+
         $site = new Site(['site_key' => (string) Str::uuid()]);
         app(SiteHandler::class)->setCurrentSite($site);
+
         $permission = app(PermissionHandler::class);
         $permission->register('widgetbox', new Grant);
         $permission->register('widgetbox.dashboard', (new Grant)->set(
@@ -270,15 +286,19 @@ final class WidgetBoxTest extends TestCase
             Grant::USER_TYPE,
             ['custom'],
         ));
+
         $migration = new WidgetboxMigration;
         $migration->init($site->site_key);
+
         $handler = app(WidgetBoxHandler::class);
         $content = [
             [
                 'cols' => [1],
             ],
         ];
+
         $handler->update('dashboard', compact('content'));
+
         $migration->init($site->site_key);
 
         $this->assertSame(
@@ -286,12 +306,17 @@ final class WidgetBoxTest extends TestCase
             $permission->get('widgetbox.dashboard')->pure('edit')['user'],
         );
         $this->assertNotNull($handler->find('user-profile'));
+
         $controller = app(DashboardController::class);
         $controller->index($handler);
+
         $id = 'dashboard-'.$user->id;
 
         $this->assertSame($content, $handler->find($id)->content);
-        $this->assertSame([$user->id], $permission->get('widgetbox.'.$id)->pure('edit')['user']);
+        $this->assertSame(
+            [$user->id],
+            $permission->get('widgetbox.'.$id)->pure('edit')['user']
+        );
 
         $handler->update($id, ['content' => []]);
         $controller->index($handler);

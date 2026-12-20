@@ -74,6 +74,7 @@ final class PermissionBulkTest extends TestCase
             'board.news.item',
             'board.news',
         ], $permissions->keys()->all());
+
         $item = $permissions['board.news.item'];
 
         self::assertSame('board.news', $item->getParent()->name);
@@ -130,6 +131,7 @@ final class PermissionBulkTest extends TestCase
             ['rating' => 'guest'],
             $handler->getManyWithNames(['board.news'], 'A')['board.news']['read'],
         );
+
         $handler->register(
             'board',
             (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
@@ -175,6 +177,7 @@ final class PermissionBulkTest extends TestCase
 
         self::assertNull($handler->get('board.archive', 'A'));
         self::assertSame([], $handler->getManyWithNames(['board.archive'], 'A')->all());
+
         $handler->register(
             'board.archive',
             (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
@@ -198,6 +201,7 @@ final class PermissionBulkTest extends TestCase
         $handler = new PermissionHandler($this->repository);
         XePermission::swap($handler);
         Container::setInstance($app);
+
         $support = new class
         {
             use PermissionSupport;
@@ -227,6 +231,7 @@ final class PermissionBulkTest extends TestCase
 
             self::assertInstanceOf(Permission::class, $saved);
             self::assertSame('A', $saved->site_key);
+
             $loaded = $handler->get('board.news', 'A');
 
             self::assertNull($loaded->pure('write'));
@@ -257,7 +262,13 @@ final class PermissionBulkTest extends TestCase
                 'writeMode' => 'inherit',
                 'writeRating' => 'guest',
             ]);
-            $saved = $support->permissionRegister($request, 'board.news', ['edit', 'write'], 'B');
+
+            $saved = $support->permissionRegister(
+                $request,
+                'board.news',
+                ['edit', 'write'],
+                'B'
+            );
 
             self::assertSame([
                 'user' => ['owner'],
@@ -268,6 +279,7 @@ final class PermissionBulkTest extends TestCase
             Mockery::mock('alias:'.XeSite::class)
                 ->shouldReceive('getCurrentSiteKey')
                 ->andReturn('B');
+
             $saved = $support->permissionRegisterArray(
                 ['editRating' => 'manager'],
                 'board.news',
@@ -291,15 +303,24 @@ final class PermissionBulkTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->database = new SQLiteConnection(new PDO('sqlite::memory:'));
         $this->database
             ->statement(
-                'CREATE TABLE permissions (id INTEGER PRIMARY KEY, site_key TEXT, name TEXT, grants TEXT, created_at TEXT, updated_at TEXT, UNIQUE(site_key, name))'
+                'CREATE TABLE permissions ('
+                .'id INTEGER PRIMARY KEY, '
+                .'site_key TEXT, '
+                .'name TEXT, '
+                .'grants TEXT, '
+                .'created_at TEXT, '
+                .'updated_at TEXT, '
+                .'UNIQUE(site_key, name))'
             );
         $this->repository = new DatabaseRepository(new VirtualConnection(
             $this->database,
             Mockery::mock(ProxyManager::class),
         ));
+
         $this->database->table('permissions')->insert([
             [
                 'site_key' => 'A',

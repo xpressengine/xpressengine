@@ -35,7 +35,11 @@ final class WidgetBoxPermissionStoreTest extends TestCase
     {
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
-            registerCallback: static function (string $name, Grant $grant, ?string $siteKey = null) use (&$calls): void {
+            registerCallback: static function (
+                string $name,
+                Grant $grant,
+                ?string $siteKey = null
+            ) use (&$calls): void {
                 $calls[] = [$name, $grant];
             },
         );
@@ -67,7 +71,11 @@ final class WidgetBoxPermissionStoreTest extends TestCase
     {
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
-            registerCallback: static function (string $name, Grant $grant, ?string $siteKey = null) use (&$calls): void {
+            registerCallback: static function (
+                string $name,
+                Grant $grant,
+                ?string $siteKey = null
+            ) use (&$calls): void {
                 $calls[] = $name;
             },
         );
@@ -83,7 +91,10 @@ final class WidgetBoxPermissionStoreTest extends TestCase
         $permission = new Permission;
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
-            getCallback: static function (string $name, ?string $siteKey) use (&$calls, $permission): ?Permission {
+            getCallback: static function (string $name, ?string $siteKey) use (
+                &$calls,
+                $permission
+            ): ?Permission {
                 $calls[] = [$name, $siteKey];
 
                 return $permission;

@@ -70,6 +70,7 @@ final class JsonPresenterTest extends TestCase
         ]);
 
         $this->assertEquals('json', $renderer->format());
+
         $result = $renderer->render();
 
         $this->assertEquals('value1', json_decode($result, true)['key1']);

@@ -32,6 +32,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
             ->integrity('sha256-value')
             ->crossorigin()
             ->loadAfter('first.css');
+
         $html = CSSFile::output('head.prepend');
 
         $this->assertLessThan(strpos($html, 'second.css'), strpos($html, 'first.css'));
@@ -50,7 +51,10 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
         (new CSSFile('late.css'))->appendTo('body')->load();
         (new CSSFile('async.css'))->min('async.min.css')->loadAsync();
 
-        $this->assertStringContainsString('default.min.css', CSSFile::output('head.append', true));
+        $this->assertStringContainsString(
+            'default.min.css',
+            CSSFile::output('head.append', true)
+        );
         $this->assertStringNotContainsString('early.css', CSSFile::output());
         $this->assertStringNotContainsString('late.css', CSSFile::output());
         $this->assertStringContainsString('early.css', CSSFile::output('head.prepend'));
@@ -207,6 +211,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
     protected function setUp(): void
     {
         CSSFile::init();
+
         $this->cssFile = new CSSFile([
             'path/to/file1.css',
             'path/to/file2.css',

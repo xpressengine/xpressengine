@@ -130,6 +130,7 @@ final class PresenterTest extends TestCase
         $presenter = $this->createPresenter();
 
         self::assertSame('value', $presenter->share('key', 'value'));
+
         $presenter->share(['key1' => 'value1']);
 
         self::assertSame([
@@ -184,6 +185,7 @@ final class PresenterTest extends TestCase
     public function testGetRejectsUnknownRequestFormat(): void
     {
         $presenter = $this->createPresenter();
+
         $this->request->queueFormats('html');
 
         $this->expectException(NotFoundFormatException::class);
@@ -239,8 +241,11 @@ final class PresenterTest extends TestCase
         );
     }
 
-    private function invokeProtectedMethod(Presenter $presenter, string $methodName, array $parameters = []): mixed
-    {
+    private function invokeProtectedMethod(
+        Presenter $presenter,
+        string $methodName,
+        array $parameters = []
+    ): mixed {
         $method = new ReflectionMethod($presenter, $methodName);
 
         return $method->invokeArgs($presenter, $parameters);

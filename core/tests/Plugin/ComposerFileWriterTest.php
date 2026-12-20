@@ -43,6 +43,7 @@ final class ComposerFileWriterTest extends TestCase
     public function testCorruptSettingsAreReadOnlyOnUseAndCanBeRepaired(): void
     {
         file_put_contents($this->file, '{broken');
+
         $writer = new ComposerFileWriter($this->file, $this->scanner);
 
         $this->assertSame($this->file, $writer->getPath());
@@ -87,6 +88,7 @@ final class ComposerFileWriterTest extends TestCase
 
         $original = "{\"require\":{},\"extra\":{}}\n";
         file_put_contents($this->file, $original);
+
         $writer->load(true);
         $writer->addRequire('vendor/a', '1.0')->write();
         $writer->rollback();
@@ -98,8 +100,10 @@ final class ComposerFileWriterTest extends TestCase
     {
         $first = new ComposerFileWriter($this->file, $this->scanner);
         $first->addRequire('vendor/a', '1.0')->write();
+
         $other = new ComposerFileWriter($this->file, $this->scanner);
         $other->addRequire('vendor/b', '2.0')->write(true);
+
         $saved = file_get_contents($this->file);
 
         try {
@@ -108,6 +112,7 @@ final class ComposerFileWriterTest extends TestCase
             $this->fail('A stale rollback replaced another writer’s configuration.');
         } catch (RuntimeException) {
             $this->assertSame($saved, file_get_contents($this->file));
+
             $first->load(true);
 
             $this->assertSame('2.0', $first->get('require.vendor/b'));
@@ -118,6 +123,7 @@ final class ComposerFileWriterTest extends TestCase
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->reset()->write(true);
+
         $config = json_decode(file_get_contents($this->file), false, 512, JSON_THROW_ON_ERROR);
 
         $this->assertEquals((object) [], $config->require);
@@ -125,29 +131,36 @@ final class ComposerFileWriterTest extends TestCase
 
         $writer->set('extra.site', '사이트');
         $writer->addRequire('vendor/removed', '1.0')->write(true);
+
         $plugin = $this->directory.'/plugins/example';
         mkdir($plugin);
+
         file_put_contents($plugin.'/plugin.php', '<?php class ExamplePlugin {}');
         file_put_contents(
             $plugin.'/composer.json',
             '{"name":"vendor/plugin.name","version":"1.0"}',
         );
+
         $writer->reset()->write(true);
 
         $this->assertSame(['vendor/plugin.name' => '1.0'], $writer->get('require'));
 
         mkdir($plugin.'/vendor');
+
         $writer->reset()->write(true);
 
         $this->assertSame([], $writer->get('require'));
         $this->assertSame(['vendor/plugin.name' => '*'], $writer->get('replace'));
 
         rmdir($plugin.'/vendor');
+
         file_put_contents(
             $plugin.'/composer.json',
             '{"name":"vendor/plugin.name","version":"2.0"}',
         );
+
         $writer->reset()->write(true);
+
         $reloaded = new ComposerFileWriter($this->file, $this->scanner);
 
         $this->assertSame(['vendor/plugin.name' => '2.0'], $reloaded->get('require'));
@@ -163,8 +176,10 @@ final class ComposerFileWriterTest extends TestCase
             ->write(true);
 
         $this->assertSame('1.0', $writer->get('require.vendor/a.b'));
+
         $writer->set('require.vendor/a.b', '2.0');
-        $writer->addRequire('vendor/d.e', '1.0')->removeRequire('vendor/d.e');
+        $writer->addRequire('vendor/d.e', '1.0')
+            ->removeRequire('vendor/d.e');
         $writer->setUpdateMode(['vendor/a.b']);
         $writer->write();
 
@@ -186,6 +201,7 @@ final class ComposerFileWriterTest extends TestCase
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);
         $writer->addRequire('vendor/a', '1.0')->write();
+
         file_put_contents($this->file, '{broken');
 
         try {
@@ -203,10 +219,13 @@ final class ComposerFileWriterTest extends TestCase
     {
         $original = '{"require":{"vendor/a":"1.0"}}';
         file_put_contents($this->file, $original);
+
         $plugin = $this->directory.'/plugins/example';
         mkdir($plugin);
+
         file_put_contents($plugin.'/plugin.php', '<?php class ExamplePlugin {}');
         file_put_contents($plugin.'/composer.json', '{broken');
+
         $writer = new ComposerFileWriter($this->file, $this->scanner);
 
         try {
@@ -222,6 +241,7 @@ final class ComposerFileWriterTest extends TestCase
     {
         $original = '{"require":{"vendor/a":"1.0"}}';
         file_put_contents($this->file, $original);
+
         $writer = new ComposerFileWriter($this->file, $this->scanner);
 
         try {
@@ -234,6 +254,7 @@ final class ComposerFileWriterTest extends TestCase
 
         // 읽어 둔 파일이 다른 작업으로 이동한 경우에도 권한에 관계없이 쓰기가 실패한다.
         rename($this->file, $this->file.'.old');
+
         mkdir($this->file);
 
         try {
@@ -251,8 +272,10 @@ final class ComposerFileWriterTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->directory = sys_get_temp_dir().'/xe-composer-'.bin2hex(random_bytes(8));
         mkdir($this->directory.'/plugins', 0700, true);
+
         $this->file = $this->directory.'/composer.plugins.json';
 
         $this->scanner = new PluginScanner(
@@ -265,6 +288,7 @@ final class ComposerFileWriterTest extends TestCase
     protected function tearDown(): void
     {
         (new Filesystem)->deleteDirectory($this->directory);
+
         parent::tearDown();
     }
 }

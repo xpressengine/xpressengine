@@ -30,12 +30,14 @@ final class StructuredDataBuilderTest extends TestCase
         $urls = $this->createStub(UrlGenerator::class);
         $urls->method('current')->willReturn('https://example.test/post');
         $urls->method('to')->willReturn('https://example.test');
+
         $title = '</script><img src=x onerror=alert(1)>';
         $metadata = new SeoMetadata(
             type: 'Article',
             browserTitle: 'Tab title',
             pageTitle: $title,
         );
+
         Container::setInstance(new class extends Container
         {
             public function getLocale(): string
@@ -45,14 +47,19 @@ final class StructuredDataBuilderTest extends TestCase
         });
 
         try {
-            $content = (new StructuredDataBuilder($urls, new Repository))->buildContent($metadata);
+            $content = (new StructuredDataBuilder(
+                $urls,
+                new Repository
+            ))->buildContent($metadata);
 
             self::assertStringNotContainsString('</script><img', $content);
+
             $json = substr(
                 $content,
                 strlen('<script type="application/ld+json">'),
                 -strlen('</script>'),
             );
+
             $data = json_decode(
                 $json,
                 true,

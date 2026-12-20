@@ -39,7 +39,10 @@ final class MenuHelperFunctionTest extends TestCase
     public function expandsModuleId(): void
     {
         self::assertSame('module/xpressengine@board', full_module_id('xpressengine@board'));
-        self::assertSame('MODULE/xpressengine@board', full_module_id('MODULE/xpressengine@board'));
+        self::assertSame(
+            'MODULE/xpressengine@board',
+            full_module_id('MODULE/xpressengine@board')
+        );
         self::assertSame('prefix/module/board', full_module_id('prefix/module/board'));
         self::assertSame('module/', full_module_id(''));
     }

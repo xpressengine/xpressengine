@@ -43,6 +43,7 @@ final class ComposerProcessTest extends TestCase
 
         $dir = sys_get_temp_dir().'/xe-composer-auth-'.bin2hex(random_bytes(8));
         mkdir($dir, 0700);
+
         $manager = app(ConfigManager::class);
         $token = 'xe-test-token-'.bin2hex(random_bytes(8));
         $config = Mockery::mock($manager);
@@ -50,12 +51,14 @@ final class ComposerProcessTest extends TestCase
             ->with('plugin')
             ->twice()
             ->andReturn(new Repository(['site_token' => $token]));
+
         $scripts = json_decode(
             file_get_contents(base_path('composer.json')),
             true,
             512,
             JSON_THROW_ON_ERROR,
         )['scripts'];
+
         $manifest = [
             'name' => 'xe/authentication-test',
             'repositories' => [
@@ -81,7 +84,11 @@ final class ComposerProcessTest extends TestCase
 
         try {
             $this->app->instance(ConfigManager::class, $config);
-            file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+
+            file_put_contents(
+                $dir.'/composer.json',
+                json_encode($manifest, JSON_THROW_ON_ERROR)
+            );
             file_put_contents($dir.'/expected-token-hash', hash('sha256', $token));
             file_put_contents($dir.'/Probe.php', <<<'PHP'
 <?php
@@ -108,6 +115,7 @@ PHP);
                     'command' => $command,
                     '--working-dir' => $dir,
                 ], true, $output);
+
                 $log = $output->fetch();
 
                 $this->assertSame(0, $code, $log);
@@ -124,10 +132,12 @@ PHP);
                     ),
                 );
                 $this->assertStringNotContainsString($token, $log);
+
                 unlink($dir.'/result.json');
             }
         } finally {
             $this->app->instance(ConfigManager::class, $manager);
+
             (new Filesystem)->deleteDirectory($dir);
         }
     }
@@ -141,6 +151,7 @@ PHP);
 
         $dir = sys_get_temp_dir().'/xe-merge-'.bin2hex(random_bytes(8));
         mkdir($dir.'/storage/app', 0700, true);
+
         $output = new BufferedOutput;
         $plugin = 'wikimedia/composer-merge-plugin';
         $settings = 'storage/app/composer.plugins.json';
@@ -175,6 +186,7 @@ PHP);
 
         try {
             file_put_contents($dir.'/composer.json', json_encode($root, JSON_THROW_ON_ERROR));
+
             // 잠금 파일만 준비해 첫 install에서 merge-plugin 자체가 설치되도록 한다.
             $code = $runner->runComposer([
                 'command' => 'update',
@@ -183,10 +195,12 @@ PHP);
             ], false, $output);
 
             $this->assertSame(0, $code, $output->fetch());
+
             $lock = file_get_contents($dir.'/composer.lock');
 
             $request = '{"require":{"site/missing-plugin":"1.0.0"}}';
             file_put_contents($dir.'/'.$settings, $request);
+
             $code = $runner->runComposer([
                 'command' => 'install',
                 '--working-dir' => $dir,
@@ -264,6 +278,7 @@ class ComposerProcessProbe
 }
 PHP);
             file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+
             $failedOutput = new BufferedOutput;
 
             $this->assertSame(2, $runner->runComposer($inputs, true, $failedOutput));
@@ -272,9 +287,11 @@ PHP);
             $this->assertSame($before, $environment());
 
             unset($manifest['require']);
+
             file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
 
             $this->assertSame(0, $runner->runComposer($inputs, false, $output), $output->fetch());
+
             [$pid, $skip] = json_decode(
                 file_get_contents($dir.'/result.json'),
                 true,
@@ -296,6 +313,7 @@ PHP);
             ], true, $showOutput));
             // runComposer combines Composer diagnostics (including Xdebug warnings) and JSON.
             $this->assertSame(1, preg_match('/^\{.*\}\r?$/ms', $showOutput->fetch(), $matches));
+
             $package = json_decode($matches[0], true, 512, JSON_THROW_ON_ERROR);
 
             $this->assertSame($manifest['name'], $package['name']);

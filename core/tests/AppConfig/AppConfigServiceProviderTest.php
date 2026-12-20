@@ -42,6 +42,7 @@ final class AppConfigServiceProviderTest extends TestCase
             $app = new Application;
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstance(DebugConfigStore::class);
+
             $config = new Repository([
                 'mail' => [
                     'driver' => 'smtp',
@@ -60,14 +61,17 @@ final class AppConfigServiceProviderTest extends TestCase
 
             self::assertFalse(DebugConfig::isDebugEnabled());
             self::assertFalse($smtp->isSmtpRegistered());
+
             $config->set('app.debug', 'false');
 
             self::assertFalse(DebugConfig::isDebugEnabled());
+
             $config->set('app.debug', true);
             $config->set('mail.mailers.smtp.username', 'smtp-user');
 
             self::assertTrue(DebugConfig::isDebugEnabled());
             self::assertTrue($smtp->isSmtpRegistered());
+
             $config->set('app.debug', false);
 
             self::assertFalse(DebugConfig::isDebugEnabled());

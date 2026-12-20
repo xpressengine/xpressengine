@@ -28,12 +28,14 @@ final class WidgetboxMigrationTest extends TestCase
             [1, 3],
             array_map(static fn (array $row): int => count($row['cols']), $rows),
         );
+
         $columns = array_merge(...array_column($rows, 'cols'));
 
         self::assertSame(
             [12, 4, 4, 4],
             array_map(static fn (array $column): int => (int) $column['grid']['md'], $columns)
         );
+
         $widgets = array_merge(...array_column($columns, 'widgets'));
         $attributes = array_column($widgets, '@attributes');
 

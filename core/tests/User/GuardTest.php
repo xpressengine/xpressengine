@@ -77,6 +77,7 @@ final class GuardTest extends TestCase
         /** @var Session&MockInterface $session */
         $session = $mock->getSession();
         $session->shouldReceive('get')->once()->andReturn(1);
+
         /** @var User&MockInterface $user */
         $user = m::mock(User::class);
         /** @var UserProvider&MockInterface $provider */
@@ -100,6 +101,7 @@ final class GuardTest extends TestCase
         /** @var Session&MockInterface $session */
         $session = $mock->getSession();
         $session->shouldReceive('get')->once()->andReturn(null);
+
         $mock->setUser($user);
 
         $this->assertEquals(1, $mock->id());

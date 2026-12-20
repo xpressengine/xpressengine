@@ -93,6 +93,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         $this->expectException(InvalidDriverException::class);
         $this->expectExceptionMessage('site_challenge');
+
         $manager->setDefaultDriver('unknown');
     }
 
@@ -102,10 +103,12 @@ final class CaptchaSettingsControllerTest extends TestCase
             'siteKey' => 'public',
             'secretKey' => 'private',
         ]);
+
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);
         $frontend->shouldReceive('js->appendTo->load');
         $this->app->instance(FrontendHandler::class, $frontend);
+
         /** @var PluginRegister&MockInterface $registry */
         $registry = m::mock(PluginRegister::class);
         $registry->shouldReceive('get')
@@ -114,9 +117,14 @@ final class CaptchaSettingsControllerTest extends TestCase
         $this->app->instance(PluginRegister::class, $registry);
 
         self::assertSame(XeCaptcha::getFacadeRoot(), Captcha::getFacadeRoot());
-        $html = (new CaptchaPart($this->app->make('request')))->render()->toHtml();
 
-        self::assertStringContainsString('<div class="g-recaptcha" data-sitekey="public">', $html);
+        $html = (new CaptchaPart($this->app->make('request')))->render()
+            ->toHtml();
+
+        self::assertStringContainsString(
+            '<div class="g-recaptcha" data-sitekey="public">',
+            $html
+        );
         self::assertStringNotContainsString('private', $html);
     }
 
@@ -139,6 +147,7 @@ final class CaptchaSettingsControllerTest extends TestCase
                 'secretKey' => 'stored',
             ],
         ], $store->loadDriverConfigs());
+
         $payload = $store->loadCaptchaConfig();
         $payload['driver'] = 'local';
         $payload['apis']['local'] = ['config' => 'flat'];
@@ -146,6 +155,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         self::assertSame('local', $store->loadCaptchaConfig()['driver']);
         self::assertSame(['secretKey' => 'stored'], $store->loadDriverConfigs()['google']);
+
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
         self::assertNotContains('local', $this->settings->driverNames());
@@ -159,7 +169,9 @@ final class CaptchaSettingsControllerTest extends TestCase
         $payload = $store->loadCaptchaConfig();
         $payload['apis']['inactive'] = ['apiSecret' => 'stored'];
         $store->persistCaptchaConfig($payload);
-        $this->app->make('config')->set('captcha.apis.inactive', ['apiSecret' => 'runtime']);
+
+        $this->app->make('config')
+            ->set('captcha.apis.inactive', ['apiSecret' => 'runtime']);
 
         self::assertTrue($this->settings->configuredSecrets()['inactive']['apiSecret']);
         self::assertArrayNotHasKey('inactive', $this->settings->config()['apis']);
@@ -204,6 +216,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         ]), $this->settings);
 
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
+
         $captcha = new CaptchaManager($this->app);
 
         self::assertSame('google', $captcha->getDefaultDriver());
@@ -233,7 +246,9 @@ final class CaptchaSettingsControllerTest extends TestCase
                 ],
             ],
         ]);
+
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
+
         $controller = new CaptchaSettingsController;
         $controller->update(Request::create('/settings/captcha', 'POST', [
             'driver' => 'google',
@@ -254,10 +269,14 @@ final class CaptchaSettingsControllerTest extends TestCase
                 ],
             ],
         ]), $this->settings);
+
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
         self::assertArrayNotHasKey('secret', $configs->getVal('captcha.apis')['google']);
-        self::assertSame('rotated-google', $configs->getVal('captcha.apis')['google']['secretKey']);
+        self::assertSame(
+            'rotated-google',
+            $configs->getVal('captcha.apis')['google']['secretKey']
+        );
         self::assertTrue((new CaptchaManager($this->app))->available('google'));
     }
 
@@ -265,6 +284,7 @@ final class CaptchaSettingsControllerTest extends TestCase
     {
         $captcha = $this->app->make(CaptchaManager::class);
         $captcha->extend('custom', static fn () => m::mock(CaptchaDriver::class));
+
         $configs = $this->app->make(ConfigManager::class);
         $configs->add('captcha', [
             'driver' => 'custom',
@@ -279,6 +299,7 @@ final class CaptchaSettingsControllerTest extends TestCase
                 ],
             ],
         ]);
+
         $this->app->make('session.store')->flash(
             '_old_input',
             [
@@ -290,15 +311,19 @@ final class CaptchaSettingsControllerTest extends TestCase
             ],
         );
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
+
         $controller = new CaptchaSettingsController;
         $html = $controller->edit($this->settings)->render();
 
         self::assertStringContainsString('name="apis[custom][account]"', $html);
         self::assertStringContainsString('value="stored-account"', $html);
+
         $document = new DOMDocument;
         $document->loadHTML($html);
         /** @var DOMNodeList<DOMElement> $secretFields */
-        $secretFields = (new DOMXPath($document))->query('//input[@name="apis[custom][apiSecret]"]');
+        $secretFields = (new DOMXPath($document))->query(
+            '//input[@name="apis[custom][apiSecret]"]'
+        );
 
         self::assertSame(1, $secretFields->length);
         self::assertSame('password', $secretFields->item(0)->getAttribute('type'));
@@ -326,6 +351,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         ], $configs->getVal('captcha.apis')['custom']);
 
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
+
         $controller->update(Request::create('/settings/captcha', 'POST', [
             'driver' => 'custom',
             'apis' => [
@@ -334,9 +360,13 @@ final class CaptchaSettingsControllerTest extends TestCase
                 ],
             ],
         ]), $this->settings);
+
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
-        self::assertSame('rotated-secret', $configs->getVal('captcha.apis')['custom']['apiSecret']);
+        self::assertSame(
+            'rotated-secret',
+            $configs->getVal('captcha.apis')['custom']['apiSecret']
+        );
         self::assertStringNotContainsString(
             'rotated-secret',
             $controller->edit($this->settings)->render(),
@@ -347,6 +377,7 @@ final class CaptchaSettingsControllerTest extends TestCase
     {
         $captcha = $this->app->make(CaptchaManager::class);
         $captcha->extend('custom', static fn () => m::mock(CaptchaDriver::class));
+
         $configs = $this->app->make(ConfigManager::class);
         $configs->add('captcha', [
             'driver' => 'custom',
@@ -358,6 +389,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         ]);
 
         $before = $configs->get('captcha')->getPureAll();
+
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
         foreach ([
@@ -396,6 +428,7 @@ final class CaptchaSettingsControllerTest extends TestCase
             } catch (ValidationException $error) {
                 self::assertNotEmpty($error->errors());
             }
+
             self::assertSame($before, $configs->get('captcha')->getPureAll());
         }
     }
@@ -403,15 +436,21 @@ final class CaptchaSettingsControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previous = Container::getInstance();
         $this->previousFacadeApp = Facade::getFacadeApplication();
         $this->app = new Application(dirname(__DIR__, 3));
+
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->app);
+
         $this->previousAliasLoader = AliasLoader::getInstance()->getAliases();
+
         AliasLoader::getInstance(['XeSite' => XeSite::class])->register();
+
         $this->compiled = sys_get_temp_dir().'/xe-captcha-views-'.bin2hex(random_bytes(8));
         mkdir($this->compiled);
+
         $this->app->instance('config', new Repository([
             'app' => [
                 'debug' => false,
@@ -432,6 +471,7 @@ final class CaptchaSettingsControllerTest extends TestCase
             ],
         ]));
         $this->app->instance('files', new Filesystem);
+
         $translator = new Translator(new ArrayLoader, 'en');
         $this->app->instance(TranslationTranslator::class, $translator);
         $this->app->instance('validator', new Factory($translator, $this->app));
@@ -441,6 +481,7 @@ final class CaptchaSettingsControllerTest extends TestCase
             new Store('captcha-test', new ArraySessionHandler(120)),
         );
         $this->app->instance('session', $this->app->make('session.store'));
+
         $request = Request::create('https://captcha.example.test/settings/captcha');
         $request->setLaravelSession($this->app->make('session.store'));
         $this->app->instance('request', $request);
@@ -450,9 +491,11 @@ final class CaptchaSettingsControllerTest extends TestCase
             ->name('settings.captcha.update');
         $this->app->make('router')->getRoutes()->refreshNameLookups();
         $this->app->register(ViewServiceProvider::class);
+
         $site = m::mock();
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $this->app->instance(SiteHandler::class, $site);
+
         /** @var ConfigRepository&MockInterface $repository */
         $repository = m::mock(ConfigRepository::class);
         $repository->shouldReceive('find')
@@ -486,10 +529,12 @@ final class CaptchaSettingsControllerTest extends TestCase
     protected function tearDown(): void
     {
         $this->app->make('files')->deleteDirectory($this->compiled);
+
         AliasLoader::getInstance()->setAliases($this->previousAliasLoader);
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->previousFacadeApp);
         Container::setInstance($this->previous);
+
         parent::tearDown();
     }
 }

@@ -37,13 +37,40 @@ use Xpressengine\Site\SiteHandler;
 abstract class CoreMigrationTestCase extends TestCase
 {
     private const array TABLES = [
-        'media_library_folder_closure', 'media_library_files', 'media_library_folders',
-        'widgetbox_history', 'widgetbox', 'user_term_agrees', 'user_login_log', 'user_terms',
-        'user_register_token', 'user_password_resets', 'user_pending_email', 'user_email',
-        'user_account', 'user_group_user', 'user_group', 'user', 'category_closure',
-        'category_item', 'category', 'files_image', 'files_video', 'files_audio',
-        'fileables', 'files', 'documents_revision', 'documents', 'counter_log',
-        'menu_closure', 'menu_item', 'menu', 'admin_log', 'site', 'permissions', 'config',
+        'media_library_folder_closure',
+        'media_library_files',
+        'media_library_folders',
+        'widgetbox_history',
+        'widgetbox',
+        'user_term_agrees',
+        'user_login_log',
+        'user_terms',
+        'user_register_token',
+        'user_password_resets',
+        'user_pending_email',
+        'user_email',
+        'user_account',
+        'user_group_user',
+        'user_group',
+        'user',
+        'category_closure',
+        'category_item',
+        'category',
+        'files_image',
+        'files_video',
+        'files_audio',
+        'fileables',
+        'files',
+        'documents_revision',
+        'documents',
+        'counter_log',
+        'menu_closure',
+        'menu_item',
+        'menu',
+        'admin_log',
+        'site',
+        'permissions',
+        'config',
     ];
 
     protected Container $app;
@@ -69,49 +96,62 @@ abstract class CoreMigrationTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->app = new Container;
         Container::setInstance($this->app);
+
         $this->app->instance('config', new Configuration([
             'app' => [
                 'url' => 'https://example.test',
             ],
         ]));
+
         $this->capsule = new Capsule($this->app);
         $this->capsule->addConnection([
             'driver' => 'sqlite',
             'database' => ':memory:',
             'prefix' => '',
         ]);
+
         $manager = $this->capsule->getDatabaseManager();
         $this->database = new DatabaseHandler($manager, ProxyManager::instance(new Registry));
         $this->connection = $this->database->connection();
+
         $this->app->instance('db', $manager);
         $this->app->instance(DatabaseHandler::class, $this->database);
         $this->app->bind(
             'db.schema',
-            static fn ($app) => $app['db']->connection()->getSchemaBuilder(),
+            static fn($app) => $app['db']->connection()->getSchemaBuilder(),
         );
+
         $events = new Dispatcher($this->app);
         $this->app->instance('events', $events);
+
         Model::setConnectionResolver($manager);
         DynamicModel::setConnectionResolver($this->database);
         Model::setEventDispatcher($events);
+
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->app);
 
-        foreach ([
-            'DB' => DB::class,
-            'Schema' => Schema::class,
-            'Config' => Config::class,
-            'XeSite' => XeSite::class,
-        ] as $alias => $class) {
+        foreach (
+            [
+                'DB' => DB::class,
+                'Schema' => Schema::class,
+                'Config' => Config::class,
+                'XeSite' => XeSite::class,
+            ] as $alias => $class
+        ) {
             if (! class_exists($alias, false)) {
                 class_alias($class, $alias);
             }
         }
+
         $site = Mockery::mock(SiteHandler::class);
-        $site->shouldReceive('getCurrentSiteKey')->andReturnUsing(fn () => $this->siteKey);
+        $site->shouldReceive('getCurrentSiteKey')
+            ->andReturnUsing(fn() => $this->siteKey);
         $this->app->instance(SiteHandler::class, $site);
+
         DynamicModel::setKeyGen(new Keygen);
     }
 
@@ -125,9 +165,11 @@ abstract class CoreMigrationTestCase extends TestCase
 
                 if ($this->externalDatabase) {
                     foreach (self::TABLES as $table) {
-                        $this->connection->getSchemaBuilder()->dropIfExists($table);
+                        $this->connection->getSchemaBuilder()
+                            ->dropIfExists($table);
                     }
                 }
+
                 $this->capsule->getDatabaseManager()->disconnect();
             }
         } finally {
@@ -135,6 +177,7 @@ abstract class CoreMigrationTestCase extends TestCase
             Facade::setFacadeApplication(null);
             ProxyManager::destruct();
             Mockery::close();
+
             parent::tearDown();
         }
     }
@@ -146,6 +189,7 @@ abstract class CoreMigrationTestCase extends TestCase
                 return $column;
             }
         }
+
         $this->fail('Missing column '.$table.'.'.$name);
     }
 
@@ -156,9 +200,10 @@ abstract class CoreMigrationTestCase extends TestCase
         foreach ($tables as $table) {
             $rows[$table] = DB::table($table)
                 ->get()
-                ->map(static fn ($row) => (array) $row)
+                ->map(static fn($row) => (array)$row)
                 ->all();
-            usort($rows[$table], static fn ($a, $b) => strcmp(json_encode($a), json_encode($b)));
+
+            usort($rows[$table], static fn($a, $b) => strcmp(json_encode($a), json_encode($b)));
         }
 
         return $rows;
@@ -169,6 +214,7 @@ abstract class CoreMigrationTestCase extends TestCase
         if ($engine === 'sqlite') {
             return;
         }
+
         $manifest = getenv('XE_LOCAL_INTEGRATION_CONFIG');
 
         if (! $manifest) {
@@ -176,6 +222,7 @@ abstract class CoreMigrationTestCase extends TestCase
                 'MariaDB/MySQL coverage requires the owned XE_LOCAL_INTEGRATION_CONFIG installation.'
             );
         }
+
         $settings = json_decode(file_get_contents($manifest), true, 512, JSON_THROW_ON_ERROR);
         $site = realpath($settings['site']);
         $work = realpath(dirname($manifest));
@@ -188,6 +235,7 @@ abstract class CoreMigrationTestCase extends TestCase
         ) {
             throw new RuntimeException('Refusing a non-disposable migration database.');
         }
+
         $env = Dotenv::parse(file_get_contents($site.'/.env'));
 
         if (
@@ -195,8 +243,11 @@ abstract class CoreMigrationTestCase extends TestCase
             || ! in_array($env['DB_HOST'] ?? '', ['127.0.0.1', '::1'], true)
             || empty($env['DB_DATABASE'])
         ) {
-            throw new RuntimeException('Disposable migrations require an explicit loopback MySQL/MariaDB connection.');
+            throw new RuntimeException(
+                'Disposable migrations require an explicit loopback MySQL/MariaDB connection.'
+            );
         }
+
         $this->capsule->addConnection([
             'driver' => $env['DB_CONNECTION'],
             'host' => $env['DB_HOST'],
@@ -209,7 +260,9 @@ abstract class CoreMigrationTestCase extends TestCase
             'strict' => true,
             'prefix' => 'xm'.bin2hex(random_bytes(6)).'_',
         ], 'owned_migrations');
-        $this->capsule->getDatabaseManager()->setDefaultConnection('owned_migrations');
+
+        $this->capsule->getDatabaseManager()
+            ->setDefaultConnection('owned_migrations');
         $this->connection = $this->database->connection();
         Facade::clearResolvedInstance('db.schema');
         $this->externalDatabase = true;

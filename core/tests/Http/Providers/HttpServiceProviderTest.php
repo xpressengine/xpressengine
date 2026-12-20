@@ -52,6 +52,7 @@ final class HttpServiceProviderTest extends TestCase
                 'https://example.test/?_l=ko',
                 cookies: ['locale' => 'en'],
             ));
+
             $secure = $cookies->queued('locale');
 
             self::assertNotNull($secure);
@@ -64,6 +65,7 @@ final class HttpServiceProviderTest extends TestCase
                 'http://example.test/',
                 cookies: ['locale' => 'en'],
             ));
+
             $plain = $cookies->queued('locale');
 
             self::assertNotNull($plain);

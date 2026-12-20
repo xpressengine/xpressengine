@@ -51,10 +51,16 @@ final class SiteServiceProviderTest extends TestCase
         $site = new Site;
         $repository = $this->createMock(SiteRepository::class);
         $actualLookups = [];
+
         $repository->expects(self::exactly(count($lookups)))
             ->method('findBy')
-            ->willReturnCallback(static function (string $column, string $host) use ($site, $lookups, &$actualLookups): ?Site {
+            ->willReturnCallback(static function (string $column, string $host) use (
+                $site,
+                $lookups,
+                &$actualLookups
+            ): ?Site {
                 self::assertSame('host', $column);
+
                 $actualLookups[] = $host;
 
                 return $host === $lookups[array_key_last($lookups)] ? $site : null;
@@ -120,6 +126,7 @@ final class SiteServiceProviderTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previousContainer = Container::getInstance();
     }
 
@@ -130,8 +137,11 @@ final class SiteServiceProviderTest extends TestCase
         parent::tearDown();
     }
 
-    private function httpApplication(SiteHandler $handler, string $url, string $scriptName): Application
-    {
+    private function httpApplication(
+        SiteHandler $handler,
+        string $url,
+        string $scriptName
+    ): Application {
         $app = $this->getMockBuilder(Application::class)
             ->setConstructorArgs([dirname(__DIR__, 3)])
             ->onlyMethods(['runningInConsole'])

@@ -69,6 +69,7 @@ final class EditorPolicyTest extends TestCase
             uploadActive: true,
             instanceId: 'editor.main',
         );
+
         $permission = new Permission([
             'site_key' => 'default',
             'name' => 'editor.editor.main',
@@ -117,6 +118,7 @@ final class EditorPolicyTest extends TestCase
             ->once()
             ->with('default', 'editor.editor.main')
             ->andReturnNull();
+
         $mock->shouldNotReceive('fetchAncestor');
 
         $editorPermissionStore = $this->makeEditorPermissionStore($mock);
@@ -136,7 +138,8 @@ final class EditorPolicyTest extends TestCase
 
         $container = new Container;
         $this->mock = Mockery::mock();
-        $this->mock->shouldReceive('getCurrentSiteKey')->andReturn('default');
+        $this->mock->shouldReceive('getCurrentSiteKey')
+            ->andReturn('default');
         $container->instance(\Xpressengine\Site\SiteHandler::class, $this->mock);
 
         Container::setInstance($container);
@@ -152,8 +155,10 @@ final class EditorPolicyTest extends TestCase
         parent::tearDown();
     }
 
-    private function makeEditor(bool $uploadActive = true, string $instanceId = 'editor.default'): AbstractEditor
-    {
+    private function makeEditor(
+        bool $uploadActive = true,
+        string $instanceId = 'editor.default'
+    ): AbstractEditor {
         /** @var EditorPolicyTestEditor&Stub $editor */
         $editor = $this->createStub(EditorPolicyTestEditor::class);
 

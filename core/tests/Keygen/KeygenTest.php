@@ -40,6 +40,7 @@ final class KeygenTest extends TestCase
         $id = $generator->generate();
 
         $this->assertTrue(Uuid::isValid($id));
+
         /** @var FieldsInterface $fields */
         $fields = Uuid::fromString($id)->getFields();
 
@@ -51,6 +52,7 @@ final class KeygenTest extends TestCase
         $generator = Keygen::makeMode('not-a-generator');
 
         $this->expectException(UnsupportedGenerationModeException::class);
+
         $generator->generate();
     }
 
@@ -88,6 +90,7 @@ final class KeygenTest extends TestCase
     public function testNumericStringsAreNotUuidVersions(): void
     {
         $this->expectException(UnsupportedGenerationModeException::class);
+
         Keygen::makeMode('5')->generate();
     }
 

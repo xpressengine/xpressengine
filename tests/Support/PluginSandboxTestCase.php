@@ -43,12 +43,16 @@ abstract class PluginSandboxTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->storage = $this->app->storagePath();
         $this->directory = sys_get_temp_dir().'/xe-plugin-command-'.bin2hex(random_bytes(8));
         mkdir($this->directory.'/logs', 0700, true);
+
         $this->app->useStoragePath($this->directory);
+
         mkdir(storage_path('privates'));
         mkdir(storage_path('plugins'));
+
         $this->app->instance('path.privates', storage_path('privates'));
         $this->app->instance('path.plugins', storage_path('plugins'));
 
@@ -67,9 +71,11 @@ abstract class PluginSandboxTestCase extends TestCase
         );
 
         $this->handler->setConfig(app(ConfigManager::class));
+
         $this->operator = new Operator(storage_path('operations.json'));
         $this->writer = new ComposerFileWriter(storage_path('composer.plugins.json'), $scanner);
         $this->app->instance(ComposerFileWriter::class, $this->writer);
+
         $this->writer->addRequire('vendor/updated', '1.0')
             ->addRequire('vendor/removed', '1.0')
             ->write(true);
@@ -80,20 +86,24 @@ abstract class PluginSandboxTestCase extends TestCase
     {
         $path = plugins_path($id);
         mkdir($path);
+
         file_put_contents($path.'/composer.json', json_encode([
             'name' => 'vendor/'.$id,
             'version' => '1.0',
         ], JSON_THROW_ON_ERROR));
         file_put_contents(
             $path.'/plugin.php',
-            '<?php class XeFixture'.ucfirst($id).' extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() {} }',
+            '<?php class XeFixture'.ucfirst($id)
+            .' extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() {} }',
         );
     }
 
     protected function tearDown(): void
     {
         $this->app->useStoragePath($this->storage);
+
         (new Filesystem)->deleteDirectory($this->directory);
+
         parent::tearDown();
     }
 }

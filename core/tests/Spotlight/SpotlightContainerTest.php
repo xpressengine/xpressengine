@@ -103,6 +103,7 @@ final class SpotlightContainerTest extends TestCase
             'link' => '',
         ], $item->toArray());
         $this->expectException(SpotlightEntityException::class);
+
         SpotlightEntity::make([
             'id' => 'bad',
             'title' => [],

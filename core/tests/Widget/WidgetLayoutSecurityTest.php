@@ -115,12 +115,14 @@ final class WidgetLayoutSecurityTest extends TestCase
                 'widgets' => [],
             ],
         ]);
+
         $html = $presenter->render();
 
         $this->assertStringContainsString('xe-col-md-6', $html);
         $this->assertStringContainsString('xe-col-md-12', $html);
         $this->assertStringNotContainsString('xe-col-sm-', $html);
         $this->assertStringNotContainsString('xe-col-lg-', $html);
+
         $container = new ContainerPresenter([
             [
                 'rows' => [],
@@ -187,6 +189,7 @@ final class WidgetLayoutSecurityTest extends TestCase
             ],
             'content' => '<b>text</b>',
         ];
+
         $presenter = new XEUIPresenter([
             [
                 'grid' => [
@@ -241,8 +244,10 @@ final class WidgetLayoutSecurityTest extends TestCase
         $container = new Container;
         $events = new Dispatcher($container);
         $container->instance('events', $events);
+
         Facade::clearResolvedInstance('events');
         Facade::setFacadeApplication($container);
+
         $seen = [];
         $events->listen('*', function ($name, $payload) use (&$seen) {
             $event = $payload[0];
@@ -274,6 +279,7 @@ final class WidgetLayoutSecurityTest extends TestCase
                     ],
                 ],
             ]);
+
             $this->assertStringContainsString('xe-col-md-12', $presenter->render());
             $this->assertSame([
                 PresenterRenderStarting::class,
@@ -307,6 +313,7 @@ final class WidgetLayoutSecurityTest extends TestCase
                 'xe-widget',
                 $inputs,
             ));
+
             $payload = [
                 '@attributes' => [
                     'id' => 'html',
@@ -326,7 +333,9 @@ class AttributeRenderingPresenter extends XEUIPresenter
 {
     public function attributes(array $options): string
     {
-        return $this->setElementAttributes(Element::withTag('div'), $options)->render()->toHtml();
+        return $this->setElementAttributes(Element::withTag('div'), $options)
+            ->render()
+            ->toHtml();
     }
 }
 

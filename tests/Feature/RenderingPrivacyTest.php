@@ -64,25 +64,33 @@ final class RenderingPrivacyTest extends RenderingTestCase
     }
 
     #[DataProvider('privacyCases')]
-    public function testSkinAndMissingUioRespectDebugRatingPrivacy(bool $debug, string $rating, bool $visible): void
-    {
+    public function testSkinAndMissingUioRespectDebugRatingPrivacy(
+        bool $debug,
+        string $rating,
+        bool $visible
+    ): void {
         $this->app['config']->set('app.debug', $debug);
+
         /** @var UserInterface&MockInterface $user */
         $user = Mockery::mock(UserInterface::class);
         $user->shouldReceive('getRating')->andReturn($rating);
+
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         $guard->shouldReceive('user')->andReturn($user);
+
         /** @var AuthFactory&MockInterface $auth */
         $auth = Mockery::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn($guard);
         $this->app->instance('auth', $auth);
+
         /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldReceive('report')
             ->times($visible ? 2 : 1)
             ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
+
         $prototype = new class extends AbstractSkin
         {
             protected function broken()
@@ -90,6 +98,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
                 throw new Error('secret <unsafe>');
             }
         };
+
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
         $register->shouldReceive('get')
@@ -100,6 +109,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
             ->andReturnNull();
         $this->app->instance(PluginRegister::class, $register);
         $this->app->register(SkinBindServiceProvider::class);
+
         /** @var ConfigManager&MockInterface $store */
         $store = Mockery::mock(ConfigManager::class);
         $store->shouldReceive('getPureVal')
@@ -115,12 +125,16 @@ final class RenderingPrivacyTest extends RenderingTestCase
         if ($visible) {
             $this->assertStringContainsString('Skin Error', $result);
             $this->assertStringContainsString('secret &lt;unsafe&gt;', $result);
+
             mkdir($this->directory.'/skin', 0755, true);
+
             file_put_contents(
                 $this->directory.'/skin/error.blade.php',
                 '<p>custom {{ $message }}</p>',
             );
-            $this->app['view']->getFinder()->prependLocation($this->directory);
+
+            $this->app['view']->getFinder()
+                ->prependLocation($this->directory);
             $this->app['view']->getFinder()->flush();
 
             $this->assertSame(
@@ -130,6 +144,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
         } else {
             $this->assertSame('', $result);
         }
+
         $result = uio('missing<script>');
 
         $this->assertInstanceOf(HtmlString::class, $result);
@@ -145,22 +160,27 @@ final class RenderingPrivacyTest extends RenderingTestCase
     ): void
     {
         $this->app['config']->set('app.debug', $debug);
+
         /** @var UserInterface&MockInterface $user */
         $user = Mockery::mock(UserInterface::class);
         $user->shouldReceive('getRating')->andReturn($rating);
+
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         $guard->shouldReceive('user')->andReturn($user);
+
         /** @var AuthFactory&MockInterface $auth */
         $auth = Mockery::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn($guard);
         $this->app->instance('auth', $auth);
+
         /** @var ExceptionHandler&MockInterface $handler */
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldReceive('report')
             ->once()
             ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
+
         $object = new class extends AbstractUIObject
         {
             public function render()
@@ -173,6 +193,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
             $this->expectException(Error::class);
             $this->expectExceptionMessage('private database path');
         }
+
         $this->assertSame('', (string) $object);
     }
 
@@ -180,16 +201,20 @@ final class RenderingPrivacyTest extends RenderingTestCase
     {
         $this->app['config']->set('app.debug', true);
         $this->app['config']->set('xe.uiobject.aliases', ['missing' => 'test@missing']);
+
         /** @var UserInterface&MockInterface $user */
         $user = Mockery::mock(UserInterface::class);
         $user->shouldReceive('getRating')->andReturn(Rating::USER);
+
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         $guard->shouldReceive('user')->andReturn($user);
+
         /** @var AuthFactory&MockInterface $auth */
         $auth = Mockery::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn($guard);
         $this->app->instance('auth', $auth);
+
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
         $register->shouldReceive('get')
@@ -202,6 +227,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
         $ratings->addDisplayRating(Rating::USER);
 
         $this->assertStringContainsString('missing', uio('missing')->toHtml());
+
         $ratings->replaceDisplayRatings([]);
 
         $this->assertSame('', uio('missing')->toHtml());

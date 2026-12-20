@@ -51,10 +51,12 @@ final class PluginAutoloadTest extends TestCase
     {
         $this->assertSame([], $this->scanner->scanDirectory());
         $this->assertSame([], $this->scanner->scanDirectory('example'));
+
         $entity = new PluginEntity('example', $this->entry, 'MissingPlugin', []);
 
         $this->expectException(PluginFileNotFoundException::class);
         $this->expectExceptionMessage($this->entry);
+
         $entity->getObject();
     }
 
@@ -65,12 +67,14 @@ final class PluginAutoloadTest extends TestCase
             dirname($this->entry).'/composer.json',
             '{"name":"vendor/example","version":"1.0"}',
         );
+
         $manifest = $this->directory.'/plugins.php';
         $repository = new PluginRepository(new Filesystem, $this->scanner, $manifest);
 
         $this->assertSame('1.0', $repository->load()['example']->getVersion());
 
         unlink($this->entry);
+
         $cached = new PluginRepository(new Filesystem, $this->scanner, $manifest);
 
         $this->assertSame([], $cached->load());
@@ -86,6 +90,7 @@ final class PluginAutoloadTest extends TestCase
     {
         $metadata = dirname($this->entry).'/composer.json';
         $marker = $this->directory.'/unexpected-entry-execution';
+
         file_put_contents(
             $this->entry,
             '<?php file_put_contents('.var_export(
@@ -105,6 +110,7 @@ final class PluginAutoloadTest extends TestCase
                 ],
             ],
         ]));
+
         $path = $this->directory.'/plugins.php';
         $repository = new PluginRepository(new Filesystem, $this->scanner, $path);
 
@@ -114,6 +120,7 @@ final class PluginAutoloadTest extends TestCase
         );
 
         unlink($metadata);
+
         set_error_handler(static function (
             $severity,
             $message,
@@ -146,6 +153,7 @@ final class PluginAutoloadTest extends TestCase
         $this->assertFileDoesNotExist($marker);
 
         $this->assertSame([], (new Filesystem)->getRequire($path)['example']['metaData']);
+
         unlink($this->entry);
 
         $this->assertSame([], (new PluginRepository(
@@ -159,6 +167,7 @@ final class PluginAutoloadTest extends TestCase
     public function testIncompleteManifestIsRebuiltAndReused(): void
     {
         $manifest = $this->directory.'/plugins.php';
+
         file_put_contents(
             dirname($this->entry).'/composer.json',
             '{"name":"vendor/example","version":"1.0"}',
@@ -170,11 +179,13 @@ final class PluginAutoloadTest extends TestCase
         ] as $incomplete) {
             file_put_contents($this->entry, '<?php class RecoveredPlugin {}');
             file_put_contents($manifest, $incomplete);
+
             $repository = new PluginRepository(new Filesystem, $this->scanner, $manifest);
 
             $this->assertArrayHasKey('example', $repository->load());
 
             unlink($this->entry);
+
             $reader = new PluginRepository(new Filesystem, $this->scanner, $manifest);
 
             $this->assertSame([], $reader->load());
@@ -184,14 +195,17 @@ final class PluginAutoloadTest extends TestCase
     public function testShortWritePreservesPublishedManifest(): void
     {
         $manifest = $this->directory.'/plugins.php';
+
         file_put_contents($this->entry, '<?php class CachedPlugin {}');
         file_put_contents(
             dirname($this->entry).'/composer.json',
             '{"name":"vendor/example","version":"1.0"}',
         );
+
         $reader = new PluginRepository(new Filesystem, $this->scanner, $manifest);
 
         $this->assertArrayHasKey('example', $reader->load());
+
         unlink($this->entry);
 
         $files = new class extends Filesystem
@@ -219,6 +233,7 @@ final class PluginAutoloadTest extends TestCase
         mkdir($root.'/first');
         mkdir($root.'/second');
         mkdir($root.'/legacy');
+
         file_put_contents(
             $root.'/src/Base.php',
             '<?php namespace XeLoaderTest; abstract class Base extends \\Xpressengine\\Plugin\\AbstractPlugin {}',
@@ -262,7 +277,12 @@ final class PluginAutoloadTest extends TestCase
         $before = spl_autoload_functions();
 
         try {
-            $entity = new PluginEntity('example', $this->entry, 'XeLoaderTest\\Entry', $metadata);
+            $entity = new PluginEntity(
+                'example',
+                $this->entry,
+                'XeLoaderTest\\Entry',
+                $metadata
+            );
             $object = $entity->getObject();
 
             $this->assertInstanceOf('XeLoaderTest\\Base', $object);
@@ -271,9 +291,11 @@ final class PluginAutoloadTest extends TestCase
             $this->assertTrue(class_exists('XeLoaderLegacy'));
             $this->assertTrue(class_exists('XeLoaderBundle'));
             $this->assertFalse(class_exists('XeLoaderOutside\\Outside'));
+
             $registered = spl_autoload_functions();
 
             $this->assertSame($before, array_slice($registered, 0, count($before)));
+
             (new PluginEntity(
                 'example',
                 $this->entry,
@@ -295,6 +317,7 @@ final class PluginAutoloadTest extends TestCase
     {
         $root = dirname($this->entry);
         mkdir($root.'/vendor');
+
         file_put_contents(
             $root.'/vendor/autoload.php',
             <<<'PHP'
@@ -326,8 +349,10 @@ PHP,
     public function testCachedManifestDetectsMetadataAndEntryChanges(): void
     {
         file_put_contents($this->entry, '<?php class BeforeRefresh {}');
+
         $metadata = dirname($this->entry).'/composer.json';
         file_put_contents($metadata, '{"name":"vendor/example","version":"1.0"}');
+
         $path = $this->directory.'/plugins.php';
         $repository = new PluginRepository(new Filesystem, $this->scanner, $path);
 
@@ -335,7 +360,12 @@ PHP,
 
         file_put_contents($metadata, '{"name":"vendor/example","version":"2.0"}');
         file_put_contents($this->entry, '<?php class AfterRefresh {}');
-        $plugin = (new PluginRepository(new Filesystem, $this->scanner, $path))->load()['example'];
+
+        $plugin = (new PluginRepository(
+            new Filesystem,
+            $this->scanner,
+            $path
+        ))->load()['example'];
 
         $this->assertSame('2.0', $plugin->getVersion());
         $this->assertSame('AfterRefresh', $plugin->getClass());
@@ -359,7 +389,9 @@ PHP,
         ] as $id) {
             $directory = $this->directory.'/plugins/'.$id;
             $class = 'XeManifestEntry'.$id.$suffix;
+
             mkdir($directory);
+
             file_put_contents($directory.'/composer.json', json_encode([
                 'name' => $package,
                 'autoload' => [
@@ -375,11 +407,14 @@ PHP,
             );
             file_put_contents(
                 $directory.'/plugin.php',
-                '<?php class '.$class.' extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() { file_put_contents('.var_export(
+                '<?php class '.$class
+                .' extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() { file_put_contents('
+                .var_export(
                     $bootMarker,
                     true,
                 ).', '.$helper.'()); } }',
             );
+
             $entities[] = new PluginEntity($id, $directory.'/plugin.php', $class, $metadata);
         }
 
@@ -389,12 +424,14 @@ PHP,
 
         foreach ($entities as $entity) {
             $this->assertFalse($entity->isActivated());
+
             $object = $entity->getObject();
             $object->boot();
 
             $this->assertSame('manifest helper', file_get_contents($bootMarker));
             $this->assertSame($object, $entity->getObject());
         }
+
         $this->assertSame('x', file_get_contents($marker));
     }
 
@@ -429,11 +466,14 @@ PHP,
         $directory = dirname($this->entry);
         $outside = $this->directory.'/outside.php';
         $marker = $this->directory.'/escaped-helper';
+
         file_put_contents(
             $outside,
             '<?php file_put_contents('.var_export($marker, true).', "escaped");',
         );
+
         symlink($outside, $directory.'/escape.php');
+
         file_put_contents($directory.'/composer.json', json_encode([
             'name' => 'vendor/contained-manifest',
             'autoload' => [
@@ -445,7 +485,8 @@ PHP,
         ]));
         file_put_contents(
             $this->entry,
-            '<?php class XeContainedManifestEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() {} }',
+            '<?php class XeContainedManifestEntry extends \\Xpressengine\\Plugin\\AbstractPlugin {'
+            .' public function boot() {} }',
         );
 
         $this->assertInstanceOf(
@@ -489,13 +530,17 @@ PHP,
                 ).', "x", FILE_APPEND);',
             );
         }
+
         file_put_contents(
             $this->entry,
-            '<?php class XeRootComposerEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() {} }',
+            '<?php class XeRootComposerEntry extends \\Xpressengine\\Plugin\\AbstractPlugin {'
+            .' public function boot() {} }',
         );
         file_put_contents(
             $copy.'/plugin.php',
-            '<?php class XeLocalComposerEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() { file_put_contents('.var_export(
+            '<?php class XeLocalComposerEntry extends \\Xpressengine\\Plugin\\AbstractPlugin {'
+            .' public function boot() { file_put_contents('
+            .var_export(
                 $bootMarker,
                 true,
             ).', xeRootBoundaryHelper()); } }',
@@ -503,6 +548,7 @@ PHP,
 
         $vendor = $this->directory.'/vendor';
         mkdir($vendor.'/composer', 0700, true);
+
         file_put_contents($vendor.'/composer/installed.php', '<?php return '.var_export([
             'root' => [
                 'name' => 'fixture/root',
@@ -515,12 +561,14 @@ PHP,
                 ],
             ],
         ], true).';');
+
         $composer = new ClassLoader($vendor);
         $composer->register();
 
         (new PluginEntity('example', $this->entry, 'XeRootComposerEntry', []))->getObject();
 
         $this->assertFileDoesNotExist($marker);
+
         $object = (new PluginEntity(
             'copy',
             $copy.'/plugin.php',
@@ -546,6 +594,7 @@ PHP,
             ] as $id) {
                 $directory = $this->directory.'/'.$id;
                 mkdir($directory);
+
                 file_put_contents($directory.'/plugin.php', '<?php');
                 file_put_contents(
                     $directory.'/helpers.php',
@@ -554,6 +603,7 @@ PHP,
                         true,
                     ).', "x", FILE_APPEND);',
                 );
+
                 $entity = new PluginEntity($id, $directory.'/plugin.php', 'UnusedClass', [
                     'name' => $package,
                     'autoload' => [
@@ -562,6 +612,7 @@ PHP,
                 ]);
                 (new ReflectionMethod($entity, 'registerPluginAutoload'))->invoke($entity);
             }
+
             $this->assertSame('x', file_get_contents($marker));
         } finally {
             unset($GLOBALS['__composer_autoload_files'][$identifier]);
@@ -571,8 +622,10 @@ PHP,
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->directory = sys_get_temp_dir().'/xe-loader-'.bin2hex(random_bytes(8));
         mkdir($this->directory.'/plugins/example', 0700, true);
+
         $this->entry = $this->directory.'/plugins/example/plugin.php';
 
         $this->scanner = new PluginScanner(
@@ -585,6 +638,7 @@ PHP,
     protected function tearDown(): void
     {
         (new Filesystem)->deleteDirectory($this->directory);
+
         parent::tearDown();
     }
 }

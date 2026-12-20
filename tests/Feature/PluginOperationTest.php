@@ -50,7 +50,11 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function testWorkerLeaseSurvivesExpiryAndMasksFailure(): void
     {
-        $command = new class($this->operator, $this->handler, app(PluginProvider::class)) extends PluginOperationCommand
+        $command = new class(
+            $this->operator,
+            $this->handler,
+            app(PluginProvider::class)
+        ) extends PluginOperationCommand
         {
             protected $signature = 'test:plugin-recovery';
 
@@ -67,7 +71,9 @@ final class PluginOperationTest extends PluginSandboxTestCase
                 $this->startPlugin(function () {
                     $observer = new Operator(storage_path('operations.json'));
                     $this->running = $observer->status();
+
                     Carbon::setTestNow(Carbon::now()->addMinute());
+
                     $this->beforePoll = file_get_contents(storage_path('operations.json'));
                     $this->expired = $observer->status();
                     $this->afterPoll = file_get_contents(storage_path('operations.json'));
@@ -83,6 +89,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         };
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
+
         config(['xe.plugin.operation.time_limit' => 30]);
 
         Carbon::withTestNow('2026-04-01 12:00:00', function () use ($tester) {
@@ -95,6 +102,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->assertSame('running', $command->expired['process']);
         $this->assertFalse($command->expired['recoverable']);
         $this->assertSame($command->beforePoll, $command->afterPoll);
+
         $status = $this->operator->status();
 
         $this->assertSame('expired', $status['status']);
@@ -130,6 +138,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
                     app(PluginProvider::class),
                 ),
             );
+
             $session->forget('alert');
 
             $request = Request::create('/settings/plugins/make', 'POST', [
@@ -162,8 +171,11 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
             public Closure $callback;
 
-            public function runArtisan(string $command, array $parameters = [], ?callable $callback = null): void
-            {
+            public function runArtisan(
+                string $command,
+                array $parameters = [],
+                ?callable $callback = null
+            ): void {
                 $this->parameters = $parameters;
                 $this->callback = $callback;
             }
@@ -174,13 +186,17 @@ final class PluginOperationTest extends PluginSandboxTestCase
             'test:plugin-operation',
             ['action' => 'apply'],
         );
+
         $other = new Operator(storage_path('operations.json'));
         $other->setPluginMode(false)->save();
+
         $saved = file_get_contents(storage_path('operations.json'));
         $settings = file_get_contents($this->writer->getPath());
 
         $this->assertSame(1, $this->command->execute($launcher->parameters));
+
         $logs = glob(storage_path('logs/operation-*.log'));
+
         ($launcher->callback)(124);
 
         $this->assertSame($logs, glob(storage_path('logs/operation-*.log')));
@@ -193,6 +209,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             ['action' => 'apply'],
         );
         ($launcher->callback)(124);
+
         $other->load();
 
         $this->assertTrue($other->isFailed());
@@ -238,6 +255,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
                     $this->resolveComposerFileWriter()->getPath(),
                     app(PluginScanner::class),
                 );
+
                 Carbon::setTestNow(Carbon::now()->addMinute());
 
                 if ($this->stage === 'takeover') {
@@ -246,7 +264,9 @@ final class PluginOperationTest extends PluginSandboxTestCase
                     $next->unlock();
                     $next->setPrivateMode()->log('logs/next.log');
                     $next->lock();
+
                     $writer->addRequire('vendor/next', '3.0')->write(true);
+
                     $this->nextState = file_get_contents(storage_path('operations.json'));
                     $this->nextConfig = file_get_contents($writer->getPath());
 
@@ -262,6 +282,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
         $settings = file_get_contents($this->writer->getPath());
+
         config(['xe.plugin.operation.time_limit' => 30]);
 
         Carbon::withTestNow('2026-04-01 12:00:00', function () use ($tester, $command, $settings) {
@@ -283,6 +304,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
                 $this->assertDirectoryDoesNotExist($path);
                 $this->assertFalse(is_link($link));
                 $this->assertSame($settings, file_get_contents($this->writer->getPath()));
+
                 $this->operator->load();
 
                 $this->assertTrue($this->operator->isFailed());
@@ -293,6 +315,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
             $this->assertSame(1, $tester->execute($input), $tester->getDisplay());
             $this->assertStringContainsString('timed out', $tester->getDisplay());
+
             $this->operator->load();
 
             $this->assertTrue($this->operator->isExpired());
@@ -300,6 +323,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             $this->assertFileExists($path.'/plugin.php');
             $this->assertTrue(is_link($link));
             $this->assertSame(realpath($path), realpath($link));
+
             $this->writer->load(true);
 
             $this->assertSame('*', $this->writer->get('require.xpressengine-plugin/boundary'));
@@ -318,7 +342,10 @@ final class PluginOperationTest extends PluginSandboxTestCase
                 $command->nextState,
                 file_get_contents(storage_path('operations.json')),
             );
-            $this->assertSame($command->nextConfig, file_get_contents($this->writer->getPath()));
+            $this->assertSame(
+                $command->nextConfig,
+                file_get_contents($this->writer->getPath())
+            );
             $this->assertFileExists(storage_path('privates/takeover/plugin.php'));
         });
     }
@@ -354,6 +381,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             'plugin' => ['retained'],
         ], $options));
         $this->assertStringContainsString('Uninstall failed.', $tester->getDisplay());
+
         $this->operator->load();
 
         $this->assertTrue($this->operator->isFailed());
@@ -371,6 +399,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             'Could not remove vendor/retained',
             $tester->getDisplay(),
         );
+
         $this->operator->load();
 
         $this->assertTrue($this->operator->isFailed());
@@ -383,6 +412,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             ], $options),
             $tester->getDisplay(),
         );
+
         $this->operator->load();
 
         $this->assertTrue($this->operator->isSucceed());
@@ -402,6 +432,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             'setPrivateMode',
         ] as $mode) {
             $this->operator->$mode(false)->save();
+
             $queued = file_get_contents(storage_path('operations.json'));
 
             $this->assertSame(1, $this->command->execute(['action' => 'compose']));
@@ -423,6 +454,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $original = file_get_contents($this->writer->getPath());
 
         $this->assertSame(1, $this->command->execute(['action' => 'replace']));
+
         $this->operator->load();
 
         $this->assertTrue($this->operator->isCore());
@@ -435,6 +467,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->operator->unlock();
 
         $this->assertSame(0, $this->command->execute(['action' => 'apply']));
+
         $this->operator->load();
 
         $this->assertFalse($this->operator->isLocked());
@@ -442,6 +475,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $this->assertSame(['vendor/added' => '1.0'], $this->operator->getInstall());
         $this->assertSame(['vendor/updated' => '2.0'], $this->operator->getUpdate());
         $this->assertSame(['vendor/removed'], $this->operator->getUninstall());
+
         $this->writer->load();
 
         $this->assertSame([
@@ -455,7 +489,11 @@ final class PluginOperationTest extends PluginSandboxTestCase
     {
         parent::setUp();
 
-        $command = new class($this->operator, $this->handler, app(PluginProvider::class)) extends PluginOperationCommand
+        $command = new class(
+            $this->operator,
+            $this->handler,
+            app(PluginProvider::class)
+        ) extends PluginOperationCommand
         {
             protected $signature = 'test:plugin-operation {action}';
 
@@ -475,7 +513,9 @@ final class PluginOperationTest extends PluginSandboxTestCase
                         $other->unlock();
                         $other->setCoreMode()->log('logs/core.log');
                         $other->lock();
+
                         $operator->load();
+
                         $this->composerUpdate(['vendor/added']);
 
                         return;

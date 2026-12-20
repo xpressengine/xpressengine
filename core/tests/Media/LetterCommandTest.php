@@ -56,6 +56,7 @@ final class LetterCommandTest extends TestCase
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(150);
         $dimension->shouldReceive('getHeight')->andReturn(150);
+
         /** @var Dimension&MockInterface $oriDimension */
         $oriDimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $oriDimension->shouldReceive('getWidth')->andReturn(100);

@@ -44,7 +44,10 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
     {
         $entity = $this->makeEntity();
 
-        $this->assertEquals('\Xpressengine\Tests\Plugin\Sample\PluginSample', $entity->getClass());
+        $this->assertEquals(
+            '\Xpressengine\Tests\Plugin\Sample\PluginSample',
+            $entity->getClass()
+        );
     }
 
     public function testGetPluginObject()
@@ -105,6 +108,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 
             // Composer's generated bootstrap loads the installed file before XE activates the plugin.
             $GLOBALS['__composer_autoload_files'][$loadedId] = true;
+
             require $root.'/installed/helpers.php';
 
             (new PluginEntity(
@@ -122,7 +126,11 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 
             self::assertSame("helpers:installed\nnew:active\n", $files->get($root.'/loads'));
         } finally {
-            unset($GLOBALS['__composer_autoload_files'][$loadedId], $GLOBALS['__composer_autoload_files'][$fallbackId]);
+            unset(
+                $GLOBALS['__composer_autoload_files'][$loadedId],
+                $GLOBALS['__composer_autoload_files'][$fallbackId]
+            );
+
             $files->deleteDirectory($root);
         }
     }

@@ -43,6 +43,7 @@ final class MenuSelectionTest extends TestCase
         $previousSite = $siteHandler->getCurrentSite();
         $siteKey = 'menu-selection';
         $siteHandler->setCurrentSite(new Site(['site_key' => $siteKey]));
+
         $instance = InstanceConfig::instance();
         $rows = [
             [
@@ -95,6 +96,7 @@ final class MenuSelectionTest extends TestCase
             ], $selected);
         } finally {
             $instance->reset();
+
             $siteHandler->setCurrentSite($previousSite);
         }
     }

@@ -145,6 +145,7 @@ final class AudioHandlerTest extends TestCase
     public function testExtractInformation(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
+
         $instance = new AudioHandler($repo, $reader, $temp);
 
         /** @var Audio&MockInterface $mockAudio */

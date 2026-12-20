@@ -73,14 +73,19 @@ final class ConfigEntityTest extends TestCase
         ], $child->all('enabled', 'layout.height'));
         $this->assertSame('Site', $child['title']);
         $this->assertFalse($child['enabled']);
+
         unset($child['enabled']);
 
         $this->assertTrue($child['enabled']);
+
         $child['enabled'] = 'false';
 
         $this->assertFalse($child['enabled']);
         $this->assertTrue($parent['enabled']);
-        $this->assertArrayNotHasKey('title', json_decode($child->getAttributes()['vars'], true));
+        $this->assertArrayNotHasKey(
+            'title',
+            json_decode($child->getAttributes()['vars'], true)
+        );
     }
 
     public function testFillUpdatesVariablesAndPreservesName(): void
@@ -98,6 +103,7 @@ final class ConfigEntityTest extends TestCase
         $this->assertSame($config, $config->fill($updates));
         $this->assertSame('site', $config->name);
         $this->assertSame(['limit' => 0], $config->all());
+
         $config['enabled'] = 'false';
         $config->fill(['site_key' => 'default']);
 

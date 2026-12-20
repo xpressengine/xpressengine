@@ -81,6 +81,7 @@ final class CaptchaManagerTest extends TestCase
             $store = new CaptchaRuntimeConfigStore($config);
 
             self::assertNull($store->defaultDriverName());
+
             $store->setDefaultDriverName('google');
             $store->mergeDriverConfigs([
                 'google' => [
@@ -128,12 +129,15 @@ final class CaptchaManagerTest extends TestCase
         $app->make('config')->set('captcha.apis.google', []);
 
         $this->assertFalse($instance->available('google'));
+
         $app->make('config')->set('app.debug', 'false');
 
         $this->assertFalse($instance->available('google'));
+
         $app->make('config')->set('app.debug', true);
 
         $this->expectException(MissingConfigurationException::class);
+
         $instance->available('google');
     }
 
@@ -143,6 +147,7 @@ final class CaptchaManagerTest extends TestCase
 
         self::assertFalse($manager->available('unknown'));
         $this->expectException(InvalidDriverException::class);
+
         $manager->setDefaultDriver('unknown');
     }
 
@@ -160,10 +165,12 @@ final class CaptchaManagerTest extends TestCase
                 ],
             ],
         ];
+
         $entity = new ConfigEntity([
             'name' => 'captcha',
             'vars' => json_encode($stored),
         ]);
+
         /** @var ConfigManager&MockInterface $configs */
         $configs = m::mock(ConfigManager::class);
         $configs->shouldReceive('getOrNew')
@@ -171,6 +178,7 @@ final class CaptchaManagerTest extends TestCase
             ->andReturn($entity);
         $app->instance(ConfigManager::class, $configs);
         $app->instance('request', new Request);
+
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);
         $frontend->shouldReceive('js->appendTo->load');

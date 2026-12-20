@@ -85,29 +85,39 @@ final class ProfileRouteExposureHttpTest extends TestCase
                 'queue.default' => 'sync',
             ]);
         });
+
         /** @var ThemeHandler&MockInterface $themeHandler */
         $themeHandler = Mockery::mock(ThemeHandler::class);
         $themeHandler->shouldReceive('selectSiteTheme')->andReturnNull();
+
         $site = new Site([
             'site_key' => 'default',
             'host' => 'localhost',
         ]);
+
         /** @var SiteHandler&MockInterface $sites */
         $sites = Mockery::mock(SiteHandler::class);
-        $sites->shouldReceive('findBy', 'getCurrentSite')->andReturn($site);
+        $sites->shouldReceive('findBy', 'getCurrentSite')
+            ->andReturn($site);
         $sites->shouldReceive('setCurrentSite')->with($site);
         $sites->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $sites->shouldReceive('getHomeInstanceId')->andReturnNull();
-        $sites->shouldReceive('getSiteConfig')->andReturn(new ConfigEntity);
+        $sites->shouldReceive('getSiteConfig')
+            ->andReturn(new ConfigEntity);
 
         $items = Mockery::mock();
         $items->shouldReceive('fetchByUrl')->andReturn(collect());
         $items->shouldReceive('find')->andReturnNull();
+
         /** @var MenuHandler&MockInterface $menus */
         $menus = Mockery::mock(MenuHandler::class);
         $menus->shouldReceive('items')->andReturn($items);
 
-        $app->afterBootstrapping(RegisterProviders::class, static function ($app) use ($sites, $menus, $themeHandler): void {
+        $app->afterBootstrapping(RegisterProviders::class, static function ($app) use (
+            $sites,
+            $menus,
+            $themeHandler
+        ): void {
             $app->instance(SiteHandler::class, $sites);
             $app->instance(MenuHandler::class, $menus);
             $app->instance(ThemeHandler::class, $themeHandler);
@@ -180,6 +190,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
     public function testGuestCannotUpdateOtherProfileViaRoute(): void
     {
         VerifyCsrfToken::setExcept('@*');
+
         $input = [
             'display_name' => 'Guest Attempt',
             'introduction' => 'guest-attempt',
@@ -262,7 +273,9 @@ final class ProfileRouteExposureHttpTest extends TestCase
     private function fetchUserRow(string $userId): array
     {
         $pdo = new PDO('sqlite:'.$this->databasePath);
-        $statement = $pdo->prepare('SELECT id, display_name, introduction FROM user WHERE id = :id');
+        $statement = $pdo->prepare(
+            'SELECT id, display_name, introduction FROM user WHERE id = :id'
+        );
         $statement->execute(['id' => $userId]);
 
         return $statement->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -303,16 +316,28 @@ final class ProfileRouteExposureHttpTest extends TestCase
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
         $pdo->exec(
-            'CREATE TABLE config (site_key TEXT NOT NULL, name TEXT NOT NULL, vars TEXT NOT NULL DEFAULT "", PRIMARY KEY (site_key, name))'
+            'CREATE TABLE config ('
+            .'site_key TEXT NOT NULL, name TEXT NOT NULL, vars TEXT NOT NULL DEFAULT "", '
+            .'PRIMARY KEY (site_key, name))'
         );
         $pdo->exec(
-            'CREATE TABLE site (site_key TEXT NOT NULL PRIMARY KEY, host TEXT NOT NULL, created_at TEXT NULL, updated_at TEXT NULL)'
+            'CREATE TABLE site ('
+            .'site_key TEXT NOT NULL PRIMARY KEY, host TEXT NOT NULL, created_at TEXT NULL, '
+            .'updated_at TEXT NULL)'
         );
         $pdo->exec(
-            'CREATE TABLE user (id TEXT NOT NULL PRIMARY KEY, display_name TEXT NOT NULL, email TEXT NULL, login_id TEXT NOT NULL, password TEXT NULL, rating TEXT NOT NULL DEFAULT "user", status TEXT NOT NULL, introduction TEXT NULL, profile_image_id TEXT NULL, remember_token TEXT NULL, login_at TEXT NULL, created_at TEXT NULL, updated_at TEXT NULL, password_updated_at TEXT NULL)'
+            'CREATE TABLE user ('
+            .'id TEXT NOT NULL PRIMARY KEY, display_name TEXT NOT NULL, email TEXT NULL, '
+            .'login_id TEXT NOT NULL, password TEXT NULL, '
+            .'rating TEXT NOT NULL DEFAULT "user", status TEXT NOT NULL, '
+            .'introduction TEXT NULL, profile_image_id TEXT NULL, remember_token TEXT NULL, '
+            .'login_at TEXT NULL, created_at TEXT NULL, updated_at TEXT NULL, '
+            .'password_updated_at TEXT NULL)'
         );
 
-        $configInsert = $pdo->prepare('INSERT INTO config (site_key, name, vars) VALUES (:site_key, :name, :vars)');
+        $configInsert = $pdo->prepare(
+            'INSERT INTO config (site_key, name, vars) VALUES (:site_key, :name, :vars)'
+        );
 
         foreach ([
             [
@@ -359,14 +384,20 @@ final class ProfileRouteExposureHttpTest extends TestCase
             $configInsert->execute($config);
         }
 
-        $pdo->prepare('INSERT INTO site (site_key, host, created_at, updated_at) VALUES (:site_key, :host, NULL, NULL)')
+        $pdo->prepare(
+            'INSERT INTO site (site_key, host, created_at, updated_at) VALUES (:site_key, :host, NULL, NULL)'
+        )
             ->execute([
                 'site_key' => 'default',
                 'host' => 'localhost',
             ]);
 
         $userInsert = $pdo->prepare(
-            'INSERT INTO user (id, display_name, email, login_id, password, rating, status, introduction, profile_image_id, remember_token, login_at, created_at, updated_at, password_updated_at) VALUES (:id, :display_name, NULL, :login_id, NULL, :rating, :status, :introduction, NULL, NULL, NULL, NULL, NULL, NULL)'
+            'INSERT INTO user ('
+            .'id, display_name, email, login_id, password, rating, status, introduction, '
+            .'profile_image_id, remember_token, login_at, created_at, updated_at, '
+            .'password_updated_at) VALUES (:id, :display_name, NULL, :login_id, NULL, '
+            .':rating, :status, :introduction, NULL, NULL, NULL, NULL, NULL, NULL)'
         );
 
         $userInsert->execute([

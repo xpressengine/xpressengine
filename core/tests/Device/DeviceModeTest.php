@@ -41,6 +41,7 @@ final class DeviceModeTest extends TestCase
                 );
             }
         }
+
         self::assertFalse(DeviceMode::isValid('tablet'));
     }
 

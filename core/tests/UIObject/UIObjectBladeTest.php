@@ -56,6 +56,7 @@ final class UIObjectBladeTest extends TestCase
     public function testBladeAliasesRenderBooleanAttributesAndSlots(): void
     {
         class_alias(XeUI::class, 'XeUI');
+
         $previousContainer = Container::getInstance();
         $previousFacade = Facade::getFacadeApplication();
         $resolved = new ReflectionProperty(Facade::class, 'resolvedInstance');
@@ -77,11 +78,13 @@ final class UIObjectBladeTest extends TestCase
             Container::setInstance($app);
             Facade::clearResolvedInstances();
             Facade::setFacadeApplication($app);
+
             /** @var PluginRegister&MockInterface $register */
             $register = Mockery::mock(PluginRegister::class);
             $register->shouldReceive('get')
                 ->with('uiobject/test@button')
                 ->andReturn(BladeButton::class);
+
             $events = new Dispatcher($app);
             $aliases = new UIObjectAliasStore(['formButton' => 'test@button']);
             $components = new UIObjectComponentStore($register);
@@ -92,6 +95,7 @@ final class UIObjectBladeTest extends TestCase
                 $events
             );
             $app->instance(UIObjectHandler::class, $handler);
+
             $bridge = new UIObjectBladeBridge;
             $bridge->registerAlias('formButton');
             $events->subscribe($bridge);
@@ -100,7 +104,10 @@ final class UIObjectBladeTest extends TestCase
                 '<x-uio-form-button required :disabled="false" name="go">Hello <b>XE</b></x-uio-form-button>'
             );
 
-            $this->assertSame('<button required name="go">Hello <b>XE</b></button>', trim($html));
+            $this->assertSame(
+                '<button required name="go">Hello <b>XE</b></button>',
+                trim($html)
+            );
             $this->assertSame(
                 '<button name="go"><b>raw</b></button>',
                 trim(Blade::render(
@@ -108,6 +115,7 @@ final class UIObjectBladeTest extends TestCase
                     ['handler' => $handler],
                 )),
             );
+
             $handler->setAlias('laterButton', 'test@button');
 
             $this->assertSame(
@@ -123,8 +131,11 @@ final class UIObjectBladeTest extends TestCase
             );
         } finally {
             $files->deleteDirectory($directory);
+
             Facade::setFacadeApplication($previousFacade);
+
             $resolved->setValue(null, $previousResolved);
+
             Container::setInstance($previousContainer);
         }
     }

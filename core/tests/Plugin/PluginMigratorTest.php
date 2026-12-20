@@ -41,9 +41,12 @@ final class PluginMigratorTest extends TestCase
         ]);
 
         $db = $capsule->getDatabaseManager();
-        $capsule->getContainer()->bind('db.schema', fn () => $db->getSchemaBuilder());
+        $capsule->getContainer()
+            ->bind('db.schema', fn () => $db->getSchemaBuilder());
+
         $repository = new DatabaseMigrationRepository($db, 'migrations');
         $repository->createRepository();
+
         $files = new Filesystem;
         $migrator = new PluginMigrator($repository, $db, $files);
 
@@ -58,6 +61,7 @@ final class PluginMigratorTest extends TestCase
 
         $directory = sys_get_temp_dir().'/xe-migrations-'.bin2hex(random_bytes(8));
         $files->makeDirectory($directory);
+
         $previous = Facade::getFacadeApplication();
 
         try {
@@ -69,6 +73,7 @@ final class PluginMigratorTest extends TestCase
                 $page => 'pages',
             ] as $name => $table) {
                 $db->statement("CREATE TABLE {$table} (title TEXT)");
+
                 $repository->log($name, 1);
 
                 $files->put(
@@ -86,6 +91,7 @@ PHP,
             }
 
             $db->table('pages')->insert(['title' => 'Home']);
+
             $pageBatch = $repository->getMigrationBatches()[$page];
 
             $expected = [
@@ -127,6 +133,7 @@ PHP,
             $this->assertSame(['Home'], $db->table('pages')->pluck('title')->all());
         } finally {
             Facade::setFacadeApplication($previous);
+
             $files->deleteDirectory($directory);
         }
     }

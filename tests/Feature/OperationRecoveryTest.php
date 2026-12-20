@@ -68,6 +68,7 @@ final class OperationRecoveryTest extends TestCase
                 $response->json('data.log'),
             );
             $this->assertStringNotContainsString('private-value', $response->json('data.log'));
+
             $this->postJson(
                 route(
                     'settings.operation.recover',
@@ -98,8 +99,10 @@ final class OperationRecoveryTest extends TestCase
             ->assertJsonPath('data.retry_url', null);
 
         $lease = $this->operation();
+
         $this->operator->succeed();
         $this->operator->unlock();
+
         fclose($lease);
 
         $this->getJson(route('settings.operation.progress', [], false))->assertOk()
@@ -107,10 +110,13 @@ final class OperationRecoveryTest extends TestCase
             ->assertJsonPath('data.succeed', true)
             ->assertJsonPath('data.redirect', route('settings.plugins.installed'));
 
-        $this->operator->setPluginMode()->lastError('Failure: token=private-value');
+        $this->operator->setPluginMode()
+            ->lastError('Failure: token=private-value');
         $lease = $this->operator->startProcess();
+
         $this->operator->failed();
         $this->operator->lock();
+
         fclose($lease);
 
         $this->getJson(route('settings.operation.progress', [], false))->assertOk()
@@ -128,11 +134,13 @@ final class OperationRecoveryTest extends TestCase
             ->assertDontSee('private-value');
         $this->getJson(route('settings.operation.index', [], false))->assertOk()
             ->assertJsonPath('status.last_error', 'Failure: token=[REDACTED]')
-            ->assertJsonMissingPath('operator')->assertDontSee('private-value');
+            ->assertJsonMissingPath('operator')
+            ->assertDontSee('private-value');
 
         // The singleton captures its request: recreate it before switching from
         // JSON to HTML within this test's application, just as a fresh request does.
         $this->app->forgetInstance(Presenter::class);
+
         XePresenter::clearResolvedInstance(Presenter::class);
 
         $this->get(route(
@@ -150,6 +158,7 @@ final class OperationRecoveryTest extends TestCase
         $this->admin();
         $lease = $this->operation();
         fclose($lease);
+
         $id = $this->operator->getId();
         $original = file_get_contents($this->directory.'/app/operations.json');
 
@@ -165,12 +174,15 @@ final class OperationRecoveryTest extends TestCase
         );
         $this->assertFalse($this->operator->isLocked());
         $this->assertTrue($this->operator->isExpired());
+
         $this->postJson(route(
             'settings.operation.recover',
             [],
             false,
         ), ['id' => $id])->assertStatus(409);
+
         $this->operator->setPrivateMode(false)->save();
+
         $replacement = file_get_contents($this->directory.'/app/operations.json');
 
         $this->postJson(route(
@@ -179,13 +191,17 @@ final class OperationRecoveryTest extends TestCase
             false,
         ), ['id' => $id])->assertStatus(409);
 
-        $this->assertSame($replacement, file_get_contents($this->directory.'/app/operations.json'));
+        $this->assertSame(
+            $replacement,
+            file_get_contents($this->directory.'/app/operations.json')
+        );
     }
 
     public function testNonAdministratorsCannotReadOrRecoverOperations(): void
     {
         $lease = $this->operation();
         fclose($lease);
+
         $id = $this->operator->getId();
         $original = file_get_contents($this->directory.'/app/operations.json');
 
@@ -200,15 +216,23 @@ final class OperationRecoveryTest extends TestCase
                 $user->rating = $rating;
                 $this->actingAs($user);
             }
-            $this->getJson(route('settings.operation.index', [], false))->assertStatus(401);
-            $this->getJson(route('settings.operation.progress', [], false))->assertStatus(401);
+
+            $this->getJson(route('settings.operation.index', [], false))
+                ->assertStatus(401);
+            $this->getJson(route('settings.operation.progress', [], false))
+                ->assertStatus(401);
+
             $this->postJson(route(
                 'settings.operation.recover',
                 [],
                 false,
             ), ['id' => $id])->assertStatus(401);
         }
-        $this->assertSame($original, file_get_contents($this->directory.'/app/operations.json'));
+
+        $this->assertSame(
+            $original,
+            file_get_contents($this->directory.'/app/operations.json')
+        );
     }
 
     public function testRecoveryRequiresValidCsrfWithoutBypass(): void
@@ -216,7 +240,9 @@ final class OperationRecoveryTest extends TestCase
         $this->admin();
         $lease = $this->operation();
         fclose($lease);
+
         $original = file_get_contents($this->directory.'/app/operations.json');
+
         $this->app
             ->instance(VerifyCsrfToken::class, new class($this->app, $this->app['encrypter']) extends VerifyCsrfToken
             {
@@ -225,6 +251,7 @@ final class OperationRecoveryTest extends TestCase
                     return false;
                 }
             });
+
         $url = route('settings.operation.recover', [], false);
 
         $this->withSession(['_token' => 'operation-csrf'])->postJson($url, [
@@ -232,7 +259,11 @@ final class OperationRecoveryTest extends TestCase
             '_token' => 'invalid',
         ])->assertStatus(419);
 
-        $this->assertSame($original, file_get_contents($this->directory.'/app/operations.json'));
+        $this->assertSame(
+            $original,
+            file_get_contents($this->directory.'/app/operations.json')
+        );
+
         $this->withSession(['_token' => 'operation-csrf'])->postJson($url, [
             'id' => $this->operator->getId(),
             '_token' => 'operation-csrf',
@@ -255,17 +286,22 @@ final class OperationRecoveryTest extends TestCase
         } finally {
             fclose($lease);
         }
+
         $status = $this->command(OperationStatusCommand::class);
 
         $this->assertSame(0, $status->execute([]));
         $this->assertStringContainsString($this->operator->getId(), $status->getDisplay());
+
         $log = $this->command(OperationLogCommand::class);
 
         $this->assertSame(0, $log->execute([]));
         $this->assertStringContainsString('<script>alert(1)</script>', $log->getDisplay());
         $this->assertStringNotContainsString('private-value', $log->getDisplay());
         $this->assertSame(1, $reset->execute([], ['interactive' => false]));
-        $this->assertSame($original, file_get_contents($this->directory.'/app/operations.json'));
+        $this->assertSame(
+            $original,
+            file_get_contents($this->directory.'/app/operations.json')
+        );
         $this->assertSame(0, $reset->execute(['--force' => true]));
         $this->assertSame(1, $reset->execute(['--force' => true]));
         $this->assertSame(
@@ -282,6 +318,7 @@ final class OperationRecoveryTest extends TestCase
         file_put_contents($this->directory.'/app/operations.json', '{"lock":');
 
         $this->artisan('list')->assertExitCode(0);
+
         $status = $this->command(OperationStatusCommand::class);
 
         $this->assertSame(1, $status->execute([]));
@@ -290,7 +327,11 @@ final class OperationRecoveryTest extends TestCase
             1,
             $this->command(OperationResetCommand::class)->execute(['--force' => true]),
         );
-        $this->assertSame('{"lock":', file_get_contents($this->directory.'/app/operations.json'));
+        $this->assertSame(
+            '{"lock":',
+            file_get_contents($this->directory.'/app/operations.json')
+        );
+
         $this->admin();
 
         $this->getJson(route('settings.operation.progress', [], false))->assertOk()
@@ -302,8 +343,10 @@ final class OperationRecoveryTest extends TestCase
     {
         $lease = $this->operation();
         fclose($lease);
+
         $this->operator->failed();
         $this->operator->unlock();
+
         $html = view('update.case.updatable', [
             'operation' => $this->operator->getOperation(),
             'latest' => __XE_VERSION__,
@@ -319,11 +362,14 @@ final class OperationRecoveryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->storage = $this->app->storagePath();
         $this->directory = sys_get_temp_dir().'/xe-operation-recovery-'.bin2hex(random_bytes(8));
         mkdir($this->directory.'/app', 0700, true);
         mkdir($this->directory.'/logs', 0700);
+
         $this->app->useStoragePath($this->directory);
+
         $this->operator = new Operator($this->directory.'/app/operations.json');
         $this->app->instance(Operator::class, $this->operator);
     }
@@ -331,7 +377,9 @@ final class OperationRecoveryTest extends TestCase
     protected function tearDown(): void
     {
         $this->app->useStoragePath($this->storage);
+
         (new Filesystem)->deleteDirectory($this->directory);
+
         parent::tearDown();
     }
 
@@ -352,7 +400,9 @@ final class OperationRecoveryTest extends TestCase
             ->expiresAt('2000-01-01 00:00:00')
             ->log('logs/current.log');
         $lease = $this->operator->startProcess();
+
         $this->operator->lock();
+
         file_put_contents(
             $this->directory.'/logs/current.log',
             "token=private-value\n<script>alert(1)</script>\n",

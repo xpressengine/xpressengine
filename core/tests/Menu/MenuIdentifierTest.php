@@ -79,9 +79,11 @@ final class MenuIdentifierTest extends ModelTestCase
 
         foreach ($ids as $menuId => $itemId) {
             $this->assertArrayHasKey($menuId, $menus->all());
+
             $items = $menus[$menuId]->items;
 
             $this->assertCount(1, $items);
+
             $item = $items->first();
 
             $this->assertSame($itemId, $item->getKey());
@@ -93,6 +95,7 @@ final class MenuIdentifierTest extends ModelTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         (new MenuMigration)->install();
         (new RoutingMigration)->install();
     }

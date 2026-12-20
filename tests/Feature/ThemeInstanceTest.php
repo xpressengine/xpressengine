@@ -68,11 +68,15 @@ final class ThemeInstanceTest extends TestCase
         ] as [$controller, $method, $update, $delete]) {
             $siteKey = 'first-theme-'.Str::uuid();
             app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
+
             (new ThemeMigration)->installed($siteKey);
+
             app(PluginRegister::class)->add(FirstThemeFixture::class);
+
             $handler = app(ThemeHandler::class);
 
             $this->assertFalse($handler->hasThemeInstance('theme/test@first'));
+
             $request = Request::create(
                 '/settings/theme',
                 'POST',
@@ -81,9 +85,11 @@ final class ThemeInstanceTest extends TestCase
                     'title' => 'First instance',
                 ],
             );
+
             $response = app()->call([app($controller), $method], ['request' => $request]);
 
             $this->assertSame(302, $response->getStatusCode());
+
             $configs = $handler->getThemeInstanceList('theme/test@first');
 
             $this->assertSame(['theme/test@first.0'], array_keys($configs));
@@ -95,6 +101,7 @@ final class ThemeInstanceTest extends TestCase
                 'theme.settings.theme/test@first',
                 $configs['theme/test@first.0']->getParent()->name,
             );
+
             $html = view('uiobjects.theme.themeSelect', [
                 'prefix' => '',
                 'selectedThemeId' => [
@@ -116,6 +123,7 @@ final class ThemeInstanceTest extends TestCase
                 '_token' => 'not-a-setting',
             ]);
             app()->call([app($controller), $update], ['request' => $request]);
+
             $saved = $handler->getTheme('theme/test@first.0')->setting();
 
             $this->assertSame('theme/test@first.0', $saved->get('_configId'));
@@ -137,13 +145,16 @@ final class ThemeInstanceTest extends TestCase
     public function testThemeUploadKeepsClientNameAndBindsGeneratedName(): void
     {
         $disk = Storage::fake('theme-uploads');
+
         config([
             'theme.storage' => [
                 'disk' => 'theme-uploads',
                 'path' => 'custom/',
             ],
         ]);
+
         $this->actingAs(\Xpressengine\User\Models\User::firstOrFail());
+
         $instance = 'theme/test@files.0';
         $config = new ConfigEntity;
         $config->set('_configId', $instance);
@@ -182,6 +193,7 @@ final class ThemeInstanceTest extends TestCase
 
         $this->assertTrue($entity->hasSetting());
         $this->assertStringContainsString('value="Original"', $entity->renderSetting());
+
         $override = new ConfigEntity(['vars' => '{"caption":"Override"}']);
 
         $this->assertStringContainsString(
@@ -195,7 +207,9 @@ final class ThemeInstanceTest extends TestCase
     {
         $siteKey = 'theme-'.Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
+
         (new ThemeMigration)->installed($siteKey);
+
         $handler = app(ThemeHandler::class);
         $selector = new \Xpressengine\Theme\Components\UIObjects\ThemeSelectUIObject(
             $handler,
@@ -210,6 +224,7 @@ final class ThemeInstanceTest extends TestCase
         $handler->setSiteTheme('theme/test@desktop.0');
 
         $this->assertNull($handler->getSiteThemeId('mobile'));
+
         $handler->setSiteTheme('theme/test@mobile.1', 'mobile');
 
         $this->assertSame('theme/test@desktop.0', $handler->getSiteThemeId('desktop'));
@@ -227,18 +242,22 @@ final class ThemeInstanceTest extends TestCase
                 return true;
             }
         });
+
         $plain = new ThemeEntity(new class extends PlainThemeFixture
         {
             protected static $id = 'theme/test@plain';
         });
+
         $blank = new ThemeEntity(new class extends PlainThemeFixture
         {
             protected static $id = 'theme/test@blank';
         });
+
         /** @var ThemeHandler&MockInterface $handler */
         $handler = Mockery::mock(ThemeHandler::class);
         $handler->shouldReceive('getThemeInstanceList')->andReturn([]);
         $this->app->instance(ThemeHandler::class, $handler);
+
         $html = view('uiobjects.theme.themeSelect', [
             'prefix' => '',
             'selectedThemeId' => [
@@ -259,7 +278,10 @@ final class ThemeInstanceTest extends TestCase
 
     public function testThemeErrorTemplateEscapesExceptionMessages(): void
     {
-        $html = view('theme.error', ['message' => '<script>alert(\"private\")</script>'])->render();
+        $html = view(
+            'theme.error',
+            ['message' => '<script>alert(\"private\")</script>']
+        )->render();
 
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringContainsString('&lt;script&gt;', $html);

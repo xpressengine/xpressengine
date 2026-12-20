@@ -81,6 +81,7 @@ final class FormRenderingTest extends RenderingTestCase
                 'value' => $value,
                 'title' => 'x" onfocus="unsafe',
             ]))->render();
+
             $document = new DOMDocument;
             $document->loadHTML($html);
             $input = $document->getElementsByTagName('input')->item(0);
@@ -100,10 +101,12 @@ final class FormRenderingTest extends RenderingTestCase
         $register->shouldReceive('get')
             ->with(FormPassword::getId())
             ->andReturn(FormPassword::class);
+
         $aliases = new UIObjectAliasStore([
             'form' => Form::getId(),
             'formText' => FormPassword::getId(),
         ]);
+
         $components = new UIObjectComponentStore($register);
         $scope = new Container;
         $handler = new UIObjectHandler(
@@ -116,6 +119,7 @@ final class FormRenderingTest extends RenderingTestCase
             ),
         );
         $scope->instance(UIObjectHandler::class, $handler);
+
         $form = $handler->create(Form::getId(), [
             'inputs' => [
                 'secret' => [
@@ -130,7 +134,8 @@ final class FormRenderingTest extends RenderingTestCase
         $document = new DOMDocument;
         $document->loadHTML((string) $form->render());
         /** @var DOMElement $input */
-        $input = (new DOMXPath($document))->query('//input[@name="secret"]')->item(0);
+        $input = (new DOMXPath($document))->query('//input[@name="secret"]')
+            ->item(0);
 
         self::assertSame('password', $input->getAttribute('type'));
         self::assertSame('local-value', $input->getAttribute('value'));
@@ -169,9 +174,11 @@ final class FormRenderingTest extends RenderingTestCase
         ]);
 
         self::assertSame('file-one', $form->toNormalizeValues()['attachment']['id']);
+
         $document = $this->document($form->render());
         /** @var DOMElement $title */
-        $title = (new DOMXPath($document))->query('//input[@name="title"]')->item(0);
+        $title = (new DOMXPath($document))->query('//input[@name="title"]')
+            ->item(0);
 
         self::assertSame('Original', $title->getAttribute('value'));
     }
@@ -209,6 +216,7 @@ final class FormRenderingTest extends RenderingTestCase
                 'gallery' => $this->file,
             ],
         ]);
+
         $values = $form->toNormalizeValues();
 
         $this->assertSame('file-one', $values['hero']['image']['id']);
@@ -246,6 +254,7 @@ final class FormRenderingTest extends RenderingTestCase
         ]))->render());
 
         $this->assertStringContainsString('A&B "one".png', $file->textContent);
+
         $image = $this->document((string) (new FormImage([
             'name' => 'hero',
             'value' => $this->file,
@@ -256,8 +265,10 @@ final class FormRenderingTest extends RenderingTestCase
             'http://render.test/media/file-one',
             $image->getElementsByTagName('img')->item(0)->getAttribute('src'),
         );
+
         /** @var DOMElement $hidden */
-        $hidden = (new DOMXPath($image))->query('//input[@type="hidden"]')->item(0);
+        $hidden = (new DOMXPath($image))->query('//input[@type="hidden"]')
+            ->item(0);
 
         $this->assertSame('hero', $hidden->getAttribute('name'));
         $this->assertSame('file-one', $hidden->getAttribute('value'));
@@ -270,6 +281,7 @@ final class FormRenderingTest extends RenderingTestCase
             'value' => 3.5,
             'step' => 0.5,
         ]);
+
         $document = $this->document((string) $field->render());
         $input = $document->getElementsByTagName('input')->item(0);
 
@@ -284,6 +296,7 @@ final class FormRenderingTest extends RenderingTestCase
             'name' => 'accent',
             'value' => '#123456',
         ]);
+
         $document = $this->document((string) $color->render());
 
         $this->assertSame(
@@ -306,8 +319,10 @@ final class FormRenderingTest extends RenderingTestCase
         $register->shouldReceive('get')
             ->with(FormEditor::getId())
             ->andReturn(FormText::class);
+
         $aliases = new UIObjectAliasStore;
         $components = new UIObjectComponentStore($register);
+
         $this->app->instance(UIObjectHandler::class, new UIObjectHandler(
             $aliases,
             $components,
@@ -315,6 +330,7 @@ final class FormRenderingTest extends RenderingTestCase
         ));
 
         $this->expectException(UnexpectedUIObjectException::class);
+
         FormEditor::make([
             'name' => 'body',
             'value' => 'content',
@@ -333,13 +349,19 @@ final class FormRenderingTest extends RenderingTestCase
                 'name' => 'settings.palette.accent',
                 'value' => 'A&B "quoted"',
             ]))->render());
+
             $input = $document->getElementsByTagName('input')->item(0);
+
             parse_str(
-                urlencode($input->getAttribute('name')).'='.urlencode($input->getAttribute('value')),
+                urlencode($input->getAttribute('name')).'='.urlencode(
+                    $input->getAttribute('value')
+                ),
                 $submitted,
             );
+
             $values[] = $submitted;
         }
+
         $this->assertSame([
             'settings' => [
                 'palette' => [
@@ -362,9 +384,11 @@ final class FormRenderingTest extends RenderingTestCase
             $this->app[FrontendHandler::class],
             'example',
         );
+
         $name = 'body" autofocus="unsafe';
         $id = 'A&B "quoted"';
         $title = "quoted' onfocus='unsafe";
+
         $editor->setArguments([
             'contentDomName' => $name,
             'contentDomId' => $id,
@@ -399,6 +423,7 @@ final class FormRenderingTest extends RenderingTestCase
                 'file-two',
             ],
         ]))->render();
+
         $document = $this->document($html);
         $xpath = new DOMXPath($document);
         /** @var DOMElement $input */
@@ -406,26 +431,31 @@ final class FormRenderingTest extends RenderingTestCase
 
         $this->assertTrue($input->hasAttribute('multiple'));
         $this->assertFalse($input->hasAttribute('name'));
+
         /** @var DOMNodeList<DOMElement> $ids */
         $ids = $xpath->query('//input[@type="hidden"]');
 
         $this->assertSame('uploads[]', $ids->item(0)->getAttribute('name'));
         $this->assertSame('file-one', $ids->item(0)->getAttribute('value'));
         $this->assertSame('file-two', $ids->item(1)->getAttribute('value'));
+
         $nativeHtml = (string) (new FormFile(['name' => 'uploads[]']))->render();
         $singleHtml = (string) (new FormFile([
             'name' => 'upload',
             'ajax' => true,
         ]))->render();
+
         $process = new Process([
             'node',
             dirname(__DIR__, 2).'/core/tests/UIObject/fixtures/file-control.cjs',
         ]);
+
         $imageHtml = (string) (new FormImage([
             'name' => 'hero',
             'value' => $this->file,
             'keepValue' => true,
         ]))->render();
+
         $process->setInput(json_encode(
             [
                 'ajax' => $html,
@@ -442,13 +472,16 @@ final class FormRenderingTest extends RenderingTestCase
             'native drop synchronization passed',
             $process->getOutput(),
         );
+
         $native = $this->document($nativeHtml);
 
         $this->assertSame(
             'uploads[]',
             $native->getElementsByTagName('input')->item(0)->getAttribute('name'),
         );
-        $this->assertTrue($native->getElementsByTagName('input')->item(0)->hasAttribute('multiple'));
+        $this->assertTrue(
+            $native->getElementsByTagName('input')->item(0)->hasAttribute('multiple')
+        );
     }
 
     public static function attachmentDevices(): array
@@ -466,14 +499,17 @@ final class FormRenderingTest extends RenderingTestCase
     }
 
     #[DataProvider('attachmentDevices')]
-    public function testAttachmentThumbnailUrlsDoNotDirtyModels(bool $mobile, string $expected): void
-    {
+    public function testAttachmentThumbnailUrlsDoNotDirtyModels(
+        bool $mobile,
+        string $expected
+    ): void {
         $original = new Image;
         $original->setRawAttributes([
             'id' => 'original',
             'mime' => 'image/png',
         ], true);
         $original->setRelation('meta', null);
+
         $small = new Image;
         $small->setRawAttributes(['id' => 'small'], true);
         $smallMeta = new class extends Model
@@ -484,6 +520,7 @@ final class FormRenderingTest extends RenderingTestCase
             'type' => 'spill',
         ]);
         $small->setRelation('meta', $smallMeta);
+
         $medium = new Image;
         $medium->setRawAttributes(['id' => 'medium'], true);
         $mediumMeta = new class extends Model
@@ -494,11 +531,13 @@ final class FormRenderingTest extends RenderingTestCase
             'type' => 'spill',
         ]);
         $medium->setRelation('meta', $mediumMeta);
+
         $ordinary = new File;
         $ordinary->setRawAttributes([
             'id' => 'ordinary',
             'mime' => 'text/plain',
         ], true);
+
         /** @var UrlGeneratorContract&MockInterface $urls */
         $urls = Mockery::mock(UrlGeneratorContract::class);
         $urls->shouldReceive('route')
@@ -506,6 +545,7 @@ final class FormRenderingTest extends RenderingTestCase
         File::setUrlMaker(new UrlMaker($urls, new FilesystemConfigStore(new Repository([]))));
 
         $this->assertSame('https://media.test/original', $original->url);
+
         /** @var FileRepository&MockInterface $repository */
         $repository = Mockery::mock(FileRepository::class);
         $repository->shouldReceive('fetchByFileable')->with('content-id')->once()
@@ -513,15 +553,20 @@ final class FormRenderingTest extends RenderingTestCase
                 $this->file,
                 $ordinary,
             ]));
+
         /** @var MediaManager&MockInterface $media */
         $media = Mockery::mock(MediaManager::class);
         $media->shouldReceive('is')->with($this->file)->andReturn(true);
         $media->shouldReceive('is')->with($ordinary)->andReturn(false);
-        $media->shouldReceive('make')->with($this->file)->andReturn($original);
+        $media->shouldReceive('make')
+            ->with($this->file)
+            ->andReturn($original);
+
         /** @var ImageRepository&MockInterface $images */
         $images = Mockery::mock(ImageRepository::class);
         $images->shouldReceive('getThumbnail')->with($original, 'spill', $mobile ? 'S' : 'M')
             ->once()->andReturn($mobile ? $small : $medium);
+
         $request = HttpRequest::create('http://render.test/');
         $request->setMobileResolver(static fn ($request, bool $byAgent) => $byAgent ? $mobile : ! $mobile);
         $this->app->instance('request', $request);
@@ -535,9 +580,12 @@ final class FormRenderingTest extends RenderingTestCase
             ->instance(
                 PermissionHandler::class,
                 new PermissionHandler(
-                    Mockery::mock(\Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class)
+                    Mockery::mock(
+                        \Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class
+                    )
                 )
             );
+
         /** @var InterceptionHandler&MockInterface $interception */
         $interception = Mockery::mock(InterceptionHandler::class);
         $interception->shouldReceive('proxy')
@@ -546,6 +594,7 @@ final class FormRenderingTest extends RenderingTestCase
         $this->app->instance(InterceptionHandler::class, $interception);
         $this->app['config']->set('xe.editor.default', Textarea::getId());
         (new EditorBindServiceProvider($this->app))->register();
+
         $editor = $this->app->make('xe.editor');
         $files = $editor->getFiles('content-id');
 
@@ -556,10 +605,12 @@ final class FormRenderingTest extends RenderingTestCase
         $this->assertSame('https://media.test/ordinary', $files[1]->url());
         $this->assertSame([], $files[0]->getDirty());
         $this->assertSame([], $files[1]->getDirty());
+
         $files[0]->setAttribute('url', null)->syncOriginalAttribute('url');
 
         $this->assertNull($files[0]->url);
         $this->assertSame([], $files[0]->getDirty());
+
         $files[0]->clientname = 'updated.png';
         $files[1]->clientname = 'updated.txt';
 

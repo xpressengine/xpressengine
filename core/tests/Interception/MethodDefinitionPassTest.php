@@ -25,11 +25,15 @@ final class MethodDefinitionPassTest extends TestCase
 {
     public function testGeneratedOverridesRespectParameterTypesAndVisibility(): void
     {
-        $generator = new ProxyGenerator(new EvalLoader, [new ClassPipe, new MethodDefinitionPipe]);
+        $generator = new ProxyGenerator(
+            new EvalLoader,
+            [new ClassPipe, new MethodDefinitionPipe]
+        );
         $class = $generator->generate(MethodPipeTarget::class);
         $method = new ReflectionMethod($class, 'apply');
 
         $this->assertSame($class, $method->getDeclaringClass()->getName());
+
         [$callback, $options] = $method->getParameters();
 
         $this->assertSame(Closure::class, (string) $callback->getType());

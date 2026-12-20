@@ -91,10 +91,13 @@ final class DynamicFieldDdlTest extends TestCase
     {
         $this->type->createTypeTable();
         $kept = $keepType ? $this->type->getTableName() : $this->type->getRevisionTableName();
-        $missing = $keepType ? $this->type->getRevisionTableName() : $this->type->getTableName();
+        $missing = $keepType
+            ? $this->type->getRevisionTableName()
+            : $this->type->getTableName();
         $row = $this->valueRow(! $keepType);
         $this->db->table($kept)->insert($row);
         $before = (array) $this->db->table($kept)->first();
+
         $this->db->getSchemaBuilder()->drop($missing);
 
         $this->handler->create($this->field('first'));
@@ -108,9 +111,12 @@ final class DynamicFieldDdlTest extends TestCase
 
     public function testSecondTableFailureAllowsLosslessRetry(): void
     {
-        $this->handler->getRegisterHandler()->add(RevisionFailureText::class);
+        $this->handler->getRegisterHandler()
+            ->add(RevisionFailureText::class);
         $type = new RevisionFailureText($this->handler);
+
         RevisionFailureText::$failRevision = true;
+
         $this->db->beginTransaction();
         $this->db->table('caller_writes')->insert(['id' => 1]);
 
@@ -127,6 +133,7 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertTrue($this->db->getPdo()->inTransaction());
 
         $this->assertSame(1, $this->db->transactionLevel());
+
         $this->db->rollBack();
 
         $this->assertSame(0, $this->db->table('caller_writes')->count());
@@ -137,21 +144,25 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertTrue($schema->hasTable($type->getTableName()));
         $this->assertFalse($schema->hasTable($type->getRevisionTableName()));
         $this->assertNull($this->handler->getConfigHandler()->get('user', 'first'));
+
         $pendingPrefix = $this->db->getTablePrefix().'pending_';
 
         $this->assertSame([], array_values(array_filter(
             $schema->getTableListing(),
             fn ($table) => str_starts_with($table, $pendingPrefix),
         )));
+
         $row = $this->valueRow(false) + ['revision_id' => 'retained'];
         $this->db->table($type->getTableName())->insert($row);
         $before = (array) $this->db->table($type->getTableName())->first();
 
         $this->db->beginTransaction();
         $this->db->table('caller_writes')->insert(['id' => 1]);
+
         $this->handler->create($this->field('first', RevisionFailureText::getId()));
 
         $this->assertTrue($this->db->getPdo()->inTransaction());
+
         $this->db->commit();
 
         $this->assertTrue($schema->hasTable($type->getRevisionTableName()));
@@ -182,11 +193,17 @@ final class DynamicFieldDdlTest extends TestCase
             'dynamicField',
         )->count());
 
-        $this->assertSame(1, $this->db->table('config')->where('name', 'dynamicField')->count());
+        $this->assertSame(
+            1,
+            $this->db->table('config')->where('name', 'dynamicField')->count()
+        );
         $this->assertNull($this->handler->getConfigHandler()->get('user', 'first'));
         $this->assertNull($this->handler->getConfigHandler()->parent('user'));
+
         $before = $this->seedBothTables();
+
         $this->db->unprepared('DROP TRIGGER `'.$this->trigger.'`');
+
         $this->trigger = null;
 
         $this->handler->create($this->field('first'));
@@ -203,6 +220,7 @@ final class DynamicFieldDdlTest extends TestCase
     public function testExistingSharedTablesAndRevisionsSurviveAnotherField(): void
     {
         $this->handler->create($this->field('first'));
+
         $before = $this->seedBothTables();
 
         $this->handler->create($this->field('second'));
@@ -215,7 +233,8 @@ final class DynamicFieldDdlTest extends TestCase
     {
         $this->handler->create($this->field('legacy'));
 
-        $fieldConfig = $this->handler->getConfigHandler()->get('user', 'legacy');
+        $fieldConfig = $this->handler->getConfigHandler()
+            ->get('user', 'legacy');
         $fieldConfig->set('revision', true);
         $fieldConfig->set('migration', false);
         $this->handler->getConfigHandler()->put($fieldConfig);
@@ -231,6 +250,7 @@ final class DynamicFieldDdlTest extends TestCase
             $table->string('revision_id');
             $table->integer('revision_no');
         });
+
         $this->db->table('field_user_legacy')->insert([
             'dynamic_field_target_id' => 'target',
             'legacy_text' => 'original',
@@ -247,12 +267,15 @@ final class DynamicFieldDdlTest extends TestCase
 
         try {
             XeConfig::swap($this->configManager);
+
             $this->app->instance(DynamicFieldHandler::class, $this->handler);
+
             $migration = new DynamicFieldMigration;
             $migration->update();
             $migration->update();
 
-            $values = $this->db->table($this->type->getTableName())->where('field_id', 'legacy');
+            $values = $this->db->table($this->type->getTableName())
+                ->where('field_id', 'legacy');
             $revisions = $this->db->table($this->type->getRevisionTableName())
                 ->where(
                     'field_id',
@@ -279,6 +302,7 @@ final class DynamicFieldDdlTest extends TestCase
             );
         } finally {
             XeConfig::swap($originalConfig);
+
             $this->app->instance(DynamicFieldHandler::class, $originalHandler);
         }
     }
@@ -286,15 +310,20 @@ final class DynamicFieldDdlTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $connection = DB::connection();
 
         if (! $connection instanceof MySqlConnection) {
             $this->markTestSkipped('Requires MySQL or MariaDB.');
         }
+
         $config = $connection->getConfig();
+
         unset($config['name']);
+
         $config['prefix'] = 'xe_ddl_'.bin2hex(random_bytes(6)).'_';
         config(['database.connections.dynamic_field_test' => $config]);
+
         $this->db = app(DatabaseHandler::class)->connection('dynamic_field_test');
         $schema = $this->db->getSchemaBuilder();
         $schema->create('config', function (Blueprint $table) {
@@ -307,6 +336,7 @@ final class DynamicFieldDdlTest extends TestCase
             ]);
         });
         $schema->create('caller_writes', fn (Blueprint $table) => $table->integer('id')->primary());
+
         $manager = new ConfigManager(new CacheDecorator(
             new DatabaseRepository($this->db),
             new Repository(new ArrayStore),
@@ -321,6 +351,7 @@ final class DynamicFieldDdlTest extends TestCase
             app('view'),
             $register,
         );
+
         $this->type = new Text($this->handler);
     }
 
@@ -334,6 +365,7 @@ final class DynamicFieldDdlTest extends TestCase
             if ($this->trigger) {
                 $this->db->unprepared('DROP TRIGGER IF EXISTS `'.$this->trigger.'`');
             }
+
             $schema = $this->db->getSchemaBuilder();
             $failureType = new RevisionFailureText($this->handler);
 
@@ -343,9 +375,12 @@ final class DynamicFieldDdlTest extends TestCase
                 'config', 'caller_writes'] as $table) {
                 $schema->dropIfExists($table);
             }
+
             DB::purge('dynamic_field_test');
         }
+
         RevisionFailureText::$failRevision = false;
+
         parent::tearDown();
     }
 
@@ -353,6 +388,7 @@ final class DynamicFieldDdlTest extends TestCase
     {
         $this->db->beginTransaction();
         $this->db->table('caller_writes')->insert(['id' => 1]);
+
         $create();
 
         $this->assertSame(1, $this->db->transactionLevel());
@@ -364,6 +400,7 @@ final class DynamicFieldDdlTest extends TestCase
         } else {
             $this->db->rollBack();
         }
+
         $this->assertSame(0, $this->db->transactionLevel());
 
         $this->assertSame($commit ? 1 : 0, $this->db->table('caller_writes')->count());
@@ -372,11 +409,15 @@ final class DynamicFieldDdlTest extends TestCase
             $this->handler->getConfigHandler()->get('user', 'first') !== null,
         );
         $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getTableName()));
-        $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getRevisionTableName()));
+        $this->assertTrue(
+            $this->db->getSchemaBuilder()->hasTable($this->type->getRevisionTableName())
+        );
     }
 
-    private function field(string $id, string $type = 'fieldType/xpressengine@Text'): ConfigEntity
-    {
+    private function field(
+        string $id,
+        string $type = 'fieldType/xpressengine@Text'
+    ): ConfigEntity {
         $config = $this->handler->getConfigHandler()->getDefault();
 
         foreach ([
@@ -414,7 +455,8 @@ final class DynamicFieldDdlTest extends TestCase
             $this->type->getTableName(),
             $this->type->getRevisionTableName(),
         ] as $revision => $table) {
-            $this->db->table($table)->insert($this->valueRow((bool) $revision));
+            $this->db->table($table)
+                ->insert($this->valueRow((bool) $revision));
             $before[$table] = (array) $this->db->table($table)->first();
         }
 

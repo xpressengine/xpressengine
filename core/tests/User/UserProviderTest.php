@@ -132,6 +132,7 @@ final class UserProviderTest extends TestCase
         /** @var Dispatcher&MockInterface $dispatcher */
         $dispatcher = $provider->dispatcher;
         $dispatcher->shouldReceive('dispatch')->once();
+
         $query->shouldReceive('where')
             ->once()
             ->with('login_id', $credentials['email'])
@@ -141,10 +142,12 @@ final class UserProviderTest extends TestCase
         /** @var UserHandler&MockInterface $handler */
         $handler = m::mock(UserHandler::class);
         $handler->shouldReceive('isUseLoginId')->once()->andReturn(true);
+
         $container = new Container;
         $container->instance(UserHandler::class, $handler);
 
         $previous = Container::getInstance();
+
         Container::setInstance($container);
 
         try {
@@ -165,6 +168,7 @@ final class UserProviderTest extends TestCase
         $candidate = $this->getUser();
         $candidate->id = 7;
         $candidate->status = 'activated';
+
         $replacement = $this->getUser();
         $query = $this->makeQuery();
         $query->shouldReceive('whereHas')->once()->andReturnSelf();
@@ -180,6 +184,7 @@ final class UserProviderTest extends TestCase
             function (UserRetrievedEvent $event) use ($credentials, $replacement) {
                 $this->assertNull($event->user);
                 $this->assertSame($credentials, $event->credentials);
+
                 $event->user = $replacement;
             },
         );

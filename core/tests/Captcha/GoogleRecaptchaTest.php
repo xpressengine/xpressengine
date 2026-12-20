@@ -64,6 +64,7 @@ final class GoogleRecaptchaTest extends TestCase
         /** @var Response&MockInterface $mockResponse */
         $mockResponse = m::mock('ReCaptcha\Response');
         $mockResponse->shouldReceive('isSuccess')->andReturn(true);
+
         $client->shouldReceive('setExpectedHostname')
             ->once()
             ->with('localhost')
@@ -85,6 +86,7 @@ final class GoogleRecaptchaTest extends TestCase
         /** @var ReCaptcha&MockInterface $client */
         $client = m::mock(ReCaptcha::class);
         $client->shouldNotReceive('verify');
+
         $instance = new GoogleRecaptcha(
             'site',
             'secret',

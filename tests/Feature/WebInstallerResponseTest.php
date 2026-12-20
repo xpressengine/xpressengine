@@ -54,8 +54,10 @@ final class WebInstallerResponseTest extends TestCase
     }
 
     #[DataProvider('incompleteInstallations')]
-    public function testIncompleteInstallationDoesNotRedirect(int $exitCode, bool $hasMarker): void
-    {
+    public function testIncompleteInstallationDoesNotRedirect(
+        int $exitCode,
+        bool $hasMarker
+    ): void {
         Artisan::shouldReceive('call')
             ->once()
             ->andReturnUsing(function () use ($exitCode, $hasMarker): int {
@@ -76,6 +78,7 @@ final class WebInstallerResponseTest extends TestCase
     public function testInstallerExceptionDoesNotExposeCredentials(): void
     {
         $secret = 'private-database-credential';
+
         Artisan::shouldReceive('call')
             ->once()
             ->andThrow(new RuntimeException($secret));
@@ -95,6 +98,7 @@ final class WebInstallerResponseTest extends TestCase
         $this->originalStorage = $this->app->storagePath();
         $this->ownedStorage = sys_get_temp_dir().'/xe-web-install-response-'.bin2hex(random_bytes(8));
         (new Filesystem)->makeDirectory($this->ownedStorage.'/app', 0700, true);
+
         $this->app->useStoragePath($this->ownedStorage);
     }
 
@@ -102,6 +106,7 @@ final class WebInstallerResponseTest extends TestCase
     {
         try {
             $this->app->useStoragePath($this->originalStorage);
+
             (new Filesystem)->deleteDirectory($this->ownedStorage);
         } finally {
             parent::tearDown();
@@ -119,6 +124,9 @@ final class WebInstallerResponseTest extends TestCase
             'web_url' => 'http://installer.example.test',
         ]);
 
-        return (new InstallController)->install($request, Mockery::mock(QueueingFactory::class));
+        return (new InstallController)->install(
+            $request,
+            Mockery::mock(QueueingFactory::class)
+        );
     }
 }

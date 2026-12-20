@@ -57,6 +57,7 @@ final class CropCommandTest extends TestCase
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(100);
         $dimension->shouldReceive('getHeight')->andReturn(200);
+
         /** @var Position&MockInterface $position */
         $position = m::mock('Xpressengine\Media\Coordinators\Position');
         $position->shouldReceive('getLeft')->andReturn(10);

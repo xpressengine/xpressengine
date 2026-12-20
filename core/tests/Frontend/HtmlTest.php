@@ -37,6 +37,7 @@ final class HtmlTest extends TestCase
     {
         $html = new Html('html1');
         $html->content('<div></div>')->load();
+
         $output = Html::output('body.append');
 
         $this->assertEquals('<div></div>', trim($output));
@@ -116,7 +117,9 @@ final class HtmlTest extends TestCase
     protected function setUp(): void
     {
         Html::init();
+
         $this->html = new Html;
+
         parent::setUp();
     }
 }

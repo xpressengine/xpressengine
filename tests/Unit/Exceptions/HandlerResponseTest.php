@@ -53,6 +53,7 @@ final class HandlerResponseTest extends TestCase
         ];
 
         putenv('APP_ENV=production');
+
         $_ENV['APP_ENV'] = 'production';
         $_SERVER['APP_ENV'] = 'production';
 
@@ -85,15 +86,16 @@ final class HandlerResponseTest extends TestCase
             uri: route('settings.user.index'),
             method: 'GET',
         );
+
         $route = app('router')->getRoutes()->match($request);
-        $request->setRouteResolver(static fn () => $route);
-        $request->setUserResolver(static fn () => new Guest);
+        $request->setRouteResolver(static fn() => $route);
+        $request->setUserResolver(static fn() => new Guest);
         app()->instance('request', $request);
         app('url')->setRequest($request);
 
         $response = app(SettingsMiddleware::class)->handle(
             $request,
-            static fn () => response('unexpected'),
+            static fn() => response('unexpected'),
         );
 
         self::assertSame(302, $response->getStatusCode());
@@ -114,7 +116,10 @@ final class HandlerResponseTest extends TestCase
             uri: '/settings/restricted',
             method: 'GET',
         );
-        $request->setUserResolver(static fn (): stdClass => new stdClass);
+
+        $request->setUserResolver(
+            static fn(): stdClass => new stdClass,
+        );
 
         $response = app(Handler::class)->render(
             $request,
@@ -122,9 +127,10 @@ final class HandlerResponseTest extends TestCase
         );
 
         self::assertSame(401, $response->getStatusCode());
+
         self::assertStringContainsString(
             'login-header error-401',
-            (string) $response->getContent(),
+            (string)$response->getContent(),
         );
     }
 
@@ -133,6 +139,7 @@ final class HandlerResponseTest extends TestCase
         config(['app.debug' => true]);
 
         $message = 'debug-http-500-regression';
+
         $response = app(Handler::class)->render(
             Request::create(
                 uri: '/failure',
@@ -142,7 +149,8 @@ final class HandlerResponseTest extends TestCase
         );
 
         self::assertSame(500, $response->getStatusCode());
-        $content = (string) $response->getContent();
+
+        $content = (string)$response->getContent();
 
         self::assertStringContainsString('HttpXpressengineException', $content);
         self::assertStringContainsString($message, $content);
@@ -163,11 +171,13 @@ final class HandlerResponseTest extends TestCase
         );
 
         self::assertSame(500, $response->getStatusCode());
+
         self::assertStringContainsString(
             'application/json',
-            (string) $response->headers->get('Content-Type'),
+            (string)$response->headers->get('Content-Type'),
         );
-        self::assertJson((string) $response->getContent());
+
+        self::assertJson((string)$response->getContent());
     }
 
     public function testDebugHttp404RendersExceptionDetails(): void
@@ -183,7 +193,8 @@ final class HandlerResponseTest extends TestCase
         );
 
         self::assertSame(404, $response->getStatusCode());
-        $content = (string) $response->getContent();
+
+        $content = (string)$response->getContent();
 
         self::assertStringContainsString('HttpXpressengineException', $content);
         self::assertStringContainsString(__FUNCTION__, $content);
@@ -202,7 +213,8 @@ final class HandlerResponseTest extends TestCase
         );
 
         self::assertSame(500, $response->getStatusCode());
-        $content = (string) $response->getContent();
+
+        $content = (string)$response->getContent();
 
         self::assertStringContainsString('login-header error-500', $content);
         self::assertStringNotContainsString(__FUNCTION__, $content);
@@ -223,7 +235,7 @@ final class HandlerResponseTest extends TestCase
         self::assertSame(503, $response->getStatusCode());
         self::assertStringContainsString(
             'login-header error-503',
-            (string) $response->getContent(),
+            (string)$response->getContent(),
         );
     }
 

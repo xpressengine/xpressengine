@@ -77,7 +77,10 @@ final class PresenterLifecycleTest extends TestCase
         self::assertStringContainsString('class="custom-row row"', $html);
         self::assertStringContainsString('class="col-md-6"', $html);
         self::assertStringContainsString('data-id="widget.one"', $html);
-        self::assertStringContainsString('data-title="&lt;strong&gt;title&lt;/strong&gt;"', $html);
+        self::assertStringContainsString(
+            'data-title="&lt;strong&gt;title&lt;/strong&gt;"',
+            $html
+        );
         self::assertStringContainsString('data-body="<em>body</em>"', $html);
         self::assertStringNotContainsString('widget.two', $html);
         self::assertSame([

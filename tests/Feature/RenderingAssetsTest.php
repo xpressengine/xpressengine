@@ -42,6 +42,7 @@ final class RenderingAssetsTest extends RenderingTestCase
         };
         $skin->setView('index')->render();
         $skin->setView('install-index')->render();
+
         $js = $frontend->output('js', 'body.append');
 
         foreach ([
@@ -51,11 +52,17 @@ final class RenderingAssetsTest extends RenderingTestCase
             $this->assertGreaterThan(strpos($js, 'xe-page.js'), strpos($js, $dependent));
             $this->assertGreaterThan(strpos($js, 'xe-form.js'), strpos($js, $dependent));
         }
+
         $frontend->css('assets/core/settings/css/admin.css')->load();
+
         $skin->setView('show')->render();
+
         $css = $frontend->output('css');
 
-        $this->assertGreaterThan(strpos($css, 'admin.css'), strpos($css, 'idangerous.swiper.css'));
+        $this->assertGreaterThan(
+            strpos($css, 'admin.css'),
+            strpos($css, 'idangerous.swiper.css')
+        );
     }
 
     public function testCategoryAndToggleViewsPreserveAssetOrder(): void
@@ -72,19 +79,27 @@ final class RenderingAssetsTest extends RenderingTestCase
             $route = new Route('GET', 'categories/{id}/'.$action, static fn () => null);
             $routes->add($route->name('manage.category.edit.item.'.$action));
         }
+
         $routes->add((new Route(
             'POST',
             'toggle-menu',
             static fn () => null,
         ))->name('manage.toggleMenu.setting'));
+
         $frontend = $this->app[FrontendHandler::class];
         $frontend->css('/assets/core/settings/css/admin.css')->load();
-        $this->app['view']->make('category.index', ['categories' => []])->render();
+
+        $this->app['view']->make('category.index', ['categories' => []])
+            ->render();
+
         $css = $frontend->output('css');
 
         $this->assertGreaterThan(strpos($css, 'admin.css'), strpos($css, 'admin_menu.css'));
+
         CSSFile::init();
+
         $frontend->css('/assets/core/settings/css/admin.css')->load();
+
         $this->app['view']->make(
             'category.show',
             ['category' => (object) [
@@ -92,14 +107,17 @@ final class RenderingAssetsTest extends RenderingTestCase
                 'name' => 'Category',
             ]],
         )->render();
+
         $css = $frontend->output('css');
 
         $this->assertGreaterThan(strpos($css, 'admin.css'), strpos($css, 'admin_menu.css'));
+
         $frontend->css('https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css')
             ->load();
         $frontend->js('https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js')
             ->appendTo('head')
             ->load();
+
         $this->app['view']->make(
             'toggleMenu.setting',
             [
@@ -110,6 +128,7 @@ final class RenderingAssetsTest extends RenderingTestCase
                 'inherit' => false,
             ],
         )->render();
+
         $css = $frontend->output('css');
         $js = $frontend->output('js', 'head.append');
 
@@ -129,7 +148,8 @@ final class RenderingAssetsTest extends RenderingTestCase
             ->name('viewport')
             ->content('width=720')
             ->load();
-        $html = $this->app['view']->make('common.base', ['content' => ''])->render();
+        $html = $this->app['view']->make('common.base', ['content' => ''])
+            ->render();
         $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
 
         $this->assertSame(1, $viewports->length);
@@ -138,9 +158,12 @@ final class RenderingAssetsTest extends RenderingTestCase
 
     public function testPublicWrapperPreservesCustomHeadViewport(): void
     {
-        $this->app[FrontendHandler::class]->html()->content("<meta content='width=640' name='viewport'>")
+        $this->app[FrontendHandler::class]->html()->content(
+            "<meta content='width=640' name='viewport'>"
+        )
             ->location('head.append')->load();
-        $html = $this->app['view']->make('common.base', ['content' => ''])->render();
+        $html = $this->app['view']->make('common.base', ['content' => ''])
+            ->render();
         $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
 
         $this->assertSame(1, $viewports->length);
@@ -184,16 +207,21 @@ final class RenderingAssetsTest extends RenderingTestCase
                 ->location($slot)
                 ->load();
         }
+
         $frontend->title('Explicit A&B');
+
         $provider = new PresenterInterceptServiceProvider($this->app);
         (new ReflectionMethod($provider, 'loadTitle'))->invoke($provider, $frontend);
-        $html = $this->app['view']->make($wrapper, ['content' => '<main>content</main>'])->render();
+
+        $html = $this->app['view']->make($wrapper, ['content' => '<main>content</main>'])
+            ->render();
         $document = $this->document($html);
         $xpath = new DOMXPath($document);
 
         $viewports = $xpath->query('//head/meta[@name="viewport"]');
 
         $this->assertSame($wrapper === 'common.base' ? 1 : 0, $viewports->length);
+
         if ($wrapper === 'common.base') {
             $this->assertSame(
                 'width=device-width, initial-scale=1',
@@ -216,6 +244,7 @@ final class RenderingAssetsTest extends RenderingTestCase
             'body.append',
         ] as $slot) {
             $this->assertSame(1, substr_count($html, '/'.$slot.'.css'));
+
             $element = str_starts_with($slot, 'head') ? 'head' : 'body';
             $key = str_replace('.', '_', $slot);
 
@@ -224,6 +253,7 @@ final class RenderingAssetsTest extends RenderingTestCase
                 $xpath->query("//{$element}/script[contains(text(), '{$key}')]")->length,
             );
         }
+
         $this->assertLessThan(strpos($html, '<main>'), strpos($html, '/body.prepend.css'));
 
         $this->assertGreaterThan(strpos($html, '</main>'), strpos($html, '/body.append.css'));

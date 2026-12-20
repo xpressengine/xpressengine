@@ -69,6 +69,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $skins = $this->handler->getList('module/pluginA@board');
 
         $this->assertCount(2, $skins);
+
         $skin = array_shift($skins);
 
         $this->assertEquals('module/pluginA@board/skin/pluginA@blue', $skin->getId());
@@ -131,6 +132,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn(['config']);
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/test');
@@ -155,6 +157,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn(['config']);
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/test');
@@ -178,6 +181,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn(['config']);
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/test');
@@ -206,6 +210,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn(['config']);
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/default');
@@ -226,6 +231,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->twice()
                 ->andReturnNull();
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->expectException(\Xpressengine\Skin\Exceptions\SkinNotFoundException::class);
@@ -260,6 +266,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->handler = $this->newHandler($store);
 
         $this->handler->assign([$key, $instanceId], $skin);
+
         $this->addToAssertionCount(1);
     }
 
@@ -284,6 +291,7 @@ final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     protected function setUp(): void
     {
         $this->handler = $this->newHandler($this->getStore());
+
         parent::setUp();
     }
 

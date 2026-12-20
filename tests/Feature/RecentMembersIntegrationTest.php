@@ -29,14 +29,18 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
     public function testRecentMembersCountThirtyDaySiteMemberships(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
+
         $sites = app(SiteHandler::class);
         $previous = $sites->getCurrentSite();
         $siteKey = 'widget-'.Str::random(8);
+
         DB::table('site')->insert([
             'site_key' => $siteKey,
             'host' => $siteKey.'.test',
         ]);
+
         $sites->setCurrentSite($sites->findBy('site_key', $siteKey));
+
         Carbon::setTestNow(Carbon::parse('2026-12-18 12:00:00'));
 
         try {
@@ -48,6 +52,7 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 'other-site',
             ] as $index => $key) {
                 $groups[$index] = (string) Str::uuid();
+
                 DB::table('user_group')->insert([
                     'id' => $groups[$index],
                     'name' => 'Group'.$index,
@@ -56,6 +61,7 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
                     'site_key' => $key,
                 ]);
             }
+
             $recent = $this->user();
             $boundary = $this->user();
             $otherSite = $this->user();
@@ -72,6 +78,7 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
                     ->where('id', $user->id)
                     ->update(['created_at' => '2026-12-18 10:00:00']);
             }
+
             DB::table('user')
                 ->where('id', $boundary->id)
                 ->update(['created_at' => '2026-11-19 00:00:00']);
@@ -113,15 +120,18 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
                     'group_id' => $groups[$group],
                 ]);
             }
+
             $viewData = [];
             view()->composer('widget.widgets.userInfo.widget', static function ($view) use (&$viewData): void {
                 $viewData = $view->getData()['viewData'];
             });
+
             $widget = new UserInfo([
                 '@attributes' => [
                     'skin-id' => 'widget/xpressengine@userInfo/skin/xpressengine@default',
                 ],
             ]);
+
             $html = $widget->render();
 
             $this->assertSame(2, $viewData['totalNewUsers']);
@@ -133,6 +143,7 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 $recent->id,
                 $boundary->id,
             ], $viewData['latestUsers']->pluck('id')->all());
+
             $document = new DOMDocument;
             $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
             $xpath = new DOMXPath($document);
@@ -159,6 +170,7 @@ final class RecentMembersIntegrationTest extends ApplicationUserTestCase
             }
         } finally {
             Carbon::setTestNow();
+
             $sites->setCurrentSite($previous);
         }
     }

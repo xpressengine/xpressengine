@@ -60,11 +60,14 @@ final class OperationalCommandTest extends TestCase
     private Filesystem $files;
 
     #[DataProvider('operationalCommands')]
-    public function testDatabasePreflightFailureAbortsBeforeMutation(string $name, string $operation): void
-    {
+    public function testDatabasePreflightFailureAbortsBeforeMutation(
+        string $name,
+        string $operation
+    ): void {
         $this->setDatabaseHealth(false);
         $cache = $this->app['cache']->store('array');
         $cache->put('operational-sentinel', 'preserved', 60);
+
         $events = [];
         $this->app['events']->listen('cache:clearing', function () use (&$events): void {
             $events[] = 'clearing';
@@ -83,6 +86,7 @@ final class OperationalCommandTest extends TestCase
                     $this->files,
                     Mockery::mock(InterceptionHandler::class),
                 );
+
                 $arguments = [
                     'store' => 'array',
                     '--except-proxy' => true,
@@ -100,7 +104,11 @@ final class OperationalCommandTest extends TestCase
             case 'charset':
                 XeDB::shouldReceive('unprepared')->never();
                 XeDB::shouldReceive('select')->never();
-                $command = new ConvertCharsetCommand(XeDB::getFacadeRoot(), $this->app['config']);
+
+                $command = new ConvertCharsetCommand(
+                    XeDB::getFacadeRoot(),
+                    $this->app['config']
+                );
 
                 break;
             case 'storage':
@@ -113,6 +121,7 @@ final class OperationalCommandTest extends TestCase
             case 'composer':
                 // Invalid metadata must not be processed before the database preflight passes.
                 $this->bindComposerWriter($composerPath, '{"name":"fixture/current"}');
+
                 $command = new PluginComposerSync;
 
                 break;
@@ -121,8 +130,14 @@ final class OperationalCommandTest extends TestCase
         $tester = $this->tester($command);
 
         $this->assertSame(Command::FAILURE, $tester->execute($arguments));
-        $this->assertStringContainsString('installed database is offline', $tester->getDisplay());
-        $this->assertStringContainsString($operation.' preflight failed.', $tester->getDisplay());
+        $this->assertStringContainsString(
+            'installed database is offline',
+            $tester->getDisplay()
+        );
+        $this->assertStringContainsString(
+            $operation.' preflight failed.',
+            $tester->getDisplay()
+        );
         $this->assertSame('preserved', $cache->get('operational-sentinel'));
         $this->assertSame([], $events);
         $this->assertSame($originalComposer, $this->files->get($composerPath));
@@ -140,12 +155,17 @@ final class OperationalCommandTest extends TestCase
     }
 
     #[DataProvider('quotedIdentifiers')]
-    public function testCharsetConversionQuotesIdentifiersAndBindsDatabase(string $database, string $table): void
-    {
+    public function testCharsetConversionQuotesIdentifiersAndBindsDatabase(
+        string $database,
+        string $table
+    ): void {
         $this->setDatabaseHealth(true);
+
         $connection = config('database.default');
         config(["database.connections.{$connection}.database" => $database]);
+
         $quote = static fn (string $name): string => '`'.str_replace('`', '``', $name).'`';
+
         XeDB::shouldReceive('unprepared')->once()->with(
             'ALTER SCHEMA '.$quote($database).' DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_unicode_ci;',
         )->ordered()->andReturn(true);
@@ -181,11 +201,14 @@ final class OperationalCommandTest extends TestCase
     }
 
     #[DataProvider('invalidEncodings')]
-    public function testInvalidEncodingsAreRejectedBeforeDatabaseAccess(string $charset, string $collation): void
-    {
+    public function testInvalidEncodingsAreRejectedBeforeDatabaseAccess(
+        string $charset,
+        string $collation
+    ): void {
         $manager = Mockery::mock(DatabaseManager::class);
         $manager->shouldNotReceive('connection');
         $this->app->instance(Doctor::class, new Doctor($this->app, $this->files, $manager));
+
         XeDB::shouldReceive('unprepared')->never();
         XeDB::shouldReceive('select')->never();
 
@@ -232,6 +255,7 @@ final class OperationalCommandTest extends TestCase
         $this->setDatabaseHealth(true);
         $cache = $this->app['cache']->store('array');
         $cache->put('operational-sentinel', 'remove', 60);
+
         $tester = $this->tester(new ClearCacheCommand(
             $this->app['cache'],
             $this->files,
@@ -250,6 +274,7 @@ final class OperationalCommandTest extends TestCase
         $this->setDatabaseHealth(true);
         $path = $this->root.'/composer.json';
         $this->files->put($path, '{"require":{"fixture/old":"1.0.0"}}');
+
         $this->bindComposerWriter($path, '{"name":"fixture/current","version":"2.0.0"}');
 
         $this->assertSame(Command::SUCCESS, $this->tester(new PluginComposerSync)->execute([]));
@@ -266,6 +291,7 @@ final class OperationalCommandTest extends TestCase
         $cache->put('operational-sentinel', 'preserved', 60);
 
         $this->assertTrue($cache->lock('operational-lock', 60)->get());
+
         /** @var InterceptionHandler&MockInterface $proxies */
         $proxies = Mockery::mock(InterceptionHandler::class);
         $proxies->shouldNotReceive('clearProxies');
@@ -284,9 +310,11 @@ final class OperationalCommandTest extends TestCase
     public function testFailedCacheFlushPreservesProxiesAndReportsFailure(): void
     {
         $this->setDatabaseHealth(true);
+
         $manager = Mockery::mock(CacheManager::class);
         $default = Mockery::mock(CacheRepository::class);
         $file = Mockery::mock(CacheRepository::class);
+
         $manager->shouldReceive('store')
             ->once()
             ->with(null)
@@ -295,11 +323,15 @@ final class OperationalCommandTest extends TestCase
             ->once()
             ->with('file')
             ->andReturn($file);
+
         $default->shouldReceive('flush')->once()->andReturn(true);
+
         $file->shouldReceive('flush')->once()->andReturn(false);
+
         /** @var InterceptionHandler&MockInterface $proxies */
         $proxies = Mockery::mock(InterceptionHandler::class);
         $proxies->shouldNotReceive('clearProxies');
+
         $cleared = [];
         $this->app['events']->listen('cache:cleared', function ($store) use (&$cleared): void {
             $cleared[] = $store;
@@ -309,17 +341,22 @@ final class OperationalCommandTest extends TestCase
 
         $this->assertSame(Command::FAILURE, $tester->execute([]));
         $this->assertSame([], $cleared);
-        $this->assertStringNotContainsString('Cache cleared successfully', $tester->getDisplay());
+        $this->assertStringNotContainsString(
+            'Cache cleared successfully',
+            $tester->getDisplay()
+        );
     }
 
     public function testLoadedConnectionsTrimAndDeduplicateSchemaNames(): void
     {
         $this->setDatabaseHealth(true);
+
         $database = Mockery::mock(DatabaseHandler::class);
         /** @var VirtualConnectionInterface&MockInterface $primary */
         $primary = Mockery::mock(VirtualConnectionInterface::class);
         /** @var VirtualConnectionInterface&MockInterface $replica */
         $replica = Mockery::mock(VirtualConnectionInterface::class);
+
         $database->shouldReceive('getDefaultConnection')
             ->once()
             ->andReturn('primary');
@@ -334,6 +371,7 @@ final class OperationalCommandTest extends TestCase
             ->once()
             ->with('replica')
             ->andReturn($replica);
+
         $primary->shouldReceive('setSchemaCache')
             ->once()
             ->with('articles', true)
@@ -342,6 +380,7 @@ final class OperationalCommandTest extends TestCase
             ->once()
             ->with('comments', true)
             ->andReturn(false);
+
         $replica->shouldReceive('setSchemaCache')
             ->once()
             ->with('comments', true)
@@ -359,12 +398,16 @@ final class OperationalCommandTest extends TestCase
     }
 
     #[DataProvider('operationTimeoutSettings')]
-    public function testLegacySecondsOverrideSourceMinutes(?int $seconds, int $minutes, int $expected): void
-    {
+    public function testLegacySecondsOverrideSourceMinutes(
+        ?int $seconds,
+        int $minutes,
+        int $expected
+    ): void {
         config([
             'xe.plugin.operation.time_limit' => $seconds,
             'xe.plugin.operation.max_minutes' => $minutes,
         ]);
+
         $command = new class(new Operator($this->root.'/operations.json')) extends ShouldOperationCommand
         {
             protected $signature = 'test:operation-timeout';
@@ -407,6 +450,7 @@ final class OperationalCommandTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->files = new Filesystem;
         $this->root = sys_get_temp_dir().'/xe-command-'.bin2hex(random_bytes(8));
         $this->files->makeDirectory($this->root, 0700, true);
@@ -415,6 +459,7 @@ final class OperationalCommandTest extends TestCase
     protected function tearDown(): void
     {
         $this->files->deleteDirectory($this->root);
+
         parent::tearDown();
     }
 
@@ -424,14 +469,23 @@ final class OperationalCommandTest extends TestCase
         $this->files->makeDirectory($plugins.'/current', 0700, true);
         $this->files->put($plugins.'/current/plugin.php', '<?php class CurrentPlugin {}');
         $this->files->put($plugins.'/current/composer.json', $metadata);
-        $scanner = new PluginScanner(new MetaFileReader('composer.json'), $plugins, $this->root);
-        $this->app->instance(ComposerFileWriter::class, new ComposerFileWriter($path, $scanner));
+
+        $scanner = new PluginScanner(
+            new MetaFileReader('composer.json'),
+            $plugins,
+            $this->root
+        );
+        $this->app->instance(
+            ComposerFileWriter::class,
+            new ComposerFileWriter($path, $scanner)
+        );
     }
 
     private function setDatabaseHealth(bool $healthy): void
     {
         $manager = Mockery::mock(DatabaseManager::class);
         $connection = Mockery::mock(Connection::class);
+
         $manager->shouldReceive('connection')
             ->once()
             ->with(config('database.default'))
@@ -446,6 +500,7 @@ final class OperationalCommandTest extends TestCase
                 ->once()
                 ->andThrow(new RuntimeException('installed database is offline'));
         }
+
         $this->app->instance(Doctor::class, new Doctor($this->app, $this->files, $manager));
     }
 

@@ -31,38 +31,50 @@ final class PluginScannerTest extends TestCase
 {
     public function testScanDirectory(): void
     {
-        $pluginsInfos = $this->makeScanner(__DIR__.'/plugins')->scanDirectory();
+        $pluginsInfos = $this->makeScanner(__DIR__.'/plugins')
+            ->scanDirectory();
 
         self::assertCount(2, $pluginsInfos);
         self::assertSame(
             'Xpressengine\\Tests\\Plugin\\Sample\\PluginSample',
             $pluginsInfos['plugin_sample']['class'],
         );
-        self::assertSame('xe/plugin_sample', $pluginsInfos['plugin_sample']['metaData']['name']);
+        self::assertSame(
+            'xe/plugin_sample',
+            $pluginsInfos['plugin_sample']['metaData']['name']
+        );
         self::assertSame(
             'Xpressengine\\Tests\\Plugin\\Sample\\PluginSample2',
             $pluginsInfos['plugin_sample2']['class'],
         );
-        self::assertSame('xe/plugin_sample2', $pluginsInfos['plugin_sample2']['metaData']['name']);
+        self::assertSame(
+            'xe/plugin_sample2',
+            $pluginsInfos['plugin_sample2']['metaData']['name']
+        );
     }
 
     public function testScanDirectorySpecificPlugin(): void
     {
-        $pluginsInfos = $this->makeScanner(__DIR__.'/plugins')->scanDirectory('plugin_sample2');
+        $pluginsInfos = $this->makeScanner(__DIR__.'/plugins')
+            ->scanDirectory('plugin_sample2');
 
         self::assertCount(1, $pluginsInfos);
         self::assertSame(
             'Xpressengine\\Tests\\Plugin\\Sample\\PluginSample2',
             $pluginsInfos['plugin_sample2']['class'],
         );
-        self::assertSame('xe/plugin_sample2', $pluginsInfos['plugin_sample2']['metaData']['name']);
+        self::assertSame(
+            'xe/plugin_sample2',
+            $pluginsInfos['plugin_sample2']['metaData']['name']
+        );
     }
 
     public function testScanRejectsMissingPlugin(): void
     {
         $this->expectException(\Xpressengine\Plugin\Exceptions\PluginNotFoundException::class);
 
-        $this->makeScanner(__DIR__.'/plugins')->scanDirectory('plugin_sample3');
+        $this->makeScanner(__DIR__.'/plugins')
+            ->scanDirectory('plugin_sample3');
     }
 
     public function testScanSkipsInvalidPluginFiles(): void

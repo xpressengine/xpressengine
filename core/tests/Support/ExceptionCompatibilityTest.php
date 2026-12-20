@@ -58,6 +58,7 @@ final class ExceptionCompatibilityTest extends TestCase
         $this->assertSame(['Allow' => 'GET'], $error->getHeaders());
         $this->assertSame(17, $error->getCode());
         $this->assertSame($cause, $error->getPrevious());
+
         $base = XpressengineException::withMessage('Missing :plugin', ['plugin' => 'news']);
 
         $this->assertSame('Missing news', $base->getMessage());

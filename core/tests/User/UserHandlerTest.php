@@ -190,11 +190,15 @@ namespace Xpressengine\Tests\User {
                 ->once()
                 ->with('baz')
                 ->andReturn($pending);
+
             if ($hasPendingEmail) {
-                $pendingEmails->shouldReceive('delete')->once()->with($pending);
+                $pendingEmails->shouldReceive('delete')
+                    ->once()
+                    ->with($pending);
             } else {
                 $pendingEmails->shouldNotReceive('delete');
             }
+
             $emails->shouldNotReceive('delete');
 
             $configManager->shouldReceive('getVal')->with(
@@ -308,6 +312,7 @@ namespace Xpressengine\Tests\User {
             $hasMany = Mockery::mock(HasMany::class);
 
             $user->shouldReceive('accounts')->once()->andReturn($hasMany);
+
             $hasMany->shouldReceive('save')
                 ->once()
                 ->with($account)
@@ -380,7 +385,10 @@ namespace Xpressengine\Tests\User {
             /** @var PresenceVerifierInterface&MockInterface $presence */
             $presence = Mockery::mock(PresenceVerifierInterface::class);
             $presence->shouldReceive('getCount')->andReturnUsing(
-                static fn($table, $column) => $table === 'user' && $column === 'login_id' ? 1 : 0,
+                static fn(
+                    $table,
+                    $column
+                ) => $table === 'user' && $column === 'login_id' ? 1 : 0,
             );
             $validator->setPresenceVerifier($presence);
             $handler = $this->getHandlerMock(validator: $validator);
@@ -504,8 +512,11 @@ namespace Xpressengine\Tests\User {
         /**
          * @param  ConfigManager&MockInterface  $configManager
          */
-        private function createUser(UserHandler $handler, ConfigManager $configManager, array $data)
-        {
+        private function createUser(
+            UserHandler $handler,
+            ConfigManager $configManager,
+            array $data
+        ) {
             $configManager->shouldReceive('getVal')
                 ->once()
                 ->with('user.register.use_login_id', true)
@@ -521,6 +532,7 @@ namespace Xpressengine\Tests\User {
             $container->instance(ConfigManager::class, $configManager);
 
             $previous = Container::getInstance();
+
             Container::setInstance($container);
 
             try {

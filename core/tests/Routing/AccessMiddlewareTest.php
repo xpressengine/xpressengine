@@ -35,6 +35,7 @@ final class AccessMiddlewareTest extends TestCase
     public function testMissingMenuRejectsRequestBeforeNextHandler(): void
     {
         InstanceConfig::instance()->reset();
+
         $middleware = new AccessMiddleware($this->createStub(Gate::class));
 
         $this->expectException(NotFoundHttpException::class);

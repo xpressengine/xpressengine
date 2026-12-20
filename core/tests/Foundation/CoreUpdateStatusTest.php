@@ -148,6 +148,7 @@ final class CoreUpdateStatusTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         define('__XE_VERSION__', '3.1.3');
     }
 

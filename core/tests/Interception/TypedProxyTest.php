@@ -75,17 +75,22 @@ final class TypedProxyTest extends TestCase
                     ],
                 ],
             ]));
+
             $config = new ProxyConfig(ConfiguredAliasTarget::class);
             $proxyName = $config->getProxyName();
             $path = (new FileLoader($app->proxiesPath()))->getProxyPath($proxyName);
+
             file_put_contents(
                 $path,
                 '<?php class '.$proxyName.' { public function value() { return "stale"; } }',
             );
+
             chmod($path, 0600);
+
             touch($path, filemtime($config->getTargetPath()) - 1);
 
             (new InterceptionServiceProvider($app))->register();
+
             $handler = $app->make(InterceptionHandler::class);
             $handler->addAdvisor(
                 'ConfiguredAlias@value',
@@ -97,6 +102,7 @@ final class TypedProxyTest extends TestCase
             $this->assertSame('intercepted-original', (new $class)->value());
         } finally {
             Container::setInstance($previous);
+
             $files->deleteDirectory($root);
         }
     }
@@ -114,11 +120,13 @@ final class TypedProxyTest extends TestCase
 
         $this->assertTrue(isset($config['enabled']));
         $this->assertFalse($config['enabled']);
+
         unset($config['enabled']);
 
         $this->assertTrue($config['enabled']);
 
         $config['title'] = 'Board';
+
         unset($config['title']);
 
         $this->assertFalse(isset($config['title']));
@@ -140,6 +148,7 @@ final class TypedProxyTest extends TestCase
         $permission = new $class($child);
 
         $permission['edit'] = ['rating' => 'guest'];
+
         unset($permission['edit']);
 
         $this->assertTrue(isset($permission['edit']));
@@ -295,6 +304,7 @@ final class TypedProxyTest extends TestCase
 
         $this->expectException(DomainException::class);
         $this->expectExceptionMessage('offline');
+
         (new $class)->fail(reason: 'offline');
     }
 
@@ -334,11 +344,13 @@ final class TypedProxyTest extends TestCase
     public function testAdvisorChangesInvalidateChainsAndResolveAliases(): void
     {
         $class = $this->handler->proxy(ReadonlyTarget::class, 'ReadonlyAlias');
+
         $this->handler->addAdvisor(
             'ReadonlyAlias@answer',
             'first',
             static fn ($next) => $next() + 1,
         );
+
         $proxy = new $class(21);
 
         $this->assertSame(22, $proxy->read());
@@ -350,9 +362,11 @@ final class TypedProxyTest extends TestCase
         );
 
         $this->assertSame(43, $proxy->read());
+
         $this->handler->removeAdvisorByName('first');
 
         $this->assertSame(42, $proxy->read());
+
         $this->handler->removeAdvisorByPointcut('ReadonlyAlias@answer');
 
         $this->assertSame(21, $proxy->read());
@@ -417,6 +431,7 @@ final class TypedProxyTest extends TestCase
     protected function tearDown(): void
     {
         Container::setInstance($this->previousContainer);
+
         parent::tearDown();
     }
 }

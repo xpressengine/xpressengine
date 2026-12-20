@@ -59,6 +59,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
         $this->legacyUsers(true, true, true);
+
         $rows = [
             [
                 'id' => 'reserved',
@@ -98,20 +99,29 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
                 'created_at' => '2000-01-01 00:00:00',
             ]);
         }
+
         $migration = new UserMigration;
 
         $migration->update();
+
         $before = $this->rows(['user']);
+
         $migration->update();
 
         $this->assertSame($before, $this->rows(['user']));
-        $this->assertSame('foo1', DB::table('user')->where('id', 'reserved')->value('login_id'));
+        $this->assertSame(
+            'foo1',
+            DB::table('user')->where('id', 'reserved')->value('login_id')
+        );
         $this->assertSame(
             'managed-by-owner',
             DB::table('user')->where('id', 'managed')->value('login_id'),
         );
         $this->assertSame('foo', DB::table('user')->where('id', 'first')->value('login_id'));
-        $this->assertNotSame('foo', DB::table('user')->where('id', 'second')->value('login_id'));
+        $this->assertNotSame(
+            'foo',
+            DB::table('user')->where('id', 'second')->value('login_id')
+        );
         $this->assertLoginIdentifiersAreUsable();
         $this->assertTrue($migration->checkUpdated());
     }
@@ -135,9 +145,12 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
                 'created_at' => '2000-01-01 00:00:00',
             ]);
         }
+
         $migration = new UserMigration;
         $migration->update();
+
         $before = $this->rows(['user']);
+
         $migration->update();
 
         $this->assertSame($before, $this->rows(['user']));
@@ -154,6 +167,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         $this->assertLoginIdentifiersAreUsable();
 
         $this->expectException(QueryException::class);
+
         DB::table('user')->insert([
             'id' => 'cannot-duplicate',
             'display_name' => 'Duplicate login',
@@ -169,6 +183,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
         $this->legacyUsers(true, $hasRequirement, ! $hasRequirement);
+
         DB::table('user_terms')->insert([
             'id' => 'owned',
             'site_key' => 'default',
@@ -179,10 +194,13 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             'site_key' => 'tenant',
         ]
             + ($hasRequirement ? ['is_require' => null] : ['description' => 'Legacy description']));
+
         $migration = new UserMigration;
 
         $migration->update();
+
         $before = $this->rows(['user_terms']);
+
         $migration->update();
 
         $this->assertSame($before, $this->rows(['user_terms']));
@@ -201,6 +219,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
                 DB::table('user_terms')->where('id', 'owned')->value('description'),
             );
         }
+
         $this->assertSame(
             'tenant',
             DB::table('user_terms')->where('id', 'legacy')->value('site_key'),
@@ -212,6 +231,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
         $this->legacyUsers(true, true, true);
+
         Schema::table('user', static function (Blueprint $table): void {
             $table->unique('display_name', 'owner_display_name_unique');
         });
@@ -237,7 +257,10 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             'owner-login',
             DB::table('user')->where('id', 'owner')->value('login_id'),
         );
-        $this->assertSame(2, DB::table('user')->where('display_name', 'Shared nickname')->count());
+        $this->assertSame(
+            2,
+            DB::table('user')->where('display_name', 'Shared nickname')->count()
+        );
     }
 
     #[DataProvider('engines')]
@@ -245,12 +268,15 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
         $this->app['config']->set('app.url', 'https://[::1]:8443/subdirectory');
+
         $migration = new SiteMigration;
         $migration->install();
         $migration->installed(false);
 
         $this->assertSame('[::1]:8443', DB::table('site')->sole()->host);
+
         $this->app['config']->set('app.url', 'https://other.example:9443/changed');
+
         $migration->installed('default');
         $migration->installed(false);
 
@@ -272,9 +298,12 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('partialTimestamps')]
-    public function testPartialSiteTimestampRepairPreservesExistingValues(string $engine, string $existing): void
-    {
+    public function testPartialSiteTimestampRepairPreservesExistingValues(
+        string $engine,
+        string $existing
+    ): void {
         $this->useEngine($engine);
+
         Schema::create('site', static function (Blueprint $table) use ($existing): void {
             $table->string('site_key')->primary();
             $table->string('host');
@@ -287,9 +316,12 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
                 $existing => '2000-01-01 00:00:00',
             ]
         );
+
         $migration = new SiteMigration;
         $migration->update();
+
         $before = $this->rows(['site']);
+
         $migration->update();
 
         $this->assertSame($before, $this->rows(['site']));
@@ -303,6 +335,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     {
         (new ConfigMigration)->install();
         (new UserMigration)->installed();
+
         $manager = new ConfigManager(
             new CacheDecorator(
                 new ConfigRepository($this->connection),
@@ -310,6 +343,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             )
         );
         $this->app->instance(ConfigManager::class, $manager);
+
         Schema::create('user', static function (Blueprint $table) use ($loginColumn): void {
             $table->string('id')->primary();
             $table->string('display_name');
@@ -320,7 +354,10 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
                 $table->string('login_id')->nullable();
             }
         });
-        Schema::create('user_terms', static function (Blueprint $table) use ($requirement, $description): void {
+        Schema::create('user_terms', static function (Blueprint $table) use (
+            $requirement,
+            $description
+        ): void {
             $table->string('id')->primary();
             $table->string('title')->default('Owned term');
             $table->string('site_key', 50)->default('default');
@@ -353,6 +390,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             $this->assertNotSame('', $id);
             $this->assertLessThanOrEqual(255, mb_strlen($id));
         }
+
         $this->assertFalse($this->column('user', 'login_id')['nullable']);
 
         $this->assertTrue(Schema::hasIndex('user', ['login_id'], 'unique'));

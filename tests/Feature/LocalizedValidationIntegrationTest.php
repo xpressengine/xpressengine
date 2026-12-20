@@ -32,7 +32,10 @@ final class LocalizedValidationIntegrationTest extends TestCase
         );
 
         $this->assertTrue($validator->fails());
-        $this->assertSame('A menu title is required.', $validator->errors()->first('itemTitle'));
+        $this->assertSame(
+            'A menu title is required.',
+            $validator->errors()->first('itemTitle')
+        );
     }
 
     public function testLocalizedRequiredValuesUseDefaultLocale(): void

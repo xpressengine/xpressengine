@@ -22,12 +22,14 @@ final class SpotlightIntegrationTest extends ApplicationUserTestCase
     public function testSpotlightReturnsTheSameEntityInFilteredListsAndDetails(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
+
         $entity = [
             'id' => 'fixture.settings',
             'title' => 'Fixture Settings',
             'description' => null,
             'link' => '/settings/fixture',
         ];
+
         $this->app
             ->afterResolving(SpotlightContainer::class, static function (SpotlightContainer $container) use ($entity) {
                 $container->add($entity, 'array');

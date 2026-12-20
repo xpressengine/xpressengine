@@ -50,7 +50,10 @@ final class FetchTagsActionTest extends TestCase
     {
         $action = new FetchTagsAction;
 
-        $escapeLikePrefixMethod = new ReflectionMethod(FetchTagsAction::class, 'escapeLikePrefix');
+        $escapeLikePrefixMethod = new ReflectionMethod(
+            FetchTagsAction::class,
+            'escapeLikePrefix'
+        );
 
         $result = $escapeLikePrefixMethod->invoke(
             $action,

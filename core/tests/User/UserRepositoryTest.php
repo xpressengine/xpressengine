@@ -47,7 +47,9 @@ final class UserRepositoryTest extends TestCase
 
         $user = $this->makeUser();
 
-        $user->shouldReceive('freshTimestamp')->once()->andReturn('timestamp');
+        $user->shouldReceive('freshTimestamp')
+            ->once()
+            ->andReturn('timestamp');
 
         $data2 = [
             'foo' => 'foo',
@@ -172,7 +174,9 @@ final class UserRepositoryTest extends TestCase
             'password_updated_at' => 'timestamp',
         ];
 
-        $user->shouldReceive('freshTimestamp')->once()->andReturn('timestamp');
+        $user->shouldReceive('freshTimestamp')
+            ->once()
+            ->andReturn('timestamp');
         $user->shouldReceive('update')
             ->once()
             ->with($data2)

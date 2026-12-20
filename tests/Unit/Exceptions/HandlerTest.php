@@ -80,6 +80,8 @@ final class HandlerTest extends TestCase
      *     url: string,
      *     useHomeLabel: bool
      * }
+     *
+     * @throws \ReflectionException
      */
     private function resolveErrorBackNavigation(Request $request): array
     {

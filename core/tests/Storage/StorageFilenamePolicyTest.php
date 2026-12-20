@@ -43,6 +43,7 @@ final class StorageFilenamePolicyTest extends TestCase
     {
         self::assertTrue(StorageFilenamePolicy::hasUnsafeUploadName($filename));
         $this->expectException(InvalidArgumentException::class);
+
         StorageFilename::ensureSafe($filename);
     }
 
@@ -65,6 +66,7 @@ final class StorageFilenamePolicyTest extends TestCase
     public function testStoredNamesCannotBecomePaths(string $filename): void
     {
         $this->expectException(InvalidArgumentException::class);
+
         StorageFilename::ensureSafe($filename);
     }
 

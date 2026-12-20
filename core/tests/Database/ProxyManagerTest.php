@@ -113,10 +113,12 @@ final class ProxyManagerTest extends TestCase
     public function testGetProxy(): void
     {
         $this->expectException(NotExistsProxyException::class);
+
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
 
         $proxyInstance = $this->getProxyInstance();
+
         $register->shouldReceive('get')
             ->with(ProxyManager::REGISTER_KEY, 'a')
             ->andReturn($proxyInstance);
@@ -168,8 +170,14 @@ final class ProxyManagerTest extends TestCase
         $proxyInstance->shouldReceive('wheres')->andReturn($query);
         $proxyInstance->shouldReceive('orders')->andReturn($query);
 
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->get($query));
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->first($query));
+        $this->assertInstanceOf(
+            'Xpressengine\Database\DynamicQuery',
+            $proxyManager->get($query)
+        );
+        $this->assertInstanceOf(
+            'Xpressengine\Database\DynamicQuery',
+            $proxyManager->first($query)
+        );
         $this->assertInstanceOf(
             'Xpressengine\Database\DynamicQuery',
             $proxyManager->wheres($query, []),

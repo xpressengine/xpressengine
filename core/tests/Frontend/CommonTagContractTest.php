@@ -51,15 +51,19 @@ final class CommonTagContractTest extends TestCase
     {
         $css = new CSSFile('/style.css?next="unsafe"&a=1');
         $js = new JSFile('/script.js?next="unsafe"&a=1');
+
         Preload::init();
         Meta::init();
+
         $js->module()
             ->nonce('n" onload="unsafe')
             ->integrity('sha256-example')
             ->crossorigin();
+
         $css->nonce('n" onload="unsafe')
             ->integrity('sha256-example')
             ->crossorigin();
+
         (new Preload)->href('/font.woff?a=1&b=2')
             ->nonce('n" onload="unsafe')
             ->integrity('sha256-font')
@@ -67,6 +71,7 @@ final class CommonTagContractTest extends TestCase
         (new Meta)->name('description')
             ->content('A&B "quoted" <unsafe>')
             ->load();
+
         $document = new DOMDocument;
         $document->loadHTML(
             $css->render('/style.css?next="unsafe"&a=1').$js
@@ -80,6 +85,7 @@ final class CommonTagContractTest extends TestCase
         $this->assertFalse($script->hasAttribute('onload'));
         $this->assertSame('sha256-example', $script->getAttribute('integrity'));
         $this->assertSame('anonymous', $script->getAttribute('crossorigin'));
+
         $link = $document->getElementsByTagName('link')->item(0);
 
         $this->assertSame('/style.css?next="unsafe"&a=1', $link->getAttribute('href'));
@@ -97,10 +103,12 @@ final class CommonTagContractTest extends TestCase
     public function testMetaAliasCanBeRegisteredAfterItWasUnloaded(): void
     {
         Meta::init();
+
         $old = (new Meta('description'))->name('description')
             ->content('old')
             ->load();
         $old->unload();
+
         (new Meta('description'))->name('description')
             ->content('replacement')
             ->load();
@@ -116,10 +124,12 @@ final class CommonTagContractTest extends TestCase
             'methods' => ['GET'],
             'params' => [],
         ]));
+
         $frontend = new FrontendHandler;
         $frontend->addTag('route', Route::class);
 
         $this->assertSame([], Route::getRoutes());
+
         $frontend->route('current', [
             'uri' => 'new',
             'methods' => ['POST'],
@@ -127,6 +137,7 @@ final class CommonTagContractTest extends TestCase
         ]);
 
         $this->assertSame('current', Route::getRoutes()['current']['name']);
+
         $frontend->addTag('route', Route::class);
 
         $this->assertSame([], Route::getRoutes());
@@ -135,6 +146,7 @@ final class CommonTagContractTest extends TestCase
     public function testRouteJsonPreservesNameAndPreventsScriptEscape(): void
     {
         Route::init();
+
         $name = '</script><script>unsafe</script>';
         new Route($name, [
             'uri' => 'posts/{id}',
@@ -143,13 +155,16 @@ final class CommonTagContractTest extends TestCase
                 'id' => 'A&B "quoted"',
             ],
         ]);
+
         $json = Route::output();
 
         $this->assertStringNotContainsString('<', $json);
+
         $payload = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 
         $this->assertSame($name, $payload[$name]['name']);
         $this->assertSame('A&B "quoted"', $payload[$name]['params']['id']);
+
         Route::init();
 
         $this->assertSame([], Route::getRoutes());
@@ -173,6 +188,7 @@ final class CommonTagContractTest extends TestCase
             if (! class_exists('XeLang')) {
                 class_alias(XeLang::class, 'XeLang');
             }
+
             $translator = Mockery::mock();
             $translator->shouldReceive('getLocales')->andReturn(['en']);
             $translator->shouldReceive('getLocaleText')
@@ -182,10 +198,15 @@ final class CommonTagContractTest extends TestCase
                 ->with('test::current')
                 ->andReturn('</script><script>unsafe</script>');
             $app->instance(Translator::class, $translator);
+
             Translation::init();
+
             new Translation('test::previous');
+
             Translation::init();
+
             new Translation('test::current');
+
             $json = Translation::output();
 
             $this->assertStringNotContainsString('<', $json);
@@ -204,8 +225,11 @@ final class CommonTagContractTest extends TestCase
             );
         } finally {
             $property->setValue(null, $previousKeys);
+
             Facade::setFacadeApplication($previousFacade);
+
             $resolved->setValue(null, $previousResolved);
+
             Container::setInstance($previous);
         }
     }
@@ -239,6 +263,7 @@ final class CommonTagContractTest extends TestCase
         foreach ($this->previousState as [$property, $value]) {
             $property->setValue(null, $value);
         }
+
         parent::tearDown();
     }
 }

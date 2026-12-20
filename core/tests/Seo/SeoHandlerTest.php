@@ -59,6 +59,7 @@ final class SeoHandlerTest extends TestCase
 
         $handler = new SeoHandler($metadataResolver, $seoRendererExecutor, $this->seoSetting);
         $handler->import([$seoUsable, new stdClass]);
+
         $this->addToAssertionCount(1);
     }
 
@@ -80,6 +81,7 @@ final class SeoHandlerTest extends TestCase
         $handler = new SeoHandler($metadataResolver, $seoRendererExecutor, $this->seoSetting);
         $handler->notExec();
         $handler->import(m::mock(SeoUsable::class));
+
         $this->addToAssertionCount(1);
     }
 
@@ -98,11 +100,13 @@ final class SeoHandlerTest extends TestCase
         $renderer->shouldReceive('exec')
             ->once()
             ->with($seoMetadata);
+
         $metadataResolver->shouldReceive('toData')
             ->once()
             ->andReturn($seoMetadata);
 
         $handler->import(m::mock(SeoUsable::class));
+
         $this->addToAssertionCount(1);
     }
 
@@ -113,11 +117,19 @@ final class SeoHandlerTest extends TestCase
         /** @var SeoUsable&MockInterface $seoUsable */
         $seoUsable = m::mock(SeoUsable::class);
 
-        $handler = new SeoHandler($metadataResolver, new SeoRendererExecutor, $this->seoSetting);
+        $handler = new SeoHandler(
+            $metadataResolver,
+            new SeoRendererExecutor,
+            $this->seoSetting
+        );
 
         self::assertSame(
             $seoUsable,
-            $handler->extractSeoUsable([new stdClass, $seoUsable, new stdClass]),
+            $handler->extractSeoUsable([
+                new stdClass,
+                $seoUsable,
+                new stdClass
+            ]),
         );
     }
 

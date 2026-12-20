@@ -36,7 +36,10 @@ final class MenuItemRepositoryTest extends TestCase
 
     public function testExternalLinksCannotMatchLocalRoutes(): void
     {
-        $items = new class(Mockery::mock(IdentifierGenerator::class), new Dispatcher) extends MenuItemRepository
+        $items = new class(
+            Mockery::mock(IdentifierGenerator::class),
+            new Dispatcher
+        ) extends MenuItemRepository
         {
             protected function fetchByUrlPath(string $urlPath, array $with = [])
             {

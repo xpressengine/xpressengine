@@ -93,6 +93,7 @@ final class RegistrationTranslationSettingsTest extends TestCase
             'en',
             'ko',
         ]);
+
         $key = null;
 
         foreach ([
@@ -122,6 +123,7 @@ final class RegistrationTranslationSettingsTest extends TestCase
                 $values = $translator->getPreprocessorValues($request->all(), 'en');
 
                 $this->assertSame($caption, $values['display_name_caption']);
+
                 (new UserRegisterHandler)->updateConfig($request->all());
 
                 return response()->noContent();

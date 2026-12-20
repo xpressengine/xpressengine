@@ -50,8 +50,10 @@ final class PluginAuthorizationTest extends TestCase
     private string $directory;
 
     #[DataProvider('untrustedPermissions')]
-    public function testUntrustedPluginMutationsLeaveFilesAndStateUntouched(string $state, bool $member): void
-    {
+    public function testUntrustedPluginMutationsLeaveFilesAndStateUntouched(
+        string $state,
+        bool $member
+    ): void {
         $permissions = app(PermissionHandler::class);
         $grant = match ($state) {
             'empty' => new Grant,
@@ -81,7 +83,10 @@ final class PluginAuthorizationTest extends TestCase
         if ($member) {
             $this->loginAs('member');
         }
-        $configuration = app(ConfigManager::class)->get('plugin')->getPureAll();
+
+        $configuration = app(ConfigManager::class)
+            ->get('plugin')
+            ->getPureAll();
         $before = $permissions->get('settings.plugin')?->getAttributes();
 
         foreach ([
@@ -100,6 +105,7 @@ final class PluginAuthorizationTest extends TestCase
                     'pluginId' => ['authorization-fixture'],
                     'force' => true,
                 ];
+
             $name = $action === 'destroy'
                 ? 'settings.plugins.manage.destroy'
                 : 'settings.plugins.manage.'.$action.'.store';
@@ -204,7 +210,9 @@ final class PluginAuthorizationTest extends TestCase
         $permissions = app(PermissionHandler::class);
 
         $this->assertNull($permissions->get('settings.plugin'));
+
         $this->loginAs('member');
+
         $url = route('settings.plugins.manage.activate.store', [], false);
 
         $this->postJson($url, [
@@ -213,7 +221,8 @@ final class PluginAuthorizationTest extends TestCase
 
         $this->loginAs('admin');
 
-        $this->get(route('settings.setting.permissions', [], false))->assertOk();
+        $this->get(route('settings.setting.permissions', [], false))
+            ->assertOk();
 
         $this->assertNotNull($permissions->get('settings.plugin'));
         $this->assertNull($permissions->get('settings.plugin')->pure('access'));
@@ -223,6 +232,7 @@ final class PluginAuthorizationTest extends TestCase
         $this->postJson($url, [
             'pluginId' => ['authorization-fixture'],
         ])->assertStatus(401);
+
         app('auth')->forgetGuards();
 
         $this->postJson($url, [
@@ -234,8 +244,10 @@ final class PluginAuthorizationTest extends TestCase
     }
 
     #[DataProvider('authorizedPermissions')]
-    public function testAdminsAndDelegatesReachMutationValidation(string $state, string $actor): void
-    {
+    public function testAdminsAndDelegatesReachMutationValidation(
+        string $state,
+        string $actor
+    ): void {
         $permissions = app(PermissionHandler::class);
 
         if ($state === 'empty') {
@@ -254,8 +266,12 @@ final class PluginAuthorizationTest extends TestCase
             ));
             $permissions->register('settings.plugin', new Grant);
         }
+
         $this->loginAs($actor);
-        $configuration = app(ConfigManager::class)->get('plugin')->getPureAll();
+
+        $configuration = app(ConfigManager::class)
+            ->get('plugin')
+            ->getPureAll();
 
         foreach ([
             'activate',
@@ -266,7 +282,9 @@ final class PluginAuthorizationTest extends TestCase
                 ? 'settings.plugins.manage.destroy'
                 : 'settings.plugins.manage.'.$action.'.store';
 
-            $this->postJson(route($name, [], false), [])->assertStatus(422);
+            $this->postJson(route($name, [], false), [])
+                ->assertStatus(422);
+
             $this->postJson(route(
                 $name,
                 [],
@@ -275,6 +293,7 @@ final class PluginAuthorizationTest extends TestCase
                 'pluginId' => ['unknown-plugin'],
             ])->assertStatus(422);
         }
+
         // No uploaded archive means no extraction or background package operation.
         $this->postJson(route(
             'settings.plugins.manage.upload.store',
@@ -282,7 +301,10 @@ final class PluginAuthorizationTest extends TestCase
             false,
         ), [])->assertRedirect();
 
-        $this->assertSame($configuration, app(ConfigManager::class)->get('plugin')->getPureAll());
+        $this->assertSame(
+            $configuration,
+            app(ConfigManager::class)->get('plugin')->getPureAll()
+        );
         $this->assertFileDoesNotExist($this->directory.'/operations.json');
         $this->assertSame(
             'installed plugin files must not change',
@@ -313,6 +335,7 @@ final class PluginAuthorizationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->storage = $this->app->storagePath();
         $this->directory = sys_get_temp_dir().'/xe-plugin-authorization-'.bin2hex(random_bytes(8));
 
@@ -324,14 +347,17 @@ final class PluginAuthorizationTest extends TestCase
         ] as $path) {
             mkdir($this->directory.'/'.$path, 0700, true);
         }
+
         $this->app->useStoragePath($this->directory);
         $this->app->instance('path.plugins', $this->directory.'/plugins');
         $this->app->instance('path.privates', $this->directory.'/privates');
+
         $scanner = new PluginScanner(
             new MetaFileReader('composer.json'),
             plugins_path(),
             base_path(),
         );
+
         $handler = new PluginHandler(
             new PluginRepository(app('files'), $scanner, $this->directory.'/plugins.php'),
             app(PluginProvider::class),
@@ -341,16 +367,26 @@ final class PluginAuthorizationTest extends TestCase
         );
         $handler->setConfig(app(ConfigManager::class));
         $this->app->instance(PluginHandler::class, $handler);
-        $this->app->instance(Operator::class, new Operator($this->directory.'/operations.json'));
+        $this->app->instance(
+            Operator::class,
+            new Operator($this->directory.'/operations.json')
+        );
+
         app(PermissionHandler::class)->register('settings', new Grant);
         app(PermissionHandler::class)->destroy('settings.plugin');
-        file_put_contents(plugins_path('sentinel.txt'), 'installed plugin files must not change');
+
+        file_put_contents(
+            plugins_path('sentinel.txt'),
+            'installed plugin files must not change'
+        );
     }
 
     protected function tearDown(): void
     {
         $this->app->useStoragePath($this->storage);
+
         (new Filesystem)->deleteDirectory($this->directory);
+
         parent::tearDown();
     }
 

@@ -39,6 +39,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
     public function testUrl()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
+
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);
 
         /** @var File&MockInterface $mockFile */
@@ -66,12 +67,19 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
     public function testLocalPrivatePathUsesTheProtectedRouteEvenWithADiskUrl(): void
     {
         [$urls, $config] = $this->getMocks();
+
         $file = m::mock(File::class);
         $file->shouldReceive('hasMacro')->andReturn(false);
-        $file->shouldReceive('getAttribute')->with('disk')->andReturn('local');
-        $file->shouldReceive('getPathname')->andReturn('private/report.pdf');
+        $file->shouldReceive('getAttribute')
+            ->with('disk')
+            ->andReturn('local');
+        $file->shouldReceive('getPathname')
+            ->andReturn('private/report.pdf');
         $file->shouldReceive('getKey')->andReturn('report');
-        $urls->shouldReceive('route')->with('file.path', ['id' => 'report'])->andReturn('/file/report');
+
+        $urls->shouldReceive('route')
+            ->with('file.path', ['id' => 'report'])
+            ->andReturn('/file/report');
 
         self::assertSame('/file/report', (new UrlMaker($urls, $config))->url($file));
     }
@@ -79,6 +87,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
     public function testRoute()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
+
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);
 
         /** @var File&MockInterface $mockFile */
@@ -100,6 +109,7 @@ final class UrlMakerTest extends \PHPUnit\Framework\TestCase
     public function testGetUrl()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
+
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);
 
         /** @var File&MockInterface $mockFile */

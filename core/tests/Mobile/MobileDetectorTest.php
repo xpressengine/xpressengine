@@ -85,6 +85,7 @@ final class MobileDetectorTest extends TestCase
         );
 
         self::assertTrue($detector->detect($mobile, true));
+
         $desktop = Request::create('/');
         $desktop->headers->set(
             'User-Agent',

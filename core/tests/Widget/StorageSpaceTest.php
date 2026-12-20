@@ -58,7 +58,11 @@ final class StorageSpaceTest extends TestCase
         $method = new ReflectionMethod($widget, 'buildViewData');
 
         /** @var array{
-         *     list: array<string, array{bytes: array<string, int|float>, count: array<string, int|float>, total: array{bytes: int|float, count: int|float}>},
+         *     list: array<string, array{
+         *         bytes: array<string, int|float>,
+         *         count: array<string, int|float>,
+         *         total: array{bytes: int|float, count: int|float}
+         *     }>,
          *     total: array{bytes: int|float, count: int|float},
          *     siteTotalBytes: int|float,
          *     systemDisk: array{total: int|float, free: int|float, used: int|float, percentage: int|float}
@@ -82,6 +86,7 @@ final class StorageSpaceTest extends TestCase
 
         $app = new Application(dirname(__DIR__, 3));
         Container::setInstance($app);
+
         $site = Mockery::mock();
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $app->instance(\Xpressengine\Site\SiteHandler::class, $site);
@@ -92,6 +97,7 @@ final class StorageSpaceTest extends TestCase
     {
         \Illuminate\Support\Facades\Facade::clearResolvedInstances();
         \Illuminate\Support\Facades\Facade::setFacadeApplication(null);
+
         Container::setInstance(null);
 
         parent::tearDown();

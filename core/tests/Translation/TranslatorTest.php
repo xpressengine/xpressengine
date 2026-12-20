@@ -39,7 +39,10 @@ final class TranslatorTest extends TranslationTestCase
     {
         $this->assertEquals('unknown', $this->t->trans('test::unknown'));
         $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
-        $this->assertEquals('Welcome, XE3!', $this->t->trans('test::welcome', ['name' => 'XE3']));
+        $this->assertEquals(
+            'Welcome, XE3!',
+            $this->t->trans('test::welcome', ['name' => 'XE3'])
+        );
         $this->assertEquals(
             'msg! message!',
             $this->t->trans('test::replacements', [
@@ -108,6 +111,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertEquals(['en'], $this->t->getLocales());
 
         $this->expectException(EmptyLocaleException::class);
+
         $this->t->setLocales([]);
     }
 
@@ -146,6 +150,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->t->setLocale('en');
 
         $this->assertEquals('Welcome, :name!', $this->t->getOriginalLine('test::welcome'));
+
         $this->t->setLocale('ko');
 
         $this->assertEquals(
@@ -163,11 +168,13 @@ final class TranslatorTest extends TranslationTestCase
     public function testSave(): void
     {
         $this->assertEquals('message', $this->t->trans('temp::message'));
+
         $this->t->save('temp::message', 'en', 'A temp message~!');
 
         $this->assertEquals('A temp message~!', $this->t->trans('temp::message'));
 
         $this->assertEquals('message', $this->t->trans('message'));
+
         $this->t->save('message', 'en', 'A temp message~!');
 
         $this->assertEquals('A temp message~!', $this->t->trans('message'));
@@ -211,9 +218,17 @@ final class TranslatorTest extends TranslationTestCase
     {
         $root = sys_get_temp_dir().'/xe-language-import-'.bin2hex(random_bytes(8));
         mkdir($root.'/en', 0777, true);
+
         file_put_contents($root.'/group.php', "<?php return ['welcome' => ['en' => 'Hello']];");
-        file_put_contents($root.'/en.json', '{"json":{"name":"JSON"},"JSON label":"Laravel JSON"}');
-        file_put_contents($root.'/en/messages.php', "<?php return ['welcome' => 'Laravel PHP'];");
+        file_put_contents(
+            $root.'/en.json',
+            '{"json":{"name":"JSON"},"JSON label":"Laravel JSON"}'
+        );
+        file_put_contents(
+            $root.'/en/messages.php',
+            "<?php return ['welcome' => 'Laravel PHP'];"
+        );
+
         $translator = new Translator(
             [
                 'locales' => ['en'],
@@ -230,6 +245,7 @@ final class TranslatorTest extends TranslationTestCase
 
             $this->assertSame('Hello', $translator->get('package::group.welcome'));
             $this->assertSame('JSON', $translator->get('package::json.name'));
+
             $translator->importLaravel($root);
 
             $this->assertSame('Laravel PHP', $translator->get('laravel::messages.welcome'));

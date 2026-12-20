@@ -36,9 +36,11 @@ final class DraftRepositoryTest extends TestCase
     public function testFindDraft(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
+
         $instance = new DraftRepository($conn, $keygen);
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
@@ -61,9 +63,11 @@ final class DraftRepositoryTest extends TestCase
     public function testFetchDrafts(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
+
         $instance = new DraftRepository($conn, $keygen);
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('userId', 'userId')
@@ -98,6 +102,7 @@ final class DraftRepositoryTest extends TestCase
     public function testInsertDraft()
     {
         list($conn, $keygen, $query) = $this->getMocks();
+
         $instance = new DraftRepository($conn, $keygen);
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
@@ -129,6 +134,7 @@ final class DraftRepositoryTest extends TestCase
     public function testUpdateDraft()
     {
         list($conn, $keygen, $query) = $this->getMocks();
+
         $instance = new DraftRepository($conn, $keygen);
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
@@ -147,6 +153,7 @@ final class DraftRepositoryTest extends TestCase
             ->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
@@ -165,6 +172,7 @@ final class DraftRepositoryTest extends TestCase
     public function testDeleteDraft(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
+
         $instance = new DraftRepository($conn, $keygen);
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
@@ -173,6 +181,7 @@ final class DraftRepositoryTest extends TestCase
             ->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')

@@ -63,13 +63,16 @@ final class ComposerRouteCacheTest extends TestCase
 
         try {
             self::assertTrue(chdir($root));
+
             unset($_ENV['APP_ROUTES_CACHE'], $_SERVER['APP_ROUTES_CACHE']);
+
             putenv('APP_ROUTES_CACHE');
 
             $application = new Application($root);
 
             if ($insideArtisan) {
                 define('__RUN_IN_ARTISAN__', true);
+
                 $application->useBootstrapPath($root.'/host-bootstrap');
             }
 
@@ -77,6 +80,7 @@ final class ComposerRouteCacheTest extends TestCase
 
             if ($dotenvPath !== null) {
                 $files->put($root.'/.env', "APP_ROUTES_CACHE={$dotenvPath}\n");
+
                 $routeCache = $application->basePath($dotenvPath);
             }
 
@@ -96,6 +100,7 @@ final class ComposerRouteCacheTest extends TestCase
                 baseDir: dirname(__DIR__, 3),
             );
             $composer->setConfig($config);
+
             Composer::postAutoloadDump(new Event(
                 ScriptEvents::POST_AUTOLOAD_DUMP,
                 $composer,
@@ -107,6 +112,7 @@ final class ComposerRouteCacheTest extends TestCase
             self::assertFileExists($unrelatedCache);
         } finally {
             chdir($cwd);
+
             $files->deleteDirectory($root);
         }
     }

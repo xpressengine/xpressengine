@@ -26,7 +26,10 @@ final class ProxyGeneratorTest extends TestCase
 {
     public function testGenerateWithEvalLoader(): void
     {
-        $generator = new ProxyGenerator(new EvalLoader, [new ClassPipe, new MethodDefinitionPipe]);
+        $generator = new ProxyGenerator(
+            new EvalLoader,
+            [new ClassPipe, new MethodDefinitionPipe]
+        );
         $class = $generator->generate(EvalTarget::class);
 
         $this->assertSame('Proxy_Xpressengine_Tests_Interception_EvalTarget', $class);
@@ -44,6 +47,7 @@ final class ProxyGeneratorTest extends TestCase
             $config = new ProxyConfig(FileTarget::class);
             $legacy = $directory.'/'.$config->getProxyName().'.v5.php';
             file_put_contents($legacy, '<?php throw new LogicException("Stale proxy");');
+
             chmod($legacy, 0600);
 
             $class = $generator->generate(FileTarget::class);
@@ -51,6 +55,7 @@ final class ProxyGeneratorTest extends TestCase
             $this->assertInstanceOf(FileTarget::class, new $class);
             $this->assertTrue($loader->isProxyFileValid($config));
             $this->assertSame($class, $generator->generate(FileTarget::class));
+
             $generator->clear();
 
             $this->assertFalse($loader->hasProxyFile($class));

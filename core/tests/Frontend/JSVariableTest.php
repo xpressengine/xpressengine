@@ -38,13 +38,18 @@ final class JSVariableTest extends TestCase
                 ['html' => '</script><img src=x>'],
             )
                 ->load();
-            $frontend->variable('name', 'first')->prependTo('head')->load();
-            $frontend->jsVariable('name', 'last')->prependTo('head')->load();
+            $frontend->variable('name', 'first')
+                ->prependTo('head')
+                ->load();
+            $frontend->jsVariable('name', 'last')
+                ->prependTo('head')
+                ->load();
             $body = $frontend->output('jsVariable');
 
             $this->assertSame($body, $frontend->output('variable'));
             $this->assertSame(1, substr_count($body, '</script>'));
             $this->assertStringNotContainsString('<img', $body);
+
             $head = $frontend->output('variable', 'head.prepend');
 
             $this->assertStringContainsString('last', $head);
@@ -67,7 +72,8 @@ final class JSVariableTest extends TestCase
 
     public function testOutputsVariableToSpecifiedLocation(): void
     {
-        (new JSVariable('foo', 'bar'))->location(OutputLocation::HEAD_APPEND)->load();
+        (new JSVariable('foo', 'bar'))->location(OutputLocation::HEAD_APPEND)
+            ->load();
 
         $this->assertSame('', JSVariable::output(OutputLocation::BODY_APPEND));
         $this->assertSame(
@@ -98,7 +104,8 @@ final class JSVariableTest extends TestCase
         ]))->load();
 
         $this->assertSame(
-            '<script>window["foo"] = JSON.parse(\'{\u0022name\u0022:\u0022XE\u0022,\u0022enabled\u0022:true}\');</script>',
+            '<script>window["foo"] = JSON.parse('
+            .'\'{\u0022name\u0022:\u0022XE\u0022,\u0022enabled\u0022:true}\');</script>',
             trim(JSVariable::output(OutputLocation::BODY_APPEND)),
         );
     }

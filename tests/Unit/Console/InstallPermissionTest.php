@@ -47,11 +47,14 @@ final class InstallPermissionTest extends TestCase
         $root = sys_get_temp_dir().'/xe-install-permission-'.bin2hex(random_bytes(8));
         $files = new Filesystem;
         $files->makeDirectory($root.'/'.$directory.'/nested', 0700, true);
+
         $previous = Container::getInstance();
         $app = new Application($root);
         $app->instance('config', new Repository);
+
         $command = new XeInstallCommand($files);
         $command->setLaravel($app);
+
         $input = new ArrayInput([]);
         $output = new BufferedOutput;
         $stream = fopen('php://memory', 'r+');
@@ -60,13 +63,16 @@ final class InstallPermissionTest extends TestCase
             '755; touch '.$root.'/injected', '0755',
         ] : [$answer];
         fwrite($stream, implode("\n", $inputs)."\n");
+
         rewind($stream);
+
         $input->setStream($stream);
         $command->setInput($input);
         $command->setOutput(new OutputStyle($input, $output));
 
         try {
             (new ReflectionMethod(XeInstallCommand::class, $method))->invoke($command);
+
             clearstatcache();
 
             $this->assertSame($expected, fileperms($root.'/'.$directory) & 0777);
@@ -81,7 +87,9 @@ final class InstallPermissionTest extends TestCase
             }
         } finally {
             fclose($stream);
+
             Container::setInstance($previous);
+
             $files->deleteDirectory($root);
         }
     }
@@ -97,8 +105,10 @@ final class InstallPermissionTest extends TestCase
                 'unset' => null,
             ],
         ];
+
         $contents = (new ReflectionMethod(XeInstallCommand::class, 'buildConfigFileContents'))
             ->invoke($command, $settings);
+
         $path = tempnam(sys_get_temp_dir(), 'xe-install-config-');
 
         try {

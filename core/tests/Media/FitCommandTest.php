@@ -56,6 +56,7 @@ final class FitCommandTest extends TestCase
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(100);
         $dimension->shouldReceive('getHeight')->andReturn(200);
+
         /** @var Dimension&MockInterface $oriDimension */
         $oriDimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $oriDimension->shouldReceive('getWidth')->andReturn(150);

@@ -63,11 +63,13 @@ final class ThemeCommonBehaviorTest extends TestCase
     public function testConstructorInjectsDependenciesAndRunsInitialization(): void
     {
         $previous = Container::getInstance();
+
         Container::setInstance(new Container);
 
         try {
             $dependency = new stdClass;
             app()->instance(stdClass::class, $dependency);
+
             $factory = new ThemeEntityFactory(new ThemeFactory(app()));
             $theme = $factory->make(InjectedThemeFixture::class);
             /** @var InjectedThemeFixture $component */
@@ -83,6 +85,7 @@ final class ThemeCommonBehaviorTest extends TestCase
     public function testThemeInitializationReceivesInstanceConfiguration(): void
     {
         $previous = Container::getInstance();
+
         Container::setInstance(new Container);
 
         try {
@@ -90,14 +93,17 @@ final class ThemeCommonBehaviorTest extends TestCase
                 'name' => 'theme.fixture',
                 'vars' => '{"label":"first"}',
             ]);
+
             $factory = new ThemeEntityFactory(new ThemeFactory(app()));
             $theme = $factory->make(ConfiguredThemeFixture::class, $config);
 
             $this->assertSame('first', $theme->render());
+
             $config->set('label', 'second');
             $theme = $factory->make(ConfiguredThemeFixture::class, $config);
 
             $this->assertSame('second', $theme->render());
+
             $legacy = $factory->make(LegacyConfiguredThemeFixture::class, $config);
 
             $this->assertSame('second', $legacy->render());
@@ -113,6 +119,7 @@ final class ThemeCommonBehaviorTest extends TestCase
         $container = new Container;
         Container::setInstance($container);
         Facade::setFacadeApplication($container);
+
         $container->instance('config', new Repository([
             'app' => [
                 'debug' => true,
@@ -128,12 +135,15 @@ final class ThemeCommonBehaviorTest extends TestCase
                 ],
             ],
         ]));
+
         Facade::clearResolvedInstance(DebugConfigStore::class);
+
         $container->instance(
             DebugConfigStore::class,
             new DebugConfigStore($container->make('config')),
         );
         $container->instance(RegisterContainer::class, new RegisterContainer);
+
         /** @var UserInterface&MockInterface $user */
         $user = Mockery::mock(UserInterface::class);
         $user->shouldReceive('getRating')->andReturn(
@@ -142,15 +152,18 @@ final class ThemeCommonBehaviorTest extends TestCase
             'configured',
             'runtime',
         );
+
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         $guard->shouldReceive('user')->andReturn($user);
+
         /** @var ExceptionHandler&MockInterface $reporter */
         $reporter = Mockery::mock(ExceptionHandler::class);
         $reporter->shouldReceive('report')
             ->times(6)
             ->with(Mockery::type(TypeError::class));
         $container->instance(ExceptionHandler::class, $reporter);
+
         /** @var ViewFactory&MockInterface $view */
         $view = Mockery::mock(ViewFactory::class);
         /** @var View&MockInterface $rendered */
@@ -158,6 +171,7 @@ final class ThemeCommonBehaviorTest extends TestCase
         $rendered->shouldReceive('render')
             ->times(3)
             ->andReturn('authorized error view');
+
         $view->shouldReceive('make')->times(3)->with(
             'theme.error',
             ['message' => 'private theme failure'],
@@ -169,10 +183,12 @@ final class ThemeCommonBehaviorTest extends TestCase
             $handler = Mockery::mock(ThemeHandler::class);
             $handler->shouldReceive('resolveAssignedTheme')
                 ->andReturn(new ThemeEntity(new BrokenThemeFixture));
+
             $ratings = new ThemeErrorDisplayRatingStore(
                 $container->make(RegisterContainer::class),
                 $container->make('config')->get('xe.theme.error.display_ratings'),
             );
+
             $renderer = ThemeRenderer::make(
                 $handler,
                 $guard,
@@ -186,13 +202,16 @@ final class ThemeCommonBehaviorTest extends TestCase
             $this->assertSame('authorized error view', $renderer->renderAssignedTheme(''));
             $this->assertSame('', $renderer->renderAssignedTheme(''));
             $this->assertSame('authorized error view', $renderer->renderAssignedTheme(''));
+
             $ratings->replaceDisplayRatings(['', false]);
             $ratings->addDisplayRating(' runtime ');
 
             $this->assertSame('authorized error view', $renderer->renderAssignedTheme(''));
+
             $container->make('config')->set('app.debug', false);
 
             $this->assertSame('', $renderer->renderAssignedTheme(''));
+
             $container->make('config')->set('app.debug', 'false');
 
             $this->assertSame('', $renderer->renderAssignedTheme(''));
@@ -206,16 +225,20 @@ final class ThemeCommonBehaviorTest extends TestCase
     public function testFileDeletionPreservesOtherBindings(): void
     {
         $previous = Container::getInstance();
+
         Container::setInstance(new Container);
+
         /** @var Storage&MockInterface $storage */
         $storage = Mockery::mock(Storage::class);
         /** @var FileRepository&MockInterface $repository */
         $repository = Mockery::mock(FileRepository::class);
         $file = new File;
+
         $repository->shouldReceive('fetchIn')
             ->once()
             ->with(['file-id'])
             ->andReturn($file->newCollection([$file]));
+
         $storage->shouldReceive('unBind')
             ->once()
             ->with('theme/test@files.0', $file, true);
@@ -230,6 +253,7 @@ final class ThemeCommonBehaviorTest extends TestCase
                 $storage,
                 Mockery::mock(MediaManager::class),
             );
+
             $config = new ConfigEntity([
                 'name' => 'theme.test',
                 'vars' => json_encode([
@@ -244,6 +268,7 @@ final class ThemeCommonBehaviorTest extends TestCase
                 ['image' => null],
                 $files->resolveFileReferences($config, ['image' => '__delete_file__'])
             );
+
             $files->deleteThemeConfigFileBindings($config->get('_configId'));
         } finally {
             Container::setInstance($previous);

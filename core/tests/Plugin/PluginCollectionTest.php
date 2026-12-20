@@ -43,10 +43,12 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
                 ],
             ]);
         PluginCollection::setConfig($configs);
+
         $plugins = [
             'plugin_sample' => new PluginEntity('plugin_sample', 'sample.php', 'Sample', []),
             'plugin_sample2' => new PluginEntity('plugin_sample2', 'sample2.php', 'Sample2', []),
         ];
+
         $collection = new PluginCollection($plugins);
 
         $this->assertSame($plugins, $collection->getList());
@@ -57,6 +59,7 @@ final class PluginCollectionTest extends \PHPUnit\Framework\TestCase
 
         $plugins['plugin_sample']->setStatus(Plugin::STATUS_DEACTIVATED);
         $plugins['plugin_sample']->setInstalledVersion('0.0.0');
+
         $collection->initialize();
 
         $this->assertSame(Plugin::STATUS_ACTIVATED, $plugins['plugin_sample']->getStatus());

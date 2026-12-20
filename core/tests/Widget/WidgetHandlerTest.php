@@ -117,7 +117,8 @@ namespace Xpressengine\Tests\Widget {
         {
             /** @var Renderable&MockInterface $dummyView */
             $dummyView = m::mock(Renderable::class);
-            $dummyView->shouldReceive('render')->andReturn('fake Render String');
+            $dummyView->shouldReceive('render')
+                ->andReturn('fake Render String');
 
             return $dummyView;
         }
@@ -175,7 +176,9 @@ namespace Xpressengine\Tests\Widget {
                 ->with('widget/xpressengine@testWidgetId')
                 ->andReturn(FakeWidget::class);
 
-            $widgetClassName = $widgetHandler->getClassName(' /widget//xpressengine@testWidgetId/ ');
+            $widgetClassName = $widgetHandler->getClassName(
+                ' /widget//xpressengine@testWidgetId/ '
+            );
 
             $this->assertEquals($this->fakeWidgetClassName, $widgetClassName);
         }
@@ -195,11 +198,15 @@ namespace Xpressengine\Tests\Widget {
                 $widget::class,
                 FakeWidget::class,
             );
+
             $this->actingAs(Rating::USER);
             $handler = $this->makeHandler();
             $skins = m::mock();
-            $skins->shouldReceive('has')->with('disabled')->andReturnFalse();
+            $skins->shouldReceive('has')
+                ->with('disabled')
+                ->andReturnFalse();
             $skins->shouldNotReceive('get');
+
             $this->reporter->shouldNotReceive('report');
 
             $previous = Container::getInstance();
@@ -236,7 +243,8 @@ namespace Xpressengine\Tests\Widget {
             $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
-            $register->shouldReceive('get')->andReturn($this->fakeWidgetClassName);
+            $register->shouldReceive('get')
+                ->andReturn($this->fakeWidgetClassName);
 
             $this->actingAs(Rating::SUPER);
 
@@ -256,7 +264,8 @@ namespace Xpressengine\Tests\Widget {
             $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
-            $register->shouldReceive('get')->andReturn($this->fakeWidgetClassName);
+            $register->shouldReceive('get')
+                ->andReturn($this->fakeWidgetClassName);
 
             $this->actingAs(Rating::GUEST);
 
@@ -281,9 +290,13 @@ namespace Xpressengine\Tests\Widget {
 
             $view = $this->factory;
             $view->shouldReceive('make')->andReturn($view);
-            $view->shouldReceive('render')->andReturn('widget error occur!');
+            $view->shouldReceive('render')
+                ->andReturn('widget error occur!');
 
-            $this->assertEquals('widget error occur!', $this->renderMissingWidget($widgetHandler));
+            $this->assertEquals(
+                'widget error occur!',
+                $this->renderMissingWidget($widgetHandler)
+            );
         }
 
         /**
@@ -313,7 +326,8 @@ namespace Xpressengine\Tests\Widget {
             $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
-            $register->shouldReceive('get')->andReturn($this->fakeWidgetClassName);
+            $register->shouldReceive('get')
+                ->andReturn($this->fakeWidgetClassName);
 
             $fakeWidgetSetupString = $widgetHandler->setup('testWidgetId');
 
@@ -328,6 +342,7 @@ namespace Xpressengine\Tests\Widget {
         public function testSetupRejectsMissingWidget(): void
         {
             $this->expectException(NotFoundWidgetException::class);
+
             $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
@@ -371,15 +386,21 @@ namespace Xpressengine\Tests\Widget {
                     throw new TypeError('broken widget');
                 }
             };
-            $this->register->shouldReceive('get')->andReturn($broken::class, FakeWidget::class);
+            $this->register->shouldReceive('get')
+                ->andReturn($broken::class, FakeWidget::class);
+
             $this->actingAs(Rating::SUPER);
+
             /** @var View&MockInterface $view */
             $view = m::mock(View::class);
-            $view->shouldReceive('render')->andReturn('<p>widget error</p>');
+            $view->shouldReceive('render')
+                ->andReturn('<p>widget error</p>');
+
             $this->factory->shouldReceive('make')->with(
                 'widget.error',
                 ['message' => 'broken widget'],
             )->andReturn($view);
+
             $this->reporter->shouldReceive('report')
                 ->once()
                 ->with(m::type(TypeError::class));
@@ -395,7 +416,8 @@ namespace Xpressengine\Tests\Widget {
             $widgetHandler = $this->makeHandler();
 
             $register = $this->register;
-            $register->shouldReceive('get')->andReturn(['sample' => FakeWidget::class]);
+            $register->shouldReceive('get')
+                ->andReturn(['sample' => FakeWidget::class]);
 
             $filter = static fn (string $class): bool => $class !== FakeWidget::class;
 
@@ -414,6 +436,7 @@ namespace Xpressengine\Tests\Widget {
             $widgetHandler = $this->makeHandler();
 
             $id = 'fakeWidgetId';
+
             $this->guard->shouldReceive('user')->once()->andReturnNull();
 
             $inputs = [
@@ -425,6 +448,7 @@ namespace Xpressengine\Tests\Widget {
             $this->register->shouldReceive('get')
                 ->with('widget/'.$id)
                 ->andReturn($this->fakeWidgetClassName);
+
             $resultString = $widgetHandler->generateCode($id, $inputs);
 
             $expected = '<xe-widget><args1>value1</args1><args2>value2</args2><args3>value3</args3></xe-widget>';
@@ -454,25 +478,36 @@ namespace Xpressengine\Tests\Widget {
                     throw new TypeError('invalid settings');
                 }
             };
+
             $this->register->shouldReceive('get')
                 ->with('widget/broken')
                 ->andReturn($widget::class);
+
             /** @var UserInterface&MockInterface $manager */
             $manager = m::mock(UserInterface::class);
-            $manager->shouldReceive('getRating')->andReturn(Rating::MANAGER);
-            $this->guard->shouldReceive('user')->once()->andReturn($manager);
+            $manager->shouldReceive('getRating')
+                ->andReturn(Rating::MANAGER);
+            $this->guard->shouldReceive('user')
+                ->once()
+                ->andReturn($manager);
+
             $this->reporter->shouldReceive('report')
                 ->once()
                 ->with(m::type(TypeError::class));
+
             /** @var View&MockInterface $view */
             $view = m::mock(View::class);
             $view->shouldReceive('render')->andReturn('invalid widget');
+
             $this->factory
                 ->shouldReceive('make')
                 ->with('widget.error', ['message' => 'invalid settings'])
                 ->andReturn($view);
 
-            $this->assertSame('invalid widget', $this->makeHandler()->generateCode('broken', []));
+            $this->assertSame(
+                'invalid widget',
+                $this->makeHandler()->generateCode('broken', [])
+            );
         }
 
         private function actingAs(string $rating): void
@@ -485,7 +520,10 @@ namespace Xpressengine\Tests\Widget {
 
         private function makeHandler(): WidgetHandler
         {
-            $factory = new WidgetFactory(new WidgetComponentStore($this->register), new Container);
+            $factory = new WidgetFactory(
+                new WidgetComponentStore($this->register),
+                new Container
+            );
             $serializer = new WidgetXmlSerializer;
 
             return new WidgetHandler(

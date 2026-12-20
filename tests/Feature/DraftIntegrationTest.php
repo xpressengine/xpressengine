@@ -24,14 +24,17 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
     public function testDraftFailuresHideExceptionDetails(): void
     {
         $this->actingAs($this->user());
+
         XeDraft::shouldReceive('set')
             ->once()
             ->andThrow(new RuntimeException('private database path'));
+
         $request = Request::create('/', 'POST', [
             'key' => 'draft',
             'rep' => 'title',
             'title' => 'Example',
         ]);
+
         ob_start();
 
         try {
@@ -43,6 +46,7 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
         } finally {
             $output = ob_get_clean();
         }
+
         $this->assertSame('', $output);
     }
 }

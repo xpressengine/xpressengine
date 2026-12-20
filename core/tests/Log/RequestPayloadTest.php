@@ -36,21 +36,27 @@ use Xpressengine\Log\Stores\LogStore;
 final class RequestPayloadTest extends TestCase
 {
     #[DataProvider('proxyContexts')]
-    public function testPersistenceSeparatesTrustedIpAndRawNetworkContext(array $proxies, string $expectedIp): void
-    {
+    public function testPersistenceSeparatesTrustedIpAndRawNetworkContext(
+        array $proxies,
+        string $expectedIp
+    ): void {
         $previousContainer = ApplicationContainer::getInstance();
         $previousProxies = Request::getTrustedProxies();
         $previousHeaders = Request::getTrustedHeaderSet();
         $previousForwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? null;
+
         Request::setTrustedProxies($proxies, Request::HEADER_X_FORWARDED_FOR);
+
         $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.99';
         $request = Request::create('http://example.test/settings/users', 'POST', ['password' => 'private'], [], [], [
             'REMOTE_ADDR' => '192.0.2.10',
             'HTTP_X_FORWARDED_FOR' => '198.51.100.20',
         ]);
+
         $container = new ApplicationContainer;
         $container->instance('request', $request);
         ApplicationContainer::setInstance($container);
+
         $action = new WriteLogAction(new LogStore);
 
         try {
@@ -113,6 +119,7 @@ final class RequestPayloadTest extends TestCase
                 'nested' => 'secret',
             ],
         ]);
+
         $payload = $this->capture($request);
 
         $this->assertSame('[REDACTED]', $payload['parameters']['profile']['Password']);
@@ -124,7 +131,9 @@ final class RequestPayloadTest extends TestCase
 
     public function testMaskedQueryParametersAreNotRetainedInTheUrl(): void
     {
-        $request = Request::create('https://example.test/settings?form[access_token]=private&tab=account');
+        $request = Request::create(
+            'https://example.test/settings?form[access_token]=private&tab=account'
+        );
         $payload = $this->capture($request);
 
         self::assertSame('https://example.test/settings', $payload['url']);

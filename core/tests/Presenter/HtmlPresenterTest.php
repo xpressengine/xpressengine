@@ -81,6 +81,7 @@ final class HtmlPresenterTest extends TestCase
     public function tearDown(): void
     {
         Container::setInstance($this->previousContainer);
+
         parent::tearDown();
     }
 
@@ -92,11 +93,13 @@ final class HtmlPresenterTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
+
         $this->previousContainer = Container::getInstance();
         $container = new Container;
         $this->events = new Dispatcher($container);
         $container->instance('events', $this->events);
         Container::setInstance($container);
+
         /** @var Presenter&MockInterface $presenter */
         $presenter = m::mock('Xpressengine\Presenter\Presenter');
         /** @var SeoHandler&MockInterface $seo */
@@ -114,6 +117,7 @@ final class HtmlPresenterTest extends TestCase
                 return 'manager content';
             }
         };
+
         /** @var PluginRegister&MockInterface $register */
         $register = m::mock(PluginRegister::class);
         $register->shouldReceive('get')
@@ -151,10 +155,12 @@ final class HtmlPresenterTest extends TestCase
             'popup',
         );
 
-        $presenter->shouldReceive('getSkinTargetId')->andReturn('skinTargetId');
+        $presenter->shouldReceive('getSkinTargetId')
+            ->andReturn('skinTargetId');
         $presenter->shouldReceive('getId')->andReturn('id');
         $presenter->shouldReceive('getIsSettings')->andReturn(true);
-        $presenter->shouldReceive('getRenderType')->andReturn(Presenter::RENDER_ALL);
+        $presenter->shouldReceive('getRenderType')
+            ->andReturn(Presenter::RENDER_ALL);
 
         $presenter->shouldReceive('getData')->andReturn([
             'key1' => 'value1',
@@ -224,12 +230,14 @@ final class HtmlPresenterTest extends TestCase
 
         $presenter->shouldReceive('getViewFactory')->andReturn($view);
         $presenter->shouldReceive('getRequest')->andReturn($request);
-        $presenter->shouldReceive('getInstanceConfig')->andReturn($instanceConfig);
+        $presenter->shouldReceive('getInstanceConfig')
+            ->andReturn($instanceConfig);
         $presenter->shouldReceive('getSkinHandler')->andReturn($skin);
         $presenter->shouldReceive('getThemeHandler')->andReturn($theme);
         $presenter->shouldReceive('getViewFactory')->andReturn($view);
 
         $presenter->shouldReceive('isWidgetParsing')->andReturn(true);
+
         /** @var UserInterface&MockInterface $user */
         $user = m::mock(UserInterface::class);
         $user->shouldReceive('getRating')->andReturn(Rating::MANAGER);

@@ -50,9 +50,16 @@ final class MenuHandlerTest extends TestCase
     public function deletesMenuAndTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['deleteMenuTheme'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         /** @var stdClass&MockInterface $collection */
@@ -79,12 +86,20 @@ final class MenuHandlerTest extends TestCase
     public function rejectsMenuDeletionWithItems(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['deleteMenuTheme'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $instance->expects(self::never())->method('deleteMenuTheme');
+
         /** @var stdClass&MockInterface $collection */
         $collection = m::mock('stdClass');
         $collection->shouldReceive('count')->andReturn(1);
@@ -96,6 +111,7 @@ final class MenuHandlerTest extends TestCase
             ->andReturn($collection);
 
         $this->expectException(CanNotDeleteMenuEntityHaveChildException::class);
+
         $instance->deleteMenu($mockMenu);
     }
 
@@ -106,18 +122,28 @@ final class MenuHandlerTest extends TestCase
     public function createsMenuItemWithTypeData(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['setHierarchy', 'setOrder', 'storeMenuType'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenu = m::mock('Xpressengine\Menu\Models\Menu')->shouldAllowMockingProtectedMethods();
         $mockMenu->shouldReceive('getKey')->andReturn('menuKey');
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
-        $mockMenuItem->shouldReceive('getAggregatorKeyName')->andReturn('menuId');
+        $mockMenuItem->shouldReceive('getAggregatorKeyName')
+            ->andReturn('menuId');
 
-        $items->shouldReceive('createModel')->with()->andReturn($mockMenuItem);
+        $items->shouldReceive('createModel')
+            ->with()
+            ->andReturn($mockMenuItem);
         $items->shouldReceive('create')->once()->with([
             'parentId' => 'pid',
             'title' => 'test title',
@@ -153,16 +179,25 @@ final class MenuHandlerTest extends TestCase
     public function updatesMenuItemWithTypeData(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['updateMenuType'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
-        $mockMenuItem->shouldReceive('getParentIdName')->andReturn('parentId');
+        $mockMenuItem->shouldReceive('getParentIdName')
+            ->andReturn('parentId');
         $mockMenuItem->shouldReceive('getOriginal')
             ->with('parentId')
             ->andReturn('parent_id');
+
         $items->shouldReceive('update')->once()
             ->with($mockMenuItem, [
                 'title' => 'test title',
@@ -187,9 +222,16 @@ final class MenuHandlerTest extends TestCase
     public function deletesMenuItemWithTypeData(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['deleteMenuType'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
@@ -214,12 +256,14 @@ final class MenuHandlerTest extends TestCase
     public function rejectsMenuItemDeletionWithChildren(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = new MenuHandler($menus, $items, $configs, $modules, $routes);
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
         $mockMenuItem->shouldReceive('getDescendantCount')->andReturn(1);
 
         $this->expectException(CanNotDeleteMenuItemHaveChildException::class);
+
         $instance->deleteItem($mockMenuItem);
     }
 
@@ -230,6 +274,7 @@ final class MenuHandlerTest extends TestCase
     public function persistsSiblingOrdering(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = new MenuHandler($menus, $items, $configs, $modules, $routes);
 
         $parent = new MenuHandlerTestMenuItem('parent');
@@ -252,16 +297,25 @@ final class MenuHandlerTest extends TestCase
     public function rejectsCrossMenuParent(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['unlinkHierarchy', 'linkHierarchy'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules, $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $menu = m::mock('Xpressengine\Menu\Models\Menu');
         $menu->shouldReceive('getKey')->once()->andReturn('menu-one');
 
         $parentMenu = m::mock('Xpressengine\Menu\Models\Menu');
-        $parentMenu->shouldReceive('getKey')->once()->andReturn('menu-two');
+        $parentMenu->shouldReceive('getKey')
+            ->once()
+            ->andReturn('menu-two');
 
         $parent = m::mock('Xpressengine\Menu\Models\MenuItem');
         $parent->shouldReceive('getAttribute')
@@ -285,9 +339,16 @@ final class MenuHandlerTest extends TestCase
     public function createsRouteForRouteableType(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['setHierarchy', 'setOrder'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules, $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
         $instance->expects(self::once())->method('setHierarchy');
         $instance->expects(self::once())->method('setOrder');
@@ -329,12 +390,14 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->with('routeable')
             ->andReturn($module);
+
         $items->shouldReceive('createModel')->once()->andReturn($item);
         $items->shouldReceive('create')->once()->with([
             'type' => 'routeable',
             'url' => '/item',
             'menu_id' => 'menu-key',
         ])->andReturn($item);
+
         $routes->shouldReceive('create')->once()->with([
             'url' => '/item',
             'module' => 'module/test-routeable',
@@ -366,9 +429,16 @@ final class MenuHandlerTest extends TestCase
     public function skipsRouteForNonRouteableType(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['setHierarchy', 'setOrder'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules, $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
         $instance->expects(self::once())->method('setHierarchy');
         $instance->expects(self::once())->method('setOrder');
@@ -395,11 +465,13 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->with('non-routeable')
             ->andReturn($module);
+
         $items->shouldReceive('createModel')->once()->andReturn($item);
         $items->shouldReceive('create')->once()->with([
             'type' => 'non-routeable',
             'menu_id' => 'menu-key',
         ])->andReturn($item);
+
         $routes->shouldReceive('create')->never();
 
         $instance->createItem(
@@ -426,11 +498,14 @@ final class MenuHandlerTest extends TestCase
     public function updatesRouteForRouteableType(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = new MenuHandler($menus, $items, $configs, $modules, $routes);
 
         $item = m::mock('Xpressengine\Menu\Models\MenuItem');
         $item->shouldReceive('hasMacro')->andReturn(false);
-        $item->shouldReceive('getParentIdName')->once()->andReturn('parent_id');
+        $item->shouldReceive('getParentIdName')
+            ->once()
+            ->andReturn('parent_id');
         $item->shouldReceive('getOriginal')
             ->once()
             ->with('parent_id')
@@ -452,10 +527,12 @@ final class MenuHandlerTest extends TestCase
         $module = new MenuHandlerTestRouteableModule;
         $route = new InstanceRoute;
         $route->url = '/old';
+
         $modules->shouldReceive('getModuleObject')
             ->once()
             ->with('routeable')
             ->andReturn($module);
+
         $items->shouldReceive('update')
             ->once()
             ->with($item, [
@@ -463,6 +540,7 @@ final class MenuHandlerTest extends TestCase
                 'parent_id' => null,
             ])
             ->andReturn($item);
+
         $routes->shouldReceive('findByInstanceId')
             ->once()
             ->with('item-key')
@@ -489,11 +567,14 @@ final class MenuHandlerTest extends TestCase
     public function doesNotUpdateRouteForNonRouteableType(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = new MenuHandler($menus, $items, $configs, $modules, $routes);
 
         $item = m::mock('Xpressengine\Menu\Models\MenuItem');
         $item->shouldReceive('hasMacro')->andReturn(false);
-        $item->shouldReceive('getParentIdName')->once()->andReturn('parent_id');
+        $item->shouldReceive('getParentIdName')
+            ->once()
+            ->andReturn('parent_id');
         $item->shouldReceive('getOriginal')
             ->once()
             ->with('parent_id')
@@ -512,6 +593,7 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->with('non-routeable')
             ->andReturn($module);
+
         $items->shouldReceive('update')
             ->once()
             ->with($item, [
@@ -519,6 +601,7 @@ final class MenuHandlerTest extends TestCase
                 'parent_id' => null,
             ])
             ->andReturn($item);
+
         $routes->shouldReceive('findByInstanceId')->never();
         $routes->shouldReceive('put')->never();
 
@@ -540,16 +623,24 @@ final class MenuHandlerTest extends TestCase
     public function movesMenuItemToNewParent(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['unlinkHierarchy', 'linkHierarchy'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenu = m::mock('Xpressengine\Menu\Models\Menu');
         $mockMenu->shouldReceive('getKey')->andReturn('menuKey');
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
-        $mockMenuItem->shouldReceive('getParentIdName')->andReturn('parentId');
+        $mockMenuItem->shouldReceive('getParentIdName')
+            ->andReturn('parentId');
         $mockMenuItem->shouldReceive('hasMacro')->andReturn(false);
         $mockMenuItem->shouldReceive('getAttribute')
             ->with('parentId')
@@ -558,17 +649,21 @@ final class MenuHandlerTest extends TestCase
         $mockMenuItem->shouldReceive('getAttribute')
             ->with('menu')
             ->andReturn($mockMenu);
-        $mockMenuItem->shouldReceive('getAggregatorKeyName')->andReturn('menuId');
-        $mockMenuItem->shouldReceive('setRelation')->with('menu', $mockMenu);
+        $mockMenuItem->shouldReceive('getAggregatorKeyName')
+            ->andReturn('menuId');
+        $mockMenuItem->shouldReceive('setRelation')
+            ->with('menu', $mockMenu);
 
         $mockMenuItemNewParent = m::mock('Xpressengine\Menu\Models\MenuItem');
-        $mockMenuItemNewParent->shouldReceive('hasMacro')->andReturn(false);
+        $mockMenuItemNewParent->shouldReceive('hasMacro')
+            ->andReturn(false);
         $mockMenuItemNewParent->shouldReceive('getAttribute')
             ->with('menu')
             ->andReturn($mockMenu);
         $mockMenuItemNewParent->shouldReceive('getKey')->andReturn('pnid');
 
-        $mockMenuItem->shouldReceive('setAttribute')->with('parentId', 'pnid');
+        $mockMenuItem->shouldReceive('setAttribute')
+            ->with('parentId', 'pnid');
 
         $mockMenuItemOldParent = m::mock('Xpressengine\Menu\Models\MenuItem');
 
@@ -576,11 +671,13 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->with('pid')
             ->andReturn($mockMenuItemOldParent);
+
         $instance->expects($this->once())
             ->method('unlinkHierarchy')
             ->with($mockMenuItem, $mockMenuItemOldParent);
 
-        $mockMenuItem->shouldReceive('setAttribute')->with('parentId', null);
+        $mockMenuItem->shouldReceive('setAttribute')
+            ->with('parentId', null);
 
         $instance->expects($this->once())
             ->method('linkHierarchy')
@@ -590,6 +687,7 @@ final class MenuHandlerTest extends TestCase
             ->once()
             ->with($mockMenuItem, ['menuId' => 'menuKey'])
             ->andReturn($mockMenuItem);
+
         $mockMenuItem->shouldReceive('hasMacro')->andReturn(false);
         $mockMenuItem->shouldReceive('getAttribute')
             ->with('descendants')
@@ -610,9 +708,16 @@ final class MenuHandlerTest extends TestCase
     public function setsMenuTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenu = m::mock('Xpressengine\Menu\Models\Menu');
@@ -638,9 +743,16 @@ final class MenuHandlerTest extends TestCase
     public function returnsMenuTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenu = m::mock('Xpressengine\Menu\Models\Menu');
@@ -668,9 +780,16 @@ final class MenuHandlerTest extends TestCase
     public function updatesMenuTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenu = m::mock('Xpressengine\Menu\Models\Menu');
@@ -706,9 +825,16 @@ final class MenuHandlerTest extends TestCase
     public function deletesMenuTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenu = m::mock('Xpressengine\Menu\Models\Menu');
@@ -719,7 +845,9 @@ final class MenuHandlerTest extends TestCase
             ->with('menuKey')
             ->willReturn('configMenuKey');
 
-        $configs->shouldReceive('removeByName')->once()->with('configMenuKey');
+        $configs->shouldReceive('removeByName')
+            ->once()
+            ->with('configMenuKey');
 
         $instance->deleteMenuTheme($mockMenu);
     }
@@ -731,9 +859,16 @@ final class MenuHandlerTest extends TestCase
     public function setsMenuItemTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
@@ -758,9 +893,16 @@ final class MenuHandlerTest extends TestCase
     public function returnsMenuItemTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
@@ -787,9 +929,16 @@ final class MenuHandlerTest extends TestCase
     public function updatesMenuItemTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
@@ -824,9 +973,16 @@ final class MenuHandlerTest extends TestCase
     public function deletesMenuItemTheme(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockMenuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
@@ -850,9 +1006,16 @@ final class MenuHandlerTest extends TestCase
     public function movesMenuItemConfigAfterTarget(): void
     {
         [$menus, $items, $configs, $modules, $routes] = $this->getMocks();
+
         $instance = $this->getMockBuilder(MenuHandler::class)
             ->onlyMethods(['menuKeyString'])
-            ->setConstructorArgs([$menus, $items, $configs, $modules,  $routes])
+            ->setConstructorArgs([
+                $menus,
+                $items,
+                $configs,
+                $modules,
+                $routes
+            ])
             ->getMock();
 
         $mockBefore = m::mock('Xpressengine\Menu\Models\MenuItem');
@@ -901,6 +1064,7 @@ final class MenuHandlerTestMenuItem extends MenuItem
     public function __construct(?string $id = null)
     {
         parent::__construct();
+
         $this->testId = $id ?? '';
     }
 

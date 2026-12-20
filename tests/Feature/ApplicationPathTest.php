@@ -41,6 +41,7 @@ final class ApplicationPathTest extends TestCase
             $app->useStoragePath($directory);
 
             $this->assertNull($app->getInstalledVersion());
+
             file_put_contents($directory.'/app/installed', "3.1.3\n");
 
             $this->assertSame('3.1.3', $app->getInstalledVersion());
@@ -51,6 +52,7 @@ final class ApplicationPathTest extends TestCase
             $this->assertSame($directory.'/other/app/interception', app('path.proxies'));
         } finally {
             $app->useStoragePath($original);
+
             (new Filesystem)->deleteDirectory($directory);
         }
     }

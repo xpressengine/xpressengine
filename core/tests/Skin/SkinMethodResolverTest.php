@@ -130,7 +130,9 @@ final class SkinMethodResolverTest extends TestCase
     {
         $methods = array_map(
             static fn (ReflectionMethod $method): string => $method->getName(),
-            (new ReflectionClass(SkinMethodResolver::class))->getMethods(ReflectionMethod::IS_PUBLIC),
+            (new ReflectionClass(SkinMethodResolver::class))->getMethods(
+                ReflectionMethod::IS_PUBLIC
+            ),
         );
 
         $this->assertSame(['resolve'], $methods);

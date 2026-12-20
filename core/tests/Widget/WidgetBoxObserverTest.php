@@ -99,6 +99,7 @@ final class WidgetBoxObserverTest extends TestCase
                 'options' => [],
             ],
         ];
+
         $containers = [
             [
                 'rows' => $rows,
@@ -285,8 +286,11 @@ final class WidgetBoxObserverTest extends TestCase
         /** @var ConnectionResolverInterface&MockInterface $resolver */
         $resolver = Mockery::mock(\Illuminate\Database\ConnectionResolverInterface::class);
         $resolver->shouldReceive('connection')->andReturn($database);
+
         $database->shouldReceive('getSchemaBuilder')->andReturn($schema);
+
         $previous = WidgetBox::getConnectionResolver();
+
         WidgetBox::setConnectionResolver($resolver);
 
         try {

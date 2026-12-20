@@ -34,6 +34,7 @@ final class JsonHelperTest extends TestCase
             'foo' => 'bar',
             'baz' => 1,
         ];
+
         $encodeString = json_enc($array);
 
         $this->assertEquals('{"foo":"bar","baz":1}', $encodeString);
@@ -42,6 +43,7 @@ final class JsonHelperTest extends TestCase
     public function testEncodeRejectsInvalidUtf8(): void
     {
         $this->expectException(JsonException::class);
+
         json_enc("\xB1\x31");
     }
 
@@ -59,6 +61,7 @@ final class JsonHelperTest extends TestCase
     public function testDecodeRejectsInvalidJson(): void
     {
         $this->expectException(JsonException::class);
+
         json_dec("{'foo':'bar','baz':1}");
     }
 
@@ -73,6 +76,7 @@ final class JsonHelperTest extends TestCase
     public function testFormatRejectsMalformedInput(): void
     {
         $this->expectException(JsonException::class);
+
         json_format('{"missing":}');
     }
 }

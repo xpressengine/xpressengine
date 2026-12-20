@@ -110,7 +110,9 @@ final class DynamicQueryTest extends TestCase
         $result = $connection->transaction(function (VirtualConnection $transaction) {
             $post = $transaction->dynamic('posts', [], false)->first();
 
-            return $transaction->table('posts', 'p')->where('p.id', $post->id)->value('p.id');
+            return $transaction->table('posts', 'p')
+                ->where('p.id', $post->id)
+                ->value('p.id');
         });
 
         $this->assertSame(7, $result);
@@ -175,7 +177,9 @@ final class DynamicQueryTest extends TestCase
                 ],
             ] as [$arguments, $expectedTotal, $queryCount]) {
                 $query = $connection->{$method}('posts')->orderBy('posts.id');
+
                 $db->flushQueryLog();
+
                 $page = $query->paginate(1, ['posts.id'], 'posts_page', 2, ...$arguments);
 
                 $this->assertSame('posts_page', $page->getPageName());
@@ -216,6 +220,7 @@ final class DynamicQueryTest extends TestCase
         /** @var AbstractType&m\MockInterface $field */
         $field = m::mock(AbstractType::class);
         $field->makePartial();
+
         /** @var ProxyManager&m\MockInterface $proxy */
         $proxy = m::mock(ProxyManager::class);
         $proxy->shouldReceive('set');
@@ -237,7 +242,10 @@ final class DynamicQueryTest extends TestCase
         $this->assertSame([
             1,
             2,
-        ], $db->table('fields')->orderBy('target_id')->pluck('target_id')->all());
+        ], $db->table('fields')
+            ->orderBy('target_id')
+            ->pluck('target_id')
+            ->all());
 
         $this->assertSame(1, $query->where('posts.id', 1)->where('approvals.id', 2)->delete());
         $this->assertSame([2], $db->table('posts')->pluck('id')->all());
@@ -284,8 +292,11 @@ final class DynamicQueryTest extends TestCase
     {
         $write = new PDO('sqlite::memory:');
         $read = new PDO('sqlite::memory:');
+
         $write->exec('create table posts (id integer); insert into posts values (5)');
+
         $read->exec('create table posts (id integer); insert into posts values (0)');
+
         $db = new SQLiteConnection($write);
         $db->setReadPdo($read);
         $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
@@ -298,6 +309,7 @@ final class DynamicQueryTest extends TestCase
         $this->assertNull($connection->scalar('select null'));
 
         $this->expectException(MultipleColumnsSelectedException::class);
+
         $connection->scalar('select 1 as first, 2 as second');
     }
 
@@ -324,6 +336,7 @@ final class DynamicQueryTest extends TestCase
         $proxy = $propertyProxy->getValue($query);
 
         $this->assertFalse($proxy);
+
         $query->useDynamic(false);
         $dynamic = $propertyDynamic->getValue($query);
 
@@ -335,21 +348,28 @@ final class DynamicQueryTest extends TestCase
         ];
 
         $query->setProxyOption($setOptions);
+
         $property = $reflection->getProperty('options');
         $options = $property->getValue($query);
 
         $this->assertEquals($setOptions, $options);
 
         $query->useProxy(true);
+
         /** @var ProxyManager&m\MockInterface $proxyManager */
         $proxyManager = m::mock('Xpressengine\Database\ProxyManager');
         $proxyManager->shouldReceive('set');
-        $this->connector->shouldReceive('getProxyManager')->andReturn($proxyManager);
+        $this->connector->shouldReceive('getProxyManager')
+            ->andReturn($proxyManager);
 
         $this->assertNull($query->getProxyManager());
+
         $query->useDynamic(true);
 
-        $this->assertInstanceOf('Xpressengine\Database\ProxyManager', $query->getProxyManager());
+        $this->assertInstanceOf(
+            'Xpressengine\Database\ProxyManager',
+            $query->getProxyManager()
+        );
     }
 
     /**
@@ -371,22 +391,29 @@ final class DynamicQueryTest extends TestCase
         /** @var Grammar&m\MockInterface $grammar */
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
         $grammar->shouldReceive('getBitwiseOperators')->passthru();
-        $grammar->shouldReceive('compileInsert')->andReturn('insert into table');
-        $grammar->shouldReceive('compileInsertGetId')->andReturn('insert into table');
-        $grammar->shouldReceive('compileUpdate')->andReturn('update table set');
-        $grammar->shouldReceive('compileDelete')->andReturn('delete from table');
-        $grammar->shouldReceive('compileSelect')->andReturn('select * from table');
+        $grammar->shouldReceive('compileInsert')
+            ->andReturn('insert into table');
+        $grammar->shouldReceive('compileInsertGetId')
+            ->andReturn('insert into table');
+        $grammar->shouldReceive('compileUpdate')
+            ->andReturn('update table set');
+        $grammar->shouldReceive('compileDelete')
+            ->andReturn('delete from table');
+        $grammar->shouldReceive('compileSelect')
+            ->andReturn('select * from table');
         $grammar->shouldReceive('prepareBindingsForUpdate')->andReturn([]);
         $grammar->shouldReceive('prepareBindingsForDelete')->andReturn([]);
 
         /** @var Connection&m\MockInterface $connection */
         $connection = m::mock('Illuminate\Database\Connection');
-        $connection->shouldReceive('getPostProcessor')->andReturn($processor);
+        $connection->shouldReceive('getPostProcessor')
+            ->andReturn($processor);
         $connection->shouldReceive('getQueryGrammar')->andReturn($grammar);
 
         /** @var VirtualConnection&m\MockInterface $connector */
         $connector = m::mock('Xpressengine\Database\VirtualConnection');
-        $connector->shouldReceive('getDefaultConnection')->andReturn($connection);
+        $connector->shouldReceive('getDefaultConnection')
+            ->andReturn($connection);
         $connector->shouldReceive('insert')->andReturn(true);
         $connector->shouldReceive('insertGetId')->andReturn(1);
         $connector->shouldReceive('update')->andReturn(1);
@@ -432,28 +459,38 @@ final class DynamicQueryTest extends TestCase
         /** @var Grammar&m\MockInterface $grammar */
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
         $grammar->shouldReceive('getBitwiseOperators')->passthru();
-        $grammar->shouldReceive('compileInsert')->andReturn('insert into table');
-        $grammar->shouldReceive('compileInsertGetId')->andReturn('insert into table');
-        $grammar->shouldReceive('compileUpdate')->andReturn('update table set');
-        $grammar->shouldReceive('compileDelete')->andReturn('delete from table');
-        $grammar->shouldReceive('compileSelect')->andReturn('select * from table');
+        $grammar->shouldReceive('compileInsert')
+            ->andReturn('insert into table');
+        $grammar->shouldReceive('compileInsertGetId')
+            ->andReturn('insert into table');
+        $grammar->shouldReceive('compileUpdate')
+            ->andReturn('update table set');
+        $grammar->shouldReceive('compileDelete')
+            ->andReturn('delete from table');
+        $grammar->shouldReceive('compileSelect')
+            ->andReturn('select * from table');
         $grammar->shouldReceive('prepareBindingsForUpdate')->andReturn([]);
         $grammar->shouldReceive('prepareBindingsForDelete')->andReturn([]);
 
         /** @var SchemaBuilder&m\MockInterface $schemaBuilder */
         $schemaBuilder = m::mock('Illuminate\Database\Schema\Builder');
-        $schemaBuilder->shouldReceive('getColumnListing')->andReturn(['some']);
+        $schemaBuilder->shouldReceive('getColumnListing')
+            ->andReturn(['some']);
 
         /** @var Connection&m\MockInterface $connection */
         $connection = m::mock('Illuminate\Database\Connection');
-        $connection->shouldReceive('getPostProcessor')->andReturn($processor);
+        $connection->shouldReceive('getPostProcessor')
+            ->andReturn($processor);
         $connection->shouldReceive('getQueryGrammar')->andReturn($grammar);
-        $connection->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
+        $connection->shouldReceive('getSchemaBuilder')
+            ->andReturn($schemaBuilder);
 
         /** @var VirtualConnection&m\MockInterface $connector */
         $connector = m::mock('Xpressengine\Database\VirtualConnection');
-        $connector->shouldReceive('getDefaultConnection')->andReturn($connection);
-        $connector->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
+        $connector->shouldReceive('getDefaultConnection')
+            ->andReturn($connection);
+        $connector->shouldReceive('getSchemaBuilder')
+            ->andReturn($schemaBuilder);
         $connector->shouldReceive('insert')->andReturn(true);
         $connector->shouldReceive('insertGetId')->andReturn(1);
         $connector->shouldReceive('update')->andReturn(1);
@@ -498,23 +535,31 @@ final class DynamicQueryTest extends TestCase
         /** @var Grammar&m\MockInterface $grammar */
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
         $grammar->shouldReceive('getBitwiseOperators')->passthru();
-        $grammar->shouldReceive('compileInsert')->andReturn('insert into table');
-        $grammar->shouldReceive('compileInsertGetId')->andReturn('insert into table');
-        $grammar->shouldReceive('compileUpdate')->andReturn('update table set');
-        $grammar->shouldReceive('compileDelete')->andReturn('delete from table');
-        $grammar->shouldReceive('compileSelect')->andReturn('select * from table');
+        $grammar->shouldReceive('compileInsert')
+            ->andReturn('insert into table');
+        $grammar->shouldReceive('compileInsertGetId')
+            ->andReturn('insert into table');
+        $grammar->shouldReceive('compileUpdate')
+            ->andReturn('update table set');
+        $grammar->shouldReceive('compileDelete')
+            ->andReturn('delete from table');
+        $grammar->shouldReceive('compileSelect')
+            ->andReturn('select * from table');
         $grammar->shouldReceive('prepareBindingsForUpdate')->andReturn([]);
         $grammar->shouldReceive('prepareBindingsForDelete')->andReturn([]);
 
         /** @var SchemaBuilder&m\MockInterface $schemaBuilder */
         $schemaBuilder = m::mock('Illuminate\Database\Schema\Builder');
-        $schemaBuilder->shouldReceive('getColumnListing')->andReturn(['some']);
+        $schemaBuilder->shouldReceive('getColumnListing')
+            ->andReturn(['some']);
 
         /** @var Connection&m\MockInterface $connection */
         $connection = m::mock('Illuminate\Database\Connection');
-        $connection->shouldReceive('getPostProcessor')->andReturn($processor);
+        $connection->shouldReceive('getPostProcessor')
+            ->andReturn($processor);
         $connection->shouldReceive('getQueryGrammar')->andReturn($grammar);
-        $connection->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
+        $connection->shouldReceive('getSchemaBuilder')
+            ->andReturn($schemaBuilder);
 
         /** @var ProxyManager&m\MockInterface $proxyManager */
         $proxyManager = m::mock('Xpressengine\Database\ProxyManager');
@@ -527,9 +572,12 @@ final class DynamicQueryTest extends TestCase
 
         /** @var VirtualConnection&m\MockInterface $connector */
         $connector = m::mock('Xpressengine\Database\VirtualConnection');
-        $connector->shouldReceive('getDefaultConnection')->andReturn($connection);
-        $connector->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
-        $connector->shouldReceive('getProxyManager')->andReturn($proxyManager);
+        $connector->shouldReceive('getDefaultConnection')
+            ->andReturn($connection);
+        $connector->shouldReceive('getSchemaBuilder')
+            ->andReturn($schemaBuilder);
+        $connector->shouldReceive('getProxyManager')
+            ->andReturn($proxyManager);
         $connector->shouldReceive('insert')->andReturn(true);
         $connector->shouldReceive('insertGetId')->andReturn(1);
         $connector->shouldReceive('update')->andReturn(1);
@@ -570,16 +618,19 @@ final class DynamicQueryTest extends TestCase
         /** @var Grammar&m\MockInterface $grammar */
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
         $grammar->shouldReceive('getBitwiseOperators')->passthru();
-        $grammar->shouldReceive('compileSelect')->andReturn('select * from table');
+        $grammar->shouldReceive('compileSelect')
+            ->andReturn('select * from table');
 
         /** @var Connection&m\MockInterface $connection */
         $connection = m::mock('Illuminate\Database\Connection');
-        $connection->shouldReceive('getPostProcessor')->andReturn($processor);
+        $connection->shouldReceive('getPostProcessor')
+            ->andReturn($processor);
         $connection->shouldReceive('getQueryGrammar')->andReturn($grammar);
 
         /** @var VirtualConnection&m\MockInterface $connector */
         $connector = m::mock('Xpressengine\Database\VirtualConnection');
-        $connector->shouldReceive('getDefaultConnection')->andReturn($connection);
+        $connector->shouldReceive('getDefaultConnection')
+            ->andReturn($connection);
 
         $this->processor = $processor;
         $this->grammar = $grammar;

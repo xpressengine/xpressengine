@@ -62,6 +62,7 @@ final class PluginDetailsTest extends TestCase
             ->once()
             ->with('missing-plugin')
             ->andReturnNull();
+
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldNotReceive('sync');
 

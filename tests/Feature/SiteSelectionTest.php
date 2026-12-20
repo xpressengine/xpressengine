@@ -76,11 +76,17 @@ final class SiteSelectionTest extends TestCase
     }
 
     #[DataProvider('siteUrls')]
-    public function testInstalledHostSelectsMatchingSite(string $input, string $url, string $path): void
-    {
+    public function testInstalledHostSelectsMatchingSite(
+        string $input,
+        string $url,
+        string $path
+    ): void {
         DB::table('site')->where('site_key', 'default')->delete();
+
         config(['app.url' => XeInstallCommand::normalizeSiteUrl($input)]);
+
         (new SiteMigration)->installed();
+
         DB::table('site')
             ->where('site_key', 'default')
             ->update(['site_key' => 'other']);
@@ -90,15 +96,18 @@ final class SiteSelectionTest extends TestCase
         ]);
 
         $provider = new SiteServiceProvider($this->app);
+
         $this->app->instance('request', Request::create($url.'/posts', 'GET', [], [], [], [
             'SCRIPT_FILENAME' => '/var/www'.$path.'/index.php',
             'SCRIPT_NAME' => $path.'/index.php',
         ]));
+
         $provider->boot();
 
         $this->assertSame('other', app(SiteHandler::class)->getCurrentSiteKey());
 
         $this->app->instance('request', Request::create('https://unregistered.test/'));
+
         $provider->boot();
 
         $this->assertSame('default', app(SiteHandler::class)->getCurrentSiteKey());
@@ -116,6 +125,7 @@ final class SiteSelectionTest extends TestCase
                 'host' => 'legacy.test:8080',
             ],
         ]);
+
         $provider = new SiteServiceProvider($this->app);
 
         foreach ([
@@ -123,6 +133,7 @@ final class SiteSelectionTest extends TestCase
             8_081 => 'portless',
         ] as $port => $expected) {
             $this->app->instance('request', Request::create('http://legacy.test:'.$port.'/'));
+
             $provider->boot();
 
             $this->assertSame($expected, app(SiteHandler::class)->getCurrentSiteKey());
@@ -132,9 +143,11 @@ final class SiteSelectionTest extends TestCase
     public function testUnknownHostWithoutDefaultRejectsOtherSites(): void
     {
         DB::table('site')->where('site_key', 'default')->delete();
+
         $this->app->instance('request', Request::create('https://unregistered.test/'));
 
         $this->expectException(NotFoundHttpException::class);
+
         (new SiteServiceProvider($this->app))->boot();
     }
 }

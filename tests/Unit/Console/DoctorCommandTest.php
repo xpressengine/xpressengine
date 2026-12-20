@@ -25,12 +25,18 @@ final class DoctorCommandTest extends TestCase
     {
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
 
-        $this->assertSame(Command::SUCCESS, $process->getExitCode(), $process->getErrorOutput());
+        $this->assertSame(
+            Command::SUCCESS,
+            $process->getExitCode(),
+            $process->getErrorOutput()
+        );
+
         $report = json_decode(
             $process->getOutput(),
             true,
             flags: JSON_THROW_ON_ERROR,
         );
+
         $statuses = array_column($report['checks'], 'status', 'name');
 
         $this->assertSame('skipped', $statuses['Database connection']);
@@ -48,14 +54,21 @@ final class DoctorCommandTest extends TestCase
             }
             require 'artisan';
             PHP;
+
         $process = $this->runPhp('-r', $script, '--', 'xe:doctor', '--no-database', '--json');
 
-        $this->assertSame(Command::FAILURE, $process->getExitCode(), $process->getErrorOutput());
+        $this->assertSame(
+            Command::FAILURE,
+            $process->getExitCode(),
+            $process->getErrorOutput()
+        );
+
         $report = json_decode(
             $process->getOutput(),
             true,
             flags: JSON_THROW_ON_ERROR,
         );
+
         $checks = array_column($report['checks'], null, 'name');
 
         $this->assertSame('error', $checks['PHP extension: bcmath']['status']);
@@ -85,18 +98,22 @@ final class DoctorCommandTest extends TestCase
             );
             echo json_encode($report->toArray(), JSON_THROW_ON_ERROR);
             PHP;
+
         $process = $this->runPhp('-r', $script);
 
         $this->assertTrue($process->isSuccessful(), $process->getErrorOutput());
+
         $report = json_decode(
             $process->getOutput(),
             true,
             flags: JSON_THROW_ON_ERROR,
         );
+
         $disks = array_filter(
             $report['checks'],
             static fn ($check) => $check['name'] === 'Disk free space',
         );
+
         $statuses = [];
 
         foreach ($disks as $disk) {

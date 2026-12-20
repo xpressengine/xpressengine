@@ -30,6 +30,7 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
     public function testMenuImagesPersistOnlyAfterImageValidation(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
+
         $disk = Storage::fake('local');
         $session = app('session')->driver();
         $request = Request::create('/', 'POST', [
@@ -50,7 +51,9 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('menuImage', $exception->errors());
         }
+
         $this->assertSame([], $disk->allFiles());
+
         $request = Request::create('/', 'POST', [
             'itemUrl' => '',
             'itemTitle' => '',
@@ -65,10 +68,12 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('itemUrl', $exception->errors());
         }
+
         $fileId = $request->input('menuImage');
 
         $this->assertIsString($fileId);
         $this->assertContains($fileId, $session->get('settings.menu.pendingItemImages'));
+
         $file = app(StorageStorage::class)->find($fileId);
 
         $this->assertNotNull($file);
@@ -78,14 +83,17 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
     public function testRejectedMenuImageUploadDoesNotBecomePendingInput(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
+
         $disk = Storage::fake('local');
         $session = app('session')->driver();
         $session->forget('settings.menu.pendingItemImages');
+
         $request = Request::create('/', 'POST', [
             'itemUrl' => '',
             'itemTitle' => '',
         ]);
         $request->setLaravelSession($session);
+
         $upload = UploadedFile::fake()->image('menu.png', 8, 8);
         $request->files->set('menuImage', $upload);
 
@@ -94,6 +102,7 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
             'name' => 'menu.png',
             'detail' => 'storage policy denied',
         ]);
+
         $mock = Mockery::mock($storage);
         $mock->shouldReceive('upload')
             ->once()

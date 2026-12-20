@@ -62,14 +62,17 @@ final class SkinRenderingTest extends RenderingTestCase
             'path' => 'skins',
             'disk' => 'local',
         ]);
+
         $old = new File;
         $old->setRawAttributes(['id' => 'old']);
+
         $new = new File;
         $new->setRawAttributes([
             'id' => 'new',
             'clientname' => 'document.txt',
             'mime' => 'text/plain',
         ]);
+
         $upload = new UploadedFile(__FILE__, 'document.txt', null, null, true);
         /** @var Storage&MockInterface $storage */
         $storage = Mockery::mock(Storage::class);
@@ -84,10 +87,12 @@ final class SkinRenderingTest extends RenderingTestCase
             ->once()
             ->andReturn(new Collection([$new]));
         $this->app->instance(FileRepository::class, $repository);
+
         /** @var MediaManager&MockInterface $media */
         $media = Mockery::mock(MediaManager::class);
         $media->shouldReceive('is')->with($new)->andReturnFalse();
         $this->app->instance(MediaManager::class, $media);
+
         $storage->shouldReceive('delete')->with($old)->once();
         $storage->shouldReceive('delete')->with($new)->once();
         $storage->shouldReceive('upload')->with(
@@ -97,12 +102,14 @@ final class SkinRenderingTest extends RenderingTestCase
             'local',
         )->once()->andReturn($new);
         $this->app->instance(Storage::class, $storage);
+
         $config = [
             '_configId' => 'skin-config.1',
             'hero' => [
                 'id' => 'old',
             ],
         ];
+
         /** @var ConfigManager&MockInterface $store */
         $store = Mockery::mock(ConfigManager::class);
         $store->shouldReceive('getPureVal')
@@ -121,11 +128,14 @@ final class SkinRenderingTest extends RenderingTestCase
                 },
             );
         $this->app->instance(SkinInstanceStore::class, new SkinInstanceStore($store));
+
         $skin = new SkinEntity(new class extends GenericSkin
         {
             protected static $id = 'test';
         });
+
         $action = $this->app->make(SkinSettingsAction::class);
+
         $skin->setting($skin->resolveSetting(['hero' => $upload]));
         $action->saveConfig('target', $skin);
 
@@ -133,6 +143,7 @@ final class SkinRenderingTest extends RenderingTestCase
             'id' => 'new',
             'filename' => 'document.txt',
         ], $config['hero']);
+
         $skin->setting($skin->resolveSetting(['hero' => '__delete_file__']));
         $action->saveConfig('target', $skin);
 
@@ -152,6 +163,7 @@ final class SkinRenderingTest extends RenderingTestCase
         $this->app->instance(SkinInstanceStore::class, new SkinInstanceStore($store));
         $this->app->instance(Storage::class, Mockery::mock(Storage::class));
         $this->app->instance(MediaManager::class, Mockery::mock(MediaManager::class));
+
         $skin = new SkinEntity(new class extends GenericSkin
         {
             protected static $id = 'test';
@@ -162,6 +174,8 @@ final class SkinRenderingTest extends RenderingTestCase
         ]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->app->make(SkinSettingsAction::class)->saveConfig('target', $skin);
+
+        $this->app->make(SkinSettingsAction::class)
+            ->saveConfig('target', $skin);
     }
 }

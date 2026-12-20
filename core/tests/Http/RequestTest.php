@@ -75,6 +75,7 @@ final class RequestTest extends TestCase
                 $container,
             ),
         );
+
         $translator = $this->createMock(TranslationTranslator::class);
         $translator->expects($this->exactly(2))
             ->method('get')
@@ -91,7 +92,10 @@ final class RequestTest extends TestCase
             ));
             $request->merge(['quantity' => 'changed']);
 
-            $this->assertSame(['quantity' => '12'], $request->validate(['quantity' => 'integer']));
+            $this->assertSame(
+                ['quantity' => '12'],
+                $request->validate(['quantity' => 'integer'])
+            );
 
             try {
                 $request->validateWithBag('checkout', ['quantity' => 'integer|min:20']);

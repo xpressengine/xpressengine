@@ -48,6 +48,7 @@ final class VideoHandlerTest extends TestCase
     public function testGetPictureRejectsNonVideo(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
+
         $instance = new VideoHandler($repo, $reader, $temp, $extension, $fromSecond);
 
         /** @var Image&MockInterface $mockImage */
@@ -65,6 +66,7 @@ final class VideoHandlerTest extends TestCase
     public function testGetPicture(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
+
         $instance = new VideoHandler($repo, $reader, $temp, $extension, $fromSecond);
 
         /** @var Video&MockInterface $mockVideo */
@@ -194,6 +196,7 @@ final class VideoHandlerTest extends TestCase
     public function testExtractInformation(): void
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
+
         $instance = new VideoHandler($repo, $reader, $temp, $extension, $fromSecond);
 
         /** @var Video&MockInterface $mockVideo */

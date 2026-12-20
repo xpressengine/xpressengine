@@ -48,7 +48,16 @@ final class AbstractEditorTest extends TestCase
 {
     public function testLoadTools(): void
     {
-        [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
+        [
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId
+        ] = $this->getMocks();
+
         $instance = $this->getMockBuilder(Dummy::class)
             ->onlyMethods(['getTools'])
             ->setConstructorArgs([
@@ -67,11 +76,13 @@ final class AbstractEditorTest extends TestCase
             ->onlyMethods(['initAssets', 'compile', 'getIcon'])
             ->getMock();
         $mockTool1->expects($this->once())->method('initAssets');
+
         $mockTool2 = $this->getMockBuilder(AbstractTool::class)
             ->setConstructorArgs([$instanceId])
             ->onlyMethods(['initAssets', 'compile', 'getIcon'])
             ->getMock();
         $mockTool2->expects($this->once())->method('initAssets');
+
         $instance->expects($this->once())
             ->method('getTools')
             ->willReturn([$mockTool1, $mockTool2]);
@@ -82,7 +93,16 @@ final class AbstractEditorTest extends TestCase
     public function testGetTools(): void
     {
         $editors = $this->createMock(EditorHandler::class);
-        [, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks(editors: $editors);
+        [
+            ,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId
+        ] = $this->getMocks(editors: $editors);
+
         $instance = $this->getMockBuilder(Dummy::class)
             ->onlyMethods(['getActivateToolIds'])
             ->setConstructorArgs([
@@ -104,6 +124,7 @@ final class AbstractEditorTest extends TestCase
             ]);
 
         $mockTool = $this->createStub(AbstractTool::class);
+
         $editors->expects($this->exactly(2))->method('getTool')->willReturnMap([
             ['editortool/foo@bar', $instanceId, $mockTool],
             ['editortool/baz@qux', $instanceId, null],
@@ -117,7 +138,16 @@ final class AbstractEditorTest extends TestCase
     public function testRender(): void
     {
         $events = $this->createMock(Dispatcher::class);
-        [$editors, $urls, $gate, $skins, , $frontend, $instanceId] = $this->getMocks(events: $events);
+        [
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            ,
+            $frontend,
+            $instanceId
+        ] = $this->getMocks(events: $events);
+
         $instance = $this->getMockBuilder(Dummy::class)
             ->onlyMethods([
                 'loadTools',
@@ -181,7 +211,15 @@ final class AbstractEditorTest extends TestCase
 
     public function testIsPrivilegedDefaultsToFalseWithoutDeterminer(): void
     {
-        [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
+        [
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId
+        ] = $this->getMocks();
 
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
 
@@ -190,7 +228,16 @@ final class AbstractEditorTest extends TestCase
 
     public function testNormalizesUploadSizeAndExtensions(): void
     {
-        [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
+        [
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId
+        ] = $this->getMocks();
+
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
         $configEntity = new ConfigEntity;
         $configEntity->set('fileMaxSize', '2');
@@ -212,7 +259,16 @@ final class AbstractEditorTest extends TestCase
 
     public function testPrivilegedOptionsUseInheritedFileSizeLimit(): void
     {
-        [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
+        [
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId
+        ] = $this->getMocks();
+
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
 
         $globalConfig = new ConfigEntity(['name' => 'editor']);
@@ -238,7 +294,16 @@ final class AbstractEditorTest extends TestCase
 
     public function testAcceptsAllowedFileSizeAndExtension(): void
     {
-        [$editors, $urls, $gate, $skins, $events, $frontend, $instanceId] = $this->getMocks();
+        [
+            $editors,
+            $urls,
+            $gate,
+            $skins,
+            $events,
+            $frontend,
+            $instanceId
+        ] = $this->getMocks();
+
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
         $configEntity = new ConfigEntity;
         $configEntity->set('fileMaxSize', 1);
@@ -247,7 +312,8 @@ final class AbstractEditorTest extends TestCase
 
         $uploadedFile = $this->createStub(UploadedFile::class);
         $uploadedFile->method('getSize')->willReturn(512);
-        $uploadedFile->method('getClientOriginalExtension')->willReturn('php');
+        $uploadedFile->method('getClientOriginalExtension')
+            ->willReturn('php');
 
         $container = new Container;
         $container->instance(Translator::class, $this->createStub(Translator::class));
@@ -267,8 +333,10 @@ final class AbstractEditorTest extends TestCase
 
         $extensionlessUploadedFile = $this->createStub(UploadedFile::class);
         $extensionlessUploadedFile->method('getSize')->willReturn(512);
-        $extensionlessUploadedFile->method('getClientOriginalExtension')->willReturn('');
-        $extensionlessUploadedFile->method('guessExtension')->willReturn(null);
+        $extensionlessUploadedFile->method('getClientOriginalExtension')
+            ->willReturn('');
+        $extensionlessUploadedFile->method('guessExtension')
+            ->willReturn(null);
 
         $extensionlessValidator = (new Factory(
             new IlluminateTranslator(new ArrayLoader, 'en'),
@@ -323,6 +391,7 @@ final class AbstractEditorTest extends TestCase
             'vars' => '{"tools":[]}',
         ]));
         $editor->setArguments(['contentDomId' => '\'</script><script>alert(1)</script>']);
+
         $script = $this->invokedMethod(
             $editor,
             'getEditorScript',
@@ -344,11 +413,13 @@ final class AbstractEditorTest extends TestCase
             'name' => 'editor',
             'vars' => '{"fileMaxSize":4,"attachMaxSize":20}',
         ]);
+
         $child = new ConfigEntity([
             'name' => 'editor.board',
             'vars' => '{"fileMaxSize":0,"attachMaxSize":"invalid","extensions":" JPG, png, "}',
         ]);
         $child->setParent($parent);
+
         $editor = new Dummy(...$this->getMocks());
         $editor->setConfig($child);
 
@@ -373,14 +444,18 @@ final class AbstractEditorTest extends TestCase
     protected function tearDown(): void
     {
         $this->resetEditorRuntimeCallbacks();
+
         Container::setInstance();
     }
 
     /**
      * @param array<int, mixed> $arguments
      */
-    private function invokedMethod(MockObject|Dummy $object, string $methodName, array $arguments = []): mixed
-    {
+    private function invokedMethod(
+        MockObject|Dummy $object,
+        string $methodName,
+        array $arguments = []
+    ): mixed {
         $reflectionClass = new ReflectionClass($object);
         $reflectionMethod = $reflectionClass->getMethod($methodName);
 
@@ -393,8 +468,11 @@ final class AbstractEditorTest extends TestCase
         $this->setStaticProperty(AbstractEditor::class, 'privilegedDeterminer', null);
     }
 
-    private function setStaticProperty(string $className, string $propertyName, mixed $value): void
-    {
+    private function setStaticProperty(
+        string $className,
+        string $propertyName,
+        mixed $value
+    ): void {
         $reflectionProperty = new ReflectionProperty($className, $propertyName);
         $reflectionProperty->setValue(null, $value);
     }

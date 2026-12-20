@@ -66,10 +66,13 @@ final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
         Facade::setFacadeApplication($container);
 
         $user = $this->createStub(\Xpressengine\User\UserInterface::class);
-        $user->method('getRating')->willReturn(\Xpressengine\User\Rating::SUPER);
+        $user->method('getRating')
+            ->willReturn(\Xpressengine\User\Rating::SUPER);
+
         $guard = $this->createStub(\Illuminate\Contracts\Auth\Guard::class);
         $guard->method('user')->willReturn($user);
         $container->instance(\Illuminate\Contracts\Auth\Guard::class, $guard);
+
         $uio = new FailingUIObject([]);
 
         $this->expectException(RuntimeException::class);

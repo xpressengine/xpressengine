@@ -59,7 +59,8 @@ final class InstanceManagerTest extends TestCase
         /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = M::mock('Xpressengine\Database\VirtualConnectionInterface');
         $conn->shouldReceive('transactionLevel')->andReturn(0);
-        $conn->shouldReceive('transaction')->andReturnUsing(fn ($callback) => $callback());
+        $conn->shouldReceive('transaction')
+            ->andReturnUsing(fn ($callback) => $callback());
         $conn->shouldReceive('getTablePrefix')->andReturn('table-prefix');
 
         $this->conn = $conn;
@@ -75,6 +76,7 @@ final class InstanceManagerTest extends TestCase
     public function testAddRejectsExistingDivisionTable(): void
     {
         $this->expectException(DivisionTableAlreadyExistsException::class);
+
         $instanceId = 'instance-id';
 
         $configHandler = $this->configHandler;
@@ -90,7 +92,8 @@ final class InstanceManagerTest extends TestCase
         $schemaBuilder = $this->getSchemaBuilder();
         $schemaBuilder->shouldReceive('hasTable')->andReturn(true);
 
-        $this->conn->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
+        $this->conn->shouldReceive('getSchemaBuilder')
+            ->andReturn($schemaBuilder);
 
         $manager = new InstanceManager($this->conn, $configHandler);
 
@@ -111,10 +114,15 @@ final class InstanceManagerTest extends TestCase
             $table,
             'pending_',
         )))->andReturn(false);
-        $schema->shouldReceive('dropIfExists')->once()->with('documents_retry');
+        $schema->shouldReceive('dropIfExists')
+            ->once()
+            ->with('documents_retry');
         $this->conn->shouldReceive('getSchemaBuilder')->andReturn($schema);
+
         $error = new RuntimeException('write failed');
-        $this->configHandler->shouldReceive('add')->once()->andThrow($error);
+        $this->configHandler->shouldReceive('add')
+            ->once()
+            ->andThrow($error);
         $this->configHandler->shouldReceive('add')->once()->with($config);
         $manager = new InstanceManager($this->conn, $this->configHandler);
 
@@ -134,6 +142,7 @@ final class InstanceManagerTest extends TestCase
         $config = new ConfigEntity;
         $config->set('instanceId', 'race');
         $config->set('division', true);
+
         /** @var Builder&MockInterface $schema */
         $schema = M::mock(Builder::class);
         $schema->shouldReceive('hasTable')
@@ -143,6 +152,7 @@ final class InstanceManagerTest extends TestCase
             $table,
             'pending_',
         )))->andReturn(false);
+
         $pending = null;
 
         $schema->shouldReceive('create')
@@ -161,9 +171,11 @@ final class InstanceManagerTest extends TestCase
             }));
 
         $this->conn->shouldReceive('getSchemaBuilder')->andReturn($schema);
+
         $this->configHandler->shouldNotReceive('add');
 
         $this->expectExceptionMessage('concurrent creation');
+
         (new InstanceManager($this->conn, $this->configHandler))->add($config);
     }
 
@@ -171,7 +183,9 @@ final class InstanceManagerTest extends TestCase
     {
         $config = new ConfigEntity;
         $config->set('division', true);
+
         $this->configHandler->shouldReceive('remove')->once();
+
         $this->conn->shouldNotReceive('getSchemaBuilder');
 
         (new InstanceManager($this->conn, $this->configHandler))->remove($config);
@@ -201,7 +215,8 @@ final class InstanceManagerTest extends TestCase
             ->once()
             ->with('documents_instance-id');
 
-        $this->conn->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
+        $this->conn->shouldReceive('getSchemaBuilder')
+            ->andReturn($schemaBuilder);
 
         $manager = new InstanceManager($this->conn, $configHandler);
 
@@ -268,7 +283,8 @@ final class InstanceManagerTest extends TestCase
     {
         /** @var Builder&MockInterface $schemaBuilder */
         $schemaBuilder = M::mock('Illuminate\Database\Schema\Builder');
-        $schemaBuilder->shouldReceive('getColumnListing')->andReturn(['some']);
+        $schemaBuilder->shouldReceive('getColumnListing')
+            ->andReturn(['some']);
         $schemaBuilder->shouldReceive('create');
         $schemaBuilder->shouldReceive('rename');
 

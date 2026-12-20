@@ -118,7 +118,10 @@ final class WidgetProvidersTest extends TestCase
      */
     private function registeredComponents(WidgetComponentServiceProvider $widgetComponentServiceProvider): array
     {
-        $reflectionProperty = new ReflectionProperty($widgetComponentServiceProvider, 'components');
+        $reflectionProperty = new ReflectionProperty(
+            $widgetComponentServiceProvider,
+            'components'
+        );
 
         /** @var array<int, class-string> $components */
         $components = $reflectionProperty->getValue($widgetComponentServiceProvider);

@@ -86,7 +86,11 @@ final class VirtualGroupRepositoryTest extends TestCase
 
         $groups = $repo->all();
 
-        $this->assertSame(['facebook', 'naver', 'github'], array_keys($groups));
+        $this->assertSame([
+            'facebook',
+            'naver',
+            'github'
+        ], array_keys($groups));
         $this->assertSame(
             ['facebook', 'naver', 'github'],
             array_map(static fn (UserVirtualGroup $group) => $group->id, array_values($groups)),

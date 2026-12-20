@@ -65,7 +65,10 @@ final class InstallTest extends DuskTestCase
                 ->type('admin_login_id', static::$browserSettings['admin_login_id'])
                 ->type('admin_display_name', static::$browserSettings['admin_display_name'])
                 ->type('admin_password', static::$browserSettings['admin_password'])
-                ->type('admin_password_confirmation', static::$browserSettings['admin_password'])
+                ->type(
+                    'admin_password_confirmation',
+                    static::$browserSettings['admin_password']
+                )
                 ->click('.__xe_btn_submit')
                 ->waitForLocation('/', 60)
                 ->assertPathIs('/')

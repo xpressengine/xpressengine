@@ -46,6 +46,7 @@ final class TranslationImportTest extends TestCase
         $this->files->put($directory.'/en.php', '<?php return [];');
         $this->files->put($directory.'/ko.PHP', '<?php return [];');
         $this->files->put($directory.'/notes.txt', 'not a translation source');
+
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
         $translator->shouldReceive('putFromLangDataSource')
@@ -67,7 +68,9 @@ final class TranslationImportTest extends TestCase
         $directory = $this->root.'/plugins/fixture/langs';
         $this->files->put($directory.'/en.php', '<?php return [];');
         $this->files->put($this->root.'/outside.php', '<?php return [];');
+
         symlink($this->root.'/outside.php', $directory.'/external.php');
+
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
         $translator->shouldNotReceive('putFromLangDataSource');
@@ -81,6 +84,7 @@ final class TranslationImportTest extends TestCase
     public function testExplicitSourceOutsidePluginIsRejected(): void
     {
         $this->files->put($this->root.'/outside.php', '<?php return [];');
+
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
         $translator->shouldNotReceive('putFromLangDataSource');
@@ -95,18 +99,23 @@ final class TranslationImportTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->files = new Filesystem;
         $this->root = sys_get_temp_dir().'/xe-translation-import-'.bin2hex(random_bytes(8));
         $this->files->makeDirectory($this->root.'/plugins/fixture/langs', 0700, true);
+
         $this->root = realpath($this->root);
         $this->originalBase = $this->app->basePath();
+
         $this->app->setBasePath($this->root);
     }
 
     protected function tearDown(): void
     {
         $this->app->setBasePath($this->originalBase);
+
         $this->files->deleteDirectory($this->root);
+
         parent::tearDown();
     }
 

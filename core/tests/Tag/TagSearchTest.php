@@ -67,6 +67,7 @@ final class TagSearchTest extends TestCase
             ],
         ]);
         TagSearchTestTag::$database = $connection;
+
         $fetch = new readonly class($connection) extends FetchTagsAction
         {
             public function __construct(
@@ -87,6 +88,7 @@ final class TagSearchTest extends TestCase
                 15,
                 'board',
             )->pluck('word')->all());
+
             $sync = new SyncTaggablesAction($fetch);
             $decomposer = new SimpleDecomposer;
             $normalizer = new TagWordNormalizer;

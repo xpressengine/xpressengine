@@ -63,8 +63,14 @@ final class MemoryDecoratorTest extends TestCase
 
         $decorator = new MemoryDecorator($repository);
 
-        $this->assertSame([$permission], $decorator->fetchDescendant('default', 'board.notice'));
-        $this->assertSame([$permission], $decorator->fetchDescendant('default', 'board.notice'));
+        $this->assertSame(
+            [$permission],
+            $decorator->fetchDescendant('default', 'board.notice')
+        );
+        $this->assertSame(
+            [$permission],
+            $decorator->fetchDescendant('default', 'board.notice')
+        );
     }
 
     public function testWriteOperationsFlushRequestCache(): void
@@ -75,6 +81,7 @@ final class MemoryDecoratorTest extends TestCase
             'site_key' => 'default',
             'name' => 'board.notice',
         ]);
+
         $after = new Permission([
             'site_key' => 'default',
             'name' => 'board.notice',

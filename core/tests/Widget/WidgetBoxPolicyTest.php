@@ -112,6 +112,7 @@ final class WidgetBoxPolicyTest extends TestCase
         $gate->shouldReceive('forUser')->andReturnSelf();
         $gate->shouldReceive('allows')->andReturn(true);
         $container->instance(GateContract::class, $gate);
+
         $site = Mockery::mock();
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $container->instance(\Xpressengine\Site\SiteHandler::class, $site);

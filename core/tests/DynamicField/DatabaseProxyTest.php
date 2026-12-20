@@ -72,8 +72,10 @@ final class DatabaseProxyTest extends TestCase
         $registerHandler = m::mock('Xpressengine\DynamicField\RegisterHandler');
 
         $handler->shouldReceive('setConnection');
-        $handler->shouldReceive('getConfigHandler')->andReturn($configHandler);
-        $handler->shouldReceive('getRegisterHandler')->andReturn($registerHandler);
+        $handler->shouldReceive('getConfigHandler')
+            ->andReturn($configHandler);
+        $handler->shouldReceive('getRegisterHandler')
+            ->andReturn($registerHandler);
 
         $this->handler = $handler;
         $this->configHandler = $configHandler;
@@ -92,12 +94,16 @@ final class DatabaseProxyTest extends TestCase
         $proxy = new DatabaseProxy($handler);
 
         $this->configHandler->shouldReceive('gets')->andReturn([]);
+
         $result = $this->invokeMethod($proxy, 'getConfigs');
 
         $this->assertEquals([], $result);
 
         $config = $this->getConfigEntity();
-        $this->configHandler->shouldReceive('isTableMethodCreate')->andReturn(true);
+
+        $this->configHandler->shouldReceive('isTableMethodCreate')
+            ->andReturn(true);
+
         $result = $this->invokeMethod($proxy, 'isTableMethodCreate', [$config]);
 
         $this->assertTrue($result);
@@ -105,6 +111,7 @@ final class DatabaseProxyTest extends TestCase
         /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
+
         $result = $this->invokeMethod($proxy, 'getType', ['id']);
 
         $this->assertInstanceOf('Xpressengine\DynamicField\AbstractType', $result);
@@ -118,6 +125,7 @@ final class DatabaseProxyTest extends TestCase
     public function testSetWithoutTableOption(): void
     {
         $this->expectException(InvalidOptionException::class);
+
         $handler = $this->handler;
 
         /** @var DatabaseProxy&MockInterface $proxy */
@@ -157,16 +165,20 @@ final class DatabaseProxyTest extends TestCase
             ->with($config)
             ->ordered();
 
-        $this->configHandler->shouldReceive('isTableMethodCreate')->andReturn(true);
+        $this->configHandler->shouldReceive('isTableMethodCreate')
+            ->andReturn(true);
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
+
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
         /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
+
         $type->shouldReceive('get')
             ->once()
             ->with($query)
             ->ordered();
+
         $result = $proxy->get($query);
 
         $this->assertSame($query, $result);
@@ -198,15 +210,19 @@ final class DatabaseProxyTest extends TestCase
             ->once()
             ->with($config)
             ->ordered();
+
         $returned = m::mock(DynamicQuery::class);
+
         $type->shouldReceive('first')
             ->once()
             ->with($query)
             ->ordered()
             ->andReturn($returned);
 
-        $this->configHandler->shouldReceive('isTableMethodCreate')->andReturn(true);
+        $this->configHandler->shouldReceive('isTableMethodCreate')
+            ->andReturn(true);
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
+
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
         $result = $proxy->first($query);
@@ -240,8 +256,10 @@ final class DatabaseProxyTest extends TestCase
             ->once()
             ->with($config)
             ->ordered();
+
         $params = ['field_id' => 'value'];
         $returned = m::mock(DynamicQuery::class);
+
         $type->shouldReceive('wheres')
             ->once()
             ->with($query, $params)
@@ -249,6 +267,7 @@ final class DatabaseProxyTest extends TestCase
             ->andReturn($returned);
 
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
+
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
         $result = $proxy->wheres($query, $params);
@@ -282,8 +301,10 @@ final class DatabaseProxyTest extends TestCase
             ->once()
             ->with($config)
             ->ordered();
+
         $params = ['field_id' => 'desc'];
         $returned = m::mock(DynamicQuery::class);
+
         $type->shouldReceive('orders')
             ->once()
             ->with($query, $params)
@@ -291,6 +312,7 @@ final class DatabaseProxyTest extends TestCase
             ->andReturn($returned);
 
         $this->configHandler->shouldReceive('gets')->andReturn([$config]);
+
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
         $result = $proxy->orders($query, $params);

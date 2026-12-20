@@ -71,6 +71,7 @@ final class UIObjectViewComponentTest extends TestCase
                     public function __construct()
                     {
                         parent::__construct();
+
                         $this->template = '<span>ok</span>';
                     }
                 };

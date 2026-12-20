@@ -43,7 +43,8 @@ final class CommonHttpMiddlewareTest extends TestCase
         $this->options('/api/common-cors', [], [
             'Origin' => 'https://allowed.example.test',
             'Access-Control-Request-Method' => 'GET',
-        ])->assertStatus(204)->assertHeader('Access-Control-Allow-Origin', 'https://allowed.example.test');
+        ])->assertStatus(204)
+            ->assertHeader('Access-Control-Allow-Origin', 'https://allowed.example.test');
 
         $denied = $this->options('/api/common-cors', [], [
             'Origin' => 'https://other.example.test',
@@ -77,8 +78,11 @@ final class CommonHttpMiddlewareTest extends TestCase
     }
 
     #[DataProvider('deferredResponses')]
-    public function testDeferredCallbacksFollowTheActualHttpResponse(int $status, bool $always, array $expected): void
-    {
+    public function testDeferredCallbacksFollowTheActualHttpResponse(
+        int $status,
+        bool $always,
+        array $expected
+    ): void {
         $executed = [];
         Route::get('/common-deferred', function () use (&$executed, $status, $always) {
             defer(

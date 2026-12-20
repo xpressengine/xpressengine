@@ -44,9 +44,18 @@ final class MetaTest extends TestCase
 
         $output = Meta::output();
 
-        $this->assertStringContainsString('<meta http-equiv="httpEquiv" content="cc">', $output);
-        $this->assertStringContainsString('<meta http-equiv="httpEquiv" content="bb">', $output);
-        $this->assertStringNotContainsString('<meta http-equiv="httpEquiv" content="aa">', $output);
+        $this->assertStringContainsString(
+            '<meta http-equiv="httpEquiv" content="cc">',
+            $output
+        );
+        $this->assertStringContainsString(
+            '<meta http-equiv="httpEquiv" content="bb">',
+            $output
+        );
+        $this->assertStringNotContainsString(
+            '<meta http-equiv="httpEquiv" content="aa">',
+            $output
+        );
     }
 
     public function testUnload(): void
@@ -63,9 +72,18 @@ final class MetaTest extends TestCase
 
         $output = Meta::output();
 
-        $this->assertStringContainsString('<meta http-equiv="httpEquiv" content="cc">', $output);
-        $this->assertStringContainsString('<meta http-equiv="httpEquiv" content="bb">', $output);
-        $this->assertStringNotContainsString('<meta http-equiv="httpEquiv" content="aa">', $output);
+        $this->assertStringContainsString(
+            '<meta http-equiv="httpEquiv" content="cc">',
+            $output
+        );
+        $this->assertStringContainsString(
+            '<meta http-equiv="httpEquiv" content="bb">',
+            $output
+        );
+        $this->assertStringNotContainsString(
+            '<meta http-equiv="httpEquiv" content="aa">',
+            $output
+        );
     }
 
     public function testOutput(): void
@@ -80,6 +98,7 @@ final class MetaTest extends TestCase
     {
         $meta = new Meta;
         $meta->charset('UTF-8')->load();
+
         $output = Meta::output();
 
         $this->assertEquals('<meta charset="UTF-8">', trim($output));
@@ -89,6 +108,7 @@ final class MetaTest extends TestCase
     {
         $meta = new Meta;
         $meta->property('keywords')->load();
+
         $output = Meta::output();
 
         $this->assertEquals('<meta property="keywords">', trim($output));
@@ -116,7 +136,9 @@ final class MetaTest extends TestCase
     protected function setUp(): void
     {
         Meta::init();
+
         $this->meta = new Meta;
+
         parent::setUp();
     }
 }

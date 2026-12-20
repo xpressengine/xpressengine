@@ -77,6 +77,7 @@ final class HttpExceptionRenderingTest extends TestCase
             'app.debug' => $debug,
             'view.error.theme' => false,
         ]);
+
         Route::get('/common-http-exception', function () use ($status) {
             throw new HttpException(
                 $status,
@@ -87,7 +88,8 @@ final class HttpExceptionRenderingTest extends TestCase
 
         $response = $this->get('/common-http-exception');
 
-        $response->assertStatus($status)->assertHeader('X-Exception-Test', 'preserved');
+        $response->assertStatus($status)
+            ->assertHeader('X-Exception-Test', 'preserved');
 
         $this->assertSame(
             $hasTrace,
@@ -111,6 +113,7 @@ final class HttpExceptionRenderingTest extends TestCase
     public function testHttpExceptionsKeepJsonNegotiationAndHeaders(bool $debug): void
     {
         config(['app.debug' => $debug]);
+
         Route::get('/common-json-exception', function () {
             throw new HttpException(
                 500,
@@ -153,17 +156,24 @@ final class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('previousPages')]
-    public function testBackNavigationComparesPathsNotQueries(?string $previous, bool $goHome): void
-    {
+    public function testBackNavigationComparesPathsNotQueries(
+        ?string $previous,
+        bool $goHome
+    ): void {
         config([
             'app.debug' => false,
             'view.error.theme' => false,
         ]);
+
         Route::get('/common-error-back', function () {
             throw new HttpException(404, 'page not found');
         });
+
         $origin = rtrim(config('app.url'), '/');
-        $referer = $previous !== null && str_starts_with($previous, '/') ? $origin.$previous : $previous;
+        $referer = $previous !== null && str_starts_with(
+            $previous,
+            '/'
+        ) ? $origin.$previous : $previous;
         $headers = $referer === null ? [] : ['Referer' => $referer];
         $response = $this->get($origin.'/common-error-back?attempt=2', $headers);
         $expected = $goHome ? url('/') : $referer;

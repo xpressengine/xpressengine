@@ -37,6 +37,7 @@ final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
     public function testAllotReturnsDefaultDiskWhenDivisionNotEnable()
     {
         [$filesystemConfigStore, $fileRepository] = $this->getMocks();
+
         $filesystemConfigStore = new FilesystemConfigStore(new ConfigRepository([
             'filesystems' => [
                 'default' => 'local',

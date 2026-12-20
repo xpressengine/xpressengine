@@ -39,23 +39,38 @@ final class AdditionFieldTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $app = new Application(dirname(__DIR__, 3));
         Facade::setFacadeApplication($app);
-        $app->instance(Factory::class, new \Illuminate\Validation\Factory(new Translator(new ArrayLoader, 'en')));
+
+        $app->instance(
+            Factory::class,
+            new \Illuminate\Validation\Factory(new Translator(new ArrayLoader, 'en'))
+        );
+
         $fields = Mockery::mock(DynamicFieldHandler::class);
+
         foreach (['home' => true, 'disabled' => false] as $id => $use) {
             $type = new Address($fields);
             $type->setConfig(new ConfigEntity(['vars' => json_encode(compact('id', 'use'))]));
-            $fields->shouldReceive('get')->with('user', $id)->andReturn($type);
+            $fields->shouldReceive('get')
+                ->with('user', $id)
+                ->andReturn($type);
         }
-        $fields->shouldReceive('get')->with('user', 'unknown')->andReturnNull();
+
+        $fields->shouldReceive('get')
+            ->with('user', 'unknown')
+            ->andReturnNull();
         $app->instance(DynamicFieldHandler::class, $fields);
+
         $this->user = Mockery::mock(User::class);
         $this->user->shouldReceive('filter')->andReturn([]);
+
         $this->handler = Mockery::mock(UserHandler::class);
         $class = new ReflectionClass(UserController::class);
         $this->controller = $class->newInstanceWithoutConstructor();
-        $class->getProperty('handler')->setValue($this->controller, $this->handler);
+        $class->getProperty('handler')
+            ->setValue($this->controller, $this->handler);
     }
 
     public function testOnlySelectedAddressColumnsReachTheAuthenticatedUser(): void
@@ -66,9 +81,14 @@ final class AdditionFieldTest extends TestCase
             'password' => 'unrelated', 'office_postcode' => 'other', 'home_unknown' => 'other',
         ]);
         $request->setUserResolver(fn () => $this->user);
-        $this->handler->shouldReceive('update')->once()->with($this->user, $address);
+
+        $this->handler->shouldReceive('update')
+            ->once()
+            ->with($this->user, $address);
+
         app()->instance('url', Mockery::mock(['route' => '/show']));
         app()->instance(Presenter::class, Mockery::mock(['makeApi' => ['type' => 'success']]));
+
         $this->controller->updateAdditionField($request, 'home');
     }
 
@@ -83,13 +103,20 @@ final class AdditionFieldTest extends TestCase
     }
 
     #[DataProvider('denied')]
-    public function testInvalidUpdatesDoNotReachUserHandler(string $field, bool $member, array $input, int $status): void
-    {
+    public function testInvalidUpdatesDoNotReachUserHandler(
+        string $field,
+        bool $member,
+        array $input,
+        int $status
+    ): void {
         $request = Request::create('/', 'PUT', $input);
         $request->setUserResolver(fn () => $member ? $this->user : null);
+
         $this->handler->shouldNotReceive('update');
+
         try {
             $this->controller->updateAdditionField($request, $field);
+
             self::fail('Expected the update to be denied.');
         } catch (HttpException $error) {
             self::assertSame($status, $error->getStatusCode());

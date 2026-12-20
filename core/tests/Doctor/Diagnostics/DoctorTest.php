@@ -57,6 +57,7 @@ final class DoctorTest extends TestCase
                     'env' => 'production',
                 ],
             ]));
+
             $doctor = new Doctor(
                 $application,
                 $files,
@@ -65,6 +66,7 @@ final class DoctorTest extends TestCase
                     new ConnectionFactory($application),
                 ),
             );
+
             $report = $doctor->inspect(
                 checkDatabase: false,
                 checkDiskSpace: true,
@@ -72,6 +74,7 @@ final class DoctorTest extends TestCase
                     $root.'/workspace/not-created/archive', $root.'/workspace/another',
                 ],
             );
+
             $paths = [];
             $checks = [];
 
@@ -82,6 +85,7 @@ final class DoctorTest extends TestCase
                     $paths[] = $check->context['path'];
                 }
             }
+
             $this->assertSame([
                 realpath($root),
                 realpath($root.'/workspace'),
@@ -93,11 +97,17 @@ final class DoctorTest extends TestCase
             $this->assertFalse($checks['Writable path: config/production']->failed());
 
             $files->put($root.'/config/production', 'not a directory');
-            $checks = array_column($doctor->inspect(checkDatabase: false)->checks(), null, 'name');
+
+            $checks = array_column(
+                $doctor->inspect(checkDatabase: false)->checks(),
+                null,
+                'name'
+            );
 
             $this->assertTrue($checks['Writable path: config/production']->failed());
         } finally {
             Container::setInstance($previous);
+
             $files->deleteDirectory($root);
         }
     }

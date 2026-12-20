@@ -53,12 +53,16 @@ final class LoginRehashTest extends TestCase
         $this->assertSame(0, $this->loginCount());
 
         $this->assertTrue($guard->attempt($this->credentials));
+
         $user = User::findOrFail($this->id);
 
         $this->assertNotSame($this->originalHash, $user->password);
         $this->assertFalse(Hash::needsRehash($user->password));
         $this->assertTrue(Hash::check($this->credentials['password'], $user->password));
-        $this->assertSame('2024-03-14 09:26:53', $user->password_updated_at->toDateTimeString());
+        $this->assertSame(
+            '2024-03-14 09:26:53',
+            $user->password_updated_at->toDateTimeString()
+        );
         $this->assertSame(1, $this->loginCount());
 
         $guard->logout();
@@ -86,7 +90,8 @@ final class LoginRehashTest extends TestCase
         $user = $broker->getUser(['email' => $this->credentials['email']]);
         $token = $broker->createToken($user);
 
-        $expiresAt = $issuedAt->copy()->addMinutes(config('auth.passwords.users.expire'));
+        $expiresAt = $issuedAt->copy()
+            ->addMinutes(config('auth.passwords.users.expire'));
         $this->travelTo($expiresAt->copy()->subSecond());
 
         $this->assertTrue($broker->tokenExists($user, $token));
@@ -99,6 +104,7 @@ final class LoginRehashTest extends TestCase
     public function testVerifiedEmailResetUpdatesPasswordAge(): void
     {
         config(['xe.user.registrationAutoLogin' => true]);
+
         $email = $this->credentials['email'];
         /** @var ResetPasswordBroker $broker */
         $broker = Password::broker();
@@ -106,6 +112,7 @@ final class LoginRehashTest extends TestCase
         $user = $broker->getUser(['email' => $email]);
 
         $this->assertSame($email, $user->getEmailForPasswordReset());
+
         $password = 'Reset!42Secure';
 
         $credentials = [
@@ -145,8 +152,10 @@ final class LoginRehashTest extends TestCase
             'hashing.bcrypt.rounds' => 5,
             'hashing.rehash_on_login' => true,
         ]);
+
         Hash::forgetDrivers();
         Auth::forgetGuards();
+
         request()->headers->set('User-Agent', 'XE test');
         request()->server->set('REMOTE_ADDR', '127.0.0.1');
 
@@ -159,6 +168,7 @@ final class LoginRehashTest extends TestCase
         ];
 
         $this->originalHash = Hash::make($this->credentials['password'], ['rounds' => 4]);
+
         DB::table('user')->insert([
             'id' => $this->id,
             'login_id' => $this->id,
@@ -175,6 +185,8 @@ final class LoginRehashTest extends TestCase
 
     private function loginCount(): int
     {
-        return DB::table('user_login_log')->where('user_id', $this->id)->count();
+        return DB::table('user_login_log')
+            ->where('user_id', $this->id)
+            ->count();
     }
 }

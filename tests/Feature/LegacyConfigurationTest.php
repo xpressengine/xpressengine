@@ -121,7 +121,8 @@ final class LegacyConfigurationTest extends TestCase
     ): void {
         $config = $this->loadOverrides('mail', ['driver' => 'smtp'] + $mail);
         $smtp = $config->get('mail.mailers.smtp');
-        $transport = $this->app->make('mail.manager')->createSymfonyTransport($smtp);
+        $transport = $this->app->make('mail.manager')
+            ->createSymfonyTransport($smtp);
 
         $this->assertSame($tls, $transport->getStream()->isTLS());
         $this->assertSame($auto, $transport->isAutoTls());
@@ -177,8 +178,10 @@ final class LegacyConfigurationTest extends TestCase
     }
 
     #[DataProvider('routeExceptions')]
-    public function testRequiredFieldsExemptOnlyConfiguredRouteForms(array $names, array $expected): void
-    {
+    public function testRequiredFieldsExemptOnlyConfiguredRouteForms(
+        array $names,
+        array $expected
+    ): void {
         $config = $this->loadOverrides('xe', [
             'dynamicField' => [
                 'required' => [
@@ -206,6 +209,7 @@ final class LegacyConfigurationTest extends TestCase
 
         try {
             file_put_contents($path, '<?php return '.var_export($overrides, true).';');
+
             $loader = new LegacyConfigurationLoader($key, $path);
 
             $repository = new Repository([

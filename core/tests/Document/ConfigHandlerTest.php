@@ -105,11 +105,13 @@ final class ConfigHandlerTest extends TestCase
             'revision' => false,
             'limit' => 0,
         ];
+
         $config = new ConfigEntity(['vars' => json_encode($values, JSON_THROW_ON_ERROR)]);
         $saved = new ConfigEntity([
             'name' => 'document.instance1',
             'site_key' => 'site-a',
         ]);
+
         /** @var ConfigManager&MockInterface $configManager */
         $configManager = M::mock(ConfigManager::class);
         $configManager->shouldReceive('add')->once()->with(
@@ -148,6 +150,7 @@ final class ConfigHandlerTest extends TestCase
     public function testPutRejectsMissingConfig(): void
     {
         $this->expectException(ConfigNotFoundException::class);
+
         /** @var ConfigEntity&MockInterface $instanceConfig1 */
         $instanceConfig1 = M::mock('Xpressengine\Config\ConfigEntity');
         $instanceConfig1->shouldReceive('get')
@@ -173,12 +176,14 @@ final class ConfigHandlerTest extends TestCase
     public function testPutRejectsMissingConfigWithChangedInstanceId(): void
     {
         $this->expectException(ConfigNotFoundException::class);
+
         /** @var ConfigEntity&MockInterface $instanceConfig1 */
         $instanceConfig1 = M::mock('Xpressengine\Config\ConfigEntity');
         $instanceConfig1->shouldReceive('get')
             ->with('instanceId')
             ->andReturn('instance1');
-        $instanceConfig1->shouldReceive('diff')->andReturn(['instance1' => 'changed']);
+        $instanceConfig1->shouldReceive('diff')
+            ->andReturn(['instance1' => 'changed']);
 
         /** @var ConfigManager&MockInterface $configManager */
         $configManager = M::mock('Xpressengine\Config\ConfigManager');

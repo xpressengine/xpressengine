@@ -39,6 +39,7 @@ final class RatingTest extends TestCase
     public function testCompareRejectsUnknownRating(): void
     {
         $this->expectException(UnknownCriterionException::class);
+
         Rating::compare(Rating::USER, 'foo');
     }
 }

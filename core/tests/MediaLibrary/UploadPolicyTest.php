@@ -44,7 +44,8 @@ final class UploadPolicyTest extends TestCase
         ], function () {
             /** @var UploadedFile&MockInterface $file */
             $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')->andReturn('<unsafe>.png');
+            $file->shouldReceive('getClientOriginalName')
+                ->andReturn('<unsafe>.png');
             $failure = app(ValidateUploadAction::class)->validate($file);
 
             self::assertSame(406, $failure['statusCode']);
@@ -61,7 +62,11 @@ final class UploadPolicyTest extends TestCase
                 test: true,
             );
 
-            self::assertSame(406, app(ValidateUploadAction::class)->validate($file)['statusCode']);
+            self::assertSame(
+                406,
+                app(ValidateUploadAction::class)->validate($file)['statusCode']
+            );
+
             $noExtension = new UploadedFile(
                 __FILE__,
                 'file',
@@ -80,11 +85,16 @@ final class UploadPolicyTest extends TestCase
         ], function () {
             /** @var UploadedFile&MockInterface $file */
             $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')->andReturn('image.svg');
-            $file->shouldReceive('getClientOriginalExtension')->andReturn('svg');
+            $file->shouldReceive('getClientOriginalName')
+                ->andReturn('image.svg');
+            $file->shouldReceive('getClientOriginalExtension')
+                ->andReturn('svg');
             $file->shouldReceive('getSize')->andReturn(1_024 * 1_024);
 
-            self::assertSame(406, app(ValidateUploadAction::class)->validate($file)['statusCode']);
+            self::assertSame(
+                406,
+                app(ValidateUploadAction::class)->validate($file)['statusCode']
+            );
         });
         $this->withConfig([
             'max_size' => 1,
@@ -92,10 +102,14 @@ final class UploadPolicyTest extends TestCase
         ], function () {
             /** @var UploadedFile&MockInterface $file */
             $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')->andReturn('large.png');
+            $file->shouldReceive('getClientOriginalName')
+                ->andReturn('large.png');
             $file->shouldReceive('getSize')->andReturn(1_024 * 1_024 + 1);
 
-            self::assertSame(413, app(ValidateUploadAction::class)->validate($file)['statusCode']);
+            self::assertSame(
+                413,
+                app(ValidateUploadAction::class)->validate($file)['statusCode']
+            );
         });
     }
 

@@ -50,6 +50,7 @@ final class ColumnEntityTest extends TestCase
         $column->setNullAble();
         $column->setDefault('fallback');
         $column->add($table, 'field');
+
         (new ColumnEntity('data', ColumnDataType::STRING))->drop($table, 'field');
 
         $definition = $table->getColumns()[0];
@@ -60,6 +61,7 @@ final class ColumnEntityTest extends TestCase
         $this->assertTrue($definition->unsigned);
         $this->assertTrue($definition->nullable);
         $this->assertSame('fallback', $definition->default);
+
         $commands = $table->getCommands();
         $drop = end($commands);
 

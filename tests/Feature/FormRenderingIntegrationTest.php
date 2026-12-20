@@ -42,9 +42,11 @@ final class FormRenderingIntegrationTest extends TestCase
             'increment' => 0.5,
             'label' => 'First rating',
         ]);
+
         $html = (string) $rating;
 
         $this->assertSame($html, (string) $rating);
+
         $html .= (string) uio('formFeedback', [
             'name' => 'scores.second',
             'id' => 'second-rating',
@@ -52,13 +54,15 @@ final class FormRenderingIntegrationTest extends TestCase
             'read-only' => true,
             'label' => 'Second rating',
         ]);
+
         $document = new DOMDocument;
         $document->loadHTML(
             '<html><body><form>'.$html.'</form></body></html>',
             LIBXML_NOERROR | LIBXML_NOWARNING,
         );
         $xpath = new DOMXPath($document);
-        $first = $xpath->query('//div[@id="first-rating"]//input[@name="scores[first]"]')->item(0);
+        $first = $xpath->query('//div[@id="first-rating"]//input[@name="scores[first]"]')
+            ->item(0);
         $second = $xpath->query('//div[@id="second-rating"]//input[@name="scores[second]"]')
             ->item(0);
 
@@ -95,6 +99,7 @@ final class FormRenderingIntegrationTest extends TestCase
                 'value' => $value,
                 'type' => 'text',
             ]);
+
             $document = new DOMDocument;
             $document->loadHTML((string) $component);
             $input = $document->getElementsByTagName('input')->item(0);
@@ -111,12 +116,15 @@ final class FormRenderingIntegrationTest extends TestCase
         $config = new ConfigEntity;
         $config->set('fontSize', '12px;} </style><script>badEditorStyle()</script>');
         $config->set('fontFamily', ['Noto Sans', 'bad; color: red']);
+
         /** @var AbstractEditor&MockInterface $editor */
         $editor = Mockery::mock(AbstractEditor::class);
         $editor->shouldReceive('getConfig')->andReturn($config);
-        $editor->shouldReceive('getInstanceId')->andReturn('style-test</style><script>');
+        $editor->shouldReceive('getInstanceId')
+            ->andReturn('style-test</style><script>');
 
         EditorCompileEvent::dispatch($editor);
+
         $html = (string) app(FrontendHandler::class)->output('html', 'head.append');
 
         $this->assertStringContainsString('font-family: "Noto Sans";', $html);

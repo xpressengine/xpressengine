@@ -108,8 +108,10 @@ final class UIObjectHandlerTest extends TestCase
     /**
      * @param array<string, string> $aliases
      */
-    private function handler(array $aliases = [], ?Dispatcher $dispatcher = null): UIObjectHandler
-    {
+    private function handler(
+        array $aliases = [],
+        ?Dispatcher $dispatcher = null
+    ): UIObjectHandler {
         $uiObjectAliasStore = new UIObjectAliasStore($aliases);
         $uiObjectComponentStore = new UIObjectComponentStore($this->pluginRegister());
 

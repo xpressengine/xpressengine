@@ -35,7 +35,12 @@ final class SpotlightServiceTest extends TestCase
     {
         $container = new SpotlightContainer;
         $container->add(new SpotlightEntity('first', 'First item', null, '/first'));
-        $container->add(new SpotlightEntity('custom', 'Custom title', 'Description', '/custom'));
+        $container->add(new SpotlightEntity(
+            'custom',
+            'Custom title',
+            'Description',
+            '/custom'
+        ));
         $service = new SpotlightService($container);
 
         self::assertSame('custom', $service->search('CUSTOM')->first()->getId());
@@ -48,6 +53,7 @@ final class SpotlightServiceTest extends TestCase
         $service = new SpotlightService(new SpotlightContainer);
 
         $this->expectException(SpotlightNotFoundException::class);
+
         $service->getOrFail('missing');
     }
 }

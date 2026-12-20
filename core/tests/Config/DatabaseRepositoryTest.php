@@ -286,6 +286,7 @@ final class DatabaseRepositoryTest extends TestCase
         $query = m::mock('Illuminate\Database\Query\Builder');
 
         $conn->shouldReceive('table')->withAnyArgs()->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('site_key', 'default')
@@ -319,6 +320,7 @@ final class DatabaseRepositoryTest extends TestCase
     public function testFoster()
     {
         list($conn) = $this->getMocks();
+
         /** @var Builder&MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
         $instance = new DatabaseRepository($conn);
@@ -329,6 +331,7 @@ final class DatabaseRepositoryTest extends TestCase
         $mockConfig->name = 'board.instance1';
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->twice()
             ->with('site_key', 'default')
@@ -353,7 +356,10 @@ final class DatabaseRepositoryTest extends TestCase
             ->once()
             ->with("substr(`name`, length('board') + 2)")
             ->andReturn('toNull');
-        $query->shouldReceive('update')->once()->with(['name' => 'toNull']);
+
+        $query->shouldReceive('update')
+            ->once()
+            ->with(['name' => 'toNull']);
 
         $instance->foster($mockConfig, null);
 
@@ -363,7 +369,10 @@ final class DatabaseRepositoryTest extends TestCase
             ->andReturn(
                 'notToNull',
             );
-        $query->shouldReceive('update')->once()->with(['name' => 'notToNull']);
+
+        $query->shouldReceive('update')
+            ->once()
+            ->with(['name' => 'notToNull']);
 
         $instance->foster($mockConfig, 'to');
     }
@@ -371,6 +380,7 @@ final class DatabaseRepositoryTest extends TestCase
     public function testAffiliate()
     {
         list($conn) = $this->getMocks();
+
         /** @var Builder&MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
         $instance = new DatabaseRepository($conn);
@@ -381,6 +391,7 @@ final class DatabaseRepositoryTest extends TestCase
         $mockConfig->name = 'board.instance1';
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('site_key', 'default')
@@ -405,7 +416,10 @@ final class DatabaseRepositoryTest extends TestCase
             ->once()
             ->with("concat('to', '.', `name`)")
             ->andReturn('toName');
-        $query->shouldReceive('update')->once()->with(['name' => 'toName']);
+
+        $query->shouldReceive('update')
+            ->once()
+            ->with(['name' => 'toName']);
 
         $instance->affiliate($mockConfig, 'to');
     }

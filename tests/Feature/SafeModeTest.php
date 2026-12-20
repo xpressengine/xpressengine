@@ -31,6 +31,7 @@ final class SafeModeTest extends TestCase
         $this->app->make('router')->getRoutes()->refreshNameLookups();
 
         $id = (string) Str::uuid();
+
         DB::table('user')->insert([
             'id' => $id,
             'login_id' => $id,
@@ -38,9 +39,11 @@ final class SafeModeTest extends TestCase
             'rating' => Rating::SUPER,
             'status' => User::STATUS_ACTIVATED,
         ]);
+
         $query = DB::table('config')
             ->where('site_key', 'default')
             ->where('name', 'plugin');
+
         $vars = json_decode($query->value('vars'), true, 512, JSON_THROW_ON_ERROR);
         $vars['list'] = [
             'enabled-z' => [

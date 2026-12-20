@@ -50,9 +50,12 @@ final class UserProfileTest extends TestCase
             'introduction' => 'Another introduction',
             'profile_img_file' => UploadedFile::fake()->image('photo.png'),
         ];
+
         $headers = ['Accept' => 'application/json'];
 
-        $this->post('/@'.$target->id, $data, $headers)->assertUnauthorized();
+        $this->post('/@'.$target->id, $data, $headers)
+            ->assertUnauthorized();
+
         $this->actingAs($this->user())
             ->post('/@'.$target->display_name, $data, $headers)
             ->assertForbidden();
@@ -88,9 +91,13 @@ final class UserProfileTest extends TestCase
         $this->assertSame('<strong>안녕하세요</strong>', $saved->introduction);
         $this->assertSame(Rating::USER, $saved->rating);
         $this->assertNotNull($saved->profile_image_id);
-        $path = app(StorageStorage::class)->find($saved->profile_image_id)->getPathname();
+
+        $path = app(StorageStorage::class)
+            ->find($saved->profile_image_id)
+            ->getPathname();
 
         $disk->assertExists($path);
+
         $encoded = getimagesizefromstring($disk->get($path));
 
         $this->assertSame(IMAGETYPE_PNG, $encoded[2]);
@@ -137,13 +144,17 @@ final class UserProfileTest extends TestCase
             'rating',
             Rating::SUPER,
         ));
+
         $data = [
             'display_name' => 'Updated',
             'introduction' => '<em onclick="alert(1)">소개</em>',
         ];
+
         $url = '/@'.$target->id.'?introduction=Query';
 
-        $this->actingAs($manager)->postJson($url, $data)->assertForbidden();
+        $this->actingAs($manager)
+            ->postJson($url, $data)
+            ->assertForbidden();
 
         $this->assertSame('Original', $target->fresh()->introduction);
 
@@ -157,6 +168,7 @@ final class UserProfileTest extends TestCase
     public function testIntroductionsArePurifiedWithoutWebMiddleware(): void
     {
         $user = $this->user();
+
         app(UserHandler::class)->update(
             $user,
             ['introduction' => '<b onclick="alert(1)">서식</b>'],
@@ -217,9 +229,11 @@ final class UserProfileTest extends TestCase
     {
         $owner = $this->user();
         $hash = app('hash')->make('Original123!');
+
         DB::table('user')
             ->where('id', $owner->id)
             ->update(['password' => $hash]);
+
         $this->actingAs($owner->fresh());
 
         foreach ([
@@ -240,6 +254,7 @@ final class UserProfileTest extends TestCase
     private function user(string $rating = Rating::USER): User
     {
         $id = (string) Str::uuid();
+
         DB::table('user')->insert([
             'id' => $id,
             'login_id' => $id,

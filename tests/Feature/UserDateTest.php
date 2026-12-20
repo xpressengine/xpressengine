@@ -39,6 +39,7 @@ final class UserDateTest extends TestCase
     public function testLoginPersistsDatesWithoutExposingThemInPublicJson(): void
     {
         $id = (string) Str::uuid();
+
         DB::table('user')->insert([
             'id' => $id,
             'login_id' => $id,
@@ -56,10 +57,13 @@ final class UserDateTest extends TestCase
 
         $passwordTime = Carbon::parse('2024-03-14 09:26:53');
         $loginTime = $passwordTime->copy()->addDay();
+
         $user->password_updated_at = $passwordTime;
         $user->save();
+
         request()->headers->set('User-Agent', 'XE test');
         request()->server->set('REMOTE_ADDR', '127.0.0.1');
+
         Carbon::withTestNow($loginTime, fn () => $guard->login($user));
 
         /** @var User $saved */

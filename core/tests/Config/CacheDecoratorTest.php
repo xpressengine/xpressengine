@@ -53,12 +53,14 @@ final class CacheDecoratorTest extends TestCase
 
         $mockItem1 = new stdClass;
         $mockItem1->name = 'foo';
+
         /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
 
         $mockItem3 = new stdClass;
         $mockItem3->name = 'baz';
+
         $calls = $this->exactly(2);
 
         $instance->expects($calls)->method('getData')
@@ -102,9 +104,11 @@ final class CacheDecoratorTest extends TestCase
 
         $mockItem1 = new stdClass;
         $mockItem1->name = 'foo';
+
         /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
+
         $instance->expects($this->once())
             ->method('getData')
             ->with('default', 'foo')
@@ -133,15 +137,19 @@ final class CacheDecoratorTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockItem1 */
         $mockItem1 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem1->name = 'foo';
+
         /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
+
         /** @var ConfigEntity&MockInterface $mockItem3 */
         $mockItem3 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem3->name = 'foo.bar.baz';
+
         /** @var ConfigEntity&MockInterface $mockItem4 */
         $mockItem4 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem4->name = 'foo.bar.qux';
+
         $instance->expects($this->exactly(2))
             ->method('getData')
             ->with(
@@ -175,8 +183,11 @@ final class CacheDecoratorTest extends TestCase
             ->with('config@default:document')
             ->andReturn(null);
         $cache->shouldNotReceive('put');
+
         $repo->shouldReceive('inTransaction')->andReturn(true, false);
+
         $pending = new ConfigEntity(['name' => 'document.sandbox']);
+
         $repo->shouldReceive('find')
             ->with('default', 'document.sandbox')
             ->andReturn($pending);

@@ -31,7 +31,14 @@ final class RedirectHelperTest extends TestCase
     public function testJsonDataAndSessionFlashesStaySeparate(): void
     {
         $target = secure_url('articles/42');
-        $json = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+        $json = Request::create(
+            '/save',
+            'POST',
+            [],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
         $session = $this->app->make('session.store');
 
         foreach ([
@@ -75,6 +82,7 @@ final class RedirectHelperTest extends TestCase
 
             $this->assertSame('Saved', $session->get('notice'));
             $this->assertFalse($session->has('article'));
+
             $session->ageFlashData();
 
             $this->assertFalse($session->has('notice'));

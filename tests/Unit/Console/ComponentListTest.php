@@ -66,6 +66,7 @@ final class ComponentListTest extends TestCase
         $this->app->instance(PluginHandler::class, $handler);
 
         $this->assertSame(0, Artisan::call('plugin:list', ['--json' => true]));
+
         $rows = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 
         $this->assertSame([
@@ -101,6 +102,7 @@ final class ComponentListTest extends TestCase
         $this->app->instance(Container::class, $register);
 
         $this->assertSame(0, Artisan::call('component:field-type:list', ['--json' => true]));
+
         $rows = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 
         $this->assertSame([
@@ -113,12 +115,16 @@ final class ComponentListTest extends TestCase
                 'class' => ListedField::class,
             ],
         ], $rows);
+
         $this->assertSame(0, Artisan::call('component:list', [
             'type' => 'FieldType',
             '--json' => true,
         ]));
 
-        $this->assertSame($rows, json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR));
+        $this->assertSame(
+            $rows,
+            json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR)
+        );
 
         $this->assertSame(0, Artisan::call('component:list', [
             'type' => 'unknown',

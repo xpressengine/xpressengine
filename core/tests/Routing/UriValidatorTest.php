@@ -55,6 +55,7 @@ final class UriValidatorTest extends TestCase
 
         $request = $this->request;
         $request->shouldReceive('is')->with('/')->andReturn(true);
+
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
         $route->shouldReceive('getPrefix')->andReturn('{instanceGroup}');
 
@@ -73,8 +74,11 @@ final class UriValidatorTest extends TestCase
     public function testRootUriDoesNotMatchNestedInstanceRoutes()
     {
         $this->request->shouldReceive('is')->with('/')->andReturn(true);
-        $this->route->shouldReceive('uri')->andReturn('{instanceGroup}/preview');
-        $this->route->shouldReceive('getPrefix')->andReturn('{instanceGroup}');
+
+        $this->route->shouldReceive('uri')
+            ->andReturn('{instanceGroup}/preview');
+        $this->route->shouldReceive('getPrefix')
+            ->andReturn('{instanceGroup}');
 
         $this->assertFalse($this->uriValidator->matches($this->route, $this->request));
     }
@@ -98,6 +102,7 @@ final class UriValidatorTest extends TestCase
         $request = $this->request;
         $request->shouldReceive('decodedPath')->andReturn('home');
         $request->shouldReceive('is')->with('/')->andReturn(false);
+
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
 
         $uriValidator = $this->uriValidator;

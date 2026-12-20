@@ -45,6 +45,7 @@ final class ExceptionResponseTest extends TestCase
             'GET',
             server: ['HTTP_ACCEPT' => 'application/json'],
         );
+
         $error = new HttpException(
             503,
             'private detail',
@@ -72,7 +73,10 @@ final class ExceptionResponseTest extends TestCase
             'before',
             'after',
         ] as $phase) {
-            $events->listen("exception.handler:prepare.{$phase}", function ($error) use ($phase, &$seen) {
+            $events->listen("exception.handler:prepare.{$phase}", function ($error) use (
+                $phase,
+                &$seen
+            ) {
                 $seen[] = [
                     $phase,
                     $error,
@@ -86,6 +90,7 @@ final class ExceptionResponseTest extends TestCase
             'GET',
             server: ['HTTP_ACCEPT' => 'application/json'],
         );
+
         /** @var JsonResponse $response */
         $response = $handler->render($request, $error);
 
@@ -113,9 +118,14 @@ final class ExceptionResponseTest extends TestCase
             'GET',
             server: ['HTTP_ACCEPT' => 'application/json'],
         );
+
         $seen = [];
 
-        $events->listen('exception.handler:prepare.before', function () use ($handler, $request, &$seen) {
+        $events->listen('exception.handler:prepare.before', function () use (
+            $handler,
+            $request,
+            &$seen
+        ) {
             $seen[] = 'before';
 
             if (count($seen) === 1) {

@@ -40,6 +40,7 @@ final class FileLoaderTest extends TestCase
             $loader = new FileLoader($directory);
             $config = new ProxyConfig(FileLoaderTarget::class);
             $class = $config->getProxyName();
+
             $loader->load(
                 new ProxyDefinition(
                     $config,
@@ -63,8 +64,10 @@ final class FileLoaderTest extends TestCase
         if (PHP_OS_FAMILY === 'Windows') {
             $this->markTestSkipped('Creating symbolic links requires host privileges on Windows.');
         }
+
         $root = sys_get_temp_dir().'/xe-proxy-link-'.bin2hex(random_bytes(8));
         mkdir($root.'/outside', 0700, true);
+
         symlink($root.'/outside', $root.'/proxies');
 
         try {
@@ -72,10 +75,13 @@ final class FileLoaderTest extends TestCase
             $loader = new FileLoader($root.'/proxies');
 
             $this->expectException(RuntimeException::class);
+
             $loader->load(new ProxyDefinition($config, '<?php'));
         } finally {
             $this->assertSame([], glob($root.'/outside/*'));
+
             unlink($root.'/proxies');
+
             (new Filesystem)->deleteDirectory($root);
         }
     }

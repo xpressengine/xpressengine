@@ -139,6 +139,7 @@ final class SkinInstanceStoreTest extends TestCase
     protected function setUp(): void
     {
         $this->store = new Store($this->getConfigManager());
+
         parent::setUp();
     }
 
@@ -164,6 +165,7 @@ final class SkinInstanceStoreTest extends TestCase
         $skinConfig->shouldReceive('getPureAll')
             ->withNoArgs()
             ->andReturn($skins);
+
         $manager->shouldReceive('get')
             ->withArgs(['skins.selected.module/board'])
             ->andReturn($skinConfig);
@@ -186,6 +188,7 @@ final class SkinInstanceStoreTest extends TestCase
         $cofigConfig->shouldReceive('getPureAll')
             ->withNoArgs()
             ->andReturn($configs);
+
         $manager->shouldReceive('get')
             ->withArgs(['skins.configs.module/board'])
             ->andReturn($cofigConfig);

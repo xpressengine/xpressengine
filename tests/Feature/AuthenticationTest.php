@@ -57,6 +57,7 @@ final class AuthenticationTest extends TestCase
                 'type' => 'warning',
                 'message' => xe_trans('xe::tryAfterLogin'),
             ]);
+
         $this->getJson('/settings/dashboard')->assertUnauthorized();
     }
 }

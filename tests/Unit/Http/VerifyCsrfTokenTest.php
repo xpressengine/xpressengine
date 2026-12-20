@@ -47,6 +47,7 @@ final class VerifyCsrfTokenTest extends TestCase
 
         $session = new Store('csrf-test', new ArraySessionHandler(1));
         $session->put('_token', 'session-token');
+
         $request = Request::create('/csrf-test/protected', 'POST');
         $request->setLaravelSession($session);
 
@@ -65,7 +66,12 @@ final class VerifyCsrfTokenTest extends TestCase
         $middleware = new VerifyCsrfToken($application, new Encrypter(str_repeat('x', 16)));
         $session = new Store('csrf-test', new ArraySessionHandler(1));
         $session->put('_token', 'session-token');
-        $request = Request::create('/csrf-test/protected', 'POST', ['_token' => 'session-token']);
+
+        $request = Request::create(
+            '/csrf-test/protected',
+            'POST',
+            ['_token' => 'session-token']
+        );
         $request->setLaravelSession($session);
 
         $previous = Container::getInstance();
@@ -87,6 +93,7 @@ final class VerifyCsrfTokenTest extends TestCase
         }
 
         self::assertSame('accepted', $response->getContent());
+
         [$cookie] = $response->headers->getCookies();
 
         self::assertSame('XSRF-TOKEN', $cookie->getName());

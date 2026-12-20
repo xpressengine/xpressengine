@@ -71,6 +71,7 @@ final class WidgetBoxTest extends ModelTestCase
                 ],
             ],
         ]);
+
         $first->update([
             'content' => [
                 [
@@ -184,7 +185,9 @@ final class WidgetBoxTest extends ModelTestCase
 
         $this->assertSame('Legacy', (clone $boxes)->whereNull('site_key')->value('title'));
 
-        (clone $boxes)->where('title', 'Current')->update(['site_key' => 'second']);
+        (clone $boxes)->where('title', 'Current')
+            ->update(['site_key' => 'second']);
+
         $migration->update();
         $migration->update();
 
@@ -223,6 +226,7 @@ final class WidgetBoxTest extends ModelTestCase
 
         $this->assertSame($expected, $box->content);
         $this->assertSame($to::SUPPORT_CONTAINER, $box->options['supportContainer']);
+
         $history = WidgetBoxHistory::where('widgetbox_id', $box->id)->get();
 
         $this->assertCount($from === $to ? 0 : 1, $history);
@@ -265,6 +269,7 @@ final class WidgetBoxTest extends ModelTestCase
                 'presenter' => HTMLPresenter::class,
             ],
         ]);
+
         $class = $box->getPresenter();
         $presenter = new $class($box->getContent(), $box->getOptions());
 
@@ -279,6 +284,7 @@ final class WidgetBoxTest extends ModelTestCase
             ],
             'widgets' => [],
         ];
+
         $box = WidgetBox::create([
             'id' => 'legacy-layout',
             'title' => 'Legacy layout',
@@ -385,6 +391,7 @@ final class WidgetBoxTest extends ModelTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         (new WidgetboxMigration)->install();
     }
 }

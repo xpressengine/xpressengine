@@ -34,24 +34,32 @@ final class CoreUpdateLockTest extends TestCase
 {
     public function testInterruptedUpdateRequiresOwnerSafeRecoveryBeforeRetry(): void
     {
-        /** @var Application $app */
         $app = $this->app;
         $storage = $app->storagePath();
+
         $directory = sys_get_temp_dir().'/xe-core-lock-'.bin2hex(random_bytes(8));
+
         mkdir($directory.'/app', 0700, true);
         mkdir($directory.'/logs', 0700);
+
         $app->useStoragePath($directory);
+
         $lock = fopen($directory.'/app/core-update.lock', 'w+');
 
         try {
             $operator = new Operator($directory.'/app/operations.json');
             $operator->setCoreMode()->expiresAt('2000-01-01 00:00:00');
+
             $lease = $operator->startProcess();
+
             $operator->lock();
+
             fclose($lease);
+
             $command = $app->make(XeUpdateCommand::class, ['operator' => $operator]);
             $command->setLaravel($app);
             $tester = new CommandTester($command);
+
             // Stop at version validation, before any project or database changes.
             $arguments = [
                 'version' => '99.0.0',
@@ -62,7 +70,9 @@ final class CoreUpdateLockTest extends TestCase
             $this->assertTrue($operator->isLocked());
 
             $this->assertTrue(flock($lock, LOCK_EX | LOCK_NB));
+
             fwrite($lock, $operator->getId());
+
             fflush($lock);
 
             $this->assertSame(1, $tester->execute($arguments));
@@ -78,6 +88,7 @@ final class CoreUpdateLockTest extends TestCase
             $reset = new OperationResetCommand;
             $reset->setLaravel($app);
             $recovery = new CommandTester($reset);
+
             // Explicit construction avoids resolving the production singleton path.
             $app->instance(Operator::class, $operator);
 
@@ -85,12 +96,19 @@ final class CoreUpdateLockTest extends TestCase
                 'id' => $operator->getId(),
                 '--force' => true,
             ]));
+
             $this->assertFalse($operator->isLocked());
             $this->assertSame(1, $tester->execute($arguments));
-            $this->assertStringContainsString('--skip-download requires', $tester->getDisplay());
+
+            $this->assertStringContainsString(
+                '--skip-download requires',
+                $tester->getDisplay(),
+            );
         } finally {
             fclose($lock);
+
             $app->useStoragePath($storage);
+
             app('files')->deleteDirectory($directory);
         }
     }

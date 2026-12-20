@@ -40,6 +40,7 @@ final class ImplementationAcceptanceTest extends TestCase
     public function testAuthenticationRebuildAvoidsDuplicateLoginHistory(): void
     {
         $user = User::query()->firstOrFail();
+
         $this->app->instance('request', Request::create('/auth/login', 'POST', [], [], [], [
             'REMOTE_ADDR' => '192.0.2.12',
             'HTTP_USER_AGENT' => 'Implementation acceptance',
@@ -53,7 +54,9 @@ final class ImplementationAcceptanceTest extends TestCase
 
         $this->app->make('auth');
         $this->app->forgetInstance('auth');
+
         Auth::clearResolvedInstance('auth');
+
         $this->app->make('auth');
         $this->app['events']->dispatch(new Login('web', $user, false));
 
@@ -64,6 +67,7 @@ final class ImplementationAcceptanceTest extends TestCase
             );
 
         $this->assertSame($before + 1, $entries->count());
+
         $entry = (clone $entries)->orderByDesc('created_at')->first();
 
         $this->assertSame('192.0.2.12', $entry->ip);
@@ -82,10 +86,12 @@ final class ImplementationAcceptanceTest extends TestCase
             $this->app->useStoragePath($directory);
             $this->app['config']->set('database.log_queries', true);
             (new DatabaseServiceProvider($this->app))->boot();
+
             $value = 'literal $12\\marker';
             $result = $this->app['db']->select('select ? as acceptance_value', [$value]);
 
             $this->assertSame($value, $result[0]->acceptance_value);
+
             $logs = glob($directory.'/logs/query-*.log');
 
             $this->assertNotEmpty($logs);
@@ -99,6 +105,7 @@ final class ImplementationAcceptanceTest extends TestCase
             foreach ($listeners as $listener) {
                 $events->listen(QueryExecuted::class, $listener);
             }
+
             $this->app->useStoragePath($storagePath);
             $this->app['config']->set('database.log_queries', $enabled);
             $this->app['files']->deleteDirectory($directory);

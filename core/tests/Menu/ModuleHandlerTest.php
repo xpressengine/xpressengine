@@ -35,6 +35,7 @@ final class ModuleHandlerTest extends TestCase
     public function listsRegisteredModules(): void
     {
         $moduleClasses = [stdClass::class];
+
         $this->register->expects($this->once())
             ->method('get')
             ->with('module')
@@ -74,6 +75,7 @@ final class ModuleHandlerTest extends TestCase
     public function returnsRegisteredModuleClass(): void
     {
         $moduleClass = stdClass::class;
+
         $this->register->expects($this->once())
             ->method('get')
             ->with('module/xpressengine@test')

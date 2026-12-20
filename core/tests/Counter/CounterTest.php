@@ -101,6 +101,7 @@ final class CounterTest extends TestCase
         $this->assertSame('127.0.0.1', $counterLogModel->ipaddress);
 
         $counter->setGuest(true);
+
         $guest = $this->getGuest();
         $guest->shouldReceive('getId')->andReturn('');
         $counter->add($targetId, $guest);
@@ -116,6 +117,7 @@ final class CounterTest extends TestCase
     public function testAddRejectsGuests(): void
     {
         $this->expectException(GuestNotSupportException::class);
+
         $counter = $this->getCounter('test');
 
         $counterLogModel = $this->getCounterLogModel();
@@ -134,6 +136,7 @@ final class CounterTest extends TestCase
     public function testAddRejectsOptionWithoutConfiguredOptions(): void
     {
         $this->expectException(InvalidOptionException::class);
+
         $counter = $this->getCounter('test');
 
         $targetId = 'targetId';
@@ -174,8 +177,10 @@ final class CounterTest extends TestCase
         $userId = 'userId';
 
         $counterLogModel = $this->getCounterLogModel();
-        $counterLogModel->shouldReceive('first')->andReturn($counterLogModel);
-        $counterLogModel->shouldReceive('where')->andReturn($counterLogModel);
+        $counterLogModel->shouldReceive('first')
+            ->andReturn($counterLogModel);
+        $counterLogModel->shouldReceive('where')
+            ->andReturn($counterLogModel);
         $counter->shouldReceive('newModel')->andReturn($counterLogModel);
 
         $user = $this->getUser();
@@ -186,6 +191,7 @@ final class CounterTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Counter\Models\CounterLog', $result);
 
         $counter->setGuest(true);
+
         $guest = $this->getGuest();
         $guest->shouldReceive('getId')->andReturn('');
 
@@ -210,7 +216,8 @@ final class CounterTest extends TestCase
         $userId = 'userId';
 
         $counterLogModel = $this->getCounterLogModel();
-        $counterLogModel->shouldReceive('first')->andReturn($counterLogModel);
+        $counterLogModel->shouldReceive('first')
+            ->andReturn($counterLogModel);
         $counterLogModel->shouldReceive('where')->andReturnSelf();
         $counter->shouldReceive('newModel')->andReturn($counterLogModel);
 
@@ -222,6 +229,7 @@ final class CounterTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Counter\Models\CounterLog', $result);
 
         $counter->setGuest(true);
+
         $guest = $this->getGuest();
         $guest->shouldReceive('getId')->andReturn('');
 
@@ -246,7 +254,8 @@ final class CounterTest extends TestCase
         $userId = 'userId';
 
         $counterLogModel = $this->getCounterLogModel();
-        $counterLogModel->shouldReceive('first')->andReturn($counterLogModel);
+        $counterLogModel->shouldReceive('first')
+            ->andReturn($counterLogModel);
         $counterLogModel->shouldReceive('where')->andReturnSelf();
         $counter->shouldReceive('newModel')->andReturn($counterLogModel);
 
@@ -277,6 +286,7 @@ final class CounterTest extends TestCase
         $counterLogModel = $this->getCounterLogModel();
         $where = [];
         $deletions = [];
+
         $counterLogModel->shouldReceive('where')
             ->andReturnUsing(function ($column, $value) use ($counterLogModel, &$where) {
                 $where[$column] = $value;
@@ -298,6 +308,7 @@ final class CounterTest extends TestCase
         $counter->remove($targetId, $user);
 
         $counter->setGuest(true);
+
         $guest = $this->getGuest();
         $guest->shouldReceive('getId')->andReturn('');
 
@@ -311,6 +322,7 @@ final class CounterTest extends TestCase
             'counter_name' => $counterName,
             'counter_option' => '',
         ];
+
         $guestScope = [
             'target_id' => $targetId,
             'ipaddress' => '127.0.0.1',
@@ -319,7 +331,11 @@ final class CounterTest extends TestCase
             'counter_option' => '',
         ];
 
-        $this->assertSame([$userScope, $guestScope, $guestScope], $deletions);
+        $this->assertSame([
+            $userScope,
+            $guestScope,
+            $guestScope
+        ], $deletions);
     }
 
     /**
@@ -362,7 +378,8 @@ final class CounterTest extends TestCase
         $returnLogModel = M::mock('stdClass');
         $returnLogModel->user = $user;
 
-        $counterLogModel->shouldReceive('get')->andReturn([$returnLogModel]);
+        $counterLogModel->shouldReceive('get')
+            ->andReturn([$returnLogModel]);
         $counterLogModel->shouldReceive('where')
             ->once()
             ->with('target_id', $targetId)
@@ -392,7 +409,11 @@ final class CounterTest extends TestCase
     private function getCounter($name, array $options = [])
     {
         /** @var Counter&MockInterface $counter */
-        $counter = M::mock(Counter::class, [$this->request, $name, $options]);
+        $counter = M::mock(Counter::class, [
+            $this->request,
+            $name,
+            $options
+        ]);
         $counter->shouldAllowMockingProtectedMethods()->makePartial();
 
         return $counter;

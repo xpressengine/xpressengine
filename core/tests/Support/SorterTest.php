@@ -260,6 +260,7 @@ final class SorterTest extends TestCase
     public function testSortRecursionException(): void
     {
         $this->expectException(InfiniteRecursionException::class);
+
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::BEFORE, '1');
         $this->sorter->add('3', Sorter::BEFORE, '2');
@@ -395,6 +396,7 @@ final class SorterTest extends TestCase
     protected function setUp(): void
     {
         $this->sorter = new SorterStub;
+
         parent::setUp();
     }
 }

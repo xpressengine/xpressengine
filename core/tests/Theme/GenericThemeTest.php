@@ -57,8 +57,10 @@ final class GenericThemeTest extends TestCase
 
         try {
             Html::init();
+
             $container = new Container;
             Container::setInstance($container);
+
             $container->instance(Translator::class, new class
             {
                 public function get($id, $parameters = [], $locale = null)
@@ -73,13 +75,17 @@ final class GenericThemeTest extends TestCase
                     return new Html($name);
                 }
             });
+
             /** @var Factory&MockInterface $factory */
             $factory = Mockery::mock(Factory::class);
-            $factory->shouldReceive('make')->andReturn(new HtmlString('<main>theme</main>'));
+            $factory->shouldReceive('make')
+                ->andReturn(new HtmlString('<main>theme</main>'));
+
             /** @var ThemeHandler&MockInterface $handler */
             $handler = Mockery::mock(ThemeHandler::class);
             $handler->shouldReceive('getViewFactory')->andReturn($factory);
             $container->instance(ThemeHandler::class, $handler);
+
             $theme = new class extends GenericTheme
             {
                 public static function view(string $view): string
@@ -107,6 +113,7 @@ final class GenericThemeTest extends TestCase
             foreach ($state as $name => $value) {
                 (new ReflectionProperty(Html::class, $name))->setValue(null, $value);
             }
+
             Container::setInstance($previous);
         }
     }

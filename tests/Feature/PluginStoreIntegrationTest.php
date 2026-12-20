@@ -31,7 +31,8 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
     {
         $this->withoutMiddleware();
 
-        $this->get(route($route, [], false))->assertRedirect(route('settings.extension.install'));
+        $this->get(route($route, [], false))
+            ->assertRedirect(route('settings.extension.install'));
     }
 
     public static function legacyPluginEntryRoutes(): iterable
@@ -43,6 +44,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
     public function testLegacyInstallerRouteRendersForm(): void
     {
         $this->app->instance(PluginHandler::class, $this->handler);
+
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldReceive('search')->once()->with(['collection' => 'extension'], 1, 6)
             ->andReturn($this->pluginStoreListing(1));
@@ -78,7 +80,9 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $config = app(ConfigManager::class)->get('plugin');
         $config->set('site_token', 'legacy-store-token');
         app(ConfigManager::class)->modify($config);
+
         $this->app->instance(PluginHandler::class, $this->handler);
+
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldReceive('search')->once()
             ->with($filters + ['site_token' => 'legacy-store-token'], 2, 6)
@@ -180,6 +184,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $config = app(ConfigManager::class)->get('plugin');
         $config->set('site_token', null);
         app(ConfigManager::class)->modify($config);
+
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldNotReceive('search');
         $provider->shouldNotReceive('purchased');
@@ -228,7 +233,10 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
             'site_token' => 'request-store-token',
         ], false))->assertOk()->assertJsonMissingPath('pluginHandler');
 
-        parse_str(parse_url($response->json('extensions.next_page_url'), PHP_URL_QUERY), $query);
+        parse_str(
+            parse_url($response->json('extensions.next_page_url'), PHP_URL_QUERY),
+            $query
+        );
 
         $this->assertSame('5', $query['order_key']);
         $this->assertSame('calendar', $query['query']);
@@ -240,6 +248,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
     {
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->app->instance(Operator::class, $this->operator);
+
         $this->mock(PluginProvider::class)
             ->shouldReceive('findAll')
             ->once()
@@ -259,7 +268,9 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
     public function testLegacyInstallQueuesCanonicalPackagesAndShowsProgress(): void
     {
         $this->app['config']->set('xe.console_allow_url_fopen', false);
+
         $queued = [];
+
         Artisan::shouldReceive('call')->once()
             ->with('plugin:install', Mockery::type('array'))
             ->andReturnUsing(function (string $command, array $parameters) use (&$queued): int {
@@ -267,8 +278,10 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
 
                 return 0;
             });
+
         $this->app->instance(PluginHandler::class, $this->handler);
         $this->app->instance(Operator::class, $this->operator);
+
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldReceive('findAll')->once()->with(['store-package'])
             ->andReturn([

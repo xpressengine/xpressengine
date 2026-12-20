@@ -66,6 +66,7 @@ final class GenericSkinTest extends TestCase
         };
 
         $this->expectException(InvalidArgumentException::class);
+
         $skin->setFile($path);
     }
 
@@ -76,6 +77,7 @@ final class GenericSkinTest extends TestCase
         try {
             $container = new Container;
             Container::setInstance($container);
+
             /** @var Factory&MockInterface $factory */
             $factory = Mockery::mock(Factory::class);
             $factory->shouldReceive('file')->with(
@@ -86,6 +88,7 @@ final class GenericSkinTest extends TestCase
                 ->once()->andReturn('<form>register</form>');
             $container->instance('view', $factory);
             $container->instance(Factory::class, $factory);
+
             $skin = new class extends GenericSkin
             {
             };
@@ -108,6 +111,7 @@ final class GenericSkinTest extends TestCase
             $events = new Dispatcher($container);
             $container->instance('events', $events);
             Container::setInstance($container);
+
             $seen = [];
             $events->listen(SkinRenderingBefore::class, function ($event) use (&$seen) {
                 $seen[] = $event::class;
@@ -115,6 +119,7 @@ final class GenericSkinTest extends TestCase
             $events->listen(SkinRenderingAfter::class, function ($event) use (&$seen) {
                 $seen[] = $event::class;
             });
+
             $skin = new class extends GenericSkin
             {
                 protected function customView($legacyName, stdClass $service)
@@ -122,6 +127,7 @@ final class GenericSkinTest extends TestCase
                     return $legacyName.':'.$service->title;
                 }
             };
+
             $container->instance(stdClass::class, (object) ['title' => 'injected']);
 
             $this->assertSame('custom-view:injected', $skin->setView('custom-view')->render());
@@ -138,8 +144,11 @@ final class GenericSkinTest extends TestCase
     {
         $skin = new class extends GenericSkin
         {
-            protected function details(stdClass $service, string $view, string $suffix = '!'): string
-            {
+            protected function details(
+                stdClass $service,
+                string $view,
+                string $suffix = '!'
+            ): string {
                 return $view.$suffix;
             }
 
@@ -160,6 +169,7 @@ final class GenericSkinTest extends TestCase
         };
 
         $this->expectException(BadMethodCallException::class);
+
         $skin->setView('setting')->render();
     }
 }

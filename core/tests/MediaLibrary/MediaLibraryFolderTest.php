@@ -120,11 +120,13 @@ final class MediaLibraryFolderTest extends ModelTestCase
             $table->text('vars');
             $table->string('site_key');
         });
+
         (new StorageMigration)->install();
 
         if (! class_exists('DB', false)) {
             class_alias(DB::class, 'DB');
         }
+
         DB::table('media_library_folders')->insert([
             'id' => 'root',
             'parent_id' => '',
@@ -143,6 +145,7 @@ final class MediaLibraryFolderTest extends ModelTestCase
             'default',
             DB::table('config')->where('name', 'media_library')->value('site_key'),
         );
+
         DB::table('media_library_files')->insert([
             'id' => 'edited',
             'file_id' => 'current-file',
@@ -163,6 +166,7 @@ final class MediaLibraryFolderTest extends ModelTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         (new MediaLibraryMigration)->install();
     }
 }

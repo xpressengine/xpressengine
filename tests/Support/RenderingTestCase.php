@@ -96,50 +96,54 @@ abstract class RenderingTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previousContainer = Container::getInstance();
         $this->previousFacade = Facade::getFacadeApplication();
         $this->previousResolved = (new ReflectionProperty(
             Facade::class,
             'resolvedInstance',
         ))->getValue();
+
         $urls = new ReflectionProperty(File::class, 'urls');
         $this->previousUrls = $urls->isInitialized() ? $urls->getValue() : null;
 
-        foreach ([
-            Title::class => ['title'],
-            CSSFile::class => [
-                'fileList',
-                'unloaded',
-                'sorted',
-            ],
-            JSFile::class => [
-                'fileList',
-                'unloaded',
-                'sorted',
-            ],
-            Meta::class => [
-                'tags',
-                'unloaded',
-                'aliasSeq',
-            ],
-            Html::class => [
-                'htmlList',
-                'unloaded',
-                'aliasSeq',
-                'sorted',
-            ],
-            BodyClass::class => ['classes'],
-            Rule::class => [
-                'ruleList',
-                'loaded',
-            ],
-            IconFile::class => ['fileList'],
-            JSVariable::class => ['variables'],
-            TagsRoute::class => ['routes'],
-            Translation::class => ['keys'],
-            Preload::class => ['tags'],
-            AbstractUIObject::class => ['sequence'],
-        ] as $class => $properties) {
+        foreach (
+            [
+                Title::class => ['title'],
+                CSSFile::class => [
+                    'fileList',
+                    'unloaded',
+                    'sorted',
+                ],
+                JSFile::class => [
+                    'fileList',
+                    'unloaded',
+                    'sorted',
+                ],
+                Meta::class => [
+                    'tags',
+                    'unloaded',
+                    'aliasSeq',
+                ],
+                Html::class => [
+                    'htmlList',
+                    'unloaded',
+                    'aliasSeq',
+                    'sorted',
+                ],
+                BodyClass::class => ['classes'],
+                Rule::class => [
+                    'ruleList',
+                    'loaded',
+                ],
+                IconFile::class => ['fileList'],
+                JSVariable::class => ['variables'],
+                TagsRoute::class => ['routes'],
+                Translation::class => ['keys'],
+                Preload::class => ['tags'],
+                AbstractUIObject::class => ['sequence'],
+            ] as $class => $properties
+        ) {
             foreach ($properties as $property) {
                 $reflection = new ReflectionProperty($class, $property);
                 $this->previousTagState[] = [
@@ -148,16 +152,19 @@ abstract class RenderingTestCase extends TestCase
                 ];
             }
         }
+
         $this->directory = sys_get_temp_dir().'/xe-rendering-'.bin2hex(random_bytes(8));
         (new Filesystem)->makeDirectory($this->directory, 0755, true);
+
         $root = dirname(__DIR__, 2);
-        $this->app = new class($root) extends Application
-        {
+
+        $this->app = new class($root) extends Application {
             public function runningInConsole()
             {
                 return false;
             }
         };
+
         $this->app->instance('config', new Repository([
             'app' => [
                 'debug' => false,
@@ -182,94 +189,113 @@ abstract class RenderingTestCase extends TestCase
         $this->app->register(\Xpressengine\AppConfig\Providers\AppConfigBindServiceProvider::class);
         $this->app->instance('files', new Filesystem);
         $this->app->register(ViewServiceProvider::class);
+
         $request = Request::create('http://render.test/');
         $this->app->instance('request', $request);
+
         $this->routes = new RouteCollection;
         $this->app->instance('url', new UrlGenerator($this->routes, $request));
+
         $session = new Store('rendering-test', new ArraySessionHandler(120));
         $session->put('_token', 'test-token');
+
         $this->app->instance('session', $session);
-        $this->app->instance(Translator::class, new class
-        {
-            public function getLocale()
-            {
-                return 'en';
-            }
+        $this->app->instance(
+            Translator::class,
+            new class {
+                public function getLocale()
+                {
+                    return 'en';
+                }
 
-            public function getLocales()
-            {
-                return ['en'];
-            }
+                public function getLocales()
+                {
+                    return ['en'];
+                }
 
-            public function getLocaleText($locale)
-            {
-                return 'English';
-            }
+                public function getLocaleText($locale)
+                {
+                    return 'English';
+                }
 
-            public function trans($key, ...$args)
-            {
-                return $key;
-            }
+                public function trans($key, ...$args)
+                {
+                    return $key;
+                }
 
-            public function get($key, ...$args)
-            {
-                return $key;
+                public function get($key, ...$args)
+                {
+                    return $key;
+                }
             }
-        });
-        $this->app->instance(ConfigManager::class, new class
-        {
-            public function getVal($key)
-            {
-                return '';
+        );
+        $this->app->instance(
+            ConfigManager::class,
+            new class {
+                public function getVal($key)
+                {
+                    return '';
+                }
             }
-        });
+        );
+
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         $guard->shouldReceive('check')->andReturn(false);
         $guard->shouldReceive('user')->andReturn(new Guest);
+
         /** @var AuthFactory&MockInterface $auth */
         $auth = Mockery::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn($guard);
         $auth->shouldReceive('user')->andReturnUsing($guard->user(...));
         $auth->shouldReceive('check')->andReturnUsing($guard->check(...));
+
         $this->app->instance('auth', $auth);
+
         Container::setInstance($this->app);
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->app);
 
-        foreach ([
-            'XeUI',
-            'XeFrontend',
-            'XeStorage',
-            'XeLang',
-            'XePresenter',
-            'View',
-        ] as $alias) {
+        foreach (
+            [
+                'XeUI',
+                'XeFrontend',
+                'XeStorage',
+                'XeLang',
+                'XePresenter',
+                'View',
+            ] as $alias
+        ) {
             $class = $alias === 'View' ? View::class : 'App\\Facades\\'.$alias;
 
             if (! class_exists($alias)) {
                 class_alias($class, $alias);
             }
         }
+
         $interception = Mockery::mock();
-        $interception->shouldReceive('proxy')->andReturnUsing(static fn ($class) => $class);
+        $interception->shouldReceive('proxy')
+            ->andReturnUsing(static fn($class) => $class);
         $this->app->instance(InterceptionHandler::class, $interception);
         $this->app->alias(InterceptionHandler::class, 'xe.interception');
         $this->app->register(PresenterServiceProvider::class);
+
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
 
-        foreach ([
-            'form' => Form::class,
-            'formText' => FormText::class,
-            'formFile' => FormFile::class,
-            'formImage' => FormImage::class,
-            'formMedialibraryImage' => FormMediaLibraryImage::class,
-            'formColorpicker' => FormColorpicker::class,
-            'formEditor' => FormEditor::class,
-            'formFeedback' => FormFeedback::class,
-            'formScriptEditor' => FormScriptEditor::class,
-        ] as $alias => $class) {
+        foreach (
+            [
+                'form' => Form::class,
+                'formText' => FormText::class,
+                'formFile' => FormFile::class,
+                'formImage' => FormImage::class,
+                'formMedialibraryImage' => FormMediaLibraryImage::class,
+                'formColorpicker' => FormColorpicker::class,
+                'formEditor' => FormEditor::class,
+                'formFeedback' => FormFeedback::class,
+                'formScriptEditor' => FormScriptEditor::class,
+            ] as $alias => $class
+        ) {
             $register->shouldReceive('get')
                 ->with('uiobject/'.$alias)
                 ->andReturn($class);
@@ -277,55 +303,65 @@ abstract class RenderingTestCase extends TestCase
                 ->with($class::getId())
                 ->andReturn($class);
         }
+
         $this->app->instance(PluginRegister::class, $register);
         $this->app->register(UIObjectBindServiceProvider::class);
+
         $this->file = new File;
+
         $this->file->setRawAttributes([
             'id' => 'file-one',
             'clientname' => 'A&B "one".png',
             'mime' => 'image/png',
         ], true);
-        $this->app->instance(Storage::class, new class($this->file)
-        {
-            public function __construct(
-                private File $file,
-            ) {
-            }
 
-            public function find($id)
-            {
-                return $id === $this->file->getKey() ? $this->file : null;
-            }
-        });
-        $this->app->instance(MediaManager::class, new class
-        {
-            public function is(File $file)
-            {
-                return $file->mime === 'image/png';
-            }
+        $this->app->instance(
+            Storage::class,
+            new class($this->file) {
+                public function __construct(
+                    private readonly File $file,
+                ) {
+                }
 
-            public function defaultThumbnail()
-            {
-                return '/media/default';
-            }
-
-            public function make(File $file)
-            {
-                $image = new class extends Image
+                public function find($id)
                 {
-                    public function url(?Closure $callback = null): string
-                    {
-                        return '/media/'.$this->getKey();
-                    }
-                };
-                $image->setRawAttributes($file->getAttributes(), true);
-
-                return $image;
+                    return $id === $this->file->getKey() ? $this->file : null;
+                }
             }
-        });
+        );
+
+        $this->app->instance(
+            MediaManager::class,
+            new class {
+                public function is(File $file)
+                {
+                    return $file->mime === 'image/png';
+                }
+
+                public function defaultThumbnail()
+                {
+                    return '/media/default';
+                }
+
+                public function make(File $file)
+                {
+                    $image = new class extends Image {
+                        public function url(?Closure $callback = null): string
+                        {
+                            return '/media/'.$this->getKey();
+                        }
+                    };
+                    $image->setRawAttributes($file->getAttributes(), true);
+
+                    return $image;
+                }
+            }
+        );
+
         /** @var UrlGeneratorContract&MockInterface $urls */
         $urls = Mockery::mock(UrlGeneratorContract::class);
-        $urls->shouldReceive('route')->andReturn('http://render.test/files/file-one?a=1&b=2');
+        $urls->shouldReceive('route')
+            ->andReturn('http://render.test/files/file-one?a=1&b=2');
         File::setUrlMaker(new UrlMaker($urls, new FilesystemConfigStore(new Repository([]))));
     }
 
@@ -340,7 +376,9 @@ abstract class RenderingTestCase extends TestCase
         foreach ($this->previousTagState as [$property, $value]) {
             $property->setValue(null, $value);
         }
+
         Facade::setFacadeApplication($this->previousFacade);
+
         (new ReflectionProperty(
             Facade::class,
             'resolvedInstance',
@@ -348,7 +386,9 @@ abstract class RenderingTestCase extends TestCase
             null,
             $this->previousResolved,
         );
+
         Container::setInstance($this->previousContainer);
+
         parent::tearDown();
     }
 
@@ -363,6 +403,7 @@ abstract class RenderingTestCase extends TestCase
             return $document;
         } finally {
             libxml_clear_errors();
+
             libxml_use_internal_errors($previous);
         }
     }

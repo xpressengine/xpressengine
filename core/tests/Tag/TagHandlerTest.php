@@ -31,7 +31,15 @@ final class TagHandlerTest extends TestCase
     public function testSetDelegatesToAction(): void
     {
         $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag]);
-        [$action, $fetchTagsAction, $fetchTaggablesAction, $syncTaggablesAction, $decomposer, $normalizer] = $this->getDoubles(
+
+        [
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        ] = $this->getDoubles(
             manageTagAction: new TagHandlerTestManageTagAction($expected),
         );
 
@@ -50,7 +58,15 @@ final class TagHandlerTest extends TestCase
     public function testSimilarDelegatesToStoreWithDecomposedWord(): void
     {
         $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag]);
-        [$action, $fetchTagsAction, $fetchTaggablesAction, $syncTaggablesAction, $decomposer, $normalizer] = $this->getDoubles(
+
+        [
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        ] = $this->getDoubles(
             fetchTagsAction: new TagHandlerTestFetchTagsAction($expected),
             decomposer: new class implements Decomposer
             {
@@ -78,7 +94,15 @@ final class TagHandlerTest extends TestCase
     public function testFetchByTagDelegatesToFetchTaggablesAction(): void
     {
         $expected = new BaseCollection([(object) ['taggable_id' => 'board-1']]);
-        [$action, $fetchTagsAction, $fetchTaggablesAction, $syncTaggablesAction, $decomposer, $normalizer] = $this->getDoubles(
+
+        [
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        ] = $this->getDoubles(
             fetchTaggablesAction: new TagHandlerTestFetchTaggablesAction($expected),
         );
 
@@ -97,7 +121,15 @@ final class TagHandlerTest extends TestCase
     public function testDetachDelegatesToSyncTaggablesAction(): void
     {
         $tags = [new \Xpressengine\Tag\Models\Tag];
-        [$action, $fetchTagsAction, $fetchTaggablesAction, $syncTaggablesAction, $decomposer, $normalizer] = $this->getDoubles(
+
+        [
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        ] = $this->getDoubles(
             syncTaggablesAction: new TagHandlerTestSyncTaggablesAction($tags),
         );
 
@@ -171,8 +203,11 @@ final readonly class TagHandlerTestFetchTagsAction extends FetchTagsAction
     {
     }
 
-    public function fetchSimilar(string $decomposed, int $take = 15, ?string $instanceId = null): EloquentCollection
-    {
+    public function fetchSimilar(
+        string $decomposed,
+        int $take = 15,
+        ?string $instanceId = null
+    ): EloquentCollection {
         TestCase::assertSame('ㄱㅏ', $decomposed);
         TestCase::assertSame(10, $take);
         TestCase::assertSame('board', $instanceId);

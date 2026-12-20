@@ -245,7 +245,10 @@ final class ConfigManagerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Config\Exceptions\InvalidArgumentException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Config\Exceptions\InvalidArgumentException',
+                $e
+            );
         }
     }
 
@@ -314,7 +317,9 @@ final class ConfigManagerTest extends TestCase
         $mockConfig->shouldReceive('set')
             ->with('listCount', 20)
             ->andReturnNull();
-        $mockConfig->shouldReceive('getPure')->with('listCount')->andReturn(20);
+        $mockConfig->shouldReceive('getPure')
+            ->with('listCount')
+            ->andReturn(20);
 
         $repo->shouldReceive('find')
             ->once()
@@ -333,11 +338,13 @@ final class ConfigManagerTest extends TestCase
         $mockDesc1->shouldReceive('set')
             ->with('listCount', 20)
             ->andReturnNull();
+
         /** @var ConfigEntity&MockInterface $mockDesc2 */
         $mockDesc2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockDesc2->shouldReceive('set')
             ->with('listCount', 20)
             ->andReturnNull();
+
         /** @var ConfigEntity&MockInterface $mockDesc3 */
         $mockDesc3 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockDesc3->shouldReceive('set')
@@ -604,6 +611,7 @@ final class ConfigManagerTest extends TestCase
     public function testConveyClearsDescendantsWithoutSelectedKeys()
     {
         [$repo] = $this->getMocks();
+
         $instance = new ConfigManager($repo);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -614,6 +622,7 @@ final class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockDesc1 */
         $mockDesc1 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockDesc1->shouldReceive('clear')->once();
+
         /** @var ConfigEntity&MockInterface $mockDesc2 */
         $mockDesc2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockDesc2->shouldReceive('clear')->once();
@@ -641,6 +650,7 @@ final class ConfigManagerTest extends TestCase
     public function testConveyUpdatesOnlyExplicitlySelectedDescendants(): void
     {
         [$repo] = $this->getMocks();
+
         /** @var ConfigEntity&MockInterface $parent */
         $parent = m::mock('Xpressengine\Config\ConfigEntity');
         $parent->site_key = 'default';
@@ -657,8 +667,10 @@ final class ConfigManagerTest extends TestCase
         /** @var ConfigEntity&MockInterface $selected */
         $selected = m::mock('Xpressengine\Config\ConfigEntity');
         $selected->shouldReceive('set')->once()->with('limit', 0);
+
         /** @var ConfigEntity&MockInterface $excluded */
         $excluded = m::mock('Xpressengine\Config\ConfigEntity');
+
         $repo->shouldReceive('fetchDescendant')
             ->with('default', 'board')
             ->andReturn([
@@ -772,6 +784,7 @@ final class ConfigManagerTest extends TestCase
     public function testValidatingRejectsInvalidConfig(): void
     {
         [$repo] = $this->getMocks();
+
         $instance = new ConfigManager($repo);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -796,14 +809,17 @@ final class ConfigManagerTest extends TestCase
     public function testSortConfigs(): void
     {
         [$repo] = $this->getMocks();
+
         $instance = new ConfigManager($repo);
 
         /** @var ConfigEntity&MockInterface $mockConfig1 */
         $mockConfig1 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig1->shouldReceive('getDepth')->andReturn(2);
+
         /** @var ConfigEntity&MockInterface $mockConfig2 */
         $mockConfig2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig2->shouldReceive('getDepth')->andReturn(0);
+
         /** @var ConfigEntity&MockInterface $mockConfig3 */
         $mockConfig3 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig3->shouldReceive('getDepth')->andReturn(1);
@@ -839,6 +855,7 @@ final class ConfigManagerTest extends TestCase
     public function testMoveRejectsUnknownDestination(): void
     {
         [$repo] = $this->getMocks();
+
         $instance = new ConfigManager($repo);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -855,13 +872,17 @@ final class ConfigManagerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Config\Exceptions\InvalidArgumentException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Config\Exceptions\InvalidArgumentException',
+                $e
+            );
         }
     }
 
     public function testMoveRejectsParentlessChild(): void
     {
         [$repo] = $this->getMocks();
+
         $instance = new ConfigManager($repo);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -881,6 +902,7 @@ final class ConfigManagerTest extends TestCase
     public function testMoveFromTopToAnotherChild(): void
     {
         [$repo] = $this->getMocks();
+
         $instance = new ConfigManager($repo);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -901,7 +923,9 @@ final class ConfigManagerTest extends TestCase
             ->once()
             ->with('default', 'board')
             ->andReturn($mockToConfig);
-        $repo->shouldReceive('affiliate')->once()->with($mockConfig, 'board');
+        $repo->shouldReceive('affiliate')
+            ->once()
+            ->with($mockConfig, 'board');
 
         $mockConfig->shouldReceive('setParent')
             ->once()
@@ -922,6 +946,7 @@ final class ConfigManagerTest extends TestCase
     public function testMoveFromChildToTop(): void
     {
         [$repo] = $this->getMocks();
+
         $instance = new ConfigManager($repo);
 
         /** @var ConfigEntity&MockInterface $mockParent */
@@ -950,6 +975,7 @@ final class ConfigManagerTest extends TestCase
     public function testMoveFromChildToAnotherChild(): void
     {
         [$repo] = $this->getMocks();
+
         $instance = new ConfigManager($repo);
 
         /** @var ConfigEntity&MockInterface $mockParent */
@@ -969,7 +995,9 @@ final class ConfigManagerTest extends TestCase
             ->once()
             ->with('default', 'valid.to')
             ->andReturn($mockToConfig);
-        $repo->shouldReceive('foster')->once()->with($mockConfig, 'valid.to');
+        $repo->shouldReceive('foster')
+            ->once()
+            ->with($mockConfig, 'valid.to');
 
         $mockConfig->shouldReceive('setParent')
             ->once()

@@ -105,19 +105,26 @@ final class DocumentHandlerTest extends TestCase
             ->with('instanceId')
             ->andReturn($instanceId);
         $config->shouldReceive('get')->with('group')->andReturn($group);
+
         $this->configHandler->shouldReceive('getOrDefault')
             ->with($instanceId, 'site-a')
             ->andReturn($config);
-        $this->request->shouldReceive('ip')->once()->andReturn('127.0.0.1');
+
+        $this->request->shouldReceive('ip')
+            ->once()
+            ->andReturn('127.0.0.1');
 
         $attributes = [
             'id' => $docId,
             'instance_id' => $instanceId,
         ];
+
         $filled = $attributes + ['ipaddress' => '127.0.0.1'];
         $docModel = $this->getDocModel();
         $docModel->shouldReceive('hasMacro')->andReturn(false);
-        $docModel->shouldReceive('getAttribute')->with('id')->andReturn($docId);
+        $docModel->shouldReceive('getAttribute')
+            ->with('id')
+            ->andReturn($docId);
         $docModel->shouldReceive('getAttribute')
             ->with('instance_id')
             ->andReturn($instanceId);
@@ -136,7 +143,8 @@ final class DocumentHandlerTest extends TestCase
             ->once()
             ->globally()
             ->ordered();
-        $docModel->shouldReceive('getDynamicAttributes')->andReturn(['custom' => 'value']);
+        $docModel->shouldReceive('getDynamicAttributes')
+            ->andReturn(['custom' => 'value']);
         $docModel->shouldReceive('getAttributes')->andReturn($filled);
 
         $revisionModel = $this->getRevisionModel();
@@ -191,9 +199,11 @@ final class DocumentHandlerTest extends TestCase
             ->with('instanceId')
             ->andReturn($instanceId);
         $config->shouldReceive('get')->with('group')->andReturn($group);
+
         $this->configHandler->shouldReceive('getOrDefault')
             ->with($instanceId, 'site-a')
             ->andReturn($config);
+
         $this->request->shouldNotReceive('ip');
 
         $attributes = [
@@ -203,9 +213,12 @@ final class DocumentHandlerTest extends TestCase
             'pure_content' => 'content',
             'ipaddress' => '127.0.0.1',
         ];
+
         $docModel = $this->getDocModel();
         $docModel->shouldReceive('hasMacro')->andReturn(false);
-        $docModel->shouldReceive('getAttribute')->with('id')->andReturn($docId);
+        $docModel->shouldReceive('getAttribute')
+            ->with('id')
+            ->andReturn($docId);
         $docModel->shouldReceive('getAttribute')
             ->with('instance_id')
             ->andReturn($instanceId);
@@ -223,8 +236,11 @@ final class DocumentHandlerTest extends TestCase
             ->once()
             ->with('pure_content', 'content');
         $docModel->shouldReceive('getAttributes')->andReturn($attributes);
-        $docModel->shouldReceive('getDynamicAttributes')->andReturn(['custom' => 'updated']);
-        $docModel->shouldReceive('checkRequired')->once()->with($attributes);
+        $docModel->shouldReceive('getDynamicAttributes')
+            ->andReturn(['custom' => 'updated']);
+        $docModel->shouldReceive('checkRequired')
+            ->once()
+            ->with($attributes);
         $docModel->shouldReceive('setProxyOptions')->once()
             ->with([
                 'table' => Document::TABLE_NAME,
@@ -275,6 +291,7 @@ final class DocumentHandlerTest extends TestCase
             'instance_id',
             'title',
         ]);
+
         $doc = $this->getDocModel();
         $doc->makePartial();
         $doc->fill([
@@ -312,19 +329,25 @@ final class DocumentHandlerTest extends TestCase
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('division')->andReturn(true);
+
         $this->configHandler->shouldReceive('getOrDefault')
             ->with('target', 'site-a')
             ->andReturn($config);
+
         $this->instanceManager->shouldReceive('getDivisionTableName')
             ->with($config)
             ->andReturn('documents_target');
+
         $this->conn->shouldReceive('getSchema')
             ->with('documents_target')
             ->andReturn(array_keys($stored));
+
         $query = m::mock('Xpressengine\Database\DynamicQuery');
+
         $this->conn->shouldReceive('table')
             ->with('documents_target')
             ->andReturn($query);
+
         $query->shouldReceive('insert')->once()->with($stored);
 
         $this->assertTrue($this->getHandler()->addDivision($doc));
@@ -359,7 +382,9 @@ final class DocumentHandlerTest extends TestCase
         $configEntity->shouldReceive('get')
             ->with('instanceId')
             ->andReturn($instanceId);
-        $configEntity->shouldReceive('get')->with('group')->andReturn($group);
+        $configEntity->shouldReceive('get')
+            ->with('group')
+            ->andReturn($group);
 
         $this->configHandler->shouldReceive('get')
             ->with($instanceId)
@@ -400,19 +425,23 @@ final class DocumentHandlerTest extends TestCase
         $this->request->shouldReceive('ip')->andReturn('127.0.0.1');
 
         $this->instanceManager->shouldReceive('getDivisionTableName')
-            ->with($originConfigEntity)->andReturn($originDivisionTableName);
+            ->with($originConfigEntity)
+            ->andReturn($originDivisionTableName);
 
         $handler = $this->getHandler();
 
         $docModel = $this->getDocModel();
-        $docModel->shouldReceive('getAttribute')->with('id')->andReturn($docId);
+        $docModel->shouldReceive('getAttribute')
+            ->with('id')
+            ->andReturn($docId);
         $docModel->shouldReceive('getAttribute')
             ->with('instance_id')
             ->andReturn($instanceId);
         $docModel->shouldReceive('getAttribute')
             ->with('content')
             ->andReturn($content);
-        $docModel->shouldReceive('setAttribute')->with('pure_content', $content);
+        $docModel->shouldReceive('setAttribute')
+            ->with('pure_content', $content);
         $docModel->shouldReceive('getAttribute')
             ->with('ipaddress')
             ->andReturn('127.0.0.1');
@@ -426,14 +455,18 @@ final class DocumentHandlerTest extends TestCase
 
         $orgModel = $this->getDocModel();
         $orgModel->shouldReceive('hasMacro')->andReturn(false);
-        $orgModel->shouldReceive('getAttribute')->with('id')->andReturn($docId);
+        $orgModel->shouldReceive('getAttribute')
+            ->with('id')
+            ->andReturn($docId);
         $orgModel->shouldReceive('getAttribute')
             ->with('instance_id')
             ->andReturn($originInstanceId);
 
         $newModel = $this->getDocModel();
         $newModel->shouldReceive('setConfig');
-        $newModel->shouldReceive('find')->with($docId)->andReturn($orgModel);
+        $newModel->shouldReceive('find')
+            ->with($docId)
+            ->andReturn($orgModel);
         $newModel->shouldReceive('setTable');
         $newModel->shouldReceive('delete');
 
@@ -446,7 +479,8 @@ final class DocumentHandlerTest extends TestCase
         $revisionModel->shouldReceive('save');
 
         $handler->shouldReceive('newModel')->andReturn($newModel);
-        $handler->shouldReceive('newRevisionModel')->andReturn($revisionModel);
+        $handler->shouldReceive('newRevisionModel')
+            ->andReturn($revisionModel);
 
         $result = $handler->put($docModel);
 
@@ -523,6 +557,7 @@ final class DocumentHandlerTest extends TestCase
     public function testGetRejectsMissingDocument(): void
     {
         $this->expectException(DocumentNotFoundException::class);
+
         $docId = 'document-id';
         $instanceId = 'instance-id';
 

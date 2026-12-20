@@ -157,6 +157,7 @@ final class RouteCollectionTest extends TestCase
         ]));
 
         $this->assertSame($board, $routes->getByName('board.index'));
+
         $routes->refreshNameLookups();
 
         $this->assertNull($routes->getByName('index'));
@@ -185,10 +186,13 @@ final class RouteCollectionTest extends TestCase
                         'as' => 'index',
                         'uses' => 'PostsController@index',
                     ]);
-                    $router->get('preview', 'PostsController@preview')->name('preview');
+                    $router->get('preview', 'PostsController@preview')
+                        ->name('preview');
                 });
             }
+
             $events->dispatch('booted.plugins');
+
             $routes->refreshNameLookups();
 
             $this->assertSame('board.index', $routes->getByName('board.index')->getName());
@@ -206,6 +210,7 @@ final class RouteCollectionTest extends TestCase
             'as' => 'settings',
             'uses' => 'DashboardController@index',
         ]));
+
         $admin = $routes->add((new Route('GET', 'settings', [
             'as' => 'dashboard',
             'uses' => 'AdminController@index',
@@ -220,7 +225,10 @@ final class RouteCollectionTest extends TestCase
             $admin,
             $routes->match(Request::create('https://admin.xe.test/settings')),
         );
-        $this->assertSame($fallback, $routes->match(Request::create('https://xe.test/settings')));
+        $this->assertSame(
+            $fallback,
+            $routes->match(Request::create('https://xe.test/settings'))
+        );
         $this->assertSame($admin, $routes->getByName('admin.dashboard'));
         $this->assertSame($admin, $routes->getByModule('admin'));
         $this->assertSame([$admin], $routes->getSettingsMenuRoutes());

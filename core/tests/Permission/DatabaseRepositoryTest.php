@@ -28,6 +28,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         [$conn, $query] = $this->getMocks();
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('site_key', '=', 'default')
@@ -42,7 +43,11 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             ->andReturn((object) [
                 'id' => 1,
                 'name' => 'board.notice',
-                'grants' => '{"access":{"type":"power","value":"guest"},"create":{"type":"power","value":"user"},"read":{"type":"power","value":"guest"},"update":{"type":"group","value":["group_id_1","group_id_2"]},"delete":{"type":"group","value":["group_id_1","group_id_2"]}}',
+                'grants' => '{"access":{"type":"power","value":"guest"},'
+                    .'"create":{"type":"power","value":"user"},'
+                    .'"read":{"type":"power","value":"guest"},'
+                    .'"update":{"type":"group","value":["group_id_1","group_id_2"]},'
+                    .'"delete":{"type":"group","value":["group_id_1","group_id_2"]}}',
             ]);
 
         $instance = new DatabaseRepository($conn);
@@ -61,6 +66,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 
         foreach ($registered as $key => $value) {
             $keys .= $comma.$key;
+
             $comma = ',';
         }
 
@@ -77,9 +83,11 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('insertGetId')->once()->with(m::on(function ($array) {
             return $array['name'] === 'board.notice'
-            && $array['grants'] === '{"access":{"type":"power","value":"guest"},"create":{"type":"power","value":"user"}}';
+            && $array['grants'] === '{"access":{"type":"power","value":"guest"},'
+                .'"create":{"type":"power","value":"user"}}';
         }))->andReturn(1);
 
         $instance = new DatabaseRepository($conn);
@@ -115,13 +123,15 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         ]));
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('id', '=', 1)
             ->andReturn($query);
 
         $query->shouldReceive('update')->once()->with(m::on(function ($array) {
-            return $array['grants'] === '{"access":{"type":"power","value":"guest"},"create":{"type":"power","value":"user"}}';
+            return $array['grants'] === '{"access":{"type":"power","value":"guest"},'
+                .'"create":{"type":"power","value":"user"}}';
         }))->andReturnNull();
 
         $instance = new DatabaseRepository($conn);
@@ -143,6 +153,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $permission = new Permission(['id' => 1]);
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('id', '=', 1)
@@ -162,6 +173,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         [$conn, $query] = $this->getMocks();
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('site_key', '=', 'default')
@@ -209,6 +221,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
     public function testFoster()
     {
         [$conn, $query] = $this->getMocks();
+
         $instance = new DatabaseRepository($conn);
 
         $permission = new Permission([
@@ -217,6 +230,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->twice()
             ->with('site_key', '=', 'default')
@@ -240,6 +254,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with("substr(`name`, length('prev') + 2)")
             ->andReturn('newName');
+
         $query->shouldReceive('update')->once();
 
         $instance->foster($permission, null);
@@ -248,6 +263,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with("concat('valid.to', substr(`name`, length('prev') + 1))")
             ->andReturn('newName');
+
         $query->shouldReceive('update')->once();
 
         $instance->foster($permission, 'valid.to');
@@ -258,6 +274,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
     public function testAffiliate()
     {
         [$conn, $query] = $this->getMocks();
+
         $instance = new DatabaseRepository($conn);
 
         $permission = new Permission([
@@ -266,6 +283,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('site_key', '=', 'default')
@@ -289,6 +307,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with("concat('valid.to', '.', `name`)")
             ->andReturn('newName');
+
         $query->shouldReceive('update')->once();
 
         $instance->affiliate($permission, 'valid.to');
@@ -299,6 +318,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
     public function testHierarchyMoveEscapesSqlStringLiterals(): void
     {
         [$conn, $query] = $this->getMocks();
+
         $instance = new DatabaseRepository($conn);
 
         $permission = new Permission([
@@ -307,6 +327,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('where')
             ->once()
             ->with('site_key', '=', 'default')
@@ -329,6 +350,7 @@ final class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $conn->shouldReceive('raw')->once()->with(
             "concat('target''parent', substr(`name`, length('prev''parent') + 1))",
         )->andReturn('newName');
+
         $query->shouldReceive('update')->once();
 
         $instance->foster($permission, "target'parent");

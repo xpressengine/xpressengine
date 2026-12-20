@@ -69,6 +69,7 @@ final class SkinProvidersTest extends TestCase
             new SkinComponentStore(new PluginRegister(new RegisterContainer)),
         );
         $app->instance(SkinEntityFactory::class, new SkinEntityFactory(new SkinFactory($app)));
+
         /** @var ConfigRepository&MockInterface $configRepository */
         $configRepository = m::mock(ConfigRepository::class);
         $configRepository->shouldReceive('get')
@@ -91,6 +92,7 @@ final class SkinProvidersTest extends TestCase
         $app->instance(ConfigRepository::class, $configRepository);
         $app->instance(ConfigManager::class, m::mock(ConfigManager::class));
         $app->instance('xe.register', new RegisterContainer);
+
         /** @var AuthFactory&MockInterface $auth */
         $auth = m::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn(m::mock(Guard::class));
@@ -117,6 +119,7 @@ final class SkinProvidersTest extends TestCase
             $app->make(SkinInstanceStore::class),
             $app->make(SkinInstanceStore::class),
         );
+
         $app->instance(
             SkinSettingsAction::class,
             new SkinSettingsAction(
@@ -202,7 +205,10 @@ final class SkinProvidersTest extends TestCase
         $provider = new SkinComponentServiceProvider($app);
         $provider->register();
 
-        $method = new ReflectionMethod(SkinComponentServiceProvider::class, 'registerComponents');
+        $method = new ReflectionMethod(
+            SkinComponentServiceProvider::class,
+            'registerComponents'
+        );
 
         $method->invoke($provider, $pluginRegister);
 

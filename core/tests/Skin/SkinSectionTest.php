@@ -28,7 +28,10 @@ final class SkinSectionTest extends TestCase
         $legacyClass = 'App\\Http\\Sections\\SkinSection';
 
         $this->assertTrue(class_exists($legacyClass));
-        $this->assertSame(CoreSkinSection::class, (new ReflectionClass($legacyClass))->getName());
+        $this->assertSame(
+            CoreSkinSection::class,
+            (new ReflectionClass($legacyClass))->getName()
+        );
     }
 
     public function testLegacyConstructorAcceptsTargetAndInstanceId(): void

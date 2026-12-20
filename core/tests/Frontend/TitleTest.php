@@ -31,6 +31,7 @@ final class TitleTest extends TestCase
     public function testConstructAndOutput(): void
     {
         new Title('hi');
+
         $output = Title::output();
 
         $this->assertEquals('hi', $output);
@@ -39,7 +40,9 @@ final class TitleTest extends TestCase
     public function testInit(): void
     {
         new Title('hi');
+
         Title::init('hello');
+
         $output = Title::output();
 
         $this->assertEquals('hello', $output);

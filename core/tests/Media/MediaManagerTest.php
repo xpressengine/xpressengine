@@ -53,6 +53,7 @@ final class MediaManagerTest extends TestCase
     public function testGetHandlerRejectsUnknownType(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
+
         $instance = new MediaManager($storage, $factory, $config);
         $this->beforeSetUp($instance);
 
@@ -68,6 +69,7 @@ final class MediaManagerTest extends TestCase
     public function testGetHandler(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
+
         $instance = new MediaManager($storage, $factory, $config);
         $this->beforeSetUp($instance);
 
@@ -93,6 +95,7 @@ final class MediaManagerTest extends TestCase
 
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
+
         $instance->shouldReceive('getFileType')
             ->once()
             ->with($mockFile)
@@ -124,11 +127,14 @@ final class MediaManagerTest extends TestCase
 
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
+
         $instance->shouldReceive('getFileType')
             ->once()
             ->with($mockFile)
             ->andReturn(Media::TYPE_IMAGE);
-        $instance->shouldReceive('getHandler')->once()->with(Media::TYPE_IMAGE);
+        $instance->shouldReceive('getHandler')
+            ->once()
+            ->with(Media::TYPE_IMAGE);
 
         $instance->getHandlerByFile($mockFile);
     }
@@ -136,6 +142,7 @@ final class MediaManagerTest extends TestCase
     public function testGetFileType(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
+
         $instance = new MediaManager($storage, $factory, $config);
         $this->beforeSetUp($instance);
 
@@ -187,10 +194,12 @@ final class MediaManagerTest extends TestCase
 
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
+
         $instance->shouldReceive('getHandlerByFile')
             ->once()
             ->with($mockFile)
             ->andReturn($this->handler);
+
         $this->handler->shouldReceive('make')->once()->with($mockFile);
 
         $instance->make($mockFile);
@@ -199,6 +208,7 @@ final class MediaManagerTest extends TestCase
     public function testIs(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
+
         $instance = new MediaManager($storage, $factory, $config);
         $this->beforeSetUp($instance);
 
@@ -250,6 +260,7 @@ final class MediaManagerTest extends TestCase
 
         /** @var Media&MockInterface $mockMedia */
         $mockMedia = m::mock('Xpressengine\Media\Models\Media');
+
         $instance->shouldReceive('getHandlerByMedia')
             ->once()
             ->with($mockMedia)
@@ -291,6 +302,7 @@ final class MediaManagerTest extends TestCase
 
         /** @var Image&MockInterface $mockImage */
         $mockImage = m::mock('Xpressengine\Media\Models\Image');
+
         $this->handler->shouldReceive('getPicture')
             ->once()
             ->with($mockMedia)

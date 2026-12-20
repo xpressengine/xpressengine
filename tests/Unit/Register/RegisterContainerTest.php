@@ -75,6 +75,7 @@ final class RegisterContainerTest extends TestCase
         $this->container->set('menus.main', 'not-array');
 
         $this->expectException(ValueMustBeArrayException::class);
+
         $this->container->prepend('menus.main', 'a');
     }
 

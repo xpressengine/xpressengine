@@ -42,12 +42,15 @@ final class ConfigStoresTest extends TestCase
                 ],
             ],
         ]);
+
         $store = new SmtpConfigStore($repository);
 
         $this->assertFalse($store->isSmtpRegistered());
+
         $repository->set('mail.mailers.smtp.host', 'smtp.example.test');
 
         $this->assertTrue($store->isSmtpRegistered());
+
         $repository->set('mail.mailers.smtp.host', 'smtp.mailgun.org');
         $repository->set('mail.username', 'legacy-user');
 
@@ -61,9 +64,11 @@ final class ConfigStoresTest extends TestCase
                 'debug' => 'false',
             ],
         ]);
+
         $store = new DebugConfigStore($repository);
 
         $this->assertFalse($store->isDebugEnabled());
+
         $repository->set('app.debug', true);
 
         $this->assertTrue($store->isDebugEnabled());

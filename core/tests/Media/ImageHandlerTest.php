@@ -47,6 +47,7 @@ final class ImageHandlerTest extends TestCase
     public function testGetPictureRejectsNonImage(): void
     {
         list($repo, $storage) = $this->getMocks();
+
         $instance = new ImageHandler($repo, $storage);
 
         /** @var Media&MockInterface $mockMedia */
@@ -64,6 +65,7 @@ final class ImageHandlerTest extends TestCase
     public function testGetPicture(): void
     {
         list($repo, $storage) = $this->getMocks();
+
         $instance = new ImageHandler($repo, $storage);
 
         /** @var Image&MockInterface $mockImage */
@@ -95,11 +97,14 @@ final class ImageHandlerTest extends TestCase
         $mockDimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $mockDimension->shouldReceive('getWidth')->andReturn(100);
         $mockDimension->shouldReceive('getHeight')->andReturn(100);
-        $mockCommand->shouldReceive('getDimension')->andReturn($mockDimension);
+        $mockCommand->shouldReceive('getDimension')
+            ->andReturn($mockDimension);
 
         /** @var Thumbnailer&MockInterface $thumbnailer */
         $thumbnailer = m::mock('Xpressengine\Media\Thumbnailer');
-        $instance->shouldReceive('makeThumbnailer')->andReturn($thumbnailer);
+        $instance->shouldReceive('makeThumbnailer')
+            ->andReturn($thumbnailer);
+
         $thumbnailer->shouldReceive('setOrigin')
             ->once()
             ->with($imageContent)
@@ -195,6 +200,7 @@ final class ImageHandlerTest extends TestCase
             ->once()
             ->with('mime')
             ->andReturn('image/jpeg');
+
         $instance->shouldReceive('isAvailable')
             ->with('image/jpeg')
             ->andReturn(true);

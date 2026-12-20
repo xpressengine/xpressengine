@@ -104,7 +104,8 @@ final class RenderSkinActionTest extends TestCase
         $viewFactory->shouldReceive('make')
             ->withArgs(static fn (string $view, array $data): bool => $view === 'skin.error' && isset($data['message']))
             ->andReturnSelf();
-        $viewFactory->shouldReceive('render')->andReturn('skin error occur!');
+        $viewFactory->shouldReceive('render')
+            ->andReturn('skin error occur!');
 
         $action = $this->makeAction(
             pluginRegister: $pluginRegister,
@@ -273,6 +274,7 @@ final class RenderSkinActionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $container = new \Illuminate\Container\Container;
         $container->instance(
             \Xpressengine\AppConfig\Stores\DebugConfigStore::class,
@@ -282,6 +284,7 @@ final class RenderSkinActionTest extends TestCase
                 ],
             ])),
         );
+
         \Illuminate\Support\Facades\Facade::clearResolvedInstances();
         \Illuminate\Support\Facades\Facade::setFacadeApplication($container);
     }
@@ -289,6 +292,7 @@ final class RenderSkinActionTest extends TestCase
     protected function tearDown(): void
     {
         \Illuminate\Support\Facades\Facade::setFacadeApplication(null);
+
         RenderSkinActionTargetSkin::$injectedDefaultSkin = null;
 
         Facade::clearResolvedInstances();

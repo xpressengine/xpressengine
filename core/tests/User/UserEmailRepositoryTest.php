@@ -114,6 +114,7 @@ final class UserEmailRepositoryTest extends TestCase
     public function testDeleteWhenEmailIsMainEmail(): void
     {
         $this->expectException(CannotDeleteMainEmailOfUserException::class);
+
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);
         $user->shouldReceive('getAttribute')

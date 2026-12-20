@@ -54,6 +54,7 @@ final class PresenterProvidersTest extends TestCase
         $previousTitle = Title::output();
         $app = new Application(dirname(__DIR__, 3));
         $app->instance('request', Request::create('/order-id/complete'));
+
         $site = $this->createStub(SiteHandler::class);
         $site->method('getSiteConfig')
             ->willReturn(new ConfigEntity(['vars' => '{"site_title":"Store"}']));

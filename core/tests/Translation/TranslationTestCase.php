@@ -44,6 +44,7 @@ class TranslationTestCase extends TestCase
 
         foreach ($files as $fileName => $data) {
             $langData = $this->getLangData($data);
+
             $fileLoader->shouldReceive('load')
                 ->with($fileName)
                 ->andReturn($langData);

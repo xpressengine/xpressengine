@@ -56,6 +56,7 @@ final class ConfigHandlerTest extends TestCase
         $configManager->shouldReceive('get')->once()->andReturn(
             m::mock('Xpressengine\Config\ConfigEntity'),
         );
+
         $handler->getDefault();
     }
 
@@ -74,13 +75,16 @@ final class ConfigHandlerTest extends TestCase
             'limit' => 0,
             'options' => ['first', 'second'],
         ];
+
         /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         /** @var ConfigManager&MockInterface $configManager */
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
+
         $conn->shouldReceive('transaction')
             ->once()
             ->andReturnUsing(fn ($callback) => $callback());
+
         $configManager->shouldReceive('get')
             ->with('dynamicField.group', false, 'site-a')
             ->andReturn(null);
@@ -114,6 +118,7 @@ final class ConfigHandlerTest extends TestCase
             'limit' => 0,
             'options' => ['second', 'third'],
         ];
+
         /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         /** @var ConfigManager&MockInterface $configManager */
@@ -224,7 +229,10 @@ final class ConfigHandlerTest extends TestCase
             ->andReturn(ConfigHandler::CREATE_TABLE_METHOD);
 
         $this->assertEquals('prefix_group_id', $handler->getTableName($config));
-        $this->assertEquals('prefix_revision_group_id', $handler->getRevisionTableName($config));
+        $this->assertEquals(
+            'prefix_revision_group_id',
+            $handler->getRevisionTableName($config)
+        );
         $this->assertTrue($handler->isTableMethodCreate($config));
     }
 }

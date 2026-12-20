@@ -45,6 +45,7 @@ final class HtmlWidgetTest extends TestCase
             '@skin-id' => $skin,
             'content' => $content,
         ]);
+
         $html = app(WidgetParser::class)->parseXml($code);
         $direct = uio('widgetRender', [
             'id' => $id,
@@ -69,12 +70,14 @@ final class HtmlWidgetTest extends TestCase
             'content' => '<strong>QA987</strong><em>café</em>'
                 .'<script>alert(1)</script><a href="javascript:alert(2)" onclick="alert(3)">link</a>',
         ];
+
         $column = [
             'grid' => [
                 'md' => 12,
             ],
             'widgets' => [$widget],
         ];
+
         $code = (new BootstrapPresenter([
             [
                 'cols' => [$column],

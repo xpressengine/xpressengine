@@ -85,9 +85,16 @@ final class WidgetParserTest extends TestCase
     {
         $parser = $this->parser;
         $exception = new Exception;
-        $this->widget->shouldReceive('render')->twice()->andThrow($exception);
-        $this->reporter->shouldReceive('report')->twice()->with($exception);
+        $this->widget->shouldReceive('render')
+            ->twice()
+            ->andThrow($exception);
+
+        $this->reporter->shouldReceive('report')
+            ->twice()
+            ->with($exception);
+
         $this->view->shouldNotReceive('make');
+
         $guest = new Guest;
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
@@ -193,13 +200,16 @@ final class WidgetParserTest extends TestCase
                 ],
             ],
             'count' => '0',
-        ], $this->parser->parseCode('<xe-widget id="demo" locale="en,ko"><count>0</count></xe-widget>'));
+        ], $this->parser->parseCode(
+            '<xe-widget id="demo" locale="en,ko"><count>0</count></xe-widget>'
+        ));
     }
 
     public function testSupportsHtmlableRenderResultsAndZero(): void
     {
         $this->widget->shouldReceive('render')->twice()
             ->andReturn(new HtmlString('<strong>widget</strong>'), '0');
+
         $code = '<xe-widget id="demo"></xe-widget>';
 
         $this->assertSame('<strong>widget</strong>', $this->parser->parseXml($code));
@@ -230,9 +240,14 @@ final class WidgetParserTest extends TestCase
     public function testReplacementLimitStillAllowsLargeHtmlWidgets(): void
     {
         $this->widget->shouldReceive('render')->times(100)->andReturn('x');
+
         $code = '<xe-widget id="demo"></xe-widget>';
 
-        $this->assertSame(str_repeat('x', 100), $this->parser->parseXml(str_repeat($code, 101)));
+        $this->assertSame(
+            str_repeat('x', 100),
+            $this->parser->parseXml(str_repeat($code, 101))
+        );
+
         $html = str_repeat('한글', 12_000);
 
         $this->assertSame(
@@ -247,6 +262,7 @@ final class WidgetParserTest extends TestCase
             ->twice()
             ->with('widget/test@self')
             ->andReturn($this->widget::class);
+
         $this->widget->shouldReceive('render')
             ->twice()
             ->andReturn('<b>rendered</b>');
@@ -262,6 +278,7 @@ final class WidgetParserTest extends TestCase
 
         $this->widget = m::mock(AbstractWidget::class);
         $this->widget->makePartial();
+
         $this->registry = m::mock(PluginRegister::class);
         $this->registry->shouldReceive('get')
             ->with('widget/xpressengine@iconBar')
@@ -269,6 +286,7 @@ final class WidgetParserTest extends TestCase
         $this->registry->shouldReceive('get')
             ->with('widget/demo')
             ->andReturn($this->widget::class);
+
         $this->reporter = m::mock(ExceptionHandler::class);
         $this->view = m::mock(Factory::class);
         $app = new Application;

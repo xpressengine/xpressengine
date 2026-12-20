@@ -83,6 +83,7 @@ final class ReleaseProviderTest extends TestCase
         $this->assertSame([], $provider->getUpdatableVersions());
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('released core version information is empty');
+
         $provider->getLatestCoreVersion();
     }
 
@@ -93,6 +94,7 @@ final class ReleaseProviderTest extends TestCase
         try {
             $this->expectException(Exception::class);
             $this->expectExceptionMessage('invalid release version [3.1.4/../changed.zip]');
+
             $this->provider('')->download(
                 version: '3.1.4/../changed.zip',
                 downloadDirectory: $dir,
@@ -110,9 +112,11 @@ final class ReleaseProviderTest extends TestCase
         try {
             $this->expectException(Exception::class);
             $this->expectExceptionMessage('changed.3.1.4.zip] unavailable (HTTP 404)');
+
             $provider->download('3.1.4', $dir);
         } finally {
             $this->assertFileDoesNotExist($dir.'/changed.3.1.4.zip');
+
             (new Filesystem)->deleteDirectory($dir);
         }
     }
@@ -120,13 +124,18 @@ final class ReleaseProviderTest extends TestCase
     public function testArchiveAtDownloadLimitIsPublishedWithoutTemporaryFiles(): void
     {
         $directory = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
+
         config(['xe.zip.max_archive_bytes' => 4]);
 
         try {
             $path = $this->provider('data')->download('3.1.4', $directory);
 
             self::assertSame('data', file_get_contents($path));
-            self::assertSame(['.', '..', 'changed.3.1.4.zip'], scandir($directory));
+            self::assertSame([
+                '.',
+                '..',
+                'changed.3.1.4.zip'
+            ], scandir($directory));
         } finally {
             (new Filesystem)->deleteDirectory($directory);
         }
@@ -136,17 +145,25 @@ final class ReleaseProviderTest extends TestCase
     {
         $directory = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);
+
         $previous = $directory.'/changed.3.1.4.zip';
         file_put_contents($previous, 'old');
+
         config(['xe.zip.max_archive_bytes' => 4]);
 
         try {
             $this->provider('12345')->download('3.1.4', $directory);
+
             self::fail('Oversized download was published.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('size limit', $exception->getMessage());
+
             self::assertSame('old', file_get_contents($previous));
-            self::assertSame(['.', '..', 'changed.3.1.4.zip'], scandir($directory));
+            self::assertSame([
+                '.',
+                '..',
+                'changed.3.1.4.zip'
+            ], scandir($directory));
         } finally {
             (new Filesystem)->deleteDirectory($directory);
         }
@@ -155,7 +172,9 @@ final class ReleaseProviderTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         define('__XE_VERSION__', '3.1.3');
+
         Container::getInstance()->instance('config', new Repository);
     }
 

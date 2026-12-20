@@ -40,16 +40,20 @@ final class PluginSchemaTest extends PluginSandboxTestCase
         /** @var Application $app */
         $app = $this->app;
         $previous = $app->databasePath();
+
         $this->createPluginFixture('schema');
         $app->instance(PluginHandler::class, $this->handler);
+
         $pluginRoot = plugins_path('schema');
         $default = DB::getDefaultConnection();
+
         config([
             'database.connections.plugin_schema' => [
                 'driver' => 'sqlite',
                 'database' => ':memory:',
             ],
         ]);
+
         /** @var SQLiteConnection $db */
         $db = DB::connection('plugin_schema');
         $db->statement('create table existing_data (id integer)');
@@ -65,12 +69,17 @@ final class PluginSchemaTest extends PluginSandboxTestCase
 
         try {
             $app->useDatabasePath($directory);
+
             $files->ensureDirectoryExists($directory.'/schema');
             $files->ensureDirectoryExists($pluginRoot.'/migrations');
+
             $schema = $directory.'/schema/plugin_schema-schema.sql';
             $files->put($schema, 'insert into existing_data values (2);');
 
-            $this->assertSame(0, Artisan::call('plugin:migrate', $options + ['--pretend' => true]));
+            $this->assertSame(
+                0,
+                Artisan::call('plugin:migrate', $options + ['--pretend' => true])
+            );
             $this->assertFalse($db->getSchemaBuilder()->hasTable('migrations'));
 
             // 이력 테이블이 없거나 마지막 이력을 롤백해 비어 있어도 기존 DB는 유지한다.
@@ -85,6 +94,7 @@ final class PluginSchemaTest extends PluginSandboxTestCase
                 ->where('name', 'migrations')
                 ->value('sql');
             $files->append($schema, $ddl.';');
+
             $explicit = $options + ['--schema-path' => $schema];
 
             $this->assertSame(
@@ -100,6 +110,7 @@ final class PluginSchemaTest extends PluginSandboxTestCase
             $this->assertSame($default, DB::getDefaultConnection());
         } finally {
             DB::purge('plugin_schema');
+
             $app->useDatabasePath($previous);
         }
     }

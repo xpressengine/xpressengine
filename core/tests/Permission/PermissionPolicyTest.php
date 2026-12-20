@@ -44,6 +44,7 @@ final class PermissionPolicyTest extends TestCase
             'name' => 'settings.plugin',
             'grants' => $grants,
         ]);
+
         $repository = $this->createStub(PermissionRepository::class);
         $repository->method('findByName')->willReturnMap([
             ['default', 'settings.plugin', $permission],
@@ -53,7 +54,8 @@ final class PermissionPolicyTest extends TestCase
         $user = $this->createStub(UserInterface::class);
         $user->method('getRating')->willReturn(Rating::USER);
         $user->method('getId')->willReturn('editor');
-        $user->method('getGroups')->willReturn(collect([(object) ['id' => 'editors']]));
+        $user->method('getGroups')
+            ->willReturn(collect([(object) ['id' => 'editors']]));
 
         $container = new Container;
         $container->instance(PermissionRepository::class, $repository);
@@ -66,6 +68,7 @@ final class PermissionPolicyTest extends TestCase
         $container->instance(GateContract::class, $gate);
 
         $previousApp = Facade::getFacadeApplication();
+
         Facade::clearResolvedInstance(GateContract::class);
         Facade::setFacadeApplication($container);
 

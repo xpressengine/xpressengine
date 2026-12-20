@@ -51,6 +51,7 @@ final class RedirectResponseTest extends TestCase
             [],
             ['HTTP_ACCEPT' => 'application/json'],
         );
+
         $response = new RedirectResponse('/articles/42', 303, ['Content-Length' => '500']);
         $response->setData([
             'message' => 'Saved',
@@ -83,6 +84,7 @@ final class RedirectResponseTest extends TestCase
             [],
             ['HTTP_ACCEPT' => 'application/json'],
         );
+
         $response = new RedirectResponse('/articles/42');
 
         $response->prepare($request);

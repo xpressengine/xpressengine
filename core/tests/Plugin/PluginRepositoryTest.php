@@ -49,6 +49,7 @@ final class PluginRepositoryTest extends TestCase
     {
         $timestamp = 1_700_000_000;
         $updatedMetadata = $this->themeMetadata();
+
         $this->files->put(
             $this->metadataPath,
             str_pad('{"name":"example/shop"}', strlen($updatedMetadata)),
@@ -64,6 +65,7 @@ final class PluginRepositoryTest extends TestCase
 
         self::assertTrue(touch($this->metadataPath, $timestamp + $offset));
         self::assertTrue(touch($this->cache, $timestamp));
+
         clearstatcache();
 
         self::assertSame($timestamp + $offset, $this->files->lastModified($this->metadataPath));
@@ -86,11 +88,14 @@ final class PluginRepositoryTest extends TestCase
     public function testTimestampOnlyChangesReuseManifest(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
+
         $this->repository()->load();
+
         $timestamp = 1_700_000_000;
 
         self::assertTrue(touch($this->cache, $timestamp));
         self::assertTrue(touch($this->metadataPath, $timestamp + 60));
+
         clearstatcache();
 
         $after = $this->repository()->load();
@@ -105,6 +110,7 @@ final class PluginRepositoryTest extends TestCase
     public function testLegacyManifestIsRebuiltFromOlderMetadata(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
+
         $legacy = [
             'shop' => [
                 'class' => 'Example\\Plugin',
@@ -118,6 +124,7 @@ final class PluginRepositoryTest extends TestCase
 
         self::assertTrue(touch($this->metadataPath, 1_700_000_000));
         self::assertTrue(touch($this->cache, 1_700_000_060));
+
         clearstatcache();
 
         $after = $this->repository()->load();
@@ -131,6 +138,7 @@ final class PluginRepositoryTest extends TestCase
     public function testRemovedSourcesReconcileCachedAndInMemoryEntries(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
+
         $repository = $this->repository();
 
         self::assertSame([self::THEME_ID => self::THEME], $repository->load()['shop']
@@ -161,9 +169,11 @@ final class PluginRepositoryTest extends TestCase
         $this->pluginPath = $pluginDirectory.'/shop';
         $this->metadataPath = $this->pluginPath.'/composer.json';
         $this->cache = $this->root.'/plugins.php';
+
         $this->files->ensureDirectoryExists($this->pluginPath);
         $this->files->put($this->pluginPath.'/plugin.php', self::ENTRY);
         $this->files->put($this->metadataPath, '{"name":"example/shop"}');
+
         $this->scanner = new PluginScanner(
             new MetaFileReader('composer.json'),
             $pluginDirectory,

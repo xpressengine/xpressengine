@@ -44,7 +44,10 @@ final class PluginManageControllerTest extends TestCase
         $redirect = new RedirectResponse('/settings/plugins');
         $redirect->setSession($session);
         $app->instance('redirect', Mockery::mock(['back' => $redirect]));
-        $app->instance(Translator::class, Mockery::mock(['get' => 'Plugin installation failed.']));
+        $app->instance(
+            Translator::class,
+            Mockery::mock(['get' => 'Plugin installation failed.'])
+        );
 
         $error = new RuntimeException('Failed to write /private/xe-plugin-test/plugin.php');
         /** @var ExceptionHandler&MockInterface $exceptions */
@@ -55,8 +58,10 @@ final class PluginManageControllerTest extends TestCase
         /** @var PluginHandler&MockInterface $plugins */
         $plugins = Mockery::mock(PluginHandler::class);
         $plugins->shouldReceive('uploadPlugin')->once()->andThrow($error);
+
         $request = Request::create('/settings/plugins/upload', 'POST');
         $request->files->set('plugin', UploadedFile::fake()->create('plugin.zip'));
+
         $operator = new Operator(sys_get_temp_dir().'/xe-operation-'.bin2hex(random_bytes(8)));
 
         (new PluginManageController)->postUpload($request, $plugins, $operator);

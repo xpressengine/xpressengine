@@ -69,7 +69,8 @@ final class RenderSettingsSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin setting render failed'
+                static fn (RuntimeException $exception): bool =>
+                    $exception->getMessage() === 'skin setting render failed'
             )
             ->andReturnNull();
 
@@ -78,7 +79,8 @@ final class RenderSettingsSkinActionTest extends TestCase
         $viewFactory->shouldReceive('make')
             ->withArgs(static fn (string $view, array $data): bool => $view === 'skin.error' && isset($data['message']))
             ->andReturnSelf();
-        $viewFactory->shouldReceive('render')->andReturn('skin error occur!');
+        $viewFactory->shouldReceive('render')
+            ->andReturn('skin error occur!');
 
         $action = $this->makeAction(
             skinId: $skinId,
@@ -105,7 +107,8 @@ final class RenderSettingsSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin setting render failed'
+                static fn (RuntimeException $exception): bool =>
+                    $exception->getMessage() === 'skin setting render failed'
             )
             ->andReturnNull();
 
@@ -127,6 +130,7 @@ final class RenderSettingsSkinActionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $container = new \Illuminate\Container\Container;
         $container->instance(
             \Xpressengine\AppConfig\Stores\DebugConfigStore::class,
@@ -136,6 +140,7 @@ final class RenderSettingsSkinActionTest extends TestCase
                 ],
             ])),
         );
+
         \Illuminate\Support\Facades\Facade::clearResolvedInstances();
         \Illuminate\Support\Facades\Facade::setFacadeApplication($container);
     }

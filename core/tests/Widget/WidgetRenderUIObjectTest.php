@@ -80,6 +80,7 @@ final class WidgetRenderUIObjectTest extends TestCase
         $containerExpectation->once()
             ->withArgs(function (string $widgetClass, array $parameters): bool {
                 self::assertSame(WidgetRenderUIObjectFakeWidget::class, $widgetClass);
+
                 $payload = $parameters['config'] ?? null;
 
                 self::assertSame([
@@ -127,6 +128,7 @@ final class WidgetRenderUIObjectTest extends TestCase
         $containerExpectation->once()
             ->withArgs(function (string $widgetClass, array $parameters): bool {
                 self::assertSame(WidgetRenderUIObjectFakeWidget::class, $widgetClass);
+
                 $payload = $parameters['config'] ?? null;
 
                 self::assertSame([
@@ -156,6 +158,7 @@ final class WidgetRenderUIObjectTest extends TestCase
     public function testRejectsMissingOrBlankMetadata(): void
     {
         $this->pluginRegister->shouldNotReceive('get');
+
         $this->container->shouldNotReceive('make');
 
         foreach ([
@@ -209,6 +212,7 @@ final class WidgetRenderUIObjectTest extends TestCase
     public function testRenderThrowsForLegacyOnlyInputContract(): void
     {
         $this->pluginRegister->shouldNotReceive('get');
+
         $this->container->shouldNotReceive('make');
 
         $widgetRenderUIObject = new WidgetRenderUIObject(
@@ -263,8 +267,11 @@ final class WidgetRenderUIObjectTest extends TestCase
         $user = Mockery::mock(UserInterface::class);
         $this->user = $user;
 
-        $this->authFactory->shouldReceive('guard')->andReturn($this->guard);
+        $this->authFactory->shouldReceive('guard')
+            ->andReturn($this->guard);
+
         $this->guard->shouldReceive('user')->andReturn($this->user);
+
         $this->user->shouldReceive('getRating')->andReturn(Rating::SUPER);
     }
 

@@ -61,9 +61,13 @@ final class ServiceIntegrationTest extends TestCase
         $path = getenv('XE_LOCAL_INTEGRATION_CONFIG');
 
         if (! $path || ! is_file($path)) {
-            throw new RuntimeException('Set XE_LOCAL_INTEGRATION_CONFIG to an owned disposable installation manifest.');
+            throw new RuntimeException(
+                'Set XE_LOCAL_INTEGRATION_CONFIG to an owned disposable installation manifest.'
+            );
         }
+
         self::$settings = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+
         $site = realpath(self::$settings['site']);
         $work = realpath(dirname($path));
 
@@ -81,12 +85,16 @@ final class ServiceIntegrationTest extends TestCase
             'captcha_url',
         ] as $key) {
             if (parse_url(self::$settings[$key], PHP_URL_HOST) !== '127.0.0.1') {
-                throw new RuntimeException('Local integration endpoints must use literal loopback addresses.');
+                throw new RuntimeException(
+                    'Local integration endpoints must use literal loopback addresses.'
+                );
             }
         }
+
         self::$app = require $site.'/bootstrap/app.php';
         self::$app->make(Kernel::class)->bootstrap();
         self::$bucket = 'xe-local-'.bin2hex(random_bytes(6));
+
         $disk = [
             'driver' => 's3',
             'key' => 'S3RVER',
@@ -127,6 +135,7 @@ final class ServiceIntegrationTest extends TestCase
                     ]);
                 }
             }
+
             self::$s3->deleteBucket(['Bucket' => self::$bucket]);
             self::$bucketCreated = false;
         }
@@ -139,6 +148,7 @@ final class ServiceIntegrationTest extends TestCase
             'timeout' => 5,
         ]);
         $api->delete('/api/v1/messages');
+
         $subject = '로컬 SMTP 전송 확인';
         $body = 'XE3 Unicode 본문 🧪';
         $attachment = "Attachment bytes\x00\x01";
@@ -147,10 +157,16 @@ final class ServiceIntegrationTest extends TestCase
 
         self::assertSame('127.0.0.1', $stream->getHost());
         self::assertSame(self::$settings['smtp_port'], $stream->getPort());
+
         self::$app['mailer']->raw($body, static function ($mail) use ($subject, $attachment) {
             $mail->to('local-recipient@example.test')->subject($subject)
-                ->attachData($attachment, 'payload.bin', ['mime' => 'application/octet-stream']);
+                ->attachData(
+                    $attachment,
+                    'payload.bin',
+                    ['mime' => 'application/octet-stream']
+                );
         });
+
         $messages = json_decode(
             $api->get('/api/v1/messages')->getBody()->getContents(),
             true,
@@ -159,6 +175,7 @@ final class ServiceIntegrationTest extends TestCase
         );
 
         self::assertSame(1, $messages['total']);
+
         $id = $messages['messages'][0]['ID'];
         $message = json_decode(
             $api->get('/api/v1/message/'.$id)->getBody()->getContents(),
@@ -169,6 +186,7 @@ final class ServiceIntegrationTest extends TestCase
 
         self::assertSame($subject, $message['Subject']);
         self::assertStringContainsString($body, $message['Text']);
+
         $raw = $api->get('/api/v1/message/'.$id.'/raw')
             ->getBody()
             ->getContents();
@@ -185,15 +203,18 @@ final class ServiceIntegrationTest extends TestCase
 
         self::assertSame('127.0.0.1', $transport->getStream()->getHost());
         self::assertSame(self::$settings['smtp_port'], $transport->getStream()->getPort());
+
         $message = (new Email)
             ->from('local-sender@example.test')
             ->to('local-recipient@example.test')
             ->subject('Must not be delivered')
             ->text('Invalid credential probe');
+
         $api = new Client([
             'base_uri' => self::$settings['mailpit_url'],
             'timeout' => 5,
         ]);
+
         $before = json_decode(
             $api->get('/api/v1/messages')->getBody()->getContents(),
             true,
@@ -207,6 +228,7 @@ final class ServiceIntegrationTest extends TestCase
             (new Mailer($transport))->send($message);
         } finally {
             $transport->stop();
+
             $after = json_decode(
                 $api->get('/api/v1/messages')->getBody()->getContents(),
                 true,
@@ -230,15 +252,19 @@ final class ServiceIntegrationTest extends TestCase
             self::assertSame($bytes, $file->getContent());
             self::assertSame('local_s3', $file->disk);
             self::assertSame(strlen($bytes), (int) $file->size);
+
             $response = $storage->streamDownload($file, '다운로드.bin');
+
             ob_start();
 
             try {
                 $response->sendContent();
+
                 $downloaded = ob_get_contents();
             } finally {
                 ob_end_clean();
             }
+
             self::assertSame($bytes, $downloaded);
 
             self::assertSame(1, (int) $file->fresh()->download_count);
@@ -246,8 +272,10 @@ final class ServiceIntegrationTest extends TestCase
         } finally {
             $storage->delete($file);
         }
+
         self::assertFalse($filesystem->exists($file));
         $this->expectException(FileDoesNotExistException::class);
+
         $filesystem->read($file);
     }
 
@@ -256,7 +284,9 @@ final class ServiceIntegrationTest extends TestCase
         $path = tempnam(sys_get_temp_dir(), 'xe-local-png-');
         $image = imagecreatetruecolor(2, 2);
         imagepng($image, $path);
+
         unset($image);
+
         $file = null;
 
         try {
@@ -278,6 +308,7 @@ final class ServiceIntegrationTest extends TestCase
             if ($file !== null) {
                 self::$app[Storage::class]->delete($file);
             }
+
             unlink($path);
         }
     }
@@ -305,13 +336,16 @@ final class ServiceIntegrationTest extends TestCase
     }
 
     #[DataProvider('googleResponses')]
-    public function testGoogleProtocolResponseAndHostnameValidation(string $token, bool $expected): void
-    {
+    public function testGoogleProtocolResponseAndHostnameValidation(
+        string $token,
+        bool $expected
+    ): void {
         $request = Request::create(
             'http://captcha.example.test/',
             'POST',
             ['g-recaptcha-response' => $token],
         );
+
         $transport = new class(self::$settings['captcha_url'].'/google') implements RequestMethod
         {
             public function __construct(private readonly string $endpoint)
@@ -326,6 +360,7 @@ final class ServiceIntegrationTest extends TestCase
                 )->getBody()->getContents();
             }
         };
+
         $driver = new GoogleRecaptcha(
             'local-site',
             'local-secret',

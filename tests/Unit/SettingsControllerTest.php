@@ -36,8 +36,10 @@ use Xpressengine\Site\SiteHandler;
 final class SettingsControllerTest extends TestCase
 {
     #[DataProvider('siteTitleInputs')]
-    public function testSiteTitleUpdatesOnlyWhenProvided(array $inputs, ?string $expectedTitle): void
-    {
+    public function testSiteTitleUpdatesOnlyWhenProvided(
+        array $inputs,
+        ?string $expectedTitle
+    ): void {
         $siteHandler = new class(new ArrayObject([
             'site_title' => 'DAPass',
             'favicon' => 'existing.ico',
@@ -66,6 +68,7 @@ final class SettingsControllerTest extends TestCase
         $container->instance(SiteHandler::class, $siteHandler);
 
         $previousContainer = Container::getInstance();
+
         Container::setInstance($container);
 
         try {

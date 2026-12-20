@@ -66,6 +66,7 @@ final class ModelCastsTest extends TestCase
         ]);
 
         $this->assertAttributes($document, $flags);
+
         $document->save();
 
         $saved = Document::query()->select('*')->selectRaw("'07' AS extra_score")
@@ -217,6 +218,7 @@ final class ModelCastsTest extends TestCase
                 'content' => [],
                 'options' => $options + ['version' => $site],
             ]);
+
             $history = WidgetBoxHistory::whereWidgetbox($box)->sole();
 
             $this->assertIsInt($history->id);
@@ -238,6 +240,7 @@ final class ModelCastsTest extends TestCase
     private function assertRoundTrip(Model $model, array $fields): Model
     {
         $this->assertAttributes($model, $fields);
+
         $model->save();
         $saved = $model->fresh();
 
