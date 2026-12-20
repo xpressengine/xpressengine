@@ -90,7 +90,7 @@ class RoutingServiceProvider extends ServiceProvider
                 }
             }
 
-            $requestUrl = $event->request->getRequestUri();
+            $requestUrl = $event->request->getSchemeAndHttpHost().$event->request->getRequestUri();
             $selectedMenuItems = $menu->items()->fetchByUrl($requestUrl)->whereStrict('site_key', $siteKey);
 
             if ($selectedMenuItems->isNotEmpty() === true) {
