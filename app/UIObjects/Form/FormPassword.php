@@ -1,18 +1,4 @@
 <?php
-/**
- * FormPassword.php
- *
- * PHP version 7
- *
- * @category    UIObjects
- * @package     App\UIObjects\Form
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\UIObjects\Form;
 
 /**
  * Class FormPassword
@@ -22,26 +8,40 @@ namespace App\UIObjects\Form;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\UIObjects\Form;
+
+/**
+ * 비밀번호 입력 전용 FormText 래퍼다.
+ *
+ * - FormText의 렌더링/label/description/속성 처리 로직을 재사용한다.
+ * - 생성자에서 type을 password로 고정하고 상위 렌더링을 그대로 위임한다.
+ *
+ * @category    UIObjects
+ * @package     App\UIObjects\Form
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class FormPassword extends FormText
 {
     /**
      * The component id
-     *
-     * @var string
      */
-    protected static $id = 'uiobject/xpressengine@formPassword';
+    protected static string $id = 'uiobject/xpressengine@formPassword';
 
     /**
-     * Get the evaluated contents of the object.
+     * 원본 인자를 저장하고 password 타입으로 강제해 상위 렌더링을 위임한다.
      *
-     * @return string
+     * @param array<string, mixed> $args
      */
-    public function render()
+    public function __construct(array $args = [])
     {
-        $this->arguments['type'] = 'password';
+        $args['type'] = 'password';
 
-        return parent::render();
+        parent::__construct($args);
     }
 }

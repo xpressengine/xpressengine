@@ -1,3 +1,21 @@
+@php
+    /**
+     * @var array<string, \Xpressengine\Skin\SkinEntity> $skinList
+     */
+    /**
+     * @var array{
+     *     desktop: \Xpressengine\Skin\SkinEntity,
+     *     mobile: \Xpressengine\Skin\SkinEntity
+     * } $selectedSkin
+     */
+    /**
+     * @var string $skinInstanceId
+     */
+    /**
+     * @var \Xpressengine\Skin\SkinEntity $skin
+     */
+@endphp
+
 <ul class="skin-setting-list">
     @foreach ($skinList as $skin)
         <!--[D] 스킨 선택 시  li에 .on 추가-->
@@ -34,18 +52,20 @@
             </div>
             <div class="skin-desc">
                 <img
-                    src="{{ asset($skin->getScreenshot() ?: 'assets/core/common/img/default_image_196x140.jpg') }}"
-                    alt="screenshot"
-                    class="hidden-xs"
+                        src="{{ asset($skin->getScreenshot() ?: 'assets/core/common/img/default_image_196x140.jpg') }}"
+                        alt="screenshot"
+                        class="hidden-xs"
                 >
                 <strong class="ellipsis">{{ $skin->getTitle() }}</strong>
-                <p class="ellipsis">{{ $skin->getDescription() }}</p>
+                <p class="ellipsis">
+                    {{ $skin->getDescription() }}
+                </p>
                 <div class="btn-right">
                     <button
-                        type="button"
-                        class="__xe_skin-setting-btn btn btn-link"
-                        data-toggle="xe-page-modal"
-                        data-url="{{ route('settings.skin.section.setting', ['skinId' => $skin->getId(), 'instanceId' => $skinInstanceId]) }}"
+                            type="button"
+                            class="__xe_skin-setting-btn btn btn-link"
+                            data-toggle="xe-page-modal"
+                            data-url="{{ route('settings.skin.section.setting', ['skinId' => $skin->getId(), 'instanceId' => $skinInstanceId]) }}"
                     >
                         <i class="xi-cog"></i>
                         <span class="hidden-xs">{{ xe_trans('xe::settings') }}</span>

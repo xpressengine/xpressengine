@@ -1,12 +1,66 @@
 @php
+    /**
+     * @var array{
+     *     type?: mixed,
+     *     message?: mixed
+     * } $_alert
+     */
+    /**
+     * @var \Illuminate\Contracts\Support\MessageBag|\Illuminate\Support\ViewErrorBag $_errors
+     */
+    /**
+     * @var list<array{
+     *     type?: mixed,
+     *     status?: mixed,
+     *     message: string
+     * }> $notifications
+     */
+    /**
+     * @var \Closure(\Illuminate\Contracts\Support\MessageBag|\Illuminate\Support\ViewErrorBag): string $formatErrors
+     */
+    /**
+     * @var mixed $sessionAlert
+     */
+    /**
+     * @var \Illuminate\Contracts\Support\MessageBag|\Illuminate\Support\ViewErrorBag|null $sessionErrors
+     */
+    /**
+     * @var array{
+     *     type?: mixed,
+     *     status?: mixed,
+     *     message: string
+     * } $notice
+     */
+    /**
+     * @var string $method
+     */
+    /**
+     * @var string $type
+     */
+    /**
+     * @var string $message
+     */
+    /**
+     * @var string $toastScript
+     */
+
     use Illuminate\Support\Arr;
     use Illuminate\Support\Js;
 
     $notifications = [];
 
     $formatErrors = static function ($errors) {
+        /**
+         * @var \Illuminate\Contracts\Support\MessageBag|\Illuminate\Support\ViewErrorBag $errors
+         */
+        /**
+         * @var string $html
+         */
         $html = '<ul>';
 
+        /**
+         * @var string $error
+         */
         foreach ($errors->all() as $error) {
             $html .= ' <li>' . e($error) . '</li>';
         }
@@ -42,27 +96,18 @@
     }
 @endphp
 
-@if ($notifications)
-    <script data-notifications="{{ Js::encode($notifications) }}">
-        (function () {
-            /**
-             * @type {Array<{
-             *     status?: number|string|null,
-             *     type?: string|null,
-             *     message: string
-             * }>}
-             */
-            const notifications = JSON.parse(document.currentScript.dataset.notifications);
-
-            jQuery(function () {
-                for (const notice of notifications) {
-                    if (notice.status != null) {
-                        XE.toastByStatus(String(notice.status), notice.message);
-                    } else {
-                        XE.toast(notice.type, notice.message);
-                    }
-                }
-            });
-        })();
-    </script>
-@endif
+@once('xe-html-wrapper-alert')
+    @foreach ($notifications as $notice)
+        @php
+            $method = Js::from(isset($notice['status']) ? 'toastByStatus' : 'toast')->toHtml();
+            $type = Js::from($notice['status'] ?? $notice['type'])->toHtml();
+            $message = Js::from($notice['message'])->toHtml();
+            $toastScript = <<<JS
+                jQuery(function () {
+                    XE[$method]($type, $message);
+                });
+            JS;
+        @endphp
+        {!! html()->element('script')->attribute('type', 'text/javascript')->html($toastScript) !!}
+    @endforeach
+@endonce

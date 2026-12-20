@@ -1,94 +1,162 @@
-@use('App\Facades\XeFrontend')
-@use('App\Facades\XeLang')
-@use('Illuminate\Support\Facades\Auth')
+@php
+    /**
+     * @var \Illuminate\Contracts\Support\Renderable|string $content
+     */
+    /**
+     * @var string $baseUrl
+     */
+    /**
+     * @var string $assetsUrl
+     */
+    /**
+     * @var \Xpressengine\User\UserInterface|null $currentUser
+     */
+    /**
+     * @var string $currentUserId
+     */
+    /**
+     * @var string $userRating
+     */
+    /**
+     * @var bool $isSettingsUser
+     */
+    /**
+     * @var array<string, mixed> $xeConfig
+     */
+    /**
+     * @var mixed $locale
+     */
+    /**
+     * @var string $__browserTitle
+     */
+
+    use Xpressengine\Config\ConfigManager;
+    use Xpressengine\Translation\Translator;
+    use App\Facades\XeLang;
+    use App\Facades\XeFrontend;
+    use Xpressengine\Presenter\Html\Constants\OutputLocation as Location;
+    use Xpressengine\User\Rating;
+    use Illuminate\Support\Js;
+
+    $baseUrl = url('/');
+    $assetsUrl = request()->root();
+    $currentUser = auth()->user();
+    $currentUserId = (string) ($currentUser?->getId() ?? '');
+    $userRating = $currentUser?->getRating() ?? 'guest';
+
+    $isSettingsUser = in_array($userRating, [Rating::SUPER, Rating::MANAGER], strict: true);
+
+    $xeConfig = config('xe');
+    $locale = request()->cookie('locale') ?: app(Translator::class)->getLocale();
+@endphp
 
 <!DOCTYPE html>
-<html lang="{{ app('xe.translator')->getLocale() }}">
+<html lang="{{ XeLang::getLocale() }}">
 
 <head>
-    <!-- CUSTOM TAGS -->
-    {!! XeFrontend::output('html', 'head.prepend') !!}
+    {{-- HEAD: custom tags (prepend) --}}
+    {!! XeFrontend::output('html', Location::HEAD_PREPEND) !!}
+    {!! XeFrontend::output('jsVariable', Location::HEAD_PREPEND) !!}
 
-    <!-- META -->
+    {{-- META --}}
     <meta charset="utf-8">
     <meta name="Generator" content="XpressEngine 3">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
     {!! XeFrontend::output('meta') !!}
     {!! XeFrontend::output('preload') !!}
 
-    <!-- TITLE -->
-    <title>{!! XeLang::trans(XeFrontend::output('title')) !!}</title>
+    {{-- TITLE --}}
+    @php($__browserTitle = (string) XeFrontend::output('title'))
+    <title>
+        {{ str_contains($__browserTitle, '::') ? XeLang::trans($__browserTitle) : $__browserTitle }}
+    </title>
 
-    <!-- ICON -->
+    {{-- ICON --}}
     {!! XeFrontend::output('icon') !!}
 
-    <!-- CSS -->
-    {!! XeFrontend::output('css') !!}
+    {{-- CSS: head.prepend --}}
+    {!! XeFrontend::output('css', Location::HEAD_PREPEND) !!}
 
-    <!-- JS at head.prepend -->
+    {{-- CSS: head.append --}}
+    {!! XeFrontend::output('css', Location::HEAD_APPEND) !!}
+
+    {{-- JS: head.prepend --}}
     <script>
-        window.xeBaseURL = {{ Illuminate\Support\Js::from((string) url('/')) }}; // @DEPRECATED
+        window.xeBaseURL = {{ Js::from($baseUrl) }}; // @DEPRECATED
     </script>
-    {!! XeFrontend::output('js', 'head.prepend') !!}
+    {!! XeFrontend::output('js', Location::HEAD_PREPEND) !!}
 
+    {{-- XE SETUP --}}
+    {{-- blade-formatter-disable --}}
     <script>
         if (window.XE) {
             XE.setup({
-                baseURL: {{ Illuminate\Support\Js::from((string) (url('/'))) }},
-                assetsURL: {{ Illuminate\Support\Js::from((string) (request()->root())) }},
-                userToken: {{ Illuminate\Support\Js::from((string) csrf_token()) }},
-                loginUserId: {{ Illuminate\Support\Js::from((string) (Auth::check() ? Auth::user()->getId() : '')) }}, // @DEPRECATED
+                baseURL: {{ Js::from($baseUrl) }},
+                assetsURL: {{ Js::from($assetsUrl) }},
+                userToken: {{ Js::from(csrf_token()) }},
+                loginUserId: {{ Js::from(auth()->check() ? $currentUserId : '') }},
+                useXeSpinner: true,
                 user: {
-                    id: {{ Illuminate\Support\Js::from((string) (Auth::user()->getId())) }},
-                    rating: {{ Illuminate\Support\Js::from((string) (Auth::user()->getRating())) }}
+                    id: {{ Js::from($currentUserId) }},
+                    rating: {{ Js::from($userRating) }}
                 },
-                useXeSpinner: true, // @DEPRECATED
-                locale: {{ Illuminate\Support\Js::from((string) (app()->getLocale())) }},
-                defaultLocale: {{ Illuminate\Support\Js::from((string) (app('xe.translator')->getLocale())) }},
-                fixedPrefix: {{ Illuminate\Support\Js::from((string) (app('config')['xe.routing.fixedPrefix'])) }},
-                @if (in_array(Auth::user()->getRating(), [\Xpressengine\User\Rating::SUPER, \Xpressengine\User\Rating::MANAGER]))
-                settingsPrefix: {{ Illuminate\Support\Js::from((string) (app('config')['xe.routing.settingsPrefix'])) }},
+                locale: {{ Js::from($locale) }},
+                defaultLocale: {{ Js::from(XeLang::getLocale()) }},
+                fixedPrefix: {{ Js::from(data_get($xeConfig, 'routing.fixedPrefix')) }},
+                @if ($isSettingsUser)
+                settingsPrefix: {{ Js::from(data_get($xeConfig, 'routing.settingsPrefix')) }},
                 @endif
                 routes: {!! XeFrontend::output('route') !!},
                 ruleSet: {!! XeFrontend::output('rule') !!},
                 translation: {!! XeFrontend::output('translation') !!},
-                passwordRules: {{ Illuminate\Support\Js::from((string) app('xe.config')->getVal('user.register.password_rules')) }}
+                passwordRules: {{ Js::from(app(ConfigManager::class)->getVal('user.register.password_rules')) }}
             });
         }
+
         if (jQuery) {
             jQuery.ajaxSetup({
                 headers: {
-                    'X-CSRF-TOKEN': {{ Illuminate\Support\Js::from((string) (csrf_token())) }}
+                    'X-CSRF-TOKEN': {{ Js::from(csrf_token()) }}
                 }
             });
         }
-    </script>
+    </script>{{-- blade-formatter-enable --}}
 
-    <!-- JS at head.append -->
-    {!! XeFrontend::output('js', 'head.append') !!}
+    {{-- JS: head.append --}}
+    {!! XeFrontend::output('js', Location::HEAD_APPEND) !!}
+    {!! XeFrontend::output('jsVariable', Location::HEAD_APPEND) !!}
 
-    <!-- CUSTOM TAGS -->
-    {!! XeFrontend::output('html', 'head.append') !!}
+    {{-- HEAD: custom tags (append) --}}
+    {!! XeFrontend::output('html', Location::HEAD_APPEND) !!}
 
 </head>
 
-<body class="{!! XeFrontend::output('bodyClass') !!}">
+<body class="{{ XeFrontend::output('bodyClass') }}">
 
-    <!-- JS at body.prepend -->
-    {!! XeFrontend::output('js', 'body.prepend') !!}
+    {{-- JS: body.prepend --}}
+    {!! XeFrontend::output('js', Location::BODY_PREPEND) !!}
+    {!! XeFrontend::output('jsVariable', Location::BODY_PREPEND) !!}
 
-    <!-- CUSTOM TAGS -->
-    {!! XeFrontend::output('html', 'body.prepend') !!}
+    {{-- CSS: body.prepend --}}
+    {!! XeFrontend::output('css', Location::BODY_PREPEND) !!}
+
+    {{-- BODY: custom tags (prepend) --}}
+    {!! XeFrontend::output('html', Location::BODY_PREPEND) !!}
 
     {!! $content !!}
 
-    <!-- JS at body.append -->
-    {!! XeFrontend::output('js', 'body.append') !!}
+    {{-- JS: body.append --}}
+    {!! XeFrontend::output('js', Location::BODY_APPEND) !!}
+    {!! XeFrontend::output('jsVariable', Location::BODY_APPEND) !!}
 
-    <!-- CUSTOM TAGS -->
-    {!! XeFrontend::output('html', 'body.append') !!}
+    {{-- CSS: body.append --}}
+    {!! XeFrontend::output('css', Location::BODY_APPEND) !!}
 
-    @include(app('config')['xe.HtmlWrapper.alert'])
+    {{-- BODY: custom tags (append) --}}
+    {!! XeFrontend::output('html', Location::BODY_APPEND) !!}
+
+    @include(data_get($xeConfig, 'HtmlWrapper.alert'))
 
 </body>
 
