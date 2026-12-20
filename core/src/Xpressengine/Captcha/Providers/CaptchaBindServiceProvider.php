@@ -19,12 +19,10 @@ use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Captcha\CaptchaManager;
-use Xpressengine\Captcha\Contracts\LocalCaptchaVerifier as LocalCaptchaVerifierContract;
 use Xpressengine\Captcha\Services\CaptchaSettingsService;
 use Xpressengine\Captcha\Stores\CaptchaPersistedConfigStore;
 use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
 use Xpressengine\Captcha\Stores\SupportedCaptchaDriverStore;
-use Xpressengine\Captcha\Support\LocalCaptchaVerifier;
 use Xpressengine\Interception\InterceptionHandler;
 
 /**
@@ -44,7 +42,6 @@ final class CaptchaBindServiceProvider extends ServiceProvider implements Deferr
     private array $aliasMap = [CaptchaManager::class => 'xe.captcha'];
 
     private array $bindingMap = [
-        LocalCaptchaVerifierContract::class => LocalCaptchaVerifier::class,
         CaptchaPersistedConfigStore::class => CaptchaPersistedConfigStore::class,
         CaptchaRuntimeConfigStore::class => CaptchaRuntimeConfigStore::class,
         SupportedCaptchaDriverStore::class => SupportedCaptchaDriverStore::class,
@@ -61,7 +58,6 @@ final class CaptchaBindServiceProvider extends ServiceProvider implements Deferr
     {
         return [
             'xe.captcha', CaptchaManager::class, CaptchaSettingsService::class,
-            LocalCaptchaVerifierContract::class,
             CaptchaPersistedConfigStore::class, CaptchaRuntimeConfigStore::class,
             SupportedCaptchaDriverStore::class,
         ];

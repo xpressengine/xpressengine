@@ -20,12 +20,10 @@ namespace Xpressengine\Captcha\Providers;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
-use Mews\Captcha\CaptchaController;
 use RuntimeException;
 use Xpressengine\Captcha\Stores\CaptchaPersistedConfigStore;
 use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
 use Xpressengine\Captcha\Stores\SupportedCaptchaDriverStore;
-use Xpressengine\Captcha\Support\LocalCaptchaVerifier;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
 final class CaptchaRuntimeServiceProvider extends ServiceProvider
@@ -33,8 +31,6 @@ final class CaptchaRuntimeServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app instanceof Application) {
-            $this->app->booted($this->restrictImageRoutes(...));
-
             // Site credentials must never be baked into the shared config cache.
             if ($this->app->runningConsoleCommand('config:cache', 'optimize')) {
                 return;
@@ -59,15 +55,5 @@ final class CaptchaRuntimeServiceProvider extends ServiceProvider
             $runtime->setDefaultDriverName($settings['driver']);
         }
         $runtime->mergeDriverConfigs($supported->filterDriverConfigs($settings['apis']));
-    }
-
-    private function restrictImageRoutes(): void
-    {
-        $routes = $this->app->make('router')->getRoutes();
-
-        foreach (['getCaptcha', 'getCaptchaApi'] as $action) {
-            $routes->getByAction(CaptchaController::class.'@'.$action)
-                ?->whereIn('config', LocalCaptchaVerifier::PRESETS);
-        }
     }
 }

@@ -18,7 +18,6 @@ namespace Xpressengine\Captcha\Services;
 use Xpressengine\Captcha\Stores\CaptchaPersistedConfigStore;
 use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
 use Xpressengine\Captcha\Stores\SupportedCaptchaDriverStore;
-use Xpressengine\Captcha\Support\LocalCaptchaVerifier;
 
 /**
  * CAPTCHA 설정 화면의 view data, validation rules, 저장 경계를 정리한다.
@@ -163,7 +162,6 @@ final readonly class CaptchaSettingsService
         $rules = [];
         $builtinFields = [
             'google' => ['siteKey', 'secretKey'],
-            'local' => ['config', 'input'],
             'naver' => ['clientId', 'clientSecret', 'timeout'],
         ];
 
@@ -174,8 +172,6 @@ final readonly class CaptchaSettingsService
             foreach ($fields as $field) {
                 $rules['apis.'.$driverName.'.'.$field] = match ($driverName.'.'.$field) {
                     'naver.timeout' => 'nullable|numeric|min:0',
-                    'local.config' => 'sometimes|required|string|in:'.implode(',', LocalCaptchaVerifier::PRESETS),
-                    'local.input' => 'sometimes|required|string|alpha_dash:ascii|not_in:key',
                     default => 'nullable|string',
                 };
             }

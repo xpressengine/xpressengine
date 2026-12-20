@@ -92,13 +92,13 @@ class CaptchaVerificationRuleTest extends TestCase
     {
         $this->app->make('config')->set('captcha.disable', 'false');
         $captcha = m::mock(CaptchaManager::class);
-        $captcha->shouldReceive('verify')->twice()->with('local')->andReturn(false);
+        $captcha->shouldReceive('verify')->twice()->with('naver')->andReturn(false);
         $this->app->instance(CaptchaManager::class, $captcha);
         $factory = $this->app->make('validator');
         (new CaptchaValidationRuleProvider($this->app))->boot();
 
-        self::assertTrue($factory->make([], ['__logic' => [CaptchaVerificationRule::make('local')]])->fails());
-        self::assertTrue($factory->make([], ['__logic' => 'xe_captcha:local'])->fails());
+        self::assertTrue($factory->make([], ['__logic' => [CaptchaVerificationRule::make('naver')]])->fails());
+        self::assertTrue($factory->make([], ['__logic' => 'xe_captcha:naver'])->fails());
     }
 
     public function testDebugRegistrationStillFailsClosedOnTransportErrors(): void

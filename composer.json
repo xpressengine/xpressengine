@@ -44,7 +44,6 @@
     "ramsey/uuid": "^4.2.2",
     "spatie/laravel-html": "^3.13",
     "league/flysystem-aws-s3-v3": "^3.0",
-    "mews/captcha": "^3.4",
     "mobiledetect/mobiledetectlib": "^4.11",
     "symfony/dom-crawler": "^7.4.27",
     "symfony/http-client": "^7.4.27",

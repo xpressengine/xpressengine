@@ -17,7 +17,6 @@ namespace App\Facades;
 
 use Xpressengine\Captcha\Contracts\CaptchaDriver;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
-use Xpressengine\Captcha\Drivers\LocalCaptcha;
 use Xpressengine\Captcha\Drivers\NaverCaptcha;
 use Xpressengine\Captcha\Facades\Captcha;
 
@@ -31,7 +30,6 @@ use Xpressengine\Captcha\Facades\Captcha;
  * @method static CaptchaDriver driver(?string $driverName = null) CAPTCHA 드라이버 조회
  * @method static GoogleRecaptcha createGoogleDriver() Google reCAPTCHA 드라이버 생성
  * @method static NaverCaptcha createNaverDriver() 네이버 CAPTCHA 드라이버 생성
- * @method static LocalCaptcha createLocalDriver() 로컬 CAPTCHA 드라이버 생성
  * @method static string getDefaultDriver() 기본 CAPTCHA 드라이버 이름 조회
  * @method static void setDefaultDriver(string $driverName) 기본 CAPTCHA 드라이버 이름 설정
  * @method static bool supportsDriver(string $driverName) CAPTCHA 드라이버 지원 여부 확인
