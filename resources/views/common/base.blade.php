@@ -48,6 +48,9 @@
 
     $xeConfig = config('xe');
     $locale = request()->cookie('locale') ?: app(Translator::class)->getLocale();
+
+    // 테마가 meta 또는 사용자 정의 head 슬롯에 지정한 viewport를 우선한다.
+    $__viewport = '~<meta\b[^>]*?\sname\s*=\s*(?:"viewport"|\'viewport\'|viewport(?=[\s/>]))~i';
 @endphp
 
 <!DOCTYPE html>
@@ -55,7 +58,8 @@
 
 <head>
     {{-- HEAD: custom tags (prepend) --}}
-    {!! XeFrontend::output('html', Location::HEAD_PREPEND) !!}
+    @php($__headPrepend = XeFrontend::output('html', Location::HEAD_PREPEND))
+    {!! $__headPrepend !!}
     {!! XeFrontend::output('jsVariable', Location::HEAD_PREPEND) !!}
 
     {{-- META --}}
@@ -63,7 +67,8 @@
     <meta name="Generator" content="XpressEngine 3">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    {!! XeFrontend::output('meta') !!}
+    @php($__meta = XeFrontend::output('meta'))
+    {!! $__meta !!}
     {!! XeFrontend::output('preload') !!}
 
     {{-- TITLE --}}
@@ -128,7 +133,15 @@
     {!! XeFrontend::output('jsVariable', Location::HEAD_APPEND) !!}
 
     {{-- HEAD: custom tags (append) --}}
-    {!! XeFrontend::output('html', Location::HEAD_APPEND) !!}
+    @php($__headAppend = XeFrontend::output('html', Location::HEAD_APPEND))
+    {!! $__headAppend !!}
+
+    @if (!($isSettingsPage ?? false)
+        && !preg_match($__viewport, (string) $__meta)
+        && !preg_match($__viewport, (string) $__headPrepend)
+        && !preg_match($__viewport, (string) $__headAppend))
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+    @endif
 
 </head>
 
