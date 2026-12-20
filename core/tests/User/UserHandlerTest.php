@@ -38,9 +38,11 @@ namespace Xpressengine\Tests\User {
     use Mockery;
     use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
     use Mockery\MockInterface;
+    use PHPUnit\Framework\Attributes\TestWith;
     use PHPUnit\Framework\TestCase;
     use Xpressengine\Config\ConfigManager;
     use Xpressengine\Support\Exceptions\InvalidArgumentException;
+    use Xpressengine\User\Models\PendingEmail;
     use Xpressengine\User\Models\User;
     use Xpressengine\User\Models\UserAccount;
     use Xpressengine\User\Models\UserEmail;
@@ -125,7 +127,9 @@ namespace Xpressengine\Tests\User {
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
         }
 
-        public function testCreateWithEmail(): void
+        #[TestWith([false], 'no pending email')]
+        #[TestWith([true], 'remove existing pending email')]
+        public function testCreateWithEmail(bool $hasPendingEmail): void
         {
             /** @var Hasher&MockInterface $hasher */
             $hasher = $this->getHasher();
@@ -194,11 +198,17 @@ namespace Xpressengine\Tests\User {
 
             /** @var PendingEmailRepositoryInterface&MockInterface $pendingEmails */
             $pendingEmails = $handler->pendingEmails();
-            $email = $this->makeEmail();
+            $pending = $hasPendingEmail ? new PendingEmail : null;
             $pendingEmails->shouldReceive('findByUserId')
                 ->once()
                 ->with('baz')
-                ->andReturnNull();
+                ->andReturn($pending);
+            if ($hasPendingEmail) {
+                $pendingEmails->shouldReceive('delete')->once()->with($pending);
+            } else {
+                $pendingEmails->shouldNotReceive('delete');
+            }
+            $emails->shouldNotReceive('delete');
 
             $configManager->shouldReceive('getVal')->with(
                 'user.register.register_process',
