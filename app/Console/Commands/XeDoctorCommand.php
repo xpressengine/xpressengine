@@ -61,7 +61,6 @@ final class XeDoctorCommand extends Command
     }
 
     /**
-     * @return int
      *
      * @throws JsonException JSON 출력 계약을 직렬화할 수 없는 비정상 상태일 때 발생한다.
      * @throws FileNotFoundException

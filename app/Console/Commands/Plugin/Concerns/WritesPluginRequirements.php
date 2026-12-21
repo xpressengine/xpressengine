@@ -32,7 +32,6 @@ trait WritesPluginRequirements
      * plugin composer 파일에 등록된 플러그인 제어정보를 require에 적용한다.
      *
      * @param PluginOperation $operation plugin operation
-     * @return void
      */
     protected function applyRequire(PluginOperation $operation): void
     {
@@ -64,8 +63,6 @@ trait WritesPluginRequirements
 
     /**
      * 플러그인 정보를 변경 이전으로 복구.
-     *
-     * @return void
      */
     protected function rollbackRequire(): void
     {
@@ -74,8 +71,6 @@ trait WritesPluginRequirements
 
     /**
      * Return ComposerFileWriter instance.
-     *
-     * @return ComposerFileWriter
      */
     protected function resolveComposerFileWriter(): ComposerFileWriter
     {

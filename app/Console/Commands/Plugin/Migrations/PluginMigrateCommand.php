@@ -53,40 +53,13 @@ final class PluginMigrateCommand extends MigrateCommand
     /** @var PluginMigrator */
     protected $migrator;
 
-
-
-    /**
-     * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
-     *
-     * @var PluginHandler
-     */
-    private PluginHandler $pluginHandler;
-
-    /**
-     * 플러그인 마이그레이션 디렉터리 존재 여부를 검증한다.
-     *
-     * @var Filesystem
-     */
-    private Filesystem $filesystem;
-
-    /**
-     * 플러그인 migrate 명령에 필요한 의존성을 초기화한다.
-     *
-     * @param PluginMigrator $migrator
-     * @param Dispatcher $dispatcher
-     * @param PluginHandler $pluginHandler
-     * @param Filesystem $filesystem
-     */
     public function __construct(
         PluginMigrator $migrator,
         Dispatcher $dispatcher,
-        PluginHandler $pluginHandler,
-        Filesystem $filesystem,
+        private readonly PluginHandler $pluginHandler,
+        private readonly Filesystem $filesystem,
     ) {
         parent::__construct($migrator, $dispatcher);
-
-        $this->pluginHandler = $pluginHandler;
-        $this->filesystem = $filesystem;
     }
 
     /**
@@ -159,8 +132,6 @@ final class PluginMigrateCommand extends MigrateCommand
 
     /**
      * 마이그레이션 이후 플러그인 시더를 실행해야 하는지 판단한다.
-     *
-     * @return bool
      */
     private function shouldSeedPluginDatabase(): bool
     {
@@ -172,7 +143,6 @@ final class PluginMigrateCommand extends MigrateCommand
      * plugin:seed 명령으로 플러그인 시더를 실행한다.
      *
      * @param string|null $database
-     * @return int
      */
     private function seedPluginDatabase(?string $database): int
     {
@@ -186,7 +156,6 @@ final class PluginMigrateCommand extends MigrateCommand
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
      *
-     * @return PluginEntity
      *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */
@@ -205,8 +174,6 @@ final class PluginMigrateCommand extends MigrateCommand
 
     /**
      * 명령 입력에서 플러그인 식별자만 분리해 조회한다.
-     *
-     * @return string
      */
     private function getPluginId(): string
     {
@@ -215,8 +182,6 @@ final class PluginMigrateCommand extends MigrateCommand
 
     /**
      * 명령 입력에서 pretend 옵션 값을 조회한다.
-     *
-     * @return bool
      */
     private function getPretendOption(): bool
     {
@@ -225,8 +190,6 @@ final class PluginMigrateCommand extends MigrateCommand
 
     /**
      * 명령 입력에서 step 옵션 값을 조회한다.
-     *
-     * @return bool
      */
     private function getStepOption(): bool
     {
@@ -235,8 +198,6 @@ final class PluginMigrateCommand extends MigrateCommand
 
     /**
      * 명령 입력에서 seed 옵션 값을 조회한다.
-     *
-     * @return bool
      */
     private function getSeedOption(): bool
     {

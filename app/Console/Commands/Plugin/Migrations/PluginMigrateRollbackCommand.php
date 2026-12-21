@@ -47,38 +47,15 @@ use Xpressengine\Plugin\PluginHandler;
 #[Description('Rollback the plugin\'s last database migration')]
 final class PluginMigrateRollbackCommand extends RollbackCommand
 {
-
-
     /** @var PluginMigrator */
     protected $migrator;
 
-    /**
-     * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
-     *
-     * @var PluginHandler
-     */
-    private PluginHandler $pluginHandler;
-
-    /**
-     * 플러그인 마이그레이션 디렉터리 존재 여부와 파일 목록 조회를 담당한다.
-     *
-     * @var Filesystem
-     */
-    private Filesystem $filesystem;
-
-    /**
-     * 플러그인 rollback 명령에 필요한 의존성을 초기화한다.
-     *
-     * @param PluginMigrator $migrator
-     * @param PluginHandler $pluginHandler
-     * @param Filesystem $filesystem
-     */
-    public function __construct(PluginMigrator $migrator, PluginHandler $pluginHandler, Filesystem $filesystem)
-    {
+    public function __construct(
+        PluginMigrator $migrator,
+        private readonly PluginHandler $pluginHandler,
+        private readonly Filesystem $filesystem,
+    ) {
         parent::__construct($migrator);
-
-        $this->pluginHandler = $pluginHandler;
-        $this->filesystem = $filesystem;
     }
 
     /**
@@ -137,12 +114,10 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
 
     /**
      * 명령 입력에서 플러그인 식별자만 분리해 조회한다.
-     *
-     * @return string
      */
     private function getPluginId(): string
     {
-        return (string) $this->argument('plugin');
+        return (string)$this->argument('plugin');
     }
 
     /**
@@ -157,28 +132,23 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
 
     /**
      * 명령 입력에서 pretend 옵션 값을 조회한다.
-     *
-     * @return bool
      */
     private function getPretendOption(): bool
     {
-        return (bool) $this->option('pretend');
+        return (bool)$this->option('pretend');
     }
 
     /**
      * 명령 입력에서 step 옵션 값을 정수로 조회한다.
-     *
-     * @return int
      */
     private function getStepOption(): int
     {
-        return (int) $this->option('step');
+        return (int)$this->option('step');
     }
 
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
      *
-     * @return PluginEntity
      *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */

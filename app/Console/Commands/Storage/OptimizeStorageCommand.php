@@ -71,11 +71,6 @@ final class OptimizeStorageCommand extends Command
 
 
     /**
-     * Storage file 조회와 삭제를 담당하는 협력자.
-     */
-    private Storage $storage;
-
-    /**
      * 상세 출력 모드에서 삭제된 파일을 임시 보관한다.
      *
      * @var File[]
@@ -87,11 +82,13 @@ final class OptimizeStorageCommand extends Command
     /**
      * storage 정리 명령에 필요한 협력자를 주입한다.
      */
-    public function __construct(Storage $storage)
-    {
+    public function __construct(
+        /**
+         * Storage file 조회와 삭제를 담당하는 협력자.
+         */
+        private Storage $storage,
+    ) {
         parent::__construct();
-
-        $this->storage = $storage;
     }
 
     /**

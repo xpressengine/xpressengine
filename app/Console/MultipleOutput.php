@@ -53,7 +53,6 @@ class MultipleOutput implements OutputInterface
      * @param string|iterable $messages A single message or a sequence of messages
      * @param bool $newline Whether to add a newline
      * @param int $options A bitmask of options (one of the OUTPUT or VERBOSITY constants), 0 is considered the same as self::OUTPUT_NORMAL | self::VERBOSITY_NORMAL
-     * @return void
      */
     public function write(string|iterable $messages, bool $newline = false, int $options = 0): void
     {
@@ -76,7 +75,6 @@ class MultipleOutput implements OutputInterface
      *
      * @param string|iterable $messages A single message or a sequence of messages
      * @param int $options A bitmask of options (one of the OUTPUT or VERBOSITY constants), 0 is considered the same as self::OUTPUT_NORMAL | self::VERBOSITY_NORMAL
-     * @return void
      */
     public function writeln(string|iterable $messages, int $options = 0): void
     {
@@ -87,7 +85,6 @@ class MultipleOutput implements OutputInterface
      * Sets the verbosity of the output.
      *
      * @param int $level The level of verbosity (one of the VERBOSITY constants)
-     * @return void
      */
     public function setVerbosity(int $level): void
     {
@@ -179,7 +176,6 @@ class MultipleOutput implements OutputInterface
      * Sets the decorated flag.
      *
      * @param bool $decorated Whether to decorate the messages
-     * @return void
      */
     public function setDecorated(bool $decorated): void
     {
@@ -206,7 +202,6 @@ class MultipleOutput implements OutputInterface
      * Set the output formatter instance.
      *
      * @param OutputFormatterInterface $formatter output formatter instance.
-     * @return void
      */
     public function setFormatter(OutputFormatterInterface $formatter): void
     {
@@ -217,8 +212,6 @@ class MultipleOutput implements OutputInterface
 
     /**
      * Returns current output formatter instance.
-     *
-     * @return OutputFormatterInterface
      */
     public function getFormatter(): OutputFormatterInterface
     {

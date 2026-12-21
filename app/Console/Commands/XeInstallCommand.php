@@ -192,7 +192,6 @@ final class XeInstallCommand extends Command
     /**
      * Execute the console command
      *
-     * @return int
      * @throws Exception
      */
     public function handle(): int
@@ -870,7 +869,6 @@ final class XeInstallCommand extends Command
      * Validate database connect information.
      *
      * @param array $dbInfo connect information
-     * @return void
      * @throws Exception
      */
     private function validateDatabaseConnection(array $dbInfo): void
@@ -897,7 +895,6 @@ final class XeInstallCommand extends Command
      * Set database connect information.
      *
      * @param array $dbInfo connect information
-     * @return void
      */
     private function writeDatabaseConfig(array $dbInfo): void
     {
@@ -939,7 +936,6 @@ final class XeInstallCommand extends Command
      *
      * @param string $key key name
      * @param array $data data
-     * @return void
      */
     private function writeConfigFile(string $key, array $configData): void
     {
@@ -967,8 +963,6 @@ final class XeInstallCommand extends Command
      * Encode array to string.
      *
      * @param array $arr array
-     * @param int $depth depth
-     * @return string
      */
     private function encodeConfigArray(array $configItems, int $depth = 0): string
     {
@@ -1038,7 +1032,6 @@ final class XeInstallCommand extends Command
      *
      * @param array $siteInfo information
      * @param bool $debug set debug mode
-     * @return void
      */
     private function writeSiteConfigurationFiles(array $siteInfo, bool $debug = true): void
     {
@@ -1107,7 +1100,6 @@ final class XeInstallCommand extends Command
      * Boot framework.
      *
      * @param bool $withXE enable XE
-     * @return void
      * @throws RuntimeException
      */
     private function bootstrapFramework(bool $withXE = false): void

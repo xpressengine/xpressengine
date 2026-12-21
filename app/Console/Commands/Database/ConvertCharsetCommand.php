@@ -46,24 +46,19 @@ final class ConvertCharsetCommand extends Command
 
 
     /**
-     * XE database connection과 raw query 실행을 담당한다.
-     */
-    private DatabaseHandler $databaseHandler;
-
-    /**
-     * database connection 설정을 조회한다.
-     */
-    private ConfigRepository $config;
-
-    /**
      * 문자셋 변환 명령에 필요한 Laravel/XE 협력자를 주입한다.
      */
-    public function __construct(DatabaseHandler $databaseHandler, ConfigRepository $config)
-    {
+    public function __construct(
+        /**
+         * XE database connection과 raw query 실행을 담당한다.
+         */
+        private DatabaseHandler $databaseHandler,
+        /**
+         * database connection 설정을 조회한다.
+         */
+        private ConfigRepository $config,
+    ) {
         parent::__construct();
-
-        $this->databaseHandler = $databaseHandler;
-        $this->config = $config;
     }
 
     /**

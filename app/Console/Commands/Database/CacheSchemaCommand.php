@@ -44,18 +44,15 @@ final class CacheSchemaCommand extends Command
 
 
     /**
-     * XE database connection 설정과 connection 인스턴스를 제공한다.
-     */
-    private DatabaseHandler $databaseHandler;
-
-    /**
      * schema cache 명령에 필요한 협력자를 주입한다.
      */
-    public function __construct(DatabaseHandler $databaseHandler)
-    {
+    public function __construct(
+        /**
+         * XE database connection 설정과 connection 인스턴스를 제공한다.
+         */
+        private DatabaseHandler $databaseHandler,
+    ) {
         parent::__construct();
-
-        $this->databaseHandler = $databaseHandler;
     }
 
     /**

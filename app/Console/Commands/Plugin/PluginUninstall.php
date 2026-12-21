@@ -40,11 +40,6 @@ use Xpressengine\Plugin\PluginProvider;
 class PluginUninstall extends PluginOperationCommand
 {
     /**
-     * 개발 모드 플러그인 디렉터리 삭제에 사용하는 파일시스템 협력자.
-     */
-    private Filesystem $filesystem;
-
-    /**
      * The console command name.
      *
      * @var string
@@ -67,15 +62,16 @@ class PluginUninstall extends PluginOperationCommand
         Operator $operator,
         PluginHandler $pluginHandler,
         PluginProvider $pluginProvider,
-        Filesystem $filesystem,
+        /**
+         * 개발 모드 플러그인 디렉터리 삭제에 사용하는 파일시스템 협력자.
+         */
+        private Filesystem $filesystem,
     ) {
         parent::__construct(
             $operator,
             $pluginHandler,
             $pluginProvider,
         );
-
-        $this->filesystem = $filesystem;
     }
 
     /**

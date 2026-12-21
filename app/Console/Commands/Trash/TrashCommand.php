@@ -36,20 +36,15 @@ final class TrashCommand extends Command
 
 
     /**
-     * 등록된 휴지통 구현체 조회를 담당한다.
-     *
-     * @var TrashManager
-     */
-    private TrashManager $trashManager;
-
-    /**
      * 휴지통 요약 조회 명령에 필요한 의존성을 초기화한다.
      */
-    public function __construct(TrashManager $trashManager)
-    {
+    public function __construct(
+        /**
+         * 등록된 휴지통 구현체 조회를 담당한다.
+         */
+        private TrashManager $trashManager,
+    ) {
         parent::__construct();
-
-        $this->trashManager = $trashManager;
     }
 
     /**
@@ -70,7 +65,6 @@ final class TrashCommand extends Command
      * names 인자가 없으면 등록된 전체 휴지통을 대상으로 삼고,
      * 값이 있으면 쉼표로 구분된 이름만 TrashManager에서 조회한다.
      *
-     * @return array
      * @noinspection DuplicatedCode
      */
     private function resolveRecycleBins(): array
@@ -115,7 +109,6 @@ final class TrashCommand extends Command
      * 선택한 휴지통 구현체의 이름과 요약 정보를 출력한다.
      *
      * @param array $recycleBins recycle bin classes
-     * @return void
      */
     private function displayRecycleBins(array $recycleBins): void
     {
