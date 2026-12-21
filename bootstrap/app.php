@@ -56,6 +56,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Foundation\Application;
+use Xpressengine\Foundation\Operator;
 use Xpressengine\Http\Request;
 use Xpressengine\Routing\Middlewares\AccessMiddleware;
 use Xpressengine\Seo\Middlewares\FreezeSeo;
@@ -171,6 +172,12 @@ $app->singleton(
 $app->singleton(
     ExceptionHandler::class,
     Handler::class,
+);
+
+// xe:doctor boots without application providers but needs the same operation state.
+$app->singleton(
+    Operator::class,
+    static fn (Application $app) => new Operator($app->storagePath('app/operations.json')),
 );
 
 return $app;
