@@ -114,12 +114,7 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
     protected function updateComposerPackages(string $action, array $data): void
     {
         $this->writeRequire($action, $data);
-        $packageNames = array_column($data, 'name');
-
-        $this->components->task(
-            'Run composer update --with-dependencies '.implode(' ', $packageNames),
-            fn () => $this->composerUpdate($packageNames),
-        );
+        $this->composerUpdate(array_column($data, 'name'));
     }
 
     /**
@@ -139,18 +134,27 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
             $this->prepareComposer();
             $this->checkTimeLimit();
 
-            $composerInputs = [
-                'command' => 'update',
-                '--with-dependencies' => true,
-                '--working-dir' => base_path(),
-                'packages' => $packages,
-            ];
+            $options = ['--with-dependencies' => true];
 
-            $composerExitCode = $this->runComposer($composerInputs, skipPlugin: false, output: $this->output);
-
-            if ($composerExitCode !== 0) {
-                throw new RuntimeException('Composer update failed..', $composerExitCode);
+            if (app()->environment('production')) {
+                $options['--no-dev'] = true;
             }
+
+            $this->components->task(
+                'Run composer update '.implode(' ', array_keys($options)).' '.implode(' ', $packages),
+                function () use ($options, $packages) {
+                    $composerExitCode = $this->runComposer([
+                        'command' => 'update',
+                        ...$options,
+                        '--working-dir' => base_path(),
+                        'packages' => $packages,
+                    ], skipPlugin: false, output: $this->output);
+
+                    if ($composerExitCode !== 0) {
+                        throw new RuntimeException('Composer update failed..', $composerExitCode);
+                    }
+                },
+            );
         } catch (Throwable $e) {
             $this->whileOperationIsOwned(fn () => $this->rollbackRequire());
 
