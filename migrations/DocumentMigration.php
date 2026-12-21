@@ -34,6 +34,12 @@ use Xpressengine\Support\Migration;
  */
 class DocumentMigration extends Migration
 {
+    use Concerns\ManagesLookupIndexes;
+
+    private const array LOOKUP_INDEXES = [
+        'document_instance_index' => ['instance_id', 'status', 'display', 'published'],
+    ];
+
     private const string DOCUMENT_TABLE = 'documents';
 
     private const string REVISION_TABLE = 'documents_revision';
@@ -64,13 +70,15 @@ class DocumentMigration extends Migration
     public function checkUpdated($installedVersion = null): bool
     {
         return Schema::hasColumn(self::DOCUMENT_TABLE, 'site_key')
-            && Schema::hasColumn(self::REVISION_TABLE, 'site_key');
+            && Schema::hasColumn(self::REVISION_TABLE, 'site_key')
+            && $this->missingLookupIndexes(self::DOCUMENT_TABLE) === [];
     }
 
     public function update($installedVersion = null): void
     {
         $this->ensureSiteKeyColumn(self::DOCUMENT_TABLE);
         $this->ensureSiteKeyColumn(self::REVISION_TABLE);
+        $this->ensureLookupIndexes(self::DOCUMENT_TABLE);
     }
 
     public function createDivision(Builder $builder, string $table): void
@@ -98,6 +106,7 @@ class DocumentMigration extends Migration
     private function createDocuments(string $table = self::DOCUMENT_TABLE): void
     {
         if (Schema::hasTable($table)) {
+            $this->ensureLookupIndexes($table);
             return;
         }
 
@@ -109,6 +118,7 @@ class DocumentMigration extends Migration
 
             $blueprint = $this->addDocumentColumns($blueprint);
 
+            self::addLookupIndexes($blueprint);
             $blueprint->index('site_key');
             $blueprint->index('created_at');
             $blueprint->unique([

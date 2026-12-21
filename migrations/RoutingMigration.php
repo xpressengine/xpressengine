@@ -31,6 +31,12 @@ use Xpressengine\Support\Migration;
  */
 final class RoutingMigration extends Migration
 {
+    use Concerns\ManagesLookupIndexes;
+
+    private const array LOOKUP_INDEXES = [
+        'url_index' => ['url'],
+    ];
+
     private const string ROUTING_TABLE = 'instance_route';
 
     private const string SITE_KEY_COLUMN = 'site_key';
@@ -41,9 +47,20 @@ final class RoutingMigration extends Migration
 
     }
 
+    public function checkUpdated($installedVersion = null): bool
+    {
+        return $this->missingLookupIndexes(self::ROUTING_TABLE) === [];
+    }
+
+    public function update($installedVersion = null): void
+    {
+        $this->ensureLookupIndexes(self::ROUTING_TABLE);
+    }
+
     private function createRouting(): void
     {
         if (Schema::hasTable(self::ROUTING_TABLE)) {
+            $this->ensureLookupIndexes(self::ROUTING_TABLE);
             return;
         }
 
@@ -71,6 +88,7 @@ final class RoutingMigration extends Migration
                     ->comment('site key. for multi web site support.');
 
                 $blueprint->unique('instance_id');
+                self::addLookupIndexes($blueprint);
             },
         );
     }

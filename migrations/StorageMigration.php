@@ -31,6 +31,12 @@ use Xpressengine\Support\Migration;
  */
 final class StorageMigration extends Migration
 {
+    use Concerns\ManagesLookupIndexes;
+
+    private const array LOOKUP_INDEXES = [
+        'fileable_index' => ['fileable_id', 'created_at'],
+    ];
+
     private const string FILES_TABLE = 'files';
 
     private const string FILEABLES_TABLE = 'fileables';
@@ -51,13 +57,15 @@ final class StorageMigration extends Migration
     public function checkUpdated($installedVersion = null): bool
     {
         return $this->hasSiteKeyColumn(self::FILES_TABLE)
-            && $this->hasSiteKeyColumn(self::FILEABLES_TABLE);
+            && $this->hasSiteKeyColumn(self::FILEABLES_TABLE)
+            && $this->missingLookupIndexes(self::FILEABLES_TABLE) === [];
     }
 
     public function update($installedVersion = null): void
     {
         $this->ensureSiteKeyColumn(self::FILES_TABLE);
         $this->ensureSiteKeyColumn(self::FILEABLES_TABLE);
+        $this->ensureLookupIndexes(self::FILEABLES_TABLE);
     }
 
     private function createFiles(): void
@@ -136,6 +144,7 @@ final class StorageMigration extends Migration
     private function createFileables(): void
     {
         if (Schema::hasTable(self::FILEABLES_TABLE)) {
+            $this->ensureLookupIndexes(self::FILEABLES_TABLE);
             return;
         }
 
@@ -167,6 +176,7 @@ final class StorageMigration extends Migration
                     'file_id',
                     'fileable_id',
                 ]);
+                self::addLookupIndexes($blueprint);
             },
         );
     }

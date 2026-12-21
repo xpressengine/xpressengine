@@ -7,60 +7,80 @@ namespace Tests\Feature;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\CoreMigrationTestCase;
 use Xpressengine\Migrations\DocumentMigration;
 use Xpressengine\Migrations\MenuMigration;
 use Xpressengine\Migrations\RoutingMigration;
+use Xpressengine\Migrations\SessionMigration;
 use Xpressengine\Migrations\StorageMigration;
-use Xpressengine\Migrations\TableIndexMigration;
 use Xpressengine\Migrations\TagMigration;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 final class TableIndexMigrationTest extends CoreMigrationTestCase
 {
-    #[TestWith([''])]
-    #[TestWith(['xe_'])]
-    public function test_install_and_update_preserve_equivalent_indexes(string $prefix): void
+    public static function indexes(): iterable
+    {
+        foreach (['', 'xe_'] as $prefix) {
+            yield $prefix.'ancestor' => [$prefix, MenuMigration::class, 'menu_closure', 'ancestor_depth_index', ['ancestor', 'depth']];
+            yield $prefix.'descendant' => [$prefix, MenuMigration::class, 'menu_closure', 'descendant_depth_index', ['descendant', 'depth']];
+            yield $prefix.'documents' => [$prefix, DocumentMigration::class, 'documents', 'document_instance_index', ['instance_id', 'status', 'display', 'published']];
+            yield $prefix.'fileables' => [$prefix, StorageMigration::class, 'fileables', 'fileable_index', ['fileable_id', 'created_at']];
+            yield $prefix.'routes' => [$prefix, RoutingMigration::class, 'instance_route', 'url_index', ['url']];
+            yield $prefix.'tags' => [$prefix, TagMigration::class, 'taggables', 'taggable_index', ['taggable_id']];
+        }
+    }
+
+    #[DataProvider('indexes')]
+    public function test_table_installs_and_repairs_its_own_index(string $prefix, string $class, string $table, string $name, array $columns): void
     {
         DB::connection()->setTablePrefix($prefix);
-        foreach ([new MenuMigration, new DocumentMigration, new StorageMigration, new RoutingMigration, new TagMigration] as $migration) {
-            $migration->install();
-        }
-        $indexes = new TableIndexMigration;
-        self::assertFalse($indexes->checkUpdated());
-        $indexes->install();
-        self::assertTrue($indexes->checkUpdated());
-        self::assertTrue(Schema::hasIndex('menu_closure', ['ancestor', 'depth']));
-        self::assertTrue(Schema::hasIndex('menu_closure', ['descendant', 'depth']));
-        self::assertTrue(Schema::hasIndex('documents', ['instance_id', 'status', 'display', 'published']));
-        self::assertTrue(Schema::hasIndex('fileables', ['fileable_id', 'created_at']));
-        self::assertTrue(Schema::hasIndex('instance_route', ['url']));
-        self::assertTrue(Schema::hasIndex('taggables', ['taggable_id']));
+        $migration = new $class;
+        $migration->install();
+        self::assertTrue(Schema::hasIndex($table, $columns));
+        self::assertTrue($migration->checkUpdated());
+        Schema::table($table, static fn (Blueprint $blueprint) => $blueprint->dropIndex($name));
+        self::assertFalse($migration->checkUpdated());
+        $migration->update();
+        $migration->update();
+        self::assertTrue(Schema::hasIndex($table, $columns));
+        self::assertTrue($migration->checkUpdated());
+    }
 
+    public function test_menu_preserves_equivalent_custom_index(): void
+    {
+        $menu = new MenuMigration;
+        $menu->install();
         Schema::table('menu_closure', static function (Blueprint $table): void {
             $table->dropIndex('ancestor_depth_index');
             $table->dropIndex('descendant_depth_index');
             $table->index(['ancestor', 'depth', 'descendant'], 'custom_tree');
         });
-        self::assertFalse($indexes->checkUpdated());
-        $indexes->update();
-        $indexes->update();
-        self::assertTrue($indexes->checkUpdated());
+        $menu->update();
+        self::assertTrue($menu->checkUpdated());
         self::assertTrue(Schema::hasIndex('menu_closure', 'custom_tree'));
         self::assertFalse(Schema::hasIndex('menu_closure', ['ancestor', 'depth']));
         self::assertTrue(Schema::hasIndex('menu_closure', ['descendant', 'depth']));
+    }
 
+    public function test_sessions_only_index_an_existing_database_session_table(): void
+    {
+        DB::connection()->setTablePrefix('xe_');
         config(['session.driver' => 'database', 'session.table' => 'custom_sessions']);
-        $indexes->update();
+        $sessions = new SessionMigration;
+        $sessions->install();
         self::assertFalse(Schema::hasTable('custom_sessions'));
         Schema::create('custom_sessions', static fn (Blueprint $table) => $table->integer('last_activity'));
-        self::assertFalse($indexes->checkUpdated());
-        $indexes->update();
+        config(['session.driver' => 'file']);
+        $sessions->update();
+        self::assertFalse(Schema::hasIndex('custom_sessions', ['last_activity']));
+        config(['session.driver' => 'database']);
+        self::assertFalse($sessions->checkUpdated());
+        $sessions->update();
         self::assertTrue(Schema::hasIndex('custom_sessions', ['last_activity']));
-        self::assertTrue($indexes->checkUpdated());
+        self::assertTrue($sessions->checkUpdated());
     }
 }
