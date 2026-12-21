@@ -192,7 +192,6 @@ class UserHandler
             $userData['password'] = $this->hasher->make($userData['password']);
         }
         $user = $this->users()->create($userData);
-        $this->events->dispatch(new Registered($userData));
 
         if (isset($userData['email'])) {
             $mailData = [
@@ -241,6 +240,8 @@ class UserHandler
                 ])->save();
             }
         }
+
+        $this->events->dispatch(new Registered($user));
 
         return $user;
     }

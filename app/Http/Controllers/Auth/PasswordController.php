@@ -23,6 +23,7 @@ use App\Events\UserPasswordResettingEvent;
 use App\Facades\XePresenter;
 use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Contracts\Auth\StatefulGuard;
@@ -182,6 +183,7 @@ final class PasswordController extends Controller
             $credentials,
             function ($user, $password) {
                 $this->handler->update($user, compact('password'));
+                Event::dispatch(new PasswordReset($user));
 
                 if (app('config')->get('xe.user.registrationAutoLogin') == true) {
                     $this->auth->login($user);
