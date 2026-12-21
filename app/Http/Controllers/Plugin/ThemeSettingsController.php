@@ -78,7 +78,6 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param InstalledListingRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return Presentable
@@ -100,7 +99,6 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param StoreListingRequest $request request
      * @param PluginHandler $pluginHandler plugin handler
      * @param PluginProvider $pluginProvider plugin provider
      *
@@ -136,7 +134,6 @@ final class ThemeSettingsController extends Controller
 
     /**
      * @param ThemeHandler $themeHandler theme handler
-     * @param UpdateSiteThemeRequest $request request
      *
      * @return RedirectResponse
      */
@@ -156,10 +153,10 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param CreateThemeSettingRequest $request request
      * @param ThemeSettingsActionService $themeSettingsActionService theme settings service
      *
      * @return RedirectResponse
+     * @throws ThemeNotSupportedException
      */
     public function createConfig(CreateThemeSettingRequest $request, ThemeSettingsActionService $themeSettingsActionService)
     {
@@ -175,10 +172,10 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param ThemeRequest $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return mixed|Presentable
+     * @throws ThemeNotSupportedException
      */
     public function editConfig(ThemeRequest $request, ThemeHandler $themeHandler)
     {
@@ -205,10 +202,10 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param ThemeRequest $request request
      * @param ThemeSettingsActionService $themeSettingsActionService theme settings service
      *
      * @return RedirectResponse
+     * @throws ThemeNotSupportedException
      */
     public function updateConfig(ThemeRequest $request, ThemeSettingsActionService $themeSettingsActionService)
     {
@@ -225,10 +222,10 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param ThemeRequest $request request
      * @param ThemeSettingsActionService $themeSettingsActionService theme settings service
      *
      * @return Presentable
+     * @throws ThemeNotSupportedException
      */
     public function deleteConfig(ThemeRequest $request, ThemeSettingsActionService $themeSettingsActionService)
     {
@@ -242,7 +239,6 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param StartThemePreviewRequest $request request
      *
      * @return RedirectResponse
      */
@@ -263,7 +259,6 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param Request $request request
      *
      * @return RedirectResponse
      * @noinspection PhpUnusedParameterInspection
@@ -278,7 +273,6 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param EditThemeFileRequest $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return Presentable
@@ -289,7 +283,7 @@ final class ThemeSettingsController extends Controller
         $blankThemeClass = app('config')->get('xe.theme.blank');
         $blankThemeId = $blankThemeClass::getId();
 
-        if (isset($themes[$blankThemeId]) == true) {
+        if (isset($themes[$blankThemeId])) {
             unset($themes[$blankThemeId]);
         }
 
@@ -359,7 +353,6 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param UpdateThemeFileRequest $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return RedirectResponse

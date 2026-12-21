@@ -23,6 +23,7 @@ use App\Http\Requests\Category\StoreCategoryItemRequest;
 use App\Http\Requests\Category\UpdateCategoryItemRequest;
 use Exception;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
 use Xpressengine\Presenter\Presentable;
@@ -50,14 +51,17 @@ final class CategoryController extends Controller
     {
         $categories = XeCategory::cates()->all();
 
-        return XePresenter::make('category.index', ['categories' => $categories]);
+        return XePresenter::make('category.index', [
+            'categories' => $categories,
+        ]);
     }
 
     /**
      * Show category.
      *
-     * @param string $id identifier
+     * @param  string  $id  identifier
      * @return Presentable
+     * @throws InvalidArgumentHttpException
      */
     public function show($id)
     {
@@ -67,20 +71,23 @@ final class CategoryController extends Controller
             throw new InvalidArgumentHttpException;
         }
 
-        return XePresenter::make('category.show', ['category' => $category]);
+        return XePresenter::make('category.show', [
+            'category' => $category,
+        ]);
     }
 
     /**
-     * Store a item of the category.
+     * Store an item in the category.
      *
-     * @param string $id identifier
+     * @param  string  $id  identifier
      * @return Presentable
-     * @throws Exception
+     * @throws Throwable If the transaction fails.
      */
     public function storeItem(StoreCategoryItemRequest $request, $id)
     {
         /** @var Category $category */
         $category = XeCategory::cates()->find($id);
+
         // Category extensions and the language editor supply additional, variable keys.
         $attributes = $request->validated() + $request->all();
 
@@ -96,19 +103,32 @@ final class CategoryController extends Controller
         }
         DB::commit();
 
-        $multiLang = XeLang::getPreprocessorValues($attributes, session()->get('locale'));
-        $item->readableWord = $multiLang['word'];
+        $multiLang = XeLang::getPreprocessorValues(
+            $attributes,
+            session()->get('locale'),
+        );
 
-        return XePresenter::makeApi($item->toArray());
+        $item->setAttribute(
+            'readableWord',
+            $multiLang['word'],
+        );
+
+        return XePresenter::makeApi(
+            $item->toArray(),
+        );
     }
 
     /**
-     * Update a item of the category.
+     * Update an item in the category.
      *
-     * @param string $id identifier
      * @return Presentable
+     *
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \Illuminate\Contracts\Container\CircularDependencyException
+     * @throws \Psr\Container\ContainerExceptionInterface
+     * @throws \Psr\Container\NotFoundExceptionInterface
      */
-    public function updateItem(UpdateCategoryItemRequest $request, $id)
+    public function updateItem(UpdateCategoryItemRequest $request, string $id)
     {
         /** @var CategoryItem $item */
         $item = XeCategory::items()->find($request->itemId());
@@ -118,21 +138,35 @@ final class CategoryController extends Controller
         }
 
         $attributes = $request->validated() + $request->all();
-        XeCategory::updateItem($item, $attributes);
 
-        $multiLang = XeLang::getPreprocessorValues($attributes, session()->get('locale'));
-        $item->readableWord = $multiLang['word'];
+        XeCategory::updateItem(
+            $item,
+            $attributes,
+        );
+
+        $multiLang = XeLang::getPreprocessorValues(
+            $attributes,
+            session()->get('locale')
+        );
+
+        $item->setAttribute(
+            'readableWord',
+            $multiLang['word'],
+        );
 
         return XePresenter::makeApi($item->toArray());
     }
 
     /**
-     * Delete a item of the category.
+     * Delete an item from the category.
      *
-     * @param string $id identifier
-     * @param bool $force 하위카테고리 삭제 유무(true=>하위카테고리까지 삭제)
+     * @param  string  $id  identifier
+     * @param  bool  $force  하위카테고리 삭제 유무(true=>하위카테고리까지 삭제)
+     *
      * @return Presentable
-     * @throws Exception
+     *
+     * @throws InvalidArgumentHttpException
+     * @throws Throwable If the transaction fails.
      */
     public function destroyItem(DestroyCategoryItemRequest $request, $id, $force = false)
     {
@@ -160,43 +194,50 @@ final class CategoryController extends Controller
     /**
      * Move item to another position.
      *
-     * @param string $id identifier
-     * @return void
-     * @throws Exception
+     * @throws InvalidArgumentHttpException
+     * @throws Throwable If the transaction fails.
      */
-    public function moveItem(MoveCategoryItemRequest $request, $id)
+    public function moveItem(MoveCategoryItemRequest $request, string $id)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->validated('id'));
+        $item = XeCategory::items()->find(
+            $request->itemId(),
+        );
 
         if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
         }
 
-        $parent = XeCategory::items()->find($request->validated('parent_id'));
+        $parent = XeCategory::items()->find(
+            $request->parentId(),
+        );
 
         DB::beginTransaction();
 
         try {
             $item = XeCategory::moveTo($item, $parent);
+
             XeCategory::setOrder($item, $request->ordering());
         } catch (Exception $e) {
             DB::rollBack();
 
             throw $e;
         }
+
         DB::commit();
     }
 
     /**
-     * Get children of a item.
+     * Get the children of an item.
      *
-     * @param string $id identifier
      * @return Presentable
+     *
+     * @throws InvalidArgumentHttpException
      */
-    public function children(CategoryChildrenRequest $request, $id)
+    public function children(CategoryChildrenRequest $request, string $id)
     {
         $itemId = $request->itemId();
+
         if ($itemId === null) {
             $children = XeCategory::cates()->find($id)->getProgenitors();
         } else {
@@ -211,9 +252,11 @@ final class CategoryController extends Controller
         }
 
         foreach ($children as $child) {
-            $child->readableWord = xe_trans($child->word);
+            $child->setAttribute('readableWord', xe_trans($child->word));
         }
 
-        return XePresenter::makeApi($children->toArray());
+        return XePresenter::makeApi(
+            $children->toArray(),
+        );
     }
 }

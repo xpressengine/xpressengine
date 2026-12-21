@@ -11,12 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace App\Http\Controllers\Auth;
 
 use App\Events\UserPasswordResettingEvent;
@@ -29,12 +23,17 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Contracts\Auth\StatefulGuard;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use UnexpectedValueException;
 use Xpressengine\AppConfig\Services\SmtpConfigService;
+use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
+use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\PasswordValidator;
 use Xpressengine\User\UserHandler;
@@ -62,43 +61,13 @@ final class PasswordController extends Controller
     |
     */
 
-    /**
-     * The Guard implementation.
-     *
-     * @var StatefulGuard
-     */
-    protected $auth;
-
-    /**
-     * The password broker implementation.
-     *
-     * @var PasswordBroker
-     */
-    protected $passwords;
-
-    /**
-     * @var UserHandler
-     */
-    protected $handler;
-
-    /**
-     * @var SmtpConfigService
-     */
-    protected $smtpConfigService;
-
-    /**
-     * Create a new password controller instance.
-     *
-     * @param Guard $auth Guard instance
-     * @param PasswordBroker $passwords PasswordBroker instance
-     */
-    public function __construct(Guard $auth, PasswordBroker $passwords, SmtpConfigService $smtpConfigService)
-    {
-        $this->auth = $auth;
-        $this->passwords = $passwords;
-        $this->smtpConfigService = $smtpConfigService;
-        $this->handler = app(UserHandler::class);
-
+    public function __construct(
+        /** @var StatefulGuard */
+        private readonly Guard $auth,
+        private readonly PasswordBroker $passwords,
+        private readonly SmtpConfigService $smtpConfigService,
+        private readonly UserHandler $handler,
+    ) {
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/auth');
 
@@ -109,6 +78,8 @@ final class PasswordController extends Controller
      * Display the form to request a password reset link.
      *
      * @return Presentable
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function getReset()
     {
@@ -126,6 +97,8 @@ final class PasswordController extends Controller
      * Send a reset link to the given user.
      *
      * @return RedirectResponse
+     * @throws ValidationException
+     * @throws UnexpectedValueException If the user does not support password resets.
      */
     public function postReset(PasswordResetLinkRequest $request)
     {
@@ -133,23 +106,27 @@ final class PasswordController extends Controller
         $resetLinkStatus = $this->passwords->sendResetLink($credentials);
         $email = $credentials['email'];
 
-        switch ($resetLinkStatus) {
-            case PasswordBroker::RESET_LINK_SENT:
-                return redirect()->back()->with('status', PasswordBroker::RESET_LINK_SENT)->with('email', $email);
-
-            case PasswordBroker::INVALID_USER:
-                return redirect()->back()->with('alert', [
-                    'type' => 'danger',
-                    'message' => xe_trans('xe::emailNotRegisteredOrPendingRegistration'),
-                ]);
-        }
+        return match ($resetLinkStatus) {
+            PasswordBroker::RESET_LINK_SENT => redirect()->back()->with('status', $resetLinkStatus)->with('email', $email),
+            PasswordBroker::INVALID_USER => redirect()->back()->with('alert', [
+                'type' => 'danger',
+                'message' => xe_trans('xe::emailNotRegisteredOrPendingRegistration'),
+            ]),
+            PasswordBroker::RESET_THROTTLED => redirect()->back()->with('alert', [
+                'type' => 'info',
+                'message' => xe_trans('xe::checkSentEmail'),
+            ]),
+            default => redirect()->back()->with('status', $resetLinkStatus),
+        };
     }
 
     /**
      * Display the password reset view for the given token.
      *
-     * @param Request $request request
      * @return Presentable
+     * @throws NotFoundHttpException If no reset token was supplied.
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function getPassword(Request $request)
     {
@@ -170,6 +147,9 @@ final class PasswordController extends Controller
      * Reset the given user's password.
      *
      * @return RedirectResponse
+     * @throws BindingResolutionException
+     * @throws ValidationException
+     * @throws UnexpectedValueException If the user does not support password resets.
      */
     public function postPassword(ResetPasswordRequest $request)
     {
@@ -183,7 +163,7 @@ final class PasswordController extends Controller
                 $this->handler->update($user, ['password' => $password]);
                 Event::dispatch(new PasswordReset($user));
 
-                if (app('config')->get('xe.user.registrationAutoLogin') == true) {
+                if (app('config')->get('xe.user.registrationAutoLogin')) {
                     $this->auth->login($user);
                 }
             },
@@ -191,7 +171,7 @@ final class PasswordController extends Controller
 
         switch ($passwordResetStatus) {
             case PasswordBroker::PASSWORD_RESET:
-                if (app('config')->get('xe.user.registrationAutoLogin') == true) {
+                if (app('config')->get('xe.user.registrationAutoLogin')) {
                     return redirect('/')->with('status', PasswordBroker::PASSWORD_RESET);
                 } else {
                     return redirect(route('login'))->with('status', PasswordBroker::PASSWORD_RESET);

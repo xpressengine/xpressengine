@@ -16,7 +16,7 @@ final class UpdateDraftRequest extends DraftContentRequest
     protected function prepareForValidation(): void
     {
         $draft = Auth::guest() ? null : XeDraft::getById($this->route('draftId'));
-        $this->ownsDraft = $draft && $draft->user_id == Auth::id();
+        $this->ownsDraft = $draft && $draft->value('user_id') == Auth::id();
     }
 
     public function rules(): array

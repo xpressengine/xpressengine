@@ -14,6 +14,8 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 
@@ -52,6 +54,8 @@ final class ShareLocalizeSession
      * @param Request $request request
      * @param Closure $next to be called next
      * @return mixed
+     * @throws BindingResolutionException
+     * @throws DecryptException
      */
     public function handle($request, Closure $next)
     {
@@ -75,6 +79,8 @@ final class ShareLocalizeSession
      *
      * @param Request $request request
      * @return null|string
+     * @throws BindingResolutionException
+     * @throws DecryptException
      */
     protected function getShareSessionId($request)
     {
@@ -90,6 +96,7 @@ final class ShareLocalizeSession
      *
      * @param Request $request request
      * @return bool
+     * @throws BindingResolutionException
      */
     protected function isShouldSessionBeShared($request)
     {

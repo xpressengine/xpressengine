@@ -60,7 +60,6 @@ final class DefaultSkin extends AbstractSkin
     }
 
     /**
-     * @param array $args args
      *
      * @return string
      */

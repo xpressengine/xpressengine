@@ -13,17 +13,32 @@ abstract class DynamicFieldRequest extends FormRequest
     {
         return $this->input('databaseName');
     }
+
     protected function passedValidation(): void
     {
-        $handler = app(DynamicFieldHandler::class);
-        $registry = $handler->getRegisterHandler();
-        $type = $registry->getType($handler, $this->validated('typeId'));
-        $skin = $registry->getSkin($handler, $this->input('skinId'));
+        $dynamicFieldHandler = app(
+            DynamicFieldHandler::class,
+        );
 
-        validator($this->all(), array_merge(
-            $type->getSettingsRules(),
-            $skin->getSettingsRules(),
-        ))->validate();
+        $registry = $dynamicFieldHandler->getRegisterHandler();
+
+        $type = $registry->getType(
+            $dynamicFieldHandler,
+            $this->validated('typeId'),
+        );
+
+        $skin = $registry->getSkin(
+            $dynamicFieldHandler,
+            $this->input('skinId'),
+        );
+
+        validator(
+            $this->all(),
+            array_merge(
+                $type->getSettingsRules(),
+                $skin->getSettingsRules(),
+            )
+        )->validate();
     }
 
     public function settings(): array

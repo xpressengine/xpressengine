@@ -26,6 +26,7 @@ use App\Http\Requests\User\Settings\UpdateUserRequest;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use InvalidArgumentException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use XeSite;
 use Xpressengine\Config\ConfigManager;
@@ -54,26 +55,13 @@ use Xpressengine\User\UserHandler;
  */
 final class UserController extends Controller
 {
-    /**
-     * @var UserHandler
-     */
-    protected $handler;
-
-    /**
-     * UserController constructor.
-     *
-     * @param  UserHandler  $handler  user handler
-     */
-    public function __construct(UserHandler $handler)
-    {
-        $this->handler = $handler;
-    }
+    public function __construct(private readonly UserHandler $handler) {}
 
     /**
      * Show user list
      *
-     * @param  Request  $request  request
      * @return Presentable
+     * @throws InvalidArgumentException
      */
     public function index(Request $request)
     {
@@ -209,7 +197,6 @@ final class UserController extends Controller
     /**
      * Store user.
      *
-     * @param  StoreUserRequest  $request  request
      * @return RedirectResponse
      * @throws Exception
      */
@@ -243,6 +230,7 @@ final class UserController extends Controller
      *
      * @param  string  $id  identifier
      * @return Presentable
+     * @throws InvalidArgumentHttpException
      */
     public function edit($id)
     {
@@ -315,12 +303,10 @@ final class UserController extends Controller
     /**
      * Update user.
      *
-     * @param  UpdateUserRequest  $request  request
-     * @param  string  $id  user id
      * @return RedirectResponse
      * @throws Exception
      */
-    public function update(UpdateUserRequest $request, $id)
+    public function update(UpdateUserRequest $request)
     {
         $user = $request->targetUser();
 
@@ -386,7 +372,6 @@ final class UserController extends Controller
     /**
      * Add email.
      *
-     * @param  AddMailRequest  $request  request
      * @return Presentable
      * @throws Exception
      */
@@ -424,7 +409,6 @@ final class UserController extends Controller
     /**
      * Confirm email
      *
-     * @param  ConfirmMailRequest  $request  request
      * @return Presentable
      * @throws Exception
      */
@@ -463,7 +447,6 @@ final class UserController extends Controller
     /**
      * Delete a mail.
      *
-     * @param  DeleteMailRequest  $request  request
      * @return Presentable
      * @throws Exception
      */
@@ -497,7 +480,6 @@ final class UserController extends Controller
     /**
      * Show confirm for delete a user.
      *
-     * @param  Request  $request  request
      * @return Presentable
      */
     public function deletePage(Request $request)
@@ -514,7 +496,6 @@ final class UserController extends Controller
     /**
      * Delete a user.
      *
-     * @param  DeleteUsersRequest  $request  request
      * @return RedirectResponse
      * @throws Exception
      */
@@ -544,6 +525,7 @@ final class UserController extends Controller
      *
      * @param  string|null  $keyword  keyword
      * @return Presentable
+     * @throws InvalidArgumentException
      */
     public function search($keyword = null)
     {
@@ -594,7 +576,7 @@ final class UserController extends Controller
     /**
      * Get group information
      *
-     * @param  UserGroup[]  $groupList  groups
+     * @param  iterable<UserGroup>  $groupList  groups
      * @return array
      */
     protected function getGroupInfo($groupList)

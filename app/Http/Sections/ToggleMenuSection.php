@@ -14,6 +14,7 @@
 namespace App\Http\Sections;
 
 use App\Facades\XeToggleMenu;
+use Illuminate\Contracts\View\View;
 
 /**
  * Class ToggleMenuSection
@@ -56,20 +57,16 @@ class ToggleMenuSection extends Section
     /**
      * Get the evaluated contents of the object.
      *
-     * @return string
+     * @return View
      */
     public function render()
     {
         $activated = XeToggleMenu::getActivated($this->type, $this->instanceId);
         $deactivated = XeToggleMenu::getDeactivated($this->type, $this->instanceId);
-        $items = [];
-
-        foreach ($activated as $key => $item) {
-            $items[$key] = [
-                'item' => $item,
-                'activated' => true,
-            ];
-        }
+        $items = array_map(static fn ($item) => [
+            'item' => $item,
+            'activated' => true,
+        ], $activated);
 
         foreach ($deactivated as $key => $item) {
             $items[$key] = [

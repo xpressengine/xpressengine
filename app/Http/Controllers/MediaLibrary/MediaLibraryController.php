@@ -56,8 +56,9 @@ use Xpressengine\User\Models\User;
  */
 final class MediaLibraryController extends Controller
 {
-    public function __construct(private readonly MediaLibraryHandler $mediaLibraryHandler)
-    {
+    public function __construct(
+        private readonly MediaLibraryHandler $mediaLibraryHandler,
+    ) {
     }
 
     /**
@@ -69,11 +70,8 @@ final class MediaLibraryController extends Controller
             $request,
         );
 
-        $folderId = (string) $request->query(key: 'folder_id', default: '');
-        $currentFolder = $this->resolveCurrentFolder($folderId, $currentUser);
+        $currentFolder = $this->resolveCurrentFolder($request->folderId(), $currentUser);
 
-        $indexMode = (int) $request->validated('index_mode', MediaLibraryIndexMode::USER);
-        $keyword = (string) $request->validated('keyword', '');
         // 검색 중에는 현재 폴더 기준 대신 키워드와 조회 모드 기준으로 폴더 목록을 구성한다.
         $folderList = $this->resolveFolderList(
             $currentFolder,
@@ -104,10 +102,12 @@ final class MediaLibraryController extends Controller
      */
     public function drop(DropMediaItemsRequest $request): Presentable
     {
-        $this->assertAdminUser($this->resolveCurrentUser($request));
+        $this->assertAdminUser(
+            $this->resolveCurrentUser($request),
+        );
 
         $this->mediaLibraryHandler->dropItems(
-            (array) $request->validated('target_ids'),
+            $request->targetIds(),
         );
 
         return XePresenter::makeApi();
@@ -118,17 +118,22 @@ final class MediaLibraryController extends Controller
      *
      * @noinspection PhpUnused
      */
-    public function getFolder(MediaAdminRequest $request, string $folderId): Presentable
+    public function getFolder(MediaAdminRequest $_, string $folderId): Presentable
     {
         $folder = $this->mediaLibraryHandler->getFolderItem($folderId);
-        $descendantFileCount = $this->mediaLibraryHandler->getChildHasFileCount($folder);
+
+        $descendantFileCount = $this->mediaLibraryHandler->getChildHasFileCount(
+            $folder,
+        );
 
         $folder->setAttribute(
             'file_count',
             $descendantFileCount,
         );
 
-        return XePresenter::makeApi([$folder]);
+        return XePresenter::makeApi([
+            $folder,
+        ]);
     }
 
     /**
@@ -142,7 +147,6 @@ final class MediaLibraryController extends Controller
     {
         $this->assertAdminUser($this->resolveCurrentUser($request));
 
-        $parentId = (string) $request->validated('parent_id', '');
         $createdFolder = $this->mediaLibraryHandler->createFolder(
             $request->parentId(),
             $request->folderName(),
@@ -235,8 +239,8 @@ final class MediaLibraryController extends Controller
     public function moveFile(MoveMediaFilesRequest $request): Presentable
     {
         $this->mediaLibraryHandler->moveMediaLibraryFile(
-            (string) $request->validated('folder_id'),
-            $request->validated('file_ids'),
+            $request->folderId(),
+            $request->fileIds(),
         );
 
         return XePresenter::makeApi();
@@ -404,10 +408,7 @@ final class MediaLibraryController extends Controller
         $uploadAttributes = [];
 
         // 에디터에서 전달한 instance_id로 인스턴스 전용 폴더를 찾는다.
-        $instanceId = (string) $request->input(
-            key: 'instance_id',
-            default: '',
-        );
+        $instanceId = $request->instanceId();
 
         if ($instanceId !== '') {
             $uploadAttributes['instance_id'] = $instanceId;
@@ -415,7 +416,7 @@ final class MediaLibraryController extends Controller
 
         // 일반 사용자는 임의 folder_id로 업로드 위치를 바꾸지 못하게 하고, 관리자만 명시 폴더 업로드를 허용한다.
         if ($currentUser->isAdmin()) {
-            $folderId = (string) $request->input('folder_id', '');
+            $folderId = $request->folderId();
 
             if ($folderId !== '') {
                 $uploadAttributes['folder_id'] = $folderId;

@@ -15,12 +15,17 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateRegisterSettingsRequest;
 use App\Http\Sections\DynamicFieldSection;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use XePresenter;
 use Xpressengine\Config\ConfigManager;
+use Xpressengine\Config\Exceptions\NotExistsException;
 use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\DynamicField\RegisterHandler;
+use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
+use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\UserHandler;
 use Xpressengine\User\UserRegisterHandler;
@@ -39,6 +44,9 @@ final class RegisterSettingsController extends Controller
 {
     /**
      * @return Presentable
+     * @throws BindingResolutionException
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function editSetting(UserHandler $userHandler)
     {
@@ -71,7 +79,7 @@ final class RegisterSettingsController extends Controller
             ->partition(function ($_field, $key) use ($dynamicFieldSortKeys) {
                 return in_array($key, $dynamicFieldSortKeys);
             });
-        $dynamicFields = $activateDynamicFields->sortBy(function ($field, $_key) use ($dynamicFieldSortKeys) {
+        $dynamicFields = $activateDynamicFields->sortBy(function ($field) use ($dynamicFieldSortKeys) {
             return array_search($field->getConfig()->get('id'), $dynamicFieldSortKeys);
         })->union($deActivateDynamicFields);
 
@@ -109,6 +117,9 @@ final class RegisterSettingsController extends Controller
      * update register setting
      *
      * @return RedirectResponse
+     * @throws BindingResolutionException
+     * @throws NotExistsException
+     * @throws ValidationException
      */
     public function updateSetting(UpdateRegisterSettingsRequest $request)
     {

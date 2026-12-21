@@ -37,7 +37,6 @@ final class AsyncExpose
     /**
      * Handle an incoming request.
      *
-     * @param Request $request request
      * @param Closure $next to be called next
      * @return mixed
      */

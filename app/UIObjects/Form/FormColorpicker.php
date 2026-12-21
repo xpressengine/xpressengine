@@ -141,8 +141,6 @@ class FormColorpicker extends AbstractUIObject
 
     /**
      * name과 seq를 조합해 고유 selector를 만든다.
-     *
-     * @return string
      */
     private function resolveSelector(): string
     {

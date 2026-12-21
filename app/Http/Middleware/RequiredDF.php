@@ -52,7 +52,7 @@ final class RequiredDF
 
         if (
             ! $user->isAdmin()
-            && ! $request->routeIs(app('config')->get('xe.dynamicField.required.exceptRouteNames'))
+            && ! $request->routeIs(config('xe.dynamicField.required.exceptRouteNames'))
         ) {
             $fields = XeDynamicField::gets('user');
 

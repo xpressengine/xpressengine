@@ -11,12 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace App\Exceptions;
 
 use App\Facades\XePresenter;
@@ -77,9 +71,6 @@ final class Handler extends ExceptionHandler
 
     /**
      * Prepare exception for rendering.
-     *
-     * @param Throwable $e
-     * @return Throwable
      */
     protected function prepareException(Throwable $e): Throwable
     {
@@ -95,9 +86,6 @@ final class Handler extends ExceptionHandler
 
     /**
      * Convert the given exception to an array.
-     *
-     * @param Throwable $e
-     * @return array
      */
     protected function convertExceptionToArray(Throwable $e): array
     {
@@ -148,8 +136,6 @@ final class Handler extends ExceptionHandler
      * Prepare a response for the given exception.
      *
      * @param Request $request
-     * @param Throwable $e
-     * @return SymfonyResponse
      */
     protected function prepareResponse($request, Throwable $e): SymfonyResponse
     {
@@ -219,9 +205,6 @@ final class Handler extends ExceptionHandler
 
     /**
      * exception filter for send xpressengine message
-     *
-     * @param Throwable $e
-     * @return Throwable
      */
     private function normalizeException(Throwable $e): Throwable
     {
@@ -277,8 +260,6 @@ final class Handler extends ExceptionHandler
 
     /**
      * 세션이 아직 시작되지 않았으면 쿠키와 세션 미들웨어를 선행해 오류 뷰가 정상 렌더링되도록 한다.
-     *
-     * @return SymfonyResponse
      */
     private function runExceptionRenderingPipeline(Request $request, HttpExceptionInterface $e): SymfonyResponse
     {
@@ -297,8 +278,6 @@ final class Handler extends ExceptionHandler
 
     /**
      * XE presenter를 사용해 테마가 적용된 오류 뷰를 구성한다.
-     *
-     * @return Response
      */
     private function buildThemeResponse(HttpExceptionInterface $e, Request $request): Response
     {
@@ -322,8 +301,6 @@ final class Handler extends ExceptionHandler
 
     /**
      * 테마를 적용하지 않는 기본 오류 뷰를 구성한다.
-     *
-     * @return Response
      */
     private function buildViewResponse(HttpExceptionInterface $e, Request $request): Response
     {
@@ -353,8 +330,6 @@ final class Handler extends ExceptionHandler
 
     /**
      * Get view path for errors
-     *
-     * @return string
      */
     private function errorViewPath(): string
     {
@@ -363,8 +338,6 @@ final class Handler extends ExceptionHandler
 
     /**
      * Determine if use theme with error view
-     *
-     * @return bool
      */
     private function withTheme(): bool
     {

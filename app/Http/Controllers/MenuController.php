@@ -29,9 +29,11 @@ use App\Http\Requests\Menu\SaveMenuRequest;
 use App\Http\Requests\Menu\SelectMenuTypeRequest;
 use App\Http\Requests\Menu\SetHomeRequest;
 use Exception;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
 use Xpressengine\Menu\Exceptions\NotFoundModuleException;
 use Xpressengine\Menu\MenuHandler;
 use Xpressengine\Menu\MenuType\DirectLink;
@@ -116,7 +118,7 @@ final class MenuController extends Controller
     }
 
     /**
-     * Show the create form for the menu.
+     * Show the form for creating a menu.
      *
      * @return Presentable
      */
@@ -134,6 +136,7 @@ final class MenuController extends Controller
      * Store new menu.
      *
      * @return RedirectResponse
+     * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function store(SaveMenuRequest $request)
     {
@@ -190,6 +193,7 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @return RedirectResponse
+     * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function update(SaveMenuRequest $request, $menuId)
     {
@@ -240,6 +244,7 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @return RedirectResponse
+     * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function destroy($menuId)
     {
@@ -292,6 +297,7 @@ final class MenuController extends Controller
      *
      * @param string $menuId menu id
      * @return RedirectResponse
+     * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function updateMenuPermission(MenuPermissionRequest $request, $menuId)
     {
@@ -336,10 +342,12 @@ final class MenuController extends Controller
     }
 
     /**
-     * Show the create from for the menu item.
+     * Show the form for creating a menu item.
      *
      * @param string $menuId menu id
      * @return Presentable
+     * @throws NotFoundModuleException
+     * @throws BindingResolutionException
      */
     public function createItem(CreateMenuItemRequest $request, $menuId)
     {
@@ -370,6 +378,10 @@ final class MenuController extends Controller
      *
      * @param string $menuId where to store
      * @return RedirectResponse
+     * @throws HttpException
+     * @throws NotFoundModuleException
+     * @throws BindingResolutionException
+     * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function storeItem(SaveMenuItemRequest $request, $menuId)
     {
@@ -434,7 +446,7 @@ final class MenuController extends Controller
                 'target' => $itemInput['itemTarget'],
                 'type' => $itemInput['selectedType'],
                 'ordering' => $itemInput['itemOrdering'],
-                'activated' => isset($itemInput['itemActivated']) ? $itemInput['itemActivated'] : 0,
+                'activated' => $itemInput['itemActivated'] ?? 0,
                 'parent_id' => $itemInput['parent'],
             ], $menuTypeInput);
 
@@ -485,6 +497,8 @@ final class MenuController extends Controller
      * @param string $menuId menu id
      * @param string $itemId item id
      * @return Presentable
+     * @throws InvalidArgumentHttpException
+     * @throws BindingResolutionException
      */
     public function editItem(MenuItemFormRequest $request, $menuId, $itemId)
     {
@@ -532,6 +546,11 @@ final class MenuController extends Controller
      * @param string $menuId menu id
      * @param string $itemId item id
      * @return RedirectResponse
+     * @throws InvalidArgumentHttpException
+     * @throws HttpException
+     * @throws NotFoundModuleException
+     * @throws BindingResolutionException
+     * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function updateItem(SaveMenuItemRequest $request, $menuId, $itemId)
     {
@@ -647,6 +666,9 @@ final class MenuController extends Controller
      * @param string $menuId menu id
      * @param string $itemId item id
      * @return Presentable
+     * @throws InvalidArgumentHttpException
+     * @throws NotFoundModuleException
+     * @throws BindingResolutionException
      */
     public function permitItem($menuId, $itemId)
     {
@@ -675,7 +697,9 @@ final class MenuController extends Controller
      * @param string $menuId menu id
      * @param string $itemId item id
      * @return RedirectResponse
-     * @throws Exception
+     * @throws InvalidArgumentHttpException
+     * @throws HttpException
+     * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function destroyItem($menuId, $itemId)
     {
@@ -726,6 +750,8 @@ final class MenuController extends Controller
      * @param string $menuId menu id
      * @param string $itemId item id
      * @return Presentable
+     * @throws InvalidArgumentHttpException
+     * @throws BindingResolutionException
      */
     public function editItemPermission($menuId, $itemId)
     {
@@ -763,6 +789,7 @@ final class MenuController extends Controller
      * @param string $menuId menu id
      * @param string $itemId menu item id
      * @return RedirectResponse
+     * @throws Throwable If starting, rolling back or committing the transaction fails.
      */
     public function updateItemPermission(MenuPermissionRequest $request, $menuId, $itemId)
     {
@@ -804,7 +831,7 @@ final class MenuController extends Controller
      * Move a menu item to another position.
      *
      * @return Presentable
-     * @throws Exception
+     * @throws Throwable If the transaction fails.
      */
     public function moveItem(MoveMenuItemRequest $request)
     {
@@ -826,7 +853,7 @@ final class MenuController extends Controller
             }
             $old = clone $item;
             // 이동되기 전 상태의 객체를 구성하기 위해 relation 을 사전에 load
-            $old->ancestors;
+            $old->loadMissing('ancestors');
 
             $item = XeMenu::moveItem($menu, $item, $parent);
             XeMenu::setOrder($item, $ordering);
@@ -852,6 +879,7 @@ final class MenuController extends Controller
      * Set given menu item to home.
      *
      * @return Presentable
+     * @throws ModelNotFoundException
      */
     public function setHome(SetHomeRequest $request)
     {
@@ -872,6 +900,7 @@ final class MenuController extends Controller
      *
      * @param string $keyword url name
      * @return string
+     * @throws HttpException
      */
     protected function urlAvailable($keyword)
     {
@@ -899,7 +928,7 @@ final class MenuController extends Controller
     }
 
     /**
-     * Register a image of menu item.
+     * Register an image for a menu item.
      *
      * @param MenuItem $item menu item
      * @param string $name image field name
@@ -949,7 +978,6 @@ final class MenuController extends Controller
     /**
      * Classify given inputs.
      *
-     * @param array $inputs inputs
      * @return array
      */
     protected function inputClassify(array $inputs)

@@ -22,12 +22,19 @@ use App\Http\Requests\User\Settings\StoreGroupRequest;
 use App\Http\Requests\User\Settings\UpdateGroupRequest;
 use App\Http\Requests\User\Settings\UpdateJoinGroupRequest;
 use Exception;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use XeSite;
 use Xpressengine\Config\ConfigManager;
+use Xpressengine\Config\Exceptions\NotExistsException;
+use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
+use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\Repositories\UserGroupRepository;
 use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
+
+use function app;
 
 /**
  * Class GroupController
@@ -41,23 +48,19 @@ use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
  */
 final class GroupController extends Controller
 {
-    /**
-     * @var UserGroupRepository
-     */
-    protected $groups;
-
-    /**
-     * GroupController constructor.
-     */
-    public function __construct()
-    {
-        $this->groups = app(UserGroupRepositoryInterface::class);
+    public function __construct(
+        /** @var UserGroupRepository */
+        private readonly UserGroupRepositoryInterface $groups,
+    ) {
     }
 
     /**
      * Show group list
      *
      * @return Presentable
+     * @throws BindingResolutionException
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function index()
     {
@@ -79,6 +82,8 @@ final class GroupController extends Controller
      * Show group creation page
      *
      * @return Presentable
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function create()
     {
@@ -88,7 +93,6 @@ final class GroupController extends Controller
     /**
      * Store group
      *
-     * @param StoreGroupRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
@@ -117,6 +121,8 @@ final class GroupController extends Controller
      *
      * @param string $id identifier
      * @return Presentable
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function edit($id)
     {
@@ -128,7 +134,6 @@ final class GroupController extends Controller
     /**
      * Update group information.
      *
-     * @param UpdateGroupRequest $request request
      * @param string $id identifier
      * @return RedirectResponse
      * @throws Exception
@@ -158,17 +163,21 @@ final class GroupController extends Controller
     /**
      * Set the group to be registered when the user registered.
      *
-     * @param UpdateJoinGroupRequest $request request
      * @return Presentable
+     * @throws BindingResolutionException
+     * @throws NotExistsException
+     * @throws ValidationException
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function updateJoinGroup(UpdateJoinGroupRequest $request)
     {
         $groupId = $request->joinGroupId();
 
-        $joinConfig = \app(ConfigManager::class)->get('user.register');
+        $joinConfig = app(ConfigManager::class)->get('user.register');
 
         $joinConfig->set('joinGroup', $groupId);
-        \app(ConfigManager::class)->modify($joinConfig);
+        app(ConfigManager::class)->modify($joinConfig);
 
         return XePresenter::makeApi([
             'type' => 'success',
@@ -180,7 +189,6 @@ final class GroupController extends Controller
     /**
      * Delete a group
      *
-     * @param DeleteGroupsRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
@@ -188,7 +196,7 @@ final class GroupController extends Controller
     {
         $groupIds = $request->groupIds();
 
-        $joinConfig = \app(ConfigManager::class)->get('user.register');
+        $joinConfig = app(ConfigManager::class)->get('user.register');
         $joinGroup = $joinConfig->get('joinGroup');
         $groups = $this->groups->query()->whereIn('id', $groupIds)->get();
 
@@ -218,6 +226,9 @@ final class GroupController extends Controller
      *
      * @param string|null $keyword keyword
      * @return Presentable
+     * @throws ValidationException
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function search(SearchGroupRequest $request, $keyword = null)
     {

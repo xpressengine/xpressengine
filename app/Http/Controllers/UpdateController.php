@@ -50,11 +50,8 @@ final class UpdateController extends Controller
     /**
      * Show core status.
      *
-     * @param  Operator  $operator  Operator
-     * @param  ReleaseProvider  $releaseProvider  ReleaseProvider
      * @param  PluginHandler  $handler  PluginHandler
      * @param  PluginProvider  $provider  PluginProvider
-     * @return Presentable|RedirectResponse
      */
     public function show(
         Operator $operator,
@@ -110,9 +107,7 @@ final class UpdateController extends Controller
     /**
      * Update core.
      *
-     * @param  CoreUpdateRequest  $request  request
      * @param  Operator  $operator  Operator instance
-     * @param  ReleaseProvider  $releaseProvider  ReleaseProvider
      * @return RedirectResponse
      * @throws GuzzleException
      */
