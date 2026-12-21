@@ -62,7 +62,7 @@ final class UserController extends Controller
     /**
      * UserController constructor.
      *
-     * @param UserHandler $handler user handler
+     * @param  UserHandler  $handler  user handler
      */
     public function __construct(UserHandler $handler)
     {
@@ -72,7 +72,7 @@ final class UserController extends Controller
     /**
      * Show user list
      *
-     * @param Request $request request
+     * @param  Request  $request  request
      * @return Presentable
      */
     public function index(Request $request)
@@ -130,6 +130,7 @@ final class UserController extends Controller
 
         // get all ratings
         $ratings = Rating::getUsableAll();
+
         $ratingNames = [
             Rating::USER => xe_trans('xe::userRatingNormal'),
             Rating::MANAGER => xe_trans('xe::userRatingManager'),
@@ -185,7 +186,11 @@ final class UserController extends Controller
             ];
         }
 
-        $groupList = $this->handler->groups()->query()->where('site_key', XeSite::getCurrentSiteKey())->get();
+        $groupList = $this->handler
+            ->groups()
+            ->query()
+            ->where('site_key', XeSite::getCurrentSiteKey())->get();
+
         $groups = $this->getGroupInfo($groupList);
         $status = $this->getUserStatus();
 
@@ -204,7 +209,7 @@ final class UserController extends Controller
     /**
      * Store user.
      *
-     * @param StoreUserRequest $request request
+     * @param  StoreUserRequest  $request  request
      * @return RedirectResponse
      * @throws Exception
      */
@@ -236,7 +241,7 @@ final class UserController extends Controller
     /**
      * Show user editing page.
      *
-     * @param string $id identifier
+     * @param  string  $id  identifier
      * @return Presentable
      */
     public function edit($id)
@@ -310,8 +315,8 @@ final class UserController extends Controller
     /**
      * Update user.
      *
-     * @param UpdateUserRequest $request request
-     * @param string $id user id
+     * @param  UpdateUserRequest  $request  request
+     * @param  string  $id  user id
      * @return RedirectResponse
      * @throws Exception
      */
@@ -381,7 +386,7 @@ final class UserController extends Controller
     /**
      * Add email.
      *
-     * @param AddMailRequest $request request
+     * @param  AddMailRequest  $request  request
      * @return Presentable
      * @throws Exception
      */
@@ -419,7 +424,7 @@ final class UserController extends Controller
     /**
      * Confirm email
      *
-     * @param ConfirmMailRequest $request request
+     * @param  ConfirmMailRequest  $request  request
      * @return Presentable
      * @throws Exception
      */
@@ -458,7 +463,7 @@ final class UserController extends Controller
     /**
      * Delete a mail.
      *
-     * @param DeleteMailRequest $request request
+     * @param  DeleteMailRequest  $request  request
      * @return Presentable
      * @throws Exception
      */
@@ -492,7 +497,7 @@ final class UserController extends Controller
     /**
      * Show confirm for delete a user.
      *
-     * @param Request $request request
+     * @param  Request  $request  request
      * @return Presentable
      */
     public function deletePage(Request $request)
@@ -509,7 +514,7 @@ final class UserController extends Controller
     /**
      * Delete a user.
      *
-     * @param DeleteUsersRequest $request request
+     * @param  DeleteUsersRequest  $request  request
      * @return RedirectResponse
      * @throws Exception
      */
@@ -537,7 +542,7 @@ final class UserController extends Controller
     /**
      * Search user.
      *
-     * @param string|null $keyword keyword
+     * @param  string|null  $keyword  keyword
      * @return Presentable
      */
     public function search($keyword = null)
@@ -589,7 +594,7 @@ final class UserController extends Controller
     /**
      * Get group information
      *
-     * @param UserGroup[] $groupList groups
+     * @param  UserGroup[]  $groupList  groups
      * @return array
      */
     protected function getGroupInfo($groupList)

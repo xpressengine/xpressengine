@@ -390,7 +390,6 @@ Route::group(
 Route::group(
     ['prefix' => 'user'],
     function () {
-
         Route::get('/{section?}', [
             'as' => 'user.settings',
             'uses' => UserController::class.'@show',
@@ -564,7 +563,6 @@ Route::get('terms/{id}', [
 Route::settings(
     'user',
     function () {
-
         Route::group(['middleware' => ['admin']], function () {
             // index
             Route::get(
@@ -728,7 +726,6 @@ Route::settings(
 Route::settings(
     'group',
     function () {
-
         Route::get(
             'searchGroup/{keyword?}',
             [
@@ -875,7 +872,6 @@ Route::settings('setting', function () {
 Route::settings(
     'menu',
     function () {
-
         Route::get(
             '/',
             [
@@ -1145,7 +1141,6 @@ Route::settings('extension', function () {
 
 /* update */
 Route::settings('update', function () {
-
     Route::get('/', [
         'as' => 'settings.coreupdate.show',
         'uses' => UpdateController::class.'@show',
@@ -1260,7 +1255,6 @@ Route::settings(
                         'uses' => PluginManageController::class.'@makeSkin',
                     ]);
                 });
-
             });
 
             // 기존 플러그인 설치 화면과 검색 API의 URL을 유지한다.
@@ -1318,7 +1312,6 @@ Route::settings(
                 ]);
             });
         });
-
     },
 );
 
@@ -1553,6 +1546,7 @@ Route::group(['prefix' => 'draft'], function () {
         'as' => 'draft.setAuto',
         'uses' => DraftController::class.'@setAuto',
     ]);
+
     Route::post(
         'destroyAuto',
         [
@@ -1814,7 +1808,6 @@ Route::group([
     'prefix' => 'widgetbox',
     'middleware' => 'auth',
 ], function () {
-
     Route::get('create', [
         'as' => 'widgetbox.create',
         'uses' => WidgetBoxController::class.'@create',

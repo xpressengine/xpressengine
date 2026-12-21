@@ -96,6 +96,7 @@ final class WebInstallerResponseTest extends TestCase
         $this->post('/install/post')
             ->assertConflict()
             ->assertContent('Already installed.');
+
         $this->postJson('/install/test-db')->assertConflict()->assertExactJson([
             'result' => false,
             'message' => 'Already installed.',
@@ -105,6 +106,7 @@ final class WebInstallerResponseTest extends TestCase
     public function test_invalid_input_preserves_database_json_and_session_free_installation_error(): void
     {
         Artisan::shouldReceive('call')->never();
+
         $this->postJson('/install/test-db')->assertUnprocessable()->assertExactJson([
             'result' => false,
             'message' => 'Database name is required.',
@@ -122,7 +124,9 @@ final class WebInstallerResponseTest extends TestCase
         parent::setUp();
 
         $this->originalStorage = $this->app->storagePath();
+
         $this->ownedStorage = sys_get_temp_dir().'/xe-web-install-response-'.bin2hex(random_bytes(8));
+
         (new Filesystem)->makeDirectory($this->ownedStorage.'/app', 0700, true);
 
         $this->app->useStoragePath($this->ownedStorage);

@@ -47,7 +47,12 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
                 DocumentMigration::class,
                 'documents',
                 'document_instance_index',
-                ['instance_id', 'status', 'display', 'published'],
+                [
+                    'instance_id',
+                    'status',
+                    'display',
+                    'published',
+                ],
             ];
 
             yield $prefix.'fileables' => [
@@ -100,7 +105,11 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         self::assertTrue(Schema::hasIndex($table, $columns));
         self::assertTrue($migration->checkUpdated());
 
-        Schema::table($table, static fn (Blueprint $blueprint) => $blueprint->dropIndex($indexName));
+        Schema::table(
+            $table,
+            static fn(Blueprint $blueprint) => $blueprint->dropIndex($indexName),
+        );
+
         self::assertFalse($migration->checkUpdated());
 
         // 복구 후 다시 실행해도 같은 인덱스를 중복 생성하지 않아야 한다.
@@ -151,14 +160,22 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
     public function test_sessions_only_index_an_existing_database_session_table(): void
     {
         DB::connection()->setTablePrefix('xe_');
-        config(['session.driver' => 'database', 'session.table' => 'custom_sessions']);
+
+        config([
+            'session.driver' => 'database',
+            'session.table' => 'custom_sessions',
+        ]);
+
         $sessions = new SessionMigration;
 
         $sessions->install();
 
         self::assertFalse(Schema::hasTable('custom_sessions'));
 
-        Schema::create('custom_sessions', static fn (Blueprint $table) => $table->integer('last_activity'));
+        Schema::create(
+            'custom_sessions',
+            static fn(Blueprint $table) => $table->integer('last_activity'),
+        );
 
         config(['session.driver' => 'file']);
         $sessions->update();

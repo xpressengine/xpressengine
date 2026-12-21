@@ -49,14 +49,16 @@ final class RegistrationTranslationSettingsTest extends TestCase
         $configs = app(ConfigManager::class);
         $config = $configs->get('user.register');
 
-        foreach ([
-            'min:8|required' => '8',
-            'required|min:9|confirmed' => '9',
-            'required|confirmed|min:10' => '10',
-            'required|confirmed' => '6',
-            'min:7|min:12' => '7',
-            'required|min:0' => '0',
-        ] as $rules => $expected) {
+        foreach (
+            [
+                'min:8|required' => '8',
+                'required|min:9|confirmed' => '9',
+                'required|confirmed|min:10' => '10',
+                'required|confirmed' => '6',
+                'min:7|min:12' => '7',
+                'required|min:0' => '0',
+            ] as $rules => $expected
+        ) {
             $config->set('password_rules', $rules);
             $configs->modify($config);
 
@@ -95,10 +97,12 @@ final class RegistrationTranslationSettingsTest extends TestCase
 
         $key = null;
 
-        foreach ([
-            'Nickname',
-            'Display name',
-        ] as $sequence => $caption) {
+        foreach (
+            [
+                'Nickname',
+                'Display name',
+            ] as $sequence => $caption
+        ) {
             $prefix = 'xe_lang_preprocessor://lang/seq/'.$sequence;
             $inputs = [
                 'password_rules' => [
@@ -118,15 +122,18 @@ final class RegistrationTranslationSettingsTest extends TestCase
 
             $request = Request::create('/', 'POST', $inputs);
 
-            $middleware->handle($request, function (Request $request) use ($translator, $caption) {
-                $values = $translator->getPreprocessorValues($request->all(), 'en');
+            $middleware->handle(
+                $request,
+                function (Request $request) use ($translator, $caption) {
+                    $values = $translator->getPreprocessorValues($request->all(), 'en');
 
-                $this->assertSame($caption, $values['display_name_caption']);
+                    $this->assertSame($caption, $values['display_name_caption']);
 
-                (new UserRegisterHandler)->updateConfig($request->all());
+                    (new UserRegisterHandler)->updateConfig($request->all());
 
-                return response()->noContent();
-            });
+                    return response()->noContent();
+                }
+            );
 
             $saved = $configs->get('user.register')->getPureAll();
 

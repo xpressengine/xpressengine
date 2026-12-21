@@ -79,7 +79,7 @@ final class DraftController extends Controller
     /**
      * Update a draft data.
      *
-     * @param string $draftId identifier
+     * @param  string  $draftId  identifier
      * @return Presentable
      */
     public function update(UpdateDraftRequest $request, $draftId)
@@ -100,7 +100,7 @@ final class DraftController extends Controller
     /**
      * Delete a draft data.
      *
-     * @param string $draftId identifier
+     * @param  string  $draftId  identifier
      * @return Presentable
      */
     public function destroy($draftId)

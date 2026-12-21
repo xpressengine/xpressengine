@@ -35,6 +35,8 @@ final class SettingController extends Controller
      * edit Skin setting
      *
      * @return Presentable
+     *
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     public function editSkin()
     {
