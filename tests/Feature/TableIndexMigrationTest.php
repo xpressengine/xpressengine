@@ -17,6 +17,7 @@ use Xpressengine\Migrations\RoutingMigration;
 use Xpressengine\Migrations\SessionMigration;
 use Xpressengine\Migrations\StorageMigration;
 use Xpressengine\Migrations\TagMigration;
+use Xpressengine\Migrations\WidgetboxMigration;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -31,6 +32,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
             yield $prefix.'fileables' => [$prefix, StorageMigration::class, 'fileables', 'fileable_index', ['fileable_id', 'created_at']];
             yield $prefix.'routes' => [$prefix, RoutingMigration::class, 'instance_route', 'url_index', ['url']];
             yield $prefix.'tags' => [$prefix, TagMigration::class, 'taggables', 'taggable_index', ['taggable_id']];
+            yield $prefix.'widgetbox' => [$prefix, WidgetboxMigration::class, 'widgetbox_history', 'WIDGETBOX_INDEX', ['site_key', 'widgetbox_id']];
         }
     }
 
@@ -48,6 +50,22 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         $migration->update();
         self::assertTrue(Schema::hasIndex($table, $columns));
         self::assertTrue($migration->checkUpdated());
+    }
+
+    public function test_widgetbox_accepts_a_longer_history_index_without_changing_the_primary_key(): void
+    {
+        $migration = new WidgetboxMigration;
+        $migration->install();
+        Schema::table('widgetbox_history', static function (Blueprint $table): void {
+            $table->dropIndex('WIDGETBOX_INDEX');
+            $table->index(['site_key', 'widgetbox_id', 'created_at'], 'history_by_date');
+        });
+
+        self::assertTrue($migration->checkUpdated());
+        $migration->update();
+        self::assertTrue(Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary'));
+        self::assertTrue(Schema::hasIndex('widgetbox_history', 'history_by_date'));
+        self::assertFalse(Schema::hasIndex('widgetbox_history', ['site_key', 'widgetbox_id']));
     }
 
     public function test_menu_preserves_equivalent_custom_index(): void

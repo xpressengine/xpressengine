@@ -39,6 +39,12 @@ use Xpressengine\Widget\WidgetBoxHandler;
  */
 class WidgetboxMigration extends Migration
 {
+    use Concerns\ManagesLookupIndexes;
+
+    private const array LOOKUP_INDEXES = [
+        'WIDGETBOX_INDEX' => ['site_key', 'widgetbox_id'],
+    ];
+
     private const string WIDGETBOX_TABLE = 'widgetbox';
 
     private const string WIDGETBOX_HISTORY_TABLE = 'widgetbox_history';
@@ -86,10 +92,7 @@ class WidgetboxMigration extends Migration
                 'site_key',
                 'id',
             ], 'primary')
-            && Schema::hasIndex('widgetbox_history', [
-                'site_key',
-                'widgetbox_id',
-            ]);
+            && $this->missingLookupIndexes(self::WIDGETBOX_HISTORY_TABLE) === [];
     }
 
     public function update($installedVersion = null)
@@ -133,17 +136,7 @@ class WidgetboxMigration extends Migration
             });
         }
 
-        if (! Schema::hasIndex('widgetbox_history', [
-            'site_key',
-            'widgetbox_id',
-        ])) {
-            Schema::table('widgetbox_history', function (Blueprint $table) {
-                $table->index([
-                    'site_key',
-                    'widgetbox_id',
-                ]);
-            });
-        }
+        $this->ensureLookupIndexes(self::WIDGETBOX_HISTORY_TABLE);
     }
 
     private function createHistoryTable(): void
@@ -158,10 +151,7 @@ class WidgetboxMigration extends Migration
             $table->text('options')->comment('written options');
             $table->timestamp('created_at')->nullable()->comment('created_at');
 
-            $table->index([
-                'site_key',
-                'widgetbox_id',
-            ], 'WIDGETBOX_INDEX');
+            self::addLookupIndexes($table);
         });
     }
 
