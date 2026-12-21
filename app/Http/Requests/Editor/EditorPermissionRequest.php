@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Editor;
 
-use App\Http\Requests\PermissionGrantRequest;
+use App\Http\Requests\Concerns\PermissionGrantRequest;
 
 final class EditorPermissionRequest extends PermissionGrantRequest
 {
