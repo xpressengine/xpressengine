@@ -16,11 +16,12 @@ namespace App\Http\Controllers;
 use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Facades\XeTheme;
+use App\Http\Requests\WidgetBox\StoreWidgetBoxRequest;
+use App\Http\Requests\WidgetBox\WidgetBoxContentRequest;
 use Exception;
 use Illuminate\Support\Facades\Gate;
 use RuntimeException;
 use Xpressengine\Http\Request;
-use Xpressengine\Permission\Instance;
 use Xpressengine\Permission\PermissionSupport;
 use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Presenter\Presentable;
@@ -123,16 +124,7 @@ final class WidgetBoxController extends Controller
      */
     public function edit(Request $request, WidgetBoxHandler $handler, $id)
     {
-        /** @var WidgetBox $widgetbox */
-        $widgetbox = $handler->find($id);
-
-        if ($widgetbox === null) {
-            throw new NotFoundWidgetBoxException;
-        }
-
-        if (Gate::denies('edit', new Instance('widgetbox.'.$id))) {
-            throw new AccessDeniedHttpException;
-        }
+        $widgetbox = $this->authorizedWidgetBox($handler, $id);
 
         XeTheme::selectBlankTheme();
 
@@ -148,46 +140,29 @@ final class WidgetBoxController extends Controller
     /**
      * Update contents of the widget box.
      *
-     * @param Request $request request
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @param string $id identifier
      * @return Presentable
      *
      * @throws Exception
      */
-    public function update(Request $request, WidgetBoxHandler $handler, $id)
+    public function update(WidgetBoxContentRequest $request, WidgetBoxHandler $handler, $id)
     {
-        if (Gate::denies('edit', new Instance('widgetbox.'.$id))) {
-            throw new AccessDeniedHttpException;
-        }
-
-        $this->validate($request, [
-            'data' => 'required',
-            WidgetBoxField::PRESENTER => 'required',
-        ]);
-
         XeDB::beginTransaction();
 
         try {
-            $widgetBox = $handler->find(
-                (string) $id,
-            );
-
-            if ($widgetBox === null) {
-                throw new NotFoundWidgetBoxException;
-            }
-
-            if (Gate::denies(WidgetBoxPolicy::UPDATE, $widgetBox)) {
-                throw new AccessDeniedHttpException;
-            }
+            $widgetBox = $this->authorizedWidgetBox($handler, $id, WidgetBoxPolicy::UPDATE);
 
             $handler->update(
-                $widgetBox->getKey(),
+                $widgetBox,
                 [
-                    WidgetBoxField::CONTENT => json_dec($request->originInput('data'), true),
+                    WidgetBoxField::CONTENT => json_dec(request()->originInput('data'), true),
                     WidgetBoxField::OPTIONS => array_merge(
                         $request->input(WidgetBoxField::OPTIONS, []),
-                        [WidgetBoxField::PRESENTER => $request->input(WidgetBoxField::PRESENTER)],
+                        [WidgetBoxField::PRESENTER => $this->resolvePresenterClass(
+                            $handler,
+                            $request->validated(WidgetBoxField::PRESENTER),
+                        )],
                     ),
                 ],
             );
@@ -219,16 +194,7 @@ final class WidgetBoxController extends Controller
      */
     public function code(WidgetBoxHandler $handler, $id)
     {
-        if (Gate::denies('edit', new Instance('widgetbox.'.$id))) {
-            throw new AccessDeniedHttpException;
-        }
-
-        /** @var WidgetBox $widgetbox */
-        $widgetbox = $handler->find($id);
-
-        if ($widgetbox === null) {
-            throw new NotFoundWidgetBoxException;
-        }
+        $widgetbox = $this->authorizedWidgetBox($handler, $id);
 
         return XePresenter::makeApi([
             WidgetBoxField::PRESENTER => $widgetbox->getPresenter(),
@@ -241,28 +207,19 @@ final class WidgetBoxController extends Controller
     /**
      * Preview the widget box by given id
      *
-     * @param Request $request request
      * @param WidgetParser $parser WidgetParser instance
      * @param string $id identifier
      * @return Presentable
      */
-    public function preview(Request $request, WidgetParser $parser, WidgetBoxHandler $handler, $id)
+    public function preview(WidgetBoxContentRequest $request, WidgetParser $parser, WidgetBoxHandler $handler, $id)
     {
-        if (Gate::denies('edit', new Instance('widgetbox.'.$id))) {
-            throw new AccessDeniedHttpException;
-        }
-
-        $this->validate($request, [
-            'data' => 'required',
-            WidgetBoxField::PRESENTER => 'required',
-        ]);
-        $presenterClass = $this->resolvePreviewPresenterClass(
+        $presenterClass = $this->resolvePresenterClass(
             $handler,
-            $request->input(WidgetBoxField::PRESENTER),
+            $request->validated(WidgetBoxField::PRESENTER),
         );
         $presenter = new $presenterClass(
             json_dec(
-                $request->originInput('data'),
+                request()->originInput('data'),
                 true,
             ),
             $request->input(
@@ -286,16 +243,11 @@ final class WidgetBoxController extends Controller
      * @param string $id identifier
      * @return Presentable
      */
-    public function storePermission(Request $request, $id)
+    public function storePermission(Request $request, WidgetBoxHandler $handler, $id)
     {
-        if (
-            ! $request->user()->isAdmin()
-            || Gate::denies('edit', new Instance('widgetbox.'.$id))
-        ) {
-            throw new AccessDeniedHttpException;
-        }
+        $box = $this->authorizedWidgetBox($handler, $id, WidgetBoxPolicy::MANAGE_PERMISSIONS);
 
-        $this->permissionRegister($request, 'widgetbox.'.$id, ['edit']);
+        $this->permissionRegister($request, 'widgetbox.'.$box->getKey(), [WidgetBoxPolicy::EDIT]);
 
         return XePresenter::makeApi([
             'type' => 'success',
@@ -303,10 +255,21 @@ final class WidgetBoxController extends Controller
         ]);
     }
 
-    /**
-     * 편집 UI에 등록된 presenter만 preview 경계에서 인스턴스화한다.
-     */
-    private function resolvePreviewPresenterClass(WidgetBoxHandler $handler, mixed $presenterClass): string
+    private function authorizedWidgetBox(
+        WidgetBoxHandler $handler,
+        string $id,
+        string $ability = WidgetBoxPolicy::EDIT,
+    ): WidgetBox {
+        $box = $handler->find($id) ?? throw new NotFoundWidgetBoxException;
+
+        if (Gate::denies($ability, $box)) {
+            throw new AccessDeniedHttpException;
+        }
+
+        return $box;
+    }
+
+    private function resolvePresenterClass(WidgetBoxHandler $handler, mixed $presenterClass): string
     {
         if (! is_string($presenterClass)) {
             throw new AccessDeniedHttpException;

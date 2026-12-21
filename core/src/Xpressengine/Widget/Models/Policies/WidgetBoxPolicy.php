@@ -40,6 +40,8 @@ final class WidgetBoxPolicy
 
     public const string UPDATE = 'update';
 
+    public const string MANAGE_PERMISSIONS = 'managePermissions';
+
     public function __construct(
         private readonly WidgetBoxPermissionStore $permissionStore,
     ) {
@@ -48,6 +50,11 @@ final class WidgetBoxPolicy
     public function update(UserInterface $user, WidgetBox $widgetBox): bool
     {
         return $this->allowsEditPermission($user, $widgetBox);
+    }
+
+    public function managePermissions(UserInterface $user, WidgetBox $widgetBox): bool
+    {
+        return $user->isAdmin() && $this->allowsEditPermission($user, $widgetBox);
     }
 
     public function edit(UserInterface $user, WidgetBox $widgetBox): bool
