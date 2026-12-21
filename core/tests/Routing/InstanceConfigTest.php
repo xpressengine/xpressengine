@@ -28,11 +28,6 @@ use Xpressengine\Routing\InstanceConfig;
  */
 final class InstanceConfigTest extends TestCase
 {
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_instance_config(): void
     {
         /**

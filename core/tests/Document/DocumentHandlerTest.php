@@ -52,8 +52,6 @@ final class DocumentHandlerTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -78,8 +76,6 @@ final class DocumentHandlerTest extends TestCase
 
     /**
      * test get property
-     *
-     * @return void
      */
     public function test_get_property(): void
     {
@@ -91,8 +87,6 @@ final class DocumentHandlerTest extends TestCase
 
     /**
      * test add document
-     *
-     * @return void
      */
     public function test_add_document(): void
     {
@@ -186,8 +180,6 @@ final class DocumentHandlerTest extends TestCase
 
     /**
      * test add document
-     *
-     * @return void
      */
     public function test_put_document(): void
     {
@@ -358,8 +350,6 @@ final class DocumentHandlerTest extends TestCase
 
     /**
      * instance id 를 변경해서 수정하는 경우
-     *
-     * @return void
      */
     public function test_put_with_different_instance_id(): void
     {
@@ -492,8 +482,6 @@ final class DocumentHandlerTest extends TestCase
 
     /**
      * test remove
-     *
-     * @return void
      */
     public function test_remove_document(): void
     {
@@ -526,8 +514,6 @@ final class DocumentHandlerTest extends TestCase
 
     /**
      * test get
-     *
-     * @return void
      */
     public function test_get_document(): void
     {

@@ -64,8 +64,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -85,8 +83,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test type interface
-     *
-     * @return void
      */
     public function test_type_metadata(): void
     {
@@ -106,8 +102,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test skin manage
-     *
-     * @return void
      */
     public function test_returns_the_configured_skin(): void
     {
@@ -122,8 +116,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test config
-     *
-     * @return void
      */
     public function test_config(): void
     {
@@ -284,8 +276,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test drop by drop table method
-     *
-     * @return void
      */
     public function test_drop_field_with_table(): void
     {
@@ -412,8 +402,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test insert
-     *
-     * @return void
      */
     public function test_insert_field_value(): void
     {
@@ -477,8 +465,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test update
-     *
-     * @return void
      */
     public function test_update_field_value(): void
     {
@@ -555,8 +541,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test delete
-     *
-     * @return void
      */
     public function test_delete_field_value(): void
     {
@@ -634,8 +618,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test get
-     *
-     * @return void
      */
     public function test_get_field_value(): void
     {
@@ -782,8 +764,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test build wheres
-     *
-     * @return void
      */
     public function test_wheres(): void
     {
@@ -819,8 +799,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test build orders
-     *
-     * @return void
      */
     public function test_orders(): void
     {
@@ -855,8 +833,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test insert revision
-     *
-     * @return void
      */
     public function test_insert_revision(): void
     {
@@ -919,8 +895,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test join revision
-     *
-     * @return void
      */
     public function test_join_revision(): void
     {
@@ -986,8 +960,6 @@ final class AbstractTypeTest extends TestCase
 
     /**
      * test get settings uri
-     *
-     * @return void
      */
     public function test_settings_uri(): void
     {

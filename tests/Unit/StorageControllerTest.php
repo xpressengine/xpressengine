@@ -6,9 +6,9 @@ namespace Tests\Unit;
 
 use App\Http\Controllers\StorageController;
 use Illuminate\Config\Repository;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Factory;
 use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Foundation\Application;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Facade;
 use Mockery;
@@ -58,8 +58,7 @@ final class StorageControllerTest extends TestCase
         string $mime = 'text/plain',
         bool $download = false
     ): void {
-        $app = new Container;
-        Container::setInstance($app);
+        $app = new Application;
         Facade::setFacadeApplication($app);
 
         $app->instance(

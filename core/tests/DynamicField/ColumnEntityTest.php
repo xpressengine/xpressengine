@@ -35,8 +35,6 @@ final class ColumnEntityTest extends TestCase
 
     /**
      * test column entity
-     *
-     * @return void
      */
     public function test_add_and_drop_column(): void
     {

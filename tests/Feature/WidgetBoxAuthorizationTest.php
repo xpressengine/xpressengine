@@ -130,28 +130,13 @@ final class WidgetBoxAuthorizationTest extends TestCase
         ];
 
         foreach ([
-            [
-                'GET',
-                'widgetbox.edit',
-            ],
-            [
-                'GET',
-                'widgetbox.code',
-            ],
-            [
-                'POST',
-                'widgetbox.preview',
-            ],
-            [
-                'POST',
-                'widgetbox.permission',
-            ],
-            [
-                'PUT',
-                'widgetbox.update',
-            ],
-        ] as [$method, $route]) {
-            $allowed = $canEdit && ($route !== 'widgetbox.permission' || $actor === 'admin');
+            ['GET', 'widgetbox.edit', false],
+            ['GET', 'widgetbox.code', false],
+            ['POST', 'widgetbox.preview', false],
+            ['POST', 'widgetbox.permission', true],
+            ['PUT', 'widgetbox.update', false],
+        ] as [$method, $route, $requiresAdmin]) {
+            $allowed = $canEdit && (! $requiresAdmin || $actor === 'admin');
             $response = $this->json($method, route($route, ['id' => $id], false), $payload);
 
             $response->assertStatus($allowed ? 200 : 401);
@@ -161,7 +146,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
                     ->assertDontSee('private-layout');
             }
 
-            if ($route === 'widgetbox.permission' && ! $allowed) {
+            if ($requiresAdmin && ! $allowed) {
                 $this->assertSame($before, $permissions->get($name)?->getAttributes());
                 $this->assertSame($originalContent, $box->fresh()->content);
                 $this->assertSame($originalOptions, $box->fresh()->options);

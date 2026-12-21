@@ -16,6 +16,7 @@ namespace Tests\Feature;
 use App\Facades\XeDraft;
 use RuntimeException;
 use Tests\Support\ApplicationUserTestCase;
+use Xpressengine\Draft\DraftEntity;
 
 final class DraftIntegrationTest extends ApplicationUserTestCase
 {
@@ -40,7 +41,7 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
     public function test_auto_save_updates_the_existing_draft_without_control_fields(): void
     {
         $this->actingAs($this->user());
-        XeDraft::shouldReceive('getAuto')->once()->with('article')->andReturn((object) ['id' => 'draft']);
+        XeDraft::shouldReceive('getAuto')->once()->with('article')->andReturn(new DraftEntity(['id' => 'draft']));
         XeDraft::shouldReceive('put')->once()->with('draft', 'Example', ['title' => 'Example']);
 
         $this->postJson(route('draft.setAuto', [], false), [

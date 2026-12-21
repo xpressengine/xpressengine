@@ -42,6 +42,7 @@ use Illuminate\View\ViewServiceProvider;
 use Mockery;
 use Mockery\MockInterface;
 use ReflectionProperty;
+use Xpressengine\AppConfig\Providers\AppConfigBindServiceProvider;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Media\MediaManager;
@@ -60,6 +61,7 @@ use Xpressengine\Presenter\Html\Tags\Rule;
 use Xpressengine\Presenter\Html\Tags\Title;
 use Xpressengine\Presenter\Html\Tags\Translation;
 use Xpressengine\Presenter\Providers\PresenterServiceProvider;
+use Xpressengine\Register\Container as RegisterContainer;
 use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Storage;
 use Xpressengine\Storage\Stores\FilesystemConfigStore;
@@ -99,12 +101,14 @@ abstract class RenderingTestCase extends TestCase
 
         $this->previousContainer = Container::getInstance();
         $this->previousFacade = Facade::getFacadeApplication();
+
         $this->previousResolved = (new ReflectionProperty(
             Facade::class,
             'resolvedInstance',
         ))->getValue();
 
         $urls = new ReflectionProperty(File::class, 'urls');
+
         $this->previousUrls = $urls->isInitialized() ? $urls->getValue() : null;
 
         foreach (
@@ -185,8 +189,8 @@ abstract class RenderingTestCase extends TestCase
                 ],
             ],
         ]));
-        $this->app->instance('xe.register', new \Xpressengine\Register\Container);
-        $this->app->register(\Xpressengine\AppConfig\Providers\AppConfigBindServiceProvider::class);
+        $this->app->instance('xe.register', new RegisterContainer);
+        $this->app->register(AppConfigBindServiceProvider::class);
         $this->app->instance('files', new Filesystem);
         $this->app->register(ViewServiceProvider::class);
 
@@ -213,17 +217,17 @@ abstract class RenderingTestCase extends TestCase
                     return ['en'];
                 }
 
-                public function getLocaleText($locale)
+                public function getLocaleText()
                 {
                     return 'English';
                 }
 
-                public function trans($key, ...$args)
+                public function trans($key)
                 {
                     return $key;
                 }
 
-                public function get($key, ...$args)
+                public function get($key)
                 {
                     return $key;
                 }
@@ -232,7 +236,7 @@ abstract class RenderingTestCase extends TestCase
         $this->app->instance(
             ConfigManager::class,
             new class {
-                public function getVal($key)
+                public function getVal()
                 {
                     return '';
                 }
@@ -275,7 +279,7 @@ abstract class RenderingTestCase extends TestCase
 
         $interception = Mockery::mock();
         $interception->shouldReceive('proxy')
-            ->andReturnUsing(static fn ($class) => $class);
+            ->andReturnUsing(static fn($class) => $class);
         $this->app->instance(InterceptionHandler::class, $interception);
         $this->app->alias(InterceptionHandler::class, 'xe.interception');
         $this->app->register(PresenterServiceProvider::class);
@@ -317,9 +321,9 @@ abstract class RenderingTestCase extends TestCase
 
         $this->app->instance(
             Storage::class,
-            new class($this->file) {
+            new readonly class($this->file) {
                 public function __construct(
-                    private readonly File $file,
+                    private File $file,
                 ) {
                 }
 
@@ -360,8 +364,10 @@ abstract class RenderingTestCase extends TestCase
 
         /** @var UrlGeneratorContract&MockInterface $urls */
         $urls = Mockery::mock(UrlGeneratorContract::class);
+
         $urls->shouldReceive('route')
             ->andReturn('http://render.test/files/file-one?a=1&b=2');
+
         File::setUrlMaker(new UrlMaker($urls, new FilesystemConfigStore(new Repository([]))));
     }
 

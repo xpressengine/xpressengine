@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use ReflectionMethod;
 use Tests\TestCase;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
@@ -38,12 +39,6 @@ use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\DynamicField\RegisterHandler;
 use Xpressengine\Migrations\DynamicFieldMigration;
 use Xpressengine\Plugin\PluginRegister;
-use Xpressengine\Plugins\Importer\Handler as ImporterHandler;
-use Xpressengine\Plugins\Importer\Importers\UserImporter;
-use Xpressengine\Plugins\Importer\Logger;
-use Xpressengine\Plugins\Importer\PasswordManager;
-use Xpressengine\Plugins\Importer\Synchronizer;
-use Xpressengine\Plugins\Importer\XMLElement;
 use Xpressengine\Translation\Loaders\LangFileLoader;
 use Xpressengine\Translation\Loaders\LangURLLoader;
 use Xpressengine\Translation\TransCachedDatabase;
@@ -124,6 +119,8 @@ final class DynamicFieldDdlTest extends TestCase
 
     public function test_second_table_failure_allows_lossless_retry(): void
     {
+        // RegisterHandler::add() accepts a class name, not an instance as its PHPDoc implies.
+        /** @noinspection PhpParamsInspection */
         $this->handler->getRegisterHandler()
             ->add(RevisionFailureText::class);
         $type = new RevisionFailureText($this->handler);
@@ -363,15 +360,20 @@ final class DynamicFieldDdlTest extends TestCase
             $this->markTestSkipped('Requires the real Importer plugin; set XE_IMPORTER_PATH to its checkout.');
         }
 
-        // The plugin holds its handler and revision in static properties.
+        // Resolve the optional plugin only after registering its checkout.
+        $namespace = 'Xpressengine\\Plugins\\Importer\\';
         $loader = new ClassLoader;
-        $loader->addPsr4('Xpressengine\\Plugins\\Importer\\', $source.'/src');
+        $loader->addPsr4($namespace, $source.'/src');
         $loader->register(true);
-        $importer = new UserImporter(app('xe.user'), app('xe.user.image'), new PasswordManager);
+        $importer = new ($namespace.'Importers\\UserImporter')(
+            app('xe.user'),
+            app('xe.user.image'),
+            new ($namespace.'PasswordManager'),
+        );
         $importer->setRevision(1);
-        $importer::setHandler(new ImporterHandler(
-            new Synchronizer,
-            new Logger(sys_get_temp_dir().'/xe-ddl-unused.log'),
+        $importer::setHandler(new ($namespace.'Handler')(
+            new ($namespace.'Synchronizer'),
+            new ($namespace.'Logger')(sys_get_temp_dir().'/xe-ddl-unused.log'),
         ));
 
         $schema = $this->db->getSchemaBuilder();
@@ -416,8 +418,8 @@ final class DynamicFieldDdlTest extends TestCase
         foreach ($values as $key => $value) {
             $xml .= '<'.$key.'>'.base64_encode($value).'</'.$key.'>';
         }
-        $info = new XMLElement($xml.'</user_field>');
-        $method = new \ReflectionMethod($importer, 'importField');
+        $info = new ($namespace.'XMLElement')($xml.'</user_field>');
+        $method = new ReflectionMethod($importer, 'importField');
 
         $this->assertCallerOutcome(fn () => $method->invoke($importer, $info), $commit);
         $this->assertSame($commit ? 1 : 0, $this->db->table('importer_sync')->count());

@@ -45,8 +45,6 @@ final class ProxyManagerTest extends TestCase
 
     /**
      * tear down
-     *
-     * @return void
      */
     public function tearDown(): void
     {
@@ -55,8 +53,6 @@ final class ProxyManagerTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -69,8 +65,6 @@ final class ProxyManagerTest extends TestCase
 
     /**
      * test register
-     *
-     * @return void
      */
     public function test_register(): void
     {
@@ -86,8 +80,6 @@ final class ProxyManagerTest extends TestCase
 
     /**
      * test get registered
-     *
-     * @return void
      */
     public function test_get_proxies(): void
     {
@@ -107,8 +99,6 @@ final class ProxyManagerTest extends TestCase
 
     /**
      * test get registered proxy
-     *
-     * @return void
      */
     public function test_get_proxy(): void
     {
@@ -135,8 +125,6 @@ final class ProxyManagerTest extends TestCase
 
     /**
      * test proxy interface
-     *
-     * @return void
      */
     public function test_proxy_interface(): void
     {

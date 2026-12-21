@@ -59,8 +59,6 @@ final class DatabaseProxyTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -84,8 +82,6 @@ final class DatabaseProxyTest extends TestCase
 
     /**
      * test private method
-     *
-     * @return void
      */
     public function test_resolve_configs_table_method_and_type(): void
     {
@@ -119,8 +115,6 @@ final class DatabaseProxyTest extends TestCase
 
     /**
      * test set without table option
-     *
-     * @return void
      */
     public function test_set_without_table_option(): void
     {
@@ -143,8 +137,6 @@ final class DatabaseProxyTest extends TestCase
 
     /**
      * test get
-     *
-     * @return void
      */
     public function test_returns_the_query_from_the_database_proxy(): void
     {
@@ -186,8 +178,6 @@ final class DatabaseProxyTest extends TestCase
 
     /**
      * test first
-     *
-     * @return void
      */
     public function test_returns_the_first_query_result(): void
     {
@@ -232,8 +222,6 @@ final class DatabaseProxyTest extends TestCase
 
     /**
      * test wheres
-     *
-     * @return void
      */
     public function test_wheres(): void
     {
@@ -277,8 +265,6 @@ final class DatabaseProxyTest extends TestCase
 
     /**
      * test orders
-     *
-     * @return void
      */
     public function test_orders(): void
     {
@@ -325,7 +311,6 @@ final class DatabaseProxyTest extends TestCase
      *
      * @param mixed $object object
      * @param string $methodName method name
-     * @param array $parameters parameters
      * @return mixed
      */
     private function invokeMethod(&$object, $methodName, array $parameters = [])

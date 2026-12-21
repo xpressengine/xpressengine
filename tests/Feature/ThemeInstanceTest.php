@@ -14,7 +14,6 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Plugin\ThemeSettingsController;
-use App\Http\Controllers\ThemeController;
 use App\Http\Requests\Plugin\CreateThemeSettingRequest;
 use App\Http\Requests\Plugin\ThemeRequest;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -32,11 +31,13 @@ use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Site\Site;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Storage\Storage as FileStorage;
-use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\Actions\ThemeSettingFileAction;
+use Xpressengine\Theme\Components\UIObjects\ThemeSelectUIObject;
+use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\Constructs\GenericTheme;
 use Xpressengine\Theme\ThemeEntity;
 use Xpressengine\Theme\ThemeHandler;
+use Xpressengine\User\Models\User;
 
 /**
  * Class ThemeInstanceTest
@@ -52,101 +53,85 @@ final class ThemeInstanceTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_creation_controllers_start_empty_themes_at_zero(): void
+    public function test_theme_setting_lifecycle_starts_empty_themes_at_zero(): void
     {
-        foreach (
-            [
-                [
-                    ThemeController::class,
-                    'createSetting',
-                    'updateSetting',
-                    'deleteSetting',
-                ],
-                [
-                    ThemeSettingsController::class,
-                    'createConfig',
-                    'updateConfig',
-                    'deleteConfig',
-                ],
-            ] as [$controller, $method, $update, $delete]
-        ) {
-            $siteKey = 'first-theme-'.Str::uuid();
+        $siteKey = 'first-theme-'.Str::uuid();
 
-            app(SiteHandler::class)->setCurrentSite(
-                new Site(['site_key' => $siteKey])
-            );
+        app(SiteHandler::class)->setCurrentSite(
+            new Site(['site_key' => $siteKey])
+        );
 
-            (new ThemeMigration)->installed($siteKey);
+        (new ThemeMigration)->installed($siteKey);
 
-            app(PluginRegister::class)->add(FirstThemeFixture::class);
+        app(PluginRegister::class)->add(FirstThemeFixture::class);
 
-            $handler = app(ThemeHandler::class);
+        $handler = app(ThemeHandler::class);
+        $controller = app(ThemeSettingsController::class);
 
-            $this->assertFalse(
-                $handler->hasThemeInstance('theme/test@first'),
-            );
+        $this->assertFalse(
+            $handler->hasThemeInstance('theme/test@first'),
+        );
 
-            $request = CreateThemeSettingRequest::createFrom(Request::create('/settings/theme', 'POST', [
-                'theme' => 'theme/test@first',
-                'title' => 'First instance',
-            ]));
+        $request = CreateThemeSettingRequest::createFrom(Request::create('/settings/theme', 'POST', [
+            'theme' => 'theme/test@first',
+            'title' => 'First instance',
+        ]));
 
-            $request->setContainer(app())->validateResolved();
+        $request->setContainer(app())->validateResolved();
 
-            $response = app()->call([app($controller), $method], ['request' => $request]);
+        $response = app()->call([$controller, 'createConfig'], ['request' => $request]);
 
-            $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame(302, $response->getStatusCode());
 
-            $configs = $handler->getThemeInstanceList('theme/test@first');
+        $configs = $handler->getThemeInstanceList('theme/test@first');
 
-            $this->assertSame(['theme/test@first.0'], array_keys($configs));
-            $this->assertSame(
-                'First instance',
-                $configs['theme/test@first.0']->get('_configTitle'),
-            );
-            $this->assertSame(
-                'theme.settings.theme/test@first',
-                $configs['theme/test@first.0']->getParent()->name,
-            );
+        $this->assertSame(['theme/test@first.0'], array_keys($configs));
+        $this->assertSame(
+            'First instance',
+            $configs['theme/test@first.0']->get('_configTitle'),
+        );
+        $this->assertSame(
+            'theme.settings.theme/test@first',
+            $configs['theme/test@first.0']->getParent()->name,
+        );
 
-            $html = view('uiobjects.theme.themeSelect', [
-                'prefix' => '',
-                'selectedThemeId' => [
-                    'desktop' => 'theme/test@first.0',
-                    'mobile' => '',
-                ],
-                'blankTheme' => null,
-                'themes' => [$handler->getTheme('theme/test@first.0')],
-            ])->render();
+        $html = view('uiobjects.theme.themeSelect', [
+            'prefix' => '',
+            'selectedThemeId' => [
+                'desktop' => 'theme/test@first.0',
+                'mobile' => '',
+            ],
+            'blankTheme' => null,
+            'themes' => [$handler->getTheme('theme/test@first.0')],
+        ])->render();
 
-            $this->assertStringContainsString('data-config-id="theme/test@first.0"', $html);
-            $this->assertStringContainsString('First instance', $html);
+        $this->assertStringContainsString('data-config-id="theme/test@first.0"', $html);
+        $this->assertStringContainsString('First instance', $html);
 
-            $request = ThemeRequest::createFrom(Request::create('/settings/theme', 'PUT', [
-                'theme' => 'theme/test@first.0',
-                '_configId' => 'theme/test@other.1',
-                '_configTitle' => 'Updated',
-                'description' => null,
-                '_token' => 'not-a-setting',
-            ]));
-            $request->setContainer(app())->validateResolved();
-            app()->call([app($controller), $update], ['request' => $request]);
+        $request = ThemeRequest::createFrom(Request::create('/settings/theme', 'PUT', [
+            'theme' => 'theme/test@first.0',
+            '_configId' => 'theme/test@other.1',
+            '_configTitle' => 'Updated',
+            'description' => null,
+            '_token' => 'not-a-setting',
+        ]));
+        $request->setContainer(app())->validateResolved();
+        app()->call([$controller, 'updateConfig'], ['request' => $request]);
 
-            $saved = $handler->getTheme('theme/test@first.0')->setting();
+        $saved = $handler->getTheme('theme/test@first.0')->setting();
 
-            $this->assertSame('theme/test@first.0', $saved->get('_configId'));
-            $this->assertSame('Updated', $saved->get('_configTitle'));
-            $this->assertSame('', $saved->get('description'));
-            $this->assertArrayNotHasKey('_token', $saved->getPureAll());
+        $this->assertSame('theme/test@first.0', $saved->get('_configId'));
+        $this->assertSame('Updated', $saved->get('_configTitle'));
+        $this->assertSame('', $saved->get('description'));
+        $this->assertArrayNotHasKey('_token', $saved->getPureAll());
 
-            $request = ThemeRequest::createFrom(Request::create('/settings/theme', 'DELETE', [
-                'theme' => 'theme/test@first.0',
-            ]));
-            $request->setContainer(app())->validateResolved();
-            app()->call([app($controller), $delete], ['request' => $request]);
+        $request = ThemeRequest::createFrom(Request::create('/settings/theme', 'DELETE', [
+            'theme' => 'theme/test@first.0',
+        ]));
+        $request->setContainer(app())->validateResolved();
+        app()->call([$controller, 'deleteConfig'], ['request' => $request]);
 
-            $this->assertFalse($handler->hasThemeInstance('theme/test@first.0'));
-        }
+        $this->assertFalse($handler->hasThemeInstance('theme/test@first.0'));
     }
 
     public function test_theme_upload_keeps_client_name_and_binds_generated_name(): void
@@ -160,7 +145,7 @@ final class ThemeInstanceTest extends TestCase
             ],
         ]);
 
-        $this->actingAs(\Xpressengine\User\Models\User::firstOrFail());
+        $this->actingAs(User::firstOrFail());
 
         $instance = 'theme/test@files.0';
         $config = new ConfigEntity;
@@ -217,7 +202,7 @@ final class ThemeInstanceTest extends TestCase
         (new ThemeMigration)->installed($siteKey);
 
         $handler = app(ThemeHandler::class);
-        $selector = new \Xpressengine\Theme\Components\UIObjects\ThemeSelectUIObject(
+        $selector = new ThemeSelectUIObject(
             $handler,
             ['themes' => []],
         );

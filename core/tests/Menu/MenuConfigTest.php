@@ -28,11 +28,6 @@ use Xpressengine\Routing\InstanceConfig;
  */
 final class MenuConfigTest extends TestCase
 {
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_menu_config(): void
     {
         /**

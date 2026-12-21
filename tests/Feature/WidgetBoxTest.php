@@ -74,7 +74,10 @@ final class WidgetBoxTest extends TestCase
                 ],
             ]);
 
-            $boxes[] = $handler->find($id, $i ? ['title'] : ['id']);
+            $boxes[] = $handler->query()->findOrFail(
+                $id,
+                $i === 0 ? ['id', 'site_key'] : ['id', 'site_key', 'title'],
+            );
         }
 
         foreach (['update', 'delete'] as $operation) {
@@ -116,7 +119,7 @@ final class WidgetBoxTest extends TestCase
             ], WidgetBoxHistory::whereWidgetbox($box)->sole()->content);
         }
 
-        $handler->delete($handler->find($id, ['id']));
+        $handler->delete($handler->query()->findOrFail($id, ['id', 'site_key']));
 
         $this->assertNull($boxes[1]->fresh());
         $this->assertNull($permission->get('widgetbox.'.$id, $sites[1]->site_key));
@@ -194,7 +197,8 @@ final class WidgetBoxTest extends TestCase
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $id]));
 
         $handler = app(WidgetBoxHandler::class);
-        $handler->create(['id' => $id])->update([
+        $box = $handler->create(['id' => $id]);
+        $handler->update($box, [
             'content' => [
                 [
                     'cols' => [1],
@@ -202,7 +206,7 @@ final class WidgetBoxTest extends TestCase
             ],
         ]);
 
-        $stale = $handler->find($id, ['id']);
+        $stale = $handler->query()->findOrFail($id, ['id', 'site_key']);
 
         WidgetBox::where('site_key', $id)->where('id', $id)->delete();
 

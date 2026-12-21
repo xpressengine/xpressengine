@@ -38,8 +38,6 @@ final class TrashManagerTest extends TestCase
 
     /**
      * test trash manager
-     *
-     * @return void
      */
     public function test_register_retrieve_and_clean_bins(): void
     {

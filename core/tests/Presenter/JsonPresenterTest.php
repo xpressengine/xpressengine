@@ -41,8 +41,6 @@ final class JsonPresenterTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -53,8 +51,6 @@ final class JsonPresenterTest extends TestCase
 
     /**
      * test renderer
-     *
-     * @return void
      */
     public function test_renderer(): void
     {

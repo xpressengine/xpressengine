@@ -11,12 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace Tests\Browser;
 
 use Laravel\Dusk\Browser;
@@ -42,13 +36,13 @@ final class LoginTest extends DuskTestCase
         $this->browse(function (Browser $browser) {
             $browser->visit(new Login)
                 ->waitFor('input[name="email"]')
-                ->type('email', static::$browserSettings['admin_email'])
-                ->type('password', static::$browserSettings['admin_password'])
+                ->type('email', self::$browserSettings['admin_email'])
+                ->type('password', self::$browserSettings['admin_password'])
                 ->click('button[type="submit"]')
                 ->waitUntilMissing('input[name="password"]')
                 ->visit('/settings/dashboard')
                 ->waitForLocation('/settings/dashboard')
-                ->assertSee(static::$browserSettings['admin_display_name'])
+                ->assertSee(self::$browserSettings['admin_display_name'])
                 ->screenshot('authenticated-dashboard')
                 ->storeConsoleLog('authenticated-dashboard')
                 ->visit('/auth/logout')

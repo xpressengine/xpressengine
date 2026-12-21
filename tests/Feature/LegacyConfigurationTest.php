@@ -250,8 +250,8 @@ final class LegacyConfigurationTest extends TestCase
 final class LegacyConfigurationLoader extends LoadConfiguration
 {
     public function __construct(
-        private string $key,
-        private string $path,
+        private readonly string $key,
+        private readonly string $path,
     ) {
     }
 

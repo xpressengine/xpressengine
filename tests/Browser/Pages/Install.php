@@ -11,12 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace Tests\Browser\Pages;
 
 use Laravel\Dusk\Browser;
@@ -47,7 +41,6 @@ final class Install extends BasePage
     /**
      * Assert that the browser is on the page.
      *
-     * @param Browser $browser
      * @return void
      */
     public function assert(Browser $browser)

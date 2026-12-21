@@ -50,8 +50,6 @@ final class RegisterHandlerTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -66,8 +64,6 @@ final class RegisterHandlerTest extends TestCase
 
     /**
      * test get type
-     *
-     * @return void
      */
     public function test_get_type(): void
     {
@@ -101,8 +97,6 @@ final class RegisterHandlerTest extends TestCase
 
     /**
      * test get skin
-     *
-     * @return void
      */
     public function test_get_skin(): void
     {
@@ -134,8 +128,6 @@ final class RegisterHandlerTest extends TestCase
 
     /**
      * test get types
-     *
-     * @return void
      */
     public function test_get_types(): void
     {
@@ -175,8 +167,6 @@ final class RegisterHandlerTest extends TestCase
 
     /**
      * test get skins
-     *
-     * @return void
      */
     public function test_get_skins(): void
     {
@@ -226,8 +216,6 @@ final class RegisterHandlerTest extends TestCase
 
     /**
      * test get skins by type
-     *
-     * @return void
      */
     public function test_get_skins_by_type(): void
     {

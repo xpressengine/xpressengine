@@ -15,7 +15,6 @@ namespace Tests\Feature;
 
 use App\Console\Commands\Operation\OperationResetCommand;
 use App\Console\Commands\XeUpdateCommand;
-use Illuminate\Foundation\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
 use Xpressengine\Foundation\Operator;

@@ -16,10 +16,10 @@ namespace Tests\Support;
 use App\Facades\XeSite;
 use Dotenv\Dotenv;
 use Illuminate\Config\Repository as Configuration;
-use Illuminate\Container\Container;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Events\Dispatcher;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
@@ -73,7 +73,7 @@ abstract class CoreMigrationTestCase extends TestCase
         'config',
     ];
 
-    protected Container $app;
+    protected Application $app;
 
     private Capsule $capsule;
 
@@ -97,8 +97,7 @@ abstract class CoreMigrationTestCase extends TestCase
     {
         parent::setUp();
 
-        $this->app = new Container;
-        Container::setInstance($this->app);
+        $this->app = new Application;
 
         $this->app->instance('config', new Configuration([
             'app' => [

@@ -9,8 +9,8 @@ namespace Tests\Unit;
 use App\Facades\XePresenter;
 use App\Http\Controllers\Plugin\PluginManageController;
 use App\Http\Requests\Plugin\UploadPluginRequest;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Foundation\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Session\ArraySessionHandler;
@@ -37,8 +37,7 @@ final class PluginManageControllerTest extends TestCase
 
     public function test_upload_failure_is_reported_without_disclosing_the_workspace(): void
     {
-        $app = new Container;
-        Container::setInstance($app);
+        $app = new Application;
         Facade::setFacadeApplication($app);
         XePresenter::swap(Mockery::mock()->shouldIgnoreMissing());
 
@@ -69,7 +68,7 @@ final class PluginManageControllerTest extends TestCase
 
         $operator = new Operator(sys_get_temp_dir().'/xe-operation-'.bin2hex(random_bytes(8)));
 
-        (new PluginManageController)->postUpload($request, $plugins, $operator);
+        (new PluginManageController($operator))->postUpload($request, $plugins);
 
         self::assertSame('danger', $session->get('alert.type'));
         self::assertSame('Plugin installation failed.', $session->get('alert.message'));

@@ -61,11 +61,6 @@ final class WidgetParserTest extends TestCase
      */
     protected $parser;
 
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_parse_xml(): void
     {
         $parser = $this->parser;
@@ -76,11 +71,6 @@ final class WidgetParserTest extends TestCase
         $this->assertEquals($testString, $resultString);
     }
 
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_parse_xml_hides_reported_errors_from_guests(): void
     {
         $parser = $this->parser;
@@ -108,11 +98,6 @@ final class WidgetParserTest extends TestCase
         $this->assertEquals('', $resultString);
     }
 
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_parse_xml_handler_replace(): void
     {
         $parser = $this->parser;
@@ -134,11 +119,6 @@ final class WidgetParserTest extends TestCase
         $this->assertSame($inputs, $this->widget->setting());
     }
 
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_parse_xml_passes_widget_parameters(): void
     {
         $parser = $this->parser;
@@ -161,11 +141,6 @@ final class WidgetParserTest extends TestCase
         $this->assertSame($inputs, $this->widget->setting());
     }
 
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_parse_xml_replaces_null_with_empty_string(): void
     {
         $parser = $this->parser;

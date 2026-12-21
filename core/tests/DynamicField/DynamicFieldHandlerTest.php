@@ -71,8 +71,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -96,8 +94,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test get property
-     *
-     * @return void
      */
     public function test_get_property(): void
     {
@@ -123,8 +119,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test set connection
-     *
-     * @return void
      */
     public function test_set_connection(): void
     {
@@ -151,8 +145,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test create
-     *
-     * @return void
      */
     public function test_create_dynamic_field(): void
     {
@@ -202,8 +194,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test create invalid config
-     *
-     * @return void
      */
     public function test_create_rejects_invalid_config(): void
     {
@@ -235,8 +225,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test create invalid config
-     *
-     * @return void
      */
     public function test_create_rejects_existing_field(): void
     {
@@ -270,8 +258,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test gets
-     *
-     * @return void
      */
     public function test_get_dynamic_fields(): void
     {
@@ -317,8 +303,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test get
-     *
-     * @return void
      */
     public function test_get_dynamic_field(): void
     {
@@ -363,8 +347,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test has
-     *
-     * @return void
      */
     public function test_has_dynamic_field(): void
     {
@@ -409,8 +391,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test get by config
-     *
-     * @return void
      */
     public function test_get_by_config(): void
     {
@@ -451,8 +431,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test get type
-     *
-     * @return void
      */
     public function test_get_type(): void
     {
@@ -497,8 +475,6 @@ final class DynamicFieldHandlerTest extends TestCase
 
     /**
      * test get rules
-     *
-     * @return void
      */
     public function test_get_rules(): void
     {

@@ -18,8 +18,10 @@ use App\Console\Commands\Operation\OperationResetCommand;
 use App\Console\Commands\Operation\OperationStatusCommand;
 use App\Facades\XePresenter;
 use App\Http\Middleware\VerifyCsrfToken;
+use Exception;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
 use Xpressengine\Foundation\Operator;
@@ -393,6 +395,8 @@ final class OperationRecoveryTest extends TestCase
 
     /**
      * @return resource
+     * @throws RuntimeException If the process lease cannot be started.
+     * @throws Exception If the operation cannot be locked.
      */
     private function operation()
     {

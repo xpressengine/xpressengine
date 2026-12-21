@@ -32,8 +32,6 @@ use Xpressengine\User\Models\User;
  */
 final class UserModelTest extends TestCase
 {
-    private Application $app;
-
     public function test_date_attributes_are_cast_to_carbon_instances(): void
     {
         $user = $this->newUserWithoutDynamicFill();
@@ -65,9 +63,9 @@ final class UserModelTest extends TestCase
     {
         parent::setUp();
 
-        $this->app = new Application(dirname(__DIR__, 3));
-        $this->app->instance(DynamicFieldHandler::class, new class {
-            public function getDynamicAttributes(string $group): array
+        $app = new Application(dirname(__DIR__, 3));
+        $app->instance(DynamicFieldHandler::class, new class {
+            public function getDynamicAttributes(): array
             {
                 return [];
             }

@@ -11,12 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace Tests\Browser;
 
 use Laravel\Dusk\Browser;
@@ -53,21 +47,21 @@ final class InstallTest extends DuskTestCase
                 ->assertChecked('#__xe_agree')
                 ->click('.__xe_step[data-step="2"] .btn-next')
                 ->waitFor('input[name="database_name"]')
-                ->type('database_host', static::$browserSettings['database_host'])
-                ->type('database_port', (string) static::$browserSettings['database_port'])
-                ->type('database_name', static::$browserSettings['database_name'])
-                ->type('database_user_name', static::$browserSettings['database_user_name'])
-                ->type('database_password', static::$browserSettings['database_password'])
+                ->type('database_host', self::$browserSettings['database_host'])
+                ->type('database_port', (string) self::$browserSettings['database_port'])
+                ->type('database_name', self::$browserSettings['database_name'])
+                ->type('database_user_name', self::$browserSettings['database_user_name'])
+                ->type('database_password', self::$browserSettings['database_password'])
                 ->click('.__xe_btn_db_test')
                 ->waitForTextIn('.db-test-result', 'Connection successful!', 15)
-                ->type('web_url', static::$browserSettings['url'])
-                ->type('admin_email', static::$browserSettings['admin_email'])
-                ->type('admin_login_id', static::$browserSettings['admin_login_id'])
-                ->type('admin_display_name', static::$browserSettings['admin_display_name'])
-                ->type('admin_password', static::$browserSettings['admin_password'])
+                ->type('web_url', self::$browserSettings['url'])
+                ->type('admin_email', self::$browserSettings['admin_email'])
+                ->type('admin_login_id', self::$browserSettings['admin_login_id'])
+                ->type('admin_display_name', self::$browserSettings['admin_display_name'])
+                ->type('admin_password', self::$browserSettings['admin_password'])
                 ->type(
                     'admin_password_confirmation',
-                    static::$browserSettings['admin_password']
+                    self::$browserSettings['admin_password']
                 )
                 ->click('.__xe_btn_submit')
                 ->waitForLocation('/', 60)
