@@ -20,9 +20,7 @@ use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Str;
 use RuntimeException;
-use SplFileInfo;
 use Throwable;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Foundation\Operator;
@@ -43,9 +41,9 @@ use Xpressengine\Support\Migration;
  * @link        https://xpressengine.io
  */
 #[Signature('xe:update
-    {version? : The version of xpressengine for install}
-    {--skip-composer : skip running composer update.}
-    {--skip-download : skip downloading update file.}')]
+    {version? : The target Xpressengine version}
+    {--skip-composer : Skip Composer when updating to the local release}
+    {--skip-download : Update only to the local release}')]
 #[Description('Update the XpressEngine')]
 final class XeUpdateCommand extends ShouldOperationCommand
 {
@@ -72,13 +70,11 @@ final class XeUpdateCommand extends ShouldOperationCommand
     /** @var Application */
     protected $laravel;
 
-
-
     public function __construct(
         Operator $operator,
-        protected ReleaseProvider $releaseProvider,
-        protected Filesystem $filesystem,
-        protected ComposerFileWriter $composerFileWriter,
+        private readonly ReleaseProvider $releaseProvider,
+        private readonly Filesystem $filesystem,
+        private readonly ComposerFileWriter $composerFileWriter,
     ) {
         parent::__construct($operator);
     }
@@ -94,6 +90,11 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
         $updateVersion = $this->resolveTargetVersion();
         $installedVersion = $this->laravel->getInstalledVersion();
+
+        if ($installedVersion === null) {
+            throw new RuntimeException('Cannot update without a recorded installed version.');
+        }
+
         $this->components->twoColumnDetail('Version information', "{$installedVersion} -> {$updateVersion}");
 
         if (version_compare($installedVersion, $updateVersion, operator: '>=')) {
@@ -113,51 +114,28 @@ final class XeUpdateCommand extends ShouldOperationCommand
         return self::SUCCESS;
     }
 
-    /**
-     * Copy a directory from one location to another.
-     *
-     * @param string $directory
-     * @param string $destination
-     * @param array $excepts
-     * @param int|null $options
-     * @return bool
-     *
-     * @see Filesystem::copyDirectory
-     */
-    protected function copyDirectory(
-        $directory,
-        $destination,
-        $excepts = [],
-        $options = null,
-    ) {
-        if (! $this->filesystem->isDirectory($directory)) {
+    /** @param list<string> $preservedPaths Entries to leave untouched at this level. */
+    private function copyReleaseDirectory(string $source, string $destination, array $preservedPaths = []): bool
+    {
+        if (! $this->filesystem->isDirectory($source)) {
             return false;
         }
 
-        $options = $options ?: FilesystemIterator::SKIP_DOTS;
+        $this->ensureDirectoryExists($destination);
 
-        if (! $this->filesystem->isDirectory($destination)) {
-            $this->ensureDirectoryExists($destination);
-        }
-
-        $items = new FilesystemIterator($directory, $options);
-
-        foreach ($items as $item) {
+        foreach (new FilesystemIterator($source, FilesystemIterator::SKIP_DOTS) as $item) {
             $name = $item->getBasename();
 
-            if ($this->shouldSkipReleaseItem($item, $excepts)) {
+            if (str_starts_with($name, '.') || in_array($name, $preservedPaths, true)) {
                 continue;
             }
 
             $path = $item->getPathname();
             $target = $destination.'/'.$name;
 
-            if ($item->isDir()) {
-                $ignores = $this->resolveNestedExcludedPaths($item, $excepts);
-                $copied = $this->copyDirectory($path, $target, $ignores, $options);
-            } else {
-                $copied = $this->filesystem->copy($path, $target);
-            }
+            $copied = $item->isDir()
+                ? $this->copyReleaseDirectory($path, $target)
+                : $this->filesystem->copy($path, $target);
 
             if (! $copied) {
                 return false;
@@ -203,44 +181,17 @@ final class XeUpdateCommand extends ShouldOperationCommand
         }
     }
 
-    private function resolveNestedExcludedPaths(SplFileInfo $fileInfo, array $excludedPaths): array
-    {
-        $basename = $fileInfo->getBasename();
-        $prefix = $basename.'/';
-        $nestedExcludedPaths = [];
-
-        foreach ($excludedPaths as $excludedPath) {
-            if (Str::startsWith($excludedPath, $prefix)) {
-                $nestedExcludedPaths[] = substr($excludedPath, strlen($prefix));
-            }
-        }
-
-        return $nestedExcludedPaths;
-    }
-
-    private function shouldSkipReleaseItem(SplFileInfo $releaseItem, array $excludedPaths): bool
-    {
-        $basename = $releaseItem->getBasename();
-        $isHiddenFilesystemEntry = Str::startsWith(haystack: $basename, needles: '.');
-        $isPreservedProjectPath = in_array(needle: $basename, haystack: $excludedPaths, strict: true);
-
-        return $isHiddenFilesystemEntry || $isPreservedProjectPath;
-    }
-
     private function resolveTargetVersion(): string
     {
         $version = $this->argument('version');
+        $skipDownload = (bool) $this->option('skip-download');
 
-        // Local files can be migrated without contacting the release server.
-        if (
-            $this->option('skip-download')
-            && $version
-            && $version !== __XE_VERSION__
-        ) {
+        if ($skipDownload && $version && $version !== __XE_VERSION__) {
             throw new RuntimeException('--skip-download requires the requested version to match the local code.');
         }
 
-        if ($this->option('skip-download') || $version === __XE_VERSION__) {
+        // Local files can be migrated without contacting the release server.
+        if ($skipDownload || $version === __XE_VERSION__) {
             return __XE_VERSION__;
         }
 
@@ -264,7 +215,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
     {
         $download = $version !== __XE_VERSION__;
         // Downloaded releases always require updated dependencies.
-        $composer = $this->shouldExecuteComposer((bool) $this->option('skip-composer'), ! $download);
+        $runComposer = $download || ! $this->option('skip-composer');
         $workDir = $this->resolveTemporaryUpdatePath();
         $project = $workDir.'/project';
         $this->runDoctorPreflight(
@@ -281,16 +232,16 @@ final class XeUpdateCommand extends ShouldOperationCommand
             ],
         );
 
-        if ($composer && ! $this->filesystem->isWritable(base_path())) {
+        if ($runComposer && ! $this->filesystem->isWritable(base_path())) {
             throw new RuntimeException('Could not write to project root.');
         }
 
-        $this->whileOperationIsOwned(function () {
+        $this->whileOperationIsOwned(function (): void {
             $this->composerFileWriter->load(true);
             $this->composerFileWriter->reset()->write(true);
         });
 
-        if (! $composer) {
+        if (! $runComposer) {
             return;
         }
 
@@ -323,11 +274,6 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
         $this->output->section('Dump autoload.');
         $this->dumpComposerAutoloadOrFail();
-    }
-
-    private function shouldExecuteComposer(bool $skipComposer, bool $skipReleaseDownload): bool
-    {
-        return ! $skipComposer || ! $skipReleaseDownload;
     }
 
     private function resolveTemporaryUpdatePath(): string
@@ -455,13 +401,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
         }
     }
 
-    /**
-     * Copy updated files to the project.
-     *
-     * @param string $source the path for updated
-     * @return void
-     */
-    private function mergeReleaseFilesToProject($source)
+    private function mergeReleaseFilesToProject(string $source): void
     {
         $this->output->write(' - Copying <info>vendor</info>: ');
         $vendor = base_path('vendor');
@@ -475,7 +415,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
         $this->output->writeln('done');
         $this->output->write(' - Copying <info>core</info>: ');
 
-        if (! $this->copyDirectory($source, base_path(), self::PROJECT_PRESERVED_PATHS)) {
+        if (! $this->copyReleaseDirectory($source, base_path(), self::PROJECT_PRESERVED_PATHS)) {
             throw new RuntimeException('Failed to copy the updated core files.');
         }
 
@@ -506,20 +446,13 @@ final class XeUpdateCommand extends ShouldOperationCommand
         $this->ensureVendorBinaryPermissions();
     }
 
-    /**
-     * Execute migrations for XE core.
-     *
-     * @param string $installedVersion installed version
-     * @return void
-     */
-    private function runCoreMigrations($installedVersion)
+    private function runCoreMigrations(string $installedVersion): void
     {
-        $migrationFiles = $this->filesystem->files(base_path('migrations'));
+        foreach ($this->filesystem->files(base_path('migrations')) as $migrationFile) {
+            $basename = $migrationFile->getBasename('.php');
+            $migrationName = lcfirst(str_replace('Migration', '', $basename));
 
-        foreach ($migrationFiles as $migrationFile) {
-            $migrationName = lcfirst(str_replace('Migration', '', basename($migrationFile, '.php')));
-
-            $class = '\\Xpressengine\\Migrations\\'.basename($migrationFile, '.php');
+            $class = '\\Xpressengine\\Migrations\\'.$basename;
             $migration = new $class;
             /** @var Migration $migration */
             $this->output->write(" updating {$migrationName}.. ");

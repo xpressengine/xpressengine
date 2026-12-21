@@ -103,6 +103,10 @@ final class CoreUpdateLockTest extends TestCase
                 '--skip-download requires',
                 $tester->getDisplay(),
             );
+
+            $this->assertSame(1, $tester->execute(['--skip-download' => true]));
+            $this->assertStringContainsString('Cannot update without a recorded installed version.', $tester->getDisplay());
+            $this->assertFalse($operator->isLocked());
         } finally {
             fclose($lock);
 

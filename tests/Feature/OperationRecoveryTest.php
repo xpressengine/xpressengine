@@ -19,12 +19,20 @@ use App\Console\Commands\Operation\OperationStatusCommand;
 use App\Facades\XePresenter;
 use App\Http\Middleware\VerifyCsrfToken;
 use Exception;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Artisan;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
 use Xpressengine\Foundation\Operator;
+use Xpressengine\Foundation\ReleaseProvider;
 use Xpressengine\Presenter\Presenter;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\Rating;
@@ -351,14 +359,134 @@ final class OperationRecoveryTest extends TestCase
 
         $html = view('update.case.updatable', [
             'operation' => $this->operator->getOperation(),
-            'latest' => __XE_VERSION__,
+            'updatables' => [],
             'installedVersion' => '0.0.0',
+            'localUpdateAvailable' => true,
             'useCoreWebUpdate' => true,
         ])->render();
 
         $this->assertStringContainsString(route('settings.operation.index'), $html);
         $this->assertStringNotContainsString('private-value', $html);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+    }
+
+    public static function coreUpdateTargets(): array
+    {
+        return [
+            'local without remote index' => [['skip-composer' => 'Y'], [], 'local', null],
+            'explicit local target runs Composer by default' => [
+                ['version' => 'local', 'skip-download' => 'Y'], [], 'local', null,
+            ],
+            'remote always runs Composer' => [['version' => '99.0.0', 'skip-composer' => 'Y'], ['99.0.0.zip'], '99.0.0', null],
+            'remote cannot skip download' => [['version' => '99.0.0', 'skip-download' => 'Y'], [], null, 'unknownVersion'],
+            'unlisted remote version' => [['version' => '98.0.0'], ['99.0.0.zip'], null, 'unknownVersion'],
+            'older release cannot be selected' => [['version' => '0.0.0'], [], null, 'unknownVersion'],
+            'unavailable remote index' => [['version' => '99.0.0'], [null], null, 'coreReleaseCheckFailed'],
+        ];
+    }
+
+    #[DataProvider('coreUpdateTargets')]
+    public function test_web_update_only_queues_a_local_or_listed_target(
+        array $input,
+        array $indexResponses,
+        ?string $target,
+        ?string $error,
+    ): void {
+        $this->withoutMiddleware();
+
+        if (($input['version'] ?? null) === 'local') {
+            $input['version'] = __XE_VERSION__;
+        }
+
+        if ($target === 'local') {
+            $target = __XE_VERSION__;
+        }
+
+        config([
+            'xe.settings.use_core_web_update' => true,
+            'xe.console_allow_url_fopen' => false,
+        ]);
+
+        $handler = new MockHandler(array_map(
+            static fn (?string $index) => $index === null
+                ? new ConnectException('Release server unavailable', new Request('GET', 'https://example.test'))
+                : new Response(200, [], $index),
+            $indexResponses,
+        ));
+
+        $this->app->instance(ReleaseProvider::class, new ReleaseProvider(new Filesystem, new Client([
+            'handler' => $handler,
+        ])));
+
+        $queued = null;
+
+        if ($target === null) {
+            Artisan::shouldReceive('call')->never();
+        } else {
+            Artisan::shouldReceive('call')->once()->andReturnUsing(
+                static function (string $command, array $options) use (&$queued): int {
+                    $queued = [$command, $options];
+
+                    return 0;
+                },
+            );
+        }
+
+        $response = $this->from(route('settings.coreupdate.show'))
+            ->put(route('settings.coreupdate.update', [], false), $input);
+
+        if ($target === null) {
+            $response->assertRedirect(route('settings.coreupdate.show'))->assertSessionHas('alert', [
+                'type' => 'danger',
+                'message' => xe_trans('xe::'.$error, [
+                    'ver' => $input['version'],
+                ]),
+            ]);
+
+            $this->assertNull($this->operator->getOperation());
+
+            return;
+        }
+
+        $response->assertRedirect(route('settings.operation.index'));
+        $this->assertSame(['xe:update', [
+            'version' => $target,
+            '--skip-download' => $target === __XE_VERSION__,
+            '--skip-composer' => $target === __XE_VERSION__ && ($input['skip-composer'] ?? null) === 'Y',
+            '--no-interaction' => true,
+            '--operation-id' => $this->operator->getId(),
+        ]], $queued);
+    }
+
+    public function test_release_index_problems_leave_the_local_update_form_available(): void
+    {
+        foreach (['stale', 'unavailable'] as $status) {
+            $data = [
+                'available' => true,
+                'coreStatus' => $status,
+                'installedVersion' => '0.0.0',
+                'latest' => $status === 'stale' ? '0.0.0' : null,
+                'localUpdateAvailable' => true,
+                'operation' => $this->operator->getOperation(Operator::TYPE_CORE),
+                'plugins' => null,
+                'updatables' => [],
+                'useCoreWebUpdate' => true,
+            ];
+
+            $html = view('update.show', $data)->render();
+
+            $this->assertStringContainsString(route('settings.coreupdate.update'), $html);
+            $this->assertStringContainsString('name="skip-composer"', $html);
+            $this->assertStringNotContainsString('<select name="version">', $html);
+            $this->assertStringNotContainsString('name="skip-download"', $html);
+
+            $html = view('update.show', [
+                'installedVersion' => __XE_VERSION__,
+                'localUpdateAvailable' => false,
+            ] + $data)->render();
+
+            $this->assertStringNotContainsString('name="skip-composer"', $html);
+        }
     }
 
     protected function setUp(): void

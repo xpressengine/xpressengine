@@ -6,7 +6,10 @@
      * @var string $coreStatus
      */
     /**
-     * @var string $installedVersion
+     * @var string|null $installedVersion
+     */
+    /**
+     * @var bool $localUpdateAvailable
      */
     /**
      * @var string|null $latest
@@ -54,6 +57,9 @@
                             </p>
                         </div>
                     </div>
+                    @if ($localUpdateAvailable)
+                        @include('update.case.updatable')
+                    @endif
                 @elseif ($coreStatus === 'latest')
                     @include('update.case.latest')
                 @else
