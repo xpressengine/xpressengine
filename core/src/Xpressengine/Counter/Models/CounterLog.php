@@ -21,14 +21,19 @@ use Xpressengine\User\Models\User;
 /**
  * CounterLog
  *
- * @property string id
- * @property string counter_name
- * @property string counter_option
- * @property string target_id
- * @property string user_id
- * @property int point
- * @property string ipaddress
- * @property string created_at
+ * Columns
+ * @property int $id
+ * @property string $counter_name
+ * @property string $counter_option
+ * @property string $target_id
+ * @property string $user_id
+ * @property int $point
+ * @property string $ipaddress
+ * @property string|null $created_at
+ * @property string|null $site_key
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
  *
  * @category    Counter
  * @package     Xpressengine\Counter

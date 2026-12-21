@@ -18,12 +18,14 @@ use Xpressengine\Media\Models\Meta\VideoMeta;
 /**
  * video 객체
  *
- * @property int $id
- * @property string $fileId
+ * Columns
  * @property array $audio
  * @property array $video
  * @property int $playtime
  * @property int $bitrate
+ *
+ * Relations
+ * @property-read \Xpressengine\Media\Models\Meta\VideoMeta|null $meta
  *
  * @category    Media
  * @package     Xpressengine\Media

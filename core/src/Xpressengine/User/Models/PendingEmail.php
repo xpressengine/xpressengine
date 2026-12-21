@@ -20,6 +20,17 @@ use Xpressengine\User\EmailInterface;
 /**
  * Class PendingEmail
  *
+ * Columns
+ * @property int $id
+ * @property string $user_id
+ * @property string $address
+ * @property string|null $confirmation_code
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>

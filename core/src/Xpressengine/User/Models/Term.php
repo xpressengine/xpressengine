@@ -19,6 +19,16 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 /**
  * Class Term
  *
+ * Columns
+ * @property string $id
+ * @property string $title
+ * @property string|null $content
+ * @property string|null $description
+ * @property int $order
+ * @property bool $is_enabled
+ * @property bool $is_require
+ * @property string|null $site_key
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>

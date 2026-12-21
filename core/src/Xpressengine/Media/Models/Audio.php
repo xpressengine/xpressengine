@@ -18,11 +18,13 @@ use Xpressengine\Media\Models\Meta\AudioMeta;
 /**
  * audio 객체
  *
- * @property int $id
- * @property string $fileId
+ * Columns
  * @property array $audio
  * @property int $playtime
  * @property int $bitrate
+ *
+ * Relations
+ * @property-read \Xpressengine\Media\Models\Meta\AudioMeta|null $meta
  *
  * @category    Media
  * @package     Xpressengine\Media

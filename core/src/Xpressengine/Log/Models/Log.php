@@ -26,6 +26,27 @@ use Xpressengine\User\Models\User;
 
 /**
  * 관리자 감사 로그 레코드를 표현하는 Eloquent 모델이다.
+ *
+ * Columns
+ * @property string $id
+ * @property string $type
+ * @property string $user_id
+ * @property string $method
+ * @property string $url
+ * @property array $parameters
+ * @property string $summary
+ * @property array $data
+ * @property string|null $target_id
+ * @property string $ipaddress
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $site_key
+ *
+ * Accessors
+ * @property-read string|null $detail
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
  */
 final class Log extends DynamicModel
 {

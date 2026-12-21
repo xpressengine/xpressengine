@@ -32,6 +32,35 @@ use Xpressengine\User\UserInterface;
 /**
  * Class User
  *
+ * Columns
+ * @property string $id
+ * @property string|null $display_name
+ * @property string|null $email
+ * @property string $login_id
+ * @property string|null $password
+ * @property string $rating
+ * @property string $status
+ * @property string|null $introduction
+ * @property string|null $profile_image_id
+ * @property string|null $remember_token
+ * @property \Illuminate\Support\Carbon|null $login_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $password_updated_at
+ *
+ * Accessors
+ * @property-read string|null $profile_image
+ * @property-read string|null $profile_image_url
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\PendingEmail|null $pendingEmail
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserGroup> $allSiteGroups
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserGroup> $groups
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserAccount> $accounts
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserEmail> $emails
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\Term> $allSiteAgreedTerms
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\Term> $agreedTerms
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>

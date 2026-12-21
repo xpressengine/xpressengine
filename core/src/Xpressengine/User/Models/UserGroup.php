@@ -23,6 +23,23 @@ use Xpressengine\User\UserInterface;
 /**
  * Class UserGroup
  *
+ * Columns
+ * @property string $id
+ * @property string $name
+ * @property string $description
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $site_key
+ *
+ * Accessors
+ * @property-read int $count
+ * @property-read int $user_count
+ *
+ * Relations
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User> $users
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User> $userCountRelation
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>

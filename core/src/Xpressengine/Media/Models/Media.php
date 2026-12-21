@@ -19,6 +19,9 @@ use Xpressengine\Storage\Models\File;
 /**
  * Class Media
  *
+ * Relations
+ * @property-read \Xpressengine\Media\Models\Meta\Meta|null $meta
+ *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>

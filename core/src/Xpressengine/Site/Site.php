@@ -18,8 +18,11 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 /**
  * Site
  *
- * @property string $host 지정된 도메인
+ * Columns
  * @property string $site_key 고유한 식별자
+ * @property string $host 지정된 도메인
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  *
  * @category    Site
  * @package     Xpressengine\Site

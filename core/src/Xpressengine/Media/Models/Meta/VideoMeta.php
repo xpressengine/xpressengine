@@ -18,6 +18,12 @@ use App\Facades\XeSite;
 /**
  * Class VideoMeta
  *
+ * Columns
+ * @property array $audio
+ * @property array $video
+ * @property int $playtime
+ * @property int $bitrate
+ *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>
