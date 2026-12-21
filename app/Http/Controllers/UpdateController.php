@@ -118,7 +118,7 @@ final class UpdateController extends Controller
      */
     public function update(CoreUpdateRequest $request, Operator $operator, ReleaseProvider $releaseProvider)
     {
-        $version = $request->validated('version');
+        $version = $request->version();
 
         if (! in_array($version, $releaseProvider->coreVersions(), true)) {
             return back()->with('alert', [
@@ -130,9 +130,9 @@ final class UpdateController extends Controller
         $latestVersion = $releaseProvider->getLatestCoreVersion();
 
         $skipDownload = version_compare(__XE_VERSION__, $latestVersion) === 0
-            || $request->validated('skip-download');
+            || $request->shouldSkipDownload();
 
-        $skipComposer = $request->validated('skip-composer');
+        $skipComposer = $request->shouldSkipComposer();
 
         if (! $skipDownload) {
             $skipComposer = false;
@@ -188,7 +188,7 @@ final class UpdateController extends Controller
     public function recoverOperation(RecoverOperationRequest $request, Operator $operator)
     {
         try {
-            $backup = $operator->recover($request->validated('id'));
+            $backup = $operator->recover($request->operationId());
         } catch (Throwable $e) {
             return response()->json(['message' => LogMasker::mask($e->getMessage())], 409);
         }

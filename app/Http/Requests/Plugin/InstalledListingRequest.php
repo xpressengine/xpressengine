@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class InstalledListingRequest extends FormRequest
 {
+    public function component(): ?string
+    {
+        return $this->validated('component');
+    }
+
     public function validationData(): array
     {
         return $this->query();

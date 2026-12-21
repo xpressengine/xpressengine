@@ -10,6 +10,11 @@ final class DeleteTermsRequest extends FormRequest
 {
     use ValidatesIdentifiers;
 
+    public function termIds(): array
+    {
+        return $this->validated('id', []);
+    }
+
     public function rules(): array
     {
         return [

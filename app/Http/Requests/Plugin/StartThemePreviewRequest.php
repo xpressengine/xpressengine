@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class StartThemePreviewRequest extends FormRequest
 {
+    public function themeConfigId(): string
+    {
+        return $this->validated('configId');
+    }
+
     public function validationData(): array
     {
         return $this->query();

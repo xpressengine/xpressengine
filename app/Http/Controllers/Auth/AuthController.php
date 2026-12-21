@@ -149,8 +149,8 @@ final class AuthController extends Controller
     public function getConfirm(ConfirmEmailRequest $request)
     {
 
-        $address = $request->validated('email');
-        $code = $request->validated('code');
+        $address = $request->email();
+        $code = $request->code();
 
         $email = $this->handler->pendingEmails()->findByAddress($address);
 
@@ -234,7 +234,7 @@ final class AuthController extends Controller
             User::STATUS_PENDING_EMAIL,
         ];
 
-        if ($this->auth->attempt($credentials, $request->has('remember'))) {
+        if ($this->auth->attempt($credentials, $request->rememberLogin())) {
             $user = $this->auth->user();
 
             switch ($user->getStatus()) {
@@ -346,7 +346,7 @@ final class AuthController extends Controller
         $credentials = $request->validated();
 
         if ($this->auth->attemptAdminAuth($credentials)) {
-            $redirectUrl = $request->input('redirectUrl');
+            $redirectUrl = $request->redirectUrl();
 
             return redirect()->intended($redirectUrl);
         }

@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class RecoverOperationRequest extends FormRequest
 {
+    public function operationId(): string
+    {
+        return $this->validated('id');
+    }
+
     public function rules(): array
     {
         return [

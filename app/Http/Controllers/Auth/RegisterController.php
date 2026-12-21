@@ -138,7 +138,7 @@ final class RegisterController extends Controller
         $requireTerms = $this->termsHandler->fetchRequireEnabled();
 
         foreach ($requireTerms as $requireTerm) {
-            if ($request->has($requireTerm->id) === false) {
+            if ($request->hasTermAgreement($requireTerm->id) === false) {
                 $isAllRequireTermAgree = false;
 
                 break;
@@ -209,7 +209,7 @@ final class RegisterController extends Controller
 
     public function getSendApproveEmail(RegistrationEmailRequest $request): RedirectResponse
     {
-        $email = $this->handler->pendingEmails()->findByAddress($request->validated('email'));
+        $email = $this->handler->pendingEmails()->findByAddress($request->email());
         abort_if($email === null, 400, xe_trans('xe::msgTokenIsInvalid'));
 
         $user = $email->user;
@@ -225,7 +225,7 @@ final class RegisterController extends Controller
 
     public function postApproveEmail(ApproveEmailRequest $request, RegisterTokenRepository $tokenRepository): Presentable
     {
-        $tokenId = $request->validated('token');
+        $tokenId = $request->token();
 
         if (! $token = $tokenRepository->find($tokenId)) {
             throw new HttpException(400, xe_trans('xe::msgTokenIsInvalid'));
@@ -235,7 +235,7 @@ final class RegisterController extends Controller
         $email = $this->handler->pendingEmails()->findByAddress($emailAddress);
         abort_if($email === null, 400, xe_trans('xe::msgTokenIsInvalid'));
 
-        $code = $request->validated('code');
+        $code = $request->code();
 
         XeDB::beginTransaction();
 
@@ -290,7 +290,7 @@ final class RegisterController extends Controller
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans($error ?? 'xe::usableEmailAddress'),
-            'email' => trim($request->validated('email')),
+            'email' => trim($request->email()),
             'valid' => $error === null,
         ]);
     }
@@ -303,7 +303,7 @@ final class RegisterController extends Controller
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans($error ?? 'xe::usableDisplayName', ['displayName' => xe_trans($caption)]),
-            'displayName' => trim($request->validated('display_name')),
+            'displayName' => trim($request->displayName()),
             'valid' => $error === null,
         ]);
     }
@@ -315,7 +315,7 @@ final class RegisterController extends Controller
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans($error ?? 'xe::usableLoginId'),
-            'login_id' => trim($request->validated('login_id')),
+            'login_id' => trim($request->loginId()),
             'valid' => $error === null,
         ]);
     }
@@ -335,7 +335,7 @@ final class RegisterController extends Controller
         $enableTerms = $this->termsHandler->fetchEnabled();
 
         foreach ($enableTerms as $enableTerm) {
-            if ($request->has($enableTerm->id) === true) {
+            if ($request->hasTermAgreement($enableTerm->id) === true) {
                 $userAgreeTerms[] = $enableTerm->id;
             }
         }

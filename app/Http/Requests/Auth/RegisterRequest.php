@@ -16,6 +16,11 @@ final class RegisterRequest extends XeFormRequest
 {
     private array $registrationData = [];
 
+    public function hasTermAgreement(string $termId): bool
+    {
+        return $this->has($termId);
+    }
+
     public function authorize(ConfigManager $config): bool
     {
         return $config->getVal('user.register.joinable') === true;

@@ -12,6 +12,21 @@ use Xpressengine\Foundation\Operator;
 
 final class CoreUpdateRequest extends FormRequest
 {
+    public function version(): string
+    {
+        return $this->validated('version');
+    }
+
+    public function shouldSkipDownload(): bool
+    {
+        return $this->validated('skip-download');
+    }
+
+    public function shouldSkipComposer(): bool
+    {
+        return $this->validated('skip-composer');
+    }
+
     public function authorize(Operator $operator): bool
     {
         if ($operator->isLocked()) {

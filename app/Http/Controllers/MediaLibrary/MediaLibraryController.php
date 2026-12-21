@@ -33,7 +33,6 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
@@ -75,13 +74,12 @@ final class MediaLibraryController extends Controller
 
         $indexMode = (int) $request->validated('index_mode', MediaLibraryIndexMode::USER);
         $keyword = (string) $request->validated('keyword', '');
-
         // 검색 중에는 현재 폴더 기준 대신 키워드와 조회 모드 기준으로 폴더 목록을 구성한다.
         $folderList = $this->resolveFolderList(
             $currentFolder,
             $currentUser,
-            $indexMode,
-            $keyword,
+            $request->indexMode(),
+            $request->keyword(),
         );
 
         $folderPath = $this->mediaLibraryHandler->getFolderPath($currentFolder);
@@ -145,11 +143,9 @@ final class MediaLibraryController extends Controller
         $this->assertAdminUser($this->resolveCurrentUser($request));
 
         $parentId = (string) $request->validated('parent_id', '');
-        $name = $request->validated('name');
-
         $createdFolder = $this->mediaLibraryHandler->createFolder(
-            $parentId,
-            $name,
+            $request->parentId(),
+            $request->folderName(),
         );
 
         return XePresenter::makeApi([$createdFolder]);
@@ -168,7 +164,7 @@ final class MediaLibraryController extends Controller
 
         $destinationParentFolder = $this->mediaLibraryHandler->moveFolder(
             $folderId,
-            $request->validated('parent_id'),
+            $request->parentId(),
         );
 
         return XePresenter::makeApi([
@@ -257,7 +253,7 @@ final class MediaLibraryController extends Controller
             $request,
         );
 
-        $uploadFile = $this->resolveUploadedFile($request);
+        $uploadFile = $request->uploadedFile();
 
         $uploadAttributes = $this->resolveUploadAttributes(
             $request,
@@ -316,7 +312,7 @@ final class MediaLibraryController extends Controller
         // 새 파일 저장과 기존 이미지 연결 교체는 한 작업으로 성공하거나 함께 롤백되어야 한다.
         XeDB::transaction(
             function () use ($request, $originalMediaLibraryFile): void {
-                $uploadFile = $this->resolveUploadedFile($request);
+                $uploadFile = $request->uploadedFile();
 
                 $replacementImageFile = $this->mediaLibraryHandler->uploadModifyFile(
                     $uploadFile,
@@ -375,25 +371,6 @@ final class MediaLibraryController extends Controller
             $currentUser,
             $indexMode,
             $keyword,
-        );
-    }
-
-    /**
-     * 요청의 file 입력을 Symfony 업로드 파일로 확정한다.
-     *
-     * @throws HttpException 업로드 파일 입력이 유효하지 않은 경우
-     */
-    private function resolveUploadedFile(MediaFileUploadRequest $request): UploadedFile
-    {
-        $uploadFile = $request->validated('file');
-
-        if ($uploadFile instanceof UploadedFile) {
-            return $uploadFile;
-        }
-
-        throw new HttpException(
-            statusCode: HttpFoundationResponse::HTTP_BAD_REQUEST,
-            message: xe_trans('xe::msgInvalidUploadedFile'),
         );
     }
 

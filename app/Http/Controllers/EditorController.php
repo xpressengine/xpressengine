@@ -73,7 +73,7 @@ final class EditorController extends Controller
      */
     public function setting(EditorSettingRequest $request, string $instanceId): RedirectResponse
     {
-        $editorId = $request->validated('editorId');
+        $editorId = $request->editorId();
 
         $this->editorHandler->setInstance(
             $instanceId,
@@ -213,8 +213,8 @@ final class EditorController extends Controller
      */
     public function postToolSetting(EditorToolSettingRequest $request, string $instanceId): RedirectResponse
     {
-        $inherit = (bool) $request->validated('inherit');
-        $tools = $request->validated('tools', []);
+        $inherit = $request->inheritsTools();
+        $tools = $request->tools();
 
         // 상속 모드면 인스턴스 전용 설정을 비우고, 아니면 현재 선택한 tool 목록을 명시적으로 저장한다.
         if ($inherit) {
@@ -336,7 +336,7 @@ final class EditorController extends Controller
      */
     public function postGlobalToolSetting(EditorToolSettingRequest $request): RedirectResponse
     {
-        $tools = $request->validated('tools', []);
+        $tools = $request->tools();
 
         $this->editorHandler->setGlobalTools($tools);
 
@@ -358,7 +358,7 @@ final class EditorController extends Controller
     {
         // 업로드된 원본 파일을 먼저 저장한 뒤, 필요하면 미디어 메타 정보와 썸네일 세트를 응답에 덧붙인다.
         $storedFile = $this->storage->upload(
-            $request->validated('file'),
+            $request->uploadedFile(),
             EditorHandler::FILE_UPLOAD_PATH,
         );
 
@@ -393,7 +393,7 @@ final class EditorController extends Controller
      */
     public function fileSource(EditorFileRequest $request, string $instanceId): IlluminateResponse
     {
-        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->validated('fileId'));
+        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->fileId());
 
         $permissionKey = $this->editorHandler->getPermKey($instanceId);
         $editorPermissionInstance = new PermissionInstance($permissionKey);
@@ -429,7 +429,7 @@ final class EditorController extends Controller
      */
     public function fileDownload(EditorFileRequest $request, string $instanceId): BinaryFileResponse
     {
-        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->validated('fileId'));
+        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->fileId());
 
         $permissionKey = $this->editorHandler->getPermKey($instanceId);
         $editorPermissionInstance = new PermissionInstance($permissionKey);
@@ -450,7 +450,7 @@ final class EditorController extends Controller
      */
     public function fileDestroy(EditorFileRequest $request): Presentable
     {
-        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->validated('fileId'));
+        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->fileId());
 
         /** @var User|Guest $currentUser */
         $currentUser = Auth::user();
@@ -485,8 +485,8 @@ final class EditorController extends Controller
      */
     public function hashTag(EditorHashTagRequest $request, TagHandler $tagHandler): Presentable
     {
-        $query = (string) $request->validated('string');
-        $instanceId = $request->validated('instance_id');
+        $query = $request->keyword();
+        $instanceId = $request->instanceId();
         $instanceId = $instanceId === '' ? null : $instanceId;
 
         if ($instanceId === null) {
@@ -519,7 +519,7 @@ final class EditorController extends Controller
      */
     public function mention(EditorMentionRequest $request, UserHandler $userHandler): Presentable
     {
-        $string = (string) $request->validated('string');
+        $string = $request->keyword();
 
         // 멘션 자동완성은 prefix 검색 의도를 유지해야 하므로 LIKE wildcard 문자를 일반 문자로 escape 한다.
         $escapedLikeKeyword = str_replace(

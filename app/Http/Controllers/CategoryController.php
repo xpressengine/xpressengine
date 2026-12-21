@@ -111,7 +111,7 @@ final class CategoryController extends Controller
     public function updateItem(UpdateCategoryItemRequest $request, $id)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->validated('id'));
+        $item = XeCategory::items()->find($request->itemId());
 
         if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
@@ -137,7 +137,7 @@ final class CategoryController extends Controller
     public function destroyItem(DestroyCategoryItemRequest $request, $id, $force = false)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->validated('id'));
+        $item = XeCategory::items()->find($request->itemId());
 
         if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
@@ -179,7 +179,7 @@ final class CategoryController extends Controller
 
         try {
             $item = XeCategory::moveTo($item, $parent);
-            XeCategory::setOrder($item, $request->validated('ordering', 0));
+            XeCategory::setOrder($item, $request->ordering());
         } catch (Exception $e) {
             DB::rollBack();
 
@@ -196,7 +196,7 @@ final class CategoryController extends Controller
      */
     public function children(CategoryChildrenRequest $request, $id)
     {
-        $itemId = $request->validated('id');
+        $itemId = $request->itemId();
         if ($itemId === null) {
             $children = XeCategory::cates()->find($id)->getProgenitors();
         } else {

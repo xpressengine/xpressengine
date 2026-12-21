@@ -10,6 +10,11 @@ use Xpressengine\User\Models\User;
 
 final class RegistrationEmailRequest extends FormRequest
 {
+    public function email(): string
+    {
+        return $this->validated('email');
+    }
+
     public function rules(): array
     {
         return [
@@ -28,6 +33,6 @@ final class RegistrationEmailRequest extends FormRequest
             return 'xe::pendingEmailAlreadyExists';
         }
 
-        return User::where('email', $this->validated('email'))->exists() ? 'xe::emailAlreadyExists' : null;
+        return User::where('email', $this->email())->exists() ? 'xe::emailAlreadyExists' : null;
     }
 }

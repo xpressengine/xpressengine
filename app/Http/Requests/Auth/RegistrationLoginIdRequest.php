@@ -9,6 +9,11 @@ use Illuminate\Validation\Rule;
 
 final class RegistrationLoginIdRequest extends FormRequest
 {
+    public function loginId(): string
+    {
+        return $this->validated('login_id');
+    }
+
     public function rules(): array
     {
         return [

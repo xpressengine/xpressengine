@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ShowAdminAuthRequest extends FormRequest
 {
+    public function redirectUrl(string $default): ?string
+    {
+        return $this->query('redirectUrl', $default);
+    }
+
     public function validationData(): array
     {
         return $this->query();

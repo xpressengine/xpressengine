@@ -10,6 +10,11 @@ final class InstallPluginRequest extends FormRequest
 {
     public const string PLUGIN_ID_PATTERN = '/\A[a-z0-9][a-z0-9._-]*\z/i';
 
+    public function pluginIds(): array
+    {
+        return $this->validated('pluginId');
+    }
+
     public function rules(): array
     {
         return [

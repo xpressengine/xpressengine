@@ -9,6 +9,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ApproveEmailRequest extends FormRequest
 {
+    public function token(): string
+    {
+        return $this->validated('token');
+    }
+
+    public function code(): string
+    {
+        return $this->validated('code');
+    }
+
     public function validationData(): array
     {
         return $this->query();

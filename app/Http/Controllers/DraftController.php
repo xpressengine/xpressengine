@@ -43,7 +43,7 @@ final class DraftController extends Controller
     public function index(DraftKeyRequest $request)
     {
         if (Auth::guest() !== true) {
-            $drafts = XeDraft::get($request->validated('key'));
+            $drafts = XeDraft::get($request->draftKey());
 
             if (filled($drafts)) {
                 uasort($drafts, function ($a, $b) {
@@ -68,7 +68,7 @@ final class DraftController extends Controller
     public function store(DraftContentRequest $request)
     {
         if (! Auth::guest()) {
-            $draft = XeDraft::set($request->validated('key'), $request->representative(), $request->body());
+            $draft = XeDraft::set($request->draftKey(), $request->representative(), $request->body());
 
             return XePresenter::makeApi(['draftId' => $draft->id]);
         }
@@ -130,7 +130,7 @@ final class DraftController extends Controller
             return null;
         }
 
-        $key = $request->validated('key');
+        $key = $request->draftKey();
 
         if ($draft = XeDraft::getAuto($key)) {
             XeDraft::put($draft->id, $request->representative(), $request->body());
@@ -150,7 +150,7 @@ final class DraftController extends Controller
             return null;
         }
 
-        if ($draft = XeDraft::getAuto($request->validated('key'))) {
+        if ($draft = XeDraft::getAuto($request->draftKey())) {
             XeDraft::remove($draft);
         }
     }

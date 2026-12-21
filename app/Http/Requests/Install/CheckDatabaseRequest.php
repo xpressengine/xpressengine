@@ -10,6 +10,22 @@ use Illuminate\Http\Response;
 
 final class CheckDatabaseRequest extends InstallationRequest
 {
+    /** @return array{driver: string, host: string, port: int|string|float|bool, database: string, username: string, password: string, charset: string} */
+    public function databaseConnectionSettings(): array
+    {
+        $validated = $this->validated();
+
+        return [
+            'driver' => $validated['database_driver'] ?? 'mysql',
+            'host' => ($validated['database_host'] ?? '') ?: 'localhost',
+            'port' => $validated['database_port'] ?? 3_306,
+            'database' => $validated['database_name'],
+            'username' => ($validated['database_user_name'] ?? '') ?: 'root',
+            'password' => $validated['database_password'] ?? '',
+            'charset' => $validated['database_charset'] ?? 'utf8',
+        ];
+    }
+
     public function rules(): array
     {
         return [

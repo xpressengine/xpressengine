@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ConfirmEmailRequest extends FormRequest
 {
+    public function email(): string|\Stringable
+    {
+        return $this->validated('email');
+    }
+
+    public function code(): mixed
+    {
+        return $this->validated('code');
+    }
+
     public function validationData(): array
     {
         return $this->query();

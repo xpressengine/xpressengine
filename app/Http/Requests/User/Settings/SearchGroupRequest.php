@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class SearchGroupRequest extends FormRequest
 {
+    public function siteKey(): ?string
+    {
+        return $this->validated('site_key');
+    }
+
     public function validationData(): array
     {
         return $this->query();

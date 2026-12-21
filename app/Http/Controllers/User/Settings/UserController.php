@@ -327,8 +327,8 @@ final class UserController extends Controller
         if (
             $user->isAdmin()
             && (
-                $request->validated('status') === User::STATUS_DENIED
-                || $request->validated('rating') !== Rating::SUPER
+                $request->status() === User::STATUS_DENIED
+                || $request->rating() !== Rating::SUPER
             )
         ) {
             $activeSuperUserCount = $this->handler->users()
@@ -346,7 +346,7 @@ final class UserController extends Controller
         if (array_get($userData, 'profile_img_file') === '__delete_file__') {
             $userData['profile_img_file'] = false;
         }
-        $userData['group_id'] = $request->input('group_id') ?: [];
+        $userData['group_id'] = $request->groupIds();
 
         XeDB::beginTransaction();
 
@@ -376,7 +376,7 @@ final class UserController extends Controller
      */
     public function getMailList(MailListRequest $request)
     {
-        $id = $request->validated('userId');
+        $id = $request->userId();
 
         $mails = $this->handler->emails()->where(['user_id' => $id])->get();
 
@@ -392,8 +392,8 @@ final class UserController extends Controller
      */
     public function postAddMail(AddMailRequest $request)
     {
-        $userId = $request->validated('userId');
-        $address = $request->validated('address');
+        $userId = $request->userId();
+        $address = $request->address();
 
         try {
             $this->handler->validateEmail($address);
@@ -430,7 +430,7 @@ final class UserController extends Controller
      */
     public function postConfirmMail(ConfirmMailRequest $request)
     {
-        $pendingEmail = $this->handler->pendingEmails()->find($request->validated('id'));
+        $pendingEmail = $this->handler->pendingEmails()->find($request->pendingEmailId());
 
         if ($pendingEmail === null) {
             $e = new InvalidArgumentHttpException;
@@ -469,7 +469,7 @@ final class UserController extends Controller
      */
     public function postDeleteMail(DeleteMailRequest $request)
     {
-        $address = $request->validated('address');
+        $address = $request->address();
 
         $mail = $this->handler->emails()->findByAddress($address);
 
@@ -520,7 +520,7 @@ final class UserController extends Controller
      */
     public function destroy(DeleteUsersRequest $request)
     {
-        $userIds = $request->validated('userId', []);
+        $userIds = $request->userIds();
 
         XeDB::beginTransaction();
 

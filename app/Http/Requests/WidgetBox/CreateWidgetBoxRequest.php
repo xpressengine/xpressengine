@@ -10,6 +10,11 @@ use Xpressengine\Widget\Consts\WidgetBoxField;
 
 final class CreateWidgetBoxRequest extends FormRequest
 {
+    public function widgetBoxId(): string
+    {
+        return $this->validated(WidgetBoxField::ID);
+    }
+
     public function authorize(): bool
     {
         return $this->user()->isAdmin();

@@ -39,8 +39,8 @@ trait LoadsStoreListing
         PluginProvider $provider,
         string $collection,
     ): array {
-        $page = (int) $request->validated('page', 1);
-        $saleType = $request->query('sale_type', 'free');
+        $page = $request->page();
+        $saleType = $request->saleType();
         $orderTypes = [
             1 => ['name' => xe_trans('xe::sortPopular'), 'order' => 'downloadeds', 'order_type' => 'desc'],
             2 => ['name' => xe_trans('xe::sortUpdated'), 'order' => 'updated_at', 'order_type' => 'desc'],
@@ -55,7 +55,7 @@ trait LoadsStoreListing
             'sale_type' => $saleType,
         ];
 
-        if ($orderKey = $request->validated('order_key')) {
+        if ($orderKey = $request->orderKey()) {
             $filters['order'] = $orderTypes[$orderKey]['order'];
             $filters['order_type'] = $orderTypes[$orderKey]['order_type'];
         }

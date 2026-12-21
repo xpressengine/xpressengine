@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class UpdatePermissionRequest extends FormRequest
 {
+    public function siteKey(): ?string
+    {
+        return $this->validated('site_key');
+    }
+
     public function rules(): array
     {
         return [

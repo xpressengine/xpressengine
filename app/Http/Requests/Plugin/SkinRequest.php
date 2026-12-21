@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class SkinRequest extends FormRequest
 {
+    public function skinId(): string
+    {
+        return $this->validated('skinId');
+    }
+
+    public function skinInstanceId(): string
+    {
+        return $this->validated('instanceId');
+    }
+
     public function rules(): array
     {
         return [

@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class MailListRequest extends FormRequest
 {
+    public function userId(): mixed
+    {
+        return $this->validated('userId');
+    }
+
     public function validationData(): array
     {
         return $this->query();

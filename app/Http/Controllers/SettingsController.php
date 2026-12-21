@@ -79,32 +79,12 @@ final class SettingsController extends Controller
      */
     public function updateSetting(UpdateSettingsRequest $request)
     {
-        $validated = $request->safe();
-        $this->updateDefaultSetting($request->only('site_title') + $validated->only('favicon'));
-        $this->updateSite($validated->only('site_address'));
-
-        $seoSettingInputs = $request->only([
-            'mainTitle',
-            'subTitle',
-            'description',
-            'keywords',
-        ]);
-        $this->updateSEOSetting($seoSettingInputs + $validated->only('siteImage'));
-
-        $webmasterInputs = $request->only([
-            'webmasterName',
-            'webmasterEmail',
-        ]);
-        $this->updateWebmasterSetting($webmasterInputs);
-
-        $pluginInstallInputs = $request->only([
-            'site_token',
-            'composer_home',
-        ]);
-        $this->updatePluginInstallSetting($pluginInstallInputs);
-
-        $loginCaptchaInputs = $request->only(['useCaptcha']);
-        $this->updateLoginCaptcha($loginCaptchaInputs);
+        $this->updateDefaultSetting($request->defaultSettings());
+        $this->updateSite($request->siteAddress());
+        $this->updateSEOSetting($request->seoSettings());
+        $this->updateWebmasterSetting($request->webmasterSettings());
+        $this->updatePluginInstallSetting($request->pluginInstallSettings());
+        $this->updateLoginCaptcha($request->loginCaptchaSetting());
 
         return Redirect::back()->with('alert', [
             'type' => 'success',
@@ -152,7 +132,7 @@ final class SettingsController extends Controller
         $permissionHandler->register(
             $permissionId,
             $this->createAccessGrant($request->validated()),
-            $request->validated('site_key'),
+            $request->siteKey(),
         );
 
         return redirect()->back()->with('alert', [
@@ -308,7 +288,7 @@ final class SettingsController extends Controller
      */
     public function getAdminAuth(ShowAdminAuthRequest $request, UrlGenerator $urlGenerator)
     {
-        $redirectUrl = $request->query('redirectUrl', $urlGenerator->previous());
+        $redirectUrl = $request->redirectUrl($urlGenerator->previous());
 
         return XePresenter::make('settings.admin', ['redirectUrl' => $redirectUrl]);
     }
@@ -323,7 +303,7 @@ final class SettingsController extends Controller
         $credentials = $request->validated();
 
         if (app('auth')->attemptAdminAuth($credentials)) {
-            $redirectUrl = $request->input('redirectUrl');
+            $redirectUrl = $request->redirectUrl();
 
             return redirect()->intended($redirectUrl);
         }
@@ -373,16 +353,14 @@ final class SettingsController extends Controller
     /**
      * Site Setting Update
      *
-     * @param array $inputs site setting input
-     *
      * @return void
      */
-    protected function updateSite($inputs)
+    protected function updateSite(mixed $siteAddress)
     {
         $site = XeSite::getCurrentSite();
 
-        if (isset($inputs['site_address'])) {
-            $site['host'] = $inputs['site_address'];
+        if ($siteAddress !== null) {
+            $site['host'] = $siteAddress;
             $site->save();
         }
 
@@ -455,22 +433,21 @@ final class SettingsController extends Controller
     }
 
     /**
-     * @param array $inputs
      */
-    protected function updateLoginCaptcha($inputs)
+    protected function updateLoginCaptcha(mixed $useCaptcha)
     {
         $captchaManager = app('xe.captcha');
 
-        if (! isset($inputs['useCaptcha'])) {
+        if ($useCaptcha === null) {
             return;
         }
 
-        if ($inputs['useCaptcha'] === 'true' && ! $captchaManager->available()) {
+        if ($useCaptcha === 'true' && ! $captchaManager->available()) {
             throw new MissingConfigurationException;
         }
 
         $registerConfig = app('xe.config')->get('user.register');
-        $registerConfig->set('useCaptcha', $inputs['useCaptcha']);
+        $registerConfig->set('useCaptcha', $useCaptcha);
 
         app('xe.config')->modify($registerConfig);
     }
@@ -578,20 +555,20 @@ final class SettingsController extends Controller
     {
         $query = $logPersistenceService->query()->with('user')->orderBy('created_at', 'desc');
 
-        $startDate = $request->validated('startDate');
-        $endDate = $request->validated('endDate');
+        $startDate = $request->startDate();
+        $endDate = $request->endDate();
 
         $query->whereBetween('created_at', [
             $startDate.' 00:00:00', $endDate.' 23:59:59',
         ]);
 
-        $type = $request->query('type');
+        $type = $request->logType();
 
         if ($type) {
             $query->where('type', $type);
         }
 
-        $userId = $request->query('user_id');
+        $userId = $request->userId();
 
         if ($userId) {
             $query->where('user_id', $userId);
@@ -602,7 +579,7 @@ final class SettingsController extends Controller
         $field = $request->query('keyfield', 'url,summary');
         $field = ($field === '' || $field == null) ? 'url,summary' : $field;
 
-        if ($keyword = trim((string) $request->query('keyword'))) {
+        if ($keyword = $request->keyword()) {
             $query->where(
                 function (Builder $q) use ($field, $keyword) {
                     foreach (explode(',', $field) as $f) {

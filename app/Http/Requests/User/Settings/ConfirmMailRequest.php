@@ -10,6 +10,11 @@ use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 
 final class ConfirmMailRequest extends FormRequest
 {
+    public function pendingEmailId(): int|string
+    {
+        return $this->validated('id');
+    }
+
     public function rules(): array
     {
         return [

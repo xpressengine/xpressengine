@@ -157,7 +157,7 @@ final class UserController extends Controller
      */
     public function updateDisplayName(UpdateDisplayNameRequest $request)
     {
-        $displayName = $request->validated('name');
+        $displayName = $request->displayName();
         $displayName = str_replace('  ', ' ', trim($displayName));
 
         XeDB::beginTransaction();
@@ -197,7 +197,7 @@ final class UserController extends Controller
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans($error ?? 'xe::usableDisplayName', ['displayName' => $displayNameCaption]),
-            'displayName' => $request->validated('display_name') ?? '',
+            'displayName' => $request->displayName(),
             'valid' => $error === null,
         ]);
     }
@@ -214,8 +214,8 @@ final class UserController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        $password = $request->validated('password');
-        $currentPassword = $request->validated('current_password');
+        $password = $request->password();
+        $currentPassword = $request->currentPassword();
         $currentAuthPassword = $user->getAuthPassword();
 
         // 소셜 로그인 등 로컬 비밀번호가 없는 계정은 현재 비밀번호 검증을 건너뛴다.
@@ -297,7 +297,7 @@ final class UserController extends Controller
      */
     public function updateMainMail(MailAddressRequest $request)
     {
-        $address = $request->validated('address');
+        $address = $request->address();
 
         if ($request->user()->email === $address) {
             $e = new InvalidArgumentException;
@@ -407,7 +407,7 @@ final class UserController extends Controller
      */
     public function confirmMail(ConfirmMailRequest $request)
     {
-        $code = $request->validated('code');
+        $code = $request->code();
         $pendingMail = $request->user()->getPendingEmail();
 
         if ($pendingMail === null) {
@@ -462,7 +462,7 @@ final class UserController extends Controller
      */
     public function deleteMail(MailAddressRequest $request)
     {
-        $address = $request->validated('address');
+        $address = $request->address();
 
         // 해당회원이 가진 이메일을 찾는다.
         $selected = null;

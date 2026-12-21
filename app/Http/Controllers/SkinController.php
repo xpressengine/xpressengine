@@ -39,8 +39,8 @@ final class SkinController extends Controller
      */
     public function putAssign(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $skinInstanceId = $request->validated('instanceId');
-        $skinId = $request->validated('skinId');
+        $skinInstanceId = $request->skinInstanceId();
+        $skinId = $request->skinId();
 
         $skin = $skinHandler->get($skinId);
         abort_if($skin === null, 404);
@@ -66,8 +66,8 @@ final class SkinController extends Controller
      */
     public function getSetting(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $skinInstanceId = $request->validated('instanceId');
-        $skinId = $request->validated('skinId');
+        $skinInstanceId = $request->skinInstanceId();
+        $skinId = $request->skinId();
 
         $view = $skinHandler->renderSettingSkin($skinId, $skinInstanceId);
 
@@ -87,8 +87,8 @@ final class SkinController extends Controller
      */
     public function postSetting(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $skinInstanceId = $request->validated('instanceId');
-        $skinId = $request->validated('skinId');
+        $skinInstanceId = $request->skinInstanceId();
+        $skinId = $request->skinId();
 
         $config = $request->except('instanceId', 'skinId', '_token');
 

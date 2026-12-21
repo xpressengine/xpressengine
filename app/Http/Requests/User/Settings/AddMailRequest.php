@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class AddMailRequest extends FormRequest
 {
+    public function userId(): mixed
+    {
+        return $this->validated('userId');
+    }
+
+    public function address(): string|\Stringable
+    {
+        return $this->validated('address');
+    }
+
     public function rules(): array
     {
         return [

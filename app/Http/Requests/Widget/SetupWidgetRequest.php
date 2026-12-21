@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class SetupWidgetRequest extends FormRequest
 {
+    public function code(): string
+    {
+        return $this->validated('code');
+    }
+
     public function rules(): array
     {
         return [

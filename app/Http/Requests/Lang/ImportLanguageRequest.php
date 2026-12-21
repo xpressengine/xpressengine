@@ -9,6 +9,21 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ImportLanguageRequest extends FormRequest
 {
+    public function sourceName(): string
+    {
+        return $this->validated('name');
+    }
+
+    public function sourcePath(): ?string
+    {
+        return $this->validated('path');
+    }
+
+    public function shouldForce(): bool
+    {
+        return (bool)$this->input('force');
+    }
+
     public function authorize(): bool
     {
         return $this->user()->isAdmin();

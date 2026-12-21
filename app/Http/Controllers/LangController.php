@@ -47,9 +47,6 @@ final class LangController extends Controller
      */
     public function index(LanguageIndexRequest $request)
     {
-        $namespace = $request->validated('namespace');
-        $keyword = $request->validated('keyword');
-
         XeFrontend::translation([
             'xe::saved', 'xe::failed',
         ]);
@@ -66,8 +63,8 @@ final class LangController extends Controller
         $namespaces = array_pluck($namespaces, 'namespace');
 
         return XePresenter::make('lang.index', [
-            'selected_namespace' => $namespace,
-            'selected_keyword' => $keyword,
+            'selected_namespace' => $request->translationNamespace(),
+            'selected_keyword' => $request->keyword(),
             'namespaces' => $namespaces,
             'searchList' => $searchList,
             'pagination' => $pagination->appends($request->except([
@@ -84,11 +81,9 @@ final class LangController extends Controller
      */
     public function searchKeyword(LanguageKeywordRequest $request, $locale)
     {
-        $term = $request->validated('term');
-
         $searchList = $this->search([
             'locale' => $locale,
-            'value' => $term,
+            'value' => $request->term(),
         ])->get()->toArray();
 
         $this->withLines($searchList);
@@ -121,11 +116,9 @@ final class LangController extends Controller
      */
     public function getLinesMany(LanguageKeysRequest $request)
     {
-        $keys = $request->validated('keys');
-
         $fetch = [];
 
-        foreach ($keys as $key) {
+        foreach ($request->translationKeys() as $key) {
             list($namespace, $item) = XeLang::parseKey($key);
             $fetch[$key] = $this->search([
                 'namespace' => $namespace,
@@ -166,7 +159,7 @@ final class LangController extends Controller
      */
     public function import(ImportLanguageRequest $request)
     {
-        $name = $request->validated('name');
+        $name = $request->sourceName();
         if ($name !== 'xe' && ! XePlugin::getPlugin($name)) {
             abort(403, 'Invalid path.');
         }
@@ -176,11 +169,11 @@ final class LangController extends Controller
             '--no-interaction' => true,
         ];
 
-        if ($request->input('force')) {
+        if ($request->shouldForce()) {
             $parameters['--force'] = true;
         }
 
-        if ($path = $request->validated('path')) {
+        if ($path = $request->sourcePath()) {
             $parameters['--path'] = $path;
         }
 

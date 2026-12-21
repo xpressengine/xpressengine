@@ -61,7 +61,7 @@ final class ExtensionSettingsController extends Controller
     public function installed(InstalledListingRequest $request, PluginHandler $handler)
     {
         $field = $request->filters();
-        $field['component'] = $request->validated('component');
+        $field['component'] = $request->component();
 
         $extensions = $handler->getAllExtensions(true);
         $extensions = $extensions->fetch($field);

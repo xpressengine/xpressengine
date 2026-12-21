@@ -52,7 +52,7 @@ final class TrashController extends Controller
      */
     public function clean(CleanTrashRequest $request)
     {
-        $ids = $request->validated('ids');
+        $ids = $request->basketIds();
 
         $baskets = array_values(array_filter(
             XeTrash::gets(),
@@ -64,7 +64,7 @@ final class TrashController extends Controller
             XeTrash::clean($baskets);
         }
 
-        $redirect = $request->validated('redirect');
+        $redirect = $request->redirectUrl();
 
         return filled($redirect) ? redirect($redirect) : redirect()->route('manage.trash.index');
     }

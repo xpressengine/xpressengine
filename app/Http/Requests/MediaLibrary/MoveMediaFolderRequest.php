@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class MoveMediaFolderRequest extends FormRequest
 {
+    public function parentId(): string
+    {
+        return $this->validated('parent_id');
+    }
+
     public function rules(): array
     {
         return [

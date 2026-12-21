@@ -14,6 +14,36 @@ use Xpressengine\Storage\Rules\StorageFileUploadRule;
 
 final class SaveMenuItemRequest extends XeFormRequest
 {
+    public function inheritsParentTheme(): bool
+    {
+        return $this->input('parentTheme', false) !== false;
+    }
+
+    public function desktopTheme(): mixed
+    {
+        return $this->input('theme_desktop');
+    }
+
+    public function mobileTheme(): mixed
+    {
+        return $this->input('theme_mobile');
+    }
+
+    public function itemUrl(): mixed
+    {
+        return $this->validated('itemUrl');
+    }
+
+    public function itemTitle(): mixed
+    {
+        return $this->validated('itemTitle');
+    }
+
+    public function itemImageInput(string $name): mixed
+    {
+        return $this->input($name);
+    }
+
     public const array ITEM_IMAGE_NAMES = [
         'menuImage',
         'basicImage',
@@ -63,7 +93,7 @@ final class SaveMenuItemRequest extends XeFormRequest
     public function forgetPendingItemImages(): void
     {
         $submitted = array_filter(
-            array_map(fn($name) => $this->input($name), self::ITEM_IMAGE_NAMES),
+            array_map($this->itemImageInput(...), self::ITEM_IMAGE_NAMES),
             'is_string',
         );
         $this->session()->put(

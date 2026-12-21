@@ -72,19 +72,19 @@ final class PluginController extends Controller
         PluginProvider $provider,
         Operator $operator,
     ): RedirectResponse {
-        $input = $request->validated();
+        $selectedPluginIds = $request->pluginIds();
 
         $handler->getAllPlugins(
             refresh: true,
         );
 
         $packages = $provider->findAll(
-            $input['pluginId'],
+            $selectedPluginIds,
         );
 
         $pluginIds = array_pluck($packages ?? [], 'plugin_id');
 
-        if (count($pluginIds) !== count($input['pluginId'])) {
+        if (count($pluginIds) !== count($selectedPluginIds)) {
             throw new HttpException(
                 statusCode: 422,
                 message: xe_trans('xe::notFoundPluginFromMarket'),

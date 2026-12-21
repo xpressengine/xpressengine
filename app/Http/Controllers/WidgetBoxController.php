@@ -60,7 +60,7 @@ final class WidgetBoxController extends Controller
      */
     public function create(CreateWidgetBoxRequest $request, WidgetBoxHandler $handler, FrontendHandler $frontend)
     {
-        $id = $request->validated('id');
+        $id = $request->widgetBoxId();
 
         $widgetbox = $handler->find($id);
 
@@ -139,10 +139,10 @@ final class WidgetBoxController extends Controller
                 [
                     WidgetBoxField::CONTENT => $request->content(),
                     WidgetBoxField::OPTIONS => array_merge(
-                        $request->input(WidgetBoxField::OPTIONS, []),
+                        $request->options(),
                         [WidgetBoxField::PRESENTER => $this->resolvePresenterClass(
                             $handler,
-                            $request->validated(WidgetBoxField::PRESENTER),
+                            $request->presenter(),
                         )],
                     ),
                 ],
@@ -196,14 +196,11 @@ final class WidgetBoxController extends Controller
     {
         $presenterClass = $this->resolvePresenterClass(
             $handler,
-            $request->validated(WidgetBoxField::PRESENTER),
+            $request->presenter(),
         );
         $presenter = new $presenterClass(
             $request->content(),
-            $request->input(
-                WidgetBoxField::OPTIONS,
-                [],
-            ),
+            $request->options(),
         );
 
         $requestUser = $request->user();

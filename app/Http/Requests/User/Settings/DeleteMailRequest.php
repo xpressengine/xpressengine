@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class DeleteMailRequest extends FormRequest
 {
+    public function address(): mixed
+    {
+        return $this->validated('address');
+    }
+
     public function rules(): array
     {
         return [

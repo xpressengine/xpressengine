@@ -6,6 +6,38 @@ namespace App\Http\Requests;
 
 final class SearchLogRequest extends XeFormRequest
 {
+    public function startDate(): ?string
+    {
+        return $this->validated('startDate');
+    }
+
+    public function endDate(): ?string
+    {
+        return $this->validated('endDate');
+    }
+
+    public function logType(): ?string
+    {
+        return $this->query('type');
+    }
+
+    public function userId(): ?string
+    {
+        return $this->query('user_id');
+    }
+
+    public function searchFields(): string
+    {
+        $field = $this->query('keyfield');
+
+        return $field == null ? 'url,summary' : $field;
+    }
+
+    public function keyword(): string
+    {
+        return trim((string) $this->query('keyword'));
+    }
+
     protected function prepareForValidation(): void
     {
         $dates = [
@@ -16,6 +48,7 @@ final class SearchLogRequest extends XeFormRequest
         $this->query->add($dates);
         $this->originalRequest->query->add($dates);
     }
+
     public function validationData(): array
     {
         return $this->query();

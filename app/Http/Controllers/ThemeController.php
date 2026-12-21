@@ -53,8 +53,8 @@ final class ThemeController extends Controller
      */
     public function edit(EditLegacyThemeFileRequest $request, ThemeHandler $themeHandler)
     {
-        $themeIdentifier = $request->validated('theme');
-        $fileName = $request->validated('file');
+        $themeIdentifier = $request->themeId();
+        $fileName = $request->fileName();
 
         $theme = XeTheme::getTheme($themeIdentifier);
 
@@ -105,10 +105,10 @@ final class ThemeController extends Controller
      */
     public function update(UpdateThemeFileRequest $request, ThemeHandler $themeHandler)
     {
-        $themeIdentifier = $request->validated('theme');
-        $fileName = $request->validated('file');
-        $reset = $request->validated('reset');
-        $content = $request->validated('content');
+        $themeIdentifier = $request->themeId();
+        $fileName = $request->fileName();
+        $reset = $request->reset();
+        $content = $request->content();
 
         $theme = $themeHandler->getTheme($themeIdentifier);
         $files = $theme->getEditFiles();
@@ -146,9 +146,9 @@ final class ThemeController extends Controller
     public function createSetting(CreateThemeSettingRequest $request, ThemeSettingsAction $settingAction)
     {
 
-        $themeComponentId = $request->validated('theme');
+        $themeComponentId = $request->themeComponentId();
 
-        $settingAction->create($themeComponentId, (string) $request->validated('title'));
+        $settingAction->create($themeComponentId, $request->title());
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -166,7 +166,7 @@ final class ThemeController extends Controller
     public function editSetting(ThemeRequest $request, ThemeHandler $themeHandler)
     {
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->validated('theme');
+        $themeConfigId = $request->themeConfigId();
         $theme = $themeHandler->getTheme($themeConfigId);
 
         if (! $theme->hasSetting()) {
@@ -194,7 +194,7 @@ final class ThemeController extends Controller
     {
 
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->validated('theme');
+        $themeConfigId = $request->themeConfigId();
 
         $settingAction->update($themeConfigId, $request->all());
 
@@ -215,7 +215,7 @@ final class ThemeController extends Controller
     {
 
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->validated('theme');
+        $themeConfigId = $request->themeConfigId();
 
         $settingAction->delete($themeConfigId);
 

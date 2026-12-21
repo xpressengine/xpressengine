@@ -8,6 +8,18 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class TagAutoCompleteRequest extends FormRequest
 {
+    public function keyword(): string
+    {
+        return (string) $this->validated('string');
+    }
+
+    public function instanceId(): ?string
+    {
+        $instanceId = $this->validated('instance_id');
+
+        return $instanceId === '' ? null : $instanceId;
+    }
+
     public function rules(): array
     {
         return [

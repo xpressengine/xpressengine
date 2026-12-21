@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Editor;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Xpressengine\Editor\Constructs\AbstractEditor;
 use Xpressengine\Editor\EditorHandler;
@@ -16,6 +17,11 @@ use Xpressengine\Support\Exceptions\InvalidArgumentException;
 
 final class EditorFileUploadRequest extends FormRequest
 {
+    public function uploadedFile(): UploadedFile
+    {
+        return $this->validated('file');
+    }
+
     private AbstractEditor $editor;
 
     public function authorize(EditorHandler $editorHandler): bool

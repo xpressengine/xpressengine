@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class UpdateJoinGroupRequest extends FormRequest
 {
+    public function joinGroupId(): mixed
+    {
+        return $this->validated('join_group');
+    }
+
     public function rules(): array
     {
         return [

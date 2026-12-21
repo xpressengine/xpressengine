@@ -8,6 +8,21 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class WidgetFormRequest extends FormRequest
 {
+    public function widgetId(): string
+    {
+        return $this->validated('widget');
+    }
+
+    public function skinId(): ?string
+    {
+        return $this->validated('skin');
+    }
+
+    public function code(): ?string
+    {
+        return $this->validated('code');
+    }
+
     public function rules(): array
     {
         return [

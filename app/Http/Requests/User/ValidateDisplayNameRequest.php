@@ -13,6 +13,11 @@ use Xpressengine\User\UserHandler;
 
 final class ValidateDisplayNameRequest extends FormRequest
 {
+    public function displayName(): string
+    {
+        return $this->validated('display_name') ?? '';
+    }
+
     public function validationData(): array
     {
         $name = $this->input('display_name') ?? $this->input('name');
@@ -33,7 +38,7 @@ final class ValidateDisplayNameRequest extends FormRequest
     public function availabilityError(UserHandler $handler): ?string
     {
         try {
-            $handler->validateDisplayName($this->validated('display_name') ?? '', $this->user());
+            $handler->validateDisplayName($this->displayName(), $this->user());
         } catch (DisplayNameAlreadyExistsException $e) {
             return $e->getMessage();
         } catch (InvalidDisplayNameException) {

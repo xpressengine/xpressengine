@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class EditLegacyThemeFileRequest extends FormRequest
 {
+    public function themeId(): string
+    {
+        return $this->validated('theme');
+    }
+
+    public function fileName(): ?string
+    {
+        return $this->validated('file');
+    }
+
     public function validationData(): array
     {
         return [

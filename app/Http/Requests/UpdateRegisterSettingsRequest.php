@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class UpdateRegisterSettingsRequest extends FormRequest
 {
+    public function minimumPasswordLength(): int|float|string
+    {
+        return $this->validated('password_rules.min');
+    }
+
     public function rules(): array
     {
         return [

@@ -24,7 +24,7 @@ use XeLang;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Widget\Consts\WidgetAttribute;
-use Xpressengine\Widget\Consts\WidgetXml;
+
 use Xpressengine\Widget\HttpSections\WidgetSection;
 use Xpressengine\Widget\WidgetHandler;
 use Xpressengine\Widget\WidgetParser;
@@ -64,7 +64,7 @@ final class WidgetController extends Controller
     public function generate(GenerateWidgetRequest $request, WidgetHandler $widgetHandler)
     {
         $inputs = $request->except('_token');
-        $widget = $request->validated(WidgetXml::ATTRIBUTE_PREFIX.WidgetAttribute::ID);
+        $widget = $request->widgetId();
 
         $code = $widgetHandler->generateCode($widget, $inputs);
 
@@ -82,8 +82,8 @@ final class WidgetController extends Controller
      */
     public function skin(WidgetQueryRequest $request, SkinHandler $skinHandler)
     {
-        $widget = $request->validated('widget');
-        $code = $request->query('code');
+        $widget = $request->widgetId();
+        $code = $request->code();
 
         try {
             $code = json_dec($code, true);
@@ -113,12 +113,12 @@ final class WidgetController extends Controller
         WidgetHandler $widgetHandler,
         SkinHandler $skinHandler,
     ) {
-        $widget = $request->validated('widget');
-        $skinId = $request->validated('skin');
+        $widget = $request->widgetId();
+        $skinId = $request->skinId();
         $skin = $skinId === null ? null : $skinHandler->get($skinId);
         abort_if($skinId !== null && $skin === null, 404);
 
-        $code = $request->validated('code');
+        $code = $request->code();
         $localeSelectOptions = $this->getLocaleSelectOptions([]);
 
         // widget form
@@ -168,7 +168,7 @@ final class WidgetController extends Controller
         $widgetSelector = null;
         $skinSelector = null;
 
-        $code = $request->validated('code');
+        $code = $request->code();
 
         try {
             $inputs = json_dec($code, true);
@@ -236,7 +236,7 @@ final class WidgetController extends Controller
      */
     public function render(WidgetQueryRequest $request, WidgetHandler $widgetHandler): mixed
     {
-        $id = $request->validated('widget');
+        $id = $request->widgetId();
         $args = $request->except('widget');
         $render = $widgetHandler->render($id, $args);
 

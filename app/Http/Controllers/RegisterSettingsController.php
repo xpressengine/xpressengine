@@ -113,7 +113,7 @@ final class RegisterSettingsController extends Controller
     public function updateSetting(UpdateRegisterSettingsRequest $request)
     {
         $inputs = $request->except('_token');
-        $inputs['password_rules']['min'] = $request->validated('password_rules.min');
+        $inputs['password_rules']['min'] = $request->minimumPasswordLength();
         app(UserRegisterHandler::class)->updateConfig($inputs);
 
         return redirect()->back()->with('alert', [

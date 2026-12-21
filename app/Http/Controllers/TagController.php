@@ -41,9 +41,8 @@ final class TagController extends Controller
      */
     public function autoComplete(TagAutoCompleteRequest $request): Presentable
     {
-        $query = (string) $request->validated('string');
-        $instanceId = $request->validated('instance_id');
-        $instanceId = $instanceId === '' ? null : $instanceId;
+        $query = $request->keyword();
+        $instanceId = $request->instanceId();
 
         // 공개 자동완성은 instance 범위가 명시된 경우에만 조회해 전역 태그 사전 열거를 막는다.
         if ($instanceId === null) {

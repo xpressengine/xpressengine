@@ -10,10 +10,16 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class EditorFileRequest extends XeFormRequest
 {
+    public function fileId(): string
+    {
+        return $this->validated('fileId');
+    }
+
     public function isMobileByAgent(): bool
     {
         return $this->originalRequest->isMobileByAgent();
     }
+
     public function validationData(): array
     {
         $id = $this->route('id');

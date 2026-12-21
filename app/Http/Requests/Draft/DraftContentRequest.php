@@ -11,6 +11,11 @@ class DraftContentRequest extends FormRequest
 {
     protected const bool UPDATING = false;
 
+    public function draftKey(): ?string
+    {
+        return $this->validated('key');
+    }
+
     public function rules(): array
     {
         if (Auth::guest()) {
