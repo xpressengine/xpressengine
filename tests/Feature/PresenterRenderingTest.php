@@ -60,8 +60,7 @@ final class PresenterRenderingTest extends RenderingTestCase
             $generator,
         );
         $this->app->instance(InterceptionHandler::class, $interception);
-        $this->app->instance(SiteHandler::class, new class
-        {
+        $this->app->instance(SiteHandler::class, new class {
             public function getSiteConfig()
             {
                 return collect(['site_title' => 'Site Identity']);

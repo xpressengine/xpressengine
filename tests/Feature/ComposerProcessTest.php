@@ -36,8 +36,7 @@ final class ComposerProcessTest extends TestCase
 {
     public function test_store_authentication_is_available_before_updates_and_installs(): void
     {
-        $runner = new class
-        {
+        $runner = new class {
             use RunsComposer { runComposer as public; }
         };
 
@@ -144,8 +143,7 @@ PHP);
 
     public function test_failed_first_install_preserves_missing_site_requirements(): void
     {
-        $runner = new class
-        {
+        $runner = new class {
             use RunsComposer { runComposer as public; }
         };
 
@@ -221,8 +219,7 @@ PHP);
 
     public function test_solver_failure_and_retry_preserve_the_caller_environment(): void
     {
-        $runner = new class
-        {
+        $runner = new class {
             use RunsComposer { runComposer as public; }
         };
 

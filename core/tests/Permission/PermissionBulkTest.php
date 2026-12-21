@@ -202,8 +202,7 @@ final class PermissionBulkTest extends TestCase
         XePermission::swap($handler);
         Container::setInstance($app);
 
-        $support = new class
-        {
+        $support = new class {
             use PermissionSupport;
         };
 

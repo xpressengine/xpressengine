@@ -130,7 +130,9 @@ final class ModuleValidatorTest extends TestCase
         $route->shouldReceive('getCompiled')->andReturnSelf();
         $route->shouldReceive('getHostRegex')->andReturnNull();
 
-        $request->shouldReceive('segment')->with(1)->andReturn('aboutus');
+        $request->shouldReceive('segment')
+            ->with(1)
+            ->andReturn('aboutus');
 
         $route->shouldReceive('uri')->andReturn('{module_pluginB_page}');
         $route->shouldReceive('getAction')->andReturn([

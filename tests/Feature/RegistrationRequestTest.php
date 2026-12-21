@@ -19,8 +19,12 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
     public function test_closed_registration_redirects_before_validating_the_form(): void
     {
         app(ConfigManager::class)->setVal('user.register.joinable', false);
-        $this->from('/')->get(route('auth.register'))->assertRedirect('/')->assertSessionHas('alert.type', 'danger');
-        $this->from('/')->post(route('auth.register.store'))->assertRedirect('/')->assertSessionHasNoErrors();
+        $this->from('/')->get(route('auth.register'))
+            ->assertRedirect('/')
+            ->assertSessionHas('alert.type', 'danger');
+        $this->from('/')->post(route('auth.register.store'))
+            ->assertRedirect('/')
+            ->assertSessionHasNoErrors();
     }
 
     public function test_required_and_optional_agreements_survive_the_redirect_without_unrelated_input(): void
@@ -33,9 +37,12 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
             ['id' => $optional, 'title' => 'Optional', 'is_enabled' => true, 'is_require' => false],
         ]);
         $url = route('auth.register.term_agree');
-        $this->postJson($url, [$optional => 'on'])->assertUnprocessable()->assertJsonValidationErrors($required);
+        $this->postJson($url, [$optional => 'on'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($required);
         $answers = [$required => 'on', $optional => 'on'];
-        $response = $this->post($url, $answers + ['rating' => Rating::SUPER])->assertRedirect();
+        $response = $this->post($url, $answers + ['rating' => Rating::SUPER])
+            ->assertRedirect();
         parse_str(parse_url($response->headers->get('Location'), PHP_URL_QUERY), $query);
         self::assertEquals($answers, $query);
     }
@@ -65,6 +72,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
             'rating' => Rating::SUPER, 'status' => User::STATUS_DENIED, 'display_name' => 'Unexpected',
         ])->assertRedirect();
         $saved = $user->fresh();
+
         self::assertSame(Rating::USER, $saved->rating);
         self::assertSame(User::STATUS_ACTIVATED, $saved->status);
         self::assertSame($user->display_name, $saved->display_name);

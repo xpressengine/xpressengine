@@ -275,7 +275,7 @@ abstract class RenderingTestCase extends TestCase
 
         $interception = Mockery::mock();
         $interception->shouldReceive('proxy')
-            ->andReturnUsing(static fn($class) => $class);
+            ->andReturnUsing(static fn ($class) => $class);
         $this->app->instance(InterceptionHandler::class, $interception);
         $this->app->alias(InterceptionHandler::class, 'xe.interception');
         $this->app->register(PresenterServiceProvider::class);

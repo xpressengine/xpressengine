@@ -520,7 +520,9 @@ final class DynamicFieldHandlerTest extends TestCase
 
         $id = 'id';
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('required')->andReturn(false);
+        $config->shouldReceive('get')
+            ->with('required')
+            ->andReturn(false);
         $config->shouldReceive('get')
             ->with('typeId')
             ->andReturn(TestType2::getId());

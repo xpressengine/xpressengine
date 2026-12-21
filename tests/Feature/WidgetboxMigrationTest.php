@@ -63,8 +63,7 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
             ],
         ]);
 
-        $before = $this->rows(['widgetbox']);
-
+        $beforeConflict = $this->rows(['widgetbox']);
         $migration = new WidgetboxMigration;
 
         try {
@@ -77,8 +76,7 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
             $this->assertStringContainsString('Duplicate widgetbox', $error->getMessage());
         }
 
-        $this->assertSame($before, $this->rows(['widgetbox']));
-
+        $this->assertSame($beforeConflict, $this->rows(['widgetbox']));
         $this->assertFalse(Schema::hasTable('widgetbox_history'));
 
         DB::table('widgetbox')
@@ -86,17 +84,15 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
             ->update(['id' => 'resolved']);
 
         $migration->update();
-
-        $after = $this->rows(['widgetbox']);
+        $afterRecovery = $this->rows(['widgetbox']);
 
         $migration->update();
 
-        $this->assertSame($after, $this->rows(['widgetbox']));
+        $this->assertSame($afterRecovery, $this->rows(['widgetbox']));
 
-        $this->assertSame(
-            ['default-site content', 'null-site content'],
-            DB::table('widgetbox')->orderBy('content')->pluck('content')->all()
-        );
+        $contents = DB::table('widgetbox')->orderBy('content')->pluck('content')->all();
+
+        $this->assertSame(['default-site content', 'null-site content'], $contents);
 
         $this->assertSame(0, DB::table('widgetbox')->whereNull('site_key')->count());
         $this->assertTrue(Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary'));
@@ -159,7 +155,7 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
         sort($widgetIds);
 
         $expected = array_map(
-            static fn($name) => 'widget/xpressengine@'.$name,
+            static fn ($name) => 'widget/xpressengine@'.$name,
             ['welcomeMessage', 'userInfo', 'boardTrend', 'storageSpace'],
         );
 

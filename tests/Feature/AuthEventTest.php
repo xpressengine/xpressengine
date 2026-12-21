@@ -60,6 +60,7 @@ final class AuthEventTest extends TestCase
         $this->assertEvents([Logout::class], $user);
 
         $logs = Log::query()->where('type', 'auth')->where('user_id', $user->id)->get();
+
         self::assertCount($audited ? 2 : 0, $logs);
         if ($audited) {
             self::assertEqualsCanonicalizing(['로그인', '로그아웃'], $logs->pluck('summary')->all());
@@ -86,6 +87,7 @@ final class AuthEventTest extends TestCase
             'mail.from.address' => 'xe@example.org',
         ]);
         $transport = app('mail.manager')->mailer()->getSymfonyTransport();
+
         self::assertInstanceOf(ArrayTransport::class, $transport);
         $this->observeAuthEvents();
 
@@ -96,6 +98,7 @@ final class AuthEventTest extends TestCase
             'password_confirmation' => $credentials['password'],
         ])->assertSessionHasNoErrors()->assertRedirect();
         $user = User::where('email', $email)->firstOrFail();
+
         $this->assertEvents([Registered::class], $user);
 
         $this->post(route('login.store'), ['email' => $email, 'password' => 'incorrect'])
@@ -112,6 +115,7 @@ final class AuthEventTest extends TestCase
             ->assertSessionHas('status', PasswordBroker::RESET_LINK_SENT);
         $this->assertEvents([PasswordResetLinkSent::class], $user);
         $message = $transport->messages()->sole()->getOriginalMessage();
+
         self::assertInstanceOf(Email::class, $message);
         self::assertSame($email, $message->getTo()[0]->getAddress());
         self::assertSame(1, preg_match('~href="([^"]*[?&]token=[^"]+)"~', $message->getHtmlBody(), $match));
@@ -128,17 +132,21 @@ final class AuthEventTest extends TestCase
             'password' => $password,
             'password_confirmation' => $password,
         ];
-        $this->post(route('auth.password.update'), $reset)->assertSessionHas('status', PasswordBroker::PASSWORD_RESET);
+        $this->post(route('auth.password.update'), $reset)
+            ->assertSessionHas('status', PasswordBroker::PASSWORD_RESET);
         $this->assertGuest();
         $this->assertEvents([UserPasswordResettingEvent::class, PasswordReset::class], $user);
         self::assertTrue(Hash::check($password, $user->fresh()->password));
         $this->assertDatabaseMissing('user_password_resets', ['email' => $email]);
-        $this->post(route('auth.password.update'), $reset)->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'));
+        $this->post(route('auth.password.update'), $reset)
+            ->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'));
         $this->assertEvents([UserPasswordResettingEvent::class], $user);
-        $this->post(route('login.store'), $credentials)->assertSessionHas('alert.type', 'danger');
+        $this->post(route('login.store'), $credentials)
+            ->assertSessionHas('alert.type', 'danger');
         $this->assertGuest();
         $this->assertEvents([Attempting::class, Failed::class], $user);
-        $this->post(route('login.store'), compact('email', 'password'))->assertRedirect();
+        $this->post(route('login.store'), compact('email', 'password'))
+            ->assertRedirect();
         $this->assertAuthenticatedAs($user);
         $this->assertEvents(self::LOGIN_EVENTS, $user);
     }

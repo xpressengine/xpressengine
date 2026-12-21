@@ -61,15 +61,13 @@ final class GenericThemeTest extends TestCase
             $container = new Container;
             Container::setInstance($container);
 
-            $container->instance(Translator::class, new class
-            {
+            $container->instance(Translator::class, new class {
                 public function get($id, $parameters = [], $locale = null)
                 {
                     return $id;
                 }
             });
-            $container->instance(FrontendHandler::class, new class
-            {
+            $container->instance(FrontendHandler::class, new class {
                 public function html($name)
                 {
                     return new Html($name);

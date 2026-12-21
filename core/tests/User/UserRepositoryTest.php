@@ -57,7 +57,10 @@ final class UserRepositoryTest extends TestCase
             'password_updated_at' => 'timestamp',
         ];
 
-        $user->shouldReceive('fill')->once()->with($data2)->andReturnSelf();
+        $user->shouldReceive('fill')
+            ->once()
+            ->with($data2)
+            ->andReturnSelf();
         $user->shouldReceive('save')->once()->andReturnTrue();
 
         $repo->shouldReceive('createModel')->andReturn($user);
@@ -77,7 +80,10 @@ final class UserRepositoryTest extends TestCase
 
         $user = $this->makeUser();
 
-        $user->shouldReceive('fill')->once()->with($data)->andReturnSelf();
+        $user->shouldReceive('fill')
+            ->once()
+            ->with($data)
+            ->andReturnSelf();
         $user->shouldReceive('save')->once()->andReturnTrue();
 
         $repo->shouldReceive('createModel')->andReturn($user);
@@ -157,7 +163,9 @@ final class UserRepositoryTest extends TestCase
         $user = $this->makeUser();
 
         $user->shouldReceive('hasMacro')->andReturn(false);
-        $user->shouldReceive('getAttribute')->once()->andReturn('secret2');
+        $user->shouldReceive('getAttribute')
+            ->once()
+            ->andReturn('secret2');
 
         $user->shouldReceive('isDirty')
             ->once()

@@ -56,7 +56,9 @@ final class PendingEmailRepositoryTest extends TestCase
             return true;
         }))->once()->andReturn($email);
 
-        $user->shouldReceive('pendingEmail')->once()->andReturn($relation);
+        $user->shouldReceive('pendingEmail')
+            ->once()
+            ->andReturn($relation);
 
         /** @var PendingEmailRepository $repo */
         /** @var User $user */

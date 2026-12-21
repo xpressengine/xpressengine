@@ -72,7 +72,9 @@ final class MenuHandlerTest extends TestCase
 
         $instance->expects($this->once())->method('deleteMenuTheme');
 
-        $menus->shouldReceive('delete')->with($mockMenu)->andReturn(true);
+        $menus->shouldReceive('delete')
+            ->with($mockMenu)
+            ->andReturn(true);
 
         $instance->deleteMenu($mockMenu);
     }

@@ -93,7 +93,9 @@ final class WebInstallerResponseTest extends TestCase
         file_put_contents($this->app->getInstalledPath(), 'test-installation');
         Artisan::shouldReceive('call')->never();
 
-        $this->post('/install/post')->assertConflict()->assertContent('Already installed.');
+        $this->post('/install/post')
+            ->assertConflict()
+            ->assertContent('Already installed.');
         $this->postJson('/install/test-db')->assertConflict()->assertExactJson([
             'result' => false,
             'message' => 'Already installed.',

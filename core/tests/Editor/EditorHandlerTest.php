@@ -315,7 +315,9 @@ final class EditorHandlerTest extends TestCase
 
         /** @var AbstractEditor&MockInterface $mockEditor */
         $mockEditor = m::mock(AbstractEditor::class);
-        $mockEditor->shouldReceive('setConfig')->once()->with($mockConfig);
+        $mockEditor->shouldReceive('setConfig')
+            ->once()
+            ->with($mockConfig);
 
         $container->shouldReceive('make')->once()
             ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])
@@ -614,7 +616,9 @@ final class EditorHandlerTest extends TestCase
             ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])
             ->andReturn($mockEditor);
 
-        $mockEditor->shouldReceive('setConfig')->once()->with($mockConfig);
+        $mockEditor->shouldReceive('setConfig')
+            ->once()
+            ->with($mockConfig);
         $mockEditor->shouldReceive('compile')
             ->with('<div></div>', true)
             ->andReturn('<div attr="foo"></div>');

@@ -174,7 +174,9 @@ final class DocumentHandlerTest extends TestCase
             ->ordered();
 
         $handler = $this->getHandler();
-        $handler->shouldReceive('newModel')->once()->andReturn($docModel);
+        $handler->shouldReceive('newModel')
+            ->once()
+            ->andReturn($docModel);
         $handler->shouldReceive('newRevisionModel')
             ->twice()
             ->andReturn($revisionModel);
@@ -324,7 +326,8 @@ final class DocumentHandlerTest extends TestCase
         $doc->shouldReceive('getAttribute')
             ->with('instance_id')
             ->andReturn('target');
-        $doc->shouldReceive('getAttributes')->andReturn($stored + ['extra_text' => 'dynamic']);
+        $doc->shouldReceive('getAttributes')
+            ->andReturn($stored + ['extra_text' => 'dynamic']);
         $doc->shouldNotReceive('toArray');
 
         $config = $this->getConfigEntity();
@@ -544,7 +547,9 @@ final class DocumentHandlerTest extends TestCase
             ->andReturnSelf();
         $docModel->shouldReceive('first')->once()->andReturn($docModel);
 
-        $handler->shouldReceive('newModel')->once()->andReturn($docModel);
+        $handler->shouldReceive('newModel')
+            ->once()
+            ->andReturn($docModel);
 
         $doc = $handler->get($docId, $instanceId);
 

@@ -123,7 +123,9 @@ final class InstanceManagerTest extends TestCase
         $this->configHandler->shouldReceive('add')
             ->once()
             ->andThrow($error);
-        $this->configHandler->shouldReceive('add')->once()->with($config);
+        $this->configHandler->shouldReceive('add')
+            ->once()
+            ->with($config);
         $manager = new InstanceManager($this->conn, $this->configHandler);
 
         try {
@@ -235,8 +237,12 @@ final class InstanceManagerTest extends TestCase
         $configHandler = $this->configHandler;
 
         $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('division')->andReturn(false);
-        $config->shouldReceive('get')->with('instanceId')->andReturn(null);
+        $config->shouldReceive('get')
+            ->with('division')
+            ->andReturn(false);
+        $config->shouldReceive('get')
+            ->with('instanceId')
+            ->andReturn(null);
 
         $manager = new InstanceManager($this->conn, $configHandler);
 
@@ -244,7 +250,9 @@ final class InstanceManagerTest extends TestCase
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('division')->andReturn(true);
-        $config->shouldReceive('get')->with('instanceId')->andReturn(null);
+        $config->shouldReceive('get')
+            ->with('instanceId')
+            ->andReturn(null);
 
         $manager = new InstanceManager($this->conn, $configHandler);
 

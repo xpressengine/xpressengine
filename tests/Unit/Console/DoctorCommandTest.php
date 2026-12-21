@@ -156,6 +156,7 @@ final class DoctorCommandTest extends TestCase
             $operator->lock();
             $original = file_get_contents($path);
             $check = $this->operationCheck();
+
             $this->assertSame('warning', $check['status']);
             $this->assertSame('expired', $check['context']['status']);
             $this->assertSame('running', $check['context']['process']);
@@ -168,6 +169,7 @@ final class DoctorCommandTest extends TestCase
 
         $id = $operator->getId();
         $table = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--fail-on-warning');
+
         $this->assertSame(Command::FAILURE, $table->getExitCode());
         $this->assertStringContainsString('php artisan xe:operation:reset '.$id, $table->getOutput());
         $this->assertStringNotContainsString('private failure details', $table->getOutput());
@@ -176,6 +178,7 @@ final class DoctorCommandTest extends TestCase
 
         $operator->recover($id);
         $check = $this->operationCheck();
+
         $this->assertSame('ok', $check['status']);
         $this->assertNull($check['recommendation']);
     }
@@ -188,6 +191,7 @@ final class DoctorCommandTest extends TestCase
 
         try {
             $operator->lock();
+
             $this->assertSame('ok', $this->operationCheck()['status']);
             $operator->failed();
             $operator->save();
@@ -196,11 +200,13 @@ final class DoctorCommandTest extends TestCase
         }
 
         $check = $this->operationCheck();
+
         $this->assertSame('warning', $check['status']);
         $this->assertStringContainsString('xe:operation:reset '.$operator->getId(), $check['recommendation']);
 
         unlink($this->storage.'/app/.operation-'.$operator->getId().'.lock');
         $check = $this->operationCheck();
+
         $this->assertSame('warning', $check['status']);
         $this->assertSame('unknown', $check['context']['process']);
         $this->assertStringNotContainsString('xe:operation:reset', $check['recommendation']);
@@ -211,6 +217,7 @@ final class DoctorCommandTest extends TestCase
         $path = $this->storage.'/app/operations.json';
         file_put_contents($path, '{"lock":');
         $check = $this->operationCheck(Command::FAILURE);
+
         $this->assertSame('error', $check['status']);
         $this->assertStringContainsString('xe:operation:status', $check['recommendation']);
         $this->assertStringNotContainsString('xe:operation:reset', $check['recommendation']);
@@ -220,6 +227,7 @@ final class DoctorCommandTest extends TestCase
     private function operationCheck(int $exitCode = Command::SUCCESS): array
     {
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
+
         $this->assertSame($exitCode, $process->getExitCode(), $process->getErrorOutput());
         $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
 

@@ -121,7 +121,7 @@ abstract class CoreMigrationTestCase extends TestCase
         $this->app->instance(DatabaseHandler::class, $this->database);
         $this->app->bind(
             'db.schema',
-            static fn($app) => $app['db']->connection()->getSchemaBuilder(),
+            static fn ($app) => $app['db']->connection()->getSchemaBuilder(),
         );
 
         $events = new Dispatcher($this->app);
@@ -149,7 +149,7 @@ abstract class CoreMigrationTestCase extends TestCase
 
         $site = Mockery::mock(SiteHandler::class);
         $site->shouldReceive('getCurrentSiteKey')
-            ->andReturnUsing(fn() => $this->siteKey);
+            ->andReturnUsing(fn () => $this->siteKey);
         $this->app->instance(SiteHandler::class, $site);
 
         DynamicModel::setKeyGen(new Keygen);
@@ -200,10 +200,10 @@ abstract class CoreMigrationTestCase extends TestCase
         foreach ($tables as $table) {
             $rows[$table] = DB::table($table)
                 ->get()
-                ->map(static fn($row) => (array)$row)
+                ->map(static fn ($row) => (array)$row)
                 ->all();
 
-            usort($rows[$table], static fn($a, $b) => strcmp(json_encode($a), json_encode($b)));
+            usort($rows[$table], static fn ($a, $b) => strcmp(json_encode($a), json_encode($b)));
         }
 
         return $rows;
