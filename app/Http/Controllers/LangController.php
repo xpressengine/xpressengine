@@ -18,9 +18,11 @@ use App\Facades\XeFrontend;
 use App\Facades\XeLang;
 use App\Facades\XePlugin;
 use App\Facades\XePresenter;
-use Illuminate\Auth\Access\AuthorizationException;
+use App\Http\Requests\Lang\ImportLanguageRequest;
+use App\Http\Requests\Lang\LanguageIndexRequest;
+use App\Http\Requests\Lang\LanguageKeysRequest;
+use App\Http\Requests\Lang\LanguageKeywordRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
 use Xpressengine\Database\DynamicQuery;
@@ -41,29 +43,18 @@ final class LangController extends Controller
     /**
      * Show a list of languages.
      *
-     * @param Request $request request
      * @return Presentable
      */
-    public function index(Request $request)
+    public function index(LanguageIndexRequest $request)
     {
-        $namespace = $request->query('namespace');
-        $keyword = $request->query('keyword');
+        $namespace = $request->validated('namespace');
+        $keyword = $request->validated('keyword');
 
         XeFrontend::translation([
             'xe::saved', 'xe::failed',
         ]);
 
-        $conditions = [];
-
-        if ($namespace) {
-            $conditions['namespace'] = $namespace;
-        }
-
-        if ($keyword) {
-            $conditions['keyword'] = $keyword;
-        }
-
-        $pagination = $this->search($conditions)
+        $pagination = $this->search($request->validated())
             ->groupBy('item')
             ->groupBy('namespace')
             ->paginate(10);
@@ -88,13 +79,12 @@ final class LangController extends Controller
     /**
      * Search languages by a given keyword.
      *
-     * @param Request $request request
      * @param string $locale locale
      * @return Presentable
      */
-    public function searchKeyword(Request $request, $locale)
+    public function searchKeyword(LanguageKeywordRequest $request, $locale)
     {
-        $term = $request->input('term');
+        $term = $request->validated('term');
 
         $searchList = $this->search([
             'locale' => $locale,
@@ -127,16 +117,11 @@ final class LangController extends Controller
     /**
      * Get languages by given keys.
      *
-     * @param Request $request request
      * @return Presentable
      */
-    public function getLinesMany(Request $request)
+    public function getLinesMany(LanguageKeysRequest $request)
     {
-        $keys = $request->input('keys');
-
-        if (is_array($keys) === false) {
-            $keys = [$request->input('keys')];
-        }
+        $keys = $request->validated('keys');
 
         $fetch = [];
 
@@ -177,24 +162,17 @@ final class LangController extends Controller
     /**
      * Import languages.
      *
-     * @param Request $request request
      * @return RedirectResponse
-     * @throws AuthorizationException
      */
-    public function import(Request $request)
+    public function import(ImportLanguageRequest $request)
     {
-        if (! $request->user()->isAdmin()) {
-            throw new AuthorizationException(
-                xe_trans('xe::accessDenied'),
-            );
+        $name = $request->validated('name');
+        if ($name !== 'xe' && ! XePlugin::getPlugin($name)) {
+            abort(403, 'Invalid path.');
         }
 
-        $this->validate($request, [
-            'name' => 'required',
-        ]);
-
         $parameters = [
-            'name' => $request->input('name'),
+            'name' => $name,
             '--no-interaction' => true,
         ];
 
@@ -202,7 +180,7 @@ final class LangController extends Controller
             $parameters['--force'] = true;
         }
 
-        if ($path = $request->input('path')) {
+        if ($path = $request->validated('path')) {
             $parameters['--path'] = $path;
         }
 

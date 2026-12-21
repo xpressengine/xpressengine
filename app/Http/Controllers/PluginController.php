@@ -14,10 +14,11 @@
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
+use App\Http\Requests\Plugin\InstallPluginRequest;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Foundation\Operator;
-use Xpressengine\Http\Request;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 
@@ -38,6 +39,26 @@ final class PluginController extends Controller
     public function __construct()
     {
         XePresenter::setSettingsSkinTargetId('plugins');
+
+        $this->middleware(
+            function ($request, $next) {
+                if (! $request->user()?->isAdmin()) {
+                    throw new AuthorizationException(xe_trans('xe::accessDenied'));
+                }
+
+                if (app(Operator::class)->isLocked()) {
+                    throw new HttpException(
+                        statusCode: 422,
+                        message: xe_trans('xe::alreadyProceeding'),
+                    );
+                }
+
+                return $next($request);
+            },
+            [
+                'only' => ['install'],
+            ]
+        );
     }
 
     public function index(): RedirectResponse
@@ -46,33 +67,36 @@ final class PluginController extends Controller
     }
 
     public function install(
-        Request $request,
+        InstallPluginRequest $request,
         PluginHandler $handler,
         PluginProvider $provider,
         Operator $operator,
     ): RedirectResponse {
-        if ($operator->isLocked()) {
-            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-        }
+        $input = $request->validated();
 
-        $input = $request->validate([
-            'pluginId' => 'required|array',
-            'pluginId.*' => 'required|string|distinct',
-        ], [
-            'pluginId.required' => xe_trans('xe::noPluginsSelected'),
-        ]);
+        $handler->getAllPlugins(
+            refresh: true,
+        );
 
-        $handler->getAllPlugins(true);
-        $packages = $provider->findAll($input['pluginId']);
+        $packages = $provider->findAll(
+            $input['pluginId'],
+        );
+
         $pluginIds = array_pluck($packages ?? [], 'plugin_id');
 
         if (count($pluginIds) !== count($input['pluginId'])) {
-            throw new HttpException(422, xe_trans('xe::notFoundPluginFromMarket'));
+            throw new HttpException(
+                statusCode: 422,
+                message: xe_trans('xe::notFoundPluginFromMarket'),
+            );
         }
 
         foreach ($pluginIds as $pluginId) {
-            if (! is_string($pluginId) || blank($pluginId)) {
-                throw new HttpException(422, xe_trans('xe::notFoundPluginFromMarket'));
+            if (! is_string($pluginId) || ! preg_match(InstallPluginRequest::PLUGIN_ID_PATTERN, $pluginId)) {
+                throw new HttpException(
+                    statusCode: 422,
+                    message: xe_trans('xe::notFoundPluginFromMarket'),
+                );
             }
         }
 

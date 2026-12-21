@@ -16,6 +16,12 @@ namespace App\Http\Controllers\Plugin;
 use App\Facades\XePresenter;
 use App\Http\Controllers\ArtisanBackgroundHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Plugin\DownloadPluginsRequest;
+use App\Http\Requests\Plugin\MakePluginRequest;
+use App\Http\Requests\Plugin\MakeSkinRequest;
+use App\Http\Requests\Plugin\MakeThemeRequest;
+use App\Http\Requests\Plugin\PluginSelectionRequest;
+use App\Http\Requests\Plugin\UploadPluginRequest;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
@@ -52,18 +58,40 @@ final class PluginManageController extends Controller
         XePresenter::setSettingsSkinTargetId('plugins');
 
         $this->middleware(function ($request, $next) {
-            if (! $request->user()->isAdmin()) {
+            if (! $request->user()?->isAdmin()) {
                 throw new AuthorizationException(xe_trans('xe::accessDenied'));
             }
 
             return $next($request);
         }, [
             'only' => [
+                'getUpload',
+                'postUpload',
+                'download',
+                'renewPlugin',
+                // Activation and updates can both run the plugin's installer.
+                'activate',
+                'putActivatePlugin',
+                'putUpdatePlugin',
                 'makePlugin',
                 'makeTheme',
                 'makeSkin',
             ],
         ]);
+        $this->middleware(function ($request, $next) {
+            if (config('xe.plugin.web_upload_enabled') !== true) {
+                throw new AuthorizationException(xe_trans('xe::accessDenied'));
+            }
+
+            return $next($request);
+        }, ['only' => ['getUpload', 'postUpload']]);
+        $this->middleware(function ($request, $next) {
+            if (app(Operator::class)->isLocked()) {
+                throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
+            }
+
+            return $next($request);
+        }, ['only' => ['delete', 'postUpload', 'makePlugin', 'download']]);
     }
 
     /**
@@ -141,14 +169,14 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param PluginSelectionRequest $request request
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
      */
-    public function activate(Request $request, PluginHandler $handler, InterceptionHandler $interceptionHandler)
+    public function activate(PluginSelectionRequest $request, PluginHandler $handler, InterceptionHandler $interceptionHandler)
     {
         $plugins = $this->selectedPlugins($request, $handler);
 
@@ -188,14 +216,14 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param PluginSelectionRequest $request request
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
      * @return RedirectResponse
      * @throws Exception
      */
-    public function deactivate(Request $request, PluginHandler $handler, InterceptionHandler $interceptionHandler)
+    public function deactivate(PluginSelectionRequest $request, PluginHandler $handler, InterceptionHandler $interceptionHandler)
     {
         $plugins = $this->selectedPlugins($request, $handler);
 
@@ -238,18 +266,14 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param PluginSelectionRequest $request request
      * @param PluginHandler $handler plugin handler
      * @param Operator $operator operator
      *
      * @return RedirectResponse
      */
-    public function delete(Request $request, PluginHandler $handler, Operator $operator)
+    public function delete(PluginSelectionRequest $request, PluginHandler $handler, Operator $operator)
     {
-        if ($operator->isLocked()) {
-            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-        }
-
         $plugins = $this->selectedPlugins($request, $handler);
 
         $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:uninstall', [
@@ -270,18 +294,14 @@ final class PluginManageController extends Controller
     /**
      * Update plugins.
      *
-     * @param Request $request request
+     * @param DownloadPluginsRequest $request request
      * @param Operator $operator Operator instance
      * @param PluginHandler $handler PluginHandler instance
      * @return RedirectResponse
      */
-    public function download(Request $request, Operator $operator, PluginHandler $handler)
+    public function download(DownloadPluginsRequest $request, Operator $operator, PluginHandler $handler)
     {
-        if ($operator->isLocked()) {
-            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-        }
-
-        $pluginSelections = $request->input('plugin', []);
+        $pluginSelections = $request->validated('plugin', []);
         $plugins = [];
 
         foreach ($pluginSelections as $id => $pluginSelection) {
@@ -442,23 +462,15 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param UploadPluginRequest $request request
      * @param PluginHandler $pluginHandler plugin handler
      * @param Operator $operator operator
      *
      * @return RedirectResponse
      */
-    public function postUpload(Request $request, PluginHandler $pluginHandler, Operator $operator)
+    public function postUpload(UploadPluginRequest $request, PluginHandler $pluginHandler, Operator $operator)
     {
-        if ($operator->isLocked()) {
-            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-        }
-
-        $uploadFile = $request->file('plugin');
-
-        if ($uploadFile == null) {
-            return redirect()->back();
-        }
+        $uploadFile = $request->validated('plugin');
 
         try {
             $pluginName = $pluginHandler->uploadPlugin($uploadFile);
@@ -498,23 +510,14 @@ final class PluginManageController extends Controller
     /**
      * Make new plugin.
      *
-     * @param Request $request request
+     * @param MakePluginRequest $request request
      * @return RedirectResponse
      */
-    public function makePlugin(Request $request, Operator $operator)
+    public function makePlugin(MakePluginRequest $request, Operator $operator)
     {
-        if ($operator->isLocked()) {
-            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-        }
-
-        $this->validate($request, [
-            'name' => 'required|alpha_dash',
-            'vendor' => 'required|alpha_dash',
-        ]);
-
         $parameters = [
-            'name' => $request->input('name'),
-            'vendor' => $request->input('vendor'),
+            'name' => $request->validated('name'),
+            'vendor' => $request->validated('vendor'),
             '--no-interaction' => true,
         ];
 
@@ -552,19 +555,14 @@ final class PluginManageController extends Controller
     /**
      * Make new theme.
      *
-     * @param Request $request request
+     * @param MakeThemeRequest $request request
      * @return RedirectResponse
      */
-    public function makeTheme(Request $request)
+    public function makeTheme(MakeThemeRequest $request)
     {
-        $this->validate($request, [
-            'plugin' => 'required',
-            'name' => 'required|alpha_dash',
-        ]);
-
         $parameters = [
-            'plugin' => $request->input('plugin'),
-            'name' => $request->input('name'),
+            'plugin' => $request->validated('plugin'),
+            'name' => $request->validated('name'),
             '--no-interaction' => true,
         ];
 
@@ -620,25 +618,15 @@ final class PluginManageController extends Controller
     /**
      * Make new skin.
      *
-     * @param Request $request request
+     * @param MakeSkinRequest $request request
      * @return RedirectResponse
      */
-    public function makeSkin(Request $request)
+    public function makeSkin(MakeSkinRequest $request)
     {
-        if ($request->input('target') === '__direct') {
-            $request->merge(['target' => $request->input('target_direct')]);
-        }
-
-        $this->validate($request, [
-            'plugin' => 'required',
-            'name' => 'required|alpha_dash',
-            'target' => 'required',
-        ]);
-
         $parameters = [
-            'plugin' => $request->input('plugin'),
-            'name' => $request->input('name'),
-            'target' => $request->input('target'),
+            'plugin' => $request->validated('plugin'),
+            'name' => $request->validated('name'),
+            'target' => $request->validated('target'),
             '--no-interaction' => true,
         ];
 
@@ -688,15 +676,9 @@ final class PluginManageController extends Controller
         return $componentTypes;
     }
 
-    private function selectedPlugins(Request $request, PluginHandler $handler): array
+    private function selectedPlugins(PluginSelectionRequest $request, PluginHandler $handler): array
     {
-        $pluginIds = $request->input('pluginId');
-
-        if (! is_array($pluginIds) || ! $pluginIds) {
-            throw new HttpException(422, xe_trans('xe::noPluginsSelected'));
-        }
-
-        $request->validate(['pluginId.*' => 'required|string|distinct']);
+        $pluginIds = $request->validated('pluginId');
         $plugins = $handler->getAllPlugins(true)->getList($pluginIds);
 
         // getList omits unknown IDs. Check the whole selection before changing any plugin.

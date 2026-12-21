@@ -91,7 +91,7 @@ class User extends DynamicModel implements UserInterface, AuthenticatableContrac
     protected $keyType = 'string';
 
     protected $fillable = [
-        'email', 'login_id', 'display_name', 'password', 'rating', 'status',
+        'email', 'login_id', 'display_name', 'password',
         'introduction', 'profile_image_id', 'password_updated_at',
     ];
 
@@ -120,7 +120,14 @@ class User extends DynamicModel implements UserInterface, AuthenticatableContrac
         $this->setProxyOptions(['group' => 'user']);
         $dynamicAttributes = app(DynamicFieldHandler::class)->getDynamicAttributes('user');
         $this->makeVisible($dynamicAttributes);
+        $this->mergeFillable(array_diff($dynamicAttributes, ['rating', 'status']));
         parent::__construct($attributes);
+    }
+
+    public function fill(array $attributes)
+    {
+        // DynamicModel also merges the original input into attributes on save.
+        return parent::fill($this->fillableFromArray($attributes));
     }
 
     public static function setProfileImageResolver(Closure $callback)

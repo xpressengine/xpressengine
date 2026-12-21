@@ -96,6 +96,42 @@ final class TranslationImportTest extends TestCase
         ]));
     }
 
+    public function test_only_the_named_plugins_own_translation_tree_is_allowed(): void
+    {
+        $this->files->makeDirectory($this->root.'/plugins/other/langs', 0700, true);
+        $this->files->put($this->root.'/plugins/other/langs/en.php', '<?php return [];');
+        symlink($this->root.'/plugins/other', $this->root.'/plugins/alias');
+        $this->files->makeDirectory($this->root.'/plugins/linked');
+        symlink($this->root.'/plugins/other/langs', $this->root.'/plugins/linked/langs');
+
+        $translator = Mockery::mock(Translator::class);
+        $translator->shouldNotReceive('putFromLangDataSource');
+        $translator->shouldNotReceive('importLaravel');
+
+        foreach (['fixture/../other', 'alias', 'linked'] as $name) {
+            $this->assertSame(Command::FAILURE, $this->tester($translator)->execute(['name' => $name]));
+        }
+    }
+
+    public function test_explicit_plugin_source_accepts_only_php_within_langs(): void
+    {
+        $source = 'plugins/fixture/langs/en.php';
+        $this->files->put($this->root.'/'.$source, '<?php return [];');
+        $this->files->put($this->root.'/plugins/fixture/langs/notes.txt', 'notes');
+        $this->files->put($this->root.'/plugins/fixture/plugin.php', '<?php return [];');
+
+        $translator = Mockery::mock(Translator::class);
+        $translator->shouldReceive('putFromLangDataSource')->once()->with('fixture', $this->root.'/'.$source, false);
+        foreach (['plugins/fixture/langs/notes.txt', 'plugins/fixture/langs/../plugin.php'] as $path) {
+            $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
+                'name' => 'fixture', '--path' => $path,
+            ]));
+        }
+        $this->assertSame(Command::SUCCESS, $this->tester($translator)->execute([
+            'name' => 'fixture', '--path' => $source,
+        ]));
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

@@ -83,8 +83,8 @@ final class ImportTranslationsCommand extends Command
         }
 
         $this->components->task(
-            'Import translation files',
-            fn () => $this->importTranslationFiles(
+            description: 'Import translation files',
+            task: fn() => $this->importTranslationFiles(
                 targetName: $targetName,
                 translationFiles: $translationFiles,
                 force: $force,
@@ -94,46 +94,58 @@ final class ImportTranslationsCommand extends Command
         // core 번역 import일 때만 Laravel 기본 번역 리소스까지 함께 동기화한다.
         if ($targetName === 'xe') {
             $this->components->task(
-                'Import Laravel translations',
-                fn () => $this->importLaravelTranslationsIfCore(
+                description: 'Import Laravel translations',
+                task: fn() => $this->importLaravelTranslationsIfCore(
                     $targetName,
                     $force,
                 ),
             );
         }
 
-        $this->components->info('Language import complete!');
+        $this->components->info(
+            'Language import complete!',
+        );
 
         return self::SUCCESS;
     }
 
     protected function resolveImportPath($name, $path = null)
     {
-        $allowedDir = realpath($this->resolveDefaultTranslationDirectory($name));
-
-        if ($allowedDir === false) {
+        if (! preg_match('/\A[a-z0-9][a-z0-9._-]*\z/i', $name) || str_contains((string)$path, "\0")) {
             return false;
         }
 
-        if ($name !== 'xe') {
-            $pluginsDir = realpath(base_path('plugins'));
-
-            if ($pluginsDir === false || ! $this->isSameOrChildPath($allowedDir, $pluginsDir)) {
-                return false;
-            }
+        $root = realpath($name === 'xe' ? base_path() : base_path('plugins'));
+        if ($root === false) {
+            return false;
         }
 
-        $realPath = realpath($path ? base_path($path) : $allowedDir);
+        $allowedDir = $this->resolveAllowedDirectory($root, $name);
+
+        if (realpath($allowedDir) !== $allowedDir || ! is_dir($allowedDir)) {
+            return false;
+        }
+
+        $realPath = $path ? realpath(base_path($path)) : $allowedDir;
 
         if ($realPath === false || ! $this->isSameOrChildPath($realPath, $allowedDir)) {
             return false;
         }
 
-        if (is_file($realPath) && strtolower(pathinfo($realPath, PATHINFO_EXTENSION)) !== 'php') {
+        if (! is_dir($realPath) && (! is_file($realPath) || strtolower(pathinfo($realPath, PATHINFO_EXTENSION)) !== 'php')) {
             return false;
         }
 
         return $realPath;
+    }
+
+    private function resolveAllowedDirectory(string $root, string $name): string
+    {
+        if ($name === 'xe') {
+            return $root.DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'lang';
+        }
+
+        return $root.DIRECTORY_SEPARATOR.$name.DIRECTORY_SEPARATOR.'langs';
     }
 
     protected function isSameOrChildPath($path, $directory)
@@ -146,7 +158,7 @@ final class ImportTranslationsCommand extends Command
      */
     private function resolveTargetNameInput(): string
     {
-        return (string) $this->argument('name');
+        return (string)$this->argument('name');
     }
 
     /**
@@ -160,7 +172,7 @@ final class ImportTranslationsCommand extends Command
             return null;
         }
 
-        return (string) $sourcePath;
+        return (string)$sourcePath;
     }
 
     /**
@@ -168,7 +180,7 @@ final class ImportTranslationsCommand extends Command
      */
     private function shouldForceImport(): bool
     {
-        return (bool) $this->option('force');
+        return (bool)$this->option('force');
     }
 
     /**
@@ -176,7 +188,10 @@ final class ImportTranslationsCommand extends Command
      */
     private function resolveTranslationFiles(string $targetName, ?string $sourcePath): ?array
     {
-        $translationPath = $this->resolveImportPath($targetName, $sourcePath);
+        $translationPath = $this->resolveImportPath(
+            $targetName,
+            $sourcePath,
+        );
 
         if ($translationPath === false) {
             $this->components->error('Invalid path.');
@@ -193,9 +208,7 @@ final class ImportTranslationsCommand extends Command
         );
 
         foreach ($files as $file) {
-            $resolved = realpath($file);
-
-            if ($resolved === false || ! $this->isSameOrChildPath($resolved, $translationPath)) {
+            if (realpath($file) !== $file) {
                 $this->components->error('Invalid path.');
 
                 return null;
@@ -203,34 +216,6 @@ final class ImportTranslationsCommand extends Command
         }
 
         return $files;
-    }
-
-    /**
-     * XE core 또는 plugin의 기본 번역 디렉터리 경로를 계산한다.
-     */
-    private function resolveDefaultTranslationDirectory(string $targetName): string
-    {
-        if ($targetName === 'xe') {
-            return $this->resolveCoreTranslationDirectory();
-        }
-
-        return $this->resolvePluginTranslationDirectory($targetName);
-    }
-
-    /**
-     * XE core 번역 파일의 기본 디렉터리 경로를 반환한다.
-     */
-    private function resolveCoreTranslationDirectory(): string
-    {
-        return base_path('resources').DIRECTORY_SEPARATOR.'lang';
-    }
-
-    /**
-     * 플러그인 번역 파일의 기본 디렉터리 경로를 반환한다.
-     */
-    private function resolvePluginTranslationDirectory(string $targetName): string
-    {
-        return base_path('plugins').DIRECTORY_SEPARATOR.$targetName.DIRECTORY_SEPARATOR.'langs';
     }
 
     /**
