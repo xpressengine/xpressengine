@@ -40,6 +40,7 @@ final class StorageController extends Controller
 
     public function file(string $id): Response
     {
+        /** @var \Xpressengine\Storage\Models\File|null $file */
         $file = $this->storage->find($id);
 
         if ($file === null || $file->site_key !== XeSite::getCurrentSiteKey()) {
@@ -47,28 +48,57 @@ final class StorageController extends Controller
         }
 
         $disk = $file->disk;
+
         $public = $disk !== null && $disk !== ''
             && app(FilesystemConfigStore::class)->isPublicPath($disk, $file->getPathname());
+
         if (! $public) {
-            $auth = auth();
-            $user = $auth->user();
-            if (! $auth->check() || ($user->getRating() !== Rating::SUPER
-                && (! $file->user_id || $file->user_id !== $user->getId()))) {
+            $user = auth()->user();
+
+            if ($user === null) {
+                throw new NotFoundHttpException;
+            }
+
+            $isSuper = $user->getRating() === Rating::SUPER;
+            $isOwner = $file->user_id && $file->user_id === $user->getId();
+
+            if (! $isSuper && ! $isOwner) {
                 throw new NotFoundHttpException;
             }
         }
 
-        return response(
-            content: $file->getContent(),
-            status: Response::HTTP_OK,
-            headers: [
-                'Content-Type' => $file->mime,
-                'X-Content-Type-Options' => 'nosniff',
-                ...($public ? [] : [
-                    'Content-Disposition' => 'attachment',
-                    'Cache-Control' => 'private, no-store',
-                ]),
-            ],
-        );
+        $inlineMime = $public ? self::inlineMime((string) $file->mime) : null;
+
+        $headers = [
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+
+        if ($inlineMime !== null) {
+            $headers['Content-Type'] = $inlineMime;
+        } else {
+            $headers += [
+                'Content-Type' => 'application/octet-stream',
+                'Content-Disposition' => 'attachment',
+                'X-Frame-Options' => 'DENY',
+                'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'none'; sandbox",
+            ];
+        }
+        if (! $public) {
+            $headers['Cache-Control'] = 'private, no-store';
+        }
+
+        return response($file->getContent(), Response::HTTP_OK, $headers);
+    }
+
+    private static function inlineMime(string $mime): ?string
+    {
+        $mime = strtolower(trim(explode(';', $mime, 2)[0]));
+
+        // SVG and other active documents must be served as downloads, even on public disks.
+        return match ($mime) {
+            'text/plain', 'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+            'image/avif', 'image/bmp', 'image/tiff', 'image/x-icon', 'image/vnd.microsoft.icon' => $mime,
+            default => preg_match('~\A(?:audio|video)/[a-z0-9._-]+\z~', $mime) ? $mime : null,
+        };
     }
 }
