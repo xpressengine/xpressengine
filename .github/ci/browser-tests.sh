@@ -75,7 +75,6 @@ trap 'exit 143' TERM
 mkdir "$work/site"
 cd "$repo"
 git ls-files --cached --others --exclude-standard -z | perl -0ne 'chomp; print "$_\0" if -f $_ or -l $_' >"$work/source-paths"
-rsync -a --from0 --files-from="$work/source-paths" ./ "$work/site/"
 "$phpbin" -r '
     [$script,$repo,$work]=$argv;
     $hashes=[];
@@ -84,12 +83,15 @@ rsync -a --from0 --files-from="$work/source-paths" ./ "$work/site/"
     }
     file_put_contents($work."/source-final.json",json_encode($hashes,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT));
 ' "$repo" "$work"
+rsync -a --from0 --files-from="$work/source-paths" ./ "$work/site/"
 cd "$work/site"
 # Bootstrap the locked vendor metadata before enabling normal plugin/script events.
 composer install --no-plugins --no-scripts --prefer-dist --no-interaction --no-progress >"$work/composer-bootstrap.log" 2>&1
 composer install --prefer-dist --no-interaction --no-progress >"$work/composer.log" 2>&1
 cmp "$repo/composer.lock" composer.lock
 bash .github/ci/use-local-comment.sh "$repo" >>"$work/composer.log" 2>&1
+# The validated Comment overlay may rewrite only the disposable copy's lock.
+copy_lock_hash=$("$phpbin" -r 'echo hash_file("sha256", "composer.lock");')
 "$phpbin" vendor/bin/composer --no-plugins --no-scripts check-platform-reqs --format=json >"$work/platform.json" 2>"$work/platform.log"
 jq -e 'map(select(.status!="success"))|length==0' "$work/platform.json" >"$work/platform-check.log"
 password=$("$phpbin" -r 'echo bin2hex(random_bytes(24));')
@@ -129,17 +131,19 @@ curl --silent --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 3
 "$phpbin" vendor/bin/phpunit -c phpunit.xml --do-not-cache-result --colors=never --fail-on-all-issues --display-all-issues tests/Feature/WebInstallerResponseTest.php >"$work/installer-response.log" 2>&1
 "$phpbin" vendor/bin/phpunit -c phpunit.dusk.xml --do-not-cache-result --colors=never --fail-on-all-issues --display-all-issues tests/Browser/LoginTest.php >"$work/login-browser.log" 2>&1
 "$phpbin" -r '
-    [$script,$repo,$work]=$argv;$hashes=json_decode(file_get_contents($work."/source-final.json"),true,512,JSON_THROW_ON_ERROR);
+    [$script,$repo,$work,$copyLockHash]=$argv;
+    $hashes=json_decode(file_get_contents($work."/source-final.json"),true,512,JSON_THROW_ON_ERROR);
     $drift=[];
     foreach ($hashes as $path=>$hash) {
         foreach (["root"=>$repo,"copy"=>$work."/site"] as $label=>$base) {
-            if (!is_file($base."/".$path)||hash_file("sha256",$base."/".$path)!==$hash) {$drift[$label][]=$path;}
+            $expected=$label==="copy" && $path==="composer.lock" ? $copyLockHash : $hash;
+            if (!is_file($base."/".$path)||hash_file("sha256",$base."/".$path)!==$expected) {$drift[$label][]=$path;}
         }
     }
     file_put_contents($work."/source-check.json",json_encode(["files"=>count($hashes),"drift"=>$drift],JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT));
     if ($drift!==[]) {fwrite(STDERR,"Browser input source changed; see source-check.json.\n");exit(1);}
     echo "Browser source fingerprints unchanged: ".count($hashes)." files.\n";
-' "$repo" "$work"
+' "$repo" "$work" "$copy_lock_hash"
 tail -3 "$work/install-browser.log"
 tail -3 "$work/installer-response.log"
 tail -3 "$work/login-browser.log"
