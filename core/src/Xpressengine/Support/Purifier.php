@@ -82,7 +82,6 @@ class Purifier
     /**
      * set purifier config
      *
-     * @param HTMLPurifier_Config $config config
      * @return $this
      */
     public function set(HTMLPurifier_Config $config)

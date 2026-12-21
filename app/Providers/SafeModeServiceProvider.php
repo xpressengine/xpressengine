@@ -32,8 +32,6 @@ final class SafeModeServiceProvider extends ServiceProvider
 
     /**
      * Service Provider Boot
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -46,8 +44,6 @@ final class SafeModeServiceProvider extends ServiceProvider
 
     /**
      * Register the service provider.
-     *
-     * @return void
      */
     public function register(): void
     {

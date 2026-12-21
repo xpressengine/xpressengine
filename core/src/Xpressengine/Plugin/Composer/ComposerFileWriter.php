@@ -77,9 +77,6 @@ final class ComposerFileWriter
     ) {
     }
 
-    /**
-     * @return string
-     */
     public function getPath(): string
     {
         return $this->composerFilePath;
@@ -89,7 +86,6 @@ final class ComposerFileWriter
      * json 파일의 내용을 메모리에 읽어온다.
      *
      * @param bool $sync sync to original if given value is true
-     * @return void
      */
     public function load(bool $sync = false): void
     {
@@ -115,8 +111,6 @@ final class ComposerFileWriter
 
     /**
      * Sync the original data with the current.
-     *
-     * @return self
      */
     public function sync(): self
     {
@@ -128,8 +122,6 @@ final class ComposerFileWriter
 
     /**
      * Rollback the data from the original.
-     *
-     * @return void
      */
     public function rollback(): void
     {
@@ -145,8 +137,6 @@ final class ComposerFileWriter
 
     /**
      * 현재 설치된 플러그인들의 정보를 조회하여 반영한다.
-     *
-     * @return self
      */
     public function reset(): self
     {
@@ -188,8 +178,6 @@ final class ComposerFileWriter
 
     /**
      * setFixMode
-     *
-     * @return void
      */
     public function setFixMode(): void
     {
@@ -207,8 +195,6 @@ final class ComposerFileWriter
      * setUpdateMode
      *
      * @param array $fixedPackageNames the list of version fixed plugins
-     *
-     * @return void
      */
     public function setUpdateMode(array $fixedPackageNames = []): void
     {
@@ -237,8 +223,6 @@ final class ComposerFileWriter
      *
      * @param string $packageName package name of plugin
      * @param string $packageVersion version of plugin
-     *
-     * @return self
      */
     public function addRequire(string $packageName, string $packageVersion): self
     {
@@ -254,8 +238,6 @@ final class ComposerFileWriter
      * remove plugin from require
      *
      * @param string $packageName package name of plugin
-     *
-     * @return self
      */
     public function removeRequire(string $packageName): self
     {
@@ -271,7 +253,6 @@ final class ComposerFileWriter
      * save loaded data to plugin composer file
      *
      * @param bool $sync sync to original if given value is true
-     * @return void
      */
     public function write(bool $sync = false): void
     {
@@ -291,8 +272,6 @@ final class ComposerFileWriter
      *
      * @param string $dataKey data field key
      * @param mixed $default default data
-     *
-     * @return mixed
      */
     public function get(string $dataKey, mixed $default = null): mixed
     {
@@ -313,8 +292,6 @@ final class ComposerFileWriter
      *
      * @param string $dataKey data field key
      * @param mixed $value data value
-     *
-     * @return void
      */
     public function set(string $dataKey, mixed $value): void
     {
@@ -332,8 +309,6 @@ final class ComposerFileWriter
 
     /**
      * get all data
-     *
-     * @return array
      */
     public function all(): array
     {

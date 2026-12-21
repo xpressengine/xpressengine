@@ -146,7 +146,6 @@ class ModuleValidator implements ValidatorInterface
     /**
      * getRouteModule
      *
-     * @param Route $route route
      *
      * @return mixed
      */

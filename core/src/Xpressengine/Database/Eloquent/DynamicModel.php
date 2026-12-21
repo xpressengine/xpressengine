@@ -130,7 +130,6 @@ abstract class DynamicModel extends Model
     /**
      * fill
      *
-     * @param array $attributes attributes
      * @return $this
      */
     public function fill(array $attributes)
@@ -230,7 +229,6 @@ abstract class DynamicModel extends Model
     /**
      * Save the model to the database.
      *
-     * @param array $options options
      * @return bool
      */
     public function save(array $options = [])

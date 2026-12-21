@@ -39,8 +39,6 @@ class EmailBroker
 
     /**
      * 생성자.
-     *
-     * @param UserHandler $handler handler
      */
     public function __construct(UserHandler $handler)
     {
@@ -99,7 +97,6 @@ class EmailBroker
     }
 
     /**
-     * @param EmailInterface $mail
      * @param $token
      */
     public function sendEmailForRegisterApprove(EmailInterface $mail, $token)

@@ -297,7 +297,6 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Prepare the query bindings for execution.
      *
-     * @param array $bindings bindings
      * @return array
      */
     public function prepareBindings(array $bindings)
@@ -308,7 +307,6 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Execute a Closure within a transaction.
      *
-     * @param Closure $callback callback
      * @param int $attempts number of attempts
      * @return mixed
      *

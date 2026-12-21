@@ -39,28 +39,13 @@ use Xpressengine\User\Models\User;
  */
 final class MediaLibraryHandler
 {
-    private ManageFolderAction $manageFolderAction;
-
-    private ManageFileAction $manageFileAction;
-
-    private FetchFilesAction $fetchFilesAction;
-
-    private FetchFoldersAction $fetchFoldersAction;
-
-    private SwapImageAction $swapImageAction;
-
     public function __construct(
-        ManageFolderAction $manageFolderAction,
-        ManageFileAction $manageFileAction,
-        FetchFilesAction $fetchFilesAction,
-        FetchFoldersAction $fetchFoldersAction,
-        SwapImageAction $swapImageAction,
+        private ManageFolderAction $manageFolderAction,
+        private ManageFileAction $manageFileAction,
+        private FetchFilesAction $fetchFilesAction,
+        private FetchFoldersAction $fetchFoldersAction,
+        private SwapImageAction $swapImageAction,
     ) {
-        $this->manageFolderAction = $manageFolderAction;
-        $this->manageFileAction = $manageFileAction;
-        $this->fetchFilesAction = $fetchFilesAction;
-        $this->fetchFoldersAction = $fetchFoldersAction;
-        $this->swapImageAction = $swapImageAction;
     }
 
     public function createFolder(string $parentId, string $name): MediaLibraryFolder

@@ -68,8 +68,6 @@ final class Preload
 
     /**
      * preload 대상의 리소스 유형을 지정한다.
-     *
-     * @return self
      */
     public function as(string $value): self
     {
@@ -80,8 +78,6 @@ final class Preload
 
     /**
      * MIME type 을 지정한다.
-     *
-     * @return self
      */
     public function type(string $value): self
     {
@@ -92,8 +88,6 @@ final class Preload
 
     /**
      * crossorigin 속성을 지정한다.
-     *
-     * @return self
      */
     public function crossorigin(string $value = 'anonymous'): self
     {
@@ -104,8 +98,6 @@ final class Preload
 
     /**
      * media query 를 지정한다.
-     *
-     * @return self
      */
     public function media(string $value): self
     {
@@ -116,8 +108,6 @@ final class Preload
 
     /**
      * preload 대상 URL 을 지정한다.
-     *
-     * @return self
      */
     public function href(string $value): self
     {
@@ -128,8 +118,6 @@ final class Preload
 
     /**
      * Subresource Integrity hash 를 설정한다.
-     *
-     * @return self
      */
     public function integrity(string $hash): self
     {
@@ -140,8 +128,6 @@ final class Preload
 
     /**
      * <link rel="preload"> 태그에 CSP nonce 값을 설정한다.
-     *
-     * @return self
      */
     public function nonce(string $nonce): self
     {
@@ -152,8 +138,6 @@ final class Preload
 
     /**
      * 현재 preload 선언을 static 저장소에 등록한다.
-     *
-     * @return self
      */
     public function load(): self
     {

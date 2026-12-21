@@ -73,7 +73,6 @@ final class Grant extends Fluent
      * - 동일 액션이 이미 존재하면 하위 타입 기준으로 병합한다.
      *
      * @param string|array<int|string, mixed> $type
-     * @return self
      */
     public function add(int|string $action, string|array $type, mixed $payload = null): self
     {
@@ -98,7 +97,6 @@ final class Grant extends Fluent
      * 액션 payload를 배열 병합 방식으로 추가한다.
      *
      * @param array<int|string, mixed> $typeValues
-     * @return self
      */
     public function addAction(int|string $action, array $typeValues): self
     {
@@ -116,8 +114,6 @@ final class Grant extends Fluent
 
     /**
      * 액션 내 특정 권한 타입(payload key)에 값을 누적해 추가한다.
-     *
-     * @return self
      */
     public function addActionOption(int|string $action, string $type, mixed $payload): self
     {
@@ -142,8 +138,6 @@ final class Grant extends Fluent
      *
      * - 2인자: `set($key, $value)`는 action 전체 payload를 저장한다.
      * - 3인자: `set($key, $value, $payload)`는 key를 action, value를 type으로 해석한다.
-     *
-     * @return self
      */
     public function set($key, $value, mixed $payload = null): self
     {
@@ -160,8 +154,6 @@ final class Grant extends Fluent
 
     /**
      * 액션의 최상위 payload를 교체한다.
-     *
-     * @return self
      */
     public function setAction(int|string $action, mixed $payload): self
     {
@@ -173,8 +165,6 @@ final class Grant extends Fluent
 
     /**
      * 액션 내 특정 타입의 payload를 배열 값으로 저장한다.
-     *
-     * @return self
      */
     public function setActionOption(int|string $action, string $type, mixed $payload): self
     {

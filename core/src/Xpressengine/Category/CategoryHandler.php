@@ -70,7 +70,6 @@ class CategoryHandler
     /**
      * Create category
      *
-     * @param array $attributes attributes
      * @return Category
      */
     public function createCate(array $attributes)
@@ -131,9 +130,6 @@ class CategoryHandler
     /**
      * Create a category item by hierarchies
      *
-     * @param Category $category
-     * @param array $hierarchies
-     * @param bool $isUseTranslator
      * @return Collection<int|string, CategoryItem>
      */
     public function createItemsByHierarchies(Category $category, array $hierarchies, bool $isUseTranslator = false)

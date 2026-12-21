@@ -80,7 +80,6 @@ class SettingsHandler
      * render 필드가 있을 경우 메뉴를 출력할 때, render에 지정된 closure가 반환하는 문자열을 그대로 출력한다.
      *
      * @param Container $container XpressEngine Register 등록된 관리메뉴와 관리권한을 조회할 때 사용한다.
-     * @param Router $router router
      * @param ConfigManager $configManger 관리페이지 관련 설정 정보를 조회/저장할 때 사용한다.
      * @param GateContract $gate 관리페이지 권한 정보를 조회/저장할 때 사용한다.
      */
@@ -195,7 +194,6 @@ class SettingsHandler
     /**
      * 관리페이지 메뉴 목록을 생성한다. 현재 요청의 user와 route 정보를 이용하여 선택된 메뉴, 감추어야할 메뉴를 설정한다.
      *
-     * @param Router $router router
      * @param boolean $isSuper 최고관리자 여부
      *
      * @return void

@@ -13,12 +13,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 use App\Console\Kernel as AppConsoleKernel;
 use App\Exceptions\Handler;
 use App\Http\Kernel;

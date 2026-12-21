@@ -43,8 +43,6 @@ class ConfigVO extends Fluent
 
     /**
      * for "json_encode"
-     *
-     * @return array
      */
     public function jsonSerialize(): array
     {

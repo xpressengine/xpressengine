@@ -72,7 +72,6 @@ final class Application extends BaseApplication
      * Laravel 내부 서비스가 path.public 바인딩을 통해 같은 경로를 참조하도록 값 설정과 컨테이너 갱신을 함께 수행한다.
      *
      * @param string $path path for the public
-     * @return self
      */
     public function usePublicPath($path): self
     {

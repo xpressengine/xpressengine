@@ -86,9 +86,6 @@ class XpressengineException extends RuntimeException
         $this->message = $message;
     }
 
-    /**
-     * @return array
-     */
     public function getArgs(): array
     {
         return $this->args;

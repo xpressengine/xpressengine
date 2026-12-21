@@ -31,7 +31,6 @@ class PluginOperation extends Operation
      * 설치할 플러그인 패키지와 버전을 추가한다.
      *
      * @param string $name plugin name
-     * @param string $version version
      */
     public function install(string $name, string $version): self
     {
@@ -67,7 +66,6 @@ class PluginOperation extends Operation
      * 업데이트할 플러그인 패키지와 버전을 추가한다.
      *
      * @param string $name plugin name
-     * @param string $version version
      */
     public function update(string $name, string $version): self
     {

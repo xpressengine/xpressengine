@@ -167,7 +167,6 @@ final readonly class DatabaseRepository implements PermissionRepository
      * 현재 이름의 상위 계층을 조회한다. 자기 자신은 제외한다.
      *
      * @param string|null $siteKey
-     * @param string $permissionName
      * @return array<int, Permission>
      * @throws JsonException
      */
@@ -196,7 +195,6 @@ final readonly class DatabaseRepository implements PermissionRepository
      * 현재 이름 아래의 하위 권한 전체를 조회한다. 자기 자신은 제외한다.
      *
      * @param string|null $siteKey
-     * @param string $permissionName
      * @return array<int, Permission>
      * @throws JsonException
      */

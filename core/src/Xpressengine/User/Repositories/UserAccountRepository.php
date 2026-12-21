@@ -37,7 +37,6 @@ class UserAccountRepository implements UserAccountRepositoryInterface
      * create
      *
      * @param UserInterface&Model $user user
-     * @param array $data data
      *
      * @return UserAccount
      */

@@ -184,8 +184,6 @@ final class CSSFile
 
     /**
      * 현재 파일들을 async.append location 으로 로드한다.
-     *
-     * @return self
      */
     public function loadAsync(): self
     {
@@ -198,8 +196,6 @@ final class CSSFile
 
     /**
      * 현재 파일들을 기본 location 목록에 로드한다.
-     *
-     * @return self
      */
     public function load(): self
     {
@@ -214,7 +210,6 @@ final class CSSFile
      * 지정한 파일 뒤(after)에 현재 파일들을 로드한다.
      *
      * @param string $targetFile 기준이 되는 파일 경로
-     * @return self
      *
      * @noinspection PhpUnused
      */
@@ -231,7 +226,6 @@ final class CSSFile
      * 지정한 파일 앞(before)에 현재 파일들을 로드한다.
      *
      * @param string $targetFile 기준이 되는 파일 경로
-     * @return self
      *
      * @noinspection PhpUnused
      */
@@ -257,8 +251,6 @@ final class CSSFile
 
     /**
      * <link> 태그의 type 속성을 설정한다.
-     *
-     * @return self
      */
     public function type(string $type): self
     {
@@ -269,8 +261,6 @@ final class CSSFile
 
     /**
      * <link> 태그의 media 속성을 설정한다.
-     *
-     * @return self
      */
     public function media(string $media): self
     {
@@ -281,8 +271,6 @@ final class CSSFile
 
     /**
      * <link> 태그에 Subresource Integrity hash 를 설정한다.
-     *
-     * @return self
      */
     public function integrity(string $hash): self
     {
@@ -294,7 +282,6 @@ final class CSSFile
     /**
      * <link> 태그에 crossorigin 속성을 설정한다.
      *
-     * @return self
      *
      * @noinspection PhpUnused
      */
@@ -307,8 +294,6 @@ final class CSSFile
 
     /**
      * <link> 태그에 CSP nonce 값을 설정한다.
-     *
-     * @return self
      */
     public function nonce(string $nonce): self
     {

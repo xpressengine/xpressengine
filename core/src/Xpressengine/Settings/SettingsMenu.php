@@ -292,9 +292,6 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
         return $this->selected;
     }
 
-    /**
-     * @return array
-     */
     public function jsonSerialize(): array
     {
         return array_merge($this->attributes, ['items' => $this->childItems]);

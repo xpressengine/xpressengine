@@ -58,7 +58,6 @@ trait CacheableEloquentRepositoryTrait
      *
      * @param string $method method name
      * @param array $arguments arguments
-     * @param Closure $closure closure
      * @return mixed
      */
     public function cacheCall($method, $arguments, Closure $closure)
@@ -79,7 +78,6 @@ trait CacheableEloquentRepositoryTrait
     /**
      * Create a model object
      *
-     * @param array $attributes attributes
      * @return Model
      */
     public function create(array $attributes = [])
@@ -94,8 +92,6 @@ trait CacheableEloquentRepositoryTrait
     /**
      * update
      *
-     * @param Model $item item
-     * @param array $data data
      *
      * @return Model
      */
@@ -111,7 +107,6 @@ trait CacheableEloquentRepositoryTrait
     /**
      * delete
      *
-     * @param Model $item item
      *
      * @return bool|null
      * @throws Exception

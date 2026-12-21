@@ -58,8 +58,6 @@ trait EloquentRepositoryTrait
     /**
      * update
      *
-     * @param Model $item item
-     * @param array $data data
      *
      * @return Model
      */
@@ -73,7 +71,6 @@ trait EloquentRepositoryTrait
     /**
      * delete
      *
-     * @param Model $item item
      *
      * @return bool|null
      * @throws Exception
@@ -86,7 +83,6 @@ trait EloquentRepositoryTrait
     /**
      * Increment a column's value by a given amount.
      *
-     * @param Model $item item
      * @param string $column column
      * @param int $amount amount
      * @return int
@@ -99,7 +95,6 @@ trait EloquentRepositoryTrait
     /**
      * Decrement a column's value by a given amount.
      *
-     * @param Model $item item
      * @param string $column column
      * @param int $amount amount
      * @return int

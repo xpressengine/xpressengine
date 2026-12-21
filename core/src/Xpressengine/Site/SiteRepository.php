@@ -35,7 +35,6 @@ class SiteRepository
     /**
      * Create a new site model object
      *
-     * @param array $attributes attributes
      * @return Site
      */
     public function create(array $attributes)

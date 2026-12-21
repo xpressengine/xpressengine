@@ -36,7 +36,6 @@ class UserRepository implements UserRepositoryInterface
     /**
      * create
      *
-     * @param array $data data
      *
      * @return User
      */
@@ -57,7 +56,6 @@ class UserRepository implements UserRepositoryInterface
      * update
      *
      * @param UserInterface&Model $user user
-     * @param array $data data
      *
      * @return UserInterface&Model
      */

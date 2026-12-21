@@ -100,8 +100,6 @@ abstract class AbstractToggleMenu implements Arrayable, ComponentInterface
      * 컴포넌트 메타 정보에서 토글 메뉴 설명을 반환한다.
      *
      * 레거시 하위 클래스 시그니처와의 호환을 위해 native return type은 강제하지 않는다.
-     *
-     * @return string
      */
     public static function getDescription(): string
     {

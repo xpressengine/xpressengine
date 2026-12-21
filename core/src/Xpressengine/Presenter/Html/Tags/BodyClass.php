@@ -101,8 +101,6 @@ final class BodyClass
      *
      * static class 목록에서 제거되며,
      * 이후 output 결과에 포함되지 않는다.
-     *
-     * @return self
      */
     public function unload(): self
     {
@@ -119,8 +117,6 @@ final class BodyClass
      * 현재 body class 를 load 처리한다.
      *
      * 이미 등록된 경우 중복 추가되지 않는다.
-     *
-     * @return self
      */
     public function load(): self
     {

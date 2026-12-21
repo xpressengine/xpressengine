@@ -29,8 +29,6 @@ final class CoreOperation extends Operation
 {
     /**
      * 업데이트할 코어 버전을 설정한다.
-     *
-     * @return self
      */
     public function version(string $version): self
     {

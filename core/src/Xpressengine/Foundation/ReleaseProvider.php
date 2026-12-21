@@ -138,7 +138,6 @@ final class ReleaseProvider
     /**
      * Get updatable versions.
      *
-     * @return array
      * @throws GuzzleException
      */
     public function getUpdatableVersions(): array

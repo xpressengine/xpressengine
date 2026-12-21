@@ -208,8 +208,6 @@ final class Meta
      *
      * - 이미 load 된 경우 재등록하지 않는다.
      * - attribute 가 비어있는 경우 등록하지 않는다.
-     *
-     * @return self
      */
     public function load(): self
     {

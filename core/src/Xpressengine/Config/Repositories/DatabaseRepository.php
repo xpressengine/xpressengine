@@ -346,8 +346,6 @@ class DatabaseRepository implements ConfigRepository
      * Used only for strings inside UPDATE expressions where Query Builder bindings cannot be used.
      *
      * @param string $value Value to wrap as an SQL string literal
-     *
-     * @return string
      */
     private function quoteSqlString(string $value): string
     {

@@ -33,7 +33,6 @@ interface ProxyInterface
     /**
      * set connection
      *
-     * @param VirtualConnectionInterface $connection connection
      * @param array $options table name
      * @return void
      */

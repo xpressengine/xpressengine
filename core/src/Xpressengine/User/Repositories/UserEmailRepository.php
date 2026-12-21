@@ -37,8 +37,6 @@ class UserEmailRepository implements UserEmailRepositoryInterface
     /**
      * create
      *
-     * @param UserInterface $user user
-     * @param array $data data
      *
      * @return EmailInterface
      */

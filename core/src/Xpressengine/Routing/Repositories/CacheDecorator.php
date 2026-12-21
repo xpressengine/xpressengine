@@ -235,7 +235,6 @@ class CacheDecorator implements RouteRepository
     /**
      * String for cache key
      *
-     * @param string $keyword keyword
      * @return string
      */
     protected function getCacheKey(string $keyword)

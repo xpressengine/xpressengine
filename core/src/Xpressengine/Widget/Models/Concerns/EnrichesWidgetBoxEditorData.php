@@ -265,8 +265,6 @@ trait EnrichesWidgetBoxEditorData
     /**
      * skin id를 편집기 표시용 title 문자열로 변환한다.
      *
-     * @param mixed $skinId
-     * @return string
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     private function resolveSkinTitle(mixed $skinId): string

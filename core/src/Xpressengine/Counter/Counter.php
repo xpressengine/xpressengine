@@ -74,7 +74,6 @@ class Counter
     /**
      * Counter constructor.
      *
-     * @param Request $request request
      * @param string $name counter name
      * @param array $options counter options
      */
