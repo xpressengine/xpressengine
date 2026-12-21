@@ -46,7 +46,11 @@ final class SettingController extends Controller
 
         return XePresenter::make(
             'user.settings.setting.skin',
-            compact('authSkinSection', 'settingsSkinSection', 'profileSkinSection'),
+            [
+                'authSkinSection' => $authSkinSection,
+                'settingsSkinSection' => $settingsSkinSection,
+                'profileSkinSection' => $profileSkinSection,
+            ],
         );
     }
 
@@ -61,7 +65,7 @@ final class SettingController extends Controller
 
         return XePresenter::make(
             'user.settings.setting.usermenu',
-            compact('toggleMenuSection'),
+            ['toggleMenuSection' => $toggleMenuSection],
         );
     }
 }

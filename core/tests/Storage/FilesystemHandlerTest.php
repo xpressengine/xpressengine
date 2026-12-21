@@ -78,7 +78,10 @@ final class FilesystemHandlerTest extends TestCase
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
         $manager = new FilesystemManager(new Container);
-        $manager->set('local', $manager->createLocalDriver(compact('root', 'throw')));
+        $manager->set('local', $manager->createLocalDriver([
+            'root' => $root,
+            'throw' => $throw,
+        ]));
         $handler = new FilesystemHandler($manager);
 
         $file = new File([
@@ -166,7 +169,7 @@ final class FilesystemHandlerTest extends TestCase
 
             symlink($root.'/private', $root.'/public/link');
 
-            $manager->set('local', $manager->createLocalDriver(compact('root')));
+            $manager->set('local', $manager->createLocalDriver(['root' => $root]));
 
             foreach ([
                 [

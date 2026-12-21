@@ -137,7 +137,7 @@ final class AuthController extends Controller
             abort(404);
         }
 
-        return api_render('terms', compact('term'));
+        return api_render('terms', ['term' => $term]);
     }
 
     /**
@@ -207,7 +207,10 @@ final class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        return XePresenter::make('login', compact('config', 'loginRuleName'));
+        return XePresenter::make('login', [
+            'config' => $config,
+            'loginRuleName' => $loginRuleName,
+        ]);
     }
 
     /**
@@ -295,7 +298,7 @@ final class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return XePresenter::make('pending_email', compact('user'));
+        return XePresenter::make('pending_email', ['user' => $user]);
     }
 
     /**
@@ -330,7 +333,7 @@ final class AuthController extends Controller
 
         $redirectUrl = $request->query('redirectUrl', $urlGenerator->previous());
 
-        return XePresenter::make('admin', compact('redirectUrl'));
+        return XePresenter::make('admin', ['redirectUrl' => $redirectUrl]);
     }
 
     /**

@@ -62,7 +62,7 @@ final class TermsController extends Controller
     {
         $terms = $this->handler->all();
 
-        return XePresenter::make('user.settings.setting.terms.index', compact('terms'));
+        return XePresenter::make('user.settings.setting.terms.index', ['terms' => $terms]);
     }
 
     /**

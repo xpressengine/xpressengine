@@ -126,7 +126,7 @@ final class UserController extends Controller
             );
         }
 
-        $users = $query->orderBy('created_at', 'desc')->paginate()->appends(request()->query());
+        $users = $query->orderBy('created_at', 'desc')->paginate()->appends($request->query());
 
         // get all ratings
         $ratings = Rating::getUsableAll();
@@ -153,7 +153,14 @@ final class UserController extends Controller
 
         return XePresenter::make(
             'user.settings.user.index',
-            compact('users', 'groups', 'selectedGroup', 'allUserCount', 'ratings', 'config'),
+            [
+                'users' => $users,
+                'groups' => $groups,
+                'selectedGroup' => $selectedGroup,
+                'allUserCount' => $allUserCount,
+                'ratings' => $ratings,
+                'config' => $config,
+            ],
         );
     }
 
@@ -186,7 +193,12 @@ final class UserController extends Controller
         $dynamicField = app(DynamicFieldHandler::class);
         $fieldTypes = $dynamicField->gets('user');
 
-        return XePresenter::make('user.settings.user.create', compact('ratings', 'groups', 'status', 'fieldTypes'));
+        return XePresenter::make('user.settings.user.create', [
+            'ratings' => $ratings,
+            'groups' => $groups,
+            'status' => $status,
+            'fieldTypes' => $fieldTypes,
+        ]);
     }
 
     /**
@@ -284,14 +296,14 @@ final class UserController extends Controller
 
         return XePresenter::make(
             'user.settings.user.edit',
-            compact(
-                'user',
-                'ratings',
-                'groups',
-                'status',
-                'fieldTypes',
-                'profileImgSize',
-            ),
+            [
+                'user' => $user,
+                'ratings' => $ratings,
+                'groups' => $groups,
+                'status' => $status,
+                'fieldTypes' => $fieldTypes,
+                'profileImgSize' => $profileImgSize,
+            ],
         );
     }
 
@@ -429,7 +441,7 @@ final class UserController extends Controller
 
         try {
             // create email
-            $email = $this->handler->createEmail($user, compact('address'));
+            $email = $this->handler->createEmail($user, ['address' => $address]);
 
             // remove pending email
             $this->handler->deleteEmail($pendingEmail);
@@ -491,7 +503,7 @@ final class UserController extends Controller
 
         $users = $this->handler->users()->whereIn('id', $userIds)->where('rating', '<>', Rating::SUPER)->get();
 
-        return api_render('user.settings.user.delete', compact('users'));
+        return api_render('user.settings.user.delete', ['users' => $users]);
     }
 
     /**

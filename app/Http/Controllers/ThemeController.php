@@ -176,7 +176,11 @@ final class ThemeController extends Controller
         $config = $theme->setting();
         $themeSettingHtml = $themeHandler->renderSettingTheme(ThemeInstanceName::normalize($themeConfigId));
 
-        return XePresenter::make('theme.config', compact('theme', 'config', 'themeSettingHtml'));
+        return XePresenter::make('theme.config', [
+            'theme' => $theme,
+            'config' => $config,
+            'themeSettingHtml' => $themeSettingHtml,
+        ]);
     }
 
     /**

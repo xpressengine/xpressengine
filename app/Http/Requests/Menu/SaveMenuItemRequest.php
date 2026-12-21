@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests\Menu;
 
 use App\Facades\XeStorage;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\XeFormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\Storage\Rules\StorageFileUploadRule;
 
-final class SaveMenuItemRequest extends FormRequest
+final class SaveMenuItemRequest extends XeFormRequest
 {
     public const array ITEM_IMAGE_NAMES = [
         'menuImage',
@@ -86,7 +86,7 @@ final class SaveMenuItemRequest extends FormRequest
 
             $this->files->remove($name);
 
-            request()->files->remove($name);
+            $this->originalRequest->files->remove($name);
 
             $validator = Validator::make(
                 [$name => $upload],
@@ -121,7 +121,7 @@ final class SaveMenuItemRequest extends FormRequest
             $id = (string)$file->getKey();
             $pending[] = $id;
             $this->merge([$name => $id]);
-            request()->merge([$name => $id]);
+            $this->originalRequest->merge([$name => $id]);
         }
 
         $this->convertedFiles = null;

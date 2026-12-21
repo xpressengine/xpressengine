@@ -101,12 +101,12 @@ abstract class GenericTheme extends AbstractTheme
                 'view',
                 'theme',
             )),
-            compact(
-                'config',
-                'theme',
-                '_theme',
-                'data',
-            ),
+            [
+                'config' => $config,
+                'theme' => $theme,
+                '_theme' => $_theme,
+                'data' => $data,
+            ],
         );
     }
 
@@ -131,11 +131,11 @@ abstract class GenericTheme extends AbstractTheme
         if (($view = static::settingViewDeclaration()) !== null) {
             return app(ThemeHandler::class)->getViewFactory()->make(
                 static::view($view),
-                compact(
-                    'config',
-                    'theme',
-                    '_theme',
-                ),
+                [
+                    'config' => $config,
+                    'theme' => $theme,
+                    '_theme' => $_theme,
+                ],
             );
         }
 

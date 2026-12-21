@@ -21,6 +21,8 @@ use App\Facades\XeSite;
 
 use App\Facades\XeStorage;
 use App\Http\Requests\Auth\AdminAuthRequest;
+use App\Http\Requests\Auth\ShowAdminAuthRequest;
+use App\Http\Requests\SearchLogRequest;
 use App\Http\Requests\UpdatePermissionRequest;
 use App\Http\Requests\UpdateSettingsRequest;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,7 +36,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use XePresenter;
 use Xpressengine\Captcha\Exceptions\MissingConfigurationException;
 use Xpressengine\Config\ConfigEntity;
-use Xpressengine\Http\Request;
 use Xpressengine\Log\Models\Log;
 use Xpressengine\Log\Services\LoggerStoreService;
 use Xpressengine\Log\Services\LogPersistenceService;
@@ -135,7 +136,7 @@ final class SettingsController extends Controller
             }
         }
 
-        return XePresenter::make('settings.permissions', compact('permissionGroups'));
+        return XePresenter::make('settings.permissions', ['permissionGroups' => $permissionGroups]);
     }
 
     /**
@@ -163,12 +164,11 @@ final class SettingsController extends Controller
     /**
      * Show the list of logs.
      *
-     * @param Request $request request
      * @param UserHandler $userHandler UserHandler instance
      * @return Presentable
      */
     public function indexLog(
-        Request $request,
+        SearchLogRequest $request,
         LoggerStoreService $loggerStoreService,
         LogPersistenceService $logPersistenceService,
         UserHandler $userHandler,
@@ -176,24 +176,27 @@ final class SettingsController extends Controller
         $loggers = $loggerStoreService->listLoggerClasses();
         $query = $this->searchLog($request, $logPersistenceService);
 
-        $logs = $query->paginate(20)->appends(request()->query());
+        $logs = $query->paginate(20)->appends($request->query());
 
         $admins = $userHandler->whereIn('rating', [
             Rating::MANAGER,
             Rating::SUPER,
         ])->get();
 
-        return XePresenter::make('settings.logs.index', compact('loggers', 'logs', 'admins'));
+        return XePresenter::make('settings.logs.index', [
+            'loggers' => $loggers,
+            'logs' => $logs,
+            'admins' => $admins,
+        ]);
     }
 
     /**
      * Download logs to the client.
      *
-     * @param Request $request request
      * @return StreamedResponse
      */
     public function saveLog(
-        Request $request,
+        SearchLogRequest $request,
         LoggerStoreService $loggerStoreService,
         LogPersistenceService $logPersistenceService,
     ) {
@@ -277,7 +280,7 @@ final class SettingsController extends Controller
     {
         $log = $logPersistenceService->find($id);
 
-        return api_render('settings.logs.show', compact('log'));
+        return api_render('settings.logs.show', ['log' => $log]);
     }
 
     /**
@@ -299,16 +302,15 @@ final class SettingsController extends Controller
     /**
      * Get authenticate view for administrator
      *
-     * @param Request $request request
      * @param UrlGenerator $urlGenerator UrlGenerator instance
      *
      * @return Presentable
      */
-    public function getAdminAuth(Request $request, UrlGenerator $urlGenerator)
+    public function getAdminAuth(ShowAdminAuthRequest $request, UrlGenerator $urlGenerator)
     {
         $redirectUrl = $request->query('redirectUrl', $urlGenerator->previous());
 
-        return XePresenter::make('settings.admin', compact('redirectUrl'));
+        return XePresenter::make('settings.admin', ['redirectUrl' => $redirectUrl]);
     }
 
     /**
@@ -570,18 +572,17 @@ final class SettingsController extends Controller
     /**
      * Build query for log.
      *
-     * @param Request $request request
      * @return Builder<Log>
      */
-    protected function searchLog(Request $request, LogPersistenceService $logPersistenceService)
+    protected function searchLog(SearchLogRequest $request, LogPersistenceService $logPersistenceService)
     {
         $query = $logPersistenceService->query()->with('user')->orderBy('created_at', 'desc');
 
-        $request->query->set('startDate', $request->query('startDate', date('Y-m-d', strtotime('-7 day', time()))));
-        $request->query->set('endDate', $request->query('endDate', date('Y-m-d')));
+        $startDate = $request->validated('startDate');
+        $endDate = $request->validated('endDate');
 
         $query->whereBetween('created_at', [
-            $request->query('startDate').' 00:00:00', $request->query('endDate').' 23:59:59',
+            $startDate.' 00:00:00', $endDate.' 23:59:59',
         ]);
 
         $type = $request->query('type');

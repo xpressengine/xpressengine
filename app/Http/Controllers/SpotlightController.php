@@ -16,12 +16,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SpotlightIndexRequest;
-use Closure;
+use App\Http\Requests\SpotlightRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Xpressengine\Spotlight\Services\SpotlightService;
-use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
-use Xpressengine\User\UserInterface;
 
 /**
  * 관리자용 Spotlight 조회 API 엔드포인트를 제공한다.
@@ -38,23 +35,7 @@ use Xpressengine\User\UserInterface;
  */
 final class SpotlightController extends Controller
 {
-    public function __construct(private readonly SpotlightService $spotlightService)
-    {
-        $this->middleware(static function (Request $request, Closure $next) {
-            $user = $request->user();
-
-            abort_unless(
-                $user instanceof UserInterface,
-                401,
-            );
-
-            if (! $user->isManager()) {
-                throw new AccessDeniedHttpException;
-            }
-
-            return $next($request);
-        });
-    }
+    public function __construct(private readonly SpotlightService $spotlightService) {}
 
     /**
      * 키워드/링크 필터 조건으로 Spotlight 목록을 조회한다.
@@ -75,7 +56,7 @@ final class SpotlightController extends Controller
     /**
      * 식별자로 Spotlight 항목 하나를 조회한다.
      */
-    public function show(string $id): JsonResponse
+    public function show(SpotlightRequest $request, string $id): JsonResponse
     {
         $spotlightEntity = $this->spotlightService->getOrFail($id);
 

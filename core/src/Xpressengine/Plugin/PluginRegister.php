@@ -165,7 +165,12 @@ class PluginRegister
             );
         }
 
-        return compact('name', 'plugin', 'type', 'target');
+        return [
+            'name' => $name,
+            'plugin' => $plugin,
+            'type' => $type,
+            'target' => $target,
+        ];
     }
 
     protected function setComponentInfo(array $info)

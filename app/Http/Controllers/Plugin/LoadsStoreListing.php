@@ -113,6 +113,13 @@ trait LoadsStoreListing
         $paginator->setPath(route("settings.{$collection}.install"));
         $paginator->appends($request->only('query', 'authors', 'tags', 'category', 'sale_type', 'order_key', 'target'));
 
-        return compact('paginator', 'counts', 'categories', 'saleType', 'orderTypes', 'storeError');
+        return [
+            'paginator' => $paginator,
+            'counts' => $counts,
+            'categories' => $categories,
+            'saleType' => $saleType,
+            'orderTypes' => $orderTypes,
+            'storeError' => $storeError,
+        ];
     }
 }

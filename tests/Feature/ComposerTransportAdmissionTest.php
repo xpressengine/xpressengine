@@ -126,7 +126,10 @@ final class ComposerTransportAdmissionTest extends TestCase
         string $streams,
         bool $available
     ): void {
-        self::$transport = compact('curl', 'streams');
+        self::$transport = [
+            'curl' => $curl,
+            'streams' => $streams,
+        ];
 
         $root = sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8));
         $files = new Filesystem;
@@ -232,7 +235,10 @@ final class ComposerTransportAdmissionTest extends TestCase
     {
         define('__XE_VERSION__', '3.1.3');
 
-        self::$transport = compact('curl', 'streams');
+        self::$transport = [
+            'curl' => $curl,
+            'streams' => $streams,
+        ];
 
         /** @var PluginCollection&MockInterface $collection */
         $collection = Mockery::mock(PluginCollection::class);

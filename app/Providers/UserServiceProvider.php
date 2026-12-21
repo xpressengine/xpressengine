@@ -370,7 +370,10 @@ class UserServiceProvider extends ServiceProvider
 
                 $skin = $this->app[SkinHandler::class]->getAssignedSkinEntity('user/settings');
 
-                return $skin->setView('edit')->setData(compact('user', 'fieldTypes'));
+                return $skin->setView('edit')->setData([
+                    'user' => $user,
+                    'fieldTypes' => $fieldTypes,
+                ]);
             },
         ]);
     }

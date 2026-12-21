@@ -297,7 +297,7 @@ final class WidgetBoxTest extends TestCase
             ],
         ];
 
-        $handler->update('dashboard', compact('content'));
+        $handler->update('dashboard', ['content' => $content]);
 
         $migration->init($site->site_key);
 

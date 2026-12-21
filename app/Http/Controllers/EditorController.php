@@ -17,9 +17,11 @@ namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
 use App\Http\Requests\Editor\EditorDetailSettingRequest;
+use App\Http\Requests\Editor\EditorFileRequest;
 use App\Http\Requests\Editor\EditorFileUploadRequest;
 use App\Http\Requests\Editor\EditorHashTagRequest;
 use App\Http\Requests\Editor\EditorMentionRequest;
+use App\Http\Requests\Editor\EditorPermissionRequest;
 use App\Http\Requests\Editor\EditorSettingRequest;
 use App\Http\Requests\Editor\EditorToolSettingRequest;
 use Exception;
@@ -33,7 +35,6 @@ use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Xpressengine\AppConfig\Facades\DebugConfig;
 use Xpressengine\Editor\EditorHandler;
-use Xpressengine\Http\Request;
 use Xpressengine\Media\MediaManager;
 use Xpressengine\Permission\Instance as PermissionInstance;
 use Xpressengine\Permission\PermissionSupport;
@@ -161,21 +162,15 @@ final class EditorController extends Controller
     /**
      * 개별 에디터 instance의 권한 설정을 저장한다.
      *
-     * @param Request $request 요청 객체
      * @param string $instanceId 에디터 instance 식별자
      */
-    public function postPermSetting(Request $request, string $instanceId): RedirectResponse
+    public function postPermSetting(EditorPermissionRequest $request, string $instanceId): RedirectResponse
     {
         $editorPermissionKey = $this->editorHandler->getPermKey(
             $instanceId,
         );
 
-        $this->permissionRegister($request, $editorPermissionKey, [
-            'html',
-            'tool',
-            'upload',
-            'download',
-        ]);
+        $this->permissionRegisterArray($request->validated(), $editorPermissionKey, EditorPermissionRequest::ABILITIES);
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -306,19 +301,12 @@ final class EditorController extends Controller
 
     /**
      * 전역 에디터 권한 설정을 저장한다.
-     *
-     * @param Request $request 요청 객체
      */
-    public function postGlobalPermSetting(Request $request): RedirectResponse
+    public function postGlobalPermSetting(EditorPermissionRequest $request): RedirectResponse
     {
         $editorPermissionKey = $this->editorHandler->getPermKey();
 
-        $this->permissionRegister($request, $editorPermissionKey, [
-            'html',
-            'tool',
-            'upload',
-            'download',
-        ]);
+        $this->permissionRegisterArray($request->validated(), $editorPermissionKey, EditorPermissionRequest::ABILITIES);
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -398,18 +386,14 @@ final class EditorController extends Controller
      * 이미지 첨부 파일의 썸네일 바이너리를 HTTP 응답으로 반환한다.
      *
      * @param string $instanceId 에디터 instance 식별자
-     * @param string|null $id 파일 식별자
      *
      * @throws InvalidArgumentException
      *
      * @noinspection PhpUndefinedMethodInspection
      */
-    public function fileSource(Request $request, string $instanceId, ?string $id = null): IlluminateResponse
+    public function fileSource(EditorFileRequest $request, string $instanceId): IlluminateResponse
     {
-        $resolvedEditorFile = $this->resolveEditorFileOrFail(
-            request: $request,
-            id: $id,
-        );
+        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->validated('fileId'));
 
         $permissionKey = $this->editorHandler->getPermKey($instanceId);
         $editorPermissionInstance = new PermissionInstance($permissionKey);
@@ -424,7 +408,7 @@ final class EditorController extends Controller
         }
 
         // 모바일 요청에는 더 작은 썸네일을, 그 외에는 기본 큰 썸네일을 내려 렌더링 비용을 줄인다.
-        $dimension = $request->isMobileByAgent() === true ? 'M' : 'L';
+        $dimension = $request->isMobileByAgent() ? 'M' : 'L';
 
         $media = $this->mediaManager->images()->getThumbnail(
             $this->mediaManager->make($resolvedEditorFile),
@@ -442,14 +426,10 @@ final class EditorController extends Controller
      * 에디터 첨부 파일을 다운로드 응답으로 반환한다.
      *
      * @param string $instanceId 에디터 instance 식별자
-     * @param string|null $id 파일 식별자
      */
-    public function fileDownload(Request $request, string $instanceId, ?string $id = null): BinaryFileResponse
+    public function fileDownload(EditorFileRequest $request, string $instanceId): BinaryFileResponse
     {
-        $resolvedEditorFile = $this->resolveEditorFileOrFail(
-            request: $request,
-            id: $id,
-        );
+        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->validated('fileId'));
 
         $permissionKey = $this->editorHandler->getPermKey($instanceId);
         $editorPermissionInstance = new PermissionInstance($permissionKey);
@@ -466,19 +446,11 @@ final class EditorController extends Controller
     /**
      * 에디터 첨부 파일을 삭제하고 결과를 API 응답으로 반환한다.
      *
-     * @param string $instanceId 에디터 instance 식별자
-     * @param string|null $id 파일 식별자
-     *
-     * @noinspection PhpUnusedParameterInspection
-     *
      * @throws Exception
      */
-    public function fileDestroy(Request $request, string $instanceId, ?string $id = null): Presentable
+    public function fileDestroy(EditorFileRequest $request): Presentable
     {
-        $resolvedEditorFile = $this->resolveEditorFileOrFail(
-            request: $request,
-            id: $id,
-        );
+        $resolvedEditorFile = $this->resolveEditorFileOrFail($request->validated('fileId'));
 
         /** @var User|Guest $currentUser */
         $currentUser = Auth::user();
@@ -589,41 +561,19 @@ final class EditorController extends Controller
     }
 
     /**
-     * 라우트 파라미터와 쿼리 파라미터를 함께 해석해 에디터 첨부 파일을 조회하고, 없으면 즉시 실패시킨다.
+     * 에디터 첨부 파일을 조회하고, 없으면 즉시 실패시킨다.
      *
      * @noinspection PhpUndefinedMethodInspection
      */
-    private function resolveEditorFileOrFail(Request $request, $id = null)
+    private function resolveEditorFileOrFail(string $fileId)
     {
-        // 라우트 파라미터 이름과 메서드 인자 이름을 맞춰 외부 계약은 그대로 두고,
-        // 내부에서는 resolve helper가 실제 파일 식별자 의미를 정리한다.
-        $fileId = $this->resolveEditorFileId($request, $id);
-
-        if (! is_string($fileId) || blank($fileId)) {
-            throw new NotFoundHttpException;
-        }
-
-        $fileModel = $this->storage->find(
-            $fileId,
-        );
+        $fileModel = $this->storage->find($fileId);
 
         if ($fileModel === null) {
             throw new NotFoundHttpException;
         }
 
         return $fileModel;
-    }
-
-    /**
-     * 라우트 파라미터와 기존 뷰에서 사용하던 fileId 쿼리 파라미터를 동일하게 파일 식별자로 해석한다.
-     */
-    private function resolveEditorFileId(Request $request, $id = null)
-    {
-        if (filled($id)) {
-            return $id;
-        }
-
-        return $request->input('fileId');
     }
 
     /**

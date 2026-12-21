@@ -86,7 +86,7 @@ final class AsyncExpose
                 $_XE_['translations'] = $translations;
             }
 
-            $data = array_merge($content, compact('_XE_'));
+            $data = array_merge($content, ['_XE_' => $_XE_]);
             $response = response()->json($data);
         }
 

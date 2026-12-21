@@ -145,7 +145,10 @@ final class AuthEventTest extends TestCase
             ->assertSessionHas('alert.type', 'danger');
         $this->assertGuest();
         $this->assertEvents([Attempting::class, Failed::class], $user);
-        $this->post(route('login.store'), compact('email', 'password'))
+        $this->post(route('login.store'), [
+            'email' => $email,
+            'password' => $password,
+        ])
             ->assertRedirect();
         $this->assertAuthenticatedAs($user);
         $this->assertEvents(self::LOGIN_EVENTS, $user);

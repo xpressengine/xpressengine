@@ -75,7 +75,7 @@ class Rating
         $criterionKey = array_search($criterion, static::$ratings);
 
         if ($criterionKey === false) {
-            throw new UnknownCriterionException(compact('criterion'));
+            throw new UnknownCriterionException(['criterion' => $criterion]);
         }
 
         if ($inKey == $criterionKey) {

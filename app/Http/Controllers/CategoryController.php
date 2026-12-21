@@ -50,7 +50,7 @@ final class CategoryController extends Controller
     {
         $categories = XeCategory::cates()->all();
 
-        return XePresenter::make('category.index', compact('categories'));
+        return XePresenter::make('category.index', ['categories' => $categories]);
     }
 
     /**
@@ -67,7 +67,7 @@ final class CategoryController extends Controller
             throw new InvalidArgumentHttpException;
         }
 
-        return XePresenter::make('category.show', compact('category'));
+        return XePresenter::make('category.show', ['category' => $category]);
     }
 
     /**

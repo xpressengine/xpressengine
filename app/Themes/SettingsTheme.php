@@ -73,7 +73,13 @@ class SettingsTheme extends AbstractTheme
 
         return view()->make(
             'themes.settings',
-            compact('menu', 'selectedMenu', 'user', 'siteTitle', 'installedVersion'),
+            [
+                'menu' => $menu,
+                'selectedMenu' => $selectedMenu,
+                'user' => $user,
+                'siteTitle' => $siteTitle,
+                'installedVersion' => $installedVersion,
+            ],
         );
     }
 

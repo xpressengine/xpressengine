@@ -51,6 +51,6 @@ final class TermsController extends Controller
             abort(404);
         }
 
-        return XePresenter::make('terms.index', compact('term'));
+        return XePresenter::make('terms.index', ['term' => $term]);
     }
 }

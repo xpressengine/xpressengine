@@ -16,12 +16,13 @@ namespace App\Http\Controllers;
 use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Facades\XeTheme;
+use App\Http\Requests\WidgetBox\CreateWidgetBoxRequest;
 use App\Http\Requests\WidgetBox\StoreWidgetBoxRequest;
 use App\Http\Requests\WidgetBox\WidgetBoxContentRequest;
+use App\Http\Requests\WidgetBox\WidgetBoxPermissionRequest;
 use Exception;
 use Illuminate\Support\Facades\Gate;
 use RuntimeException;
-use Xpressengine\Http\Request;
 use Xpressengine\Permission\PermissionSupport;
 use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Presenter\Presentable;
@@ -53,18 +54,13 @@ final class WidgetBoxController extends Controller
     /**
      * Show the create form for the new widget box.
      *
-     * @param Request $request request
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @param FrontendHandler $frontend FrontendHandler instance
      * @return Presentable
      */
-    public function create(Request $request, WidgetBoxHandler $handler, FrontendHandler $frontend)
+    public function create(CreateWidgetBoxRequest $request, WidgetBoxHandler $handler, FrontendHandler $frontend)
     {
-        $id = $request->query('id');
-
-        if (! $request->user()->isAdmin()) {
-            throw new AccessDeniedHttpException;
-        }
+        $id = $request->validated('id');
 
         $widgetbox = $handler->find($id);
 
@@ -74,7 +70,7 @@ final class WidgetBoxController extends Controller
 
         $frontend->css('assets/vendor/bootstrap/css/bootstrap.min.css')->loadAsync();
 
-        return api_render('widgetbox.create', compact('id'));
+        return api_render('widgetbox.create', ['id' => $id]);
     }
 
     /**
@@ -103,12 +99,11 @@ final class WidgetBoxController extends Controller
     /**
      * Show editable view for the widget box.
      *
-     * @param Request $request request
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @param string $id identifier
      * @return Presentable
      */
-    public function edit(Request $request, WidgetBoxHandler $handler, $id)
+    public function edit(WidgetBoxHandler $handler, $id)
     {
         $widgetbox = $this->authorizedWidgetBox($handler, $id);
 
@@ -116,7 +111,7 @@ final class WidgetBoxController extends Controller
 
         return XePresenter::make('widgetbox.edit', [
             'widgetbox' => $widgetbox,
-            'permission' => $request->user()->isAdmin() ?
+            'permission' => Gate::allows(WidgetBoxPolicy::MANAGE_PERMISSIONS, $widgetbox) ?
                 array_merge($this->getPermArguments('widgetbox.'.$id, ['edit'])['edit'], ['mode' => null]) :
                 null,
             'presenters' => $handler->getPresenters(),
@@ -142,7 +137,7 @@ final class WidgetBoxController extends Controller
             $handler->update(
                 $widgetBox,
                 [
-                    WidgetBoxField::CONTENT => json_dec(request()->originInput('data'), true),
+                    WidgetBoxField::CONTENT => $request->content(),
                     WidgetBoxField::OPTIONS => array_merge(
                         $request->input(WidgetBoxField::OPTIONS, []),
                         [WidgetBoxField::PRESENTER => $this->resolvePresenterClass(
@@ -204,10 +199,7 @@ final class WidgetBoxController extends Controller
             $request->validated(WidgetBoxField::PRESENTER),
         );
         $presenter = new $presenterClass(
-            json_dec(
-                request()->originInput('data'),
-                true,
-            ),
+            $request->content(),
             $request->input(
                 WidgetBoxField::OPTIONS,
                 [],
@@ -219,21 +211,19 @@ final class WidgetBoxController extends Controller
 
         $content = $parser->parseXml($presenter->render(), $parserUser);
 
-        return XePresenter::makeApi(compact('content'));
+        return XePresenter::makeApi(['content' => $content]);
     }
 
     /**
      * Save the permission information for the widget box.
      *
-     * @param Request $request request
      * @param string $id identifier
      * @return Presentable
      */
-    public function storePermission(Request $request, WidgetBoxHandler $handler, $id)
+    public function storePermission(WidgetBoxPermissionRequest $request, WidgetBoxHandler $handler, $id)
     {
         $box = $this->authorizedWidgetBox($handler, $id, WidgetBoxPolicy::MANAGE_PERMISSIONS);
-
-        $this->permissionRegister($request, 'widgetbox.'.$box->getKey(), [WidgetBoxPolicy::EDIT]);
+        $this->permissionRegisterArray($request->validated(), 'widgetbox.'.$box->getKey(), WidgetBoxPermissionRequest::ABILITIES);
 
         return XePresenter::makeApi([
             'type' => 'success',

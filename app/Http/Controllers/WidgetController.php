@@ -93,7 +93,11 @@ final class WidgetController extends Controller
 
         $skins = $skinHandler->getList($widget);
 
-        return api_render('widget.skins', compact('widget', 'skins', 'code'));
+        return api_render('widget.skins', [
+            'widget' => $widget,
+            'skins' => $skins,
+            'code' => $code,
+        ]);
     }
 
     /**
@@ -134,16 +138,16 @@ final class WidgetController extends Controller
 
         return api_render(
             'widget.form',
-            compact(
-                'widget',
-                'skin',
-                'widgetForm',
-                'skinForm',
-                'code',
-                'title',
-                'activate',
-                'localeSelectOptions',
-            ),
+            [
+                'widget' => $widget,
+                'skin' => $skin,
+                'widgetForm' => $widgetForm,
+                'skinForm' => $skinForm,
+                'code' => $code,
+                'title' => $title,
+                'activate' => $activate,
+                'localeSelectOptions' => $localeSelectOptions,
+            ],
         );
     }
 
@@ -207,20 +211,20 @@ final class WidgetController extends Controller
 
         return api_render(
             'widget.setup',
-            compact(
-                'widgets',
-                'widget',
-                'title',
-                'activate',
-                'skins',
-                'skin',
-                'widgetSelector',
-                'skinSelector',
-                'widgetForm',
-                'skinForm',
-                'code',
-                'localeSelectOptions',
-            ),
+            [
+                'widgets' => $widgets,
+                'widget' => $widget,
+                'title' => $title,
+                'activate' => $activate,
+                'skins' => $skins,
+                'skin' => $skin,
+                'widgetSelector' => $widgetSelector,
+                'skinSelector' => $skinSelector,
+                'widgetForm' => $widgetForm,
+                'skinForm' => $skinForm,
+                'code' => $code,
+                'localeSelectOptions' => $localeSelectOptions,
+            ],
         );
     }
 

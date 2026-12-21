@@ -63,11 +63,17 @@ final class PluginInstallController extends Controller
 
         $handler->getAllPlugins(true);
 
-        $plugins = $this->paginate($packages, compact('filter'));
+        $plugins = $this->paginate($packages, ['filter' => $filter]);
 
         return XePresenter::make(
             'install.index',
-            compact('plugins', 'componentTypes', 'handler', 'filter', 'available'),
+            [
+                'plugins' => $plugins,
+                'componentTypes' => $componentTypes,
+                'handler' => $handler,
+                'filter' => $filter,
+                'available' => $available,
+            ],
         );
     }
 
@@ -91,7 +97,7 @@ final class PluginInstallController extends Controller
         $q = $input['q'] ?? null;
         $filter = $input['filter'] ?? null;
         $site_token = app('xe.config')->get('plugin')?->get('site_token');
-        $pagination = compact('filter');
+        $pagination = ['filter' => $filter];
         $filters = ['site_token' => $site_token];
 
         foreach (['q' => 'query', 'author' => 'authors', 'tag' => 'tags'] as $key => $field) {
@@ -114,7 +120,11 @@ final class PluginInstallController extends Controller
                         'link' => sprintf('<a href="%s">%s</a>', $link, xe_trans('xe::moveToSetting')),
                     ]);
 
-                return api_render('install.items', compact('plugins', 'filter', 'site_error'), compact('filter'));
+                return api_render('install.items', [
+                    'plugins' => $plugins,
+                    'filter' => $filter,
+                    'site_error' => $site_error,
+                ], ['filter' => $filter]);
             }
 
             try {
@@ -139,8 +149,14 @@ final class PluginInstallController extends Controller
 
         return api_render(
             'install.items',
-            compact('plugins', 'componentTypes', 'q', 'handler', 'filter'),
-            compact('filter'),
+            [
+                'plugins' => $plugins,
+                'componentTypes' => $componentTypes,
+                'q' => $q,
+                'handler' => $handler,
+                'filter' => $filter,
+            ],
+            ['filter' => $filter],
         );
     }
 

@@ -20,6 +20,7 @@ use App\Http\Requests\Plugin\DownloadPluginsRequest;
 use App\Http\Requests\Plugin\MakePluginRequest;
 use App\Http\Requests\Plugin\MakeSkinRequest;
 use App\Http\Requests\Plugin\MakeThemeRequest;
+use App\Http\Requests\Plugin\PluginConfirmationRequest;
 use App\Http\Requests\Plugin\PluginSelectionRequest;
 use App\Http\Requests\Plugin\UploadPluginRequest;
 use Exception;
@@ -95,16 +96,13 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
      * @param string $pluginId plugin id
      * @param PluginHandler $pluginHandler plugin handler
      * @param PluginProvider $pluginProvider plugin provider
      *
      * @return mixed
-     * @noinspection PhpUnusedParameterInspection
      */
     public function getDetailPopup(
-        Request $request,
         $pluginId,
         PluginHandler $pluginHandler,
         PluginProvider $pluginProvider,
@@ -121,7 +119,10 @@ final class PluginManageController extends Controller
             ],
         )->load();
 
-        return api_render('common.detail_popup', compact('storePluginItem', 'pluginEntity'));
+        return api_render('common.detail_popup', [
+            'storePluginItem' => $storePluginItem,
+            'pluginEntity' => $pluginEntity,
+        ]);
     }
 
     /**
@@ -148,24 +149,25 @@ final class PluginManageController extends Controller
 
         $unresolvedComponents = $handler->getUnresolvedComponents($pluginId);
 
-        return XePresenter::make('show', compact('plugin', 'componentTypes', 'unresolvedComponents'));
+        return XePresenter::make('show', [
+            'plugin' => $plugin,
+            'componentTypes' => $componentTypes,
+            'unresolvedComponents' => $unresolvedComponents,
+        ]);
     }
 
     /**
-     * @param Request $request request
+     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
-    public function getActivate(Request $request, PluginHandler $handler)
+    public function getActivate(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $pluginIds = $request->query('pluginId');
-        $pluginIds = explode(',', $pluginIds);
-
         $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($pluginIds);
+        $plugins = $collection->getList($request->pluginIds());
 
-        return api_render('manage.activate', compact('plugins'));
+        return api_render('manage.activate', ['plugins' => $plugins]);
     }
 
     /**
@@ -199,20 +201,17 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
-    public function getDeactivate(Request $request, PluginHandler $handler)
+    public function getDeactivate(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $pluginIds = $request->query('pluginId');
-        $pluginIds = explode(',', $pluginIds);
-
         $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($pluginIds);
+        $plugins = $collection->getList($request->pluginIds());
 
-        return api_render('manage.deactivate', compact('plugins'));
+        return api_render('manage.deactivate', ['plugins' => $plugins]);
     }
 
     /**
@@ -249,20 +248,17 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
-    public function getDelete(Request $request, PluginHandler $handler)
+    public function getDelete(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $pluginIds = $request->query('pluginId');
-        $pluginIds = explode(',', $pluginIds);
-
         $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($pluginIds);
+        $plugins = $collection->getList($request->pluginIds());
 
-        return api_render('manage.delete', compact('plugins'));
+        return api_render('manage.delete', ['plugins' => $plugins]);
     }
 
     /**

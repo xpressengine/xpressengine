@@ -61,7 +61,6 @@ final class RegistrationTranslationSettingsTest extends TestCase
             $configs->modify($config);
 
             $presentable = app(RegisterSettingsController::class)->editSetting(
-                Request::create(route('settings.register.getSetting')),
                 app(UserHandler::class),
             );
 

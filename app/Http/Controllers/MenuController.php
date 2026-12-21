@@ -21,16 +21,17 @@ use App\Facades\XePresenter;
 use App\Facades\XeSite;
 use App\Facades\XeStorage;
 use App\Http\Requests\Menu\CreateMenuItemRequest;
+use App\Http\Requests\Menu\MenuItemFormRequest;
+use App\Http\Requests\Menu\MenuPermissionRequest;
 use App\Http\Requests\Menu\MoveMenuItemRequest;
 use App\Http\Requests\Menu\SaveMenuItemRequest;
 use App\Http\Requests\Menu\SaveMenuRequest;
+use App\Http\Requests\Menu\SelectMenuTypeRequest;
 use App\Http\Requests\Menu\SetHomeRequest;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request as HttpRequest;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Xpressengine\Http\Request;
 use Xpressengine\Menu\Exceptions\NotFoundModuleException;
 use Xpressengine\Menu\MenuHandler;
 use Xpressengine\Menu\MenuType\DirectLink;
@@ -289,21 +290,17 @@ final class MenuController extends Controller
     /**
      * Update menu permission
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @return RedirectResponse
      */
-    public function updateMenuPermission(Request $request, $menuId)
+    public function updateMenuPermission(MenuPermissionRequest $request, $menuId)
     {
         XeDB::beginTransaction();
 
         try {
             $menu = XeMenu::menus()->find($menuId);
 
-            $this->permissionRegister($request, $menu->getKey(), [
-                MenuHandler::ACCESS,
-                MenuHandler::VISIBLE,
-            ]);
+            $this->permissionRegisterArray($request->validated(), $menu->getKey(), MenuPermissionRequest::ABILITIES);
         } catch (Exception $e) {
             XeDB::rollback();
             $request->flash();
@@ -325,13 +322,12 @@ final class MenuController extends Controller
     /**
      * Show the type select form for the menu item.
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @return Presentable
      */
-    public function selectType(Request $request, $menuId)
+    public function selectType(SelectMenuTypeRequest $request, $menuId)
     {
-        $parent = $request->query('parent', $menuId);
+        $parent = $request->validated('parent', $menuId);
 
         return XePresenter::make('menu.selectItemType', [
             'menuId' => $menuId,
@@ -365,7 +361,7 @@ final class MenuController extends Controller
             'parent' => $parent,
             'selectedType' => $selectedMenuType,
             'menuConfig' => $menuConfig,
-            'oldItemImages' => $this->resolveOldItemImages($request),
+            'oldItemImages' => $request->oldItemImages(),
         ]);
     }
 
@@ -488,12 +484,11 @@ final class MenuController extends Controller
     /**
      * Show the edit form for the menu item.
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @param string $itemId item id
      * @return Presentable
      */
-    public function editItem(Request $request, $menuId, $itemId)
+    public function editItem(MenuItemFormRequest $request, $menuId, $itemId)
     {
         $item = XeMenu::items()->find($itemId);
         $menu = $item->menu;
@@ -529,7 +524,7 @@ final class MenuController extends Controller
             'parentThemeMode' => $parentThemeMode,
             'itemConfig' => $itemConfig,
             'parentConfig' => $parentConfig,
-            'oldItemImages' => $this->resolveOldItemImages($request),
+            'oldItemImages' => $request->oldItemImages(),
         ]);
     }
 
@@ -769,12 +764,11 @@ final class MenuController extends Controller
     /**
      * Update a menu item permission
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @param string $itemId menu item id
      * @return RedirectResponse
      */
-    public function updateItemPermission(Request $request, $menuId, $itemId)
+    public function updateItemPermission(MenuPermissionRequest $request, $menuId, $itemId)
     {
         XeDB::beginTransaction();
 
@@ -786,13 +780,10 @@ final class MenuController extends Controller
                 throw new InvalidArgumentHttpException(400);
             }
 
-            $this->permissionRegister(
-                $request,
+            $this->permissionRegisterArray(
+                $request->validated(),
                 XeMenu::permKeyString($item),
-                [
-                    MenuHandler::ACCESS,
-                    MenuHandler::VISIBLE,
-                ],
+                MenuPermissionRequest::ABILITIES,
             );
 
         } catch (Exception $e) {
@@ -941,29 +932,6 @@ final class MenuController extends Controller
         return $item->{$columnKeyName};
     }
 
-    /**
-     * 폼으로 돌아왔을 때 다시 보여 줄 이미지 id 목록이다.
-     *
-     * old input은 요청 값 그대로이므로, 이 세션의 임시 업로드 id만 남겨
-     * 임의의 파일 id로 다른 파일의 미리보기 URL을 조회하지 못하게 한다.
-     *
-     * @return array<string, string>
-     */
-    protected function resolveOldItemImages(HttpRequest $request)
-    {
-        $pendingFileIds = SaveMenuItemRequest::pendingItemImageIds($request);
-        $oldItemImages = [];
-
-        foreach (SaveMenuItemRequest::ITEM_IMAGE_NAMES as $name) {
-            $fileId = $request->old($name);
-
-            if (is_string($fileId) && in_array($fileId, $pendingFileIds, true)) {
-                $oldItemImages[$name] = $fileId;
-            }
-        }
-
-        return $oldItemImages;
-    }
 
     /**
      * 입력값이 이 세션의 임시 업로드 이미지 id면 그 파일을 돌려준다.

@@ -71,7 +71,11 @@ final class SkinController extends Controller
 
         $view = $skinHandler->renderSettingSkin($skinId, $skinInstanceId);
 
-        return api_render('skin.setting', compact('skinId', 'skinInstanceId', 'view'));
+        return api_render('skin.setting', [
+            'skinId' => $skinId,
+            'skinInstanceId' => $skinInstanceId,
+            'view' => $view,
+        ]);
     }
 
     /**

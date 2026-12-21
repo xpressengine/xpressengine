@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\WidgetBox;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\XeFormRequest;
 use Illuminate\Support\Facades\Gate;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Widget\Consts\WidgetBoxField;
 use Xpressengine\Widget\Models\Policies\WidgetBoxPolicy;
 use Xpressengine\Widget\WidgetBoxHandler;
 
-final class WidgetBoxContentRequest extends FormRequest
+final class WidgetBoxContentRequest extends XeFormRequest
 {
+    public function content(): mixed
+    {
+        return json_dec($this->originalRequest->originInput('data'), true);
+    }
     public function authorize(WidgetBoxHandler $handler): bool
     {
         $box = $handler->find((string) $this->route('id'));

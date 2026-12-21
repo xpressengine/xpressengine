@@ -14,13 +14,42 @@
 namespace Tests\Feature;
 
 use App\Facades\XeDraft;
-use App\Http\Controllers\DraftController;
 use RuntimeException;
 use Tests\Support\ApplicationUserTestCase;
-use Xpressengine\Http\Request;
 
 final class DraftIntegrationTest extends ApplicationUserTestCase
 {
+    public function test_guest_draft_writes_skip_content_validation(): void
+    {
+        XeDraft::shouldReceive('set', 'getAuto', 'put')->never();
+
+        $this->postJson(route('draft.store', [], false))->assertOk()->assertJsonFragment(['draftId' => null]);
+        $this->postJson(route('draft.setAuto', [], false))->assertOk();
+    }
+
+    public function test_auto_save_validates_before_looking_up_the_draft(): void
+    {
+        $this->actingAs($this->user());
+        XeDraft::shouldReceive('getAuto', 'set', 'put')->never();
+
+        $this->postJson(route('draft.setAuto', [], false))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['key', 'rep']);
+    }
+
+    public function test_auto_save_updates_the_existing_draft_without_control_fields(): void
+    {
+        $this->actingAs($this->user());
+        XeDraft::shouldReceive('getAuto')->once()->with('article')->andReturn((object) ['id' => 'draft']);
+        XeDraft::shouldReceive('put')->once()->with('draft', 'Example', ['title' => 'Example']);
+
+        $this->postJson(route('draft.setAuto', [], false), [
+            'key' => 'article',
+            'rep' => 'title',
+            'title' => 'Example',
+        ])->assertOk();
+    }
+
     public function test_draft_failures_hide_exception_details(): void
     {
         $this->actingAs($this->user());
@@ -29,16 +58,16 @@ final class DraftIntegrationTest extends ApplicationUserTestCase
             ->once()
             ->andThrow(new RuntimeException('private database path'));
 
-        $request = Request::create('/', 'POST', [
-            'key' => 'draft',
-            'rep' => 'title',
-            'title' => 'Example',
-        ]);
+        $this->withoutExceptionHandling();
 
         ob_start();
 
         try {
-            (new DraftController)->store($request);
+            $this->postJson(route('draft.store', [], false), [
+                'key' => 'draft',
+                'rep' => 'title',
+                'title' => 'Example',
+            ]);
 
             $this->fail('The storage failure must propagate to the exception handler.');
         } catch (RuntimeException $exception) {

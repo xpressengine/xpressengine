@@ -87,19 +87,19 @@ class PluginProvider
 
         $response = $this->request(
             $url,
-            compact(
-                'q',
-                'authors',
-                'tags',
-                'page',
-                'count',
-                'collection',
-                'order',
-                'order_type',
-                'site_token',
-                'sale_type',
-                'category',
-            ),
+            [
+                'q' => $q,
+                'authors' => $authors,
+                'tags' => $tags,
+                'page' => $page,
+                'count' => $count,
+                'collection' => $collection,
+                'order' => $order,
+                'order_type' => $order_type,
+                'site_token' => $site_token,
+                'sale_type' => $sale_type,
+                'category' => $category,
+            ],
         );
 
         return $response;
@@ -114,7 +114,7 @@ class PluginProvider
     public function getPluginCategories($collection)
     {
         $url = 'categories';
-        $response = $this->request($url, compact('collection'));
+        $response = $this->request($url, ['collection' => $collection]);
 
         return $response;
     }
@@ -129,7 +129,7 @@ class PluginProvider
     public function purchased($site_token)
     {
         $url = 'plugins/purchased';
-        $response = $this->request($url, compact('site_token'));
+        $response = $this->request($url, ['site_token' => $site_token]);
 
         return $response;
     }

@@ -20,8 +20,10 @@ use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MediaLibrary\CreateMediaFolderRequest;
 use App\Http\Requests\MediaLibrary\DropMediaItemsRequest;
+use App\Http\Requests\MediaLibrary\MediaAdminRequest;
 use App\Http\Requests\MediaLibrary\MediaFileUploadRequest;
 use App\Http\Requests\MediaLibrary\MediaLibraryIndexRequest;
+use App\Http\Requests\MediaLibrary\MediaUserRequest;
 use App\Http\Requests\MediaLibrary\MoveMediaFilesRequest;
 use App\Http\Requests\MediaLibrary\MoveMediaFolderRequest;
 use App\Http\Requests\MediaLibrary\UpdateMediaFileRequest;
@@ -118,10 +120,8 @@ final class MediaLibraryController extends Controller
      *
      * @noinspection PhpUnused
      */
-    public function getFolder(Request $request, string $folderId): Presentable
+    public function getFolder(MediaAdminRequest $request, string $folderId): Presentable
     {
-        $this->assertAdminUser($this->resolveCurrentUser($request));
-
         $folder = $this->mediaLibraryHandler->getFolderItem($folderId);
         $descendantFileCount = $this->mediaLibraryHandler->getChildHasFileCount($folder);
 
@@ -196,15 +196,11 @@ final class MediaLibraryController extends Controller
     /**
      * 현재 요청자가 접근 가능한 단일 파일 정보를 반환한다.
      */
-    public function getFile(Request $request, string $mediaLibraryFileId): Presentable
+    public function getFile(MediaUserRequest $request, string $mediaLibraryFileId): Presentable
     {
-        $currentUser = $this->resolveCurrentUser(
-            $request,
-        );
-
         $mediaLibraryFile = $this->mediaLibraryHandler->getMediaLibraryFileItem(
             $mediaLibraryFileId,
-            $currentUser,
+            $request->currentUser,
         );
 
         return XePresenter::makeApi([$mediaLibraryFile]);
@@ -282,15 +278,11 @@ final class MediaLibraryController extends Controller
     /**
      * 현재 요청자가 접근 가능한 미디어 라이브러리 파일을 다운로드 응답으로 반환한다.
      */
-    public function download(Request $request, string $mediaLibraryFileId, Storage $storage): BinaryFileResponse
+    public function download(MediaUserRequest $request, string $mediaLibraryFileId, Storage $storage): BinaryFileResponse
     {
-        $currentUser = $this->resolveCurrentUser(
-            $request,
-        );
-
         $mediaLibraryFile = $this->mediaLibraryHandler->getMediaLibraryFileItem(
             $mediaLibraryFileId,
-            $currentUser,
+            $request->currentUser,
         );
 
         if ($mediaLibraryFile->file === null) {
@@ -430,7 +422,7 @@ final class MediaLibraryController extends Controller
      *     folder_id?: string
      * }
      */
-    private function resolveUploadAttributes(Request $request, User $currentUser): array
+    private function resolveUploadAttributes(MediaFileUploadRequest $request, User $currentUser): array
     {
         $uploadAttributes = [];
 

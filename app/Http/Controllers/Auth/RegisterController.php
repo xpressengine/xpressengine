@@ -157,7 +157,7 @@ final class RegisterController extends Controller
             )
             // 약관에 선택 약관만 존재하는데 session에 약관 동의에 대한 데이터가 없을 경우
         ) {
-            return XePresenter::make('register.agreement', compact('terms'));
+            return XePresenter::make('register.agreement', ['terms' => $terms]);
         }
 
         return $this->getRegisterForm($request);
@@ -261,7 +261,7 @@ final class RegisterController extends Controller
 
         XeDB::commit();
 
-        return XePresenter::make('confirm_email', compact('user'));
+        return XePresenter::make('confirm_email', ['user' => $user]);
     }
 
     public function getRegisterAddInfo(RegisterAdditionalInfoRequest $request): Presentable
@@ -270,7 +270,10 @@ final class RegisterController extends Controller
         XeFrontend::rule('add-info', $request->fieldRules($fields));
         $userData = array_merge($request->all(), $request->user()->getAttributes());
 
-        return XePresenter::make('register.add-info', compact('fields', 'userData'));
+        return XePresenter::make('register.add-info', [
+            'fields' => $fields,
+            'userData' => $userData,
+        ]);
     }
 
     public function postRegisterAddInfo(RegisterAdditionalInfoRequest $request): RedirectResponse
@@ -345,7 +348,10 @@ final class RegisterController extends Controller
         expose_trans('xe::passwordIncludeCharacter');
         expose_trans('xe::passwordIncludeSpecialCharacter');
 
-        return XePresenter::make('register.create', compact('config', 'parts'));
+        return XePresenter::make('register.create', [
+            'config' => $config,
+            'parts' => $parts,
+        ]);
     }
 
     /**

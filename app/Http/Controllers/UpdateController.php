@@ -97,13 +97,13 @@ final class UpdateController extends Controller
 
         return XePresenter::make(
             'update.show',
-            $core + compact(
-                'installedVersion',
-                'plugins',
-                'available',
-                'operation',
-                'useCoreWebUpdate',
-            ),
+            $core + [
+                'installedVersion' => $installedVersion,
+                'plugins' => $plugins,
+                'available' => $available,
+                'operation' => $operation,
+                'useCoreWebUpdate' => $useCoreWebUpdate,
+            ],
         );
     }
 
@@ -177,7 +177,7 @@ final class UpdateController extends Controller
             return redirect()->to($this->resolveOperationDoneRoute($operator));
         }
 
-        return XePresenter::make('update.operation', compact('status'));
+        return XePresenter::make('update.operation', ['status' => $status]);
     }
 
     /**
@@ -241,7 +241,7 @@ final class UpdateController extends Controller
 
         return api_render(
             'update.progress',
-            compact('status'),
+            ['status' => $status],
             $status + [
                 'in_progress' => $inProgress,
                 'failed' => $failed,

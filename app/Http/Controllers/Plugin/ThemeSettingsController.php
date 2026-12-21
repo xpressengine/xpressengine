@@ -22,6 +22,7 @@ use App\Http\Controllers\Controller;
 
 use App\Http\Requests\Plugin\CreateThemeSettingRequest;
 use App\Http\Requests\Plugin\EditThemeFileRequest;
+use App\Http\Requests\Plugin\InstalledListingRequest;
 use App\Http\Requests\Plugin\StartThemePreviewRequest;
 use App\Http\Requests\Plugin\StoreListingRequest;
 use App\Http\Requests\Plugin\ThemeRequest;
@@ -77,27 +78,25 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param InstalledListingRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return Presentable
      */
-    public function installed(Request $request, PluginHandler $handler)
+    public function installed(InstalledListingRequest $request, PluginHandler $handler)
     {
-        $field = [];
-        $field['status'] = $request->query('status');
-        $field['keyword'] = $request->query('query', null);
+        $field = $request->filters();
 
         $themes = $handler->getAllThemes(true);
         $themes = $themes->fetch($field);
 
         $unresolvedComponents = $handler->getUnresolvedComponents();
 
-        return XePresenter::make('theme.installed', compact(
-            'handler',
-            'themes',
-            'unresolvedComponents',
-        ));
+        return XePresenter::make('theme.installed', [
+            'handler' => $handler,
+            'themes' => $themes,
+            'unresolvedComponents' => $unresolvedComponents,
+        ]);
     }
 
     /**
@@ -132,7 +131,7 @@ final class ThemeSettingsController extends Controller
     {
         $selectedTheme = $themeHandler->getSiteThemeId();
 
-        return XePresenter::make('theme.setting', compact('selectedTheme'));
+        return XePresenter::make('theme.setting', ['selectedTheme' => $selectedTheme]);
     }
 
     /**
@@ -198,7 +197,11 @@ final class ThemeSettingsController extends Controller
 
         XePresenter::widgetParsing(false);
 
-        return XePresenter::make('theme.config', compact('theme', 'config', 'themeSettingHtml'));
+        return XePresenter::make('theme.config', [
+            'theme' => $theme,
+            'config' => $config,
+            'themeSettingHtml' => $themeSettingHtml,
+        ]);
     }
 
     /**
