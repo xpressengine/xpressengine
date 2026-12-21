@@ -14,8 +14,8 @@
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
+use App\Http\Requests\FieldType\StoreCategoryRequest;
 use Xpressengine\Category\CategoryHandler;
-use Xpressengine\Http\Request;
 
 /**
  * Class FieldTypeController
@@ -29,12 +29,10 @@ use Xpressengine\Http\Request;
  */
 final class FieldTypeController extends Controller
 {
-    public function storeCategory(Request $request, CategoryHandler $categoryHandler)
+    public function storeCategory(StoreCategoryRequest $request, CategoryHandler $categoryHandler)
     {
-        $this->validate($request, ['categoryName' => 'required']);
-
         $category = $categoryHandler->createCate([
-            'name' => $request->input('categoryName'),
+            'name' => $request->validated('categoryName'),
         ]);
 
         return XePresenter::makeApi(

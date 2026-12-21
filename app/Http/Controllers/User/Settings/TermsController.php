@@ -17,10 +17,11 @@ use App\Facades\XeDB;
 use App\Facades\XeLang;
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\Settings\DeleteTermsRequest;
+use App\Http\Requests\User\Settings\EnableTermsRequest;
+use App\Http\Requests\User\Settings\SaveTermsRequest;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\Models\Term;
 use Xpressengine\User\TermsHandler;
@@ -79,16 +80,14 @@ final class TermsController extends Controller
     /**
      * Create a term.
      *
-     * @param Request $request request
+     * @param SaveTermsRequest $request request
      * @return RedirectResponse
      */
-    public function store(Request $request)
+    public function store(SaveTermsRequest $request)
     {
-        $this->validate($request, ['title' => 'langRequired']);
-
         $last = $this->handler->lastOrder();
         $this->handler->create([
-            'title' => $request->input('title'),
+            'title' => $request->validated('title'),
             'description' => $request->input('description'),
             'content' => $request->input('content'),
             'is_require' => $request->input('is_require') === 'require',
@@ -118,20 +117,14 @@ final class TermsController extends Controller
     /**
      * Update a term.
      *
-     * @param Request $request request
+     * @param SaveTermsRequest $request request
      * @param string $id identifier
      * @return RedirectResponse
      */
-    public function update(Request $request, $id)
+    public function update(SaveTermsRequest $request, $id)
     {
-        if (! $term = $this->handler->find($id)) {
-            throw new HttpException(422, "undefined [#{$id}]");
-        }
-
-        $this->validate($request, ['title' => 'langRequired']);
-
-        $this->handler->update($term, [
-            'title' => $request->input('title'),
+        $this->handler->update($request->term(), [
+            'title' => $request->validated('title'),
             'description' => $request->input('description'),
             'content' => $request->input('content'),
             'is_require' => $request->input('is_require') === 'require',
@@ -145,13 +138,13 @@ final class TermsController extends Controller
     /**
      * Destroy terms.
      *
-     * @param Request $request request
+     * @param DeleteTermsRequest $request request
      * @return RedirectResponse
      */
-    public function destroies(Request $request)
+    public function destroies(DeleteTermsRequest $request)
     {
         XeDB::transaction(function () use ($request) {
-            foreach ($request->input('id', []) as $id) {
+            foreach ($request->validated('id', []) as $id) {
                 $this->handler->delete($this->handler->find($id));
             }
         });
@@ -164,21 +157,21 @@ final class TermsController extends Controller
     /**
      * Set enables terms.
      *
-     * @param Request $request request
+     * @param EnableTermsRequest $request request
      * @return RedirectResponse
      */
-    public function enable(Request $request)
+    public function enable(EnableTermsRequest $request)
     {
         XeDB::transaction(function () use ($request) {
-            $orders = array_flip(array_wrap($request->input('orders')));
-            $enables = $request->input('enable') ?: [];
+            $orders = array_flip($request->validated('orders'));
+            $enables = $request->validated('enable');
 
             /** @var Collection $terms */
             $terms = $this->handler->all()->sortBy(function (Term $term, int $key) use ($orders) {
                 return array_get($orders, $term->id) ?? $key;
             });
 
-            $this->handler->arrange($terms->values(), array_wrap($enables));
+            $this->handler->arrange($terms->values(), $enables);
         });
 
         return redirect()->route('settings.user.setting.terms.index')->with('alert', [

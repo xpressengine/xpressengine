@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\User\Settings;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
+use Xpressengine\User\UserInterface;
+use Xpressengine\User\UserHandler;
+
+final class UpdateUserRequest extends FormRequest
+{
+    use HasUserFields;
+
+    private UserInterface $targetUser;
+
+    protected function prepareForValidation(): void
+    {
+        $user = app(UserHandler::class)->users()->with('groups', 'emails', 'accounts')->find($this->route('id'));
+
+        if ($user === null) {
+            $e = new InvalidArgumentHttpException;
+            $e->setMessage(xe_trans('xe::userNotFound'));
+
+            throw $e;
+        }
+
+        $this->targetUser = $user;
+    }
+
+    public function targetUser(): UserInterface
+    {
+        return $this->targetUser;
+    }
+
+    public function rules(UserHandler $handler): array
+    {
+        return  [
+            'email' => [
+                'email',
+            ],
+            'rating' => [
+                'required',
+            ],
+            'status' => [
+                'required',
+            ],
+        ] + $this->userFieldRules($handler);
+    }
+}

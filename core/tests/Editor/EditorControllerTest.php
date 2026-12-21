@@ -44,20 +44,14 @@ final class EditorControllerTest extends TestCase
                 '-r', <<<'PHP'
 require 'vendor/autoload.php';
 
-$controller = new \App\Http\Controllers\EditorController(
-    \Mockery::mock(\Xpressengine\Storage\Storage::class),
-    \Mockery::mock(\Xpressengine\Editor\EditorHandler::class),
-    \Mockery::mock(\Xpressengine\Media\MediaManager::class),
-);
 $input = json_decode(file_get_contents('php://stdin'), true, 512, JSON_THROW_ON_ERROR);
-$request = \Xpressengine\Http\Request::create('/editor', 'POST', $input);
-$rules = (new \ReflectionMethod($controller, 'buildFileSizeRules'))->invoke($controller, $request);
+$input += ['height' => 300, 'fontSize' => 14];
+$request = \App\Http\Requests\Editor\EditorDetailSettingRequest::create('/editor', 'POST', $input);
 $validator = new \Illuminate\Validation\Factory(
     new \Illuminate\Translation\Translator(new \Illuminate\Translation\ArrayLoader, 'en'),
 );
 
-echo json_encode($validator->make($input, $rules)->errors()->keys(), JSON_THROW_ON_ERROR);
-\Mockery::close();
+echo json_encode($validator->make($input, $request->rules())->errors()->keys(), JSON_THROW_ON_ERROR);
 PHP,
             ],
             dirname(__DIR__, 3),

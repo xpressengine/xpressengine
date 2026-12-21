@@ -14,11 +14,14 @@
 namespace App\Http\Controllers;
 
 use App\Facades\XeTheme;
+use App\Http\Requests\Plugin\CreateThemeSettingRequest;
+use App\Http\Requests\Plugin\EditLegacyThemeFileRequest;
+use App\Http\Requests\Plugin\ThemeRequest;
+use App\Http\Requests\Plugin\UpdateThemeFileRequest;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\File;
 use XePresenter;
-use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Exceptions\FileAccessDeniedHttpException;
 use Xpressengine\Theme\Actions\ThemeSettingsAction;
@@ -44,16 +47,14 @@ final class ThemeController extends Controller
     /**
      * Show the edit form for the theme.
      *
-     * @param Request $request request
+     * @param EditLegacyThemeFileRequest $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return Presentable
      */
-    public function edit(Request $request, ThemeHandler $themeHandler)
+    public function edit(EditLegacyThemeFileRequest $request, ThemeHandler $themeHandler)
     {
-        $this->validate($request, ['theme' => 'required']);
-
-        $themeIdentifier = $request->query('theme');
-        $fileName = $request->query('file');
+        $themeIdentifier = $request->validated('theme');
+        $fileName = $request->validated('file');
 
         $theme = XeTheme::getTheme($themeIdentifier);
 
@@ -98,17 +99,16 @@ final class ThemeController extends Controller
     /**
      * Update theme.
      *
-     * @param Request $request request
+     * @param UpdateThemeFileRequest $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return RedirectResponse
      */
-    public function update(Request $request, ThemeHandler $themeHandler)
+    public function update(UpdateThemeFileRequest $request, ThemeHandler $themeHandler)
     {
-        $themeIdentifier = $request->input('theme');
-        $fileName = $request->input('file');
-        $reset = $request->input('reset');
-
-        $content = $request->input('content');
+        $themeIdentifier = $request->validated('theme');
+        $fileName = $request->validated('file');
+        $reset = $request->validated('reset');
+        $content = $request->validated('content');
 
         $theme = $themeHandler->getTheme($themeIdentifier);
         $files = $theme->getEditFiles();
@@ -139,16 +139,16 @@ final class ThemeController extends Controller
     /**
      * Create new setting for the theme.
      *
-     * @param Request $request request
+     * @param CreateThemeSettingRequest $request request
      * @param ThemeSettingsAction $settingAction setting action
      * @return RedirectResponse
      */
-    public function createSetting(Request $request, ThemeSettingsAction $settingAction)
+    public function createSetting(CreateThemeSettingRequest $request, ThemeSettingsAction $settingAction)
     {
 
-        $themeComponentId = (string) $request->input('theme');
+        $themeComponentId = $request->validated('theme');
 
-        $settingAction->create($themeComponentId, (string) $request->input('title'));
+        $settingAction->create($themeComponentId, (string) $request->validated('title'));
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -159,18 +159,14 @@ final class ThemeController extends Controller
     /**
      * Show the edit form for the setting.
      *
-     * @param Request $request request
+     * @param ThemeRequest $request request
      * @param ThemeHandler $themeHandler ThemeHandler instance
      * @return Presentable
      */
-    public function editSetting(Request $request, ThemeHandler $themeHandler)
+    public function editSetting(ThemeRequest $request, ThemeHandler $themeHandler)
     {
-        $this->validate($request, [
-            'theme' => 'required',
-        ]);
-
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->query('theme');
+        $themeConfigId = (string) $request->validated('theme');
         $theme = $themeHandler->getTheme($themeConfigId);
 
         if (! $theme->hasSetting()) {
@@ -186,19 +182,15 @@ final class ThemeController extends Controller
     /**
      * Update setting.
      *
-     * @param Request $request request
+     * @param ThemeRequest $request request
      * @param ThemeSettingsAction $settingAction setting action
      * @return RedirectResponse
      */
-    public function updateSetting(Request $request, ThemeSettingsAction $settingAction)
+    public function updateSetting(ThemeRequest $request, ThemeSettingsAction $settingAction)
     {
 
-        $this->validate($request, [
-            'theme' => 'required',
-        ]);
-
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->input('theme');
+        $themeConfigId = (string) $request->validated('theme');
 
         $settingAction->update($themeConfigId, $request->all());
 
@@ -211,15 +203,15 @@ final class ThemeController extends Controller
     /**
      * Delete setting.
      *
-     * @param Request $request request
+     * @param ThemeRequest $request request
      * @param ThemeSettingsAction $settingAction setting action
      * @return RedirectResponse
      */
-    public function deleteSetting(Request $request, ThemeSettingsAction $settingAction)
+    public function deleteSetting(ThemeRequest $request, ThemeSettingsAction $settingAction)
     {
 
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->input('theme');
+        $themeConfigId = (string) $request->validated('theme');
 
         $settingAction->delete($themeConfigId);
 

@@ -16,7 +16,9 @@ namespace App\Http\Controllers;
 use App\Facades\XeDB;
 use App\Facades\XeFrontend;
 use App\Facades\XePresenter;
-use App\Http\Sections\DynamicFieldSection;
+use App\Http\Requests\DynamicField\DestroyDynamicFieldRequest;
+use App\Http\Requests\DynamicField\StoreDynamicFieldRequest;
+use App\Http\Requests\DynamicField\UpdateDynamicFieldRequest;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\DynamicField\ConfigHandler;
@@ -150,37 +152,18 @@ final class DynamicFieldController extends Controller
     /**
      * Store dynamic field
      *
-     * @param Request $request request
      * @param Translator $translator Translator instance
      * @return Presentable
      */
-    public function store(Request $request, Translator $translator)
+    public function store(StoreDynamicFieldRequest $request, Translator $translator)
     {
         /**
          * @var DynamicFieldHandler $dynamicField
          */
         $dynamicField = app(DynamicFieldHandler::class);
 
-        $inputs = $request->all();
-        unset($inputs['databaseName']);
-
-        /**
-         * @var RegisterHandler $registerHandler
-         */
+        $inputs = $request->settings();
         $registerHandler = $dynamicField->getRegisterHandler();
-
-        $fieldCreateRules = DynamicFieldSection::getCreateRules();
-        $this->validate($request->instance(), $fieldCreateRules);
-
-        $additionalRules = [];
-        $fieldType = $registerHandler->getSkin($dynamicField, $inputs['typeId']);
-        $fieldSkin = $registerHandler->getSkin($dynamicField, $inputs['skinId']);
-        $additionalRules = array_merge(
-            $additionalRules,
-            $fieldType->getSettingsRules(),
-            $fieldSkin->getSettingsRules(),
-        );
-        $this->validate($request->instance(), $additionalRules);
 
         $configHandler = $dynamicField->getConfigHandler();
 
@@ -209,37 +192,18 @@ final class DynamicFieldController extends Controller
     /**
      * Update dynamic field.
      *
-     * @param Request $request request
      * @param Translator $translator Translator instance
      * @return Presentable
      */
-    public function update(Request $request, Translator $translator)
+    public function update(UpdateDynamicFieldRequest $request, Translator $translator)
     {
         /**
          * @var DynamicFieldHandler $dynamicField
          */
         $dynamicField = app(DynamicFieldHandler::class);
 
-        $inputs = $request->all();
-        unset($inputs['databaseName']);
-
-        /**
-         * @var RegisterHandler $registerHandler
-         */
+        $inputs = $request->settings();
         $registerHandler = $dynamicField->getRegisterHandler();
-
-        $fieldUpdateRules = DynamicFieldSection::getUpdateRules();
-        $this->validate($request->instance(), $fieldUpdateRules);
-
-        $additionalRules = [];
-        $fieldType = $registerHandler->getSkin($dynamicField, $inputs['typeId']);
-        $fieldSkin = $registerHandler->getSkin($dynamicField, $inputs['skinId']);
-        $additionalRules = array_merge(
-            $additionalRules,
-            $fieldType->getSettingsRules(),
-            $fieldSkin->getSettingsRules(),
-        );
-        $this->validate($request->instance(), $additionalRules);
 
         $configHandler = $dynamicField->getConfigHandler();
 
@@ -295,13 +259,11 @@ final class DynamicFieldController extends Controller
     /**
      * Destroy a field.
      *
-     * @param Request $request request
-     *
      * @throws HttpException
      *
      * @return Presentable
      */
-    public function destroy(Request $request)
+    public function destroy(DestroyDynamicFieldRequest $request)
     {
         /**
          * @var DynamicFieldHandler $dynamicField
@@ -313,19 +275,20 @@ final class DynamicFieldController extends Controller
          */
         $configHandler = $dynamicField->getConfigHandler();
 
-        $config = $configHandler->get($request->input('group'), $request->input('id'));
+        $id = $request->validated('id');
+        $config = $configHandler->get($request->validated('group'), $id);
 
         if ($config->get('protect', false)) {
             throw new HttpException(400, xe_trans('xe::unableDeleteProtectedDynamicField', [
-                'label' => xe_trans($config->get('label', $request->input('id'))),
+                'label' => xe_trans($config->get('label', $id)),
             ]));
         }
 
-        $dynamicField->setConnection(XeDB::connection($request->input('databaseName')));
+        $dynamicField->setConnection(XeDB::connection($request->validated('databaseName')));
         $dynamicField->drop($config);
 
         return XePresenter::makeApi([
-            'id' => $request->input('id'),
+            'id' => $id,
         ]);
     }
 }

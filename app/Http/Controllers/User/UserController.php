@@ -17,34 +17,37 @@ use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\AddMailRequest;
+use App\Http\Requests\User\ConfirmMailRequest;
+use App\Http\Requests\User\LeaveRequest;
+use App\Http\Requests\User\MailAddressRequest;
+use App\Http\Requests\User\ResolvesAdditionField;
+use App\Http\Requests\User\UpdateAdditionFieldRequest;
+use App\Http\Requests\User\UpdateDisplayNameRequest;
+use App\Http\Requests\User\UpdatePasswordRequest;
+use App\Http\Requests\User\ValidateDisplayNameRequest;
+use App\Http\Requests\User\ValidatePasswordRequest;
 use Closure;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Psr\Container\ContainerExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 use Xpressengine\Config\ConfigManager;
-use Xpressengine\DynamicField\AbstractType;
-use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 use Xpressengine\User\EmailBroker;
 use Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException;
 use Xpressengine\User\Exceptions\CannotDeleteUserHavingSuperRatingException;
-use Xpressengine\User\Exceptions\DisplayNameAlreadyExistsException;
 use Xpressengine\User\Exceptions\InvalidConfirmationCodeException;
-use Xpressengine\User\Exceptions\InvalidDisplayNameException;
 use Xpressengine\User\Exceptions\InvalidPasswordException;
 use Xpressengine\User\Exceptions\PendingEmailAlreadyExistsException;
 use Xpressengine\User\Exceptions\PendingEmailNotExistsException;
 use Xpressengine\User\HttpUserException;
-use Xpressengine\User\Models\User;
 use Xpressengine\User\PasswordValidator;
 use Xpressengine\User\Repositories\PendingEmailRepositoryInterface;
 use Xpressengine\User\Repositories\UserAccountRepositoryInterface;
@@ -66,6 +69,8 @@ use Xpressengine\User\UserHandler;
  */
 final class UserController extends Controller
 {
+    use ResolvesAdditionField;
+
     /**
      * @var UserRepository
      */
@@ -152,13 +157,13 @@ final class UserController extends Controller
     /**
      * Update display name of user.
      *
-     * @param Request $request
+     * @param UpdateDisplayNameRequest $request
      * @return Presentable
      * @throws Exception
      */
-    public function updateDisplayName(Request $request)
+    public function updateDisplayName(UpdateDisplayNameRequest $request)
     {
-        $displayName = $request->input('name');
+        $displayName = $request->validated('name');
         $displayName = str_replace('  ', ' ', trim($displayName));
 
         XeDB::beginTransaction();
@@ -185,73 +190,38 @@ final class UserController extends Controller
     /**
      * Validate display name of user.
      *
-     * @param Request $request request
+     * @param ValidateDisplayNameRequest $request request
      * @return Presentable
      * @throws Exception
      * @throws ContainerExceptionInterface
      */
-    public function validateDisplayName(Request $request)
+    public function validateDisplayName(ValidateDisplayNameRequest $request)
     {
-        $valid = true;
-        $message = 'xe::usableDisplayName';
+        $error = $request->availabilityError($this->handler);
         $displayNameCaption = xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'));
-
-        $displayName = $request->input('display_name') ?? $request->input('name');
-        $displayName = trim($displayName);
-
-        try {
-            $this->handler->validateDisplayName($displayName, $request->user());
-        } catch (DisplayNameAlreadyExistsException $e) {
-            $valid = false;
-            $message = $e->getMessage();
-        } catch (InvalidDisplayNameException) {
-            $valid = false;
-            $message = 'xe::invalidDisplayName';
-        } catch (ValidationException $exception) {
-            $valid = false;
-            $message = Arr::first($exception->errors()['display_name']);
-        }
 
         return XePresenter::makeApi([
             'type' => 'success',
-            'message' => xe_trans($message, ['displayName' => $displayNameCaption]),
-            'displayName' => $displayName,
-            'valid' => $valid,
+            'message' => xe_trans($error ?? 'xe::usableDisplayName', ['displayName' => $displayNameCaption]),
+            'displayName' => $request->validated('display_name') ?? '',
+            'valid' => $error === null,
         ]);
     }
 
     /**
      * Update the password of the user.
      *
-     * @param Request $request request
+     * @param UpdatePasswordRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function updatePassword(Request $request)
+    public function updatePassword(UpdatePasswordRequest $request)
     {
         /** @var User|null $user */
         $user = $request->user();
 
-        if (! $user instanceof User) {
-            throw new HttpException(401, 'Unauthenticated.');
-        }
-
-        // 로컬 비밀번호가 없는 계정을 고려해 현재 비밀번호는 입력된 경우에만 형식을 검증한다.
-        $this->validate($request, [
-            'current_password' => [
-                'sometimes',
-                'nullable',
-                'string',
-            ],
-            'password' => [
-                'required',
-                'confirmed',
-                'xe_password',
-            ],
-        ]);
-
-        $password = $request->input('password');
-        $currentPassword = $request->input('current_password');
+        $password = $request->validated('password');
+        $currentPassword = $request->validated('current_password');
         $currentAuthPassword = $user->getAuthPassword();
 
         // 소셜 로그인 등 로컬 비밀번호가 없는 계정은 현재 비밀번호 검증을 건너뛴다.
@@ -310,42 +280,30 @@ final class UserController extends Controller
     /**
      * Validate the password of the user.
      *
-     * @param Request $request request
+     * @param ValidatePasswordRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function validatePassword(Request $request)
+    public function validatePassword(ValidatePasswordRequest $request)
     {
-        try {
-            $this->validate($request, ['password' => 'xe_password']);
+        $valid = $request->isValid();
 
-            return XePresenter::makeApi(
-                [
-                    'type' => 'success',
-                    'message' => 'success',
-                    'valid' => true,
-                ],
-            );
-        } catch (ValidationException) {
-            return XePresenter::makeApi(
-                [
-                    'type' => 'success',
-                    'message' => app(PasswordValidator::class)->getMessage(),
-                    'valid' => false,
-                ],
-            );
-        }
+        return XePresenter::makeApi([
+            'type' => 'success',
+            'message' => $valid ? 'success' : app(PasswordValidator::class)->getMessage(),
+            'valid' => $valid,
+        ]);
     }
 
     /**
      * Update user's main email address.
      *
-     * @param Request $request request
+     * @param MailAddressRequest $request request
      * @return Presentable
      */
-    public function updateMainMail(Request $request)
+    public function updateMainMail(MailAddressRequest $request)
     {
-        $address = $request->input('address');
+        $address = $request->validated('address');
 
         if ($request->user()->email === $address) {
             $e = new InvalidArgumentException;
@@ -409,15 +367,13 @@ final class UserController extends Controller
     /**
      * Add email to a user.
      *
-     * @param Request $request request
+     * @param AddMailRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function addMail(Request $request)
+    public function addMail(AddMailRequest $request)
     {
-        $input = $request->only('address');
-
-        $this->validate($request, ['address' => 'email|required'], [], ['address' => xe_trans('xe::email')]);
+        $input = $request->validated();
 
         // 이미 인증 요청중인 이메일이 있는지 확인한다.
         $useEmailConfirm = app(ConfigManager::class)->getVal('user.common.guard_forced') === true;
@@ -451,13 +407,13 @@ final class UserController extends Controller
     /**
      * Confirm email by given code.
      *
-     * @param Request $request request
+     * @param ConfirmMailRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function confirmMail(Request $request)
+    public function confirmMail(ConfirmMailRequest $request)
     {
-        $code = $request->input('code');
+        $code = $request->validated('code');
         $pendingMail = $request->user()->getPendingEmail();
 
         if ($pendingMail === null) {
@@ -506,13 +462,13 @@ final class UserController extends Controller
     /**
      * Delete a email.
      *
-     * @param Request $request request
+     * @param MailAddressRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function deleteMail(Request $request)
+    public function deleteMail(MailAddressRequest $request)
     {
-        $address = $request->input('address');
+        $address = $request->validated('address');
 
         // 해당회원이 가진 이메일을 찾는다.
         $selected = null;
@@ -563,11 +519,11 @@ final class UserController extends Controller
     /**
      * Delete user's pending email
      *
-     * @param Request $request request
+     * @param MailAddressRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function deletePendingMail(Request $request)
+    public function deletePendingMail(MailAddressRequest $request)
     {
         return $this->deleteMail($request);
     }
@@ -575,21 +531,12 @@ final class UserController extends Controller
     /**
      * Leave the application.
      *
-     * @param Request $request request
+     * @param LeaveRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function leave(Request $request)
+    public function leave(LeaveRequest $request)
     {
-        $confirm = $request->input('confirm_leave');
-
-        if ($confirm !== 'Y') {
-            $e = new InvalidArgumentException;
-            $e->setMessage(xe_trans('xe::AgreementIsRequired'));
-
-            throw $e;
-        }
-
         $id = $request->user()->getId();
 
         XeDB::beginTransaction();
@@ -650,28 +597,13 @@ final class UserController extends Controller
     /**
      * Update additional field for user.
      *
-     * @param Request $request request
+     * @param UpdateAdditionFieldRequest $request request
      * @param string $field field id
      * @return Presentable
      */
-    public function updateAdditionField(Request $request, $field)
+    public function updateAdditionField(UpdateAdditionFieldRequest $request, $field)
     {
-        $user = $request->user();
-        abort_unless($user instanceof User, 403);
-
-        $fieldType = $this->additionField($field);
-        $rules = $fieldType->getRules();
-
-        // Dynamic field names must not collide with user columns or UserHandler operations.
-        $rules = array_diff_key($rules, $user->filter($rules));
-        unset($rules['group_id'], $rules['profile_img_file']);
-
-        $body = $request->isJson() ? $request->json()->all() : $request->post();
-        $inputs = array_intersect_key($body, $rules);
-        abort_if($inputs === [], 422);
-
-        validator($inputs, $rules)->validate();
-        $this->handler->update($user, $inputs);
+        $this->handler->update($request->user(), $request->validated());
         $showUrl = route('user.settings.additions.show', ['field' => $field]);
 
         return XePresenter::makeApi(
@@ -682,15 +614,5 @@ final class UserController extends Controller
                 'showUrl' => $showUrl,
             ],
         );
-    }
-
-    private function additionField(string $field): AbstractType
-    {
-        $type = app(DynamicFieldHandler::class)->get('user', $field);
-        if ($type === null || ! $type->isEnabled() || $type->getConfig()->get('id') !== $field) {
-            throw new NotFoundHttpException;
-        }
-
-        return $type;
     }
 }

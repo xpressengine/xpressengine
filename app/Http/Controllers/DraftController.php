@@ -15,6 +15,8 @@ namespace App\Http\Controllers;
 
 use App\Facades\XeDraft;
 use App\Facades\XePresenter;
+use App\Http\Requests\Draft\DraftContentRequest;
+use App\Http\Requests\Draft\DraftKeyRequest;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Xpressengine\Http\Request;
@@ -36,13 +38,12 @@ final class DraftController extends Controller
     /**
      * Show registered the draft data.
      *
-     * @param Request $request request
      * @return Presentable|null
      */
-    public function index(Request $request)
+    public function index(DraftKeyRequest $request)
     {
         if (Auth::guest() !== true) {
-            $drafts = XeDraft::get($request->query('key'));
+            $drafts = XeDraft::get($request->validated('key'));
 
             if (filled($drafts)) {
                 uasort($drafts, function ($a, $b) {
@@ -61,19 +62,14 @@ final class DraftController extends Controller
     /**
      * Store a draft data.
      *
-     * @param Request $request request
      * @return Presentable
      * @throws Exception
      */
     public function store(Request $request)
     {
         if (Auth::guest() !== true) {
-            $etc = $request->except([
-                '_token',
-                'key',
-                'rep',
-            ]);
-            $draft = XeDraft::set($request->input('key'), $request->input($request->input('rep')), $etc);
+            $content = DraftContentRequest::fromRequest($request);
+            $draft = XeDraft::set($content->validated('key'), $content->representative(), $content->body());
 
             return XePresenter::makeApi(['draftId' => $draft->id]);
         }
@@ -84,7 +80,6 @@ final class DraftController extends Controller
     /**
      * Update a draft data.
      *
-     * @param Request $request request
      * @param string $draftId identifier
      * @return Presentable
      */
@@ -96,11 +91,8 @@ final class DraftController extends Controller
                 $user = Auth::user();
 
                 if ($old->user_id == $user->getId()) {
-                    $etc = $request->except([
-                        '_token',
-                        'rep',
-                    ]);
-                    $draft = XeDraft::put($draftId, $request->input($request->input('rep')), $etc);
+                    $content = DraftContentRequest::fromRequest($request, updating: true);
+                    $draft = XeDraft::put($draftId, $content->representative(), $content->body());
 
                     return XePresenter::makeApi(['draftId' => $draft->id]);
                 }
@@ -135,7 +127,6 @@ final class DraftController extends Controller
     /**
      * Store a draft data by automatic request.
      *
-     * @param Request $request request
      * @return null
      */
     public function setAuto(Request $request)
@@ -144,26 +135,22 @@ final class DraftController extends Controller
             return null;
         }
 
-        $etc = $request->except([
-            '_token',
-            'key',
-            'rep',
-        ]);
+        $content = DraftContentRequest::fromRequest($request);
+        $key = $content->validated('key');
 
-        if ($draft = XeDraft::getAuto($request->input('key'))) {
-            XeDraft::put($draft->id, $request->input($request->input('rep')), $etc);
+        if ($draft = XeDraft::getAuto($key)) {
+            XeDraft::put($draft->id, $content->representative(), $content->body());
         } else {
-            XeDraft::set($request->input('key'), $request->input($request->input('rep')), $etc, true);
+            XeDraft::set($key, $content->representative(), $content->body(), true);
         }
     }
 
     /**
      * Delete a draft data of automatic registered.
      *
-     * @param Request $request request
      * @return null
      */
-    public function destroyAuto(Request $request)
+    public function destroyAuto(DraftKeyRequest $request)
     {
         if (Auth::guest() === true) {
             return null;

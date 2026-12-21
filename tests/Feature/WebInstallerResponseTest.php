@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\InstallController;
-use Illuminate\Contracts\Cookie\QueueingFactory;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
-use Mockery;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -91,6 +88,33 @@ final class WebInstallerResponseTest extends TestCase
         self::assertFileDoesNotExist($this->app->getInstalledPath());
     }
 
+    public function test_installed_site_rejects_both_requests_before_validating_input(): void
+    {
+        file_put_contents($this->app->getInstalledPath(), 'test-installation');
+        Artisan::shouldReceive('call')->never();
+
+        $this->post('/install/post')->assertConflict()->assertContent('Already installed.');
+        $this->postJson('/install/test-db')->assertConflict()->assertExactJson([
+            'result' => false,
+            'message' => 'Already installed.',
+        ]);
+    }
+
+    public function test_invalid_input_preserves_database_json_and_session_free_installation_error(): void
+    {
+        Artisan::shouldReceive('call')->never();
+        $this->postJson('/install/test-db')->assertUnprocessable()->assertExactJson([
+            'result' => false,
+            'message' => 'Database name is required.',
+        ]);
+
+        $this->post('/install/post', ['database_password' => 'private-test-value'])
+            ->assertUnprocessable()
+            ->assertSee('history.back()', false)
+            ->assertDontSee('private-test-value')
+            ->assertHeaderMissing('Location');
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -100,6 +124,7 @@ final class WebInstallerResponseTest extends TestCase
         (new Filesystem)->makeDirectory($this->ownedStorage.'/app', 0700, true);
 
         $this->app->useStoragePath($this->ownedStorage);
+        Route::prefix('install')->group(base_path('routes/install.php'));
     }
 
     protected function tearDown(): void
@@ -115,18 +140,13 @@ final class WebInstallerResponseTest extends TestCase
 
     private function install(): Response
     {
-        $request = Request::create('http://installer.example.test/install/post', 'POST', [
+        return $this->post('http://installer.example.test/install/post', [
             'admin_email' => 'owner@example.test',
             'admin_password' => 'local-test-password',
             'admin_password_confirmation' => 'local-test-password',
             'database_name' => 'owned_test_database',
             'database_password' => 'unused-local-password',
             'web_url' => 'http://installer.example.test',
-        ]);
-
-        return (new InstallController)->install(
-            $request,
-            Mockery::mock(QueueingFactory::class)
-        );
+        ])->baseResponse;
     }
 }

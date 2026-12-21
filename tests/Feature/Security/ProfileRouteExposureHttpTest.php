@@ -29,6 +29,7 @@ use Tests\TestCase;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Http\Request as XeRequest;
 use Xpressengine\Menu\MenuHandler;
+use Xpressengine\Migrations\SettingsMigration;
 use Xpressengine\Site\Site;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Theme\ThemeHandler;
@@ -224,6 +225,8 @@ final class ProfileRouteExposureHttpTest extends TestCase
     {
         VerifyCsrfToken::setExcept('@*');
 
+        // Admin login writes the audit log before the profile request is dispatched.
+        (new SettingsMigration)->install();
         $admin = $this->app[UserRepositoryInterface::class]->find(self::ADMIN_USER_ID);
         $this->app['auth']->login($admin);
 

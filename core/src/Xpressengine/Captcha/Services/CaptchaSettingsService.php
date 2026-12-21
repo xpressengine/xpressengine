@@ -57,7 +57,7 @@ final readonly class CaptchaSettingsService
     /**
      * 설정 화면에서 사용할 validation rules를 만든다.
      *
-     * @return array<string, string>
+     * @return array<string, list<string>>
      */
     public function validationRules(): array
     {
@@ -135,27 +135,39 @@ final readonly class CaptchaSettingsService
     /**
      * settings 화면이 기대하는 기본 validation rule 블록을 반환한다.
      *
-     * @return array<string, string>
+     * @return array<string, list<string>>
      */
     private function baseValidationRules(array $driverNames): array
     {
         if ($driverNames === []) {
             return [
-                'driver' => 'nullable|string',
-                'apis' => 'prohibited',
+                'driver' => [
+                    'nullable',
+                    'string',
+                ],
+                'apis' => [
+                    'prohibited',
+                ],
             ];
         }
 
         return [
-            'driver' => 'nullable|string|in:'.implode(',', $driverNames),
-            'apis' => 'nullable|array:'.implode(',', $driverNames),
+            'driver' => [
+                'nullable',
+                'string',
+                'in:'.implode(',', $driverNames),
+            ],
+            'apis' => [
+                'nullable',
+                'array:'.implode(',', $driverNames),
+            ],
         ];
     }
 
     /**
      * 저장된 드라이버 설정을 기준으로 드라이버별 validation rule 블록을 만든다.
      *
-     * @return array<string, string>
+     * @return array<string, list<string>>
      */
     private function driverValidationRules(array $driverNames, array $configs): array
     {
@@ -166,13 +178,22 @@ final readonly class CaptchaSettingsService
 
         foreach ($driverNames as $driverName) {
             $fields = $builtinFields[$driverName] ?? array_keys($configs[$driverName] ?? []);
-            $rules['apis.'.$driverName] = $fields === [] ? 'prohibited' : 'nullable|array:'.implode(',', $fields);
+            $rules['apis.'.$driverName] = $fields === []
+                ? [
+                    'prohibited',
+                ]
+                : [
+                    'nullable',
+                    'array:'.implode(',', $fields),
+                ];
 
             foreach ($fields as $field) {
-                $rules['apis.'.$driverName.'.'.$field] = 'nullable|string';
+                $rules['apis.'.$driverName.'.'.$field] = [
+                    'nullable',
+                    'string',
+                ];
             }
         }
-
         return $rules;
     }
 

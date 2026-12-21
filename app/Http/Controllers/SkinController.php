@@ -14,7 +14,7 @@
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
-use Illuminate\Http\Request;
+use App\Http\Requests\Plugin\SkinRequest;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Skin\SkinHandler;
 
@@ -33,25 +33,19 @@ final class SkinController extends Controller
     /**
      * Set the skin to the target instance
      *
-     * @param Request $request request
+     * @param SkinRequest $request request
      * @param SkinHandler $skinHandler SkinHandler
      * @return Presentable
      */
-    public function putAssign(Request $request, SkinHandler $skinHandler)
+    public function putAssign(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $this->validate($request, [
-            'skinId' => 'required|string',
-            'instanceId' => 'required|string',
-        ]);
-
-        $skinInstanceId = $request->input('instanceId');
-        $skinId = $request->input('skinId');
-        $mode = $request->input('mode', 'desktop');
+        $skinInstanceId = $request->validated('instanceId');
+        $skinId = $request->validated('skinId');
 
         $skin = $skinHandler->get($skinId);
         abort_if($skin === null, 404);
-        abort_unless(is_string($mode), 422);
-        $skinHandler->assign($skinInstanceId, $skin, $mode);
+
+        $skinHandler->assign($skinInstanceId, $skin, $request->assignmentMode());
 
         return XePresenter::makeApi(
             [
@@ -66,19 +60,14 @@ final class SkinController extends Controller
     /**
      * Show the setting form for the skin of instance.
      *
-     * @param Request $request request
+     * @param SkinRequest $request request
      * @param SkinHandler $skinHandler SkinHandler instance
      * @return mixed
      */
-    public function getSetting(Request $request, SkinHandler $skinHandler)
+    public function getSetting(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $this->validate($request, [
-            'skinId' => 'required|string',
-            'instanceId' => 'required|string',
-        ]);
-
-        $skinInstanceId = $request->query('instanceId');
-        $skinId = $request->query('skinId');
+        $skinInstanceId = $request->validated('instanceId');
+        $skinId = $request->validated('skinId');
 
         $view = $skinHandler->renderSettingSkin($skinId, $skinInstanceId);
 
@@ -88,19 +77,14 @@ final class SkinController extends Controller
     /**
      * Save the setting for the skin of instance.
      *
-     * @param Request $request request
+     * @param SkinRequest $request request
      * @param SkinHandler $skinHandler SkinHandler instance
      * @return Presentable
      */
-    public function postSetting(Request $request, SkinHandler $skinHandler)
+    public function postSetting(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $this->validate($request, [
-            'skinId' => 'required|string',
-            'instanceId' => 'required|string',
-        ]);
-
-        $skinInstanceId = $request->input('instanceId');
-        $skinId = $request->input('skinId');
+        $skinInstanceId = $request->validated('instanceId');
+        $skinId = $request->validated('skinId');
 
         $config = $request->except('instanceId', 'skinId', '_token');
 

@@ -16,6 +16,13 @@ namespace App\Http\Controllers\User\Settings;
 use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\Settings\AddMailRequest;
+use App\Http\Requests\User\Settings\ConfirmMailRequest;
+use App\Http\Requests\User\Settings\DeleteMailRequest;
+use App\Http\Requests\User\Settings\DeleteUsersRequest;
+use App\Http\Requests\User\Settings\MailListRequest;
+use App\Http\Requests\User\Settings\StoreUserRequest;
+use App\Http\Requests\User\Settings\UpdateUserRequest;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +41,6 @@ use Xpressengine\User\Rating;
 use Xpressengine\User\Repositories\UserRepository;
 use Xpressengine\User\UserException;
 use Xpressengine\User\UserHandler;
-use Xpressengine\User\UserInterface;
 
 /**
  * Class UserController
@@ -186,28 +192,13 @@ final class UserController extends Controller
     /**
      * Store user.
      *
-     * @param Request $request request
+     * @param StoreUserRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function store(Request $request)
+    public function store(StoreUserRequest $request)
     {
-        $rules = [
-            'email' => 'email|required',
-            'password' => 'required|xe_password',
-        ];
-
-        if (app(ConfigManager::class)->getVal('user.register.use_display_name') === true) {
-            $rules['display_name'] = 'required';
-        }
-
-        if ($this->handler->isUseLoginId() === true) {
-            $rules['login_id'] = 'required|login_id';
-        }
-
-        $this->validate($request, $rules);
-
-        $userData = $request->except('_token');
+        $userData = $request->userData();
         $userData['emailConfirmed'] = 1;
 
         XeDB::beginTransaction();
@@ -307,44 +298,20 @@ final class UserController extends Controller
     /**
      * Update user.
      *
-     * @param Request $request request
+     * @param UpdateUserRequest $request request
      * @param string $id user id
      * @return RedirectResponse
      * @throws Exception
      */
-    public function update(Request $request, $id)
+    public function update(UpdateUserRequest $request, $id)
     {
-        /** @var UserInterface $user */
-        $user = $this->handler->users()->with('groups', 'emails', 'accounts')->find($id);
-
-        if ($user === null) {
-            $e = new InvalidArgumentHttpException;
-            $e->setMessage(xe_trans('xe::userNotFound'));
-
-            throw $e;
-        }
-
-        $rules = [
-            'email' => 'email',
-            'rating' => 'required',
-            'status' => 'required',
-        ];
-
-        if (app(ConfigManager::class)->getVal('user.register.use_display_name') === true) {
-            $rules['display_name'] = 'required';
-        }
-
-        if ($this->handler->isUseLoginId() === true) {
-            $rules['login_id'] = 'required|login_id';
-        }
-
-        $this->validate($request, $rules);
+        $user = $request->targetUser();
 
         if (
             $user->isAdmin()
             && (
-                $request->input('status') === User::STATUS_DENIED
-                || $request->input('rating') !== Rating::SUPER
+                $request->validated('status') === User::STATUS_DENIED
+                || $request->validated('rating') !== Rating::SUPER
             )
         ) {
             $activeSuperUserCount = $this->handler->users()
@@ -357,7 +324,7 @@ final class UserController extends Controller
             }
         }
 
-        $userData = $request->except('_token');
+        $userData = $request->userData();
 
         if (array_get($userData, 'profile_img_file') === '__delete_file__') {
             $userData['profile_img_file'] = false;
@@ -390,10 +357,9 @@ final class UserController extends Controller
      *
      * @return Presentable
      */
-    public function getMailList(Request $request)
+    public function getMailList(MailListRequest $request)
     {
-        $this->validate($request, ['userId' => 'required']);
-        $id = $request->query('userId');
+        $id = $request->validated('userId');
 
         $mails = $this->handler->emails()->where(['user_id' => $id])->get();
 
@@ -403,19 +369,14 @@ final class UserController extends Controller
     /**
      * Add email.
      *
-     * @param Request $request request
+     * @param AddMailRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function postAddMail(Request $request)
+    public function postAddMail(AddMailRequest $request)
     {
-        $this->validate($request, [
-            'userId' => 'required',
-            'address' => 'required|email',
-        ]);
-
-        $userId = $request->input('userId');
-        $address = $request->input('address');
+        $userId = $request->validated('userId');
+        $address = $request->validated('address');
 
         try {
             $this->handler->validateEmail($address);
@@ -446,13 +407,13 @@ final class UserController extends Controller
     /**
      * Confirm email
      *
-     * @param Request $request request
+     * @param ConfirmMailRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function postConfirmMail(Request $request)
+    public function postConfirmMail(ConfirmMailRequest $request)
     {
-        $pendingEmail = $this->handler->pendingEmails()->find($request->input('id'));
+        $pendingEmail = $this->handler->pendingEmails()->find($request->validated('id'));
 
         if ($pendingEmail === null) {
             $e = new InvalidArgumentHttpException;
@@ -485,18 +446,13 @@ final class UserController extends Controller
     /**
      * Delete a mail.
      *
-     * @param Request $request request
+     * @param DeleteMailRequest $request request
      * @return Presentable
      * @throws Exception
      */
-    public function postDeleteMail(Request $request)
+    public function postDeleteMail(DeleteMailRequest $request)
     {
-        $this->validate($request, [
-            'userId' => 'required',
-            'address' => 'required',
-        ]);
-
-        $address = $request->input('address');
+        $address = $request->validated('address');
 
         $mail = $this->handler->emails()->findByAddress($address);
 
@@ -541,13 +497,13 @@ final class UserController extends Controller
     /**
      * Delete a user.
      *
-     * @param Request $request request
+     * @param DeleteUsersRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function destroy(Request $request)
+    public function destroy(DeleteUsersRequest $request)
     {
-        $userIds = $request->input('userId', []);
+        $userIds = $request->validated('userId', []);
 
         XeDB::beginTransaction();
 

@@ -14,11 +14,11 @@
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
+use App\Http\Requests\Plugin\PluginItemsRequest;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Xpressengine\Http\Request;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Presenter\Presentable;
@@ -74,24 +74,19 @@ final class PluginInstallController extends Controller
     /**
      * Show the list of plugins.
      *
-     * @param Request $request request
+     * @param PluginItemsRequest $request request
      * @param PluginProvider $provider PluginProvider instance
      * @param PluginHandler $handler PluginHandler instance
      *
      * @return Presentable
      */
     public function items(
-        Request $request,
+        PluginItemsRequest $request,
         PluginProvider $provider,
         PluginHandler $handler,
     ) {
-        $input = $request->validate([
-            'page' => 'nullable|integer|min:1',
-            'q' => 'nullable|string',
-            'author' => 'nullable|string',
-            'tag' => 'nullable|string',
-            'filter' => 'nullable|string',
-        ]);
+        $input = $request->validated();
+
         $page = (int) ($input['page'] ?? 1);
         $q = $input['q'] ?? null;
         $filter = $input['filter'] ?? null;

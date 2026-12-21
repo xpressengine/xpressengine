@@ -16,9 +16,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
+use App\Http\Requests\UpdateCaptchaSettingsRequest;
 use Illuminate\Http\RedirectResponse;
 use Xpressengine\Captcha\Services\CaptchaSettingsService;
-use Xpressengine\Http\Request;
 
 /**
  * CAPTCHA 설정 화면의 조회와 저장 요청을 조정한다.
@@ -51,19 +51,9 @@ final class CaptchaSettingsController extends Controller
     /**
      * CAPTCHA 설정 요청을 검증한 뒤 저장 서비스에 위임한다.
      */
-    public function update(Request $request, CaptchaSettingsService $captchaSettingsService): RedirectResponse
+    public function update(UpdateCaptchaSettingsRequest $request, CaptchaSettingsService $captchaSettingsService): RedirectResponse
     {
-        $this->validate(
-            $request,
-            $captchaSettingsService->validationRules(),
-        );
-
-        $captchaSettingsService->save(
-            $request->only([
-                'driver',
-                'apis',
-            ]),
-        );
+        $captchaSettingsService->save($request->validated());
 
         return redirect()->back()->with('alert', [
             'type' => 'success',

@@ -62,8 +62,12 @@ final class ToggleMenuSettingRequest extends FormRequest
                 'sometimes',
                 'array',
             ],
-            'items.*' => ['string'],
-            'inherit' => ['sometimes'],
+            'items.*' => [
+                'string',
+            ],
+            'inherit' => [
+                'sometimes',
+            ],
             'redirect' => [
                 'nullable',
                 'string',

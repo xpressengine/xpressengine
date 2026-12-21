@@ -13,6 +13,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateRegisterSettingsRequest;
 use App\Http\Sections\DynamicFieldSection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
@@ -113,15 +114,12 @@ final class RegisterSettingsController extends Controller
     /**
      * update register setting
      *
-     * @param Request $request request
-     *
      * @return RedirectResponse
      */
-    public function updateSetting(Request $request)
+    public function updateSetting(UpdateRegisterSettingsRequest $request)
     {
-        $this->validate($request, ['password_rules.min' => 'required|numeric|min:4']);
-
         $inputs = $request->except('_token');
+        $inputs['password_rules']['min'] = $request->validated('password_rules.min');
         app(UserRegisterHandler::class)->updateConfig($inputs);
 
         return redirect()->back()->with('alert', [
