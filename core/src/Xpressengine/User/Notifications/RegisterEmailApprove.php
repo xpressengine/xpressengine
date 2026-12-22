@@ -33,7 +33,7 @@ class RegisterEmailApprove extends CustomizableMailNotification
 
     public $token;
 
-    public function __construct(EmailInterface $mail, $token)
+    public function __construct(EmailInterface $mail, #[\SensitiveParameter] $token)
     {
         $this->mail = $mail;
         $this->token = $token;

@@ -109,9 +109,13 @@ class EmailVerifyPart extends RegisterFormPart
                 throw new HttpException(400, $lang->trans('xe::msgUnknownTokenForSignUp'));
             }
 
-            $this->getValidationFactory()->extend('email_verify', function ($attr, $value) use ($token) {
-                return $this->verify($token->email, $value);
-            }, $lang->trans('xe::invalidConfirmationCode'));
+            $this->getValidationFactory()->extend(
+                'email_verify',
+                function ($attr, #[\SensitiveParameter] $value) use ($token) {
+                    return $this->verify($token->email, $value);
+                },
+                $lang->trans('xe::invalidConfirmationCode'),
+            );
             $this->traitValidate($this->request, ['code' => 'required|email_verify']);
 
             $returns['id'] = $this->getEmail($token->email)->user_id;
@@ -145,7 +149,7 @@ class EmailVerifyPart extends RegisterFormPart
      * @param string $id id
      * @return Fluent|null
      */
-    protected function getToken($id)
+    protected function getToken(#[\SensitiveParameter] $id)
     {
         return $id ? $this->getTokenRepo()->find($id) : null;
     }
@@ -168,7 +172,7 @@ class EmailVerifyPart extends RegisterFormPart
      * @param string $code code for verify
      * @return bool
      */
-    protected function verify($address, $code)
+    protected function verify($address, #[\SensitiveParameter] $code)
     {
         return $this->getEmail($address)->getConfirmationCode() === $code;
     }
@@ -191,7 +195,7 @@ class EmailVerifyPart extends RegisterFormPart
      */
     protected function addListener()
     {
-        intercept('XeUser@create', 'delete_token', function ($method, $data) {
+        intercept('XeUser@create', 'delete_token', function ($method, #[\SensitiveParameter] $data) {
             $user = $method($data);
 
             if ($id = $this->request->input('register_token')) {

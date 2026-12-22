@@ -40,7 +40,7 @@ class UserAccountRepository implements UserAccountRepositoryInterface
      *
      * @return UserAccount
      */
-    public function create(UserInterface $user, array $data)
+    public function create(UserInterface $user, #[\SensitiveParameter] array $data)
     {
         $account = $this->createModel()->create($data);
         $user->accounts()->save($account);

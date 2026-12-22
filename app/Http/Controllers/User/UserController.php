@@ -192,7 +192,7 @@ final class UserController extends Controller
                 'password' => $currentPassword,
             ];
 
-            if (Auth::validate($credentials) === false) {
+            if (Auth::guard()->validate($credentials) === false) {
                 return XePresenter::makeApi([
                     'type' => 'success',
                     'result' => false,

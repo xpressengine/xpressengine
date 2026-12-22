@@ -28,6 +28,7 @@ use FilesystemIterator;
 use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
 use JsonException;
 use RuntimeException;
+use SensitiveParameter;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Plugin\MetaFileReader;
 use Xpressengine\Plugin\PluginScanner;
@@ -82,7 +83,7 @@ final class Composer
         self::$pluginRepositoryHost = $packagistUrl;
     }
 
-    public static function setPackagistToken(?string $authToken): void
+    public static function setPackagistToken(#[SensitiveParameter] ?string $authToken): void
     {
         self::$pluginRepositoryToken = $authToken;
     }

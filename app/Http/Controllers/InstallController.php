@@ -30,6 +30,7 @@ use InvalidArgumentException;
 use PDO;
 use PDOException;
 use RuntimeException;
+use SensitiveParameter;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -210,7 +211,7 @@ final class InstallController extends Controller
         return new RedirectResponse($request->root(), Response::HTTP_SEE_OTHER);
     }
 
-    private function runInstaller(array $validatedInput): int
+    private function runInstaller(#[SensitiveParameter] array $validatedInput): int
     {
         $installationYaml = Yaml::dump([
             'site' => [

@@ -20,6 +20,7 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Override;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Xpressengine\Http\Concerns\ValidatesRequests;
@@ -72,6 +73,7 @@ class Request extends HttpRequest
     /**
      * Symfony request 인스턴스에서 XE request를 생성한다.
      */
+    #[Override]
     public static function createFromBase(SymfonyRequest $request): static
     {
         $xeRequest = parent::createFromBase(
@@ -175,6 +177,7 @@ class Request extends HttpRequest
     /**
      * locale 세그먼트 보정이 반영된 경로를 반환한다.
      */
+    #[Override]
     public function path(): string
     {
         $path = $this->rawPath();
@@ -189,6 +192,7 @@ class Request extends HttpRequest
     /**
      * locale 세그먼트가 활성화되면 첫 번째 raw 세그먼트를 locale로 사용한다.
      */
+    #[Override]
     public function getLocale(): string
     {
         // locale 세그먼트 기능이 꺼져 있으면 Symfony/Laravel 기본 locale 해석 결과를 그대로 사용한다.

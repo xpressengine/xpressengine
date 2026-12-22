@@ -18,6 +18,7 @@ namespace Xpressengine\Interception;
 use Closure;
 use LogicException;
 use ReflectionReference;
+use SensitiveParameter;
 use Xpressengine\Interception\Advisor\Advisor;
 use Xpressengine\Interception\Advisor\AdvisorIterator;
 
@@ -50,7 +51,7 @@ final class AdvisorChainExecutor
      *
      * `originMethodCall`이 초기화되지 않은 상태는 정상 흐름이 아니므로 예외로 처리한다.
      */
-    public function __invoke(mixed ...$args): mixed
+    public function __invoke(#[SensitiveParameter] mixed ...$args): mixed
     {
         foreach ($args as $key => $value) {
             if (
@@ -72,14 +73,14 @@ final class AdvisorChainExecutor
      *
      * PHP의 호출 모델상 `void` 메서드도 interception 경로에서는 `null` 반환처럼 관찰될 수 있다.
      */
-    public function callProxy(array $args, Closure $originMethodCall): mixed
+    public function callProxy(#[SensitiveParameter] array $args, Closure $originMethodCall): mixed
     {
         $this->originMethodCall = $originMethodCall;
 
         return $this->dispatch($args);
     }
 
-    private function dispatch(array $args): mixed
+    private function dispatch(#[SensitiveParameter] array $args): mixed
     {
         $advisor = $this->advisorList->next();
 

@@ -21,6 +21,7 @@ use ReflectionNamedType;
 use ReflectionParameter;
 use ReflectionType;
 use ReflectionUnionType;
+use SensitiveParameter;
 use Xpressengine\Interception\Exceptions\InvalidClassCodeException;
 use Xpressengine\Interception\Proxy\Contracts\ProxyPipe;
 use Xpressengine\Interception\Proxy\ProxyConfig;
@@ -122,7 +123,9 @@ final readonly class MethodDefinitionPipe implements ProxyPipe
             .($reflectionParameter->isVariadic() ? '...' : '')
             .'$'.$reflectionParameter->getName();
 
-        return trim($this->formatParameterType($reflectionParameter).' '.$parameterName
+        $attribute = $reflectionParameter->getAttributes(SensitiveParameter::class) ? '#[\SensitiveParameter] ' : '';
+
+        return $attribute.trim($this->formatParameterType($reflectionParameter).' '.$parameterName
             .($reflectionParameter->isVariadic() ? '' : $this->formatParameterDefaultValue($reflectionParameter)));
     }
 

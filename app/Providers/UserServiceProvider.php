@@ -635,7 +635,7 @@ class UserServiceProvider extends ServiceProvider
                 xe_trans('xe::validationLoginId'),
             );
 
-            $validator->extend('xe_password', function ($attribute, $value, $parameters) {
+            $validator->extend('xe_password', function ($attribute, #[\SensitiveParameter] $value, $parameters) {
                 return $this->app[PasswordValidator::class]->handle($value);
             });
 

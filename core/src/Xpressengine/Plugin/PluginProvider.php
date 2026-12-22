@@ -16,6 +16,8 @@ namespace Xpressengine\Plugin;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\GuzzleException;
+use SensitiveParameter;
+use SensitiveParameterValue;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -47,7 +49,7 @@ class PluginProvider
      * @param string $url server url
      * @param array|null $auth information of http basic auth
      */
-    public function __construct($url, ?array $auth = null)
+    public function __construct($url, #[SensitiveParameter] ?array $auth = null)
     {
         $this->url = $url;
         $this->auth = $auth;
@@ -66,6 +68,11 @@ class PluginProvider
      */
     public function search($filters = [], $page = 1, $count = 10)
     {
+        // Callers outside the store controllers can also supply a plain token.
+        if (isset($filters['site_token']) && ! $filters['site_token'] instanceof SensitiveParameterValue) {
+            $filters['site_token'] = new SensitiveParameterValue($filters['site_token']);
+        }
+
         $url = 'plugins/items';
 
         $query = array_get($filters, 'query');
@@ -133,12 +140,11 @@ class PluginProvider
      * @throws GuzzleException
      * @throws HttpException
      */
-    public function purchased($site_token)
+    public function purchased(#[SensitiveParameter] $site_token)
     {
-        $url = 'plugins/purchased';
-        $response = $this->request($url, ['site_token' => $site_token]);
-
-        return $response;
+        return $this->request('plugins/purchased', [
+            'site_token' => new SensitiveParameterValue($site_token),
+        ]);
     }
 
     /**
@@ -248,6 +254,11 @@ class PluginProvider
             'query' => $queries,
             //            'http_errors' => false,
         ];
+
+        // Keep the token out of trace arguments without hiding the other search filters.
+        if (($queries['site_token'] ?? null) instanceof SensitiveParameterValue) {
+            $options['query']['site_token'] = $queries['site_token']->getValue();
+        }
 
         if ($this->auth !== null) {
             $options['auth'] = $this->auth;

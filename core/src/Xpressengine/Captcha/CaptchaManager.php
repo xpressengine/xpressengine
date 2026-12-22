@@ -19,6 +19,7 @@ use Illuminate\Support\Manager;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
+use SensitiveParameter;
 use Xpressengine\AppConfig\Stores\DebugConfigStore;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
 use Xpressengine\Captcha\Exceptions\InvalidDriverException;
@@ -125,8 +126,11 @@ class CaptchaManager extends Manager
         return $config;
     }
 
-    private function resolveRequiredConfigString(array $config, string $key, string $driverName): string
-    {
+    private function resolveRequiredConfigString(
+        #[SensitiveParameter] array $config,
+        string $key,
+        string $driverName,
+    ): string {
         $value = $config[$key] ?? null;
 
         if (! is_string($value) || $value === '') {

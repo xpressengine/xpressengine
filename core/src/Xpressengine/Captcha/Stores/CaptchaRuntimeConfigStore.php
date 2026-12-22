@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Xpressengine\Captcha\Stores;
 
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
+use SensitiveParameter;
 
 /**
  * Class CaptchaRuntimeConfigStore
@@ -86,12 +87,12 @@ final readonly class CaptchaRuntimeConfigStore
         $this->config->set($this->runtimeKey('driver'), $driverName);
     }
 
-    public function setDriverConfigs(array $driverConfigs): void
+    public function setDriverConfigs(#[SensitiveParameter] array $driverConfigs): void
     {
         $this->config->set($this->runtimeKey('apis'), $driverConfigs);
     }
 
-    public function mergeDriverConfigs(array $driverConfigs): void
+    public function mergeDriverConfigs(#[SensitiveParameter] array $driverConfigs): void
     {
         $values = $this->normalizeDriverConfigs($driverConfigs);
 
@@ -105,7 +106,7 @@ final readonly class CaptchaRuntimeConfigStore
         return ($this->config->has('captcha.xe') ? 'captcha.xe.' : 'captcha.').$name;
     }
 
-    private function normalizeDriverConfigs(array $driverConfigs): array
+    private function normalizeDriverConfigs(#[SensitiveParameter] array $driverConfigs): array
     {
         $normalizedDriverConfigs = [];
 

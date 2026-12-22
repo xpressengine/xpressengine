@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Xpressengine\Captcha\Stores;
 
+use SensitiveParameter;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager as ConfigStore;
 
@@ -57,7 +58,7 @@ final readonly class CaptchaPersistedConfigStore
         return $this->loadCaptchaConfig()[self::DRIVER_APIS_KEY];
     }
 
-    public function persistCaptchaConfig(array $captchaConfig): void
+    public function persistCaptchaConfig(#[SensitiveParameter] array $captchaConfig): void
     {
         $this->configStore->set(self::CONFIG_GROUP, [
             self::DEFAULT_DRIVER_KEY => $this->extractDefaultDriverName($captchaConfig),
@@ -70,7 +71,7 @@ final readonly class CaptchaPersistedConfigStore
         return $this->configStore->getOrNew(self::CONFIG_GROUP);
     }
 
-    private function extractDefaultDriverName(array $payload): ?string
+    private function extractDefaultDriverName(#[SensitiveParameter] array $payload): ?string
     {
         $driverName = $payload[self::DEFAULT_DRIVER_KEY] ?? null;
 
@@ -81,7 +82,7 @@ final readonly class CaptchaPersistedConfigStore
         return $driverName;
     }
 
-    private function extractDriverConfigs(array $payload): array
+    private function extractDriverConfigs(#[SensitiveParameter] array $payload): array
     {
         $driverConfigs = $payload[self::DRIVER_APIS_KEY] ?? [];
 

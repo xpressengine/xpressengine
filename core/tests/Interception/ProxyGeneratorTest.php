@@ -45,7 +45,7 @@ final class ProxyGeneratorTest extends TestCase
             $loader = new FileLoader($directory);
             $generator = new ProxyGenerator($loader, [new ClassPipe, new MethodDefinitionPipe]);
             $config = new ProxyConfig(FileTarget::class);
-            $legacy = $directory.'/'.$config->getProxyName().'.v5.php';
+            $legacy = $directory.'/'.$config->getProxyName().'.v6.php';
             file_put_contents($legacy, '<?php throw new LogicException("Stale proxy");');
 
             chmod($legacy, 0600);

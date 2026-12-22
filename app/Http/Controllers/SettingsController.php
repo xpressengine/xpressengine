@@ -317,7 +317,7 @@ final class SettingsController extends Controller
     {
         $credentials = $request->validated();
 
-        if (app('auth')->attemptAdminAuth($credentials)) {
+        if (app('auth')->guard()->attemptAdminAuth($credentials)) {
             $redirectUrl = $request->redirectUrl();
 
             return redirect()->intended($redirectUrl);

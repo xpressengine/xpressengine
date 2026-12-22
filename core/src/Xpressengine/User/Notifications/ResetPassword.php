@@ -40,7 +40,7 @@ class ResetPassword extends CustomizableMailNotification
      *
      * @param string $token password reset token
      */
-    public function __construct($token)
+    public function __construct(#[\SensitiveParameter] $token)
     {
         $this->token = $token;
     }

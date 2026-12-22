@@ -65,7 +65,7 @@ final class FileLoader implements Loader
      */
     public function getProxyPath(string $proxyName): string
     {
-        return $this->path.'/'.$proxyName.'.v6.php';
+        return $this->path.'/'.$proxyName.'.v7.php';
     }
 
     /**

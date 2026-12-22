@@ -17,6 +17,7 @@ namespace Xpressengine\Foundation;
 
 use ErrorException;
 use Illuminate\Foundation\Application as BaseApplication;
+use Override;
 use Xpressengine\Http\Request;
 
 /**
@@ -61,6 +62,7 @@ final class Application extends BaseApplication
      *
      * 명시적으로 지정된 public 경로가 없으면 기존 XE 배포 구조에 맞춰 프로젝트 루트를 public 경로로 사용한다.
      */
+    #[Override]
     public function publicPath($path = ''): string
     {
         return $this->joinPaths(basePath: $this->publicPath ?: $this->basePath, path: $path);
@@ -73,6 +75,7 @@ final class Application extends BaseApplication
      *
      * @param string $path path for the public
      */
+    #[Override]
     public function usePublicPath($path): self
     {
         return parent::usePublicPath(
@@ -183,6 +186,7 @@ final class Application extends BaseApplication
      *
      * Laravel 기본 별칭을 먼저 등록하고, XE 전용 애플리케이션과 요청 클래스만 추가로 연결한다.
      */
+    #[Override]
     public function registerCoreContainerAliases(): void
     {
         parent::registerCoreContainerAliases();
@@ -191,6 +195,7 @@ final class Application extends BaseApplication
         $this->alias('request', Request::class);
     }
 
+    #[Override]
     public function useStoragePath($path)
     {
         parent::useStoragePath($path);
@@ -206,6 +211,7 @@ final class Application extends BaseApplication
      *
      * XE 서비스 프로바이더와 레거시 helper가 path.plugins, path.privates, path.proxies를 컨테이너에서 조회한다.
      */
+    #[Override]
     protected function bindPathsInContainer(): void
     {
         parent::bindPathsInContainer();

@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Builder as OriginBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use LogicException;
+use Override;
 use Xpressengine\Database\DynamicQuery;
 use Xpressengine\Database\Exceptions\KeyGeneratorNotFoundException;
 use Xpressengine\Database\VirtualConnection;
@@ -84,6 +85,7 @@ abstract class DynamicModel extends Model
      * @param array $parameters parameters
      * @return mixed
      */
+    #[Override]
     public function __call($method, $parameters)
     {
         if (static::hasMacro($method)) {
@@ -99,6 +101,7 @@ abstract class DynamicModel extends Model
      * @param string $key key
      * @return mixed
      */
+    #[Override]
     public function __get($key)
     {
         if (static::hasMacro($key)) {
@@ -136,6 +139,7 @@ abstract class DynamicModel extends Model
      *
      * @return $this
      */
+    #[Override]
     public function fill(array $attributes)
     {
         if ($this->dynamic === true) {
@@ -223,6 +227,7 @@ abstract class DynamicModel extends Model
      *
      * @return bool
      */
+    #[Override]
     public function save(array $options = [])
     {
         if ($this->dynamic === true) {
@@ -238,6 +243,7 @@ abstract class DynamicModel extends Model
      * @param array|string|null $attributes attributes
      * @return bool
      */
+    #[Override]
     public function isDirty($attributes = null)
     {
         if ($attributes) {
@@ -310,6 +316,7 @@ abstract class DynamicModel extends Model
      *
      * @return DynamicQuery
      */
+    #[Override]
     protected function newBaseQueryBuilder()
     {
         /** @var VirtualConnection $connection */
@@ -328,6 +335,7 @@ abstract class DynamicModel extends Model
      * @param OriginBuilder $query Eloquent query builder
      * @return bool
      */
+    #[Override]
     protected function performInsert(OriginBuilder $query)
     {
         if ($this->incrementing !== true && is_null($this->{$this->getKeyName()}) === true) {

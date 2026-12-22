@@ -159,7 +159,7 @@ final class PasswordController extends Controller
 
         $passwordResetStatus = $this->passwords->reset(
             $credentials,
-            function ($user, $password) {
+            function ($user, #[\SensitiveParameter] $password) {
                 $this->handler->update($user, ['password' => $password]);
                 Event::dispatch(new PasswordReset($user));
 

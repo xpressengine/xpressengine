@@ -186,7 +186,7 @@ class User extends DynamicModel implements UserInterface, AuthenticatableContrac
         return $this->emailForPasswordReset ?? $this->email;
     }
 
-    public function sendPasswordResetNotification($token)
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token)
     {
         $this->notify(new ResetPasswordNotification($token));
     }

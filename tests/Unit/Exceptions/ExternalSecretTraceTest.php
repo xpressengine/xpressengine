@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Exceptions;
+
+use App\Console\Commands\XeInstallCommand;
+use Illuminate\Console\OutputStyle;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Request;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use RuntimeException;
+use SensitiveParameterValue;
+use Symfony\Component\Console\Exception\MissingInputException;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use TypeError;
+use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
+use Xpressengine\Plugin\Composer\Composer;
+use Xpressengine\Plugin\PluginProvider;
+
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
+final class ExternalSecretTraceTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        ini_set('zend.exception_ignore_args', '0');
+    }
+
+    public function test_recaptcha_constructor_keeps_the_public_key_and_request_visible(): void
+    {
+        $request = new Request;
+        $secret = 'trace-recaptcha-'.bin2hex(random_bytes(8));
+        $arguments = ['public-site-key', $secret, $request, null];
+
+        try {
+            // Force a type error at the last required argument, before any external call.
+            new GoogleRecaptcha(...$arguments);
+            self::fail('Expected the missing frontend handler to be rejected.');
+        } catch (TypeError $error) {
+            $args = $error->getTrace()[0]['args'];
+            self::assertSame('public-site-key', $args[0]);
+            self::assertInstanceOf(SensitiveParameterValue::class, $args[1]);
+            self::assertSame($secret, $args[1]->getValue());
+            self::assertSame($request, $args[2]);
+        }
+    }
+
+    public function test_invalid_composer_token_is_not_exposed_by_the_type_error(): void
+    {
+        $token = ['trace-composer-'.bin2hex(random_bytes(8))];
+        $arguments = [$token];
+
+        try {
+            Composer::setPackagistToken(...$arguments);
+            self::fail('Expected a non-string repository token to be rejected.');
+        } catch (TypeError $error) {
+            $argument = $error->getTrace()[0]['args'][0];
+            self::assertInstanceOf(SensitiveParameterValue::class, $argument);
+            self::assertSame($token, $argument->getValue());
+        }
+    }
+
+    private function unavailableStore(): PluginProvider
+    {
+        return new PluginProvider(new class {
+            public function __toString(): string
+            {
+                throw new RuntimeException('Stop before HTTP transport.');
+            }
+        });
+    }
+
+    public function test_search_keeps_filters_visible_without_exposing_the_site_token(): void
+    {
+        $token = 'trace-search-'.bin2hex(random_bytes(8));
+
+        try {
+            $this->unavailableStore()->search(['query' => 'calendar', 'site_token' => $token], 2);
+            self::fail('Expected the store URL to fail.');
+        } catch (RuntimeException $error) {
+            $args = array_column($error->getTrace(), 'args', 'function');
+            self::assertSame('calendar', $args['search'][0]['query']);
+            self::assertSame(2, $args['search'][1]);
+            self::assertSame('calendar', $args['request'][1]['q']);
+            foreach ([$args['search'][0], $args['request'][1]] as $filters) {
+                self::assertInstanceOf(SensitiveParameterValue::class, $filters['site_token']);
+                self::assertSame($token, $filters['site_token']->getValue());
+            }
+        }
+    }
+
+    public function test_purchase_token_is_protected_in_both_provider_frames(): void
+    {
+        $token = 'trace-purchase-'.bin2hex(random_bytes(8));
+
+        try {
+            $this->unavailableStore()->purchased($token);
+            self::fail('Expected the store URL to fail.');
+        } catch (RuntimeException $error) {
+            $args = array_column($error->getTrace(), 'args', 'function');
+            self::assertSame('plugins/purchased', $args['request'][0]);
+            foreach ([$args['purchased'][0], $args['request'][1]['site_token']] as $argument) {
+                self::assertInstanceOf(SensitiveParameterValue::class, $argument);
+                self::assertSame($token, $argument->getValue());
+            }
+        }
+    }
+
+    public function test_cancelled_database_prompt_protects_the_password_but_not_the_question(): void
+    {
+        $input = new ArrayInput([]);
+        $input->setInteractive(false);
+        $command = new XeInstallCommand(new Filesystem);
+        $command->setInput($input);
+        $command->setOutput(new OutputStyle($input, new BufferedOutput));
+        $ask = (new ReflectionMethod($command, 'askDatabasePassword'))->getClosure($command);
+        $password = 'trace-database-'.bin2hex(random_bytes(8));
+
+        try {
+            $ask($password);
+            self::fail('Expected the noninteractive prompt to stop.');
+        } catch (MissingInputException $error) {
+            $args = array_column($error->getTrace(), 'args', 'function');
+            self::assertSame('database password', $args['secretDefault'][0]);
+            self::assertFalse($args['secretDefault'][1]);
+            foreach ([$args['askDatabasePassword'][0], $args['secretDefault'][2]] as $argument) {
+                self::assertInstanceOf(SensitiveParameterValue::class, $argument);
+                self::assertSame($password, $argument->getValue());
+            }
+        }
+    }
+}

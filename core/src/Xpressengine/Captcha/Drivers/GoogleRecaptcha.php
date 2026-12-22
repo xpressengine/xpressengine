@@ -18,6 +18,7 @@ namespace Xpressengine\Captcha\Drivers;
 use Illuminate\Http\Request;
 use ReCaptcha\ReCaptcha;
 use ReCaptcha\Response;
+use SensitiveParameter;
 use Throwable;
 use Xpressengine\Captcha\Contracts\CaptchaDriver;
 use Xpressengine\Presenter\Html\FrontendHandler;
@@ -40,7 +41,7 @@ final class GoogleRecaptcha implements CaptchaDriver
 
     public function __construct(
         private readonly string $siteKey,
-        private readonly string $secret,
+        #[SensitiveParameter] private readonly string $secret,
         private readonly Request $request,
         private readonly FrontendHandler $frontendHandler,
         private ?ReCaptcha $reCaptcha = null,

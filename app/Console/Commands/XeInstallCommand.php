@@ -29,6 +29,7 @@ use InvalidArgumentException;
 use PDO;
 use PDOException;
 use RuntimeException;
+use SensitiveParameter;
 use Symfony\Component\Console\Exception\MissingInputException;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
@@ -499,7 +500,7 @@ final class XeInstallCommand extends Command
      * @return void
      * @throws Exception
      */
-    protected function createAdminAndLogin($config)
+    protected function createAdminAndLogin(#[SensitiveParameter] $config)
     {
         $config = $this->normalizeAdministratorConfig($config);
         $admin = $this->createAdministratorAccount($config);
@@ -516,7 +517,7 @@ final class XeInstallCommand extends Command
      * @param string $default default answer
      * @return string
      */
-    private function secretDefault($question, $fallback = true, $default = null)
+    private function secretDefault($question, $fallback = true, #[SensitiveParameter] $default = null)
     {
         if (filled($default) && $this->prompt(new ConfirmationQuestion("Keep current {$question}?", true))) {
             return $default;
@@ -545,7 +546,7 @@ final class XeInstallCommand extends Command
         return $this->prompt($question);
     }
 
-    private function normalizeAdministratorConfig(array $adminConfig): array
+    private function normalizeAdministratorConfig(#[SensitiveParameter] array $adminConfig): array
     {
         $adminConfig['rating'] = self::ADMIN_RATING;
         $adminConfig['status'] = self::ADMIN_STATUS;
@@ -572,7 +573,7 @@ final class XeInstallCommand extends Command
         return $email;
     }
 
-    private function createAdministratorAccount(array $adminConfig): Authenticatable
+    private function createAdministratorAccount(#[SensitiveParameter] array $adminConfig): Authenticatable
     {
         try {
             return app(UserHandler::class)->create($adminConfig);
@@ -583,7 +584,7 @@ final class XeInstallCommand extends Command
         }
     }
 
-    private function writeAdministratorMailConfig(array $adminConfig): void
+    private function writeAdministratorMailConfig(#[SensitiveParameter] array $adminConfig): void
     {
         $mailConfig = [
             'from' => [
@@ -595,7 +596,7 @@ final class XeInstallCommand extends Command
         $this->writeConfigFile(self::CONFIG_MAIL, $mailConfig);
     }
 
-    private function writeAdministratorAuthConfig(array $adminConfig): void
+    private function writeAdministratorAuthConfig(#[SensitiveParameter] array $adminConfig): void
     {
         $authConfig = [
             'admin' => [
@@ -644,7 +645,7 @@ final class XeInstallCommand extends Command
         return $installationSettings;
     }
 
-    private function readInstallSettings($path, array $installationSettings): array
+    private function readInstallSettings($path, #[SensitiveParameter] array $installationSettings): array
     {
         if (
             ! is_string($path)
@@ -691,7 +692,7 @@ final class XeInstallCommand extends Command
     /**
      * Validate a setting from either the YAML file or an interactive answer.
      */
-    private function validateSetting($key, $value)
+    private function validateSetting($key, #[SensitiveParameter] $value)
     {
         if ($key === 'database.password') {
             return (string) $value;
@@ -814,7 +815,7 @@ final class XeInstallCommand extends Command
         );
     }
 
-    private function askDatabasePassword(?string $currentPassword): string
+    private function askDatabasePassword(#[SensitiveParameter] ?string $currentPassword): string
     {
         return (string) $this->secretDefault('database password', false, $currentPassword);
     }
@@ -828,7 +829,7 @@ final class XeInstallCommand extends Command
         return $fallback;
     }
 
-    private function displayDatabaseConfigSummary(array $dbInfo): void
+    private function displayDatabaseConfigSummary(#[SensitiveParameter] array $dbInfo): void
     {
         $this->table([
             'Database',
@@ -871,7 +872,7 @@ final class XeInstallCommand extends Command
      * @param array $dbInfo connect information
      * @throws Exception
      */
-    private function validateDatabaseConnection(array $dbInfo): void
+    private function validateDatabaseConnection(#[SensitiveParameter] array $dbInfo): void
     {
         $this->components->task('Validate database connection', function () use ($dbInfo): bool {
             try {
@@ -896,7 +897,7 @@ final class XeInstallCommand extends Command
      *
      * @param array $dbInfo connect information
      */
-    private function writeDatabaseConfig(array $dbInfo): void
+    private function writeDatabaseConfig(#[SensitiveParameter] array $dbInfo): void
     {
         $prefix = $dbInfo['prefix'];
 
@@ -937,7 +938,7 @@ final class XeInstallCommand extends Command
      * @param string $key key name
      * @param array $data data
      */
-    private function writeConfigFile(string $key, array $configData): void
+    private function writeConfigFile(string $key, #[SensitiveParameter] array $configData): void
     {
         $configDirectory = $this->resolveConfigDirectory();
         $configFilePath = "{$configDirectory}/{$key}.php";
@@ -964,7 +965,7 @@ final class XeInstallCommand extends Command
      *
      * @param array $arr array
      */
-    private function encodeConfigArray(array $configItems, int $depth = 0): string
+    private function encodeConfigArray(#[SensitiveParameter] array $configItems, int $depth = 0): string
     {
         $encodedConfig = '';
 
@@ -975,7 +976,7 @@ final class XeInstallCommand extends Command
         return $encodedConfig;
     }
 
-    private function formatConfigArrayItem(string|int $key, mixed $value, int $depth): string
+    private function formatConfigArrayItem(string|int $key, #[SensitiveParameter] mixed $value, int $depth): string
     {
         $indent = str_repeat(' ', ($depth + 1) * 4);
         $formattedKey = var_export($key, true);
@@ -991,7 +992,7 @@ final class XeInstallCommand extends Command
         return $indent.$formattedKey.' => '.$formattedValue.','.PHP_EOL;
     }
 
-    private function formatConfigScalarValue(mixed $value): string
+    private function formatConfigScalarValue(#[SensitiveParameter] mixed $value): string
     {
         return var_export($value, true);
     }
@@ -1199,7 +1200,7 @@ final class XeInstallCommand extends Command
      * @param array $adminInfo administrator information
      * @return string
      */
-    private function askAdminPassword($adminInfo)
+    private function askAdminPassword(#[SensitiveParameter] $adminInfo)
     {
         while (true) {
             $password = $this->secretDefault('admin password', false, $adminInfo['password']);
@@ -1401,7 +1402,7 @@ final class XeInstallCommand extends Command
         $this->filesystem->replace($this->laravel->getInstalledPath(), __XE_VERSION__, 0644);
     }
 
-    private function buildDatabaseDsn(array $dbInfo): string
+    private function buildDatabaseDsn(#[SensitiveParameter] array $dbInfo): string
     {
         $dsn = $dbInfo['driver'] === self::DATABASE_DRIVER_CUBRID
             ? 'cubrid:host='.$dbInfo['host'].';dbname='.$dbInfo['dbname']
@@ -1421,7 +1422,7 @@ final class XeInstallCommand extends Command
         return config_path().'/'.config('app.env', self::DEFAULT_APP_ENV);
     }
 
-    private function buildConfigFileContents(array $configData): string
+    private function buildConfigFileContents(#[SensitiveParameter] array $configData): string
     {
         $encodedConfig = $this->encodeConfigArray($configData);
         $lines = [
@@ -1435,7 +1436,7 @@ final class XeInstallCommand extends Command
         return implode(PHP_EOL, $lines).PHP_EOL;
     }
 
-    private function writeFileOrFail(string $configFilePath, string $contents): void
+    private function writeFileOrFail(string $configFilePath, #[SensitiveParameter] string $contents): void
     {
         if (file_put_contents($configFilePath, $contents) !== strlen($contents)) {
             throw new RuntimeException("Failed to write config file [{$configFilePath}].");

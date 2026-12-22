@@ -16,6 +16,7 @@ namespace Tests\Feature;
 use Illuminate\Support\Facades\Artisan;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SensitiveParameterValue;
 use Tests\Support\PluginSandboxTestCase;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Foundation\Operator;
@@ -85,7 +86,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
 
         $provider = $this->mock(PluginProvider::class);
         $provider->shouldReceive('search')->once()
-            ->with($filters + ['site_token' => 'legacy-store-token'], 2, 6)
+            ->with(Mockery::capture($actualFilters), 2, 6)
             ->andReturn($this->pluginStoreListing(2));
 
         $this->withoutMiddleware();
@@ -97,6 +98,11 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         ))
             ->assertOk()
             ->assertJsonPath('data.filter', $filter);
+
+        $this->assertInstanceOf(SensitiveParameterValue::class, $actualFilters['site_token']);
+        $this->assertSame('legacy-store-token', $actualFilters['site_token']->getValue());
+        unset($actualFilters['site_token']);
+        $this->assertSame($filters, $actualFilters);
 
         $this->assertStringContainsString('name="q"', $response->json('result'));
         $this->assertStringContainsString(
@@ -212,14 +218,8 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         app(ConfigManager::class)->modify($config);
 
         $provider = $this->mock(PluginProvider::class);
-        $provider->shouldReceive('search')->once()->with([
-            'query' => 'calendar',
-            'collection' => 'extension',
-            'site_token' => 'server-store-token',
-            'sale_type' => 'free',
-            'order' => 'price',
-            'order_type' => 'desc',
-        ], 1)->andReturn($this->pluginStoreListing(1));
+        $provider->shouldReceive('search')->once()->with(Mockery::capture($filters), 1)
+            ->andReturn($this->pluginStoreListing(1));
         $provider->shouldReceive('getPluginCategories')
             ->once()
             ->with('extension')
@@ -232,6 +232,17 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
             'order_key' => 5,
             'site_token' => 'request-store-token',
         ], false))->assertOk()->assertJsonMissingPath('pluginHandler');
+
+        $this->assertInstanceOf(SensitiveParameterValue::class, $filters['site_token']);
+        $this->assertSame('server-store-token', $filters['site_token']->getValue());
+        unset($filters['site_token']);
+        $this->assertSame([
+            'query' => 'calendar',
+            'collection' => 'extension',
+            'sale_type' => 'free',
+            'order' => 'price',
+            'order_type' => 'desc',
+        ], $filters);
 
         parse_str(
             parse_url($response->json('extensions.next_page_url'), PHP_URL_QUERY),

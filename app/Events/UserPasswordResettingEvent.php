@@ -32,7 +32,7 @@ class UserPasswordResettingEvent
      *
      * @return void
      */
-    public function __construct($credentials)
+    public function __construct(#[\SensitiveParameter] $credentials)
     {
         $this->credentials = $credentials;
     }

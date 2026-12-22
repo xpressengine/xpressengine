@@ -39,7 +39,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @return User
      */
-    public function create(array $data)
+    public function create(#[\SensitiveParameter] array $data)
     {
         $model = $this->createModel();
 
@@ -59,7 +59,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @return UserInterface&Model
      */
-    public function update(UserInterface $user, array $data = [])
+    public function update(UserInterface $user, #[\SensitiveParameter] array $data = [])
     {
 
         if (
@@ -79,7 +79,7 @@ class UserRepository implements UserRepositoryInterface
         return $user;
     }
 
-    private function assignAccountFields(Model $user, array &$data): void
+    private function assignAccountFields(Model $user, #[\SensitiveParameter] array &$data): void
     {
         foreach (['rating', 'status'] as $field) {
             if (isset($data[$field])) {

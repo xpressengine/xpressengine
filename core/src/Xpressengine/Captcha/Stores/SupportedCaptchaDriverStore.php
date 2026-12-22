@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace Xpressengine\Captcha\Stores;
 
+use SensitiveParameter;
 use Xpressengine\Captcha\CaptchaManager;
 
 /**
@@ -61,7 +62,7 @@ final readonly class SupportedCaptchaDriverStore
      * @param array<string, array<string, mixed>> $driverConfigs
      * @return array<string, array<string, mixed>>
      */
-    public function filterDriverConfigs(array $driverConfigs): array
+    public function filterDriverConfigs(#[SensitiveParameter] array $driverConfigs): array
     {
         return array_intersect_key(
             $driverConfigs,

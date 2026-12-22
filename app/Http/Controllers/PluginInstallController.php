@@ -18,6 +18,7 @@ use App\Http\Requests\Plugin\PluginItemsRequest;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
+use SensitiveParameterValue;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
@@ -97,7 +98,7 @@ final class PluginInstallController extends Controller
         $filter = $request->collectionFilter();
         $site_token = app('xe.config')->get('plugin')?->get('site_token');
         $pagination = ['filter' => $filter];
-        $filters = ['site_token' => $site_token];
+        $filters = [];
 
         foreach (['q' => 'query', 'author' => 'authors', 'tag' => 'tags'] as $key => $field) {
             $value = match ($key) {
@@ -145,6 +146,7 @@ final class PluginInstallController extends Controller
                 $filters += ['collection' => $filter, 'order' => null, 'order_type' => null];
             }
 
+            $filters['site_token'] = new SensitiveParameterValue($site_token);
             $packages = $this->search($provider, $filters, $page);
         }
         $plugins = $this->paginate($packages, $pagination);

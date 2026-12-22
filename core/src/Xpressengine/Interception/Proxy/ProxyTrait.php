@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace Xpressengine\Interception\Proxy;
 
 use Closure;
+use SensitiveParameter;
 use Xpressengine\Interception\Advisor\AdvisorIterator;
 use Xpressengine\Interception\Advisor\AdvisorRegistry;
 use Xpressengine\Interception\AdvisorChainExecutor;
@@ -57,8 +58,11 @@ trait ProxyTrait
      *
      * @param array<array-key, mixed> $arguments
      */
-    private function _proxyMethodCall(string $method, array $arguments, bool $isCallMagicMethod = false): mixed
-    {
+    private function _proxyMethodCall(
+        string $method,
+        #[SensitiveParameter] array $arguments,
+        bool $isCallMagicMethod = false,
+    ): mixed {
         if ($method === '__construct') {
             parent::__construct(...$arguments);
 
@@ -107,7 +111,7 @@ trait ProxyTrait
     private function createMethodInvoker(bool $isCallMagicMethod): Closure
     {
         // A fixed parameter would consume a variadic argument with the same name.
-        return function (&...$args) use ($isCallMagicMethod) {
+        return function (#[SensitiveParameter] &...$args) use ($isCallMagicMethod) {
             if ($isCallMagicMethod) {
                 return $this->_proxyTargetCall('__call', $args);
             }
@@ -124,7 +128,7 @@ trait ProxyTrait
      *
      * @param array<array-key, mixed> $arguments
      */
-    private function _proxyTargetCall(string $method, array $arguments): mixed
+    private function _proxyTargetCall(string $method, #[SensitiveParameter] array $arguments): mixed
     {
         return parent::$method(...$arguments);
     }

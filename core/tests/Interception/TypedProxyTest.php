@@ -14,13 +14,22 @@
 namespace Xpressengine\Tests\Interception;
 
 use ArrayAccess;
+use Attribute;
 use DomainException;
+use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Hashing\BcryptHasher;
+use Illuminate\Session\ArraySessionHandler;
+use Illuminate\Session\Store;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use SensitiveParameter;
+use SensitiveParameterValue;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigVO;
 use Xpressengine\Foundation\Application;
@@ -36,6 +45,8 @@ use Xpressengine\Interception\Proxy\ProxyConfig;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 use Xpressengine\Permission\Permission;
 use Xpressengine\Settings\SettingsMenu;
+use Xpressengine\User\Guard;
+use Xpressengine\User\Models\User;
 
 /**
  * Class TypedProxyTest
@@ -186,6 +197,105 @@ final class TypedProxyTest extends TestCase
                 ],
             ],
         ], json_decode(json_encode($menu), true));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_sensitive_arguments_are_hidden_in_direct_proxy_and_advisor_frames(): void
+    {
+        ini_set('zend.exception_ignore_args', '0');
+        $secret = bin2hex(random_bytes(24));
+        $class = $this->handler->proxy(CredentialTarget::class);
+        $proxy = new $class;
+        $parameters = (new ReflectionMethod($class, 'authenticate'))->getParameters();
+        self::assertSame([], $parameters[0]->getAttributes());
+
+        foreach ([new CredentialTarget, $proxy, $proxy] as $index => $target) {
+            if ($index === 2) {
+                $this->handler->addAdvisor(
+                    CredentialTarget::class.'@authenticate',
+                    'forward',
+                    static fn ($next, $label, #[SensitiveParameter] $credentials) => $next($label, $credentials),
+                );
+            }
+
+            try {
+                $target->authenticate('public-label', ['password' => $secret]);
+                self::fail('Expected an authentication exception.');
+            } catch (DomainException $e) {
+                $calls = $this->protectedCalls($e, $secret, 'authenticate');
+                self::assertCount($index === 0 ? 1 : 2, $calls);
+                foreach ($calls as $args) {
+                    self::assertSame('public-label', $args[0]);
+                    self::assertInstanceOf(SensitiveParameterValue::class, $args[1]);
+                }
+                self::assertSame($index === 2, in_array('callProxy', array_column($e->getTrace(), 'function'), true));
+            }
+        }
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_admin_credentials_remain_hidden_when_a_nested_guard_call_fails(): void
+    {
+        ini_set('zend.exception_ignore_args', '0');
+        $secret = bin2hex(random_bytes(24));
+        $class = $this->handler->proxy(Guard::class);
+        $guard = new $class(
+            'xe',
+            new EloquentUserProvider(new BcryptHasher, User::class),
+            new Store('xe', new ArraySessionHandler(10)),
+            ['session' => 'auth.admin', 'expire' => 10, 'password' => $secret],
+        );
+        self::assertFalse($guard->attemptAdminAuth(['password' => 'invalid']));
+        $this->handler->addAdvisor(
+            Guard::class.'@checkAdminAuth',
+            'session-failure',
+            static fn () => throw new DomainException('Admin session unavailable.'),
+        );
+
+        try {
+            $guard->attemptAdminAuth(['password' => $secret]);
+            self::fail('Expected the session check to fail.');
+        } catch (DomainException $e) {
+            $calls = $this->protectedCalls($e, $secret, 'attemptAdminAuth');
+            self::assertCount(2, $calls);
+            foreach ($calls as $args) {
+                self::assertInstanceOf(SensitiveParameterValue::class, $args[0]);
+            }
+        }
+    }
+
+    private function protectedCalls(DomainException $exception, string $secret, string $method): array
+    {
+        $calls = [];
+        foreach ($exception->getTrace() as $frame) {
+            $args = $frame['args'] ?? [];
+            array_walk_recursive($args, static function ($value) use ($secret): void {
+                self::assertNotSame($secret, $value);
+            });
+            if ($frame['function'] === $method) {
+                $calls[] = $args;
+            }
+        }
+
+        return $calls;
+    }
+
+    public function test_sensitive_reference_variadics_and_defaults_keep_their_call_contract(): void
+    {
+        $class = $this->handler->proxy(CredentialTarget::class);
+        $proxy = new $class;
+        $parameters = (new ReflectionMethod($class, 'rotate'))->getParameters();
+        foreach ($parameters as $parameter) {
+            self::assertCount(1, $parameter->getAttributes(SensitiveParameter::class));
+        }
+
+        $first = 'one';
+        $second = 'two';
+        self::assertSame('default', $proxy->rotate());
+        self::assertSame('prefix', $proxy->rotate('prefix', $first, second: $second));
+        self::assertSame(['prefix-one', 'prefix-two'], [$first, $second]);
     }
 
     public function test_variadics_preserve_keys_and_omitted_defaults(): void
@@ -451,6 +561,30 @@ class ConfiguredAliasTarget
     public function value(): string
     {
         return 'original';
+    }
+}
+
+#[Attribute(Attribute::TARGET_PARAMETER)]
+final class ProxyParameterMarker
+{
+}
+
+class CredentialTarget
+{
+    public function authenticate(#[ProxyParameterMarker] string $label, #[SensitiveParameter] array $credentials): never
+    {
+        throw new DomainException('Authentication rejected.');
+    }
+
+    public function rotate(
+        #[SensitiveParameter] string $prefix = 'default',
+        #[SensitiveParameter] string &...$tokens,
+    ): string {
+        foreach ($tokens as &$token) {
+            $token = $prefix.'-'.$token;
+        }
+
+        return $prefix;
     }
 }
 

@@ -23,6 +23,7 @@ use App\Http\Requests\Auth\ConfirmEmailRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use Exception;
 use Illuminate\Auth\AuthManager;
+use Xpressengine\User\Guard;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +43,6 @@ use Xpressengine\Theme\ThemeHandler;
 use Xpressengine\User\EmailBroker;
 use Xpressengine\User\Exceptions\InvalidConfirmationCodeException;
 use Xpressengine\User\Exceptions\PendingEmailNotExistsException;
-use Xpressengine\User\Guard;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\TermsHandler;
 use Xpressengine\User\UserHandler;
@@ -227,7 +227,7 @@ final class AuthController extends Controller
             User::STATUS_PENDING_EMAIL,
         ];
 
-        if ($this->auth->attempt($credentials, $request->rememberLogin())) {
+        if ($this->auth->guard()->attempt($credentials, $request->rememberLogin())) {
             $user = $this->auth->user();
 
             return match ($user->getStatus()) {

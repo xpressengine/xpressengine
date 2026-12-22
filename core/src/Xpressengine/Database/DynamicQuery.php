@@ -16,6 +16,7 @@ namespace Xpressengine\Database;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use LogicException;
+use Override;
 use stdClass;
 
 /**
@@ -190,6 +191,7 @@ class DynamicQuery extends Builder
      * @param array $args insert data
      * @return bool
      */
+    #[Override]
     public function insert(array $args)
     {
         if ($this->dynamic === false) {
@@ -217,6 +219,7 @@ class DynamicQuery extends Builder
      * @param string $sequence sequence
      * @return int
      */
+    #[Override]
     public function insertGetId(array $args, $sequence = null)
     {
         if ($this->dynamic === false) {
@@ -243,6 +246,7 @@ class DynamicQuery extends Builder
      * @param array $args update data
      * @return int
      */
+    #[Override]
     public function update(array $args)
     {
         if ($this->dynamic === false) {
@@ -270,6 +274,7 @@ class DynamicQuery extends Builder
      * @return int
      * @throws LogicException If the proxy cannot identify a single row in a joined delete.
      */
+    #[Override]
     public function delete($id = null)
     {
         if (! $this->dynamic || ! $this->proxy) {
@@ -302,6 +307,7 @@ class DynamicQuery extends Builder
      * @param string $columns get columns list
      * @return int
      */
+    #[Override]
     public function count($columns = '*')
     {
         if ($this->dynamic === false) {
@@ -321,6 +327,7 @@ class DynamicQuery extends Builder
      * @param array $columns get columns list
      * @return Collection<int, stdClass>
      */
+    #[Override]
     public function get($columns = ['*'])
     {
         if ($this->dynamic === false) {
@@ -340,6 +347,7 @@ class DynamicQuery extends Builder
      * @param array $columns get columns list
      * @return mixed|static
      */
+    #[Override]
     public function first($columns = ['*'])
     {
         if ($this->dynamic === false) {
@@ -360,6 +368,7 @@ class DynamicQuery extends Builder
      * @param array $columns get columns
      * @return mixed|static
      */
+    #[Override]
     public function find($id, $columns = ['*'])
     {
         if ($this->dynamic === false) {
@@ -376,6 +385,7 @@ class DynamicQuery extends Builder
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function paginate(
         $perPage = 15,
         $columns = ['*'],
@@ -392,6 +402,7 @@ class DynamicQuery extends Builder
         }
     }
 
+    #[Override]
     public function simplePaginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null)
     {
         $proxy = $this->preparePagination();

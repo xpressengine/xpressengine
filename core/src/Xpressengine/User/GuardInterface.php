@@ -52,5 +52,5 @@ interface GuardInterface extends GuardContract
      *
      * @return mixed
      */
-    public function attemptAdminAuth($credentials);
+    public function attemptAdminAuth(#[\SensitiveParameter] $credentials);
 }

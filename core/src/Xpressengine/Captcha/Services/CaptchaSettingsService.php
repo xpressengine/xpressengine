@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Xpressengine\Captcha\Services;
 
+use SensitiveParameter;
 use Xpressengine\Captcha\Stores\CaptchaPersistedConfigStore;
 use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
 use Xpressengine\Captcha\Stores\SupportedCaptchaDriverStore;
@@ -72,7 +73,7 @@ final readonly class CaptchaSettingsService
      *
      * @param array<string, mixed> $input
      */
-    public function save(array $input): void
+    public function save(#[SensitiveParameter] array $input): void
     {
         $this->captchaPersistedConfigStore->persistCaptchaConfig(
             $this->buildPersistedCaptchaConfig($input),
@@ -101,7 +102,7 @@ final readonly class CaptchaSettingsService
         );
     }
 
-    private function selectableDriverNames(array $config): array
+    private function selectableDriverNames(#[SensitiveParameter] array $config): array
     {
         $drivers = $config['apis'];
         unset($drivers['']);
@@ -169,7 +170,7 @@ final readonly class CaptchaSettingsService
      *
      * @return array<string, list<string>>
      */
-    private function driverValidationRules(array $driverNames, array $configs): array
+    private function driverValidationRules(array $driverNames, #[SensitiveParameter] array $configs): array
     {
         $rules = [];
         $builtinFields = [
@@ -206,7 +207,7 @@ final readonly class CaptchaSettingsService
      *     apis: array<string, array<string, mixed>>
      * }
      */
-    private function buildPersistedCaptchaConfig(array $input): array
+    private function buildPersistedCaptchaConfig(#[SensitiveParameter] array $input): array
     {
         $currentConfig = $this->config();
         /** @var array<string, array<string, mixed>> $persistedDrivers */
@@ -241,7 +242,7 @@ final readonly class CaptchaSettingsService
      *
      * @return array<string, array<string, mixed>>
      */
-    private function normalizeDriverConfigs(array $drivers): array
+    private function normalizeDriverConfigs(#[SensitiveParameter] array $drivers): array
     {
         $normalizedDrivers = [];
 
@@ -262,7 +263,7 @@ final readonly class CaptchaSettingsService
      * @param array<string, array<string, mixed>> $drivers
      * @return array<string, array<string, bool>>
      */
-    private function collectConfiguredSecrets(array $drivers): array
+    private function collectConfiguredSecrets(#[SensitiveParameter] array $drivers): array
     {
         $configuredSecrets = [];
 
@@ -289,8 +290,10 @@ final readonly class CaptchaSettingsService
      *
      * @noinspection DuplicatedCode
      */
-    private function mergeDriverConfig(array $submittedDriverConfig, array $existingDriverConfig): array
-    {
+    private function mergeDriverConfig(
+        #[SensitiveParameter] array $submittedDriverConfig,
+        #[SensitiveParameter] array $existingDriverConfig,
+    ): array {
         $mergedDriverConfig = $existingDriverConfig;
 
         /**
@@ -334,7 +337,7 @@ final readonly class CaptchaSettingsService
     /**
      * 시크릿 입력이 실제로 값이 채워졌는지 판별한다.
      */
-    private function hasConfiguredSecret(mixed $value): bool
+    private function hasConfiguredSecret(#[SensitiveParameter] mixed $value): bool
     {
         return ! $this->isBlank($value);
     }
@@ -342,7 +345,7 @@ final readonly class CaptchaSettingsService
     /**
      * 값이 비어 있는지 판별한다.
      */
-    private function isBlank(mixed $value): bool
+    private function isBlank(#[SensitiveParameter] mixed $value): bool
     {
         return $value === null || (is_string($value) && trim($value) === '');
     }

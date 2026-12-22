@@ -40,7 +40,7 @@ class Guard extends SessionGuard implements GuardInterface
         $name,
         UserProvider $provider,
         Session $session,
-        $adminAuthConfig,
+        #[\SensitiveParameter] $adminAuthConfig,
         ?Request $request = null,
         bool $rehashOnLogin = true,
     ) {
@@ -70,7 +70,7 @@ class Guard extends SessionGuard implements GuardInterface
         return false;
     }
 
-    public function attemptAdminAuth($credentials)
+    public function attemptAdminAuth(#[\SensitiveParameter] $credentials)
     {
         if ($this->checkAdminAuth(true)) {
             return true;

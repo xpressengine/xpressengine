@@ -160,7 +160,7 @@ class UserHandler
         return $this->pendingEmails;
     }
 
-    public function create(array $data)
+    public function create(#[\SensitiveParameter] array $data)
     {
         $data['rating'] = $data['rating'] ?? Rating::USER;
         $data['status'] = $data['status'] ?? $this->configManager->getVal(
@@ -246,7 +246,7 @@ class UserHandler
         return $user;
     }
 
-    public function update(UserInterface $user, $userData)
+    public function update(UserInterface $user, #[\SensitiveParameter] $userData)
     {
         $this->validateForUpdate($user, $userData);
         $this->purifyIntroduction($userData);
@@ -303,7 +303,7 @@ class UserHandler
         }
     }
 
-    public function validateForCreate(array $data)
+    public function validateForCreate(#[\SensitiveParameter] array $data)
     {
         if (! isset($data['status'], $data['rating'], $data['display_name'])) {
             throw new InvalidArgumentException;
@@ -392,7 +392,7 @@ class UserHandler
         return $this->validateEmailAddress($address, usedAsLoginId: false);
     }
 
-    public function validateForUpdate(UserInterface $user, array $data)
+    public function validateForUpdate(UserInterface $user, #[\SensitiveParameter] array $data)
     {
         if (array_get($data, 'display_name') !== null) {
             if (strcmp($user->display_name, $data['display_name']) !== 0) {
@@ -470,7 +470,7 @@ class UserHandler
         }
     }
 
-    public function createAccount(UserInterface $user, array $data)
+    public function createAccount(UserInterface $user, #[\SensitiveParameter] array $data)
     {
         return $this->accounts()->create($user, $data);
     }
@@ -479,7 +479,7 @@ class UserHandler
      * @param AccountInterface&Model $account
      * @return AccountInterface&Model
      */
-    public function updateAccount(AccountInterface $account, array $data = [])
+    public function updateAccount(AccountInterface $account, #[\SensitiveParameter] array $data = [])
     {
         $this->accounts()->update($account, $data);
 
@@ -529,7 +529,7 @@ class UserHandler
         return static::$container;
     }
 
-    private function purifyIntroduction(array &$data): void
+    private function purifyIntroduction(#[\SensitiveParameter] array &$data): void
     {
         if (! isset($data['introduction'])) {
             return;
