@@ -15,6 +15,7 @@
 
 namespace Xpressengine\Plugin\Migrations;
 
+use Illuminate\Console\View\Components\Info;
 use Illuminate\Database\Migrations\Migrator;
 
 /**
@@ -30,7 +31,7 @@ use Illuminate\Database\Migrations\Migrator;
 class PluginMigrator extends Migrator
 {
     /**
-     * Laravel 8 restores the connection only when the callback succeeds.
+     * Restore the connection even if a migration or seeder throws.
      */
     public function usingConnection($name, callable $callback)
     {
@@ -75,7 +76,8 @@ class PluginMigrator extends Migrator
         $migrations = collect($migrations)->whereInStrict('migration', $fileList)->all();
 
         if (count($migrations) === 0) {
-            $this->note('<info>Nothing to rollback.</info>');
+            $this->write(Info::class, 'Nothing to rollback.');
+
             return [];
         }
 
@@ -98,10 +100,11 @@ class PluginMigrator extends Migrator
         $migrations = collect($migrations)->intersect($fileList)->all();
 
         if (count($migrations) === 0) {
-            $this->note('<info>Nothing to rollback.</info>');
+            $this->write(Info::class, 'Nothing to rollback.');
+
             return [];
         }
 
-        return $this->resetMigrations($migrations, $paths, $pretend);
+        return $this->resetMigrations($migrations, (array) $paths, $pretend);
     }
 }

@@ -15,6 +15,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Cache\Console\ClearCommand;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 use Xpressengine\Interception\InterceptionHandler;
 
@@ -28,6 +29,7 @@ use Xpressengine\Interception\InterceptionHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
+#[AsCommand(name: 'cache:clear')]
 class CacheClearPlus extends ClearCommand
 {
     /**
@@ -40,7 +42,7 @@ class CacheClearPlus extends ClearCommand
     /**
      * Execute the console command.
      *
-     * @return void
+     * @return int
      */
     public function handle()
     {
@@ -49,11 +51,15 @@ class CacheClearPlus extends ClearCommand
             $this->tags()
         ]);
 
-        $this->cache()->flush();
+        $cleared = $this->cache()->flush();
 
         $this->flushFacades();
 
-        $this->flushXeCaches();
+        if (!$cleared || !$this->flushXeCaches()) {
+            $this->error('Failed to clear cache. Make sure you have the appropriate permissions.');
+
+            return self::FAILURE;
+        }
 
         $this->laravel['events']->dispatch('cache:cleared', [
             $this->argument('store'),
@@ -67,12 +73,14 @@ class CacheClearPlus extends ClearCommand
         clearstatcache();
 
         $this->info('Cache cleared successfully. XE cache has also been cleared.');
+
+        return self::SUCCESS;
     }
 
     /**
-     * this command basically flush few stores.
+     * Flush the additional XE stores and interception proxies.
      *
-     * @return void
+     * @return bool
      */
     protected function flushXeCaches()
     {
@@ -92,7 +100,9 @@ class CacheClearPlus extends ClearCommand
                 $storeName, $this->tags()
             ]);
 
-            $this->cache->store($storeName)->flush();
+            if (!$this->cache->store($storeName)->flush()) {
+                return false;
+            }
 
             $this->laravel['events']->dispatch('cache:cleared', [
                 $storeName, $this->tags()
@@ -103,6 +113,8 @@ class CacheClearPlus extends ClearCommand
             /** flush interception proxy store */
             app(InterceptionHandler::class)->clearProxies();
         }
+
+        return true;
     }
 
     /**

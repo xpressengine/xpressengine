@@ -15,17 +15,16 @@
 
 namespace App\Console\Commands;
 
-use Log;
-use Throwable;
 use App\Console\MultipleOutput;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use Monolog\Handler\StreamHandler;
 use RuntimeException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Output\StreamOutput;
+use Throwable;
 use Xpressengine\Foundation\Operations\Operation;
 use Xpressengine\Foundation\Operator;
 
@@ -42,6 +41,11 @@ use Xpressengine\Foundation\Operator;
 abstract class ShouldOperation extends Command
 {
     use ComposerRunTrait;
+
+    protected const OPERATION_TYPE = null;
+
+    /** @var string */
+    private $logFile;
 
     /**
      * Operator instance
@@ -68,22 +72,46 @@ abstract class ShouldOperation extends Command
      * @param  InputInterface  $input  input
      * @param  OutputInterface  $output  output
      * @return int
-     * @throws Exception
      */
-    public function run(InputInterface $input, OutputInterface $output)
+    public function run(InputInterface $input, OutputInterface $output): int
     {
-        $datetime = Carbon::now()->format('YmdHis');
+        $this->logFile = 'logs/operation-'.Carbon::now()->format('YmdHis-u').'.log';
+        $path = $this->laravel->storagePath($this->logFile);
+        $stream = fopen($path, 'ab');
+        $output = new MultipleOutput([$output, new StreamOutput($stream)]);
+        $logger = Log::getLogger();
+        $logger->pushHandler(new StreamHandler($path, 'debug'));
 
-        $file = "logs/operation-$datetime.log";
-        $path = $this->laravel->storagePath().DIRECTORY_SEPARATOR.$file;
+        try {
+            $this->operator->load();
 
-        $output = new MultipleOutput([$output, new StreamOutput(fopen($path, 'ab'))]);
-        Log::getLogger()->pushHandler(new StreamHandler($path, 'debug'));
+            if (static::OPERATION_TYPE !== null && $this->operator->isLocked()) {
+                if (!$this->operator->timeover()) {
+                    throw new RuntimeException('The operation is locked. Make sure that another process is running.');
+                }
 
-        $this->operator->log($file);
-        $this->operator->save();
+                $this->operator->unlock();
+            }
 
-        return parent::run($input, $output);
+            $result = parent::run($input, $output);
+        } catch (Throwable $e) {
+            $output->writeln($e->getMessage(), OutputInterface::OUTPUT_RAW);
+            $code = (int) $e->getCode();
+            $result = $code > 0 && $code <= 255 ? $code : self::FAILURE;
+        } finally {
+            $logger->popHandler()->close();
+            fclose($stream);
+        }
+
+        // A web request can queue the operation before command validation or confirmation.
+        if ($result !== self::SUCCESS && static::OPERATION_TYPE !== null
+            && $this->operator->getType() === static::OPERATION_TYPE
+            && !$this->operator->isLocked() && $this->operator->isReady()) {
+            $this->operator->log($this->logFile);
+            $this->operator->unlock();
+        }
+
+        return $result;
     }
 
     /**
@@ -97,34 +125,46 @@ abstract class ShouldOperation extends Command
      */
     protected function start(string $mode, callable $callback, callable $onError = null)
     {
-        $this->operator->lock();
-
+        $limit = $this->getTimeLimit();
+        $previousLimit = (int) ini_get('max_execution_time');
         $method = 'set'.ucfirst($mode).'Mode';
         $this->operator->$method();
+        $this->operator->log($this->logFile);
 
-        $limit = $this->getTimeLimit();
-        $expiresAt = Carbon::now()->addSeconds($limit);
+        if ($limit > 0) {
+            $this->operator->expiresAt(Carbon::now()->addSeconds($limit)->toDateTimeString());
+        }
 
-        $this->operator->expiresAt($expiresAt->toDateTimeString());
-        $this->operator->save();
-
-        set_time_limit($limit);
+        $this->operator->lock();
 
         try {
+            set_time_limit($limit);
             $code = $this->clearCache(true);
 
-            if ($code !== 0) {
-                throw new RuntimeException('cache clear fail.. check your system.', $code);
+            if ($code !== self::SUCCESS) {
+                throw new RuntimeException('Failed to clear the cache.', $code);
             }
 
+            $this->checkTimeLimit();
             $callback($this->operator);
+            $this->checkTimeLimit();
+            $this->setSucceed();
         } catch (Throwable $e) {
             $this->errorHandle($e, $onError);
         } finally {
-            $this->operator->unlock();
+            try {
+                $this->operator->unlock();
+            } finally {
+                set_time_limit($previousLimit);
+            }
         }
+    }
 
-        $this->setSucceed();
+    protected function checkTimeLimit(): void
+    {
+        if ($this->operator->timeover()) {
+            throw new RuntimeException('The operation timed out.');
+        }
     }
 
     /**
@@ -137,7 +177,11 @@ abstract class ShouldOperation extends Command
      */
     protected function errorHandle(Throwable $e, callable $callback = null)
     {
-        $this->setFailed($e->getCode());
+        if ($this->operator->timeover()) {
+            $this->operator->expired();
+        } else {
+            $this->setFailed((int) $e->getCode());
+        }
 
         if (is_callable($callback) === true) {
             $callback($e);
@@ -209,7 +253,7 @@ abstract class ShouldOperation extends Command
      */
     protected function getTimeLimit()
     {
-        return config('xe.plugin.operation.time_limit');
+        return max(0, (int) config('xe.plugin.operation.time_limit'));
     }
 
     /**
@@ -245,7 +289,6 @@ abstract class ShouldOperation extends Command
 
         if ($operation instanceof Operation) {
             $result !== 0 ? $operation->failed() : $operation->succeed();
-            $this->operator->save();
         }
     }
 }

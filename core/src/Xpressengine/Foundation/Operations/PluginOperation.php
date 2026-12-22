@@ -82,11 +82,9 @@ class PluginOperation extends Operation
      */
     public function uninstall($name)
     {
-        $items = $this->getUninstall();
-        if (!in_array($name, $items)) {
-            $items[] = $name;
+        if (!in_array($name, $this->getUninstall(), true)) {
+            $this->data['todo']['uninstall'][] = $name;
         }
-        $this->data['todo']['uninstall'] = $items;
 
         return $this;
     }
@@ -108,15 +106,7 @@ class PluginOperation extends Operation
      */
     public function flush()
     {
-        if (isset($this->data['todo'])) {
-            unset($this->data['todo']);
-        }
-        if (isset($this->data['changed'])) {
-            unset($this->data['changed']);
-        }
-        if (isset($this->data['failed'])) {
-            unset($this->data['failed']);
-        }
+        unset($this->data['todo'], $this->data['changed'], $this->data['failed']);
 
         return $this;
     }

@@ -94,7 +94,7 @@ final class PluginSeedCommand extends Command
                 '--force' => $this->getForceOption(),
             ]);
         } finally {
-            // Laravel 8의 db:seed는 예외가 발생하면 연결을 복구하지 않는다.
+            // db:seed는 예외가 발생하면 연결을 복구하지 않는다.
             $resolver->setDefaultConnection($previous);
         }
     }

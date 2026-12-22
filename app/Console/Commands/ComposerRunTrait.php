@@ -45,11 +45,13 @@ trait ComposerRunTrait
         if (!ini_get('allow_url_fopen')) {
             $key = 'xe';
             $config = [];
-            $file = sprintf( '%s/%s/%s.php', config_path(), env('APP_ENV', 'production'), $key);
-            if (file_exists($file) == true) {
-                $config = include($file);
+            $file = config_path(env('APP_ENV', 'production').'/'.$key.'.php');
+
+            if (is_file($file)) {
+                $config = include $file;
             }
-            array_set($config, 'console_allow_url_fopen', false);
+
+            $config['console_allow_url_fopen'] = false;
             config_file_generate($key, $config);
 
             throw new \Exception(
@@ -74,18 +76,16 @@ trait ComposerRunTrait
             $this->getOutput()->write(" $file - ");
 
             if (!is_writable($file)) {
-                // [$file] 파일에 쓰기 권한이 없습니다. 플러그인을 설치하기 위해서는 이 파일의 쓰기 권한이 있어야 합니다.
-                throw new \Exception(
-                    "You have been denied permission to access [$file] $type. To install the plugin, you must have write permission to access this this $type."
-                );
-            } else {
-                $this->info("passed");
+                throw new \RuntimeException("Composer needs write permission for the $type [$file].");
             }
+
+            $this->info('passed');
         }
 
         // composer home check
         $this->checkComposerHome();
     }
+
     /**
      * checkComposerHome
      *
@@ -97,30 +97,12 @@ trait ComposerRunTrait
         $this->line('');
         $this->warn(" Checking COMPOSER_HOME environment variable: ");
 
-        $config = app('xe.config')->get('plugin');
-        $home = $config->get('composer_home');
+        $home = app('xe.config')->get('plugin')->get('composer_home') ?: Platform::getEnv('COMPOSER_HOME');
 
-        if ($home) {
-            putenv("COMPOSER_HOME=$home");
-        } else {
-            $home = getenv('COMPOSER_HOME');
-        }
-
-        if (Platform::isWindows()) {
-            if (!getenv('APPDATA')) {
-                throw new \Exception(
-                    "COMPOSER_HOME environment variable must be set for composer to run correctly. set the variable to " . route('settings.setting.edit')
-                );
-            }
-        }
-
-        if (!$home) {
-            $home = getenv('HOME');
-            if (!$home) {
-                throw new \Exception(
-                    "COMPOSER_HOME environment variable must be set for composer to run correctly. set the variable to " . route('settings.setting.edit')
-                );
-            }
+        if (!$home && !Platform::getEnv(Platform::isWindows() ? 'APPDATA' : 'HOME')) {
+            throw new \RuntimeException(
+                'COMPOSER_HOME must be set for Composer to run correctly. Set it at '.route('settings.setting.edit')
+            );
         }
 
         $this->info("  passed");
@@ -141,43 +123,63 @@ trait ComposerRunTrait
             define('__RUN_IN_ARTISAN__', true);
         }
 
-        ini_set('memory_limit', '-1');
-
-        if ($skipPlugin) {
+        if ($skipPlugin && !defined('__XE_PLUGIN_SKIP__')) {
             define('__XE_PLUGIN_SKIP__', true);
         }
 
         $config = app('xe.config')->get('plugin');
-        $siteToken = $config->get('site_token');
-        if ($siteToken) {
-            Composer::setPackagistToken($siteToken);
+        $environment = [];
+
+        if ($home = $config->get('composer_home')) {
+            $environment['COMPOSER_HOME'] = $home;
         }
-
-        if (!$output) {
-            $startTime = Carbon::now()->format('YmdHis');
-            $output = "logs/composer-$startTime.log";
-        }
-
-        if (is_string($output)) {
-            $output = new StreamOutput(fopen(storage_path($output), 'a'));
-        }
-
-        $cnt = gc_collect_cycles();
-        $output->writeln("GC collected cycles: <warning>$cnt </warning>");
-
-        $application = new Application();
-        $application->setAutoExit(false); // prevent `$application->run` method from exitting the script
 
         if (config('xe.composer_no_cache') === true) {
-            $output->writeln('<warning>Disabling cache usage</warning>');
-            putenv('COMPOSER_CACHE_DIR='.(Platform::isWindows() ? 'nul' : '/dev/null'));
+            $environment['COMPOSER_CACHE_DIR'] = Platform::isWindows() ? 'nul' : '/dev/null';
         }
 
-        $result = $application->run(new ArrayInput($inputs), $output);
+        $input = new ArrayInput($inputs);
+        $input->setInteractive(false);
+        $output ??= 'logs/composer-'.Carbon::now()->format('YmdHis').'.log';
 
-        $cnt = gc_collect_cycles();
-        $output->writeln("GC collected cycles: <warning>$cnt </warning>");
+        if (is_string($output)) {
+            $stream = fopen(storage_path($output), 'ab');
+            $output = new StreamOutput($stream);
+        }
 
-        return $result;
+        $directory = getcwd();
+        $memoryLimit = ini_set('memory_limit', '-1');
+        $previous = [];
+
+        try {
+            foreach ($environment as $name => $value) {
+                $previous[$name] = Platform::getEnv($name);
+                Platform::putEnv($name, $value);
+            }
+
+            Composer::setPackagistToken($config->get('site_token') ?: null);
+            $application = new Application();
+            $application->setAutoExit(false);
+
+            return $application->run($input, $output);
+        } finally {
+            Composer::setPackagistToken(null);
+
+            foreach ($previous as $name => $value) {
+                $value === false ? Platform::clearEnv($name) : Platform::putEnv($name, $value);
+            }
+
+            if ($directory !== false && getcwd() !== $directory) {
+                chdir($directory);
+            }
+
+            if ($memoryLimit !== false) {
+                ini_set('memory_limit', $memoryLimit);
+            }
+
+            if (isset($stream)) {
+                fclose($stream);
+            }
+        }
     }
 }

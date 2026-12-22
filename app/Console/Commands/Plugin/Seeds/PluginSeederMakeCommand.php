@@ -13,7 +13,6 @@ namespace App\Console\Commands\Plugin\Seeds;
 
 use Illuminate\Database\Console\Seeds\SeederMakeCommand;
 use Illuminate\Filesystem\Filesystem;
-use ReflectionClass;
 use RuntimeException;
 use Xpressengine\Plugin\PluginEntity;
 use Xpressengine\Plugin\PluginHandler;
@@ -77,7 +76,16 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     {
         $this->pluginEntity = $this->resolvePlugin();
 
+        // Laravel's SeederMakeCommand discards the generator's failure result.
+        if ($this->alreadyExists($this->getNameInput())) {
+            $this->error('Seeder already exists.');
+
+            return self::FAILURE;
+        }
+
         parent::handle();
+
+        return self::SUCCESS;
     }
 
     /**
@@ -93,21 +101,13 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     /**
      * 플러그인 클래스 네임스페이스를 기준으로 seeder 네임스페이스를 반환한다.
      *
-     * @param  string  $name
      * @return string
      */
-    protected function getNamespace($name)
+    protected function rootNamespace()
     {
-        $pluginClass = new ReflectionClass($this->pluginEntity->getClass());
+        $namespace = $this->getNamespace($this->pluginEntity->getClass());
 
-        return $pluginClass->getNamespaceName().'\\Database\\Seeds';
-    }
-
-    protected function replaceNamespace(&$stub, $name)
-    {
-        $stub = str_replace('namespace Database\\Seeders;', 'namespace {{ namespace }};', $stub);
-
-        return parent::replaceNamespace($stub, $name);
+        return ltrim($namespace.'\\Database\\Seeds\\', '\\');
     }
 
     /**
@@ -124,7 +124,7 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 
         $this->ensureSeedDirectoryExists($seedPath);
 
-        return $seedPath.DIRECTORY_SEPARATOR.$name.'.php';
+        return $seedPath.DIRECTORY_SEPARATOR.class_basename($name).'.php';
     }
 
     /**

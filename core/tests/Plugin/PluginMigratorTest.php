@@ -26,7 +26,7 @@ class PluginMigratorTest extends TestCase
         ]);
 
         $db = $capsule->getDatabaseManager();
-        $capsule->getContainer()->instance('db', $db);
+        $capsule->getContainer()->bind('db.schema', fn () => $db->getSchemaBuilder());
         $repository = new DatabaseMigrationRepository($db, 'migrations');
         $repository->createRepository();
         $files = new Filesystem;
@@ -94,6 +94,7 @@ PHP,
             $this->assertSame($expected, $migrator->rollbackForPlugin($directory, [], $pluginFiles));
             $this->assertFalse($schema->hasTable('boards'));
             $this->assertFalse($schema->hasTable('posts'));
+            $this->assertSame([], $migrator->resetForPlugin($directory, false, $pluginFiles));
             $this->assertSame([$page => $pageBatch], $repository->getMigrationBatches());
             $this->assertSame(['Home'], $db->table('pages')->pluck('title')->all());
         } finally {

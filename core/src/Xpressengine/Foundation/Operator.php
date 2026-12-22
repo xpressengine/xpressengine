@@ -47,6 +47,13 @@ class Operator
     protected $data;
 
     /**
+     * Last JSON read from or written to disk, for detecting concurrent changes.
+     *
+     * @var string
+     */
+    private $persisted;
+
+    /**
      * The operations
      *
      * @var array
@@ -76,12 +83,47 @@ class Operator
      */
     public function load()
     {
-        $this->data = [];
-        if (file_exists($this->path)) {
-            $this->data = json_decode(file_get_contents($this->path), true);
+        $this->persisted = '';
+
+        if (is_file($this->path)) {
+            $file = fopen($this->path, 'rb');
+
+            if ($file === false) {
+                throw new \RuntimeException('Could not open the operation file for reading.');
+            }
+
+            try {
+                $this->persisted = $this->readLocked($file, LOCK_SH);
+            } finally {
+                fclose($file);
+            }
         }
 
+        $data = json_decode($this->persisted, true);
+        $this->data = is_array($data) ? $data : [];
         $this->operations = [];
+    }
+
+    /**
+     * Keep the lock until the caller closes the file.
+     *
+     * @param resource $file
+     * @param int $lock
+     * @return string
+     */
+    private function readLocked($file, int $lock): string
+    {
+        if (!flock($file, $lock)) {
+            throw new \RuntimeException('Could not lock the operation file.');
+        }
+
+        $json = stream_get_contents($file);
+
+        if ($json === false) {
+            throw new \RuntimeException('Could not read the operation file.');
+        }
+
+        return $json;
     }
 
     /**
@@ -95,6 +137,7 @@ class Operator
         $this->data['type'] = static::TYPE_CORE;
 
         $operation = $this->getOperation($this->data['type']);
+        $operation->version(null);
 
         $this->defaultSetUp($operation, $run);
 
@@ -148,8 +191,7 @@ class Operator
     {
         $run ? $operation->running() : $operation->ready();
 
-        $operation->expiresAt(null);
-        $operation->completedAt(null);
+        $operation->log(null)->expiresAt(null)->completedAt(null);
     }
 
     /**
@@ -177,24 +219,28 @@ class Operator
      */
     public function unlock()
     {
-        $this->data['lock'] = false;
         $operation = $this->getOperation();
-        $operation->completedAt(Carbon::now()->toDateTimeString());
-        if ($operation->isInProgress()) {
-            // 종료시점까지 결과값이 정의 되지 않으면 실패로 처리
-            $operation->failed();
+
+        if ($operation && $operation->isInProgress()) {
+            $operation->timeover() ? $operation->expired() : $operation->failed();
         }
+
+        if ($operation && !$operation->getCompletedAt()) {
+            $operation->completedAt(Carbon::now()->toDateTimeString());
+        }
+
+        $this->data['lock'] = false;
         $this->write();
     }
 
     /**
      * Determine if the operation is locked.
      *
-     * @return bool|mixed
+     * @return bool
      */
     public function isLocked()
     {
-        return $this->data['lock'] ?? false === true;
+        return (bool) ($this->data['lock'] ?? false);
     }
 
     /**
@@ -204,16 +250,36 @@ class Operator
      */
     public function write()
     {
-        if ($operation = $this->getOperation($type = $this->getType())) {
-            $this->data['operations'][$type] = $operation->toArray();
+        $operation = $this->getOperation();
+
+        if ($operation) {
+            $this->data['operations'][$this->getType()] = $operation->toArray();
         }
-        $json = json_encode($this->data);
-        if (function_exists('json_format')) {
-            $json = json_format($json);
-        } else {
-            $json = \Composer\Json\JsonFormatter::format($json, true, true);
+
+        $json = json_encode(
+            $this->data,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+        );
+        $file = fopen($this->path, 'c+b');
+
+        if ($file === false) {
+            throw new \RuntimeException('Could not open the operation file for writing.');
         }
-        file_put_contents($this->path, $json);
+
+        try {
+            // A command that timed out must not overwrite a newer operation.
+            if ($this->readLocked($file, LOCK_EX) !== $this->persisted) {
+                throw new \RuntimeException('The operation was changed by another process.');
+            }
+
+            if (!rewind($file) || fwrite($file, $json) !== strlen($json) || !ftruncate($file, strlen($json))) {
+                throw new \RuntimeException('Could not write the operation file.');
+            }
+
+            $this->persisted = $json;
+        } finally {
+            fclose($file);
+        }
     }
 
     /**
@@ -262,20 +328,13 @@ class Operator
     protected function createOperation($type)
     {
         $data = $this->data['operations'][$type] ?? [];
-        switch ($type) {
-            case static::TYPE_CORE:
-                return $this->createCoreOperation($data);
-                break;
-            case static::TYPE_PLUGIN:
-                return $this->createPluginOperation($data);
-                break;
-            case static::TYPE_PRIVATE:
-                return $this->createPrivateOperation($data);
-                break;
-            default:
-                return null;
-                break;
-        }
+
+        return match ($type) {
+            static::TYPE_CORE => $this->createCoreOperation($data),
+            static::TYPE_PLUGIN => $this->createPluginOperation($data),
+            static::TYPE_PRIVATE => $this->createPrivateOperation($data),
+            default => null,
+        };
     }
 
     /**
@@ -350,9 +409,6 @@ class Operator
      */
     public function __call($name, $arguments)
     {
-        if (!$type = $this->getType()) {
-            return null;
-        }
-        return call_user_func_array([$this->getOperation($type), $name], $arguments);
+        return $this->getOperation()?->{$name}(...$arguments);
     }
 }

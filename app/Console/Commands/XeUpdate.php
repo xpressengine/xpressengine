@@ -33,6 +33,8 @@ use Xpressengine\Support\Migration;
  */
 class XeUpdate extends ShouldOperation
 {
+    protected const OPERATION_TYPE = Operator::TYPE_CORE;
+
     /**
      * The console command name.
      *
@@ -95,122 +97,123 @@ class XeUpdate extends ShouldOperation
     /**
      * Execute the console command.
      *
-     * @return void
-     * @throws \Throwable|\GuzzleHttp\Exception\GuzzleException
+     * @return int
+     * @throws \Throwable
      */
     public function handle()
     {
         $this->output->title('Updating Xpressengine.');
 
-        $updateVersion = $this->argument('version') ?: $this->releaseProvider->getLatestCoreVersion();
-        $skipDownload = $this->option('skip-download');
-        $skipComposer = $this->option('skip-composer');
-
-        if (!in_array($updateVersion, $this->releaseProvider->coreVersions())) {
-            throw new \RuntimeException("Unknown version [$updateVersion]");
-        }
-
-        // 현재 파일이 업데이트할 버전보다 낮지 않다면 다운로드 하지 않음.
-        if (version_compare(__XE_VERSION__, $updateVersion) !== -1) {
-            $skipDownload = true;
-        }
-
-        if ($skipDownload) {
-            $updateVersion = __XE_VERSION__;
-        }
-
-        // version 안내
-        $installedVersion = app()->getInstalledVersion();
-        //  업데이트 버전 정보:
+        $updateVersion = $this->resolveVersion();
+        $installedVersion = $this->laravel->getInstalledVersion();
         $this->warn('Version information:');
         $this->line(" $installedVersion -> $updateVersion");
 
-        if (version_compare($installedVersion, $updateVersion) !== -1) {
+        if (version_compare($installedVersion, $updateVersion, '>=')) {
             throw new \RuntimeException("Version [$updateVersion] is already installed.");
         }
 
-        // confirm
-        if ($this->input->isInteractive() && $this->confirm(
-                // Xpressengine ver.".$updateVersion."을 업데이트합니다. 최대 수분이 소요될 수 있습니다.\r\n 업데이트 하시겠습니까?
-                "The Xpressengine ver.".$updateVersion." will be updated. It may take up to a few minutes. \r\nDo you want to update?"
-            ) === false
-        ) {
-            return;
+        $question = "The Xpressengine ver.$updateVersion will be updated. It may take up to a few minutes. "
+            ."\r\nDo you want to update?";
+
+        if ($this->input->isInteractive() && !$this->confirm($question)) {
+            $this->warn('Update canceled.');
+
+            return self::FAILURE;
         }
 
-        $this->startCore(function ($operator) use ($updateVersion, $skipDownload, $skipComposer, $installedVersion) {
+        $this->startCore(function (Operator $operator) use ($updateVersion, $installedVersion) {
             $operator->version($updateVersion);
             $operator->save();
 
-            $this->writer->reset()->write(true);
+            $this->updateFiles($updateVersion);
+            $code = $this->call('cache:clear');
 
-            $tempPath = storage_path('app/temp');
-            // download
-            if (!$skipDownload) {
-                if (!$this->filesystem->isWritable(base_path())) {
-                    throw new \RuntimeException('Could not write to project root.');
-                }
-
-                $this->output->section('Clone project.');
-                $this->cloneProject($tempPath);
-
-                $this->output->section('Download.');
-                $this->download($updateVersion, $tempPath);
-
-                // download 를 수행하는 경우 반드시 composer 를 실행함.
-                $skipComposer = false;
-                $workDir = $tempPath;
-            } else {
-                $workDir = base_path();
+            if ($code !== self::SUCCESS) {
+                throw new \RuntimeException('Failed to clear the cache.', $code);
             }
 
-            // composer update실행(composer update --no-dev)
-            if (!$skipComposer) {
-                $this->output->section('Checking environment for Composer.');
-                $this->prepareComposer();
-
-                $this->output->section('Composer update command is running.. It may take up to a few minutes.');
-                $this->line('> composer update');
-                $result = $this->runComposer([
-                    'command' => 'update',
-                    '--working-dir' => $workDir,
-                    '--no-autoloader' => true,
-                    '--no-suggest' => true,
-                ], true, $this->output);
-
-                if (0 !== $result) {
-                    throw new \RuntimeException('Composer update failed..', $result);
-                }
-            }
-
-            if (!$skipDownload) {
-                $this->output->section('Merging to project.');
-                $this->mergeToProject($tempPath);
-            }
-
-            if (!$skipComposer) {
-                $this->output->section('Dump autoload.');
-                $this->line('> composer dump-autoload');
-                $result = $this->runComposer([
-                    'command' => 'dump-autoload',
-                    '--working-dir' => base_path(),
-                ], false, $this->output);
-
-                if (0 !== $result) {
-                    throw new \RuntimeException('Failed to composer dump.');
-                }
-            }
-
-            // migration
-            \Artisan::call('cache:clear');
             $this->output->section('Running migration..');
             $this->migrateCore($installedVersion);
+            $this->checkTimeLimit();
+            $this->markInstalled($updateVersion);
         });
 
-        // mark installed
-        $this->markInstalled($updateVersion);
-
         $this->output->success("Update the Xpressengine to ver.{$updateVersion}.");
+
+        return self::SUCCESS;
+    }
+
+    private function resolveVersion(): string
+    {
+        $version = $this->argument('version');
+
+        // Local files can be migrated without contacting the release server.
+        if ($this->option('skip-download') || $version === __XE_VERSION__) {
+            return __XE_VERSION__;
+        }
+
+        if (!$version) {
+            $version = $this->releaseProvider->getLatestCoreVersion();
+        } elseif (!in_array($version, $this->releaseProvider->coreVersions(), true)) {
+            throw new \RuntimeException("Unknown version [$version]");
+        }
+
+        return version_compare($version, __XE_VERSION__, '>') ? $version : __XE_VERSION__;
+    }
+
+    private function updateFiles(string $version): void
+    {
+        $download = $version !== __XE_VERSION__;
+        // Downloaded releases always require updated dependencies.
+        $composer = $download || !$this->option('skip-composer');
+        $workDir = $download ? storage_path('app/temp') : base_path();
+
+        if ($download && !$this->filesystem->isWritable(base_path())) {
+            throw new \RuntimeException('Could not write to project root.');
+        }
+
+        $this->writer->load(true);
+        $this->writer->reset()->write(true);
+
+        if ($download) {
+            $this->output->section('Clone project.');
+            $this->cloneProject($workDir);
+
+            $this->output->section('Download.');
+            $this->download($version, $workDir);
+        }
+
+        if ($composer) {
+            $this->output->section('Checking environment for Composer.');
+            $this->prepareComposer();
+            $this->output->section('Composer update command is running.. It may take up to a few minutes.');
+            $this->executeComposer('update', $workDir, ['--no-autoloader' => true]);
+        }
+
+        if ($download) {
+            $this->output->section('Merging to project.');
+            $this->mergeToProject($workDir);
+        }
+
+        if ($composer) {
+            $this->output->section('Dump autoload.');
+            $this->executeComposer('dump-autoload', base_path());
+        }
+    }
+
+    private function executeComposer(string $command, string $directory, array $options = []): void
+    {
+        $this->checkTimeLimit();
+        $this->line("> composer $command");
+        $inputs = ['command' => $command, '--working-dir' => $directory] + $options;
+        $result = $this->runComposer($inputs, $command === 'update', $this->output);
+
+        if ($result !== self::SUCCESS) {
+            throw new \RuntimeException("Composer $command failed.", $result);
+        }
+
+        $this->checkTimeLimit();
     }
 
     /**
@@ -229,6 +232,7 @@ class XeUpdate extends ShouldOperation
         }
 
         $sources = ['composer.json', 'composer.lock', 'storage/app/composer.plugins.json', 'vendor', 'plugins'];
+
         foreach (['composer.user.json', 'privates'] as $item) {
             if (file_exists(base_path($item))) {
                 $sources[] = $item;
@@ -239,14 +243,18 @@ class XeUpdate extends ShouldOperation
             $this->output->write("  Cloning <info>{$item}</info>: ");
             $source = base_path($item);
             $target = $destination.'/'.$item;
+
             if (is_dir($source)) {
-                $this->filesystem->copyDirectory($source, $target);
+                $copied = $this->filesystem->copyDirectory($source, $target);
             } else {
-                if (!$this->filesystem->isDirectory($dir = dirname($target))) {
-                    $this->filesystem->makeDirectory($dir, 0777, true);
-                }
-                $this->filesystem->copy($source, $target);
+                $this->filesystem->ensureDirectoryExists(dirname($target), 0777);
+                $copied = $this->filesystem->copy($source, $target);
             }
+
+            if (!$copied) {
+                throw new \RuntimeException("Failed to clone [$source].");
+            }
+
             $this->output->writeln('done');
         }
     }
@@ -321,22 +329,29 @@ class XeUpdate extends ShouldOperation
     {
         $updatesPath = storage_path('app/updates');
         $versions = $this->releaseProvider->getUpdatableVersions();
+
         foreach ($versions as $version) {
-            if (version_compare($ver, $version) === -1) {
+            if (version_compare($version, $ver, '>')) {
                 break;
             }
 
+            $this->checkTimeLimit();
             $this->output->write(" Downloading <info>v{$version}</info>: ");
             $filepath = $this->releaseProvider->download($version, $updatesPath);
-            $zip = new \ZipArchive;
+            $zip = new \ZipArchive();
+
             if ($zip->open($filepath) !== true) {
-                throw new \RuntimeException("fail to open zip file [$filepath]");
+                throw new \RuntimeException("Failed to open zip file [$filepath].");
             }
 
-            $zip->extractTo($destination);
-            $zip->close();
-
-            $this->filesystem->delete($filepath);
+            try {
+                if (!$zip->extractTo($destination)) {
+                    throw new \RuntimeException("Failed to extract zip file [$filepath].");
+                }
+            } finally {
+                $zip->close();
+                $this->filesystem->delete($filepath);
+            }
 
             $this->output->writeln('done');
         }
@@ -353,26 +368,41 @@ class XeUpdate extends ShouldOperation
     private function mergeToProject($source)
     {
         $this->output->write(' - Copying <info>vendor</info>: ');
-        if ($this->filesystem->isDirectory($newVendorPath = base_path('vendor-new'))) {
-            if (!$this->filesystem->deleteDirectory($newVendorPath)) {
-                throw new \RuntimeException("Failed to empty directory [$newVendorPath].");
-            }
+        $vendor = base_path('vendor');
+        $newVendor = base_path('vendor-new');
+        $oldVendor = base_path('vendor-old');
+
+        if (!$this->filesystem->moveDirectory($source.'/vendor', $newVendor, true)) {
+            throw new \RuntimeException("Failed to stage [$newVendor].");
         }
-        $this->filesystem->moveDirectory($source.'/vendor', $newVendorPath);
-        $this->output->writeln('done');
 
+        $this->output->writeln('done');
         $this->output->write(' - Copying <info>core</info>: ');
-        $this->copyDirectory($source, base_path(), ['vendor', 'plugins', 'privates', 'storage']);
-        $this->output->writeln('done');
 
+        if (!$this->copyDirectory($source, base_path(), ['vendor', 'plugins', 'privates', 'storage'])) {
+            throw new \RuntimeException('Failed to copy the updated core files.');
+        }
+
+        $this->output->writeln('done');
         $this->output->write(' - Changing <info>vendor</info>: ');
-        $this->filesystem->moveDirectory(base_path('vendor'), base_path('vendor-old'), true);
-        $this->filesystem->moveDirectory(base_path('vendor-new'), base_path('vendor'), true);
+
+        if (!$this->filesystem->moveDirectory($vendor, $oldVendor, true)) {
+            throw new \RuntimeException("Failed to back up [$vendor].");
+        }
+
+        if (!$this->filesystem->moveDirectory($newVendor, $vendor)) {
+            if (!$this->filesystem->moveDirectory($oldVendor, $vendor)) {
+                throw new \RuntimeException("Failed to restore [$vendor] from [$oldVendor].");
+            }
+
+            throw new \RuntimeException("Failed to replace [$vendor].");
+        }
+
         $this->output->writeln('done');
 
         $this->output->write(' - Deleting Unnecessary files: ');
         $this->filesystem->deleteDirectory($source);
-        $this->filesystem->deleteDirectory(base_path('vendor-old'));
+        $this->filesystem->deleteDirectory($oldVendor);
         $this->output->writeln('done');
 
         $items = new FilesystemIterator(base_path('vendor/bin'), FilesystemIterator::SKIP_DOTS);
@@ -400,7 +430,9 @@ class XeUpdate extends ShouldOperation
             $migration = new $class();
             /** @var Migration $migration */
             $this->output->write(" updating $name.. ");
-            if($migration->checkUpdated($installedVersion) === false) {
+
+            if ($migration->checkUpdated($installedVersion) === false) {
+                $this->checkTimeLimit();
                 $migration->update($installedVersion);
                 $this->info("[success]");
             } else {
@@ -417,6 +449,8 @@ class XeUpdate extends ShouldOperation
      */
     private function markInstalled($ver)
     {
-        file_put_contents(app()->getInstalledPath(), $ver);
+        if (file_put_contents($this->laravel->getInstalledPath(), $ver, LOCK_EX) !== strlen($ver)) {
+            throw new \RuntimeException('Failed to save the installed version.');
+        }
     }
 }
