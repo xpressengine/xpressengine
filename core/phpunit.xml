@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit backupGlobals="false"
-         backupStaticAttributes="false"
-		 bootstrap="../vendor/autoload.php"
+         backupStaticProperties="false"
+         bootstrap="../vendor/autoload.php"
          colors="true"
-         convertErrorsToExceptions="true"
-         convertNoticesToExceptions="true"
-         convertWarningsToExceptions="true"
+         failOnWarning="true"
+         failOnNotice="true"
          processIsolation="false"
          stopOnFailure="false"
          beStrictAboutTestsThatDoNotTestAnything="false">
@@ -14,7 +13,7 @@
             <directory suffix="Test.php">./tests/</directory>
         </testsuite>
     </testsuites>
-    <coverage processUncoveredFiles="false">
+    <source>
         <include>
             <directory suffix=".php">./src/</directory>
         </include>
@@ -24,5 +23,5 @@
             <directory suffix="Exception.php">./src/</directory>
             <directory suffix="helpers.php">./src/</directory>
         </exclude>
-    </coverage>
+    </source>
 </phpunit>
