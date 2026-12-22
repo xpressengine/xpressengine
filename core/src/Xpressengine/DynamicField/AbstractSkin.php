@@ -1,16 +1,14 @@
 <?php
 
 /**
- * AbstractSkin
- *
- * PHP version 7
+ * Class AbstractSkin
  *
  * @category    DynamicField
  * @package     Xpressengine\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\DynamicField;
@@ -20,77 +18,35 @@ use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\ComponentTrait;
 
 /**
- * AbstractSkin
+ * Class AbstractSkin
  *
  * @category    DynamicField
  * @package     Xpressengine\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractSkin implements ComponentInterface
 {
     use ComponentTrait;
 
-    /**
-     * @var DynamicFieldHandler
-     */
     protected $handler;
 
-    /**
-     * skin name
-     *
-     * @var string
-     */
     protected $name;
 
-    /**
-     * @var ConfigEntity
-     */
     protected $config;
 
-    /**
-     * validation settings rules
-     *
-     * @var array
-     */
     protected $settingsRules;
 
-    /**
-     * view file directory path
-     *
-     * @var
-     */
     protected $path;
 
-    /**
-     * path delimiter
-     *
-     * @var string
-     */
     protected $delimiter = '/';
 
-    /**
-     * output glue
-     * default space
-     *
-     * @var string
-     */
     protected $glue = ' ';
 
-    /**
-     * merge data
-     *
-     * @var array
-     */
     protected $mergeData = [];
 
-    /**
-     * create instance
-     *
-     * @param DynamicFieldHandler $handler dynamic field handler
-     */
     public function __construct(DynamicFieldHandler $handler)
     {
         $this->handler = $handler;
@@ -99,54 +55,21 @@ abstract class AbstractSkin implements ComponentInterface
         $this->path = $this->getPath();
     }
 
-    /**
-     * get name of skin
-     *
-     * @return string
-     */
     abstract public function name();
 
-    /**
-     * get view file directory path
-     *
-     * @return string
-     */
     abstract public function getPath();
 
-    /**
-     * 다이나믹필스 생성할 때 스킨 설정에 적용될 rule 반환
-     *
-     * @return array
-     */
     abstract public function getSettingsRules();
 
-    /**
-     * boot
-     *
-     * @return void
-     */
     public static function boot()
     {
     }
 
-    /**
-     * set config
-     *
-     * @param ConfigEntity $config dynamic field config entity
-     * @return void
-     */
     public function setConfig(ConfigEntity $config)
     {
         $this->config = $config;
     }
 
-    /**
-     * get view file directory path
-     *
-     * @param string $name view name
-     * @param string $path view path
-     * @return string
-     */
     public function getViewPath($name, $path = null)
     {
         $name = $this->delimiter.ltrim($name, $this->delimiter);
@@ -158,123 +81,63 @@ abstract class AbstractSkin implements ComponentInterface
         return $path.$name;
     }
 
-    /**
-     * add merge data
-     *
-     * @param array $data data
-     * @return void
-     */
     public function addMergeData(array $data)
     {
         $this->mergeData = array_merge($data, $this->mergeData);
     }
 
-    /**
-     * set merge data
-     *
-     * @param array $data data
-     * @return void
-     */
     public function setMergeData(array $data)
     {
         $this->mergeData = $data;
     }
 
-    /**
-     * 등록 form 에 추가될 html 코드 반환
-     * return html tag string
-     *
-     * @param array $args arguments
-     * @return \Illuminate\View\View
-     */
     public function create(array $args)
     {
         $viewFactory = $this->handler->getViewFactory();
-
-        list($data, $key) = $this->filter($args);
+        list($fieldValues, $key) = $this->filter($args);
 
         return $viewFactory->make($this->getViewPath('create'), [
-            'args' => $args,
-            'config' => $this->config,
-            'data' => array_merge($data, $this->mergeData),
-            'key' => $key,
+            'args' => $args, 'config' => $this->config,
+            'data' => array_merge($fieldValues, $this->mergeData), 'key' => $key,
         ])->render();
     }
 
-    /**
-     * 수정 form 에 추가될 html 코드 반환
-     * return html tag string
-     *
-     * @param array $args arguments
-     * @return \Illuminate\View\View
-     */
     public function edit(array $args)
     {
-        list($data, $key) = $this->filter($args);
-
+        list($fieldValues, $key) = $this->filter($args);
         $viewFactory = $this->handler->getViewFactory();
 
         return $viewFactory->make($this->getViewPath('edit'), [
-            'args' => $args,
-            'config' => $this->config,
-            'data' => array_merge($data, $this->mergeData),
-            'key' => $key,
+            'args' => $args, 'config' => $this->config,
+            'data' => array_merge($fieldValues, $this->mergeData), 'key' => $key,
         ])->render();
     }
 
-    /**
-     * 조회할 때 사용 될 html 코드 반환
-     * return html tag string
-     *
-     * @param array $args arguments
-     * @return \Illuminate\View\View
-     */
     public function show(array $args)
     {
-        list($data, $key) = $this->filter($args);
-
+        list($fieldValues, $key) = $this->filter($args);
         $viewFactory = $this->handler->getViewFactory();
 
         return $viewFactory->make($this->getViewPath('show'), [
-            'args' => $args,
-            'config' => $this->config,
-            'data' => array_merge($data, $this->mergeData),
-            'key' => $key,
+            'args' => $args, 'config' => $this->config,
+            'data' => array_merge($fieldValues, $this->mergeData), 'key' => $key,
         ])->render();
     }
 
-    /**
-     * 리스트에서 검색할 때 검색 form 에 사용될 html 코드 반환
-     * return html tag string
-     *
-     * @param array $args arguments
-     * @return string
-     */
     public function search(array $args)
     {
         if ($this->config->get('searchable') !== true) {
             return '';
         }
-
-        list($data, $key) = $this->filter($args);
-
+        list($fieldValues, $key) = $this->filter($args);
         $viewFactory = $this->handler->getViewFactory();
 
         return $viewFactory->make($this->getViewPath('search'), [
-            'args' => $args,
-            'config' => $this->config,
-            'data' => array_merge($data, $this->mergeData),
-            'key' => $key,
+            'args' => $args, 'config' => $this->config,
+            'data' => array_merge($fieldValues, $this->mergeData), 'key' => $key,
         ])->render();
     }
 
-    /**
-     * 데이터 출력
-     *
-     * @param string $id dynamic field name
-     * @param array $args arguments
-     * @return string|null
-     */
     public function output($id, array $args)
     {
         $data = [];
@@ -289,82 +152,42 @@ abstract class AbstractSkin implements ComponentInterface
             }
         }
 
-        if (count($data) == 0) {
+        if (blank($data)) {
             return null;
         }
-
         $output = implode($this->glue, $data);
 
-        if (trim($output) == '') {
+        if (blank($output)) {
             return null;
         }
 
         return $output;
     }
 
-    /**
-     * Dynamic Field 설정 페이지에서 skin 설정 등록 페이지 반환
-     * return html tag string
-     *
-     * @param ConfigEntity|null $config dynamic field config entity
-     * @return string
-     */
     public function settings(?ConfigEntity $config = null)
     {
         $viewFactory = $this->handler->getViewFactory();
 
-        return $viewFactory->make($this->getViewPath('settings'), [
-            'config' => $config,
-        ])->render();
+        return $viewFactory->make($this->getViewPath('settings'), ['config' => $config])->render();
     }
 
-    /**
-     * Dynamic Field 에 데이터 입력
-     *
-     * @param array $args parameters
-     * @return void
-     */
     public function insert(array $args)
     {
     }
 
-    /**
-     * Dynamic Field 에 데이터 수정
-     *
-     * @param array $args parameters
-     * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
-     * @return void
-     */
     public function update(array $args, array $wheres)
     {
     }
 
-    /**
-     * Dynamic Field 에 데이터 삭제
-     *
-     * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
-     * @return void
-     */
     public function delete(array $wheres)
     {
     }
 
-    /**
-     * get field type
-     *
-     * @return AbstractType
-     */
     protected function getType()
     {
         return $this->handler->getRegisterHandler()->getType($this->handler, $this->config->get('typeId'));
     }
 
-    /**
-     * arguments filter
-     *
-     * @param array $args arguments
-     * @return array
-     */
     protected function filter(array $args)
     {
         $data = [];

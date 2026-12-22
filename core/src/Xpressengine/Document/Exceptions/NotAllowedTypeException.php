@@ -1,15 +1,14 @@
 <?php
+
 /**
- * NotAllowedTypeException
- *
- * PHP version 7
+ * Class NotAllowedTypeException
  *
  * @category    Document
- * @package     Xpressengine\Document
+ * @package     Xpressengine\Document\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Document\Exceptions;
@@ -24,7 +23,7 @@ use Xpressengine\Document\DocumentException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class NotAllowedTypeException extends DocumentException
 {

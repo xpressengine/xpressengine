@@ -1,16 +1,14 @@
 <?php
 
 /**
- * TrashManager
- *
- * PHP version 7
+ * Class TrashManager
  *
  * @category    Trash
  * @package     Xpressengine\Trash
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Trash;
@@ -18,73 +16,44 @@ namespace Xpressengine\Trash;
 use Closure;
 use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\Register\Container;
+use Xpressengine\Trash\Exceptions\InvalidRecycleBinException;
 use Xpressengine\Trash\Exceptions\NotFoundRecycleBinException;
 
 /**
- * TrashManager
+ * Class TrashManager
  *
  * @category    Trash
  * @package     Xpressengine\Trash
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class TrashManager
 {
-    const REGISTER_KEY = 'trash';
+    const string REGISTER_KEY = 'trash';
 
-    /**
-     * @var Container
-     */
     protected $register;
 
-    /**
-     * @var VirtualConnectionInterface
-     */
     protected $conn;
 
-    /**
-     * create instance
-     *
-     * @param Container $register container
-     * @param VirtualConnectionInterface $conn database connection
-     */
     public function __construct(Container $register, VirtualConnectionInterface $conn)
     {
         $this->register = $register;
         $this->conn = $conn;
-
         $this->register->set(self::REGISTER_KEY, []);
     }
 
-    /**
-     * 휴지통 등록
-     *
-     * @param string $className 휴지통 class 이름
-     * @return void
-     */
     public function register($className)
     {
         $this->register->push(self::REGISTER_KEY, $className);
     }
 
-    /**
-     * 전체 휴지통 반환
-     *
-     * @return RecycleBinInterface[]
-     */
     public function gets()
     {
         return $this->register->get(self::REGISTER_KEY);
     }
 
-    /**
-     * 휴지통 반환
-     *
-     * @param string $name name
-     * @return RecycleBinInterface
-     */
     public function get($name)
     {
         $names = $this->bins();
@@ -96,11 +65,6 @@ class TrashManager
         return $names[$name];
     }
 
-    /**
-     * 휴지통 이름 반환
-     *
-     * @return array
-     */
     public function bins()
     {
         $bins = [];
@@ -112,13 +76,6 @@ class TrashManager
         return $bins;
     }
 
-    /**
-     * 휴지통 비우기
-     *
-     * @param array $bins bin list
-     * @param Closure|null $callback call back
-     * @return void
-     */
     public function clean($bins = [], ?Closure $callback = null)
     {
         if ($bins == []) {
@@ -126,13 +83,11 @@ class TrashManager
         }
 
         foreach ($bins as $bin) {
-            if (is_subclass_of($bin, '\Xpressengine\Trash\RecycleBinInterface') === false
-                || is_subclass_of($bin, '\Xpressengine\Trash\RecycleBinInterface') === false) {
-                throw new Exceptions\InvalidRecycleBinException;
+            if (is_subclass_of($bin, RecycleBinInterface::class) === false) {
+                throw new InvalidRecycleBinException;
             }
         }
 
-        /** @var RecycleBinInterface $bin */
         foreach ($bins as $bin) {
             $bin::clean();
 

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * DefaultSkin.php
- *
- * PHP version 7
+ * Class DefaultSkin
  *
  * @category    FieldSkins
  * @package     App\FieldSkins\CellPhoneNumber
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldSkins\CellPhoneNumber;
@@ -24,7 +23,7 @@ use Xpressengine\DynamicField\AbstractSkin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DefaultSkin extends AbstractSkin
 {
@@ -57,6 +56,6 @@ class DefaultSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamic-field/cell-phone-number/default';
+        return 'dynamicField/cellPhoneNumber/default';
     }
 }

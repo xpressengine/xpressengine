@@ -1,22 +1,26 @@
 <?php
 
 /**
- * This file is category handler class.
- *
- * PHP version 7
+ * Class CategoryHandler
  *
  * @category    Category
  * @package     Xpressengine\Category
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Category;
 
-use XeLang;
+use App\Facades\XeLang;
+use function collect;
+use Exception;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use function is_string;
 use Xpressengine\Category\Exceptions\UnableMoveToSelfException;
+
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
 use Xpressengine\Category\Repositories\CategoryItemRepository;
@@ -31,7 +35,7 @@ use Xpressengine\Support\Tree\NodePositionTrait;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CategoryHandler
 {
@@ -79,7 +83,7 @@ class CategoryHandler
      *
      * @param Category $category category instance
      * @param array $data attributes
-     * @return Category
+     * @return Model
      */
     public function updateCate(Category $category, array $data = [])
     {
@@ -91,6 +95,7 @@ class CategoryHandler
      *
      * @param Category $category category instance
      * @return bool
+     * @throws Exception
      */
     public function deleteCate(Category $category)
     {
@@ -111,11 +116,11 @@ class CategoryHandler
     public function createItem(Category $category, array $attributes)
     {
         $model = $this->items()->createModel();
-
         /** @var CategoryItem $item */
-        $item = $this->items->create(
-            array_merge($attributes, [$model->getAggregatorKeyName() => $category->getKey()]),
-        );
+        $item = $this->items->create(array_merge(
+            $attributes,
+            [$model->getAggregatorKeyName() => $category->getKey()],
+        ));
 
         $this->setHierarchy($item);
         $this->setOrder($item);
@@ -129,44 +134,48 @@ class CategoryHandler
      * @param Category $category
      * @param array $hierarchies
      * @param bool $isUseTranslator
-     * @return \Illuminate\Support\Collection<CategoryItem>
+     * @return Collection<int|string, CategoryItem>
      */
     public function createItemsByHierarchies(Category $category, array $hierarchies, bool $isUseTranslator = false)
     {
-        $items = \collect();
+        /** @var Collection<int|string, CategoryItem> $items */
+        $items = collect([]);
 
-        foreach ($hierarchies as $hierarchy) {
-            $words = \collect(array_filter($hierarchy, 'is_string'));
+        collect($hierarchies)->each(function (array $hierarchy) use ($category, $items, $isUseTranslator) {
+            $hierarchy = collect($hierarchy)->filter(static function ($word) {
+                return is_string($word) === true;
+            });
 
-            $words->each(function (string $word, int $key) use (
+            $hierarchy->each(function (string $word, int $key) use (
                 $category,
-                $words,
+                $hierarchy,
                 $items,
-                $isUseTranslator,
+                $isUseTranslator
             ) {
-                // 번역 키가 아닌 원래 경로로 공통 상위 항목을 찾는다.
-                $parentPath = $key > 0 ? $words->take($key)->implode('.') : null;
-                $path = $parentPath === null ? $word : $parentPath.'.'.$word;
+                $parentName = $key > 0 ? $hierarchy->take($key)->implode('.') : null;
+                $currentName = $key > 0 ? $parentName.'.'.$word : $word;
 
-                if ($items->has($path)) {
+                if ($items->has($currentName) === true) {
                     return;
                 }
 
-                $parent = $parentPath === null ? null : $items->get($parentPath);
+                $parentItem = $parentName ? $items->get($parentName) : null;
+                $itemWord = $word;
 
-                if ($isUseTranslator) {
-                    $translationKey = XeLang::genUserKey();
-                    XeLang::save($translationKey, XeLang::getLocale(), $word);
-                    $word = $translationKey;
+                if ($isUseTranslator === true) {
+                    $wordUserKey = XeLang::genUserKey();
+                    XeLang::save($wordUserKey, XeLang::getLocale(), $word);
+
+                    $itemWord = $wordUserKey;
                 }
 
-                $items[$path] = $this->createItem($category, [
-                    'parent_id' => $parent?->id,
-                    'word' => $word,
+                $items[$currentName] = $this->createItem($category, [
+                    'parent_id' => $parentItem?->id,
+                    'word' => $itemWord,
                     'description' => '',
                 ]);
             });
-        }
+        });
 
         return $items;
     }
@@ -176,7 +185,7 @@ class CategoryHandler
      *
      * @param CategoryItem $item item object
      * @param array $data attribute data
-     * @return CategoryItem
+     * @return Model
      */
     public function updateItem(CategoryItem $item, array $data = [])
     {
@@ -194,6 +203,7 @@ class CategoryHandler
      * @param CategoryItem $item item object
      * @param bool $force if true then remove all descendant
      * @return bool
+     * @throws Exception
      */
     public function deleteItem(CategoryItem $item, $force = true)
     {
@@ -222,7 +232,6 @@ class CategoryHandler
      * @param CategoryItem $item item object
      * @param CategoryItem|null $parent new parent item object
      * @return CategoryItem
-     * @throws UnableMoveToSelfException
      */
     public function moveTo(CategoryItem $item, ?CategoryItem $parent = null)
     {

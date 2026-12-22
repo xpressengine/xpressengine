@@ -1,3 +1,12 @@
+@php
+    /**
+     * @var array<array-key, class-string<\Xpressengine\Trash\RecycleBinInterface>> $wastes
+     */
+    /**
+     * @var class-string<\Xpressengine\Trash\RecycleBinInterface> $waste
+     */
+@endphp
+
 <section class="contain">
 
     <div class="row">
@@ -5,9 +14,9 @@
             <!-- function button -->
             <div class="btn-group pull-left mg-bottom mg-right-sm __xe_function_buttons">
                 <button
-                    type="button"
-                    class="btn btn-default __xe_button __xe_trash_dump_all"
-                    data-mode="destroy"
+                        type="button"
+                        class="btn btn-default __xe_button __xe_trash_dump_all"
+                        data-mode="destroy"
                 >
                     <i class="fa fa-times"></i>
                     {{ xe_trans('xe::emptyTrash') }}
@@ -20,9 +29,9 @@
     <!-- table -->
     <div class="box box-primary mg-bottom">
         <form
-            class="__xe_form_list"
-            method="post"
-            action="{{ route('manage.trash.clean') }}"
+                class="__xe_form_list"
+                method="post"
+                action="{{ route('manage.trash.clean') }}"
         >
             @csrf
             <div class="box-body table-responsive no-padding">
@@ -60,7 +69,7 @@
 </section>
 
 
-<script type="text/javascript">
+{{-- blade-formatter-disable --}}<script type="text/javascript">
     $(function () {
 
         $('.__xe_check_all').on('click', function () {
@@ -75,4 +84,4 @@
             $f.submit();
         });
     });
-</script>
+</script>{{-- blade-formatter-enable --}}

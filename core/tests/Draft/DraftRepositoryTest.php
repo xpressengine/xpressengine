@@ -1,25 +1,39 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class DraftRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Draft
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Draft;
 
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Draft\DraftRepository;
+use Xpressengine\Keygen\Keygen;
 
-class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class DraftRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Draft
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class DraftRepositoryTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testFind()
+    public function testFind(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
         $instance = new DraftRepository($conn, $keygen);
@@ -36,11 +50,12 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
         $draft = $instance->find('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $array = $draft->jsonSerialize();
+
         $this->assertEquals('baz', $array['val']);
         $this->assertEquals('bar', $array['etc']['foo']);
     }
 
-    public function testFetch()
+    public function testFetch(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
         $instance = new DraftRepository($conn, $keygen);
@@ -83,20 +98,20 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
             'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
         ]);
 
-        $keygen->shouldReceive('generate')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
+        $id = $keygen->generate();
 
         $conn->shouldReceive('table')->andReturn($query);
 
-        $query->shouldReceive('insert')->once()->with(m::on(function ($array) {
+        $query->shouldReceive('insert')->once()->with(m::on(function ($array) use ($id) {
             return $array['key'] === 'someKey'
             && $array['val'] === 'baz'
             && $array['etc'] === 'a:1:{s:3:"foo";s:3:"bar";}'
-            && $array['id'] === 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
+            && $array['id'] === $id;
         }));
 
         $draft = $instance->insert($mockEntity);
 
-        $this->assertEquals('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', $draft->id);
+        $this->assertSame($id, $draft->id);
         $this->assertEquals('someKey', $draft->key);
     }
 
@@ -116,7 +131,7 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
             'val' => 'baz',
             'etc' => 'a:1:{s:3:"foo";s:3:"bar";}',
         ]);
-        $mockEntity->shouldReceive('get')->with('id')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
+        $mockEntity->shouldReceive('value')->with('id')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $conn->shouldReceive('table')->andReturn($query);
         $query->shouldReceive('where')->once()->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturnSelf();
@@ -131,13 +146,13 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('a:1:{s:3:"foo";s:3:"baz";}', $draft->etc);
     }
 
-    public function testDelete()
+    public function testDelete(): void
     {
         list($conn, $keygen, $query) = $this->getMocks();
         $instance = new DraftRepository($conn, $keygen);
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
-        $mockEntity->shouldReceive('get')->with('id')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
+        $mockEntity->shouldReceive('value')->with('id')->andReturn('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $conn->shouldReceive('table')->andReturn($query);
         $query->shouldReceive('where')->once()->with('id', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturnSelf();
@@ -150,7 +165,7 @@ class DraftRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         return [
             m::mock('Xpressengine\Database\VirtualConnectionInterface'),
-            m::mock('Xpressengine\Keygen\Keygen'),
+            new Keygen(version: 5, namespace: 'draft-test'),
             m::mock('Xpressengine\Database\DynamicQuery'),
         ];
     }

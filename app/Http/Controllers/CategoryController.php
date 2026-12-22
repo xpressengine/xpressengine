@@ -1,27 +1,27 @@
 <?php
+
 /**
- * CategoryController.php
- *
- * PHP version 7
+ * Class CategoryController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers;
 
-use DB;
+use App\Facades\XeCategory;
+use App\Facades\XeLang;
+use App\Facades\XePresenter;
 use Exception;
-use XeLang;
-use XePresenter;
-use XeCategory;
+use Illuminate\Support\Facades\DB;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
 use Xpressengine\Http\Request;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Caster;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 
@@ -33,14 +33,14 @@ use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CategoryController extends Controller
 {
     /**
      * List of categories.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index()
     {
@@ -53,7 +53,7 @@ class CategoryController extends Controller
      * Show category.
      *
      * @param string $id identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function show($id)
     {
@@ -70,8 +70,8 @@ class CategoryController extends Controller
      * Store a item of the category.
      *
      * @param Request $request request
-     * @param string  $id      identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @param string $id identifier
+     * @return Presentable
      * @throws Exception
      */
     public function storeItem(Request $request, $id)
@@ -101,14 +101,15 @@ class CategoryController extends Controller
      * Update a item of the category.
      *
      * @param Request $request request
-     * @param string  $id      identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @param string $id identifier
+     * @return Presentable
      */
     public function updateItem(Request $request, $id)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->get('id'));
-        if (!$item || $item->category->id !== Caster::cast($id)) {
+        $item = XeCategory::items()->find($request->input('id'));
+
+        if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
         }
 
@@ -124,16 +125,17 @@ class CategoryController extends Controller
      * Delete a item of the category.
      *
      * @param Request $request request
-     * @param string  $id      identifier
-     * @param bool    $force   하위카테고리 삭제 유무(true=>하위카테고리까지 삭제)
-     * @return \Xpressengine\Presenter\Presentable
+     * @param string $id identifier
+     * @param bool $force 하위카테고리 삭제 유무(true=>하위카테고리까지 삭제)
+     * @return Presentable
      * @throws Exception
      */
     public function destroyItem(Request $request, $id, $force = false)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->get('id'));
-        if (!$item || $item->category->id !== Caster::cast($id)) {
+        $item = XeCategory::items()->find($request->input('id'));
+
+        if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
         }
 
@@ -155,25 +157,26 @@ class CategoryController extends Controller
      * Move item to another position.
      *
      * @param Request $request request
-     * @param string  $id      identifier
+     * @param string $id identifier
      * @return void
      * @throws Exception
      */
     public function moveItem(Request $request, $id)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->get('id'));
-        if (!$item || $item->category->id !== Caster::cast($id)) {
+        $item = XeCategory::items()->find($request->input('id'));
+
+        if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
         }
 
-        $parent = XeCategory::items()->find($request->get('parent_id'));
+        $parent = XeCategory::items()->find($request->input('parent_id'));
 
         DB::beginTransaction();
 
         try {
             $item = XeCategory::moveTo($item, $parent);
-            XeCategory::setOrder($item, $request->get('ordering', 0));
+            XeCategory::setOrder($item, $request->input('ordering', 0));
         } catch (Exception $e) {
             DB::rollBack();
 
@@ -186,17 +189,18 @@ class CategoryController extends Controller
      * Get children of a item.
      *
      * @param Request $request request
-     * @param string  $id      identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @param string $id identifier
+     * @return Presentable
      */
     public function children(Request $request, $id)
     {
-        if ($request->get('id') === null) {
+        if ($request->query('id') === null) {
             $children = XeCategory::cates()->find($id)->getProgenitors();
         } else {
             /** @var CategoryItem $item */
-            $item = XeCategory::items()->find($request->get('id'));
-            if (!$item || $item->category->id !== Caster::cast($id)) {
+            $item = XeCategory::items()->find($request->query('id'));
+
+            if (! $item || $item->category->id !== Caster::cast($id)) {
                 throw new InvalidArgumentHttpException;
             }
 

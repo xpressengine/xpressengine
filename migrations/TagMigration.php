@@ -1,21 +1,22 @@
 <?php
+
 /**
- * TagMigration.php
- *
- * PHP version 7
+ * Class TagMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
-use Schema;
+use Illuminate\Support\Facades\Schema;
 use Xpressengine\Support\Migration;
 
 /**
@@ -26,87 +27,145 @@ use Xpressengine\Support\Migration;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class TagMigration extends Migration
+final class TagMigration extends Migration
 {
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    private const string TAGS_TABLE = 'tags';
+
+    private const string TAGGABLES_TABLE = 'taggables';
+
+    private const string SITE_KEY_COLUMN = 'site_key';
+
+    private const string DEFAULT_SITE_KEY = 'default';
+
+    private const int SITE_KEY_LENGTH = 50;
+
+    public function install(): void
     {
-        Schema::create('tags', function (Blueprint $table) {
-            $table->engine = "InnoDB";
+        $this->createTags();
+        $this->createTaggables();
 
-            $table->increments('id')->comment('tag ID');
-            $table->string('instance_id')->nullable()->comment('instance ID');
-            $table->string('word', 100)->comment('tag');
-            $table->string('decomposed')->comment('decomposed. for auto complete.');
-            $table->integer('count')->default(0)->comment('same tag registrations count');
-
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->index('instance_id');
-            $table->index('decomposed');
-        });
-
-        Schema::create('taggables', function (Blueprint $table) {
-            // mapping a tag to target. If Document saved a tag, [taggableId] is document ID.
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->integer('tag_id')->comment('tag ID');
-            $table->string('taggable_id', 36)->comment('target ID. If Document saved a tag, [taggable_id] is document ID.');
-            $table->integer('position')->default(0)->comment('position number within same [taggable_id]');
-            $table->timestamp('created_at')->nullable()->comment('created date');
-
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->unique(['tag_id', 'taggable_id']);
-        });
     }
 
-    /**
-     * @param null $installedVersion installed version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
+    public function checkUpdated($installedVersion = null): bool
     {
-        if (Schema::hasColumn('tags', 'site_key') == false) {
-            return false;
-        }
-
-        if (Schema::hasColumn('taggables', 'site_key') == false) {
-            return false;
-        }
-
-        return true;
+        return $this->hasSiteKeyColumn(self::TAGS_TABLE)
+            && $this->hasSiteKeyColumn(self::TAGGABLES_TABLE);
     }
 
-    /**
-     * @param null $installedVersion installed version
-     *
-     * @return void
-     */
-    public function update($installedVersion = null)
+    public function update($installedVersion = null): void
     {
-        if (Schema::hasColumn('tags', 'site_key') == false) {
-            Schema::table('tags', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
+        $this->ensureSiteKeyColumn(self::TAGS_TABLE);
+        $this->ensureSiteKeyColumn(self::TAGGABLES_TABLE);
+    }
+
+    private function createTags(): void
+    {
+        if (Schema::hasTable(self::TAGS_TABLE)) {
+            return;
         }
 
-        if (Schema::hasColumn('taggables', 'site_key') == false) {
-            Schema::table('taggables', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
+        Schema::create(
+            table: self::TAGS_TABLE,
+            callback: function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('tag ID');
+
+                $blueprint->string('instance_id')
+                    ->nullable()
+                    ->comment('instance ID');
+
+                $blueprint->string('word', 100)
+                    ->comment('tag');
+
+                $blueprint->string('decomposed')
+                    ->comment('decomposed. for auto complete.');
+
+                $blueprint->integer('count')
+                    ->default(0)
+                    ->comment('same tag registrations count');
+
+                $blueprint->string(self::SITE_KEY_COLUMN, self::SITE_KEY_LENGTH)
+                    ->nullable()
+                    ->default(self::DEFAULT_SITE_KEY)
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index(self::SITE_KEY_COLUMN);
+                $blueprint->index('instance_id');
+                $blueprint->index('decomposed');
+            },
+        );
+    }
+
+    private function createTaggables(): void
+    {
+        if (Schema::hasTable(self::TAGGABLES_TABLE)) {
+            return;
         }
+
+        Schema::create(
+            table: self::TAGGABLES_TABLE,
+            callback: function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->integer('tag_id')
+                    ->comment('tag ID');
+
+                $blueprint->string('taggable_id', 36)
+                    ->comment('target ID. If Document saved a tag, [taggable_id] is document ID.');
+
+                $blueprint->integer('position')
+                    ->default(0)
+                    ->comment('position number within same [taggable_id]');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('created date');
+
+                $blueprint->string(self::SITE_KEY_COLUMN, self::SITE_KEY_LENGTH)
+                    ->nullable()
+                    ->default(self::DEFAULT_SITE_KEY)
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index(self::SITE_KEY_COLUMN);
+                $blueprint->unique([
+                    'tag_id',
+                    'taggable_id',
+                ]);
+            },
+        );
+    }
+
+    private function hasSiteKeyColumn(string $tableName): bool
+    {
+        return Schema::hasColumn(
+            $tableName,
+            column: self::SITE_KEY_COLUMN,
+        );
+    }
+
+    private function ensureSiteKeyColumn(string $tableName): void
+    {
+        if ($this->hasSiteKeyColumn($tableName)) {
+            return;
+        }
+
+        Schema::table(
+            table: $tableName,
+            callback: function (Blueprint $blueprint): void {
+                $blueprint->string(self::SITE_KEY_COLUMN, self::SITE_KEY_LENGTH)
+                    ->nullable()
+                    ->default(self::DEFAULT_SITE_KEY)
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index(self::SITE_KEY_COLUMN);
+            },
+        );
     }
 }

@@ -1,42 +1,45 @@
 <?php
 
 /**
- * CounterTest
+ * Class CounterTest
  *
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Tests
+ * @package     Xpressengine\Tests\Counter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Counter;
 
 use Mockery as M;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\Mock;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Counter\Counter;
+use Xpressengine\Counter\Exceptions\GuestNotSupportException;
+use Xpressengine\Counter\Exceptions\InvalidOptionException;
 use Xpressengine\Counter\Factory;
+use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\User\UserInterface;
 
 /**
  * CounterTest
- * @package Xpressengine\Tests\Counter
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Counter
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class CounterTest extends TestCase
 {
-    private $request;
+    use MockeryPHPUnitIntegration;
 
-    /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    private $request;
 
     /**
      * set up
@@ -45,7 +48,7 @@ class CounterTest extends TestCase
      */
     public function setUp(): void
     {
-        $request = m::mock('\Xpressengine\Http\Request');
+        $request = M::mock('\Xpressengine\Http\Request');
 
         $request->shouldReceive('ip')->andReturn('127.0.0.1');
 
@@ -57,10 +60,11 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testMakeCounter()
+    public function testMakeCounter(): void
     {
-        $interception = m::mock('Xpressengine\Interception\InterceptionHandler');
-        $interception->shouldReceive('proxy')->andReturn(new Counter($this->request, 'test'));
+        /** @var InterceptionHandler&MockInterface $interception */
+        $interception = M::mock(InterceptionHandler::class);
+        $interception->shouldReceive('proxy')->andReturn(Counter::class);
 
         $factory = new Factory($interception);
         $counter = $factory->make($this->request, 'test');
@@ -75,7 +79,7 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testAdd()
+    public function testAdd(): void
     {
         $counter = $this->getCounter('test');
 
@@ -89,18 +93,29 @@ class CounterTest extends TestCase
 
         $counter->add($targetId, $user);
 
+        $this->assertSame('test', $counterLogModel->counter_name);
+        $this->assertSame('', $counterLogModel->counter_option);
+        $this->assertSame($targetId, $counterLogModel->target_id);
+        $this->assertSame('userId', $counterLogModel->user_id);
+        $this->assertSame(1, $counterLogModel->point);
+        $this->assertSame('127.0.0.1', $counterLogModel->ipaddress);
+
         $counter->setGuest(true);
         $guest = $this->getGuest();
         $guest->shouldReceive('getId')->andReturn('');
         $counter->add($targetId, $guest);
+
+        $this->assertSame('', $counterLogModel->user_id);
+        $this->assertSame($targetId, $counterLogModel->target_id);
+        $this->assertSame('127.0.0.1', $counterLogModel->ipaddress);
     }
 
     /**
      * counter 가 guest 에 대한 처리를 지원하지 않을 때
      */
-    public function testAddFailGuestNotAllowed()
+    public function testAddRejectsGuests(): void
     {
-        $this->expectException(\Xpressengine\Counter\Exceptions\GuestNotSupportException::class);
+        $this->expectException(GuestNotSupportException::class);
         $counter = $this->getCounter('test');
 
         $counterLogModel = $this->getCounterLogModel();
@@ -116,9 +131,9 @@ class CounterTest extends TestCase
     /**
      * counter 가 지원하지 않는 option 을 사하여 등록할 때
      */
-    public function testCheckOptionWithNotSupportedOption()
+    public function testAddRejectsOptionWithoutConfiguredOptions(): void
     {
-        $this->expectException(\Xpressengine\Counter\Exceptions\InvalidOptionException::class);
+        $this->expectException(InvalidOptionException::class);
         $counter = $this->getCounter('test');
 
         $targetId = 'targetId';
@@ -131,9 +146,9 @@ class CounterTest extends TestCase
     /**
      * counter options 를 잡고 있고, 지원하지 않는 option 을 사하여 등록할 때
      */
-    public function testCheckOptionWithNotSupportedOption2()
+    public function testAddRejectsUnlistedOption(): void
     {
-        $this->expectException(\Xpressengine\Counter\Exceptions\InvalidOptionException::class);
+        $this->expectException(InvalidOptionException::class);
 
         $counter = $this->getCounter('test', [
             'options1',
@@ -152,7 +167,7 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGet()
+    public function testGet(): void
     {
         $counter = $this->getCounter('test');
         $targetId = 'targetId';
@@ -167,6 +182,7 @@ class CounterTest extends TestCase
         $user->shouldReceive('getId')->andReturn($userId);
 
         $result = $counter->get($targetId, $user);
+
         $this->assertInstanceOf('Xpressengine\Counter\Models\CounterLog', $result);
 
         $counter->setGuest(true);
@@ -174,9 +190,11 @@ class CounterTest extends TestCase
         $guest->shouldReceive('getId')->andReturn('');
 
         $result = $counter->get($targetId, $guest);
+
         $this->assertInstanceOf('Xpressengine\Counter\Models\CounterLog', $result);
 
         $result = $counter->get($targetId);
+
         $this->assertInstanceOf('Xpressengine\Counter\Models\CounterLog', $result);
     }
 
@@ -185,7 +203,7 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGetByName()
+    public function testGetByName(): void
     {
         $counter = $this->getCounter('test');
         $targetId = 'targetId';
@@ -200,6 +218,7 @@ class CounterTest extends TestCase
         $user->shouldReceive('getId')->andReturn($userId);
 
         $result = $counter->getByName($targetId, $user);
+
         $this->assertInstanceOf('Xpressengine\Counter\Models\CounterLog', $result);
 
         $counter->setGuest(true);
@@ -207,9 +226,11 @@ class CounterTest extends TestCase
         $guest->shouldReceive('getId')->andReturn('');
 
         $result = $counter->getByName($targetId, $guest);
+
         $this->assertInstanceOf('Xpressengine\Counter\Models\CounterLog', $result);
 
         $result = $counter->getByName($targetId);
+
         $this->assertInstanceOf('Xpressengine\Counter\Models\CounterLog', $result);
     }
 
@@ -218,7 +239,7 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testHas()
+    public function testHas(): void
     {
         $counter = $this->getCounter('test');
         $targetId = 'targetId';
@@ -233,9 +254,11 @@ class CounterTest extends TestCase
         $user->shouldReceive('getId')->andReturn($userId);
 
         $result = $counter->has($targetId, $user);
+
         $this->assertTrue($result);
 
         $result = $counter->hasByName($targetId, $user);
+
         $this->assertTrue($result);
     }
 
@@ -244,7 +267,7 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testRemove()
+    public function testRemove(): void
     {
         $counterName = 'test';
         $counter = $this->getCounter($counterName);
@@ -252,8 +275,20 @@ class CounterTest extends TestCase
         $userId = 'userId';
 
         $counterLogModel = $this->getCounterLogModel();
-        $counterLogModel->shouldReceive('delete')->andReturn();
-        $counterLogModel->shouldReceive('where')->andReturnSelf();
+        $where = [];
+        $deletions = [];
+        $counterLogModel->shouldReceive('where')
+            ->andReturnUsing(function ($column, $value) use ($counterLogModel, &$where) {
+                $where[$column] = $value;
+
+                return $counterLogModel;
+            });
+        $counterLogModel->shouldReceive('delete')->andReturnUsing(function () use (&$where, &$deletions) {
+            $deletions[] = $where;
+            $where = [];
+
+            return 1;
+        });
         $counter->shouldReceive('newModel')->andReturn($counterLogModel);
 
         $user = $this->getUser();
@@ -268,6 +303,22 @@ class CounterTest extends TestCase
         $counter->remove($targetId, $guest);
 
         $counter->remove($targetId);
+
+        $userScope = [
+            'target_id' => $targetId,
+            'user_id' => $userId,
+            'counter_name' => $counterName,
+            'counter_option' => '',
+        ];
+        $guestScope = [
+            'target_id' => $targetId,
+            'ipaddress' => '127.0.0.1',
+            'user_id' => '',
+            'counter_name' => $counterName,
+            'counter_option' => '',
+        ];
+
+        $this->assertSame([$userScope, $guestScope, $guestScope], $deletions);
     }
 
     /**
@@ -275,7 +326,7 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGetPoint()
+    public function testGetPoint(): void
     {
         $counterName = 'test';
         $counter = $this->getCounter($counterName);
@@ -289,6 +340,7 @@ class CounterTest extends TestCase
         $counter->shouldReceive('newModel')->andReturn($counterLogModel);
 
         $result = $counter->getPoint($targetId);
+
         $this->assertEquals($point, $result);
     }
 
@@ -297,7 +349,7 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function testGetUsers()
+    public function testGetUsers(): void
     {
         $counterName = 'test';
         $counter = $this->getCounter($counterName);
@@ -306,7 +358,7 @@ class CounterTest extends TestCase
         $user = 'user';
 
         $counterLogModel = $this->getCounterLogModel();
-        $returnLogModel = m::mock('stdClass');
+        $returnLogModel = M::mock('stdClass');
         $returnLogModel->user = $user;
 
         $counterLogModel->shouldReceive('get')->andReturn([$returnLogModel]);
@@ -325,17 +377,13 @@ class CounterTest extends TestCase
      *
      * @param string $name counter name
      * @param array $options counter options
-     * @return Counter
+     * @return Counter&MockInterface
      */
     private function getCounter($name, array $options = [])
     {
-        $counter = m::mock('Xpressengine\Counter\Counter', [
-            $this->request,
-            $name,
-            $options,
-        ])
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
+        /** @var Counter&MockInterface $counter */
+        $counter = M::mock(Counter::class, [$this->request, $name, $options]);
+        $counter->shouldAllowMockingProtectedMethods()->makePartial();
 
         return $counter;
     }
@@ -343,11 +391,11 @@ class CounterTest extends TestCase
     /**
      * get User instance
      *
-     * @return M\MockInterface
+     * @return UserInterface&MockInterface
      */
     private function getUser()
     {
-        $user = m::mock(
+        $user = M::mock(
             'Xpressengine\User\Models\User',
             'Xpressengine\User\UserInterface',
         );
@@ -358,11 +406,11 @@ class CounterTest extends TestCase
     /**
      * get Guest instance
      *
-     * @return M\MockInterface
+     * @return UserInterface&MockInterface
      */
     private function getGuest()
     {
-        $guest = m::mock(
+        $guest = M::mock(
             'Xpressengine\User\Models\Guest',
             'Xpressengine\User\UserInterface',
         );
@@ -373,11 +421,11 @@ class CounterTest extends TestCase
     /**
      * get CounterLog instance
      *
-     * @return M\Mock
+     * @return Mock
      */
-    private function getCounterLogModel(array $attributes = [])
+    private function getCounterLogModel()
     {
-        return m::mock('Xpressengine\Counter\Models\CounterLog')
+        return M::mock('Xpressengine\Counter\Models\CounterLog')
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
     }

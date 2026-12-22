@@ -1,15 +1,14 @@
 <?php
+
 /**
- * UrlSkin.php
- *
- * PHP version 7
+ * Class UrlSkin
  *
  * @category    FieldSkins
  * @package     App\FieldSkins\Text
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldSkins\Text;
@@ -24,14 +23,15 @@ use Xpressengine\DynamicField\AbstractSkin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UrlSkin extends AbstractSkin
 {
     protected static $id = 'fieldType/xpressengine@Text/fieldSkin/xpressengine@TextUrl';
-    protected $name = 'Text url';
-    protected $description = '문자열 URL 스킨';
 
+    protected $name = 'Text url';
+
+    protected $description = '문자열 URL 스킨';
 
     /**
      * get name of skin
@@ -50,7 +50,7 @@ class UrlSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamic-field/text/url';
+        return 'dynamicField/text/url';
     }
 
     /**

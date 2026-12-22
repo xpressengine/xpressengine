@@ -1,28 +1,47 @@
 <?php
 
+/**
+ * Class CategoryItemController
+ *
+ * @category    Http
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use Illuminate\Contracts\Container\BindingResolutionException;
+use XePresenter;
 use Xpressengine\Category\CategoryHandler;
 use Xpressengine\Http\Request;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\Translation\Translator;
 
 /**
  * Class CategoryItemController
  *
- * @package App\Http\Controllers
+ * @category    Http
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class CategoryItemController extends Controller
 {
     /**
-     * @var \Xpressengine\Category\CategoryHandler
+     * @var CategoryHandler
      */
     private $categoryHandler;
 
     /**
      * CategoryItemController constructor.
-     * @param  \Xpressengine\Category\CategoryHandler  $categoryHandler
+     * @param CategoryHandler $categoryHandler
      */
     public function __construct(CategoryHandler $categoryHandler)
     {
@@ -32,14 +51,14 @@ class CategoryItemController extends Controller
     /**
      * Get children of an item.
      *
-     * @param  Request  $request  request
-     * @param  int  $id  identifier
-     * @return \Xpressengine\Presenter\Presentable
-     * @throws \Illuminate\Contracts\Container\BindingResolutionException
+     * @param Request $request request
+     * @param int $id identifier
+     * @return Presentable
+     * @throws BindingResolutionException
      */
     public function getChildren(Request $request, Translator $translator, int $id)
     {
-        $lang = $request->get('lang');
+        $lang = $request->query('lang');
 
         $item = $this->categoryHandler->items()->findOrFail($id);
         $children = $item->getChildren();
@@ -53,6 +72,6 @@ class CategoryItemController extends Controller
             $child->readableDescription = xe_trans($child->description);
         }
 
-        return \XePresenter::makeApi($children->toArray());
+        return XePresenter::makeApi($children->toArray());
     }
 }

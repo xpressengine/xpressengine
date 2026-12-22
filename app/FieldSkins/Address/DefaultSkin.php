@@ -1,24 +1,4 @@
 <?php
-/**
- * DefaultSkin.php
- *
- * PHP version 7
- *
- * @category    FieldSkins
- * @package     App\FieldSkins\Address
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\FieldSkins\Address;
-
-use View;
-use Xpressengine\Config\ConfigEntity;
-use Xpressengine\DynamicField\AbstractSkin;
-use Xpressengine\DynamicField\DynamicFieldHandler;
-use XeFrontend;
 
 /**
  * Class DefaultSkin
@@ -28,7 +8,24 @@ use XeFrontend;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\FieldSkins\Address;
+
+use App\Facades\XeFrontend;
+use Illuminate\View\View;
+use Xpressengine\DynamicField\AbstractSkin;
+
+/**
+ * Class DefaultSkin
+ *
+ * @category    FieldSkins
+ * @package     App\FieldSkins\Address
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class DefaultSkin extends AbstractSkin
 {
@@ -63,15 +60,7 @@ class DefaultSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamic-field/address/default';
-    }
-
-    protected function appendScript()
-    {
-        XeFrontend::js([
-            'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js',
-            asset('assets/core/dynamic_fields/address/address.js')
-        ])->location('body.prepend')->loadAsync()->load();
+        return 'dynamicField/address/default';
     }
 
     /**
@@ -79,7 +68,7 @@ class DefaultSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args parameters
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function create(array $args)
     {
@@ -96,7 +85,7 @@ class DefaultSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args parameters
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function edit(array $args)
     {
@@ -112,7 +101,7 @@ class DefaultSkin extends AbstractSkin
      * 데이터 출력
      *
      * @param string $name dynamic field name
-     * @param array  $args 데이터
+     * @param array $args 데이터
      * @return mixed
      */
     public function output($name, array $args)
@@ -121,8 +110,18 @@ class DefaultSkin extends AbstractSkin
 
         return sprintf(
             '%s %s',
-            $args[$config->get('id') . '_address1'],
-            $args[$config->get('id') . '_address2']
+            $args[$config->get('id').'_address1'],
+            $args[$config->get('id').'_address2'],
         );
+    }
+
+    protected function appendScript()
+    {
+        // 회원 정보 설정처럼 편집 폼을 AJAX로 불러오는 화면에서도 스타일이 적용되도록 async 목록에도 등록한다.
+        XeFrontend::css(asset('assets/core/dynamic_fields/address/address.css'))->loadAsync()->load();
+
+        // 카카오 우편번호 스크립트는 address.js 가 직접 불러온다.
+        // AJAX 폼에서 XE 비동기 로더로 불러오면 jQuery 가 `?_=timestamp` 를 붙여 카카오가 허용되지 않는 파라미터 오류를 낸다.
+        XeFrontend::js(asset('assets/core/dynamic_fields/address/address.js'))->location('body.prepend')->loadAsync()->load();
     }
 }

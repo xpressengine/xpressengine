@@ -1,19 +1,19 @@
 <?php
+
 /**
- * DefaultSkin.php
- *
- * PHP version 7
+ * Class DefaultSkin
  *
  * @category    FieldSkins
  * @package     App\FieldSkins\Category
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\FieldSkins\Category;
 
+use Illuminate\View\View;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
 use Xpressengine\DynamicField\AbstractSkin;
@@ -26,7 +26,7 @@ use Xpressengine\DynamicField\AbstractSkin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DefaultSkin extends AbstractSkin
 {
@@ -49,7 +49,7 @@ class DefaultSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamic-field/category/default';
+        return 'dynamicField/category/default';
     }
 
     /**
@@ -62,13 +62,12 @@ class DefaultSkin extends AbstractSkin
         return [];
     }
 
-
     /**
      * 등록 form 에 추가될 html 코드 반환
      * return html tag string
      *
      * @param array $args parameters
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function create(array $args)
     {
@@ -84,7 +83,7 @@ class DefaultSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args parameters
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function edit(array $args)
     {
@@ -100,15 +99,16 @@ class DefaultSkin extends AbstractSkin
      * return html tag string
      *
      * @param array $args arguments
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function show(array $args)
     {
         $this->setCategoryId();
 
         $items = $this->getCategoryItems();
-        $selectedCategoryItemId = $args[$this->config->get('id') . '_item_id'];
+        $selectedCategoryItemId = $args[$this->config->get('id').'_item_id'];
         $selectedItemText = '';
+
         foreach ($items as $item) {
             if ($item['value'] == $selectedCategoryItemId) {
                 $selectedItemText = $item['text'];
@@ -140,19 +140,19 @@ class DefaultSkin extends AbstractSkin
      * Returns output for field
      *
      * @param string $name field name
-     * @param array  $args arguments
+     * @param array $args arguments
      * @return null|string
      */
     public function output($name, array $args)
     {
-        $key = $name . '_item_id';
+        $key = $name.'_item_id';
+
         if (isset($args[$key]) === false || $args[$key] == '') {
             return null;
         }
 
         return xe_trans(CategoryItem::find($args[$key])->word);
     }
-
 
     /**
      * 카테고리 ID를 config에 공통된 이름으로 설정
@@ -175,6 +175,7 @@ class DefaultSkin extends AbstractSkin
     {
         $items = [];
         $categoryItems = Category::find($this->config->get('category_id'))->items;
+
         foreach ($categoryItems as $categoryItem) {
             $items[] = [
                 'value' => $categoryItem->id,

@@ -1,21 +1,4 @@
 <?php
-/**
- * This file is a tag handler class
- *
- * PHP version 7
- *
- * @category    Tag
- * @package     Xpressengine\Tag
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Tag;
-
-use Illuminate\Support\Collection;
-use XeDB;
 
 /**
  * Class TagHandler
@@ -25,183 +8,220 @@ use XeDB;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class TagHandler
+
+declare(strict_types=1);
+
+namespace Xpressengine\Tag;
+
+use BadMethodCallException;
+use Exception;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection as SupportCollection;
+use Throwable;
+use Xpressengine\Tag\Actions\FetchTaggablesAction;
+use Xpressengine\Tag\Actions\FetchTagsAction;
+use Xpressengine\Tag\Actions\ManageTagAction;
+use Xpressengine\Tag\Actions\SyncTaggablesAction;
+use Xpressengine\Tag\Decomposers\Contracts\Decomposer;
+use Xpressengine\Tag\Support\TagWordNormalizer;
+
+/**
+ * 레거시 호출부와 새 Tag 도메인 구조를 연결하는 호환 계층이다.
+ *
+ * @mixin FetchTagsAction
+ * @mixin FetchTaggablesAction
+ * @mixin SyncTaggablesAction
+ */
+readonly class TagHandler
 {
     /**
-     * TagRepository instance
-     *
-     * @var TagRepository
+     * 쓰기 action, 읽기 store, 보조 유틸리티를 묶어 레거시 핸들러 표면을 구성한다.
      */
-    protected $repo;
-
-    /**
-     * Decomposer instance
-     *
-     * @var Decomposer
-     */
-    protected $decomposer;
-
-    /**
-     * TagHandler constructor.
-     *
-     * @param  TagRepository  $repo  TagRepository instance
-     * @param  Decomposer  $decomposer  Decomposer instance
-     */
-    public function __construct(TagRepository $repo, Decomposer $decomposer)
-    {
-        $this->repo = $repo;
-        $this->decomposer = $decomposer;
+    public function __construct(
+        protected ManageTagAction $manageTagAction,
+        protected FetchTagsAction $fetchTagsAction,
+        protected FetchTaggablesAction $fetchTaggablesAction,
+        protected SyncTaggablesAction $syncTaggablesAction,
+        protected Decomposer $decomposer,
+        protected TagWordNormalizer $tagWordNormalizer,
+    ) {
     }
 
     /**
-     * Set taggable's tags
-     *
-     * @param  string  $taggableId  taggable id
-     * @param  array  $words  tag word
-     * @param  string|null  $instanceId  instance id of taggable
-     *
-     * @return Collection model collection
+     * 알 수 없는 호출은 하위 store/action 객체로 위임해 과거 동적 API를 유지한다.
      */
-    public function set($taggableId, array $words = [], $instanceId = null)
+    public function __call(string $name, array $arguments): mixed
     {
-        return XeDB::transaction(
-            function () use ($taggableId, $words, $instanceId) {
-                $words = (new \Xpressengine\Tag\Support\TagWordNormalizer)->normalize($words);
+        // 레거시 TagHandler 표면을 유지하기 위해 읽기 태그, 읽기 pivot, 쓰기 pivot 순서로 하위 action 메서드를 탐색한다.
+        if (method_exists($this->fetchTagsAction, $name)) {
+            return $this->fetchTagsAction->{$name}(...$arguments);
+        }
 
-                $tagQuery = $this->repo->query()->where('instance_id', '=', $instanceId);
+        if (method_exists($this->fetchTaggablesAction, $name)) {
+            return $this->fetchTaggablesAction->{$name}(...$arguments);
+        }
 
-                $tags = collect();
+        if (method_exists($this->syncTaggablesAction, $name)) {
+            return $this->syncTaggablesAction->{$name}(...$arguments);
+        }
 
-                if (filled($words)) {
-                    $placeholders = implode(', ', array_fill(0, count($words), '?'));
-
-                    $tags = $tagQuery
-                        ->whereRaw(sprintf('BINARY `word` IN (%s)', $placeholders), $words)
-                        ->get();
-                }
-
-                $registeredWords = $tags->pluck('word')->all();
-                $unregisteredWords = array_diff($words, $registeredWords);
-
-                foreach ($unregisteredWords as $word) {
-                    $tags->push($this->repo->create([
-                        'word' => $word,
-                        'decomposed' => $this->decomposer->execute($word),
-                        'instance_id' => $instanceId,
-                    ]));
-                }
-
-                $tags = $this->multisort(
-                    $words,
-                    $tags->all()
-                );
-
-                $this->repo->sync(
-                    $taggableId,
-                    $tags
-                );
-
-                return $this->repo->newCollection($tags);
-            }
+        throw new BadMethodCallException(
+            sprintf('Method [%s] does not exist.', $name),
         );
     }
 
     /**
-     * Sort tags by given words
+     * 레거시 쓰기 진입점을 유지하면서 실제 orchestration은 action 계층에 위임한다.
      *
-     * @param  array  $std  standard array for sort
-     * @param  Tag[]  $tags  tags array
-     * @return Tag[]
+     * @throws Throwable
      */
-    private function multisort($std, $tags)
+    public function set(string|int $taggableId, array $words = [], ?string $instanceId = null): EloquentCollection
     {
-        $std = array_map([$this, 'nonNumeric'], array_values($std));
-
-        $words = array_map(function ($tag) {
-            return $this->nonNumeric($tag->word);
-        }, $tags);
-
-        $index = array_merge(array_flip($words), array_flip($std));
-        array_multisort($index, $tags);
-
-        return $tags;
-    }
-
-    /**
-     * Convert to non-numeric string
-     *
-     * @param  string|int  $v  string
-     * @return string
-     */
-    private function nonNumeric($v)
-    {
-        return is_numeric($v) ? '_'.$v : $v;
-    }
-
-    /**
-     * Search similar tags by a given string
-     *
-     * @param  string  $string  partial of word
-     * @param  int  $take  take count
-     * @param  string|null  $instanceId  instance id of taggable
-     * @return Collection|Tag[]
-     */
-    public function similar($string, $take = 15, $instanceId = null)
-    {
-        return $this->repo->fetchSimilar(
-            $this->decomposer->execute($string),
-            $take,
-            $instanceId
+        return $this->manageTagAction->set(
+            $taggableId,
+            $words,
+            $instanceId,
         );
     }
 
     /**
-     * Search similar words by a given string
-     *
-     * @param  string  $string  partial of word
-     * @param  int  $take  take count
-     * @param  string|null  $instanceId  instance id of taggable
-     * @return string[]
+     * 입력 문자열을 먼저 분해한 뒤 prefix 검색을 store에 위임한다.
      */
-    public function similarWord($string, $take = 15, $instanceId = null)
+    public function similar(string $string, int $take = 15, ?string $instanceId = null): EloquentCollection
+    {
+        // 한글 prefix 검색이 가능하도록 입력어를 자모 분해 형태로 먼저 변환한다.
+        $decomposed = $this->decomposer->execute($string);
+
+        return $this->fetchTagsAction->fetchSimilar(
+            decomposed: $decomposed,
+            take: $take,
+            instanceId: $instanceId,
+        );
+    }
+
+    /**
+     * 자동완성 소비자는 중복 태그 행이 필요 없으므로 단어만 유일하게 추려낸다.
+     *
+     * @return array<int, string>
+     */
+    public function similarWord(string $string, int $take = 15, ?string $instanceId = null): array
     {
         $tags = $this->similar($string, $take, $instanceId);
 
-        return array_values(array_unique($tags->pluck('word')->all()));
+        return array_values(
+            array_unique(
+                $tags->pluck('word')->all(),
+            ),
+        );
     }
 
     /**
-     * Get the decomposer instance.
-     *
-     * @return Decomposer
+     * 하위 호환 호출부를 위해 인기 태그 조회를 전용 store로 전달한다.
      */
-    public function getDecomposer()
+    public function fetchPopular(?string $instanceId = null, int $take = 15): EloquentCollection
     {
-        return $this->decomposer;
+        return $this->fetchTagsAction->fetchPopular(
+            $instanceId,
+            $take,
+        );
     }
 
     /**
-     * Set the decomposer instance.
-     *
-     * @param  Decomposer  $decomposer  decomposer instance
-     * @return void
+     * instance 경계가 없는 전체 인기 태그 조회를 감싼다.
      */
-    public function setDecomposer(Decomposer $decomposer)
+    public function fetchPopularWhole(int $take = 15): EloquentCollection
     {
-        $this->decomposer = $decomposer;
+        return $this->fetchTagsAction->fetchPopularWhole(
+            $take,
+        );
     }
 
     /**
-     * __call
-     *
-     * @param  string  $name  method name
-     * @param  array  $arguments  arguments
-     * @return mixed
+     * 기간 기반 인기 태그 조회를 읽기 store로 전달한다.
      */
-    public function __call($name, $arguments)
+    public function fetchPopularPeriod(mixed $since, mixed $until = null, ?string $instanceId = null, int $take = 15): EloquentCollection
     {
-        return call_user_func_array([$this->repo, $name], $arguments);
+        return $this->fetchTagsAction->fetchPopularPeriod(
+            since: $since,
+            until: $until,
+            instanceId: $instanceId,
+            take: $take,
+        );
+    }
+
+    /**
+     * 전체 사이트 기준 기간 조회 래퍼를 예전 API 형태로 유지한다.
+     */
+    public function fetchPopularPeriodWhole(mixed $since, mixed $until = null, int $take = 15): EloquentCollection
+    {
+        return $this->fetchTagsAction->fetchPopularPeriod(
+            since: $since,
+            until: $until,
+            take: $take,
+        );
+    }
+
+    /**
+     * 하나의 대상에 연결된 태그를 저장 순서대로 불러온다.
+     */
+    public function fetchByTaggable(string|int $taggableId, ?string $instanceId = null): EloquentCollection
+    {
+        return $this->fetchTagsAction->fetchByTaggable(
+            $taggableId,
+            $instanceId,
+        );
+    }
+
+    /**
+     * 교집합 조회를 통해 유효하게 부착된 태그만 반환한다.
+     */
+    public function fetchAttachedTags(string|int $taggableId, ?string $instanceId = null): EloquentCollection
+    {
+        return $this->fetchTagsAction->fetchAttachedTags(
+            (string) $taggableId,
+            $instanceId,
+        );
+    }
+
+    /**
+     * taggable 식별자가 필요한 레거시 소비자에게 raw pivot 행을 노출한다.
+     */
+    public function fetchByTag(string|int $tagId): SupportCollection
+    {
+        return $this->fetchTaggablesAction->byTag(
+            $tagId,
+        );
+    }
+
+    /**
+     * 기존 핸들러 계약을 바꾸지 않고 전달된 태그를 대상에 부착한다.
+     *
+     * @param iterable<Models\Tag> $tags
+     *
+     * @throws Throwable
+     */
+    public function attach(string|int $taggableId, iterable $tags): void
+    {
+        $this->syncTaggablesAction->attach(
+            $taggableId,
+            $tags,
+        );
+    }
+
+    /**
+     * pivot 행 제거와 카운트/고아 정리는 pivot action에 위임한다.
+     *
+     * @param iterable<Models\Tag> $tags
+     *
+     * @throws Exception
+     */
+    public function detach(string|int $taggableId, iterable $tags): void
+    {
+        $this->syncTaggablesAction->detach(
+            $taggableId,
+            $tags,
+        );
     }
 }

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * CategoryItemRepository.php
- *
- * PHP version 7
+ * Class CategoryItemRepository
  *
  * @category    Category
- * @package     Xpressengine\Category
+ * @package     Xpressengine\Category\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Category\Repositories;
@@ -27,7 +26,7 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CategoryItemRepository
 {
@@ -52,7 +51,7 @@ class CategoryItemRepository
     /**
      * CategoryItemRepository constructor.
      *
-     * @param  Dispatcher  $dispatcher  Event dispatcher instance
+     * @param Dispatcher $dispatcher Event dispatcher instance
      */
     public function __construct(Dispatcher $dispatcher)
     {
@@ -62,7 +61,7 @@ class CategoryItemRepository
     /**
      * Create category item
      *
-     * @param  array  $attributes  attributes
+     * @param array $attributes attributes
      * @return CategoryItem
      */
     public function create(array $attributes = [])
@@ -71,7 +70,8 @@ class CategoryItemRepository
         $item->ancestors()->attach($item->getKey(), [$item->getDepthName() => 0]);
 
         $this->dispatcher->dispatch(
-            'xe.category.categoryitem.created', $item
+            'xe.category.categoryitem.created',
+            $item,
         );
 
         return $item;
@@ -80,7 +80,7 @@ class CategoryItemRepository
     /**
      * Delete a category item
      *
-     * @param  CategoryItem  $item  category item
+     * @param CategoryItem $item category item
      * @return bool|null
      * @throws Exception
      */
@@ -88,20 +88,21 @@ class CategoryItemRepository
     {
         $item->ancestors(false)->detach();
 
-        $result = $this->traitDelete($item);
+        $deleted = $this->traitDelete($item);
 
         $this->dispatcher->dispatch(
-            'xe.category.categoryitem.deleted', $item
+            'xe.category.categoryitem.deleted',
+            $item,
         );
 
-        return $result;
+        return $deleted;
     }
 
     /**
      * Exclude object from ancestors of item
      *
-     * @param  CategoryItem  $item  category item
-     * @param  CategoryItem  $excluded  to be excluded category item
+     * @param CategoryItem $item category item
+     * @param CategoryItem $excluded to be excluded category item
      * @return void
      */
     public function exclude(CategoryItem $item, CategoryItem $excluded)
@@ -113,7 +114,7 @@ class CategoryItemRepository
             ->decrement($item->getDepthName());
 
         $parent = $item->getParent();
-        $parentId = $parent !== null ? $parent->getKey() : null;
+        $parentId = $parent?->getKey();
 
         $this->update($item, [$item->getParentIdName() => $parentId]);
     }
@@ -121,8 +122,8 @@ class CategoryItemRepository
     /**
      * 카테고리를 삭제할 때 자식 카테고리의 부모 카테고리 id 재설정
      *
-     * @param  CategoryItem  $desc  삭제할 카테고리의 자식 카테고리
-     * @param  CategoryItem  $delItem  삭제할 카테고리
+     * @param CategoryItem $desc 삭제할 카테고리의 자식 카테고리
+     * @param CategoryItem $delItem 삭제할 카테고리
      *
      * @return void
      */
@@ -130,17 +131,20 @@ class CategoryItemRepository
     {
         $newParent = $delItem->getParent();
 
-        $newParentId = $newParent !== null ? $newParent->getKey() : null;
+        $newParentId = $newParent?->getKey();
         $delItemOrdering = $delItem[$delItem->getOrderKeyName()];
 
-        $this->update($desc, [$desc->getParentIdName() => $newParentId, $desc->getOrderKeyName() => $delItemOrdering]);
+        $this->update($desc, [
+            $desc->getParentIdName() => $newParentId,
+            $desc->getOrderKeyName() => $delItemOrdering,
+        ]);
     }
 
     /**
      * 삭제할 카테고리의 자식 카테고리들 depth 감소
      *
-     * @param  CategoryItem  $desc  삭제할 카테고리의 자식 카테고리
-     * @param  CategoryItem  $delItem  삭제할 카테고리
+     * @param CategoryItem $desc 삭제할 카테고리의 자식 카테고리
+     * @param CategoryItem $delItem 삭제할 카테고리
      *
      * @return void
      */
@@ -178,7 +182,7 @@ class CategoryItemRepository
     /**
      * Set the name of Category model
      *
-     * @param  string  $model  model class
+     * @param string $model model class
      * @return void
      */
     public static function setModel(string $model)
@@ -190,21 +194,9 @@ class CategoryItemRepository
     }
 
     /**
-     * Set aggregator to model
-     *
-     * @param  string  $aggregator  aggregator class
-     * @return void
-     */
-    protected static function setAggregator(string $aggregator)
-    {
-        $model = static::getModel();
-        $model::setAggregatorModel($aggregator);
-    }
-
-    /**
      * Set category model class provider
      *
-     * @param  callable  $provider  callable
+     * @param callable $provider callable
      * @return void
      */
     public static function setCategoryModelProvider(callable $provider)
@@ -220,5 +212,17 @@ class CategoryItemRepository
     public static function provideCategoryModel()
     {
         return call_user_func(static::$provider);
+    }
+
+    /**
+     * Set aggregator to model
+     *
+     * @param string $aggregator aggregator class
+     * @return void
+     */
+    protected static function setAggregator(string $aggregator)
+    {
+        $model = static::getModel();
+        $model::setAggregatorModel($aggregator);
     }
 }

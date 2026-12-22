@@ -1,37 +1,51 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class CategoryHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Category
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Category;
 
 use Exception;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use Xpressengine\Category\CategoryHandler;
+use Xpressengine\Category\Repositories\CategoryItemRepository;
+use Xpressengine\Category\Repositories\CategoryRepository;
 
+/**
+ * Class CategoryHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Category
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class CategoryHandlerTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testDeleteCate()
+    public function testDeleteCate(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
+        /** @var CategoryHandler&MockInterface $instance */
         $instance = m::mock(CategoryHandler::class, [
             $cateRepo,
             $itemRepo,
-        ])
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()->makePartial();
 
         $mockItem1 = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockItem2 = m::mock('Xpressengine\Category\Models\CategoryItem');
@@ -50,13 +64,15 @@ class CategoryHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testHierarchiesReuseSharedParentsButKeepSameNamedChildrenSeparate(): void
+    public function testHierarchiesReuseParentsAndDistinguishSameNamedChildren(): void
     {
-        $handler = m::mock(CategoryHandler::class, $this->getMocks())->makePartial();
+        /** @var CategoryHandler&MockInterface $handler */
+        $handler = m::mock(CategoryHandler::class, $this->getMocks());
+        $handler->makePartial();
         $category = m::mock('Xpressengine\Category\Models\Category');
 
         $handler->shouldReceive('createItem')->times(5)->with($category, m::type('array'))->andReturnUsing(
-            static function ($category, $attributes) {
+            static function ($_category, $attributes) {
                 static $id = 0;
 
                 $attributes['id'] = ++$id;
@@ -94,7 +110,7 @@ class CategoryHandlerTest extends TestCase
         $this->assertNotSame($items->get('A.News')->id, $items->get('B.News')->id);
     }
 
-    public function testUpdateItem()
+    public function testUpdateItem(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
         $instance = new CategoryHandler($cateRepo, $itemRepo);
@@ -113,16 +129,16 @@ class CategoryHandlerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Category\Models\CategoryItem', $item);
     }
 
-    public function testDeleteItemForceTrue()
+    public function testForceDeleteItemRemovesDescendants(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
+        /** @var CategoryHandler&MockInterface $instance */
         $instance = m::mock(CategoryHandler::class, [
             $cateRepo,
             $itemRepo,
-        ])
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()->makePartial();
 
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockDesc1 = m::mock('Xpressengine\Category\Models\CategoryItem');
@@ -137,16 +153,16 @@ class CategoryHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testDeleteItemForceFalse()
+    public function testDeleteItemReparentsDescendants(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
+        /** @var CategoryHandler&MockInterface $instance */
         $instance = m::mock(CategoryHandler::class, [
             $cateRepo,
             $itemRepo,
-        ])
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()->makePartial();
 
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockDesc1 = m::mock('Xpressengine\Category\Models\CategoryItem');
@@ -166,7 +182,7 @@ class CategoryHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testMoveToThorwsExceptionWhenGivenParentIsSelf()
+    public function testMoveToRejectsSelfParent(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
         $instance = new CategoryHandler($cateRepo, $itemRepo);
@@ -183,12 +199,11 @@ class CategoryHandlerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-
             $this->assertInstanceOf('Xpressengine\Category\Exceptions\UnableMoveToSelfException', $e);
         }
     }
 
-    public function testMoveTo()
+    public function testMoveTo(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -225,19 +240,19 @@ class CategoryHandlerTest extends TestCase
         $instance->moveTo($mockItem, $mockParent);
     }
 
-    protected function getMocks()
+    /**
+     * @return array{
+     *     CategoryRepository&MockInterface,
+     *     CategoryItemRepository&MockInterface
+     * }
+     *
+     * @throws \Throwable
+     */
+    protected function getMocks(): array
     {
         return [
             m::mock('Xpressengine\Category\Repositories\CategoryRepository'),
             m::mock('Xpressengine\Category\Repositories\CategoryItemRepository'),
         ];
-    }
-
-    private function invokeMethod(&$object, $methodName, array $parameters = [])
-    {
-        $reflection = new ReflectionClass(get_class($object));
-        $method = $reflection->getMethod($methodName);
-
-        return $method->invokeArgs($object, $parameters);
     }
 }

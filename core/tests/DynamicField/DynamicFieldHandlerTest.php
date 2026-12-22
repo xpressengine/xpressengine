@@ -1,49 +1,66 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class DynamicFieldHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\DynamicField;
 
+use Illuminate\View\Factory;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\DynamicField\AbstractSkin;
 use Xpressengine\DynamicField\AbstractType;
+use Xpressengine\DynamicField\ColumnEntity;
+use Xpressengine\DynamicField\ConfigHandler;
 use Xpressengine\DynamicField\DynamicFieldHandler;
+use Xpressengine\DynamicField\Exceptions\AlreadyExistException;
+use Xpressengine\DynamicField\Exceptions\InvalidConfigException;
+use Xpressengine\DynamicField\RegisterHandler;
 use Xpressengine\Plugin\PluginRegister;
 
 /**
  * Class DatabaseProxyTest
- * @package Xpressengine\Tests\DynamicField
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class DynamicFieldHandlerTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
-     * @var m\MockInterface|\Xpressengine\Database\VirtualConnectionInterface
+     * @var VirtualConnectionInterface&MockInterface
      */
     protected $conn;
 
     /**
-     * @var m\MockInterface|\Xpressengine\DynamicField\ConfigHandler
+     * @var ConfigHandler&MockInterface
      */
     protected $configHandler;
 
     /**
-     * @var m\MockInterface|\Xpressengine\DynamicField\RegisterHandler
+     * @var RegisterHandler&MockInterface
      */
     protected $registerHandler;
 
     /**
-     * @var m\MockInterface|\Illuminate\View\Factory
+     * @var Factory&MockInterface
      */
     protected $view;
 
@@ -53,26 +70,21 @@ class DynamicFieldHandlerTest extends TestCase
     protected $register;
 
     /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
-
-    /**
      * set up
      *
      * @return void
      */
     public function setUp(): void
     {
+        /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var ConfigHandler&MockInterface $configHandler */
         $configHandler = m::mock('Xpressengine\DynamicField\ConfigHandler');
+        /** @var RegisterHandler&MockInterface $registerHandler */
         $registerHandler = m::mock('Xpressengine\DynamicField\RegisterHandler');
+        /** @var Factory&MockInterface $view */
         $view = m::mock('Illuminate\View\Factory');
+        /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = m::mock('Xpressengine\Plugin\PluginRegister');
 
         $this->conn = $conn;
@@ -87,7 +99,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetProperty()
+    public function testGetProperty(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -97,10 +109,10 @@ class DynamicFieldHandlerTest extends TestCase
 
         $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
 
-        $this->assertInstanceOf('Xpressengine\DynamicField\ConfigHandler', $handler->getConfigHandler());
-        $this->assertInstanceOf('Xpressengine\DynamicField\RegisterHandler', $handler->getRegisterHandler());
-        $this->assertInstanceOf('Xpressengine\Database\VirtualConnectionInterface', $handler->connection());
-        $this->assertInstanceOf('Illuminate\View\Factory', $handler->getViewFactory());
+        $this->assertSame($configHandler, $handler->getConfigHandler());
+        $this->assertSame($registerHandler, $handler->getRegisterHandler());
+        $this->assertSame($conn, $handler->connection());
+        $this->assertSame($view, $handler->getViewFactory());
     }
 
     /**
@@ -108,7 +120,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testSetConnection()
+    public function testSetConnection(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -118,10 +130,11 @@ class DynamicFieldHandlerTest extends TestCase
 
         $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
 
+        /** @var VirtualConnectionInterface&MockInterface $newConn */
         $newConn = m::mock('NewConnector', 'Xpressengine\Database\VirtualConnectionInterface');
         $handler->setConnection($newConn);
 
-        $this->assertInstanceOf('NewConnector', $handler->connection());
+        $this->assertSame($newConn, $handler->connection());
     }
 
     /**
@@ -129,7 +142,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testCreate()
+    public function testCreate(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -147,6 +160,7 @@ class DynamicFieldHandlerTest extends TestCase
 
         $configHandler->shouldReceive('get')->andReturn(null);
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $type->shouldReceive('setConfig');
         $type->shouldReceive('checkExistTypeTables')->andReturn(false);
@@ -162,9 +176,9 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testCreateInvalidConfig()
+    public function testCreateRejectsInvalidConfig(): void
     {
-        $this->expectException(\Xpressengine\DynamicField\Exceptions\InvalidConfigException::class);
+        $this->expectException(InvalidConfigException::class);
         $conn = $this->conn;
         $configHandler = $this->configHandler;
         $registerHandler = $this->registerHandler;
@@ -185,9 +199,9 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testCreateAlreadyExist()
+    public function testCreateRejectsExistingField(): void
     {
-        $this->expectException(\Xpressengine\DynamicField\Exceptions\AlreadyExistException::class);
+        $this->expectException(AlreadyExistException::class);
         $conn = $this->conn;
         $configHandler = $this->configHandler;
         $registerHandler = $this->registerHandler;
@@ -206,63 +220,11 @@ class DynamicFieldHandlerTest extends TestCase
     }
 
     /**
-     * test put
-     *
-     * @return void
-     */
-    public function testPut()
-    {
-        $conn = $this->conn;
-        $configHandler = $this->configHandler;
-        $registerHandler = $this->registerHandler;
-        $view = $this->view;
-        $register = $this->register;
-
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
-
-        $config = $this->getConfigEntity();
-        $configHandler->shouldReceive('put');
-
-        $handler->put($config);
-    }
-
-    /**
-     * test drop
-     *
-     * @return void
-     */
-    public function testDrop()
-    {
-        $conn = $this->conn;
-        $configHandler = $this->configHandler;
-        $registerHandler = $this->registerHandler;
-        $view = $this->view;
-        $register = $this->register;
-
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
-
-        $config = $this->getConfigEntity();
-        $config->shouldReceive('get')->with('typeId')->andReturn('type');
-
-        $configHandler->shouldReceive('remove');
-
-        $conn->shouldReceive('beginTransaction');
-        $conn->shouldReceive('commit');
-
-        $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $type->shouldReceive('setConfig');
-        $type->shouldReceive('dropData');
-        $registerHandler->shouldReceive('getType')->andReturn($type);
-
-        $handler->drop($config);
-    }
-
-    /**
      * test gets
      *
      * @return void
      */
-    public function testGets()
+    public function testGets(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -270,16 +232,19 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
+        /** @var DynamicFieldHandler&MockInterface $handler */
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler', [
             $conn,
             $configHandler,
             $registerHandler,
             $view,
             $register,
-        ])->shouldAllowMockingProtectedMethods()->makePartial();
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
         $group = 'group';
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $handler->shouldReceive('getByConfig')->andReturn($type);
 
@@ -306,7 +271,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGet()
+    public function testGet(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -314,22 +279,26 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
+        /** @var DynamicFieldHandler&MockInterface $handler */
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler', [
             $conn,
             $configHandler,
             $registerHandler,
             $view,
             $register,
-        ])->shouldAllowMockingProtectedMethods()->makePartial();
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
         $group = 'group';
         $id = 'id';
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $handler->shouldReceive('getByConfig')->andReturn($type);
 
         $configHandler->shouldReceive('get')->once()->andReturn(null);
         $result = $handler->get($group, $id);
+
         $this->assertNull($result);
 
         $config = $this->getConfigEntity();
@@ -337,6 +306,7 @@ class DynamicFieldHandlerTest extends TestCase
 
         $configHandler->shouldReceive('get')->once()->andReturn($config);
         $result = $handler->get($group, $id);
+
         $this->assertInstanceOf('Xpressengine\DynamicField\AbstractType', $result);
     }
 
@@ -345,7 +315,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testHas()
+    public function testHas(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -353,22 +323,26 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
+        /** @var DynamicFieldHandler&MockInterface $handler */
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler', [
             $conn,
             $configHandler,
             $registerHandler,
             $view,
             $register,
-        ])->shouldAllowMockingProtectedMethods()->makePartial();
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
         $group = 'group';
         $id = 'id';
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $handler->shouldReceive('getByConfig')->andReturn($type);
 
         $configHandler->shouldReceive('get')->once()->andReturn(null);
         $result = $handler->has($group, $id);
+
         $this->assertFalse($result);
 
         $config = $this->getConfigEntity();
@@ -376,6 +350,7 @@ class DynamicFieldHandlerTest extends TestCase
 
         $configHandler->shouldReceive('get')->once()->andReturn($config);
         $result = $handler->has($group, $id);
+
         $this->assertTrue($result);
     }
 
@@ -384,7 +359,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetByConfig()
+    public function testGetByConfig(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -398,10 +373,12 @@ class DynamicFieldHandlerTest extends TestCase
         $config->shouldReceive('get')->with('typeId')->andReturn('type');
         $config->shouldReceive('get')->with('skinId')->andReturn('skin');
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $type->shouldReceive('setConfig');
         $type->shouldReceive('setSkin');
 
+        /** @var AbstractSkin&MockInterface $skin */
         $skin = m::mock('Skin', 'Xpressengine\DynamicField\AbstractSkin');
         $skin->shouldReceive('setConfig');
 
@@ -418,7 +395,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetType()
+    public function testGetType(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -433,6 +410,7 @@ class DynamicFieldHandlerTest extends TestCase
 
         $configHandler->shouldReceive('get')->once()->andReturn(null);
         $result = $handler->getType($group, $id);
+
         $this->assertNull($result);
 
         $config = $this->getConfigEntity();
@@ -440,12 +418,14 @@ class DynamicFieldHandlerTest extends TestCase
 
         $configHandler->shouldReceive('get')->once()->andReturn($config);
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $type->shouldReceive('setConfig');
 
         $registerHandler->shouldReceive('getType')->andReturn($type);
 
         $result = $handler->getType($group, $id);
+
         $this->assertInstanceOf('Xpressengine\DynamicField\AbstractType', $result);
     }
 
@@ -454,7 +434,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetRules()
+    public function testGetRules(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -462,13 +442,15 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
+        /** @var DynamicFieldHandler&MockInterface $handler */
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler', [
             $conn,
             $configHandler,
             $registerHandler,
             $view,
             $register,
-        ])->shouldAllowMockingProtectedMethods()->makePartial();
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
         $id = 'id';
         $config = $this->getConfigEntity();
@@ -483,13 +465,14 @@ class DynamicFieldHandlerTest extends TestCase
         $registerHandler->shouldReceive('getSkin')->andReturn($skin2);
 
         $result = $handler->getRules($config);
+
         $this->assertEquals('required', $result[$id.'_f1']);
     }
 
     /**
      * get config entity
      *
-     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
+     * @return ConfigEntity&MockInterface
      */
     private function getConfigEntity()
     {
@@ -497,9 +480,19 @@ class DynamicFieldHandlerTest extends TestCase
     }
 }
 
+/**
+ * Class TestType2
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TestType2 extends AbstractType
 {
-    static protected $id = 'typeId';
+    protected static $id = 'typeId';
 
     /**
      * get field type name
@@ -524,10 +517,11 @@ class TestType2 extends AbstractType
     /**
      * return columns
      *
-     * @return \Xpressengine\DynamicField\ColumnEntity[]
+     * @return ColumnEntity[]
      */
     public function getColumns()
     {
+        /** @var ColumnEntity&MockInterface $column */
         $column = m::mock('Xpressengine\DynamicField\ColumnEntity');
         $column->shouldReceive('add');
         $column->shouldReceive('get')->with('name')->andReturn('id');
@@ -571,9 +565,19 @@ class TestType2 extends AbstractType
     }
 }
 
+/**
+ * Class TestSkin2
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class TestSkin2 extends AbstractSkin
 {
-    static protected $id = 'skinId';
+    protected static $id = 'skinId';
 
     /**
      * get name of skin

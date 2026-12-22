@@ -1,19 +1,30 @@
-@use('App\Facades\XeFrontend')
-
 @php
+    use App\Facades\XeFrontend;
+
+    /**
+     * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\Category\Models\Category> $categories
+     */
+    /**
+     * @var \Xpressengine\Category\Models\Category $category
+     */
+
     XeFrontend::css([
         '/assets/core/lang/langEditorBox.css',
         '/assets/core/xe-ui-component/xe-ui-component.css',
     ])->load();
+
     XeFrontend::css('/assets/core/settings/css/admin_menu.css')
-        ->before('/assets/core/settings/css/admin.css')
+        ->after('/assets/core/settings/css/admin.css')
         ->load();
+
     XeFrontend::js(['/assets/core/lang/langEditorBox.bundle.js'])
         ->appendTo('head')
         ->load();
+
     XeFrontend::js(['/assets/core/common/js/xe.tree.js', '/assets/core/category/Category.js'])
         ->appendTo('body')
         ->load();
+
     XeFrontend::translation([
         'xe::required',
         'xe::addItem',
@@ -32,7 +43,9 @@
 @endphp
 
 @section('page_title')
-    <h2>{{ xe_trans('xe::categoryManagement') }}</h2>
+    <h2>
+        {{ xe_trans('xe::categoryManagement') }}
+    </h2>
 @endsection
 
 <div class="container-fluid container-fluid--part">

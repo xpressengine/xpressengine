@@ -1,81 +1,86 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ConfigHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Document
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Document;
 
+use App\Facades\XeSite;
 use Mockery as M;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Config\ConfigManager;
 use Xpressengine\Document\ConfigHandler;
+use Xpressengine\Document\Exceptions\ConfigNotFoundException;
 
 /**
- * @package Xpressengine\Tests\Document
+ * Class ConfigHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Document
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
-#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class ConfigHandlerTest extends TestCase
 {
-    /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
     /**
      * test get config
      *
      * @return void
      */
-    public function testGetConfig()
+    public function testGetConfig(): void
     {
-        $parentConfig = m::mock('Xpressengine\Config\ConfigEntity');
+        $parentConfig = M::mock('Xpressengine\Config\ConfigEntity');
 
-        $instanceConfig1 = m::mock('Xpressengine\Config\ConfigEntity');
-        $instanceConfig1->shouldReceive('get')->with('instanceId')->andReturn('1');
+        /** @var ConfigEntity&MockInterface $instanceConfig1 */
+        $instanceConfig1 = M::mock('Xpressengine\Config\ConfigEntity');
 
-        $instanceConfig2 = m::mock('Xpressengine\Config\ConfigEntity');
+        $instanceConfig2 = M::mock('Xpressengine\Config\ConfigEntity');
 
-        $configManager = m::mock('Xpressengine\Config\ConfigManager');
+        /** @var ConfigManager&MockInterface $configManager */
+        $configManager = M::mock('Xpressengine\Config\ConfigManager');
         $configManager->shouldReceive('get')->with(ConfigHandler::CONFIG_NAME, false, 'site-a')->andReturn(
             $parentConfig,
         );
         $configManager->shouldReceive('get')
             ->with(sprintf('%s.instance1', ConfigHandler::CONFIG_NAME), false, 'site-a')->andReturn($instanceConfig1);
-        $configManager->shouldReceive('children')->with($parentConfig)->andReturn([
+        $configManager->shouldReceive('children')->once()->with($parentConfig)->andReturn([
             $instanceConfig1,
             $instanceConfig2,
         ]);
 
-        /** @var \Xpressengine\Config\ConfigManager $configManager */
         $configHandler = new ConfigHandler($configManager);
 
-        $this->assertInstanceOf('Xpressengine\Config\ConfigManager', $configHandler->getConfigManager());
+        $this->assertSame($configManager, $configHandler->getConfigManager());
 
         $config = $configHandler->getDefault();
-        $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
 
-        $configs = $configHandler->gets();
-        $this->assertEquals(2, count($configs));
+        $this->assertSame('', $config->instanceId);
+        $this->assertSame('', $config->group);
+        $this->assertFalse($config->division);
+        $this->assertFalse($config->revision);
 
-        $config = $configHandler->get();
-        $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
-
-        $config = $configHandler->get('instance1');
-        $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
-        $this->assertEquals('1', $config->get('instanceId'));
+        $this->assertSame([$instanceConfig1, $instanceConfig2], $configHandler->gets());
+        $this->assertSame($parentConfig, $configHandler->get());
+        $this->assertSame($instanceConfig1, $configHandler->get('instance1'));
     }
 
     /**
@@ -83,45 +88,43 @@ class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testAddConfig()
+    public function testAddConfig(): void
     {
-        $instanceConfig1Params = [
+        $values = [
             'instanceId' => 'instance1',
             'instanceName' => 'instance1Name',
             'param1' => 'param1',
+            'revision' => false,
+            'limit' => 0,
         ];
-
-        $instanceConfig1 = m::mock('Xpressengine\Config\ConfigEntity');
-        $instanceConfig1->shouldReceive('get')->with('instanceId')->andReturn('instance1');
-        $instanceConfig1->shouldReceive('getPureAll')->andReturn($instanceConfig1Params);
-        $instanceConfig1->shouldReceive('diff')->andReturn([]);
-
-        $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('add')->with(
-            sprintf('%s.instance1', ConfigHandler::CONFIG_NAME),
-            $instanceConfig1Params,
-        )->andReturn($instanceConfig1);
-        $configManager->shouldReceive('put')->with(
-            sprintf('%s.instance1', ConfigHandler::CONFIG_NAME),
-            $instanceConfig1Params,
-        )->andReturn($instanceConfig1);
-        $configManager->shouldReceive('remove');
-        $configManager->shouldReceive('get')
-            ->with(sprintf('%s.instance1', ConfigHandler::CONFIG_NAME), false, 'site-a')->andReturn($instanceConfig1);
-
-        /** @var \Xpressengine\Config\ConfigManager $configManager */
+        $config = new ConfigEntity(['vars' => json_encode($values, JSON_THROW_ON_ERROR)]);
+        $saved = new ConfigEntity(['name' => 'document.instance1', 'site_key' => 'site-a']);
+        /** @var ConfigManager&MockInterface $configManager */
+        $configManager = M::mock(ConfigManager::class);
+        $configManager->shouldReceive('add')->once()->with(
+            ConfigHandler::CONFIG_NAME.'.instance1',
+            M::on(static fn ($actual) => $actual === $values),
+        )->andReturn($saved);
+        $configManager->shouldReceive('put')->once()->with(
+            ConfigHandler::CONFIG_NAME.'.instance1',
+            M::on(static fn ($actual) => $actual === $values),
+        );
+        $configManager->shouldReceive('remove')->once()->with($config);
+        $configManager->shouldReceive('get')->once()
+            ->with(ConfigHandler::CONFIG_NAME.'.instance1', false, 'site-a')->andReturn($config);
         $configHandler = new ConfigHandler($configManager);
 
-        $params = ['param1' => 'param1'];
-        $config = $configHandler->make('instance1', $params);
-        $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
+        $made = $configHandler->make('instance1', ['param1' => 'param1']);
 
-        /** @var \Xpressengine\Config\ConfigEntity $instanceConfig1 */
-        $configHandler->add($instanceConfig1);
+        $this->assertSame('instance1', $made->get('instanceId'));
+        $this->assertSame('documents_instance1', $made->get('group'));
+        $this->assertSame('param1', $made->get('param1'));
 
-        $configHandler->put($instanceConfig1);
-
-        $configHandler->remove($instanceConfig1);
+        $this->assertSame($config, $configHandler->add($config));
+        $this->assertSame('document.instance1', $config->name);
+        $this->assertSame('site-a', $config->site_key);
+        $this->assertSame($config, $configHandler->put($config));
+        $configHandler->remove($config);
     }
 
     /**
@@ -129,20 +132,20 @@ class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPutEmptyConfigException()
+    public function testPutRejectsMissingConfig(): void
     {
-        $this->expectException(\Xpressengine\Document\Exceptions\ConfigNotFoundException::class);
-        $instanceConfig1 = m::mock('Xpressengine\Config\ConfigEntity');
+        $this->expectException(ConfigNotFoundException::class);
+        /** @var ConfigEntity&MockInterface $instanceConfig1 */
+        $instanceConfig1 = M::mock('Xpressengine\Config\ConfigEntity');
         $instanceConfig1->shouldReceive('get')->with('instanceId')->andReturn('instance1');
 
-        $configManager = m::mock('Xpressengine\Config\ConfigManager');
+        /** @var ConfigManager&MockInterface $configManager */
+        $configManager = M::mock('Xpressengine\Config\ConfigManager');
         $configManager->shouldReceive('get')->once()
             ->with(ConfigHandler::CONFIG_NAME.'.instance1', false, 'site-a')->andReturn(null);
 
-        /** @var \Xpressengine\Config\ConfigManager $configManager */
         $configHandler = new ConfigHandler($configManager);
 
-        /** @var \Xpressengine\Config\ConfigEntity $instanceConfig1 */
         $configHandler->put($instanceConfig1);
     }
 
@@ -151,26 +154,26 @@ class ConfigHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testPutChangedInstanceIdException()
+    public function testPutRejectsMissingConfigWithChangedInstanceId(): void
     {
-        $this->expectException(\Xpressengine\Document\Exceptions\ConfigNotFoundException::class);
-        $instanceConfig1 = m::mock('Xpressengine\Config\ConfigEntity');
+        $this->expectException(ConfigNotFoundException::class);
+        /** @var ConfigEntity&MockInterface $instanceConfig1 */
+        $instanceConfig1 = M::mock('Xpressengine\Config\ConfigEntity');
         $instanceConfig1->shouldReceive('get')->with('instanceId')->andReturn('instance1');
         $instanceConfig1->shouldReceive('diff')->andReturn(['instance1' => 'changed']);
 
-        $configManager = m::mock('Xpressengine\Config\ConfigManager');
+        /** @var ConfigManager&MockInterface $configManager */
+        $configManager = M::mock('Xpressengine\Config\ConfigManager');
         $configManager->shouldReceive('get')->once()
             ->with(ConfigHandler::CONFIG_NAME.'.instance1', false, 'site-a')->andReturn(null);
 
-        /** @var \Xpressengine\Config\ConfigManager $configManager */
         $configHandler = new ConfigHandler($configManager);
 
-        /** @var \Xpressengine\Config\ConfigEntity $instanceConfig1 */
         $configHandler->put($instanceConfig1);
     }
 
     protected function setUp(): void
     {
-        m::mock('alias:XeSite')->shouldReceive('getCurrentSiteKey')->andReturn('site-a');
+        M::mock('alias:'.XeSite::class)->shouldReceive('getCurrentSiteKey')->andReturn('site-a');
     }
 }
