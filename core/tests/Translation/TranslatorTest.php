@@ -16,7 +16,11 @@ namespace Xpressengine\Tests\Translation;
 include 'TranslationTestCase.php';
 
 use ArrayObject;
+use Illuminate\Container\Container;
+use Illuminate\Database\Eloquent\Attributes\Appends;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Filesystem\Filesystem;
+use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\Translation\Exceptions\EmptyLocaleException;
 use Xpressengine\Translation\Loaders\LangFileLoader;
 use Xpressengine\Translation\Translator;
@@ -163,6 +167,71 @@ final class TranslatorTest extends TranslationTestCase
     {
         $this->assertEquals(strlen($this->t->genUserKey()), strlen('user::') + 36);
         $this->assertNotEquals($this->t->genUserKey(), $this->t->genUserKey());
+    }
+
+    public function test_model_json_pairs_translated_fields_with_visible_keys(): void
+    {
+        $previous = Container::getInstance();
+        $container = new Container();
+        $container->instance(Translator::class, $this->t);
+        Container::setInstance($container);
+
+        try {
+            $this->t->save('user::name', 'en', 'Camera');
+            $model = new #[Appends('display_code')] class extends DynamicModel
+            {
+                protected array $translatable = ['title', 'bundle_unit_name', 'origin', 'secret', 'missing'];
+
+                protected $appends = ['label'];
+
+                protected $hidden = ['secret'];
+
+                public function getLabelAttribute(): string
+                {
+                    return 'catalog';
+                }
+
+                protected function displayCode(): Attribute
+                {
+                    return Attribute::get(fn () => strtoupper($this->label));
+                }
+            };
+            $model->setRawAttributes([
+                'title' => 'user::name',
+                'bundle_unit_name' => 'user::name',
+                'origin' => '0',
+                'secret' => 'user::hidden',
+            ], true);
+
+            self::assertEquals([
+                'title' => 'Camera',
+                'title_lang_key' => 'user::name',
+                'bundle_unit_name' => 'Camera',
+                'bundle_unit_name_lang_key' => 'user::name',
+                'origin' => '0',
+                'origin_lang_key' => null,
+                'label' => 'catalog',
+                'display_code' => 'CATALOG',
+            ], json_decode($model->toJson(), true));
+            self::assertSame('user::name', $model->bundle_unit_name_lang_key);
+            self::assertSame('Camera', $model->title);
+            self::assertSame('Camera', $model->trans('title', 'ko'));
+            $this->t->save('user::name', 'ko', '카메라');
+            self::assertSame('카메라', $model->trans('title', 'ko'));
+            self::assertSame(['en' => 'Camera', 'ko' => '카메라'], $model->transAll('title'));
+            $this->t->setLocale('ko');
+            self::assertSame('카메라', $model->title);
+            self::assertSame('user::name', $model->getRawOriginal('title'));
+            self::assertSame(['en' => '0'], $model->transAll('origin'));
+            self::assertFalse($model->isDirty());
+            self::assertArrayNotHasKey('title_lang_key', $model->makeHidden('title_lang_key')->toArray());
+            self::assertSame(['title' => '카메라'], $model->setVisible(['title', 'origin_lang_key'])->toArray());
+
+            $this->expectException(\LogicException::class);
+            $model->title_lang_key = 'user::another';
+        } finally {
+            Container::setInstance($previous);
+        }
     }
 
     public function test_saved_messages_can_be_translated(): void

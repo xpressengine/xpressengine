@@ -48,7 +48,7 @@
 @endsection
 
 @section('page_description')
-    {{ xe_trans('xe::categoryModifyDescription', ['name' => xe_trans($category->name)]) }}
+    {{ xe_trans('xe::categoryModifyDescription', ['name' => $category->name]) }}
 @endsection
 
 <div id="__xe_category-tree-container" class="panel board-category">
@@ -57,6 +57,7 @@
 {{-- blade-formatter-disable --}}<script type="text/javascript">
     $(function () {
         Category.init({
+            defaultLocale: {{ Js::from(xe_trans()->getLocales()[0]) }},
             load: {{ Js::from((string) (route('manage.category.edit.item.children', ['id' => $category->id]))) }},
             add: {{ Js::from((string) (route('manage.category.edit.item.store', ['id' => $category->id]))) }},
             modify: {{ Js::from((string) (route('manage.category.edit.item.update', ['id' => $category->id]))) }},

@@ -76,7 +76,7 @@
                             <tbody>
                                 @foreach ($categories as $category)
                                     <tr>
-                                        <td>{{ xe_trans($category->name) }}</td>
+                                        <td>{{ $category->name }}</td>
                                         <td>{{ $category->count }}</td>
                                         <td><a href="{{ route('manage.category.show', $category->id) }}"
                                                 class="btn btn-default"

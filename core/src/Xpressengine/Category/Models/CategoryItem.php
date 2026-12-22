@@ -42,6 +42,8 @@ use Xpressengine\Support\Tree\Node;
  */
 class CategoryItem extends Node
 {
+    protected array $translatable = ['word', 'description'];
+
     /**
      * The table associated with the model.
      *

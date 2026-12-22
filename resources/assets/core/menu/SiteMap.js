@@ -83,7 +83,8 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
       nodeMarkup += "<div class='item-info'>"
       nodeMarkup += "<i class='xi-paper'></i>"
       nodeMarkup += '<dl>'
-      nodeMarkup += "<dt class='sr-only'>" + XE.Lang.trans(item.title) + '</dt>'
+      var title = $('<span>').text(item.title || '').html()
+      nodeMarkup += "<dt class='sr-only'>" + title + '</dt>'
       nodeMarkup +=
         "<dd class='ellipsis'><a href='" +
         _menusUrl +
@@ -92,7 +93,7 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
         '/items/' +
         item.id +
         "'>" +
-        XE.Lang.trans(item.title) +
+        title +
         '</a></dd>'
       nodeMarkup += "<dt class='sr-only'>" + url + '</dt>'
       nodeMarkup +=
@@ -190,7 +191,7 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
               itemId: selectedItemData.id
             },
             success: function (data) {
-              XE.toast('success', XE.Lang.trans(selectedItemData.title) + ' is home!')
+              XE.toast('success', selectedItemData.title + ' is home!')
 
               Tree.setPrevent(false)
             },
