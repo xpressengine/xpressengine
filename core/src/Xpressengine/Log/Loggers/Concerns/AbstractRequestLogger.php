@@ -93,8 +93,13 @@ abstract class AbstractRequestLogger implements LoggerInterface
             return;
         }
 
+        $this->persistRequestLog($request, $summary);
+    }
+
+    final protected function persistRequestLog(Request $request, string $summary, ?UserInterface $actor = null): void
+    {
         $this->writeLogAction->execute(
-            $this->preparePayload($request, $summary),
+            $this->preparePayload($request, $summary, $actor),
             $request,
         );
     }
@@ -152,10 +157,10 @@ abstract class AbstractRequestLogger implements LoggerInterface
      *
      * @return array<string, mixed>
      */
-    private function preparePayload(Request $request, string $summary): array
+    private function preparePayload(Request $request, string $summary, ?UserInterface $actor = null): array
     {
         $keys = array_fill_keys([...self::DEFAULT_MASK_KEYS, ...array_map(strtolower(...), $this->maskKeys)], true);
-        $requestPayload = RequestLogPayload::fromRequest($request);
+        $requestPayload = RequestLogPayload::fromRequest($request, $actor);
         $maskedPayload = $requestPayload->withParameters(
             $this->maskParameters($requestPayload->parameters, $keys),
         );

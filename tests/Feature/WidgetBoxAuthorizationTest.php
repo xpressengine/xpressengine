@@ -183,7 +183,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         }
     }
 
-    public function test_preview_rejects_unregistered_presenters(): void
+    public function test_preview_and_update_reject_unregistered_presenters(): void
     {
         $user = new User;
         $user->id = 'editor';
@@ -197,10 +197,9 @@ final class WidgetBoxAuthorizationTest extends TestCase
             (new Grant)->set('edit', Grant::USER_TYPE, ['editor'])
         );
 
-        $this->postJson(route('widgetbox.preview', ['id' => $id], false), [
-            'data' => '[]',
-            'presenter' => stdClass::class,
-        ])->assertStatus(401);
+        $payload = ['data' => '[]', 'presenter' => stdClass::class];
+        $this->postJson(route('widgetbox.preview', ['id' => $id], false), $payload)->assertStatus(401);
+        $this->putJson(route('widgetbox.update', ['id' => $id], false), $payload)->assertStatus(401);
     }
 
     public static function permissionsAndActors(): iterable

@@ -13,14 +13,20 @@
 
 namespace Tests\Feature;
 
+use App\Events\UserPasswordResettingEvent;
+use Illuminate\Auth\Events\Authenticated;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Passwords\PasswordBroker as ResetPasswordBroker;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 use Xpressengine\User\Models\User;
 
@@ -99,11 +105,25 @@ final class LoginRehashTest extends TestCase
         $this->travelTo($expiresAt->addSecond());
 
         $this->assertFalse($broker->tokenExists($user, $token));
+
+        Event::listen(PasswordReset::class, function (): void {
+            $this->fail('An expired token must not dispatch PasswordReset.');
+        });
+        $this->post('/auth/password', [
+            'email' => $this->credentials['email'],
+            'token' => $token,
+            'password' => 'Reset!42Secure',
+            'password_confirmation' => 'Reset!42Secure',
+        ])->assertSessionHas('alert.message', xe_trans('xe::msgTokenIsInvalid'));
+
+        $this->assertSame($this->originalHash, $user->fresh()->password);
     }
 
-    public function test_verified_email_reset_updates_password_age(): void
+    #[TestWith([true], 'automatic login')]
+    #[TestWith([false], 'manual login')]
+    public function test_verified_email_reset_updates_password_age(bool $autoLogin): void
     {
-        config(['xe.user.registrationAutoLogin' => true]);
+        config(['xe.user.registrationAutoLogin' => $autoLogin]);
 
         $email = $this->credentials['email'];
         /** @var ResetPasswordBroker $broker */
@@ -122,11 +142,30 @@ final class LoginRehashTest extends TestCase
             'password_confirmation' => $password,
         ];
 
+        $events = [];
+        Event::listen(
+            [UserPasswordResettingEvent::class, PasswordReset::class, Login::class, Authenticated::class],
+            function ($event) use (&$events, $password): void {
+                $events[] = $event::class;
+                if ($event instanceof PasswordReset) {
+                    $this->assertSame($this->id, $event->user->getAuthIdentifier());
+                    $this->assertTrue(Hash::check($password, User::findOrFail($this->id)->password));
+                }
+            },
+        );
+
         $this->post('/auth/password', $credentials)
             ->assertSessionHas(
                 'status',
                 PasswordBroker::PASSWORD_RESET,
             );
+
+        $expected = [UserPasswordResettingEvent::class, PasswordReset::class];
+        if ($autoLogin) {
+            $expected[] = Login::class;
+            $expected[] = Authenticated::class;
+        }
+        $this->assertSame($expected, $events);
 
         $saved = User::findOrFail($this->id);
 
@@ -134,8 +173,12 @@ final class LoginRehashTest extends TestCase
         $this->assertFalse(Hash::check($this->credentials['password'], $saved->password));
         $this->assertFalse(Hash::needsRehash($saved->password));
         $this->assertTrue($saved->password_updated_at->greaterThan($user->password_updated_at));
-        $this->assertAuthenticatedAs($saved);
-        $this->assertSame(1, $this->loginCount());
+        if ($autoLogin) {
+            $this->assertAuthenticatedAs($saved);
+        } else {
+            $this->assertGuest();
+        }
+        $this->assertSame($autoLogin ? 1 : 0, $this->loginCount());
         $this->assertDatabaseMissing('user_password_resets', ['email' => $email]);
 
         $this->assertSame(PasswordBroker::INVALID_TOKEN, Password::broker()->reset($credentials, function () {

@@ -22,22 +22,13 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Xpressengine\Log\Loggers\Concerns\AbstractRequestLogger;
 use Xpressengine\Log\Models\Log;
+use Xpressengine\User\UserInterface;
 
 /**
  * 관리자 인증 동작(로그인/로그아웃)에 대한 로그를 기록한다.
  */
 final class AuthLogger extends AbstractRequestLogger
 {
-    /**
-     * 로그인 이벤트를 나타내는 내부 요약 타입 코드.
-     */
-    private const int LOGIN = 0;
-
-    /**
-     * 로그아웃 이벤트를 나타내는 내부 요약 타입 코드.
-     */
-    private const int LOGOUT = 1;
-
     /**
      * 인증 로거의 고정 식별자(type)를 반환한다.
      */
@@ -65,22 +56,14 @@ final class AuthLogger extends AbstractRequestLogger
             Dispatcher::class,
         );
 
-        $dispatcher->listen(Login::class, function (): void {
-            $resolvedSummary = $this->resolveSummary(self::LOGIN);
+        $dispatcher->listen([Login::class, Logout::class], function (Login|Logout $event): void {
+            // Login은 Guard::setUser()보다 먼저 발생한다. 요청에서 사용자를 다시 읽으면 Authenticated가 중복된다.
+            $actor = $event->user;
+            if (! $actor instanceof UserInterface || ! $actor->isManager()) {
+                return;
+            }
 
-            $this->writeRequestLog(
-                request(),
-                $resolvedSummary,
-            );
-        });
-
-        $dispatcher->listen(Logout::class, function (): void {
-            $resolvedSummary = $this->resolveSummary(self::LOGOUT);
-
-            $this->writeRequestLog(
-                request(),
-                $resolvedSummary,
-            );
+            $this->persistRequestLog(request(), $event instanceof Login ? '로그인' : '로그아웃', $actor);
         });
     }
 
@@ -90,13 +73,5 @@ final class AuthLogger extends AbstractRequestLogger
     public function renderDetail(Log $log): ?string
     {
         return null;
-    }
-
-    /**
-     * 인증 이벤트 타입을 감사 로그 요약 문자열로 변환한다.
-     */
-    private function resolveSummary(int $type): string
-    {
-        return $type === self::LOGIN ? '로그인' : '로그아웃';
     }
 }

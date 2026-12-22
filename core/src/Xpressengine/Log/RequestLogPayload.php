@@ -39,10 +39,12 @@ final readonly class RequestLogPayload
     /**
      * 요청 객체에서 기본 로그 페이로드를 생성한다.
      */
-    public static function fromRequest(Request $request): self
+    public static function fromRequest(Request $request, ?UserInterface $actor = null): self
     {
+        $user = $actor ?? $request->user();
+
         return new self(
-            userId: self::resolveUserId($request),
+            userId: $user instanceof UserInterface ? self::stringOrNull($user->getId()) : null,
             method: $request->method(),
             url: $request->fullUrl(),
             parameters: self::resolveRequestParameters($request),
@@ -78,20 +80,6 @@ final readonly class RequestLogPayload
             parameters: $parameters,
             ipAddress: $this->ipAddress,
         );
-    }
-
-    /**
-     * Request 사용자에서 nullable 문자열 userId를 해석한다.
-     */
-    private static function resolveUserId(Request $request): ?string
-    {
-        $user = $request->user();
-
-        if (! $user instanceof UserInterface) {
-            return null;
-        }
-
-        return self::stringOrNull($user->getId());
     }
 
     /**

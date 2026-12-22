@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\WidgetBox;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
+use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
+use Xpressengine\Widget\Consts\WidgetBoxField;
+use Xpressengine\Widget\Models\Policies\WidgetBoxPolicy;
+use Xpressengine\Widget\WidgetBoxHandler;
+
+final class WidgetBoxContentRequest extends FormRequest
+{
+    public function authorize(WidgetBoxHandler $handler): bool
+    {
+        $box = $handler->find((string) $this->route('id'));
+
+        return $box !== null && Gate::allows(WidgetBoxPolicy::EDIT, $box);
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new AccessDeniedHttpException;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'data' => [
+                'required',
+            ],
+            WidgetBoxField::PRESENTER => [
+                'required',
+            ],
+        ];
+    }
+}
