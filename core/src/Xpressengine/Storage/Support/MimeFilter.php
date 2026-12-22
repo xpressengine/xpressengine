@@ -16,6 +16,7 @@ namespace Xpressengine\Storage\Support;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\File as BaseFile;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Xpressengine\Storage\Consts\StorageFilenamePolicy;
 use Xpressengine\Storage\Consts\StorageMimeFilterType;
 use Xpressengine\Storage\Stores\FilesystemConfigStore;
 
@@ -52,10 +53,7 @@ final readonly class MimeFilter
         $extension = strtolower($extension);
         $mime = strtolower((string) $file->getMimeType());
 
-        if (
-            preg_match('/^(?:php\d*|phtml|phtm?|phar|phps)$/', $extension)
-            || preg_match('~^(?:application/(?:x-httpd-php(?:-source|\d*)|x-php|x-phar)|text/x-php)(?:;|$)~', $mime)
-        ) {
+        if ($this->isBlocked($extension, $mime)) {
             return false;
         }
         $filterType = $this->resolveFilterType(filterType: $filterType ?: $this->getDefaultFilter());
@@ -105,6 +103,58 @@ final readonly class MimeFilter
     private function resolveFilterType(string $filterType): string
     {
         return strtolower((string) $filterType);
+    }
+
+    public function blocksFilename(string $filename, string $mime = ''): bool
+    {
+        if (StorageFilenamePolicy::hasUnsafeUploadName($filename)) {
+            return true;
+        }
+
+        // Check each extension without treating ordinary dotted names as invalid.
+        $parts = explode('.', strtolower($filename));
+        $mime = strtolower($mime);
+        for ($index = count($parts) - 1; $index > 0; --$index) {
+            if ($this->isBlocked(rtrim($parts[$index]), $mime)) {
+                return true;
+            }
+            $mime = '';
+        }
+
+        return $mime !== '' && $this->isBlocked('', $mime);
+    }
+
+    private function isBlocked(string $extension, string $mime): bool
+    {
+        $blocklist = $this->mimeMap('blocked');
+        if ($blocklist === [] || isset($blocklist[$extension])) {
+            return true;
+        }
+
+        $separator = strpos($mime, ';');
+        if ($separator !== false) {
+            $mime = rtrim(substr($mime, 0, $separator));
+        }
+
+        foreach ($blocklist as $extensionPattern => $mimePatterns) {
+            if ($this->matchesBlockPattern($extension, $extensionPattern)) {
+                return true;
+            }
+
+            foreach ((array) $mimePatterns as $mimePattern) {
+                if ($this->matchesBlockPattern($mime, $mimePattern)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private function matchesBlockPattern(string $value, string $pattern): bool
+    {
+        return $value === $pattern
+            || (str_ends_with($pattern, '*') && str_starts_with($value, substr($pattern, 0, -1)));
     }
 
     private function passesListedCheckFilter(string $extension, string $mimeType): bool

@@ -43,6 +43,7 @@ final readonly class PersistFileAction
         private FileRepository $fileRepository,
         private FilesystemHandler $filesystemHandler,
         private Keygen $keyGenerator,
+        private ValidateUploadAction $validateUploadAction,
     ) {
     }
 
@@ -52,6 +53,7 @@ final readonly class PersistFileAction
         BaseFile $sourceFile,
         UserInterface $fileOwner,
     ): File {
+        $this->validateUploadAction->assertStorable($pendingFile->filename, $pendingFile->mime);
         $fileId = $this->keyGenerator->generate();
         $storageDirectory = $this->buildStorageDirectory($fileId, $storagePlacement->basePath);
         $storageDisk = $this->resolveStorageDisk($storagePlacement, $sourceFile);

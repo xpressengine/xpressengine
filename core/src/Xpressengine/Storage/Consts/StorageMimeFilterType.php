@@ -28,17 +28,17 @@ namespace Xpressengine\Storage\Consts;
 final class StorageMimeFilterType
 {
     /**
-     * MIME filter 검사를 수행하지 않는 설정값이다.
+     * 기본 차단 규칙과 사용자 차단 규칙만 적용한다.
      */
     public const string NONE = 'none';
 
     /**
-     * 허용 목록 기반 MIME filter 설정값이다.
+     * 차단 검사 후 허용 목록에 일치하는 파일만 허용한다.
      */
     public const string ALLOWLIST = 'white';
 
     /**
-     * 지정 목록 기반 MIME consistency check 설정값이다.
+     * 차단 검사 후 목록에 등록된 확장자의 MIME 유형을 확인한다.
      */
     public const string LISTED_CHECK = 'black';
 
@@ -52,9 +52,24 @@ final class StorageMimeFilterType
      */
     public const string BLACK = self::LISTED_CHECK;
 
-    /**
-     * 상수 전용 클래스이므로 인스턴스화를 막는다.
-     */
+    /** 모든 필터 모드에 적용하며 사용자 설정으로 해제할 수 없는 차단 규칙. */
+    public const array DEFAULT_BLOCKED = [
+        'swf' => [
+            'application/x-shockwave-flash',
+            'application/vnd.adobe.flash.movie',
+            'application/futuresplash',
+        ],
+        'flv' => 'video/x-flv',
+        'f4v' => 'video/x-f4v',
+        'php*' => [
+            'application/x-httpd-php*',
+            'application/x-php',
+            'text/x-php',
+        ],
+        'pht*' => 'application/x-httpd-php',
+        'phar' => 'application/x-phar',
+    ];
+
     private function __construct()
     {
     }

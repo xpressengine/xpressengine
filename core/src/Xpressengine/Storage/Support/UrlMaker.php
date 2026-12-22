@@ -62,26 +62,26 @@ final class UrlMaker
 
     private function publicDiskUrl(File $file): ?string
     {
-        $diskConfig = $this->diskConfig(
-            $file->disk,
-        );
-
-        if (isset($diskConfig['url']) === true) {
-            return $this->urlGenerator->asset(
-                rtrim($diskConfig['url'], '/').'/'.ltrim($file->getPathname(), '/'),
-            );
+        $disk = $file->disk;
+        if ($disk === null || $disk === '') {
+            return null;
         }
 
-        return null;
+        $url = $this->filesystemConfigStore->disk($disk)['url'] ?? null;
+        if (! $url) {
+            return null;
+        }
+
+        $path = $file->getPathname();
+        if (! $this->filesystemConfigStore->isPublicPath($disk, $path)) {
+            return null;
+        }
+
+        return $this->urlGenerator->asset(rtrim($url, '/').'/'.ltrim($path, '/'));
     }
 
     private function getUrl(File $file): ?string
     {
         return $this->publicDiskUrl($file);
-    }
-
-    private function diskConfig($diskName): array
-    {
-        return $this->filesystemConfigStore->disk((string) $diskName);
     }
 }

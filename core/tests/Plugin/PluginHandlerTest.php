@@ -13,10 +13,15 @@
 
 namespace Xpressengine\Tests\Plugin;
 
+use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\UploadedFile;
 use Illuminate\View\Factory as ViewFactory;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
+use RuntimeException;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Plugin\AbstractPlugin;
@@ -26,10 +31,92 @@ use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Plugin\PluginRepository;
+use ZipArchive;
 
 class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
+
+    public function testUploadInstallsOnlyTheValidatedRootAndLeavesOtherFilesAlone(): void
+    {
+        $previous = Container::getInstance();
+        $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
+        mkdir($directory, 0700);
+        $files = new Filesystem;
+
+        try {
+            $app = $this->makeApp();
+            $app->instance('config', new Repository);
+            $app->instance('files', $files);
+            $app->instance('path.privates', $directory.'/privates');
+            $app->instance('path.plugins', $directory.'/plugins');
+
+            $handler = $this->getHandler(app: $app);
+            $archive = $directory.'/upload.zip';
+            $zip = new ZipArchive;
+            self::assertTrue($zip->open($archive, ZipArchive::CREATE));
+            $zip->addEmptyDir('package');
+            $zip->addFromString('package/composer.json', '{"name":"xpressengine-plugin/example"}');
+            $zip->addFromString('package/plugin.php', '<?php');
+            $zip->addFromString('package/vendor/example.txt', 'excluded');
+            self::assertTrue($zip->close());
+
+            $upload = new UploadedFile(
+                $archive,
+                'bundle.zip',
+                test: true,
+            );
+
+            config(['xe.zip.max_archive_bytes' => filesize($archive) - 1]);
+
+            try {
+                $handler->uploadPlugin($upload);
+                self::fail('Oversized plugin was installed.');
+            } catch (RuntimeException $error) {
+                self::assertStringContainsString('size limit', $error->getMessage());
+            }
+
+            self::assertDirectoryDoesNotExist($directory.'/privates');
+            config(['xe.zip.max_archive_bytes' => filesize($archive)]);
+            self::assertSame('example', $handler->uploadPlugin($upload));
+
+            $installed = $directory.'/privates/example';
+            self::assertSame('<?php', file_get_contents($installed.'/plugin.php'));
+            self::assertDirectoryDoesNotExist($installed.'/vendor');
+
+            config(['xe.zip.max_archive_bytes' => 1024 * 1024]);
+
+            foreach ([
+                '../outside.txt',
+                '.htaccess',
+                'WEB.CONFIG',
+                'nested/.htaccess',
+                'nested/.user.ini',
+                'nested/.git/config',
+                '.env',
+            ] as $blockedPath) {
+                self::assertTrue($zip->open($archive, ZipArchive::OVERWRITE));
+                $zip->addFromString('plugin.php', 'replacement');
+                $zip->addFromString('composer.json', '{"name":"xpressengine-plugin/other"}');
+                $zip->addFromString($blockedPath, 'unsafe');
+                self::assertTrue($zip->close());
+
+                try {
+                    $handler->uploadPlugin($upload);
+                    self::fail('Unsafe plugin archive was installed: '.$blockedPath);
+                } catch (RuntimeException $error) {
+                    self::assertStringContainsString('Unsafe zip entry', $error->getMessage());
+                    self::assertStringNotContainsString($directory, $error->getMessage());
+                }
+            }
+
+            self::assertSame(['.', '..', 'example'], scandir($directory.'/privates'));
+            self::assertSame('<?php', file_get_contents($installed.'/plugin.php'));
+        } finally {
+            Container::setInstance($previous);
+            $files->deleteDirectory($directory);
+        }
+    }
 
     public function test_is_activated()
     {
@@ -45,7 +132,9 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $entity = $this->makeEntity(PluginHandler::STATUS_ACTIVATED);
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn(['plugin_sample' => $entity]);
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn(['plugin_sample' => $entity]);
 
         $handler = $this->getHandler($repo);
 
@@ -63,6 +152,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $repo->shouldReceive('load')->once()->andReturn([]);
 
         $handler = $this->getHandler($repo);
+
         $this->expectException(\Xpressengine\Plugin\Exceptions\PluginNotFoundException::class);
 
         $handler->activatePlugin($pluginId);
@@ -78,9 +168,12 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $entity = $this->makeEntity(PluginHandler::STATUS_ACTIVATED);
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn(['plugin_sample' => $entity]);
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn(['plugin_sample' => $entity]);
 
         $handler = $this->getHandler($repo);
+
         $this->expectException(\Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException::class);
 
         $handler->activatePlugin($pluginId);
@@ -108,10 +201,16 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             app: $app,
         );
         $config = $this->setConfig($handler);
-        $config->shouldReceive('getVal')->with('plugin.list', [])->once()->andReturn([
-            $pluginId => [],
-        ]);
-        $config->shouldReceive('setVal')->withAnyArgs()->once()->andReturnNull();
+        $config->shouldReceive('getVal')
+            ->with('plugin.list', [])
+            ->once()
+            ->andReturn([
+                $pluginId => [],
+            ]);
+        $config->shouldReceive('setVal')
+            ->withAnyArgs()
+            ->once()
+            ->andReturnNull();
 
         $handler->activatePlugin($pluginId);
 
@@ -129,9 +228,12 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $entity = $this->makeEntity(PluginHandler::STATUS_DEACTIVATED);
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn(['plugin_sample' => $entity]);
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn(['plugin_sample' => $entity]);
 
         $handler = $this->getHandler($repo);
+
         $this->expectException(\Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException::class);
 
         $handler->deactivatePlugin($pluginId);
@@ -156,10 +258,16 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
         $handler = $this->getHandler($repo);
         $config = $this->setConfig($handler);
-        $config->shouldReceive('getVal')->with('plugin.list', [])->once()->andReturn([
-            $pluginId => [],
-        ]);
-        $config->shouldReceive('setVal')->withAnyArgs()->once()->andReturnNull();
+        $config->shouldReceive('getVal')
+            ->with('plugin.list', [])
+            ->once()
+            ->andReturn([
+                $pluginId => [],
+            ]);
+        $config->shouldReceive('setVal')
+            ->withAnyArgs()
+            ->once()
+            ->andReturnNull();
 
         $handler->deactivatePlugin($pluginId);
 

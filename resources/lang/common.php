@@ -4009,6 +4009,10 @@ return [
         'ko' => 'BODY 태그 닫기 전에 코드를 추가할 수 있습니다.',
         'en' => 'You can add code before closing the BODY tag.',
     ],
+    'msgPluginArchiveInstallFailed' => [
+        'ko' => '플러그인을 설치하지 못했습니다. ZIP 파일과 서버 로그를 확인하세요.',
+        'en' => 'Plugin installation failed. Check the ZIP archive and server logs.',
+    ],
     'msgInvalidUploadedFile' => [
         'ko' => '업로드 파일이 유효하지 않습니다. 파일확장자가 수정되었을 수 있습니다.',
         'en' => 'The upload file is not valid. The file extension may have been modified.',

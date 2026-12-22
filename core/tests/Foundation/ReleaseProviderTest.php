@@ -17,10 +17,13 @@ use Exception;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Xpressengine\Foundation\ReleaseProvider;
 
 /**
@@ -90,7 +93,10 @@ class ReleaseProviderTest extends TestCase
         try {
             $this->expectException(Exception::class);
             $this->expectExceptionMessage('invalid release version [3.1.4/../changed.zip]');
-            $this->provider('')->download(version: '3.1.4/../changed.zip', downloadDirectory: $dir);
+            $this->provider('')->download(
+                version: '3.1.4/../changed.zip',
+                downloadDirectory: $dir,
+            );
         } finally {
             $this->assertDirectoryDoesNotExist($dir);
         }
@@ -111,15 +117,55 @@ class ReleaseProviderTest extends TestCase
         }
     }
 
+    public function testArchiveAtDownloadLimitIsPublishedWithoutTemporaryFiles(): void
+    {
+        $directory = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
+        config(['xe.zip.max_archive_bytes' => 4]);
+
+        try {
+            $path = $this->provider('data')->download('3.1.4', $directory);
+
+            self::assertSame('data', file_get_contents($path));
+            self::assertSame(['.', '..', 'changed.3.1.4.zip'], scandir($directory));
+        } finally {
+            (new Filesystem)->deleteDirectory($directory);
+        }
+    }
+
+    public function testDownloadWithoutContentLengthCannotExceedLimitOrReplaceEarlierFile(): void
+    {
+        $directory = sys_get_temp_dir().'/xe-release-'.bin2hex(random_bytes(8));
+        mkdir($directory, 0700);
+        $previous = $directory.'/changed.3.1.4.zip';
+        file_put_contents($previous, 'old');
+        config(['xe.zip.max_archive_bytes' => 4]);
+
+        try {
+            $this->provider('12345')->download('3.1.4', $directory);
+            self::fail('Oversized download was published.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('size limit', $exception->getMessage());
+            self::assertSame('old', file_get_contents($previous));
+            self::assertSame(['.', '..', 'changed.3.1.4.zip'], scandir($directory));
+        } finally {
+            (new Filesystem)->deleteDirectory($directory);
+        }
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
         define('__XE_VERSION__', '3.1.3');
+        Container::getInstance()->instance('config', new Repository);
     }
 
     private function provider(string $versions, int $status = 200): ReleaseProvider
     {
-        $client = new Client(['handler' => new MockHandler([new Response($status, [], $versions)])]);
+        $client = new Client(['handler' => new MockHandler([new Response(
+            $status,
+            [],
+            $versions,
+        )])]);
 
         return new ReleaseProvider(new Filesystem, $client);
     }

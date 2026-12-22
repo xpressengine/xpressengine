@@ -18,8 +18,11 @@ namespace Xpressengine\Foundation;
 use Exception;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
+use Xpressengine\Support\Archive\ZipExtractionPolicy;
 
 /**
  * Class ReleaseProvider
@@ -151,6 +154,7 @@ final class ReleaseProvider
     public function download(string $version, string $downloadDirectory): string
     {
         $this->assertSafeVersion($version);
+        $maxBytes = ZipExtractionPolicy::maxArchiveBytes();
 
         if (! $this->filesystem->isDirectory($downloadDirectory)
             && ! $this->filesystem->makeDirectory($downloadDirectory, self::DOWNLOAD_DIRECTORY_PERMISSION, true)
@@ -161,32 +165,59 @@ final class ReleaseProvider
 
         $releaseFileName = $this->releaseFileName($version);
         $releaseFilePath = $downloadDirectory.'/'.$releaseFileName;
+        $temporaryPath = $releaseFilePath.'.'.bin2hex(random_bytes(16)).'.part';
+        $output = Utils::streamFor(Utils::tryFopen($temporaryPath, 'x+b'));
+        $published = false;
 
         try {
-            $downloadResponse = $this->httpClient()->request(
+            // Content-Length가 없거나 부정확해도 실제로 기록할 바이트 수를 제한한다.
+            $sink = FnStream::decorate($output, [
+                'write' => static function (string $chunk) use ($output, $maxBytes): int {
+                    $length = strlen($chunk);
+
+                    if ($length > $maxBytes - $output->tell()) {
+                        throw new RuntimeException('ZIP archive size limit exceeded.');
+                    }
+
+                    if ($output->write($chunk) !== $length) {
+                        throw new RuntimeException('Incomplete release ZIP download.');
+                    }
+
+                    return $length;
+                },
+            ]);
+
+            $response = $this->httpClient()->request(
                 method: 'GET',
                 uri: self::RELEASE_BASE_URL.'/'.$releaseFileName,
                 options: [
                     'http_errors' => false,
-                    'sink' => $releaseFilePath,
+                    'sink' => $sink,
                 ],
             );
-        } catch (GuzzleException $exception) {
-            $this->filesystem->delete($releaseFilePath);
 
-            throw $exception;
+            if ($response->getStatusCode() !== 200) {
+                throw new Exception(
+                    "Release archive [{$releaseFileName}] unavailable (HTTP {$response->getStatusCode()}). "
+                    .'Deploy the verified target release locally before running xe:update --skip-download.',
+                );
+            }
+
+            $output->close();
+
+            if (! rename($temporaryPath, $releaseFilePath)) {
+                throw new RuntimeException('Failed to publish release ZIP download.');
+            }
+
+            $published = true;
+
+            return $releaseFilePath;
+        } finally {
+            if (! $published) {
+                $output->close();
+                $this->filesystem->delete($temporaryPath);
+            }
         }
-
-        if ($downloadResponse->getStatusCode() !== 200) {
-            $this->filesystem->delete($releaseFilePath);
-
-            throw new Exception(
-                "Release archive [{$releaseFileName}] unavailable (HTTP {$downloadResponse->getStatusCode()}). "
-                .'Deploy the verified target release locally before running xe:update --skip-download.',
-            );
-        }
-
-        return $releaseFilePath;
     }
 
     private function releaseFileName(string $version): string
