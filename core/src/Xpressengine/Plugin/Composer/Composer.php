@@ -1,49 +1,63 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class Composer
  *
  * @category    Plugin
- * @package     Xpressengine\Plugin
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @package     Xpressengine\Plugin\Composer
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
+
 namespace Xpressengine\Plugin\Composer;
 
-use Composer\Installer\InstallerEvent;
+use Composer\Autoload\ClassLoader;
+use Composer\Factory;
+use Composer\Json\JsonFile;
+use Composer\Package\Locker;
 use Composer\Plugin\CommandEvent;
+use Composer\Repository\InstalledRepository;
+use Composer\Repository\PlatformRepository;
+use Composer\Repository\RootPackageRepository;
 use Composer\Script\Event;
 use FilesystemIterator;
+use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
+use JsonException;
+use RuntimeException;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Plugin\MetaFileReader;
 use Xpressengine\Plugin\PluginScanner;
 
 /**
+ * Class Composer
+ *
  * @category    Plugin
  * @package     Xpressengine\Plugin
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
-class Composer
+final class Composer
 {
-    protected static $writer;
+    private const array PLUGIN_COMPOSER_SYNC_COMMANDS = [
+        'update',
+        'install',
+    ];
 
-    protected static $composerFile = 'composer.json';
+    private const string ROOT_COMPOSER_FILE_PATH = 'composer.json';
 
-    protected static $pluginsDir = 'plugins';
+    private const string PLUGIN_DIRECTORY_PATH = 'plugins';
 
-    protected static $packagistUrl = 'store.xehub.io';
+    private const string PLUGIN_COMPOSER_FILE_PATH = 'storage/app/composer.plugins.json';
 
-    protected static $packagistToken = null;
+    private const string INSTALLED_MARKER_FILE_PATH = 'storage/app/installed';
 
-    protected static $pluginComposerFile = 'storage/app/composer.plugins.json';
-
-    public static $basePlugins = [
+    private const array DEFAULT_PLUGIN_REQUIREMENTS = [
         'xpressengine-plugin/board' => '*',
         'xpressengine-plugin/ckeditor' => '*',
         'xpressengine-plugin/claim' => '*',
@@ -52,201 +66,284 @@ class Composer
         'xpressengine-plugin/news_client' => '*',
         'xpressengine-plugin/page' => '*',
         'xpressengine-plugin/together' => '*',
-        'xpressengine-plugin/widget_page' => '*'
+        'xpressengine-plugin/widget_page' => '*',
     ];
 
-    /**
-     * set target packagist url
-     *
-     * @param string $packagistUrl target packagist url
-     *
-     * @return void
-     */
-    public static function setPackagistUrl($packagistUrl)
+    private static string $pluginRepositoryHost = 'store.xehub.io';
+
+    private static ?string $pluginRepositoryToken = null;
+
+    private function __construct()
     {
-        self::$packagistUrl = $packagistUrl;
     }
 
-    /**
-     * set packagist auth token
-     *
-     * @param string $authToken auth token(site token)
-     *
-     * @return void
-     */
-    public static function setPackagistToken($authToken)
+    public static function setPackagistUrl(string $packagistUrl): void
     {
-        self::$packagistToken = $authToken;
+        self::$pluginRepositoryHost = $packagistUrl;
     }
 
-    /**
-     * composer가 실행될 때 호출된다. composer.plugins.json 파일이 있는지 조사하고, 생성한다.
-     *
-     * @param CommandEvent $event composer가 제공하는 event
-     *
-     * @return void
-     */
-    public static function command(CommandEvent $event)
+    public static function setPackagistToken(?string $authToken): void
     {
-        if (!in_array($event->getCommandName(), ['update', 'install'])) {
-            return;
-        }
+        self::$pluginRepositoryToken = $authToken;
+    }
 
-        if (!file_exists(static::$pluginComposerFile)) {
-            $writer = static::getWriter();
-            foreach (static::$basePlugins as $name => $version) {
-                $writer->addRequire($name, $version);
+    public static function command(CommandEvent $commandEvent): void
+    {
+        if (self::shouldSeedDefaultPluginRequirements($commandEvent->getCommandName())) {
+            $pluginComposerFileWriter = self::resolvePluginComposerFileWriter();
+
+            foreach (self::DEFAULT_PLUGIN_REQUIREMENTS as $packageName => $packageVersion) {
+                $pluginComposerFileWriter->addRequire($packageName, $packageVersion);
             }
-            $writer->write();
 
-            $event->getOutput()->writeln(
-                'xpressengine : The bundle plugin is added to <info>composer require</info>'
+            self::writePluginComposerFile(
+                $pluginComposerFileWriter,
+            );
+
+            $commandEvent->getOutput()->writeln(
+                'xpressengine : The bundle plugin is added to <info>composer require</info>',
             );
         }
     }
 
-    /**
-     * preUpdateOrInstall
-     *
-     * @param Event $event event object
-     *
-     * @return void
-     */
-    public static function preUpdateOrInstall(Event $event)
+    public static function preUpdateOrInstall(Event $event): void
     {
-    }
-
-    /**
-     * postDependenciesSolving
-     *
-     * @param InstallerEvent $event event object
-     *
-     * @return void
-     */
-    public static function postDependenciesSolving(InstallerEvent $event)
-    {
-        if (static::$packagistUrl !== null && static::$packagistToken !== null) {
-            $event->getIO()->setAuthentication(static::$packagistUrl, static::$packagistToken);
+        if (self::$pluginRepositoryToken !== null) {
+            $event->getIO()->setAuthentication(self::$pluginRepositoryHost, self::$pluginRepositoryToken);
         }
     }
 
-    /**
-     * Handle the post-install Composer event.
-     *
-     * @param Event $event composer event object
-     * @return void
-     */
-    public static function postInstall(Event $event)
+    public static function postInstall(Event $event): void
     {
-        static::postUpdateOrInstall($event);
+        self::syncInstalledPluginRequirements($event);
     }
 
-    /**
-     * Handle the post-update Composer event.
-     *
-     * @param Event $event composer event object
-     * @return void
-     */
-    public static function postUpdate(Event $event)
+    public static function postUpdate(Event $event): void
     {
-        static::postUpdateOrInstall($event);
+        self::syncInstalledPluginRequirements($event);
     }
 
-    /**
-     * Handle the post-update or post-install Composer event.
-     *
-     * @param Event $event composer event object
-     * @return void
-     */
-    public static function postUpdateOrInstall(Event $event)
+    public static function postAutoloadDump(Event $event): void
     {
-        static::getWriter()->reset()->write(true);
-    }
+        $loader = require_once $event->getComposer()->getConfig()->get('vendor-dir').'/autoload.php';
 
-    /**
-     * composer 실행중 post-install-cmd, post-update-cmd 이벤트가 발생할 경우 실행된다.
-     * composer.plugins.json 파일을 현재 XE 상태에 맞춰 갱신한다.
-     *
-     * @return void
-     *
-     * @deprecated since 3.0.1
-     */
-    protected static function wrapUp()
-    {
-    }
-
-    /**
-     * Handle the post-autoload-dump Composer event.
-     *
-     * @param Event $event composer event object
-     * @return void
-     */
-    public static function postAutoloadDump(Event $event)
-    {
-        require_once $event->getComposer()->getConfig()->get('vendor-dir').'/autoload.php';
-
-        static::clearCompiled();
-    }
-
-    /**
-     * Clear the cached bootstrapping files.
-     *
-     * @return void
-     */
-    protected static function clearCompiled()
-    {
-        $application = defined('__RUN_IN_ARTISAN__') ? Application::getInstance() : new Application(getcwd());
-
-        if (file_exists($packagesPath = $application->getCachedPackagesPath())) {
-            @unlink($packagesPath);
+        // Keep the running Composer CLI's dependencies ahead of the newly installed ones.
+        if ($loader instanceof ClassLoader) {
+            $loader->unregister();
+            $loader->register(false);
         }
 
-        if (file_exists($servicesPath = $application->getCachedServicesPath())) {
-            @unlink($servicesPath);
+        self::clearBootstrapCaches();
+    }
+
+    private static function shouldSeedDefaultPluginRequirements(string $commandName): bool
+    {
+        if (! in_array($commandName, self::PLUGIN_COMPOSER_SYNC_COMMANDS, true)) {
+            return false;
         }
 
-        if (file_exists($pluginsPath = $application->getCachedPluginsPath())) {
-            @unlink($pluginsPath);
+        if (! file_exists(self::PLUGIN_COMPOSER_FILE_PATH)) {
+            return true;
         }
 
-        if (is_dir($proxiesPath = $application->proxiesPath())) {
-            $items = new FilesystemIterator($proxiesPath, FilesystemIterator::SKIP_DOTS);
-            foreach ($items as $item) {
-                if ($item->isFile()) {
-                    @unlink($item->getPathname());
-                }
+        if (file_exists(self::INSTALLED_MARKER_FILE_PATH) || is_dir(self::PLUGIN_DIRECTORY_PATH)) {
+            return false;
+        }
+
+        $pluginComposerFileContents = file_get_contents(
+            self::PLUGIN_COMPOSER_FILE_PATH,
+        );
+
+        if ($pluginComposerFileContents === false) {
+            return false;
+        }
+
+        $pluginComposerData = json_decode(
+            $pluginComposerFileContents,
+            associative: true,
+        );
+
+        if (! is_array($pluginComposerData)) {
+            return false;
+        }
+
+        $requiredPackages = $pluginComposerData['require'] ?? null;
+
+        return $requiredPackages === [];
+    }
+
+    private static function verifyMergedRequirements(Event $event): void
+    {
+        $composer = $event->getComposer();
+        $root = $composer->getPackage();
+        $file = Factory::getComposerFile();
+
+        // The merge plugin can roll back a nested update without refreshing the outer Composer's locker.
+        $locker = new Locker(
+            $event->getIO(),
+            new JsonFile(Factory::getLockFile($file)),
+            $composer->getInstallationManager(),
+            file_get_contents($file),
+        );
+        $packages = new InstalledRepository([
+            $locker->getLockedRepository(),
+            new RootPackageRepository(clone $root),
+        ]);
+
+        $missing = [];
+
+        foreach ($root->getRequires() as $name => $requirement) {
+            if (PlatformRepository::isPlatformPackage($name)) {
+                continue;
+            }
+
+            if (! $packages->findPackagesWithReplacersAndProviders($name, $requirement->getConstraint())) {
+                $missing[] = $name.' ('.$requirement->getPrettyConstraint().')';
+            }
+        }
+
+        if ($missing !== []) {
+            throw new RuntimeException(
+                'Composer merge failed: the lock file does not satisfy '.implode(', ', $missing).'. '.
+                'Check storage/app/composer.plugins.json, composer.user.json and the package sources in privates/.',
+            );
+        }
+    }
+
+    private static function syncInstalledPluginRequirements(Event $event): void
+    {
+        self::verifyMergedRequirements($event);
+        $pluginComposerFileWriter = self::resolvePluginComposerFileWriter();
+        $pluginComposerDataBeforeReset = $pluginComposerFileWriter->all();
+
+        $pluginComposerFileWriter->reset();
+
+        self::assertInitialPluginInstallationSucceeded(
+            $pluginComposerDataBeforeReset,
+            $pluginComposerFileWriter->all(),
+        );
+
+        self::writePluginComposerFile(
+            $pluginComposerFileWriter,
+            sync: true,
+        );
+    }
+
+    private static function assertInitialPluginInstallationSucceeded(array $beforeResetData, array $afterResetData): void
+    {
+        if (file_exists(self::INSTALLED_MARKER_FILE_PATH)) {
+            return;
+        }
+
+        if (! self::hasDefaultPluginRequirements($beforeResetData)) {
+            return;
+        }
+
+        if (is_dir(self::PLUGIN_DIRECTORY_PATH) && ! self::hasNoInstalledPlugins($afterResetData)) {
+            return;
+        }
+
+        throw new RuntimeException(
+            'Initial XE plugin installation did not produce any installed plugins. '.
+            'Check composer merge-plugin, allow-plugins, repository access, and composer.lock state.',
+        );
+    }
+
+    private static function hasDefaultPluginRequirements(array $pluginComposerData): bool
+    {
+        $requiredPackages = $pluginComposerData['require'] ?? null;
+
+        if (! is_array($requiredPackages)) {
+            return false;
+        }
+
+        return array_intersect_key(
+            $requiredPackages,
+            self::DEFAULT_PLUGIN_REQUIREMENTS,
+        ) !== [];
+    }
+
+    private static function hasNoInstalledPlugins(array $pluginComposerData): bool
+    {
+        $requiredPackages = $pluginComposerData['require'] ?? null;
+        $replacedPackages = $pluginComposerData['replace'] ?? null;
+
+        return $requiredPackages === [] && $replacedPackages === [];
+    }
+
+    private static function clearBootstrapCaches(): void
+    {
+        if (defined('__RUN_IN_ARTISAN__')) {
+            $application = Application::getInstance();
+        } else {
+            $application = new Application(getcwd());
+            (new LoadEnvironmentVariables)->bootstrap($application);
+        }
+
+        $routeCachePath = $application->getCachedRoutesPath();
+
+        if (file_exists($routeCachePath) && ! @unlink($routeCachePath)) {
+            clearstatcache(true, $routeCachePath);
+
+            if (file_exists($routeCachePath)) {
+                throw new RuntimeException("Failed to remove the stale route cache at [{$routeCachePath}].");
+            }
+        }
+
+        self::deleteExistingFile($application->getCachedPackagesPath());
+        self::deleteExistingFile($application->getCachedServicesPath());
+        self::deleteExistingFile($application->getCachedPluginsPath());
+
+        $proxiesPath = $application->proxiesPath();
+
+        if (is_dir($proxiesPath) === false) {
+            return;
+        }
+
+        $proxyFiles = new FilesystemIterator(
+            directory: $proxiesPath,
+            flags: FilesystemIterator::SKIP_DOTS,
+        );
+
+        foreach ($proxyFiles as $proxyFile) {
+            if ($proxyFile->isFile()) {
+                @unlink($proxyFile->getPathname());
             }
         }
     }
 
-    /**
-     * ComposerFileWriter 인스턴스를 생성한다.
-     *
-     * @return ComposerFileWriter
-     */
-    protected static function getWriter()
+    private static function deleteExistingFile(string $filePath): void
     {
-        if (!static::$writer) {
-            $reader = new MetaFileReader(static::$composerFile);
-            $scanner = new PluginScanner($reader, static::$pluginsDir, '');
-            static::$writer = new ComposerFileWriter(static::$pluginComposerFile, $scanner);
+        if (file_exists($filePath)) {
+            @unlink($filePath);
         }
-
-        return static::$writer;
     }
 
-    /**
-     * delete Directory
-     *
-     * @param string $directory directory
-     * @param bool   $preserve  preserve
-     *
-     * @return bool
-     *
-     * @deprecated since 3.0.1
-     */
-    protected static function deleteDirectory($directory, $preserve = false)
+    private static function writePluginComposerFile(ComposerFileWriter $pluginComposerFileWriter, bool $sync = false): void
     {
-        return true;
+        try {
+            $pluginComposerFileWriter->write($sync);
+        } catch (JsonException $exception) {
+            throw new RuntimeException(
+                message: 'Failed to encode XE plugin composer data.',
+                code: 0,
+                previous: $exception,
+            );
+        }
+    }
+
+    private static function resolvePluginComposerFileWriter(): ComposerFileWriter
+    {
+        $metaFileReader = new MetaFileReader(self::ROOT_COMPOSER_FILE_PATH);
+        $pluginScanner = new PluginScanner(
+            metaFileReader: $metaFileReader,
+            pluginDirectory: self::PLUGIN_DIRECTORY_PATH,
+            basePath: '',
+        );
+
+        return new ComposerFileWriter(
+            composerFilePath: self::PLUGIN_COMPOSER_FILE_PATH,
+            pluginScanner: $pluginScanner,
+        );
     }
 }

@@ -1,47 +1,46 @@
 <?php
+
 /**
- * Sorter class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class Sorter
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
 
 /**
+ * Class Sorter
+ *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Sorter
 {
-
     /**
      * 두 key간의 순서를 지정할 때 사용한다. `A < B`일 경우, B가 먼저 실행되고 A가 실행됨을 나타낸다.
      */
-    const BEFORE = '<';
+    const string BEFORE = '<';
 
     /**
      * 두 key간의 순서를 지정할 때 사용한다. `A > B`일 경우, A가 먼저 실행되고 B가 실행됨을 나타낸다.
      */
-    const AFTER = '>';
-
+    const string AFTER = '>';
 
     /**
      * @var array 추가된 key의 before key를 저장하는 배열이다. 아래와 같은 형식으로 저장된다.
      *            ```
      *            [
-     *              '{key}' => ['beforeKey1','beforeKey2',...],
-     *              ...
+     *            '{key}' => ['beforeKey1','beforeKey2',...],
+     *            ...
      *            ]
      *            ```
      */
@@ -54,7 +53,7 @@ class Sorter
 
     /**
      * @var array add 메소드를 통해 등록된 key의 목록이다. key로 등록될 경우 이 배열에 추가되며
-     * targetKey로 등록된 key는 제외될 수 있다. sort하는 과정에서 사용된다.
+     *            targetKey로 등록된 key는 제외될 수 있다. sort하는 과정에서 사용된다.
      */
     protected $tails = [];
 
@@ -74,8 +73,8 @@ class Sorter
      * $sorter-add('A',Sorter::AFTER,'B');
      * ```
      *
-     * @param string|string[] $keys       관계를 정의할 key, 복수의 key를 입력할 경우 배열로 입력할 수 있다.
-     * @param string          $relation   Sorter::BEFORE('<') | Sorter::AFTER('>'). key와
+     * @param string|string[] $keys 관계를 정의할 key, 복수의 key를 입력할 경우 배열로 입력할 수 있다.
+     * @param string $relation Sorter::BEFORE('<') | Sorter::AFTER('>'). key와
      * @param string|string[] $targetKeys key와 관계를 정의할 대상 key. 복수의 key를 입력할 경우 배열로 입력할 수 있다.
      *
      * @return void
@@ -84,26 +83,28 @@ class Sorter
     {
 
         foreach ((array) $keys as $key) {
-            if (!in_array($key, $this->tails)) {
+            if (! in_array($key, $this->tails)) {
                 $this->tails[] = $key;
             }
         }
 
         if ($relation === Sorter::AFTER) {
-            $temp = $keys;
+            $originalKeys = $keys;
             $keys = $targetKeys;
-            $targetKeys = $temp;
+            $targetKeys = $originalKeys;
         }
 
         foreach ((array) $keys as $key) {
-            if (!isset($this->relations[$key])) {
+            if (! isset($this->relations[$key])) {
                 $this->relations[$key] = [];
             }
+
             foreach ((array) $targetKeys as $before) {
-                if (!in_array($before, $this->relations[$key])) {
+                if (! in_array($before, $this->relations[$key])) {
                     $this->relations[$key][] = $before;
                 }
-                if (!in_array($before, $this->befores)) {
+
+                if (! in_array($before, $this->befores)) {
                     $this->befores[] = $before;
                 }
             }
@@ -132,20 +133,23 @@ class Sorter
 
         $count = count($tails);
         $infiniteCount = 0;
+
         while ($tail = array_shift($tails)) {
             if (in_array($tail, $this->resolved)) {
                 continue;
             }
+
             if (isset($this->relations[$tail])) {
                 // 아직 처리해야할 before가 있다면
-                if (!empty($remainBefore = array_diff($this->relations[$tail], $this->resolved))) {
+                if (filled($remainBefore = array_diff($this->relations[$tail], $this->resolved))) {
                     // 존재하지 않는 before만 남았는지 검사
-                    if (!empty(array_intersect($remainBefore, $tails))) {
+                    if (filled(array_intersect($remainBefore, $tails))) {
                         array_push($tails, $tail);
 
                         if (++$infiniteCount > $count) {
-                            throw new InfiniteRecursionException();
+                            throw new InfiniteRecursionException;
                         }
+
                         continue;
                     }
                 }
@@ -157,7 +161,7 @@ class Sorter
             }
             array_push($this->resolved, $tail);
             $infiniteCount = 0;
-            //$this->sortBefore($tail, $tails, $list);
+            // $this->sortBefore($tail, $tails, $list);
         }
 
         return $list;

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * abstract class Singleton
- *
- * PHP version 7
+ * Class Singleton
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
@@ -22,7 +21,7 @@ namespace Xpressengine\Support;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class Singleton
 {
@@ -59,8 +58,9 @@ abstract class Singleton
     public static function instance()
     {
         $class = get_called_class();
+
         if (isset(self::$instances[$class]) === false || self::$instances[$class] === null) {
-            self::$instances[$class] = new $class();
+            self::$instances[$class] = new $class;
         }
 
         return self::$instances[$class];

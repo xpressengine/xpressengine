@@ -1,19 +1,19 @@
 <?php
+
 /**
- * Factory
- *
- * PHP version 7
+ * Class Factory
  *
  * @category    Counter
  * @package     Xpressengine\Counter
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Counter;
 
+use Throwable;
 use Xpressengine\Http\Request;
 use Xpressengine\Interception\InterceptionHandler;
 
@@ -25,7 +25,7 @@ use Xpressengine\Interception\InterceptionHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Factory
 {
@@ -40,6 +40,7 @@ class Factory
      * Factory constructor.
      *
      * @param InterceptionHandler $interception intercption handler
+     * @throws Throwable
      */
     public function __construct(InterceptionHandler $interception)
     {
@@ -49,9 +50,8 @@ class Factory
     /**
      * counter instance 반환
      *
-     * @param Request $request request
-     * @param string  $name    counter name
-     * @param array   $options counter options
+     * @param string $name counter name
+     * @param array $options counter options
      * @return Counter
      */
     public function make(Request $request, $name, $options = [])

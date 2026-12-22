@@ -1,21 +1,22 @@
 <?php
+
 /**
- * This file is user email repository.
- *
- * PHP version 7
+ * Class UserAccountRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Xpressengine\Support\EloquentRepositoryTrait;
-use Xpressengine\User\AccountInterface;
+use Xpressengine\User\Models\UserAccount;
 use Xpressengine\User\UserInterface;
 
 /**
@@ -26,7 +27,7 @@ use Xpressengine\User\UserInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserAccountRepository implements UserAccountRepositoryInterface
 {
@@ -35,15 +36,15 @@ class UserAccountRepository implements UserAccountRepositoryInterface
     /**
      * create
      *
-     * @param UserInterface $user user
-     * @param array         $data data
+     * @param UserInterface&Model $user user
      *
-     * @return AccountInterface
+     * @return UserAccount
      */
     public function create(UserInterface $user, array $data)
     {
         $account = $this->createModel()->create($data);
         $user->accounts()->save($account);
+
         return $account;
     }
 
@@ -52,11 +53,12 @@ class UserAccountRepository implements UserAccountRepositoryInterface
      *
      * @param string $userId user id
      *
-     * @return array
+     * @return Collection
      */
     public function findByUserId($userId)
     {
         $accounts = $this->query()->where('user_id', $userId)->get();
+
         return $accounts;
     }
 

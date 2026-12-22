@@ -1,32 +1,39 @@
 <?php
+
 /**
- * InvalidIDException class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class ValueMustBeArrayException
  *
  * @category    Register
- * @package     Xpressengine\Register
+ * @package     Xpressengine\Register\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Register\Exceptions;
 
-use Xpressengine\Support\Exceptions\XpressengineException;
-
 /**
- * register에 등록될 data의 id의 형식이 잘못됐을 경우 발생하는 예외
+ * 배열 전용 레지스트리 조작이 스칼라 값과 충돌할 때 발생한다.
+ *
+ * [발생 조건]
+ * - `prepend`, `push` 같은 배열 전용 API 호출 시 대상 키 값이 배열이 아닐 때
  *
  * @category    Register
  * @package     Xpressengine\Register
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class ValueMustBeArrayException extends XpressengineException
+final class ValueMustBeArrayException extends RegisterException
 {
+    /**
+     * 예외 메시지 기본값.
+     *
+     * @var string
+     */
     protected $message = 'The value of the specified key is not an array type.';
 }

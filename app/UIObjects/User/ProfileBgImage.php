@@ -1,20 +1,4 @@
 <?php
-/**
- * ProfileBgImage.php
- *
- * PHP version 7
- *
- * @category    UIObjects
- * @package     App\UIObjects\User
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\UIObjects\User;
-
-use XeFrontend;
 
 /**
  * Class ProfileBgImage
@@ -24,48 +8,35 @@ use XeFrontend;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
+namespace App\UIObjects\User;
+
+/**
+ * 사용자 프로필 배경 이미지 업로드 UIObject를 렌더링한다.
+ *
+ * - 프로필 배경 이미지 UIObject로 view와 id를 바인딩한다.
+ * - 업로드 자산 정책은 ProfileImage를 재사용해 중복 설정을 회피한다.
+ *
+ * @category    UIObjects
+ * @package     App\UIObjects\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class ProfileBgImage extends ProfileImage
 {
     /**
-     * The component id
-     *
-     * @var string
+     * UIObject 식별자.
      */
-    protected static $id = 'uiobject/xpressengine@profileBgImage';
+    protected static string $id = 'uiobject/xpressengine@profileBgImage';
 
     /**
-     * The name of view
-     *
-     * @var string
+     * 뷰 식별자.
      */
-    protected $view = 'uiobjects.user.profileBgImage';
-
-    /**
-     * Load assets.
-     *
-     * @return void
-     */
-    protected function loadAssets()
-    {
-        XeFrontend::js([
-            'assets/vendor/jQuery-File-Upload/js/canvas-to-blob.min.js',
-            'assets/vendor/jQuery-File-Upload/js/load-image.all.min.js',
-            'assets/vendor/jQuery-File-Upload/js/vendor/jquery.ui.widget.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.iframe-transport.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-ui.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-process.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-image.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-audio.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-video.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-validate.js',
-        ])->appendTo('head')->load();
-
-        XeFrontend::css([
-            'assets/vendor/jQuery-File-Upload/css/jquery.fileupload.css',
-            'assets/vendor/jQuery-File-Upload/css/jquery.fileupload-ui.css',
-        ])->load();
-    }
+    protected string $view = 'uiobjects.user.profileBgImage';
 }

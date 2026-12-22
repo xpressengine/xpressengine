@@ -1,53 +1,36 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ClassPassTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Interception;
 
-use Xpressengine\Interception\Proxy\Pass\ClassPass;
-use Xpressengine\Interception\Proxy\ProxyConfig;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
+use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
+use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class ClassPassTest extends \PHPUnit\Framework\TestCase
+final class ClassPassTest extends TestCase
 {
-
-    const CODE = "namespace Xpressengine\\Interception\\Proxy;  class Proxy{ use ProxyTrait; }";
-
-    public function setup()
+    public function test_leading_backslash_resolves_to_the_same_global_proxy(): void
     {
-        $this->pass = new ClassPass();
-    }
+        $generator = new ProxyGenerator(new EvalLoader, [new ClassPipe]);
+        $proxy = $generator->generate('\\'.ClassPipeTarget::class);
 
-    public function testShouldRemoveNamespaceDefinition()
-    {
-        $config = $this->getConfig("Dave\\Dave");
-        $code = $this->pass->apply(static::CODE, $config);
-        $this->assertContains('Proxy_Dave_Dave extends Dave\\Dave', $code);
+        $this->assertSame('Proxy_Xpressengine_Tests_Interception_ClassPipeTarget', $proxy);
+        $this->assertSame($proxy, $generator->generate(ClassPipeTarget::class));
+        $this->assertInstanceOf(ClassPipeTarget::class, new $proxy);
     }
+}
 
-    public function testShouldRemoveLeadingBackslashesFromNamespace()
-    {
-        $config = $this->getConfig("\\Dave\\Dave");
-        $code = $this->pass->apply(static::CODE, $config);
-        $this->assertContains('Proxy_Dave_Dave extends Dave\\Dave', $code);
-    }
-
-    private function getConfig($string)
-    {
-        $m = \Mockery::mock('\Xpressengine\Interception\Proxy\ProxyConfig');
-        $m->shouldReceive('getTargetName')->andReturnUsing(
-            function () use ($string) {
-                return trim($string, '\\');
-            }
-        );
-        $m->shouldReceive('getProxyName')->andReturnUsing(
-            function () use ($string) {
-                return 'Proxy_' . str_replace('\\', '_', trim($string, '\\'));
-            }
-        );
-        return $m;
-    }
+class ClassPipeTarget
+{
 }

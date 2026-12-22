@@ -1,15 +1,14 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Interface UserAccountRepositoryInterface
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
@@ -22,11 +21,10 @@ namespace Xpressengine\User\Repositories;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface UserAccountRepositoryInterface
 {
-
     /**
      * 회원 아이디로 계정정보를 조회한다.
      *

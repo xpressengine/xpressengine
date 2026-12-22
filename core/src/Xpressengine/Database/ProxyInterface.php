@@ -1,40 +1,39 @@
 <?php
+
 /**
- * ProxyInterface
- *
- * PHP version 7
+ * Interface ProxyInterface
  *
  * @category    Database
  * @package     Xpressengine\Database
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Database;
 
 use Illuminate\Database\Query\Builder;
+use Xpressengine\DynamicField\DatabaseProxy;
 
 /**
  * ProxyInterface
+ *
+ * @see         DatabaseProxy
  *
  * @category    Database
  * @package     Xpressengine\Database
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- * @see         Xpressengine\DynamicField\DynamicField
+ * @link        https://www.xpressengine.com/
  */
 interface ProxyInterface
 {
-
     /**
      * set connection
      *
-     * @param VirtualConnectionInterface $connection connection
-     * @param array                      $options    table name
+     * @param array $options table name
      * @return void
      */
     public function set(VirtualConnectionInterface $connection, array $options);
@@ -44,26 +43,26 @@ interface ProxyInterface
      *
      * @param array $args parameters
      * @return void
-     * @see QueryBuilde::insert()
+     * @see Builder::insert()
      */
     public function insert(array $args);
 
     /**
      * update
      *
-     * @param array $args   parameters
-     * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
+     * @param array $args parameters
+     * @param array $wheres Builder's wheres attribute
      * @return void
-     * @see QueryBuilde::update()
+     * @see Builder::update()
      */
     public function update(array $args, array $wheres);
 
     /**
      * delete
      *
-     * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
+     * @param array $wheres Builder's wheres attribute
      * @return void
-     * @see QueryBuilder::delete()
+     * @see Builder::delete()
      */
     public function delete(array $wheres);
 
@@ -74,7 +73,7 @@ interface ProxyInterface
      *
      * @param DynamicQuery $query query builder
      * @return DynamicQuery
-     * @see QueryBuilder::et()
+     * @see Builder::get()
      */
     public function get(DynamicQuery $query);
 
@@ -83,15 +82,15 @@ interface ProxyInterface
      *
      * @param DynamicQuery $query query builder
      * @return DynamicQuery
-     * @see QueryBuilder::first()
+     * @see Builder::first()
      */
     public function first(DynamicQuery $query);
 
     /**
      * 등록된 모든 proxy 의 wheres()를 처리함.
      *
-     * @param DynamicQuery $query  query builder
-     * @param array        $wheres parameters for where
+     * @param DynamicQuery $query query builder
+     * @param array $wheres parameters for where
      * @return Builder
      */
     public function wheres(DynamicQuery $query, array $wheres);
@@ -99,8 +98,8 @@ interface ProxyInterface
     /**
      * 등록된 모든 proxy의 orders()를 처리함.
      *
-     * @param DynamicQuery $query  query builder
-     * @param array        $orders parameters for order
+     * @param DynamicQuery $query query builder
+     * @param array $orders parameters for order
      * @return DynamicQuery
      */
     public function orders(DynamicQuery $query, array $orders);

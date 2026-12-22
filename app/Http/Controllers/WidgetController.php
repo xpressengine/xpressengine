@@ -1,24 +1,34 @@
 <?php
+
 /**
- * WidgetController.php
- *
- * PHP version 7
+ * Class WidgetController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers;
 
-use App\Http\Sections\WidgetSection;
-use XePresenter;
-use Xpressengine\Http\Request;
+use App\Facades\XePresenter;
+use App\Http\Requests\Widget\GenerateWidgetRequest;
+use App\Http\Requests\Widget\SetupWidgetRequest;
+use App\Http\Requests\Widget\WidgetFormRequest;
+use App\Http\Requests\Widget\WidgetQueryRequest;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use JsonException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
+use XeLang;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\Skin\SkinHandler;
-use Xpressengine\Support\JsonException;
+use Xpressengine\Widget\Consts\WidgetAttribute;
+
+use Xpressengine\Widget\HttpSections\WidgetSection;
 use Xpressengine\Widget\WidgetHandler;
 use Xpressengine\Widget\WidgetParser;
 
@@ -30,35 +40,36 @@ use Xpressengine\Widget\WidgetParser;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class WidgetController extends Controller
+final class WidgetController extends Controller
 {
     /**
      * Show list of widget.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index()
     {
         $widgetSectionView = new WidgetSection('__xe_content');
 
         return XePresenter::make('widget.index', [
-            'widgetSectionView' => $widgetSectionView
+            'widgetSectionView' => $widgetSectionView,
         ]);
     }
 
     /**
      * Generate custom markup code of the widget.
      *
-     * @param Request       $request       request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     *
+     * @throws Throwable
      */
-    public function generate(Request $request, WidgetHandler $widgetHandler)
+    public function generate(GenerateWidgetRequest $request, WidgetHandler $widgetHandler)
     {
         $inputs = $request->except('_token');
-        $widget = array_get($inputs, '@id');
+        $widget = $request->widgetId();
 
         $code = $widgetHandler->generateCode($widget, $inputs);
 
@@ -71,106 +82,131 @@ class WidgetController extends Controller
     /**
      * Show the skins of the widget.
      *
-     * @param Request       $request     request
-     * @param SkinHandler   $skinHandler SkinHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @param SkinHandler $skinHandler SkinHandler instance
+     * @return Presentable
+     *
+     * @throws BindingResolutionException
      */
-    public function skin(Request $request, SkinHandler $skinHandler)
+    public function skin(WidgetQueryRequest $request, SkinHandler $skinHandler)
     {
-        $this->validate($request, [
-            'widget' => 'required'
-        ]);
+        $widget = $request->widgetId();
+        $code = $request->code();
 
-        $widget = $request->get('widget');
-        $code = $request->get('code');
         try {
             $code = json_dec($code, true);
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $code = null;
         }
 
         $skins = $skinHandler->getList($widget);
 
-        return api_render('widget.skins', compact('widget', 'skins', 'code'));
+        return api_render('widget.skins', [
+            'widget' => $widget,
+            'skins' => $skins,
+            'code' => $code,
+        ]);
     }
 
     /**
      * 주어진 위젯과 스킨에 대한 설정 폼을 반환한다.
      *
-     * @param Request       $request       request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @param SkinHandler   $skinHandler   SkinHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @param SkinHandler $skinHandler SkinHandler instance
+     * @return Presentable
+     *
+     * @throws BindingResolutionException
+     * @throws NotFoundHttpException
+     * @throws Throwable
      */
-    public function form(Request $request, WidgetParser $widgetParser, WidgetHandler $widgetHandler, SkinHandler $skinHandler)
-    {
-        $this->validate($request, [
-            'widget' => 'required',
-        ]);
+    public function form(
+        WidgetFormRequest $request,
+        WidgetParser $widgetParser,
+        WidgetHandler $widgetHandler,
+        SkinHandler $skinHandler,
+    ) {
+        $widget = $request->widgetId();
+        $skinId = $request->skinId();
+        $skin = $skinId === null ? null : $skinHandler->get($skinId);
+        abort_if($skinId !== null && $skin === null, 404);
 
-        $widget = $request->get('widget');
-        $skin = $request->get('skin');
-
-        $code = $request->get('code');
+        $code = $request->code();
         $localeSelectOptions = $this->getLocaleSelectOptions([]);
 
         // widget form
         try {
             $inputs = json_dec($code, true);
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $inputs = $widgetParser->parseCode($code);
         }
 
+        $inputs = is_array($inputs) ? $inputs : [];
+
         $widgetForm = $widgetHandler->setup($widget, $inputs);
+        $skinForm = $skin?->renderSetting();
 
-        // skin form
-        $skinForm = null;
-        if($skin !== null) {
-            $skin = $skinHandler->get($skin);
-            $skinForm = $skin->renderSetting();
-        }
+        $title = array_get($inputs, WidgetAttribute::TITLE_PATH, '');
+        $activate = array_get($inputs, WidgetAttribute::ACTIVATE_PATH, WidgetAttribute::ACTIVATE);
 
-        $title = array_get($inputs, '@attributes.title', '');
-        $activate = array_get($inputs, '@attributes.activate', 'activate');
-
-        return api_render('widget.form', compact('widget', 'skin', 'widgetForm', 'skinForm', 'code', 'title', 'activate', 'localeSelectOptions'));
+        return api_render(
+            'widget.form',
+            [
+                'widget' => $widget,
+                'skin' => $skin,
+                'widgetForm' => $widgetForm,
+                'skinForm' => $skinForm,
+                'code' => $code,
+                'title' => $title,
+                'activate' => $activate,
+                'localeSelectOptions' => $localeSelectOptions,
+            ],
+        );
     }
 
     /**
      * Show inputs for setup by given code.
      *
-     * @param Request       $request       request
-     * @param WidgetParser  $widgetParser  WidgetParser instance
+     * @param WidgetParser $widgetParser WidgetParser instance
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @param SkinHandler   $skinHandler   SkinHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @param SkinHandler $skinHandler SkinHandler instance
+     * @return Presentable
+     *
+     * @throws BindingResolutionException
+     * @throws HttpException
+     * @throws Throwable
      */
-    public function setup(Request $request, WidgetParser $widgetParser, WidgetHandler $widgetHandler, SkinHandler $skinHandler)
-    {
+    public function setup(
+        SetupWidgetRequest $request,
+        WidgetParser $widgetParser,
+        WidgetHandler $widgetHandler,
+        SkinHandler $skinHandler,
+    ) {
         $widgetSelector = null;
         $skinSelector = null;
 
-        $this->validate($request, ['code' => 'required']);
-
-        $code = $request->get('code');
+        $code = $request->code();
 
         try {
             $inputs = json_dec($code, true);
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $inputs = $widgetParser->parseCode($code);
         }
 
-        $widget = array_get($inputs, '@attributes.id');
-        $title = array_get($inputs, '@attributes.title', '');
-        $activate = array_get($inputs, '@attributes.activate', 'activate');
+        $inputs = is_array($inputs) ? $inputs : [];
 
-        $locales = array_wrap(array_get($inputs, '@attributes.locale') ?? []);
+        $widget = WidgetAttribute::getId($inputs);
+
+        abort_unless(is_string($widget) && filled($widget), 422);
+        $title = array_get($inputs, WidgetAttribute::TITLE_PATH, '');
+        $activate = array_get($inputs, WidgetAttribute::ACTIVATE_PATH, WidgetAttribute::ACTIVATE);
+
+        $locales = WidgetAttribute::getLocales($inputs);
         $localeSelectOptions = $this->getLocaleSelectOptions($locales);
 
         // widget list
         $widgetList = $widgetHandler->getAll();
         $widgets = [];
         $widgets[''] = xe_trans('xe::selectWidget');
+
         foreach ($widgetList as $id => $class) {
             $widgets[$id] = $class::getTitle();
         }
@@ -182,50 +218,60 @@ class WidgetController extends Controller
         $widgetForm = $widgetHandler->setup($widget, $inputs);
 
         // skin form
-        $skin = array_get($inputs, '@attributes.skin-id');
-        $skin = $skinHandler->get($skin);
+        $skinId = WidgetAttribute::getSkinId($inputs);
+        abort_unless(is_string($skinId) && filled($skinId), 422);
+        $skin = $skinHandler->get($skinId);
+        abort_if($skin === null, 404);
         $skinForm = $skin->renderSetting($inputs);
 
-        return api_render('widget.setup', compact('widgets', 'widget', 'title', 'activate', 'skins', 'skin', 'widgetSelector', 'skinSelector', 'widgetForm', 'skinForm', 'code', 'localeSelectOptions'));
+        return api_render(
+            'widget.setup',
+            [
+                'widgets' => $widgets,
+                'widget' => $widget,
+                'title' => $title,
+                'activate' => $activate,
+                'skins' => $skins,
+                'skin' => $skin,
+                'widgetSelector' => $widgetSelector,
+                'skinSelector' => $skinSelector,
+                'widgetForm' => $widgetForm,
+                'skinForm' => $skinForm,
+                'code' => $code,
+                'localeSelectOptions' => $localeSelectOptions,
+            ],
+        );
     }
 
     /**
      * Render widget.
      *
-     * @param Request       $request       request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @return \Xpressengine\Presenter\Presentable
-     * @throws \Exception
+     * @throws Throwable
      */
-    public function render(Request $request, WidgetHandler $widgetHandler)
+    public function render(WidgetQueryRequest $request, WidgetHandler $widgetHandler): mixed
     {
-        $id = $request->get('widget');
+        $id = $request->widgetId();
         $args = $request->except('widget');
 
-        $render = $widgetHandler->render($id, $args);
-
-        return $render;
+        return $widgetHandler->render($id, $args);
     }
 
-    /**
-     * @param array $inputLocales
-     *
-     * @return array
-     */
     private function getLocaleSelectOptions(array $inputLocales): array
     {
-        $options = collect(\XeLang::getLocales())->mapWithKeys(function (string $locale) use ($inputLocales) {
+        $options = collect(XeLang::getLocales())->mapWithKeys(function (string $locale) use ($inputLocales) {
             return [
                 $locale => [
                     'text' => $locale,
                     'value' => $locale,
                     'checked' => in_array($locale, $inputLocales),
                     'selected' => in_array($locale, $inputLocales),
-                ]
+                ],
             ];
         });
 
         $options->prepend('설정 안함', '');
+
         return $options->all();
     }
 }

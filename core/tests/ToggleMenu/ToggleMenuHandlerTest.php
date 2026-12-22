@@ -1,99 +1,216 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ToggleMenuHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\ToggleMenu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\ToggleMenu;
 
+use Exception;
+use Illuminate\Contracts\Container\Container;
 use Mockery as m;
-use Xpressengine\ToggleMenu\AbstractToggleMenu;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Plugin\PluginRegister;
+use Xpressengine\ToggleMenu\Constructs\AbstractToggleMenu;
+use Xpressengine\ToggleMenu\Enums\ToggleMenuActionType;
+use Xpressengine\ToggleMenu\Exceptions\ToggleMenuException;
+use Xpressengine\ToggleMenu\Exceptions\WrongInstanceException;
+use Xpressengine\ToggleMenu\Stores\ToggleMenuComponentStore;
+use Xpressengine\ToggleMenu\Stores\ToggleMenuConfigStore;
+use Xpressengine\ToggleMenu\ToggleMenuFactory;
 use Xpressengine\ToggleMenu\ToggleMenuHandler;
 
-class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
+final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    use MockeryPHPUnitIntegration;
+
+    public function test_zero_instance_clears_overrides_and_inherits(): void
     {
-        m::close();
+        [
+            $config,
+            $components,
+            $factory,
+            , $manager,
+        ] = $this->getMocks();
+
+        $handler = new ToggleMenuHandler($config, $components, $factory);
+
+        $manager->shouldReceive('put')->once()->with('toggleMenu@target.0', [])
+            ->andReturn(new \Xpressengine\Config\ConfigEntity);
+
+        $config->clearInstanceScopedActivation('target', '0');
+
+        $manager->shouldReceive('getOrNew')->once()->with('toggleMenu@target.0')
+            ->andReturn(new \Xpressengine\Config\ConfigEntity);
+
+        self::assertTrue($handler->inheritsActivationFromParent('target', '0'));
     }
 
-    public function testGetItems()
+    public function test_activation_normalizes_and_deduplicates_item_keys(): void
     {
-        list($register, $cfg, $container) = $this->getMocks();
-        $instance = new ToggleMenuHandler($register, $cfg, $container);
+        [
+            $config,
+            $components,
+            $factory,
+            , $manager,
+        ] = $this->getMocks();
 
+        $handler = new ToggleMenuHandler($config, $components, $factory);
+        $stored = new \Xpressengine\Config\ConfigEntity;
+
+        $manager->shouldReceive('put')->once()->with('toggleMenu@target', [
+            'activate' => ['2', 'first', '0'],
+        ])
+            ->andReturn($stored);
+
+        self::assertSame($stored, $handler->saveActivatedItems(
+            'target',
+            null,
+            [
+                2,
+                'first',
+                '2',
+                false,
+                [],
+                0,
+                null,
+            ],
+        ));
+    }
+
+    public function test_get_items()
+    {
+        [
+            $configStore,
+            $store,
+            $factory,
+            $container,
+            $configManager,
+            $pluginRegister
+        ] = $this->getMocks();
+
+        $instance = new ToggleMenuHandler($configStore, $store, $factory);
+
+        /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->shouldReceive('get')
             ->once()
             ->with('activate', [])
             ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
 
-        $cfg->shouldReceive('getOrNew')->once()->with('toggleMenu@someType.someInstance')->andReturn($mockConfig);
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with('toggleMenu@someType.someInstance')
+            ->andReturn($mockConfig);
 
-        $register->shouldReceive('get')->once()->andReturn([
-            'someTypemenu/xe@somemenu1' => ItemClass::class,
-            'someTypemenu/xe@somemenu2' => ItemClass::class,
-            'someTypemenu/xe@somemenu3' => ItemClass::class,
-        ]);
+        $pluginRegister->shouldReceive('get')
+            ->once()
+            ->with('someType/toggleMenu')
+            ->andReturn([
+                'someTypemenu/xe@somemenu1' => ItemClass::class,
+                'someTypemenu/xe@somemenu2' => ItemClass::class,
+            ]);
 
-        $container->shouldReceive('make')->times(2)->with(ItemClass::class)->andReturn(new ItemClass());
+        $container->shouldReceive('make')
+            ->times(2)
+            ->with(ItemClass::class)
+            ->andReturn(new ItemClass);
 
         $items = $instance->getItems('someType', 'someInstance');
 
         $this->assertEquals(2, count($items));
     }
 
-    public function testGetItemsThrowsExceptionWhenNotInstanceOfAbstractToggleMenu()
+    public function test_get_items_rejects_invalid_toggle_menus()
     {
-        list($register, $cfg, $container) = $this->getMocks();
-        $instance = new ToggleMenuHandler($register, $cfg, $container);
+        [
+            $configStore,
+            $store,
+            $factory,
+            $container,
+            $configManager,
+            $pluginRegister
+        ] = $this->getMocks();
 
+        $instance = new ToggleMenuHandler($configStore, $store, $factory);
+
+        /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->shouldReceive('get')
             ->once()
             ->with('activate', [])
             ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
 
-        $cfg->shouldReceive('getOrNew')->once()->with('toggleMenu@someType.someInstance')->andReturn($mockConfig);
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with('toggleMenu@someType.someInstance')
+            ->andReturn($mockConfig);
 
-        $register->shouldReceive('get')->once()->andReturn([
-            'someTypemenu/xe@somemenu1' => ItemClass::class,
-            'someTypemenu/xe@somemenu2' => NonItemClass::class,
-            'someTypemenu/xe@somemenu3' => ItemClass::class,
-        ]);
+        $pluginRegister->shouldReceive('get')
+            ->once()
+            ->with('someType/toggleMenu')
+            ->andReturn([
+                'someTypemenu/xe@somemenu1' => ItemClass::class,
+                'someTypemenu/xe@somemenu2' => NonItemClass::class,
+            ]);
 
-        $container->shouldReceive('make')->once()->with(ItemClass::class)->andReturn(new ItemClass());
-        $container->shouldReceive('make')->once()->with(NonItemClass::class)->andReturn(new NonItemClass());
+        $container->shouldReceive('make')
+            ->once()
+            ->with(ItemClass::class)
+            ->andReturn(new ItemClass);
 
         try {
             $instance->getItems('someType', 'someInstance');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
-            $this->assertInstanceOf('Xpressengine\ToggleMenu\Exceptions\WrongInstanceException', $e);
+        } catch (Exception $e) {
+            $this->assertInstanceOf(WrongInstanceException::class, $e);
+            $this->assertInstanceOf(ToggleMenuException::class, $e);
         }
     }
 
-    public function testGetDeactivated()
+    public function test_get_deactivated()
     {
-        list($register, $cfg, $container) = $this->getMocks();
-        $instance = new ToggleMenuHandler($register, $cfg, $container);
+        [
+            $configStore,
+            $store,
+            $factory,
+            , $configManager,
+            $pluginRegister,
+        ] = $this->getMocks();
 
+        $instance = new ToggleMenuHandler($configStore, $store, $factory);
+
+        /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->shouldReceive('get')
             ->once()
             ->with('activate', [])
             ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
 
-        $cfg->shouldReceive('getOrNew')->once()->with('toggleMenu@someType.someInstance')->andReturn($mockConfig);
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with('toggleMenu@someType.someInstance')
+            ->andReturn($mockConfig);
 
-        $register->shouldReceive('get')->twice()->andReturn([
-            'someTypemenu/xe@somemenu1' => ItemClass::class,
-            'someTypemenu/xe@somemenu2' => ItemClass::class,
-            'someTypemenu/xe@somemenu3' => ItemClass::class,
-        ]);
+        $pluginRegister->shouldReceive('get')
+            ->twice()
+            ->with('someType/toggleMenu')
+            ->andReturn([
+                'someTypemenu/xe@somemenu1' => ItemClass::class,
+                'someTypemenu/xe@somemenu2' => ItemClass::class,
+                'someTypemenu/xe@somemenu3' => ItemClass::class,
+            ]);
 
         $deactivated = $instance->getDeactivated('someType', 'someInstance');
         $keys = array_keys($deactivated);
@@ -101,50 +218,110 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('someTypemenu/xe@somemenu3', current($keys));
     }
 
+    public function test_get_activated_ignores_invalid_activation_config()
+    {
+        [
+            $configStore,
+            $store,
+            $factory,
+            , $configManager,
+            $pluginRegister,
+        ] = $this->getMocks();
+
+        $instance = new ToggleMenuHandler($configStore, $store, $factory);
+
+        /** @var ConfigEntity&MockInterface $mockConfig */
+        $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
+        $mockConfig->shouldReceive('get')
+            ->once()
+            ->with('activate', [])
+            ->andReturn(['someTypemenu/xe@somemenu1']);
+
+        $configManager->shouldReceive('getOrNew')
+            ->once()
+            ->with('toggleMenu@someType.someInstance')
+            ->andReturn($mockConfig);
+
+        $pluginRegister->shouldReceive('get')
+            ->once()
+            ->with('someType/toggleMenu')
+            ->andReturn([
+                'someTypemenu/xe@somemenu1' => ItemClass::class,
+            ]);
+
+        $activated = $instance->getActivated('someType', 'someInstance');
+
+        $this->assertSame(['someTypemenu/xe@somemenu1'], array_keys($activated));
+    }
+
+    /**
+     * @return array{
+     *     0: ToggleMenuConfigStore,
+     *     1: ToggleMenuComponentStore,
+     *     2: ToggleMenuFactory,
+     *     3: Container&MockInterface,
+     *     4: ConfigManager&MockInterface,
+     *     5: PluginRegister&MockInterface
+     * }
+     */
     public function getMocks()
     {
+        /** @var ConfigManager&MockInterface $configManager */
+        $configManager = m::mock(ConfigManager::class);
+        /** @var Container&MockInterface $container */
+        $container = m::mock(Container::class);
+        /** @var PluginRegister&MockInterface $pluginRegister */
+        $pluginRegister = m::mock(PluginRegister::class);
+        $configStore = new ToggleMenuConfigStore($configManager);
+        $componentStore = new ToggleMenuComponentStore($configStore, $pluginRegister);
+        $factory = new ToggleMenuFactory($container);
+
         return [
-            m::mock('Xpressengine\Plugin\PluginRegister'),
-            m::mock('Xpressengine\Config\ConfigManager'),
-            m::mock('Illuminate\Contracts\Container\Container'),
+            $configStore,
+            $componentStore,
+            $factory,
+            $container,
+            $configManager,
+            $pluginRegister,
         ];
     }
 }
 
 class ItemClass extends AbstractToggleMenu
 {
-    public static function getName()
-    {
+    protected static $id = 'someType/toggleMenu/xpressengine@test';
 
+    public static function getName(): string
+    {
+        return 'item';
     }
 
-    public static function getDescription()
+    public static function getDescription(): string
     {
-
+        return 'item description';
     }
 
-    public function getText()
+    public function getText(): string
     {
-
+        return 'item text';
     }
 
-    public function getType()
+    public function getType(): string
     {
-
+        return ToggleMenuActionType::Link->value;
     }
 
-    public function getAction()
+    public function getAction(): string
     {
-
+        return '/item';
     }
 
-    public function getScript()
+    public function getScript(): ?string
     {
-
+        return null;
     }
 }
 
 class NonItemClass
 {
-
 }

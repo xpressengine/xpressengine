@@ -1,126 +1,244 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class TagHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Tag
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Tests\Tag;
 
-use Illuminate\Database\Eloquent\Collection;
-use Mockery as m;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection as BaseCollection;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Tag\Actions\FetchTaggablesAction;
+use Xpressengine\Tag\Actions\FetchTagsAction;
+use Xpressengine\Tag\Actions\ManageTagAction;
+use Xpressengine\Tag\Actions\SyncTaggablesAction;
+use Xpressengine\Tag\Decomposers\Contracts\Decomposer;
+use Xpressengine\Tag\Support\TagWordNormalizer;
 use Xpressengine\Tag\TagHandler;
 
-class TagHandlerTest extends \PHPUnit\Framework\TestCase
+final class TagHandlerTest extends TestCase
 {
-    public function tearDown()
+    public function test_set_delegates_to_action(): void
     {
-        m::close();
-    }
+        $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag]);
 
-    public function testSet()
-    {
-        list($repo, $decomposer) = $this->getMocks();
-
-        $instance = new TagHandler($repo, $decomposer);
-
-        $mockTagExists1 = m::mock('Xpressengine\Tag\Tag');
-        $mockTagExists1->shouldReceive('getKey')->andReturn(1);
-        $mockTagExists1->shouldReceive('hasMacro')->andReturn(false);
-        $mockTagExists1->shouldReceive('getAttribute')->with('word')->andReturn('laravel');
-        $mockTagExists1->shouldReceive('offsetExists')->andReturn(true);
-        $mockTagExists1->shouldReceive('offsetGet')->with('word')->andReturn('laravel');
-        $mockTagExists2 = m::mock('Xpressengine\Tag\Tag');
-        $mockTagExists2->shouldReceive('getKey')->andReturn(2);
-        $mockTagExists2->shouldReceive('getAttribute')->with('word')->andReturn('cms');
-        $mockTagExists2->shouldReceive('offsetExists')->andReturn(true);
-        $mockTagExists2->shouldReceive('offsetGet')->with('word')->andReturn('cms');
-
-        $repo->shouldReceive('query')->andReturnSelf();
-        $repo->shouldReceive('where')->once()->with('instance_id', null)->andReturnSelf();
-        $repo->shouldReceive('whereIn')->once()->with('word', ['laravel', 'cms', 'xpressengine'])->andReturnSelf();
-        $repo->shouldReceive('get')->once()->andReturn(new Collection([$mockTagExists1, $mockTagExists2]));
-
-
-        $decomposer->shouldReceive('execute')->once()->with('xpressengine')->andReturn('xpressengine');
-        $mockTagNew = m::mock('Xpressengine\Tag\Tag');
-        $mockTagNew->shouldReceive('getKey')->andReturn(5);
-        $mockTagNew->shouldReceive('hasMacro')->andReturn(false);
-        $mockTagNew->shouldReceive('getAttribute')->with('word')->andReturn('xpressengine');
-
-        $repo->shouldReceive('create')->once()->with([
-            'word' => 'xpressengine',
-            'decomposed' => 'xpressengine',
-            'instance_id' => null,
-        ])->andReturn($mockTagNew);
-
-        $repo->shouldReceive('attach')->once()->with(
-            'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
-            [$mockTagExists1, $mockTagExists2, $mockTagNew]
+        [
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        ] = $this->getDoubles(
+            manageTagAction: new TagHandlerTestManageTagAction($expected),
         );
 
-        $mockTagOld1 = m::mock('Xpressengine\Tag\Tag');
-        $mockTagOld1->shouldReceive('getKey')->andReturn(3);
-        $mockTagOld2 = m::mock('Xpressengine\Tag\Tag');
-        $mockTagOld2->shouldReceive('getKey')->andReturn(4);
+        $handler = new TagHandler(
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        );
 
+        self::assertSame($expected, $handler->set('taggable-id', ['laravel']));
+    }
 
-        $repo->shouldReceive('detach')->once()->with(
-            'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
-            m::on(function ($collection) {
-                $keys = [];
-                foreach ($collection as $i) {
-                    $keys[] = $i->getKey();
+    public function test_similar_delegates_to_store_with_decomposed_word(): void
+    {
+        $expected = new EloquentCollection([new \Xpressengine\Tag\Models\Tag]);
+
+        [
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        ] = $this->getDoubles(
+            fetchTagsAction: new TagHandlerTestFetchTagsAction($expected),
+            decomposer: new class implements Decomposer
+            {
+                public function execute(string $string): string
+                {
+                    TestCase::assertSame('가', $string);
+
+                    return 'ㄱㅏ';
                 }
-
-                return empty(array_diff([3, 4], $keys));
-            })
+            },
         );
 
-        $repo->shouldReceive('fetchByTaggable')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturn(
-            new Collection([$mockTagExists1, $mockTagExists2, $mockTagOld1, $mockTagOld2])
+        $handler = new TagHandler(
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
         );
 
-        $repo->shouldReceive('newCollection')->once()
-            ->with([$mockTagExists1, $mockTagExists2, $mockTagNew])
-            ->andReturn(new Collection([$mockTagExists1, $mockTagExists2, $mockTagNew]));
-
-
-        $collection = $instance->set('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', ['laravel', 'cms', 'xpressengine']);
-
-        $keys = [];
-        foreach ($collection as $item) {
-            $keys[] = $item->getKey();
-        }
-
-        $this->assertEquals([1, 2, 5], $keys);
+        self::assertSame($expected, $handler->similar('가', 10, 'board'));
     }
 
-    public function testSimilar()
+    public function test_fetch_by_tag_delegates_to_fetch_taggables_action(): void
     {
-        list($repo, $decomposer) = $this->getMocks();
+        $expected = new BaseCollection([(object) ['taggable_id' => 'board-1']]);
 
-        $instance = $this->getMockBuilder(TagHandler::class)
-            ->setMethods(['createModel'])
-            ->setConstructorArgs([$repo, $decomposer])
-            ->getMock();
+        [
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        ] = $this->getDoubles(
+            fetchTaggablesAction: new TagHandlerTestFetchTaggablesAction($expected),
+        );
 
-        $mockModel = m::mock('Xpressengine\Tag\Tag');
+        $handler = new TagHandler(
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        );
 
-        $decomposer->shouldReceive('execute')->once()->with('x')->andReturn('x');
-        $repo->shouldReceive('fetchSimilar')->once()->with('x', 10, 'someId')->andReturn([$mockModel]);
-
-        $tags = $instance->similar('x', 10, 'someId');
-
-        $this->assertInstanceOf('Xpressengine\Tag\Tag', current($tags));
+        self::assertSame($expected, $handler->fetchByTag(7));
     }
 
-    private function getMocks()
+    public function test_detach_delegates_to_sync_taggables_action(): void
     {
+        $tags = [new \Xpressengine\Tag\Models\Tag];
+
+        [
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        ] = $this->getDoubles(
+            syncTaggablesAction: new TagHandlerTestSyncTaggablesAction($tags),
+        );
+
+        $handler = new TagHandler(
+            $action,
+            $fetchTagsAction,
+            $fetchTaggablesAction,
+            $syncTaggablesAction,
+            $decomposer,
+            $normalizer
+        );
+        $handler->detach('board-1', $tags);
+    }
+
+    /**
+     * @return array{
+     *     0: ManageTagAction,
+     *     1: FetchTagsAction,
+     *     2: FetchTaggablesAction,
+     *     3: SyncTaggablesAction,
+     *     4: Decomposer,
+     *     5: TagWordNormalizer
+     * }
+     */
+    private function getDoubles(
+        ?ManageTagAction $manageTagAction = null,
+        ?FetchTagsAction $fetchTagsAction = null,
+        ?FetchTaggablesAction $fetchTaggablesAction = null,
+        ?SyncTaggablesAction $syncTaggablesAction = null,
+        ?Decomposer $decomposer = null,
+    ): array {
         return [
-            m::mock('Xpressengine\Tag\TagRepository'),
-            m::mock('Xpressengine\Tag\Decomposer')
+            $manageTagAction ?? new TagHandlerTestManageTagAction,
+            $fetchTagsAction ?? new TagHandlerTestFetchTagsAction,
+            $fetchTaggablesAction ?? new TagHandlerTestFetchTaggablesAction,
+            $syncTaggablesAction ?? new TagHandlerTestSyncTaggablesAction,
+            $decomposer ?? new class implements Decomposer
+            {
+                public function execute(string $string): string
+                {
+                    return $string;
+                }
+            },
+            new TagWordNormalizer,
         ];
+    }
+}
+final readonly class TagHandlerTestManageTagAction extends ManageTagAction
+{
+    public function __construct(private ?EloquentCollection $expected = null)
+    {
+    }
+
+    public function set(
+        string|int $taggableId,
+        array $normalizedWords = [],
+        ?string $instanceId = null
+    ): EloquentCollection
+    {
+        TestCase::assertSame('taggable-id', $taggableId);
+        TestCase::assertSame(['laravel'], $normalizedWords);
+        TestCase::assertNull($instanceId);
+
+        return $this->expected ?? new EloquentCollection;
+    }
+}
+
+final readonly class TagHandlerTestFetchTagsAction extends FetchTagsAction
+{
+    public function __construct(private ?EloquentCollection $expected = null)
+    {
+    }
+
+    public function fetchSimilar(
+        string $decomposed,
+        int $take = 15,
+        ?string $instanceId = null
+    ): EloquentCollection {
+        TestCase::assertSame('ㄱㅏ', $decomposed);
+        TestCase::assertSame(10, $take);
+        TestCase::assertSame('board', $instanceId);
+
+        return $this->expected ?? new EloquentCollection;
+    }
+}
+
+final readonly class TagHandlerTestFetchTaggablesAction extends FetchTaggablesAction
+{
+    public function __construct(private ?BaseCollection $expected = null)
+    {
+    }
+
+    public function byTag(string|int $tagId): BaseCollection
+    {
+        TestCase::assertSame(7, $tagId);
+
+        return $this->expected ?? new BaseCollection;
+    }
+}
+
+final readonly class TagHandlerTestSyncTaggablesAction extends SyncTaggablesAction
+{
+    public function __construct(private array $expectedTags = [])
+    {
+    }
+
+    public function detach(string|int $taggableId, iterable $tags): void
+    {
+        TestCase::assertSame('board-1', $taggableId);
+        TestCase::assertSame($this->expectedTags, $tags);
     }
 }

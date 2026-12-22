@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is draft repository class
- *
- * PHP version 7
+ * Class DraftRepository
  *
  * @category    Draft
  * @package     Xpressengine\Draft
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Draft;
@@ -25,7 +24,7 @@ use Xpressengine\Keygen\Keygen;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DraftRepository
 {
@@ -53,8 +52,8 @@ class DraftRepository
     /**
      * Constructor
      *
-     * @param VirtualConnectionInterface $conn   Connection instance
-     * @param Keygen                     $keygen Keygen instance
+     * @param VirtualConnectionInterface $conn Connection instance
+     * @param Keygen $keygen Keygen instance
      */
     public function __construct(VirtualConnectionInterface $conn, Keygen $keygen)
     {
@@ -73,7 +72,7 @@ class DraftRepository
         $row = $this->conn->table($this->table)->where('id', $id)->first();
 
         if ($row !== null) {
-            return $this->createItem((array)$row);
+            return $this->createItem((array) $row);
         }
 
         return null;
@@ -88,14 +87,16 @@ class DraftRepository
     public function fetch(array $options)
     {
         $query = $this->conn->table($this->table);
+
         foreach ($options as $column => $value) {
             $query->where($column, $value);
         }
         $rows = $query->get();
 
         $items = [];
+
         foreach ($rows as $row) {
-            $items[] = $this->createItem((array)$row);
+            $items[] = $this->createItem((array) $row);
         }
 
         return $items;
@@ -111,7 +112,7 @@ class DraftRepository
     {
         $attributes = array_merge($draft->getAttributes(), [
             'id' => $this->keygen->generate(),
-            'created_at' => date('Y-m-d H:i:s')
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         $this->conn->table($this->table)->insert($attributes);

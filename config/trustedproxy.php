@@ -1,12 +1,21 @@
 <?php
+
+use Illuminate\Http\Request;
 /**
- * trustedproxy.php
- *
- * PHP version 7
+ * This file defines trustedproxy.php.
  *
  * @category    Config
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://github.com/fideloper/TrustedProxy
+ * @package     Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://github.com/fideloper/TrustedProxy
  */
 
 return [
@@ -44,15 +53,20 @@ return [
      *
      * Options include:
      *
-     * - Illuminate\Http\Request::HEADER_X_FORWARDED_ALL (use all x-forwarded-* headers to establish trust)
+     * - Illuminate\Http\Request::HEADER_X_FORWARDED_FOR
+     * - Illuminate\Http\Request::HEADER_X_FORWARDED_HOST
+     * - Illuminate\Http\Request::HEADER_X_FORWARDED_PORT
+     * - Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO
      * - Illuminate\Http\Request::HEADER_FORWARDED (use the FORWARDED header to establish trust)
      * - Illuminate\Http\Request::HEADER_X_FORWARDED_AWS_ELB (If you are using AWS Elastic Load Balancer)
      *
-     * - 'HEADER_X_FORWARDED_ALL' (use all x-forwarded-* headers to establish trust)
      * - 'HEADER_FORWARDED' (use the FORWARDED header to establish trust)
      * - 'HEADER_X_FORWARDED_AWS_ELB' (If you are using AWS Elastic Load Balancer)
      *
      * @link https://symfony.com/doc/current/deployment/proxies.html
      */
-    'headers' => Illuminate\Http\Request::HEADER_X_FORWARDED_ALL,
+    'headers' => Request::HEADER_X_FORWARDED_FOR
+        | Request::HEADER_X_FORWARDED_HOST
+        | Request::HEADER_X_FORWARDED_PORT
+        | Request::HEADER_X_FORWARDED_PROTO,
 ];

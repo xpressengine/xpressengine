@@ -1,20 +1,21 @@
 <?php
+
 /**
- * DatabaseHandler
- *
- * PHP version 7
+ * Class DatabaseHandler
  *
  * @category    Database
  * @package     Xpressengine\Database
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ *
  * @mainpage
  */
 
 namespace Xpressengine\Database;
 
+use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\DatabaseManager;
 
@@ -26,7 +27,7 @@ use Illuminate\Database\DatabaseManager;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DatabaseHandler implements ConnectionResolverInterface
 {
@@ -44,12 +45,28 @@ class DatabaseHandler implements ConnectionResolverInterface
      * create instance
      *
      * @param DatabaseManager $manager database manager instance
-     * @param ProxyManager    $proxy   proxy manager instance
+     * @param ProxyManager $proxy proxy manager instance
      */
     public function __construct(DatabaseManager $manager, ProxyManager $proxy)
     {
         $this->manager = $manager;
         $this->proxy = $proxy;
+    }
+
+    /**
+     * \Illuminate\Database\DatabaseManager 와 동일한 기능을 제공.
+     * \Xpressengine\Database\VirtualConnection 의 method 실행.
+     *
+     * @param string $method method name
+     * @param array $parameters parameters
+     * @return mixed
+     */
+    public function __call($method, $parameters)
+    {
+        return call_user_func_array([
+            $this->connection(),
+            $method,
+        ], $parameters);
     }
 
     /**
@@ -61,17 +78,6 @@ class DatabaseHandler implements ConnectionResolverInterface
     public function connection($name = null)
     {
         return $this->wrap($this->manager->connection($name));
-    }
-
-    /**
-     * Wrap connection instance
-     *
-     * @param \Illuminate\Database\Connection $connection connection instance
-     * @return VirtualConnection
-     */
-    protected function wrap($connection)
-    {
-        return new VirtualConnection($connection, $this->proxy);
     }
 
     /**
@@ -151,7 +157,7 @@ class DatabaseHandler implements ConnectionResolverInterface
     /**
      * Register an extension connection resolver.
      *
-     * @param string   $name     connection name
+     * @param string $name connection name
      * @param callable $resolver connection resolver
      * @return void
      */
@@ -171,15 +177,13 @@ class DatabaseHandler implements ConnectionResolverInterface
     }
 
     /**
-     * \Illuminate\Database\DatabaseManager 와 동일한 기능을 제공.
-     * \Xpressengine\Database\VirtualConnection 의 method 실행.
+     * Wrap connection instance
      *
-     * @param string $method     method name
-     * @param array  $parameters parameters
-     * @return mixed
+     * @param Connection $connection connection instance
+     * @return VirtualConnection
      */
-    public function __call($method, $parameters)
+    protected function wrap($connection)
     {
-        return call_user_func_array([$this->connection(), $method], $parameters);
+        return new VirtualConnection($connection, $this->proxy);
     }
 }

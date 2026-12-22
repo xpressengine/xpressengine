@@ -1,20 +1,4 @@
 <?php
-/**
- * SettingsSkin.php
- *
- * PHP version 7
- *
- * @category    Skins
- * @package     App\Skins\User
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Skins\User;
-
-use Xpressengine\Skin\GenericSkin;
 
 /**
  * Class SettingsSkin
@@ -24,7 +8,25 @@ use Xpressengine\Skin\GenericSkin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Skins\User;
+
+use Illuminate\View\View;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Presenter\Html\FrontendHandler;
+use Xpressengine\Skin\Constructs\GenericSkin;
+
+/**
+ * Class SettingsSkin
+ *
+ * @category    Skins
+ * @package     App\Skins\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class SettingsSkin extends GenericSkin
 {
@@ -42,7 +44,7 @@ class SettingsSkin extends GenericSkin
      */
     protected static $componentInfo = [
         'name' => '기본 마이페이지 스킨',
-        'description' => 'Xpressengine의 기본 마이페이지 스킨입니다'
+        'description' => 'Xpressengine의 기본 마이페이지 스킨입니다',
     ];
 
     /**
@@ -67,18 +69,19 @@ class SettingsSkin extends GenericSkin
      */
     public function render()
     {
-        app('xe.frontend')->css(
+        app(FrontendHandler::class)->css(
             [
                 'assets/core/xe-ui-component/xe-ui-component.css',
-                'assets/core/user/setting.css'
-            ]
+                'assets/core/user/setting.css',
+            ],
         )->load();
-        app('xe.frontend')->js(
+        app(FrontendHandler::class)->js(
             [
                 'assets/core/user/snb.js',
-                'assets/core/user/settings.js'
-            ]
+                'assets/core/user/settings.js',
+            ],
         )->load();
+
         return parent::render();
     }
 
@@ -86,13 +89,13 @@ class SettingsSkin extends GenericSkin
      * Show the view for setting.
      *
      * @param string $view view name
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function edit($view)
     {
-        $useEmailConfirm = app('xe.config')->getVal('user.common.guard_forced') === true;
+        $useEmailConfirm = app(ConfigManager::class)->getVal('user.common.guard_forced') === true;
 
-        app('xe.frontend')->html('user.settings.loadScript')->content(
+        app(FrontendHandler::class)->html('user.settings.loadScript')->content(
             "<script>
             $(function () {
                 $('.__xe_setting.__xe_settingDisplayName').xeDisplayNameSetting({
@@ -116,7 +119,7 @@ class SettingsSkin extends GenericSkin
                     saveUrl: '".route('user.settings.leave')."'
                 });
             });
-            </script>"
+            </script>",
         )->appendTo('body')->load();
 
         return $this->renderBlade($view);

@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * This file defines install.php.
+ *
+ * @category    Resources
+ * @package     Resources\Views\Install\Lang\Ko
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 return [
     'localeExpression' => '한국어',
     'checkForInstall' => 'XE 설치를 위해 현재 서버의 상태를 체크합니다.',
@@ -35,10 +46,52 @@ return [
     'inputDBUser' => 'User 명을 입력하세요.',
     'inputDBPassword' => '비밀번호를 입력하세요.',
     'inputDBCharset' => '데이터베이스 Charset을 입력하세요.',
+    'directInput' => '직접 입력',
     'inputDBPrefix' => '테이블 접두어를 입력하세요.',
     'inputAdminEmail' => '이메일을 입력하세요.',
     'inputAdminID' => '아이디를 입력하세요.',
     'inputAdminName' => '화면에 표시될 이름을 입력하세요.',
     'inputAdminPassword' => '비밀번호를 입력하세요.',
     'reInputAdminPassword' => '비밀번호를 재입력하세요.',
+
+    'database' => '데이터베이스 엔진 설정',
+    'driver' => '데이터베이스 엔진',
+    'driverTooltip' => 'Database Engine',
+    'host' => '호스트 주소',
+    'hostTooltip' => 'Host Address',
+    'port' => '포트 번호',
+    'portTooltip' => 'Port Number',
+    'databaseName' => '데이터베이스 이름',
+    'databaseNameTooltip' => 'Database Name',
+    'databaseUserName' => '데이터베이스 계정',
+    'databaseUserNameTooltip' => 'Database Account',
+    'databasePassword' => '데이터베이스 비밀번호',
+    'databasePasswordTooltip' => 'Database Password',
+    'databaseCharset' => '문자 인코딩',
+    'databaseCharsetTooltip' => 'Character Set',
+    'tablePrefix' => '테이블 접두사',
+    'tablePrefixTooltip' => 'Table Prefix',
+    'connectionTest' => '연결 검증',
+    'connectionTestTooltip' => 'Test Connectivity',
+    'websiteInfo' => '서비스 환경 설정',
+    'siteAddress' => '서비스 엔드포인트 URL',
+    'siteAddressTooltip' => 'Service Endpoint URL',
+    'timeZone' => '시스템 시간대',
+    'timeZoneTooltip' => 'System Time Zone',
+    'administrator' => '최고 관리자 계정 설정',
+    'email' => '이메일 주소',
+    'emailTooltip' => 'Email Address',
+    'id' => '최고 관리자 ID',
+    'idTooltip' => 'Superuser ID',
+    'nickname' => '표시 이름',
+    'nicknameTooltip' => 'Display Name',
+    'adminPassword' => '최고 관리자 비밀번호',
+    'adminPasswordTooltip' => 'Superuser Password',
+    'passwordCheck' => '비밀번호 확인',
+    'passwordCheckTooltip' => 'Confirm Password',
+    'testConnection' => '연결 테스트 확인',
+    'testingConnection' => '연결 검증 중...',
+    'start' => '설치 시작하기',
+    'next' => '다음으로',
+    'testDatabase' => '데이터베이스 연결 확인',
 ];

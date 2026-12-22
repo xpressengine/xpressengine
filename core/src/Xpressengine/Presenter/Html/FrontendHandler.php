@@ -1,24 +1,28 @@
 <?php
+
 /**
- * FrontendHandler
+ * Class FrontendHandler
  *
- * PHP version 7
- *
- * @category    Frontend
- * @package     Xpressengine\Presenter
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Presenter\Html;
 
+use BadMethodCallException;
+use ReflectionClass;
+use ReflectionException;
+use Xpressengine\Presenter\Exceptions\InvalidFrontendTagException;
+
 /**
- * FrontendHandler는 html 문서가 출력할 때 필요한 다양한 태그와js, css파일을 지정된 위치에 추가하고 관리하는 역할을 합니다.
+ * HTML presenter가 출력할 frontend tag registry를 관리한다.
  *
- * @category    Frontend
- * @package     Xpressengine\Presenter
  * @method Tags\Title title($title) browser title을 입력한다.
  * @method Tags\Meta meta() meta tag를 추가한다.
  * @method Tags\IconFile icon($file) browser icon을 추가한다.
@@ -28,87 +32,138 @@ namespace Xpressengine\Presenter\Html;
  * @method Tags\Html html($alias) custom html tag를 추가한다.
  * @method Tags\Rule rule($ruleName, $rules) validation rule을 추가한다.
  * @method Tags\Translation translation($keys) javascript에서 사용할 다국어를 추가한다.
- * @method Tags\Preload preload($keys) preload resources
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @method Tags\Preload preload() preload resources
+ * @method Tags\JSVariable jsVariable(string $key, mixed $value) javascript 전역 변수를 추가한다.
  */
 class FrontendHandler
 {
     /**
-     * @var array
+     * Frontend tag registry 초기화 메서드명이다.
      */
-    protected $tags;
+    private const string TAG_INIT_METHOD = 'init';
 
     /**
-     * create instance
-     *
-     * @param array $tags tags
+     * Frontend tag registry 출력 메서드명이다.
      */
-    public function __construct($tags = [])
+    private const string TAG_OUTPUT_METHOD = 'output';
+
+    /**
+     * FrontendHandler 동적 API 이름과 tag class의 매핑.
+     *
+     * @var array<string, class-string>
+     */
+    protected array $tags;
+
+    /**
+     * tag class별 ReflectionClass 캐시.
+     *
+     * @var array<class-string, ReflectionClass>
+     */
+    protected array $reflectionCache = [];
+
+    /**
+     * tag mapping을 등록하고 static registry를 초기화한다.
+     *
+     * @param array<string, class-string> $tags
+     *
+     * @throws InvalidFrontendTagException tag class가 registry 계약을 만족하지 않을 때 발생한다.
+     */
+    public function __construct(array $tags = [])
     {
-        foreach ($tags as $class) {
-            $class::init();
+        foreach ($tags as $tag) {
+            $this->initializeTag($tag);
         }
+
         $this->tags = $tags;
     }
 
     /**
-     * add tag
+     * tag 이름의 magic method로 fluent tag 객체를 생성한다.
      *
-     * @param string      $name  name
-     * @param null|string $class class name
-     * @return void
+     * @throws BadMethodCallException 등록되지 않은 tag method가 호출될 때 발생한다.
+     * @throws ReflectionException tag class를 생성할 수 없을 때 발생한다.
      */
-    public function addTag($name, $class = null)
+    public function __call(string $name, array $arguments): object
     {
-        if ($class !== null) {
-            $name = [$name => $class];
+        if (! isset($this->tags[$name])) {
+            throw new BadMethodCallException(
+                sprintf('Frontend tag method [%s] is not registered.', $name),
+            );
         }
 
-        $this->tags = array_merge($this->tags, $name);
+        $reflectionClass = $this->resolveReflectionClass(
+            $this->tags[$name],
+        );
+
+        return $reflectionClass->newInstanceArgs(
+            $arguments,
+        );
     }
 
     /**
-     * output
+     * frontend tag mapping을 추가하거나 교체한다.
      *
-     * @return mixed|void
+     * @param class-string $tagClass
+     *
+     * @throws InvalidFrontendTagException tag class가 registry 계약을 만족하지 않을 때 발생한다.
      */
-    public function output()
+    public function addTag(string $name, string $tagClass): void
     {
-        $args = func_get_args();
-        $name = array_shift($args);
+        $this->initializeTag(
+            $tagClass,
+        );
 
-        if (!isset($this->tags[$name])) {
-            // TODO: throw Exception
-            return;
+        $this->tags = array_merge($this->tags, [
+            $name => $tagClass,
+        ]);
+    }
+
+    /**
+     * wrapper view의 frontend slot 출력을 tag class로 위임한다.
+     */
+    public function output(string $name, mixed ...$arguments): ?string
+    {
+        if (! isset($this->tags[$name])) {
+            // 기존 wrapper의 optional slot 호출과 호환한다.
+            return null;
         }
 
         $class = $this->tags[$name];
 
-        return forward_static_call_array([$class, 'output'], $args);
+        return forward_static_call_array([$class, self::TAG_OUTPUT_METHOD], $arguments);
     }
 
     /**
-     * call magic method
+     * tag class registry 계약을 확인하고 초기화한다.
      *
-     * @param string $name      name
-     * @param array  $arguments arguments
-     * @return object|void
+     * @throws InvalidFrontendTagException tag class에 init() 메서드가 없을 때 발생한다.
      */
-    public function __call($name, array $arguments)
+    private function initializeTag(string $tagClass): void
     {
-
-        if (!isset($this->tags[$name])) {
-            throw new \BadMethodCallException();
+        // frontend tag class는 init() 정적 초기화 메서드 계약을 반드시 구현해야 한다.
+        if (! method_exists($tagClass, method: self::TAG_INIT_METHOD)) {
+            throw new InvalidFrontendTagException([
+                'name' => $tagClass,
+            ]);
         }
 
-        $class = $this->tags[$name];
+        $tagClass::{self::TAG_INIT_METHOD}();
+    }
 
-        $reflect  = new \ReflectionClass($class);
-        $instance = $reflect->newInstanceArgs($arguments);
+    /**
+     * tag class의 ReflectionClass를 캐시에서 가져온다.
+     *
+     * @param class-string $tagClass
+     *
+     * @throws ReflectionException
+     */
+    private function resolveReflectionClass(string $tagClass): ReflectionClass
+    {
+        $reflectionClassName = ltrim(
+            $tagClass,
+            characters: '\\',
+        );
 
-        return $instance;
+        return $this->reflectionCache[$reflectionClassName] ??= new ReflectionClass($tagClass);
     }
 }

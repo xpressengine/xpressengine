@@ -1,32 +1,59 @@
 <?php
+
 /**
+ * Class LangFileLoaderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Translation;
 
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Translation\LangData;
 use Xpressengine\Translation\Loaders\LangFileLoader;
 
-class LangFileLoaderTest extends TestCase
+/**
+ * Class LangFileLoaderTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class LangFileLoaderTest extends TestCase
 {
-    public function tearDown()
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testFileLoad()
+    public function test_file_load(): void
     {
         $fileSystem = $this->getFileSystem();
-        $fileSystem->shouldReceive('getRequire')->with('groupKey')->andReturn(['xe' => 'cms']);
+        $fileSystem->shouldReceive('isFile')
+            ->once()
+            ->with('groupKey.php')
+            ->andReturn(true);
+        $fileSystem->shouldReceive('getRequire')
+            ->once()
+            ->with('groupKey.php')
+            ->andReturn([
+                'xe' => [
+                    'en' => 'cms',
+                ],
+            ]);
 
         $loader = new LangFileLoader($fileSystem);
-        $this->assertNotNull($loader->load('groupKey'));
+        $expected = new LangData;
+        $expected->setLine('xe', 'en', 'cms');
+
+        $this->assertEquals($expected, $loader->load('groupKey.php'));
     }
 
     protected function getFileSystem()

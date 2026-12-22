@@ -1,23 +1,34 @@
 <?php
+
 /**
- * RegisterSettingsController.php
- *
- * PHP version 7
+ * Class RegisterSettingsController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Collection;
+use App\Http\Requests\UpdateRegisterSettingsRequest;
 use App\Http\Sections\DynamicFieldSection;
-use Xpressengine\Http\Request;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
+use XePresenter;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Config\Exceptions\NotExistsException;
+use Xpressengine\DynamicField\DynamicFieldHandler;
+use Xpressengine\DynamicField\RegisterHandler;
+use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
+use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\UserHandler;
-use XeFrontend;
+use Xpressengine\User\UserRegisterHandler;
 
 /**
  * Class SettingController
@@ -27,19 +38,19 @@ use XeFrontend;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class RegisterSettingsController extends Controller
+final class RegisterSettingsController extends Controller
 {
     /**
-     * @param Request     $request     request
-     * @param UserHandler $userHandler user handler
-     *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     * @throws BindingResolutionException
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
-    public function editSetting(Request $request, UserHandler $userHandler)
+    public function editSetting(UserHandler $userHandler)
     {
-        $config = app('xe.config')->get('user.register');
+        $config = app(ConfigManager::class)->get('user.register');
 
         $parts = $userHandler->getRegisterParts();
         $activated = array_keys(array_intersect_key(array_flip($config->get('forms', [])), $parts));
@@ -48,37 +59,38 @@ class RegisterSettingsController extends Controller
             return in_array($key, $activated) || $part::isImplicit();
         });
 
-        $parts = $activateParts->sortBy(function ($part, $key) use ($activated) {
+        $parts = $activateParts->sortBy(function ($_part, $key) use ($activated) {
             return array_search($key, $activated);
         })->union($deactivateParts);
 
         $passwordRules = explode('|', $config->get('password_rules'));
-        $passwordMinLength = array_filter($passwordRules, function ($rule) {
-            return strpos($rule, 'min:') !== false;
-        });
+        $passwordMinLength = 6;
 
-        if (count($passwordMinLength) > 0) {
-            list($rule, $passwordMinLength) = explode(':', $passwordMinLength[0], 2);
-        } else {
-            $passwordMinLength = 6;
+        foreach ($passwordRules as $rule) {
+            if (strpos($rule, 'min:') !== false) {
+                [, $passwordMinLength] = explode(':', $rule, 2);
+
+                break;
+            }
         }
 
         $dynamicFieldSortKeys = $config->get('dynamic_fields', []);
-        list($activateDynamicFields, $deActivateDynamicFields) = Collection::make(app('xe.dynamicField')->gets('user'))
-            ->partition(function ($field, $key) use ($dynamicFieldSortKeys) {
+        list($activateDynamicFields, $deActivateDynamicFields) = Collection::make(app(DynamicFieldHandler::class)->gets('user'))
+            ->partition(function ($_field, $key) use ($dynamicFieldSortKeys) {
                 return in_array($key, $dynamicFieldSortKeys);
             });
-        $dynamicFields = $activateDynamicFields->sortBy(function ($field, $key) use ($dynamicFieldSortKeys) {
+        $dynamicFields = $activateDynamicFields->sortBy(function ($field) use ($dynamicFieldSortKeys) {
             return array_search($field->getConfig()->get('id'), $dynamicFieldSortKeys);
         })->union($deActivateDynamicFields);
 
         /**
-         * @var \Xpressengine\DynamicField\RegisterHandler $registerHandler
+         * @var RegisterHandler $registerHandler
          */
-        $dynamicFieldHandler = app('xe.dynamicField');
+        $dynamicFieldHandler = app(DynamicFieldHandler::class);
         $registerHandler = $dynamicFieldHandler->getRegisterHandler();
         $types = $registerHandler->getTypes($dynamicFieldHandler);
         $fieldTypes = [];
+
         foreach ($types as $type) {
             $fieldTypes[] = $type;
         }
@@ -86,35 +98,38 @@ class RegisterSettingsController extends Controller
         $connection = $userHandler->getConnection();
         $dynamicFieldSection = new DynamicFieldSection('user', $connection, false);
 
-        return \XePresenter::make(
+        return XePresenter::make(
             'settings.register',
-            compact(
-                'config',
-                'parts',
-                'activated',
-                'passwordRules',
-                'passwordMinLength',
-                'dynamicFields',
-                'fieldTypes',
-                'dynamicFieldSection'
-            )
+            [
+                'config' => $config,
+                'parts' => $parts,
+                'activated' => $activated,
+                'passwordRules' => $passwordRules,
+                'passwordMinLength' => $passwordMinLength,
+                'dynamicFields' => $dynamicFields,
+                'fieldTypes' => $fieldTypes,
+                'dynamicFieldSection' => $dynamicFieldSection,
+            ],
         );
     }
 
     /**
      * update register setting
      *
-     * @param Request $request request
-     *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
+     * @throws BindingResolutionException
+     * @throws NotExistsException
+     * @throws ValidationException
      */
-    public function updateSetting(Request $request)
+    public function updateSetting(UpdateRegisterSettingsRequest $request)
     {
-        $this->validate($request, ['password_rules.min' => 'required|numeric|min:4']);
-
         $inputs = $request->except('_token');
-        app('xe.user_register')->updateConfig($inputs);
+        $inputs['password_rules']['min'] = $request->minimumPasswordLength();
+        app(UserRegisterHandler::class)->updateConfig($inputs);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 }

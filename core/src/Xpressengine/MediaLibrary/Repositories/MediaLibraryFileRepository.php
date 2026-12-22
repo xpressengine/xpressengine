@@ -1,23 +1,34 @@
 <?php
+
 /**
- * MediaLibraryFileRepository.php
- *
- * PHP version 7
+ * Class MediaLibraryFileRepository
  *
  * @category    MediaLibrary
- * @package     Xpressengine\MediaLibrary
+ * @package     Xpressengine\MediaLibrary\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\MediaLibrary\Repositories;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Facades\XeMedia;
+use App\Facades\XeStorage;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage as StorageFacade;
+use RuntimeException;
+use Xpressengine\Media\Models\Image;
 use Xpressengine\Media\Models\Media;
-use Xpressengine\MediaLibrary\MediaLibraryHandler;
-use Xpressengine\Support\EloquentRepositoryTrait;
+use Xpressengine\Media\Repositories\ImageRepository;
+use Xpressengine\MediaLibrary\Models\Builders\MediaLibraryFileBuilder;
+use Xpressengine\MediaLibrary\Models\MediaLibraryFile;
+use Xpressengine\Storage\Models\File;
+use Xpressengine\User\Models\User;
 
 /**
  * Class MediaLibraryFileRepository
@@ -27,320 +38,302 @@ use Xpressengine\Support\EloquentRepositoryTrait;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class MediaLibraryFileRepository
+final class MediaLibraryFileRepository
 {
-    use EloquentRepositoryTrait {
-        delete as traitDelete;
-        update as traitUpdate;
-    }
+    private const array THUMBNAIL_EXCLUDED_MIME_TYPES = [
+        'image/gif',
+    ];
 
-    const ORDER_TYPE_UPDATED_DESC = 1;
-    const ORDER_TYPE_CREATED_DESC = 2;
-    const ORDER_TYPE_TITLE_ASC = 3;
-    const ORDER_TYPE_FILE_SIZE_DESC = 4;
-    const ORDER_TYPE_USER_NAME_ASC = 5;
+    private const int DEFAULT_PER_PAGE = 50;
 
-    /**
-     * @param array $attributes items attribute
-     *
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
-     */
-    public function getItems($attributes)
+    private const int MAX_PER_PAGE = 100;
+
+    private const string PAGE_NAME = 'file_page';
+
+    public function getItems(array $attributes): LengthAwarePaginator
     {
-        $query = $this->query();
+        $currentUserId = $this->currentUser()->getId();
 
-        $query = $this->makeWhere($query, $attributes);
-        $query = $this->makeOrder($query, $attributes);
-        $items = $this->getPaginate($query, $attributes);
+        $query = $this->newScopedQuery()
+            ->with([
+                'file',
+                'user',
+            ])
+            ->applyFilterConditions(
+                $attributes,
+                $currentUserId,
+            );
 
-        return $items;
+        $orderType = isset($attributes['orderType'])
+            ? (string) $attributes['orderType']
+            : null;
+
+        $query = $query->applyOrderConditions(
+            $orderType,
+        );
+
+        return $this->getPaginate($query, $attributes);
     }
 
-    /**
-     * @param array $attribute new item attribute
-     *
-     * @return Model
-     */
-    public function storeItem($attribute)
+    public function applyVisibleAttributes(MediaLibraryFile $fileItem): void
+    {
+        if ($fileItem->user !== null) {
+            $fileItem->user->setAttribute('profile_image_url', $fileItem->user->getProfileImage());
+            $fileItem->user->makeVisible(['profile_image_url']);
+        }
+        $file = $fileItem->file;
+
+        if ($file === null) {
+            return;
+        }
+        $isSvg = in_array($file->mime, [
+            'image/svg',
+            'image/svg+xml',
+        ], true);
+
+        if ($isSvg) {
+            $this->setVisibleUrl($file, null);
+            $file->setAttribute('thumbnail_url', null);
+            $file->makeVisible([
+                'url',
+                'thumbnail_url',
+            ]);
+        }
+
+        if (! StorageFacade::disk($file->disk)->exists($file->getPathname())) {
+            return;
+        }
+
+        if ($isSvg) {
+            $this->applySvgVisibleAttributes($file);
+        } elseif (XeMedia::is($file)) {
+            $this->applyMediaVisibleAttributes($file);
+        }
+        $file->setAttribute(
+            'download_url',
+            route(
+                'media_library.download_file',
+                ['mediaLibraryFileId' => $fileItem->getKey()],
+            ),
+        );
+        $file->makeVisible([
+            'path',
+            'filename',
+            'url',
+            'download_url',
+            'thumbnail_url',
+            'width',
+            'height',
+        ]);
+    }
+
+    public function findById($mediaLibraryFileId): ?MediaLibraryFile
+    {
+        $mediaLibraryFileItem = $this->newScopedQuery()->find($mediaLibraryFileId);
+
+        return $mediaLibraryFileItem instanceof MediaLibraryFile
+            ? $mediaLibraryFileItem
+            : null;
+    }
+
+    public function storeItem(array $attributes): MediaLibraryFile
     {
         $fileItem = $this->createModel();
-        $fileItem->fill($attribute);
+
+        $fileItem->fill($attributes);
         $fileItem->save();
 
-        $generateTitle = $this->getGenerateTitle($fileItem);
-        if ($fileItem->title != $generateTitle) {
-            $fileItem->title = $generateTitle;
+        $generatedTitle = $this->getGenerateTitle($fileItem);
+
+        if ($fileItem->title !== $generatedTitle) {
+            $fileItem->title = $generatedTitle;
             $fileItem->save();
         }
 
         return $fileItem;
     }
 
-    /**
-     * @param Model $item target item
-     * @param array $data data
-     *
-     * @return Model
-     */
-    public function update(Model $item, array $data = [])
+    public function update(MediaLibraryFile $fileItem, array $data = []): MediaLibraryFile
     {
-        $this->traitUpdate($item, $data);
+        $fileItem->update($data);
 
-        $data['title'] = $this->getGenerateTitle($item);
-        if ($item->title != $data['title']) {
-            $item->title = $data['title'];
-            $this->traitUpdate($item, $data);
+        $data['title'] = $this->getGenerateTitle($fileItem);
+
+        if ($fileItem->title !== $data['title']) {
+            $fileItem->title = $data['title'];
+            $fileItem->update($data);
         }
 
-        return $item;
+        return $fileItem;
     }
 
-    /**
-     * @param Model $fileItem target item
-     *
-     * @return string
-     */
-    public function getGenerateTitle($fileItem)
+    public function delete(MediaLibraryFile $mediaLibraryFileItem): void
     {
-        if ($this->query()->where(
-            [
-                ['id', '<>', $fileItem->id],
-                ['folder_id', $fileItem->folder_id],
-                ['title', $fileItem->title]
-            ]
-        )->exists() == false) {
-            return $fileItem->title;
+        $mediaLibraryFileItem->getConnection()->transaction(
+            function () use ($mediaLibraryFileItem): void {
+                $file = $mediaLibraryFileItem->file;
+
+                if ($file !== null) {
+                    XeStorage::unBind($mediaLibraryFileItem->getKey(), $file, remove: true);
+                }
+
+                if ($originFile = $mediaLibraryFileItem->originFile) {
+                    XeStorage::unBind($mediaLibraryFileItem->getKey(), $originFile, remove: true);
+                }
+
+                $mediaLibraryFileItem->delete();
+            },
+        );
+    }
+
+    public function getGenerateTitle(MediaLibraryFile $fileItem): string
+    {
+        $hasDuplicateTitle = $this->newQuery()->existsSiblingTitled(
+            (string) $fileItem->folder_id,
+            (string) $fileItem->title,
+            $fileItem->getKey(),
+        );
+
+        if (! $hasDuplicateTitle) {
+            return (string) $fileItem->title;
         }
 
         $increment = 0;
-        while ($this->checkExistTitle($fileItem, $increment) == true) {
-            ++$increment;
+
+        while ($this->checkExistTitle($fileItem, $increment)) {
+            $increment++;
         }
 
-        return $this->attachTitleIncrement($fileItem->title, $increment);
+        return $this->attachTitleIncrement(
+            (string) $fileItem->title,
+            $increment,
+        );
     }
 
-    /**
-     * @param Model $fileItem  item
-     * @param int   $increment increment count
-     *
-     * @return bool
-     */
-    private function checkExistTitle($fileItem, $increment)
+    protected function getPaginate(Builder $query, array $attributes): LengthAwarePaginator
     {
-        return $this->query()->where(
-            [
-                ['id', '<>', $fileItem->id],
-                ['folder_id', $fileItem->folder_id],
-                ['title', $this->attachTitleIncrement($fileItem->title, $increment)]
-            ]
-        )->exists();
+        $requestedPerPageCount = isset($attributes['per_page'])
+            ? (int) $attributes['per_page']
+            : self::DEFAULT_PER_PAGE;
+
+        $perPageCount = max(
+            1,
+            min(self::MAX_PER_PAGE, $requestedPerPageCount),
+        );
+
+        return $query
+            ->paginate($perPageCount, ['*'], self::PAGE_NAME)
+            ->appends(Arr::except($attributes, self::PAGE_NAME));
     }
 
-    /**
-     * @param string $title     title
-     * @param int    $increment increment count
-     *
-     * @return string
-     */
-    private function attachTitleIncrement($title, $increment)
+    private function setVisibleUrl(File $file, ?string $url): void
+    {
+        $file->setAttribute('url', $url);
+
+        if ($file instanceof Media) {
+            $file->setPresentationUrl($url);
+        }
+    }
+
+    private function applyMediaVisibleAttributes(File $storedFile): void
+    {
+        $media = XeMedia::getHandlerByFile($storedFile)->make($storedFile);
+        $storedFile->setAttribute('width', $media->meta?->width);
+        $storedFile->setAttribute('height', $media->meta?->height);
+        [$url, $thumbnailUrl] = $this->resolveVisibleUrls($storedFile, $media);
+        $this->setVisibleUrl($storedFile, $url);
+        $storedFile->setAttribute('thumbnail_url', $thumbnailUrl);
+    }
+
+    private function applySvgVisibleAttributes(File $storedFile): void
+    {
+        [$url, $thumbnailUrl] = $this->resolveVisibleUrls($storedFile);
+        $this->setVisibleUrl($storedFile, $url);
+        $storedFile->setAttribute('thumbnail_url', $thumbnailUrl);
+    }
+
+    private function resolveVisibleUrls(File $storedFile, ?Media $media = null): array
+    {
+        if ($media !== null) {
+            $url = $storedFile->url();
+            $thumbnailUrl = $url;
+
+            if (! in_array($storedFile->mime, self::THUMBNAIL_EXCLUDED_MIME_TYPES, true)) {
+                $thumbnail = app(ImageRepository::class)->getThumbnail($media, 'spill', 'M');
+                $thumbnailUrl = $thumbnail instanceof Image ? $thumbnail->url() : null;
+            }
+
+            return [
+                $url,
+                $thumbnailUrl,
+            ];
+        }
+        $svg = StorageFacade::disk($storedFile->disk)->get($storedFile->getPathname());
+
+        if ($svg === null || $svg === false) {
+            return [
+                null,
+                null,
+            ];
+        }
+        $url = 'data:image/svg+xml;base64,'.base64_encode($svg);
+
+        return [
+            $url,
+            $url,
+        ];
+    }
+
+    private function checkExistTitle(MediaLibraryFile $fileItem, int $increment): bool
+    {
+        $candidateTitle = $this->attachTitleIncrement(
+            (string) $fileItem->title,
+            $increment,
+        );
+
+        return $this->newScopedQuery()->existsSiblingTitled(
+            (string) $fileItem->folder_id,
+            $candidateTitle,
+            $fileItem->getKey(),
+        );
+    }
+
+    private function attachTitleIncrement(string $title, int $increment): string
     {
         if ($increment > 0) {
-            $title .= ' (' . $increment . ')';
+            $title .= ' ('.$increment.')';
         }
 
         return $title;
     }
 
-    /**
-     * @param Model $query      model
-     * @param array $attributes attribute
-     *
-     * @return mixed
-     */
-    protected function makeWhere($query, $attributes)
+    private function currentUser(): User
     {
-        if (isset($attributes['index_mode']) === false ||
-            (int)$attributes['index_mode'] === MediaLibraryHandler::MODE_USER
-        ) {
-            $userId = auth()->user()->getId();
-            $query = $query->where('user_id', $userId);
+        $currentUser = auth()->guard()->user();
+
+        if ($currentUser instanceof User) {
+            return $currentUser;
         }
 
-        if (isset($attributes['folder_id']) === true) {
-            $query = $query->where('folder_id', $attributes['folder_id']);
-        }
-
-        if (isset($attributes['startDate']) === true) {
-            $startDate = date('Y-m-d', strtotime($attributes['startDate']));
-
-            $query = $query->where('updated_at', '>=', $startDate);
-        }
-
-        if (isset($attributes['endDate']) === true) {
-            $endDate = date('Y-m-d', strtotime($attributes['endDate']));
-
-            $query = $query->where('updated_at', '<=', $endDate);
-        }
-
-        if (isset($attributes['keyword']) === true) {
-            $keyword = $attributes['keyword'];
-
-            if (isset($attributes['target']) === false) {
-                $query = $query->where(function ($query) use ($keyword) {
-                    $query->where('title', 'like', '%' . $keyword . '%')
-                        ->orWhere('caption', 'like', '%' . $keyword . '%')
-                        ->orWhere('alt_text', 'like', '%' . $keyword . '%')
-                        ->orWhere('description', 'like', '%' . $keyword . '%');
-                });
-            } else {
-                $query = $query->where($attributes['target'], 'like', '%' . $keyword . '%');
-            }
-        }
-
-        if (isset($attributes['mime']) === true) {
-            $query = $query->whereHas('file', function ($query) use ($attributes) {
-                $query->where(function ($query) use ($attributes) {
-                    foreach($attributes['mime'] as $attr) {
-                        $query->orWhere('mime', 'like', $attr);
-                    }
-                });
-            });
-        }
-
-        return $query;
+        throw new RuntimeException(
+            'Authenticated media library user could not be resolved.',
+        );
     }
 
-    /**
-     * @param Model $query      model
-     * @param array $attributes attribute
-     *
-     * @return mixed
-     */
-    protected function makeOrder($query, $attributes)
+    private function createModel(): MediaLibraryFile
     {
-        $orderType = self::ORDER_TYPE_UPDATED_DESC;
-        if (isset($attributes['orderType']) == true) {
-            $orderType = $attributes['orderType'];
-        }
-
-        switch ($orderType) {
-            case self::ORDER_TYPE_UPDATED_DESC:
-                $query = $query->orderBy('updated_at', 'desc');
-                break;
-
-            case self::ORDER_TYPE_CREATED_DESC:
-                $query = $query->orderBy('created_at', 'desc');
-                break;
-
-            case self::ORDER_TYPE_TITLE_ASC:
-                $query = $query->orderBy('title', 'asc');
-                break;
-
-            case self::ORDER_TYPE_FILE_SIZE_DESC:
-                $query = $query->with('file')->join('files', 'files.id', '=', 'media_library_files.file_id')
-                    ->orderBy('files.size', 'desc');
-                break;
-
-            case self::ORDER_TYPE_USER_NAME_ASC:
-                $query = $query->with('user')->join('user', 'user.id', '=', 'media_library_files.user_id')
-                    ->orderBy('display_name', 'asc');
-                break;
-        }
-
-        return $query;
+        return new MediaLibraryFile;
     }
 
-    /**
-     * @param Model $query      model
-     * @param array $attributes attribute
-     *
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
-     */
-    protected function getPaginate($query, $attributes)
+    private function newQuery(): MediaLibraryFileBuilder
     {
-        $perPageCount = 50;
-        if (isset($attributes['per_page']) == true) {
-            $perPageCount = $attributes['per_page'];
-        }
-
-        $items = $query->paginate($perPageCount, ['*'], 'file_page')->appends(array_forget($attributes, 'file_page'));
-
-        return $items;
+        return $this->createModel()->newQuery();
     }
 
-    /**
-     * @param Model $fileItem file item
-     *
-     * @return void
-     */
-    public function setCommonFileVisible($fileItem)
+    private function newScopedQuery(): MediaLibraryFileBuilder
     {
-        if ($fileItem->user != null) {
-            $fileItem->user->setAttribute('profile_image_url', $fileItem->user->getProfileImage());
-            $fileItem->user->addVisible(['profile_image_url']);
-        }
-
-        if (empty($fileItem->file)  === false && \Storage::disk($fileItem->file->disk)->exists($fileItem->file->getPathname()) === true) {
-            if (\XeMedia::is($fileItem->file) == true) {
-                $media = \XeMedia::getHandlerByFile($fileItem->file)->make($fileItem->file);
-
-                $fileItem->file->setAttribute('url', $fileItem->file->url());
-                $fileItem->file->setAttribute('width', $media['meta']['width']);
-                $fileItem->file->setAttribute('height', $media['meta']['height']);
-
-                $thumbnailUrl = $fileItem->file->url();
-                $exceptThumbnailMineTypes = ['image/gif'];
-
-                if (!in_array($fileItem->file->mime, $exceptThumbnailMineTypes)) {
-                    $imageMediaHandler = \XeMedia::getHandler(Media::TYPE_IMAGE);
-                    $thumbnail = $imageMediaHandler->getThumbnail($media, 'spill', 'M');
-                    $thumbnailUrl = $thumbnail !== null && $thumbnail instanceof \Xpressengine\Media\Models\Image ? $thumbnail->url() : null;
-                }
-
-                $fileItem->file->setAttribute('thumbnail_url', $thumbnailUrl);
-            }
-
-            else if (in_array($fileItem->file->mime, ['image/svg', 'image/svg+xml'])) {
-                $svg = file_get_contents($fileItem->file->url());
-                $base64Image = 'data:image/svg+xml;base64,' .base64_encode(unescape(rawurlencode($svg)));
-
-                $fileItem->file->setAttribute('url', $base64Image);
-                $fileItem->file->setAttribute('thumbnail_url', $base64Image);
-            }
-
-            $fileItem->file->setAttribute('download_url', route('media_library.download_file', ['file_id' => $fileItem->id]));
-            $fileItem->file->addVisible(['path', 'filename', 'url', 'download_url', 'thumbnail_url', 'width', 'height']);
-        }
-    }
-
-    /**
-     * @param Model $mediaLibraryFileItem item
-     *
-     * @return void
-     * @throws \Exception
-     */
-    public function delete(Model $mediaLibraryFileItem)
-    {
-        \XeDB::beginTransaction();
-
-        try {
-            $file = $mediaLibraryFileItem->file;
-
-            \XeStorage::unbind($mediaLibraryFileItem->id, $file, true);
-            if ($originFile = $mediaLibraryFileItem->originFile) {
-                \XeStorage::unBind($mediaLibraryFileItem->id, $originFile, true);
-            }
-
-            $this->traitDelete($mediaLibraryFileItem);
-        } catch (\Exception $e) {
-            \XeDB::rollback();
-
-            throw $e;
-        }
-
-        \XeDB::commit();
+        return $this->newQuery()->whereCurrentSite();
     }
 }

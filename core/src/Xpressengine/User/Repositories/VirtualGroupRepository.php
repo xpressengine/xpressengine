@@ -1,21 +1,19 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class VirtualGroupRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
 use Closure;
-use Illuminate\Support\Collection;
 use Xpressengine\User\Exceptions\UserNotFoundException;
 use Xpressengine\User\Models\UserVirtualGroup;
 
@@ -27,18 +25,17 @@ use Xpressengine\User\Models\UserVirtualGroup;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class VirtualGroupRepository implements VirtualGroupRepositoryInterface
 {
-
     /**
      * @var array 가상그룹 리스트
      */
     protected $vgroups;
 
     /**
-     * @var UserRepositoryInterface User Repository
+     * @var UserRepository&UserRepositoryInterface User Repository
      */
     private $users;
 
@@ -50,15 +47,16 @@ class VirtualGroupRepository implements VirtualGroupRepositoryInterface
     /**
      * VirtualGroupRepository constructor.
      *
-     * @param UserRepositoryInterface $users       user repository
-     * @param array                   $vGroupInfos list of virtual group infos
-     * @param Closure                 $getter      Closure for retrieve virtual group list by user id
+     * @param UserRepository&UserRepositoryInterface $users user repository
+     * @param array $vGroupInfos list of virtual group infos
+     * @param Closure $getter Closure for retrieve virtual group list by user id
      */
     public function __construct(UserRepositoryInterface $users, array $vGroupInfos, Closure $getter)
     {
         $this->users = $users;
 
         $this->vgroups = [];
+
         /** @var array $entityInfo */
         foreach ($vGroupInfos as $id => $entityInfo) {
             $this->vgroups[$id] = $this->resolveEntity($id, $entityInfo);
@@ -108,7 +106,7 @@ class VirtualGroupRepository implements VirtualGroupRepositoryInterface
         $user = $this->users->find($userId);
 
         if ($user === null) {
-            throw new UserNotFoundException();
+            throw new UserNotFoundException;
         }
 
         $groupIds = $getByUser($user);
@@ -119,7 +117,7 @@ class VirtualGroupRepository implements VirtualGroupRepositoryInterface
     /**
      * 모든 가상그룹 목록을 반환한다.
      *
-     * @return Collection
+     * @return array
      */
     public function all()
     {
@@ -141,14 +139,15 @@ class VirtualGroupRepository implements VirtualGroupRepositoryInterface
     /**
      * 주어진 가상그룹 정보로 가상그룹 Entity를 생성하여 반환한다.
      *
-     * @param string $id         생성할  가상 그룹 id
-     * @param array  $entityInfo 생성할 가상그룹 정보
+     * @param string $id 생성할  가상 그룹 id
+     * @param array $entityInfo 생성할 가상그룹 정보
      *
      * @return UserVirtualGroup
      */
     private function resolveEntity($id, $entityInfo)
     {
         $entityInfo['id'] = $id;
+
         return new UserVirtualGroup($entityInfo);
     }
 }

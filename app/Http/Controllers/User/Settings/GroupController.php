@@ -1,25 +1,4 @@
 <?php
-/**
- * GroupController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers\User\Settings
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers\User\Settings;
-
-use App\Http\Controllers\Controller;
-use Exception;
-use XePresenter;
-use XeDB;
-use Xpressengine\Http\Request;
-use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
 
 /**
  * Class GroupController
@@ -29,42 +8,82 @@ use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class GroupController extends Controller
-{
-    /**
-     * @var UserGroupRepositoryInterface
-     */
-    protected $groups;
 
-    /**
-     * GroupController constructor.
-     */
-    public function __construct()
-    {
-        $this->groups = app('xe.user.groups');
+namespace App\Http\Controllers\User\Settings;
+
+use App\Facades\XeDB;
+use App\Facades\XePresenter;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\User\Settings\DeleteGroupsRequest;
+use App\Http\Requests\User\Settings\SearchGroupRequest;
+use App\Http\Requests\User\Settings\StoreGroupRequest;
+use App\Http\Requests\User\Settings\UpdateGroupRequest;
+use App\Http\Requests\User\Settings\UpdateJoinGroupRequest;
+use Exception;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
+use XeSite;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Config\Exceptions\NotExistsException;
+use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
+use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
+use Xpressengine\Presenter\Presentable;
+use Xpressengine\User\Repositories\UserGroupRepository;
+use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
+
+use function app;
+
+/**
+ * Class GroupController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers\User\Settings
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class GroupController extends Controller
+{
+    public function __construct(
+        /** @var UserGroupRepository */
+        private readonly UserGroupRepositoryInterface $groups,
+    ) {
     }
 
     /**
      * Show group list
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     * @throws BindingResolutionException
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function index()
     {
-        $groups = $this->groups->with('userCountRelation')->where('site_key',\XeSite::getCurrentSiteKey())->orderBy('created_at')->get();
+        $groups = $this->groups->with('userCountRelation')->where(
+            'site_key',
+            XeSite::getCurrentSiteKey(),
+        )->orderBy('created_at')->get();
 
-        $config = app('xe.config')->get('user.register');
+        $config = app(ConfigManager::class)->get('user.register');
         $joinGroup = $config->get('joinGroup');
 
-        return XePresenter::make('user.settings.group.index', compact('groups', 'joinGroup'));
+        return XePresenter::make('user.settings.group.index', [
+            'groups' => $groups,
+            'joinGroup' => $joinGroup,
+        ]);
     }
 
     /**
      * Show group creation page
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function create()
     {
@@ -74,27 +93,26 @@ class GroupController extends Controller
     /**
      * Store group
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
-    public function store(Request $request)
+    public function store(StoreGroupRequest $request)
     {
-        $input = $request->only(['name', 'description']);
-
-        $this->validate($request, ['name' => 'Required', 'description' => 'Required']);
+        $input = $request->validated();
 
         XeDB::beginTransaction();
+
         try {
             $this->groups->create($input);
         } catch (Exception $e) {
             XeDB::rollBack();
+
             throw $e;
         }
         XeDB::commit();
 
         return redirect()->route('manage.group.index')->with('alert', [
-            'type' => 'success', 'message' => xe_trans('xe::saved')
+            'type' => 'success', 'message' => xe_trans('xe::saved'),
         ]);
     }
 
@@ -102,84 +120,88 @@ class GroupController extends Controller
      * Show group editing page
      *
      * @param string $id identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function edit($id)
     {
         $group = $this->groups->find($id);
-        return XePresenter::make('user.settings.group.edit', compact('group'));
+
+        return XePresenter::make('user.settings.group.edit', ['group' => $group]);
     }
 
     /**
      * Update group information.
      *
-     * @param Request $request request
-     * @param string  $id      identifier
-     * @return \Illuminate\Http\RedirectResponse
+     * @param string $id identifier
+     * @return RedirectResponse
      * @throws Exception
      */
-    public function update(Request $request, $id)
+    public function update(UpdateGroupRequest $request, $id)
     {
-        $input = $request->only(['name', 'description']);
-
-        $this->validate($request, ['name' => 'required']);
+        $input = $request->validated();
 
         $group = $this->groups->find($id);
 
         XeDB::beginTransaction();
+
         try {
             $this->groups->update($group, $input);
         } catch (Exception $e) {
             XeDB::rollBack();
+
             throw $e;
         }
         XeDB::commit();
 
         return redirect()->route('manage.group.index')->with('alert', [
-            'type' => 'success', 'message' => xe_trans('xe::saved')
+            'type' => 'success', 'message' => xe_trans('xe::saved'),
         ]);
     }
 
     /**
      * Set the group to be registered when the user registered.
      *
-     * @param Request $request request
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     * @throws BindingResolutionException
+     * @throws NotExistsException
+     * @throws ValidationException
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
-    public function updateJoinGroup(Request $request)
+    public function updateJoinGroup(UpdateJoinGroupRequest $request)
     {
-        $this->validate($request, ['join_group' => 'required']);
+        $groupId = $request->joinGroupId();
 
-        $groupId = $request->get('join_group');
-
-        $joinConfig = \app('xe.config')->get('user.register');
+        $joinConfig = app(ConfigManager::class)->get('user.register');
 
         $joinConfig->set('joinGroup', $groupId);
-        \app('xe.config')->modify($joinConfig);
+        app(ConfigManager::class)->modify($joinConfig);
 
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans('xe::defaultGroupHasChanged'),
-            'groupId' => $groupId
+            'groupId' => $groupId,
         ]);
     }
 
     /**
      * Delete a group
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
-    public function destroy(Request $request)
+    public function destroy(DeleteGroupsRequest $request)
     {
-        $groupIds = $request->get('id');
+        $groupIds = $request->groupIds();
 
-        $joinConfig = \app('xe.config')->get('user.register');
+        $joinConfig = app(ConfigManager::class)->get('user.register');
         $joinGroup = $joinConfig->get('joinGroup');
         $groups = $this->groups->query()->whereIn('id', $groupIds)->get();
 
         XeDB::beginTransaction();
+
         try {
             foreach ($groups as $group) {
                 if ($joinGroup !== $group->id) {
@@ -188,27 +210,42 @@ class GroupController extends Controller
             }
         } catch (Exception $e) {
             XeDB::rollBack();
+
             throw $e;
         }
         XeDB::commit();
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::deleted')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::deleted'),
+        ]);
     }
 
     /**
      * Search group
      *
      * @param string|null $keyword keyword
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     * @throws ValidationException
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
-    public function search($keyword = null)
+    public function search(SearchGroupRequest $request, $keyword = null)
     {
         if ($keyword === null) {
             return XePresenter::makeApi([]);
         }
 
-        $site_key = request()->get('site_key') == null ? \XeSite::getCurrentSiteKey() : request()->get('site_key');
-        $matched = $this->groups->where('name', 'like', '%'.$keyword.'%')->where('site_key',$site_key)->paginate()->items();
+        $site_key = $request->siteKey() ?: XeSite::getCurrentSiteKey();
+        $matched = $this->groups->where(
+            'name',
+            'like',
+            '%'.$keyword.'%',
+        )->where(
+            'site_key',
+            $site_key,
+        )->paginate()->items();
+
         return XePresenter::makeApi($matched);
     }
 }

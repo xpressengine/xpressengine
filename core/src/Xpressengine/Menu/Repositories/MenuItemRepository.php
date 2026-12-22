@@ -1,24 +1,24 @@
 <?php
+
 /**
- * MenuItemRepository.php
- *
- * PHP version 7
+ * Class MenuItemRepository
  *
  * @category    Menu
- * @package     Xpressengine\Menu
+ * @package     Xpressengine\Menu\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Menu\Repositories;
 
+use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Arr;
 use Xpressengine\Menu\Models\MenuItem;
-use Xpressengine\Support\CacheableEloquentRepositoryTrait;
+use Xpressengine\Support\EloquentRepositoryTrait;
 
 /**
  * Class MenuItemRepository
@@ -28,20 +28,20 @@ use Xpressengine\Support\CacheableEloquentRepositoryTrait;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class MenuItemRepository
 {
-    use CacheableEloquentRepositoryTrait {
+    use EloquentRepositoryTrait {
         delete as traitDelete;
     }
 
     /**
-     * Namespace for cache
+     * Limit count of retry for ID duplicated
      *
-     * @var string
+     * @var int
      */
-    protected $namespace = 'xemenu';
+    public const int DUPLICATE_RETRY_CNT = 3;
 
     /**
      * IdentifierGenerator instance
@@ -65,17 +65,10 @@ class MenuItemRepository
     protected static $provider;
 
     /**
-     * Limit count of retry for ID duplicated
-     *
-     * @var int
-     */
-    public const DUPLICATE_RETRY_CNT = 3;
-
-    /**
      * MenuItemRepository constructor.
      *
-     * @param IdentifierGenerator $generator  IdentifierGenerator instance
-     * @param Dispatcher          $dispatcher Event dispatcher instance
+     * @param IdentifierGenerator $generator IdentifierGenerator instance
+     * @param Dispatcher $dispatcher Event dispatcher instance
      */
     public function __construct(IdentifierGenerator $generator, Dispatcher $dispatcher)
     {
@@ -86,15 +79,15 @@ class MenuItemRepository
     /**
      * Create menu item
      *
-     * @param array $attributes attributes
-     * @return MenuItem
+     * @return \Illuminate\Database\Eloquent\Model
      */
     public function create(array $attributes = [])
     {
         $model = $this->createModel();
         $model->fill($attributes);
 
-        $cnt = 0;
+        $retryCount = 0;
+
         while (true) {
             try {
                 $model->{$model->getKeyName()} = $this->generator->generateId();
@@ -102,15 +95,13 @@ class MenuItemRepository
 
                 $model->ancestors()->attach($model->getKey(), [$model->getDepthName() => 0]);
 
-                $this->clearCache();
-
                 $this->dispatcher->dispatch('xe.menu.menuitem.created', $model);
 
                 break;
             } catch (QueryException $e) {
-                ++$cnt;
+                ++$retryCount;
 
-                if ($cnt >= static::DUPLICATE_RETRY_CNT || $e->getCode() !== '23000') {
+                if ($retryCount >= static::DUPLICATE_RETRY_CNT || $e->getCode() !== '23000') {
                     throw $e;
                 }
             }
@@ -122,104 +113,86 @@ class MenuItemRepository
     /**
      * Delete a menu item
      *
-     * @param  MenuItem  $item  menu item
+     * @param MenuItem $item menu item
      * @return bool|null
-     * @throws \Exception
+     * @throws Exception
      */
     public function delete(MenuItem $item)
     {
         $item->ancestors(false)->detach();
 
-        $result = $this->traitDelete($item);
+        $deleted = $this->traitDelete($item);
         $this->dispatcher->dispatch('xe.menu.menuitem.deleted', $item);
 
-        return $result;
+        return $deleted;
     }
 
     /**
      * Get menu item list by primary keys
      *
-     * @param array        $ids  identifier list
+     * @param array $ids identifier list
      * @param string|array $with relation name
      * @return mixed
      */
     public function fetchIn(array $ids, $with = [])
     {
-        return $this->cacheCall(__FUNCTION__, func_get_args(), function () use ($ids, $with) {
-            return $this->query()->with($with)->whereIn('id', $ids)->get();
-        });
+        return $this->query()->with($with)->whereIn('id', $ids)->get();
     }
 
     /**
-     * @param string $url
-     * @param array $with
      * @return mixed
      */
     public function fetchByUrl(string $url, array $with = [])
     {
-        return $this->cacheCall(__FUNCTION__, func_get_args(), function () use ($url, $with) {
-            $parsedUrl = parse_url($url);
-            $currentHost = Arr::get($parsedUrl, 'host', '');
-            $urlPath = str_replace_first('/', '', Arr::get($parsedUrl, 'path', ''));
+        $parsedUrl = parse_url($url);
+        $currentHost = Arr::get($parsedUrl, 'host', '');
+        $urlPath = str_replace_first('/', '', Arr::get($parsedUrl, 'path', ''));
 
-            parse_str(Arr::get($parsedUrl, 'query', ''), $urlQueries);
+        parse_str(Arr::get($parsedUrl, 'query', ''), $urlQueries);
 
-            $menuItems = $this->fetchByUrlPath($urlPath, $with)
-                ->transform(static function (MenuItem $menuItem) use ($currentHost) {
-                    $parsedMenuItemUrl = parse_url($menuItem->url);
-                    $menuItemHost = Arr::get($parsedMenuItemUrl, 'host', '');
-                    $menuItemUrlPath = Arr::get($parsedMenuItemUrl, 'path', '');
+        $menuItems = $this->fetchByUrlPath($urlPath, $with)
+            ->transform(static function (MenuItem $menuItem) use ($currentHost) {
+                $parsedMenuItemUrl = parse_url($menuItem->url);
+                $menuItemHost = Arr::get($parsedMenuItemUrl, 'host', '');
+                $menuItemUrlPath = Arr::get($parsedMenuItemUrl, 'path', '');
 
-                    // Skip external URLs (different domain direct link)
-                    if ($menuItemHost !== '' && $currentHost !== $menuItemHost) {
-                        $menuItemUrlPath = null;
-                    } else if ($menuItemUrlPath !== '' && $menuItemUrlPath[0] === '/') {
-                        $menuItemUrlPath = str_replace_first('/', '', $menuItemUrlPath);
-                    }
-
-                    parse_str(Arr::get($parsedMenuItemUrl, 'query', ''), $menuItemUrlQueries);
-
-                    $menuItem->setAttribute('url_path', $menuItemUrlPath);
-                    $menuItem->setAttribute('url_queries', $menuItemUrlQueries);
-
-                    return $menuItem;
-                })
-                ->filter(static function (MenuItem $menuItem) use ($urlPath, $urlQueries) {
-                    if ($menuItem->url_path === null) {
-                        return false;
-                    }
-
-                    $arrayDiff = array_diff_assoc($menuItem->url_queries, $urlQueries);
-
-                    return $urlPath === $menuItem->url_path && empty($arrayDiff) === true;
-                });
-
-            $containedUrlMenuItems = $menuItems->filter(
-                static function (MenuItem $menuItem) use ($urlPath, $urlQueries) {
-                    if ($menuItem->url_path === null) {
-                        return false;
-                    }
-
-                    $arrayDiff = array_diff_assoc($urlQueries, $menuItem->url_queries);
-
-                    return $urlPath === $menuItem->url_path && empty($arrayDiff) === true;
+                // Skip external URLs (different domain direct link)
+                if ($menuItemHost !== '' && $currentHost !== $menuItemHost) {
+                    $menuItemUrlPath = null;
+                } else if ($menuItemUrlPath !== '' && $menuItemUrlPath[0] === '/') {
+                    $menuItemUrlPath = str_replace_first('/', '', $menuItemUrlPath);
                 }
-            );
 
-            return $containedUrlMenuItems->isNotEmpty() === true ? $containedUrlMenuItems : $menuItems;
-        });
-    }
+                parse_str(Arr::get($parsedMenuItemUrl, 'query', ''), $menuItemUrlQueries);
 
-    /**
-     * @param string $urlPath
-     * @param array $with
-     * @return mixed
-     */
-    protected function fetchByUrlPath(string $urlPath, array $with = [])
-    {
-        return $this->cacheCall(__FUNCTION__, func_get_args(), function () use ($urlPath, $with) {
-            return $this->query()->with($with)->where('url', 'like', $urlPath . '%')->get();
-        });
+                $menuItem->setAttribute('url_path', $menuItemUrlPath);
+                $menuItem->setAttribute('url_queries', $menuItemUrlQueries);
+
+                return $menuItem;
+            })
+            ->filter(static function (MenuItem $menuItem) use ($urlPath, $urlQueries) {
+                if ($menuItem->url_path === null) {
+                    return false;
+                }
+
+                $arrayDiff = array_diff_assoc($menuItem->url_queries, $urlQueries);
+
+                return $urlPath === $menuItem->url_path && blank($arrayDiff);
+            });
+
+        $containedUrlMenuItems = $menuItems->filter(
+            static function (MenuItem $menuItem) use ($urlPath, $urlQueries) {
+                if ($menuItem->url_path === null) {
+                    return false;
+                }
+
+                $arrayDiff = array_diff_assoc($urlQueries, $menuItem->url_queries);
+
+                return $urlPath === $menuItem->url_path && blank($arrayDiff);
+            },
+        );
+
+        return $containedUrlMenuItems->isNotEmpty() === true ? $containedUrlMenuItems : $menuItems;
     }
 
     /**
@@ -249,18 +222,6 @@ class MenuItemRepository
     }
 
     /**
-     * Set aggregator to model
-     *
-     * @param string $aggregator aggregator class
-     * @return void
-     */
-    protected static function setAggregator(string $aggregator)
-    {
-        $model = static::getModel();
-        $model::setAggregatorModel($aggregator);
-    }
-
-    /**
      * Set menu model class provider
      *
      * @param callable $provider callable
@@ -279,5 +240,25 @@ class MenuItemRepository
     public static function provideMenuModel()
     {
         return call_user_func(static::$provider);
+    }
+
+    /**
+     * @return mixed
+     */
+    protected function fetchByUrlPath(string $urlPath, array $with = [])
+    {
+        return $this->query()->with($with)->where('url', 'like', $urlPath.'%')->get();
+    }
+
+    /**
+     * Set aggregator to model
+     *
+     * @param string $aggregator aggregator class
+     * @return void
+     */
+    protected static function setAggregator(string $aggregator)
+    {
+        $model = static::getModel();
+        $model::setAggregatorModel($aggregator);
     }
 }

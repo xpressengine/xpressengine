@@ -1,22 +1,23 @@
 <?php
+
 /**
- * This file is user pending email repository.
- *
- * PHP version 7
+ * Class PendingEmailRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
+use Illuminate\Database\Eloquent\Model;
 use Xpressengine\Support\EloquentRepositoryTrait;
 use Xpressengine\User\EmailInterface;
 use Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException;
+use Xpressengine\User\Models\User;
 use Xpressengine\User\UserInterface;
 
 /**
@@ -27,7 +28,7 @@ use Xpressengine\User\UserInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class PendingEmailRepository implements PendingEmailRepositoryInterface
 {
@@ -36,8 +37,7 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
     /**
      * create
      *
-     * @param UserInterface $user user
-     * @param array         $data data
+     * @param User&UserInterface $user user
      *
      * @return EmailInterface
      */
@@ -46,14 +46,14 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
         if (empty($data['confirmation_code'])) {
             $data['confirmation_code'] = str_random();
         }
+
         return $user->pendingEmail()->create($data);
     }
-
 
     /**
      * delete
      *
-     * @param EmailInterface $email email
+     * @param EmailInterface&Model $email email
      *
      * @return mixed
      * @throws CannotDeleteMainEmailOfUserException
@@ -63,17 +63,17 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
         return $email->delete();
     }
 
-
     /**
      * 이메일 주소로 등록대기 이메일 정보를 조회한다.
      *
      * @param string $address 조회할 이메일 주소
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function findByAddress($address)
     {
         $email = $this->query()->where('address', $address)->first();
+
         return $email;
     }
 
@@ -82,11 +82,12 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      *
      * @param string $userId user id
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function findByUserId($userId)
     {
         $email = $this->query()->where('user_id', $userId)->first();
+
         return $email;
     }
 
@@ -106,13 +107,23 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      * 주어진 회원이 소유한 등록대기 이메일의 인증 코드를 반환한다.
      *
      * @param string $userId user id
-     * @param string $code   mail confirmation code
+     * @param string $code mail confirmation code
      *
-     * @return EmailInterface
+     * @return EmailInterface|null
      */
     public function findByConfirmationCode($userId, $code)
     {
-        $email = $this->query()->where('user_id', $userId)->where('confirmation_code', $code)->first();
+        $email = $this->query()->where(
+            'user_id',
+            $userId,
+        )->where(
+            'confirmation_code',
+            $code,
+        )->orderBy(
+            'created_at',
+            'desc',
+        )->first();
+
         return $email;
     }
 }

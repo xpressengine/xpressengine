@@ -1,198 +1,31 @@
 <?php
+
 /**
  * This file is search engine optimizer setting.
  *
- * PHP version 7
- *
  * @category    Seo
  * @package     Xpressengine\Seo
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Seo;
 
-use Illuminate\Support\Collection;
-use Xpressengine\Config\ConfigManager;
-use Xpressengine\Config\ConfigEntity;
-use Xpressengine\Keygen\Keygen;
-use Xpressengine\Media\MediaManager;
-use Xpressengine\Media\Models\Image;
-use Xpressengine\Storage\Storage;
-
-/**
- * Setting class
- *
- * @category    Seo
- * @package     Xpressengine\Seo
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-class Setting
-{
+if (! class_exists(__NAMESPACE__.'\Setting', false)) {
     /**
-     * ConfigManager instance
+     * 레거시 `Xpressengine\Seo\Setting` 타입 참조를 새 구현으로 연결하는 하위 호환 alias다.
      *
-     * @var ConfigManager
-     */
-    protected $cfg;
-
-    /**
-     * Storage instance
+     * [Compatibility Note]
+     * - 기존 애플리케이션 코드나 플러그인이 `Setting` FQCN을 직접 type-hint 하더라도
+     *   즉시 깨지지 않도록 `SeoSetting`으로 연결한다.
+     * - 신규 코드는 이 alias를 통하지 말고 `SeoSetting`을 직접 사용해야 한다.
      *
-     * @var Storage
+     * @deprecated Use \Xpressengine\Seo\SeoSetting directly.
+     * @see SeoSetting
      */
-    protected $storage;
-
-    /**
-     * MediaManager instance
-     *
-     * @var MediaManager
-     */
-    protected $media;
-
-    /**
-     * Keygen instance
-     *
-     * @var Keygen
-     */
-    protected $keygen;
-
-    /**
-     * Key for config
-     *
-     * @var string
-     */
-    protected $key = 'seo';
-
-    /**
-     * ConfigEntity instance
-     *
-     * @var ConfigEntity
-     */
-    protected $config;
-
-    /**
-     * Image instance
-     *
-     * @var Image
-     */
-    protected $image;
-
-    /**
-     * Indicates if the config exists.
-     *
-     * @var bool|null
-     */
-    protected $exists;
-
-    /**
-     * Constructor
-     *
-     * @param ConfigManager $cfg     ConfigManager instance
-     * @param Storage       $storage Storage instance
-     * @param MediaManager  $media   MediaManager instance
-     * @param Keygen        $keygen  Keygen instance
-     */
-    public function __construct(ConfigManager $cfg, Storage $storage, MediaManager $media, Keygen $keygen)
-    {
-        $this->cfg = $cfg;
-        $this->storage = $storage;
-        $this->media = $media;
-        $this->keygen = $keygen;
-    }
-
-    /**
-     * Check a setting information exists
-     *
-     * @return bool
-     */
-    public function exists()
-    {
-        if ($this->config !== null) {
-            return true;
-        }
-
-        if (!$config = $this->cfg->get($this->key)) {
-            return false;
-        }
-
-        $this->config = $config;
-
-        return true;
-    }
-
-    /**
-     * Get setting value
-     *
-     * @param string $name    key name
-     * @param mixed  $default default value when not exists
-     * @return mixed
-     */
-    public function get($name, $default = null)
-    {
-        if ($this->exists === null) {
-            $this->exists = $this->exists();
-        }
-
-        $val = $this->exists ? $this->config->get($name) : $default;
-
-        return !empty($val) ? $val : $default;
-    }
-
-    /**
-     * Set setting information
-     *
-     * @param array $data setting data
-     * @return void
-     */
-    public function set(array $data)
-    {
-        $this->config = $this->cfg->set($this->key, $data);
-
-        if (!$this->config->get('uuid')) {
-            $this->config->set('uuid', $this->keygen->generate());
-
-            $this->cfg->modify($this->config);
-        }
-
-        $this->exists = true;
-    }
-
-    /**
-     * Get site representative image
-     *
-     * @return Image
-     */
-    public function getSiteImage()
-    {
-        if (!$this->image && $this->get('uuid')) {
-            $files = $this->storage->fetchByFileable($this->get('uuid'));
-
-            if (count($files) > 0) {
-                $file = $files instanceof Collection ? $files->first() : current($files);
-                $this->image = $this->media->make($file);
-            }
-        }
-
-        return $this->image;
-    }
-
-    /**
-     * Set site representative image
-     *
-     * @param Image $image image instance
-     * @return void
-     */
-    public function setSiteImage(Image $image)
-    {
-        $this->storage->unBindAll($this->get('uuid'), true);
-        $this->storage->bind($this->get('uuid'), $image);
-
-        $this->image = $image;
-    }
+    class_alias(SeoSetting::class, __NAMESPACE__.'\Setting');
 }

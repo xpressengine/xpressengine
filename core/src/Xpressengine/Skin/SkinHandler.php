@@ -1,423 +1,478 @@
 <?php
+
 /**
- * SkinHandler class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class SkinHandler
  *
  * @category    Skin
  * @package     Xpressengine\Skin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Skin;
 
-use Closure;
-use Xpressengine\Plugin\PluginRegister;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Throwable;
+use Xpressengine\Mobile\MobileDetector;
+use Xpressengine\Skin\Actions\RenderSettingsSkinAction;
+use Xpressengine\Skin\Actions\ResolveAssignedSkinAction;
+use Xpressengine\Skin\Actions\SkinSettingsAction;
+use Xpressengine\Skin\Constructs\AbstractSkin;
 use Xpressengine\Skin\Exceptions\SkinNotFoundException;
+use Xpressengine\Skin\Stores\DefaultSkinStore;
+use Xpressengine\Skin\Stores\SkinComponentStore;
+use Xpressengine\Skin\Stores\SkinInstanceStore;
+use Xpressengine\Skin\Values\SkinTarget;
 
 /**
- * SkinHandler는 XpressEngine에 등록된 스킨들을 관리하는 역할을 합니다. SkinHandler는 XE에서 `XeSkin` 파사드를 할당받습니다.
- *
- * @category    Skin
- * @package     Xpressengine\Skin
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * Skin component 조회, 선택, 기본값, 설정 저장 흐름을 조율한다.
  */
 class SkinHandler
 {
-
-    /**
-     * 타겟에 대한 스킨정보를 저장할 때 사용하는 Key의 구분자.
-     */
-    const INSTANCE_DELIMITER = ':';
-
-    /**
-     * @var PluginRegister Container. 등록된 스킨 목록을 가지고 있다.
-     */
-    protected $register;
-
-    /**
-     * @var SkinInstanceStore 스킨 지정 정보 저장소. 지정된 스킨 정보를 저장하고 있는 저장소.
-     */
-    protected $store;
-
-    /**
-     * @var string[] 기본 스킨 목록. 각 타겟에 기본으로 사용할 스킨의 아이디 목록을 저장한다.
-     */
-    protected $defaultSkins;
-    /**
-     * @var string[] 기본 설정스킨 목록. 각 타겟에 기본으로 사용할 설정스킨의 아이디 목록을 저장한다.
-     */
-    protected $defaultSettingsSkins;
-
-    /**
-     * @var Closure 현재 요청이 모바일 버전인지 조회할 때 사용되는 resolver.
-     */
-    protected $mobileResolver;
-
-
-    /**
-     * 생성자.
-     *
-     * @param PluginRegister    $register             Container. 등록된 스킨 목록을 가지고 있다.
-     * @param SkinInstanceStore $store                스킨 지정 정보 저장소
-     * @param array             $defaultSkins         기본 스킨 목록
-     * @param array             $defaultSettingsSkins 기본 설정 스킨 목록
-     */
     public function __construct(
-        PluginRegister $register,
-        SkinInstanceStore $store,
-        array $defaultSkins,
-        array $defaultSettingsSkins
+        protected SkinComponentStore $skinComponentStore,
+        protected SkinEntityFactory $skinEntityFactory,
+        protected SkinInstanceStore $skinInstanceStore,
+        protected DefaultSkinStore $defaultSkinStore,
+        protected ResolveAssignedSkinAction $resolveAssignedSkinAction,
+        protected MobileDetector $mobileDetector,
+        protected SkinSettingsAction $skinSettingsAction,
+        protected RenderSettingsSkinAction $renderSettingsSkinAction,
     ) {
-        $this->register = $register;
-        $this->store = $store;
-        $this->defaultSkins = $defaultSkins;
-        $this->defaultSettingsSkins = $defaultSettingsSkins;
+    }
+
+    public function getStore(): SkinInstanceStore
+    {
+        return $this->skinInstanceStore;
     }
 
     /**
-     * 스킨 지정 정보 저장소를 설정한다.
+     * 등록된 Skin class를 설정값이 포함된 entity로 변환한다.
      *
-     * @param SkinInstanceStore $store 스킨 지정 정보 저장소
+     * @param array<string, mixed>|null $config
      *
-     * @return void
+     * @throws BindingResolutionException
      */
-    public function setStore(SkinInstanceStore $store)
+    public function get(string $id, ?array $config = null): ?SkinEntity
     {
-        $this->store = $store;
-    }
-
-    /**
-     * 스킨 지정 정보 저장소를 반환한다.
-     *
-     * @return SkinInstanceStore 스킨 지정 정보 저장소
-     */
-    public function getStore()
-    {
-        return $this->store;
-    }
-
-
-    /**
-     * 현재 요청이 모바일 버전인지 조회할 때 사용되는 resolver를 지정한다.
-     *
-     * @param Closure $callback resolver
-     *
-     * @return void
-     */
-    public function setMobileResolver(Closure $callback)
-    {
-        $this->mobileResolver = $callback;
-    }
-
-    /**
-     * 현재 요청이 모바일 버전인지 조회할 때 사용되는 resolver를 조회한다.
-     *
-     * @return Closure
-     */
-    public function getMobileResolver()
-    {
-        return $this->mobileResolver ?: function () {
-        };
-    }
-
-    /**
-     * 주어진 id로 등록된 스킨을 반환한다.
-     *
-     * @param string $id     반환할 스킨의 id
-     * @param array  $config 스킨의 설정정보
-     *
-     * @return SkinEntity
-     */
-    public function get($id, array $config = null)
-    {
-        $className = $this->register->get($id);
+        $className = $this->skinComponentStore->findSkinClass($id);
 
         if ($className === null) {
             return null;
         }
 
-        if (class_exists($className) === false) {
-            throw new SkinNotFoundException();
-        }
-
-        return new SkinEntity($id, $className, $config);
+        return $this->skinEntityFactory->make($className, $config);
     }
 
     /**
-     * 해당 id의 스킨이 등록돼 있는지 검사
+     * 등록된 component가 실제 Skin 계약을 만족하는지 확인한다.
      *
-     * @param string $id skin id
-     *
-     * @return bool
+     * @noinspection PhpRedundantOptionalArgumentInspection
      */
-    public function has($id)
+    public function has(string $id): bool
     {
-        $className = $this->register->get($id);
+        $className = $this->skinComponentStore->findSkinClass($id);
+
         if ($className === null) {
             return false;
         }
-        if (class_exists($className) === false) {
-            return false;
-        }
-        return true;
+
+        return is_subclass_of($className, AbstractSkin::class, allow_string: true);
     }
 
     /**
-     * 주어진 타겟에 등록된 스킨의 목록을 조회하여 반환한다.
+     * target에 등록된 Skin component class 목록을 반환한다.
      *
-     * @param string|string[] $target     조회할 스킨 target
-     * @param bool            $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
-     *
-     * @return SkinEntity[]
+     * @param string|string[] $target
+     * @return array<string, string>
      */
-    public function getList($target, $isSettings = false)
+    public function getClassList(array|string $target, bool $isSettings = false): array
     {
-        $type = 'skin';
-        if ($isSettings === true) {
-            $type = 'settingsSkin';
-        }
-        $list = $this->register->get($target.PluginRegister::KEY_DELIMITER.$type) ?: [];
+        $primaryTarget = SkinTarget::fromTarget($target)->primary();
 
-        foreach ($list as $id => $class) {
-            $list[$id] = $this->get($id);
-        }
-        return $list;
-    }
-
-    /**
-     * 주어진 타겟에 등록된 모바일 스킨의 목록을 조회하여 반환한다.
-     *
-     * @param string|string[] $target     조회할 스킨 target
-     * @param bool            $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
-     *
-     * @return SkinEntity[]
-     */
-    public function getListSupportingMobile($target, $isSettings = false)
-    {
-        $skins = $this->getList($target, $isSettings);
-        return array_where(
-            $skins,
-            function ($entity) {
-                /** @var SkinEntity $entity */
-                return $entity->supportMobile();
-            }
+        return $this->skinComponentStore->resolveSkinClasses(
+            target: $primaryTarget,
+            isSettings: $isSettings,
         );
     }
 
     /**
-     * 주어진 타겟에 등록된 데스크탑 스킨의 목록을 조회하여 반환한다.
+     * target에 등록된 Skin component 목록을 entity 목록으로 반환한다.
      *
-     * @param string|string[] $target     조회할 스킨 target
-     * @param bool            $isSettings 설정스킨 여부. true일 경우 설정스킨 목록을 반환한다.
+     * @param string|string[] $target
+     * @return array<string, SkinEntity>
      *
-     * @return SkinEntity[]
+     * @throws BindingResolutionException
      */
-    public function getListSupportingDesktop($target, $isSettings = false)
+    public function getList(array|string $target, bool $isSettings = false): array
     {
-        $skins = $this->getList($target, $isSettings);
+        $skinClasses = $this->getClassList(
+            $target,
+            $isSettings,
+        );
+
+        return $this->skinEntityFactory->makeMany($skinClasses);
+    }
+
+    /**
+     * target에 등록된 Skin 중 mobile 출력을 지원하는 항목만 반환한다.
+     *
+     * @param string|string[] $target
+     * @return array<string, SkinEntity>
+     *
+     * @throws BindingResolutionException
+     */
+    public function getListSupportingMobile(array|string $target, bool $isSettings = false): array
+    {
+        $skins = $this->getList(
+            $target,
+            $isSettings,
+        );
+
         return array_where(
             $skins,
-            function ($entity) {
-                /** @var SkinEntity $entity */
-                return $entity->supportDesktop();
-            }
+            static fn (SkinEntity $skinEntity): bool => $skinEntity->supportMobile(),
         );
     }
 
-
     /**
-     * 타겟이 지정돼 있는 스킨을 반환한다.
+     * target에 등록된 Skin 중 desktop 출력을 지원하는 항목만 반환한다.
      *
-     * @param string|string[] $target 조회할 타겟
-     * @param string          $mode   'mobile' or 'desktop'
+     * @param string|string[] $target
+     * @return array<string, SkinEntity>
      *
-     * @return SkinEntity
+     * @throws BindingResolutionException
      */
-    public function getAssigned($target, $mode = null)
+    public function getListSupportingDesktop(array|string $target, bool $isSettings = false): array
     {
-        $storeKey = $this->mergeKey($target);
-        if (is_array($target)) {
-            $target = reset($target);
-        }
+        $skins = $this->getList(
+            $target,
+            $isSettings,
+        );
 
-        if ($mode === null) {
-            $resolver = $this->getMobileResolver();
-            $mode = $resolver() === true ? 'mobile' : 'desktop';
-        }
-
-        $skinId = $this->store->getSelectedSkin($storeKey, $mode);
-
-        // 지정된 스킨이 없을 경우, 해당 인스턴스를 제외하고 타겟에만 지정된 스킨을 선택한다.
-        if ($skinId === null) {
-            $skinId = $this->store->getSelectedSkin($target, $mode);
-        }
-
-        // 타켓에 지정된 스킨이 없을 경우, 해당 타겟에 지정된 기본 스킨을 선택한다.
-        if ($skinId === null || !$this->has($skinId)) {
-            $skinId = $target ? array_get($this->defaultSkins, $target) : null;
-        }
-
-        // 해당 타겟에 지정된 기본 스킨도 없을 경우, 해당 타겟으로 등록된 첫번째 스킨을 선택한다.
-        if ($skinId === null) {
-            $skins = array_keys($this->getList($target));
-            $skinId = array_shift($skins);
-        }
-
-        // 해당 타겟으로 등록된 스킨이 하나도 없을 경우, 예외 처리
-        if ($skinId === null) {
-            throw new SkinNotFoundException();
-        }
-
-        // 선택된 스킨의 config 정보를 얻는다.
-        $config = $this->store->getConfigs($storeKey, $skinId);
-
-        $skinEntity = $this->get($skinId, $config);
-
-        // 선택된 스킨이 기본 스킨이 아닐 경우 기본 스킨을 주입해서 반환
-        if (isset($this->defaultSkins[$target]) && $skinId !== $this->defaultSkins[$target]) {
-            $defaultSkinId = $this->defaultSkins[$target];
-            $defaultSkinClass = $this->register->get($defaultSkinId);
-
-            $defaultSkin = new SkinEntity($defaultSkinId, $defaultSkinClass);
-
-            $skinEntity->setDefaultSkin($defaultSkin);
-        }
-
-        return $skinEntity;
+        return array_where(
+            $skins,
+            static fn (SkinEntity $skinEntity): bool => $skinEntity->supportDesktop(),
+        );
     }
 
     /**
-     * 타겟이 지정돼 있는 설정스킨을 반환한다.
-     * 설정스킨을 모바일|데스크탑을 구분하지 않고, 스킨 정보를 저장소에 저장하는 기능도 제공하지 않는다.
+     * target과 mode에 맞는 SkinEntity를 선택해 반환한다.
      *
-     * @param string|string[] $target 조회할 타겟
+     * @param string|string[] $target
      *
-     * @return SkinEntity
+     * @throws BindingResolutionException
      */
-    public function getAssignedSettings($target)
+    public function getAssignedSkinEntity(array|string $target, ?string $mode = null): SkinEntity
     {
-        // 해당 타겟에 지정된 기본 스킨을 선택한다.
-        $skinId = array_get($this->defaultSettingsSkins, $target, null);
-        $skin = null;
-
-        // 해당 타겟에 지정된 기본 스킨도 없을 경우, 해당 타겟으로 등록된 첫번째 스킨을 선택한다.
-        if ($skinId === null) {
-            $skins = $this->getList($target, true);
-            $skin = array_shift($skins);
-        } else {
-            return $this->get($skinId);
-        }
-
-        // 해당 타겟으로 등록된 스킨이 하나도 없을 경우, 예외 처리
-        if ($skin === null) {
-            throw new SkinNotFoundException();
-        }
-
-        // 선택된 스킨을 생성하여 반환한다.
-        return $skin;
+        return $this->resolveAssignedSkinAction->resolveAssignedSkinEntity(
+            skinTarget: SkinTarget::fromTarget($target),
+            mode: $this->resolveMode($mode),
+        );
     }
 
     /**
-     * 타겟에 주어진 스킨을 지정한다. 지정된 정보를 저장소에 저장하고, getAssigned() 메소드를 통해 조회할 수 있다.
+     * 외부 플러그인 호환을 위해 getAssignedSkinEntity()의 레거시 별칭을 유지한다.
      *
-     * @param string      $target 타겟
-     * @param SkinEntity  $skin   스킨
-     * @param string|null $mode   'mobile' or 'desktop'
+     * @param string|string[] $target
      *
-     * @return void
+     * @throws BindingResolutionException
+     *
+     * @deprecated getAssignedSkinEntity() 사용을 권장한다.
      */
-    public function assign($target, SkinEntity $skin, $mode = 'desktop')
+    public function getAssigned(array|string $target, ?string $mode = null): SkinEntity
     {
-        $storeKey = $this->mergeKey($target);
-
-        // set skin id
-        $this->store->setSelectedSkin($storeKey, $mode, $skin->getId());
+        return $this->getAssignedSkinEntity(
+            $target,
+            $mode,
+        );
     }
 
     /**
-     * 주어진 타겟에 지정된 스킨의 설정을 저장한다.
+     * target에 지정된 settings Skin을 반환한다.
      *
-     * @param string     $target 타겟
-     * @param SkinEntity $skin   지정된 스킨, 스킨은 설정정보를 가지고 있다.
+     * Settings Skin은 mobile/desktop mode와 인스턴스별 선택 정보를 사용하지 않는다.
      *
-     * @return void
+     * @param string|string[] $target
+     *
+     * @throws BindingResolutionException
      */
-    public function saveConfig($target, SkinEntity $skin)
+    public function getAssignedSettings(array|string $target): SkinEntity
     {
-        $storeKey = $this->mergeKey($target);
+        $primaryTarget = SkinTarget::fromTarget($target)->primary();
 
-        // set config
-        $this->store->setConfigs($storeKey, $skin->getId(), $skin->setting());
+        $settingsSkinId = $this->defaultSkinStore->getSettingsSkin(
+            $primaryTarget,
+        );
+
+        if (! is_string($settingsSkinId)) {
+            return $this->resolveFirstSettingsSkinEntity($primaryTarget);
+        }
+
+        $settingsSkinEntity = $this->get($settingsSkinId);
+
+        if ($settingsSkinEntity instanceof SkinEntity) {
+            return $settingsSkinEntity;
+        }
+
+        throw new SkinNotFoundException;
     }
 
-    public function getConfig($target, $skin)
+    /**
+     * target에 선택 Skin을 저장해 이후 getAssignedSkinEntity() 조회 흐름에서 사용한다.
+     *
+     * @param string|string[] $target
+     */
+    public function assign(array|string $target, SkinEntity $skinEntity, string $mode = SkinInstanceStore::SKIN_MODE_DESKTOP): void
     {
-        $storeKey = $this->mergeKey($target);
+        $storeKey = SkinTarget::buildStoreKey(
+            $target,
+        );
+
+        $this->skinInstanceStore->setSelectedSkin(
+            key: $storeKey,
+            mode: $mode,
+            skinId: $skinEntity->getId(),
+        );
+    }
+
+    /**
+     * target에 지정된 Skin의 현재 설정값을 저장한다.
+     */
+    public function saveConfig($target, SkinEntity $skinEntity): void
+    {
+        $this->skinSettingsAction->saveConfig(
+            $target,
+            $skinEntity,
+        );
+    }
+
+    /**
+     * target과 Skin id 기준으로 저장된 설정값을 조회한다.
+     *
+     * @return array|mixed
+     *
+     * @noinspection PhpMissingReturnTypeInspection
+     */
+    public function getConfig(array|string $target, string|SkinEntity $skin)
+    {
+        $storeKey = SkinTarget::buildStoreKey($target);
         $skinId = $skin instanceof SkinEntity ? $skin->getId() : $skin;
 
-        return $this->store->getConfigs($storeKey, $skinId);
+        return $this->skinInstanceStore->getConfigs(
+            $storeKey,
+            $skinId,
+        );
     }
 
     /**
-     * 기본스킨으로 사용할 스킨을 지정한다.
-     * 해당 타겟에 사용할 스킨을 찾을 때, 저장소에 지정된 스킨 정보가 없을 경우, 이 메소드를 통해 지정된 기본스킨을 조회한다.
+     * Skin id와 instance id 기준으로 설정 화면 HTML을 렌더링한다.
      *
-     * @param string $target 타겟
-     * @param string $skinId 기본스킨의 아이디
-     *
-     * @return void
+     * @throws BindingResolutionException
+     * @throws SkinNotFoundException
+     * @throws Throwable
      */
-    public function setDefaultSkin($target, $skinId)
+    public function renderSettingSkin(string $skinId, string $skinInstanceId): mixed
     {
-        $this->defaultSkins[$target] = $skinId;
+        return $this->renderSettingsSkinAction->renderSetting(
+            $skinId,
+            $skinInstanceId,
+        );
     }
 
     /**
-     * 기본스킨으로 사용할 설정스킨을 지정한다.
-     * 해당 타겟에 사용할 설정스킨을 찾을 때, 저장소에 지정된 스킨 정보가 없을 경우, 이 메소드를 통해 지정된 스킨을 조회한다.
+     * 레거시 시장형 API 호환을 위해 get()의 별칭을 제공한다.
      *
-     * @param string $target 타겟
-     * @param string $skinId 기본스킨의 아이디
+     * @throws BindingResolutionException
      *
-     * @return void
+     * @noinspection PhpUnused
      */
-    public function setDefaultSettingsSkin($target, $skinId)
+    public function buildSkinEntity(string $skinId, ?array $config = null): ?SkinEntity
     {
-        $this->defaultSettingsSkins[$target] = $skinId;
+        return $this->get($skinId, $config);
     }
 
     /**
-     * 스킨 지정정보를 저장소에 사용하는 키를 조합한다.
-     * 보통 타겟과 해당 타겟의 인스턴스 아이디를 전달받는다.
+     * target 기준 Skin 목록 조회의 시장형 별칭이다.
      *
-     * @param string|string[] $target     타겟
-     * @param string|null     $instanceId 타겟 인스턴스 아이디
+     * @param string|string[] $target
+     * @return array<string, SkinEntity>
      *
-     * @return string
+     * @throws BindingResolutionException
+     *
+     * @noinspection PhpUnused
      */
-    public function mergeKey($target, $instanceId = null)
+    public function buildSkinEntities(array|string $target): array
     {
-        if (is_string($target)) {
-            $target = [$target];
+        return $this->getList($target);
+    }
+
+    /**
+     * settings Skin 목록 조회의 시장형 별칭이다.
+     *
+     * @param string|string[] $target
+     * @return array<string, SkinEntity>
+     *
+     * @throws BindingResolutionException
+     *
+     * @noinspection PhpUnused
+     */
+    public function buildSettingsSkinEntities(array|string $target): array
+    {
+        return $this->getList($target, isSettings: true);
+    }
+
+    /**
+     * target과 device mode를 받아 assigned Skin을 반환하는 시장형 별칭이다.
+     *
+     * @param string|string[] $target
+     *
+     * @throws BindingResolutionException
+     */
+    public function buildAssignedSkinEntity(array|string $target, ?string $deviceMode = null, ?string $instanceId = null): SkinEntity
+    {
+        $assignedTarget = $this->buildAssignedSkinTarget(
+            $target,
+            $instanceId,
+        );
+
+        return $this->getAssignedSkinEntity($assignedTarget, $deviceMode);
+    }
+
+    /**
+     * target에 지정된 settings Skin을 반환하는 시장형 별칭이다.
+     *
+     * @throws BindingResolutionException
+     *
+     * @noinspection PhpUnused
+     */
+    public function buildAssignedSettingsSkinEntity(string $target): SkinEntity
+    {
+        return $this->getAssignedSettings($target);
+    }
+
+    /**
+     * 다중 device mode에 대한 assigned Skin을 한 번에 조회하는 시장형 별칭이다.
+     *
+     * @param string|string[] $target
+     * @param array<int, string> $deviceModes
+     * @return array<string, SkinEntity>
+     *
+     * @throws BindingResolutionException
+     *
+     * @noinspection PhpUnused
+     */
+    public function buildAssignedSkinEntityByDevices(array|string $target, array $deviceModes, ?string $instanceId = null): array
+    {
+        $skinsByMode = [];
+
+        foreach ($deviceModes as $deviceMode) {
+            $skinsByMode[$deviceMode] = $this->buildAssignedSkinEntity(
+                $target,
+                $deviceMode,
+                $instanceId,
+            );
         }
 
-        if (end($target) === null) {
-            array_pop($target);
+        return $skinsByMode;
+    }
+
+    /**
+     * 선택 정보가 없을 때 사용할 target별 기본 Skin id를 등록한다.
+     */
+    public function setDefaultSkin(string $target, string $skinId): void
+    {
+        $this->defaultSkinStore->setSkin($target, $skinId);
+    }
+
+    /**
+     * settings Skin 선택 정보가 없을 때 사용할 target별 기본 settings Skin id를 등록한다.
+     */
+    public function setDefaultSettingsSkin(string $target, string $skinId): void
+    {
+        $this->defaultSkinStore->setSettingsSkin($target, $skinId);
+    }
+
+    /**
+     * target 배열과 optional instance id를 store key 문자열로 정규화한다.
+     *
+     * @param string|array<int, string|null> $target
+     *
+     * @deprecated SkinTarget::buildStoreKey()를 직접 사용한다.
+     */
+    public function mergeKey(array|string $target, ?string $instanceId = null): string
+    {
+        return SkinTarget::buildStoreKey(
+            $target,
+            $instanceId,
+        );
+    }
+
+    /**
+     * 기본 settings skin 지정이 없을 때 target에 등록된 첫 settings skin을 반환한다.
+     *
+     * @throws BindingResolutionException
+     */
+    protected function resolveFirstSettingsSkinEntity(string $primaryTarget): SkinEntity
+    {
+        $settingsSkins = $this->getList($primaryTarget, true);
+        $firstSettingsSkin = array_shift($settingsSkins);
+
+        if ($firstSettingsSkin instanceof SkinEntity) {
+            return $firstSettingsSkin;
         }
 
-        if ($instanceId !== null) {
-            array_push($target, $instanceId);
+        throw new SkinNotFoundException;
+    }
+
+    /**
+     * target에 optional instance id를 결합해 assigned-skin 조회 입력을 구성한다.
+     *
+     * @param string|string[] $target
+     * @return string|string[]
+     */
+    protected function buildAssignedSkinTarget(array|string $target, ?string $instanceId): array|string
+    {
+        if ($instanceId === null) {
+            return $target;
         }
 
-        $storeKey = implode(static::INSTANCE_DELIMITER, $target);
+        return is_array($target)
+            ? array_merge($target, [$instanceId])
+            : [$target, $instanceId];
+    }
 
-        return $storeKey;
+    /**
+     * 호출 인자 mode를 우선 사용하고, 없으면 MobileDetector 결과로 기본 mode를 결정한다.
+     *
+     * 명시 모드가 없을 때는 `mobile`/`desktop` 중 하나로 정규화해 assigned-skin 조회 계약을 유지한다.
+     */
+    private function resolveMode(?string $mode): string
+    {
+        if ($mode !== null) {
+            return $mode;
+        }
+
+        return $this->detectMobileMode() === true
+            ? SkinInstanceStore::SKIN_MODE_MOBILE
+            : SkinInstanceStore::SKIN_MODE_DESKTOP;
+    }
+
+    /**
+     * request context가 없는 CLI/test 환경에서는 기존 기본값처럼 desktop mode로 간주한다.
+     */
+    private function detectMobileMode(): bool
+    {
+        try {
+            $request = request();
+        } catch (Throwable) {
+            return false;
+        }
+
+        return $this->mobileDetector->detect($request);
     }
 }

@@ -1,286 +1,334 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class Request
  *
  * @category    Http
  * @package     Xpressengine\Http
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Http;
 
 use Closure;
-use Illuminate\Config\Repository;
+use Illuminate\Contracts\Config\Repository;
+use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
+use Xpressengine\Http\Concerns\ValidatesRequests;
 
 /**
- * Request 클래스
+ * XE 전용 request 확장 유틸리티를 제공한다.
  *
- * PHP version 7
+ * - 모바일 판별 로직을 외부 resolver에 위임한다.
+ * - 최초 입력 스냅샷(origin input)을 별도로 보관한다.
+ * - locale 세그먼트가 활성화된 경우 라우팅 기준 path 계산을 보정한다.
  *
  * @category    Http
  * @package     Xpressengine\Http
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class Request extends \Illuminate\Http\Request
+class Request extends HttpRequest
 {
+    use ValidatesRequests;
+
     /**
-     * 현재 요청이 mobile 페이지의 요청인지 판단하는 resolver
-     * 이 클래스는 이 resolver를 사용하여 mobile 페이지 요청인지 판단한다.
+     * locale 세그먼트 보정에서는 URL 첫 번째 raw 세그먼트를 locale 후보로 사용한다.
+     */
+    private const int LOCALE_SEGMENT_INDEX = 1;
+
+    /**
+     * 모바일 여부를 계산하는 콜백이다.
      *
-     * @var Closure
+     * @var Closure(self, bool): bool|null
      */
-    protected $mobileResolver;
+    protected ?Closure $mobileResolver = null;
 
     /**
-     * @var ParameterBag
+     * request 생성 시점의 원본 입력 스냅샷이다.
      */
-    protected $originInputSource;
+    protected ?ParameterBag $originInputSource = null;
 
     /**
-     * @var Repository
+     * XE 설정 접근을 위한 config 저장소이다.
      */
-    protected $config;
+    protected ?Repository $config = null;
 
     /**
-     * @var bool
+     * URL 첫 세그먼트가 locale임을 나타내는 플래그이다.
      */
-    protected $localeSegment = false;
+    protected bool $localeSegment = false;
 
     /**
-     * 현재 요청이 모바일 페이지 요청인지 조회한다.
-     * $fromUserAgent가 true일 경우 사용자가 강제로 지정한 모드
-     *
-     * @param bool $fromUserAgent true일 경우, 브라우저의 user agent만으로 판단한다.
-     *
-     * @return bool
+     * Symfony request 인스턴스에서 XE request를 생성한다.
      */
-    public function isMobile($fromUserAgent = false)
+    public static function createFromBase(SymfonyRequest $request): static
     {
-        return call_user_func($this->getMobileResolver(), $this, $fromUserAgent);
+        $xeRequest = parent::createFromBase(
+            $request,
+        );
+
+        // request 입력은 이후 정제나 병합 과정에서 바뀔 수 있으므로
+        // 생성 시점 값을 배열로 꺼내 별도 ParameterBag에 담아 원본 스냅샷으로 보존한다.
+        $xeRequest->originInputSource = new ParameterBag(
+            $xeRequest->all(),
+        );
+
+        return $xeRequest;
     }
 
     /**
-     * 브라우저의 user agent만으로 현재 요청이 모바일 페이지 요청인지 조회한다.
-     *
-     * @return mixed
+     * XE 설정 저장소를 주입한다.
      */
-    public function isMobileByAgent()
+    public function setConfig(Repository $configRepository): void
     {
-        return call_user_func($this->getMobileResolver(), $this, true);
+        $this->config = $configRepository;
     }
 
     /**
-     * mobile resolver를 지정한다.
+     * 현재 요청이 관리자 설정 경로인지 확인한다.
      *
-     * @param Closure $callback resolver
-     *
-     * @return void
+     * rebinding 이전 등으로 설정 저장소가 비어 있는 경우 false를 반환한다.
      */
-    public function setMobileResolver(Closure $callback)
+    public function isManageRequest(): bool
+    {
+        $settingsPrefix = $this->config?->get('xe.routing.settingsPrefix');
+
+        if (! is_string($settingsPrefix) || $settingsPrefix === '') {
+            return false;
+        }
+
+        return $this->segment(1) === $settingsPrefix;
+    }
+
+    /**
+     * 현재 요청이 모바일 페이지 요청인지 반환한다.
+     *
+     * @param bool $fromUserAgent true면 user-agent 기준으로만 판단한다.
+     *
+     * @noinspection PhpCastIsUnnecessaryInspection
+     */
+    public function isMobile($fromUserAgent = false): bool
+    {
+        $resolver = $this->getMobileResolver();
+
+        return (bool) $resolver($this, (bool) $fromUserAgent);
+    }
+
+    /**
+     * user-agent 기준으로 현재 요청이 모바일 페이지 요청인지 반환한다.
+     */
+    public function isMobileByAgent(): bool
+    {
+        return $this->isMobile(
+            fromUserAgent: true,
+        );
+    }
+
+    /**
+     * 모바일 판별 resolver를 등록한다.
+     */
+    public function setMobileResolver(Closure $callback): void
     {
         $this->mobileResolver = $callback;
     }
 
     /**
-     * movile resolver를 반환한다.
+     * 모바일 판별 resolver를 반환한다.
      *
-     * @return Closure
+     * resolver가 비어 있으면 항상 false를 반환하는 기본 resolver를 사용한다.
+     *
+     * @return Closure(self, bool): bool
      */
-    public function getMobileResolver()
+    public function getMobileResolver(): Closure
     {
-        return $this->mobileResolver ?: function () {
-        };
+        return $this->mobileResolver
+            ?? static fn (self $request, bool $fromUserAgent = false): bool => false;
     }
 
     /**
-     * Set Illuminate config
-     *
-     * @param Repository $config config repository instance
-     * @return void
+     * locale 세그먼트 보정을 활성화한다.
      */
-    public function setConfig(Repository $config)
+    public function enableLocaleSegment(): void
     {
-        $this->config = $config;
+        $this->localeSegment = true;
     }
 
     /**
-     * Check request to manage
-     *
-     * @return bool
+     * locale 세그먼트 보정 활성화 여부를 반환한다.
      */
-    public function isManageRequest()
+    public function enabledLocaleSegment(): bool
     {
-        return $this->segment(1) == $this->config->get('xe.routing.settingsPrefix');
+        return $this->localeSegment;
     }
 
     /**
-     * Create an Illuminate request from a Symfony instance.
-     *
-     * @param SymfonyRequest $request request instance
-     * @return \Xpressengine\Http\Request
+     * locale 세그먼트 보정이 반영된 경로를 반환한다.
      */
-    public static function createFromBase(SymfonyRequest $request)
+    public function path(): string
     {
-        $request = parent::createFromBase($request);
+        $path = $this->rawPath();
 
-        $request->originInputSource = new ParameterBag($request->all());
+        if (! $this->enabledLocaleSegment()) {
+            return $path;
+        }
 
-        return $request;
+        return $this->stripLocalePrefix($path, $this->getLocale());
     }
 
     /**
-     * Get all of the origin input and files for the request.
-     *
-     * @return array
+     * locale 세그먼트가 활성화되면 첫 번째 raw 세그먼트를 locale로 사용한다.
      */
-    public function originAll()
+    public function getLocale(): string
     {
-        return $this->originInputSource->all();
+        // locale 세그먼트 기능이 꺼져 있으면 Symfony/Laravel 기본 locale 해석 결과를 그대로 사용한다.
+        if (! $this->enabledLocaleSegment()) {
+            return parent::getLocale();
+        }
+
+        $localeFromSegment = $this->rawSegment(self::LOCALE_SEGMENT_INDEX);
+
+        if (is_string($localeFromSegment) && $localeFromSegment !== '') {
+            return $localeFromSegment;
+        }
+
+        return parent::getLocale();
     }
 
     /**
-     * Retrieve an origin input item from the request.
-     *
-     * @param string            $key     input item key
-     * @param string|array|null $default default value
-     * @return string|array
+     * locale 보정 이전의 원본 경로를 반환한다.
      */
-    public function originInput($key = null, $default = null)
+    public function rawPath(): string
+    {
+        return parent::path();
+    }
+
+    /**
+     * locale 보정 이전 세그먼트 목록을 반환한다.
+     *
+     * @return array<int, string>
+     */
+    public function rawSegments(): array
+    {
+        $segments = explode('/', rawurldecode($this->rawPath()));
+
+        return array_values(
+            array_filter($segments, static fn (string $value): bool => $value !== ''),
+        );
+    }
+
+    /**
+     * locale 보정 이전 세그먼트 값을 반환한다.
+     */
+    public function rawSegment(int $index, mixed $default = null): mixed
+    {
+        return Arr::get($this->rawSegments(), $index - 1, $default);
+    }
+
+    /**
+     * 생성 시점의 원본 입력 전체를 반환한다.
+     *
+     * @return array<string, mixed>
+     */
+    public function originAll(): array
+    {
+        return $this->resolveOriginInputSource()->all();
+    }
+
+    /**
+     * 생성 시점 원본 입력에서 지정 키를 반환한다.
+     */
+    public function originInput(string|int|null $key = null, mixed $default = null): mixed
     {
         return Arr::get($this->originAll(), $key, $default);
     }
 
     /**
-     * Get a subset of the origin items from the input data.
+     * 생성 시점 원본 입력에서 지정 키만 반환한다.
      *
-     * @param array $keys item keys
-     * @return array
+     * @param array<int, string|int>|string|int $keys
+     * @return array<string, mixed>
      */
-    public function originOnly($keys)
+    public function originOnly(array|string|int $keys): array
     {
         $keys = is_array($keys) ? $keys : func_get_args();
 
         $results = [];
-
-        $input = $this->originAll();
+        $originInput = $this->originAll();
 
         foreach ($keys as $key) {
-            Arr::set($results, $key, Arr::get($input, $key));
+            if (! is_string($key) && ! is_int($key)) {
+                continue;
+            }
+
+            Arr::set($results, (string) $key, Arr::get($originInput, $key));
         }
 
         return $results;
     }
 
     /**
-     * Get all of the origin input except for a specified array of items.
+     * 생성 시점 원본 입력에서 지정 키를 제외하고 반환한다.
      *
-     * @param array|mixed $keys item keys
-     * @return array
+     * @param array<int, string|int>|string|int $keys
+     * @return array<string, mixed>
      */
-    public function originExcept($keys)
+    public function originExcept(array|string|int $keys): array
     {
         $keys = is_array($keys) ? $keys : func_get_args();
 
         $results = $this->originAll();
-
         Arr::forget($results, $keys);
 
         return $results;
     }
 
     /**
-     * Get the current path info for the request.
-     *
-     * @return string
+     * 원본 입력 스냅샷이 초기화되지 않았으면 현재 입력으로 지연 초기화한다.
      */
-    public function path()
+    protected function resolveOriginInputSource(): ParameterBag
     {
-        $path = $this->rawPath();
+        if (! $this->originInputSource instanceof ParameterBag) {
+            $this->originInputSource = new ParameterBag($this->all());
+        }
 
-        if ($this->enabledLocaleSegment()) {
-            $locale = $this->getLocale();
-            $path = trim(Str::startsWith($path, $locale) ? substr($path, strlen($locale)) : $path, '/');
+        return $this->originInputSource;
+    }
+
+    /**
+     * locale 세그먼트 경계를 확인해 path 접두어만 제거한다.
+     *
+     * "en" locale일 때 "engine" 같은 비세그먼트 접두어를 잘못 제거하지 않도록
+     * "en/" 또는 정확히 "en"인 경우에만 처리한다.
+     */
+    protected function stripLocalePrefix(string $path, string $locale): string
+    {
+        if (
+            $locale === ''
+            || $path === ''
+            || $path === '/'
+        ) {
+            return $path;
+        }
+
+        if ($path === $locale) {
+            return '';
+        }
+
+        if (Str::startsWith($path, $locale.'/')) {
+            return trim(substr($path, strlen($locale)), '/');
         }
 
         return $path;
-
-    }
-
-    /**
-     * Get the current raw path info for the request.
-     *
-     * @return string
-     */
-    public function rawPath()
-    {
-        return parent::path();
-    }
-
-    /**
-     * Get a raw segment from the URI (1 based index).
-     *
-     * @param int          $index   segment index
-     * @param string|null  $default default value
-     * @return string|null
-     */
-    public function rawSegment($index, $default = null)
-    {
-        return Arr::get($this->rawSegments(), $index - 1, $default);
-    }
-
-    /**
-     * Get all of the raw segments for the request path.
-     *
-     * @return array
-     */
-    public function rawSegments()
-    {
-        $segments = explode('/', rawurldecode($this->rawPath()));
-
-        return array_values(array_filter($segments, function ($value) {
-            return $value !== '';
-        }));
-    }
-
-    /**
-     * Get the locale.
-     *
-     * @return string
-     */
-    public function getLocale()
-    {
-        return $this->enabledLocaleSegment() ? $this->rawSegment(1) : parent::getLocale();
-    }
-
-    /**
-     * Enables locale segment
-     *
-     * @return void
-     */
-    public function enableLocaleSegment()
-    {
-        $this->localeSegment = true;
-    }
-
-    /**
-     * Determine if locale segment is enabled
-     *
-     * @return bool
-     */
-    public function enabledLocaleSegment()
-    {
-        return $this->localeSegment === true;
     }
 }

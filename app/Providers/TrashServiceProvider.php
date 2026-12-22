@@ -1,21 +1,4 @@
 <?php
-/**
- * TrashServiceProvider.php
- *
- * PHP version 7
- *
- * @category    Providers
- * @package     App\Providers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Providers;
-
-use Illuminate\Support\ServiceProvider;
-use Xpressengine\Trash\TrashManager;
 
 /**
  * Class TrashServiceProvider
@@ -25,64 +8,78 @@ use Xpressengine\Trash\TrashManager;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class TrashServiceProvider extends ServiceProvider
+
+namespace App\Providers;
+
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
+use Xpressengine\Database\DatabaseHandler;
+use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Plugins\Comment\Handler;
+use Xpressengine\Register\Container as RegisterContainer;
+use Xpressengine\Trash\TrashManager;
+
+/**
+ * 휴지통 서비스를 등록한다.
+ *
+ * @category    Providers
+ * @package     App\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class TrashServiceProvider extends ServiceProvider
 {
-    /**
-     * Bootstrap the application events.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
-        $this->hooks();
+        // comment 1.0.6 reads every trashed document from the shared table.
+        // Guard removal before plugins register file, tag and counter side effects.
+        $this->app->make('events')->listen('booting.plugins', static function ($plugins) {
+            $comment = $plugins->getPlugin('comment');
+
+            if ($comment && $comment->getVersion() === '1.0.6') {
+                intercept(
+                    Handler::class.'@remove',
+                    'trash.comment.type',
+                    static function ($next, $document) {
+                        return $document->type === 'comment' ? $next($document) : false;
+                    },
+                );
+            }
+        });
+    }
+
+    public function register(): void
+    {
+        $this->app->singleton(TrashManager::class, function ($app) {
+            return $this->createTrashManager($app);
+        });
+
+        $this->app->alias(
+            TrashManager::class,
+            'xe.trash',
+        );
     }
 
     /**
-     * Register the service provider.
+     * 인터셉션 프록시가 적용된 TrashManager 인스턴스를 생성한다.
      *
-     * @return void
+     * TrashManager는 전역 레지스트리와 데이터베이스 연결을 함께 사용하므로
+     * Provider에서 생성 경계를 고정해 컨테이너가 항상 동일한 구성의 싱글톤을 제공하게 한다.
      */
-    public function register()
+    private function createTrashManager(Application $app): TrashManager
     {
-        $this->app->singleton(
-            'xe.trash',
-            function ($app) {
-                $proxyClass = $app['xe.interception']->proxy(TrashManager::class, 'Trash');
-                return new $proxyClass($app['xe.register'], $app['xe.db']->connection());
-            }
+        $proxyClass = $app->make(InterceptionHandler::class)->proxy(
+            TrashManager::class,
+            'Trash',
         );
 
-//        /**
-//         * register command
-//         */
-//        $this->commands([
-//            Commands\Trash::class,
-//        ]);
-    }
-
-    /**
-     * Add event listener.
-     *
-     * @return void
-     */
-    private function hooks()
-    {
-        // manage menu 등록
-        intercept(
-            'XeSettings@getManageMenu',
-            ['trash.managemenu' => ['before' => 'manage.sort']],
-            function ($target) {
-                $menu          = $target();
-                $menu['contents']['submenu']['trash'] = [
-                    'title' => xe_trans('xe::trash').' '.xe_trans('xe::manage'),
-                    'description' => '',
-                    'link' => route('manage.trash.index')
-
-                ];
-                return $menu;
-            }
+        return new $proxyClass(
+            $app->make(RegisterContainer::class),
+            $app->make(DatabaseHandler::class)->connection(),
         );
     }
 }

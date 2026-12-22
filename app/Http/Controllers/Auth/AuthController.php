@@ -1,33 +1,50 @@
 <?php
+
 /**
- * AuthController.php
- *
- * PHP version 7
+ * Class AuthController
  *
  * @category    Controllers
  * @package     App\Http\Controllers\Auth
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
 namespace App\Http\Controllers\Auth;
 
+use App\Facades\XeDB;
+use App\Facades\XeFrontend;
+use App\Facades\XePresenter;
+use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\AdminAuthRequest;
+use App\Http\Requests\Auth\ConfirmEmailRequest;
+use App\Http\Requests\Auth\LoginRequest;
 use Exception;
-use Xpressengine\User\Guard;
+use Illuminate\Auth\AuthManager;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Routing\Redirector;
 use Illuminate\Routing\UrlGenerator;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use XeDB;
-use XeFrontend;
-use XePresenter;
-use XeTheme;
+use Xpressengine\Captcha\CaptchaManager;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
+use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\Theme\ThemeHandler;
 use Xpressengine\User\EmailBroker;
 use Xpressengine\User\Exceptions\InvalidConfirmationCodeException;
 use Xpressengine\User\Exceptions\PendingEmailNotExistsException;
+use Xpressengine\User\Guard;
 use Xpressengine\User\Models\User;
+use Xpressengine\User\TermsHandler;
 use Xpressengine\User\UserHandler;
 
 /**
@@ -35,29 +52,14 @@ use Xpressengine\User\UserHandler;
  *
  * @category    Controllers
  * @package     App\Http\Controllers\Auth
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-class AuthController extends Controller
+final class AuthController extends Controller
 {
     use AuthenticatesUsers;
-
-    /**
-     * The Guard implementation.
-     *
-     * @var Guard
-     */
-    protected $auth;
-
-    /**
-     * @var UserHandler
-     */
-    protected $handler;
-
-    /**
-     * @var EmailBroker
-     */
-    protected $emailBroker;
 
     /**
      * Where to redirect users after login.
@@ -66,94 +68,119 @@ class AuthController extends Controller
      */
     protected $redirectTo = '/';
 
-    /**
-     * AuthController constructor.
-     */
-    public function __construct()
-    {
-        $this->auth = app('auth');
-        $this->handler = app('xe.user');
-        $this->emailBroker = app('xe.auth.email');
-
+    public function __construct(
+        private readonly AuthManager $auth,
+        private readonly UserHandler $handler,
+        private readonly EmailBroker $emailBroker,
+    ) {
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/auth');
 
         $this->middleware(
             'auth',
             [
-                'only' => ['getConfirm', 'getLogout', 'getAdminAuth', 'postAdminAuth', 'pendingAdmin', 'pendingEmail']
-            ]
+                'only' => [
+                    'getConfirm',
+                    'getLogout',
+                    'getAdminAuth',
+                    'postAdminAuth',
+                    'pendingAdmin',
+                    'pendingEmail',
+                ],
+            ],
         );
         $this->middleware(
             'guest',
             [
-                'except' => ['getConfirm', 'getLogout', 'getAdminAuth', 'postAdminAuth', 'pendingAdmin', 'pendingEmail']
-            ]
+                'except' => [
+                    'getConfirm',
+                    'getLogout',
+                    'getAdminAuth',
+                    'postAdminAuth',
+                    'pendingAdmin',
+                    'pendingEmail',
+                ],
+            ],
         );
     }
 
     /**
      * Show terms
      *
-     * @param string $id term id
-     * @return \Xpressengine\Presenter\Presentable
+     * @param  string  $id  term id
+     * @return Presentable
+     * @throws BindingResolutionException
      */
     public function terms($id)
     {
-        if (!$term = app('xe.terms')->find($id)) {
+        if (! $term = app(TermsHandler::class)->find($id)) {
             abort(404);
         }
 
-        return api_render('terms', compact('term'));
+        return api_render('terms', ['term' => $term]);
     }
 
     /**
      * 이메일 인증 페이지. 사용자가 개인 설정에서 이메일을 추가했을 때, 전송되는 이메일의 링크를 통해 이 페이지에 접근한다.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
-    public function getConfirm(Request $request)
+    public function getConfirm(ConfirmEmailRequest $request)
     {
-        $this->validate($request, ['email' => 'required|email', 'code' => 'required']);
+        $address = $request->email();
+        $code = $request->code();
 
-        $address = $request->get('email');
-        $code = $request->get('code');
-
-        $email = $this->handler->pendingEmails()->findByAddress($address);
+        $email = $this->handler->pendingEmails()->findByAddress(
+            $address,
+        );
 
         if ($email === null) {
             // todo: change exception to http exception
-            throw new PendingEmailNotExistsException();
+            throw new PendingEmailNotExistsException;
         }
 
         XeDB::beginTransaction();
+
         try {
             $this->emailBroker->confirmEmail($email, $code);
         } catch (InvalidConfirmationCodeException $e) {
             XeDB::rollback();
-            throw new HttpException(Response::HTTP_FORBIDDEN, xe_trans('xe::invalidConfirmationCode'), $e);
+
+            throw new HttpException(
+                statusCode: Response::HTTP_FORBIDDEN,
+                message: xe_trans('xe::invalidConfirmationCode'),
+                previous: $e,
+            );
         } catch (Exception $e) {
             XeDB::rollback();
+
             throw $e;
         }
+
         XeDB::commit();
 
-        return redirect('/')->with('alert', ['type' => 'success', 'message' => xe_trans('xe::verified')]);
+        return redirect('/')->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::verified'),
+        ]);
     }
 
     /**
      * Show the application login form.
      *
-     * @param Request $request request
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     *
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \Illuminate\Contracts\Container\CircularDependencyException
+     * @throws \Psr\Container\ContainerExceptionInterface
+     * @throws \Psr\Container\NotFoundExceptionInterface
      */
     public function getLogin(Request $request)
     {
-        $redirectUrl = $request->get(
+        $redirectUrl = $request->query(
             'redirectUrl',
-            $request->session()->pull('url.intended') ?: url()->previous()
+            $request->session()->pull('url.intended') ?: url()->previous(),
         );
 
         if ($redirectUrl !== $request->url()) {
@@ -161,72 +188,76 @@ class AuthController extends Controller
         }
 
         // common config
-        $config = app('xe.config')->get('user.register');
+        $config = app(ConfigManager::class)->get('user.register');
 
         $loginRuleName = 'login';
 
         XeFrontend::rule($loginRuleName, [
             'email' => 'required',
-            'password' => 'required'
+            'password' => 'required',
         ]);
 
-        return XePresenter::make('login', compact('config', 'loginRuleName'));
+        return XePresenter::make('login', [
+            'config' => $config,
+            'loginRuleName' => $loginRuleName,
+        ]);
     }
 
     /**
      * Handle a login request to the application.
      *
-     * @param  \Illuminate\Http\Request $request request
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws Exception
+     * @return RedirectResponse
+     *
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \Illuminate\Contracts\Container\CircularDependencyException
+     * @throws \Psr\Container\ContainerExceptionInterface
+     * @throws \Psr\Container\NotFoundExceptionInterface
      */
-    public function postLogin(Request $request)
+    public function postLogin(LoginRequest $request)
     {
-        $this->validate($request, [
-            'email' => 'required',
-            'password' => 'required'
-        ]);
-
         $this->checkCaptcha();
 
-        $credentials = $request->only('email', 'password');
+        $credentials = $request->validated();
 
         $credentials['email'] = trim($credentials['email']);
 
-        $credentials['status'] = [User::STATUS_ACTIVATED, User::STATUS_PENDING_ADMIN, User::STATUS_PENDING_EMAIL];
+        $credentials['status'] = [
+            User::STATUS_ACTIVATED,
+            User::STATUS_PENDING_ADMIN,
+            User::STATUS_PENDING_EMAIL,
+        ];
 
-        if ($this->auth->attempt($credentials, $request->has('remember'))) {
-            $user = \Auth::user();
+        if ($this->auth->attempt($credentials, $request->rememberLogin())) {
+            $user = $this->auth->user();
 
-            switch ($user->status) {
-                case User::STATUS_PENDING_ADMIN:
-                    return redirect()->route('auth.pending_admin');
-                    break;
-
-                case User::STATUS_PENDING_EMAIL:
-                    return redirect()->route('auth.pending_email');
-                    break;
-
-                default:
-                    return redirect()->intended($this->redirectPath());
-            }
+            return match ($user->getStatus()) {
+                User::STATUS_PENDING_ADMIN => redirect()->route('auth.pending_admin'),
+                User::STATUS_PENDING_EMAIL => redirect()->route('auth.pending_email'),
+                default => redirect()->intended($this->redirectPath()),
+            };
         }
 
         return redirect()->back()
             ->withInput($request->only('email', 'remember'))
-            ->with('alert', ['type' => 'danger', 'message' => xe_trans('xe::msgAccountNotFoundOrDisabled')]);
+            ->with('alert', [
+                'type' => 'danger',
+                'message' => xe_trans('xe::msgAccountNotFoundOrDisabled'),
+            ]);
     }
 
     /**
      * 관리자 승인 대기 상태인 회원이 로그인 했을 떄 처리
      *
-     * @param Request $request request
      *
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector|\Xpressengine\Presenter\Presentable
+     * @return RedirectResponse|Redirector|Presentable
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
+     * @throws RuntimeException If the request has no session.
      */
     public function pendingAdmin(Request $request)
     {
         $user = $this->auth->user();
+
         if ($user->getStatus() === User::STATUS_ACTIVATED) {
             return redirect('/');
         }
@@ -241,13 +272,16 @@ class AuthController extends Controller
     /**
      * 이메일 인증 대기 상태인 회원이 로그인 했을 떄 처리
      *
-     * @param Request $request request
      *
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector|\Xpressengine\Presenter\Presentable
+     * @return RedirectResponse|Redirector|Presentable
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
+     * @throws RuntimeException If the request has no session.
      */
     public function pendingEmail(Request $request)
     {
         $user = $this->auth->user();
+
         if ($user->getStatus() === User::STATUS_ACTIVATED) {
             return redirect('/');
         }
@@ -256,14 +290,16 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return XePresenter::make('pending_email', compact('user'));
+        return XePresenter::make('pending_email', [
+            'user' => $user,
+        ]);
     }
 
     /**
      * Log the user out of the application.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
+     * @throws RuntimeException If the request has no session.
      */
     public function getLogout(Request $request)
     {
@@ -278,55 +314,70 @@ class AuthController extends Controller
     /**
      * Get authenticate view for administrator
      *
-     * @param ThemeHandler $themeHandler ThemeHandler instance
-     * @param UrlGenerator $urlGenerator UrlGenerator instance
-     * @param Request      $request      request
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     *
+     * @throws InvalidPresenterException
+     * @throws NotFoundFormatException
      */
     public function getAdminAuth(ThemeHandler $themeHandler, UrlGenerator $urlGenerator, Request $request)
     {
-        if (config('auth.admin.without_theme', true) == true) {
+        if (config('auth.admin.without_theme', true)) {
             $themeHandler->selectBlankTheme();
         }
 
-        $redirectUrl = $request->get('redirectUrl', $urlGenerator->previous());
+        $redirectUrl = $request->query('redirectUrl', $urlGenerator->previous());
 
-        return XePresenter::make('admin', compact('redirectUrl'));
+        return XePresenter::make('admin', [
+            'redirectUrl' => $redirectUrl,
+        ]);
     }
 
     /**
-     * Attempt authenticate for administrator
+     * Attempt to authenticate the administrator.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
+     * @throws ValidationException
      */
-    public function postAdminAuth(Request $request)
+    public function postAdminAuth(AdminAuthRequest $request)
     {
-        $this->validate($request, [
-            'password' => 'required'
-        ]);
+        $credentials = $request->validated();
 
-        $credentials = $request->only('password');
+        /** @var Guard $guard */
+        $guard = $this->auth->guard();
 
-        if ($this->auth->attemptAdminAuth($credentials)) {
-            $redirectUrl = $request->get('redirectUrl');
+        if ($guard->attemptAdminAuth($credentials)) {
+            $redirectUrl = $request->redirectUrl();
+
             return redirect()->intended($redirectUrl);
         }
 
-        return redirect()->back()->with('alert', ['type' => 'failed', 'message' => xe_trans('xe::msgInvalidPassword')]);
+        return redirect()->back()->with(
+            'alert',
+            [
+                'type' => 'failed',
+                'message' => xe_trans('xe::msgInvalidPassword'),
+            ],
+        );
     }
 
     /**
      * Check captcha
      *
-     * @return void
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \Illuminate\Contracts\Container\CircularDependencyException
+     * @throws \Psr\Container\ContainerExceptionInterface
+     * @throws \Psr\Container\NotFoundExceptionInterface
      */
     protected function checkCaptcha()
     {
-        $config = app('xe.config')->get('user.register');
+        $config = app(ConfigManager::class)->get('user.register');
+
         if ($config->get('useCaptcha', false) === true) {
-            if (app('xe.captcha')->verify() !== true) {
-                throw new HttpException(Response::HTTP_FORBIDDEN, xe_trans('xe::msgFailToPassCAPTCHA'));
+            if (app(CaptchaManager::class)->verify() !== true) {
+                throw new HttpException(
+                    statusCode: Response::HTTP_FORBIDDEN,
+                    message: xe_trans('xe::msgFailToPassCAPTCHA'),
+                );
             }
         }
     }

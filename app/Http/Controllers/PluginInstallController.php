@@ -1,29 +1,4 @@
 <?php
-/**
- * PluginInstallController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers;
-
-use Illuminate\Http\Response;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use XePresenter;
-use Xpressengine\Http\Request;
-use Xpressengine\Plugin\Composer\ComposerFileWriter;
-use Xpressengine\Plugin\PluginHandler;
-use Xpressengine\Plugin\PluginProvider;
-use Xpressengine\Presenter\Presentable;
 
 /**
  * Class PluginInstallController
@@ -33,11 +8,32 @@ use Xpressengine\Presenter\Presentable;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- *
- * @deprecated since 3.0.4 instead use ExtensionSettingsController or ThemeSettingsController
+ * @link        https://www.xpressengine.com/
  */
-class PluginInstallController extends Controller
+
+namespace App\Http\Controllers;
+
+use App\Facades\XePresenter;
+use App\Http\Requests\Plugin\PluginItemsRequest;
+use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Xpressengine\Plugin\PluginHandler;
+use Xpressengine\Plugin\PluginProvider;
+use Xpressengine\Presenter\Presentable;
+
+/**
+ * Generic plugin marketplace, including legacy search and purchased collections.
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://xpressengine.io
+ */
+final class PluginInstallController extends Controller
 {
     /**
      * PluginInstallController constructor.
@@ -50,112 +46,123 @@ class PluginInstallController extends Controller
     /**
      * Show the list of installable plugins.
      *
-     * @param PluginProvider     $provider PluginProvider instance
-     * @param PluginHandler      $handler  PluginHandler instance
-     * @param ComposerFileWriter $writer   ComposerFileWriter instance
+     * @param PluginProvider $provider PluginProvider instance
+     * @param PluginHandler $handler PluginHandler instance
      *
      * @return Presentable
+     * @throws HttpException
      */
-    public function index(PluginProvider $provider, PluginHandler $handler, ComposerFileWriter $writer)
+    public function index(PluginProvider $provider, PluginHandler $handler)
     {
         $componentTypes = $this->getComponentTypes();
 
         $filter = 'extension';
 
-        $available = ini_get('allow_url_fopen') ? true : false;
+        $available = extension_loaded('curl') || ini_get('allow_url_fopen');
 
-        $packages = $provider->search(['collection' => $filter], 1, 6);
+        $packages = $this->search($provider, ['collection' => $filter], 1);
 
         $handler->getAllPlugins(true);
 
-        $items = new Collection($packages->data);
-
-        $plugins = new LengthAwarePaginator($items, $packages->total, $packages->per_page, $packages->current_page);
-
-        $plugins->setPath(route('settings.plugins.install.items'));
-
-        $plugins->appends('filter', $filter);
+        $plugins = $this->paginate($packages, ['filter' => $filter]);
 
         return XePresenter::make(
             'install.index',
-            compact('plugins', 'componentTypes', 'handler', 'filter', 'available')
+            [
+                'plugins' => $plugins,
+                'componentTypes' => $componentTypes,
+                'handler' => $handler,
+                'filter' => $filter,
+                'available' => $available,
+            ],
         );
     }
 
     /**
      * Show the list of plugins.
      *
-     * @param Request            $request  request
-     * @param PluginProvider     $provider PluginProvider instance
-     * @param PluginHandler      $handler  PluginHandler instance
-     * @param ComposerFileWriter $writer   CopmoserFileWriter instance
+     * @param PluginProvider $provider PluginProvider instance
+     * @param PluginHandler $handler PluginHandler instance
      *
      * @return Presentable
+     * @throws HttpException
      */
-    public function items(Request $request, PluginProvider $provider, PluginHandler $handler, ComposerFileWriter $writer)
-    {
-        $page = $request->get('page', 1);
-        $q = $query = $request->get('q');
-        $authors = $request->get('author');
-        $tags = $request->get('tag');
-        $filter = $request->get('filter');
-        $plugins = null;
-        $config = app('xe.config')->get('plugin');
-        $order = null;
-        $order_type = null;
-        $site_token = $config->get('site_token');
+    public function items(
+        PluginItemsRequest $request,
+        PluginProvider $provider,
+        PluginHandler $handler,
+    ) {
+        $page = $request->page();
+        $q = $request->keyword();
+        $filter = $request->collectionFilter();
+        $site_token = app('xe.config')->get('plugin')?->get('site_token');
+        $pagination = ['filter' => $filter];
+        $filters = ['site_token' => $site_token];
 
-        if ($query) {
-            $query = explode(' ', $query);
-            $filter = null;
-            $packages = $provider->search(compact('query', 'site_token'), $page, 6);
-        } elseif ($authors) {
-            $authors = explode(' ', $authors);
-            $filter = null;
-            $packages = $provider->search(compact('authors', 'site_token'), $page, 6);
-        } elseif ($tags) {
-            $tags = explode(' ', $tags);
-            $filter = null;
-            $packages = $provider->search(compact('tags', 'site_token'), $page, 6);
-        } elseif ($filter === 'purchased') {
-            if (!$site_token) {
+        foreach (['q' => 'query', 'author' => 'authors', 'tag' => 'tags'] as $key => $field) {
+            $value = match ($key) {
+                'q' => $q,
+                'author' => $request->author(),
+                'tag' => $request->tag(),
+            };
+
+            if ($value !== null && $value !== '') {
+                $filters[$field] = explode(' ', $value);
+                $pagination = [$key => $value];
+                $filter = $key === 'q' ? 'search' : null;
+
+                break;
+            }
+        }
+
+        if ($filter === 'purchased') {
+            if (! $site_token) {
                 $link = route('settings.setting.edit');
-                $plugins = new LengthAwarePaginator(collect(), 0, 1, '');
+                $plugins = new LengthAwarePaginator([], 0, 6, 1);
+
                 $site_error =
                     xe_trans('xe::needSiteTokenToViewListOfPurchased', [
-                        'link' => sprintf('<a href="%s">%s</a>', $link, xe_trans('xe::moveToSetting'))
+                        'link' => sprintf('<a href="%s">%s</a>', $link, xe_trans('xe::moveToSetting')),
                     ]);
-                return api_render('install.items', compact('plugins', 'filter', 'site_error'), compact('filter'));
+
+                return api_render('install.items', [
+                    'plugins' => $plugins,
+                    'filter' => $filter,
+                    'site_error' => $site_error,
+                ], ['filter' => $filter]);
             }
+
             try {
                 $packages = $provider->purchased($site_token);
-            } catch (\Exception $e) {
+            } catch (GuzzleException|HttpException) {
                 throw new HttpException(
                     Response::HTTP_BAD_REQUEST,
-                    xe_trans('xe::InvalidSiteTokenInformation')
+                    xe_trans('xe::InvalidSiteTokenInformation'),
                 );
             }
         } else {
-            $collection = $filter;
-            $filters = compact('collection', 'order', 'order_type', 'site_token');
-            $packages = $provider->search($filters, $page, 6);
-        }
+            if (array_key_exists('filter', $pagination)) {
+                $filters += ['collection' => $filter, 'order' => null, 'order_type' => null];
+            }
 
-        if (!$plugins) {
-            $items = new Collection($packages->data);
-            $plugins = new LengthAwarePaginator($items, $packages->total, $packages->per_page, $packages->current_page);
-            $plugins->setPath(route('settings.plugins.install.items'));
-            $plugins->appends('filter', $filter);
-            $plugins->appends('q', $q);
+            $packages = $this->search($provider, $filters, $page);
         }
+        $plugins = $this->paginate($packages, $pagination);
 
-        if ($query) {
-            $filter = 'search';
-        }
         $handler->getAllPlugins(true);
         $componentTypes = $this->getComponentTypes();
 
-        return api_render('install.items', compact('plugins', 'componentTypes', 'q', 'handler', 'filter'), compact('filter'));
+        return api_render(
+            'install.items',
+            [
+                'plugins' => $plugins,
+                'componentTypes' => $componentTypes,
+                'q' => $q,
+                'handler' => $handler,
+                'filter' => $filter,
+            ],
+            ['filter' => $filter],
+        );
     }
 
     /**
@@ -165,7 +172,7 @@ class PluginInstallController extends Controller
      */
     protected function getComponentTypes()
     {
-        $componentTypes = [
+        return [
             'theme' => xe_trans('xe::theme'),
             'skin' => xe_trans('xe::skin'),
             'settingsSkin' => xe_trans('xe::settingsSkin'),
@@ -178,6 +185,34 @@ class PluginInstallController extends Controller
             'FieldType' => xe_trans('xe::dynamicField'),
             'FieldSkin' => xe_trans('xe::dynamicFieldSkin'),
         ];
-        return $componentTypes;
+    }
+
+    private function search(PluginProvider $provider, array $filters, int $page): mixed
+    {
+        try {
+            $packages = $provider->search($filters, $page, 6);
+
+            return $packages->items ?? $packages;
+        } catch (GuzzleException) {
+            // A transport error can include the site token in its query string.
+            throw new HttpException(Response::HTTP_SERVICE_UNAVAILABLE, xe_trans('xe::failToLoadStorePlugins'));
+        }
+    }
+
+    private function paginate(mixed $packages, array $query): LengthAwarePaginator
+    {
+        if (! is_array($packages->data ?? null)
+            || ! is_numeric($packages->total ?? null)
+            || ! is_numeric($packages->per_page ?? null) || $packages->per_page < 1
+            || ! is_numeric($packages->current_page ?? null) || $packages->current_page < 1) {
+            throw new HttpException(Response::HTTP_SERVICE_UNAVAILABLE, xe_trans('xe::failToLoadStorePlugins'));
+        }
+
+        return (new LengthAwarePaginator(
+            $packages->data,
+            $packages->total,
+            $packages->per_page,
+            $packages->current_page,
+        ))->setPath(route('settings.plugins.install.items'))->appends($query);
     }
 }

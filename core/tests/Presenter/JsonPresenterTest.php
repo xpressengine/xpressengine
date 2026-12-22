@@ -1,48 +1,48 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class JsonPresenterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Presenter;
 
+use Illuminate\Contracts\Support\Arrayable;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Presenter\Json\JsonPresenter;
+use Xpressengine\Presenter\Presenter;
 
 /**
  * JsonRendererTest
- * @package Xpressengine\Tests\Document
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Document
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-class JsonPresenterTest extends TestCase
+final class JsonPresenterTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
-     * @var m\MockInterface|\Xpressengine\Presenter\Presenter
+     * @var m\MockInterface|Presenter
      */
     protected $presenter;
 
     /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown()
-    {
-        m::close();
-    }
-
-    /**
      * set up
-     *
-     * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $presenter = m::mock('Xpressengine\Presenter\Presenter');
 
@@ -51,10 +51,8 @@ class JsonPresenterTest extends TestCase
 
     /**
      * test renderer
-     *
-     * @return void
      */
-    public function testRenderer()
+    public function test_renderer(): void
     {
         $presenter = $this->presenter;
         $renderer = new JsonPresenter($presenter);
@@ -68,7 +66,70 @@ class JsonPresenterTest extends TestCase
         ]);
 
         $this->assertEquals('json', $renderer->format());
+
         $result = $renderer->render();
+
         $this->assertEquals('value1', json_decode($result, true)['key1']);
+    }
+
+    public function test_render_preserves_scalars_and_converts_nested_objects(): void
+    {
+        $this->presenter->shouldReceive('getData')->andReturn([
+            'label' => '0',
+            'count' => 0,
+            'ratio' => 1.25,
+            'enabled' => false,
+            'next' => null,
+            'items' => [
+                [
+                    'values' => [
+                        false,
+                        null,
+                        0,
+                    ],
+                    'owner' => (object) ['id' => 5],
+                ],
+                new class implements Arrayable
+                {
+                    public function toArray(): array
+                    {
+                        return [
+                            'name' => 'board',
+                            'visible' => false,
+                        ];
+                    }
+                },
+            ],
+        ]);
+
+        $json = (new JsonPresenter($this->presenter))->render();
+
+        $this->assertSame([
+            'label' => '0',
+            'count' => 0,
+            'ratio' => 1.25,
+            'enabled' => false,
+            'next' => null,
+            'items' => [
+                [
+                    'values' => [
+                        false,
+                        null,
+                        0,
+                    ],
+                    'owner' => [
+                        'id' => 5,
+                    ],
+                ],
+                [
+                    'name' => 'board',
+                    'visible' => false,
+                ],
+            ],
+        ], json_decode(
+            $json,
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        ));
     }
 }

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is a rating of user
+ * Class Rating
  *
- * PHP version 7
- *
- * @category    Permission
- * @package     Xpressengine\Permission
+ * @category    User
+ * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User;
@@ -25,41 +24,46 @@ use Xpressengine\User\Exceptions\UnknownCriterionException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Rating
 {
     /**
      * Guest 회원 등급
      */
-    const GUEST = 'guest';
+    const string GUEST = 'guest';
 
     /**
      * 일반 회원 등급
      */
-    const USER = 'user';
+    const string USER = 'user';
 
     /**
      * 관리자 회원등급
      */
-    const MANAGER = 'manager';
+    const string MANAGER = 'manager';
 
     /**
      * 최고 관리자 회원등급
      */
-    const SUPER = 'super';
+    const string SUPER = 'super';
 
     /**
      * 회원등급 목록
      *
      * @var array
      */
-    protected static $ratings = [self::GUEST, self::USER, self::MANAGER, self::SUPER];
+    protected static $ratings = [
+        self::GUEST,
+        self::USER,
+        self::MANAGER,
+        self::SUPER,
+    ];
 
     /**
      * 주어진 키워드와 기준이 되는 키워드의 등급의 높낮이 비교
      *
-     * @param string $type      target rating keyword
+     * @param string $type target rating keyword
      * @param string $criterion criterion keyword
      *
      * @return int
@@ -71,7 +75,7 @@ class Rating
         $criterionKey = array_search($criterion, static::$ratings);
 
         if ($criterionKey === false) {
-            throw new UnknownCriterionException(compact('criterion'));
+            throw new UnknownCriterionException(['criterion' => $criterion]);
         }
 
         if ($inKey == $criterionKey) {

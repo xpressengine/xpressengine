@@ -1,32 +1,140 @@
 <?php
-/**
- * Kernel.php
- *
- * PHP version 7
- *
- * @category    Console
- * @package     App\Console
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
- */
-namespace App\Console;
-
-use App\ResetProvidersTrait;
-use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Class Kernel
  *
  * @category    Console
  * @package     App\Console
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Console;
+
+use App\Bootstrappers\LoadConfiguration;
+use App\Console\Commands\Cache\ClearCacheCommand;
+use App\Console\Commands\Component\ComponentListCommand;
+use App\Console\Commands\Component\Types\EditorListCommand;
+use App\Console\Commands\Component\Types\FieldSkinListCommand;
+use App\Console\Commands\Component\Types\FieldTypeListCommand;
+use App\Console\Commands\Component\Types\ModuleListCommand;
+use App\Console\Commands\Component\Types\SettingsSkinListCommand;
+use App\Console\Commands\Component\Types\SettingsThemeListCommand;
+use App\Console\Commands\Component\Types\SkinListCommand;
+use App\Console\Commands\Component\Types\ThemeListCommand;
+use App\Console\Commands\Component\Types\UiObjectListCommand;
+use App\Console\Commands\Component\Types\WidgetListCommand;
+use App\Console\Commands\Database\CacheSchemaCommand;
+use App\Console\Commands\Database\ConvertCharsetCommand;
+use App\Console\Commands\MediaLibrary\NormalizeFileTitlesCommand;
+use App\Console\Commands\Operation\OperationLogCommand;
+use App\Console\Commands\Operation\OperationResetCommand;
+use App\Console\Commands\Operation\OperationStatusCommand;
+use App\Console\Commands\Plugin\Make\PluginCacheTableMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginCastMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginChannelMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginClassMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginCommandMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginComponentMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginConfigMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginControllerMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginEnumMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginEventMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginExceptionMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginFactoryMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginInterfaceMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginJobMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginJobMiddlewareMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginListenerMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginMailMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginMiddlewareMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginMigrationMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginModelMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginNotificationMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginNotificationsTableMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginObserverMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginPolicyMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginProviderMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginQueueBatchesTableMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginQueueFailedTableMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginQueueTableMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginRequestMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginResourceMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginRuleMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginScopeMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginSessionTableMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginTestMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginTraitMakeCommand;
+use App\Console\Commands\Plugin\Make\PluginViewMakeCommand;
+use App\Console\Commands\Plugin\Migrations\PluginMigrateCommand;
+use App\Console\Commands\Plugin\Migrations\PluginMigrateRefreshCommand;
+use App\Console\Commands\Plugin\Migrations\PluginMigrateResetCommand;
+use App\Console\Commands\Plugin\Migrations\PluginMigrateRollbackCommand;
+use App\Console\Commands\Plugin\PluginActivate;
+use App\Console\Commands\Plugin\PluginComposerSync;
+use App\Console\Commands\Plugin\PluginDeactivate;
+use App\Console\Commands\Plugin\PluginInstall;
+use App\Console\Commands\Plugin\PluginListCommand;
+use App\Console\Commands\Plugin\PluginPrivateInstall;
+use App\Console\Commands\Plugin\PluginPrivateUpdateCommand;
+use App\Console\Commands\Plugin\PluginUninstall;
+use App\Console\Commands\Plugin\PluginUpdate;
+use App\Console\Commands\Plugin\Scaffolds\DynamicFieldMake;
+use App\Console\Commands\Plugin\Scaffolds\DynamicFieldSkinMake;
+use App\Console\Commands\Plugin\Scaffolds\PluginMake;
+use App\Console\Commands\Plugin\Scaffolds\SkinMake;
+use App\Console\Commands\Plugin\Scaffolds\ThemeMake;
+use App\Console\Commands\Plugin\Seeds\PluginSeedCommand;
+use App\Console\Commands\Plugin\Seeds\PluginSeederMakeCommand;
+use App\Console\Commands\Routing\RouteListCommand;
+use App\Console\Commands\Site\SiteHostUpdateCommand;
+use App\Console\Commands\Storage\OptimizeStorageCommand;
+use App\Console\Commands\Translation\ImportTranslationsCommand;
+use App\Console\Commands\Trash\TrashCleanCommand;
+use App\Console\Commands\Trash\TrashCommand;
+use App\Console\Commands\WidgetboxRepairCommand;
+use App\Console\Commands\XeDoctorCommand;
+use App\Console\Commands\XeInstallCommand;
+use App\Console\Commands\XeUpdateCommand;
+use App\Facades\XePlugin;
+use App\ResetProvidersTrait;
+use Exception;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Bootstrap\BootProviders;
+use Illuminate\Foundation\Bootstrap\HandleExceptions;
+use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
+use Illuminate\Foundation\Bootstrap\RegisterFacades;
+use Illuminate\Foundation\Bootstrap\RegisterProviders;
+use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
+use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
+use LogicException;
+use Symfony\Component\Console\Input\InputInterface;
+use Xpressengine\Foundation\Application as XeApplication;
+use Xpressengine\Plugin\Exceptions\PluginFileNotFoundException;
+
+/**
+ * Class Kernel
+ *
+ * @category    Console
+ * @package     App\Console
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class Kernel extends ConsoleKernel
 {
     use ResetProvidersTrait;
+
+    private const string CONSOLE_ROUTE_PATH = 'routes/console.php';
+
+    private const string PLUGIN_SCHEDULE_METHOD = 'schedule';
+
+    private const string PLUGIN_COMMAND_CLASS_METHOD = 'commandClass';
 
     /**
      * The bootstrap classes for the application.
@@ -34,13 +142,13 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $bootstrappers = [
-        \Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables::class,
-        \App\Bootstrappers\LoadConfiguration::class,
-        \Illuminate\Foundation\Bootstrap\HandleExceptions::class,
-        \Illuminate\Foundation\Bootstrap\RegisterFacades::class,
-        \Illuminate\Foundation\Bootstrap\SetRequestForConsole::class,
-        \Illuminate\Foundation\Bootstrap\RegisterProviders::class,
-        \Illuminate\Foundation\Bootstrap\BootProviders::class,
+        LoadEnvironmentVariables::class,
+        LoadConfiguration::class,
+        HandleExceptions::class,
+        RegisterFacades::class,
+        SetRequestForConsole::class,
+        RegisterProviders::class,
+        BootProviders::class,
     ];
 
     /**
@@ -49,216 +157,294 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        Commands\XeUpdate::class,
-        Commands\Trash::class,
-        Commands\TrashClean::class,
-        Commands\Schema::class,
-        Commands\TranslationImport::class,
-        Commands\CacheClearPlus::class,
-        Commands\StorageOptimize::class,
-        Commands\Site::class,
-        Commands\PluginMake::class,
-        Commands\PluginInstall::class,
-        Commands\PluginUpdate::class,
-        Commands\PluginUninstall::class,
-        Commands\PluginDeactivate::class,
-        Commands\PluginActivate::class,
-        Commands\PluginComposerSync::class,
-        Commands\PrivateUpdateCommand::class,
-        Commands\PluginPrivateInstall::class,
-        Commands\PluginMigrate::class,
-        Commands\PluginMigrateRollback::class,
-        Commands\PluginMigrateRefresh::class,
-        Commands\PluginMigrateReset::class,
-        Commands\PluginMigrateMake::class,
-        Commands\PluginSeederMake::class,
-        Commands\PluginSeed::class,
-        Commands\ThemeMake::class,
-        Commands\SkinMake::class,
-        Commands\DynamicFieldMake::class,
-        Commands\DynamicFieldSkinMake::class,
-        Commands\CharsetConvert::class
+        RouteListCommand::class,
+        XeUpdateCommand::class,
+        XeDoctorCommand::class,
+        NormalizeFileTitlesCommand::class,
+        PluginListCommand::class,
+        ComponentListCommand::class,
+        EditorListCommand::class,
+        FieldSkinListCommand::class,
+        FieldTypeListCommand::class,
+        ModuleListCommand::class,
+        SettingsSkinListCommand::class,
+        SettingsThemeListCommand::class,
+        SkinListCommand::class,
+        ThemeListCommand::class,
+        UiObjectListCommand::class,
+        WidgetListCommand::class,
+        PluginCacheTableMakeCommand::class,
+        PluginCastMakeCommand::class,
+        PluginChannelMakeCommand::class,
+        PluginClassMakeCommand::class,
+        PluginCommandMakeCommand::class,
+        PluginComponentMakeCommand::class,
+        PluginConfigMakeCommand::class,
+        PluginControllerMakeCommand::class,
+        PluginEnumMakeCommand::class,
+        PluginEventMakeCommand::class,
+        PluginExceptionMakeCommand::class,
+        PluginFactoryMakeCommand::class,
+        PluginInterfaceMakeCommand::class,
+        PluginJobMakeCommand::class,
+        PluginJobMiddlewareMakeCommand::class,
+        PluginListenerMakeCommand::class,
+        PluginMailMakeCommand::class,
+        PluginMiddlewareMakeCommand::class,
+        PluginModelMakeCommand::class,
+        PluginNotificationMakeCommand::class,
+        PluginNotificationsTableMakeCommand::class,
+        PluginObserverMakeCommand::class,
+        PluginPolicyMakeCommand::class,
+        PluginProviderMakeCommand::class,
+        PluginQueueBatchesTableMakeCommand::class,
+        PluginQueueFailedTableMakeCommand::class,
+        PluginQueueTableMakeCommand::class,
+        PluginRequestMakeCommand::class,
+        PluginResourceMakeCommand::class,
+        PluginRuleMakeCommand::class,
+        PluginScopeMakeCommand::class,
+        PluginSessionTableMakeCommand::class,
+        PluginTestMakeCommand::class,
+        PluginTraitMakeCommand::class,
+        PluginViewMakeCommand::class,
+        OperationStatusCommand::class,
+        OperationLogCommand::class,
+        OperationResetCommand::class,
+        WidgetboxRepairCommand::class,
+        TrashCommand::class,
+        TrashCleanCommand::class,
+        CacheSchemaCommand::class,
+        ImportTranslationsCommand::class,
+        ClearCacheCommand::class,
+        OptimizeStorageCommand::class,
+        SiteHostUpdateCommand::class,
+        PluginMake::class,
+        PluginInstall::class,
+        PluginUpdate::class,
+        PluginUninstall::class,
+        PluginDeactivate::class,
+        PluginActivate::class,
+        PluginComposerSync::class,
+        PluginPrivateUpdateCommand::class,
+        PluginPrivateInstall::class,
+        PluginMigrateCommand::class,
+        PluginMigrateRollbackCommand::class,
+        PluginMigrateRefreshCommand::class,
+        PluginMigrateResetCommand::class,
+        PluginMigrationMakeCommand::class,
+        PluginSeederMakeCommand::class,
+        PluginSeedCommand::class,
+        ThemeMake::class,
+        SkinMake::class,
+        DynamicFieldMake::class,
+        DynamicFieldSkinMake::class,
+        ConvertCharsetCommand::class,
     ];
 
-    /**
-     * Scheduled plugin's list
-     *
-     * @var array
-     */
-    protected $scheduledPlugins = [];
+    protected array $scheduledPlugins = [];
 
-    /**
-     * If true, except xe services.
-     *
-     * @var bool
-     */
+    private bool $pluginMethodsRegistered = false;
+
     protected $skipXE = false;
 
-    /**
-     * The commands that need to off XE services.
-     *
-     * @var array
-     */
-    protected $skipXECommands = [
+    protected array $frameworkOnlyCommands = [
+        'config:clear',
         'view:clear',
+        'xe:doctor',
         'down',
         'up',
+        'phpstan',
+        'phpstan.phar',
     ];
 
-    /**
-     * register plugin methods
-     *
-     * @return void
-     */
-    protected function registerPluginMethods()
+    protected array $frameworkOnlyOptions = [
+        '--version',
+        '-V',
+    ];
+
+    public function handle($input, $output = null): int
     {
-        if(app()->getInstalledVersion() != null && $this->skipXE === false) {
-            $configs = \DB::table('config')->where('name', 'plugin')->get();
-            foreach ($configs as $config) {
-                $vars = json_dec($config->vars, true);
-
-                if (blank(array_get($this->scheduledPlugins, $config->site_key))) {
-                    $this->scheduledPlugins[$config->site_key] = [];
-                }
-
-                foreach ($vars['list'] as $id => $val) {
-                    if ($val['status'] == 'activated') {
-                        $entity = \XePlugin::getPlugin($id);
-
-                        if ($entity == null) {
-                            $exceptionMessage = sprintf('%s::registerPluginMethods() [%s] not found skip excute.', self::class, $id);
-                            \Log::warning($exceptionMessage);
-                            continue;
-                        }
-
-                        $pluginObj = $entity->getObject();
-
-                        //register schedule method of plugin
-                        //커맨드라인에서 URL없이 접속하기때문에, 사이트키 구분을 위해 해당 플러그인이 활성화된 사이트의 config에 붙어있는 site_key를 활용
-                        if (method_exists($pluginObj, 'schedule')) {
-                            $this->scheduledPlugins[$config->site_key][$pluginObj->getId()] = $pluginObj;
-                        }
-
-                        //register command class of plugin
-                        //플러그인에서 artisan 명령어를 활용할 수 있도록 등록은 해 주지만, 실제 사이트키 구분로직은 필요에 따라 내부에서 다시 구현해야함
-                        if (method_exists($pluginObj, 'commandClass')) {
-                            $commandClass = $pluginObj->commandClass($config->site_key);
-                            if(is_array($commandClass)) {
-                                foreach($commandClass as $command) {
-                                    $this->commands[] = $command;
-                                }
-                            } else {
-                                $this->commands[] = $pluginObj->commandClass($config->site_key);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Define the application's command schedule.
-     *
-     * @param Schedule $schedule Schedule instance
-     * @return void
-     */
-    protected function schedule(Schedule $schedule)
-    {
-        $this->registerPluginMethods();
-
-        /**
-        ** working with cron
-        ** register crontab -e : * * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1
-        **/
-        // plugin list in site
-        foreach($this->scheduledPlugins as $siteKey => $plugins) {
-            foreach($plugins as $pluginObj) {
-                try {
-                    $pluginObj->schedule($schedule, $siteKey);
-                } catch (\Exception $e) {
-                    Log::info(sprintf('Failed Schedule Working in %s site.\n%s:%s\n%s\n%s',$siteKey,$e->getFile(),$e->getLine(),$e->getMessage(),$e->getCode()));
-                }
-            }
-        }
-    }
-
-    /**
-     * Register the commands for the application.
-     *
-     * @return void
-     */
-    protected function commands()
-    {
-        $this->registerPluginMethods();
-        require base_path('routes/console.php');
-    }
-
-    /**
-     * Run the console application.
-     *
-     * @param \Symfony\Component\Console\Input\InputInterface   $input  input
-     * @param \Symfony\Component\Console\Output\OutputInterface $output output
-     * @return int
-     */
-    public function handle($input, $output = null)
-    {
-        $command = $input->getFirstArgument();
-        if (in_array($command, $this->skipXECommands)) {
+        if ($this->shouldBootstrapWithoutXE($input)) {
             $this->skipXE = true;
         }
 
         return parent::handle($input, $output);
     }
 
-    /**
-     * Bootstrap the application for artisan commands.
-     *
-     * @return void
-     */
-    public function bootstrap()
+    public function bootstrap(bool $withXE = false): void
     {
-        $args = func_get_args();
-        $withXE = array_shift($args);
-
-        if (!$this->isInstalled() && $withXE !== true) {
-            $this->resetForFramework();
-        } elseif ($this->skipXE !== false) {
-            // without xe
+        if ($this->shouldBootstrapForFramework($withXE)) {
             $this->resetForFramework();
         }
 
         parent::bootstrap();
     }
 
-    /**
-     * check xe installed
-     *
-     * @return bool
-     */
-    protected function isInstalled()
+    protected function schedule(Schedule $schedule): void
     {
-        return file_exists(app()->getInstalledPath());
+        $this->registerPluginMethods();
+
+        foreach ($this->scheduledPlugins as $siteKey => $plugins) {
+            foreach ($plugins as $id => $plugin) {
+                try {
+                    $plugin->{self::PLUGIN_SCHEDULE_METHOD}($schedule, $siteKey);
+                } catch (Exception $exception) {
+                    $this->logPluginScheduleFailure($siteKey, $id, $exception);
+                }
+            }
+        }
     }
 
-    /**
-     * Redefine providers and command for framework activation.
-     *
-     * @return void
-     */
-    protected function resetForFramework()
+    protected function commands(): void
+    {
+        $this->registerPluginMethods();
+        $this->loadConsoleRoutes();
+    }
+
+    private function registerPluginMethods(): void
+    {
+        if ($this->pluginMethodsRegistered || ! $this->canRegisterPluginMethods()) {
+            return;
+        }
+
+        $configs = $this->app->make('db')->table('config')->where('name', 'plugin')->get([
+            'site_key',
+            'vars',
+        ]);
+
+        foreach ($configs as $config) {
+            $siteKey = (string) $config->site_key;
+            $vars = json_dec($config->vars, true);
+            $this->ensureScheduledPluginBucket($siteKey);
+
+            foreach ($this->activatedPluginIds($vars) as $id) {
+                $this->registerActivatedPluginMethods((string) $id, $siteKey);
+            }
+        }
+
+        $this->pluginMethodsRegistered = true;
+    }
+
+    private function canRegisterPluginMethods(): bool
+    {
+        return $this->skipXE === false && $this->xeApplication()->isInstalled();
+    }
+
+    private function ensureScheduledPluginBucket(string $siteKey): void
+    {
+        if (! isset($this->scheduledPlugins[$siteKey])) {
+            $this->scheduledPlugins[$siteKey] = [];
+        }
+    }
+
+    private function activatedPluginIds(array $vars): array
+    {
+        $plugins = Arr::get($vars, 'list', []);
+        $activatedPlugins = array_filter($plugins, static function (array $plugin): bool {
+            return Arr::get($plugin, 'status') === 'activated';
+        });
+
+        return array_keys($activatedPlugins);
+    }
+
+    private function registerActivatedPluginMethods(string $id, string $siteKey): void
+    {
+        $entity = XePlugin::getPlugin($id);
+
+        if ($entity === null) {
+            Log::warning("Plugin [{$id}] not found for site [{$siteKey}].");
+
+            return;
+        }
+
+        try {
+            $plugin = $entity->getObject();
+        } catch (PluginFileNotFoundException) {
+            Log::warning("Plugin [{$id}] has no entry file for site [{$siteKey}]; skipped.");
+
+            return;
+        }
+
+        $this->registerPluginSchedule($plugin, $siteKey);
+        $this->registerPluginCommands($plugin, $siteKey);
+    }
+
+    private function registerPluginSchedule(object $plugin, string $siteKey): void
+    {
+        $supportsSchedule = method_exists($plugin, self::PLUGIN_SCHEDULE_METHOD);
+
+        if (! $supportsSchedule) {
+            return;
+        }
+
+        $this->scheduledPlugins[$siteKey][$plugin->getId()] = $plugin;
+    }
+
+    private function registerPluginCommands(object $plugin, string $siteKey): void
+    {
+        if (! method_exists($plugin, self::PLUGIN_COMMAND_CLASS_METHOD)) {
+            return;
+        }
+
+        foreach (Arr::wrap($plugin->{self::PLUGIN_COMMAND_CLASS_METHOD}($siteKey)) as $command) {
+            if (! in_array($command, $this->commands, true)) {
+                $this->commands[] = $command;
+            }
+        }
+    }
+
+    private function logPluginScheduleFailure(string $siteKey, string $id, Exception $exception): void
+    {
+        Log::warning("Failed to schedule plugin [{$id}] for site [{$siteKey}].", [
+            'exception' => $exception,
+        ]);
+    }
+
+    private function loadConsoleRoutes(): void
+    {
+        require $this->xeApplication()->basePath(self::CONSOLE_ROUTE_PATH);
+    }
+
+    private function shouldBootstrapForFramework(bool $withXE): bool
+    {
+        return ! $this->commandsLoaded && ($this->skipXE || (! $withXE && ! $this->isInstalled()));
+    }
+
+    private function shouldBootstrapWithoutXE(InputInterface $input): bool
+    {
+        $command = $input->getFirstArgument();
+
+        return in_array($command, $this->frameworkOnlyCommands, true)
+            || $input->hasParameterOption($this->frameworkOnlyOptions);
+    }
+
+    private function isInstalled(): bool
+    {
+        return file_exists($this->xeApplication()->getInstalledPath());
+    }
+
+    private function resetForFramework(): void
     {
         $this->resetProviders();
-        $this->setCommandBeforeInstall();
+        $this->setFrameworkOnlyCommands();
     }
 
-    /**
-     * Define commands for previously installation
-     *
-     * @return void
-     */
-    protected function setCommandBeforeInstall()
+    private function setFrameworkOnlyCommands(): void
     {
-        $this->commands = [Commands\XeInstall::class];
+        $this->commands = [
+            RouteListCommand::class,
+            XeInstallCommand::class,
+            XeDoctorCommand::class,
+        ];
+    }
+
+    private function xeApplication(): XeApplication
+    {
+        if (! $this->app instanceof XeApplication) {
+            throw new LogicException(message: 'XE Kernel requires an Xpressengine application instance.');
+        }
+
+        return $this->app;
     }
 }

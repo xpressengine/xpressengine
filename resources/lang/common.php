@@ -1,6 +1,305 @@
 <?php
 
+/**
+ * This file defines common.php.
+ *
+ * @category    Resources
+ * @package     Resources\Lang
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 return [
+    'welcome' => [
+        'ko' => '환영합니다.',
+        'en' => 'Welcome.',
+    ],
+    'starRating' => [
+        'ko' => '별점',
+        'en' => 'Star rating',
+    ],
+    'siteGroupMembers' => [
+        'ko' => '이 사이트 그룹에 속한 회원',
+        'en' => 'Members belonging to this site’s groups',
+    ],
+    'excludeUserOrGroup' => [
+        'ko' => '사용자 또는 그룹 제외',
+        'en' => 'Exclude users or groups',
+    ],
+    'explainExcludeUserOrGroup' => [
+        'ko' => '제외할 사용자 또는 그룹을 입력하세요.',
+        'en' => 'Enter users or groups to exclude.',
+    ],
+    'attachFile' => [
+        'ko' => '첨부하기',
+        'en' => 'Attach',
+    ],
+    'changeFile' => [
+        'ko' => '변경하기',
+        'en' => 'Change',
+    ],
+    'protectedDynamicField' => [
+        'ko' => '보호된 Dynamic Field는 수정하거나 삭제할 수 없습니다.',
+        'en' => 'Protected Dynamic Field cannot be modified or deleted.',
+    ],
+    'certify_key' => [
+        'ko' => '인증키',
+        'en' => 'Verification key',
+    ],
+    'toggleMenuItemActivationLabel' => [
+        'ko' => ':item 활성화',
+        'en' => 'Enable :item',
+    ],
+    'toggleMenuItemMoveUpLabel' => [
+        'ko' => ':item 위로 이동',
+        'en' => 'Move :item up',
+    ],
+    'toggleMenuItemMoveDownLabel' => [
+        'ko' => ':item 아래로 이동',
+        'en' => 'Move :item down',
+    ],
+    'installingPluginFail' => [
+        'ko' => '플러그인 설치에 실패했습니다.',
+        'en' => 'Plugin installation failed.',
+    ],
+    'installErrorTitle' => [
+        'ko' => '플러그인 설치에 실패했습니다',
+        'en' => 'Plugin installation failed',
+    ],
+    'installErrorHint' => [
+        'ko' => '원인을 확인하고 아래 조치 후 다시 시도해 주세요.',
+        'en' => 'Review the cause below and try again after applying the suggested action.',
+    ],
+    'installErrorTopLineLabel' => [
+        'ko' => '오류 메시지',
+        'en' => 'Error message',
+    ],
+    'installErrorLogLabel' => [
+        'ko' => '전체 로그 보기',
+        'en' => 'View full log',
+    ],
+    'installErrorLogHide' => [
+        'ko' => '로그 접기',
+        'en' => 'Hide log',
+    ],
+    'installErrorActionBack' => [
+        'ko' => '설치 페이지로 돌아가기',
+        'en' => 'Back to install page',
+    ],
+    'installErrorActionRetry' => [
+        'ko' => '다시 시도',
+        'en' => 'Retry',
+    ],
+    'installErrorDoctorHeading' => [
+        'ko' => '환경 점검 결과',
+        'en' => 'Environment diagnostics',
+    ],
+    'errorTitleComposerDep' => [
+        'ko' => '플러그인 의존성 충돌',
+        'en' => 'Plugin dependency conflict',
+    ],
+    'errorTitleComposerNetwork' => [
+        'ko' => '저장소 연결 실패',
+        'en' => 'Repository connection failed',
+    ],
+    'errorTitleComposerAuth' => [
+        'ko' => '저장소 인증 실패',
+        'en' => 'Repository authentication failed',
+    ],
+    'errorTitlePhpVersion' => [
+        'ko' => 'PHP 버전 호환 안됨',
+        'en' => 'PHP version incompatible',
+    ],
+    'errorTitlePhpExtension' => [
+        'ko' => 'PHP 확장 모듈 누락',
+        'en' => 'Required PHP extension missing',
+    ],
+    'errorTitleDisk' => [
+        'ko' => '디스크 용량 부족',
+        'en' => 'Not enough disk space',
+    ],
+    'errorTitlePermission' => [
+        'ko' => '파일/디렉터리 권한 부족',
+        'en' => 'Insufficient file or directory permission',
+    ],
+    'errorTitlePreflight' => [
+        'ko' => '사전 환경 점검 실패',
+        'en' => 'Preflight environment check failed',
+    ],
+    'errorTitleTimeout' => [
+        'ko' => '작업 시간 초과',
+        'en' => 'Operation timed out',
+    ],
+    'errorTitleUnknown' => [
+        'ko' => '알 수 없는 오류',
+        'en' => 'Unknown error',
+    ],
+    'errorDescComposerDep' => [
+        'ko' => '플러그인이 요구하는 PHP 버전, 확장 모듈, 또는 다른 패키지 버전이 현재 환경과 맞지 않습니다.',
+        'en' => 'The plugin requires a different PHP version, extension, or package version than this site provides.',
+    ],
+    'errorDescComposerNetwork' => [
+        'ko' => '스토어 또는 패키지 저장소에 연결할 수 없습니다. 네트워크 상태와 방화벽 설정을 확인해 주세요.',
+        'en' => 'The store or package repository is unreachable. Please check your network and firewall configuration.',
+    ],
+    'errorDescComposerAuth' => [
+        'ko' => '패키지 저장소 인증에 실패했습니다.',
+        'en' => 'Package repository authentication failed.',
+    ],
+    'errorDescPhpVersion' => [
+        'ko' => '플러그인이 요구하는 PHP 버전과 현재 서버의 PHP 버전이 다릅니다.',
+        'en' => 'The PHP version required by the plugin does not match the server PHP version.',
+    ],
+    'errorDescPhpExtension' => [
+        'ko' => '플러그인이 필요로 하는 PHP 확장이 설치되어 있지 않습니다.',
+        'en' => 'A PHP extension required by the plugin is not installed on this server.',
+    ],
+    'errorDescDisk' => [
+        'ko' => '디스크 여유 공간이 부족하여 패키지를 내려받거나 설치할 수 없습니다.',
+        'en' => 'There is not enough free disk space to download or install the package.',
+    ],
+    'errorDescPermission' => [
+        'ko' => '플러그인 파일을 저장할 디렉터리에 쓰기 권한이 없습니다.',
+        'en' => 'The web server cannot write to a directory required to install the plugin.',
+    ],
+    'errorDescPreflight' => [
+        'ko' => '설치를 시작하기 전 환경 점검에서 문제가 발견되어 작업을 중단했습니다.',
+        'en' => 'The pre-installation environment check reported an issue and aborted the operation.',
+    ],
+    'errorDescTimeout' => [
+        'ko' => '작업이 설정된 제한 시간을 초과했습니다. 프로세스 종료 여부를 먼저 확인하세요.',
+        'en' => 'The operation exceeded its time limit. Confirm process termination before recovery.',
+    ],
+    'errorDescUnknown' => [
+        'ko' => '오류 원인을 자동으로 분류하지 못했습니다. 마스킹된 로그를 확인하세요.',
+        'en' => 'The failure could not be classified. Inspect the masked log.',
+    ],
+    'errorRecComposerDep' => [
+        'ko' => '다른 버전의 플러그인을 선택하거나, 플러그인 제작자가 호환 버전을 업데이트할 때까지 기다려 주세요.',
+        'en' => 'Choose a different version of the plugin, or wait for the author to publish a compatible release.',
+    ],
+    'errorRecComposerNetwork' => [
+        'ko' => '잠시 후 다시 시도하거나, 서버의 outbound HTTPS(443) 접근과 DNS 설정을 확인해 주세요.',
+        'en' => 'Retry after a moment, or verify outbound HTTPS (port 443) access and DNS resolution from the server.',
+    ],
+    'errorRecComposerAuth' => [
+        'ko' => '관리자 페이지 > 플러그인 설정의 사이트 토큰 값이 스토어 계정과 일치하는지 확인해 주세요.',
+        'en' => 'Check that the site token under Admin > Plugin settings matches the token on your store account.',
+    ],
+    'errorRecPhpVersion' => [
+        'ko' => '호스팅 환경의 PHP 버전을 플러그인이 요구하는 버전으로 조정하거나, 호환되는 플러그인을 선택해 주세요.',
+        'en' => 'Update the server PHP version to the version required by the plugin, or pick a compatible plugin.',
+    ],
+    'errorRecPhpExtension' => [
+        'ko' => '호스팅 관리자/서버 관리자에게 누락된 PHP 확장 모듈 설치를 요청해 주세요.',
+        'en' => 'Ask your hosting provider or server administrator to install the missing PHP extension.',
+    ],
+    'errorRecDisk' => [
+        'ko' => '불필요한 파일을 정리해 디스크 여유 공간을 확보한 뒤 다시 시도해 주세요.',
+        'en' => 'Free up additional disk space and try again.',
+    ],
+    'errorRecPermission' => [
+        'ko' => 'storage, bootstrap/cache, vendor 디렉터리의 소유권과 권한을 확인한 뒤 다시 시도해 주세요.',
+        'en' => 'Verify the ownership and permission of the storage, bootstrap/cache, and vendor directories, then try again.',
+    ],
+    'errorRecPreflight' => [
+        'ko' => '아래 환경 점검 결과를 모두 해결한 뒤 다시 시도해 주세요.',
+        'en' => 'Resolve every environment diagnostic below and try again.',
+    ],
+    'errorRecTimeout' => [
+        'ko' => '프로세스가 종료되었는지 확인한 뒤 복구와 재시도를 별도로 진행하세요.',
+        'en' => 'Confirm the process has ended; recovery and retry are separate actions.',
+    ],
+    'errorRecUnknown' => [
+        'ko' => '마스킹된 로그를 첨부해 관리자에게 문의하세요.',
+        'en' => 'Share the masked log with the site administrator.',
+    ],
+    'sortPopular' => [
+        'ko' => '인기순',
+        'en' => 'Popular',
+    ],
+    'sortUpdated' => [
+        'ko' => '업데이트순',
+        'en' => 'Recently updated',
+    ],
+    'sortLatest' => [
+        'ko' => '최신순',
+        'en' => 'Latest',
+    ],
+    'sortPriceAsc' => [
+        'ko' => '낮은 가격순',
+        'en' => 'Price: Low to high',
+    ],
+    'sortPriceDesc' => [
+        'ko' => '높은 가격순',
+        'en' => 'Price: High to low',
+    ],
+    'failToLoadStorePlugins' => [
+        'ko' => '스토어 플러그인 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+        'en' => 'Failed to load the store plugin list. Please try again later.',
+    ],
+    'noSearchResults' => [
+        'ko' => '검색 결과가 없습니다.',
+        'en' => 'No search results found.',
+    ],
+    'retry' => [
+        'ko' => '다시 시도',
+        'en' => 'Retry',
+    ],
+    'downloads' => [
+        'ko' => '다운로드 수',
+        'en' => 'Downloads',
+    ],
+    'paginationLabel' => [
+        'ko' => '페이지 탐색',
+        'en' => 'Pagination Navigation',
+    ],
+    'captchaSettings' => [
+        'ko' => '캡차 설정',
+        'en' => 'CAPTCHA settings',
+    ],
+    'captchaSettingsDescription' => [
+        'ko' => '회원가입과 로그인에서 사용할 CAPTCHA 드라이버와 인증 정보를 설정합니다.',
+        'en' => 'Configure CAPTCHA drivers and credentials used for sign-up and login.',
+    ],
+    'captchaDefaultDriver' => [
+        'ko' => '기본 캡차 드라이버',
+        'en' => 'Default CAPTCHA driver',
+    ],
+    'captchaDefaultDriverDescription' => [
+        'ko' => 'CAPTCHA UI와 검증에서 기본으로 사용할 드라이버를 선택합니다.',
+        'en' => 'Select the default driver used for CAPTCHA rendering and verification.',
+    ],
+    'captchaGoogleSiteKeyPlaceholder' => [
+        'ko' => 'Google reCAPTCHA Site Key',
+        'en' => 'Google reCAPTCHA site key',
+    ],
+    'captchaGoogleSecretKeyPlaceholder' => [
+        'ko' => 'Google reCAPTCHA Secret Key',
+        'en' => 'Google reCAPTCHA secret key',
+    ],
+    'captchaSecretDescription' => [
+        'ko' => 'Secret 값은 다시 표시하지 않습니다. 비워 두면 기존 설정을 유지합니다.',
+        'en' => 'Secret values are not displayed again. Leave blank to keep the existing setting.',
+    ],
+    'configured' => [
+        'ko' => '설정됨',
+        'en' => 'Configured',
+    ],
+    'menuItemUrlRequired' => [
+        'ko' => 'URL을 입력하세요.',
+        'en' => 'Enter a URL.',
+    ],
+    'menuItemTitleRequired' => [
+        'ko' => '타이틀을 입력하세요.',
+        'en' => 'Enter a title.',
+    ],
+    'unableDeleteProtectedDynamicField' => [
+        'ko' => '삭제방지가 설정된 항목(:label)은 삭제할 수 없습니다. 설정에서 삭제방지를 해제한 뒤 다시 시도하세요.',
+        'en' => 'The item (:label) is protected from deletion. Turn off deletion protection in its settings and try again.',
+    ],
     'home' => [
         'ko' => '홈',
         'en' => 'Home',
@@ -47,7 +346,7 @@ return [
     ],
     'detail' => [
         'ko' => '상세',
-        'en' => 'Detail'
+        'en' => 'Detail',
     ],
     'option' => [
         'ko' => '옵션',
@@ -579,7 +878,7 @@ return [
     ],
     'enterPasswordConfirmation' => [
         'ko' => '비밀번호 확인을 입력하세요.',
-        'en' => 'Please enter password confirmation.'
+        'en' => 'Please enter password confirmation.',
     ],
     'identification' => [
         'ko' => '신원 확인',
@@ -607,19 +906,19 @@ return [
     ],
     'inputBrowserTitle' => [
         'ko' => '브라우저 제목으로 사용될 문구를 입력하세요',
-        'en' => 'Input browser title.'
+        'en' => 'Input browser title.',
     ],
     'metaTag' => [
         'ko' => '메타태그',
-        'en' => 'Meta Tag'
+        'en' => 'Meta Tag',
     ],
     'inputSiteKeyword' => [
         'ko' => '사이트 키워드를 입력하세요',
-        'en' => 'Input site keyword'
+        'en' => 'Input site keyword',
     ],
     'inputSiteDescription' => [
         'ko' => '사이트 설명을 입력하세요',
-        'en' => 'Input site description'
+        'en' => 'Input site description',
     ],
     'title' => [
         'ko' => '제목',
@@ -627,7 +926,7 @@ return [
     ],
     'subTitle' => [
         'ko' => '부제목',
-        'en' => 'Sub title'
+        'en' => 'Sub title',
     ],
     'newTitle' => [
         'ko' => '새 제목',
@@ -779,7 +1078,7 @@ return [
     ],
     'siteToken' => [
         'ko' => '사이트 토큰',
-        'en' => 'Site token'
+        'en' => 'Site token',
     ],
     'coreUpdate' => [
         'ko' => 'XE3 업데이트',
@@ -914,12 +1213,12 @@ return [
         'en' => 'Please enter between :min and :max size :attribute.',
     ],
     'validationDisplayName' => [
-        'ko' => ':attribute은(는) 문자, 숫자, 대쉬(-), 언더스코어(_), 닷(.)만 포함할 수 있습니다.',
-        'en' => 'The :attribute may only contain letters, numbers, dashes, underscores and dots.',
+        'ko' => ':attribute은(는) 2자 이상(영문·숫자만 쓰면 3자 이상) 입력해야 하며, 문자, 숫자, 공백, 대쉬(-), 언더스코어(_), 닷(.)만 쓸 수 있습니다. 처음과 끝은 문자나 숫자여야 하고, 공백은 연속으로 쓸 수 없습니다.',
+        'en' => 'The :attribute must be at least 2 characters (3 if it uses only English letters and numbers) and may only contain letters, numbers, spaces, dashes, underscores and dots. It must start and end with a letter or number, and may not contain consecutive spaces.',
     ],
     'validationLoginId' => [
         'ko' => '아이디는 5~20자의 영문 소문자, 대쉬(-), 언더스코어(_)만 사용 가능하고, 처음과 마지막에는 영문 소문자와 숫자만 가능합니다.',
-        'en' => 'You can only use 5 ~ 20 lowercase letters, dash (-), and underscore (_).'
+        'en' => 'You can only use 5 ~ 20 lowercase letters, dash (-), and underscore (_).',
     ],
     'interfaceNotImplemented' => [
         'ko' => '":className" 클래스는 반드시 \Xpressengine\Plugin\ComponentInterface를 구현해야 합니다',
@@ -937,9 +1236,9 @@ return [
         'ko' => ':name 이(가) 필요합니다.',
         'en' => 'Require :name',
     ],
-    'certify_key'=>[
-        'ko'=>'인증키',
-        'en'=>'Certify_key'
+    'certify_key' => [
+        'ko' => '인증키',
+        'en' => 'Certify_key',
     ],
     'filename' => [
         'ko' => '파일명',
@@ -1003,15 +1302,15 @@ return [
     ],
     'login' => [
         'ko' => '로그인',
-        'en' => 'Login'
+        'en' => 'Login',
     ],
     'doLogin' => [
         'ko' => '계정에 로그인',
-        'en' => 'Login'
+        'en' => 'Login',
     ],
     'logout' => [
         'ko' => '로그아웃',
-        'en' => 'Logout'
+        'en' => 'Logout',
     ],
     'signUp' => [
         'ko' => '회원 가입',
@@ -1031,141 +1330,141 @@ return [
     ],
     'dashBoard' => [
         'ko' => '대시보드',
-        'en' => 'DashBoard'
+        'en' => 'DashBoard',
     ],
 
     // 메뉴 Admin
     'siteMap' => [
         'ko' => '사이트맵',
-        'en' => 'SiteMap'
+        'en' => 'SiteMap',
     ],
     'editSiteMenu' => [
         'ko' => '사이트 메뉴 편집',
-        'en' => 'Edit site menu'
+        'en' => 'Edit site menu',
     ],
     'siteMapDescription' => [
         'ko' => '사이트 메뉴 구조를 구성하고 관리할 수 있습니다.',
-        'en' => 'You can manage site menus.'
+        'en' => 'You can manage site menus.',
     ],
     'addMenu' => [
         'ko' => '메뉴 추가',
-        'en' => 'Add Menu'
+        'en' => 'Add Menu',
     ],
     'addItem' => [
         'ko' => '아이템 추가',
-        'en' => 'Add Item'
+        'en' => 'Add Item',
     ],
     'setHome' => [
         'ko' => '홈으로 설정',
-        'en' => 'Set Home'
+        'en' => 'Set Home',
     ],
     'goLink' => [
         'ko' => '페이지로 이동',
-        'en' => 'Go Link'
+        'en' => 'Go Link',
     ],
     'goSettingPage' => [
         'ko' => '설정 페이지로 이동',
-        'en' => 'Go to Settings page'
+        'en' => 'Go to Settings page',
     ],
     'newMenu' => [
         'ko' => '새로운 메뉴',
-        'en' => 'New Menu'
+        'en' => 'New Menu',
     ],
     'newMenuDescription' => [
         'ko' => '생성할 메뉴의 정보를 입력하십시오',
-        'en' => 'Please Enter New Menu Information'
+        'en' => 'Please Enter New Menu Information',
     ],
     'createMenuTitle' => [
         'ko' => '새로운 메뉴를 추가합니다.',
-        'en' => 'Add New Menu'
+        'en' => 'Add New Menu',
     ],
     'menuTitleDescription' => [
         'ko' => '메뉴의 이름은 사용자에게 노출되지 않습니다.',
-        'en' => 'Guest can not see menu title '
+        'en' => 'Guest can not see menu title ',
     ],
     'menuTitlePlaceHolder' => [
         'ko' => '메뉴를 식별할 수 있도록 이름을 입력하십시오.',
-        'en' => 'Enter the title for identification'
+        'en' => 'Enter the title for identification',
     ],
     'menuDescriptionPlaceHolder' => [
         'ko' => '이 메뉴에 대한 설명을 입력하십시오.',
-        'en' => 'Enter the description for menu'
+        'en' => 'Enter the description for menu',
     ],
     'menuThemeDescription' => [
         'ko' => '테마를 미리 보고 클릭하여 선택할 수 있습니다.',
-        'en' => 'Select Menu Default Theme'
+        'en' => 'Select Menu Default Theme',
     ],
     'menuThemeInheritMode' => [
         'ko' => '상위 테마와 동일하게 지정합니다.',
-        'en' => 'Parent Same Theme'
+        'en' => 'Parent Same Theme',
     ],
     'newItem' => [
         'ko' => '새로운 아이템',
-        'en' => 'New Item'
+        'en' => 'New Item',
     ],
     'newItemDescription' => [
         'ko' => '새로운 메뉴 아이템을 추가합니다.',
-        'en' => 'Please Enter New Menu Item Information'
+        'en' => 'Please Enter New Menu Item Information',
     ],
     'itemActivatedDescription' => [
         'ko' => '이 메뉴 아이템의 활성/비활성을 결정합니다.',
-        'en' => 'Check Item Activation or Deactivation'
+        'en' => 'Check Item Activation or Deactivation',
     ],
     'itemDescriptionPlaceHolder' => [
         'ko' => '이 메뉴에 대한 설명을 입력하십시오.',
-        'en' => 'Enter the description for item'
+        'en' => 'Enter the description for item',
     ],
     'itemTargetDescription' => [
         'ko' => '메뉴를 클릭하였을 때 창을 이동하는 옵션입니다.',
-        'en' => 'Select Link Open Option'
+        'en' => 'Select Link Open Option',
     ],
     'itemTargetOption_sameFrame' => [
         'ko' => '현재창에서 열기',
-        'en' => 'Same Frame'
+        'en' => 'Same Frame',
     ],
     'itemTargetOption_newWindow' => [
         'ko' => '새창으로 열기',
-        'en' => 'New Window'
+        'en' => 'New Window',
     ],
     'itemTargetOption_parentFrame' => [
         'ko' => '부모 프레임에서 열기',
-        'en' => 'Parent Frame'
+        'en' => 'Parent Frame',
     ],
     'itemTargetOption_topFrame' => [
         'ko' => '최상위 프레임에서 열기',
-        'en' => 'Top Frame'
+        'en' => 'Top Frame',
     ],
     'menuImageDescription' => [
         'ko' => '텍스트 메뉴명 대신 이미지를 출력합니다.',
-        'en' => 'Print images instead of text menu names.'
+        'en' => 'Print images instead of text menu names.',
     ],
     'deleteMenu' => [
         'ko' => '메뉴 삭제하기',
-        'en' => 'Delete Menu'
+        'en' => 'Delete Menu',
     ],
     'deleteMenuConfig' => [
         'ko' => "':title' 메뉴 삭제를 확인합니다.",
-        'en' => "Confirm deletion ':title'"
+        'en' => "Confirm deletion ':title'",
     ],
     'deleteItem' => [
         'ko' => '아이템 삭제하기',
-        'en' => 'Delete Item'
+        'en' => 'Delete Item',
     ],
     'deleteItemConfirm' => [
         'ko' => "':title' 아이템 삭제를 확인합니다.",
-        'en' => "Confirm deletion ':title'"
+        'en' => "Confirm deletion ':title'",
     ],
     'editMenu' => [
         'ko' => '메뉴 편집하기',
-        'en' => 'Edit Menu'
+        'en' => 'Edit Menu',
     ],
     'editMenuDescription' => [
         'ko' => '메뉴의 정보를 수정합니다.',
-        'en' => 'Please Enter Menu Information'
+        'en' => 'Please Enter Menu Information',
     ],
     'editItem' => [
         'ko' => '아이템 수정하기',
-        'en' => 'Edit Item'
+        'en' => 'Edit Item',
     ],
     'editItemDescription' => [
         'ko' => '아이템의 기본 정보 수정',
@@ -1173,11 +1472,11 @@ return [
     ],
     'editItemPermission' => [
         'ko' => '아이템 권한을 수정합니다.',
-        'en' => 'Edit Item Permission'
+        'en' => 'Edit Item Permission',
     ],
     'editItemPermissionDescription' => [
         'ko' => '메뉴 아이템의 권한을 수정합니다.',
-        'en' => 'Edit Item Permission'
+        'en' => 'Edit Item Permission',
     ],
     'menuPermissionSettings' => [
         'ko' => '메뉴 권한 설정',
@@ -1185,95 +1484,95 @@ return [
     ],
     'editMenuPermission' => [
         'ko' => '메뉴 권한을 수정합니다.',
-        'en' => 'Edit Menu Permission'
+        'en' => 'Edit Menu Permission',
     ],
     'editInformation' => [
         'ko' => '정보 수정하기',
-        'en' => 'Edit information'
+        'en' => 'Edit information',
     ],
     'editMenuPermissionDescription' => [
         'ko' => '메뉴의 기본 권한을 수정합니다.',
-        'en' => 'Edit Menu Basic Permission'
+        'en' => 'Edit Menu Basic Permission',
     ],
     'selectItemType' => [
         'ko' => '아이템 타입 선택',
-        'en' => 'Select New Item Type'
+        'en' => 'Select New Item Type',
     ],
     'selectItemTypeDescription' => [
         'ko' => '생성할 메뉴의 타입을 선택하십시오',
-        'en' => 'Select Menu Item Type'
+        'en' => 'Select Menu Item Type',
     ],
     'menuItemType' => [
         'ko' => '메뉴 아이템 타입',
-        'en' => 'MenuItem Type'
+        'en' => 'MenuItem Type',
     ],
     'site' => [
         'ko' => '사이트',
-        'en' => 'site'
+        'en' => 'site',
     ],
     'favicon' => [
         'ko' => '파비콘',
-        'en' => 'Favicon'
+        'en' => 'Favicon',
     ],
     'selectHomeMenu' => [
         'ko' => '홈 메뉴 지정',
-        'en' => 'Select home menu'
+        'en' => 'Select home menu',
     ],
     'selectMainTheme' => [
         'ko' => '기본 테마 지정',
-        'en' => 'Select main theme'
+        'en' => 'Select main theme',
     ],
     'enabled' => [
         'ko' => '켜짐',
-        'en' => 'enabled'
+        'en' => 'enabled',
     ],
     'disabled' => [
         'ko' => '꺼짐',
-        'en' => 'disabled'
+        'en' => 'disabled',
     ],
     'updateList' => [
         'ko' => '업데이트 항목',
-        'en' => 'Update list'
+        'en' => 'Update list',
     ],
     'supportingComponents' => [
         'ko' => '지원 컴포넌트',
-        'en' => 'Supporiting Components'
+        'en' => 'Supporiting Components',
     ],
     'component' => [
         'ko' => '컴포넌트',
-        'en' => 'Component'
+        'en' => 'Component',
     ],
     'installPath' => [
         'ko' => '설치경로',
-        'en' => 'Install path'
+        'en' => 'Install path',
     ],
     'pluginIsChanged' => [
         'ko' => '플러그인이 수정되었습니다.',
-        'en' => 'Update was downloaded.'
+        'en' => 'Update was downloaded.',
     ],
     'changeLog' => [
         'ko' => '변경 사항',
-        'en' => 'Change log'
+        'en' => 'Change log',
     ],
     'or' => [
         'ko' => '또는',
-        'en' => 'or'
+        'en' => 'or',
     ],
     'activate' => [
         'ko' => '켜기',
-        'en' => 'Activate'
+        'en' => 'Activate',
     ],
     'deactivate' => [
         'ko' => '끄기',
-        'en' => 'Deactivate'
+        'en' => 'Deactivate',
     ],
     'updates' => [
         'ko' => '업데이트',
-        'en' => 'Updates'
+        'en' => 'Updates',
     ],
     'applyUpdateNow' => [
         'ko' => '지금 수정사항 적용하기.',
-        'en' => 'Apply downloaded update now.'
+        'en' => 'Apply downloaded update now.',
     ],
     'appliedUpdatePlugin' => [
         'ko' => '플러그인의 수정사항을 적용했습니다.',
@@ -1281,124 +1580,124 @@ return [
     ],
     'hasNewUpdate' => [
         'ko' => '새로운 업데이트가 있습니다.',
-        'en' => 'There is a new update.'
+        'en' => 'There is a new update.',
     ],
     'downloadUpdateNow' => [
         'ko' => '지금 업데이트 다운로드하기',
-        'en' => 'Download the update now'
+        'en' => 'Download the update now',
     ],
     'startUpdate' => [
         'ko' => '업데이트를 시작합니다.',
-        'en' => 'Start the update.'
+        'en' => 'Start the update.',
     ],
     'updated' => [
         'ko' => '업데이트 하였습니다.',
-        'en' => 'Updated.'
+        'en' => 'Updated.',
     ],
     'checkToRemove' => [
         'ko' => '삭제하시려면 체크하십시오.',
-        'en' => 'Check to remove.'
+        'en' => 'Check to remove.',
     ],
     'details' => [
         'ko' => '세부 사항',
-        'en' => 'Details'
+        'en' => 'Details',
     ],
     'showDetails' => [
         'ko' => '자세히보기',
-        'en' => 'Show details'
+        'en' => 'Show details',
     ],
     'editTheme' => [
         'ko' => '테마 편집',
-        'en' => 'Edit theme'
+        'en' => 'Edit theme',
     ],
     'editThemeDescription' => [
         'ko' => '테마를 편집합니다.',
-        'en' => 'Edit the theme.'
+        'en' => 'Edit the theme.',
     ],
     'hideMenus' => [
         'ko' => '메뉴 숨기기',
-        'en' => 'Hide menus'
+        'en' => 'Hide menus',
     ],
     'profile' => [
         'ko' => '프로필',
-        'en' => 'profile'
+        'en' => 'profile',
     ],
     'profileImage' => [
         'ko' => '프로필 사진',
-        'en' => 'profile image'
+        'en' => 'profile image',
     ],
     'myProfile' => [
         'ko' => '내 프로필',
-        'en' => 'My profile'
+        'en' => 'My profile',
     ],
     'mySettings' => [
         'ko' => '개인 설정',
-        'en' => 'My settings'
+        'en' => 'My settings',
     ],
     'defaultSettings' => [
         'ko' => '기본 설정',
-        'en' => 'Default settings'
+        'en' => 'Default settings',
     ],
     'themeSettings' => [
         'ko' => '테마 설정',
-        'en' => 'Theme settings'
+        'en' => 'Theme settings',
     ],
     'themeEdit' => [
         'ko' => '테마 편집',
-        'en' => 'Edit Theme'
+        'en' => 'Edit Theme',
     ],
     'privateInfoAndOptionSettings' => [
         'ko' => '개인정보 및 옵션 관리',
-        'en' => 'Private Informations & Options'
+        'en' => 'Private Informations & Options',
     ],
     'privateInfoAndOptionSettingsDescription' => [
         'ko' => '개인정보를 관리할 수 있습니다. 이메일 주소, 닉네임, 외부로그인 등을 설정하여 계정에 저장할 데이터를 관리하고 개인정보를 보호할 수 있습니다.',
-        'en' => 'You can manage your personal information. Select the e-mail address, a nickname, such as an external login to manage data stored in your account and allows you to protect your privacy.'
+        'en' => 'You can manage your personal information. Select the e-mail address, a nickname, such as an external login to manage data stored in your account and allows you to protect your privacy.',
     ],
     'closeMenu' => [
         'ko' => '메뉴닫기',
-        'en' => ' close menu'
+        'en' => ' close menu',
     ],
     'noScreenshot' => [
         'ko' => '스크린샷 없음',
-        'en' => 'no screenshot'
+        'en' => 'no screenshot',
     ],
     'desktop' => [
         'ko' => '데스크탑',
-        'en' => 'DeskTop'
+        'en' => 'DeskTop',
     ],
     'mobile' => [
         'ko' => '모바일',
-        'en' => 'Mobile'
+        'en' => 'Mobile',
     ],
 
     'emailAddress' => [
         'ko' => '이메일주소',
-        'en' => 'email address'
+        'en' => 'email address',
     ],
     'account' => [
         'ko' => '계정',
-        'en' => 'account'
+        'en' => 'account',
     ],
     'canSetupEmails' => [
         'ko' => '기본 이메일을 설정하고 관리할 수 있습니다.',
-        'en' => 'You can setup and manage your emails'
+        'en' => 'You can setup and manage your emails',
     ],
     'confirmDelete' => [
         'ko' => '삭제하시겠습니까?',
-        'en' => 'Delete?'
+        'en' => 'Delete?',
     ],
     'msgDelete' => [
         'ko' => '삭제되었습니다.',
-        'en' => 'Deleted'
+        'en' => 'Deleted',
     ],
     'deleted' => [
         'ko' => '삭제되었습니다.',
-        'en' => 'Deleted'
+        'en' => 'Deleted',
     ],
     'pendingEmail' => [
         'ko' => '등록 대기중인 이메일',
-        'en' => 'Pending Email'
+        'en' => 'Pending Email',
     ],
     'emailNotRegisteredOrPendingRegistration' => [
         'ko' => '등록되지 않았거나 등록대기중인 이메일입니다.',
@@ -1406,26 +1705,26 @@ return [
     ],
     'checkEmailForConfirmCode' => [
         'ko' => '인증코드를 확인하려면 <span class="text_gray">:email</span>에서 이메일을 확인해 주세요.',
-        'en' => 'Check your confirm code in <span class="text_gray">:email</span>.'
+        'en' => 'Check your confirm code in <span class="text_gray">:email</span>.',
     ],
     'confirmation' => [
         'ko' => '인증',
-        'en' => 'confirmation'
+        'en' => 'confirmation',
     ],
     'emailConfirm' => [
         'ko' => '이메일 인증',
-        'en' => 'Email confirm'
+        'en' => 'Email confirm',
     ],
     'confirmEmailForAddEmailDescription' => [
-        'ko' => '<p>이메일을 추가하기 위해 이메일 인증을 진행합니다.</p><p>개인설정 페이지에서 아래의 인증 코드를 입력하거나, 인증 버튼을 누르십시오.</p>'
+        'ko' => '<p>이메일을 추가하기 위해 이메일 인증을 진행합니다.</p><p>개인설정 페이지에서 아래의 인증 코드를 입력하거나, 인증 버튼을 누르십시오.</p>',
     ],
     'registerByEmailConfirm' => [
         'ko' => '이메일 인증으로 회원가입하기',
-        'en' => 'Register by Email confirmation'
+        'en' => 'Register by Email confirmation',
     ],
     'registerByEmailConfirmDescription' => [
         'ko' => '이메일 인증을 통해 가입할 수 있습니다. 인증 코드를 전송받을 이메일 주소를 입력하세요.',
-        'en' => 'You can sign up through email authentication. Please enter the email address to which you will receive the authentication code.'
+        'en' => 'You can sign up through email authentication. Please enter the email address to which you will receive the authentication code.',
     ],
     'sendConfirmationEmail' => [
         'ko' => '인증 이메일 전송',
@@ -1442,7 +1741,7 @@ return [
     ],
     'continueSigningUp' => [
         'ko' => '회원가입 계속하기',
-        'en' => 'Continue signing up'
+        'en' => 'Continue signing up',
     ],
     'confirmCode' => [
         'ko' => '인증 코드',
@@ -1450,92 +1749,92 @@ return [
     ],
     'resendEmail' => [
         'ko' => '이메일 재전송',
-        'en' => 'Resend Email'
+        'en' => 'Resend Email',
     ],
     'resended' => [
         'ko' => '재전송하였습니다.',
-        'en' => 'Resended.'
+        'en' => 'Resended.',
     ],
     'addMail' => [
         'ko' => '메일 추가하기',
-        'en' => 'Add Mail'
+        'en' => 'Add Mail',
     ],
     'userName' => [
         'ko' => '회원 이름',
-        'en' => 'User name'
+        'en' => 'User name',
     ],
     'changeUserName' => [
         'ko' => '회원 이름 변경',
-        'en' => 'Change user name'
+        'en' => 'Change user name',
     ],
     'canChangeUserName' => [
         'ko' => '회원 이름을 변경할 수 있습니다. (2자이상의 한글 또는 3자이상의 영문, 숫자만 가능합니다.)',
-        'en' => 'You can change user name.'
+        'en' => 'You can change user name.',
     ],
     'isYourCurrentName' => [
         'ko' => '현재 회원 이름입니다.',
-        'en' => "It's current your name."
+        'en' => "It's current your name.",
     ],
     'changeUserDisplayName' => [
         'ko' => '회원 :displayName 변경',
-        'en' => 'Change user :displayName'
+        'en' => 'Change user :displayName',
     ],
     'canChangeUserDisplayName' => [
         'ko' => '회원 :displayName을 변경할 수 있습니다. (2자이상의 한글 또는 3자이상의 영문, 숫자만 가능합니다.)',
-        'en' => 'You can change user :displayName.'
+        'en' => 'You can change user :displayName.',
     ],
     'isYourCurrentDisplayName' => [
         'ko' => '현재 회원 :displayName입니다.',
-        'en' => "It's current your :displayName."
+        'en' => "It's current your :displayName.",
     ],
     'inputUserDisplayName' => [
         'ko' => '회원 :displayName을 입력하세요.',
-        'en' => 'Please input your user :displayName.'
+        'en' => 'Please input your user :displayName.',
     ],
     'changedAt' => [
         'ko' => ':time에 변경됨',
-        'en' => 'changed at :time'
+        'en' => 'changed at :time',
     ],
     'passwordNotRegisterd' => [
         'ko' => '아직 비밀번호가 지정되지 않았습니다. 비밀번호를 지정하시면 이메일 주소와 비밀번호를 사용하여 로그인할 수 있습니다.',
-        'en' => 'Password not registerd. If register password, you can sign in with email and password.'
+        'en' => 'Password not registerd. If register password, you can sign in with email and password.',
     ],
     'deleteAccount' => [
         'ko' => '계정 삭제',
-        'en' => 'Delete account'
+        'en' => 'Delete account',
     ],
     'confirmNeedAccountDeletion' => [
         'ko' => '계정을 삭제할 필요가 있습니까?',
-        'en' => 'Do you need to delete your account?'
+        'en' => 'Do you need to delete your account?',
     ],
     'warningAboutAccountDeletion' => [
         'ko' => '계정을 삭제하면 콘텐츠 접근이 제한되고 회원정보와 연계된 모든 데이터가 제거됩니다.',
         'en' => 'If you delete your account,
-                all of your contents will be deleted and access to them will be restricted.'
+                all of your contents will be deleted and access to them will be restricted.',
     ],
     'deleteOk' => [
         'ko' => '예. 삭제합니다.',
-        'en' => 'Ok. delete.'
+        'en' => 'Ok. delete.',
     ],
     'changePassword' => [
         'ko' => '비밀번호 변경',
-        'en' => 'Change password'
+        'en' => 'Change password',
     ],
     'changePasswordDescription' => [
         'ko' => '비밀번호를 재설정합니다. 새로운 비밀번호를 입력해주세요.',
-        'en' => 'To reset your password. Please enter a new password.'
+        'en' => 'To reset your password. Please enter a new password.',
     ],
     'linkForPasswordReset' => [
         'ko' => '비밀번호 재설정 링크',
-        'en' => 'Your Password Reset Link'
+        'en' => 'Your Password Reset Link',
     ],
     'currentPassword' => [
         'ko' => '현재 비밀번호',
-        'en' => 'Current password'
+        'en' => 'Current password',
     ],
     'passwordStrength' => [
         'ko' => '비밀번호 보안 수준',
-        'en' => 'Password strength'
+        'en' => 'Password strength',
     ],
     // @deprecated passwordStrengthWeakDescription
     'passwordStrengthWeakDescription' => [
@@ -1566,39 +1865,39 @@ return [
     ],
     'weak' => [
         'ko' => '약함',
-        'en' => 'weak'
+        'en' => 'weak',
     ],
     'normal' => [
         'ko' => '보통',
-        'en' => 'normal'
+        'en' => 'normal',
     ],
     'strong' => [
         'ko' => '높음',
-        'en' => 'strong'
+        'en' => 'strong',
     ],
     'resetPassword' => [
         'ko' => '비밀번호 재설정',
-        'en' => 'Password Resetting'
+        'en' => 'Password Resetting',
     ],
     'msgResetPassword' => [
         'ko' => '이 링크로 이동하여 비밀번호를 재설정하세요.',
-        'en' => 'Go to this link to reset your password.'
+        'en' => 'Go to this link to reset your password.',
     ],
     'addUser' => [
         'ko' => '새회원 추가',
-        'en' => 'New user'
+        'en' => 'New user',
     ],
     'editUser' => [
         'ko' => '회원 수정',
-        'en' => 'Edit user'
+        'en' => 'Edit user',
     ],
     'accessUserList' => [
         'ko' => '회원목록 접근',
-        'en' => 'Access User List'
+        'en' => 'Access User List',
     ],
     'editUserInfo' => [
         'ko' => '회원정보 수정',
-        'en' => 'Edit User Information'
+        'en' => 'Edit User Information',
     ],
     'confirmDeleteUsers' => [
         'ko' => '회원을 삭제합니다. 삭제된 회원은 복구할 수 없습니다. 삭제하시겠습니까?',
@@ -1612,7 +1911,7 @@ return [
         'ko' => 'Title 최적화',
         'en' => 'Title Optimization',
     ],
-    'siteImage' =>[
+    'siteImage' => [
         'ko' => '사이트 대표 사진',
         'en' => 'Site Image',
     ],
@@ -1878,7 +2177,7 @@ return [
     ],
     'webmaster' => [
         'ko' => '웹마스터',
-        'en' => 'Webmaster'
+        'en' => 'Webmaster',
     ],
     'webmasterName' => [
         'ko' => '웹마스터 이름',
@@ -1902,11 +2201,11 @@ return [
     ],
     'useEmailConfirm' => [
         'ko' => '이메일 인증 사용',
-        'en' => 'Email confirm activate'
+        'en' => 'Email confirm activate',
     ],
     'permitSignUp' => [
         'ko' => '회원 가입 허용',
-        'en' => 'Permit to sign up'
+        'en' => 'Permit to sign up',
     ],
     'userSingUpLoginSkin' => [
         'ko' => '회원 가입/로그인 스킨',
@@ -2289,12 +2588,12 @@ return [
         'en' => 'You can specify the highest capacity for a single file.',
     ],
     'attachMaxSize' => [
-        'ko' => '문서 첨부 제한',
-        'en' => 'Attach max size',
+        'ko' => '문서 전체 첨부 용량 제한',
+        'en' => 'Total attachment size limit',
     ],
     'descAttachMaxSize' => [
-        'ko' => '하나의 문서에 첨부할 수 있는 최고 용량을 지정할 수 있습니다.',
-        'en' => 'You can specify the maximum capacity that can be attached to a single document.',
+        'ko' => '하나의 문서에 첨부된 모든 파일의 합산 최대 용량을 지정합니다.',
+        'en' => 'Sets the maximum combined size of all files attached to one document.',
     ],
     'msgMaxFileSize' => [
         'ko' => '파일 용량은 :fileMaxSize MB를 초과할 수 없습니다. [ :uploadFileName ]',
@@ -2322,53 +2621,53 @@ return [
     ],
     'msgLoginRequired' => [
         'ko' => '로그인이 필요합니다.',
-        'en' => 'Login is required.'
+        'en' => 'Login is required.',
     ],
     'msgAlertCaptchaAtJoin' => [
         'ko' => '현재 CAPTCHA 기능을 정상적으로 사용할 수 없습니다. CAPTCHA 설정이 정상적으로 되어 있는지 확인하십시오<br>
                             CAPTCHA 설정이 정상적이지 않을 경우, \'회원 가입 시 CAPTCHA 사용\'으로 설정하면 회원가입이 제대로 이루어지지 않습니다.',
-        'en' => ''
+        'en' => '',
     ],
     'masAlertCaptchaAtLogin' => [
         'ko' => '현재 CAPTCHA 기능을 정상적으로 사용할 수 없습니다. CAPTCHA 설정이 정상적으로 되어 있는지 확인하십시오<br>
                                 CAPTCHA 설정이 정상적이지 않을 경우, \'로그인 시 CAPTCHA 사용\'으로 설정하면 로그인이 제대로 작동하지 않습니다.',
-        'en' => ''
+        'en' => '',
     ],
     'includeUserOrGroup' => [
         'ko' => '포함할 그룹 또는 사용자 (예시 : @사용자아이디, %그룹_이름)',
-        'en' => 'Include User or Group (ex : @user_id, %group_name)'
+        'en' => 'Include User or Group (ex : @user_id, %group_name)',
     ],
     'explainIncludeUserOrGroup' => [
         'ko' => '포함할 그룹이나 사용자를 입력하세요.',
-        'en' => 'Input user or group'
+        'en' => 'Input user or group',
     ],
     'excludeUser' => [
         'ko' => '제외할 사용자 (예시 : @사용자아이디)',
-        'en' => 'Exclude User (ex : @user_id)'
+        'en' => 'Exclude User (ex : @user_id)',
     ],
     'explainExcludeUser' => [
         'ko' => '제외할 사용자를 입력하세요',
-        'en' => 'Input user'
+        'en' => 'Input user',
     ],
     'includeVGroup' => [
         'ko' => '포함할 가상그룹',
-        'en' => 'Include Virtual Group'
+        'en' => 'Include Virtual Group',
     ],
     'refresh' => [
         'ko' => '새로고침',
-        'en' => 'Refresh'
+        'en' => 'Refresh',
     ],
     'enterAsShownInTheImage' => [
         'ko' => '이미지를 보이는 대로 입력해주세요.',
-        'en' => 'Enter as shown in the image.'
+        'en' => 'Enter as shown in the image.',
     ],
     'automaticInputTextPrevention' => [
         'ko' => '자동입력 방지문자',
-        'en' => 'Automatic input text prevention'
+        'en' => 'Automatic input text prevention',
     ],
     'skinNotSupportSetting' => [
         'ko' => '설정을 지원하지 않는 스킨입니다.',
-        'en' => 'This skin does not support settings.'
+        'en' => 'This skin does not support settings.',
     ],
     'newVersion' => [
         'ko' => '새버전',
@@ -2436,7 +2735,7 @@ return [
     ],
     'installingPlugin' => [
         'ko' => '플러그인을 설치 중입니다.',
-        'en' => 'Installing plugin.'
+        'en' => 'Installing plugin.',
     ],
     'pluginId' => [
         'ko' => '플러그인 아이디',
@@ -2444,11 +2743,11 @@ return [
     ],
     'alreadyProceeding' => [
         'ko' => '이미 진행중인 요청이 있습니다.',
-        'en' => 'There are already proceeding requests.'
+        'en' => 'There are already proceeding requests.',
     ],
     'noPluginsSelected' => [
         'ko' => '선택된 플러그인이 없습니다.',
-        'en' => 'No plugins selected.'
+        'en' => 'No plugins selected.',
     ],
     'deletingPlugin' => [
         'ko' => '플러그인을 삭제중입니다.',
@@ -2456,7 +2755,7 @@ return [
     ],
     'pluginSettings' => [
         'ko' => '플러그인 설정',
-        'en' => 'Plugin settings'
+        'en' => 'Plugin settings',
     ],
     'mngCellPhoneNumberValidate' => [
         'ko' => '[:attribute] 는 핸드폰 번호 형식이 아닙니다.',
@@ -2484,23 +2783,23 @@ return [
     ],
     'editDashboard' => [
         'ko' => '대시보드 편집',
-        'en' => 'Edit Dashboard'
+        'en' => 'Edit Dashboard',
     ],
     'additionalInfo' => [
         'ko' => '부가 정보',
-        'en' => 'additional information'
+        'en' => 'additional information',
     ],
     'accountAlreadyExists' => [
         'ko' => '이미 등록된 계정정보입니다.',
-        'en' => 'Account already exists.'
+        'en' => 'Account already exists.',
     ],
     'alreadyConfirmedEmail' => [
         'ko' => '이미 인증된 이메일입니다.',
-        'en' => 'Already Confirmed email.'
+        'en' => 'Already Confirmed email.',
     ],
     'cannotDeleteMainEmailOfUser' => [
         'ko' => '대표이메일은 삭제할 수 없습니다.',
-        'en' => 'Cannot delete main email of user'
+        'en' => 'Cannot delete main email of user',
     ],
     'cannotLeaveHaveSuperRatingUser' => [
         'ko' => '최고 관리자 등급의 회원은 탈퇴할 수 없습니다.',
@@ -2512,11 +2811,11 @@ return [
     ],
     'emailAlreadyExists' => [
         'ko' => '이미 존재하는 이메일입니다.',
-        'en' => 'Email already exists'
+        'en' => 'Email already exists',
     ],
     'displayNameAlreadyExists' => [
         'ko' => '이미 사용중인 회원 이름입니다.',
-        'en' => 'Display name already exists.'
+        'en' => 'Display name already exists.',
     ],
     'usableEmailAddress' => [
         'ko' => '사용 가능한 이메일 주소입니다.',
@@ -2536,11 +2835,11 @@ return [
     ],
     'cannotDeleteSuperUser' => [
         'ko' => '최고 권한을 가진 회원은 삭제할 수 없습니다.',
-        'en' => 'Can not delete the user having \'super\' rating'
+        'en' => 'Can not delete the user having \'super\' rating',
     ],
     'emailNotFound' => [
         'ko' => '존재하지 않는 이메일입니다.',
-        'en' => 'Email not Found.'
+        'en' => 'Email not Found.',
     ],
     'EmailNotExistOrAlreadyConfirmed' => [
         'ko' => '존재하지 않거나 이미 승인된 이메일입니다.',
@@ -2548,15 +2847,15 @@ return [
     ],
     'invalidConfirmationCode' => [
         'ko' => '인증코드가 틀렸습니다.',
-        'en' => 'Invalid confirmation code.'
+        'en' => 'Invalid confirmation code.',
     ],
     'confirmed' => [
         'ko' => '인증되었습니다.',
-        'en' => 'Confirmed.'
+        'en' => 'Confirmed.',
     ],
     'invalidConfirmationCodeCheckAndRetry' => [
         'ko' => '인증코드가 틀렸습니다. 인증 코드를 확인하시고 다시 입력해주세요.',
-        'en' => 'Invalid confirmation code. Please check the confirmation code and retry it.'
+        'en' => 'Invalid confirmation code. Please check the confirmation code and retry it.',
     ],
     'joinNotAllowed' => [
         'ko' => '관리자가 회원가입을 허용하지 않습니다.',
@@ -2604,11 +2903,11 @@ return [
     ],
     'dynamicFieldLabelDetailTitle' => [
         'ko' => '라벨상세설명',
-        'en' => 'Label detail description'
+        'en' => 'Label detail description',
     ],
     'dynamicFieldLabelDetailDescription' => [
         'ko' => '입력 폼 안에 노출되는 내용입니다.',
-        'en' => 'This is the content that is exposed in the input form.'
+        'en' => 'This is the content that is exposed in the input form.',
     ],
     'dynamicFieldIdDescription' => [
         'ko' => '아이디는 데이터 사용 및 저장의 키워드로 사용 됩니다.  2~20자 영문, 숫자로 입력합니다.',
@@ -2628,11 +2927,11 @@ return [
     ],
     'dynamicFieldSearchableDescription' => [
         'ko' => '확장 필드의 값으로 검색이 가능하도록 할 경우 체크합니다.',
-        'en' => 'Check this to enable searching by dynamic field value.'
+        'en' => 'Check this to enable searching by dynamic field value.',
     ],
     'searchable' => [
         'ko' => '검색 가능',
-        'en' => 'Searchable'
+        'en' => 'Searchable',
     ],
     'inputRequired' => [
         'ko' => '입력 필수',
@@ -2642,7 +2941,7 @@ return [
         'df_id' => [
             'ko' => ':attribute은(는) 영문으로 시작하고 영문, 숫자, 언더스코어(_) 만 포함할 수 있습니다.',
             'en' => 'The :attribute may begin with letters and only contain letters, numbers, and underscores.',
-        ]
+        ],
     ],
     'moveToParentSettingPage' => [
         'ko' => '부모 설정 페이지로 이동',
@@ -2751,6 +3050,10 @@ return [
     'doEditWidgetBox' => [
         'ko' => '위젯박스를 편집합니다.',
         'en' => 'Edit the Widget Box',
+    ],
+    'widgetSkinUnavailable' => [
+        'ko' => '현재 이 위젯을 표시할 수 없습니다.',
+        'en' => 'This widget is currently unavailable.',
     ],
     'notFoundWidgetBox' => [
         'ko' => '위젯박스[:id]를 찾을 수 없습니다.',
@@ -2998,11 +3301,11 @@ return [
     ],
     'selectPluginWillLocated' => [
         'ko' => ':name이(가) 위치할 플러그인을 선택하세요.',
-        'en' => 'Select the plugin where :name will be located.'
+        'en' => 'Select the plugin where :name will be located.',
     ],
     'selectTargetIDToCreateSkin' => [
         'ko' => '스킨을 생성할 대상의 ID를 선택하세요.',
-        'en' => 'Select the ID of the target to create the skin.'
+        'en' => 'Select the ID of the target to create the skin.',
     ],
     'import' => [
         'ko' => '가져오기',
@@ -3010,7 +3313,7 @@ return [
     ],
     'applyMultiLangInFileToSystem' => [
         'ko' => '코어, 플러그인에 파일로 정의된 다국어를 시스템에 적용시킵니다.',
-        'en' => 'Multi-language defined in the Core or Plugin file to the system.'
+        'en' => 'Multi-language defined in the Core or Plugin file to the system.',
     ],
     'ifCheckOverwriteLangContents' => [
         'ko' => '옵션을 체크하면 기존에 등록된 내용을 모두 덮어씁니다.',
@@ -3042,11 +3345,11 @@ return [
     ],
     'descUploadMaxFilesize' => [
         'ko' => ':fileMaxSize은(는) upload_max_filesize와 :attachMaxSize보다 클 수 없습니다.',
-        'en' => ':fileMaxSize can not be greater than upload_max_filesize and :attachMaxSize.'
+        'en' => ':fileMaxSize can not be greater than upload_max_filesize and :attachMaxSize.',
     ],
     'descPostMaxSize' => [
         'ko' => 'post_max_size가 upload_max_filesize보다 작을 경우 파일 업로드가 정상적으로 동작하지 않을 수 있습니다.',
-        'en' => 'If post_max_size is less than upload_max_filesize, file upload may not operate normally.'
+        'en' => 'If post_max_size is less than upload_max_filesize, file upload may not operate normally.',
     ],
     'pluginError' => [
         'ko' => '플러그인 오류',
@@ -3082,83 +3385,83 @@ return [
     ],
     'siteDefaultSettingsDescription' => [
         'ko' => 'XE3의 기본적인 SEO설정과 웹마스터 설정을 할 수 있습니다. <br/> XE Store에서 할당받은 Token과 Composer 홈 디렉토리를 입력해, 플러그인을 쉽게 설치할 수 있게 도와줍니다.',
-        'en' => 'You can do basic SEO settings and webmaster setup of XE3. <br/> Enter the Token and Composer home directories assigned by the XE Store to help you install plug-ins easily.'
+        'en' => 'You can do basic SEO settings and webmaster setup of XE3. <br/> Enter the Token and Composer home directories assigned by the XE Store to help you install plug-ins easily.',
     ],
     'siteSettingDefaultSettingDescription' => [
         'ko' => '사이트의 이름, 주소, 파비콘과 같은 기본적인 설정을 할 수 있습니다.',
-        'en' => 'You can make basic settings like site name, address, and favicon.'
+        'en' => 'You can make basic settings like site name, address, and favicon.',
     ],
     'siteSettingDetailSettingDescription' => [
         'ko' => '기본 설정 외의 검색 관련 SEO 설정을 할 수 있으며, 미리보기를 통해 결과를 예측할 수 있습니다. <br/>입력하지 않은 공간은 빈 공간으로 노출될 수 있습니다.',
-        'en' => 'You can set search-related SEO settings other than the default settings, and you can preview the results by previewing them. <br/>Unused spaces can be exposed as empty spaces.'
+        'en' => 'You can set search-related SEO settings other than the default settings, and you can preview the results by previewing them. <br/>Unused spaces can be exposed as empty spaces.',
     ],
     'inputSiteNameDescription' => [
         'ko' => '사이트의 이름을 입력해주세요, 메일 폼 등에서 사이트의 이름으로 출력됩니다.',
-        'en' => 'Please enter the name of the site, the name of the site in the mail form will be output.'
+        'en' => 'Please enter the name of the site, the name of the site in the mail form will be output.',
     ],
     'siteAddressDescription' => [
         'ko' => 'http:// 또는 https:// 를 제외한 사이트 주소(도메인)을 입력해주세요.',
-        'en' => 'Please enter the site address (domain) excluding http:// or https://.'
+        'en' => 'Please enter the site address (domain) excluding http:// or https://.',
     ],
     'siteSettingFaviconDescription' => [
-        'ko' => '16*16 또는 32*32 와 같은 정사각형의 .ico 파일을 업로드해주세요. (png/jpg 지원)',
-        'en' => 'Please upload a square .ico file such as 16 * 16 or 32 * 32. (png / jpg support)'
+        'ko' => '정사각형 ICO, PNG, JPG 파일을 업로드하세요. (16×16 또는 32×32 권장)',
+        'en' => 'Upload a square ICO, PNG, or JPG file (16×16 or 32×32 recommended).',
     ],
     'siteSettingBrowserTitleDescription' => [
         'ko' => '메타 태그의 title 항목에 입력될 브라우저 제목을 입력해주세요. (제목 - 부제목) 형태로 나타납니다.',
-        'en' => 'Please enter the title of the browser to be entered in the title field of the meta tag. (Title - subtitle).'
+        'en' => 'Please enter the title of the browser to be entered in the title field of the meta tag. (Title - subtitle).',
     ],
     'siteSettingBrowserSubTitleDescription' => [
         'ko' => '메타 태그의 title 항목에 입력될 브라우저 부제목을 입력해주세요. (제목 - 부제목) 형태로 나타납니다.',
-        'en' => 'Please enter the browser subtitle to be entered in the title of the meta tag. (Title - subtitle).'
+        'en' => 'Please enter the browser subtitle to be entered in the title of the meta tag. (Title - subtitle).',
     ],
     'siteSettingSiteDescription' => [
         'ko' => '메타 태그의 Description 항목에 입력될 사이트 설명을 입력해주세요.',
-        'en' => 'Please enter a description of the site to be entered in the Description field of the meta tag.'
+        'en' => 'Please enter a description of the site to be entered in the Description field of the meta tag.',
     ],
     'siteSettingKeywordDescription' => [
         'ko' => '메타 태그의 Keyword 항목에 입력될 사이트 키워드를 입력해주세요.',
-        'en' => 'Please enter a keyword of the site to be entered in the Keyword field of the meta tag.'
+        'en' => 'Please enter a keyword of the site to be entered in the Keyword field of the meta tag.',
     ],
     'siteSettingImageDescription' => [
         'ko' => 'SNS 또는 외부 페이지에 링크시 보여질 대표 이미지를 업로드해주세요. (1200*630, 600*315, 200*200)',
-        'en' => 'Please upload a representative image to be displayed when linking to SNS or an external page. (1200 * 630, 600 * 315, 200 * 200)'
+        'en' => 'Please upload a representative image to be displayed when linking to SNS or an external page. (1200 * 630, 600 * 315, 200 * 200)',
     ],
     'siteSettingWebmasterNameDescription' => [
         'ko' => '웹사이트에서 발신하는 이메일의 발신자 이름입니다.',
-        'en' => 'The sender\'s name of the email from your website.'
+        'en' => 'The sender\'s name of the email from your website.',
     ],
     'siteSettingWebmasterEmailAddressDescription' => [
         'ko' => '웹사이트에서 발신하는 이메일의 발신 주소입니다.',
-        'en' => 'The From address of emails from websites.'
+        'en' => 'The From address of emails from websites.',
     ],
     'pluginInstallSetting' => [
         'ko' => '플러그인 설치 설정',
-        'en' => 'Plugin installation settings'
+        'en' => 'Plugin installation settings',
     ],
     'siteSettingInputTokenDescription' => [
         'ko' => 'XE Store에서 발급받은 사이트의 토큰을 입력하세요, 자료실에서 구매한 유료 플러그인을 설치할 때 필요합니다.',
-        'en' => 'Enter the token of the site you have received from the XE Store, required to install the paid plugin purchased from the archive.'
+        'en' => 'Enter the token of the site you have received from the XE Store, required to install the paid plugin purchased from the archive.',
     ],
     'siteSettingSEOPreview' => [
         'ko' => 'SEO 설정 미리보기 (검색 엔진)',
-        'en' => 'SEO settings preview (Search engine)'
+        'en' => 'SEO settings preview (Search engine)',
     ],
     'siteSettingSNSPreview' => [
         'ko' => 'SNS 미리보기',
-        'en' => 'SNS preview'
+        'en' => 'SNS preview',
     ],
     'siteSettingBrowserNotSupport' => [
         'ko' => '현재 브라우저는 대표 사진 변경 시 <br>이미지 미리보기를 지원하지 않습니다.',
-        'en' => 'Currently, browsers do not support previewing images when changing a representative picture.'
+        'en' => 'Currently, browsers do not support previewing images when changing a representative picture.',
     ],
     'siteSettingSEOInputDescription' => [
         'ko' => '사이트 설명을 입력해주세요.',
-        'en' => 'Please enter a description of the site.'
+        'en' => 'Please enter a description of the site.',
     ],
     'siteSettingFaviconPreviewDescription' => [
         'ko' => '등록되어 있는 파비콘을 보여주거나, 새로 등록할 파비콘을 미리 볼 수 있습니다.',
-        'en' => 'You can show the registered favicon or preview the new favicon to register.'
+        'en' => 'You can show the registered favicon or preview the new favicon to register.',
     ],
     'custom' => [
         'ko' => '커스텀',
@@ -3208,6 +3511,22 @@ return [
         'ko' => '임의로 버전정보가 변경된 경우 정상적으로 동작하지 않을 수 있습니다.',
         'en' => 'If the version is changed randomly, it may not work normally.',
     ],
+    'coreReleaseCheck' => [
+        'ko' => '코어 업데이트 확인',
+        'en' => 'Core update check',
+    ],
+    'coreReleaseIndexBehind' => [
+        'ko' => '배포 목록의 최신 버전(:version)이 다운로드된 버전보다 낮습니다. 목록 갱신이 늦어질 수 있으니 나중에 다시 확인해 주세요.',
+        'en' => 'The latest listed release (:version) is older than the downloaded version. The release list may be out of date. Please check again later.',
+    ],
+    'coreReleaseCheckFailed' => [
+        'ko' => '코어 배포 목록을 확인할 수 없습니다. 나중에 다시 시도해 주세요.',
+        'en' => 'Could not check the core release list. Please try again later.',
+    ],
+    'pluginReleaseCheckFailed' => [
+        'ko' => '플러그인 업데이트를 확인할 수 없습니다. 나중에 다시 시도해 주세요.',
+        'en' => 'Could not check for plugin updates. Please try again later.',
+    ],
     'latestVersionOfCoreInstalled' => [
         'ko' => '현재 최신버전의 XE가 설치되어 있습니다.',
         'en' => 'You have a latest version of XE installed.',
@@ -3242,15 +3561,15 @@ return [
     ],
     'siteSettingMailingDefaultSetting' => [
         'ko' => '메일링 기본 설정',
-        'en' => 'Mailing preferences'
+        'en' => 'Mailing preferences',
     ],
     'mailSenderName' => [
         'ko' => '메일 발신자 이름',
-        'en' => 'Name of mail sender'
+        'en' => 'Name of mail sender',
     ],
     'mailSenderAddress' => [
         'ko' => '발신 이메일 주소',
-        'en' => 'From email address'
+        'en' => 'From email address',
     ],
     'unknownVersion' => [
         'ko' => '알 수 없는 버전입니다. :ver',
@@ -3258,55 +3577,55 @@ return [
     ],
     'imageSizeSetting' => [
         'ko' => '이미지 크기 설정',
-        'en' => 'Image size setting'
+        'en' => 'Image size setting',
     ],
     'imageSizeSettingDescription' => [
         'ko' => '미디어 라이브러리에 이미지를 추가할 때 사용할 최대 크기(픽셀)를 설정합니다.',
-        'en' => 'Sets the maximum size (in pixels) to use when adding images to the media library.'
+        'en' => 'Sets the maximum size (in pixels) to use when adding images to the media library.',
     ],
     'uploadFileSetting' => [
         'ko' => '업로드 파일 설정',
-        'en' => 'Upload file setting'
+        'en' => 'Upload file setting',
     ],
     'uploadFileSettingDescription' => [
         'ko' => '미디어 라이브러리에 파일을 추가할 때 최대 용량과 파일 종류를 설정합니다.',
-        'en' => 'Sets the maximum capacity and file type when adding files to the media library.'
+        'en' => 'Sets the maximum capacity and file type when adding files to the media library.',
     ],
     'thumbnail' => [
         'ko' => '썸네일',
-        'en' => 'thumbnail'
+        'en' => 'thumbnail',
     ],
     'width' => [
         'ko' => '폭',
-        'en' => 'width'
+        'en' => 'width',
     ],
     'height' => [
         'ko' => '높이',
-        'en' => 'height'
+        'en' => 'height',
     ],
     'max' => [
         'ko' => '최대',
-        'en' => 'Max'
+        'en' => 'Max',
     ],
     'maxSizeImageWidth' => [
         'ko' => '최대 크기 이미지 폭',
-        'en' => 'Max size image width'
+        'en' => 'Max size image width',
     ],
     'maxSizeImageHeight' => [
         'ko' => '최대 크기 이미지 높이',
-        'en' => 'Max size image height'
+        'en' => 'Max size image height',
     ],
     'uploadMaxSize' => [
         'ko' => '업로드 최대 용량',
-        'en' => 'Maximum Upload Capacity'
+        'en' => 'Maximum Upload Capacity',
     ],
     'restrictFile' => [
         'ko' => '제한 파일',
-        'en' => 'Restrict file'
+        'en' => 'Restrict file',
     ],
     'restrictFileDescription' => [
         'ko' => '업로드를 제한하는 파일의 확장자를 추가할 수 있습니다.',
-        'en' => 'You can add a file extension to restrict uploads.'
+        'en' => 'You can add a file extension to restrict uploads.',
     ],
     'unavailableUrl' => [
         'ko' => '사용할 수 없는 url 입니다.',
@@ -3314,245 +3633,245 @@ return [
     ],
     'installedTheme' => [
         'ko' => '설치된 테마',
-        'en' => 'Installed theme'
+        'en' => 'Installed theme',
     ],
     'installedThemeDescription' => [
         'ko' => '스토어 및 직접 설치한 테마 목록을 관리 해보세요.',
-        'en' => 'Manage your store and your own list of themes.'
+        'en' => 'Manage your store and your own list of themes.',
     ],
     'installedExtension' => [
         'ko' => '설치된 익스텐션',
-        'en' => 'Installed extension'
+        'en' => 'Installed extension',
     ],
     'installedExtensionDescription' => [
         'ko' => '스토어 및 직접 설치한 익스텐션 목록을 관리 해보세요.',
-        'en' => 'Manage your store and your own list of extensions.'
+        'en' => 'Manage your store and your own list of extensions.',
     ],
     'installNewTheme' => [
         'ko' => '새 테마 설치',
-        'en' => 'Install new theme'
+        'en' => 'Install new theme',
     ],
     'installNewExtension' => [
         'ko' => '새 익스텐션 설치',
-        'en' => 'Install new extension'
+        'en' => 'Install new extension',
     ],
     'addTheme' => [
         'ko' => '테마 추가',
-        'en' => 'Add Theme'
+        'en' => 'Add Theme',
     ],
     'addThemeDescription' => [
         'ko' => 'XE Store에 등록된 테마를 내 사이트에 추가해보세요.',
-        'en' => 'Please add the theme registered in XE Store to my site.'
+        'en' => 'Please add the theme registered in XE Store to my site.',
     ],
     'addExtension' => [
         'ko' => '익스텐션 추가',
-        'en' => 'Add Extension'
+        'en' => 'Add Extension',
     ],
     'addExtensionDescription' => [
         'ko' => 'XE Store에 등록된 익스텐션을 내 사이트에 추가해보세요',
-        'en' => 'Please add the extension registered in XE Store to my site.'
+        'en' => 'Please add the extension registered in XE Store to my site.',
     ],
     'settingTheme' => [
         'ko' => '테마 설정',
-        'en' => 'Setting theme'
+        'en' => 'Setting theme',
     ],
     'settingThemeDescription' => [
         'ko' => '사이트에서 기본으로 출력할 데스크탑/모바일용 테마를 지정해보세요.<br>
                 원하는 페이지에 원하는 테마를 각각 지정할 수 있습니다.',
         'en' => 'Specify a theme for your desktop / mobile that will be displayed by default on your site.<br>
-                You can specify each theme you want on the page you want.'
+                You can specify each theme you want on the page you want.',
     ],
     'themeEditor' => [
         'ko' => '테마 에디터',
-        'en' => 'Theme editor'
+        'en' => 'Theme editor',
     ],
     'themeEditorDescription' => [
         'ko' => '테마 상세 편집 기능을 제공합니다.',
-        'en' => 'Provides theme edit function.'
+        'en' => 'Provides theme edit function.',
     ],
     'extensionEditor' => [
         'ko' => '익스텐션 에디터',
-        'en' => 'Extension editor'
+        'en' => 'Extension editor',
     ],
     'activated' => [
         'ko' => '활성화된',
-        'en' => 'Activated'
+        'en' => 'Activated',
     ],
     'deactivated' => [
         'ko' => '비활성화된',
-        'en' => 'deactivated'
+        'en' => 'deactivated',
     ],
     'creatorName' => [
         'ko' => '창작자명',
-        'en' => 'Creator name'
+        'en' => 'Creator name',
     ],
     'keyword' => [
         'ko' => '키워드',
-        'en' => 'Keyword'
+        'en' => 'Keyword',
     ],
     'mySiteTheme' => [
         'ko' => '내 사이트 테마',
-        'en' => 'My site theme'
+        'en' => 'My site theme',
     ],
-    'mySiteExtension' =>[
+    'mySiteExtension' => [
         'ko' => '내 사이트 익스텐션',
-        'en' => 'My site extension'
+        'en' => 'My site extension',
     ],
     'buying' => [
         'ko' => '구매하기',
-        'en' => 'Buying'
+        'en' => 'Buying',
     ],
     'media' => [
         'ko' => '미디어',
-        'en' => 'Media'
+        'en' => 'Media',
     ],
     'mediaLibrary' => [
         'ko' => '미디어 라이브러리',
-        'en' => 'Media library'
+        'en' => 'Media library',
     ],
     'noCharge' => [
         'ko' => '무료',
-        'en' => 'free'
+        'en' => 'free',
     ],
     'charge' => [
         'ko' => '유료',
-        'en' => 'a charge'
+        'en' => 'a charge',
     ],
     'noExistExtension' => [
         'ko' => '아직 등록된 익스텐션이 없습니다!',
-        'en' => 'No extensions are registered yet!'
+        'en' => 'No extensions are registered yet!',
     ],
     'noExistTheme' => [
         'ko' => '아직 등록된 테마가 없습니다!',
-        'en' => 'No themes are registered yet!'
+        'en' => 'No themes are registered yet!',
     ],
     'dependenciesUpdate' => [
         'ko' => '의존성 갱신',
-        'en' => 'Update Dependencies'
+        'en' => 'Update Dependencies',
     ],
     'selfInstall' => [
         'ko' => '직접 설치한',
-        'en' => 'Self installed'
+        'en' => 'Self installed',
     ],
     'menuItemUrlAlreadyExists' => [
         'ko' => '이미 사용중인 주소 입니다.',
-        'en' => 'Menu item url already exists.'
+        'en' => 'Menu item url already exists.',
     ],
     'purchased' => [
         'ko' => '구매한',
-        'en' => 'Purchased'
+        'en' => 'Purchased',
     ],
     'active' => [
         'ko' => '활성',
-        'en' => 'Active'
+        'en' => 'Active',
     ],
     'deactive' => [
         'ko' => '비활성',
-        'en' => 'Deactive'
+        'en' => 'Deactive',
     ],
     'registerSettings' => [
         'ko' => '가입 설정',
-        'en' => 'Register settings'
+        'en' => 'Register settings',
     ],
     'registerSettingsDescription' => [
         'ko' => '회원가입에 관한 허용 및 절차, 회원가입 폼 관리를 할 수 있습니다.',
-        'en' => 'You can manage the membership process and the membership registration form.'
+        'en' => 'You can manage the membership process and the membership registration form.',
     ],
     'pending_admin' => [
         'ko' => '관리자 승인 대기',
-        'en' => 'Wait for administrator approval'
+        'en' => 'Wait for administrator approval',
     ],
     'pending_admin_description' => [
         'ko' => '관리자 승인 후 가입',
-        'en' => 'Sign up after admin approval'
+        'en' => 'Sign up after admin approval',
     ],
     'pending_email' => [
         'ko' => '이메일 인증 대기',
-        'en' => 'Wait for email verification'
+        'en' => 'Wait for email verification',
     ],
     'pending_email_description' => [
         'ko' => '이메일 인증 후 가입',
-        'en' => 'Sign up after email verification'
+        'en' => 'Sign up after email verification',
     ],
     'goToHome' => [
         'ko' => '홈으로',
-        'en' => 'Go to home'
+        'en' => 'Go to home',
     ],
     'waitingApproval' => [
         'ko' => '가입 승인 대기중',
-        'en' => 'Pending approval to join'
+        'en' => 'Pending approval to join',
     ],
     'beforeAdminApproval' => [
         'ko' => '회원 가입 승인 전입니다.',
-        'en' => 'This is before you approve your membership.'
+        'en' => 'This is before you approve your membership.',
     ],
     'needAdminApprovalCanLogin' => [
         'ko' => '관리자의 승인 후 로그인할 수 있습니다.',
-        'en' => 'You can log in after the administrator approves it.'
+        'en' => 'You can log in after the administrator approves it.',
     ],
     'sendConfirmMail' => [
         'ko' => '인증 메일 발송',
-        'en' => 'Send confirm mail.'
+        'en' => 'Send confirm mail.',
     ],
     'sendedRegisterConfirmMail' => [
         'ko' => '가입하신 이메일로 가입 인증 메일을 발송했습니다.',
-        'en' => 'Sent you a sign-up authentication email with the email you signed up for.'
+        'en' => 'Sent you a sign-up authentication email with the email you signed up for.',
     ],
     'checkYourEmail' => [
         'ko' => '이메일을 확인해주세요.',
-        'en' => 'Please check your e-mail.'
+        'en' => 'Please check your e-mail.',
     ],
     'dontReceiveEmail' => [
         'ko' => '이메일을 받지 못하셨나요?',
-        'en' => 'Didn\'t you get your e-mail?'
+        'en' => 'Didn\'t you get your e-mail?',
     ],
     'pending' => [
         'ko' => '대기중',
-        'en' => 'Pending'
+        'en' => 'Pending',
     ],
     'require' => [
         'ko' => '필수',
-        'en' => 'Require'
+        'en' => 'Require',
     ],
     'optional' => [
         'ko' => '선택',
-        'en' => 'Optional'
+        'en' => 'Optional',
     ],
     'viewContents' => [
         'ko' => '내용보기',
-        'en' => 'View contents'
+        'en' => 'View contents',
     ],
     'msgAgreeAllTerms' => [
         'ko' => '필수약관, 선택약관에 모두 동의합니다',
-        'en' => 'I agree to the required and optional terms'
+        'en' => 'I agree to the required and optional terms',
     ],
     'pleaseAcceptRequireTerms' => [
         'ko' => '필수 약관을 모두 동의해 주세요.',
-        'en' => 'Please accept all required terms.'
+        'en' => 'Please accept all required terms.',
     ],
     'termAndInstructions' => [
         'ko' => '약관 및 안내',
-        'en' => 'Terms and instructions'
+        'en' => 'Terms and instructions',
     ],
     'themeDesign' => [
         'ko' => '테마 디자인',
-        'en' => 'Theme design'
+        'en' => 'Theme design',
     ],
     'globalMenuSkin' => [
         'ko' => '글로벌 메뉴 스킨',
-        'en' => 'Global menu skin'
+        'en' => 'Global menu skin',
     ],
     'registerEmailConfirmMessage' => [
         'ko' => '회원가입을 위해 이메일 인증을 진행합니다.<br/>회원가입 계속하기 버튼을 눌러 주세요.',
-        'en' => 'Proceed with email verification for membership.</br>Please click the Continue Member Registration button.'
+        'en' => 'Proceed with email verification for membership.</br>Please click the Continue Member Registration button.',
     ],
     'continueRegister' => [
         'ko' => '회원가입 계속하기',
-        'en' => 'Continue Member Registration'
+        'en' => 'Continue Member Registration',
     ],
     'postEmailConfirmMessage' => [
         'ko' => '메일 인증이 완료되었습니다.<br/>:displayName님, 회원이 되신 것을 환영합니다.',
-        'en' => 'Your mail has been verified.<br/>:displayName, welcome.'
+        'en' => 'Your mail has been verified.<br/>:displayName, welcome.',
     ],
     'enterDisplayName' => [
         'ko' => ':displayNameCaption을(를) 입력하세요.',
@@ -3560,186 +3879,190 @@ return [
     ],
     'registerProcess' => [
         'ko' => '가입 절차',
-        'en' => 'Register process'
+        'en' => 'Register process',
     ],
     'termAgreeProcess' => [
         'ko' => '약관동의',
-        'en' => 'Accept Terms'
+        'en' => 'Accept Terms',
     ],
     'termAgreeTypePre' => [
         'ko' => '가입시 약관 동의 단계 거치기(권장)',
-        'en' => 'Go through the terms of the agreement when signing up (recommended)'
+        'en' => 'Go through the terms of the agreement when signing up (recommended)',
     ],
     'termAgreeTypeWith' => [
         'ko' => '약관 동의 단계 대신 회원정보 입력 하단에 약관동의 문구 표시',
-        'en' => 'Show terms and conditions at the bottom of the member information instead of accepting the terms'
+        'en' => 'Show terms and conditions at the bottom of the member information instead of accepting the terms',
     ],
     'disableTermAgree' => [
         'ko' => '약관 동의를 사용하지 않음.',
-        'en' => 'Disable Terms Agree'
+        'en' => 'Disable Terms Agree',
     ],
     'registerGuide' => [
         'ko' => '가입안내',
-        'en' => 'Registration guide'
+        'en' => 'Registration guide',
     ],
     'registerGuideExample' => [
         'ko' => '예 : 아래 항목을 빠짐없이 입력해 주세요.',
-        'en' => 'Example: Please complete the fields below.'
+        'en' => 'Example: Please complete the fields below.',
     ],
     'registerGuideDescription' => [
         'ko' => '회원가입시 정보입력 단계 상단에 표시될 내용입니다. (여러줄 입력 가능)',
-        'en' => 'This is the content to be displayed at the top of the information input step when registering. (Multiple lines can be entered)'
+        'en' => 'This is the content to be displayed at the top of the information input step when registering. (Multiple lines can be entered)',
     ],
     'policy' => [
         'ko' => '정책',
-        'en' => 'Policy'
+        'en' => 'Policy',
     ],
     'authRegister' => [
         'ko' => '자동가입',
-        'en' => 'Auth register'
+        'en' => 'Auth register',
     ],
     'item' => [
         'ko' => '항목',
-        'en' => 'Item'
+        'en' => 'Item',
     ],
     'manegeRegisterForm' => [
         'ko' => '가입폼 관리',
-        'en' => 'Subscription form management'
+        'en' => 'Subscription form management',
     ],
     'advancedSetting' => [
         'ko' => '고급 설정',
-        'en' => 'Advanced settings'
+        'en' => 'Advanced settings',
     ],
     'customItems' => [
         'ko' => '사용자정의 항목',
-        'en' => 'Custom items'
+        'en' => 'Custom items',
     ],
     'descCustomItems' => [
         'ko' => '추가된 사용자정의 항목들의 입력 폼입니다.',
-        'en' => 'Input form for added custom items.'
+        'en' => 'Input form for added custom items.',
     ],
     'displayNameUnique' => [
         'ko' => '중복 가입 방지',
-        'en' => 'Avoid duplicate subscriptions'
+        'en' => 'Avoid duplicate subscriptions',
     ],
     'minimumPasswordLength' => [
         'ko' => '최소 비밀번호 글자 수',
-        'en' => 'Minimum password character'
+        'en' => 'Minimum password character',
     ],
     'passwordIncludeNumber' => [
         'ko' => '비밀번호에 숫자 포함',
-        'en' => 'Please must contain at least a number.'
+        'en' => 'Please must contain at least a number.',
     ],
     'passwordIncludeCharacter' => [
         'ko' => '비밀번호에 문자 포함',
-        'en' => 'Please must contain at least an Alphabet letter.'
+        'en' => 'Please must contain at least an Alphabet letter.',
     ],
     'passwordIncludeSpecialCharacter' => [
         'ko' => '비밀번호에 특수문자 포함',
-        'en' => 'Please must contain at least one special character.'
+        'en' => 'Please must contain at least one special character.',
     ],
     'image' => [
         'ko' => '이미지',
-        'en' => 'Image'
+        'en' => 'Image',
     ],
     'page' => [
         'ko' => '페이지',
-        'en' => 'Page'
+        'en' => 'Page',
     ],
     'link' => [
         'ko' => '링크',
-        'en' => 'Link'
+        'en' => 'Link',
     ],
     'menuTitle' => [
         'ko' => '타이틀',
-        'en' => 'Title'
+        'en' => 'Title',
     ],
     'menuImage' => [
         'ko' => '메뉴 대표이미지',
-        'en' => 'Featured Image'
+        'en' => 'Featured Image',
     ],
     'menuImageSpecDescription' => [
         'ko' => '권장 해상도: 1200x630 / 최소 200x200 / JPEG, PNG',
-        'en' => 'Recommended resolution: 1200x630 / 200x200 minimum / JPEG, PNG'
+        'en' => 'Recommended resolution: 1200x630 / 200x200 minimum / JPEG, PNG',
     ],
     'autoRegisterDescription' => [
         'ko' => '가입 즉시 승인 과정 없이 가입됩니다.',
-        'en' => 'Sign up immediately without signing up.'
+        'en' => 'Sign up immediately without signing up.',
     ],
     'pendingAdminDescription' => [
         'ko' => '가입신청 후 로그아웃 처리되며, 운영자가 회원목록에서 가입승인을 할 때 까지 로그인이 불가합니다.',
-        'en' => 'After registering, you will be logged out. You will not be able to log in until the administrator approves your membership.'
+        'en' => 'After registering, you will be logged out. You will not be able to log in until the administrator approves your membership.',
     ],
     'pendingEmailDescription' => [
         'ko' => '가입신청 후 이메일 인증 메일을 발송합니다. 이메일 인증 링크를 클릭해서 인증할 때까지 로그인이 제한됩니다.',
-        'en' => 'After registering, we will send you an email verification email. Your login will be restricted until you verify by clicking the email verification link.'
+        'en' => 'After registering, we will send you an email verification email. Your login will be restricted until you verify by clicking the email verification link.',
     ],
     'headerHtml' => [
         'ko' => '헤더 스크립트',
-        'en' => 'Header script'
+        'en' => 'Header script',
     ],
     'headerHtmlDescription' => [
         'ko' => 'HTML <head>...</head> 사이에 들어가는 코드를 직접 입력할 수 있습니다. 예) <script>, <style>, <meta>',
-        'en' => 'You can enter the code directly between the HTML <head> ... </ head>. Ex) <script>, <style>, <meta>'
+        'en' => 'You can enter the code directly between the HTML <head> ... </ head>. Ex) <script>, <style>, <meta>',
     ],
     'footerHtml' => [
         'ko' => '푸터 스크립트',
-        'en' => 'Footer script'
+        'en' => 'Footer script',
     ],
     'footerHtmlDescription' => [
         'ko' => 'BODY 태그 닫기 전에 코드를 추가할 수 있습니다.',
-        'en' => 'You can add code before closing the BODY tag.'
+        'en' => 'You can add code before closing the BODY tag.',
+    ],
+    'msgPluginArchiveInstallFailed' => [
+        'ko' => '플러그인을 설치하지 못했습니다. ZIP 파일과 서버 로그를 확인하세요.',
+        'en' => 'Plugin installation failed. Check the ZIP archive and server logs.',
     ],
     'msgInvalidUploadedFile' => [
         'ko' => '업로드 파일이 유효하지 않습니다. 파일확장자가 수정되었을 수 있습니다.',
-        'en' => 'The upload file is not valid. The file extension may have been modified.'
+        'en' => 'The upload file is not valid. The file extension may have been modified.',
     ],
     'categoryManagementSummary' => [
         'ko' => ':count 개의 카테고리가 존재합니다.',
-        'en' => 'There is :count categories.'
+        'en' => 'There is :count categories.',
     ],
     'categoryName' => [
         'ko' => '카테고리명',
-        'en' => 'Category name'
+        'en' => 'Category name',
     ],
     'change' => [
         'ko' => '변경',
-        'en' => 'Change'
+        'en' => 'Change',
     ],
     'noExtensionToUpdate' => [
         'ko' => '업데이트할 익스텐션이 없습니다.',
-        'en' => 'No extension to update.'
+        'en' => 'No extension to update.',
     ],
     'noThemeToUpdate' => [
         'ko' => '업데이트할 테마가 없습니다.',
-        'en' => 'No theme to update.'
+        'en' => 'No theme to update.',
     ],
     'phpIniSettings' => [
         'ko' => 'php.ini 설정 값',
-        'en' => 'php.ini settings'
+        'en' => 'php.ini settings',
     ],
     'pleaseInputUserName' => [
         'ko' => '회원 이름을 입력하세요.',
-        'en' => 'Please input user name.'
+        'en' => 'Please input user name.',
     ],
     'enteredCurrentName' => [
         'ko' => '현재 회원 이름과 동일한 이름을 입력하셨습니다.',
-        'en' => 'You have entered your current name.'
+        'en' => 'You have entered your current name.',
     ],
     'visibleOption' => [
         'ko' => '노출 여부',
-        'en' => 'Display'
+        'en' => 'Display',
     ],
     'visible' => [
         'ko' => '노출',
-        'en' => 'Show'
+        'en' => 'Show',
     ],
     'hidden' => [
         'ko' => '노출안함',
-        'en' => 'Hidden'
+        'en' => 'Hidden',
     ],
     'addContainerOption' => [
         'ko' => '컨테이너 옵션 추가',
-        'en' => 'Add container option'
-    ]
+        'en' => 'Add container option',
+    ],
 ];

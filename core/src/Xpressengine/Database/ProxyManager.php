@@ -1,37 +1,38 @@
 <?php
+
 /**
- * ProxyManager
- *
- * PHP version 7
+ * Class ProxyManager
  *
  * @category    Database
  * @package     Xpressengine\Database
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Database;
 
 use Illuminate\Database\Query\Builder;
+use Xpressengine\Database\Exceptions\NotExistsProxyException;
+use Xpressengine\DynamicField\DatabaseProxy;
 use Xpressengine\Register\Container;
 
 /**
  * ProxyManager
+ *
+ * @see         DatabaseProxy
  *
  * @category    Database
  * @package     Xpressengine\Database
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- * @see         \Xpressengine\DynamicField\DatabaseProxy
+ * @link        https://www.xpressengine.com/
  */
 class ProxyManager
 {
-
-    const REGISTER_KEY = 'DATABASE_PROXY';
+    const string REGISTER_KEY = 'DATABASE_PROXY';
 
     /**
      * @var VirtualConnectionInterface
@@ -49,9 +50,7 @@ class ProxyManager
     protected $container;
 
     /**
-     * singleton instances
-     *
-     * @var array
+     * @var static|null
      */
     private static $instance;
 
@@ -80,11 +79,10 @@ class ProxyManager
      * create instance if not exists
      *
      * @param Container $container register's container
-     * @return object
      */
-    public static function instance(Container $container)
+    public static function instance(Container $container): static
     {
-        if (!self::$instance) {
+        if (self::$instance === null || self::$instance->container !== $container) {
             self::$instance = new static($container);
         }
 
@@ -127,13 +125,14 @@ class ProxyManager
      *
      * @param string $name proxy name
      * @return ProxyInterface
-     * @throws Exceptions\NotExistsProxyException
+     * @throws NotExistsProxyException
      */
     public function getProxy($name)
     {
         $proxy = $this->container->get(self::REGISTER_KEY, $name);
+
         if ($proxy == null) {
-            throw new Exceptions\NotExistsProxyException;
+            throw new NotExistsProxyException;
         }
 
         return $proxy;
@@ -144,8 +143,7 @@ class ProxyManager
      * 등록된 proxy 로 connection 을 주입하기 위해 connection 정보를 가짐
      * DynamicQuery 에서 주입 받음
      *
-     * @param VirtualConnectionInterface $conn    connection
-     * @param array                      $options options
+     * @param VirtualConnectionInterface $conn connection
      * @return void
      */
     public function set(VirtualConnectionInterface $conn, array $options)
@@ -172,11 +170,11 @@ class ProxyManager
     /**
      * update
      *
-     * @param array $args   parameters
-     * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
+     * @param array $args parameters
+     * @param array|null $wheres Builder's wheres attribute
      * @return void
      */
-    public function update(array $args, array $wheres = null)
+    public function update(array $args, ?array $wheres = null)
     {
         /** @var ProxyInterface $proxy */
         foreach ($this->gets() as $proxy) {
@@ -188,7 +186,7 @@ class ProxyManager
     /**
      * delete
      *
-     * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
+     * @param array $wheres Builder's wheres attribute
      * @return void
      */
     public function delete(array $wheres)
@@ -213,6 +211,7 @@ class ProxyManager
             $proxy->set($this->conn, $this->options);
             $query = $proxy->get($query);
         }
+
         return $query;
     }
 
@@ -229,14 +228,15 @@ class ProxyManager
             $proxy->set($this->conn, $this->options);
             $query = $proxy->first($query);
         }
+
         return $query;
     }
 
     /**
      * 등록된 모든 proxy의 wheres()를 처리함.
      *
-     * @param Builder $query  query builder
-     * @param array   $wheres parameters for where
+     * @param Builder $query query builder
+     * @param array $wheres parameters for where
      * @return Builder
      */
     public function wheres(Builder $query, array $wheres)
@@ -246,14 +246,15 @@ class ProxyManager
             $proxy->set($this->conn, $this->options);
             $query = $proxy->wheres($query, $wheres);
         }
+
         return $query;
     }
 
     /**
      * 등록된 모든 proxy의 orders()를 처리함.
      *
-     * @param Builder $query  query builder
-     * @param array   $orders parameters for order
+     * @param Builder $query query builder
+     * @param array $orders parameters for order
      * @return Builder
      */
     public function orders(Builder $query, array $orders)
@@ -263,6 +264,7 @@ class ProxyManager
             $proxy->set($this->conn, $this->options);
             $query = $proxy->orders($query, $orders);
         }
+
         return $query;
     }
 }

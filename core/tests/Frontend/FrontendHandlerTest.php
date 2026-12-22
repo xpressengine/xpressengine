@@ -1,136 +1,176 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class FrontendHandlerTest
+ *
+ * @category    Presenter
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
+declare(strict_types=1);
+
 namespace Xpressengine\Presenter\Html\Tags {
-    function asset($file)
+    function asset(string $file): string
     {
         return $file;
     }
 }
 
 namespace Xpressengine\Tests\Frontend {
+    use BadMethodCallException;
     use PHPUnit\Framework\TestCase;
+    use ReflectionClass;
+    use ReflectionObject;
+    use Xpressengine\Presenter\Exceptions\InvalidFrontendTagException;
     use Xpressengine\Presenter\Html\FrontendHandler;
 
-    class FrontendHandlerTest extends TestCase
+    final class FrontendHandlerTest extends TestCase
     {
-
-        protected function tearDown()
+        public function test_construct_initializes_registered_tags(): void
         {
-            \Mockery::close();
-            parent::tearDown();
+            TagStub::$initCount = 0;
+
+            $frontend = new FrontendHandler($this->tagList());
+
+            self::assertSame(1, TagStub::$initCount);
+            self::assertSame($this->tagList(), $this->readProperty($frontend, 'tags'));
         }
 
-        public function testConstruct()
+        public function test_add_tag_initializes_registered_class(): void
         {
-            $frontend = new FrontendHandler();
+            TagStub::$initCount = 0;
+
+            $frontend = new FrontendHandler;
+            $frontend->addTag('js', TagStub::class);
+
+            self::assertSame(1, TagStub::$initCount);
+            self::assertSame($this->tagList(), $this->readProperty($frontend, 'tags'));
         }
 
-        public function testConstructWithTagArray()
+        public function test_add_tag_overwrites_existing_mapping(): void
         {
-            $tags     = $this->getTagList();
-            $frontend = new FrontendHandler($tags);
+            TagStub::$initCount = 0;
 
-            $refl = new \ReflectionObject($frontend);
-            $reflTags = $refl->getProperty('tags');
-            $reflTags->setAccessible(true);
+            $frontend = new FrontendHandler($this->tagList());
+            $frontend->addTag('css', TagStub::class);
 
-            $this->assertEquals($tags, $reflTags->getValue($frontend));
-            return $frontend;
+            self::assertSame(2, TagStub::$initCount);
+            self::assertSame([
+                'js' => TagStub::class,
+                'css' => TagStub::class,
+            ], $this->readProperty($frontend, 'tags'));
         }
 
-        public function testAddTag()
+        public function test_magic_method_creates_tag_instance(): void
         {
-            $frontend = new FrontendHandler();
+            TagStub::$files = [];
 
-            $tags = $this->getTagList();
+            $frontend = new FrontendHandler($this->tagList());
+            $tag = $frontend->js('path/to/file.js');
 
-            $frontend->addTag('js', '\Xpressengine\Tests\Frontend\TagStub');
-
-            $refl = new \ReflectionObject($frontend);
-            $reflTags = $refl->getProperty('tags');
-            $reflTags->setAccessible(true);
-
-            $this->assertEquals($tags, $reflTags->getValue($frontend));
+            self::assertInstanceOf(TagStub::class, $tag);
+            self::assertSame(['path/to/file.js'], TagStub::$files);
         }
 
-        public function testAddTagWithArray()
+        public function test_magic_method_reuses_cached_reflection_class(): void
         {
-            $frontend = new FrontendHandler();
+            $frontend = new FrontendHandler($this->tagList());
 
-            $tags = $this->getTagList();
+            $frontend->js('path/to/file.js');
+            $frontend->js('path/to/other.js');
 
-            $frontend->addTag($tags);
+            $reflectionCache = $this->readProperty($frontend, 'reflectionCache');
 
-            $refl = new \ReflectionObject($frontend);
-            $reflTags = $refl->getProperty('tags');
-            $reflTags->setAccessible(true);
+            self::assertCount(1, $reflectionCache);
+            self::assertArrayHasKey(TagStub::class, $reflectionCache);
+            self::assertInstanceOf(ReflectionClass::class, $reflectionCache[TagStub::class]);
+        }
 
-            $this->assertEquals($tags, $reflTags->getValue($frontend));
+        public function test_output_delegates_to_registered_tag(): void
+        {
+            $frontend = new FrontendHandler($this->tagList());
 
+            self::assertSame('hi', $frontend->output('js', 'body.prepend'));
+        }
+
+        public function test_output_returns_null_for_unregistered_optional_slot(): void
+        {
+            $frontend = new FrontendHandler($this->tagList());
+
+            self::assertNull($frontend->output('missing'));
+        }
+
+        public function test_magic_method_throws_clear_exception_for_unknown_tag(): void
+        {
+            $frontend = new FrontendHandler($this->tagList());
+
+            $this->expectException(BadMethodCallException::class);
+            $this->expectExceptionMessage('Frontend tag method [missing] is not registered.');
+
+            $frontend->__call('missing', []);
+        }
+
+        public function test_construct_rejects_tag_without_init(): void
+        {
+            $this->expectException(InvalidFrontendTagException::class);
+            $this->expectExceptionMessage(
+                sprintf('Frontend tag ["%s"] must define init().', TagWithoutInitStub::class),
+            );
+
+            new FrontendHandler([
+                'broken' => TagWithoutInitStub::class,
+            ]);
         }
 
         /**
-         * @depends testConstructWithTagArray
+         * @return array<string, class-string>
          */
-        public function testMagicMethodForJSFile(FrontendHandler $frontend)
+        private function tagList(): array
         {
-            \Xpressengine\Presenter\Html\Tags\JSFile::init();
-
-            $js = $frontend->js('path/to/file.js');
-            $this->assertInstanceOf('\Xpressengine\Tests\Frontend\TagStub', $js);
-        }
-
-        public function testOutput()
-        {
-            $tags     = $this->getTagList();
-            $frontend = new FrontendHandler($tags);
-
-            $output = $frontend->output('js', 'body.prepend');
-        }
-
-        protected function setUp()
-        {
-
-            parent::setUp();
-        }
-
-        /**
-         * getTagList
-         *
-         * @return array
-         */
-        protected function getTagList()
-        {
-            $tags = [
-                'js' => '\Xpressengine\Tests\Frontend\TagStub'
+            return [
+                'js' => TagStub::class,
             ];
-            return $tags;
+        }
+
+        private function readProperty(object $object, string $propertyName): mixed
+        {
+            $reflection = new ReflectionObject($object);
+            $property = $reflection->getProperty($propertyName);
+
+            return $property->getValue($object);
         }
     }
 
-    class TagStub
+    final class TagStub
     {
-        private $file;
+        public static int $initCount = 0;
 
-        public function __construct($file)
+        /**
+         * @var list<string>
+         */
+        public static array $files = [];
+
+        public function __construct(string $file)
         {
-
-            $this->file = $file;
+            self::$files[] = $file;
         }
 
-        public static function output()
+        public static function output(): string
         {
             return 'hi';
         }
 
-        public static function init()
+        public static function init(): void
         {
+            self::$initCount++;
         }
+    }
+
+    final class TagWithoutInitStub
+    {
     }
 }

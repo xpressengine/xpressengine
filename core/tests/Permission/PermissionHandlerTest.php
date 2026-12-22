@@ -1,71 +1,103 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class PermissionHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Permission
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Permission;
 
+use Exception;
 use Mockery as m;
-use Xpressengine\Permission\PermissionHandler;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use ReflectionClass;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\Permission;
+use Xpressengine\Permission\PermissionHandler;
+use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 
-class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
+final class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    use MockeryPHPUnitIntegration;
+
+    public function test_get_permission()
     {
-        m::close();
-    }
+        [$repo] = $this->getMocks();
 
-    public function testGet()
-    {
-        list($repo) = $this->getMocks();
-        $instance = m::mock('Xpressengine\Permission\PermissionHandler[setAncestor]', [$repo])
-            ->shouldAllowMockingProtectedMethods();
+        $instance = new PermissionHandler($repo);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin.dummy',
+        ]);
 
-        $instance->shouldReceive('setAncestor')->once()->with($mockPermission);
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin.dummy')->andReturn($mockPermission);
+        $mockParent = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin',
+        ]);
+
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn($mockPermission);
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn([$mockParent]);
 
         $permission = $instance->get('plugin.dummy', 'default');
 
         $this->assertEquals($mockPermission, $permission);
+        $this->assertSame($mockParent, $permission->getParent());
     }
 
-    public function testSetAncestor()
+    public function test_set_ancestor()
     {
-        list($repo) = $this->getMocks();
+        [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
-        $mockPermission->shouldReceive('get')->with('site_key')->andReturn('default');
-        $mockPermission->shouldReceive('get')->with('name')->andReturn('foo.var');
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'foo.var',
+        ]);
 
-        $mockParent = m::mock('Xpressengine\Permission\Permission');
-        $mockParent->shouldReceive('get')->with('site_key')->andReturn('default');
-        $mockParent->shouldReceive('get')->with('name')->andReturn('foo');
+        $mockParent = new Permission([
+            'site_key' => 'default',
+            'name' => 'foo',
+        ]);
 
-        $repo->shouldReceive('fetchAncestor')->once()->with('default', 'foo.var')->andReturn([$mockParent]);
-
-        $mockPermission->shouldReceive('addParent')->once()->with($mockParent);
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->with('default', 'foo.var')
+            ->andReturn([$mockParent]);
 
         $this->invokeMethod($instance, 'setAncestor', [$mockPermission]);
+
+        $this->assertSame($mockParent, $mockPermission->getParent());
     }
 
-    public function testGetOrNew()
+    public function test_get_or_new_permission()
     {
-        list($repo) = $this->getMocks();
-        $instance = m::mock('Xpressengine\Permission\PermissionHandler[get, setAncestor]', [$repo])
-            ->shouldAllowMockingProtectedMethods();
+        [$repo] = $this->getMocks();
 
-        $instance->shouldReceive('get')->once()->with('plugin.dummy', 'default')->andReturnNull();
-        $instance->shouldReceive('setAncestor')->once()->with(m::on(function ($permission) {
-            return $permission instanceof Permission;
-        }));
+        $instance = new PermissionHandler($repo);
+
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturnNull();
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn([]);
 
         $permission = $instance->getOrNew('plugin.dummy', 'default');
 
@@ -73,182 +105,260 @@ class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('plugin.dummy', $permission->name);
     }
 
-    public function testRegisterExecutedInsertWhenNotExists()
+    public function test_register_inserts_missing_permission()
     {
-        list($repo) = $this->getMocks();
+        [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
-        $grant = new Grant();
+        $grant = new Grant;
         $grant->set('access', 'guest');
         $grant->set('delete', 'group', ['group_id_1', 'group_id_2']);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
-        $mockParent = m::mock('Xpressengine\Permission\Permission');
-        $mockParent->shouldReceive('get')->with('site_key')->andReturn('default');
-        $mockParent->shouldReceive('get')->with('name')->andReturn('plugin');
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin.dummy',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin.dummy')->andReturnNull();
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin')->andReturn($mockParent);
-        $repo->shouldReceive('fetchAncestor')->once()->andReturn([$mockParent]);
+        $mockParent = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin',
+        ]);
+
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturnNull();
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin')
+            ->andReturn($mockParent);
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->andReturn([$mockParent]);
         $repo->shouldReceive('insert')->once()->with(m::on(function ($value) {
             return $value instanceof Permission;
         }))->andReturn($mockPermission);
 
-
         $instance->register('plugin.dummy', $grant, 'default');
+
+        $this->addToAssertionCount(1);
     }
 
-    public function testRegisterExecutedUpdateWhenNotExists()
+    public function test_register_updates_existing_permission()
     {
-        list($repo) = $this->getMocks();
-        $instance = m::mock('Xpressengine\Permission\PermissionHandler[getOrNew]', [$repo])
-            ->shouldAllowMockingProtectedMethods();
+        [$repo] = $this->getMocks();
 
-        $grant = new Grant();
+        $instance = new PermissionHandler($repo);
+
+        $grant = new Grant;
         $grant->set('access', 'guest');
         $grant->set('delete', 'group', ['group_id_1', 'group_id_2']);
 
-        $mockParent = m::mock('Xpressengine\Permission\Permission');
-        $mockParent->shouldReceive('get')->with('siteKey')->andReturn('default');
-        $mockParent->shouldReceive('get')->with('name')->andReturn('plugin');
+        $mockParent = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin',
+        ]);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin.dummy',
+        ]);
         $mockPermission->exists = true;
-        $mockPermission->shouldReceive('setGrant')->once()->with($grant)->andReturnNull();
 
-        $instance->shouldReceive('getOrNew')->once()->with('plugin.dummy', 'default')->andReturn($mockPermission);
-
-        $repo->shouldReceive('findByName')->once()->with('default', 'plugin')->andReturn($mockParent);
-        $repo->shouldReceive('update')->once()->with($mockPermission)->andReturn($mockPermission);
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn($mockPermission);
+        $repo->shouldReceive('fetchAncestor')
+            ->twice()
+            ->with('default', 'plugin.dummy')
+            ->andReturn([$mockParent]);
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin')
+            ->andReturn($mockParent);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with($mockPermission)
+            ->andReturn($mockPermission);
 
         $instance->register('plugin.dummy', $grant, 'default');
+
+        $this->addToAssertionCount(1);
     }
 
-    public function testDestory()
+    public function test_destroy_permission()
     {
-        list($repo) = $this->getMocks();
-        $instance = m::mock('Xpressengine\Permission\PermissionHandler[get]', [$repo])
-            ->shouldAllowMockingProtectedMethods();
+        [$repo] = $this->getMocks();
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
+        $instance = new PermissionHandler($repo);
 
-        $instance->shouldReceive('get')->once()->with('plugin.dummy', 'default')->andReturn($mockPermission);
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'name' => 'plugin.dummy',
+        ]);
+
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn($mockPermission);
+        $repo->shouldReceive('fetchAncestor')
+            ->once()
+            ->with('default', 'plugin.dummy')
+            ->andReturn([]);
         $repo->shouldReceive('delete')->once()->with($mockPermission);
 
         $instance->destroy('plugin.dummy', 'default');
+
+        $this->addToAssertionCount(1);
     }
 
-    public function testMoveThrowsExceptionWhenGivenInvalidTo()
+    public function test_move_rejects_invalid_destination()
     {
-        list($repo) = $this->getMocks();
+        [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
-        $mockPermission->shouldReceive('get')->with('site_key')->andReturn('default');
-        $mockPermission->shouldReceive('get')->with('type')->andReturn('instance');
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'type' => 'instance',
+            'name' => 'plugin.name',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'invalid.to')->andReturnNull();
-
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'invalid.to')
+            ->andReturnNull();
 
         try {
             $instance->move($mockPermission, 'invalid.to');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Permission\Exceptions\InvalidArgumentException', $e);
+        } catch (Exception $e) {
+            $this->assertInstanceOf(
+                'Xpressengine\Permission\Exceptions\InvalidArgumentException',
+                $e,
+            );
         }
     }
 
-    public function testMoveThrowsExceptionWhenNotTopAndNotHasParent()
+    public function test_move_requires_parent_below_root()
     {
-        list($repo) = $this->getMocks();
+        [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
-        $mockPermission->shouldReceive('getParent')->andReturnNull();
-        $mockPermission->shouldReceive('getDepth')->andReturn(2);
-        $mockPermission->shouldReceive('get')->with('name')->andReturn('plugin.name');
+        $mockPermission = new Permission(['name' => 'plugin.name']);
 
         try {
             $instance->move($mockPermission);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Permission\Exceptions\NoParentException', $e);
         }
     }
 
-    public function testMoveFromTopToAnotherChild()
+    public function test_move_from_top_to_another_child()
     {
-        list($repo) = $this->getMocks();
+        [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
-        $mockPermission->shouldReceive('get')->with('site_key')->andReturn('default');
-        $mockPermission->shouldReceive('get')->with('type')->andReturn('instance');
-        $mockPermission->shouldReceive('getParent')->andReturnNull();
-        $mockPermission->shouldReceive('getDepth')->andReturn(1);
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'type' => 'instance',
+            'name' => 'plugin',
+        ]);
 
-        $mockToRegistered = m::mock('Xpressengine\Permission\Permission');
-        $mockToRegistered->shouldReceive('get')->with('type')->andReturn('instance');
+        $mockToRegistered = new Permission([
+            'type' => 'instance',
+            'name' => 'valid.to',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'valid.to')->andReturn($mockToRegistered);
-        $repo->shouldReceive('affiliate')->once()->with($mockPermission, 'valid.to');
-
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'valid.to')
+            ->andReturn($mockToRegistered);
+        $repo->shouldReceive('affiliate')
+            ->once()
+            ->with($mockPermission, 'valid.to');
 
         $instance->move($mockPermission, 'valid.to');
+
+        $this->addToAssertionCount(1);
     }
 
-    public function testMoveFromChildToTop()
+    public function test_move_from_child_to_top()
     {
-        list($repo) = $this->getMocks();
+        [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
-        $mockParent = m::mock('Xpressengine\Permission\Permission');
+        $mockParent = new Permission(['name' => 'plugin']);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
-        $mockPermission->shouldReceive('getParent')->andReturn($mockParent);
+        $mockPermission = new Permission(['name' => 'plugin.name']);
+        $mockPermission->addParent($mockParent);
 
-        $repo->shouldReceive('foster')->once()->with($mockPermission, null);
-
+        $repo->shouldReceive('foster')
+            ->once()
+            ->with($mockPermission, null);
 
         $instance->move($mockPermission);
+
+        $this->addToAssertionCount(1);
     }
 
-    public function testMoveFromChildToAnotherChild()
+    public function test_move_from_child_to_another_child()
     {
-        list($repo) = $this->getMocks();
+        [$repo] = $this->getMocks();
+
         $instance = new PermissionHandler($repo);
 
-        $mockParent = m::mock('Xpressengine\Permission\Permission');
+        $mockParent = new Permission(['name' => 'plugin']);
 
-        $mockPermission = m::mock('Xpressengine\Permission\Permission');
-        $mockPermission->shouldReceive('get')->with('site_key')->andReturn('default');
-        $mockPermission->shouldReceive('get')->with('type')->andReturn('instance');
-        $mockPermission->shouldReceive('getParent')->andReturn($mockParent);
+        $mockPermission = new Permission([
+            'site_key' => 'default',
+            'type' => 'instance',
+            'name' => 'plugin.name',
+        ]);
+        $mockPermission->addParent($mockParent);
 
-        $mockToRegistered = m::mock('Xpressengine\Permission\Permission');
-        $mockToRegistered->shouldReceive('get')->with('type')->andReturn('instance');
+        $mockToRegistered = new Permission([
+            'type' => 'instance',
+            'name' => 'valid.to',
+        ]);
 
-        $repo->shouldReceive('findByName')->once()->with('default', 'valid.to')->andReturn($mockToRegistered);
-        $repo->shouldReceive('foster')->once()->with($mockPermission, 'valid.to');
-
+        $repo->shouldReceive('findByName')
+            ->once()
+            ->with('default', 'valid.to')
+            ->andReturn($mockToRegistered);
+        $repo->shouldReceive('foster')
+            ->once()
+            ->with($mockPermission, 'valid.to');
 
         $instance->move($mockPermission, 'valid.to');
+
+        $this->addToAssertionCount(1);
     }
 
+    /**
+     * @return array{
+     *     0: PermissionRepository&MockInterface
+     * }
+     */
     private function getMocks()
     {
         return [
-            m::mock('Xpressengine\Permission\PermissionRepository'),
+            m::mock('Xpressengine\Permission\Repositories\Concerns\PermissionRepository'),
         ];
     }
 
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
     {
-        $reflection = new \ReflectionClass(get_class($object));
+        $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
 
         return $method->invokeArgs($object, $parameters);
     }

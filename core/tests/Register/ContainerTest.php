@@ -1,135 +1,162 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ContainerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Register
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Register;
 
-use Xpressengine\Register\Container as Container;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Register\Container;
 
-class ContainerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class ContainerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Register
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class ContainerTest extends TestCase
 {
-
-    protected function tearDown()
+    public function test_bulk_keys_and_nested_updates_share_the_same_items(): void
     {
-        \Mockery::close();
-        parent::tearDown();
+        $container = new Container;
+        $container->set([
+            'plugins.board' => 'board',
+            'plugins.comment' => 'comment',
+        ]);
+        $container->add('plugins.board', 'other');
+
+        $this->assertSame([
+            'board' => 'board',
+            'comment' => 'comment',
+        ], $container['plugins']);
     }
 
-    public function testConstruct()
+    public function test_push_groups_named_entries_under_the_same_key()
     {
-        $container = new Container('\Illuminate\Support\Arr');
-    }
-
-    public function testPush()
-    {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->push('module/board/skin', 'blue', 'My\\Class\\Blue');
         $container->push('module/board/skin', 'white', 'My\\Class\\White');
 
-        $repo = $this->getRepoProperty($container);
+        $repo = $container->all();
 
         $this->assertEquals(
-            ['module/board/skin' => ['blue' => 'My\\Class\\Blue', 'white' => 'My\\Class\\White']], $repo
+            [
+                'module/board/skin' => [
+                    'blue' => 'My\\Class\\Blue',
+                    'white' => 'My\\Class\\White',
+                ],
+            ],
+            $repo,
         );
 
         return $container;
     }
 
-    /**
-     * testHas
-     *
-     * @depends testPush
-     */
-    public function testHas($container)
+    #[Depends('test_push_groups_named_entries_under_the_same_key')]
+    public function test_has_registered_key($container): void
     {
         $this->assertTrue($container->has('module/board/skin'));
     }
 
-    public function testPrepend()
+    public function test_prepend(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->prepend('a/b', 'B');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
-        $this->assertEquals(['a/b'=>['B']], $items);
+        $this->assertEquals([
+            'a/b' => ['B'],
+        ], $items);
 
         $container->prepend('a/b', 'C');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
-        $this->assertEquals(['a/b'=>['C', 'B']], $items);
+        $this->assertEquals([
+            'a/b' => [
+                'C',
+                'B',
+            ],
+        ], $items);
     }
 
-    public function testSet()
+    public function test_set_registry_entry(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->set('a/b', 'B');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
-        $this->assertEquals(['a/b'=>'B'], $items);
+        $this->assertEquals(['a/b' => 'B'], $items);
 
         $container->set('a/b', 'C');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
-        $this->assertEquals(['a/b'=>'C'], $items);
+        $this->assertEquals(['a/b' => 'C'], $items);
     }
 
-    public function testAdd()
+    public function test_add_registry_entry(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->add('a/b', 'B');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
-        $this->assertEquals(['a/b'=>'B'], $items);
+        $this->assertEquals(['a/b' => 'B'], $items);
 
         $container->add('a/b', 'C');
 
-        $items = $this->getRepoProperty($container);
+        $items = $container->all();
 
-        $this->assertEquals(['a/b'=>'B'], $items);
+        $this->assertEquals(['a/b' => 'B'], $items);
     }
 
-    public function testPushOnlyValue()
+    public function test_push_only_value()
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
 
         $container->push('module/board/skin', 'My\\Class\\Blue');
         $container->push('module/board/skin', 'My\\Class\\White');
 
-        $repo = $this->getRepoProperty($container);
+        $repo = $container->all();
 
         $this->assertEquals(
-            ['module/board/skin' => ['My\\Class\\Blue', 'My\\Class\\White']], $repo
+            [
+                'module/board/skin' => [
+                    'My\\Class\\Blue',
+                    'My\\Class\\White',
+                ],
+            ],
+            $repo,
         );
 
         return $container;
     }
 
-    public function testAll()
+    public function test_list_registry_entries(): void
     {
-        $container = new Container('\Illuminate\Support\Arr');
+        $container = new Container;
         $container->add('a', 'b');
-        $this->assertEquals(['a'=>'b'], $container->all());
-    }
 
-    protected function getRepoProperty($container)
-    {
-        $refl     = new \ReflectionObject($container);
-        $repoProp = $refl->getProperty('items');
-        $repoProp->setAccessible(true);
-
-        return $repoProp->getValue($container);
+        $this->assertEquals(['a' => 'b'], $container->all());
     }
 }

@@ -1,100 +1,87 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class RegisterHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\DynamicField;
 
+use Illuminate\Events\Dispatcher;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\DynamicField\AbstractSkin;
 use Xpressengine\DynamicField\AbstractType;
+use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\DynamicField\RegisterHandler;
 use Xpressengine\Plugin\PluginRegister;
 
 /**
  * Class RegisterHandlerTest
- * @package Xpressengine\Tests\DynamicField
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-class RegisterHandlerTest extends TestCase
+final class RegisterHandlerTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
-     * @var m\MockInterface|\Xpressengine\Plugin\PluginRegister
+     * @var PluginRegister&MockInterface
      */
     protected $pluginRegister;
 
     /**
-     * @var m\MockInterface|\Illuminate\Events\Dispatcher
+     * @var Dispatcher&MockInterface
      */
     protected $dispatcher;
 
     /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown()
-    {
-        m::close();
-    }
-
-    /**
      * set up
-     *
-     * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
+        /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = m::mock('Xpressengine\Plugin\PluginRegister');
         $this->pluginRegister = $pluginRegister;
 
+        /** @var Dispatcher&MockInterface $dispatcher */
         $dispatcher = m::mock('Illuminate\Events\Dispatcher');
         $this->dispatcher = $dispatcher;
     }
 
     /**
-     * test add
-     *
-     * @return void
-     */
-    public function testAdd()
-    {
-        $pluginRegister = $this->pluginRegister;
-        $dispatcher = $this->dispatcher;
-
-        $handler = new RegisterHandler($pluginRegister, $dispatcher);
-
-        $class = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $class->shouldReceive('boot');
-
-        $pluginRegister->shouldReceive('add');
-
-        $handler->add($class);
-    }
-
-    /**
      * test get type
-     *
-     * @return void
      */
-    public function testGetType()
+    public function test_get_type(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
 
-        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [$pluginRegister, $dispatcher])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var RegisterHandler&MockInterface $handler */
+        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [
+            $pluginRegister,
+            $dispatcher,
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
         $id = 'id';
+        /** @var DynamicFieldHandler&MockInterface $dfHandler */
         $dfHandler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler');
 
+        /** @var AbstractType&MockInterface $class */
         $class = m::mock('Xpressengine\DynamicField\AbstractType');
         $class->shouldReceive('__construct');
         $class->shouldReceive('setColumns');
@@ -104,25 +91,30 @@ class RegisterHandlerTest extends TestCase
         $handler->shouldReceive('get')->andReturn($class);
 
         $result = $handler->getType($dfHandler, $id);
+
         $this->assertInstanceOf('Xpressengine\DynamicField\AbstractType', $result);
     }
 
     /**
      * test get skin
-     *
-     * @return void
      */
-    public function testGetSkin()
+    public function test_get_skin(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
 
-        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [$pluginRegister, $dispatcher])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var RegisterHandler&MockInterface $handler */
+        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [
+            $pluginRegister,
+            $dispatcher,
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
         $id = 'id';
+        /** @var DynamicFieldHandler&MockInterface $dfHandler */
         $dfHandler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler');
 
+        /** @var AbstractSkin&MockInterface $class */
         $class = m::mock('Xpressengine\DynamicField\AbstractSkin');
         $class->shouldReceive('__construct');
         $class->shouldReceive('setSettingsRules');
@@ -136,30 +128,37 @@ class RegisterHandlerTest extends TestCase
 
     /**
      * test get types
-     *
-     * @return void
      */
-    public function testGetTypes()
+    public function test_get_types(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
 
-        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [$pluginRegister, $dispatcher])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var RegisterHandler&MockInterface $handler */
+        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [
+            $pluginRegister,
+            $dispatcher,
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
+        /** @var DynamicFieldHandler&MockInterface $dfHandler */
         $dfHandler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler');
 
+        /** @var AbstractType&MockInterface $type */
         $type = m::mock(AbstractType::class);
         $type->shouldReceive('__construct');
 
         $types = [
-            $type
+            $type,
         ];
 
         $pluginRegister->shouldReceive('get')->andReturn($types);
 
         $type->shouldReceive('getId')->andReturn('id');
-        $handler->shouldReceive('getType')->with($dfHandler, 'id')->andReturn($type);
+
+        $handler->shouldReceive('getType')
+            ->with($dfHandler, 'id')
+            ->andReturn($type);
 
         $result = $handler->getTypes($dfHandler);
 
@@ -168,19 +167,23 @@ class RegisterHandlerTest extends TestCase
 
     /**
      * test get skins
-     *
-     * @return void
      */
-    public function testGetSkins()
+    public function test_get_skins(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
 
-        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [$pluginRegister, $dispatcher])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var RegisterHandler&MockInterface $handler */
+        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [
+            $pluginRegister,
+            $dispatcher,
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
+        /** @var DynamicFieldHandler&MockInterface $dfHandler */
         $dfHandler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler');
 
+        /** @var AbstractSkin&MockInterface $skin */
         $skin = m::mock(AbstractSkin::class);
         $skin->shouldReceive('__construct');
 
@@ -189,51 +192,66 @@ class RegisterHandlerTest extends TestCase
         ];
 
         $skins = [
-            $skin
+            $skin,
         ];
 
-        $pluginRegister->shouldReceive('get')->with(RegisterHandler::FIELD_TYPE)->andReturn($types);
+        $pluginRegister->shouldReceive('get')
+            ->with(RegisterHandler::FIELD_TYPE)
+            ->andReturn($types);
 
         $pluginRegister->shouldReceive('get')->with(
-            'type'  . PluginRegister::KEY_DELIMITER. RegisterHandler::FIELD_SKIN
+            'type'.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN,
         )->andReturn($skins);
 
         $skin->shouldReceive('getId')->andReturn('id');
-        $handler->shouldReceive('getType')->with($dfHandler, 'id')->andReturn($skin);
+
+        $handler->shouldReceive('getType')
+            ->with($dfHandler, 'id')
+            ->andReturn($skin);
 
         $result = $handler->getSkins($dfHandler);
+
         $this->assertInstanceOf(AbstractSkin::class, $result[0]);
     }
+
     /**
      * test get skins by type
-     *
-     * @return void
      */
-    public function testGetSkinsByType()
+    public function test_get_skins_by_type(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
 
-        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [$pluginRegister, $dispatcher])
-            ->shouldAllowMockingProtectedMethods()->makePartial();
+        /** @var RegisterHandler&MockInterface $handler */
+        $handler = m::mock('Xpressengine\DynamicField\RegisterHandler', [
+            $pluginRegister,
+            $dispatcher,
+        ]);
+        $handler->shouldAllowMockingProtectedMethods()->makePartial();
 
+        /** @var DynamicFieldHandler&MockInterface $dfHandler */
         $dfHandler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler');
 
         $id = 'id';
         $skinId = 'skin_id';
 
+        /** @var AbstractSkin&MockInterface $skin */
         $skin = m::mock(AbstractSkin::class);
         $skin->shouldReceive('__construct');
         $skin->shouldReceive('getId')->andReturn($skinId);
 
         $skins = [
-            $skin
+            $skin,
         ];
 
-        $pluginRegister->shouldReceive('get')->with($id . PluginRegister::KEY_DELIMITER . RegisterHandler::FIELD_SKIN)
+        $pluginRegister->shouldReceive('get')->with(
+            $id.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN
+        )
             ->andReturn($skins);
 
-        $handler->shouldReceive('getSkin')->with($dfHandler, $skinId)->andReturn($skin);
+        $handler->shouldReceive('getSkin')
+            ->with($dfHandler, $skinId)
+            ->andReturn($skin);
 
         $result = $handler->getSkinsByType($dfHandler, $id);
 

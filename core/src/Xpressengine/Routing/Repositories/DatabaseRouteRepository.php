@@ -1,23 +1,22 @@
 <?php
+
 /**
- * DatabaseRouteRepository
+ * Class DatabaseRouteRepository
  *
- * PHP version 7
- *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing\Repositories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing\Repositories;
 
 use Illuminate\Contracts\Config\Repository as IlluminateConfig;
 use Xpressengine\Routing\Exceptions\UnusableUrlException;
-use Xpressengine\Routing\RouteRepository;
 use Xpressengine\Routing\InstanceRoute;
+use Xpressengine\Routing\RouteRepository;
 
 /**
  * class DatabaseRouteRepository
@@ -27,7 +26,7 @@ use Xpressengine\Routing\InstanceRoute;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DatabaseRouteRepository implements RouteRepository
 {
@@ -64,7 +63,7 @@ class DatabaseRouteRepository implements RouteRepository
      * DatabaseRouteRepository constructor.
      *
      * @param IlluminateConfig $configs Laravel config instance
-     * @param string           $model   The route model
+     * @param string $model The route model
      */
     public function __construct(IlluminateConfig $configs, $model)
     {
@@ -75,7 +74,7 @@ class DatabaseRouteRepository implements RouteRepository
     /**
      * Returns all route items
      *
-     * @return InstanceRoute[]
+     * @return \Illuminate\Database\Eloquent\Collection
      */
     public function all()
     {
@@ -85,9 +84,9 @@ class DatabaseRouteRepository implements RouteRepository
     /**
      * Retrieve a route by url segment and site key
      *
-     * @param string $url     first segment of url
+     * @param string $url first segment of url
      * @param string $siteKey site key
-     * @return InstanceRoute
+     * @return \Illuminate\Database\Eloquent\Model|null
      */
     public function findByUrlAndSiteKey($url, $siteKey)
     {
@@ -100,7 +99,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve a route by instance identifier
      *
      * @param string $instanceId instance identifier
-     * @return InstanceRoute
+     * @return \Illuminate\Database\Eloquent\Model|null
      */
     public function findByInstanceId($instanceId)
     {
@@ -113,7 +112,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve routes by site key
      *
      * @param string $siteKey site key
-     * @return InstanceRoute[]
+     * @return \Illuminate\Database\Eloquent\Collection
      */
     public function fetchBySiteKey($siteKey)
     {
@@ -126,7 +125,7 @@ class DatabaseRouteRepository implements RouteRepository
      * Retrieve routes by module name
      *
      * @param string $module module name
-     * @return InstanceRoute[]
+     * @return \Illuminate\Database\Eloquent\Collection
      */
     public function fetchByModule($module)
     {
@@ -158,41 +157,13 @@ class DatabaseRouteRepository implements RouteRepository
      */
     public function put(InstanceRoute $route)
     {
-        if (!$this->validateUrl($route->site_key, $route->url, $route->exists === false)) {
+        if (! $this->validateUrl($route->site_key, $route->url, $route->exists === false)) {
             throw new UnusableUrlException(['url' => $route->url]);
         }
 
         $route->save();
 
         return $route;
-    }
-
-    /**
-     * Check validate given url
-     *
-     * @param string $siteKey site key
-     * @param string $url     first segment of url
-     * @param bool   $isNew   if create new route then given true
-     * @return bool
-     */
-    protected function validateUrl($siteKey, $url, $isNew)
-    {
-        $checkIncludingSlash = strpos($url, '/');
-        if ($checkIncludingSlash !== false) {
-            return false;
-        }
-
-        $configUrl = $this->configs->get('xe.routing');
-
-        if ($isNew && $this->findByUrlAndSiteKey($url, $siteKey) !== null) {
-            return false;
-        }
-
-        if (in_array($url, $this->protectedUrl) or in_array($url, $configUrl)) {
-            return false;
-        }
-
-        return true;
     }
 
     /**
@@ -239,5 +210,34 @@ class DatabaseRouteRepository implements RouteRepository
         $this->model = $model;
 
         return $this;
+    }
+
+    /**
+     * Check validate given url
+     *
+     * @param string $siteKey site key
+     * @param string $url first segment of url
+     * @param bool $isNew if create new route then given true
+     * @return bool
+     */
+    protected function validateUrl($siteKey, $url, $isNew)
+    {
+        $checkIncludingSlash = strpos($url, '/');
+
+        if ($checkIncludingSlash !== false) {
+            return false;
+        }
+
+        $configUrl = $this->configs->get('xe.routing');
+
+        if ($isNew && $this->findByUrlAndSiteKey($url, $siteKey) !== null) {
+            return false;
+        }
+
+        if (in_array($url, $this->protectedUrl) or in_array($url, $configUrl)) {
+            return false;
+        }
+
+        return true;
     }
 }

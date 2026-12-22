@@ -1,15 +1,14 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class PluginRegister
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Plugin;
@@ -18,29 +17,14 @@ use Xpressengine\Plugin\Exceptions\ComponentNotFoundException;
 use Xpressengine\Plugin\Exceptions\NotImplementedException;
 use Xpressengine\Register\Container;
 
-/**
- * Registrable 인터페이스를 따르는 요소를 등록합니다.
- * Theme, OIObject, Skin, DynamicField 등 Core 에서 특별히 취급하는 target 의 용어가 prefix 되어 있음
- *
- * @category    Plugin
- * @package     Xpressengine\Plugin
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
 class PluginRegister
 {
-
-    /**
-     * 등록 아이디에서 등록 플러그인과 고유 아이디를 구분하는 구분자
-     */
-    const NAME_DELIMITER = '@';
+    const string NAME_DELIMITER = '@';
 
     /**
      * key delimiter
      */
-    const KEY_DELIMITER = '/';
+    const string KEY_DELIMITER = '/';
 
     /**
      * register container
@@ -49,7 +33,6 @@ class PluginRegister
      */
     protected $register;
 
-
     /**
      * unresolved entity list
      *
@@ -57,11 +40,8 @@ class PluginRegister
      */
     protected $unresolvedComponents = [];
 
-
     /**
      * PluginRegister constructor.
-     *
-     * @param Container $register Register
      */
     public function __construct(Container $register)
     {
@@ -78,44 +58,30 @@ class PluginRegister
         return $this->unresolvedComponents;
     }
 
-    /**
-     * 주어진 플러그인에 포함된 component를 register에 등록한다.
-     *
-     * @param PluginEntity $entity 플러그인
-     *
-     * @return void
-     */
     public function addByEntity(PluginEntity $entity)
     {
         $componentList = $entity->getComponentList();
 
-        foreach ($componentList as $id => $info) {
-            $info['id'] = $id;
-            $info['plugin'] = $entity;
+        foreach ($componentList as $id => $componentMetadata) {
+            $componentMetadata['id'] = $id;
+            $componentMetadata['plugin'] = $entity;
+
             try {
-                $this->setComponentInfo($info);
-                $this->add($info['class']);
-            } catch (ComponentNotFoundException $e) {
-                array_set($this->unresolvedComponents[$entity->getId()], $id, $info);
-            } catch (NotImplementedException $e) {
-                $this->unresolvedComponents[$entity->getId()] = $info;
+                $this->setComponentInfo($componentMetadata);
+                $this->add($componentMetadata['class']);
+            } catch (ComponentNotFoundException) {
+                array_set($this->unresolvedComponents[$entity->getId()], $id, $componentMetadata);
+            } catch (NotImplementedException) {
+                $this->unresolvedComponents[$entity->getId()] = $componentMetadata;
             }
         }
     }
 
-
-
     /**
-     * register class
-     * 플러그인의 composer.json 을 통해 등록하지 않을 때 사용
-     *
-     * @param string $component component class name
-     *
-     * @return void
+     * @param ComponentInterface|class-string<ComponentInterface> $component
      */
     public function add($component)
     {
-        /** @var ComponentInterface $component */
         $id = $component::getId();
         $this->register->set($id, $component);
 
@@ -125,12 +91,19 @@ class PluginRegister
     }
 
     /**
-     * type, target + type 두가지 모두 등록
+     * get Registrable class name
      *
-     * @param array              $parts     parts of id
-     * @param ComponentInterface $component component class name
+     * @param string $id component's id
      *
-     * @return void
+     * @return mixed
+     */
+    public function get($id)
+    {
+        return $this->register->get($id);
+    }
+
+    /**
+     * @param ComponentInterface|class-string<ComponentInterface> $component
      */
     protected function addByType(array $parts, $component)
     {
@@ -152,32 +125,15 @@ class PluginRegister
                     $key = $target = $parts['target'].self::KEY_DELIMITER.$parts['type'];
                 }
                 $this->register->set($key.'.'.$component::getId(), $component);
+
                 break;
         }
     }
 
-    /**
-     * get Registrable class name
-     *
-     * @param string $id component's id
-     *
-     * @return mixed
-     */
-    public function get($id)
-    {
-        return $this->register->get($id);
-    }
-
-    /**
-     * 주어진 id를 name, plugin, type, target로 구분한다.
-     *
-     * @param string $id component id
-     *
-     * @return array
-     */
     protected function split($id)
     {
         $parts = explode(self::NAME_DELIMITER, $id);
+
         if (count($parts) < 2) {
             throw new Exceptions\InvalidComponentIdException(['error' => '"name" not found.']);
         }
@@ -185,6 +141,7 @@ class PluginRegister
 
         $parts = explode(self::KEY_DELIMITER, substr($id, 0, strrpos($id, self::NAME_DELIMITER.$name)));
         $plugin = null;
+
         if (count($parts) === 1) {
             $type = $parts[0];
         } else {
@@ -197,33 +154,37 @@ class PluginRegister
         }
 
         $target = '';
+
         if ($plugin !== null) {
             $target = substr(
                 $id,
                 0,
-                strrpos($id, self::KEY_DELIMITER.$type.self::KEY_DELIMITER.$plugin.self::NAME_DELIMITER.$name)
+                strrpos($id, self::KEY_DELIMITER.$type.self::KEY_DELIMITER.$plugin.self::NAME_DELIMITER.$name),
             );
         }
 
-        return compact('name', 'plugin', 'type', 'target');
+        return [
+            'name' => $name,
+            'plugin' => $plugin,
+            'type' => $type,
+            'target' => $target,
+        ];
     }
 
-    /**
-     * 주어진 정보를 component에 설정한다.
-     *
-     * @param array $info component 정보
-     *
-     * @return void
-     */
     protected function setComponentInfo(array $info)
     {
-        /** @var \Xpressengine\Plugin\ComponentInterface $class */
+        /** @var ComponentInterface|string $class */
         $class = $info['class'];
 
-        if (!class_exists($class)) {
+        if ($class instanceof ComponentInterface) {
+            $class = $class::class;
+        }
+
+        if (! class_exists($class)) {
             throw new ComponentNotFoundException(['className' => $class, 'pluginId' => $info['plugin']->getId()]);
         }
-        if (!is_subclass_of($class, ComponentInterface::class)) {
+
+        if (! is_subclass_of($class, ComponentInterface::class)) {
             throw new NotImplementedException(['className' => $class]);
         }
 

@@ -1,24 +1,4 @@
 <?php
-/**
- * Url.php
- *
- * PHP version 7
- *
- * @category    FieldTypes
- * @package     App\FieldTypes
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\FieldTypes;
-
-use Xpressengine\Config\ConfigEntity;
-use Xpressengine\DynamicField\AbstractType;
-use Xpressengine\DynamicField\ColumnDataType;
-use Xpressengine\DynamicField\ColumnEntity;
-use View;
 
 /**
  * Class Url
@@ -28,9 +8,28 @@ use View;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class Url extends AbstractType
+
+namespace App\FieldTypes;
+
+use Illuminate\Support\Facades\View;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\DynamicField\AbstractType;
+use Xpressengine\DynamicField\ColumnDataType;
+use Xpressengine\DynamicField\ColumnEntity;
+
+/**
+ * Class Url
+ *
+ * @category    FieldTypes
+ * @package     App\FieldTypes
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class Url extends AbstractType
 {
     protected static $id = 'fieldType/xpressengine@Url';
 
@@ -82,10 +81,10 @@ class Url extends AbstractType
      * Dynamic Field 설정 페이지에서 각 fieldType 에 필요한 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      * @return string
      */
-    public function getSettingsView(ConfigEntity $config = null)
+    public function getSettingsView(?ConfigEntity $config = null)
     {
         return View::make('dynamicField/url/createType', ['config' => $config])->render();
     }

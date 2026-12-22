@@ -1,8 +1,8 @@
 import gulp from 'gulp'
 import jsdoc from 'gulp-jsdoc3'
-import webpack from 'webpack-stream'
+import webpack from 'webpack'
 import wpConfig from './webpack.config.babel.js'
-import wpConfigDll, { resolveAlias } from './dll.webpack.config.babel.js'
+import wpConfigDll from './dll.webpack.config.babel.js'
 const argv = require('minimist')(process.argv.slice(2))
 const sass = require('gulp-sass')(require('sass'));
 const $ = require('gulp-load-plugins')();
@@ -33,34 +33,34 @@ function mergeWpConfig (config) {
   return result
 }
 
+function compileWebpack (config) {
+  return new Promise((resolve, reject) => {
+    webpack(mergeWpConfig(config), (error, stats) => {
+      if (error) return reject(error)
+      if (stats.hasErrors()) {
+        return reject(new Error(stats.toString({ all: false, errors: true })))
+      }
+      if (stats.hasWarnings()) {
+        console.warn(stats.toString({ all: false, warnings: true }))
+      }
+      resolve()
+    })
+  })
+}
+
 const taskWebpackBundle = function () {
-  return gulp.src('./webpack.config.babel.js')
-    .pipe($.plumber())
-    .pipe(webpack({
-      config: mergeWpConfig(wpConfig),
-      resolve: {
-        resolveAlias
-      },
-      stats: 'minimal'
-    }))
-    .pipe(gulp.dest('../..'))
+  return compileWebpack(wpConfig)
 }
 taskWebpackBundle.displayName = 'webpack:bundle'
 taskWebpackBundle.flags = {
   '-p': 'Production mode (uglify)'
 }
 
-const taskWebpackDll = function () {
-  return gulp.src('./dll.webpack.config.babel.js')
-    .pipe($.plumber())
-    .pipe(webpack({
-      config: mergeWpConfig(wpConfigDll),
-      resolve: {
-        resolveAlias
-      },
-      stats: 'minimal'
-    }))
-    .pipe(gulp.dest('../..'))
+const taskWebpackDll = async function () {
+  // DLL manifests must reach the real filesystem before their consumers compile.
+  for (const config of wpConfigDll) {
+    await compileWebpack(config)
+  }
 }
 taskWebpackDll.displayName = 'webpack:dll'
 taskWebpackDll.flags = {
@@ -112,9 +112,14 @@ taskFixStyle.displayName = 'lint:fix-style'
 taskFixStyle.description = '.scss 자동 교정'
 
 const taskSass = function () {
+  const compiler = sass({ style: 'compressed', loadPaths: ['node_modules'] })
+  if (argv._.includes('watch')) {
+    compiler.on('error', sass.logError)
+  }
+
   return gulp.src(['./core/**/*.scss', ...ignore])
     .pipe($.if(generateSourceMaps, $.sourcemaps.init()))
-    .pipe(sass({ outputStyle: 'compressed', includePaths: ['node_modules'] }).on('error', sass.logError))
+    .pipe(compiler)
     .pipe($.autoprefixer({
       cascade: false
     }))
@@ -122,42 +127,6 @@ const taskSass = function () {
     .pipe(gulp.dest('../../assets/core'))
 }
 taskSass.displayName = 'sass'
-
-const taskHtmlBuildPreview = function () {
-  const options = {
-    root: '../markup'
-  }
-  const plugins = [
-    require('posthtml-extend')(options),
-    require('posthtml-include')(options)
-  ]
-
-  return gulp.src(['../markup/**/src/!(_)*.html'])
-    .pipe($.plumber())
-    .pipe($.posthtml(plugins))
-    .pipe($.rename((path) => {
-      let dirname = path.dirname.split('/')
-      dirname.pop()
-      path.dirname = dirname.join('/')
-    }))
-    .pipe(gulp.dest('../markup'))
-}
-taskHtmlBuildPreview.displayName = 'html:preview'
-taskHtmlBuildPreview.description = 'PostHTML: 미리보기 생성'
-
-const taskHtmlBuildSync = function () {
-  const options = {
-    root: './resources/markup'
-  }
-  const plugins = [ require('posthtml-include')(options) ]
-
-  return gulp.src('resources/markup/src/views/**/*.html')
-    // .pipe($.plumber())
-    .pipe($.posthtml(plugins))
-    .pipe($.rename({ extname: '.html' }))
-    .pipe(gulp.dest('resources/sync-views'))
-}
-taskHtmlBuildSync.displayName = 'html:sync'
 
 const taskClear = function () {
   return gulp.src('./jsdoc')
@@ -179,7 +148,7 @@ taskJsdoc.displayName = 'jsdoc'
 
 const taskWatch = function () {
   gulp.watch(['./core/**/*.scss', ...ignore], taskSass)
-  gulp.watch(['./core/**/*.js', './core/**/*.vue', ...ignore], gulp.series(taskWebpackDll, taskWebpackBundle))
+  gulp.watch(['./core/**/*.js', ...ignore], gulp.series(taskWebpackDll, taskWebpackBundle))
 }
 
 const taskBuild = gulp.series(taskWebpackDll, taskWebpackBundle, taskSass)
@@ -197,9 +166,6 @@ gulp.task(taskLintStyle)
 gulp.task(taskFixStyle)
 gulp.task(taskLintScript)
 gulp.task(taskLintScriptFix)
-
-// PostHTML
-gulp.task(taskHtmlBuildPreview)
 
 // webpack
 gulp.task(taskWebpack)

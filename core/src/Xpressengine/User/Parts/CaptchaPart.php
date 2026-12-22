@@ -1,18 +1,22 @@
 <?php
+
 /**
- * CaptchaPart.php
- *
- * PHP version 7
+ * Class CaptchaPart
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Parts
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Parts;
+
+use App\Facades\XeCaptcha;
+use Illuminate\Support\HtmlString;
+use Xpressengine\Captcha\Rules\CaptchaVerificationRule;
+use Xpressengine\Captcha\UIObjects\Captcha;
 
 /**
  * Class CaptchaPart
@@ -22,51 +26,34 @@ namespace Xpressengine\User\Parts;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class CaptchaPart extends RegisterFormPart
+final class CaptchaPart extends RegisterFormPart
 {
-    const ID = 'captcha';
+    const string ID = 'captcha';
 
-    const NAME = 'CAPTCHA';
+    const string NAME = 'CAPTCHA';
 
-    const DESCRIPTION = 'xe::descCaptcha';
+    const string DESCRIPTION = 'xe::descCaptcha';
 
-    /**
-     * Get the html string of the form part
-     *
-     * @return \Illuminate\Support\HtmlString|string
-     */
     public function render()
     {
-        return $this->service('xe.uiobject')->create('captcha')->render();
+        return new HtmlString(Captcha::make([])->render());
     }
 
-    /**
-     * 동적으로 상태를 확인해서 사용 가능 한 part인지 반환
-     *
-     * @return bool
-     */
-    public static function isAvailable()
+    public static function isAvailable(): bool
     {
-        return app('xe.captcha')->available();
+        return XeCaptcha::available();
     }
 
-    /**
-     * Validate the request with the form part rules.
-     *
-     * @return array
-     */
     public function validate()
     {
-        if (self::isAvailable() === false) {
+        if (! self::isAvailable()) {
             return [];
         }
-
-        $this->getValidationFactory()->extendImplicit('captcha', function () {
-            return $this->service('xe.captcha')->verify() === true;
-        }, $this->service('xe.translator')->trans('xe::msgFailToPassCAPTCHA'));
-        $this->traitValidate($this->request, ['CaptchaParts' => 'captcha']);
+        $this->traitValidate($this->request, [
+            '__logic' => [CaptchaVerificationRule::make()],
+        ]);
 
         return [];
     }

@@ -1,60 +1,50 @@
 <?php
-/**
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Tests\Routing;
-
-use PHPUnit\Framework\TestCase;
-use Mockery as m;
-use Xpressengine\Routing\UriValidator;
-use Illuminate\Routing\Route;
-use Illuminate\Http\Request;
 
 /**
  * Class UriValidatorTest
  *
- * @package Xpressengine\Tests\Routing
+ * @category    Tests
+ * @package     Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class UriValidatorTest extends TestCase
+
+namespace Xpressengine\Tests\Routing;
+
+use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Routing\UriValidator;
+
+/**
+ * Class UriValidatorTest
+ *
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ *
+ * @link        https://www.xpressengine.com/
+ */
+final class UriValidatorTest extends TestCase
 {
-    /**
-     * @var
-     */
+    use MockeryPHPUnitIntegration;
+
     protected $uriValidator;
 
-    /**
-     * @var
-     */
     protected $route;
-    /**
-     * @var
-     */
+
     protected $request;
 
     /**
-     * tearDown
+     *
      *
      * @return void
      */
-    public function tearDown()
-    {
-        m::close();
-    }
-
-    /**
-     * testRootUri
-     *
-     * @return void
-     */
-    public function testRootUri()
+    public function test_root_uri()
     {
         /**
          * @var Route $route;
@@ -64,9 +54,10 @@ class UriValidatorTest extends TestCase
         $route = $this->route;
 
         $request = $this->request;
-        $request->shouldReceive('path')->andReturn('/');
-        $request->shouldReceive('segment')->with(1)->andReturn(null);
+        $request->shouldReceive('is')->with('/')->andReturn(true);
+
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
+        $route->shouldReceive('getPrefix')->andReturn('{instanceGroup}');
 
         $uriValidator = $this->uriValidator;
 
@@ -76,11 +67,28 @@ class UriValidatorTest extends TestCase
     }
 
     /**
-     * testHomeUri
+     * 홈("/")은 인스턴스의 하위 라우트(예: /preview)와 일치하지 않아야 한다.
      *
      * @return void
      */
-    public function testHomeUri()
+    public function test_root_uri_does_not_match_nested_instance_routes()
+    {
+        $this->request->shouldReceive('is')->with('/')->andReturn(true);
+
+        $this->route->shouldReceive('uri')
+            ->andReturn('{instanceGroup}/preview');
+        $this->route->shouldReceive('getPrefix')
+            ->andReturn('{instanceGroup}');
+
+        $this->assertFalse($this->uriValidator->matches($this->route, $this->request));
+    }
+
+    /**
+     *
+     *
+     * @return void
+     */
+    public function test_home_uri()
     {
         /**
          * @var Route $route;
@@ -89,11 +97,12 @@ class UriValidatorTest extends TestCase
          */
         $route = $this->route;
         $route->shouldReceive('getCompiled')->andReturn($route);
-        $route->shouldReceive('getRegex')->andReturn("#^/home$#s");
+        $route->shouldReceive('getRegex')->andReturn('#^/home$#s');
 
         $request = $this->request;
         $request->shouldReceive('decodedPath')->andReturn('home');
-        $request->shouldReceive('segment')->with(1)->andReturn('home');
+        $request->shouldReceive('is')->with('/')->andReturn(false);
+
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
 
         $uriValidator = $this->uriValidator;
@@ -105,24 +114,21 @@ class UriValidatorTest extends TestCase
 
     /**
      * setUp
-     *
-     * @return void
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         /**
-         * @var Route           $route
-         * @var Request     $request
+         * @var Route $route
+         * @var Request $request
          */
         $route = m::mock('Illuminate\Routing\Route');
         $request = m::mock('Illuminate\Http\Request');
 
-        $uriValidator = new UriValidator();
+        $uriValidator = new UriValidator;
         $this->uriValidator = $uriValidator;
 
         $this->route = $route;
         $this->request = $request;
-
 
         parent::setUp();
     }

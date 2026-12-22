@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Site
- *
- * PHP version 7
+ * Class Site
  *
  * @category    Site
  * @package     Xpressengine\Site
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Site;
@@ -19,17 +18,18 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 /**
  * Site
  *
- * PHP version 7
+ * Columns
+ * @property string $site_key 고유한 식별자
+ * @property string $host 지정된 도메인
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  *
  * @category    Site
  * @package     Xpressengine\Site
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- *
- * @property string $host           지정된 도메인
- * @property string $site_key       고유한 식별자
+ * @link        https://www.xpressengine.com/
  */
 class Site extends DynamicModel
 {
@@ -68,7 +68,7 @@ class Site extends DynamicModel
      */
     protected $fillable = [
         'site_key',
-        'host'
+        'host',
     ];
 
     /**

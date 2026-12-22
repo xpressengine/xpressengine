@@ -1,15 +1,14 @@
 <?php
+
 /**
- * UserRetrievedEvent.php
- *
- * PHP version 7
+ * Class UserRetrievedEvent
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Events
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Events;
@@ -24,7 +23,7 @@ use Xpressengine\User\Models\User;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserRetrievedEvent
 {
@@ -34,8 +33,8 @@ class UserRetrievedEvent
 
     /**
      * UserRetrievedEvent constructor.
-     * @param User|null $user        user
-     * @param array     $credentials credentials
+     * @param User|null $user user
+     * @param array $credentials credentials
      */
     public function __construct(&$user, $credentials)
     {

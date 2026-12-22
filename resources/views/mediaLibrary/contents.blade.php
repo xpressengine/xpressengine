@@ -1,5 +1,10 @@
+@php
+    use Illuminate\Support\Js;
+@endphp
 @section('page_title')
-    <h2>{{xe_trans('xe::mediaLibrary')}}</h2>
+    <h2>
+        {{ xe_trans('xe::mediaLibrary') }}
+    </h2>
 @endsection
 
 @expose_route('auth.admin')
@@ -18,12 +23,12 @@
 
 <div id="media-library"></div>
 
-<script>
+{{-- blade-formatter-disable --}}<script>
     $(function () {
         XE.app('MediaLibrary', function (appMediaLibrary) {
             appMediaLibrary.config = {
-                disallowExtensions: '{{ app('config')['xe.media.mediaLibrary.disallow_extensions'] }}',
-                maxSize: '{{ app('config')['xe.media.mediaLibrary.max_size'] }}'
+                disallowExtensions: {{ Js::from((string) (app('config')['xe.media.mediaLibrary.disallow_extensions'])) }},
+                maxSize: {{ Js::from((string) (app('config')['xe.media.mediaLibrary.max_size'])) }}
             }
         }).then(function (appMediaLibrary) {
             appMediaLibrary.show({
@@ -34,4 +39,4 @@
             });
         })
     })
-</script>
+</script>{{-- blade-formatter-enable --}}

@@ -1,22 +1,4 @@
 <?php
-/**
- * TermsController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers\User
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers\User;
-
-use App\Http\Controllers\Controller;
-use XePresenter;
-use XeTheme;
 
 /**
  * Class TermsController
@@ -26,9 +8,28 @@ use XeTheme;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class TermsController extends Controller
+
+namespace App\Http\Controllers\User;
+
+use App\Facades\XePresenter;
+use App\Facades\XeTheme;
+use App\Http\Controllers\Controller;
+use Xpressengine\Presenter\Presentable;
+use Xpressengine\User\TermsHandler;
+
+/**
+ * Class TermsController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class TermsController extends Controller
 {
     /**
      * UserController constructor.
@@ -42,14 +43,14 @@ class TermsController extends Controller
      * Show terms.
      *
      * @param string $id identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index($id)
     {
-        if (!$term = app('xe.terms')->find($id)) {
+        if (! $term = app(TermsHandler::class)->find($id)) {
             abort(404);
         }
 
-        return XePresenter::make('terms.index', compact('term'));
+        return XePresenter::make('terms.index', ['term' => $term]);
     }
 }

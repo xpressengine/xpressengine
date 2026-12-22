@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is Image model class
- *
- * PHP version 7
+ * Class Image
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Models;
@@ -20,19 +19,21 @@ use Xpressengine\Media\Models\Meta\ImageMeta;
 /**
  * image 객체
  *
+ * Columns
+ * @property string|null $type
+ * @property string|null $code
+ * @property int $width
+ * @property int $height
+ *
+ * Relations
+ * @property-read \Xpressengine\Media\Models\Meta\ImageMeta|null $meta
+ *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- *
- * @property int $id
- * @property string $fileId
- * @property string $type
- * @property string $code
- * @property int $width
- * @property int $height
+ * @link        https://www.xpressengine.com/
  */
 class Image extends Media
 {
@@ -41,7 +42,13 @@ class Image extends Media
      *
      * @var array
      */
-    protected static $mimes = ['image/jpeg', 'image/png', 'image/gif', 'image/vnd.microsoft.icon', 'image/x-icon'];
+    protected static $mimes = [
+        'image/jpeg',
+        'image/png',
+        'image/gif',
+        'image/vnd.microsoft.icon',
+        'image/x-icon',
+    ];
 
     /**
      * Returns meta data model for current model
@@ -62,13 +69,13 @@ class Image extends Media
     public function render(array $option = [])
     {
         if (isset($option['responsive']) && $option['responsive'] === true) {
-            return '<img src="' . $this->url() . '" style="max-width: 100%" />';
+            return '<img src="'.$this->url().'" style="max-width: 100%" />';
         }
 
         $width = Arr::get($option, 'width') ?: $this->width;
         $height = Arr::get($option, 'height') ?: $this->height;
 
-        return '<img src="' . $this->url() . '" width="' . $width . '" height="' . $height . '" />';
+        return '<img src="'.$this->url().'" width="'.$width.'" height="'.$height.'" />';
     }
 
     /**

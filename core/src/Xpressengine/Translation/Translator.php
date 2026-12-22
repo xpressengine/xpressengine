@@ -1,565 +1,549 @@
 <?php
+
 /**
- * Translation.php
- *
- * PHP version 7
+ * Class Translator
  *
  * @category    Translation
  * @package     Xpressengine\Translation
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Translation;
 
 use Illuminate\Contracts\Translation\Translator as TranslatorContract;
 use Illuminate\Support\Collection;
-use Symfony\Component\Translation\MessageSelector;
+use Illuminate\Translation\MessageSelector;
+use InvalidArgumentException;
+use LogicException;
+use UnexpectedValueException;
 use Xpressengine\Keygen\Keygen;
 use Xpressengine\Translation\Exceptions\EmptyLocaleException;
 use Xpressengine\Translation\Loaders\LoaderInterface;
 
 /**
  * Class Translator
+ *
  * @category    Translation
  * @package     Xpressengine\Translation
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Translator extends NamespacedItemResolver implements TranslatorContract
 {
-    /**
-     * @var array
-     */
-    protected $locales = [];
+    public const string PREPROCESSOR_FLAG = 'xe_use_request_preprocessor';
 
-    /**
-     * @var array
-     */
-    protected $texts = [];
+    public const string PREPROCESSOR_PROTOCOL = 'xe_lang_preprocessor://';
 
-    /**
-     * @var Keygen
-     */
-    protected $keyGen;
+    protected array $locales = [];
 
-    /**
-     * @var Repository
-     */
-    protected $repo;
+    private string $defaultLocale;
 
-    /**
-     * @var LoaderInterface
-     */
-    protected $fileLoader;
+    protected array $texts = [];
 
-    /**
-     * @var LoaderInterface
-     */
-    protected $urlLoader;
+    protected static array $aliases = [];
 
-    /**
-     * @var string
-     */
-    protected $userKeyPrefix = 'user';
+    private string $userKeyPrefix = 'user';
 
-    /**
-     * @var string
-     */
-    protected $preprocessorProtocol = 'xe_lang_preprocessor://';
+    private string $preprocessorProtocol = self::PREPROCESSOR_PROTOCOL;
 
-    /**
-     * @var array
-     */
-    protected static $aliases = [];
+    private ?MessageSelector $selector = null;
 
-    /**
-     * @param array           $config     설정
-     * @param Keygen          $keyGen     사용자 정의 다국어용 키 생성기
-     * @param Repository      $repo       다국어 저장소
-     * @param LoaderInterface $fileLoader 다국어 파일 로더
-     * @param LoaderInterface $urlLoader  다국어 URL 로더
-     */
     public function __construct(
-        $config,
-        Keygen $keyGen,
-        Repository $repo,
-        LoaderInterface $fileLoader,
-        LoaderInterface $urlLoader
+        array $config,
+        private Keygen $keyGen,
+        private Repository $repo,
+        private LoaderInterface $fileLoader,
+        private LoaderInterface $urlLoader,
     ) {
         $this->setLocales($config['locales']);
         $this->setLocaleTexts($config['localeTexts']);
-        $this->keyGen = $keyGen;
-        $this->repo = $repo;
-        $this->fileLoader = $fileLoader;
-        $this->urlLoader = $urlLoader;
     }
 
-    /**
-     * 로케일 목록의 배열을 리턴
-     *
-     * @return array
-     */
-    public function getLocales()
+    public function getLocales(): array
     {
         return $this->locales;
     }
 
-    /**
-     * 로케일 목록을 입력
-     *
-     * 이미 존재하는 로케일이 발견되면 나중의 것을 필터링 합니다.
-     *
-     * @param array $locales 로케일 배열
-     * @return void
-     * @throws EmptyLocaleException
-     */
-    public function setLocales(array $locales)
+    public function setLocales(array $locales): void
     {
-        $this->locales = array_values(array_filter(array_unique($locales)));
-        if (count($this->locales) == 0) {
-            throw new EmptyLocaleException();
+        $this->locales = array_values(array_filter(
+            array_unique($locales),
+            static fn ($locale): bool => $locale !== '',
+        ));
+
+        if ($this->locales === []) {
+            throw new EmptyLocaleException;
         }
+
+        $this->defaultLocale = $this->locales[0];
     }
 
-    /**
-     * 현재 선택 로케일을 리턴
-     *
-     * @return string
-     */
-    public function getLocale()
+    public function getDefaultLocale(): string
+    {
+        return $this->defaultLocale;
+    }
+
+    public function getLocale(): string
     {
         return $this->locales[0];
     }
 
-    /**
-     * 현재 로케일을 선택
-     *
-     * 존재하지 않는 로케일을 선택할 수 없습니다.
-     *
-     * @param string $locale 선택 로케일
-     * @return void
-     */
-    public function setLocale($locale)
+    public function setLocale($locale): void
     {
-        if (!in_array($locale, $this->locales)) {
+        if (! in_array($locale, $this->locales, true)) {
             return;
         }
-        $this->setLocales(array_merge([$locale], $this->locales));
+        $this->locales = array_values(array_unique([
+            (string) $locale,
+            ...$this->locales,
+        ]));
     }
 
-    /**
-     * 로케일 표현 문자열 등록
-     *
-     * @param array $texts 로케일 문자열 배열
-     * @return void
-     */
-    public function setLocaleTexts(array $texts)
+    public function setLocaleTexts(array $texts): void
     {
         $this->texts = array_merge($this->texts, $texts);
     }
 
-    /**
-     * 로케일에 해당하는 문자열 반환
-     * 지정된 로케일이 없을 경우 현재 지정된 로케일을 사용
-     *
-     * @param string $locale 선택 로케일
-     * @return string
-     */
-    public function getLocaleText($locale = null)
+    public function getLocaleText($locale = null): string
     {
-        if ($locale === null) {
-            $locale = $this->getLocale();
-        }
-        return isset($this->texts[$locale]) ? $this->texts[$locale] : $locale;
+        $locale ??= $this->getLocale();
+
+        return $this->texts[$locale] ?? $locale;
     }
 
-    /**
-     * 다국어를 번역합니다
-     *
-     * @param  string  $key
-     * @param  array  $replace
-     * @param  string|null  $locale  locale
-     * @return mixed
-     */
     public function trans($key, array $replace = [], $locale = null)
     {
         return $this->get($key, $replace, $locale);
     }
 
-    /**
-     * 언어가 없는 키가 표현될 문자를 생성합니다
-     *
-     * @param string $id 다국어 key
-     * @return string
-     */
-    protected function makeUnknownSentence($id)
-    {
-        if (strpos($id, '::') === false) {
-            return $id;
-        }
-
-        $userKeyHead = $this->userKeyPrefix . '::';
-
-        if (strpos($id, $userKeyHead) === 0) {
-            return '';
-        }
-
-        $parts = explode('::', $id);
-        $keyBody = array_pop($parts);
-        $bodyParts = explode('.', $keyBody);
-
-        return array_pop($bodyParts);
-    }
-
-    /**
-     * 선택이 가능한 다국어를 번역합니다
-     *
-     * @param  string  $key
-     * @param  Countable|int|array    $number     숫자
-     * @param  array   $replace
-     * @param null   $locale     locale
-     * @return string
-     */
-    public function transChoice($key, $number, array $replace = [], $locale = null)
-    {
+    public function transChoice(
+        $key,
+        $number,
+        array $replace = [],
+        $locale = null,
+    ): string {
         return $this->choice($key, $number, $replace, $locale);
     }
 
-    /**
-     * 다국어로 번역되기 전 원형 문장을 읽어옵니다
-     *
-     * @param string $key     다국어 key
-     * @param array  $replace 변경 데이터
-     * @param null   $locale  로케일
-     * @return mixed
-     */
     public function get($key, array $replace = [], $locale = null)
     {
         [$namespace, $item] = $this->parseKey($key);
 
-        foreach ($this->parseLocale($locale) as $locale) {
-            $line = $this->getLine($namespace, $item, $locale, $replace);
-            if ($line) {
-                break;
+        foreach ($this->parseLocale($locale) as $candidateLocale) {
+            $line = $this->getLine($namespace, $item, $candidateLocale, $replace);
+
+            if ($line !== null) {
+                return $line;
             }
         }
 
-        if (!isset($line) || !$line) {
-            return $this->makeUnknownSentence($key);
-        }
-
-        return $line;
+        return $this->makeUnknownSentence($key);
     }
 
-    /**
-     * @param string $key     다국어 key
-     * @param Countable|int|array    $number  숫자
-     * @param array  $replace 변경 데이터
-     * @param null   $locale  로케일
-     * @return mixed
-     */
-    public function choice($key, $number, array $replace = [], $locale = null)
-    {
-        $line = $this->get($key, $replace, $locale = $locale ?: $this->getLocale());
+    public function choice(
+        $key,
+        $number,
+        array $replace = [],
+        $locale = null,
+    ): string {
+        $locale = $locale ?: $this->getLocale();
+        $line = $this->normalizePluralLine((string) $this->get($key, $replace, $locale));
 
-        // @see \Illuminate\Translation\Translator@choice
-        if (is_array($number) || $number instanceof Countable) {
+        if (is_countable($number)) {
             $number = count($number);
         }
-
         $replace['count'] = $number;
 
         return $this->makeReplacements($this->getSelector()->choose($line, $number, $locale), $replace);
     }
 
-    /**
-     * @param string $key 다국어 key
-     * @return mixed
-     */
-    public function getOriginalLine($key)
+    public function all($key): Collection
     {
-        list($namespace, $item) = $this->parseKey($key);
+        [$namespace, $item] = $this->parseKey($key);
+        $namespace = $this->getOriginNamespace($namespace);
+        $lines = [];
+
+        foreach ($this->parseLocale(null) as $locale) {
+            $line = $this->repo->getLine($namespace, $item, $locale);
+
+            if ($line !== null) {
+                $lines[$locale] = $line;
+            }
+        }
+
+        return new Collection($lines);
+    }
+
+    public function getOriginalLine($key): mixed
+    {
+        [$namespace, $item] = $this->parseKey($key);
+
         return $this->repo->getLine($namespace, $item, $this->getLocale());
     }
 
-    /**
-     * @param string $namespace Namespace
-     * @param string $item      아이템
-     * @param string $locale    로케일
-     * @param array  $replace   변경 데이터
-     * @return mixed
-     */
-    protected function getLine($namespace, $item, $locale, array $replace)
+    public function putFromLangDataSource(
+        $namespace,
+        $source,
+        $forceOrType = false,
+        $type = 'file',
+    ): void {
+        $force = $forceOrType;
+
+        if (is_string($forceOrType) && $type === 'file') {
+            $type = $forceOrType;
+            $force = false;
+        }
+        $loader = $type === 'url' ? $this->urlLoader : $this->fileLoader;
+        $this->putLangData($namespace, $loader->load($source), (bool) $force);
+    }
+
+    public function putLangData($namespace, LangData $langData, $force = false): void
     {
+        $this->repo->putLangData($namespace, $langData, (bool) $force);
+    }
+
+    public function getSelector(): MessageSelector
+    {
+        return $this->selector ??= new MessageSelector;
+    }
+
+    public function genUserKey(): string
+    {
+        return $this->userKeyPrefix.'::'.$this->keyGen->generate();
+    }
+
+    public function save(
+        $key,
+        $locale,
+        $value,
+        $multiLine = false,
+    ): void {
+        [$namespace, $item] = $this->parseKey($key);
+        $this->repo->putLine($namespace, $item, (string) $locale, (string) $value, (bool) $multiLine, true);
+    }
+
+    /**
+     * @param array<string, string|null> $values Only submitted locales are changed.
+     */
+    public function saveUserLines(?string $key, array $values, bool $multiline = false): ?string
+    {
+        $prefix = $this->userKeyPrefix.'::';
+        if ($key !== null && (! str_starts_with($key, $prefix) || $key === $prefix)) {
+            throw new InvalidArgumentException('Expected a user translation key.');
+        }
+
+        $hasText = false;
+        foreach ($values as $locale => $value) {
+            if (! in_array($locale, $this->locales, true) || ($value !== null && ! is_string($value))) {
+                throw new InvalidArgumentException("Invalid translation for [{$locale}].");
+            }
+
+            if ($value === null || trim($value) === '') {
+                $values[$locale] = null;
+                continue;
+            }
+
+            if (str_starts_with(trim($value), $prefix)) {
+                throw new InvalidArgumentException('Translation keys cannot be assigned.');
+            }
+            $hasText = true;
+        }
+
+        if ($values === [] || ($key === null && ! $hasText)) {
+            return $key;
+        }
+
+        if (! $this->repo instanceof TransCache && ! $this->repo instanceof TransCachedDatabase) {
+            throw new LogicException('Model translations require the XE database store.');
+        }
+
+        $key ??= $this->genUserKey();
+        $this->repo->writeUserLines(substr($key, strlen($prefix)), $values, $multiline);
+
+        return $key;
+    }
+
+    public function parsePreprocessor($key): ?array
+    {
+        $protocol = $this->preprocessorProtocol;
+
+        if (! str_starts_with((string) $key, $protocol)) {
+            return null;
+        }
+        $segments = explode('/', substr((string) $key, strlen($protocol)));
+        array_shift($segments);
+
+        return $segments === [] ? null : $segments;
+    }
+
+    public function getPreprocessorValues(array $inputs, $sessionLocale = null): array
+    {
+        $names = [];
+        $expressions = [];
+
+        foreach ($inputs as $key => $value) {
+            $segments = $this->parsePreprocessor((string) $key);
+
+            if ($segments === null || count($segments) < 3) {
+                continue;
+            }
+            [, $seq, $command] = $segments;
+
+            if ($command === 'name') {
+                $names[$seq] = $value;
+
+                continue;
+            }
+
+            if ($command === 'locale' && ($segments[3] ?? null) === ($sessionLocale ?: $this->getLocale())) {
+                $expressions[$seq] = $value;
+            }
+        }
+        $values = [];
+
+        foreach ($names as $seq => $name) {
+            $values[$name] = $expressions[$seq] ?? null;
+        }
+
+        return $values;
+    }
+
+    public static function alias($origin, $alias): void
+    {
+        static::$aliases[$alias] = $origin;
+    }
+
+    public function import(string $namespace, ?string $path = null, bool $force = false): void
+    {
+        $path ??= app()->langPath();
+
+        if (! is_dir($path)) {
+            return;
+        }
+        $langData = new LangData;
+
+        foreach (scandir($path) ?: [] as $entry) {
+            if (in_array($entry, [
+                '.',
+                '..',
+                'vendor',
+            ], true)) {
+                continue;
+            }
+            $entryPath = $path.DIRECTORY_SEPARATOR.$entry;
+
+            if (is_file($entryPath) && preg_match('#\.json$#i', $entry) === 1) {
+                $this->importJsonFile($langData, $entryPath, $entry);
+
+                continue;
+            }
+
+            if (! is_file($entryPath) || preg_match('#\.php$#i', $entry) !== 1) {
+                continue;
+            }
+            $group = substr($entry, 0, -4);
+            $this->fileLoader->load($entryPath)->each(function ($item, $locale, $value) use ($langData, $group) {
+                $langData->setLine($group.($item === '' ? '' : '.'.$item), $locale, $value);
+            });
+        }
+        $this->putLangData($namespace, $langData, $force);
+    }
+
+    public function importLaravel($path, $force = false): void
+    {
+        if (! is_dir($path)) {
+            return;
+        }
+        $langData = new LaravelLangData;
+
+        foreach (scandir($path) ?: [] as $entry) {
+            if (in_array($entry, [
+                '.',
+                '..',
+                'vendor',
+            ], true)) {
+                continue;
+            }
+            $localePath = $path.DIRECTORY_SEPARATOR.$entry;
+
+            if (is_link($localePath)) {
+                continue;
+            }
+
+            if (is_file($localePath) && preg_match('#\.json$#i', $entry) === 1) {
+                $this->importLaravelJsonFile($langData, $localePath, $entry);
+
+                continue;
+            }
+
+            if (! is_dir($localePath)) {
+                continue;
+            }
+            $langData->setLocale((string) $entry);
+            $data = [];
+
+            foreach (scandir($localePath) ?: [] as $groupFile) {
+                $pathname = $localePath.DIRECTORY_SEPARATOR.$groupFile;
+
+                if (is_link($pathname) || ! is_file($pathname) || preg_match('#\.php$#i', $groupFile) !== 1) {
+                    continue;
+                }
+                $groupData = require $pathname;
+
+                if (! is_array($groupData)) {
+                    throw new UnexpectedValueException('Language file must return an array.');
+                }
+                $data[substr($groupFile, 0, -4)] = $groupData;
+            }
+            $langData->setData($data);
+        }
+        $this->putLangData($this->getLaravelNamespace(), $langData, (bool) $force);
+    }
+
+    public function getUserNamespace(): string
+    {
+        return $this->userKeyPrefix;
+    }
+
+    protected function makeUnknownSentence($id): string
+    {
+        if (! str_contains((string) $id, '::')) {
+            return (string) $id;
+        }
+        $userKeyHead = $this->userKeyPrefix.'::';
+
+        if (str_starts_with((string) $id, $userKeyHead)) {
+            return '';
+        }
+        $parts = explode('::', (string) $id);
+        $keyBody = (string) array_pop($parts);
+        $bodyParts = explode('.', $keyBody);
+
+        return (string) array_pop($bodyParts);
+    }
+
+    protected function getLine(
+        $namespace,
+        $item,
+        $locale,
+        array $replace,
+    ): ?string {
         $namespace = $this->getOriginNamespace($namespace);
         $line = $this->repo->getLine($namespace, $item, $locale);
+
+        if ($line === null) {
+            return null;
+        }
 
         return $this->makeReplacements($line, $replace);
     }
 
-    /**
-     * 인자를 넘겨 번역할 수 있는 다국어 라인을 번역합니다
-     *
-     * @param string $line    원시 라인
-     * @param array  $replace 변경 데이터
-     * @return mixed
-     */
-    protected function makeReplacements($line, array $replace)
+    protected function makeReplacements($line, array $replace): mixed
     {
+        if ($line === null || $replace === []) {
+            return $line;
+        }
+
         $replace = $this->sortReplacements($replace);
 
         foreach ($replace as $key => $value) {
             if ($value instanceof self) {
                 continue;
             }
-
-            $line = str_replace(':'.$key, $value, $line);
+            $line = str_replace(':'.$key, (string) $value, (string) $line);
         }
 
         return $line;
     }
 
-    /**
-     * 인자를 넘겨 번역할 수 있는 다국어 처리 중 인자 이름이 더 긴 순으로 정렬합니다.
-     *
-     * 정렬을 통해 앞 부분이 같은 인자 중 좀 더 긴 글자로 매칭되는 인자를
-     * 먼저 해석하여 정확도를 높여줍니다.
-     *
-     * @param array $replace 변경 데이터
-     * @return array|Collection
-     */
-    protected function sortReplacements(array $replace)
+    protected function sortReplacements(array $replace): array
     {
-        return (new Collection($replace))->sortBy(function ($value, $key) {
-            return mb_strlen($key) * -1;
-        });
-    }
-
-    /**
-     * 외부의 다국어 파일을 주어진 네임스페이스로 저장합니다
-     *
-     * @param string $namespace Namespace
-     * @param string $source    소스
-     * @param bool   $force     force update
-     * @param string $type      로더 타입
-     * @return void
-     */
-    public function putFromLangDataSource($namespace, $source, $force = false, $type = 'file')
-    {
-        $loader = null;
-        switch ($type) {
-            case 'file':
-                $loader = $this->fileLoader;
-                break;
-            /*
-            case 'url?':
-                $loader = $this->urlLoader;
-                break;
-            */
-            default:
-                $loader = $this->fileLoader;
-                break;
+        if (count($replace) > 1) {
+            $replace = (new Collection($replace))
+                ->sortByDesc(static fn ($value, $key): int => mb_strlen((string) $key))
+                ->all();
         }
 
-        $this->putLangData($namespace, $loader->load($source), $force);
+        return $replace;
     }
 
-    /**
-     * language data 를 주어진 네임스페이스로 저장합니다
-     *
-     * @param string   $namespace namespace
-     * @param LangData $langData  LangData instance
-     * @param bool     $force     force update
-     * @return void
-     */
-    public function putLangData($namespace, LangData $langData, $force = false)
+    protected function parseLocale($locale): array
     {
-        $this->repo->putLangData($namespace, $langData, $force);
-    }
-
-    /**
-     * 주어진 로케일을 기반으로 fallback 처리를 위한 locales 목록을 리턴합니다
-     *
-     * @param string $locale 선택 로케일
-     * @return array
-     */
-    protected function parseLocale($locale)
-    {
-        if (!is_null($locale)) {
-            return array_values(array_filter(array_unique(array_merge([$locale], $this->locales))));
+        if ($locale !== null) {
+            return array_values(array_filter(
+                array_unique([
+                    (string) $locale,
+                    ...$this->locales,
+                ]),
+                static fn ($item): bool => $item !== '',
+            ));
         }
 
-        return array_values(array_filter(array_unique($this->locales)));
+        return array_values(array_filter(array_unique($this->locales), static fn ($item): bool => $item !== ''));
     }
 
-    /**
-     * 메세지 선택을 위한 셀렉터를 얻습니다
-     *
-     * @return MessageSelector
-     */
-    public function getSelector()
+    protected function getOriginNamespace($namespace): string
     {
-        if (! isset($this->selector)) {
-            $this->selector = new MessageSelector;
+        return static::$aliases[$namespace] ?? $namespace;
+    }
+
+    private function importJsonFile(LangData $langData, string $path, string $entry): void
+    {
+        $contents = file_get_contents($path);
+
+        if ($contents === false) {
+            return;
+        }
+        $data = json_decode($contents, true);
+
+        if (! is_array($data)) {
+            return;
+        }
+        $locale = substr($entry, 0, -5);
+
+        foreach (array_dot($data) as $key => $value) {
+            $langData->setLine((string) $key, $locale, $value);
+        }
+    }
+
+    private function importLaravelJsonFile(LaravelLangData $langData, string $path, string $entry): void
+    {
+        $contents = file_get_contents($path);
+
+        if ($contents === false) {
+            return;
+        }
+        $data = json_decode($contents, true);
+
+        if (! is_array($data)) {
+            return;
+        }
+        $langData->setLocale(substr($entry, 0, -5));
+        $langData->setData($data);
+    }
+
+    private function normalizePluralLine(string $line): string
+    {
+        if (strpos($line, 'Inf') === false) {
+            return $line;
         }
 
-        return $this->selector;
-    }
+        return preg_replace_callback(
+            '/(^|\|)\[\s*(-Inf|-?\d+(?:\.\d+)?)\s*,\s*(\+?Inf|-?\d+(?:\.\d+)?)\s*\]/',
+            static function ($bounds) {
+                $from = $bounds[2] === '-Inf' ? '*' : $bounds[2];
+                $to = $bounds[3] === 'Inf' || $bounds[3] === '+Inf' ? '*' : $bounds[3];
 
-    /**
-     * 사용자 정의 다국어로 사용될 수 있는 키를 생성합니다
-     *
-     * @return string
-     */
-    public function genUserKey()
-    {
-        return $this->userKeyPrefix . '::' . $this->keyGen->generate();
-    }
-
-    /**
-     * 다국어 라인을 저장합니다
-     *
-     * 캐시된 데이터 갱신을 위해 다국어 캐시를 비웁니다
-     *
-     * @param string  $key       다국어 키
-     * @param string  $locale    로케일
-     * @param string  $value     번역문
-     * @param boolean $multiLine 멀티라인 지원 여부
-     * @return void
-     */
-    public function save($key, $locale, $value, $multiLine = false)
-    {
-        list($namespace, $item) = $this->parseKey($key);
-
-        $this->repo->putLine($namespace, $item, $locale, $value, $multiLine, true);
-    }
-
-    /**
-     * 미들웨어에서 생성된 다국어 참조 키를 분해하여 리턴합니다
-     *
-     * @param string $key LangPreprocessor 에서 생성한 키
-     * @return array|null
-     * @see \App\Http\Middleware\LangPreprocessor
-     */
-    public function parsePreprocessor($key)
-    {
-        $protocol = $this->preprocessorProtocol;
-        $len = strlen($protocol);
-
-        if (starts_with($key, $protocol)) {
-            $params = explode("/", substr($key, $len));
-            array_shift($params);
-            return !empty($params) ? $params : null;
-        }
-
-        return null;
-    }
-
-    /**
-     * LangPreprocessor 로 만들어진 다국어 정보에서
-     * 현재 설정에서 사용해야할 값들을 리턴합니다.
-     *
-     * @param array  $inputs        inputs
-     * @param string $sessionLocale 세션 로케일 정보
-     * @return array
-     */
-    public function getPreprocessorValues(array $inputs, $sessionLocale = null)
-    {
-        $names = [];
-        $expressions = [];
-        foreach ($inputs as $key => $value) {
-            if ($params = $this->parsePreprocessor($key)) {
-                list($kSeq, $seq, $command) = $params;
-                if ($command == 'name') {
-                    $names[$seq] = $value;
-                }
-                if ($command == 'locale') {
-                    list($kSeq, $seq, $kLocale, $locale) = $params;
-                    if ($locale == ($sessionLocale ?: $this->getLocale())) {
-                        $expressions[$seq] = $value;
-                    }
-                }
-            }
-        }
-
-        $values = [];
-        foreach ($names as $seq => $name) {
-            $values[$name] = $expressions[$seq];
-        }
-
-        return $values;
-    }
-
-    /**
-     * alias namespace 를 등록합니다
-     *
-     * @param string $origin origin namespace
-     * @param string $alias  alias namespace
-     * @return void
-     */
-    public static function alias($origin, $alias)
-    {
-        static::$aliases[$alias] = $origin;
-    }
-
-    /**
-     * 주어진 namespace 의 원래 이름을 반환합니다
-     *
-     * @param string $namespace namespace
-     * @return string
-     */
-    protected function getOriginNamespace($namespace)
-    {
-        return isset(static::$aliases[$namespace]) ? static::$aliases[$namespace] : $namespace;
-    }
-
-    /**
-     * Import laravel language data
-     *
-     * @param string $path  lang path
-     * @param bool   $force force update
-     * @return void
-     */
-    public function importLaravel($path, $force = false)
-    {
-        $dir = dir($path);
-        $langData = new LaravelLangData();
-        while ($entry = $dir->read()) {
-            if (in_array($entry, ['vendor', '.', '..']) || !is_dir($path . DIRECTORY_SEPARATOR . $entry)) {
-                continue;
-            }
-
-            $langData->setLocale($entry);
-            $data = [];
-
-            $localePath = $path . DIRECTORY_SEPARATOR . $entry;
-            $localeDir = dir($localePath);
-            while ($groupFile = $localeDir->read()) {
-                $pathname = $localePath . DIRECTORY_SEPARATOR . $groupFile;
-                if (is_dir($pathname) || !preg_match('#\.(php)$#i', $groupFile)) {
-                    continue;
-                }
-                $group = substr($groupFile, 0, -4);
-
-                $data[$group] = require $pathname;
-            }
-
-            $langData->setData($data);
-        }
-
-        $this->putLangData($this->getLaravelNamespace(), $langData, $force);
-    }
-
-    /**
-     * @return string
-     */
-    public function getUserNamespace()
-    {
-        return $this->userKeyPrefix;
+                return $bounds[1].'['.$from.','.$to.']';
+            },
+            $line,
+        );
     }
 }

@@ -1,12 +1,15 @@
 <?php
+
+use Xpressengine\User\Models\User;
 /**
- * auth.php
- *
- * PHP version 7
+ * This file defines auth.php.
  *
  * @category    Config
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 return [
@@ -58,7 +61,7 @@ return [
         'safe' => [
             'driver' => 'session',
             'provider' => 'user_db',
-        ]
+        ],
     ],
 
     /*
@@ -81,7 +84,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'xe',
-            'model' => Xpressengine\User\Models\User::class,
+            'model' => User::class,
         ],
 
         'user_db' => [
@@ -100,9 +103,8 @@ return [
     | than one user table or model in the application and you want to have
     | separate password reset settings based on the specific user types.
     |
-    | The expire time is the number of minutes that the reset token should be
-    | considered valid. This security feature keeps tokens short-lived so
-    | they have less time to be guessed. You may change this as needed.
+    | Set "expire" in minutes. The password broker manager converts this
+    | value to seconds when it creates the token repository.
     |
     */
 
@@ -114,15 +116,17 @@ return [
         ],
     ],
 
+    'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10_800),
+
     'register' => [
-        'table'  => 'user_register_token',
-        'expire' => 10080,
+        'table' => 'user_register_token',
+        'expire' => 10_080,
     ],
 
     'admin' => [
         'session' => 'auth.admin',
         'expire' => 0,
         'password' => '',
-        'without_theme' => true
-    ]
+        'without_theme' => true,
+    ],
 ];

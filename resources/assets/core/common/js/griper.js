@@ -5,16 +5,16 @@ import $ from 'jquery'
  */
 
 // @FIXME
-(function (root, factory) {
+;(function (root, factory) {
   if (typeof define === 'function' && define.amd) {
     define(['exports'], factory)
   } else if (typeof exports === 'object' && typeof exports.nodeName !== 'string') {
-  // CommonJS
+    // CommonJS
     factory(exports)
   } else {
     factory({})
   }
-}(this, function (exports) {
+})(this, function (exports) {
   'use strict'
 
   /**
@@ -48,8 +48,9 @@ import $ from 'jquery'
         'xe-fail': 5
       },
       status: { 500: 'xe-danger', 401: 'xe-warning' },
-      template: '<div class="alert-dismissable xe-alert" style="display:none;"><button type="button" class="__xe_close xe-btn-alert-close" aria-label="Close"><i class="xi-close"></i><span class="text" style="display:none;"> 닫기</span></button>' +
-      '<span class="message"></span></div>'
+      template:
+        '<div class="alert-dismissable xe-alert" style="display:none;"><button type="button" class="__xe_close xe-btn-alert-close" aria-label="Close"><i class="xi-close"></i><span class="text" style="display:none;"> 닫기</span></button>' +
+        '<span class="message"></span></div>'
     },
     form: {
       selectors: {
@@ -250,14 +251,12 @@ import $ from 'jquery'
         return function () {
           interval = setInterval(function () {
             var time = parseInt(new Date().getTime() / 1000)
-            $box
-              .find('div.xe-alert')
-              .each(function () {
-                var expireTime = parseInt($(this).data('expire-time'))
-                if (expireTime != 0 && time > expireTime) {
-                  exports.toast.fn.destroy($(this))
-                }
-              })
+            $box.find('div.xe-alert').each(function () {
+              var expireTime = parseInt($(this).data('expire-time'))
+              if (expireTime != 0 && time > expireTime) {
+                exports.toast.fn.destroy($(this))
+              }
+            })
           }, 1000)
         }
       }
@@ -317,11 +316,14 @@ import $ from 'jquery'
     }
   }
 
-  function scrollToElement ($element) {
+  function scrollToElement($element) {
     if ($element instanceof $) {
-      $('body').animate({
-        scrollTop: $element.offset().top - (window.innerHeight / 3)
-      }, 800)
+      $('body').animate(
+        {
+          scrollTop: $element.offset().top - window.innerHeight / 3
+        },
+        800
+      )
     }
   }
-}))
+})

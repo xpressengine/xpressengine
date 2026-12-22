@@ -1,19 +1,21 @@
 <?php
+
 /**
- * SkinMigration.php
- *
- * PHP version 7
+ * Class SkinMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
+use Illuminate\Support\Facades\DB;
 use Xpressengine\Support\Migration;
 
 /**
@@ -24,19 +26,37 @@ use Xpressengine\Support\Migration;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class SkinMigration extends Migration
+final class SkinMigration extends Migration
 {
-    /**
-     * Run after installation.
-     *
-     * @return void
-     */
-    public function installed($site_key = 'default')
+    public function installed(string $siteKey = 'default'): void
     {
-        \DB::table('config')->insert(['name' => 'skins', 'vars' => '[]', 'site_key' => $site_key]);
-        \DB::table('config')->insert(['name' => 'skins.selected', 'vars' => '[]', 'site_key' => $site_key]);
-        \DB::table('config')->insert(['name' => 'skins.configs', 'vars' => '[]', 'site_key' => $site_key]);
+        $this->seedSkinDefaults(
+            $siteKey,
+        );
+    }
+
+    private function seedSkinDefaults(string $siteKey = 'default'): void
+    {
+        $configs = [
+            'skins' => '[]',
+            'skins.selected' => '[]',
+            'skins.configs' => '[]',
+        ];
+
+        $rows = [];
+
+        foreach ($configs as $name => $vars) {
+            $rows[] = [
+                'name' => $name,
+                'vars' => $vars,
+                'site_key' => $siteKey,
+            ];
+        }
+
+        DB::table('config')->insertOrIgnore(
+            $rows,
+        );
     }
 }

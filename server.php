@@ -1,23 +1,59 @@
 <?php
 
 /**
- * Laravel - A PHP Framework For Web Artisans
+ * This file defines server.php.
  *
- * @package  Laravel
- * @author   Taylor Otwell <taylor@laravel.com>
- * @license  https://opensource.org/licenses/MIT MIT
- * @link     https://laravel.com
+ * @category    Xpressengine
+ * @package     Xpressengine
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+$publicPath = getcwd();
 
-$uri = urldecode(
-    parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)
-);
+$requestPath = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
+$uri = rawurldecode($requestPath);
 
-// This file allows us to emulate Apache's "mod_rewrite" functionality from the
-// built-in PHP web server. This provides a convenient way to test a Laravel
-// application without having installed a "real" web server software here.
-if ($uri !== '/' && file_exists(__DIR__.'/public'.$uri)) {
+// XE uses the project root instead of Laravel's public/ directory.
+$path = strtolower($uri);
+$isUpload = str_starts_with($path, '/storage/app/public/');
+if ($isUpload && preg_match('~(?:/\.|\.(?:php[0-9]*|phps|pht|phtml?|phar)(?:[./]|$))~', $path)) {
+    http_response_code(404);
+
+    return;
+}
+
+$isPublicAsset = str_starts_with($path, '/assets/')
+    || str_starts_with($path, '/plugins/')
+    || $isUpload;
+
+$isPublicRootFile = $path === '/favicon.ico'
+    || $path === '/robots.txt'
+    || preg_match('~^/[a-z0-9]+\.html?\z~', $path);
+
+// Never delegate dot segments, hidden files, malformed paths or PHP scripts.
+$isRestricted = str_contains($uri, '/.')
+    || str_contains($uri, '\\')
+    || str_contains($uri, "\0")
+    || str_ends_with($path, '.php');
+
+if (
+    (
+        $isPublicAsset
+        || $isPublicRootFile
+    )
+    && ! $isRestricted
+    && is_file($publicPath.$uri)
+) {
     return false;
 }
 
-require_once __DIR__.'/index.php';
+$formattedDateTime = date('D M j H:i:s Y');
+
+$requestMethod = $_SERVER['REQUEST_METHOD'];
+$remoteAddress = $_SERVER['REMOTE_ADDR'].':'.$_SERVER['REMOTE_PORT'];
+
+file_put_contents('php://stdout', "[{$formattedDateTime}] {$remoteAddress} [{$requestMethod}] URI: {$uri}\n");
+
+require_once $publicPath.'/index.php';

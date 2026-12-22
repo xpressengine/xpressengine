@@ -1,47 +1,56 @@
 <?php
-/**
- * LoginTest.php
- *
- * PHP version 7
- *
- * @category    Tests
- * @package     Tests\Browser
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
- */
-
-namespace Tests\Browser;
-
-use Tests\DuskTestCase;
-use Laravel\Dusk\Browser;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Tests\Browser\Pages\Install;
-use Tests\Browser\Pages\Login;
 
 /**
  * Class LoginTest
  *
  * @category    Tests
  * @package     Tests\Browser
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-class LoginTest extends DuskTestCase
+
+namespace Tests\Browser;
+
+use Laravel\Dusk\Browser;
+use PHPUnit\Framework\Attributes\Group;
+use Tests\Browser\Pages\Login;
+use Tests\DuskTestCase;
+
+/**
+ * Class LoginTest
+ *
+ * @category    Tests
+ * @package     Tests\Browser
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class LoginTest extends DuskTestCase
 {
-    /**
-     * A Dusk test example.
-     * @group login
-     * @return void
-     */
-    public function testLogin()
+    #[Group('login')]
+    public function test_dashboard_access_before_and_after_logout(): void
     {
         $this->browse(function (Browser $browser) {
-            $browser->visit(new Login());
-            $browser->waitForText('계정에 로그인');
-            $browser->assertSee('계정에 로그인');
-            $browser->type('email', 'admin@admin.net');
-            $browser->type('password', 'admin');
-            $browser->press('로그인');
+            $browser->visit(new Login)
+                ->waitFor('input[name="email"]')
+                ->type('email', self::$browserSettings['admin_email'])
+                ->type('password', self::$browserSettings['admin_password'])
+                ->click('button[type="submit"]')
+                ->waitUntilMissing('input[name="password"]')
+                ->visit('/settings/dashboard')
+                ->waitForLocation('/settings/dashboard')
+                ->assertSee(self::$browserSettings['admin_display_name'])
+                ->screenshot('authenticated-dashboard')
+                ->storeConsoleLog('authenticated-dashboard')
+                ->visit('/auth/logout')
+                ->visit('/settings/dashboard')
+                ->waitForLocation('/auth/login')
+                ->assertPresent('input[name="password"]')
+                ->screenshot('logged-out-login')
+                ->storeConsoleLog('logged-out-login');
         });
     }
 }

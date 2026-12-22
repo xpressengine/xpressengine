@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Counter
- *
- * PHP version 7
+ * Class Counter
  *
  * @category    Counter
  * @package     Xpressengine\Counter
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Counter;
@@ -35,7 +34,7 @@ use Xpressengine\User\UserInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Counter
 {
@@ -75,9 +74,8 @@ class Counter
     /**
      * Counter constructor.
      *
-     * @param Request $request request
-     * @param string  $name    counter name
-     * @param array   $options counter options
+     * @param string $name counter name
+     * @param array $options counter options
      */
     public function __construct(Request $request, $name, $options = [])
     {
@@ -118,43 +116,13 @@ class Counter
     }
 
     /**
-     * check option
-     *
-     * @param string $option counter option
-     * @return void
-     * @throws InvalidOptionException
-     */
-    protected function checkOption($option)
-    {
-        if (count($this->options) === 0 && $option !== '') {
-            throw new InvalidOptionException(['name' => $this->name, 'option' => $option]);
-        } elseif (count($this->options) > 0 && in_array($option, $this->options) === false) {
-            throw new InvalidOptionException(['name' => $this->name, 'option' => $option]);
-        }
-    }
-
-    /**
-     * check support guest
-     *
-     * @param UserInterface|null $user user
-     * @return void
-     * @throws GuestNotSupportException
-     */
-    protected function checkGuest(UserInterface $user = null)
-    {
-        if ($this->guest == false && ($user == null || $user instanceof Guest)) {
-            throw new GuestNotSupportException(['name' => $this->name]);
-        }
-    }
-
-    /**
      * has by name
      *
-     * @param string             $targetId targetId
-     * @param UserInterface|null $user     user instance
+     * @param string $targetId targetId
+     * @param UserInterface|null $user user instance
      * @return bool
      */
-    public function hasByName($targetId, UserInterface $user = null)
+    public function hasByName($targetId, ?UserInterface $user = null)
     {
         return $this->getByName($targetId, $user) !== null;
     }
@@ -162,12 +130,12 @@ class Counter
     /**
      * has log
      *
-     * @param string             $targetId target id
-     * @param UserInterface|null $user     user instance
-     * @param string             $option   counter option
+     * @param string $targetId target id
+     * @param UserInterface|null $user user instance
+     * @param string $option counter option
      * @return bool
      */
-    public function has($targetId, UserInterface $user = null, $option = '')
+    public function has($targetId, ?UserInterface $user = null, $option = '')
     {
         return $this->get($targetId, $user, $option) !== null;
     }
@@ -175,14 +143,18 @@ class Counter
     /**
      * add log
      *
-     * @param string             $targetId target id
-     * @param UserInterface|null $user     user instance
-     * @param string             $option   counter option
-     * @param int                $point    point
+     * @param string $targetId target id
+     * @param UserInterface|null $user user instance
+     * @param string $option counter option
+     * @param int $point point
      * @return void
      */
-    public function add($targetId, UserInterface $user = null, $option = '', $point = 1)
-    {
+    public function add(
+        $targetId,
+        ?UserInterface $user = null,
+        $option = '',
+        $point = 1,
+    ) {
         $this->checkOption($option);
         $this->checkGuest($user);
 
@@ -190,6 +162,7 @@ class Counter
         $counterLog->counter_name = $this->name;
         $counterLog->counter_option = $option;
         $counterLog->target_id = $targetId;
+
         if ($user == null || $user instanceof Guest) {
             $counterLog->user_id = '';
         } else {
@@ -206,17 +179,23 @@ class Counter
     /**
      * remove log
      *
-     * @param string             $targetId target id
-     * @param UserInterface|null $user     user instance
-     * @param string             $option   counter option
+     * @param string $targetId target id
+     * @param UserInterface|null $user user instance
+     * @param string $option counter option
      * @return void
      */
-    public function remove($targetId, UserInterface $user = null, $option = '')
+    public function remove($targetId, ?UserInterface $user = null, $option = '')
     {
         $this->checkOption($option);
         $this->checkGuest($user);
 
-        if ($this->guest === true && ($user === null || $user instanceof Guest)) {
+        if (
+            $this->guest === true
+            && (
+                $user === null
+                || $user instanceof Guest
+            )
+        ) {
             $this->newModel()
                 ->where('target_id', $targetId)
                 ->where('ipaddress', $this->request->ip())
@@ -238,14 +217,20 @@ class Counter
     /**
      * get log
      *
-     * @param string             $targetId target id
-     * @param UserInterface|null $user     user instance
-     * @param string             $option   counter option
+     * @param string $targetId target id
+     * @param UserInterface|null $user user instance
+     * @param string $option counter option
      * @return CounterLog|null
      */
-    public function get($targetId, UserInterface $user = null, $option = '')
+    public function get($targetId, ?UserInterface $user = null, $option = '')
     {
-        if ($this->guest === true && ($user === null || $user instanceof Guest)) {
+        if (
+            $this->guest === true
+            && (
+                $user === null
+                || $user instanceof Guest
+            )
+        ) {
             return $this->newModel()
                 ->where('target_id', $targetId)
                 ->where('ipaddress', $this->request->ip())
@@ -267,13 +252,19 @@ class Counter
      * 옵션을 사용하는 Counter 에서 로그를 확인 할 때
      * 등록된 옵션은 제외하고 확인하려고 할 수 있음
      *
-     * @param string             $targetId target id
-     * @param UserInterface|null $user     user instance
+     * @param string $targetId target id
+     * @param UserInterface|null $user user instance
      * @return CounterLog|null
      */
-    public function getByName($targetId, UserInterface $user = null)
+    public function getByName($targetId, ?UserInterface $user = null)
     {
-        if ($this->guest === true && ($user === null || $user instanceof Guest)) {
+        if (
+            $this->guest === true
+            && (
+                $user === null
+                || $user instanceof Guest
+            )
+        ) {
             return $this->newModel()
                 ->where('target_id', $targetId)
                 ->where('ipaddress', $this->request->ip())
@@ -293,7 +284,7 @@ class Counter
      * get point sum
      *
      * @param string $targetId target id
-     * @param string $option   counter option
+     * @param string $option counter option
      * @return int
      */
     public function getPoint($targetId, $option = '')
@@ -307,14 +298,18 @@ class Counter
     /**
      * put log
      *
-     * @param string             $targetId target id
-     * @param UserInterface|null $user     user instance
-     * @param string             $option   counter option
-     * @param int                $point    point
+     * @param string $targetId target id
+     * @param UserInterface|null $user user instance
+     * @param string $option counter option
+     * @param int $point point
      * @return void
      */
-    public function putPoint($targetId, UserInterface $user = null, $option = '', $point = 1)
-    {
+    public function putPoint(
+        $targetId,
+        ?UserInterface $user = null,
+        $option = '',
+        $point = 1,
+    ) {
         $this->checkOption($option);
         $this->checkGuest($user);
 
@@ -322,8 +317,9 @@ class Counter
             ->where('target_id', $targetId)
             ->where('counter_name', $this->name)
             ->where('counter_option', $option);
+
         if ($user == null || $user instanceof Guest) {
-            $userId= '';
+            $userId = '';
         } else {
             $userId = $user->getId();
         }
@@ -339,7 +335,7 @@ class Counter
      * get users
      *
      * @param string $targetId target id
-     * @param string $option   counter option
+     * @param string $option counter option
      * @return array
      */
     public function getUsers($targetId, $option = '')
@@ -350,9 +346,11 @@ class Counter
             ->where('counter_name', $this->name)->where('counter_option', $option)->get();
 
         $users = [];
+
         foreach ($logs as $log) {
             $users[] = $log->user;
         }
+
         return $users;
     }
 
@@ -376,5 +374,47 @@ class Counter
         $class = $this->getModel();
 
         return new $class;
+    }
+
+    /**
+     * check option
+     *
+     * @param string $option counter option
+     * @return void
+     * @throws InvalidOptionException
+     */
+    protected function checkOption($option)
+    {
+        if (count($this->options) === 0 && $option !== '') {
+            throw new InvalidOptionException([
+                'name' => $this->name,
+                'option' => $option,
+            ]);
+        } elseif (count($this->options) > 0 && in_array($option, $this->options) === false) {
+            throw new InvalidOptionException([
+                'name' => $this->name,
+                'option' => $option,
+            ]);
+        }
+    }
+
+    /**
+     * check support guest
+     *
+     * @param UserInterface|null $user user
+     * @return void
+     * @throws GuestNotSupportException
+     */
+    protected function checkGuest(?UserInterface $user = null)
+    {
+        if (
+            $this->guest == false
+            && (
+                $user == null
+                || $user instanceof Guest
+            )
+        ) {
+            throw new GuestNotSupportException(['name' => $this->name]);
+        }
     }
 }

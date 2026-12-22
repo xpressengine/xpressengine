@@ -1,71 +1,60 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class PluginEntityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Plugin;
 
+use Illuminate\Filesystem\Filesystem;
 use Mockery;
-use Mockery\MockInterface;
-use Xpressengine\Plugin\PluginCollection;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Xpressengine\Plugin\PluginEntity;
+use Xpressengine\Tests\Plugin\Sample\PluginSample;
 
-class PluginEntityTest extends \PHPUnit\Framework\TestCase
+final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 {
+    use MockeryPHPUnitIntegration;
 
-    protected function tearDown()
+    private function makeEntity(): PluginEntity
     {
-        Mockery::close();
-        parent::tearDown();
-    }
-
-    public function testConstruct()
-    {
-        $entity = new PluginEntity(
+        return new PluginEntity(
             'plugin_sample',
             __DIR__.'/plugins/plugin_sample/plugin.php',
             '\Xpressengine\Tests\Plugin\Sample\PluginSample',
-            $this->getMetaData()
+            $this->getMetaData(),
         );
-
-
-        $this->assertInstanceOf('\Xpressengine\Plugin\PluginEntity', $entity);
-
-        return $entity;
     }
 
-
-    /**
-     * @depends testConstruct
-     *
-     * @param \Xpressengine\Plugin\PluginEntity $entity
-     */
-    public function testGetId($entity)
+    public function test_returns_the_plugin_id()
     {
+        $entity = $this->makeEntity();
+
         $this->assertEquals('plugin_sample', $entity->getId());
     }
 
-    /**
-     * @depends testConstruct
-     *
-     * @param \Xpressengine\Plugin\PluginEntity $entity
-     */
-    public function testGetClass($entity)
+    public function test_get_class()
     {
-        $this->assertEquals('\Xpressengine\Tests\Plugin\Sample\PluginSample', $entity->getClass());
+        $entity = $this->makeEntity();
+
+        $this->assertEquals(
+            '\Xpressengine\Tests\Plugin\Sample\PluginSample',
+            $entity->getClass()
+        );
     }
 
-    /**
-     * @depends testConstruct
-     *
-     * @param \Xpressengine\Plugin\PluginEntity $entity
-     */
-    public function testGetObejct($entity)
+    public function test_get_plugin_object()
     {
+        $entity = $this->makeEntity();
         $plugin = $entity->getObject();
+
         $this->assertInstanceOf('\Xpressengine\Tests\Plugin\Sample\PluginSample', $plugin);
 
         Mockery::mock(
@@ -74,77 +63,134 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
             [
                 'setId' => null,
                 'setComponentInfo' => null,
-            ]
+            ],
         );
 
         return $plugin;
     }
 
-    /**
-     * @depends testConstruct
-     *
-     * @param \Xpressengine\Plugin\PluginEntity $entity
-     */
-    public function testCheckUpdate($entity)
+    public function test_composer_autoload_files_run_once_across_plugin_copies(): void
     {
+        $files = new Filesystem;
+        $suffix = bin2hex(random_bytes(8));
+        $root = sys_get_temp_dir().'/xe-plugin-autoload-'.$suffix;
+        $package = 'example/plugin-'.$suffix;
+        $loadedId = hash('md5', $package.':helpers.php');
+        $fallbackId = hash('md5', $package.':new.php');
+        $fixture = __DIR__.'/plugins/plugin_sample/plugin.php';
+        $entry = '<?php require_once '.var_export($fixture, true).';';
+        $manifest = [
+            'name' => $package,
+            'autoload' => [
+                'files' => ['helpers.php', 'new.php'],
+            ],
+        ];
+
+        try {
+            foreach (['installed', 'active'] as $copy) {
+                $directory = $root.'/'.$copy;
+                $files->ensureDirectoryExists($directory);
+                $files->put($directory.'/plugin.php', $entry);
+                $files->put(
+                    $directory.'/composer.json',
+                    json_encode($manifest, JSON_THROW_ON_ERROR),
+                );
+
+                foreach ($manifest['autoload']['files'] as $file) {
+                    $record = pathinfo($file, PATHINFO_FILENAME).':'.$copy."\n";
+                    $loader = '<?php file_put_contents(__DIR__."/../loads", '.var_export(
+                        $record,
+                        true
+                    ).', FILE_APPEND);';
+                    $files->put($directory.'/'.$file, $loader);
+                }
+            }
+
+            // Composer's generated bootstrap loads the installed file before XE activates the plugin.
+            $GLOBALS['__composer_autoload_files'][$loadedId] = true;
+
+            require $root.'/installed/helpers.php';
+
+            (new PluginEntity(
+                'sample',
+                $root.'/active/plugin.php',
+                PluginSample::class,
+                [],
+            ))->getObject();
+            (new PluginEntity(
+                'sample',
+                $root.'/installed/plugin.php',
+                PluginSample::class,
+                [],
+            ))->getObject();
+
+            self::assertSame("helpers:installed\nnew:active\n", $files->get($root.'/loads'));
+        } finally {
+            unset(
+                $GLOBALS['__composer_autoload_files'][$loadedId],
+                $GLOBALS['__composer_autoload_files'][$fallbackId]
+            );
+
+            $files->deleteDirectory($root);
+        }
+    }
+
+    public function test_check_update()
+    {
+        $entity = $this->makeEntity();
         $entity->setInstalledVersion('2.0.0');
+
         $this->assertFalse($entity->checkUpdate());
     }
 
-    /**
-     * @depends testConstruct
-     *
-     * @param \Xpressengine\Plugin\PluginEntity $entity
-     */
-    public function testToArray($entity)
+    public function test_to_array()
     {
-        $this->assertEquals('plugin_sample', $entity->toArray()['id']);
+        $entity = $this->makeEntity();
+        $entity->setStatus(\Xpressengine\Plugin\PluginHandler::STATUS_ACTIVATED);
+
+        $this->assertSame([
+            'id' => 'plugin_sample',
+            'path' => __DIR__.'/plugins/plugin_sample/plugin.php',
+            'class' => '\Xpressengine\Tests\Plugin\Sample\PluginSample',
+            'status' => \Xpressengine\Plugin\PluginHandler::STATUS_ACTIVATED,
+            'metaData' => $this->getMetaData(),
+        ], $entity->toArray());
     }
 
-    /**
-     * @depends testConstruct
-     *
-     * @param \Xpressengine\Plugin\PluginEntity $entity
-     */
-    public function testGetMetaData($entity)
+    public function test_get_meta_data()
     {
-        $meta = $entity->getMetaData();
-        $this->assertEquals('2.0.1', $meta['version']);
+        $entity = $this->makeEntity();
 
-        $version = $entity->getMetaData('version');
-        $this->assertEquals('2.0.1', $version);
+        $this->assertSame($this->getMetaData(), $entity->getMetaData());
+        $this->assertSame('2.0.1', $entity->getMetaData('version'));
+        $this->assertSame('title', $entity->getMetaData('extra.xpressengine.title'));
+        $this->assertNull($entity->getMetaData('extra.xpressengine.missing'));
     }
 
-    /**
-     * @depends testConstruct
-     *
-     * @param \Xpressengine\Plugin\PluginEntity $entity
-     */
-    public function testGetComponentList($entity)
+    public function test_get_component_list()
     {
-        $components = $entity->getComponentList();
+        $entity = $this->makeEntity();
+        $expected = $this->getMetaData()['extra']['xpressengine']['component'];
 
-        $this->assertEquals('게시판', $components['module/board']['name']);
-
-        $modules = $entity->getComponentList('module');
-
-        $this->assertCount(2, $modules);
+        $this->assertSame($expected, $entity->getComponentList());
+        $this->assertSame([
+            'module/board' => $expected['module/board'],
+            'module/xe_forum' => $expected['module/xe_forum'],
+        ], $entity->getComponentList('module'));
     }
 
-    /**
-     * @depends testConstruct
-     *
-     * @param \Xpressengine\Plugin\PluginEntity $entity
-     */
-    public function testGetters($entity)
+    public function test_getters()
     {
-        $this->assertEquals('title',$entity->getTitle());
-        $this->assertEquals('sample plugin.', $entity->getDescription());
-        $this->assertCount(6, $entity->getSupport());
-        $this->assertEquals('xe/plugin_sample', $entity->getName());
-        $this->assertEquals(['xpressengine', 'board'], $entity->getKeywords());
-        $this->assertEquals('xe',$entity->getAuthors()[0]['name']);
-        $this->assertEquals('LGPL-2.0',$entity->getLicense());
+        $entity = $this->makeEntity();
+        $metadata = $this->getMetaData();
+
+        $this->assertSame('title', $entity->getTitle());
+        $this->assertSame('sample plugin.', $entity->getDescription());
+        $this->assertSame($metadata['support'], $entity->getSupport());
+        $this->assertSame('xe/plugin_sample', $entity->getName());
+        $this->assertSame(['xpressengine', 'board'], $entity->getKeywords());
+        $this->assertSame($metadata['authors'], $entity->getAuthors());
+        $this->assertSame('LGPL-2.0', $entity->getLicense());
     }
 
     private function getMetaData()
@@ -241,9 +287,7 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
                         "xe3/ncenter": "*"
                       }
                     }',
-            true
+            true,
         );
     }
-
 }
-

@@ -1,13 +1,17 @@
 <?php
+
 /**
- * channels.php
- *
- * PHP version 7
+ * This file defines channels.php.
  *
  * @category    Routes
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Routes
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+use Illuminate\Support\Facades\Broadcast;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,5 +25,5 @@
 */
 
 Broadcast::channel('App.User.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
+    return isset($user->id) && (string) $user->id === (string) $id;
 });

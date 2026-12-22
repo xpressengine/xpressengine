@@ -1,20 +1,25 @@
 <?php
+
 /**
- * DynamicFieldMigration.php
- *
- * PHP version 7
+ * Class DynamicFieldMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
+use App\Facades\XeConfig;
+use Illuminate\Support\Facades\DB;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Support\Migration;
 
 /**
@@ -25,240 +30,207 @@ use Xpressengine\Support\Migration;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class DynamicFieldMigration extends Migration
+final class DynamicFieldMigration extends Migration
 {
-    /**
-     * Run after installation.
-     *
-     * @return void
-     */
-    public function installed($site_key = 'default')
+    private const string MIGRATION_FLAG = 'migration';
+
+    private const string PROTECT_KEY = 'protect';
+
+    private const array DYNAMIC_FIELD_CONFIG_VARS = [
+        'required' => false,
+        'sortable' => false,
+        'searchable' => false,
+        'use' => true,
+        'tableMethod' => false,
+        'protect' => false,
+    ];
+
+    public function installed(string $siteKey = 'default'): void
     {
-        \DB::table('config')->insert([
+        DB::table('config')->insertOrIgnore([
             'name' => 'dynamicField',
-            'vars' => '{"required":false,"sortable":false,"searchable":false,"use":true,"tableMethod":false, "protect": false}',
-            'site_key' => $site_key
+            'vars' => json_encode(self::DYNAMIC_FIELD_CONFIG_VARS, flags: JSON_THROW_ON_ERROR),
+            'site_key' => $siteKey,
         ]);
     }
 
-    /**
-     * check need update
-     *
-     * @param null $installedVersion installed version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
+    public function checkUpdated($installedVersion = null): bool
     {
-        $isLatest = true;
-
-        if ($this->checkNeedProtectInDefault() == true) {
-            return false;
-        }
-
-        if ($this->checkNeedTableMerge() == true) {
-            return false;
-        }
-
-        return $isLatest;
+        return $this->needsProtectInDefault() === false
+            && $this->needsTableMerge() === false;
     }
 
-    /**
-     * run update
-     *
-     * @param null $installedVersion install version
-     *
-     * @return mixed|void
-     */
-    public function update($installedVersion = null)
+    public function update($installedVersion = null): void
     {
-        if ($this->checkNeedProtectInDefault() == true) {
+        if ($this->needsProtectInDefault()) {
             $this->addProtectInDefault();
         }
 
-        if ($this->checkNeedTableMerge() == true) {
-            $this->tableMerge();
+        if ($this->needsTableMerge()) {
+            $this->migrateTypeTables();
         }
 
         parent::update($installedVersion);
     }
 
-    /**
-     * check need dynamic field table merge update
-     *
-     * @return bool
-     */
-    private function checkNeedTableMerge()
+    private function needsTableMerge(): bool
     {
-        $dynamicFieldHandler = app('xe.dynamicField');
+        $dynamicFieldHandler = app(DynamicFieldHandler::class);
         $configHandler = $dynamicFieldHandler->getConfigHandler();
-        $configManager = app('xe.config');
+        $configManager = app(ConfigManager::class);
 
-        //Dynamic Field를 가질 수 있는 config 목록
-        $dynamicFieldConfigs = $configManager->children($configHandler->getDefault());
-        foreach ($dynamicFieldConfigs as $config) {
-            //실제 Dynamic Field를 가지고 있는 config를 대상으로 확인
-            foreach ($configManager->children($config) as $fieldConfig) {
-                if ($fieldConfig->get('migration', false) == false) {
-                    return true;
-                }
+        foreach ($this->listFieldConfigs($configManager, $configHandler->getDefault()) as $fieldConfig) {
+            if ($fieldConfig->get(self::MIGRATION_FLAG, false) === false) {
+                return true;
             }
         }
 
         return false;
     }
 
-    /**
-     * Dynamic Field 기본 값에 protect 키가 생성되어 있는지 확인합니다.
-     *
-     * @return bool
-     */
-    private function checkNeedProtectInDefault()
+    private function needsProtectInDefault(): bool
     {
-        $dynamicFieldConfigHandler = app('xe.dynamicField')->getConfigHandler();
+        $dynamicFieldConfigHandler = app(DynamicFieldHandler::class)->getConfigHandler();
         $defaultConfigEntity = $dynamicFieldConfigHandler->getDefault();
 
-        return $defaultConfigEntity->offsetExists('protect') === false;
+        return $defaultConfigEntity->offsetExists(self::PROTECT_KEY) === false;
     }
 
-    /**
-     * run dynamic field table merge
-     *
-     * @return void
-     */
-    private function tableMerge()
+    private function migrateTypeTables(): void
     {
-        $dynamicFieldHandler = app('xe.dynamicField');
+        $dynamicFieldHandler = app(DynamicFieldHandler::class);
         $configHandler = $dynamicFieldHandler->getConfigHandler();
-        $configManager = app('xe.config');
+        $configManager = app(ConfigManager::class);
 
-        //Dynamic Field를 가질 수 있는 config 목록
-        $dynamicFieldConfigs = $configManager->children($configHandler->getDefault());
-        foreach ($dynamicFieldConfigs as $config) {
-            //실제 Dynamic Field를 가지고 있는 config를 대상으로 확인
-            foreach ($configManager->children($config) as $fieldConfig) {
-                $type = $dynamicFieldHandler->getType($fieldConfig->get('group'), $fieldConfig->get('id'));
+        foreach ($this->listFieldConfigs($configManager, $configHandler->getDefault()) as $fieldConfig) {
+            $type = $dynamicFieldHandler->getType(
+                $fieldConfig->get('group'),
+                $fieldConfig->get('id'),
+            );
 
-                //해당 Type의 Table이 있는지 확인해서 생성
-                if ($type->checkExistTypeTables() == false) {
-                    $type->createTypeTable();
-                }
+            if ($type->checkExistTypeTables() === false) {
+                $type->createTypeTable();
+            }
 
-                if ($fieldConfig->get('migration', false) == true) {
-                    continue;
-                }
+            if ($fieldConfig->get(self::MIGRATION_FLAG, false) === true) {
+                continue;
+            }
 
-                //일반 데이터 추가
-                $originalTable = $dynamicFieldHandler->connection()->table(
-                    $this->getOriginalTableName($fieldConfig)
+            $columns = $type->getColumns();
+
+            $dynamicFieldHandler->connection()->transaction(function () use (
+                $dynamicFieldHandler,
+                $configHandler,
+                $fieldConfig,
+                $type,
+                $columns
+            ): void {
+                $this->migrateFieldRecords(
+                    $dynamicFieldHandler->connection()->table($this->getOriginalTable($fieldConfig)),
+                    $dynamicFieldHandler->connection()->table($type->getTableName()),
+                    $fieldConfig,
+                    $columns,
                 );
-                $newTable = $dynamicFieldHandler->connection()->table($type->getTableName());
 
-                $fieldId = $fieldConfig->get('id');
-                $group = $fieldConfig->get('group');
-
-                //기존 Table에 있던 데이터를 새로운 Table에 저장
-                $originData = $originalTable->get();
-                foreach ($originData as $data) {
-                    $insertParam = [];
-                    $insertParam['field_id'] = $fieldId;
-                    $insertParam['group'] = $group;
-                    $insertParam['target_id'] = $data->{'dynamic_field_target_' . $fieldConfig->get('joinColumnName', 'id')};
-
-                    foreach ($type->getColumns() as $column) {
-                        $key = $fieldConfig->get('id') . '_' . $column->name;
-
-                        if (isset($data->{$key}) == true) {
-                            $insertParam[$column->name] = $data->{$key};
-                        }
-                    }
-
-                    $newTable->insert($insertParam);
-                }
-
-                //revision 데이터 추가
-                if ($fieldConfig->get('revision', false) == true) {
-                    $originalRevisionTable = $dynamicFieldHandler->connection()->table(
-                        $this->getOriginalRevisionTableName($fieldConfig)
+                if ($fieldConfig->get('revision', false) === true) {
+                    $this->migrateFieldRecords(
+                        $dynamicFieldHandler->connection()->table($this->getOriginalRevisionTable($fieldConfig)),
+                        $dynamicFieldHandler->connection()->table($type->getRevisionTableName()),
+                        $fieldConfig,
+                        $columns,
+                        true,
                     );
-                    $newRevisionTable = $dynamicFieldHandler->connection()->table($type->getRevisionTableName());
-
-                    $fieldId = $fieldConfig->get('id');
-                    $group = $fieldConfig->get('group');
-
-                    //기존 Table에 있던 데이터를 새로운 Table에 저장
-                    $originData = $originalRevisionTable->get();
-                    foreach ($originData as $data) {
-                        $insertParam = [];
-                        $insertParam['revision_id'] = $data->{'revision_id'};
-                        $insertParam['revision_no'] = $data->{'revision_no'};
-                        $insertParam['field_id'] = $fieldId;
-                        $insertParam['group'] = $group;
-                        $insertParam['target_id'] = $data->{'dynamic_field_target_' . $fieldConfig->get('joinColumnName', 'id')};
-
-                        foreach ($type->getColumns() as $column) {
-                            $key = $fieldConfig->get('id') . '_' . $column->name;
-
-                            if (isset($data->{$key}) == true) {
-                                $insertParam[$column->name] = $data->{$key};
-                            }
-                        }
-
-                        $newRevisionTable->insert($insertParam);
-                    }
                 }
 
-                $fieldConfig->set('migration', true);
+                $fieldConfig->set(self::MIGRATION_FLAG, true);
                 $configHandler->put($fieldConfig);
+            });
+        }
+    }
+
+    private function listFieldConfigs($configManager, ConfigEntity $configEntity): iterable
+    {
+        foreach ($configManager->children($configEntity) as $config) {
+            foreach ($configManager->children($config) as $fieldConfig) {
+                yield $fieldConfig;
             }
         }
     }
 
-    /**
-     * get original dynamic field table name
-     *
-     * @param ConfigEntity $config config
-     *
-     * @return string
-     */
-    private function getOriginalTableName(ConfigEntity $config)
+    private function migrateFieldRecords(
+        $originTable,
+        $targetTable,
+        ConfigEntity $configEntity,
+        array $columns,
+        bool $isRevision = false,
+    ): void {
+        $fieldId = $configEntity->get('id');
+        $group = $configEntity->get('group');
+        $joinColumn = $configEntity->get('joinColumnName', 'id');
+        $sourceRows = $originTable->orderBy('dynamic_field_target_'.$joinColumn)->lazy();
+
+        foreach ($sourceRows as $sourceRow) {
+            $insertValues = [];
+            $insertValues['field_id'] = $fieldId;
+            $insertValues['group'] = $group;
+            $insertValues['target_id'] = $sourceRow->{'dynamic_field_target_'.$joinColumn};
+
+            if ($isRevision) {
+                $insertValues['revision_id'] = $sourceRow->{'revision_id'};
+                $insertValues['revision_no'] = $sourceRow->{'revision_no'};
+            }
+
+            foreach ($columns as $column) {
+                $key = $fieldId.'_'.$column->name;
+
+                if (property_exists($sourceRow, $key)) {
+                    $insertValues[$column->name] = $sourceRow->{$key};
+                }
+            }
+
+            $identity = [
+                'field_id' => $fieldId,
+                'group' => $group,
+                'target_id' => $insertValues['target_id'],
+            ];
+
+            if ($isRevision) {
+                $identity['revision_id'] = $insertValues['revision_id'];
+                $identity['revision_no'] = $insertValues['revision_no'];
+            }
+
+            if (! (clone $targetTable)->where($identity)->exists()) {
+                $targetTable->insert($insertValues);
+            }
+        }
+    }
+
+    private function getOriginalTable(ConfigEntity $configEntity): string
     {
         return sprintf(
-            '%s_%s_%s',
-            'field',
-            $config->get('group'),
-            $config->get('id')
+            'field_%s_%s',
+            $configEntity->get('group'),
+            $configEntity->get('id'),
         );
     }
 
-    /**
-     * get original dynamic field revision table name
-     *
-     * @param ConfigEntity $config config
-     *
-     * @return string
-     */
-    private function getOriginalRevisionTableName(ConfigEntity $config)
+    private function getOriginalRevisionTable(ConfigEntity $configEntity): string
     {
         return sprintf(
-            '%s_revision_%s_%s',
-            'field',
-            $config->get('group'),
-            $config->get('id')
+            'field_revision_%s_%s',
+            $configEntity->get('group'),
+            $configEntity->get('id'),
         );
     }
 
-    /**
-     * Dynamic Field 기본 값에 protect 키를 생성합니다.
-     */
-    private function addProtectInDefault()
+    private function addProtectInDefault(): void
     {
-        $dynamicFieldConfigHandler = app('xe.dynamicField')->getConfigHandler();
+        $dynamicFieldConfigHandler = app(DynamicFieldHandler::class)->getConfigHandler();
         $defaultConfigEntity = $dynamicFieldConfigHandler->getDefault();
 
-        $defaultConfigEntity->set('protect', false);
-        \XeConfig::modify($defaultConfigEntity);
+        $defaultConfigEntity->set(self::PROTECT_KEY, false);
+        XeConfig::modify($defaultConfigEntity);
     }
 }

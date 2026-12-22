@@ -1,19 +1,19 @@
 <?php
+
 /**
- * EventListener.php
- *
- * PHP version 7
+ * Class EventListener
  *
  * @category    Category
  * @package     Xpressengine\Category
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Category;
 
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Events\Dispatcher;
 use Xpressengine\Category\Models\CategoryItem;
@@ -26,7 +26,7 @@ use Xpressengine\Category\Models\CategoryItem;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class EventListener
 {
@@ -68,10 +68,11 @@ class EventListener
      *
      * @param CategoryItem $item category item
      * @return void
+     * @throws BindingResolutionException
      */
     protected function categoryItemCreated(CategoryItem $item)
     {
-        $handler = $this->container->make('xe.category');
+        $handler = $this->container->make(CategoryHandler::class);
         $category = $handler->cates()->find($item->category_id);
         $handler->cates()->increment($category, $category->getCountName());
     }
@@ -81,10 +82,11 @@ class EventListener
      *
      * @param CategoryItem $item category item
      * @return void
+     * @throws BindingResolutionException
      */
     protected function categoryItemDeleted(CategoryItem $item)
     {
-        $handler = $this->container->make('xe.category');
+        $handler = $this->container->make(CategoryHandler::class);
         $category = $handler->cates()->find($item->category_id);
         $handler->cates()->decrement($category, $category->getCountName());
     }

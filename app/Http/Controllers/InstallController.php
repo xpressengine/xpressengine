@@ -1,25 +1,4 @@
 <?php
-/**
- * InstallController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers;
-
-use Illuminate\Http\Request;
-use Artisan;
-use File;
-use Lang;
-use Symfony\Component\Yaml\Yaml;
-use Illuminate\Contracts\Cookie\QueueingFactory as JarContract;
 
 /**
  * Class InstallController
@@ -29,19 +8,58 @@ use Illuminate\Contracts\Cookie\QueueingFactory as JarContract;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class InstallController extends Controller
+
+namespace App\Http\Controllers;
+
+use App\Console\Commands\XeInstallCommand;
+use App\Http\Requests\Install\CheckDatabaseRequest;
+use App\Http\Requests\Install\InstallRequest;
+use Illuminate\Contracts\Cookie\QueueingFactory as JarContract;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use InvalidArgumentException;
+use PDO;
+use PDOException;
+use RuntimeException;
+use Symfony\Component\Yaml\Yaml;
+
+/**
+ * Class InstallController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class InstallController extends Controller
 {
     /**
      * Show page for installation.
      *
-     * @param Request $request request
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function index(Request $request)
     {
-        app()->setLocale($request->get('_l', app()->getLocale()));
+        $locale = $request->query('_l');
+
+        if (in_array($locale, [
+            'ko',
+            'en',
+        ], true)) {
+            app()->setLocale($locale);
+        }
+
         Lang::getLoader()->addNamespace('xe', resource_path('views/install/lang'));
 
         return view('install.index');
@@ -50,185 +68,192 @@ class InstallController extends Controller
     /**
      * Check system environment.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function check(Request $request)
     {
-        $result = false;
+        $requirementMet = false;
         $message = null;
 
-        switch ($request->get('key')) {
-            case "directoryPermission" :
+        switch ($request->query('key')) {
+            case 'directoryPermission':
                 $paths = [
                     base_path('bootstrap/cache'),
-                    base_path('config/' . env('APP_ENV', 'production')),
+                    base_path('config/'.config('app.env', 'production')),
                     base_path('storage/'),
                 ];
 
-                $result = true;
+                $requirementMet = true;
+
                 foreach ($paths as $path) {
-                    if (!is_writable($path)) {
-                        $result = false;
+                    if (! is_writable($path)) {
+                        $requirementMet = false;
                         $message = 'Write permission required to "'.$path.'" directory ';
+
                         break;
                     }
                 }
+
                 break;
 
-            case "phpVersion" :
-                $phpVersion = 70000;
-                $result = PHP_VERSION_ID < $phpVersion ? false : true;
+            case 'phpVersion':
+                $requirementMet = PHP_VERSION_ID >= 80_300;
+
                 break;
 
-            case 'pdo' :
-                $result = extension_loaded('PDO') &&
-                    (extension_loaded('pdo_mysql') || extension_loaded('pdo_cubrid'));
+            case 'pdo':
+                $requirementMet = extension_loaded('PDO')
+                    && (extension_loaded('pdo_mysql') || extension_loaded('pdo_cubrid'));
+
                 break;
 
-            case "curl" :
-                $result = extension_loaded('curl');
+            case 'curl':
+                $requirementMet = extension_loaded('curl');
+
                 break;
 
-            case "fileinfo" :
-                $result = extension_loaded('fileinfo');
+            case 'fileinfo':
+                $requirementMet = extension_loaded('fileinfo');
+
                 break;
 
-            case "gd" :
-                $result = extension_loaded('gd') &&
-                    function_exists('imagejpeg') &&
-                    function_exists('imagepng') &&
-                    function_exists('imagegif');
+            case 'gd':
+                $requirementMet = extension_loaded('gd')
+                    && function_exists('imagejpeg')
+                    && function_exists('imagepng')
+                    && function_exists('imagegif');
+
                 break;
 
-            case "mbstring" :
-                $result = extension_loaded('mbstring');
+            case 'mbstring':
+                $requirementMet = extension_loaded('mbstring');
+
                 break;
 
-            case "openssl" :
-                $result = extension_loaded('openssl');
+            case 'openssl':
+                $requirementMet = extension_loaded('openssl');
+
                 break;
 
-            case "zip" :
-                $result = extension_loaded('zip');
+            case 'zip':
+                $requirementMet = extension_loaded('zip');
+
                 break;
         }
 
         return response()->json([
-            'result' => $result,
+            'result' => $requirementMet,
             'message' => $message,
         ]);
+    }
+
+    public function testDb(CheckDatabaseRequest $request)
+    {
+        $databaseSettings = $request->databaseConnectionSettings();
+        $connection = null;
+
+        try {
+            $connection = app('db.factory')->make($databaseSettings + [
+                'collation' => null,
+                'prefix' => '',
+                'options' => [PDO::ATTR_TIMEOUT => 3],
+            ], 'xe-install-test');
+            $connection->getPdo();
+
+            return response()->json([
+                'result' => true,
+                'message' => 'Connection successful!',
+            ]);
+        } catch (PDOException|QueryException|InvalidArgumentException) {
+            return response()->json(
+                [
+                    'result' => false,
+                    'message' => 'Database connection failed. Check the connection settings.',
+                ],
+                422,
+            );
+        } finally {
+            $connection?->disconnect();
+        }
     }
 
     /**
      * Do install the application.
      *
-     * @param Request     $request request
-     * @param JarContract $cookie  cookie
-     * @return \Illuminate\Http\RedirectResponse|string
-     * @throws \Exception
+     * @return RedirectResponse|Response
      */
-    public function install(Request $request, JarContract $cookie)
+    public function install(InstallRequest $request, JarContract $cookie)
     {
-        if ($this->isInstalled() === true) {
-            throw new \Exception('Already installed');
+        $validatedInput = $request->validated();
+
+        try {
+            $exitCode = $this->runInstaller($validatedInput);
+        } catch (RuntimeException|InvalidArgumentException|ValidationException $error) {
+            // 설치 오류에 DB 접속 정보가 포함될 수 있어 예외 메시지는 노출하지 않는다.
+            app('log')->error('XE installation failed.', [
+                'type' => $error::class,
+                'code' => $error->getCode(),
+            ]);
+            $exitCode = XeInstallCommand::FAILURE;
         }
 
-        $url = $this->getUrl($request->get('web_url', ''));
-        $validator = $this->getValidationFactory()->make(
-            array_merge($request->all(), ['web_url' => $url]),
-            [
-                'admin_email' => 'required|email',
-                'admin_password' => 'required|confirmed',
-                'admin_password_confirmation' => 'required',
-                'database_name' => 'required',
-                'database_password' => 'required',
-                'web_url' => 'url',
-            ]
-        );
-
-        if ($validator->fails()) {
-            return $this->back($validator->getMessageBag()->first());
+        if ($exitCode !== XeInstallCommand::SUCCESS || ! $request->isInstalled()) {
+            return $request->failureResponse('Installation failed.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        $configPath = storage_path('app') . '/installConfig';
+        $locale = $request->installationLocale();
 
-        $string = Yaml::dump([
+        if ($locale !== null) {
+            $cookie->queue($cookie->forever('locale', $locale));
+        }
+
+        return new RedirectResponse($request->root(), Response::HTTP_SEE_OTHER);
+    }
+
+    private function runInstaller(array $validatedInput): int
+    {
+        $installationYaml = Yaml::dump([
             'site' => [
-                'locale' => $request->get('locale') ?: 'ko',
-                'url' => $url !== '' ? $url : 'http://localhost',
-                'timezone' =>  $request->get('web_timezone') ?: 'Asia/Seoul',
+                'locale' => $validatedInput['locale'] ?? 'ko',
+                'url' => $validatedInput['web_url'],
+                'timezone' => $validatedInput['web_timezone'] ?? 'Asia/Seoul',
             ],
             'admin' => [
-                'email' => $request->get('admin_email'),
-                'login_id' => $request->get('admin_login_id') ?: 'admin',
-                'password' => $request->get('admin_password'),
-                'display_name' => $request->get('admin_display_name') ?: 'admin',
+                'email' => $validatedInput['admin_email'],
+                'login_id' => $validatedInput['admin_login_id'] ?? 'admin',
+                'password' => $validatedInput['admin_password'],
+                'display_name' => $validatedInput['admin_display_name'] ?? 'admin',
             ],
             'database' => [
-                'driver' => $request->get('database_driver') ?: 'mysql',
-                'host' => $request->get('database_host') ?: 'localhost',
-                'port' => $request->get('database_port') ?: '3306',
-                'dbname' => $request->get('database_name'),
-                'username' => $request->get('database_user_name') ?: 'root',
-                'password' => $request->get('database_password'),
-                'charset' => $request->get('database_charset') ?: 'utf8',
-                'prefix' => $request->get('database_prefix') ?: 'xe',
+                'driver' => $validatedInput['database_driver'] ?? 'mysql',
+                'host' => $validatedInput['database_host'] ?? 'localhost',
+                'port' => $validatedInput['database_port'] ?? '3306',
+                'dbname' => $validatedInput['database_name'],
+                'username' => $validatedInput['database_user_name'] ?? 'root',
+                'password' => $validatedInput['database_password'],
+                'charset' => $validatedInput['database_charset'] ?? 'utf8',
+                'prefix' => $validatedInput['database_prefix'] ?? 'xe',
             ],
         ]);
 
-        File::put($configPath, $string);
+        // 설치 중 권한이 바뀌는 storage 밖에 두고, 스트림이 닫히면 삭제한다.
+        $configStream = tmpfile();
 
-        Artisan::call('xe:install', [
-            '--config' => $configPath,
-            '--no-interaction' => true,
-        ]);
-
-        File::delete($configPath);
-
-        if (!empty($request->get('locale'))) {
-            $cookie->queue($cookie->forever('locale', $request->get('locale')));
+        if ($configStream === false) {
+            throw new RuntimeException('Unable to create the installation configuration.');
         }
 
-        return redirect($request->root());
-    }
+        try {
+            if (fwrite($configStream, $installationYaml) !== strlen($installationYaml) || ! fflush($configStream)) {
+                throw new RuntimeException('Unable to write the installation configuration.');
+            }
 
-    /**
-     * Indicate if the application was installed
-     *
-     * @return bool
-     */
-    protected function isInstalled()
-    {
-        return file_exists(app()->getInstalledPath());
-    }
-
-    /**
-     * 설치시 세션 아이디가 고정되지 않아 input 이나 error 를 넘겨줄수 없어
-     * 스크립트로 메시지를 표시하고 페이지를 되돌림
-     *
-     * @param string|null $msg message
-     * @return string
-     */
-    private function back($msg = null)
-    {
-        $alert = $msg ? 'alert("'.$msg.'");' : '';
-        return sprintf('<script>%s history.back();</script>', $alert);
-    }
-
-    /**
-     * 입력한 app 의 url 값에 프로토콜이 명시되지 않은 경우 http 로 지정
-     *
-     * @param string $url url with protocol
-     * @return string
-     */
-    private function getUrl($url)
-    {
-        $url = trim($url, '/');
-        if (!empty($url) && !preg_match('/^(http(s)?\:\/\/)/', $url)) {
-            $url = 'http://' . $url;
+            return Artisan::call('xe:install', [
+                '--config' => stream_get_meta_data($configStream)['uri'],
+                '--no-interaction' => true,
+            ]);
+        } finally {
+            fclose($configStream);
         }
-
-        return $url;
     }
 }

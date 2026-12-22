@@ -1,152 +1,135 @@
 <?php
+
 /**
- * JsonPresenter
+ * Class JsonPresenter
  *
- * PHP version 7
- *
- * @category  Presenter
- * @package   Xpressengine\Presenter
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Json
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Presenter\Json;
 
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Contracts\Support\Jsonable;
+use InvalidArgumentException;
+use JsonSerializable;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Presenter\Presenter;
-use Illuminate\Contracts\Support\Jsonable;
-use JsonSerializable;
 
 /**
- * JsonPresenter
+ * Presenter view data를 JSON 응답 문자열로 직렬화하는 renderer다.
  *
- * * API 로 출력할 때 출력방식을 JSON 으로 선택한 경우 동작
- *
- * @category  Presenter
- * @package   Xpressengine\Presenter
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @implements Arrayable<string, mixed>
  */
-class JsonPresenter implements Presentable, Jsonable, Arrayable
+class JsonPresenter implements Arrayable, Jsonable, Presentable
 {
-    /**
-     * @var Presenter
-     */
-    protected $presenter;
+    private const string FORMAT = 'json';
 
-    /**
-     * skin output id
-     *
-     * @var string
-     */
-    protected $id;
-
-    /**
-     * The array of view data.
-     *
-     * @var array
-     */
-    protected $data = [];
-
-    /**
-     * Create a new Renderer instance.
-     *
-     * @param Presenter $presenter presenter
-     */
-    public function __construct(Presenter $presenter)
-    {
-        $this->presenter = $presenter;
+    public function __construct(
+        private readonly Presenter $presenter,
+    ) {
     }
 
     /**
      * Illuminate\Http\Request::initializeFormats() 에서 정의된 formats 에서 하나의 format
-     *
-     * @return string
      */
-    public static function format()
+    public static function format(): string
     {
-        return 'json';
+        return self::FORMAT;
     }
 
     /**
-     * data convert to array
+     * 정규화된 presenter payload를 JSON 문자열로 직렬화한다.
      *
-     * @param mixed $data data
-     * @param mixed $key  key
-     * @return array
+     * @throws InvalidArgumentException JSON encoding 실패로 최종 응답 문자열을 만들 수 없을 때
      */
-    private function convert($data, $key = null)
+    public function toJson($options = 0): string
+    {
+        $normalizedData = $this->normalizeData(
+            $this->toArray(),
+        );
+
+        $json = json_encode(
+            $normalizedData,
+            $options,
+        );
+
+        if ($json === false) {
+            throw new InvalidArgumentException(
+                json_last_error_msg(),
+            );
+        }
+
+        return $json;
+    }
+
+    /**
+     * Presentable 계약에 맞춰 JSON 문자열을 바로 반환한다.
+     */
+    public function render(): string
+    {
+        return $this->toJson();
+    }
+
+    /**
+     * presenter가 보관한 현재 view data를 배열로 반환한다.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return $this->presenter->getData();
+    }
+
+    /**
+     * JSON 직렬화 가능한 배열 구조로 데이터를 재귀 정규화한다.
+     */
+    private function normalizeData(mixed $data): mixed
     {
         if (is_array($data)) {
             foreach ($data as $key => $item) {
-                $data[$key] = $this->convert($item, $key);
+                $data[$key] = $this->normalizeData($item);
             }
+
+            return $data;
         }
 
         if (is_object($data)) {
-            return $this->getObjectToArray($data);
-        } elseif (method_exists($data, 'getAttributes')) {
-            return json_decode(json_encode($data->getAttributes()));
+            return $this->normalizeData(
+                $this->normalizeObject($data),
+            );
         }
 
         return $data;
     }
 
     /**
-     * get object to array
-     *
-     * @param mixed $data data
-     * @return mixed|string
+     * Arrayable/Jsonable/JsonSerializable 우선순위로 객체를 JSON 안전 데이터로 축소한다.
      */
-    private function getObjectToArray($data)
+    private function normalizeObject(object $data): mixed
     {
+        if ($data instanceof Jsonable) {
+            return json_decode($data->toJson(), associative: true);
+        }
+
         if ($data instanceof JsonSerializable) {
             return $data->jsonSerialize();
-        } elseif ($data instanceof Arrayable) {
-            return $data->toArray();
-        } elseif ($data instanceof Jsonable) {
-            return json_decode($data->toJson(), true);
-        } elseif (method_exists($data, 'getAttributes')) {
-            return $data->getAttributes();
-        } else {
-            return (array) $data;
         }
-    }
 
-    /**
-     * return json format string
-     *
-     * @param int $options options
-     * @return string
-     */
-    public function toJson($options = 0)
-    {
-        $this->data = $this->convert($this->toArray());
-        return json_encode($this->data, $options);
-    }
+        if ($data instanceof Arrayable) {
+            return $data->toArray();
+        }
 
-    /**
-     * return json format string
-     *
-     * @return string
-     */
-    public function render()
-    {
-        return $this->toJson();
-    }
+        if (method_exists($data, method: 'getAttributes')) {
+            return $data->getAttributes();
+        }
 
-    /**
-     * Get the instance as an array.
-     *
-     * @return array
-     */
-    public function toArray()
-    {
-        return $this->presenter->getData();
+        return (array) $data;
     }
 }

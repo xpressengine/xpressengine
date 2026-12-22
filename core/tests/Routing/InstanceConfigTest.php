@@ -1,40 +1,34 @@
 <?php
+
 /**
- * InstanceConfigTest
- *
- * PHP version 5
+ * Class InstanceConfigTest
  *
  * @category    Test
+ * @package     Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Routing;
 
-use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Routing\InstanceConfig;
 
 /**
  * Class InstanceRouteTest
  *
- * @package Xpressengine\Tests\Routing
+ * @category    Test
+ * @package     Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class InstanceConfigTest extends TestCase
+final class InstanceConfigTest extends TestCase
 {
-
-    /**
-     * testInstanceConfig
-     *
-     * @return void
-     */
-    public function testInstanceConfig()
+    public function test_instance_config(): void
     {
         /**
          * @var InstanceConfig $instanceConfig

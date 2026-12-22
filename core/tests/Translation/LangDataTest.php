@@ -1,25 +1,34 @@
 <?php
+
 /**
+ * Class LangDataTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Translation;
 
-use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Translation\LangData;
 
-class LangDataTest extends TestCase
+/**
+ * Class LangDataTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class LangDataTest extends TestCase
 {
-    public function tearDown()
-    {
-        m::close();
-    }
-
-    public function testLangData()
+    public function test_lang_data(): void
     {
         $data = [
             'previous' => [
@@ -63,8 +72,9 @@ class LangDataTest extends TestCase
 
         $retrievedData = [];
 
-        $langData = new LangData();
+        $langData = new LangData;
         $langData->setData($data);
+
         $langData->each(function ($item, $locale, $value) use (&$retrievedData) {
             $retrievedData[$item][$locale] = $value;
         });

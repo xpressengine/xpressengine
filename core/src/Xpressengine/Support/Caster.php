@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is variable type caster
- *
- * PHP version 7
+ * Class Caster
  *
  * @category    Support
  * @package     Xpressengine\Support
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support;
@@ -23,7 +22,7 @@ namespace Xpressengine\Support;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Caster
 {
@@ -35,19 +34,26 @@ class Caster
      */
     public static function cast($value)
     {
-        if (is_scalar($value) === false || $value === null || $value === '') {
+        if (
+            is_scalar($value) === false
+            || $value === null
+            || $value === ''
+        ) {
             return $value;
         }
 
         $methods = get_class_methods(self::class);
+
         foreach ($methods as $method) {
             if ($method == 'cast') {
                 continue;
             }
 
             $castVal = self::$method($value);
+
             if ($castVal !== null) {
                 $value = $castVal;
+
                 break;
             }
         }
@@ -80,9 +86,9 @@ class Caster
      */
     protected static function castInt($v)
     {
-        $c = !preg_match('/[^0-9]/', $v) ? (int)$v : null;
+        $c = ! preg_match('/[^0-9]/', $v) ? (int) $v : null;
 
-        if ($c != null && (string)$v === (string)$c) {
+        if ($c !== null && (string) $v === (string) $c) {
             return $c;
         }
     }
@@ -95,11 +101,12 @@ class Caster
      */
     protected static function castFloat($v)
     {
-        $c = !preg_match('/[^0-9\.]/', $v) ? (float)$v : null;
+        $c = ! preg_match('/[^0-9\.]/', $v) ? (float) $v : null;
 
-        if ($c != null && (string)$v !== (string)$c) {
+        if ($c != null && (string) $v !== (string) $c) {
             return $v;
         }
+
         return $c;
     }
 }

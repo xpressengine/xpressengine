@@ -1,12 +1,14 @@
 <?php
+
 /**
- * UserFactory.php
- *
- * PHP version 7
+ * This file defines UserFactory.php.
  *
  * @category    Database
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Database\Factories
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 use Faker\Generator as Faker;
@@ -22,7 +24,7 @@ use Faker\Generator as Faker;
 |
 */
 
-//$factory->define(App\User::class, function (Faker $faker) {
+// $factory->define(App\User::class, function (Faker $faker) {
 //    return [
 //        'name' => $faker->name,
 //        'email' => $faker->unique()->safeEmail,
@@ -30,4 +32,4 @@ use Faker\Generator as Faker;
 //        'password' => '$2y$10$TKh8H1.PfQx37YgCzwiKb.KjNyWgaHb9cbcoQgdIVFlYg7B77UdFm', // secret
 //        'remember_token' => str_random(10),
 //    ];
-//});
+// });

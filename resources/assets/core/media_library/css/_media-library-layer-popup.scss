@@ -136,8 +136,6 @@
 }
 // === //다이얼로그 레이어 팝업 ===
 
-
-
 // === 레이어 팝업 - 내부 스크롤 타입 (꽉 차는 형태, 중앙 정렬 형태) ===
 // === 공통 (기본이 꽉차는 형태) ===
 .media-library-layer-popup {
@@ -172,7 +170,6 @@
 
   // 레이어팝업 헤더
   .media-library-layer-popup-header {
-
   }
 
   // 레이어팝업 바디
@@ -671,7 +668,6 @@
     }
 
     .media-library-layer-popup-footer {
-
     }
   }
   // === //미디어 라이브러리 - 파일 상세 팝업 ===
@@ -774,11 +770,6 @@
         .media-library {
           .media-library-main {
             position: relative;
-
-            .media-library-content {
-              // 팝업에서 flex: 1 1 auto; 적용 시 IE10에서 다른 영역이 줄어드는 현상이 있어 팝업(스크롤 생기는 영역) 에서만 flex: 1 적용
-              flex: 1;
-            }
           }
 
           .media-library-aside {
@@ -1153,7 +1144,6 @@
       }
 
       .media-library-layer-popup-footer {
-
       }
     }
     // === //미디어 라이브러리 - 파일 상세 팝업 ===

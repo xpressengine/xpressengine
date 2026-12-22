@@ -1,23 +1,24 @@
 <?php
+
 /**
- * DocumentMigration.php
- *
- * PHP version 7
+ * Class DocumentMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
-use Schema;
-use DB;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Xpressengine\Document\Models\Document;
 use Xpressengine\Support\Migration;
 
@@ -29,189 +30,280 @@ use Xpressengine\Support\Migration;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DocumentMigration extends Migration
 {
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    use Concerns\ManagesLookupIndexes;
+
+    private const array LOOKUP_INDEXES = [
+        'document_instance_index' => ['instance_id', 'status', 'display', 'published'],
+    ];
+
+    private const string DOCUMENT_TABLE = 'documents';
+
+    private const string REVISION_TABLE = 'documents_revision';
+
+    private const array CONFIG_VARS = [
+        'instanceId' => 0,
+        'instanceName' => 0,
+        'division' => false,
+        'revision' => false,
+        'comment' => true,
+        'assent' => true,
+        'nonmember' => false,
+        'reply' => false,
+    ];
+
+    public function install(): void
     {
-        $this->create('documents', 'documents_revision');
+        $this->createDocuments();
+        $this->createRevisions();
     }
 
-    /**
-     * Create tables.
-     *
-     * @param string $table    table name
-     * @param string $revision table name for revision
-     * @return void
-     */
-    public function create($table, $revision = '')
+    public function installed(string $siteKey = 'default'): void
     {
-        // create documents table
-        Schema::create($table, function (Blueprint $table) {
-            // global documents table
-            $table->engine = "InnoDB";
+        $this->storeDocumentConfig($siteKey);
 
-            $table->string('id', 36)->comment('document ID');
-            $table = $this->setColumns($table);
+    }
 
-            $table->index('created_at');
-            $table->unique(['head', 'reply']);
-            $table->primary(array('id'));
-        });
+    public function checkUpdated($installedVersion = null): bool
+    {
+        return Schema::hasColumn(self::DOCUMENT_TABLE, 'site_key')
+            && Schema::hasColumn(self::REVISION_TABLE, 'site_key')
+            && $this->missingLookupIndexes(self::DOCUMENT_TABLE) === [];
+    }
 
-        if ($revision != '') {
-            // create revision table
-            Schema::create($revision, function (Blueprint $table) {
-                // documents update log
-                $table->engine = "InnoDB";
+    public function update($installedVersion = null): void
+    {
+        $this->ensureSiteKeyColumn(self::DOCUMENT_TABLE);
+        $this->ensureSiteKeyColumn(self::REVISION_TABLE);
+        $this->ensureLookupIndexes(self::DOCUMENT_TABLE);
+    }
 
-                $table->string('revision_id', 36)->comment('revision ID');
-                $table->integer('revision_no')->default(0)->comment('revision version number. It starts with 0 and increases when added.');
-
-                $table->string('id', 36)->comment('document ID');
-                $table = $this->setColumns($table);
-
-                $table->index('created_at');
-                $table->primary(array('revision_id'));
-                $table->index(array('id', 'revision_no'));
-            });
+    public function createDivision(Builder $builder, string $table): void
+    {
+        if ($builder->hasTable($table)) {
+            return;
         }
-    }
 
-    /**
-     * Create a table for division.
-     *
-     * @param Builder $schema schema builder
-     * @param string  $table  table name
-     * @return void
-     */
-    public function createDivision(Builder $schema, $table)
-    {
-        $schema->create($table, function (Blueprint $table) {
-            // division table of documents. Same documents exist in global documents table.
-            $table->engine = "InnoDB";
+        $builder->create($table, function (Blueprint $blueprint): void {
+            $blueprint->engine = 'InnoDB';
 
-            $table->string('id', 36);
-            $table = $this->setColumns($table);
+            $blueprint->string('id', 36);
+            $blueprint = $this->addDocumentColumns($blueprint);
 
-            $table->index('site_key');
-            $table->index('created_at');
-            $table->unique(['head', 'reply']);
-            $table->primary(array('id'));
+            $blueprint->index('site_key');
+            $blueprint->index('created_at');
+            $blueprint->unique([
+                'head',
+                'reply',
+            ]);
+            $blueprint->primary(['id']);
         });
     }
 
-    /**
-     * Set columns to given table.
-     *
-     * @param Blueprint $table table
-     * @return Blueprint
-     */
-    private function setColumns(Blueprint $table)
+    private function createDocuments(string $table = self::DOCUMENT_TABLE): void
     {
-        $table->string('parent_id', 36)->default('')->comment('parent document ID');
+        if (Schema::hasTable($table)) {
+            $this->ensureLookupIndexes($table);
+            return;
+        }
 
-        $table->string('instance_id', 36)->default('')->comment('instance ID. This is associated with area classification as like Menu, Board.');
-        $table->string('type', 36)->default('')->comment('Module Type. Module ID of registered this document.');
+        Schema::create($table, function (Blueprint $blueprint): void {
+            $blueprint->engine = 'InnoDB';
 
-        // users
-        $table->string('user_type', '16')->default('normal')->comment('User Type. Type of document writer. user/guest/anonymity/normal');
-        $table->string('user_id', 36)->comment('User ID. User ID of document writer. If userType is guest or anonymity it can be empty string.');
-        $table->string('writer', 200)->comment('document writer name. It is usually a User displayName. It can be differ if userType is guest or anonymity.');
-        $table->string('email')->nullable()->comment('Email. It is usually Null. It registered if userType is guest.');
-        $table->string('certify_key', 200)->comment('Certify key. It is usually empty string. It registered if userType is guest.');
+            $blueprint->string('id', 36)
+                ->comment('document ID');
 
-        // count
-        $table->integer('read_count')->default(0)->comment('document read count');
-        $table->integer('comment_count')->default(0)->comment('commented registered counter');
-        $table->integer('assent_count')->default(0)->comment('assent count. The count for assent type.');
-        $table->integer('dissent_count')->default(0)->comment('dissent count. The count for dissent type.');
+            $blueprint = $this->addDocumentColumns($blueprint);
 
-        // display contents config values
-        $table->integer('approved')->default(Document::APPROVED_APPROVED)->comment('approved status. 0:rejected/10:waiting/30:approved');
-        $table->integer('published')->default(Document::PUBLISHED_PUBLISHED)->comment('published status. 0:rejected/10:waiting/20:reserved/30:published');
-        $table->integer('status')->default(Document::STATUS_PUBLIC)->comment('document status. 0:trash/10:temporary/20:private/30:public/50:notice');
-        $table->integer('display')->default(Document::DISPLAY_VISIBLE)->comment('display status. 0:hidden/10:secret/20:visible');
-        $table->integer('format')->default(Document::FORMAT_HTML)->comment('document content format. 0:none/10:HTML');
-
-        // search
-        $table->string('locale', 4)->default('')->comment('locale information. Empty string if not set. ko:korean/en:english/...');
-
-        $table->string('title', 180)->comment('document title');
-        $table->longText('content')->comment('document content');
-        $table->text('pure_content')->comment('document pure content. There is content for human readable(HTML removed). It using for fulltext search.');
-
-        $table->timestamp('created_at')->nullable()->comment('document created date');
-        $table->timestamp('updated_at')->nullable()->comment('document updated date');
-        $table->timestamp('published_at')->nullable()->comment('document published date');
-        $table->timestamp('deleted_at')->nullable()->comment('document deleted date. for soft delete.');
-
-        $table->string('head', 50)->comment('document order. It using for document list sorting. Enables sorting of parent-child relationship documents.');
-        $table->string('reply', 150)->comment('string for sorting parent-child documents');
-        $table->string('ipaddress', 16)->comment('IP address of document writer');
-
-        $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-        return $table;
+            self::addLookupIndexes($blueprint);
+            $blueprint->index('site_key');
+            $blueprint->index('created_at');
+            $blueprint->unique([
+                'head',
+                'reply',
+            ]);
+            $blueprint->primary(['id']);
+        });
     }
 
-    /**
-     * Determine if executed the migration when application install.
-     *
-     * @return void
-     */
-    public function installed($site_key = 'default')
+    private function createRevisions(string $table = self::REVISION_TABLE): void
     {
-        DB::table('config')->insert([
+        if (Schema::hasTable($table)) {
+            return;
+        }
+
+        Schema::create($table, function (Blueprint $blueprint): void {
+            $blueprint->engine = 'InnoDB';
+
+            $blueprint->string('id', 36)
+                ->comment('document ID');
+
+            $blueprint = $this->addDocumentColumns($blueprint);
+
+            $blueprint->string('revision_id', 36)
+                ->comment('revision ID');
+
+            $blueprint->integer('revision_no')
+                ->default(0)
+                ->comment('revision version number. It starts with 0 and increases when added.');
+
+            $blueprint->index('site_key');
+            $blueprint->index('created_at');
+            $blueprint->primary(['revision_id']);
+            $blueprint->index([
+                'id',
+                'revision_no',
+            ]);
+        });
+    }
+
+    private function storeDocumentConfig(string $siteKey): void
+    {
+        DB::table('config')->insertOrIgnore([
             'name' => 'document',
-            'vars' => '{"instanceId":0,"instanceName":0,"division":false,"revision":false,"comment":true,"assent":true,"nonmember":false,"reply":false}',
-            'site_key' => $site_key
+            'vars' => json_encode(self::CONFIG_VARS, flags: JSON_THROW_ON_ERROR),
+            'site_key' => $siteKey,
         ]);
     }
 
-    /**
-     * @param null $installedVersion installed version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
+    private function ensureSiteKeyColumn(string $tableName): void
     {
-        if (Schema::hasColumn('documents', 'site_key') == false) {
-            return false;
+        if (Schema::hasColumn($tableName, 'site_key')) {
+            return;
         }
 
-        if (Schema::hasColumn('documents_revision', 'site_key') == false) {
-            return false;
-        }
+        Schema::table($tableName, function (Blueprint $blueprint): void {
+            $blueprint->string('site_key', 50)
+                ->nullable()
+                ->default('default')
+                ->comment('site key. for multi web site support.');
 
-        return true;
+            $blueprint->index('site_key');
+        });
     }
 
-    /**
-     * @param null $installedVersion installed version
-     *
-     * @return void
-     */
-    public function update($installedVersion = null)
+    private function addDocumentColumns(Blueprint $blueprint): Blueprint
     {
-        if (Schema::hasColumn('documents', 'site_key') == false) {
-            Schema::table('documents', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
-        }
+        $blueprint->string('parent_id', 36)
+            ->default('')
+            ->comment('parent document ID');
 
-        if (Schema::hasColumn('documents_revision', 'site_key') == false) {
-            Schema::table('documents_revision', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
+        $blueprint->string('instance_id', 36)
+            ->default('')
+            ->comment('instance ID. This is associated with area classification as like Menu, Board.');
+
+        $blueprint->string('type', 36)
+            ->default('')
+            ->comment('Module Type. Module ID of registered this document.');
+
+        $blueprint->string('user_type', 16)
+            ->default('normal')
+            ->comment('User Type. Type of document writer. user/guest/anonymity/normal');
+
+        $blueprint->string('user_id', 36)
+            ->comment('User ID. User ID of document writer. If userType is guest or anonymity it can be empty string.');
+
+        $blueprint->string('writer', 200)
+            ->comment('document writer name. It is usually a User displayName. It can be differ if userType is guest or anonymity.');
+
+        $blueprint->string('email')
+            ->nullable()
+            ->comment('Email. It is usually Null. It registered if userType is guest.');
+
+        $blueprint->string('certify_key', 200)
+            ->comment('Certify key. It is usually empty string. It registered if userType is guest.');
+
+        $blueprint->integer('read_count')
+            ->default(0)
+            ->comment('document read count');
+
+        $blueprint->integer('comment_count')
+            ->default(0)
+            ->comment('commented registered counter');
+
+        $blueprint->integer('assent_count')
+            ->default(0)
+            ->comment('assent count. The count for assent type.');
+
+        $blueprint->integer('dissent_count')
+            ->default(0)
+            ->comment('dissent count. The count for dissent type.');
+
+        $blueprint->integer('approved')
+            ->default(Document::APPROVED_APPROVED)
+            ->comment('approved status. 0:rejected/10:waiting/30:approved');
+
+        $blueprint->integer('published')
+            ->default(Document::PUBLISHED_PUBLISHED)
+            ->comment('published status. 0:rejected/10:waiting/20:reserved/30:published');
+
+        $blueprint->integer('status')
+            ->default(Document::STATUS_PUBLIC)
+            ->comment('document status. 0:trash/10:temporary/20:private/30:public/50:notice');
+
+        $blueprint->integer('display')
+            ->default(Document::DISPLAY_VISIBLE)
+            ->comment('display status. 0:hidden/10:secret/20:visible');
+
+        $blueprint->integer('format')
+            ->default(Document::FORMAT_HTML)
+            ->comment('document content format. 0:none/10:HTML');
+
+        $blueprint->string('locale', 4)
+            ->default('')
+            ->comment('locale information. Empty string if not set. ko:korean/en:english/...');
+
+        $blueprint->string('title', 180)
+            ->comment('document title');
+
+        $blueprint->longText('content')
+            ->comment('document content');
+
+        $blueprint->text('pure_content')
+            ->comment('document pure content. There is content for human readable(HTML removed). It using for fulltext search.');
+
+        $blueprint->timestamp('created_at')
+            ->nullable()
+            ->comment('document created date');
+
+        $blueprint->timestamp('updated_at')
+            ->nullable()
+            ->comment('document updated date');
+
+        $blueprint->timestamp('published_at')
+            ->nullable()
+            ->comment('document published date');
+
+        $blueprint->timestamp('deleted_at')
+            ->nullable()
+            ->comment('document deleted date. for soft delete.');
+
+        $blueprint->string('head', 50)
+            ->comment('document order. It using for document list sorting. Enables sorting of parent-child relationship documents.');
+
+        $blueprint->string('reply', 150)
+            ->comment('string for sorting parent-child documents');
+
+        $blueprint->string('ipaddress', 16)
+            ->comment('IP address of document writer');
+
+        $blueprint->string('site_key', 50)
+            ->nullable()
+            ->default('default')
+            ->comment('site key. for multi web site support.');
+
+        return $blueprint;
+    }
+
+    public function create($table, $revision = ''): void
+    {
+        $this->createDocuments($table);
+
+        if ($revision !== '') {
+            $this->createRevisions($revision);
         }
     }
 }

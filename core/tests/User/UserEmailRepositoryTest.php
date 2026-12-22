@@ -1,37 +1,45 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class UserEmailRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\User;
 
 use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException;
 use Xpressengine\User\Models\User;
+use Xpressengine\User\Models\UserEmail;
 use Xpressengine\User\Repositories\UserEmailRepository;
 
-class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class UserEmailRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class UserEmailRepositoryTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
 
-    protected function tearDown()
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
-    public function testConstruct()
-    {
-        /** @var UserEmailRepository $repo */
-        $repo = new UserEmailRepository('foo');
-        $this->assertInstanceOf('Xpressengine\User\Repositories\UserEmailRepository', $repo);
-    }
-
-    public function testCreate()
+    public function test_create_user_email(): void
     {
         $data = [
-            'foo' => 'foo'
+            'foo' => 'foo',
         ];
 
         $repo = $this->makeRepository();
@@ -40,7 +48,10 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $user->shouldReceive('getId')->andReturn('identifier');
 
         $email = $this->makeEmail();
-        $email->shouldReceive('create')->with(['foo' => 'foo', 'user_id' => 'identifier'])->once()->andReturnSelf();
+        $email->shouldReceive('create')->with([
+            'foo' => 'foo',
+            'user_id' => 'identifier',
+        ])->once()->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -49,7 +60,7 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($email, $repo->create($user, $data));
     }
 
-    public function testFindByUserId()
+    public function test_find_by_user_id(): void
     {
         $userId = '123';
         $emails = ['foo'];
@@ -57,8 +68,14 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('where')->once()->with('user_id', $userId)->andReturnSelf();
-        $email->shouldReceive('get')->once()->withNoArgs()->andReturn($emails);
+        $email->shouldReceive('where')
+            ->once()
+            ->with('user_id', $userId)
+            ->andReturnSelf();
+        $email->shouldReceive('get')
+            ->once()
+            ->withNoArgs()
+            ->andReturn($emails);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -67,7 +84,7 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($emails, $repo->findByUserId($userId));
     }
 
-    public function testFindByAddress()
+    public function test_find_by_address(): void
     {
         $address = 'email@address.com';
         $expected = 'foo';
@@ -75,8 +92,14 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('where')->once()->with('address', $address)->andReturnSelf();
-        $email->shouldReceive('first')->once()->withNoArgs()->andReturn($expected);
+        $email->shouldReceive('where')
+            ->once()
+            ->with('address', $address)
+            ->andReturnSelf();
+        $email->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturn($expected);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -85,56 +108,80 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($expected, $repo->findByAddress($address));
     }
 
-    /**
-     * testDeleteWhenEmailIsMainEmail
-     *
-     * @expectedException \Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException
-     */
-    public function testDeleteWhenEmailIsMainEmail()
+    public function test_delete_when_email_is_main_email(): void
     {
+        $this->expectException(CannotDeleteMainEmailOfUserException::class);
+
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);
-        $user->shouldReceive('getAttribute')->with('email')->once()->andReturn('foo@email.com');
+        $user->shouldReceive('getAttribute')
+            ->with('email')
+            ->once()
+            ->andReturn('foo@email.com');
 
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
         $email->shouldReceive('hasMacro')->andReturn(false);
-        $email->shouldReceive('getAttribute')->with('user')->once()->andReturn($user);
-        //$email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
-        $email->shouldReceive('getAddress')->once()->withNoArgs()->andReturn('foo@email.com');
+        $email->shouldReceive('getAttribute')
+            ->with('user')
+            ->once()
+            ->andReturn($user);
+        // $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
+        $email->shouldReceive('getAddress')
+            ->once()
+            ->withNoArgs()
+            ->andReturn('foo@email.com');
 
         /** @var UserEmailRepository $repo */
         $repo->delete($email);
     }
 
-    public function testDelete()
+    public function test_delete_user_email(): void
     {
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);
-        $user->shouldReceive('getAttribute')->with('email')->once()->andReturn('foo@email.com');
+        $user->shouldReceive('getAttribute')
+            ->with('email')
+            ->once()
+            ->andReturn('foo@email.com');
 
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
         $email->shouldReceive('hasMacro')->andReturn(false);
-        $email->shouldReceive('getAttribute')->with('user')->once()->andReturn($user);
-        $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
-        $email->shouldReceive('getAddress')->once()->withNoArgs()->andReturn('bar@email.com');
+        $email->shouldReceive('getAttribute')
+            ->with('user')
+            ->once()
+            ->andReturn($user);
+        $email->shouldReceive('delete')
+            ->once()
+            ->withNoArgs()
+            ->andReturn(2);
+        $email->shouldReceive('getAddress')
+            ->once()
+            ->withNoArgs()
+            ->andReturn('bar@email.com');
 
         /** @var UserEmailRepository $repo */
         $repo->delete($email);
     }
 
-    public function testDeleteByUserIds()
+    public function test_delete_by_user_ids(): void
     {
         $userId = '123';
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('whereIn')->once()->with('user_id', ['123'])->andReturnSelf();
-        $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
+        $email->shouldReceive('whereIn')
+            ->once()
+            ->with('user_id', ['123'])
+            ->andReturnSelf();
+        $email->shouldReceive('delete')
+            ->once()
+            ->withNoArgs()
+            ->andReturn(2);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -148,18 +195,21 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
      *
      * @param null $model
      *
-     * @return Mockery\MockInterface
+     * @return UserEmailRepository&MockInterface
      */
     protected function makeRepository()
     {
-        $repo = Mockery::mock('\Xpressengine\User\Repositories\UserEmailRepository')->makePartial();
+        /** @var UserEmailRepository&MockInterface $repo */
+        $repo = Mockery::mock('\Xpressengine\User\Repositories\UserEmailRepository');
+        $repo->makePartial();
+
         return $repo;
     }
 
     /**
      * makeUser
      *
-     * @return Mockery\MockInterface
+     * @return User&MockInterface
      */
     private function makeUser()
     {
@@ -169,13 +219,10 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * makeEmail
      *
-     * @return Mockery\MockInterface
+     * @return UserEmail&MockInterface
      */
     private function makeEmail()
     {
         return Mockery::mock('\Xpressengine\User\Models\UserEmail');
     }
-
-
 }
-

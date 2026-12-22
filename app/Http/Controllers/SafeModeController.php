@@ -1,24 +1,4 @@
 <?php
-/**
- * SafeModeController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers;
-
-use Illuminate\Http\Request;
-use File;
-use DB;
-use Auth;
-use Illuminate\Cache\CacheManager;
 
 /**
  * Class SafeModeController
@@ -28,9 +8,34 @@ use Illuminate\Cache\CacheManager;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class SafeModeController extends Controller
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\SafeModePluginRequest;
+use Illuminate\Cache\CacheManager;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\View\View;
+use JsonException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
+use Xpressengine\Foundation\Application;
+
+/**
+ * Class SafeModeController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class SafeModeController extends Controller
 {
     /**
      * SafeModeController constructor.
@@ -43,7 +48,7 @@ class SafeModeController extends Controller
     /**
      * Handle a login request to the application.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function auth()
     {
@@ -53,21 +58,12 @@ class SafeModeController extends Controller
     /**
      * Attempt to log the user into the application.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
+     * @throws RouteNotFoundException
      */
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $this->validate($request, [
-            'email' => 'required',
-            'password' => 'required'
-        ]);
-
-        if (Auth::guard('safe')->attempt([
-            'email' => $request->get('email'),
-            'password' => $request->get('password'),
-            'rating' => 'super',
-        ])) {
+        if (Auth::guard('safe')->attempt($request->validated() + ['rating' => 'super'])) {
             return redirect()->route('__safe_mode.dashboard');
         }
 
@@ -77,67 +73,74 @@ class SafeModeController extends Controller
     /**
      * Log the user out of the application.
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
+     * @throws RouteNotFoundException
      */
     public function logout()
     {
         Auth::logout();
+
         return redirect()->route('__safe_mode.auth');
     }
 
     /**
      * Show the dashboard for safe mode.
      *
-     * @return \Illuminate\View\View
-     * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
+     * @return View
+     * @throws JsonException
      */
     public function dashboard()
     {
         // plugin list
-        $config = DB::table('config')->where('name', 'plugin')->first();
-        $vars = json_dec($config->vars, true);
+        $pluginConfigRecord = DB::table('config')->where('name', 'plugin')->first();
+        $pluginConfig = json_dec($pluginConfigRecord->vars, true);
+
         $activatedPluginList = [];
         $deactivatedPluginList = [];
-        foreach ($vars['list'] as $id => $val) {
-            if ($val['status'] == 'activated') {
-                $activatedPluginList[] = $id;
+
+        foreach ($pluginConfig['list'] as $configuredPluginId => $pluginSettings) {
+            if ($pluginSettings['status'] == 'activated') {
+                $activatedPluginList[] = $configuredPluginId;
             }
-            if ($val['status'] == 'deactivated') {
-                $deactivatedPluginList[] = $id;
+
+            if ($pluginSettings['status'] == 'deactivated') {
+                $deactivatedPluginList[] = $configuredPluginId;
             }
         }
+
         asort($activatedPluginList);
         asort($deactivatedPluginList);
 
         // check core version
-        $sourceVer = __XE_VERSION__;
-        $installedVer =  app()->getInstalledVersion();
+        $sourceVersion = __XE_VERSION__;
+        $installedVersion = app(Application::class)->getInstalledVersion();
 
         return view('safeMode.dashboard', [
             'activatedPluginList' => $activatedPluginList,
             'deactivatedPluginList' => $deactivatedPluginList,
-            'sourceVer' => $sourceVer,
-            'installedVer' => $installedVer,
+            'sourceVer' => $sourceVersion,
+            'installedVer' => $installedVersion,
         ]);
     }
 
     /**
      * Clear cache.
      *
-     * @param CacheManager $cache CacheManager instance
-     * @return \Illuminate\Http\RedirectResponse
+     * @param  CacheManager  $cache  CacheManager instance
+     * @return RedirectResponse
+     * @throws RouteNotFoundException
      */
     public function doCacheClear(CacheManager $cache)
     {
-        $cache->store('file')->flush();
-        $cache->store('schema')->flush();
+        $cache->store('file')->getStore()->flush();
+        $cache->store('schema')->getStore()->flush();
 
         File::cleanDirectory(storage_path('app/interception'));
 
         $viewPath = app('config')->get('view.compiled');
-        File::move($viewPath . '/.gitignore', $viewPath . '/../.gitignore_back');
+        File::move($viewPath.'/.gitignore', $viewPath.'/../.gitignore_back');
         File::cleanDirectory($viewPath);
-        File::move($viewPath . '/../.gitignore_back', $viewPath . '/.gitignore');
+        File::move($viewPath.'/../.gitignore_back', $viewPath.'/.gitignore');
 
         return redirect()->route('__safe_mode.dashboard')->with('ok', 'complete');
     }
@@ -145,14 +148,15 @@ class SafeModeController extends Controller
     /**
      * Delete log files.
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
+     * @throws RouteNotFoundException
      */
     public function doLogClear()
     {
         $viewPath = storage_path('logs');
-        File::move($viewPath . '/.gitignore', $viewPath . '/../.gitignore_back');
+        File::move($viewPath.'/.gitignore', $viewPath.'/../.gitignore_back');
         File::cleanDirectory($viewPath);
-        File::move($viewPath . '/../.gitignore_back', $viewPath . '/.gitignore');
+        File::move($viewPath.'/../.gitignore_back', $viewPath.'/.gitignore');
 
         return redirect()->route('__safe_mode.dashboard')->with('ok', 'complete');
     }
@@ -160,25 +164,28 @@ class SafeModeController extends Controller
     /**
      * Turn off the plugins.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
+     *
+     * @throws JsonException
+     * @throws RouteNotFoundException
      */
-    public function doPluginOff(Request $request)
+    public function doPluginOff(SafeModePluginRequest $request)
     {
-        $pluginId = $request->get('plugin_id');
+        $pluginId = $request->pluginId();
 
-        $config = DB::table('config')->where('name', 'plugin')->first();
-        $vars = json_dec($config->vars, true);
+        $pluginConfigRecord = DB::table('config')->where('name', 'plugin')->first();
+        $pluginConfig = json_dec($pluginConfigRecord->vars, true);
 
-        foreach ($vars['list'] as $id => $val) {
-            if ($id == $pluginId) {
-                $vars['list'][$id]['status'] = 'deactivated';
+        foreach ($pluginConfig['list'] as $configuredPluginId => $_plugin) {
+            if ($configuredPluginId == $pluginId) {
+                $pluginConfig['list'][$configuredPluginId]['status'] = 'deactivated';
+
                 break;
             }
         }
 
         DB::table('config')->where('name', 'plugin')->update([
-            'vars' => json_enc($vars)
+            'vars' => json_enc($pluginConfig),
         ]);
 
         return redirect()->route('__safe_mode.dashboard')->with('ok', 'complete');
@@ -187,25 +194,27 @@ class SafeModeController extends Controller
     /**
      * Turn on the plugins.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
+     * @throws JsonException
+     * @throws RouteNotFoundException
      */
-    public function doPluginOn(Request $request)
+    public function doPluginOn(SafeModePluginRequest $request)
     {
-        $pluginId = $request->get('plugin_id');
+        $pluginId = $request->pluginId();
 
-        $config = DB::table('config')->where('name', 'plugin')->first();
-        $vars = json_dec($config->vars, true);
+        $pluginConfigRecord = DB::table('config')->where('name', 'plugin')->first();
+        $pluginConfig = json_dec($pluginConfigRecord->vars, true);
 
-        foreach ($vars['list'] as $id => $val) {
-            if ($id == $pluginId) {
-                $vars['list'][$id]['status'] = 'activated';
+        foreach ($pluginConfig['list'] as $configuredPluginId => $_plugin) {
+            if ($configuredPluginId == $pluginId) {
+                $pluginConfig['list'][$configuredPluginId]['status'] = 'activated';
+
                 break;
             }
         }
 
         DB::table('config')->where('name', 'plugin')->update([
-            'vars' => json_enc($vars)
+            'vars' => json_enc($pluginConfig),
         ]);
 
         return redirect()->route('__safe_mode.dashboard')->with('ok', 'complete');

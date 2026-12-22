@@ -2,7 +2,7 @@
  * @class
  */
 class EditorTool {
-  constructor (obj) {
+  constructor(obj) {
     for (let o in obj) {
       this[o] = obj[o]
     }

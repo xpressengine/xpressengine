@@ -1,15 +1,14 @@
 <?php
+
 /**
  * Class DirectLink
  *
- * PHP version 7
- *
- * @category  Menu
- * @package   Xpressengine\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Menu
+ * @package     Xpressengine\Menu\MenuType
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Menu\MenuType;
@@ -26,16 +25,14 @@ use Xpressengine\Menu\AbstractModule;
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @link      https://www.xpressengine.com/
  */
-
 class DirectLink extends AbstractModule
 {
-
     /**
      * @var string $id id of menuType
      */
-    public static $id = "module/xpressengine@directLink";
+    public static $id = 'module/xpressengine@directLink';
 
     public static $componentInfo = [
         'name' => 'Direct Link',
@@ -55,12 +52,11 @@ class DirectLink extends AbstractModule
     /**
      * 실제로 생성할 때 처리하는 영역. (저장) - insert
      *
-     * @param string $instanceId     menu item unique id
-     * @param array  $menuTypeParams for menu type handler to store param array
-     * @param array  $itemParams     for menu to create item param array
+     * @param string $instanceId menu item unique id
+     * @param array $menuTypeParams for menu type handler to store param array
+     * @param array $itemParams for menu to create item param array
      *
-     * @return mixed
-     *
+     * @return void
      */
     public function storeMenu($instanceId, $menuTypeParams, $itemParams)
     {
@@ -72,7 +68,7 @@ class DirectLink extends AbstractModule
      *
      * @param string $instanceId menu item unique id
      *
-     * @return mixed|string
+     * @return string
      */
     public function editMenuForm($instanceId)
     {
@@ -83,12 +79,11 @@ class DirectLink extends AbstractModule
     /**
      * 수정 처리 ( update )
      *
-     * @param string $instanceId     menu item unique id
-     * @param array  $menuTypeParams for menu type handler to update param array
-     * @param array  $itemParams     for menu to create item param array
+     * @param string $instanceId menu item unique id
+     * @param array $menuTypeParams for menu type handler to update param array
+     * @param array $itemParams for menu to create item param array
      *
-     * @return mixed|void
-     *
+     * @return void
      */
     public function updateMenu($instanceId, $menuTypeParams, $itemParams)
     {
@@ -100,13 +95,12 @@ class DirectLink extends AbstractModule
      *
      * @param string $instanceId menu item unique id
      *
-     * @return mixed|void
+     * @return void
      */
     public function deleteMenu($instanceId)
     {
         // nothing
     }
-
 
     /**
      * boot
@@ -133,7 +127,7 @@ class DirectLink extends AbstractModule
      *
      * @param string $instanceId menu item unique id
      *
-     * @return mixed
+     * @return string
      */
     public function summary($instanceId)
     {

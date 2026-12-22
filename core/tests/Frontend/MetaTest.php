@@ -1,36 +1,39 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class MetaTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Frontend;
 
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Presenter\Html\Tags\Meta;
 
-class MetaTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class MetaTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class MetaTest extends TestCase
 {
-
-
     /**
      * @var Meta
      */
     protected $meta;
 
-    protected function tearDown()
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
-    public function testConstruct()
-    {
-        $meta = new Meta();
-    }
-
-    public function testDuplicateAlias()
+    public function test_duplicate_alias(): void
     {
         $meta = new Meta('a');
         $meta->httpEquiv('httpEquiv')->content('aa')->load();
@@ -41,12 +44,21 @@ class MetaTest extends \PHPUnit\Framework\TestCase
 
         $output = Meta::output();
 
-        $this->assertContains('<meta http-equiv="httpEquiv" content="cc">', $output);
-        $this->assertContains('<meta http-equiv="httpEquiv" content="bb">', $output);
-        $this->assertNotContains('<meta http-equiv="httpEquiv" content="aa">', $output);
+        $this->assertStringContainsString(
+            '<meta http-equiv="httpEquiv" content="cc">',
+            $output
+        );
+        $this->assertStringContainsString(
+            '<meta http-equiv="httpEquiv" content="bb">',
+            $output
+        );
+        $this->assertStringNotContainsString(
+            '<meta http-equiv="httpEquiv" content="aa">',
+            $output
+        );
     }
 
-    public function testUnload()
+    public function test_unload(): void
     {
         $meta = new Meta('a');
         $meta->httpEquiv('httpEquiv')->content('aa')->load();
@@ -60,63 +72,55 @@ class MetaTest extends \PHPUnit\Framework\TestCase
 
         $output = Meta::output();
 
-        $this->assertContains('<meta http-equiv="httpEquiv" content="cc">', $output);
-        $this->assertContains('<meta http-equiv="httpEquiv" content="bb">', $output);
-        $this->assertNotContains('<meta http-equiv="httpEquiv" content="aa">', $output);
+        $this->assertStringContainsString(
+            '<meta http-equiv="httpEquiv" content="cc">',
+            $output
+        );
+        $this->assertStringContainsString(
+            '<meta http-equiv="httpEquiv" content="bb">',
+            $output
+        );
+        $this->assertStringNotContainsString(
+            '<meta http-equiv="httpEquiv" content="aa">',
+            $output
+        );
     }
 
-    public function testName()
+    public function test_output(): void
     {
-        $meta = new Meta();
-        $meta->name('keyword')->content('key, word');
-        return $meta;
+        $meta = new Meta;
+        $meta->name('keyword')->content('key, word')->load();
+
+        $this->assertEquals('<meta name="keyword" content="key, word">', trim(Meta::output()));
     }
 
-    /**
-     * @depends testName
-     */
-    public function testContent(Meta $meta)
+    public function test_charset(): void
     {
-        $meta->content('key, word');
-        return $meta;
-    }
-
-    /**
-     * @depends testContent
-     */
-    public function testOutput(Meta $meta)
-    {
-        $meta->load();
-        $output = Meta::output();
-
-        $this->assertEquals('<meta name="keyword" content="key, word">', trim($output));
-    }
-
-    public function testCharset()
-    {
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->charset('UTF-8')->load();
+
         $output = Meta::output();
 
         $this->assertEquals('<meta charset="UTF-8">', trim($output));
     }
 
-    public function testProperty()
+    public function test_property(): void
     {
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->property('keywords')->load();
+
         $output = Meta::output();
 
         $this->assertEquals('<meta property="keywords">', trim($output));
     }
 
-    public function testOutputMulti()
+    public function test_output_multi(): void
     {
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->name('keyword')->content('k,e,y')->load();
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->name('description')->content('d,e,s,c')->load();
-        $meta = new Meta();
+        $meta = new Meta;
         $meta->httpEquiv('a')->content('b')->load();
 
         $output = Meta::output();
@@ -125,14 +129,16 @@ class MetaTest extends \PHPUnit\Framework\TestCase
             '<meta name="keyword" content="k,e,y">
 <meta name="description" content="d,e,s,c">
 <meta http-equiv="a" content="b">',
-            trim($output)
+            trim($output),
         );
     }
 
-    protected function setUp()
+    protected function setUp(): void
     {
         Meta::init();
-        $this->meta = new Meta();
+
+        $this->meta = new Meta;
+
         parent::setUp();
     }
 }

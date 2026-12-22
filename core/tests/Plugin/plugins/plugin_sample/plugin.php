@@ -1,18 +1,38 @@
 <?php
 /**
- * @author    XE Developers <developers@xpressengine.com>
+ * Class PluginSample
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin\Sample
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
  * @copyright 2019 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
  */
 
 namespace Xpressengine\Tests\Plugin\Sample;
 
 
-use Route;
+use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Xpressengine\Plugin\AbstractPlugin;
 
+/**
+ * Class PluginSample
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin\Sample
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class PluginSample extends AbstractPlugin
 {
 
@@ -35,7 +55,7 @@ class PluginSample extends AbstractPlugin
     /**
      * @return boolean
      */
-    public function checkInstall($installedVersion = null)
+    public function checkInstall()
     {
         // TODO: Implement checkInstall() method.
 
@@ -45,7 +65,7 @@ class PluginSample extends AbstractPlugin
     /**
      * @return boolean
      */
-    public function checkUpdate($currentVersion = null)
+    public function checkUpdate()
     {
         return false;
     }
@@ -61,7 +81,7 @@ class PluginSample extends AbstractPlugin
             }
         );
 
-        $args::get('/manage', function () {
+        Route::get('/manage', function () {
            return 'hihihi';
         });
     }
@@ -70,7 +90,7 @@ class PluginSample extends AbstractPlugin
     {
 
 
-        $routes->{$this->pluginId} = function () {
+        $routes->{static::getId()} = function () {
 
             // for static action
             require_once('board_manager.php');
@@ -99,7 +119,7 @@ class PluginSample extends AbstractPlugin
 
             Route::get('{bid}/{act?}', function ($bid, $act = null) {
 
-                $act    = $act ?: \Input::get('act', 'list');
+                $act    = $act ?: Request::get('act', 'list');
                 $board  = Board::getInstance();
                 $method = 'get'.studly_case($act);
                 if (method_exists($board, $method)) {

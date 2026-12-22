@@ -1,29 +1,4 @@
 <?php
-/**
- * EditorHandler
- *
- * PHP version 7
- *
- * @category    Editor
- * @package     Xpressengine\Editor
- * @author      XE Team (developers) <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
- */
-namespace Xpressengine\Editor;
-
-use Illuminate\Support\Arr;
-use Xpressengine\Config\ConfigManager;
-use Xpressengine\Editor\Exceptions\EditorNotFoundException;
-use Xpressengine\Media\MediaManager;
-use Xpressengine\Media\Models\Image;
-use Xpressengine\Media\Models\Media;
-use Xpressengine\Plugin\PluginRegister;
-use Illuminate\Contracts\Container\Container;
-use Xpressengine\Storage\File;
-use Xpressengine\Storage\Storage;
-use Xpressengine\Tag\TagHandler;
 
 /**
  * Class EditorHandler
@@ -33,445 +8,226 @@ use Xpressengine\Tag\TagHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+/** @noinspection PhpMultipleClassDeclarationsInspection */
+
+declare(strict_types=1);
+
+namespace Xpressengine\Editor;
+
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Editor\Actions\CompileContentAction;
+use Xpressengine\Editor\Actions\RenderEditorAction;
+use Xpressengine\Editor\Actions\ResolveAttachedFilesAction;
+use Xpressengine\Editor\Constructs\AbstractEditor;
+use Xpressengine\Editor\Constructs\AbstractTool;
+use Xpressengine\Editor\Exceptions\EditorNotFoundException;
+use Xpressengine\Editor\Stores\DefaultEditorStore;
+use Xpressengine\Editor\Stores\EditorComponentStore;
+use Xpressengine\Editor\Stores\EditorConfigStore;
+use Xpressengine\Editor\Stores\EditorPermissionStore;
+use Xpressengine\Editor\Values\RenderContext;
+
+/**
+ * Coordinates editor selection, rendering and compilation through the shared services.
+ *
+ * @category    Editor
+ * @package     Xpressengine\Editor
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class EditorHandler
 {
-    /**
-     * PluginRegister instance
-     *
-     * @var PluginRegister
-     */
-    protected $register;
+    public const string CONFIG_NAME = EditorConfigStore::CONFIG_KEY_PREFIX;
 
-    /**
-     * ConfigManager instance
-     *
-     * @var ConfigManager
-     */
-    protected $configManager;
+    public const string FILE_UPLOAD_PATH = 'public/editor';
 
-    /**
-     * Container instance
-     *
-     * @var Container
-     */
-    protected $container;
+    public const string THUMBNAIL_TYPE = 'spill';
 
-    /**
-     * Storage instance
-     *
-     * @var Storage
-     */
-    protected $storage;
-
-    /**
-     * MediaManager instance
-     *
-     * @var MediaManager
-     */
-    protected $mediaManager;
-
-    /**
-     * Default editor identifier
-     *
-     * @var string
-     */
-    protected $defaultEditorId;
-
-    /**
-     * The selector for tool's compiling
-     *
-     * @var string
-     */
-    protected $selectorName = 'xe-tool-id';
-
-    /**
-     * Unique name
-     *
-     * @var string
-     */
-    const NAME = 'editor';
-
-    /**
-     * The name of config prefix
-     *
-     * @var string
-     */
-    const CONFIG_NAME = 'editor';
-
-    /**
-     * The name of map config
-     *
-     * @var string
-     */
-    const MAP_CONFIG_NAME = 'editors';
-
-    /**
-     * The path for upload
-     *
-     * @var string
-     */
-    const FILE_UPLOAD_PATH = 'public/editor';
-
-    /**
-     * The type of thumbnail
-     *
-     * @var string
-     */
-    const THUMBNAIL_TYPE = 'spill';
-
-    /**
-     * EditorHandler constructor.
-     *
-     * @param PluginRegister $register      PluginRegister instance
-     * @param ConfigManager  $configManager ConfigManager instance
-     * @param Container      $container     Container instance
-     * @param Storage        $storage       Storage instance
-     * @param MediaManager   $mediaManager  MediaManager instance
-     */
     public function __construct(
-        PluginRegister $register,
-        ConfigManager $configManager,
-        Container $container,
-        Storage $storage,
-        MediaManager $mediaManager
+        protected EditorComponentStore $editorComponentStore,
+        protected EditorConfigStore $editorConfigStore,
+        protected DefaultEditorStore $defaultEditorStore,
+        protected EditorPermissionStore $editorPermissionStore,
+        protected EditorFactory $editorFactory,
+        protected CompileContentAction $compileContentAction,
+        protected RenderEditorAction $renderEditorAction,
+        protected ResolveAttachedFilesAction $resolveAttachedFilesAction,
     ) {
-        $this->register = $register;
-        $this->configManager = $configManager;
-        $this->container = $container;
-        $this->storage = $storage;
-        $this->mediaManager = $mediaManager;
     }
 
-    /**
-     * Get registered editor ids
-     *
-     * @return array
-     */
-    public function getAll()
+    public function getAll(): array
     {
-        return $this->register->get('editor');
+        return $this->editorComponentStore->resolveEditorClasses();
     }
 
-    /**
-     * Set default editor id
-     *
-     * @param string $editorId editor id
-     * @return void
-     */
-    public function setDefaultEditorId($editorId)
+    public function getDefaultEditorId(): string
     {
-        $this->defaultEditorId = $editorId;
+        $globalDefaultEditorId = $this->getGlobalConfig()->get('id');
+
+        if (is_string($globalDefaultEditorId) && $globalDefaultEditorId !== '') {
+            return $globalDefaultEditorId;
+        }
+
+        return $this->defaultEditorStore->getEditorId();
     }
 
-    /**
-     * Get default editor id
-     *
-     * @return string
-     */
-    public function getDefaultEditorId()
+    public function setInstance(string $instanceId, ?string $editorId): void
     {
-        return $this->defaultEditorId;
-    }
-
-    /**
-     * Set instance by instance id
-     *
-     * @param string $instanceId instance id
-     * @param string $editorId   editor id
-     * @return void
-     */
-    public function setInstance($instanceId, $editorId)
-    {
-        if ($editorId !== null && !$this->register->get($editorId)) {
+        if ($editorId !== null && ! $this->editorComponentStore->findEditorClass($editorId)) {
             throw new EditorNotFoundException;
         }
 
-        $this->configManager->set(self::MAP_CONFIG_NAME, [$instanceId => $editorId]);
+        $this->editorConfigStore->persistSelectedEditorId(
+            $instanceId,
+            $editorId,
+        );
+
+        $this->editorPermissionStore->registerDefaultPermission(
+            $instanceId,
+        );
+    }
+
+    public function getEditorId(string $instanceId): ?string
+    {
+        return $this->editorConfigStore->findSelectedEditorId(
+            $instanceId,
+        );
+    }
+
+    public function get(string $instanceId): AbstractEditor
+    {
+        return $this->resolveEditor($instanceId);
+    }
+
+    public function render(string $instanceId, array|false $args, ?string $targetId = null, ?string $coverId = null): string
+    {
+        $editorId = $this->getEditorId($instanceId) ?: $this->getDefaultEditorId();
+
+        return $this->renderEditorAction->render(
+            $editorId,
+            $instanceId,
+            RenderContext::make($args, $targetId, $coverId),
+        );
+    }
+
+    public function getToolAll(): array
+    {
+        return $this->editorComponentStore->resolveToolClasses();
     }
 
     /**
-     * Get editor id by instance id
-     *
-     * @param string $instanceId instance id
-     * @return string
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    public function getEditorId($instanceId)
+    public function getTool(string $toolId, string $instanceId): ?AbstractTool
     {
-        if (!$config = $this->configManager->get(self::MAP_CONFIG_NAME)) {
-            $config = $this->configManager->set(self::MAP_CONFIG_NAME, []);
-        }
-
-        return $config->get($instanceId);
+        return $this->editorFactory->makeTool($toolId, $instanceId);
     }
 
-    /**
-     * Get editor by instance id
-     *
-     * @param string $instanceId instance id
-     * @return AbstractEditor
-     */
-    public function get($instanceId)
+    public function setTools(string $instanceId, array $tools): void
     {
-        if (!$editorId = $this->getEditorId($instanceId)) {
-            $editorId = $this->getDefaultEditorId();
-        }
-
-        $class = $this->register->get($editorId);
-
-        /** @var AbstractEditor $editor */
-        $editor = $this->container->make($class, ['instanceId' => $instanceId]);
-        $editor->setConfig($this->configManager->getOrNew($this->getConfigKey($instanceId)));
-
-        return $editor;
+        $this->editorConfigStore->persistInstanceActivatedTools(
+            $instanceId,
+            $tools,
+        );
     }
 
-    /**
-     * Rendering the editor
-     *
-     * @param string      $instanceId instance id
-     * @param array|false $args       argument for editor
-     * @param string|null $targetId   target id
-     * @param string|null $coverId    cover id
-     * @return string
-     */
-    public function render($instanceId, $args, $targetId = null, $coverId = null)
+    public function getTools(string $instanceId): array
     {
-        $editor = $this->get($instanceId)->setArguments($args);
-        if ($targetId) {
-            $editor->setFiles($this->getFiles($targetId));
-        }
-
-        if ($coverId) {
-            $editor->setCover($coverId);
-        }
-
-        return $editor->render();
+        return $this->editorConfigStore->resolveInstanceToolIds(
+            $instanceId,
+        );
     }
 
-    /**
-     * Get all registered tools
-     *
-     * @return array
-     */
-    public function getToolAll()
+    public function unsetTools(string $instanceId): void
     {
-        return $this->register->get('editortool') ?: [];
+        $this->editorConfigStore->clearInstanceToolIds(
+            $instanceId,
+        );
     }
 
-    /**
-     * Get a tool
-     *
-     * @param string $toolId     tool id
-     * @param string $instanceId instance id
-     * @return AbstractTool|null
-     */
-    public function getTool($toolId, $instanceId)
+    public function setGlobalTools(array $tools): void
     {
-        foreach ($this->getToolAll() as $id => $class) {
-            if ($toolId === $id) {
-                return $this->container->make($class, ['instanceId' => $instanceId]);
-            }
-        }
-
-        return null;
+        $this->editorConfigStore->persistGlobalToolIds($tools);
     }
 
-    /**
-     * Set tools for specific instance
-     *
-     * @param string $instanceId instance id
-     * @param array  $tools      tool component ids
-     * @return void
-     */
-    public function setTools($instanceId, array $tools)
+    public function getGlobalTools(): array
     {
-        $this->setConfig($instanceId, ['tools' => $tools]);
+        return $this->editorConfigStore->resolveGlobalToolIds();
     }
 
-    /**
-     * Get tools for specific instance
-     *
-     * @param string $instanceId instance id
-     * @return string[]
-     */
-    public function getTools($instanceId)
+    public function compile(string $instanceId, string $content, bool $htmlable = false): string
     {
-        return $this->getConfig($instanceId)->get('tools', []);
+        $editorId = $this->getEditorId($instanceId) ?: $this->getDefaultEditorId();
+
+        return $this->compileContentAction->compile(
+            editorId: $editorId,
+            instanceId: $instanceId,
+            content: $content,
+            htmlable: $htmlable,
+        );
     }
 
-    /**
-     * Unset tools for specific instance
-     *
-     * @param string $instanceId instance id
-     * @return void
-     */
-    public function unsetTools($instanceId)
+    public function getFiles(string $targetId): array
     {
-        $this->setConfig($instanceId, ['tools' => null]);
+        return $this->resolveAttachedFilesAction->resolve(
+            $targetId,
+        );
     }
 
-    /**
-     * Set tools for global
-     *
-     * @param array $tools tool component ids
-     * @return void
-     */
-    public function setGlobalTools(array $tools)
+    public function setConfig(string $instanceId, array $data): ConfigEntity
     {
-        $this->setGlobalConfig(['tools' => $tools]);
+        return $this->editorConfigStore->persistInstanceConfig(
+            $instanceId,
+            $data,
+        );
     }
 
-    /**
-     * Get tools for global
-     *
-     * @return string[]
-     */
-    public function getGlobalTools()
+    public function getConfig(string $instanceId): ConfigEntity
     {
-        return $this->getGlobalConfig()->get('tools', []);
+        return $this->editorConfigStore->loadInstanceConfig(
+            $instanceId,
+        );
     }
 
-    /**
-     * Compile the raw content to be useful
-     *
-     * @param string $instanceId instance id
-     * @param string $content    content
-     * @param bool   $htmlable   content is htmlable
-     * @return string
-     */
-    public function compile($instanceId, $content, $htmlable = false)
+    public function setGlobalConfig(array $data): ConfigEntity
     {
-        $editor = $this->get($instanceId);
-
-        return $this->compileTools($instanceId, $editor->compile($content, $htmlable));
+        return $this->editorConfigStore->persistGlobalConfig(
+            $data,
+        );
     }
 
-    /**
-     * Compile the raw content to be useful by tools
-     *
-     * @param string $instanceId instance id
-     * @param string $content    content
-     * @return string
-     */
-    protected function compileTools($instanceId, $content)
+    public function getGlobalConfig(): ConfigEntity
     {
-        return preg_replace_callback(
-            '!<(?:(div)|span|img)([^>]*)' . $this->selectorName . '=([^>]*)>(?(1)(.*?)</div>)!is',
-            function ($match) use ($instanceId) {
-                $script = " {$match[2]} {$this->selectorName}={$match[3]}";
-                $script = preg_replace('/([\w:-]+)\s*=(?:\s*(["\']))?((?(2).*?|[^ ]+))\2/i', '\1="\3"', $script);
-                preg_match_all('/([a-z0-9_-]+)="([^"]+)"/is', $script, $m);
+        return $this->editorConfigStore->loadGlobalConfig();
+    }
 
-                $attributes = [];
-                for ($i = 0, $c = count($m[0]); $i<$c; $i++) {
-                    $attributes[$m[1][$i]] = $m[2][$i];
-                }
+    public function getPermKey(?string $instanceId = null): string
+    {
+        return $this->getConfigKey($instanceId);
+    }
 
-                if (!isset($attributes[$this->selectorName])) {
-                    return $match[0];
-                }
-
-                /** @var AbstractTool $tool */
-                if ($tool = $this->getTool($attributes[$this->selectorName], $instanceId)) {
-                    return $tool->compile($match[0]);
-                }
-
-                // 대상 editor tool 이 존재하지 않는 경우 해당 내용 삭제
-                return '';
-            },
-            $content
+    protected function getConfigKey(?string $instanceId = null): string
+    {
+        return $this->editorConfigStore->resolveConfigKey(
+            $instanceId,
         );
     }
 
     /**
-     * Get files of target used
-     *
-     * @param string $targetId target identifier
-     * @return File[]
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    public function getFiles($targetId)
+    private function resolveEditor(string $instanceId): AbstractEditor
     {
-        $data = [];
-        $files = $this->storage->fetchByFileable($targetId);
-        foreach ($files as &$file) {
-            $thumbnails = null;
-            if ($this->mediaManager->is($file)) {
-                $thumbnails = $this->mediaManager->image()
-                    ->getThumbnails($file = $this->mediaManager->make($file), static::THUMBNAIL_TYPE);
-            }
+        $editorId = $this->getEditorId($instanceId) ?: $this->getDefaultEditorId();
 
-            $file->setRelation('thumbnails', $thumbnails);
-            $data[] = $file;
-        }
-
-        return $data;
-    }
-
-    /**
-     * Set the config for specific instance
-     *
-     * @param string $instanceId instance id
-     * @param array  $data       config data
-     * @return \Xpressengine\Config\ConfigEntity
-     */
-    public function setConfig($instanceId, array $data)
-    {
-        return $this->configManager->set($this->getConfigKey($instanceId), $data);
-    }
-
-    /**
-     * Get the config for specific instance
-     *
-     * @param string $instanceId instance id
-     * @return \Xpressengine\Config\ConfigEntity
-     */
-    public function getConfig($instanceId)
-    {
-        return $this->configManager->getOrNew($this->getConfigKey($instanceId));
-    }
-
-    /**
-     * Set the global config for specific instance
-     *
-     * @param array $data config data
-     * @return \Xpressengine\Config\ConfigEntity
-     */
-    public function setGlobalConfig(array $data)
-    {
-        return $this->configManager->set($this->getConfigKey(), $data);
-    }
-
-    /**
-     * Get the global config for specific instance
-     *
-     * @return \Xpressengine\Config\ConfigEntity
-     */
-    public function getGlobalConfig()
-    {
-        return $this->configManager->getOrNew($this->getConfigKey());
-    }
-
-    /**
-     * Get a key string for the config
-     *
-     * @param string $instanceId instance identifier
-     * @return string
-     */
-    protected function getConfigKey($instanceId = null)
-    {
-        return $instanceId ? static::CONFIG_NAME . '.' . $instanceId : static::CONFIG_NAME;
-    }
-
-    /**
-     * Get a key string for the permission
-     *
-     * @param string $instanceId instance identifier
-     * @return string
-     */
-    public function getPermKey($instanceId = null)
-    {
-        return $this->getConfigKey($instanceId);
+        return $this->editorFactory->makeEditor(
+            $editorId,
+            $instanceId,
+        );
     }
 }

@@ -20,6 +20,7 @@ export default {
       pathInfo.core + '/editor/textarea.define.js'
     ],
 
+    'core/media_library/media-library.bundle': pathInfo.core + '/media_library/bundle.js',
     'core/common/js/draft': pathInfo.common + '/js/draft.js',
     'core/common/js/dynamicField': pathInfo.common + '/js/dynamicField',
     'core/common/js/storeCategory': pathInfo.common + '/js/storeCategory.js',
@@ -81,6 +82,9 @@ export default {
           'core/karma.conf.js',
           'core/lang/index.js',
           'core/lang/LangEditorBox.js',
+          'core/media_library/bundle.js',
+          'core/media_library/lit/**/*.js',
+          'core/media_library/proxy.js',
           'core/permission/*.js',
           'core/plugin.js',
           'core/request/**/*.js',
@@ -109,14 +113,11 @@ export default {
   },
   resolve: {
     alias: resolveAlias,
-    extensions: ['.js', '.json', '.vue']
+    extensions: ['.js', '.json']
   },
   externals: {
     window: 'window'
   }
 }
 
-export {
-  pathInfo,
-  resolveAlias
-}
+export { pathInfo, resolveAlias }

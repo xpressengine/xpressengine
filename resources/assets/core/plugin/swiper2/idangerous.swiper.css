@@ -22,7 +22,6 @@ Basic Swiper Styles
 	direction:ltr;
 	-webkit-backface-visibility:hidden;
 	-moz-backface-visibility:hidden;
-	-ms-backface-visibility:hidden;
 	-o-backface-visibility:hidden;
 	backface-visibility:hidden;
 	/* Fix of Webkit flickering */
@@ -47,11 +46,6 @@ Basic Swiper Styles
 	-o-transition-timing-function:ease;
 	-o-transform:translate(0px,0px);
 	
-	-ms-transition-property:-ms-transform, left, top;
-	-ms-transition-duration:0s;
-	-ms-transform:translate3d(0px,0,0);
-	-ms-transition-timing-function:ease;
-	
 	transition-property:transform, left, top;
 	transition-duration:0s;
 	transform:translate3d(0px,0,0);
@@ -64,7 +58,6 @@ Basic Swiper Styles
 .swiper-free-mode > .swiper-wrapper {
 	-webkit-transition-timing-function: ease-out;
 	-moz-transition-timing-function: ease-out;
-	-ms-transition-timing-function: ease-out;
 	-o-transition-timing-function: ease-out;
 	transition-timing-function: ease-out;
 	margin: 0 auto;
@@ -74,14 +67,6 @@ Basic Swiper Styles
 	-webkit-box-sizing: content-box;
 	-moz-box-sizing: content-box;
 	box-sizing: content-box;
-}
-
-/* IE10 Windows Phone 8 Fixes */
-.swiper-wp8-horizontal {
-	-ms-touch-action: pan-y;
-}
-.swiper-wp8-vertical {
-	-ms-touch-action: pan-x;
 }
 
 /* ===============================================================

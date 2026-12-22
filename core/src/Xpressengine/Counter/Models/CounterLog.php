@@ -1,40 +1,46 @@
 <?php
+
 /**
- * CounterLog
- *
- * PHP version 7
+ * Class CounterLog
  *
  * @category    Counter
- * @package     Xpressengine\Counter
+ * @package     Xpressengine\Counter\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Counter\Models;
 
+use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\User\Models\User;
 
 /**
  * CounterLog
  *
- * @property string id
- * @property string counter_name
- * @property string counter_option
- * @property string target_id
- * @property string user_id
- * @property int point
- * @property string ipaddress
- * @property string created_at
+ * Columns
+ * @property int $id
+ * @property string $counter_name
+ * @property string $counter_option
+ * @property string $target_id
+ * @property string $user_id
+ * @property int $point
+ * @property string $ipaddress
+ * @property string|null $created_at
+ * @property string|null $site_key
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
  *
  * @category    Counter
  * @package     Xpressengine\Counter
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CounterLog extends DynamicModel
 {
@@ -51,7 +57,7 @@ class CounterLog extends DynamicModel
     /**
      * User relationship
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne
      */
     public function user()
     {
@@ -67,7 +73,7 @@ class CounterLog extends DynamicModel
 
         $currentSiteKeyResolver = static function ($model) {
             if (isset($model->site_key) === false) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         };
 

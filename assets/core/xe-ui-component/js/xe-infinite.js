@@ -43,17 +43,19 @@ var XeInfinite = (function (XE, $) {
       this.loadResources(function () {
         _this.options = options
         _this.dataView = new Slick.Data.DataView()
-        _this.columns = [{
-          formatter: function (row, cell, value, columnDef, dataContext) {
-            var template = options.template
+        _this.columns = [
+          {
+            formatter: function (row, cell, value, columnDef, dataContext) {
+              var rowMarkup = options.template
 
-            for (var prop in dataContext) {
-              template = template.replace(new RegExp('{{' + prop + '}}', 'g'), dataContext[prop])
+              for (var fieldName in dataContext) {
+                rowMarkup = rowMarkup.replace(new RegExp('{{' + fieldName + '}}', 'g'), dataContext[fieldName])
+              }
+
+              return rowMarkup
             }
-
-            return template
           }
-        }]
+        ]
 
         if (options.hasOwnProperty('rowHeight')) {
           _defaultOptions.rowHeight = options.rowHeight
@@ -67,9 +69,11 @@ var XeInfinite = (function (XE, $) {
 
         $('.slick-header').hide()
 
-        if (options.hasOwnProperty('data') &&
+        if (
+          options.hasOwnProperty('data') &&
           options.data instanceof Array &&
-          options.data.length > 0) {
+          options.data.length > 0
+        ) {
           _this.bindEvents(options)
           _this.dataView.setItems(options.data)
         } else {
@@ -115,15 +119,18 @@ var XeInfinite = (function (XE, $) {
      * */
     loadResources: function (cb) {
       XE.DynamicLoadManager.cssLoad('/assets/core/xe-ui-component/slickgrid/slick.grid.css')
-      XE.DynamicLoadManager.jsLoadMultiple([
-        '/assets/vendor/jqueryui/jquery.event.drag-2.3.0.js',
-        '/assets/core/xe-ui-component/slickgrid/slick.core.js',
-        '/assets/core/xe-ui-component/slickgrid/slick.formatters.js',
-        '/assets/core/xe-ui-component/slickgrid/slick.grid.js',
-        '/assets/core/xe-ui-component/slickgrid/slick.dataview.js'
-      ], {
-        complete: cb
-      })
+      XE.DynamicLoadManager.jsLoadMultiple(
+        [
+          '/assets/vendor/jqueryui/jquery.event.drag-2.3.0.js',
+          '/assets/core/xe-ui-component/slickgrid/slick.core.js',
+          '/assets/core/xe-ui-component/slickgrid/slick.formatters.js',
+          '/assets/core/xe-ui-component/slickgrid/slick.grid.js',
+          '/assets/core/xe-ui-component/slickgrid/slick.dataview.js'
+        ],
+        {
+          complete: cb
+        }
+      )
     },
 
     /**
@@ -136,7 +143,10 @@ var XeInfinite = (function (XE, $) {
         var $viewport = $('.slick-viewport')
         var loadRowCount = options.loadRowCount || 3
 
-        if (!_flag && ($viewport[0].scrollHeight - $viewport.scrollTop()) < ($viewport.outerHeight() * loadRowCount)) {
+        if (
+          !_flag &&
+          $viewport[0].scrollHeight - $viewport.scrollTop() < $viewport.outerHeight() * loadRowCount
+        ) {
           _this.getRows()
         }
       })

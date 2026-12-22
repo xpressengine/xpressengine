@@ -1,20 +1,4 @@
 <?php
-/**
- * StorageController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers;
-
-use XeStorage;
 
 /**
  * Class StorageController
@@ -24,22 +8,99 @@ use XeStorage;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class StorageController extends Controller
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Facades\XeSite;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Xpressengine\Storage\Storage;
+use Xpressengine\Storage\Stores\FilesystemConfigStore;
+use Xpressengine\User\Rating;
+
+/**
+ * Class StorageController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class StorageController extends Controller
 {
-    /**
-     * Show file contents.
-     *
-     * @param string $id identifier
-     * @return string
-     */
-    public function file($id)
+    public function __construct(
+        private readonly Storage $storage,
+    ) {
+    }
+
+    public function file(string $id): Response
     {
-        $file = XeStorage::find($id);
+        /** @var \Xpressengine\Storage\Models\File|null $file */
+        $file = $this->storage->find($id);
 
-        header('Content-type: ' . $file->mime);
+        if ($file === null || $file->site_key !== XeSite::getCurrentSiteKey()) {
+            throw new NotFoundHttpException;
+        }
 
-        echo $file->getContent();
+        $disk = $file->disk;
+
+        $public = $disk !== null && $disk !== ''
+            && app(FilesystemConfigStore::class)->isPublicPath($disk, $file->getPathname());
+
+        if (! $public) {
+            $user = auth()->user();
+
+            if ($user === null) {
+                throw new NotFoundHttpException;
+            }
+
+            $isSuper = $user->getRating() === Rating::SUPER;
+            $isOwner = $file->user_id && $file->user_id === $user->getId();
+
+            if (! $isSuper && ! $isOwner) {
+                throw new NotFoundHttpException;
+            }
+        }
+
+        $inlineMime = $public ? self::inlineMime((string)$file->mime) : null;
+
+        $headers = [
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+
+        if ($inlineMime !== null) {
+            $headers['Content-Type'] = $inlineMime;
+        } else {
+            $headers += [
+                'Content-Type' => 'application/octet-stream',
+                'Content-Disposition' => 'attachment',
+                'X-Frame-Options' => 'DENY',
+                'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'none'; sandbox",
+            ];
+        }
+
+        if (! $public) {
+            $headers['Cache-Control'] = 'private, no-store';
+        }
+
+        return response($file->getContent(), Response::HTTP_OK, $headers);
+    }
+
+    private static function inlineMime(string $mime): ?string
+    {
+        $mime = strtolower(trim(explode(';', $mime, 2)[0]));
+
+        // SVG and other active documents must be served as downloads, even on public disks.
+        return match ($mime) {
+            'text/plain', 'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+            'image/avif', 'image/bmp', 'image/tiff', 'image/x-icon', 'image/vnd.microsoft.icon' => $mime,
+            default => preg_match('~\A(?:audio|video)/[a-z0-9._-]+\z~', $mime) ? $mime : null,
+        };
     }
 }

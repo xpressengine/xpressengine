@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is crop command
- *
- * PHP version 7
+ * Class CropCommand
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Commands
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Commands;
@@ -24,7 +23,7 @@ use Xpressengine\Media\Coordinators\Position;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class CropCommand extends AbstractCommand implements CommandInterface
 {
@@ -66,7 +65,7 @@ class CropCommand extends AbstractCommand implements CommandInterface
             $this->dimension->getWidth(),
             $this->dimension->getHeight(),
             $this->position ? $this->position->getLeft() : 0,
-            $this->position ? $this->position->getTop() : 0
+            $this->position ? $this->position->getTop() : 0,
         ];
     }
 

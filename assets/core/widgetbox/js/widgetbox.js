@@ -71,11 +71,6 @@
     },
     toJSON: function () {
       var _self = this;
-      console.log(_self);
-      console.log({
-        rows: _self.rows,
-        options: _self.options,
-      })
       return {
         rows: _self.rows,
         options: _self.options,
@@ -169,17 +164,17 @@
     },
     removeGrid: function (mode) {
       var self = this
-      var temp = {}
-      var keys = Object.keys(this.grid).filter(function (key) {
+      var remainingGrid = {}
+      var remainingModes = Object.keys(this.grid).filter(function (key) {
         return key !== mode
       })
 
-      $.each(keys, function (i, k) {
-        return temp[k] = self.grid[k]
+      $.each(remainingModes, function (i, gridMode) {
+        return remainingGrid[gridMode] = self.grid[gridMode]
       })
 
-      if (!$.isEmptyObject(temp)) {
-        this.grid = temp
+      if (!$.isEmptyObject(remainingGrid)) {
+        this.grid = remainingGrid
       }
     },
     setParent: function (parent) {
@@ -207,7 +202,7 @@
     getSpan: function () {
       var m = ['xs', 'sm', 'md', 'lg']
 
-      if (this.grid.hasOwnProperty(_mode)) {
+      if (Object.prototype.hasOwnProperty.call(this.grid, _mode)) {
         return this.grid[_mode]
       }
 
@@ -222,13 +217,13 @@
       }
 
       for (i = index - 1; i >= 0; i--) {
-        if (this.grid.hasOwnProperty(m[i])) {
+        if (Object.prototype.hasOwnProperty.call(this.grid, m[i])) {
           return this.grid[m[i]]
         }
       }
 
       for (i = index + 1; i < m.length; i++) {
-        if (this.grid.hasOwnProperty(m[i])) {
+        if (Object.prototype.hasOwnProperty.call(this.grid, m[i])) {
           return this.grid[m[i]]
         }
       }
@@ -284,7 +279,7 @@
       if (this.data['skinName'] == undefined) {
         this.data['skinName'] = ''
       }
-      if (this.data['@attributes'].hasOwnProperty('activate') && this.data['@attributes'].activate == 'deactivate') {
+      if (Object.prototype.hasOwnProperty.call(this.data['@attributes'], 'activate') && this.data['@attributes'].activate == 'deactivate') {
         _activateColor = '#d0d0d0'
       }
       return [
@@ -293,8 +288,8 @@
         '<span class="widget-name">' + this.data['widgetName'] + '</span>',
         '<span class="skin-name">(' + this.data['skinName'] + ')</span>',
         '<div class="xe-pull-right widget-config-btn">',
-        '<a href="#" class="xe-btn xe-btn-link btn-widget-config"><i class="xi-cog"></i></a>',
-        '<button type="button" class="xe-btn xe-btn-link btn-remove-widget"><i class="xi-trash"></i></button>',
+        '<a href="#" class="xe-btn xe-btn-link btn-widget-config" title="위젯 편집"><i class="xi-cog"></i><span class="widget-config-btn__label">편집</span></a>',
+        '<button type="button" class="xe-btn xe-btn-link btn-remove-widget" title="위젯 삭제"><i class="xi-trash"></i><span class="widget-config-btn__label">삭제</span></button>',
         '</div>',
         '</div>'
       ].join('\n')
@@ -449,7 +444,7 @@
 
           var $selected = _this.$editor.find('.selected')
 
-          if (!$selected.length || !_flat.hasOwnProperty($selected.data('uid'))) {
+          if (!$selected.length || !Object.prototype.hasOwnProperty.call(_flat, $selected.data('uid'))) {
             return
           }
 
@@ -469,7 +464,7 @@
           var mode = $(this).closest('.label').data('mode')
           var $col = $(this).closest('.wb-col')
 
-          if (!_flat.hasOwnProperty($col.data('uid'))) {
+          if (!Object.prototype.hasOwnProperty.call(_flat, $col.data('uid'))) {
             return
           }
 
@@ -526,19 +521,19 @@
         })
         // add or update widget
         _this.$btnPlaceWidget.click(function () {
-          var attr = {}
-          var data = {}
+          var widgetAttributes = {}
+          var widgetSettings = {}
           var inputs = $('#widgetGen').widgetGenerator('data')
 
-          for (var i in inputs) {
-            if (i.indexOf('@') === 0) {
-              attr[i.substr(1)] = inputs[i]
+          for (var inputName in inputs) {
+            if (inputName.indexOf('@') === 0) {
+              widgetAttributes[inputName.substr(1)] = inputs[inputName]
             } else {
-              data[i] = inputs[i]
+              widgetSettings[inputName] = inputs[inputName]
             }
           }
 
-          if (!attr['id'] || !attr['skin-id']) {
+          if (!widgetAttributes['id'] || !widgetAttributes['skin-id']) {
             XE.toast('error', '위젯과 스킨을 선택하세요')
             return
           }
@@ -547,13 +542,13 @@
 
           if (!widgetId) {
             var $selected = _this.$editor.find('.selected')
-            if (!$selected.length || !_flat.hasOwnProperty($selected.data('uid'))) {
+            if (!$selected.length || !Object.prototype.hasOwnProperty.call(_flat, $selected.data('uid'))) {
               return
             }
 
-            _this.addWidget(_flat[$selected.data('uid')], $.extend({}, data, { '@attributes': attr }))
+            _this.addWidget(_flat[$selected.data('uid')], $.extend({}, widgetSettings, { '@attributes': widgetAttributes }))
           } else {
-            _this.updateWidget(widgetId, $.extend({}, data, { '@attributes': attr }))
+            _this.updateWidget(widgetId, $.extend({}, widgetSettings, { '@attributes': widgetAttributes }))
             _this.$btnPlaceWidget.data('widget', null)
           }
 
@@ -682,10 +677,10 @@
         var container = new Container()
         data = data || []
 
-        if (data.hasOwnProperty('options')) {
+        if (Object.prototype.hasOwnProperty.call(data, 'options')) {
           container.setOptions(data.options)
         }
-        if (data.hasOwnProperty('rows')) {
+        if (Object.prototype.hasOwnProperty.call(data, 'rows')) {
           data = data.rows
         }
 
@@ -702,10 +697,10 @@
         var row = new Row()
         data = data || []
 
-        if (data.hasOwnProperty('options')) {
+        if (Object.prototype.hasOwnProperty.call(data, 'options')) {
           row.setOptions(data.rows)
         }
-        if (data.hasOwnProperty('cols')) {
+        if (Object.prototype.hasOwnProperty.call(data, 'cols')) {
           data = data.cols
         }
 
@@ -784,8 +779,8 @@
         }).disableSelection()
       },
       addCol: function (target, mode, span) {
-        var data = { grid: {} }
-        data.grid[mode] = span
+        var columnDefinition = { grid: {} }
+        columnDefinition.grid[mode] = span
 
         if (target instanceof Col) {
           if (target.widgets.length) {
@@ -805,7 +800,7 @@
           return
         }
 
-        target.addCol(_this.createCol(data))
+        target.addCol(_this.createCol(columnDefinition))
 
         _this.render()
       },
@@ -814,7 +809,6 @@
           return
         }
 
-        debugger;
         container.addOption(option)
 
         _this.render()

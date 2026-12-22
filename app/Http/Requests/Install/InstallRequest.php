@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Install;
+
+use App\Console\Commands\XeInstallCommand;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Response;
+
+final class InstallRequest extends InstallationRequest
+{
+    public function installationLocale(): ?string
+    {
+        return $this->validated('locale');
+    }
+
+    public function validationData(): array
+    {
+        $input = $this->all();
+        $url = $input['web_url'] ?? 'http://localhost';
+        $input['web_url'] = is_string($url) ? XeInstallCommand::normalizeSiteUrl($url) : $url;
+
+        return $input;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'admin_email' => [
+                'bail',
+                'required',
+                'string',
+                'email',
+            ],
+            'admin_password' => [
+                'bail',
+                'required',
+                'string',
+                'confirmed',
+            ],
+            'admin_password_confirmation' => [
+                'required',
+                'string',
+            ],
+            'admin_login_id' => [
+                'nullable',
+                'string',
+            ],
+            'admin_display_name' => [
+                'nullable',
+                'string',
+            ],
+            'database_password' => [
+                'required',
+                'string',
+            ],
+            'database_prefix' => [
+                'nullable',
+                'string',
+            ],
+            'web_url' => [
+                'required',
+                'string',
+            ],
+            'web_timezone' => [
+                'nullable',
+                'string',
+                'timezone',
+            ],
+            'locale' => [
+                'nullable',
+                'string',
+                'in:ko,en',
+            ],
+        ] + self::DATABASE_RULES;
+    }
+
+    protected function failedAuthorization(): never
+    {
+        throw new HttpResponseException(response('Already installed.', Response::HTTP_CONFLICT));
+    }
+
+    protected function failedValidation(Validator $validator): never
+    {
+        throw new HttpResponseException($this->failureResponse(
+            $validator->errors()->first(),
+            Response::HTTP_UNPROCESSABLE_ENTITY,
+        ));
+    }
+
+    // 설치 중 세션 키가 바뀌므로 입력값을 세션에 저장하지 않는다.
+    public function failureResponse(string $message, int $status): Response
+    {
+        $message = json_encode($message, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
+
+        return response("<script>alert({$message}); history.back();</script>", $status);
+    }
+}

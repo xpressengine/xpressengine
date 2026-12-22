@@ -1,40 +1,33 @@
 <?php
+
 /**
- * Presentable
+ * Interface Presentable
  *
- * PHP version 7
- *
- * @category  Presenter
- * @package   Xpressengine\Presenter
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Presenter
+ * @package     Xpressengine\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Presenter;
 
 use Illuminate\Contracts\Support\Renderable;
 
 /**
- * Presentable
+ * Presenter가 따라야 할 렌더링 계약을 정의한다.
  *
- * Presenter 에서 사용 될 Renderer들을 위한 interface
- *
- * @category  Presenter
- * @package   Xpressengine\Presenter
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @see \Illuminate\Http\Request::initializeFormats()
  */
 interface Presentable extends Renderable
 {
     /**
-     * format
+     * Presenter format resolver가 이 렌더러를 식별하는 키를 반환한다.
      *
      * @see \Illuminate\Http\Request::initializeFormats()
-     * @return string
      */
-    public static function format();
+    public static function format(): string;
 }

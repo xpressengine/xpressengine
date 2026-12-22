@@ -1,20 +1,4 @@
 <?php
-/**
- * Application.php
- *
- * PHP version 7
- *
- * @category    Foundation
- * @package     Xpressengine\Foundation
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\Foundation;
-
-use Illuminate\Foundation\Application as BaseApplication;
 
 /**
  * Class Application
@@ -24,222 +8,222 @@ use Illuminate\Foundation\Application as BaseApplication;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class Application extends BaseApplication
+
+declare(strict_types=1);
+
+namespace Xpressengine\Foundation;
+
+use ErrorException;
+use Illuminate\Foundation\Application as BaseApplication;
+use Xpressengine\Http\Request;
+
+/**
+ * XE 런타임에서 사용하는 Laravel Application 확장 지점을 제공한다.
+ *
+ * @category    Foundation
+ * @package     Xpressengine\Foundation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class Application extends BaseApplication
 {
     /**
-     * The custom public path defined by the developer.
-     *
-     * @var string
+     * 일반 플러그인이 배치되는 프로젝트 기준 디렉터리명이다.
      */
-    protected $publicPath;
+    private const string PLUGINS_DIRECTORY = 'plugins';
 
     /**
-     * The installed version of XE.
-     *
-     * @var string
+     * private 플러그인이 배치되는 프로젝트 기준 디렉터리명이다.
      */
-    protected $installedVersion;
+    private const string PRIVATES_DIRECTORY = 'privates';
 
     /**
-     * Get the path to the public / web directory.
-     *
-     * @return string
+     * 인터셉션 proxy 클래스가 생성되는 storage 기준 경로다.
      */
-    public function publicPath()
+    private const string PROXIES_STORAGE_PATH = 'app/interception';
+
+    /**
+     * XE 설치 완료 여부와 설치 버전을 확인하는 storage 기준 파일 경로다.
+     */
+    private const string INSTALLED_STORAGE_PATH = 'app/installed';
+
+    /**
+     * 설치 완료 파일에서 읽은 XE 버전을 요청 생명주기 동안 캐시한다.
+     */
+    private ?string $installedVersion = null;
+
+    /**
+     * XE 설치 구조에서 사용할 public 경로를 반환한다.
+     *
+     * 명시적으로 지정된 public 경로가 없으면 기존 XE 배포 구조에 맞춰 프로젝트 루트를 public 경로로 사용한다.
+     */
+    public function publicPath($path = ''): string
     {
-        return $this->publicPath ?: $this->basePath;
+        return $this->joinPaths(basePath: $this->publicPath ?: $this->basePath, path: $path);
     }
 
     /**
-     * Set the public directory.
+     * public 경로를 컨테이너 바인딩과 함께 교체한다.
+     *
+     * Laravel 내부 서비스가 path.public 바인딩을 통해 같은 경로를 참조하도록 값 설정과 컨테이너 갱신을 함께 수행한다.
      *
      * @param string $path path for the public
-     * @return $this
      */
-    public function usePublicPath($path)
+    public function usePublicPath($path): self
     {
-        $this->publicPath = $path;
+        return parent::usePublicPath(
+            $path,
+        );
+    }
 
-        $this->instance('path.public', $path);
+    /**
+     * 일반 플러그인이 배치되는 프로젝트 기준 경로를 반환한다.
+     *
+     * @param string $path 추가 하위 경로
+     */
+    public function pluginsPath(string $path = ''): string
+    {
+        return $this->joinPaths(
+            $this->basePath(self::PLUGINS_DIRECTORY),
+            $path,
+        );
+    }
+
+    /**
+     * private 플러그인이 배치되는 프로젝트 기준 경로를 반환한다.
+     *
+     * @param string $path 추가 하위 경로
+     */
+    public function privatesPath(string $path = ''): string
+    {
+        return $this->joinPaths(
+            $this->basePath(self::PRIVATES_DIRECTORY),
+            $path,
+        );
+    }
+
+    /**
+     * 인터셉션 proxy 클래스가 생성되는 storage 경로를 반환한다.
+     *
+     * @param string $path 추가 하위 경로
+     */
+    public function proxiesPath(string $path = ''): string
+    {
+        return $this->joinPaths(
+            basePath: $this->storagePath(self::PROXIES_STORAGE_PATH),
+            path: $path,
+        );
+    }
+
+    /**
+     * 부트스트랩 중 재사용할 플러그인 캐시 파일 경로를 반환한다.
+     */
+    public function getCachedPluginsPath(): string
+    {
+        return $this->bootstrapPath(
+            path: 'cache/plugins.php',
+        );
+    }
+
+    /**
+     * XE 설치 완료 여부와 설치 버전을 확인하는 기준 파일 경로를 반환한다.
+     */
+    public function getInstalledPath(): string
+    {
+        return $this->storagePath(
+            path: self::INSTALLED_STORAGE_PATH,
+        );
+    }
+
+    /**
+     * 설치 완료 파일에 기록된 XE 버전을 반환한다.
+     *
+     * 설치 전 단계에서는 파일이 없을 수 있으므로 null을 반환하고, 파일을 읽은 뒤에는 반복 I/O를 피하기 위해 값을 캐시한다.
+     */
+    public function getInstalledVersion(): ?string
+    {
+        if ($this->installedVersion !== null) {
+            return $this->installedVersion;
+        }
+
+        $path = $this->getInstalledPath();
+
+        if (! is_file($path) || ! is_readable($path)) {
+            return null;
+        }
+
+        // 확인 직후 파일이 교체되거나 사라지면 다음 조회에서 다시 읽는다.
+        try {
+            $version = file_get_contents($path);
+        } catch (ErrorException) {
+            return null;
+        }
+
+        if ($version === false) {
+            return null;
+        }
+
+        return $this->installedVersion = trim($version);
+    }
+
+    /**
+     * XE 설치 완료 여부를 반환한다.
+     */
+    public function isInstalled(): bool
+    {
+        return $this->getInstalledVersion() !== null;
+    }
+
+    /**
+     * XE 코어가 의존하는 서비스 이름과 구현 클래스 별칭을 컨테이너에 등록한다.
+     *
+     * Laravel 기본 별칭을 먼저 등록하고, XE 전용 애플리케이션과 요청 클래스만 추가로 연결한다.
+     */
+    public function registerCoreContainerAliases(): void
+    {
+        parent::registerCoreContainerAliases();
+
+        $this->alias('app', self::class);
+        $this->alias('request', Request::class);
+    }
+
+    public function useStoragePath($path)
+    {
+        parent::useStoragePath($path);
+
+        $this->instance('path.proxies', $this->proxiesPath());
+        $this->installedVersion = null;
 
         return $this;
     }
 
     /**
-     * Get the path to the plugins directory.
+     * Laravel 기본 경로 바인딩에 XE 전용 경로 바인딩을 추가한다.
      *
-     * @return string
+     * XE 서비스 프로바이더와 레거시 helper가 path.plugins, path.privates, path.proxies를 컨테이너에서 조회한다.
      */
-    public function pluginsPath()
-    {
-        return $this->basePath.DIRECTORY_SEPARATOR.'plugins';
-    }
-
-    /**
-     * Get the path to the private plugins directory.
-     *
-     * @return string
-     */
-    public function privatesPath()
-    {
-        return $this->basePath.DIRECTORY_SEPARATOR.'privates';
-    }
-
-    /**
-     * Get the path to the proxies directory.
-     *
-     * @return string
-     */
-    public function proxiesPath()
-    {
-        return $this->storagePath().DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'interception';
-    }
-
-    /**
-     * Bind all of the application paths in the container.
-     *
-     * @return void
-     */
-    protected function bindPathsInContainer()
+    protected function bindPathsInContainer(): void
     {
         parent::bindPathsInContainer();
 
-        $this->instance('path.plugins', $this->pluginsPath());
-        $this->instance('path.privates', $this->privatesPath());
-        $this->instance('path.proxies', $this->proxiesPath());
-    }
+        // XE 전용 리소스 경로를 컨테이너에서 동일한 키로 조회할 수 있게 등록한다.
+        $this->instance(
+            'path.plugins',
+            $this->pluginsPath(),
+        );
 
-    /**
-     * Get the path to the cached plugins.php file.
-     *
-     * @return string
-     */
-    public function getCachedPluginsPath()
-    {
-        return $this->bootstrapPath().'/cache/plugins.php';
-    }
+        $this->instance(
+            'path.privates',
+            $this->privatesPath(),
+        );
 
-    /**
-     * Register the core class aliases in the container.
-     *
-     * @return void
-     */
-    public function registerCoreContainerAliases()
-    {
-        $map = [
-            'app' => [
-                 static::class,
-                 \Illuminate\Foundation\Application::class,
-                 \Illuminate\Contracts\Container\Container::class,
-                 \Illuminate\Contracts\Foundation\Application::class,
-                 \Psr\Container\ContainerInterface::class
-            ],
-            'auth' => [\Illuminate\Auth\AuthManager::class, \Illuminate\Contracts\Auth\Factory::class],
-            'auth.driver' => [\Illuminate\Contracts\Auth\Guard::class],
-            'blade.compiler' => [\Illuminate\View\Compilers\BladeCompiler::class],
-            'cache' => [\Illuminate\Cache\CacheManager::class, \Illuminate\Contracts\Cache\Factory::class],
-            'cache.store' => [\Illuminate\Cache\Repository::class, \Illuminate\Contracts\Cache\Repository::class],
-            'config' => [\Illuminate\Config\Repository::class, \Illuminate\Contracts\Config\Repository::class],
-            'cookie' => [
-                \Illuminate\Cookie\CookieJar::class,
-                \Illuminate\Contracts\Cookie\Factory::class,
-                \Illuminate\Contracts\Cookie\QueueingFactory::class
-            ],
-            'encrypter' => [\Illuminate\Encryption\Encrypter::class, \Illuminate\Contracts\Encryption\Encrypter::class],
-            'db' => [\Illuminate\Database\DatabaseManager::class],
-            'db.connection' => [
-                \Illuminate\Database\Connection::class,
-                \Illuminate\Database\ConnectionInterface::class
-            ],
-            'events' => [\Illuminate\Events\Dispatcher::class, \Illuminate\Contracts\Events\Dispatcher::class],
-            'files' => [\Illuminate\Filesystem\Filesystem::class],
-            'filesystem' => [
-                \Illuminate\Filesystem\FilesystemManager::class,
-                \Illuminate\Contracts\Filesystem\Factory::class
-            ],
-            'filesystem.disk' => [\Illuminate\Contracts\Filesystem\Filesystem::class],
-            'filesystem.cloud' => [\Illuminate\Contracts\Filesystem\Cloud::class],
-            'hash' => [\Illuminate\Contracts\Hashing\Hasher::class],
-            'translator' => [
-                \Illuminate\Translation\Translator::class,
-                \Illuminate\Contracts\Translation\Translator::class
-            ],
-            'log' => [
-                \Illuminate\Log\Writer::class,
-                \Illuminate\Contracts\Logging\Log::class,
-                \Psr\Log\LoggerInterface::class],
-            'mailer' => [
-                \Illuminate\Mail\Mailer::class,
-                \Illuminate\Contracts\Mail\Mailer::class,
-                \Illuminate\Contracts\Mail\MailQueue::class
-            ],
-            'auth.password' => [
-                \Illuminate\Auth\Passwords\PasswordBrokerManager::class,
-                \Illuminate\Contracts\Auth\PasswordBrokerFactory::class
-            ],
-            'auth.password.broker' => [
-                \Illuminate\Auth\Passwords\PasswordBroker::class,
-                \Illuminate\Contracts\Auth\PasswordBroker::class
-            ],
-            'queue' => [
-                \Illuminate\Queue\QueueManager::class,
-                \Illuminate\Contracts\Queue\Factory::class,
-                \Illuminate\Contracts\Queue\Monitor::class
-            ],
-            'queue.connection' => [\Illuminate\Contracts\Queue\Queue::class],
-            'queue.failer' => [\Illuminate\Queue\Failed\FailedJobProviderInterface::class],
-            'redirect' => [\Illuminate\Routing\Redirector::class],
-            'redis' => [\Illuminate\Redis\RedisManager::class, \Illuminate\Contracts\Redis\Factory::class],
-            'request' => [
-                \Xpressengine\Http\Request::class,
-                \Illuminate\Http\Request::class,
-                \Symfony\Component\HttpFoundation\Request::class
-            ],
-            'router' => [
-                \Illuminate\Routing\Router::class,
-                \Illuminate\Contracts\Routing\Registrar::class,
-                \Illuminate\Contracts\Routing\BindingRegistrar::class
-            ],
-            'session' => [\Illuminate\Session\SessionManager::class],
-            'session.store' => [\Illuminate\Session\Store::class, \Illuminate\Contracts\Session\Session::class],
-            'url' => [\Illuminate\Routing\UrlGenerator::class, \Illuminate\Contracts\Routing\UrlGenerator::class],
-            'validator' => [\Illuminate\Validation\Factory::class, \Illuminate\Contracts\Validation\Factory::class],
-            'view' => [\Illuminate\View\Factory::class, \Illuminate\Contracts\View\Factory::class],
-        ];
-        foreach ($map as $key => $aliases) {
-            foreach ($aliases as $alias) {
-                $this->alias($key, $alias);
-            }
-        }
-    }
-
-    /**
-     * Returns the installed version of XE.
-     *
-     * @return null|string
-     */
-    public function getInstalledVersion()
-    {
-        if (!$this->installedVersion) {
-            if (!file_exists($path = $this->getInstalledPath())) {
-                return null;
-            }
-
-            $this->installedVersion = trim(file_get_contents($path));
-        }
-
-        return $this->installedVersion;
-    }
-
-    /**
-     * Returns the file path for determine if installed.
-     *
-     * @return string
-     */
-    public function getInstalledPath()
-    {
-        return $this->storagePath().DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'installed';
+        $this->instance(
+            'path.proxies',
+            $this->proxiesPath(),
+        );
     }
 }

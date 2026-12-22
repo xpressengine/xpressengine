@@ -1,24 +1,25 @@
 <?php
+
 /**
- * Config object class
- *
- * PHP version 7
+ * Class ConfigEntity
  *
  * @category    Config
  * @package     Xpressengine\Config
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config;
 
-use IteratorAggregate;
 use ArrayIterator;
-use Xpressengine\Support\Entity;
-use Xpressengine\Support\Caster;
+use Illuminate\Support\Arr;
+use IteratorAggregate;
+use Traversable;
 use Xpressengine\Config\Exceptions\NoParentException;
+use Xpressengine\Support\Caster;
+use Xpressengine\Support\Entity;
 
 /**
  * 대상의 설정을 가지고 제공해주는 클래스
@@ -28,7 +29,7 @@ use Xpressengine\Config\Exceptions\NoParentException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class ConfigEntity extends Entity implements IteratorAggregate
 {
@@ -65,59 +66,64 @@ class ConfigEntity extends Entity implements IteratorAggregate
         $this->setValueObject($attributes);
     }
 
+    // name, site_key 등 엔티티 속성은 설정값과 별도로 읽는다.
+    public function __get($key)
+    {
+        return parent::value($key);
+    }
+
     /**
-     * Set value object
+     * Dynamically set attributes on the object.
      *
-     * @param array $attributes name and variables
+     * override. Fluent::__set call offsetGet
+     *
+     * @param string $key key
+     * @param mixed $value value
      * @return void
      */
-    private function setValueObject(array $attributes)
+    public function __set($key, $value)
     {
-        $info = isset($attributes['vars'])
-            && empty($attributes['vars']) === false ? json_decode($attributes['vars'], true) : [];
-        $this->vo = new ConfigVO($info);
+        $this->attributes[$key] = $value;
     }
 
     /**
      * Fill all attributes
      *
-     * @param array $attributes attributes in object
-     * @return void
+     * @param iterable $attributes attributes in object
+     * @return $this
      */
-    public function fill(array $attributes)
+    public function fill($attributes)
     {
+        if ($attributes instanceof Traversable) {
+            $attributes = iterator_to_array($attributes);
+        }
+
         parent::fill($attributes);
 
         if (isset($attributes['vars'])) {
             $this->setValueObject($attributes);
         }
-    }
 
-    /**
-     * Get all of the items in the config entity.
-     *
-     * @return array
-     */
-    public function all()
-    {
-        $parentAttributes = $this->parent !== null ? $this->parent->all() : [];
-
-        return array_merge($parentAttributes, $this->vo->getAttributes());
+        return $this;
     }
 
     /**
      * get value, chain of responsibility
      *
-     * @param string $name    variable name
-     * @param mixed  $default default value
+     * @param string|null $name variable name
+     * @param mixed $default default value
      * @return mixed
      */
     public function get($name, $default = null)
     {
+        if ($name === null) {
+            return array_merge($this->parent?->all() ?? [], $this->vo->getAttributes());
+        }
+
         $var = $this->getPure($name);
 
         if ($var !== null) {
-            return $var instanceof \Closure ? $var($this) : $var;
+            return value($var, $this);
         } elseif ($this->parent !== null) {
             return $this->parent->get($name, $default);
         }
@@ -138,8 +144,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
     /**
      * get pure value
      *
-     * @param string $name    variable name
-     * @param mixed  $default default value
+     * @param string $name variable name
+     * @param mixed $default default value
      * @return mixed
      */
     public function getPure($name, $default = null)
@@ -149,7 +155,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
 
         if ($this->vo->{$key} !== null) {
             $value = $this->vo->{$key};
-            if (empty($segments) || !is_array($value)) {
+
+            if (blank($segments) || ! is_array($value)) {
                 return $value;
             }
 
@@ -162,8 +169,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
     /**
      * set entity value
      *
-     * @param string $name  variable name
-     * @param mixed  $value variable value
+     * @param string $name variable name
+     * @param mixed $value variable value
      * @return void
      */
     public function set($name, $value)
@@ -182,7 +189,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      */
     public function clear()
     {
-        $this->vo = new ConfigVO();
+        $this->vo = new ConfigVO;
     }
 
     /**
@@ -198,8 +205,9 @@ class ConfigEntity extends Entity implements IteratorAggregate
             $this->parent = $ancestor;
         } else {
             if (is_null($this->parent)) {
-                throw new NoParentException();
+                throw new NoParentException;
             }
+
             $this->parent->setParent($ancestor);
         }
     }
@@ -225,24 +233,11 @@ class ConfigEntity extends Entity implements IteratorAggregate
     }
 
     /**
-     * check adjacency
-     *
-     * @param string $ancestorName   higher level target name
-     * @param string $descendantName lower level target name
-     * @return boolean
-     */
-    private function isAdjacency($ancestorName, $descendantName)
-    {
-        return count(explode('.', $descendantName)) - count(explode('.', $ancestorName)) === 1;
-    }
-
-    /**
      * Determine if a given offset exists.
      *
      * @param string $offset array key name
-     * @return bool
      */
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         return $this->get($offset) !== null;
     }
@@ -251,9 +246,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Get the value at a given offset.
      *
      * @param string $offset array key name
-     * @return mixed
      */
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         return $this->get($offset);
     }
@@ -262,10 +256,9 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Set the value at a given offset.
      *
      * @param string $offset array key name
-     * @param mixed  $value  array value
-     * @return void
+     * @param mixed $value array value
      */
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         $this->set($offset, $value);
     }
@@ -274,19 +267,16 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Unset the value at a given offset.
      *
      * @param string $offset array key name
-     * @return void
      */
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         unset($this->vo->{$offset});
     }
 
     /**
      * Get an iterator for the items.
-     *
-     * @return ArrayIterator
      */
-    public function getIterator()
+    public function getIterator(): ArrayIterator
     {
         return new ArrayIterator($this->all());
     }
@@ -303,28 +293,47 @@ class ConfigEntity extends Entity implements IteratorAggregate
         return $this->attributes;
     }
 
-    /**
-     * Dynamically retrieve the value of an attribute.
-     *
-     * @param string $key key
-     * @return mixed
-     */
-    public function __get($key)
+    public function all($keys = null)
     {
-        return parent::get($key);
+        $parentAttributes = $this->parent !== null ? $this->parent->all() : [];
+        $attributes = array_merge($parentAttributes, $this->vo->getAttributes());
+
+        if (! $keys) {
+            return $attributes;
+        }
+
+        $results = [];
+
+        foreach (is_array($keys) ? $keys : func_get_args() as $key) {
+            Arr::set($results, $key, Arr::get($attributes, $key));
+        }
+
+        return $results;
     }
 
     /**
-     * Dynamically set attributes on the object.
+     * Set value object
      *
-     * override. Fluent::__set call offsetGet
-     *
-     * @param string $key   key
-     * @param mixed  $value value
+     * @param array $attributes name and variables
      * @return void
      */
-    public function __set($key, $value)
+    private function setValueObject(array $attributes)
     {
-        $this->attributes[$key] = $value;
+        $info = isset($attributes['vars'])
+            && empty($attributes['vars']) === false ? json_decode($attributes['vars'], true) : [];
+
+        $this->vo = new ConfigVO($info);
+    }
+
+    /**
+     * check adjacency
+     *
+     * @param string $ancestorName higher level target name
+     * @param string $descendantName lower level target name
+     * @return boolean
+     */
+    private function isAdjacency($ancestorName, $descendantName)
+    {
+        return count(explode('.', $descendantName)) - count(explode('.', $ancestorName)) === 1;
     }
 }

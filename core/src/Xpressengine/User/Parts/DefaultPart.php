@@ -1,36 +1,38 @@
 <?php
-/**
- * DefaultPart.php
- *
- * PHP version 7
- *
- * @category    User
- * @package     Xpressengine\User
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace Xpressengine\User\Parts;
 
 /**
  * Class DefaultPart
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Parts
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace Xpressengine\User\Parts;
+
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\User\UserHandler;
+
+/**
+ * Class DefaultPart
+ *
+ * @category    User
+ * @package     Xpressengine\User\Parts
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class DefaultPart extends RegisterFormPart
 {
-    const ID = 'default-info';
+    const string ID = 'default-info';
 
-    const NAME = 'xe::defaultInfo';
+    const string NAME = 'xe::defaultInfo';
 
-    const DESCRIPTION = 'xe::descDefaultInfo';
+    const string DESCRIPTION = 'xe::descDefaultInfo';
 
     /**
      * Indicates if the form part is implicit
@@ -58,11 +60,11 @@ class DefaultPart extends RegisterFormPart
             'password' => 'required|xe_password',
         ];
 
-        if (app('xe.config')->getVal('user.register.use_display_name') === true) {
+        if (app(ConfigManager::class)->getVal('user.register.use_display_name') === true) {
             $rules['display_name'] = 'required';
         }
 
-        if (app('xe.user')->isUseLoginId() === true) {
+        if (app(UserHandler::class)->isUseLoginId() === true) {
             $rules['login_id'] = 'required|login_id';
         }
 
@@ -83,6 +85,11 @@ class DefaultPart extends RegisterFormPart
             $rules['password'] .= '|confirmed';
         }
 
-        $this->traitValidate($this->request, $rules);
+        $this->traitValidate($this->request, $rules, [], [
+            'login_id' => '아이디',
+            'email' => '이메일',
+            'display_name' => '닉네임',
+            'password' => '비밀번호',
+        ]);
     }
 }

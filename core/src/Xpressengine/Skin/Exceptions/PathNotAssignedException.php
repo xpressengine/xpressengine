@@ -1,32 +1,34 @@
 <?php
+
 /**
- * PathNotAssignedException class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class PathNotAssignedException
  *
  * @category    Skin
- * @package     Xpressengine\Skin
+ * @package     Xpressengine\Skin\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Skin\Exceptions;
 
-use Xpressengine\Skin\SkinException;
-
 /**
- * Blade 스킨 사용시 blade 파일을 찾지 못할 경우 발생되는 예외이다.
+ * 렌더링 대상 Skin path가 지정되지 않은 상태를 알린다.
+ *
+ * [사용 시점]
+ * - 렌더링 진입 전 필수 path 설정이 누락됐을 때 사용한다.
+ * - 선행 조건 누락을 즉시 노출해 잘못된 출력 흐름을 차단한다.
  *
  * @category    Skin
  * @package     Xpressengine\Skin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class PathNotAssignedException extends SkinException
 {
-
 }

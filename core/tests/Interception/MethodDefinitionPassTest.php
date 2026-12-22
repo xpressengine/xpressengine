@@ -1,75 +1,76 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class MethodDefinitionPassTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Interception
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Interception;
 
+use Closure;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
+use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
+use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
+use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-use Mockery;
-use ReflectionClass;
-use Xpressengine\Interception\Proxy\Pass\MethodDefinitionPass;
-
-class MethodDefinitionPassTest extends \PHPUnit\Framework\TestCase
+final class MethodDefinitionPassTest extends TestCase
 {
-    public function testApply()
+    public function test_generated_overrides_respect_parameter_types_and_visibility(): void
     {
-        $pass = new MethodDefinitionPass();
+        $generator = new ProxyGenerator(
+            new EvalLoader,
+            [new ClassPipe, new MethodDefinitionPipe]
+        );
+        $class = $generator->generate(MethodPipeTarget::class);
+        $method = new ReflectionMethod($class, 'apply');
 
-        $config = $this->getProxyConfig();
+        $this->assertSame($class, $method->getDeclaringClass()->getName());
 
-        $rfc = new ReflectionClass('Xpressengine\Tests\MethodDefinitionPassTest\TestTargetClass');
-        $methods = $rfc->getMethods(\ReflectionMethod::IS_PUBLIC);
-        $config->shouldReceive('getTargetMethods')->once()->andReturn($methods);
+        [$callback, $options] = $method->getParameters();
 
-        $code = $pass->apply($this->getTestCode(), $config);
-
-        $this->assertContains('public function funcA(array $a)', $code);
-        $this->assertContains('public function funcB(Closure $b)', $code);
-        $this->assertNotContains('funcC', $code);
-        $this->assertContains('use ProxyTrait', $code);
-    }
-
-    protected function getProxyConfig()
-    {
-        return Mockery::mock('Xpressengine\Interception\Proxy\ProxyConfig');
-    }
-
-    protected function getTestCode()
-    {
-        return '<?php
-
-use Xpressengine\Interception\Proxy\ProxyTrait;
-
-class Proxy
-{
-    use ProxyTrait;
-}
-';
+        $this->assertSame(Closure::class, (string) $callback->getType());
+        $this->assertSame('array', (string) $options->getType());
+        $this->assertSame([
+            'filters' => ['active'],
+        ], $options->getDefaultValue());
+        $this->assertTrue((new ReflectionMethod($class, 'resolve'))->isProtected());
+        $this->assertSame(
+            MethodPipeTarget::class,
+            (new ReflectionMethod($class, 'locked'))->getDeclaringClass()->getName()
+        );
+        $this->assertFalse(method_exists($class, 'hidden'));
     }
 }
 
-namespace Xpressengine\Tests\MethodDefinitionPassTest;
-
-class TestTargetClass
+class MethodPipeTarget
 {
-    public function funcA(array $a)
+    public function apply(Closure $callback, array $options = [
+        'filters' => ['active'],
+    ]): array
     {
-        return "funcA";
+        return $callback($options);
     }
 
-    public function funcB(\Closure $b)
+    final public function locked(): string
     {
-        return "funcB";
+        return $this->resolve();
     }
 
-    protected function funC()
+    protected function resolve(): string
     {
-        return "funcC";
+        return $this->hidden();
+    }
+
+    private function hidden(): string
+    {
+        return 'hidden';
     }
 }
-
-

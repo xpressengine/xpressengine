@@ -1,30 +1,51 @@
 <?php
+
 /**
- * UserGroup
- *
- * PHP version 7
+ * Class UserGroup
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Models;
 
+use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\User\GroupInterface;
 use Xpressengine\User\UserInterface;
 
 /**
+ * Class UserGroup
+ *
+ * Columns
+ * @property string $id
+ * @property string $name
+ * @property string $description
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $site_key
+ *
+ * Accessors
+ * @property-read int $count
+ * @property-read int $user_count
+ *
+ * Relations
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User> $users
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User> $userCountRelation
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserGroup extends DynamicModel implements GroupInterface
 {
@@ -45,7 +66,7 @@ class UserGroup extends DynamicModel implements GroupInterface
         'name',
         'description',
         'count',
-        'order'
+        'order',
     ];
 
     /**
@@ -61,7 +82,7 @@ class UserGroup extends DynamicModel implements GroupInterface
     /**
      * set relationship with user groups
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     public function users()
     {
@@ -71,38 +92,39 @@ class UserGroup extends DynamicModel implements GroupInterface
     /**
      * set relationship for user count
      *
-     * @return mixed
+     * @return BelongsToMany
      */
     public function userCountRelation()
     {
         return $this->belongsToMany(User::class, 'user_group_user', 'group_id', 'user_id')
             ->selectRaw('`group_id`, count(*) as `count`')
-            ->groupBy((array)'group_id');
+            ->groupBy((array) 'group_id');
     }
 
     /**
      * add User to this group
      *
-     * @param  UserInterface  $user  user
+     * @param UserInterface&Model $user user
      *
      * @return static
      */
     public function addUser(UserInterface $user)
     {
         $this->users()->save($user);
+
         return $this;
     }
 
     /**
      * except User
      *
-     * @param  UserInterface  $user  user
      *
      * @return static
      */
     public function exceptUser(UserInterface $user)
     {
         $this->users()->detach($user->getId());
+
         return $this;
     }
 
@@ -114,6 +136,7 @@ class UserGroup extends DynamicModel implements GroupInterface
     public function getCountAttribute()
     {
         $userCount = $this->userCountRelation->first();
+
         return $userCount->count ?? 0;
     }
 
@@ -136,7 +159,7 @@ class UserGroup extends DynamicModel implements GroupInterface
 
         $currentSiteKeyResolver = static function ($model) {
             if (isset($model->site_key) === false) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         };
 

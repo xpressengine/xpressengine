@@ -1,4 +1,3 @@
-// import '@babel/polyfill'
 import App from 'xe/app'
 import Axios from 'axios'
 // import Qs from 'qs'
@@ -13,12 +12,56 @@ import RequestError from './errors/request.error'
 
 import { STORE_TOKEN } from './store'
 
+export const parseResponseData = response => {
+  if (!response) return null
+  if (response.responseJSON !== undefined) return response.responseJSON
+
+  const responseData = response.data
+  if (responseData !== undefined && typeof responseData !== 'string') return responseData
+
+  const responseText = response.responseText !== undefined ? response.responseText : responseData
+  if (typeof responseText !== 'string' || responseText.trim() === '') return null
+
+  try {
+    return JSON.parse(responseText)
+  } catch (e) {
+    return null
+  }
+}
+
+const escapeHtml = value =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+
+export const extractErrorMessage = (data, status, statusText, fallbackMessage) => {
+  if (status === 422 && data && data.errors && typeof data.errors === 'object') {
+    const messages = []
+    Object.keys(data.errors).forEach(key => {
+      const values = Array.isArray(data.errors[key]) ? data.errors[key] : [data.errors[key]]
+      values.forEach(value => messages.push(`<li>${escapeHtml(value)}</li>`))
+    })
+    if (messages.length) return `<ul>${messages.join('')}</ul>`
+  }
+
+  if (data && typeof data.message === 'string' && data.message.trim())
+    return escapeHtml(data.message)
+  if (typeof data === 'string' && data.trim()) return escapeHtml(data)
+  if (typeof statusText === 'string' && statusText.trim()) return escapeHtml(statusText)
+  if (typeof fallbackMessage === 'string' && fallbackMessage.trim())
+    return escapeHtml(fallbackMessage)
+  return status ? `Request failed (${status})` : 'Request failed'
+}
+
 /**
  * @class
  * @extends App
  */
 class Request extends App {
-  constructor () {
+  constructor() {
     super()
     eventify(this)
 
@@ -30,18 +73,17 @@ class Request extends App {
     }
   }
 
-  static appName () {
+  static appName() {
     return 'Request'
   }
 
-  boot (XE, config111) {
+  boot(XE, config111) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    return new Promise((resolve) => {
-      super.boot(XE)
-
+    return new Promise(resolve => {
+      const boot = super.boot(XE)
       this.options.headers['X-CSRF-TOKEN'] = this.$$config.getters['request/xsrfToken']
 
       this.$$config.subscribe((mutation, state) => {
@@ -54,22 +96,33 @@ class Request extends App {
         baseURL: this.$$config.getters['router/origin']
       })
 
-      this.axiosInstance.interceptors.response.use(response => {
-        const res = new ResponseEntity(response)
-        this.$$emit('sucess', res)
+      this.axiosInstance.interceptors.response.use(
+        response => {
+          const responseEntity = new ResponseEntity(response)
+          this.$$emit('sucess', responseEntity)
 
-        if (res.exposed) {
-          this.$$emit('exposed', res.exposed)
-          res.removeExposed()
+          if (responseEntity.exposed) {
+            this.$$emit('exposed', responseEntity.exposed)
+            responseEntity.removeExposed()
+          }
+
+          return responseEntity
+        },
+        error => {
+          const response = error && error.response
+          const request = (response && response.request) || (error && error.request) || null
+          const requestError = new RequestError(
+            error && error.message,
+            request,
+            parseResponseData(response),
+            response && response.headers,
+            response
+          )
+          requestError._axiosConfig = (error && error.config) || {}
+          this.$$emit('error', requestError)
+          return Promise.reject(requestError)
         }
-
-        return res
-      }, error => {
-        const errorObj = new RequestError(error, error.response.request, error.response.data, error.response.headers)
-        errorObj._axiosConfig = error.config
-        this.$$emit('error', errorObj)
-        return Promise.reject(errorObj)
-      })
+      )
 
       this.config.set(config111)
 
@@ -77,8 +130,7 @@ class Request extends App {
         this.$$config.dispatch('request/setXsrfToken', config111.userToken)
       }
       this.setup(config111)
-
-      resolve(this)
+      resolve(boot)
     })
   }
 
@@ -86,8 +138,7 @@ class Request extends App {
   * ajax 옵션을 세팅한다.
   * @param {object} options jQuery ajax options
   */
-  setup (options) {
-  }
+  setup(options) {}
 
   /**
    *
@@ -96,19 +147,41 @@ class Request extends App {
    * @param {*} axiosConfig
    * @return {Axios}
    */
-  async request (url, options, axiosConfig = {}) {
-    this.$$emit('start', new RequestEntity({
-      method: (options.method === 'delete') ? 'post' : options.method,
-      container: (options.container) ? options.container : $('body')
-    }))
+  async request(url, options, axiosConfig = {}) {
+    this.$$emit(
+      'start',
+      new RequestEntity({
+        method: options.method === 'delete' ? 'post' : options.method,
+        container: options.container ? options.container : $('body')
+      })
+    )
 
     axiosConfig = Object.assign({}, axiosConfig)
     axiosConfig.url = await this.resolveRoute(url)
     axiosConfig.method = options.method || 'get'
     axiosConfig.data = options.data
     axiosConfig.params = options.params
-    axiosConfig.headers = Object.assign({}, this.axiosInstance.defaults.headers[axiosConfig.method], options.headers)
-    axiosConfig.container = (options.container) ? options.container : $('body')
+    axiosConfig.headers = Object.assign(
+      {},
+      this.axiosInstance.defaults.headers[axiosConfig.method],
+      options.headers
+    )
+    // The XSRF cookie can belong to a different XE installation on the same host.
+    if (
+      /^(post|put|patch|delete)$/i.test(axiosConfig.method) &&
+      new URL(
+        axiosConfig.url,
+        new URL(
+          axiosConfig.baseURL || this.axiosInstance.defaults.baseURL || '/',
+          window.location.href
+        )
+      ).origin === window.location.origin &&
+      !Object.keys(axiosConfig.headers).some(key => key.toLowerCase() === 'x-csrf-token') &&
+      this.options.headers['X-CSRF-TOKEN']
+    ) {
+      axiosConfig.headers['X-CSRF-TOKEN'] = this.options.headers['X-CSRF-TOKEN']
+    }
+    axiosConfig.container = options.container ? options.container : $('body')
 
     return this.axiosInstance.request(axiosConfig)
   }
@@ -120,7 +193,7 @@ class Request extends App {
   * @param {object} config
   * @return {Promise}
   */
-  get (url, params = null, config = {}) {
+  get(url, params = null, config = {}) {
     config.method = 'get'
     return this.request(url, Object.assign({}, { params }, config))
   }
@@ -133,7 +206,7 @@ class Request extends App {
   * @param {string} dataType
   * @return {Promise}
   */
-  post (url, data, config = {}) {
+  post(url, data, config = {}) {
     config.method = 'post'
     return this.request(url, Object.assign({}, { data: this.prepareData(data) }, config))
   }
@@ -145,7 +218,7 @@ class Request extends App {
   * @param {object} config
   * @return {Promise}
   */
-  delete (url, params = null, config = {}) {
+  delete(url, params = null, config = {}) {
     config.method = 'delete'
     return this.request(url, Object.assign({}, { params }, config))
   }
@@ -157,7 +230,7 @@ class Request extends App {
   * @param {object} config
   * @return {Promise}
   */
-  put (url, data, config = {}) {
+  put(url, data, config = {}) {
     config.method = 'put'
     return this.request(url, Object.assign({}, { data: this.prepareData(data) }, config))
   }
@@ -170,12 +243,12 @@ class Request extends App {
   * @param {object} config
   * @return {Promise}
   */
-  head (url, params = null, headers = null, config = {}) {
+  head(url, params = null, headers = null, config = {}) {
     config.method = 'head'
     return this.request(url, Object.assign({}, { params, headers }, config))
   }
 
-  prepareData (data) {
+  prepareData(data) {
     if (typeof data === 'string') {
       return data
     } else {
@@ -183,14 +256,14 @@ class Request extends App {
     }
   }
 
-  async resolveRoute (uri) {
+  async resolveRoute(uri) {
     let routeName
-    let params = {}
+    let routeParameters = {}
     let url
 
     if (Array.isArray(uri)) {
       routeName = uri[0]
-      params = uri[1] || {}
+      routeParameters = uri[1] || {}
     } else {
       routeName = uri
     }
@@ -198,7 +271,7 @@ class Request extends App {
     const appRouter = await this.$$xe.app('Router')
 
     if (appRouter.has(routeName)) {
-      url = appRouter.get(routeName).url(params)
+      url = appRouter.get(routeName).url(routeParameters)
     } else {
       url = uri
     }

@@ -1,37 +1,4 @@
 <?php
-/**
- * RoutingServiceProvider.php
- *
- * PHP version 7
- *
- * @category    Providers
- * @package     App\Providers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Providers;
-
-use Closure;
-use Illuminate\Routing\Events\RouteMatched;
-use Illuminate\Routing\Matching\HostValidator;
-use Illuminate\Routing\Matching\MethodValidator;
-use Illuminate\Routing\Matching\SchemeValidator;
-use Illuminate\Routing\Route;
-use Illuminate\Routing\Router;
-use Illuminate\Support\Arr;
-use Illuminate\Support\ServiceProvider;
-use Xpressengine\Menu\Models\MenuItem;
-use Xpressengine\Routing\InstanceRoute;
-use Xpressengine\Routing\ModuleValidator;
-use Xpressengine\Routing\Repositories\CacheDecorator;
-use Xpressengine\Routing\Repositories\DatabaseRouteRepository;
-use Xpressengine\Routing\Repositories\MemoryDecorator;
-use Xpressengine\Routing\RouteCollection;
-use Xpressengine\Routing\RouteRepository;
-use Xpressengine\Routing\UriValidator;
 
 /**
  * Class RoutingServiceProvider
@@ -41,7 +8,42 @@ use Xpressengine\Routing\UriValidator;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Providers;
+
+use Closure;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Routing\Events\RouteMatched;
+use Illuminate\Routing\Matching\HostValidator;
+use Illuminate\Routing\Matching\MethodValidator;
+use Illuminate\Routing\Matching\SchemeValidator;
+use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
+use Illuminate\Support\ServiceProvider;
+use Xpressengine\Menu\MenuHandler;
+use Xpressengine\Routing\InstanceConfig;
+use Xpressengine\Routing\InstanceRoute;
+use Xpressengine\Routing\ModuleValidator;
+use Xpressengine\Routing\Repositories\DatabaseRouteRepository;
+use Xpressengine\Routing\Repositories\MemoryDecorator;
+use Xpressengine\Routing\RouteCollection;
+use Xpressengine\Routing\RouteRepository;
+use Xpressengine\Routing\UriValidator;
+use Xpressengine\Site\SiteHandler;
+use Xpressengine\Theme\Stores\ThemeSelectionStore;
+use Xpressengine\Theme\ThemeHandler;
+
+/**
+ * Class RoutingServiceProvider
+ *
+ * @category    Providers
+ * @package     App\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class RoutingServiceProvider extends ServiceProvider
 {
@@ -52,37 +54,45 @@ class RoutingServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $routeValidator = Route::getValidators();
-        $routeValidator['module']->boot($this->app['xe.router'], $this->app['xe.site']);
+        $validator = Route::getValidators()['module'];
+        $validator->boot($this->app->make(RouteRepository::class), $this->app->make(SiteHandler::class));
 
-        $this->app['events']->listen(RouteMatched::class, function (RouteMatched $event) {
+        $this->app->make('events')->listen(RouteMatched::class, function (RouteMatched $event) use ($validator) {
             $module = $event->route->getAction('module');
-            $instanceConfig = \Xpressengine\Routing\InstanceConfig::instance();
+            $instanceConfig = InstanceConfig::instance();
 
-            if ($module !== null) {
-                $routes = $this->app['xe.router']->fetchByModule($module);
-                $instanceRoute = collect($routes)->filter(function ($route) use ($event) {
-                    $segment = $event->request->segment(1);
-                    return $route->url === $segment ||
-                        (!$segment && $this->app['xe.site']->getHomeInstanceId() === $route->instance_id);
-                })->first();
-
-                $item = $this->app['xe.menu']->items()->find($instanceRoute->instance_id);
-                $menuConfig = $this->app['xe.menu']->getMenuItemTheme($item);
-                $theme = $menuConfig->get($event->request->isMobile() ? 'mobileTheme' : 'desktopTheme');
-
-                $instanceConfig->setTheme($theme);
-                $instanceConfig->setInstanceId($instanceRoute->instance_id);
-                $instanceConfig->setModule($module);
-                $instanceConfig->setUrl($instanceRoute->url);
-                $instanceConfig->setMenuItem($item);
-                $instanceConfig->addSelectedInstanceId($instanceRoute->instance_id);
-
-                $this->app['xe.theme']->selectTheme($theme);
+            if ($instanceConfig->getTheme() !== null) {
+                $this->app->make(ThemeSelectionStore::class)->clear();
             }
 
-            $requestUrl = $event->request->getRequestUri();
-            $selectedMenuItems = $this->app['xe.menu']->items()->fetchByUrl($requestUrl);
+            $instanceConfig->reset();
+
+            $siteKey = $this->app->make(SiteHandler::class)->getCurrentSiteKey();
+            $menu = $this->app->make(MenuHandler::class);
+            $instanceRoute = $module === null ? null : $validator->getInstanceRoute($event->request);
+
+            if ($instanceRoute !== null && $instanceRoute->module === $module) {
+                $item = $menu->items()->find($instanceRoute->instance_id);
+
+                if ($item !== null && $item->site_key === $siteKey) {
+                    $instanceConfig->setInstanceId($instanceRoute->instance_id);
+                    $instanceConfig->setModule($module);
+                    $instanceConfig->setUrl($instanceRoute->url);
+                    $instanceConfig->setMenuItem($item);
+                    $instanceConfig->addSelectedInstanceId($instanceRoute->instance_id);
+
+                    $menuConfig = $menu->getMenuItemTheme($item);
+                    $theme = $menuConfig?->get($event->request->isMobile() ? 'mobileTheme' : 'desktopTheme');
+
+                    if (is_string($theme) && $theme !== '') {
+                        $instanceConfig->setTheme($theme);
+                        $this->app->make(ThemeHandler::class)->selectTheme($theme);
+                    }
+                }
+            }
+
+            $requestUrl = $event->request->getSchemeAndHttpHost().$event->request->getRequestUri();
+            $selectedMenuItems = $menu->items()->fetchByUrl($requestUrl)->whereStrict('site_key', $siteKey);
 
             if ($selectedMenuItems->isNotEmpty() === true) {
                 $selectedMenuItemIds = $selectedMenuItems->pluck('id')->toArray();
@@ -104,14 +114,9 @@ class RoutingServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(RouteRepository::class, function ($app) {
-            $repo = new DatabaseRouteRepository($app['config'], InstanceRoute::class);
-
-            if ($app['config']['app.debug'] !== true) {
-                $repo = new CacheDecorator($repo, $app['cache.store']);
-            }
-
-            return new MemoryDecorator($repo);
+            return new MemoryDecorator(new DatabaseRouteRepository($app['config'], InstanceRoute::class));
         });
+
         $this->app->alias(RouteRepository::class, 'xe.router');
 
         /*
@@ -119,8 +124,9 @@ class RoutingServiceProvider extends ServiceProvider
          * boot 가 아닌 register 에서 처리
          */
         $this->setNewRouteValidator();
-        $this->registerMacro($this->app['router']);
-        $this->registerRouteCollection($this->app['router']);
+        $router = $this->app->make('router');
+        $this->registerMacro($router);
+        $this->registerRouteCollection($router);
     }
 
     /**
@@ -138,7 +144,7 @@ class RoutingServiceProvider extends ServiceProvider
             'scheme' => new SchemeValidator,
             'host' => new HostValidator,
             'uri' => new UriValidator,
-            'module' => new ModuleValidator
+            'module' => new ModuleValidator,
         ];
     }
 
@@ -174,8 +180,11 @@ class RoutingServiceProvider extends ServiceProvider
             $key = str_replace('.', '/', $key);
 
             $attributes = [
-                'prefix' => config('xe.routing.settingsPrefix') . '/' . $key,
-                'middleware' => ['web', 'settings']
+                'prefix' => config('xe.routing.settingsPrefix').'/'.$key,
+                'middleware' => [
+                    'web',
+                    'settings',
+                ],
             ];
 
             if ($routeOptions !== null and is_array($routeOptions)) {
@@ -183,6 +192,7 @@ class RoutingServiceProvider extends ServiceProvider
                 $attributes = array_merge($attributes, $routeOptions);
             }
 
+            /** @var Router $this */
             $this->group($attributes, $callback);
         };
 
@@ -205,8 +215,8 @@ class RoutingServiceProvider extends ServiceProvider
             $newKey = str_replace('@', '/', $key);
 
             $attributes = [
-                'prefix' => config('xe.routing.fixedPrefix') . '/' . $newKey,
-                'middleware' => ['web']
+                'prefix' => config('xe.routing.fixedPrefix').'/'.$newKey,
+                'middleware' => ['web'],
             ];
 
             if ($routeOptions !== null and is_array($routeOptions)) {
@@ -214,6 +224,7 @@ class RoutingServiceProvider extends ServiceProvider
                 $attributes = array_merge($attributes, $routeOptions);
             }
 
+            /** @var Router $this */
             $this->group($attributes, $callback);
         };
 
@@ -230,30 +241,43 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerInstanceMacro(Router $router)
     {
-        static $seq = 1;
-        $instanceMacro = function ($key, Closure $callback, array $routeOptions = null) use (&$seq) {
+        // Router가 매크로를 호출마다 다시 바인딩해도 같은 앱에서는 순번을 공유한다.
+        $nextGroup = static function () {
+            static $seq = 0;
 
-            $pattern = '{instanceGroup'.$seq++.'}';
+            return ++$seq;
+        };
+
+        $instanceMacro = function ($key, Closure $callback, ?array $routeOptions = null) use ($nextGroup) {
+            $pattern = '{instanceGroup'.$nextGroup().'}';
+
             $attributes = [
                 'prefix' => $pattern,
+                'as' => $key.'.',
                 'module' => $key,
-                'middleware' => ['web', 'access']
+                'middleware' => [
+                    'web',
+                    'access',
+                ],
             ];
 
             if ($routeOptions) {
-                $attributes = array_merge(array_except($routeOptions, ['prefix', 'middleware']), $attributes);
+                $attributes = array_merge(array_except($routeOptions, [
+                    'prefix',
+                    'middleware',
+                ]), $attributes);
 
                 if (isset($routeOptions['middleware'])) {
                     $attributes['middleware'] = array_merge(
-                        (array)$routeOptions['middleware'],
-                        $attributes['middleware']
+                        (array) $routeOptions['middleware'],
+                        $attributes['middleware'],
                     );
                 }
             }
 
-            $router = $this;
-            app('events')->listen('booted.plugins', function () use ($router, $attributes, $callback) {
-                $router->group($attributes, $callback);
+            app('events')->listen('booted.plugins', function () use ($attributes, $callback) {
+                /** @var Router $this */
+                $this->group($attributes, $callback);
             });
         };
 
@@ -269,8 +293,15 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerRouteCollection(Router $router)
     {
-        $router->setRoutes(
-            new RouteCollection()
-        );
+        $router->setRoutes(new RouteCollection);
+
+        // HTTP에서 route:cache를 호출해도 캐시를 만드는 새 앱은 콘솔 커널로 부팅한다.
+        if ($this->app->resolved(ConsoleKernel::class)) {
+            $this->app->make('events')->listen('booting.plugins', static function () use ($router) {
+                /** @var RouteCollection $routes */
+                $routes = $router->getRoutes();
+                $routes->snapshotCacheableRoutes();
+            });
+        }
     }
 }

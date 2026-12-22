@@ -1,12 +1,14 @@
 <?php
+
 /**
- * view.php
- *
- * PHP version 7
+ * This file defines view.php.
  *
  * @category    Config
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 return [
@@ -39,16 +41,16 @@ return [
 
     'compiled' => realpath(storage_path('framework/views')),
 
-	/*
-	|--------------------------------------------------------------------------
-	| Error View Path
-	|--------------------------------------------------------------------------
-	|
-	| This option using by Exception/Handler.
-	|  - if use file in the plugin : 'path' => 'plugin_name::view.path'
-	|  - without theme : 'theme' => false
-	|
-	*/
+    /*
+    |--------------------------------------------------------------------------
+    | Error View Path
+    |--------------------------------------------------------------------------
+    |
+    | This option using by Exception/Handler.
+    |  - if use file in the plugin : 'path' => 'plugin_name::view.path'
+    |  - without theme : 'theme' => false
+    |
+    */
     'error' => [
         'path' => 'errors',
         'theme' => true,

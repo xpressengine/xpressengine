@@ -1,20 +1,26 @@
 <?php
+
 /**
- * SkinController.php
- *
- * PHP version 7
+ * Class SkinController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use XePresenter;
+use App\Facades\XePresenter;
+use App\Http\Requests\Plugin\SkinRequest;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
+use Xpressengine\Presenter\Presentable;
+use Xpressengine\Skin\Exceptions\SkinNotFoundException;
 use Xpressengine\Skin\SkinHandler;
 
 /**
@@ -25,86 +31,83 @@ use Xpressengine\Skin\SkinHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class SkinController extends Controller
+final class SkinController extends Controller
 {
     /**
      * Set the skin to the target instance
      *
-     * @param Request     $request     request
-     * @param SkinHandler $skinHandler SkinHandler
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     *
+     * @throws BindingResolutionException
+     * @throws NotFoundHttpException
      */
-    public function putAssign(Request $request, SkinHandler $skinHandler)
+    public function putAssign(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $this->validate($request, [
-            'skinId' => 'required',
-            'instanceId' => 'required'
-        ]);
-
-        $skinInstanceId = $request->get('instanceId');
-        $skinId = $request->get('skinId');
-        $mode = $request->get('mode', 'desktop');
+        $skinInstanceId = $request->skinInstanceId();
+        $skinId = $request->skinId();
 
         $skin = $skinHandler->get($skinId);
-        $skinHandler->assign($skinInstanceId, $skin, $mode);
+        abort_if($skin === null, 404);
+
+        $skinHandler->assign($skinInstanceId, $skin, $request->assignmentMode());
 
         return XePresenter::makeApi(
-            ['type' => 'success', 'message' => xe_trans('xe::saved'), 'skinId' => $skinId, 'skinTitle' => $skin->getTitle()]
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::saved'),
+                'skinId' => $skinId,
+                'skinTitle' => $skin->getTitle(),
+            ],
         );
     }
 
     /**
      * Show the setting form for the skin of instance.
      *
-     * @param Request     $request     request
      * @param SkinHandler $skinHandler SkinHandler instance
-     * @return mixed
+     * @return Presentable
+     *
+     * @throws BindingResolutionException
+     * @throws SkinNotFoundException
+     * @throws Throwable
      */
-    public function getSetting(Request $request, SkinHandler $skinHandler)
+    public function getSetting(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $this->validate($request, [
-            'skinId' => 'required',
-            'instanceId' => 'required'
+        $skinInstanceId = $request->skinInstanceId();
+        $skinId = $request->skinId();
+
+        $view = $skinHandler->renderSettingSkin($skinId, $skinInstanceId);
+
+        return api_render('skin.setting', [
+            'skinId' => $skinId,
+            'skinInstanceId' => $skinInstanceId,
+            'view' => $view,
         ]);
-
-        $skinInstanceId = $request->get('instanceId');
-        $skinId = $request->get('skinId');
-
-        $skinConfig = $skinHandler->getStore()->getConfigs($skinInstanceId, $skinId);
-
-        $skin = $skinHandler->get($skinId, $skinConfig);
-
-        $view = $skin->renderSetting($skinConfig);
-
-        return api_render('skin.setting', compact('skinId', 'skinInstanceId', 'view'));
     }
 
     /**
      * Save the setting for the skin of instance.
      *
-     * @param Request     $request     request
      * @param SkinHandler $skinHandler SkinHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Response
+     *
+     * @throws BindingResolutionException
+     * @throws NotFoundHttpException
      */
-    public function postSetting(Request $request, SkinHandler $skinHandler)
+    public function postSetting(SkinRequest $request, SkinHandler $skinHandler)
     {
-        $this->validate($request, [
-            'skinId' => 'required',
-            'instanceId' => 'required'
-        ]);
-
-        $skinInstanceId = $request->get('instanceId');
-        $skinId = $request->get('skinId');
+        $skinInstanceId = $request->skinInstanceId();
+        $skinId = $request->skinId();
 
         $config = $request->except('instanceId', 'skinId', '_token');
 
-
         $skin = $skinHandler->get(
             $skinId,
-            $oldConfig = $skinHandler->getConfig($skinInstanceId, $skinId)
+            $oldConfig = $skinHandler->getConfig($skinInstanceId, $skinId),
         );
+        abort_if($skin === null, 404);
 
         // 각 스킨에게 config값을 전처리 할 기회를 준다.
         $config = $skin->resolveSetting($config);
@@ -113,9 +116,13 @@ class SkinController extends Controller
 
         $skinHandler->saveConfig($skinInstanceId, $skin);
 
-
         return response(XePresenter::makeApi(
-            ['type' => 'success', 'message' => xe_trans('xe::saved'), 'skinId' => $skinId, 'skinTitle' => $skin->getTitle()]
-        ))->header('Content-Type', $request->wantsJson() ? 'application/json' : 'text/plain');
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::saved'),
+                'skinId' => $skinId,
+                'skinTitle' => $skin->getTitle(),
+            ],
+        )->render())->header('Content-Type', $request->wantsJson() ? 'application/json' : 'text/plain');
     }
 }

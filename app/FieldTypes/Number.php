@@ -1,27 +1,4 @@
 <?php
-/**
- * Number.php
- *
- * PHP version 7
- *
- * @category    FieldTypes
- * @package     App\FieldTypes
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\FieldTypes;
-
-use Xpressengine\DynamicField\AbstractType;
-use Xpressengine\DynamicField\ColumnEntity;
-use Xpressengine\DynamicField\ColumnDataType;
-use Xpressengine\Config\ConfigEntity;
-use XeRegister;
-use Xpressengine\DynamicField\DynamicFieldHandler;
-use App\FieldSkins\Number\DefaultSkin;
-use View;
 
 /**
  * Class Number
@@ -31,9 +8,28 @@ use View;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class Number extends AbstractType
+
+namespace App\FieldTypes;
+
+use Illuminate\Support\Facades\View;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\DynamicField\AbstractType;
+use Xpressengine\DynamicField\ColumnDataType;
+use Xpressengine\DynamicField\ColumnEntity;
+
+/**
+ * Class Number
+ *
+ * @category    FieldTypes
+ * @package     App\FieldTypes
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class Number extends AbstractType
 {
     protected static $id = 'fieldType/xpressengine@Number';
 
@@ -85,12 +81,11 @@ class Number extends AbstractType
      * Dynamic Field 설정 페이지에서 각 fieldType 에 필요한 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      * @return string
      */
-    public function getSettingsView(ConfigEntity $config = null)
+    public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamicField/number/createType', ['config' => $config,])->render();
+        return View::make('dynamicField/number/createType', ['config' => $config])->render();
     }
 }
-

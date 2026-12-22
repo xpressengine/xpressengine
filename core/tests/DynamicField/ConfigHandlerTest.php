@@ -1,45 +1,49 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ConfigHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\DynamicField;
 
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\DynamicField\ConfigHandler;
 
 /**
  * Class ConfigHandlerTest
- * @package Xpressengine\Tests\DynamicField
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\DynamicField
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-class ConfigHandlerTest extends TestCase
+final class ConfigHandlerTest extends TestCase
 {
-    /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown()
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
     /**
      * test config handler
-     *
-     * @return void
      */
-    public function testHandler()
+    public function test_get_default_with_and_without_stored_config(): void
     {
+        /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var ConfigManager&MockInterface $configManager */
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
         $configManager->shouldReceive('get')->once()->andReturn(null);
 
@@ -48,130 +52,155 @@ class ConfigHandlerTest extends TestCase
         $handler->getDefault();
 
         $configManager->shouldReceive('get')->once()->andReturn(
-            m::mock('Xpressengine\Config\ConfigEntity')
+            m::mock('Xpressengine\Config\ConfigEntity'),
         );
+
         $handler->getDefault();
     }
 
     /**
      * test config add
-     *
-     * @return void
      */
-    public function testAdd()
+    public function test_add_field_config(): void
     {
+        $values = [
+            'group' => 'group',
+            'id' => 'id',
+            'label' => 'Custom field',
+            'required' => false,
+            'limit' => 0,
+            'options' => ['first', 'second'],
+        ];
+
+        /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var ConfigManager&MockInterface $configManager */
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('add');
+
+        $conn->shouldReceive('transaction')
+            ->once()
+            ->andReturnUsing(fn ($callback) => $callback());
+
+        $configManager->shouldReceive('get')
+            ->with('dynamicField.group', false, 'site-a')
+            ->andReturn(null);
+        $configManager->shouldReceive('add')
+            ->once()
+            ->with('dynamicField.group', [], 'site-a');
+        $configManager->shouldReceive('add')->once()->with(
+            ConfigHandler::CONFIG_NAME.'.group.id',
+            m::on(static fn ($actual) => $actual === $values),
+            'site-a',
+        );
 
         $handler = new ConfigHandler($conn, $configManager);
 
-        $config = m::mock('Xpressengine\Config\ConfigEntity');
-        $config->shouldReceive('get')->with('group')->andReturn('group');
-        $config->shouldReceive('get')->with('id')->andReturn('id');
-        $config->shouldReceive('getPureAll')->andReturn([]);
-
-        $handler->add($config);
+        $config = new ConfigEntity(['vars' => json_encode($values, JSON_THROW_ON_ERROR)]);
+        $handler->add($config, 'site-a');
     }
 
     /**
      * test config put
-     *
-     * @return void
      */
-    public function testPut()
+    public function test_put_field_config(): void
     {
+        $values = [
+            'group' => 'group',
+            'id' => 'id',
+            'label' => 'Updated field',
+            'required' => false,
+            'limit' => 0,
+            'options' => ['second', 'third'],
+        ];
+
+        /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var ConfigManager&MockInterface $configManager */
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('put');
+        $configManager->shouldReceive('put')->once()
+            ->with(
+                ConfigHandler::CONFIG_NAME.'.group.id',
+                m::on(static fn ($actual) => $actual === $values),
+                false,
+                null,
+                'site-a',
+            );
 
         $handler = new ConfigHandler($conn, $configManager);
 
-        $config = m::mock('Xpressengine\Config\ConfigEntity');
-        $config->shouldReceive('get')->with('group')->andReturn('group');
-        $config->shouldReceive('get')->with('id')->andReturn('id');
-        $config->shouldReceive('getPureAll')->andReturn([]);
-
-        $handler->put($config);
-    }
-
-    /**
-     * test config put
-     *
-     * @return void
-     */
-    public function testRemove()
-    {
-        $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
-        $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('remove');
-
-        $handler = new ConfigHandler($conn, $configManager);
-
-        $config = m::mock('Xpressengine\Config\ConfigEntity');
-        $config->shouldReceive('get')->with('group')->andReturn('group');
-        $config->shouldReceive('get')->with('id')->andReturn('id');
-
-        $handler->remove($config);
+        $config = new ConfigEntity(['vars' => json_encode($values, JSON_THROW_ON_ERROR)]);
+        $handler->put($config, 'site-a');
     }
 
     /**
      * test get config
-     *
-     * @return void
      */
-    public function testGet()
+    public function test_get_field_config(): void
     {
+        /** @var ConfigEntity&MockInterface $parent */
         $parent = m::mock('Xpressengine\Config\ConfigEntity');
+        /** @var ConfigEntity&MockInterface $config1 */
         $config1 = m::mock('Xpressengine\Config\ConfigEntity');
 
+        /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var ConfigManager&MockInterface $configManager */
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
         $configManager->shouldReceive('get')->with(
-            sprintf('%s.%s.%s', ConfigHandler::CONFIG_NAME, 'group', 'id')
+            sprintf('%s.%s.%s', ConfigHandler::CONFIG_NAME, 'group', 'id'),
+            false,
+            'site-a',
         )->andReturn($config1);
         $configManager->shouldReceive('get')->with(
-            sprintf('%s.%s', ConfigHandler::CONFIG_NAME, 'group')
+            sprintf('%s.%s', ConfigHandler::CONFIG_NAME, 'group'),
+            false,
+            'site-a',
         )->andReturn($parent);
         $configManager->shouldReceive('get')->with(
-            sprintf('%s.%s', ConfigHandler::CONFIG_NAME, 'group_null')
+            sprintf('%s.%s', ConfigHandler::CONFIG_NAME, 'group_null'),
+            false,
+            'site-a',
         )->andReturn(null);
-        $configManager->shouldReceive('children')->andReturn([$config1]);
+        $configManager->shouldReceive('children')
+            ->once()
+            ->with($parent)
+            ->andReturn([$config1]);
 
         $handler = new ConfigHandler($conn, $configManager);
 
-        $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $handler->get('group', 'id'));
-
-        $this->assertEquals(1, count($handler->gets('group')));
-        $this->assertEquals(0, count($handler->gets('group_null')));
+        $this->assertSame($config1, $handler->get('group', 'id', 'site-a'));
+        $this->assertSame([$config1], $handler->gets('group', 'site-a'));
+        $this->assertSame([], $handler->gets('group_null', 'site-a'));
     }
 
     /**
      * test set parent config
-     *
-     * @return void
      */
-    public function testSetParent()
+    public function test_set_parent(): void
     {
+        /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
+        /** @var ConfigManager&MockInterface $configManager */
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('add');
+        $configManager->shouldReceive('add')
+            ->once()
+            ->with(ConfigHandler::CONFIG_NAME.'.group', [], 'site-a');
 
         $handler = new ConfigHandler($conn, $configManager);
 
-        $handler->setParent('group');
+        $handler->setParent('group', 'site-a');
     }
 
     /**
      * test get values
-     *
-     * @return void
      */
-    public function testGetValues()
+    public function test_get_values(): void
     {
+        /** @var VirtualConnectionInterface&MockInterface $conn */
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $conn->shouldReceive('getTablePrefix')->andReturn('prefix');
 
+        /** @var ConfigManager&MockInterface $configManager */
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
         $configManager->shouldReceive('add');
 
@@ -179,14 +208,19 @@ class ConfigHandlerTest extends TestCase
 
         $handler->setTablePrefix('prefix');
 
+        /** @var ConfigEntity&MockInterface $config */
         $config = m::mock('Xpressengine\Config\ConfigEntity');
         $config->shouldReceive('get')->with('group')->andReturn('group');
         $config->shouldReceive('get')->with('id')->andReturn('id');
-        $config->shouldReceive('get')->with('tableMethod')->andReturn(ConfigHandler::CREATE_TABLE_METHOD);
+        $config->shouldReceive('get')
+            ->with('tableMethod')
+            ->andReturn(ConfigHandler::CREATE_TABLE_METHOD);
 
         $this->assertEquals('prefix_group_id', $handler->getTableName($config));
-        $this->assertEquals('prefix_revision_group_id', $handler->getRevisionTableName($config));
+        $this->assertEquals(
+            'prefix_revision_group_id',
+            $handler->getRevisionTableName($config)
+        );
         $this->assertTrue($handler->isTableMethodCreate($config));
-
     }
 }

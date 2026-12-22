@@ -401,17 +401,13 @@ function XeProgress () {
     // Sniff prefixes
     var vendorPrefix = ('WebkitTransform' in bodyStyle) ? 'Webkit'
       : ('MozTransform' in bodyStyle) ? 'Moz'
-        : ('msTransform' in bodyStyle) ? 'ms'
-          : ('OTransform' in bodyStyle) ? 'O' : ''
+        : ('OTransform' in bodyStyle) ? 'O' : ''
 
     if (vendorPrefix + 'Perspective' in bodyStyle) {
-      // Modern browsers with 3D support, e.g. Webkit, IE10
       return 'translate3d'
     } else if (vendorPrefix + 'Transform' in bodyStyle) {
-      // Browsers without 3D support, e.g. IE9
       return 'translate'
     } else {
-      // Browsers without translate() support, e.g. IE7-8
       return 'margin'
     }
   }
@@ -471,13 +467,13 @@ Progress.queue = function (fn) {
 }
 
 /** @private */
-var cssPrefixes = ['Webkit', 'O', 'Moz', 'ms']
+var cssPrefixes = ['Webkit', 'O', 'Moz']
 /** @private */
 var cssProps = {}
 
 /** @private */
 function camelCase (string) {
-  return string.replace(/^-ms-/, 'ms-').replace(/-([\da-z])/gi, function (match, letter) {
+  return string.replace(/-([\da-z])/gi, function (match, letter) {
     return letter.toUpperCase()
   })
 }

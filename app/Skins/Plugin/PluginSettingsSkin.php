@@ -1,20 +1,4 @@
 <?php
-/**
- * PluginSettingsSkin.php
- *
- * PHP version 7
- *
- * @category    Skins
- * @package     App\Skins\Plugin
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Skins\Plugin;
-
-use Xpressengine\Skin\GenericSkin;
 
 /**
  * Class PluginSettingsSkin
@@ -24,11 +8,27 @@ use Xpressengine\Skin\GenericSkin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Skins\Plugin;
+
+use Illuminate\View\View;
+use Xpressengine\Presenter\Html\FrontendHandler;
+use Xpressengine\Skin\Constructs\GenericSkin;
+
+/**
+ * Class PluginSettingsSkin
+ *
+ * @category    Skins
+ * @package     App\Skins\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class PluginSettingsSkin extends GenericSkin
 {
-
     /**
      * The component id
      *
@@ -43,7 +43,7 @@ class PluginSettingsSkin extends GenericSkin
      */
     protected static $componentInfo = [
         'name' => '기본 플러그인 설정스킨',
-        'description' => 'Xpressengine의 기본 플러그인 설정페이지 스킨입니다'
+        'description' => 'Xpressengine의 기본 플러그인 설정페이지 스킨입니다',
     ];
 
     /**
@@ -69,13 +69,14 @@ class PluginSettingsSkin extends GenericSkin
     public function render()
     {
         $this->loadDefault();
+
         return parent::render();
     }
 
     /**
      * Call the view for fetched index.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     protected function indexFetched()
     {
@@ -85,7 +86,7 @@ class PluginSettingsSkin extends GenericSkin
     /**
      * Call the view for self installed index.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     protected function indexSelfInstalled()
     {
@@ -95,17 +96,17 @@ class PluginSettingsSkin extends GenericSkin
     /**
      * Show the list.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     protected function index()
     {
-        app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-form.js')->load();
-        app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-page.js')->load();
-        app('xe.frontend')->js('assets/core/plugin/js/plugin-index.js')->before(
+        app(FrontendHandler::class)->js('assets/core/xe-ui-component/js/xe-form.js')->load();
+        app(FrontendHandler::class)->js('assets/core/xe-ui-component/js/xe-page.js')->load();
+        app(FrontendHandler::class)->js('assets/core/plugin/js/plugin-index.js')->after(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
-                'assets/core/xe-ui-component/js/xe-form.js'
-            ]
+                'assets/core/xe-ui-component/js/xe-form.js',
+            ],
         )->load();
 
         return $this->renderBlade();
@@ -114,16 +115,16 @@ class PluginSettingsSkin extends GenericSkin
     /**
      * Show the setting view for plugin.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     protected function show()
     {
-        app('xe.frontend')->js([
-           'assets/core/plugin/swiper2/idangerous.swiper.min.js',
-           'assets/core/plugin/js/plugin.js'
+        app(FrontendHandler::class)->js([
+            'assets/core/plugin/swiper2/idangerous.swiper.min.js',
+            'assets/core/plugin/js/plugin.js',
         ])->appendTo('head')->load();
-        app('xe.frontend')->css('assets/core/plugin/swiper2/idangerous.swiper.css')
-            ->before('assets/core/settings/css/admin.css')->load();
+        app(FrontendHandler::class)->css('assets/core/plugin/swiper2/idangerous.swiper.css')
+            ->after('assets/core/settings/css/admin.css')->load();
 
         return $this->renderBlade();
     }
@@ -131,18 +132,19 @@ class PluginSettingsSkin extends GenericSkin
     /**
      * Show the view for install.
      *
-     * @return \Illuminate\View\View|null
+     * @return View|null
      */
     protected function installIndex()
     {
-        app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-form.js')->load();
-        app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-page.js')->load();
-        app('xe.frontend')->js('assets/core/plugin/js/plugin-install.js')->before(
+        app(FrontendHandler::class)->js('assets/core/xe-ui-component/js/xe-form.js')->load();
+        app(FrontendHandler::class)->js('assets/core/xe-ui-component/js/xe-page.js')->load();
+        app(FrontendHandler::class)->js('assets/core/plugin/js/plugin-install.js')->after(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
-                'assets/core/xe-ui-component/js/xe-form.js'
-            ]
+                'assets/core/xe-ui-component/js/xe-form.js',
+            ],
         )->load();
+
         return $this->renderBlade();
     }
 
@@ -153,7 +155,7 @@ class PluginSettingsSkin extends GenericSkin
      */
     protected function loadDefault()
     {
-        app('xe.frontend')->html('plugins.loadTooltip')->content("<script>
+        app(FrontendHandler::class)->html('plugins.loadTooltip')->content("<script>
             jQuery(function ($) {
               $('[data-toggle=tooltip]').tooltip()
             })
@@ -174,5 +176,4 @@ class PluginSettingsSkin extends GenericSkin
             'toggleMenu' => 'default',
         ]);
     }
-
 }

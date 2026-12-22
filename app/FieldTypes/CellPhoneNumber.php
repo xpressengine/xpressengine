@@ -1,24 +1,4 @@
 <?php
-/**
- * CellPhoneNumber.php
- *
- * PHP version 7
- *
- * @category    FieldTypes
- * @package     App\FieldTypes
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\FieldTypes;
-
-use Xpressengine\DynamicField\AbstractType;
-use Xpressengine\DynamicField\ColumnEntity;
-use Xpressengine\DynamicField\ColumnDataType;
-use Xpressengine\Config\ConfigEntity;
-use View;
 
 /**
  * Class CellPhoneNumber
@@ -28,9 +8,28 @@ use View;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class CellPhoneNumber extends AbstractType
+
+namespace App\FieldTypes;
+
+use Illuminate\Support\Facades\View;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\DynamicField\AbstractType;
+use Xpressengine\DynamicField\ColumnDataType;
+use Xpressengine\DynamicField\ColumnEntity;
+
+/**
+ * Class CellPhoneNumber
+ *
+ * @category    FieldTypes
+ * @package     App\FieldTypes
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class CellPhoneNumber extends AbstractType
 {
     /**
      * @var string
@@ -105,12 +104,12 @@ class CellPhoneNumber extends AbstractType
      * Dynamic Field 설정 페이지에서 각 fieldType 에 필요한 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      * @return string
      */
-    public function getSettingsView(ConfigEntity $config = null)
+    public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamicField/cellPhoneNumber/createType', ['config' => $config,])->render();
+        return View::make('dynamicField/cellPhoneNumber/createType', ['config' => $config])->render();
     }
 
     /**
@@ -121,22 +120,33 @@ class CellPhoneNumber extends AbstractType
     protected function registerValidator()
     {
         app('validator')->extend('cell_phone', function ($attribute, $value) {
-            $value = str_replace(['-', ' '], '', $value);
+            $value = str_replace([
+                '-',
+                ' ',
+            ], '', $value);
 
             if (is_numeric($value) === false) {
                 return false;
             }
 
             $len = strlen($value);
+
             if ($len != 10 && $len != 11) {
                 return false;
             }
 
             $area = substr($value, 0, 3);
-            $exchange = substr($value, 3, $len-7);
-            $suffix = substr($value, -4);
+            $exchange = substr($value, 3, $len - 7);
 
-            $areas = ['010', '011', '016', '017', '018', '019'];
+            $areas = [
+                '010',
+                '011',
+                '016',
+                '017',
+                '018',
+                '019',
+            ];
+
             if (in_array($area, $areas) === false) {
                 return false;
             }

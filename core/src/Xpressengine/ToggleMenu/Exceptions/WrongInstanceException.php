@@ -1,32 +1,31 @@
 <?php
+
 /**
- * This file is exception of wrong instance.
- *
- * PHP version 7
+ * Class WrongInstanceException
  *
  * @category    ToggleMenu
- * @package     Xpressengine\ToggleMenu
+ * @package     Xpressengine\ToggleMenu\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\ToggleMenu\Exceptions;
 
-use Xpressengine\ToggleMenu\ToggleMenuException;
-
 /**
- * 메뉴아이템 instance 가 유효하지 않은 경우
+ * 토글 메뉴 인스턴스가 계약(AbstractToggleMenu)을 만족하지 않을 때 발생한다.
  *
  * @category    ToggleMenu
  * @package     Xpressengine\ToggleMenu
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class WrongInstanceException extends ToggleMenuException
 {
-    protected $message = 'Wrong instance.';
+    protected $message = 'Invalid toggle menu instance. Expected [:expected], got [:actual].';
 }

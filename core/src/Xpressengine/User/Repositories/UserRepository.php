@@ -1,20 +1,22 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class UserRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Xpressengine\Support\EloquentRepositoryTrait;
+use Xpressengine\User\Models\User;
 use Xpressengine\User\UserInterface;
 
 /**
@@ -25,7 +27,7 @@ use Xpressengine\User\UserInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserRepository implements UserRepositoryInterface
 {
@@ -34,39 +36,57 @@ class UserRepository implements UserRepositoryInterface
     /**
      * create
      *
-     * @param array $data data
      *
-     * @return UserInterface
+     * @return User
      */
     public function create(array $data)
     {
         $model = $this->createModel();
+
         if (array_has($data, 'password')) {
             $data['password_updated_at'] = $model->freshTimestamp();
         }
-        $user = $model->create($data);
-        return $user;
+        $this->assignAccountFields($model, $data);
+        $model->fill($data)->save();
+
+        return $model;
     }
 
     /**
      * update
      *
-     * @param UserInterface $user user
-     * @param array         $data data
+     * @param UserInterface&Model $user user
      *
-     * @return UserInterface
+     * @return UserInterface&Model
      */
     public function update(UserInterface $user, array $data = [])
     {
 
-        if ($user->isDirty('password') || (!empty($data['password']) && $user->password !== $data['password'])) {
+        if (
+            $user->isDirty('password')
+            || (
+                ! empty($data['password'])
+                && $user->password !== $data['password']
+            )
+        ) {
             $model = $this->createModel();
             $data['password_updated_at'] = $model->freshTimestamp();
         }
 
+        $this->assignAccountFields($user, $data);
         $user->update($data);
 
         return $user;
+    }
+
+    private function assignAccountFields(Model $user, array &$data): void
+    {
+        foreach (['rating', 'status'] as $field) {
+            if (isset($data[$field])) {
+                $user->setAttribute($field, $data[$field]);
+                unset($data[$field]);
+            }
+        }
     }
 
     /**
@@ -74,7 +94,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @param string $address 이메일 주소
      *
-     * @return UserInterface
+     * @return UserInterface|null
      */
     public function findByEmail($address)
     {
@@ -82,7 +102,7 @@ class UserRepository implements UserRepositoryInterface
             'emails',
             function ($q) use ($address) {
                 $q->where('address', $address);
-            }
+            },
         )->first();
 
         return $user;
@@ -93,7 +113,7 @@ class UserRepository implements UserRepositoryInterface
      *
      * @param string $emailPrefix 조회할 이메일의 이름영역
      *
-     * @return UserInterface[]
+     * @return Collection
      */
     public function searchByEmailPrefix($emailPrefix)
     {
@@ -101,7 +121,7 @@ class UserRepository implements UserRepositoryInterface
             'emails',
             function ($q) use ($emailPrefix) {
                 $q->where('address', 'like', $emailPrefix.'@%');
-            }
+            },
         )->get();
 
         return $users;

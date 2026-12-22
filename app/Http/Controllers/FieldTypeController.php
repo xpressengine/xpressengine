@@ -1,23 +1,4 @@
 <?php
-/**
- * FieldTypeController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers;
-
-use App;
-use XePresenter;
-use Xpressengine\Category\CategoryHandler;
-use Xpressengine\Http\Request;
 
 /**
  * Class FieldTypeController
@@ -27,20 +8,35 @@ use Xpressengine\Http\Request;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class FieldTypeController extends Controller
+
+namespace App\Http\Controllers;
+
+use App\Facades\XePresenter;
+use App\Http\Requests\FieldType\StoreCategoryRequest;
+use Xpressengine\Category\CategoryHandler;
+
+/**
+ * Class FieldTypeController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class FieldTypeController extends Controller
 {
-    public function storeCategory(Request $request, CategoryHandler $categoryHandler)
+    public function storeCategory(StoreCategoryRequest $request, CategoryHandler $categoryHandler)
     {
-        $this->validate($request, ['categoryName' => 'required']);
-        
         $category = $categoryHandler->createCate([
-            'name' => $request->get('categoryName'),
+            'name' => $request->categoryName(),
         ]);
 
         return XePresenter::makeApi(
-            $category->getAttributes()
+            $category->getAttributes(),
         );
     }
 }

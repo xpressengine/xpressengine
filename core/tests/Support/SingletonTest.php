@@ -1,18 +1,34 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class SingletonTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Support;
 
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Support\Singleton;
 
-class SingletonTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class SingletonTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class SingletonTest extends TestCase
 {
-    public function testConstructAllSameInstance()
+    public function test_instance_shares_state(): void
     {
         $sample1 = SampleSingleton::instance();
         $sample1->set('foo', 'bar');
@@ -21,6 +37,7 @@ class SingletonTest extends \PHPUnit\Framework\TestCase
         $sample2->set('baz', 'qux');
 
         $sample3 = SampleSingleton::instance();
+
         $this->assertEquals('bar', $sample3->get('foo'));
         $this->assertEquals([
             'foo' => 'bar',
@@ -28,7 +45,7 @@ class SingletonTest extends \PHPUnit\Framework\TestCase
         ], $sample3->getAttributes());
     }
 
-    public function testConstructAllSameInstance2()
+    public function test_subclass_instance_shares_state(): void
     {
         $sample1 = SampleSingleton2::instance();
         $sample1->set('aaa', 'bbb');
@@ -37,6 +54,7 @@ class SingletonTest extends \PHPUnit\Framework\TestCase
         $sample2->set('ccc', 'ddd');
 
         $sample3 = SampleSingleton2::instance();
+
         $this->assertEquals('bbb', $sample3->get('aaa'));
         $this->assertEquals([
             'aaa' => 'bbb',
@@ -44,7 +62,7 @@ class SingletonTest extends \PHPUnit\Framework\TestCase
         ], $sample3->getAttributes());
     }
 
-    public function testConstructAllSameInstanceReCall()
+    public function test_subclass_instances_keep_separate_state(): void
     {
         $sample1 = SampleSingleton::instance();
         $sample1->set('foo', 'bar');
@@ -53,6 +71,7 @@ class SingletonTest extends \PHPUnit\Framework\TestCase
         $sample2->set('baz', 'qux');
 
         $sample3 = SampleSingleton::instance();
+
         $this->assertEquals('bar', $sample3->get('foo'));
         $this->assertEquals([
             'foo' => 'bar',
@@ -66,6 +85,7 @@ class SingletonTest extends \PHPUnit\Framework\TestCase
         $sample5->set('ccc', 'ddd');
 
         $sample6 = SampleSingleton2::instance();
+
         $this->assertEquals('bbb', $sample6->get('aaa'));
         $this->assertEquals([
             'aaa' => 'bbb',
@@ -73,6 +93,7 @@ class SingletonTest extends \PHPUnit\Framework\TestCase
         ], $sample6->getAttributes());
 
         $sample7 = SampleSingleton::instance();
+
         $this->assertEquals('bar', $sample7->get('foo'));
         $this->assertEquals([
             'foo' => 'bar',
@@ -81,6 +102,16 @@ class SingletonTest extends \PHPUnit\Framework\TestCase
     }
 }
 
+/**
+ * Class SampleSingleton
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SampleSingleton extends Singleton
 {
     protected $attributes = [];
@@ -101,6 +132,16 @@ class SampleSingleton extends Singleton
     }
 }
 
+/**
+ * Class SampleSingleton2
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SampleSingleton2 extends Singleton
 {
     protected $attributes = [];

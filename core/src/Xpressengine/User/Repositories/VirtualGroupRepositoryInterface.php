@@ -1,15 +1,14 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Interface VirtualGroupRepositoryInterface
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
@@ -17,16 +16,17 @@ namespace Xpressengine\User\Repositories;
 use Xpressengine\User\Models\UserVirtualGroup;
 
 /**
+ * Interface VirtualGroupRepositoryInterface
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface VirtualGroupRepositoryInterface
 {
-
     /**
      * 주어진 id에 해당하는 가상그룹 정보를 반환한다.
      *

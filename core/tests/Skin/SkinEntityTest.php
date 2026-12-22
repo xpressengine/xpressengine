@@ -1,26 +1,36 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class SkinEntityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Skin;
 
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Skin\SkinEntity;
 
-class SkinEntityTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class SkinEntityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Skin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class SkinEntityTest extends TestCase
 {
-    public function testConstruct()
+    public function test_getters(): void
     {
-        $entity = new SkinEntity(TestSkin::getId(), TestSkin::class);
-        $this->assertInstanceOf(SkinEntity::class, $entity);
-    }
-
-    public function testGetters()
-    {
-        $entity = new SkinEntity(TestSkin::getId(), TestSkin::class);
+        $entity = new SkinEntity(new TestSkin);
 
         $this->assertNull($entity->getTitle());
         $this->assertNull($entity->getDescription());
@@ -28,9 +38,9 @@ class SkinEntityTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('http://foo.bar', $entity->getSettingsURI());
     }
 
-    public function testSupports()
+    public function test_supports(): void
     {
-        $entity = new SkinEntity(TestSkin::getId(), TestSkin::class);
+        $entity = new SkinEntity(new TestSkin);
 
         $this->assertTrue($entity->supportDesktop());
         $this->assertTrue($entity->supportMobile());
@@ -38,17 +48,18 @@ class SkinEntityTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($entity->support('mobile'));
     }
 
-    public function testGetObject()
+    public function test_get_skin_preserves_runtime_state(): void
     {
-        $entity = new SkinEntity(TestSkin::getId(), TestSkin::class);
+        $entity = new SkinEntity(new TestSkin);
 
-        $this->assertInstanceOf('Xpressengine\Skin\AbstractSkin', $entity->getObject());
-        $this->assertInstanceOf('Xpressengine\Skin\AbstractSkin', $entity->getObject());
+        $entity->setting(['label' => 'Changed']);
+
+        $this->assertSame(['label' => 'Changed'], $entity->getSkin()->setting());
     }
 
-    public function testToArray()
+    public function test_to_array(): void
     {
-        $entity = new SkinEntity(TestSkin::getId(), TestSkin::class);
+        $entity = new SkinEntity(new TestSkin);
 
         $this->assertEquals(
             [
@@ -56,9 +67,9 @@ class SkinEntityTest extends \PHPUnit\Framework\TestCase
                 'title' => null,
                 'class' => 'Xpressengine\Tests\Skin\TestSkin',
                 'description' => null,
-                'screenshot' => 'screenshot'
+                'screenshot' => 'screenshot',
             ],
-            $entity->toArray()
+            $entity->toArray(),
         );
     }
 }

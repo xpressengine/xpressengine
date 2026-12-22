@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Install;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+abstract class InstallationRequest extends FormRequest
+{
+    protected const array DATABASE_RULES = [
+        'database_driver' => [
+            'nullable',
+            'string',
+            'in:mysql,cubrid',
+        ],
+        'database_host' => [
+            'nullable',
+            'string',
+            'max:255',
+            'not_regex:/[;\x00]/',
+        ],
+        'database_port' => [
+            'bail',
+            'nullable',
+            'integer',
+            'between:1,65535',
+        ],
+        'database_name' => [
+            'required',
+            'string',
+            'max:64',
+            'not_regex:/[;\x00]/',
+        ],
+        'database_user_name' => [
+            'nullable',
+            'string',
+            'max:255',
+        ],
+        'database_charset' => [
+            'nullable',
+            'string',
+            'regex:/^[A-Za-z0-9_]{1,64}$/D',
+        ],
+    ];
+
+    public function authorize(): bool
+    {
+        return ! $this->isInstalled();
+    }
+
+    public function isInstalled(): bool
+    {
+        return file_exists(app()->getInstalledPath());
+    }
+}

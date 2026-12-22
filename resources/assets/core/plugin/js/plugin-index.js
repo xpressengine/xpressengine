@@ -1,4 +1,13 @@
 window.jQuery(function ($) {
+  const selectionForm = 'form[data-xe-plugin-selection]'
+  $(document)
+    .off('submit.xePluginSelection', selectionForm)
+    .on('submit.xePluginSelection', selectionForm, function (event) {
+      if (!this.querySelector('.__xe_select-plugin:enabled:checked')) {
+        event.preventDefault()
+      }
+    })
+
   var PluginManager = (function (XE) {
     var self
     return {
@@ -38,9 +47,9 @@ window.jQuery(function ($) {
       reset: function () {
         var $checked = $('.__xe_checkbox:checked')
         if ($checked.length) {
-          $('.__xe_controll_btn .btn').removeAttr('disabled')
+          $('.__xe_controll_btn .btn').prop('disabled', false)
         } else {
-          $('.__xe_controll_btn .btn').attr('disabled', 'disabled')
+          $('.__xe_controll_btn .btn').prop('disabled', true)
         }
       },
       checkAll: function (e) {
@@ -57,11 +66,15 @@ window.jQuery(function ($) {
         self.reset()
       },
       checkedList: function () {
-        return $('input.__xe_checkbox:checked').map(function () {
-          return this.value
-        }).get()
+        return $('input.__xe_checkbox:checked')
+          .map(function () {
+            return this.value
+          })
+          .get()
       },
-      remove: function () {
+      remove: function (e) {
+        e.preventDefault()
+        if ($(this).is('[disabled]') || $(this).prop('disabled')) return false
         var pluginIds = []
         if ($(this).data('plugin-id')) {
           pluginIds = [$(this).data('plugin-id')]
@@ -77,12 +90,14 @@ window.jQuery(function ($) {
             'pluginId': pluginIds.join()
           }
         }
-        var url = self.$remove.attr('href')
+        var url = $(this).attr('href') || $(this).data('url')
         XE.pageModal(url, options)
 
         return false
       },
-      activate: function () {
+      activate: function (e) {
+        e.preventDefault()
+        if ($(this).is('[disabled]') || $(this).prop('disabled')) return false
         var pluginIds = []
         if ($(this).data('plugin-id')) {
           pluginIds = [$(this).data('plugin-id')]
@@ -98,12 +113,14 @@ window.jQuery(function ($) {
             'pluginId': pluginIds.join()
           }
         }
-        var url = self.$activate.attr('href')
+        var url = $(this).attr('href') || $(this).data('url')
         XE.pageModal(url, options)
 
         return false
       },
-      deactivate: function () {
+      deactivate: function (e) {
+        e.preventDefault()
+        if ($(this).is('[disabled]') || $(this).prop('disabled')) return false
         var pluginIds = []
         if ($(this).data('plugin-id')) {
           pluginIds = [$(this).data('plugin-id')]
@@ -119,7 +136,7 @@ window.jQuery(function ($) {
             'pluginId': pluginIds.join()
           }
         }
-        var url = self.$deactivate.attr('href')
+        var url = $(this).attr('href') || $(this).data('url')
         XE.pageModal(url, options)
 
         return false

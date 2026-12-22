@@ -1,27 +1,32 @@
 <?php
+
 /**
- * CategoryController.php
- *
- * PHP version 7
+ * Class CategoryController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers;
 
-use DB;
+use App\Facades\XeCategory;
+use App\Facades\XeLang;
+use App\Facades\XePresenter;
+use App\Http\Requests\Category\CategoryChildrenRequest;
+use App\Http\Requests\Category\DestroyCategoryItemRequest;
+use App\Http\Requests\Category\MoveCategoryItemRequest;
+use App\Http\Requests\Category\StoreCategoryItemRequest;
+use App\Http\Requests\Category\UpdateCategoryItemRequest;
 use Exception;
-use XeLang;
-use XePresenter;
-use XeCategory;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
-use Xpressengine\Http\Request;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\Support\Caster;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 
@@ -33,27 +38,30 @@ use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class CategoryController extends Controller
+final class CategoryController extends Controller
 {
     /**
      * List of categories.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index()
     {
         $categories = XeCategory::cates()->all();
 
-        return XePresenter::make('category.index', compact('categories'));
+        return XePresenter::make('category.index', [
+            'categories' => $categories,
+        ]);
     }
 
     /**
      * Show category.
      *
-     * @param string $id identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @param  string  $id  identifier
+     * @return Presentable
+     * @throws InvalidArgumentHttpException
      */
     public function show($id)
     {
@@ -63,27 +71,31 @@ class CategoryController extends Controller
             throw new InvalidArgumentHttpException;
         }
 
-        return XePresenter::make('category.show', compact('category'));
+        return XePresenter::make('category.show', [
+            'category' => $category,
+        ]);
     }
 
     /**
-     * Store a item of the category.
+     * Store an item in the category.
      *
-     * @param Request $request request
-     * @param string  $id      identifier
-     * @return \Xpressengine\Presenter\Presentable
-     * @throws Exception
+     * @param  string  $id  identifier
+     * @return Presentable
+     * @throws Throwable If the transaction fails.
      */
-    public function storeItem(Request $request, $id)
+    public function storeItem(StoreCategoryItemRequest $request, $id)
     {
         /** @var Category $category */
         $category = XeCategory::cates()->find($id);
+
+        // Category extensions and the language editor supply additional, variable keys.
+        $attributes = $request->validated() + $request->all();
 
         DB::beginTransaction();
 
         try {
             /** @var CategoryItem $item */
-            $item = XeCategory::createItem($category, $request->all());
+            $item = XeCategory::createItem($category, $attributes);
         } catch (Exception $e) {
             DB::rollBack();
 
@@ -91,49 +103,77 @@ class CategoryController extends Controller
         }
         DB::commit();
 
-        $multiLang = XeLang::getPreprocessorValues($request->all(), session()->get('locale'));
-        $item->readableWord = $multiLang['word'];
+        $multiLang = XeLang::getPreprocessorValues(
+            $attributes,
+            session()->get('locale'),
+        );
 
-        return XePresenter::makeApi($item->toArray());
+        $item->setAttribute(
+            'readableWord',
+            $multiLang['word'],
+        );
+
+        return XePresenter::makeApi(
+            $item->toArray(),
+        );
     }
 
     /**
-     * Update a item of the category.
+     * Update an item in the category.
      *
-     * @param Request $request request
-     * @param string  $id      identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     *
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \Illuminate\Contracts\Container\CircularDependencyException
+     * @throws \Psr\Container\ContainerExceptionInterface
+     * @throws \Psr\Container\NotFoundExceptionInterface
      */
-    public function updateItem(Request $request, $id)
+    public function updateItem(UpdateCategoryItemRequest $request, string $id)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->get('id'));
-        if (!$item || $item->category->id !== Caster::cast($id)) {
+        $item = XeCategory::items()->find($request->itemId());
+
+        if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
         }
 
-        XeCategory::updateItem($item, $request->all());
+        $attributes = $request->validated() + $request->all();
 
-        $multiLang = XeLang::getPreprocessorValues($request->all(), session()->get('locale'));
-        $item->readableWord = $multiLang['word'];
+        XeCategory::updateItem(
+            $item,
+            $attributes,
+        );
+
+        $multiLang = XeLang::getPreprocessorValues(
+            $attributes,
+            session()->get('locale')
+        );
+
+        $item->setAttribute(
+            'readableWord',
+            $multiLang['word'],
+        );
 
         return XePresenter::makeApi($item->toArray());
     }
 
     /**
-     * Delete a item of the category.
+     * Delete an item from the category.
      *
-     * @param Request $request request
-     * @param string  $id      identifier
-     * @param bool    $force   하위카테고리 삭제 유무(true=>하위카테고리까지 삭제)
-     * @return \Xpressengine\Presenter\Presentable
-     * @throws Exception
+     * @param  string  $id  identifier
+     * @param  bool  $force  하위카테고리 삭제 유무(true=>하위카테고리까지 삭제)
+     *
+     * @return Presentable
+     *
+     * @throws InvalidArgumentHttpException
+     * @throws Throwable If the transaction fails.
      */
-    public function destroyItem(Request $request, $id, $force = false)
+    public function destroyItem(DestroyCategoryItemRequest $request, $id, $force = false)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->get('id'));
-        if (!$item || $item->category->id !== Caster::cast($id)) {
+        $item = XeCategory::items()->find($request->itemId());
+
+        if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
         }
 
@@ -154,49 +194,57 @@ class CategoryController extends Controller
     /**
      * Move item to another position.
      *
-     * @param Request $request request
-     * @param string  $id      identifier
-     * @return void
-     * @throws Exception
+     * @throws InvalidArgumentHttpException
+     * @throws Throwable If the transaction fails.
      */
-    public function moveItem(Request $request, $id)
+    public function moveItem(MoveCategoryItemRequest $request, string $id)
     {
         /** @var CategoryItem $item */
-        $item = XeCategory::items()->find($request->get('id'));
-        if (!$item || $item->category->id !== Caster::cast($id)) {
+        $item = XeCategory::items()->find(
+            $request->itemId(),
+        );
+
+        if (! $item || $item->category->id !== Caster::cast($id)) {
             throw new InvalidArgumentHttpException;
         }
 
-        $parent = XeCategory::items()->find($request->get('parent_id'));
+        $parent = XeCategory::items()->find(
+            $request->parentId(),
+        );
 
         DB::beginTransaction();
 
         try {
             $item = XeCategory::moveTo($item, $parent);
-            XeCategory::setOrder($item, $request->get('ordering', 0));
+
+            XeCategory::setOrder($item, $request->ordering());
         } catch (Exception $e) {
             DB::rollBack();
 
             throw $e;
         }
+
         DB::commit();
     }
 
     /**
-     * Get children of a item.
+     * Get the children of an item.
      *
-     * @param Request $request request
-     * @param string  $id      identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     *
+     * @throws InvalidArgumentHttpException
      */
-    public function children(Request $request, $id)
+    public function children(CategoryChildrenRequest $request, string $id)
     {
-        if ($request->get('id') === null) {
+        $itemId = $request->itemId();
+
+        if ($itemId === null) {
             $children = XeCategory::cates()->find($id)->getProgenitors();
         } else {
             /** @var CategoryItem $item */
-            $item = XeCategory::items()->find($request->get('id'));
-            if (!$item || $item->category->id !== Caster::cast($id)) {
+            $item = XeCategory::items()->find($itemId);
+
+            if (! $item || $item->category->id !== Caster::cast($id)) {
                 throw new InvalidArgumentHttpException;
             }
 
@@ -204,9 +252,11 @@ class CategoryController extends Controller
         }
 
         foreach ($children as $child) {
-            $child->readableWord = xe_trans($child->word);
+            $child->setAttribute('readableWord', $child->word);
         }
 
-        return XePresenter::makeApi($children->toArray());
+        return XePresenter::makeApi(
+            $children->toArray(),
+        );
     }
 }

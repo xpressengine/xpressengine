@@ -1,256 +1,141 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class ThemeEntity
  *
  * @category    Theme
  * @package     Xpressengine\Theme
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Theme;
 
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Contracts\Support\Jsonable;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Theme\Constructs\AbstractTheme;
 
 /**
- * ThemeEntity는 하나의 테마에 대한 정보를 가지고 있는 클래스이다.
- * XpressEngine에 등록된 테마들의 정보를 ThemeEntity로 생성하여 처리한다.
+ * Class ThemeEntity
+ *
+ * @method array<array-key, string> getEditFiles()
  *
  * @category    Theme
  * @package     Xpressengine\Theme
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class ThemeEntity implements ThemeEntityInterface
+final readonly class ThemeEntity implements Arrayable, Jsonable
 {
-
-    /**
-     * @var string theme id
-     */
-    protected $id;
-
-    /**
-     * @var AbstractTheme class name of theme
-     */
-    protected $class;
-
-    /**
-     * @var AbstractTheme object of theme
-     */
-    protected $object;
-
-    /**
-     * @var ConfigEntity
-     */
-    protected $config;
-
-    /**
-     * ThemeEntity constructor.
-     *
-     * @param string $id    theme id
-     * @param string $class theme class name
-     */
-    public function __construct($id, $class)
+    public function __construct(private AbstractTheme $theme)
     {
-        $this->id = $id;
-        $this->class = $class;
     }
 
-    /**
-     * get theme id
-     *
-     * @return string
-     */
-    public function getId()
+    public function __call(string $method, array $arguments): mixed
     {
-        return $this->id;
+        return $this->theme->{$method}(...$arguments);
     }
 
-    /**
-     * get class name of theme
-     *
-     * @return string
-     */
-    public function getClass()
+    public function getId(): string
     {
-        return $this->class;
+        return (string) $this->themeComponentClass()::getId();
     }
 
-    /**
-     * get theme title
-     *
-     * @return mixed
-     */
-    public function getTitle()
+    public function getComponentClass(): string
     {
-        $class = $this->class;
-        return $class::getTitle();
+        return $this->themeComponentClass();
     }
 
-    /**
-     * get theme's description
-     *
-     * @return string
-     */
-    public function getDescription()
+    public function getTitle(): mixed
     {
-        $class = $this->class;
-        return $class::getDescription();
+        return $this->themeComponentClass()::getTitle();
     }
 
-    /**
-     * get screenshot of theme
-     *
-     * @return mixed
-     */
-    public function getScreenshot()
+    public function getDescription(): mixed
     {
-        $class = $this->class;
-        return $class::getScreenshot();
+        return $this->themeComponentClass()::getDescription();
     }
 
-    /**
-     * get theme setting page url
-     *
-     * @return null|string
-     */
-    public function getSettingsURI()
+    public function getScreenshot(): mixed
     {
-        $class = $this->class;
-        return $class::getSettingsURI();
+        return $this->themeComponentClass()::getScreenshot();
     }
 
-    /**
-     * 테마가 desktop 버전을 지원하는지 조사한다.
-     *
-     * @return bool desktop 버전을 지원할 경우 true
-     */
-    public function supportDesktop()
+    public function getSettingsURI(): ?string
     {
-        $class = $this->class;
-        return $class::supportDesktop();
+        $uri = $this->themeComponentClass()::getSettingsURI();
+
+        return is_string($uri) ? $uri : null;
     }
 
-    /**
-     * 테마가 mobile 버전을 지원하는지 조사한다.
-     *
-     * @return bool mobile 버전을 지원할 경우 true
-     */
-    public function supportMobile()
+    public function hasSetting(): bool
     {
-        $class = $this->class;
-        return $class::supportMobile();
+        return (bool) $this->themeComponentClass()::hasSetting();
     }
 
-    /**
-     * get object of theme
-     *
-     * @return AbstractTheme
-     */
-    public function getObject()
+    public function supportDesktop(): bool
     {
-        if (isset($this->object) && is_a($this->object, 'Xpressengine\Theme\AbstractTheme')) {
-            return $this->object;
-        } else {
-            $this->object = new $this->class();
-
-            return $this->object;
-        }
+        return (bool) $this->themeComponentClass()::supportDesktop();
     }
 
-    /**
-     * ThemeEntity에서 제공하지 않는 메소드일 경우 이 entity가 저장하고 있는 theme의 method를 호출한다.
-     *
-     * @param string $method    method name
-     * @param array  $arguments argument list
-     *
-     * @return mixed
-     */
-    public function __call($method, $arguments)
+    public function supportMobile(): bool
     {
-        return call_user_func_array(array($this->getObject(), $method), $arguments);
+        return (bool) $this->themeComponentClass()::supportMobile();
     }
 
-    /**
-     * Convert the object to its JSON representation.
-     *
-     * @param int $options json_encode option
-     *
-     * @return string
-     */
-    public function toJson($options = 0)
+    public function supportsDeviceMode(mixed $deviceMode): ?bool
     {
-        return json_encode($this->toArray(), $options);
+        return $this->themeComponentClass()::supportsDeviceMode($deviceMode);
     }
 
-    /**
-     * Get the instance as an array.
-     *
-     * @return array
-     */
-    public function toArray()
+    public function getTheme(): AbstractTheme
+    {
+        return $this->theme;
+    }
+
+    public function toArray(): array
     {
         return [
-            'id' => $this->id,
+            'id' => $this->getId(),
             'title' => $this->getTitle(),
-            'class' => $this->class,
+            'class' => $this->getComponentClass(),
             'description' => $this->getDescription(),
-            'screenshot' => $this->getScreenshot()
+            'screenshot' => $this->getScreenshot(),
         ];
     }
 
-    /**
-     * Get the evaluated contents of the object.
-     *
-     * @return string
-     */
+    public function toJson($options = 0): string
+    {
+        return json_encode($this->toArray(), $options) ?: '';
+    }
+
     public function render()
     {
-        return $this->getObject()->render();
+        return $this->getTheme()->render();
     }
 
-    /**
-     * return editConfigView
-     *
-     * @param ConfigEntity $config config data
-     *
-     * @return \Illuminate\Contracts\View\View|void
-     */
-    public function renderSetting(ConfigEntity $config = null)
+    public function renderSetting(?ConfigEntity $configEntity = null): string
     {
-        if ($config === null) {
-            $config = $this->setting();
-        }
-        return $this->getObject()->renderSetting($config);
+        return (string) $this->getTheme()->renderSetting($configEntity ?? $this->setting());
     }
 
-    /**
-     * updateConfig
-     *
-     * @param array $config pure config data
-     *
-     * @return array
-     */
-    public function resolveSetting(array $config)
+    public function resolveSetting(array $config): array
     {
-        return $this->getObject()->resolveSetting($config);
+        return $this->getTheme()->resolveSetting($config);
     }
 
-    /**
-     * get and set config
-     *
-     * @param ConfigEntity $config config data
-     *
-     * @return null
-     */
-    public function setting(ConfigEntity $config = null)
+    public function setting(): ?ConfigEntity
     {
-        return $this->getObject()->setting($config);
+        return $this->getTheme()->setting();
+    }
+
+    private function themeComponentClass(): string
+    {
+        return $this->theme::class;
     }
 }

@@ -20,7 +20,9 @@ describe('EditorValidation', function () {
       window.XEeditor.editorSet['MyEditor'] = {}
 
       // 같은 이름으로 다시 정의
-      expect(() => EditorValidation.isValidEditorOptions({ name: 'MyEditor' }, interfaces)).to.throw(EditorDefineError)
+      expect(() =>
+        EditorValidation.isValidEditorOptions({ name: 'MyEditor' }, interfaces)
+      ).to.throw(EditorDefineError)
     })
   })
 
@@ -31,7 +33,7 @@ describe('EditorValidation', function () {
     })
 
     it('validation에 실패하면 EditorToolDefineError를 throw', function () {
-      expect(() => EditorValidation.isValidToolsObject({ })).to.throw(EditorToolDefineError)
+      expect(() => EditorValidation.isValidToolsObject({})).to.throw(EditorToolDefineError)
     })
   })
 })

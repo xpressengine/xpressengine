@@ -1,26 +1,29 @@
 <?php
+
 /**
- * SettingsHandler class.
- *
- * PHP version 7
+ * Class SettingsHandler
  *
  * @category    Settings
  * @package     Xpressengine\Settings
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Settings;
 
+use Exception;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Routing\Route;
+use Illuminate\Routing\RouteCollectionInterface;
 use Illuminate\Routing\Router;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Permission\Instance;
+use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Register\Container;
+use Xpressengine\Routing\RouteCollection;
 use Xpressengine\Settings\Exceptions\PermissionIDNotFoundException;
 use Xpressengine\Settings\Exceptions\SettingsMenuNotMatchedException;
 use Xpressengine\Support\Tree\Tree;
@@ -33,14 +36,14 @@ use Xpressengine\Support\Tree\Tree;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class SettingsHandler
 {
     /**
      * @var string basic settings prefix name
      */
-    const SETTING_CONFIG_NAME = 'settings';
+    const string SETTING_CONFIG_NAME = 'settings';
 
     /**
      * @var Tree settings menu list
@@ -53,7 +56,7 @@ class SettingsHandler
     protected $selectedMenu = null;
 
     /**
-     * @var \Xpressengine\Register\Container
+     * @var Container
      */
     private $container;
 
@@ -76,16 +79,15 @@ class SettingsHandler
      * constructor
      * render 필드가 있을 경우 메뉴를 출력할 때, render에 지정된 closure가 반환하는 문자열을 그대로 출력한다.
      *
-     * @param Container     $container    XpressEngine Register 등록된 관리메뉴와 관리권한을 조회할 때 사용한다.
-     * @param Router        $router       router
+     * @param Container $container XpressEngine Register 등록된 관리메뉴와 관리권한을 조회할 때 사용한다.
      * @param ConfigManager $configManger 관리페이지 관련 설정 정보를 조회/저장할 때 사용한다.
-     * @param GateContract  $gate         관리페이지 권한 정보를 조회/저장할 때 사용한다.
+     * @param GateContract $gate 관리페이지 권한 정보를 조회/저장할 때 사용한다.
      */
     public function __construct(
         Container $container,
         Router $router,
         ConfigManager $configManger,
-        GateContract $gate
+        GateContract $gate,
     ) {
         $this->container = $container;
         $this->router = $router;
@@ -110,15 +112,18 @@ class SettingsHandler
         }
 
         $permissionGroup = [];
+
         foreach ($permissionArr as $id => $permission) {
             $tab = $permission['tab'];
-            if (!isset($permissionGroup[$tab])) {
+
+            if (! isset($permissionGroup[$tab])) {
                 $permissionGroup[$tab] = [];
             }
+
             // resolve id
-            if (!isset($permission['id'])) {
-                if (!is_string($id)) {
-                    throw new PermissionIDNotFoundException();
+            if (! isset($permission['id'])) {
+                if (! is_string($id)) {
+                    throw new PermissionIDNotFoundException;
                 } else {
                     $permission['id'] = $id;
                 }
@@ -127,19 +132,6 @@ class SettingsHandler
         }
 
         return $permissionGroup;
-    }
-
-    /**
-     * 주어진 관리페이지 권한에 해당하는 권한목록을 반환한다.
-     *
-     * @param string $permissionId 권한아이디
-     *
-     * @return mixed
-     */
-    protected function getPermission($permissionId)
-    {
-        $list = $this->getPermissionList(false);
-        return array_get($list, $permissionId);
     }
 
     /**
@@ -154,6 +146,7 @@ class SettingsHandler
         if ($this->menuList === null) {
             $this->makeMenuList($this->router, $isSuper);
         }
+
         return $this->selectedMenu;
     }
 
@@ -169,6 +162,7 @@ class SettingsHandler
         if ($this->menuList === null) {
             $this->makeMenuList($this->router, $isSuper);
         }
+
         return $this->menuList->getTreeNodes();
     }
 
@@ -176,7 +170,7 @@ class SettingsHandler
      * 관리페이지 관련 설정을 저장한다.
      *
      * @param string $configName 설정 키
-     * @param array  $config     config 설정 데이터
+     * @param array $config config 설정 데이터
      *
      * @return void
      */
@@ -200,7 +194,6 @@ class SettingsHandler
     /**
      * 관리페이지 메뉴 목록을 생성한다. 현재 요청의 user와 route 정보를 이용하여 선택된 메뉴, 감추어야할 메뉴를 설정한다.
      *
-     * @param Router  $router  router
      * @param boolean $isSuper 최고관리자 여부
      *
      * @return void
@@ -214,7 +207,9 @@ class SettingsHandler
         $this->menuList = new Tree($menus);
 
         // menu가 지정된 route 목록을 가져온다.
-        $routes = $router->getRoutes()->getSettingsMenuRoutes();
+        /** @var RouteCollection|RouteCollectionInterface $routes */
+        $routes = $router->getRoutes();
+        $routes = $routes->getSettingsMenuRoutes();
 
         // 각 메뉴에 해당되는 route를 지정한다.
         foreach ($routes as $route) {
@@ -224,14 +219,17 @@ class SettingsHandler
             // 만약 route에 permission 정보가 있고, 그 permission을 현재 user가 통과하지 못하면 display=false로 지정한다.
             $permissions = array_get($route->getAction(), 'permission', []);
             $visible = false;
-            if (false && !$isSuper) {
+
+            if (false && ! $isSuper) {
                 foreach ((array) $permissions as $permissionId) {
                     // todo: implementing
                     $instance = new Instance('settings.'.$permissionId);
 
-                    $perm = app('xe.permission')->get($instance->getName(), $instance->getSiteKey());
+                    $perm = app(PermissionHandler::class)->get($instance->getName(), $instance->getSiteKey());
+
                     if ($perm === null) {
                         $visible = false;
+
                         continue;
                     }
 
@@ -252,6 +250,7 @@ class SettingsHandler
                 }
 
                 $menu->route = $route;
+
                 if ($visible === false) {
                     $menu->display = false;
                 }
@@ -275,7 +274,7 @@ class SettingsHandler
         $selectedMenuIds = array_get($route->getAction(), 'settings_menu', []);
         $selectedMenuIds = (array) $selectedMenuIds;
 
-        if (count($selectedMenuIds) === 0) {
+        if (blank($selectedMenuIds)) {
             return;
         }
 
@@ -294,22 +293,24 @@ class SettingsHandler
      * getRegisteredMenus
      *
      * @return array
-     * @throws \Exception
+     * @throws Exception
      */
     private function getRegisteredMenus()
     {
         $menus = $this->container->get('settings/menu');
         $menuObjects = [];
+
         foreach ($menus as $id => $menuInfo) {
-            if (!isset($menuInfo['id'])) {
-                if (!is_string($id)) {
-                    throw new \Exception();
+            if (! isset($menuInfo['id'])) {
+                if (! is_string($id)) {
+                    throw new Exception;
                 } else {
                     $menuInfo['id'] = $id;
                 }
             }
             $menuObjects[$menuInfo['id']] = new SettingsMenu($menuInfo);
         }
+
         return $menuObjects;
     }
 }

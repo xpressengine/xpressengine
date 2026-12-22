@@ -230,12 +230,11 @@
   font-size: 20px;
   cursor: pointer;
   opacity: 0;
-  filter: alpha(opacity=0);
   z-index: 10;
 }
 
 .card-wrap {
-  padding: 40px 0 56px;/* background-color:#F6F7F8; */
+  padding: 40px 0 56px; /* background-color:#F6F7F8; */
   border-top: 1px solid #e4e4e4;
 }
 
@@ -349,7 +348,6 @@
   float: right;
   margin-top: 0;
 }
-
 
 @media (min-width: 768px) {
   /* tablet */

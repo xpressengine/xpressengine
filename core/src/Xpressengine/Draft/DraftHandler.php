@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is draft handler class
- *
- * PHP version 7
+ * Class DraftHandler
  *
  * @category    Draft
  * @package     Xpressengine\Draft
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Draft;
@@ -24,7 +23,7 @@ use Illuminate\Auth\AuthManager;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DraftHandler
 {
@@ -46,7 +45,7 @@ class DraftHandler
      * Constructor
      *
      * @param DraftRepository $repo Repository instance
-     * @param AuthManager     $auth AuthManager instance
+     * @param AuthManager $auth AuthManager instance
      */
     public function __construct(DraftRepository $repo, AuthManager $auth)
     {
@@ -87,37 +86,41 @@ class DraftHandler
      */
     public function getAuto($key)
     {
-        $arr = $this->repo->fetch([
+        $drafts = $this->repo->fetch([
             'user_id' => $this->auth->user()->getId(),
             'key' => $key,
-            'is_auto' => 1
+            'is_auto' => 1,
         ]);
 
-        return array_shift($arr);
+        return array_shift($drafts);
     }
 
     /**
      * 임시 데이터 저장
      *
-     * @param string $key    구분할 수 있는 키(중복가능)
-     * @param mixed  $val    저장될 내용
-     * @param array  $etc    기타 값들
-     * @param bool   $isAuto 자동 저장 인지 여부
+     * @param string $key 구분할 수 있는 키(중복가능)
+     * @param mixed $val 저장될 내용
+     * @param array $etc 기타 값들
+     * @param bool $isAuto 자동 저장 인지 여부
      * @return DraftEntity
      */
-    public function set($key, $val, array $etc = [], $isAuto = false)
-    {
+    public function set(
+        $key,
+        $val,
+        array $etc = [],
+        $isAuto = false,
+    ) {
         if ($this->auth->guest()) {
             return null;
         }
 
-        $draft = new DraftEntity();
+        $draft = new DraftEntity;
         $draft->fill([
             'user_id' => $this->auth->user()->getId(),
             'key' => $key,
             'val' => $val,
             'etc' => serialize($etc),
-            'is_auto' => $isAuto ? 1 : 0
+            'is_auto' => $isAuto ? 1 : 0,
         ]);
 
         return $this->repo->insert($draft);
@@ -126,9 +129,9 @@ class DraftHandler
     /**
      * 임시저장 데이터 갱신
      *
-     * @param string $id  임시저장 아이디
+     * @param string $id 임시저장 아이디
      * @param string $val 갱신될 data 값
-     * @param array  $etc 기타 값들
+     * @param array $etc 기타 값들
      * @return DraftEntity
      */
     public function put($id, $val, array $etc = [])
@@ -164,6 +167,6 @@ class DraftHandler
     {
         $items = $this->get($key);
 
-        return count($items) > 0;
+        return filled($items);
     }
 }

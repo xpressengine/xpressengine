@@ -1,16 +1,14 @@
 <?php
 
 /**
- * Menu
+ * Class InstanceConfig
  *
- * PHP version 7
- *
- * @category  Menu
- * @package   Xpressengine\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing;
@@ -22,12 +20,12 @@ use Xpressengine\Support\Singleton;
 /**
  * InstanceConfig
  *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class InstanceConfig extends Singleton
 {
@@ -62,6 +60,19 @@ class InstanceConfig extends Singleton
     private $menuItem;
 
     /**
+     * 이전 요청의 메뉴와 테마를 다음 라우트에서 사용하지 않는다.
+     */
+    public function reset(): void
+    {
+        $this->theme = null;
+        $this->instanceId = null;
+        $this->selectedInstanceIds = [];
+        $this->url = null;
+        $this->module = null;
+        $this->menuItem = null;
+    }
+
+    /**
      * Get theme component id
      *
      * @return string
@@ -74,7 +85,7 @@ class InstanceConfig extends Singleton
     /**
      * Set theme component id
      *
-     * @param  string  $theme  theme of instanceRoute
+     * @param string $theme theme of instanceRoute
      * @return void
      */
     public function setTheme(string $theme)
@@ -95,7 +106,7 @@ class InstanceConfig extends Singleton
     /**
      * Set instance id
      *
-     * @param  string  $instanceId  instance id
+     * @param string $instanceId instance id
      * @return void
      */
     public function setInstanceId(string $instanceId)
@@ -116,7 +127,7 @@ class InstanceConfig extends Singleton
     /**
      * Set first url segment
      *
-     * @param  string  $url  url of instanceRoute
+     * @param string $url url of instanceRoute
      * @return void
      */
     public function setUrl(string $url)
@@ -137,7 +148,7 @@ class InstanceConfig extends Singleton
     /**
      * Set module id
      *
-     * @param  string  $module  module id
+     * @param string $module module id
      * @return void
      */
     public function setModule(string $module)
@@ -158,7 +169,7 @@ class InstanceConfig extends Singleton
     /**
      * Set menu item instance
      *
-     * @param  MenuItem  $item  menu item instance
+     * @param MenuItem $item menu item instance
      * @return void
      */
     public function setMenuItem(MenuItem $item)
@@ -196,7 +207,7 @@ class InstanceConfig extends Singleton
             $this->selectedInstanceIds,
             static function ($selectedInstanceId) use ($selectedInstanceIds) {
                 return in_array($selectedInstanceId, $selectedInstanceIds, true) === false;
-            }
+            },
         );
     }
 }

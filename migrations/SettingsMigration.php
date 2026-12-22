@@ -1,22 +1,24 @@
 <?php
+
 /**
- * SettingsMigration.php
- *
- * PHP version 7
+ * Class SettingsMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
 use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
-use Schema;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Xpressengine\Support\Migration;
 
 /**
@@ -27,101 +29,183 @@ use Xpressengine\Support\Migration;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class SettingsMigration extends Migration
+final class SettingsMigration extends Migration
 {
-    /**
-     * Run after installation.
-     *
-     * @return void
-     */
-    public function installed($site_key = 'default')
+    private const string ADMIN_LOG_TABLE = 'admin_log';
+
+    private const string ADMIN_LOG_TARGET_ID_COLUMN = 'target_id';
+
+    public function install(): void
     {
-        $now = Carbon::now()->format('Y-m-d H:i:s');
-        \DB::table('config')->insert(['name' => 'settings', 'vars' => '[]', 'site_key' => $site_key]);
-        \DB::table('permissions')->insert([
-            'site_key'=> $site_key, 'name' => 'settings', 'grants' => '[]',
-            'created_at' => $now, 'updated_at' => $now,
+        $this->createAdminLogTable();
+    }
+
+    public function installed(string $siteKey = 'default'): void
+    {
+        $this->seedSettingsConfig($siteKey);
+        $this->seedSettingsPermissions($siteKey);
+
+    }
+
+    private function createAdminLogTable(): void
+    {
+        if (Schema::hasTable(self::ADMIN_LOG_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            table: self::ADMIN_LOG_TABLE,
+            callback: static function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->string('id', 36)
+                    ->comment('Log ID');
+
+                $blueprint->string('type', 255)
+                    ->comment('logger type');
+
+                $blueprint->string('user_id', 36)
+                    ->comment('user id');
+
+                $blueprint->char('method', 10)
+                    ->comment('http method of request');
+
+                $blueprint->string('url', 1_000)
+                    ->comment('url of request');
+
+                $blueprint->text('parameters')
+                    ->comment('parameters of request');
+
+                $blueprint->string('summary', 2_000)
+                    ->comment('summary for request');
+
+                $blueprint->text('data')
+                    ->comment('extra data for request');
+
+                $blueprint->string(self::ADMIN_LOG_TARGET_ID_COLUMN, 1_000)
+                    ->nullable()
+                    ->comment('target ID');
+
+                $blueprint->string('ipaddress', 16)
+                    ->comment('ip address');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->index()
+                    ->comment('created date');
+
+                $blueprint->timestamp('updated_at')
+                    ->nullable()
+                    ->index()
+                    ->comment('updated date');
+
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+                $blueprint->primary('id');
+            },
+        );
+    }
+
+    private function seedSettingsConfig(string $siteKey): void
+    {
+        DB::table('config')->insertOrIgnore([
+            'name' => 'settings',
+            'vars' => json_encode([], flags: JSON_THROW_ON_ERROR),
+            'site_key' => $siteKey,
         ]);
-        \DB::table('permissions')->insert([
-            'site_key'=> $site_key, 'name' => 'settings.user', 'grants' => '[]',
-            'created_at' => $now, 'updated_at' => $now,
+    }
+
+    private function seedSettingsPermissions(string $siteKey): void
+    {
+        $timestamp = $this->nowTimestamp();
+
+        DB::table('permissions')->insertOrIgnore([
+            [
+                'site_key' => $siteKey,
+                'name' => 'settings',
+                'grants' => json_encode([], flags: JSON_THROW_ON_ERROR),
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ],
+            [
+                'site_key' => $siteKey,
+                'name' => 'settings.user',
+                'grants' => json_encode([], flags: JSON_THROW_ON_ERROR),
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ],
         ]);
     }
 
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    public function checkUpdated($installedVersion = null): bool
     {
-        Schema::create('admin_log', function (Blueprint $table) {
-            $table->engine = "InnoDB";
-
-            $table->string('id', 36)->comment('Log ID');
-            $table->string('type', 255)->comment('logger type');
-            $table->string('user_id', 36)->comment('user id');
-            $table->char('method', 10)->comment('http method of request');
-            $table->string('url', 1000)->comment('url of request');
-            $table->text('parameters')->comment('parameters of request');
-            $table->string('summary', 2000)->comment('summary for request');
-            $table->text('data')->comment('extra data for request');
-            $table->string('target_id', 1000)->nullable()->comment('target ID');
-            $table->string('ipaddress', 16)->comment('ip address');
-            $table->timestamp('created_at')->nullable()->index()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->index()->comment('updated date');
-
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->primary('id');
-        });
+        return $this->hasAdminLogTargetIdColumn()
+            && $this->hasAdminLogSiteKeyColumn();
     }
 
-    /**
-     * Checked updated
-     *
-     * @param null $installedVersion installed version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
+    public function update($installedVersion = null): void
     {
-        $updated = true;
-
-        if (Schema::hasColumn('admin_log', 'target_id') === false) {
-            $updated = false;
+        if (! $this->hasAdminLogTargetIdColumn()) {
+            $this->createAdminLogTargetIdColumn();
         }
 
-        if(Schema::hasColumn('admin_log', 'site_key') == false) {
-            return false;
+        if (! $this->hasAdminLogSiteKeyColumn()) {
+            $this->createAdminLogSiteKeyColumn();
         }
-
-        return $updated;
     }
 
-    /**
-     * Update
-     *
-     * @param null $installedVersion installed version
-     *
-     * @return void
-     */
-    public function update($installedVersion = null)
+    private function hasAdminLogTargetIdColumn(): bool
     {
-        if (Schema::hasColumn('admin_log', 'target_id') === false) {
-            Schema::table('admin_log', function (Blueprint $table) {
-                $table->string('target_id', 1000)->nullable()->after('data');
-            });
-        }
+        return Schema::hasColumn(
+            table: self::ADMIN_LOG_TABLE,
+            column: self::ADMIN_LOG_TARGET_ID_COLUMN,
+        );
+    }
 
-        if(Schema::hasColumn('admin_log', 'site_key') == false) {
-            Schema::table('admin_log', function (Blueprint $table) {
-                $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                $table->index('site_key');
-            });
-        }
+    private function hasAdminLogSiteKeyColumn(): bool
+    {
+        return Schema::hasColumn(
+            table: self::ADMIN_LOG_TABLE,
+            column: 'site_key',
+        );
+    }
+
+    private function createAdminLogTargetIdColumn(): void
+    {
+        Schema::table(
+            table: self::ADMIN_LOG_TABLE,
+            callback: static function (Blueprint $blueprint): void {
+                $blueprint->string(self::ADMIN_LOG_TARGET_ID_COLUMN, length: 1_000)
+                    ->nullable()
+                    ->comment('target ID')
+                    ->after('data');
+            },
+        );
+    }
+
+    private function createAdminLogSiteKeyColumn(): void
+    {
+        Schema::table(
+            table: self::ADMIN_LOG_TABLE,
+            callback: static function (Blueprint $blueprint): void {
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index('site_key');
+            },
+        );
+    }
+
+    private function nowTimestamp(): string
+    {
+        return Carbon::now()->format('Y-m-d H:i:s');
     }
 }

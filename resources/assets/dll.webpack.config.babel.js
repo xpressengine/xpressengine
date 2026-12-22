@@ -1,7 +1,6 @@
 import path from 'path'
 import webpack from 'webpack'
-import { VueLoaderPlugin } from 'vue-loader'
-import sass from 'sass'
+import * as sass from 'sass'
 
 const pathInfo = {
   root: path.resolve(__dirname, '../../'),
@@ -57,8 +56,7 @@ export default [
         'lodash',
         'moment',
         'urijs',
-        'vue',
-        'vuex'
+        'vue'
       ]
     },
     output: {
@@ -121,8 +119,7 @@ export default [
         name: '_xe_dll_common',
         path: path.resolve(__dirname, './[name]-manifest.json')
       }),
-      new webpack.ContextReplacementPlugin(/moment[\/\\]locale$/, /ko/), // eslint-disable-line
-      new VueLoaderPlugin()
+      new webpack.ContextReplacementPlugin(/moment[\/\\]locale$/, /ko/) // eslint-disable-line
     ],
     module: {
       rules: [
@@ -134,14 +131,9 @@ export default [
           }
         },
         {
-          test: /\.vue$/,
-          exclude: /node_modules/,
-          use: 'vue-loader'
-        },
-        {
           test: /\.scss$/,
           use: [
-            'vue-style-loader',
+            'style-loader',
             'css-loader',
             {
               loader: 'sass-loader',
@@ -156,7 +148,7 @@ export default [
     },
     resolve: {
       alias: resolveAlias,
-      extensions: ['.js', '.json', '.vue']
+      extensions: ['.js', '.json']
     },
     externals: {
       window: 'window'

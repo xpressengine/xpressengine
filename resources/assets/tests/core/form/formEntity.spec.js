@@ -1,4 +1,5 @@
 import { expect } from 'chai'
+import $ from 'jquery'
 import FormEntity from 'xe/form/entity'
 
 /* global describe, it */
@@ -13,65 +14,99 @@ describe('FormEntity', function () {
       expect(form).to.have.property('$$on').that.is.a('function')
     })
 
-    describe('생성', function () {
-      describe('DOM', function () {
-        it('HTMLFormElement로 FormEntity instance 생성', function () {
-          const element = document.createElement('form')
-          const instance = new FormEntity(element)
-          expect(instance).to.be.instanceof(FormEntity)
-          expect(instance).to.have.property('element')
-          expect(instance.element).to.be.instanceof(HTMLFormElement)
-        })
-
-        it('하위 Element 전달 시 상위 HTMLFormElement로 FormEntity instance 생성', function () {
-          const element = document.createElement('form')
-          const input = document.createElement('input')
-          element.appendChild(input)
-          const instance = new FormEntity(input)
-          expect(instance).to.be.instanceof(FormEntity)
-          expect(instance).to.have.property('element')
-          expect(instance.element).to.be.instanceof(HTMLFormElement)
-        })
-      })
-
-      describe('jQuery Object', function () {
-        it('Form Element를 담은 jQuery Object에서 FormEntity instance 생성', function () {
-          const element = document.createElement('div')
-          element.appendChild(document.createElement('form'))
-          const instance = new FormEntity($('form', element))
-          expect(instance).to.be.instanceof(FormEntity)
-          expect(instance).to.have.property('element')
-          expect(instance.element).to.be.instanceof(HTMLFormElement)
-        })
-
-        it('하위 Element 전달 시 상위 Form을 찾아 FormEntity instance 생성', function () {
-          const element = document.createElement('form')
-          element.appendChild(document.createElement('input'))
-          const instance = new FormEntity($('input', element))
-          expect(instance).to.be.instanceof(FormEntity)
-          expect(instance).to.have.property('element')
-          expect(instance.element).to.be.instanceof(HTMLFormElement)
-        })
-      })
+    it('requires a native form, not a field or a jQuery wrapper', function () {
+      const element = document.createElement('form')
+      const input = element.appendChild(document.createElement('input'))
+      expect(form.element).to.equal(formEl)
+      expect(() => new FormEntity(input)).to.throw(TypeError)
+      expect(() => new FormEntity($(element))).to.throw(TypeError)
     })
   })
 
-
-  describe('event', function () {
-    describe('submit', function () {
-      const form = document.createElement('form')
-      const instance = new FormEntity(form)
-      it('preventSubmit', function (done) {
-        instance.$$on('submit', function (eventName, element, event, preventSubmit) {
-          preventSubmit()
+  describe('asynchronous submission', function () {
+    it('waits for listeners and suppresses duplicate submissions while validation is pending', function (done) {
+      const element = document.createElement('form')
+      const instance = new FormEntity(element)
+      let finish
+      let submissions = 0
+      let validations = 0
+      element.submit = function () {
+        submissions++
+      }
+      instance.$$on('submit', function () {
+        validations++
+        return new Promise(resolve => {
+          finish = resolve
         })
-
-        instance.$$emit('submit', instance.element, {}, instance.preventSubmit.bind(instance))
-          .then(function () {
-            expect(instance.preventedSubmit).to.be.true
-            done()
-          })
       })
+      const event = new Event('submit', { cancelable: true })
+      element.dispatchEvent(event)
+      element.dispatchEvent(new Event('submit', { cancelable: true }))
+      expect(event.defaultPrevented).to.be.true
+      expect(submissions).to.equal(0)
+      Promise.resolve()
+        .then(() => {
+          expect(validations).to.equal(1)
+          finish()
+          setTimeout(() => {
+            try {
+              expect(submissions).to.equal(1)
+              done()
+            } catch (error) {
+              done(error)
+            }
+          }, 0)
+        })
+        .catch(done)
+    })
+
+    it('resets cancellation for the next submission after asynchronous validation fails', function (done) {
+      const element = document.createElement('form')
+      const instance = new FormEntity(element)
+      let attempts = 0
+      let submissions = 0
+      element.submit = function () {
+        submissions++
+      }
+      instance.$$on('submit', function (eventName, { preventSubmit }) {
+        return Promise.resolve().then(() => {
+          if (attempts++ === 0) preventSubmit()
+        })
+      })
+      element.dispatchEvent(new Event('submit', { cancelable: true }))
+      setTimeout(() => {
+        try {
+          expect(submissions).to.equal(0)
+          element.dispatchEvent(new Event('submit', { cancelable: true }))
+          setTimeout(() => {
+            try {
+              expect(submissions).to.equal(1)
+              done()
+            } catch (error) {
+              done(error)
+            }
+          }, 0)
+        } catch (error) {
+          done(error)
+        }
+      }, 0)
+    })
+  })
+
+  it('passes the native submit event to listeners', function () {
+    const element = document.createElement('form')
+    const instance = new FormEntity(element)
+    const event = new Event('submit', { cancelable: true })
+    let received
+    instance.$$on('submit', (name, payload) => {
+      received = payload
+      payload.preventSubmit()
+    })
+    element.dispatchEvent(event)
+    return Promise.resolve().then(() => {
+      expect(received.event).to.equal(event)
+      expect(received.element).to.equal(element)
+      expect(instance.submitPrevented()).to.be.true
     })
   })
 })

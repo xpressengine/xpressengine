@@ -1,0 +1,9 @@
+<?php
+/** @license http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL-3.0 */
+
+use Xpressengine\Interception\Proxy\ProxyTrait;
+
+class Proxy
+{
+    use ProxyTrait;
+}

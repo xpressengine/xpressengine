@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Value object class
- *
- * PHP version 7
+ * Class ConfigVO
  *
  * @category    Config
  * @package     Xpressengine\Config
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config;
@@ -25,7 +24,7 @@ use Illuminate\Support\Fluent;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class ConfigVO extends Fluent
 {
@@ -36,22 +35,16 @@ class ConfigVO extends Fluent
      */
     public function scalar()
     {
-        $scalars = [];
-        foreach ($this->attributes as $key => $value) {
-            if ($value instanceof Closure === false) {
-                $scalars[$key] = $value;
-            }
-        }
-
-        return $scalars;
+        return array_filter(
+            $this->attributes,
+            static fn ($value) => ! ($value instanceof Closure),
+        );
     }
 
     /**
      * for "json_encode"
-     *
-     * @return array
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): array
     {
         return $this->scalar();
     }

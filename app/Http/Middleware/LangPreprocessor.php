@@ -1,23 +1,24 @@
 <?php
+
 /**
- * LangPreprocessor.php
- *
- * PHP version 7
+ * Class LangPreprocessor
  *
  * @category    Middleware
  * @package     App\Http\Middleware
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Middleware;
 
+use Closure;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Response;
-use Closure;
 use Xpressengine\Http\Request;
+use Xpressengine\Translation\Translator;
 use Xpressengine\User\Rating;
 
 /**
@@ -28,9 +29,9 @@ use Xpressengine\User\Rating;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class LangPreprocessor
+final class LangPreprocessor
 {
     /**
      * Application instance
@@ -38,27 +39,6 @@ class LangPreprocessor
      * @var Application
      */
     private $app;
-
-    /**
-     * Map for name
-     *
-     * @var array
-     */
-    private $mapSeqName = [];
-
-    /**
-     * Map for key
-     *
-     * @var array
-     */
-    private $mapSeqKey = [];
-
-    /**
-     * Map for multi line
-     *
-     * @var array
-     */
-    private $mapSeqMultiLine = [];
 
     /**
      * LangPreprocessor constructor.
@@ -73,21 +53,22 @@ class LangPreprocessor
     /**
      * Handle an incoming request.
      *
-     * @param Request $request request
-     * @param Closure $next    to be called next
+     * @param Closure $next to be called next
      * @return Response
+     * @throws BindingResolutionException
      */
     public function handle(Request $request, Closure $next)
     {
-        if ($request->has('xe_use_request_preprocessor') && $this->available()) {
-            $this->prepare($request);
+        if (! $request->has(Translator::PREPROCESSOR_FLAG) || ! $this->available()) {
+            return $next($request);
         }
 
-        /** @var Response $response */
+        // LangRequired and getPreprocessorValues still need the editor fields during dispatch.
+        $editors = $this->prepare($request);
         $response = $next($request);
 
-        if ($request->has('xe_use_request_preprocessor') && $this->available()) {
-            $this->conduct($request);
+        if ($request->has(Translator::PREPROCESSOR_FLAG) && $this->available()) {
+            $this->conduct($request, $editors);
         }
 
         return $response;
@@ -97,64 +78,83 @@ class LangPreprocessor
      * Indicate it is available.
      *
      * @return bool
+     * @throws BindingResolutionException
      */
     private function available()
     {
-        return in_array($this->app['auth']->user()->getRating(), [Rating::SUPER, Rating::MANAGER]);
+        return in_array($this->app->make('auth')->user()->getRating(), [
+            Rating::SUPER,
+            Rating::MANAGER,
+        ]);
     }
 
     /**
-     * Handle an request before dispatch router.
+     * Pair the editor fields by sequence before merging their persistent keys.
      *
-     * @param Request $request request
-     * @return void
+     * @return array
+     * @throws BindingResolutionException
      */
-    private function prepare($request)
+    private function prepare(Request $request)
     {
-        $fields = $request->all();
-        foreach ($fields as $key => $value) {
-            if ($params = $this->app['xe.translator']->parsePreprocessor($key)) {
-                list($kSeq, $seq, $command) = $params;
-                switch ( $command ) {
-                    case 'name':
-                        $this->mapSeqName[$seq] = $value;
-                        break;
+        $translator = $this->app->make(Translator::class);
+        $editors = [];
 
-                    case 'key':
-                        $this->mapSeqKey[$seq] = $value ?: $this->app['xe.translator']->genUserKey();
-                        break;
+        foreach ($request->all() as $fieldName => $value) {
+            $segments = $translator->parsePreprocessor($fieldName);
 
-                    case 'multiline':
-                        $this->mapSeqMultiLine[$seq] = $value;
-                        break;
+            if (! isset($segments[2])) {
+                continue;
+            }
 
-                    case 'locale':
-                        $name = $this->mapSeqName[$seq];
-                        $key = $this->mapSeqKey[$seq];
-                        $request->merge([$name => $key]);
-                        break;
-                }
+            [, $sequence, $command] = $segments;
+
+            if ($command === 'locale' && isset($segments[3])) {
+                $editors[$sequence]['locales'][$segments[3]] = $fieldName;
+            } elseif (in_array($command, [
+                'name',
+                'key',
+                'multiline',
+            ], true)) {
+                $editors[$sequence][$command] = $value;
             }
         }
+
+        $translationKeys = [];
+
+        foreach ($editors as $sequence => $editor) {
+            if (! isset($editor['name'], $editor['locales'])) {
+                unset($editors[$sequence]);
+
+                continue;
+            }
+
+            $key = ! empty($editor['key']) ? $editor['key'] : $translator->genUserKey();
+            $editors[$sequence]['key'] = $key;
+            $translationKeys[$editor['name']] = $key;
+        }
+        $request->merge($translationKeys);
+
+        return $editors;
     }
 
     /**
-     * Handle an request after dispatch router.
+     * Read the translated text after downstream input purification.
      *
-     * @param Request $request request
-     * @return void
+     * @throws BindingResolutionException
      */
-    private function conduct($request)
+    private function conduct(Request $request, array $editors)
     {
-        $fields = $request->all();
-        foreach ($fields as $key => $value) {
-            if ($params = $this->app['xe.translator']->parsePreprocessor($key)) {
-                list($kSeq, $seq, $command) = $params;
-                if ($command == 'locale') {
-                    list($kSeq, $seq, $kLocale, $locale) = $params;
-                    $key = $this->mapSeqKey[$seq];
-                    $multiLine = isset($mapSeqMultiLine[$seq]);
-                    $this->app['xe.translator']->save($key, $locale, $value, $multiLine);
+        $requestFields = $request->all();
+
+        foreach ($editors as $editor) {
+            foreach ($editor['locales'] as $locale => $fieldName) {
+                if (array_key_exists($fieldName, $requestFields)) {
+                    $this->app->make(Translator::class)->save(
+                        $editor['key'],
+                        $locale,
+                        $requestFields[$fieldName],
+                        isset($editor['multiline']),
+                    );
                 }
             }
         }

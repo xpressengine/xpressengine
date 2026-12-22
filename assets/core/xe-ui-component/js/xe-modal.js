@@ -18,11 +18,12 @@
     this.ignoreBackdropClick = false
 
     if (this.options.remote) {
-      this.$element
-        .find('.xe-modal-content')
-        .load(this.options.remote, $.proxy(function () {
+      this.$element.find('.xe-modal-content').load(
+        this.options.remote,
+        $.proxy(function () {
           this.$element.trigger('loaded.xe.modal')
-        }, this))
+        }, this)
+      )
     }
   }
 
@@ -58,7 +59,11 @@
     this.escape()
     this.resize()
 
-    this.$element.on('click.dismiss.xe.modal', '[data-dismiss="xe-modal"]', $.proxy(this.hide, this))
+    this.$element.on(
+      'click.dismiss.xe.modal',
+      '[data-dismiss="xe-modal"]',
+      $.proxy(this.hide, this)
+    )
 
     this.$dialog.on('mousedown.dismiss.xe.modal', function () {
       _this.$element.one('mouseup.dismiss.xe.modal', function (e) {
@@ -75,9 +80,7 @@
         _this.$element.appendTo(_this.$body) // don't move modals dom position
       }
 
-      _this.$element
-        .show()
-        .scrollTop(0)
+      _this.$element.show().scrollTop(0)
 
       _this.adjustDialog()
 
@@ -93,10 +96,10 @@
 
       transition
         ? _this.$dialog // wait for modal to slide in
-          .one('xeTransitionEnd', function () {
-            _this.$element.trigger('focus').trigger(e)
-          })
-          .emulateTransitionEnd(Modal.TRANSITION_DURATION)
+            .one('xeTransitionEnd', function () {
+              _this.$element.trigger('focus').trigger(e)
+            })
+            .emulateTransitionEnd(Modal.TRANSITION_DURATION)
         : _this.$element.trigger('focus').trigger(e)
     })
   }
@@ -137,18 +140,24 @@
   Modal.prototype.enforceFocus = function () {
     $(document)
       .off('focusin.xe.modal') // guard against infinite focus loop
-      .on('focusin.xe.modal', $.proxy(function (e) {
-        if (this.$element[0] !== e.target && !this.$element.has(e.target).length) {
-          this.$element.trigger('focus')
-        }
-      }, this))
+      .on(
+        'focusin.xe.modal',
+        $.proxy(function (e) {
+          if (this.$element[0] !== e.target && !this.$element.has(e.target).length) {
+            this.$element.trigger('focus')
+          }
+        }, this)
+      )
   }
 
   Modal.prototype.escape = function () {
     if (this.isShown && this.options.keyboard) {
-      this.$element.on('keydown.dismiss.xe.modal', $.proxy(function (e) {
-        e.which == 27 && this.hide()
-      }, this))
+      this.$element.on(
+        'keydown.dismiss.xe.modal',
+        $.proxy(function (e) {
+          e.which == 27 && this.hide()
+        }, this)
+      )
     } else if (!this.isShown) {
       this.$element.off('keydown.dismiss.xe.modal')
     }
@@ -192,17 +201,18 @@
         .addClass('xe-modal-backdrop fade ' + animate)
         .appendTo(this.$body)
 
-      this.$element.on('click.dismiss.xe.modal', $.proxy(function (e) {
-        if (this.ignoreBackdropClick) {
-          this.ignoreBackdropClick = false
-          return
-        }
+      this.$element.on(
+        'click.dismiss.xe.modal',
+        $.proxy(function (e) {
+          if (this.ignoreBackdropClick) {
+            this.ignoreBackdropClick = false
+            return
+          }
 
-        if (e.target !== e.currentTarget) return
-        this.options.backdrop == 'static'
-          ? this.$element[0].focus()
-          : this.hide()
-      }, this))
+          if (e.target !== e.currentTarget) return
+          this.options.backdrop == 'static' ? this.$element[0].focus() : this.hide()
+        }, this)
+      )
 
       if (doAnimate) this.$backdrop[0].offsetWidth // force reflow
 
@@ -212,8 +222,8 @@
 
       doAnimate
         ? this.$backdrop
-          .one('xeTransitionEnd', callback)
-          .emulateTransitionEnd(Modal.BACKDROP_TRANSITION_DURATION)
+            .one('xeTransitionEnd', callback)
+            .emulateTransitionEnd(Modal.BACKDROP_TRANSITION_DURATION)
         : callback()
     } else if (!this.isShown && this.$backdrop) {
       this.$backdrop.removeClass('in show')
@@ -225,8 +235,8 @@
 
       $.support.transition && this.$element.hasClass('fade')
         ? this.$backdrop
-          .one('xeTransitionEnd', callbackRemove)
-          .emulateTransitionEnd(Modal.BACKDROP_TRANSITION_DURATION)
+            .one('xeTransitionEnd', callbackRemove)
+            .emulateTransitionEnd(Modal.BACKDROP_TRANSITION_DURATION)
         : callbackRemove()
     } else if (callback) {
       callback()
@@ -256,18 +266,12 @@
   }
 
   Modal.prototype.checkScrollbar = function () {
-    var fullWindowWidth = window.innerWidth
-    if (!fullWindowWidth) { // workaround for missing window.innerWidth in IE8
-      var documentElementRect = document.documentElement.getBoundingClientRect()
-      fullWindowWidth = documentElementRect.right - Math.abs(documentElementRect.left)
-    }
-
-    this.bodyIsOverflowing = document.body.clientWidth < fullWindowWidth
+    this.bodyIsOverflowing = document.body.clientWidth < window.innerWidth
     this.scrollbarWidth = this.measureScrollbar()
   }
 
   Modal.prototype.setScrollbar = function () {
-    var bodyPad = parseInt((this.$body.css('padding-right') || 0), 10)
+    var bodyPad = parseInt(this.$body.css('padding-right') || 0, 10)
     this.originalBodyPad = document.body.style.paddingRight || ''
     if (this.bodyIsOverflowing) this.$body.css('padding-right', bodyPad + this.scrollbarWidth)
   }
@@ -276,7 +280,8 @@
     this.$body.css('padding-right', this.originalBodyPad)
   }
 
-  Modal.prototype.measureScrollbar = function () { // thx walsh
+  Modal.prototype.measureScrollbar = function () {
+    // thx walsh
     var scrollDiv = document.createElement('div')
     scrollDiv.className = 'xe-modal-scrollbar-measure'
     this.$body.append(scrollDiv)
@@ -289,7 +294,7 @@
   // MODAL PLUGIN DEFINITION
   // =======================
 
-  function Plugin (option, _relatedTarget) {
+  function Plugin(option, _relatedTarget) {
     return this.each(function () {
       var $this = $(this)
       var data = $this.data('xe.modal')
@@ -320,8 +325,10 @@
   $(document).on('click.xe.modal.data-api', '[data-toggle="xe-modal"]', function (e) {
     var $this = $(this)
     var href = $this.attr('href')
-    var $target = $($this.attr('data-target') || (href && href.replace(/.*(?=#[^\s]+$)/, ''))) // strip for ie7
-    var option = $target.data('xe.modal') ? 'toggle' : $.extend({ remote: !/#/.test(href) && href }, $target.data(), $this.data())
+    var $target = $($this.attr('data-target') || (href && href.replace(/.*(?=#[^\s]+$)/, '')))
+    var option = $target.data('xe.modal')
+      ? 'toggle'
+      : $.extend({ remote: !/#/.test(href) && href }, $target.data(), $this.data())
 
     if ($this.is('a')) e.preventDefault()
 

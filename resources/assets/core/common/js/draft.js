@@ -94,7 +94,8 @@
       })
 
       XE.app('Form').then(appForm => {
-        appForm.get(_this.elem).$$on('submit', function () {
+        const _formElement = (_this.elem instanceof HTMLFormElement) ? _this.elem : $(_this.elem).closest('form')[0]
+        appForm.get(_formElement).$$on('submit', function () {
           return _this.deleteAuto(_this.key) // Promise
         }, { name: 'xe.draft' })
       })
@@ -109,30 +110,30 @@
             _this.$component.xeModal('hide')
           } else {
             _this.load({ key: _this.key }, function (data) {
-              var temp = `<div class="draft_save_list">`
-              temp += `<ul>`
+              var draftMarkup = `<div class="draft_save_list">`
+              draftMarkup += `<ul>`
 
               data.forEach(function (item, i) {
-                temp += `<li>`
-                temp += `<a href='#' class='draft_title' data-item='${JSON.stringify(item)}' data-type="modal">${$($.parseHTML(item.val)).text()}</a>`
-                temp += `<div class="draft_info">`
+                draftMarkup += `<li>`
+                draftMarkup += `<a href='#' class='draft_title' data-item='${JSON.stringify(item)}' data-type="modal">${$($.parseHTML(item.val)).text()}</a>`
+                draftMarkup += `<div class="draft_info">`
 
                 if (item.is_auto == 1) {
-                  temp += `<span class="draft_state">${window.XE.Lang.trans('xe::autoSave')}</span>`
+                  draftMarkup += `<span class="draft_state">${window.XE.Lang.trans('xe::autoSave')}</span>`
                 } else {
-                  temp += `<span class="draft_state v2">${window.XE.Lang.trans('xe::draftSave')}</span>`
+                  draftMarkup += `<span class="draft_state v2">${window.XE.Lang.trans('xe::draftSave')}</span>`
                 }
 
-                temp += `<span class="draft_date">${item.created_at.substr(0, 16).replace(/-/g, ' ')}</span>`
-                temp += `<a href="#" class="btn_draft_delete" data-id="${item.id}"><i class="xi-close"></i></a>`
-                temp += `</div>`
-                temp += `</li>`
+                draftMarkup += `<span class="draft_date">${item.created_at.substr(0, 16).replace(/-/g, ' ')}</span>`
+                draftMarkup += `<a href="#" class="btn_draft_delete" data-id="${item.id}"><i class="xi-close"></i></a>`
+                draftMarkup += `</div>`
+                draftMarkup += `</li>`
               })
 
-              temp += `</ul>`
-              temp += `</div>`
+              draftMarkup += `</ul>`
+              draftMarkup += `</div>`
 
-              _this.$component.find('.xe-modal-body').html(temp)
+              _this.$component.find('.xe-modal-body').html(draftMarkup)
               _this.$component.xeModal('show')
             })
           }
@@ -144,30 +145,30 @@
             _this.$component.hide()
           } else {
             _this.load({ key: _this.key }, function (data) {
-              var temp = `<div class="draft_save_list">`
-              temp += `<ul>`
+              var draftMarkup = `<div class="draft_save_list">`
+              draftMarkup += `<ul>`
 
               data.forEach(function (item, i) {
-                temp += `<li>`
-                temp += `<a href='#' class='draft_title' data-item='${JSON.stringify(item)}' data-type="collapse">${$($.parseHTML(item.val)).text()}</a>`
-                temp += `<div class="draft_info">`
+                draftMarkup += `<li>`
+                draftMarkup += `<a href='#' class='draft_title' data-item='${JSON.stringify(item)}' data-type="collapse">${$($.parseHTML(item.val)).text()}</a>`
+                draftMarkup += `<div class="draft_info">`
 
                 if (item.is_auto == 1) {
-                  temp += `<span class="draft_state">${window.XE.Lang.trans('xe::autoSave')}</span>`
+                  draftMarkup += `<span class="draft_state">${window.XE.Lang.trans('xe::autoSave')}</span>`
                 } else {
-                  temp += `<span class="draft_state v2">${window.XE.Lang.trans('xe::draftSave')}</span>`
+                  draftMarkup += `<span class="draft_state v2">${window.XE.Lang.trans('xe::draftSave')}</span>`
                 }
 
-                temp += `<span class="draft_date">${item.created_at.substr(0, 16).replace(/-/g, ' ')}</span>`
-                temp += `<a href="#" class="btn_draft_delete" data-id="${item.id}"><i class="xi-close"></i></a>`
-                temp += `</div>`
-                temp += `</li>`
+                draftMarkup += `<span class="draft_date">${item.created_at.substr(0, 16).replace(/-/g, ' ')}</span>`
+                draftMarkup += `<a href="#" class="btn_draft_delete" data-id="${item.id}"><i class="xi-close"></i></a>`
+                draftMarkup += `</div>`
+                draftMarkup += `</li>`
               })
 
-              temp += `</ul>`
-              temp += `</div>`
+              draftMarkup += `</ul>`
+              draftMarkup += `</div>`
 
-              _this.$component.find('.panel-body').html(temp)
+              _this.$component.find('.panel-body').html(draftMarkup)
               _this.$component.show()
             })
           }
@@ -363,14 +364,14 @@
     },
 
     getReqSerialize: function () {
-      var data
+      var serializedDraftData
       if (this.withForm === true) {
-        data = $(this.elem).closest('form').serialize()
+        serializedDraftData = $(this.elem).closest('form').serialize()
       } else {
-        data = [$(this.elem).attr('name'), $(this.elem).val()].join('=')
+        serializedDraftData = [$(this.elem).attr('name'), $(this.elem).val()].join('=')
       }
 
-      return data + '&rep=' + $(this.elem).attr('name')
+      return serializedDraftData + '&rep=' + $(this.elem).attr('name')
     },
 
     reqDelete: function (id, callback) {

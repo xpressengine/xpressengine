@@ -1,33 +1,45 @@
 <?php
+
 /**
- * PendingEmail
- *
- * PHP version 7
+ * Class PendingEmail
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\User\EmailInterface;
 
 /**
+ * Class PendingEmail
+ *
+ * Columns
+ * @property int $id
+ * @property string $user_id
+ * @property string $address
+ * @property string|null $confirmation_code
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class PendingEmail extends DynamicModel implements EmailInterface
 {
-
     protected $table = 'user_pending_email';
 
     /**
@@ -38,13 +50,13 @@ class PendingEmail extends DynamicModel implements EmailInterface
     protected $fillable = [
         'user_id',
         'address',
-        'confirmation_code'
+        'confirmation_code',
     ];
 
     /**
      * set relationship with user
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function user()
     {
@@ -71,6 +83,7 @@ class PendingEmail extends DynamicModel implements EmailInterface
     public function getUserId()
     {
         $user = $this->getAttribute('user');
+
         return $user->getId();
     }
 
@@ -83,7 +96,6 @@ class PendingEmail extends DynamicModel implements EmailInterface
     {
         return $this->getAttribute('confirmation_code');
     }
-
 
     /**
      * 인증된 메일인지 확인한다

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * SiteHandler
- *
- * PHP version 7
+ * Class SiteHandler
  *
  * @category    Site
  * @package     Xpressengine\Site
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Site;
@@ -26,7 +25,7 @@ use Xpressengine\Config\Exceptions\InvalidArgumentException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class SiteHandler
 {
@@ -48,13 +47,28 @@ class SiteHandler
     /**
      * SiteHandler constructor.
      *
-     * @param SiteRepository $repo   SiteRepository instance
-     * @param ConfigManager  $config ConfigManager instance
+     * @param SiteRepository $repo SiteRepository instance
+     * @param ConfigManager $config ConfigManager instance
      */
     public function __construct(SiteRepository $repo, ConfigManager $config)
     {
         $this->repo = $repo;
         $this->config = $config;
+    }
+
+    /**
+     * __call
+     *
+     * @param string $name method name
+     * @param array $arguments arguments
+     * @return mixed
+     */
+    public function __call($name, $arguments)
+    {
+        return call_user_func_array([
+            $this->repo,
+            $name,
+        ], $arguments);
     }
 
     /**
@@ -70,7 +84,6 @@ class SiteHandler
     /**
      * setCurrentSite
      *
-     * @param Site $site site
      *
      * @return void
      */
@@ -101,7 +114,8 @@ class SiteHandler
         if (is_null($siteKey)) {
             $siteKey = $this->currentSite->site_key;
         }
-        return $this->config->get(sprintf("site.%s", $siteKey));
+
+        return $this->config->get(sprintf('site.%s', $siteKey));
     }
 
     /**
@@ -117,7 +131,6 @@ class SiteHandler
         $this->config->modify($config);
     }
 
-
     /**
      * getDefaultMenuEntityId
      *
@@ -130,13 +143,14 @@ class SiteHandler
         if (is_null($siteKey)) {
             $siteKey = $this->currentSite->site_key;
         }
-        return $this->config->getVal(sprintf("site.%s.defaultMenu", $siteKey));
+
+        return $this->config->getVal(sprintf('site.%s.defaultMenu', $siteKey));
     }
 
     /**
      * setDefaultMenuEntityId
      *
-     * @param string      $menuId  MenuEntity id
+     * @param string $menuId MenuEntity id
      * @param null|string $siteKey site key
      *
      * @return string
@@ -147,7 +161,7 @@ class SiteHandler
             $siteKey = $this->currentSite->site_key;
         }
 
-        $this->config->setVal(sprintf("site.%s.defaultMenu", $siteKey), $menuId);
+        $this->config->setVal(sprintf('site.%s.defaultMenu', $siteKey), $menuId);
     }
 
     /**
@@ -162,14 +176,15 @@ class SiteHandler
         if (is_null($siteKey)) {
             $siteKey = $this->currentSite->site_key;
         }
-        return $this->config->getVal(sprintf("site.%s.homeInstance", $siteKey));
+
+        return $this->config->getVal(sprintf('site.%s.homeInstance', $siteKey));
     }
 
     /**
      * setHomeInstanceId
      *
-     * @param string      $instanceId menu item instance id
-     * @param null|string $siteKey    site key
+     * @param string $instanceId menu item instance id
+     * @param null|string $siteKey site key
      *
      * @return string
      */
@@ -179,13 +194,13 @@ class SiteHandler
             $siteKey = $this->currentSite->site_key;
         }
 
-        $this->config->setVal(sprintf("site.%s.homeInstance", $siteKey), $instanceId);
+        $this->config->setVal(sprintf('site.%s.homeInstance', $siteKey), $instanceId);
     }
 
     /**
      * getSiteConfigValue
      *
-     * @param string      $key     value key
+     * @param string $key value key
      * @param string|null $siteKey site key
      *
      * @return string
@@ -195,18 +210,7 @@ class SiteHandler
         if (is_null($siteKey)) {
             $siteKey = $this->currentSite->site_key;
         }
-        return $this->config->getVal(sprintf("site.%s.%s", $siteKey, $key));
-    }
 
-    /**
-     * __call
-     *
-     * @param string $name      method name
-     * @param array  $arguments arguments
-     * @return mixed
-     */
-    public function __call($name, $arguments)
-    {
-        return call_user_func_array([$this->repo, $name], $arguments);
+        return $this->config->getVal(sprintf('site.%s.%s', $siteKey, $key));
     }
 }

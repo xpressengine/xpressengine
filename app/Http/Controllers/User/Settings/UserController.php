@@ -1,36 +1,4 @@
 <?php
-/**
- * UserController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers\User\Settings
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers\User\Settings;
-
-use App\Http\Controllers\Controller;
-use Exception;
-use Illuminate\Database\Eloquent\Builder;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use XeDB;
-use XePresenter;
-use Xpressengine\DynamicField\AbstractType;
-use Xpressengine\Http\Request;
-use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
-use Xpressengine\User\Exceptions\EmailAlreadyExistsException;
-use Xpressengine\User\Exceptions\EmailNotFoundException;
-use Xpressengine\User\Models\User;
-use Xpressengine\User\Rating;
-use Xpressengine\User\Repositories\UserRepository;
-use Xpressengine\User\UserException;
-use Xpressengine\User\UserHandler;
-use Xpressengine\User\UserInterface;
 
 /**
  * Class UserController
@@ -40,87 +8,117 @@ use Xpressengine\User\UserInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class UserController extends Controller
-{
-    /**
-     * @var UserHandler
-     */
-    protected $handler;
 
-    /**
-     * UserController constructor.
-     *
-     * @param UserHandler $handler user handler
-     */
-    public function __construct(UserHandler $handler)
-    {
-        $this->handler = $handler;
-    }
+namespace App\Http\Controllers\User\Settings;
+
+use App\Facades\XeDB;
+use App\Facades\XePresenter;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\User\Settings\AddMailRequest;
+use App\Http\Requests\User\Settings\ConfirmMailRequest;
+use App\Http\Requests\User\Settings\DeleteMailRequest;
+use App\Http\Requests\User\Settings\DeleteUsersRequest;
+use App\Http\Requests\User\Settings\MailListRequest;
+use App\Http\Requests\User\Settings\StoreUserRequest;
+use App\Http\Requests\User\Settings\UpdateUserRequest;
+use Exception;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use XeSite;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\DynamicField\DynamicFieldHandler;
+use Xpressengine\Http\Request;
+use Xpressengine\Presenter\Presentable;
+use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
+use Xpressengine\User\Exceptions\EmailAlreadyExistsException;
+use Xpressengine\User\Exceptions\EmailNotFoundException;
+use Xpressengine\User\Models\User;
+use Xpressengine\User\Models\UserGroup;
+use Xpressengine\User\Rating;
+use Xpressengine\User\Repositories\UserRepository;
+use Xpressengine\User\UserException;
+use Xpressengine\User\UserHandler;
+
+/**
+ * Class UserController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers\User\Settings
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+final class UserController extends Controller
+{
+    public function __construct(private readonly UserHandler $handler) {}
 
     /**
      * Show user list
      *
-     * @param Request $request request
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
+     * @throws InvalidArgumentException
      */
     public function index(Request $request)
     {
-        $site_key = \XeSite::getCurrentSiteKey();
+        $site_key = XeSite::getCurrentSiteKey();
         // get site groups
-        $groups = $this->handler->groups()->query()->where('site_key',$site_key)->get();
+        $groups = $this->handler->groups()->query()->where('site_key', $site_key)->get();
 
         $query = $this->handler->users()->query();
         $allUserCount = $query->count();
 
-        if ($startDate = $request->get('startDate')) {
-            $query = $query->where('created_at', '>=', $startDate . ' 00:00:00');
+        if ($startDate = $request->query('startDate')) {
+            $query = $query->where('created_at', '>=', $startDate.' 00:00:00');
         }
 
-        if ($endDate = $request->get('endDate')) {
-            $query = $query->where('created_at', '<=', $endDate . ' 23:59:59');
+        if ($endDate = $request->query('endDate')) {
+            $query = $query->where('created_at', '<=', $endDate.' 23:59:59');
         }
 
         // resolve group
-        if ($group = $request->get('group')) {
+        if ($group = $request->query('group')) {
             $query = $query->whereHas(
                 'groups',
-                function (Builder $q) use ($group,$site_key) {
+                function (Builder $q) use ($group) {
                     $q->where('group_id', $group);
-                }
+                },
             );
         }
 
         // resolve status
-        if ($status = $request->get('status')) {
+        if ($status = $request->query('status')) {
             $query = $query->where('status', $status);
         }
 
         // resolve rating
-        if ($rating = $request->get('rating')) {
+        if ($rating = $request->query('rating')) {
             $query = $query->where('rating', $rating);
         }
 
         // resolve search keyword
         // keyfield가 지정되지 않을 경우 email, display_name, login_id를 대상으로 검색함
-        $field = $request->get('keyfield') ?: 'email,display_name,login_id';
+        $field = $request->query('keyfield') ?: 'email,display_name,login_id';
 
-        if ($keyword = trim($request->get('keyword'))) {
+        if ($keyword = trim($request->query('keyword'))) {
             $query = $query->where(
                 function (Builder $q) use ($field, $keyword) {
-                    foreach (explode(',', $field) as $f) {
-                        $q->orWhere($f, 'like', '%'.$keyword.'%');
+                    foreach (explode(',', $field) as $searchField) {
+                        $q->orWhere($searchField, 'like', '%'.$keyword.'%');
                     }
-                }
+                },
             );
         }
 
-        $users = $query->orderBy('created_at', 'desc')->paginate()->appends(request()->query());
-
+        $users = $query->orderBy('created_at', 'desc')->paginate()->appends($request->query());
 
         // get all ratings
         $ratings = Rating::getUsableAll();
+
         $ratingNames = [
             Rating::USER => xe_trans('xe::userRatingNormal'),
             Rating::MANAGER => xe_trans('xe::userRatingManager'),
@@ -135,22 +133,30 @@ class UserController extends Controller
         }
 
         $selectedGroup = null;
+
         if ($group !== null) {
             $selectedGroup = $this->handler->groups()->find($group);
         }
 
-        $config = app('xe.config')->get('user.register');
+        $config = app(ConfigManager::class)->get('user.register');
 
         return XePresenter::make(
             'user.settings.user.index',
-            compact('users', 'groups', 'selectedGroup', 'allUserCount', 'ratings', 'config')
+            [
+                'users' => $users,
+                'groups' => $groups,
+                'selectedGroup' => $selectedGroup,
+                'allUserCount' => $allUserCount,
+                'ratings' => $ratings,
+                'config' => $config,
+            ],
         );
     }
 
     /**
      * Show user creation page.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function create()
     {
@@ -168,70 +174,69 @@ class UserController extends Controller
             ];
         }
 
-        $groupList = $this->handler->groups()->query()->where('site_key',\XeSite::getCurrentSiteKey())->get();
+        $groupList = $this->handler
+            ->groups()
+            ->query()
+            ->where('site_key', XeSite::getCurrentSiteKey())->get();
+
         $groups = $this->getGroupInfo($groupList);
         $status = $this->getUserStatus();
 
         // dynamic field
-        $dynamicField = app('xe.dynamicField');
+        $dynamicField = app(DynamicFieldHandler::class);
         $fieldTypes = $dynamicField->gets('user');
 
-        return XePresenter::make('user.settings.user.create', compact('ratings', 'groups', 'status', 'fieldTypes'));
+        return XePresenter::make('user.settings.user.create', [
+            'ratings' => $ratings,
+            'groups' => $groups,
+            'status' => $status,
+            'fieldTypes' => $fieldTypes,
+        ]);
     }
 
     /**
      * Store user.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
-    public function store(Request $request)
+    public function store(StoreUserRequest $request)
     {
-        $rules = [
-            'email' => 'email|required',
-            'password' => 'required|xe_password',
-        ];
-
-        if (app('xe.config')->getVal('user.register.use_display_name') === true) {
-            $rules['display_name'] = 'required';
-        }
-
-        if ($this->handler->isUseLoginId() === true) {
-            $rules['login_id'] = 'required|login_id';
-        }
-
-        $this->validate($request, $rules);
-
-        $userData = $request->except('_token');
+        $userData = $request->userData();
         $userData['emailConfirmed'] = 1;
 
         XeDB::beginTransaction();
+
         try {
             $this->handler->create($userData);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             XeDB::rollback();
+
             throw $e;
         }
         XeDB::commit();
 
         return redirect()->route('settings.user.index')->with(
             'alert',
-            ['type' => 'success', 'message' => xe_trans('xe::saved')]
+            [
+                'type' => 'success',
+                'message' => xe_trans('xe::saved'),
+            ],
         );
     }
 
     /**
      * Show user editing page.
      *
-     * @param string $id identifier
-     * @return \Xpressengine\Presenter\Presentable
+     * @param  string  $id  identifier
+     * @return Presentable
+     * @throws InvalidArgumentHttpException
      */
     public function edit($id)
     {
         $userBuilder = $this->handler->users()->with('groups', 'emails', 'accounts');
 
-        $dynamicField = app('xe.dynamicField');
+        $dynamicField = app(DynamicFieldHandler::class);
         $fieldTypes = $dynamicField->gets('user');
 
         foreach ($fieldTypes as $field) {
@@ -245,8 +250,9 @@ class UserController extends Controller
         $user = $userBuilder->find($id);
 
         if ($user === null) {
-            $e = new InvalidArgumentHttpException();
+            $e = new InvalidArgumentHttpException;
             $e->setMessage(xe_trans('xe::userNotFound'));
+
             throw $e;
         }
 
@@ -256,17 +262,19 @@ class UserController extends Controller
             Rating::MANAGER => xe_trans('xe::userRatingManager'),
             Rating::SUPER => xe_trans('xe::userRatingAdministrator'),
         ];
+
         foreach ($ratings as $key => $rating) {
             $ratings[$key] = [
                 'value' => $rating,
                 'text' => $ratingNames[$rating],
             ];
+
             if ($rating === $user->rating) {
                 $ratings[$key]['selected'] = 'selected';
             }
         }
 
-        $groupList = $this->handler->groups()->query()->where('site_key',\XeSite::getCurrentSiteKey())->get();
+        $groupList = $this->handler->groups()->query()->where('site_key', XeSite::getCurrentSiteKey())->get();
         $groups = $this->getGroupInfo($groupList);
 
         foreach ($user->groups as $group) {
@@ -281,116 +289,80 @@ class UserController extends Controller
 
         return XePresenter::make(
             'user.settings.user.edit',
-            compact(
-                'user',
-                'ratings',
-                'groups',
-                'status',
-                'fieldTypes',
-                'profileImgSize'
-            )
+            [
+                'user' => $user,
+                'ratings' => $ratings,
+                'groups' => $groups,
+                'status' => $status,
+                'fieldTypes' => $fieldTypes,
+                'profileImgSize' => $profileImgSize,
+            ],
         );
     }
 
     /**
      * Update user.
      *
-     * @param Request $request request
-     * @param string  $id      user id
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
-    public function update(Request $request, $id)
+    public function update(UpdateUserRequest $request)
     {
-        /** @var UserInterface $user */
-        $user = $this->handler->users()->with('groups', 'emails', 'accounts')->find($id);
+        $user = $request->targetUser();
 
-        if ($user === null) {
-            $e = new InvalidArgumentHttpException();
-            $e->setMessage(xe_trans('xe::userNotFound'));
-            throw $e;
-        }
-
-        $rules = [
-            'email' => 'email',
-            'rating' => 'required',
-            'status' => 'required',
-        ];
-
-        if (app('xe.config')->getVal('user.register.use_display_name') === true) {
-            $rules['display_name'] = 'required';
-        }
-
-        if ($this->handler->isUseLoginId() === true) {
-            $rules['login_id'] = 'required|login_id';
-        }
-
-        $this->validate($request, $rules);
-
-        if ($user->isAdmin() &&
-            ($request->get('status') === User::STATUS_DENIED || $request->get('rating') !== Rating::SUPER)
+        if (
+            $user->isAdmin()
+            && (
+                $request->status() === User::STATUS_DENIED
+                || $request->rating() !== Rating::SUPER
+            )
         ) {
-            $cnt = $this->handler->users()
+            $activeSuperUserCount = $this->handler->users()
                 ->where('rating', Rating::SUPER)
                 ->where('status', User::STATUS_ACTIVATED)
                 ->count();
-            if ($cnt === 1) {
+
+            if ($activeSuperUserCount === 1) {
                 throw new HttpException(422, xe_trans('xe::msgUnableToChangeStatusForSuperUser'));
             }
         }
 
-        $userData = $request->except('_token');
+        $userData = $request->userData();
 
         if (array_get($userData, 'profile_img_file') === '__delete_file__') {
             $userData['profile_img_file'] = false;
         }
-        $userData['group_id'] = $request->get('group_id') ?: [];
+        $userData['group_id'] = $request->groupIds();
 
         XeDB::beginTransaction();
+
         try {
             $this->handler->update($user, $userData);
         } catch (UserException $e) {
             XeDB::rollback();
+
             throw new HttpException('400', $e->getMessage());
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             XeDB::rollback();
+
             throw $e;
         }
         XeDB::commit();
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
-    }
-
-    /**
-     * get user status list
-     *
-     * @return array
-     */
-    protected function getUserStatus()
-    {
-        return [
-            User::STATUS_ACTIVATED => ['value' => User::STATUS_ACTIVATED, 'text' => xe_trans('xe::permitted')],
-            User::STATUS_DENIED => ['value' => User::STATUS_DENIED, 'text' => xe_trans('xe::rejected')],
-            User::STATUS_PENDING_ADMIN => [
-                'value' => User::STATUS_PENDING_ADMIN,
-                'text' => xe_trans('xe::pending_admin')
-            ],
-            User::STATUS_PENDING_EMAIL => [
-                'value' => User::STATUS_PENDING_EMAIL,
-                'text' => xe_trans('xe::pending_email')
-            ]
-        ];
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
      * Response user's email list.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
-    public function getMailList(Request $request)
+    public function getMailList(MailListRequest $request)
     {
-        $this->validate($request, ['userId' => 'required']);
-        $id = $request->get('userId');
+        $id = $request->userId();
 
         $mails = $this->handler->emails()->where(['user_id' => $id])->get();
 
@@ -400,19 +372,13 @@ class UserController extends Controller
     /**
      * Add email.
      *
-     * @param Request $request request
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      * @throws Exception
      */
-    public function postAddMail(Request $request)
+    public function postAddMail(AddMailRequest $request)
     {
-        $this->validate($request, [
-            'userId' => 'required',
-            'address' => 'required|email'
-        ]);
-
-        $userId = $request->get('userId');
-        $address = $request->get('address');
+        $userId = $request->userId();
+        $address = $request->address();
 
         try {
             $this->handler->validateEmail($address);
@@ -423,6 +389,7 @@ class UserController extends Controller
         $user = $this->handler->users()->find($userId);
 
         XeDB::beginTransaction();
+
         try {
             $data = [
                 'user_id' => $user->id,
@@ -431,10 +398,10 @@ class UserController extends Controller
             $email = $this->handler->createEmail($user, $data);
         } catch (Exception $e) {
             XeDB::rollBack();
+
             throw $e;
         }
         XeDB::commit();
-
 
         return XePresenter::makeApi(['mail' => $email]);
     }
@@ -442,17 +409,17 @@ class UserController extends Controller
     /**
      * Confirm email
      *
-     * @param Request $request request
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      * @throws Exception
      */
-    public function postConfirmMail(Request $request)
+    public function postConfirmMail(ConfirmMailRequest $request)
     {
-        $pendingEmail = $this->handler->pendingEmails()->find($request->get('id'));
+        $pendingEmail = $this->handler->pendingEmails()->find($request->pendingEmailId());
 
         if ($pendingEmail === null) {
-            $e = new InvalidArgumentHttpException();
+            $e = new InvalidArgumentHttpException;
             $e->setMessage(xe_trans('xe::EmailNotExistOrAlreadyConfirmed'));
+
             throw $e;
         }
 
@@ -460,14 +427,16 @@ class UserController extends Controller
         $address = $pendingEmail->address;
 
         XeDB::beginTransaction();
+
         try {
             // create email
-            $email = $this->handler->createEmail($user, compact('address'));
+            $email = $this->handler->createEmail($user, ['address' => $address]);
 
             // remove pending email
             $this->handler->deleteEmail($pendingEmail);
         } catch (Exception $e) {
             XeDB::rollBack();
+
             throw $e;
         }
         XeDB::commit();
@@ -478,82 +447,85 @@ class UserController extends Controller
     /**
      * Delete a mail.
      *
-     * @param Request $request request
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      * @throws Exception
      */
-    public function postDeleteMail(Request $request)
+    public function postDeleteMail(DeleteMailRequest $request)
     {
-        $this->validate($request, [
-            'userId' => 'required',
-            'address' => 'required'
-        ]);
-
-        $address = $request->get('address');
+        $address = $request->address();
 
         $mail = $this->handler->emails()->findByAddress($address);
 
         if ($mail === null) {
-            throw new EmailNotFoundException();
+            throw new EmailNotFoundException;
         }
 
         XeDB::beginTransaction();
+
         try {
             $this->handler->deleteEmail($mail);
         } catch (Exception $e) {
             XeDB::rollBack();
+
             throw $e;
         }
         XeDB::commit();
 
-        return XePresenter::makeApi(['type' => 'success', 'address' => $address]);
+        return XePresenter::makeApi([
+            'type' => 'success',
+            'address' => $address,
+        ]);
     }
 
     /**
      * Show confirm for delete a user.
      *
-     * @param Request $request request
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function deletePage(Request $request)
     {
-        $userIds = $request->get('userIds');
+        $userIds = $request->query('userIds');
 
         $userIds = explode(',', $userIds);
 
         $users = $this->handler->users()->whereIn('id', $userIds)->where('rating', '<>', Rating::SUPER)->get();
 
-        return api_render('user.settings.user.delete', compact('users'));
+        return api_render('user.settings.user.delete', ['users' => $users]);
     }
 
     /**
      * Delete a user.
      *
-     * @param Request $request request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      * @throws Exception
      */
-    public function destroy(Request $request)
+    public function destroy(DeleteUsersRequest $request)
     {
-        $userIds = $request->get('userId', []);
+        $userIds = $request->userIds();
 
         XeDB::beginTransaction();
+
         try {
             $this->handler->leave($userIds);
         } catch (Exception $e) {
             XeDB::rollBack();
+
             throw $e;
         }
         XeDB::commit();
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::deleted')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::deleted'),
+        ]);
     }
 
     /**
      * Search user.
      *
-     * @param string|null $keyword keyword
-     * @return \Xpressengine\Presenter\Presentable
+     * @param  string|null  $keyword  keyword
+     * @return Presentable
+     * @throws InvalidArgumentException
      */
     public function search($keyword = null)
     {
@@ -565,26 +537,59 @@ class UserController extends Controller
         }
 
         $matchedUserList = $users->query()->where('display_name', 'like', '%'.$keyword.'%')
-            ->paginate(null, ['id', 'display_name', 'email'])->items();
+            ->paginate(null, [
+                'id',
+                'display_name',
+                'email',
+            ])->items();
 
         return XePresenter::makeApi($matchedUserList);
     }
 
     /**
+     * get user status list
+     *
+     * @return array
+     */
+    protected function getUserStatus()
+    {
+        return [
+            User::STATUS_ACTIVATED => [
+                'value' => User::STATUS_ACTIVATED,
+                'text' => xe_trans('xe::permitted'),
+            ],
+            User::STATUS_DENIED => [
+                'value' => User::STATUS_DENIED,
+                'text' => xe_trans('xe::rejected'),
+            ],
+            User::STATUS_PENDING_ADMIN => [
+                'value' => User::STATUS_PENDING_ADMIN,
+                'text' => xe_trans('xe::pending_admin'),
+            ],
+            User::STATUS_PENDING_EMAIL => [
+                'value' => User::STATUS_PENDING_EMAIL,
+                'text' => xe_trans('xe::pending_email'),
+            ],
+        ];
+    }
+
+    /**
      * Get group information
      *
-     * @param \Xpressengine\User\Models\UserGroup[] $groupList groups
+     * @param  iterable<UserGroup>  $groupList  groups
      * @return array
      */
     protected function getGroupInfo($groupList)
     {
         $groups = [];
-        foreach ($groupList as $key => $group) {
+
+        foreach ($groupList as $group) {
             $groups[$group->id] = [
                 'value' => $group->id,
                 'text' => $group->name,
             ];
         }
+
         return $groups;
     }
 }
