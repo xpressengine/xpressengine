@@ -70,6 +70,20 @@ abstract class PluginSandboxTestCase extends TestCase
         $this->writer->addRequire('vendor/retained', '3.0')->write();
     }
 
+    protected function createPluginFixture(string $id): void
+    {
+        $path = plugins_path($id);
+        mkdir($path);
+        file_put_contents($path.'/composer.json', json_encode([
+            'name' => 'vendor/'.$id,
+            'version' => '1.0',
+        ], JSON_THROW_ON_ERROR));
+        file_put_contents(
+            $path.'/plugin.php',
+            '<?php class XeFixture'.ucfirst($id).' extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() {} }',
+        );
+    }
+
     protected function tearDown(): void
     {
         $this->app->useStoragePath($this->storage);

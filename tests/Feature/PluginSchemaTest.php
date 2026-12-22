@@ -17,9 +17,9 @@ use Illuminate\Database\SQLiteConnection;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Random\RandomException;
-use Tests\TestCase;
+use Tests\Support\PluginSandboxTestCase;
 use Xpressengine\Foundation\Application;
+use Xpressengine\Plugin\PluginHandler;
 
 /**
  * Class PluginSchemaTest
@@ -31,20 +31,18 @@ use Xpressengine\Foundation\Application;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PluginSchemaTest extends TestCase
+class PluginSchemaTest extends PluginSandboxTestCase
 {
-    /**
-     * @throws RandomException
-     */
     public function testPluginMigrationOnlyLoadsAnExplicitSchema(): void
     {
         $files = new Filesystem;
-        $directory = sys_get_temp_dir().'/xe-plugin-schema-'.bin2hex(random_bytes(8));
+        $directory = storage_path('database');
         /** @var Application $app */
         $app = $this->app;
         $previous = $app->databasePath();
-        $previousPlugins = $app->make('path.plugins');
-        $pluginRoot = $directory.'/plugins/board';
+        $this->createPluginFixture('schema');
+        $app->instance(PluginHandler::class, $this->handler);
+        $pluginRoot = plugins_path('schema');
         $default = DB::getDefaultConnection();
         config([
             'database.connections.plugin_schema' => [
@@ -58,7 +56,7 @@ class PluginSchemaTest extends TestCase
         $db->table('existing_data')->insert(['id' => 1]);
 
         $options = [
-            'plugin' => 'board',
+            'plugin' => 'schema',
             '--database' => 'plugin_schema',
             '--force' => true,
             '--realpath' => true,
@@ -67,7 +65,6 @@ class PluginSchemaTest extends TestCase
 
         try {
             $app->useDatabasePath($directory);
-            $app->instance('path.plugins', $directory.'/plugins');
             $files->ensureDirectoryExists($directory.'/schema');
             $files->ensureDirectoryExists($pluginRoot.'/migrations');
             $schema = $directory.'/schema/plugin_schema-schema.sql';
@@ -99,8 +96,6 @@ class PluginSchemaTest extends TestCase
         } finally {
             DB::purge('plugin_schema');
             $app->useDatabasePath($previous);
-            $app->instance('path.plugins', $previousPlugins);
-            $files->deleteDirectory($directory);
         }
     }
 }

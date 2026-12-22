@@ -303,8 +303,8 @@ class PluginOperationTest extends PluginSandboxTestCase
 
     public function testUninstallRequiresEveryRequestedPackageToBeRemoved(): void
     {
-        $this->createUninstallFixture('retained');
-        $this->createUninstallFixture('removed');
+        $this->createPluginFixture('retained');
+        $this->createPluginFixture('removed');
 
         $command = new class($this->operator, $this->handler, app(
             PluginProvider::class,
@@ -489,21 +489,5 @@ class PluginOperationTest extends PluginSandboxTestCase
         };
         $command->setLaravel($this->app);
         $this->command = new CommandTester($command);
-    }
-
-    private function createUninstallFixture(string $id): void
-    {
-        $path = plugins_path($id);
-        mkdir($path);
-        file_put_contents($path.'/composer.json', json_encode([
-            'name' => 'vendor/'.$id,
-            'version' => '1.0',
-        ], JSON_THROW_ON_ERROR));
-        file_put_contents(
-            $path.'/plugin.php',
-            '<?php class XeUninstall'.ucfirst(
-                $id,
-            ).' extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() {} }',
-        );
     }
 }
