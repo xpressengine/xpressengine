@@ -1,6 +1,9 @@
+@use('App\Facades\XeFrontend')
+
 <input
     type="hidden"
     name="register_token"
+    data-register-email="{{ $token->email }}"
     value="{{ $token->id }}"
 >
 <h4>{{ xe_trans('xe::inputEmailConfirmCode') }}</h4>
@@ -14,18 +17,26 @@
             class="xe-form-control"
             placeholder="{{ xe_trans('xe::confirmCode') }}"
             name="code"
-            value="{{ $code ?: '' }}"
+            autocomplete="one-time-code"
+            value="{{ $code ?? '' }}"
         >
     </div>
 </div>
 <hr>
 
 @php
-    XeFrontend::html('email.setter')->content(
-        "
+    XeFrontend::html('email.setter')->content(<<<'HTML'
 <script>
-    $('input[name=email]').attr('readonly','readonly').val('{$token->email}');
+    jQuery(function () {
+        for (const token of document.querySelectorAll('input[name="register_token"][data-register-email]')) {
+            const email = token.form?.querySelector('input[name="email"]');
+            if (email) {
+                email.readOnly = true;
+                email.value = token.dataset.registerEmail;
+            }
+        }
+    });
 </script>
-",
+HTML
     )->load();
 @endphp

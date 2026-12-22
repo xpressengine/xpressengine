@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 <div id="widgetbox-{{ $id }}">
     @if ($widgetbox)
         <div class="widgetbox-content">
@@ -10,7 +12,7 @@
                     <button
                         class="xe-btn widget-controll__btn"
                         type="button"
-                        onclick="window.open('{{ route('widgetbox.edit', ['id' => $id]) }}', 'widgetboxEditor', 'directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no');return false"
+                        data-widgetbox-editor="{{ route('widgetbox.edit', ['id' => $id]) }}"
                     >
                         <i class="xi-xpressengine" style="user-select: auto;"></i>
                         <span
@@ -43,8 +45,11 @@
     XeFrontend::html('widgetbox.preview')->content(
         "
 <script>
+jQuery(document).off('click.xeWidgetbox', '[data-widgetbox-editor]').on('click.xeWidgetbox', '[data-widgetbox-editor]', function () {
+    window.open(this.dataset.widgetboxEditor, 'widgetboxEditor', 'directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no');
+});
 window.previewWidgetBox = function (id, html) {
-    $('#widgetbox-'+id).find('.widgetbox-content').html(html);
+    jQuery(document.getElementById('widgetbox-' + id)).find('.widgetbox-content').html(html);
 };
 </script>
 ",

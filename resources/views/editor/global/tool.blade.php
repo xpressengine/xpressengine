@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')->appendTo('head')->load();
 @endphp

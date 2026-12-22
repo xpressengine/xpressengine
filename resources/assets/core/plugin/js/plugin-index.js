@@ -1,4 +1,11 @@
 window.jQuery(function ($) {
+  const selectionForm = 'form[data-xe-plugin-selection]'
+  $(document).off('submit.xePluginSelection', selectionForm).on('submit.xePluginSelection', selectionForm, function (event) {
+    if (!this.querySelector('.__xe_select-plugin:enabled:checked')) {
+      event.preventDefault()
+    }
+  })
+
   var PluginManager = (function (XE) {
     var self
     return {

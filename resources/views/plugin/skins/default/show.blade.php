@@ -172,150 +172,157 @@
                 </div>
                 <div class="tab-content">
                     {{-- 세부사항 --}}
-                    <div role="tabpanel" id="details" class="tab-pane fade in active">
+                    <div
+                        role="tabpanel"
+                        id="details"
+                        class="tab-pane fade in active"
+                    >
                         <ul class="list-group">
-                        <li class="list-group-item">
-                            <p class="tit">{{ xe_trans('xe::description') }}</p>
-                            <p>{{ $plugin->getDescription() }}</p>
-                        </li>
-                        <li class="list-group-item">
-                            <p class="tit">{{ xe_trans('xe::information') }}</p>
-                            <div>
-                                <table class="plugin_tbl">
-                                    <colgroup>
-                                        <col style="width: 200px;">
-                                        <col>
-                                    </colgroup>
-                                    <tbody>
-                                        <tr>
-                                            <th scope="row">{{ xe_trans('xe::version') }}</th>
-                                            <td>{{ $plugin->getVersion() }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row">{{ xe_trans('xe::author') }}</th>
+                            <li class="list-group-item">
+                                <p class="tit">{{ xe_trans('xe::description') }}</p>
+                                <p>{{ $plugin->getDescription() }}</p>
+                            </li>
+                            <li class="list-group-item">
+                                <p class="tit">{{ xe_trans('xe::information') }}</p>
+                                <div>
+                                    <table class="plugin_tbl">
+                                        <colgroup>
+                                            <col style="width: 200px;">
+                                            <col>
+                                        </colgroup>
+                                        <tbody>
+                                            <tr>
+                                                <th scope="row">{{ xe_trans('xe::version') }}
+                                                </th>
+                                                <td>{{ $plugin->getVersion() }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">{{ xe_trans('xe::author') }}
+                                                </th>
+                                                <td>
+                                                    @if ($authors = $plugin->getAuthors())
+                                                        {{ reset($authors)['name'] }}
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            {{-- <tr> --}}
+                                            {{-- <th scope="row">업데이트</th> --}}
+                                            {{-- <td>2015.10.15</td> --}}
+                                            {{-- </tr> --}}
+                                            {{-- <tr> --}}
+                                            {{-- <th scope="row">인스톨 수</th> --}}
+                                            {{-- <td>1+ million</td> --}}
+                                            {{-- </tr> --}}
+                                            {{-- <tr> --}}
+                                            <th scope="row">
+                                                {{ xe_trans('xe::supportingComponents') }}</th>
                                             <td>
-                                                @if ($authors = $plugin->getAuthors())
-                                                    {{ reset($authors)['name'] }}
-                                                @endif
+                                                @foreach ($componentTypes as $type => $typeText)
+                                                    @foreach ($plugin->getComponentList($type) as $key => $component)
+                                                        <span
+                                                            class="label label-{{ $color[$type] }}"
+                                                            title="{{ $component['name'] }}"
+                                                            data-toggle="tooltip"
+                                                        >{{ $typeText }}</span>
+                                                    @endforeach
+                                                @endforeach
                                             </td>
-                                        </tr>
-                                        {{-- <tr> --}}
-                                        {{-- <th scope="row">업데이트</th> --}}
-                                        {{-- <td>2015.10.15</td> --}}
-                                        {{-- </tr> --}}
-                                        {{-- <tr> --}}
-                                        {{-- <th scope="row">인스톨 수</th> --}}
-                                        {{-- <td>1+ million</td> --}}
-                                        {{-- </tr> --}}
-                                        {{-- <tr> --}}
-                                        <th scope="row">
-                                            {{ xe_trans('xe::supportingComponents') }}</th>
-                                        <td>
+                                            </tr>
+                                            {{-- <tr> --}}
+                                            {{-- <th scope="row">호환성</th> --}}
+                                            {{-- <td>XpressEngine 0.8 or higher</td> --}}
+                                            {{-- </tr> --}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <p class="tit">Screenshot</p>
+                                @if ($screenshots = $plugin->getScreenshots())
+                                    <div class="swiper-container swiper">
+                                        <div class="swiper-wrapper">
+                                            @foreach ($screenshots as $screenshot)
+                                                <div class="swiper-slide">
+                                                    <div class="thum_plugin">
+                                                        <img
+                                                            src="{{ $screenshot }}"
+                                                            height="400"
+                                                            alt="plugin screenshot"
+                                                        >
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                        <!-- Add Pagination -->
+                                        <div class="swiper-pagination swiper-pagination-white">
+                                        </div>
+                                        <!-- Add Arrows -->
+                                        <div class="swiper-button-next swiper-button-white"
+                                            style="opacity:0"
+                                        ></div>
+                                        <div class="swiper-button-prev swiper-button-white"
+                                            style="opacity:0"
+                                        ></div>
+                                    </div>
+                                @else
+                                    {{ xe_trans('xe::msgNoScreenshot') }}
+                                @endif
+
+                            </li>
+                            <li class="list-group-item">
+                                <p class="tit">{{ xe_trans('xe::supportComponents') }}</p>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ xe_trans('xe::name') }}</th>
+                                                <th>{{ xe_trans('xe::type') }}</th>
+                                                <th>{{ xe_trans('xe::description') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
                                             @foreach ($componentTypes as $type => $typeText)
                                                 @foreach ($plugin->getComponentList($type) as $key => $component)
-                                                    <span
-                                                        class="label label-{{ $color[$type] }}"
-                                                        title="{{ $component['name'] }}"
-                                                        data-toggle="tooltip"
-                                                    >{{ $typeText }}</span>
+                                                    @if ($plugin->isActivated())
+                                                        @if ($class = $component['class'])
+                                                            @if (class_exists($class))
+                                                                <tr>
+                                                                    <td>
+                                                                        {{ $class::getComponentInfo('name') }}
+                                                                        @if ($class::getSettingsUri() !== null)
+                                                                            <a href="{{ $class::getSettingsUri() }}"
+                                                                                class="btn_plugin_cog"
+                                                                            ><i
+                                                                                    class="xi-cog"></i></a>
+                                                                        @endif
+                                                                    </td>
+                                                                    <td><span
+                                                                            class="label label-{{ $color[$type] }}"
+                                                                        >{{ $typeText }}</span>
+                                                                    </td>
+                                                                    <td>{{ $class::getComponentInfo('description') }}
+                                                                    </td>
+                                                                </tr>
+                                                            @endif
+                                                        @endif
+                                                    @else
+                                                        <tr>
+                                                            <td>
+                                                                {{ $component['name'] }}
+                                                            </td>
+                                                            <td><span
+                                                                    class="label label-green">{{ $typeText }}</span>
+                                                            </td>
+                                                            <td>{{ $component['description'] }}
+                                                            </td>
+                                                        </tr>
+                                                    @endif
                                                 @endforeach
                                             @endforeach
-                                        </td>
-                                        </tr>
-                                        {{-- <tr> --}}
-                                        {{-- <th scope="row">호환성</th> --}}
-                                        {{-- <td>XpressEngine 0.8 or higher</td> --}}
-                                        {{-- </tr> --}}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </li>
-                        <li class="list-group-item">
-                            <p class="tit">Screenshot</p>
-                            @if ($screenshots = $plugin->getScreenshots())
-                                <div class="swiper-container swiper">
-                                    <div class="swiper-wrapper">
-                                        @foreach ($screenshots as $screenshot)
-                                            <div class="swiper-slide">
-                                                <div class="thum_plugin">
-                                                    <img
-                                                        src="{{ $screenshot }}"
-                                                        height="400"
-                                                        alt="plugin screenshot"
-                                                    >
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                    <!-- Add Pagination -->
-                                    <div
-                                        class="swiper-pagination swiper-pagination-white">
-                                    </div>
-                                    <!-- Add Arrows -->
-                                    <div class="swiper-button-next swiper-button-white"
-                                        style="opacity:0"
-                                    ></div>
-                                    <div class="swiper-button-prev swiper-button-white"
-                                        style="opacity:0"
-                                    ></div>
+                                        </tbody>
+                                    </table>
                                 </div>
-                            @else
-                                {{ xe_trans('xe::msgNoScreenshot') }}
-                            @endif
-
-                        </li>
-                        <li class="list-group-item">
-                            <p class="tit">{{ xe_trans('xe::supportComponents') }}</p>
-                            <div class="table-responsive">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th>{{ xe_trans('xe::name') }}</th>
-                                            <th>{{ xe_trans('xe::type') }}</th>
-                                            <th>{{ xe_trans('xe::description') }}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($componentTypes as $type => $typeText)
-                                            @foreach ($plugin->getComponentList($type) as $key => $component)
-                                                @if ($plugin->isActivated())
-                                                    @if ($class = $component['class'])
-                                                        @if (class_exists($class))
-                                                            <tr>
-                                                                <td>
-                                                                    {{ $class::getComponentInfo('name') }}
-                                                                    @if ($class::getSettingsUri() !== null)
-                                                                        <a href="{{ $class::getSettingsUri() }}"
-                                                                            class="btn_plugin_cog"
-                                                                        ><i class="xi-cog"></i></a>
-                                                                    @endif
-                                                                </td>
-                                                                <td><span
-                                                                        class="label label-{{ $color[$type] }}"
-                                                                    >{{ $typeText }}</span>
-                                                                </td>
-                                                                <td>{{ $class::getComponentInfo('description') }}
-                                                                </td>
-                                                            </tr>
-                                                        @endif
-                                                    @endif
-                                                @else
-                                                    <tr>
-                                                        <td>
-                                                            {{ $component['name'] }}
-                                                        </td>
-                                                        <td><span
-                                                                class="label label-green">{{ $typeText }}</span>
-                                                        </td>
-                                                        <td>{{ $component['description'] }}</td>
-                                                    </tr>
-                                                @endif
-                                            @endforeach
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </li>
+                            </li>
                         </ul>
                     </div>
 

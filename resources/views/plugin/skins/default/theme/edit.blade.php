@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js([
         'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.51.0/codemirror.min.js',
@@ -253,11 +255,18 @@
         "
     <script>
         jQuery(function($) {
-            $('.__xe_insert_widget').click(function(){
-                $('#widgetGen').widgetGenerator().generate(function(data){
-                    $('#widgetModal').modal('hide');
-                    editor.getDoc().replaceSelection(data.code);
-                });
+            $('.__xe_insert_widget').on('click', function (){
+                $('#widgetGen').widgetGenerator().generate(
+                    /**
+                     * @param { {
+                     *     code: string
+                     * } } data
+                     */
+                    function (data) {
+                        $('#widgetModal').modal('hide');
+                        editor.getDoc().replaceSelection(data.code);
+                    }
+                );
             })
             const editor = CodeMirror.fromTextArea(document.getElementById('code'), {
                 mode: '{$codemirrorMode}',

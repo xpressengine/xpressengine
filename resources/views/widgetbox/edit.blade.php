@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js('/assets/core/widgetbox/js/widgetbox.js')->appendTo('head')->load();
     XeFrontend::js('assets/vendor/bootstrap/js/bootstrap.min.js')->load();
@@ -38,7 +40,6 @@
                 type="button"
                 class="xe-btn"
                 id="btn-reset"
-                onClick="window.location.reload()"
             >{{ xe_trans('xe::reset') }}</button>
             <button
                 type="button"
@@ -301,23 +302,27 @@
 <div class="dimd"></div>
 
 @php
-    XeFrontend::html('widgetbox')->content(
-        "
-<script type=\"text/javascript\">
-    WidgetBox.init({
-        widgetboxId: '$widgetbox->id',
-        loadUrl: '" .
-            route('widgetbox.code', ['id' => $widgetbox->id]) .
-            "',
+    $widgetBoxOptions = Illuminate\Support\Js::from([
+        'widgetboxId' => (string) $widgetbox->id,
+        'loadUrl' => route('widgetbox.code', ['id' => $widgetbox->id]),
+    ]);
+    XeFrontend::html('widgetbox')->content("
+<script>
+    WidgetBox.init({$widgetBoxOptions});
+    document.getElementById('btn-reset').addEventListener('click', function () {
+        window.location.reload();
     });
-
-</script>",
-    )->load();
+</script>")->load();
 @endphp
 
 @if ($permission !== null)
     @php
         XeFrontend::html('widgetbox.permission')->content("<script>
+        /**
+         * @param { {
+         *     message: string
+         * } } res
+         */
         window.callbackWidgetboxPermission = function (res) {
             XE.toast('success', res.message);
             $('#permission-modal').modal('hide');

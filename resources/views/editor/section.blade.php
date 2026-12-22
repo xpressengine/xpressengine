@@ -4,8 +4,7 @@
             <label>Editor</label>
         </div>
         <div class="pull-right">
-            <a href="{{ route('settings.editor.setting.detail', $instanceId) }}"
-                class="btn btn-link">
+            <a href="{{ route('settings.editor.setting.detail', $instanceId) }}" class="btn btn-link">
                 <i class="xi-cog"></i>
                 <span class="hidden-xs">{{ xe_trans('xe::setup') }}</span>
             </a>
@@ -58,10 +57,10 @@
 
 <script type="text/javascript">
     $(function () {
-        $('.__xe_btn_edit', '#__xe_section_editor').click(function () {
+        $('.__xe_btn_edit', '#__xe_section_editor').on('click', function () {
             $('.__xe_edit_body', '#__xe_section_editor').show();
         });
-        $('.__xe_btn_close', '#__xe_section_editor').click(function () {
+        $('.__xe_btn_close', '#__xe_section_editor').on('click', function () {
             $('.__xe_edit_body', '#__xe_section_editor').hide();
         });
     });

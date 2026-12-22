@@ -69,7 +69,7 @@ class DefaultSkin extends AbstractSkin
     protected function appendScript()
     {
         XeFrontend::js([
-            'https://ssl.daumcdn.net/dmaps/map_js_init/postcode.v2.js?autoload=false',
+            'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js',
             asset('assets/core/dynamic_fields/address/address.js')
         ])->location('body.prepend')->loadAsync()->load();
     }

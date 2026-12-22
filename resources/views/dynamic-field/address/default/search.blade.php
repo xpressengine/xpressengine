@@ -1,3 +1,5 @@
+@use('Illuminate\Support\Facades\Request')
+
 <input
     type="text"
     name="{{ $key['address1'] }}"

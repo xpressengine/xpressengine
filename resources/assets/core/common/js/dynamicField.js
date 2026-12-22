@@ -210,7 +210,6 @@ var DynamicField = function () {
       data: params,
       url: window.XE.route('manage.dynamicField.getEditInfo'),
       success: function (response) {
-        console.debug('form', form)
         form.find('[name="id"]').val(response.config.id).prop('readonly', true)
         form.find('[name="typeId"] option').each(function () {
           var $option = $(this)

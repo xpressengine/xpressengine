@@ -1,3 +1,6 @@
+@use('App\Facades\XeFrontend')
+@use('Illuminate\Support\Facades\Session')
+
 @php
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
     XeFrontend::js('assets/core/user/user_register.js')->load();
@@ -32,11 +35,13 @@
             >
 
             <div class="xu-form-group">
-                <label class="xu-form-group__label">{{ xe_trans('xe::email') }}</label>
+                <label class="xu-form-group__label"
+                    for="reset-email">{{ xe_trans('xe::email') }}</label>
                 <input
                     type="text"
                     class="xu-form-group__control"
                     placeholder="{{ xe_trans('xe::enterEmail') }}"
+                    id="reset-email"
                     name="email"
                     autocomplete="username"
                     value="{{ is_string($resetEmail) ? $resetEmail : '' }}"
@@ -45,12 +50,14 @@
             </div>
 
             <div class="xu-form-group">
-                <label class="xu-form-group__label">{{ xe_trans('xe::password') }}</label>
+                <label class="xu-form-group__label"
+                    for="reset-password">{{ xe_trans('xe::password') }}</label>
                 <div class="xu-form-group__box xu-form-group__box--icon-right">
                     <input
                         type="password"
                         class="xu-form-group__control"
                         placeholder="{{ xe_trans('xe::password') }}"
+                        id="reset-password"
                         name="password"
                         autocomplete="new-password"
                         data-valid-name="{{ xe_trans('xe::password') }}"
@@ -59,12 +66,14 @@
             </div>
 
             <div class="xu-form-group">
-                <label class="xu-form-group__label">{{ xe_trans('xe::passwordConfirm') }}</label>
+                <label class="xu-form-group__label"
+                    for="reset-password_confirmation">{{ xe_trans('xe::passwordConfirm') }}</label>
                 <div class="xu-form-group__box xu-form-group__box--icon-right">
                     <input
                         type="password"
                         class="xu-form-group__control"
                         placeholder="{{ xe_trans('xe::passwordConfirm') }}"
+                        id="reset-password_confirmation"
                         name="password_confirmation"
                         autocomplete="new-password"
                         data-valid-name="{{ xe_trans('xe::passwordConfirm') }}"

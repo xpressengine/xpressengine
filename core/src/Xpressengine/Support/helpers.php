@@ -577,75 +577,77 @@ if (! function_exists('menu_list')) {
         }
 
         /** @var Xpressengine\Menu\Models\Menu $menu */
-        if ($menu !== null) {
-            if (! function_exists('removeInvisible')) {
-
-                /**
-                 * 보이지 않는(보기 권한이 없는) 메뉴는 제외시킨다.
-                 *
-                 * @param \Xpressengine\Menu\Models\MenuItem $item menu item
-                 * @param \Xpressengine\Menu\Models\Menu $menu menu
-                 *
-                 * @return null|\Xpressengine\Menu\Models\MenuItem
-                 */
-                function removeInvisible($item, $menu)
-                {
-
-                    // resolve item
-                    if (Gate::denies('visible', [
-                        $item,
-                        $menu,
-                    ])) {
-                        return null;
-                    }
-
-                    // resolve child menuitems of item
-                    $children = new \Illuminate\Support\Collection;
-
-                    foreach ($item->getChildren() as $child) {
-                        if ($new = removeInvisible($child, $menu)) {
-                            if ($new) {
-                                $children[] = $new;
-                            }
-                        }
-                    }
-
-                    $item->setChildren($children);
-
-                    return $item;
-                }
-            }
-
-            $current = $selected ?: current_selected_instance_ids();
-
-            if ($current !== null) {
-                $current = is_array($current) === true ? $current : [$current];
-
-                foreach ($current as $value) {
-                    $menu->setItemSelected($value);
-                }
-            }
-
-            $tree = $menu->getTree()->getTreeNodes();
-            $loaded = \Illuminate\Database\Eloquent\Collection::make($tree)->load('ancestors');
-
-            $tree->transform(function ($menuItem, $key) use ($loaded) {
-                return $loaded->find($loaded[$key]);
-            });
-
-            // resolve menu visible
-            $menuTree = [];
-
-            foreach ($tree as $item) {
-                if ($new = removeInvisible($item, $menu)) {
-                    $menuTree[] = $new;
-                }
-            }
-
-            return $menuTree;
-        } else {
+        if ($menu === null) {
             return new Illuminate\Support\Collection;
         }
+
+        if (! function_exists('removeInvisible')) {
+
+            /**
+             * 보이지 않는(보기 권한이 없는) 메뉴는 제외시킨다.
+             *
+             * @param \Xpressengine\Menu\Models\MenuItem $item menu item
+             * @param \Xpressengine\Menu\Models\Menu $menu menu
+             *
+             * @return null|\Xpressengine\Menu\Models\MenuItem
+             */
+            function removeInvisible($item, $menu)
+            {
+
+                // resolve item
+                if (Gate::denies('visible', [
+                    $item,
+                    $menu,
+                ])) {
+                    return null;
+                }
+
+                // resolve child menuitems of item
+                $children = new \Illuminate\Support\Collection;
+
+                foreach ($item->getChildren() as $child) {
+                    $visibleChild = removeInvisible($child, $menu);
+
+                    if ($visibleChild) {
+                        $children[] = $visibleChild;
+                    }
+                }
+
+                $item->setChildren($children);
+
+                return $item;
+            }
+        }
+
+        $current = $selected ?: current_selected_instance_ids();
+
+        if ($current !== null) {
+            $current = is_array($current) === true ? $current : [$current];
+
+            foreach ($current as $value) {
+                $menu->setItemSelected($value);
+            }
+        }
+
+        $tree = $menu->getTree()->getTreeNodes();
+        $loaded = \Illuminate\Database\Eloquent\Collection::make($tree)->load('ancestors');
+
+        $tree->transform(function ($menuItem, $key) use ($loaded) {
+            return $loaded->find($loaded[$key]);
+        });
+
+        // resolve menu visible
+        $menuTree = [];
+
+        foreach ($tree as $item) {
+            $visibleItem = removeInvisible($item, $menu);
+
+            if ($visibleItem) {
+                $menuTree[] = $visibleItem;
+            }
+        }
+
+        return $menuTree;
     }
 }
 

@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::css([
         '/assets/core/lang/langEditorBox.css',
@@ -51,7 +53,8 @@
                             <thead>
                                 <tr>
                                     <th scope="col">{{ xe_trans('xe::categoryName') }}</th>
-                                    <th style="width: 10%;" scope="col">{{ xe_trans('xe::count') }}
+                                    <th style="width: 10%;" scope="col">
+                                        {{ xe_trans('xe::count') }}
                                     </th>
                                     <th style="width: 10%;" scope="col">
                                         {{ xe_trans('xe::management') }}</th>

@@ -17,8 +17,8 @@
         const $preview = $('<div role="alert">').appendTo($box);
         $box.fileupload({
             fileInput: $box.find('input[type="file"]'),
-            previewMaxWidth: {{ $args['width'] }},
-            previewMaxHeight: {{ $args['height'] }},
+            previewMaxWidth: {{ (int) $args['width'] }},
+            previewMaxHeight: {{ (int) $args['height'] }},
             previewCrop: false,
             autoUpload: false,
             acceptFileTypes: /[./](?:gif|jpe?g|png)$/i,
@@ -30,6 +30,12 @@
         }).on('fileuploadadd', function () {
             $preview.empty();
         }).on('fileuploadprocessalways', function (_event, data) {
+            /**
+             * @type {File & {
+             *     error?: string,
+             *     preview?: HTMLCanvasElement
+             * } }
+             */
             const file = data.files[data.index];
             if (file.error) {
                 $preview.empty().append($('<span class="text-danger">').text(file.error));

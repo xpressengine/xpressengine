@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 {{-- deprecated --}}
 
 

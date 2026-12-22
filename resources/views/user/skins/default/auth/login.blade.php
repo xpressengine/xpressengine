@@ -1,5 +1,11 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
+    $loginLabel =
+        app('xe.user')->isUseLoginId() === true
+            ? xe_trans('xe::id') . ' ' . xe_trans('xe::or') . ' ' . xe_trans('xe::email')
+            : xe_trans('xe::email');
 @endphp
 
 <!-- 로그인 폼  -->
@@ -15,15 +21,17 @@
                     <input
                         type="text"
                         name="email"
+                        aria-label="{{ $loginLabel }}"
                         autocomplete="username"
                         class="xu-form-group__control"
-                        placeholder=" @if (app('xe.user')->isUseLoginId() === true) {{ xe_trans('xe::id') }} {{ xe_trans('xe::or') }} @endif {{ xe_trans('xe::email') }}"
+                        placeholder="{{ $loginLabel }}"
                     >
                 </div>
                 <div class="xu-form-group xu-form-group--large">
                     <input
                         type="password"
                         name="password"
+                        aria-label="{{ xe_trans('xe::password') }}"
                         autocomplete="current-password"
                         class="xu-form-group__control"
                         id="password"
@@ -78,7 +86,7 @@
     XeFrontend::html('user.keep_login')->content(
         "<script>
     $(function($) {
-        $('.__xe_keep_login').change(function() {
+        $('.__xe_keep_login').on('change', function () {
             if(this.checked) {
                 $('#__xe_infoRemember').slideDown('fast');
             } else {

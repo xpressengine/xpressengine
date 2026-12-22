@@ -61,9 +61,9 @@
                         </tr>
                         {{-- <tr style="padding:0; margin:0; border:0;">
                             <td style="padding:0; margin:0; border:0; width:100%; text-align:center;">
-                                <a href="#"><img src="image/ico-xe.png" style="padding:0; margin:0 5px; border:0; width:36px; height:36px;" /></a>
-                                <a href="#"><img src="image/ico-facebook.png" style="padding:0; margin:0 5px; border:0; width:36px; height:36px;" /></a>
-                                <a href="#"><img src="image/ico-medium.png" style="padding:0; margin:0 5px; border:0; width:36px; height:36px;" /></a>
+                                <a href="#"><img src="image/ico-xe.png" alt="XpressEngine" style="padding:0; margin:0 5px; border:0; width:36px; height:36px;" /></a>
+                                <a href="#"><img src="image/ico-facebook.png" alt="Facebook" style="padding:0; margin:0 5px; border:0; width:36px; height:36px;" /></a>
+                                <a href="#"><img src="image/ico-medium.png" alt="Medium" style="padding:0; margin:0 5px; border:0; width:36px; height:36px;" /></a>
                             </td>
                         </tr> --}}
                         <tr style="padding:0; margin:0; border:0;">

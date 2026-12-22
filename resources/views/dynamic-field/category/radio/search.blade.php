@@ -1,3 +1,5 @@
+@use('Illuminate\Support\Facades\Request')
+
 <div class="xe-form-group xe-dynamicField">
     @foreach ($data['items'] as $item)
         <label class="xe-label">

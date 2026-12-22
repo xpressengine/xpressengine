@@ -22,8 +22,8 @@
     $(function () {
         XE.app('MediaLibrary', function (appMediaLibrary) {
             appMediaLibrary.config = {
-                disallowExtensions: '{{ app('config')['xe.media.mediaLibrary.disallow_extensions'] }}',
-                maxSize: '{{ app('config')['xe.media.mediaLibrary.max_size'] }}'
+                disallowExtensions: {{ Illuminate\Support\Js::from((string) (app('config')['xe.media.mediaLibrary.disallow_extensions'])) }},
+                maxSize: {{ Illuminate\Support\Js::from((string) (app('config')['xe.media.mediaLibrary.max_size'])) }}
             }
         }).then(function (appMediaLibrary) {
             appMediaLibrary.show({

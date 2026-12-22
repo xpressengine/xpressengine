@@ -6,7 +6,7 @@
     @else
         @foreach ($skins as $id => $entity)
             @if ($screenshot = $entity->getScreenshot())
-                <img src="{{ $screenshot }}" />
+                <img src="{{ $screenshot }}" alt="{{ $entity->getTitle() }}" />
             @endif
         @endforeach
 

@@ -135,8 +135,8 @@
 
 <script>
     jQuery(function($) {
-        $('.__xe_btn-delete').click(function(){
-            if(confirm('{{ xe_trans('xe::confirmThemeDelete') }}')) {
+        $('.__xe_btn-delete').on('click', function (){
+            if(confirm({{ Illuminate\Support\Js::from((string) (xe_trans('xe::confirmThemeDelete'))) }})) {
                 $('input[name=_method]').val('delete');
                 $('#setting-form').submit();
             }

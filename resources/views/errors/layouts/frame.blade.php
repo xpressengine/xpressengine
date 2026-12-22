@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @if ($xe === true)
     @php
         XeFrontend::bodyClass('error-page')->load();

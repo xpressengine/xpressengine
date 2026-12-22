@@ -8,3 +8,8 @@
 .lang-editor-box .sub {
   display: none;
 }
+
+/* Keep Save stationary when a locale field receives focus. */
+.lang-settings .lang-editor-box .sub {
+  display: block;
+}

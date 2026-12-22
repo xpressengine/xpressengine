@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @foreach ($items as $item)
     @if ($item['script'] != null)
         @php
@@ -12,7 +14,7 @@
         </li>
     @elseif($item['type'] === Xpressengine\ToggleMenu\AbstractToggleMenu::MENUTYPE_EXEC)
         <li>
-            <a href="#" onclick='{!! $item['action'] !!}'>
+            <a href="#" onclick="{{ $item['action'] }}">
                 {{ $item['text'] }}
             </a>
         </li>

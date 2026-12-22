@@ -82,6 +82,28 @@ class TranslatorTest extends TranslationTestCase
         $this->t->setLocales([]);
     }
 
+    public function testPreprocessorPairsTranslationsBySequenceRegardlessOfInputOrder(): void
+    {
+        $inputs = [
+            'xe_lang_preprocessor://form/seq/2/locale/ko' => '본문',
+            'xe_lang_preprocessor://form/seq/1/name' => 'title',
+            'unrelated' => 'ignored',
+            'xe_lang_preprocessor://form/seq/2/name' => 'body',
+            'xe_lang_preprocessor://form/seq/1/locale/en' => 'Title',
+            'xe_lang_preprocessor://form/seq/2/locale/en' => 'Body',
+            'xe_lang_preprocessor://form/seq/1/locale/ko' => '제목',
+        ];
+
+        $this->assertSame([
+            'title' => 'Title',
+            'body' => 'Body',
+        ], $this->t->getPreprocessorValues($inputs));
+        $this->assertSame([
+            'title' => '제목',
+            'body' => '본문',
+        ], $this->t->getPreprocessorValues($inputs, 'ko'));
+    }
+
     public function testGetOriginalLine()
     {
         $this->t->setLocale('en');

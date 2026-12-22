@@ -80,14 +80,20 @@
 <script type="text/javascript">
     $(function () {
 
-        $('.__xe_check_join_group').change(function () {
+        $('.__xe_check_join_group').on('change', function () {
             const join_group = $(this).val();
             XE.ajax({
                 type: 'post',
-                url: '{{ route('manage.group.update.join') }}',
+                url: {{ Illuminate\Support\Js::from((string) (route('manage.group.update.join'))) }},
                 cache: false,
                 data: {'join_group':join_group},
                 dataType: 'json',
+                /**
+                 * @param { {
+                 *     type: string,
+                 *     message: string
+                 * } } data
+                 */
                 success: function (data) {
 
                     $('.__xe_checkbox').prop('disabled', function () {
@@ -95,22 +101,28 @@
                     });
                     XE.toast(data.type, data.message);
                 },
+                /**
+                 * @param { {
+                 *     type: string,
+                 *     message: string
+                 * } } data
+                 */
                 error: function (data) {
                     XE.toast(data.type, data.message);
                 }
             });
         });
 
-        $('#__xe_check-all').change(function () {
+        $('#__xe_check-all').on('change', function () {
             $('input.__xe_checkbox:enabled').prop('checked', this.checked);
         });
 
-        $('.__xe_remove').click(function () {
+        $('.__xe_remove').on('click', function () {
             if (!$('input.__xe_checkbox:checked').length) {
                 return false;
             }
             const $f = $('#__xe_fList');
-            $f.attr('action', "{{ route('manage.group.destroy') }}");
+            $f.attr('action', {{ Illuminate\Support\Js::from((string) (route('manage.group.destroy'))) }});
             $('<input type="hidden" name="_method" value="DELETE">').prependTo($f);
             $f.submit();
         });

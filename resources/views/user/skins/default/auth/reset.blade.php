@@ -1,3 +1,6 @@
+@use('App\Facades\XeFrontend')
+@use('Illuminate\Support\Facades\Session')
+
 @php
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
 @endphp

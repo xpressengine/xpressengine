@@ -33,6 +33,9 @@ use Xpressengine\Translation\Loaders\LoaderInterface;
  */
 class Translator extends NamespacedItemResolver implements TranslatorContract
 {
+    public const PREPROCESSOR_FLAG = 'xe_use_request_preprocessor';
+    public const PREPROCESSOR_PROTOCOL = 'xe_lang_preprocessor://';
+
     /**
      * @var array
      */
@@ -71,7 +74,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     /**
      * @var string
      */
-    protected $preprocessorProtocol = 'xe_lang_preprocessor://';
+    protected $preprocessorProtocol = self::PREPROCESSOR_PROTOCOL;
 
     public MessageSelector $selector;
 
@@ -410,20 +413,21 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $expressions = [];
 
         foreach ($inputs as $key => $value) {
-            if ($params = $this->parsePreprocessor($key)) {
-                list($kSeq, $seq, $command) = $params;
+            $params = $this->parsePreprocessor($key);
 
-                if ($command == 'name') {
-                    $names[$seq] = $value;
-                }
+            if (! $params) {
+                continue;
+            }
 
-                if ($command == 'locale') {
-                    list($kSeq, $seq, $kLocale, $locale) = $params;
+            [, $seq, $command] = $params;
 
-                    if ($locale == ($sessionLocale ?: $this->getLocale())) {
-                        $expressions[$seq] = $value;
-                    }
-                }
+            if ($command == 'name') {
+                $names[$seq] = $value;
+            } elseif (
+                $command == 'locale'
+                && $params[3] == ($sessionLocale ?: $this->getLocale())
+            ) {
+                $expressions[$seq] = $value;
             }
         }
 

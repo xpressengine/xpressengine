@@ -328,7 +328,7 @@
 
 <script>
   window.jQuery(function ($) {
-    $('#f-editor-setting').find('.__xe_inherit').click(function () {
+    $('#f-editor-setting').find('.__xe_inherit').on('click', function () {
       const $group = $(this).closest('.form-group');
       $group.find('input,select,textarea').not(this).prop('disabled', $(this).is(':checked'));
     }).each(function () {

@@ -1,3 +1,5 @@
+@use('Illuminate\Support\Facades\Request')
+
 @section('page_title')
     <h2>{{ xe_trans('xe::installedExtension') }}</h2>
 @endsection
@@ -11,12 +13,12 @@
         <input
             type="hidden"
             name="status"
-            value="{{ \Request::get('status') }}"
+            value="{{ Request::get('status') }}"
         >
         <input
             type="hidden"
             name="component"
-            value="{{ \Request::get('component') }}"
+            value="{{ Request::get('component') }}"
         >
 
         <div class="col-sm-12">
@@ -103,10 +105,7 @@
                                     </button>
                                     <ul class="dropdown-menu __component_list" role="menu">
                                         <li>
-                                            <a
-                                                href="#"
-                                                data-value=""
-                                            >
+                                            <a href="#" data-value="">
                                                 {{ xe_trans('xe::all') }}
                                             </a>
                                         </li>

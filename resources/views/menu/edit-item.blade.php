@@ -297,7 +297,7 @@
     </form>
     <script>
     jQuery(function($) {
-        $('#parentTheme').change(function () {
+        $('#parentTheme').on('change', function () {
             $('#themeSelect').toggle();
         });
     });

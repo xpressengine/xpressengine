@@ -1,3 +1,4 @@
+@use('App\Facades\XeFrontend')
 @use('Xpressengine\User\Models\User')
 @use('Xpressengine\User\UserRegisterHandler')
 

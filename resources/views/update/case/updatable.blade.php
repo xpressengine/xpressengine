@@ -85,7 +85,7 @@
                     </div>
                     <script>
                       jQuery(function($) {
-                        $('input[name="skip-download"]').change(function () {
+                        $('input[name="skip-download"]').on('change', function () {
                           if ($(this).is(':checked')) {
                             $('#__checkbox-composer').slideDown();
                             $('select[name="version"]').prop('disabled', true);
@@ -129,7 +129,7 @@
                 >{{ xe_trans('xe::updateNow') }}</button>
                 <script>
                     jQuery(function($) {
-                        $('input[name="use_core_web_update"]').change(function () {
+                        $('input[name="use_core_web_update"]').on('change', function () {
                             if ($(this).is(':checked')) {
                                 $('#btn-core-update').prop('disabled', false);
                                 $('#btn-core-update').addClass('xe-btn-primary');

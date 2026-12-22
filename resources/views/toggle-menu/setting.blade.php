@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::css('https://gitcdn.github.io/bootstrap-toggle/2.2.0/css/bootstrap-toggle.min.css')
         ->before('https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css')
@@ -98,20 +100,31 @@
         $(".table-sortable tbody").sortable({
             handle: '.handler',
             cancel: '',
+            /**
+             * @param { {
+             *     placeholder: JQuery,
+             *     helper: JQuery
+             * } } ui
+             */
             start: function (_event, ui) {
                 ui.placeholder.height(ui.helper.outerHeight());
                 ui.placeholder.css("display", "table-row");
                 ui.helper.css("display", "table");
             },
+            /**
+             * @param { {
+             *     item: JQuery
+             * } } ui
+             */
             stop: function (_event, ui) {
                 ui.item.css("display", "table-row");
             }
         }).disableSelection();
 
-        $('#__xe_toggleMenu_{{$typeIdable}}_{{$instanceId}}').submit(function () {
+        $('#__xe_toggleMenu_{{$typeIdable}}_{{$instanceId}}').on('submit', function () {
             $('<input>').attr('type', 'hidden').attr('name', 'redirect').val(location.href).appendTo(this);
         });
-        $('input[name="inherit"]:checkbox', '#__xe_toggleMenu_{{$typeIdable}}_{{$instanceId}}').change(function () {
+        $('input[name="inherit"]:checkbox', '#__xe_toggleMenu_{{$typeIdable}}_{{$instanceId}}').on('change', function () {
             const $chkboxs = $(this).closest('form').find('input:checkbox').not(this);
             if ($(this).is(':checked')) {
                 $(".table-sortable tbody").sortable('disable');

@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 @php
     XeFrontend::js('/assets/core/common/js/dynamicField.js')->appendTo('body')->load();
 @endphp
@@ -236,8 +238,8 @@
 
 <script>
     window.dynamicFieldData = {
-        group: "{{$group}}",
-        databaseName: "{{$databaseName}}"
+        group: {{ Illuminate\Support\Js::from((string) ($group)) }},
+        databaseName: {{ Illuminate\Support\Js::from((string) ($databaseName)) }}
     };
 
     // 누적된 룰을 제거하고, 새로운 룰만 추가

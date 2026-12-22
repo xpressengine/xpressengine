@@ -2,7 +2,7 @@
 <form
     action="{{ route('settings.plugins.manage.deactivate') }}"
     method="post"
-    onsubmit="return $('.__xe_select-plugin:checked').length > 0;"
+    data-xe-plugin-selection
 >
     @csrf
 

@@ -1,3 +1,5 @@
+@use('App\Facades\XeFrontend')
+
 <div class="theme-selector __xe_theme-selector">
     <input
         type="hidden"
@@ -76,7 +78,8 @@
                                         data-config-id="{{ $configId }}"
                                     >
                                         <i class="xi-tv visible-xs"></i>
-                                        <span class="hidden-xs"><i class="xi-check"></i>Desktop</span>
+                                        <span class="hidden-xs"><i
+                                                class="xi-check"></i>Desktop</span>
                                     </button>
                                 </div>
                                 <div class="skin-select-btn">
@@ -89,7 +92,8 @@
                                         data-config-id="{{ $configId }}"
                                     >
                                         <i class="xi-mobile visible-xs"></i>
-                                        <span class="hidden-xs"><i class="xi-check"></i>Mobile</span>
+                                        <span class="hidden-xs"><i
+                                                class="xi-check"></i>Mobile</span>
                                     </button>
                                 </div>
                                 <strong
@@ -100,28 +104,28 @@
                                             class="btn btn-link"
                                         >
                                             <i class="xi-cog"></i>
-                                            <span class="hidden-xs">{{ xe_trans('xe::modify') }}</span>
+                                            <span
+                                                class="hidden-xs">{{ xe_trans('xe::modify') }}</span>
                                         </a>
                                     @endif
                                     {{--                                    <a href="{{ route('settings.theme.set_preview', ['configId' => $configId]) }}" target="_blank" class="btn btn-link"><i class="xi-search"></i><span class="hidden-xs">{{xe_trans('xe::preview')}}</span></a> --}}
-                                    <a
-                                        href="#"
-                                        target="_blank"
+                                    <button
+                                        type="button"
                                         class="btn btn-link __xe_theme_config_delete"
-                                        onclick="return false;"
+                                        aria-label="{{ xe_trans('xe::delete') }}"
                                         data-id="{{ $configId }}"
                                         data-url="{{ route('settings.theme.config') }}"
                                     >
                                         <i class="xi-trash"></i>
                                         <span class="hidden-xs">{{ xe_trans('xe::delete') }}</span>
-                                    </a>
+                                    </button>
                                 </div>
                             </li>
                         @endforeach
                         @if ($theme->hasSetting())
                             <li class="theme-new-config-area">
                                 <button
-                                    onclick="$('#addConfig').find('[name=theme]').val('{{ $theme->getId() }}')"
+                                    data-theme-id="{{ $theme->getId() }}"
                                     type="button"
                                     data-toggle="modal"
                                     data-target="#addConfig"
@@ -140,7 +144,7 @@
     XeFrontend::html('theme.config')->content('
 <div id="addConfig" class="modal fade" tabindex="-1" role="dialog">
     <div class="modal-dialog">
-        <form action="'.route('settings.theme.config').'" method="POST" onsubmit="$(\'.__xe_submit_btn\').button(\'loading\')">
+        <form action="'.e(route('settings.theme.config')).'" method="POST">
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -149,7 +153,10 @@
                 <div class="modal-body">
                     <input type="hidden" name="theme" value="">
                     '. csrf_field() .'
-                    '. uio('formText', ['label'=>xe_trans('xe::themeInstanceName'), 'name'=>'title']) .'
+                    '. uio('formText', [
+                        'label' => xe_trans('xe::themeInstanceName'),
+                        'name' => 'title',
+                    ]) .'
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default" data-dismiss="modal">'.xe_trans('xe::cancel').'</button>
@@ -165,29 +172,23 @@
         "
 <script>
     jQuery(function ($) {
-        function deselectTheme(type) {
-            if (type === 'mobile') {
-                $('.__xe_theme-selector .__xe_mobile-theme-btn').removeClass('on');
-            } else {
-                $('.__xe_theme-selector .__xe_desktop-theme-btn').removeClass('on');
-            }
-        }
-        $('.theme-select-list .__xe_desktop-theme-btn').click(function(){
-            const configId = $(this).data('configId');
-            $('.__xe_theme-selector [name=" .
-            $prefix .
-            "desktop]').val(configId);
-            deselectTheme('desktop');
+        const selector = '.__xe_theme-selector';
+        $(selector).off('click.xeTheme').on('click.xeTheme', '[data-config-id]', function () {
+            const root = this.closest(selector);
+            const device = this.classList.contains('__xe_mobile-theme-btn') ? 'mobile' : 'desktop';
+            $(root).children('input[name$=' + device + ']').val(this.dataset.configId);
+            $(root).find('.__xe_' + device + '-theme-btn').removeClass('on');
             $(this).addClass('on');
         });
-        $('.theme-select-list .__xe_mobile-theme-btn').click(function(){
-            const configId = $(this).data('configId');
-            $('.__xe_theme-selector [name=" .
-            $prefix .
-            "mobile]').val(configId);
-            deselectTheme('mobile');
-            $(this).addClass('on');
-        });
+        $('#addConfig').off('.xeTheme')
+            .on('show.bs.modal.xeTheme', function (event) {
+                if (event.relatedTarget) {
+                    $(this).find('[name=theme]').val(event.relatedTarget.dataset.themeId);
+                }
+            })
+            .on('submit.xeTheme', 'form', function () {
+                $(this).find('.__xe_submit_btn').button('loading');
+            });
     });
 </script>
 ",
@@ -197,7 +198,8 @@
 {{ expose_trans('xe::confirmThemeDelete') }}
 
 <script>
-    $('.__xe_theme_config_delete').click(function () {
+    $('.__xe_theme_config_delete').off('click.xeThemeDelete').on('click.xeThemeDelete', function (event) {
+        event.preventDefault();
         if (!confirm(window.XE.Lang.trans('xe::confirmThemeDelete'))) {
             return;
         }
@@ -205,10 +207,11 @@
         const url = $(this).data('url')
         const themeId = $(this).data('id')
 
+        const $item = $(this).closest('li');
         window.XE.delete(url, {
             theme: themeId
         }).then(function () {
-            $('[data-id="' + themeId + '"]').closest('li').remove()
+            $item.remove();
         })
     })
 </script>

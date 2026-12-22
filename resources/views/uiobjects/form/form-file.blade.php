@@ -29,7 +29,7 @@
                                     type="checkbox"
                                     class="__xe_delete_file_{{ $seq }}"
                                     value="__delete_file__"
-                                /> 삭제
+                                /> {{ xe_trans('xe::delete') }}
                             </span>
                         </label>
                     @endisset
@@ -53,38 +53,57 @@
 
 <script>
     jQuery(function ($) {
-        var fileInput = $('.__xe_filebox_{{ $seq }}');
-        var options = {!! json_encode($args['fileuploadOptions']) !!};
-        options['acceptFileTypes'] = new RegExp(options.acceptFileTypes, 'i');
-        options['dropZone'] = fileInput;
-        fileInput.fileupload(options)
-            .on('fileuploadadd', function (e, data) {
-                data.context = $('.__xe_file_preview_{{ $seq }}').empty();
+        const $box = $('.__xe_filebox_{{ $seq }}');
+        if ($box.data('xeFileReady')) return;
+        const $preview = $box.find('.__xe_file_preview_{{ $seq }}');
+        const $info = $box.find('.__xe_file_info_{{ $seq }}');
+        const $button = $box.find('.fileinput-button');
+        const originalName = $preview.text();
+        const $error = $('<span class="text-danger" role="alert">').insertAfter($preview);
+        const options = {{ Illuminate\Support\Js::from($args['fileuploadOptions']) }};
+        options.acceptFileTypes = new RegExp(options.acceptFileTypes, 'i');
+        options.dropZone = $box;
+        let pendingFile;
+
+        $box.fileupload(options)
+            .on('fileuploadadd', function (_event, data) {
+                pendingFile = data.files[0];
+                $info.text(pendingFile.name);
+                $error.empty();
             })
-            .on('fileuploadprocessalways', function (e, data) {
-                var index = data.index, file = data.files[index];
-                if (file.preview) {
-                    data.context.empty().prepend(file.preview);
-                }
+            .on('fileuploadprocessalways', function (_event, data) {
+                /**
+                 * @type {File & {
+                 *     error?: string,
+                 *     preview?: HTMLElement
+                 * } }
+                 */
+                const file = data.files[data.index];
+                if (file !== pendingFile) return;
+                pendingFile = null;
                 if (file.error) {
-                    data.context.empty().append($('<span class="text-danger"/>').text(file.error));
+                    $button.find('input[type="file"]').val('');
+                    $info.empty();
+                    $preview.text(originalName);
+                    $error.text(file.error);
+                    return;
                 }
 
-                $('.__xe_file_info_{{ $seq }}').empty().append(file.name)
-            }
-        );
+                $preview.empty();
+                if (file.preview) {
+                    $preview.append(file.preview);
+                }
+            });
+        $box.data('xeFileReady', true);
 
-        $('input.__xe_delete_file_{{ $seq }}').change(function () {
-            var btn = $('.__xe_imagebox_{{ $seq }} .__xe_inputBtn');
-            var file = $('.__xe_file_{{ $seq }}');
+        $box.find('.__xe_delete_file_{{ $seq }}').on('change', function () {
+            const input = $button.find('input[type="file"]')[0];
+            $button.toggleClass('disabled', this.checked);
+            input.disabled = this.checked;
             if (this.checked) {
-                btn.attr('disabled', 'disabled');
-                file.attr('disabled', 'disabled')
-                $(this).attr('name', '{{ Arr::get($args, 'name', 'filebox') }}')
+                this.name = input.name;
             } else {
-                btn.removeAttr('disabled');
-                file.removeAttr('disabled');
-                $(this).removeAttr('name');
+                this.removeAttribute('name');
             }
         });
     });
