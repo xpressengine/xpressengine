@@ -488,14 +488,7 @@ class MenuHandler
      */
     protected function menuKeyString($value)
     {
-        if ($value instanceof MenuItem) {
-            $breadcrumbs = $value->getBreadcrumbs();
-            $string = $value->menu->getKey() . '.' . implode('.', $breadcrumbs->modelKeys());
-        } else {
-            $string = $value;
-        }
-
-        return $this->menuKeyword . '.' . $string;
+        return $this->menuKeyword . '.' . ($value instanceof MenuItem ? $value->getMenuPath() : $value);
     }
 
     /**
@@ -528,9 +521,7 @@ class MenuHandler
      */
     public function permKeyString(MenuItem $item)
     {
-        $breadcrumbs = $item->getBreadcrumbs();
-
-        return $item->menu->getKey() . '.' . implode('.', $breadcrumbs->modelKeys());
+        return $item->getMenuPath();
     }
 
     /**

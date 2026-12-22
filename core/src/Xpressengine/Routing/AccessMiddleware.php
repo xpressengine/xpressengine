@@ -81,7 +81,7 @@ class AccessMiddleware
         $user = Auth::user();
         $rating = $user->getRating();
 
-        if (!$menuItem->activated) {
+        if (!$menuItem?->activated) {
             throw new NotFoundHttpException();
         }
 
