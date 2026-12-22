@@ -23,21 +23,33 @@ use Xpressengine\Presenter\Html\Tags\JSVariable;
 
 final class JSVariableTest extends TestCase
 {
-    public function testVariablesPreventScriptEscapeAndIsolateLocations(): void
+    public function test_variables_prevent_script_escape_and_isolate_locations(): void
     {
         $property = new ReflectionProperty(JSVariable::class, 'variables');
         $previous = $property->getValue();
 
         try {
-            $frontend = new FrontendHandler(['variable' => JSVariable::class, 'jsVariable' => JSVariable::class]);
-            $frontend->jsVariable('</script><script>alert(1)</script>', ['html' => '</script><img src=x>'])->load();
-            $frontend->variable('name', 'first')->prependTo('head')->load();
-            $frontend->jsVariable('name', 'last')->prependTo('head')->load();
+            $frontend = new FrontendHandler([
+                'variable' => JSVariable::class,
+                'jsVariable' => JSVariable::class,
+            ]);
+            $frontend->jsVariable(
+                '</script><script>alert(1)</script>',
+                ['html' => '</script><img src=x>'],
+            )
+                ->load();
+            $frontend->variable('name', 'first')
+                ->prependTo('head')
+                ->load();
+            $frontend->jsVariable('name', 'last')
+                ->prependTo('head')
+                ->load();
             $body = $frontend->output('jsVariable');
 
             $this->assertSame($body, $frontend->output('variable'));
             $this->assertSame(1, substr_count($body, '</script>'));
             $this->assertStringNotContainsString('<img', $body);
+
             $head = $frontend->output('variable', 'head.prepend');
 
             $this->assertStringContainsString('last', $head);
@@ -60,7 +72,8 @@ final class JSVariableTest extends TestCase
 
     public function test_outputs_variable_to_specified_location(): void
     {
-        (new JSVariable('foo', 'bar'))->location(OutputLocation::HEAD_APPEND)->load();
+        (new JSVariable('foo', 'bar'))->location(OutputLocation::HEAD_APPEND)
+            ->load();
 
         $this->assertSame('', JSVariable::output(OutputLocation::BODY_APPEND));
         $this->assertSame(
@@ -85,10 +98,14 @@ final class JSVariableTest extends TestCase
 
     public function test_serializes_array_values(): void
     {
-        (new JSVariable('foo', ['name' => 'XE', 'enabled' => true]))->load();
+        (new JSVariable('foo', [
+            'name' => 'XE',
+            'enabled' => true,
+        ]))->load();
 
         $this->assertSame(
-            '<script>window["foo"] = JSON.parse(\'{\u0022name\u0022:\u0022XE\u0022,\u0022enabled\u0022:true}\');</script>',
+            '<script>window["foo"] = JSON.parse('
+            .'\'{\u0022name\u0022:\u0022XE\u0022,\u0022enabled\u0022:true}\');</script>',
             trim(JSVariable::output(OutputLocation::BODY_APPEND)),
         );
     }

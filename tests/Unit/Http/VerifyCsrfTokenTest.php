@@ -39,7 +39,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class VerifyCsrfTokenTest extends TestCase
 {
-    public function testRejectsWritesWithoutSessionCsrfToken(): void
+    public function test_rejects_writes_without_session_csrf_token(): void
     {
         $application = $this->createStub(Application::class);
         $application->method('runningInConsole')->willReturn(false);
@@ -47,22 +47,31 @@ final class VerifyCsrfTokenTest extends TestCase
 
         $session = new Store('csrf-test', new ArraySessionHandler(1));
         $session->put('_token', 'session-token');
+
         $request = Request::create('/csrf-test/protected', 'POST');
         $request->setLaravelSession($session);
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, static fn () => self::fail('The write request reached the controller.'));
+        $middleware->handle(
+            $request,
+            static fn () => self::fail('The write request reached the controller.'),
+        );
     }
 
-    public function testMatchingTokenQueuesXsrfCookie(): void
+    public function test_matching_token_queues_xsrf_cookie(): void
     {
         $application = $this->createStub(Application::class);
         $application->method('runningInConsole')->willReturn(false);
         $middleware = new VerifyCsrfToken($application, new Encrypter(str_repeat('x', 16)));
         $session = new Store('csrf-test', new ArraySessionHandler(1));
         $session->put('_token', 'session-token');
-        $request = Request::create('/csrf-test/protected', 'POST', ['_token' => 'session-token']);
+
+        $request = Request::create(
+            '/csrf-test/protected',
+            'POST',
+            ['_token' => 'session-token']
+        );
         $request->setLaravelSession($session);
 
         $previous = Container::getInstance();
@@ -84,6 +93,7 @@ final class VerifyCsrfTokenTest extends TestCase
         }
 
         self::assertSame('accepted', $response->getContent());
+
         [$cookie] = $response->headers->getCookies();
 
         self::assertSame('XSRF-TOKEN', $cookie->getName());

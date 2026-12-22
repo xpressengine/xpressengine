@@ -16,7 +16,7 @@ namespace Xpressengine\Tests\Skin;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Skin\Values\SkinTarget;
 
-class SkinTargetTest extends TestCase
+final class SkinTargetTest extends TestCase
 {
     public function test_from_target_string_target()
     {
@@ -46,6 +46,9 @@ class SkinTargetTest extends TestCase
     {
         $this->assertSame('module/a', SkinTarget::buildStoreKey('module/a'));
         $this->assertSame('module/a:notice', SkinTarget::buildStoreKey(['module/a', 'notice']));
-        $this->assertSame('module/a:notice', SkinTarget::buildStoreKey(['module/a', null], 'notice'));
+        $this->assertSame(
+            'module/a:notice',
+            SkinTarget::buildStoreKey(['module/a', null], 'notice'),
+        );
     }
 }

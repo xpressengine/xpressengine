@@ -18,9 +18,9 @@ use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
 use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class ClassPassTest extends TestCase
+final class ClassPassTest extends TestCase
 {
-    public function testLeadingBackslashResolvesToTheSameGlobalProxy(): void
+    public function test_leading_backslash_resolves_to_the_same_global_proxy(): void
     {
         $generator = new ProxyGenerator(new EvalLoader, [new ClassPipe]);
         $proxy = $generator->generate('\\'.ClassPipeTarget::class);

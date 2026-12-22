@@ -38,7 +38,10 @@ final class SkinSelectTest extends TestCase
         $html = $select->render();
 
         $this->assertStringContainsString('name="skin[select]"', $html);
-        $this->assertStringContainsString('<option value="desktop">Desktop Skin</option>', $html);
+        $this->assertStringContainsString(
+            '<option value="desktop">Desktop Skin</option>',
+            $html
+        );
         $this->assertStringContainsString('<option value="mobile">Mobile Skin</option>', $html);
     }
 
@@ -56,7 +59,10 @@ final class SkinSelectTest extends TestCase
 
         $html = $select->render();
 
-        $this->assertStringContainsString('<option value="mobile" selected="selected">Mobile Skin</option>', $html);
+        $this->assertStringContainsString(
+            '<option value="mobile" selected="selected">Mobile Skin</option>',
+            $html,
+        );
         $this->assertStringNotContainsString(
             '<option value="desktop" selected="selected">Desktop Skin</option>',
             $html

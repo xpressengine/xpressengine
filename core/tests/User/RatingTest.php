@@ -27,18 +27,19 @@ use Xpressengine\User\Rating;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RatingTest extends TestCase
+final class RatingTest extends TestCase
 {
-    public function testCompare(): void
+    public function test_compare(): void
     {
         $this->assertEquals(-1, Rating::compare(Rating::GUEST, Rating::USER));
         $this->assertEquals(1, Rating::compare(Rating::USER, Rating::GUEST));
         $this->assertEquals(0, Rating::compare(Rating::USER, Rating::USER));
     }
 
-    public function testCompareRejectsUnknownRating(): void
+    public function test_compare_rejects_unknown_rating(): void
     {
         $this->expectException(UnknownCriterionException::class);
+
         Rating::compare(Rating::USER, 'foo');
     }
 }

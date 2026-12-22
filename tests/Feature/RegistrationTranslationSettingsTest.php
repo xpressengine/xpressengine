@@ -36,11 +36,11 @@ use Xpressengine\User\UserRegisterHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RegistrationTranslationSettingsTest extends TestCase
+final class RegistrationTranslationSettingsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testPasswordMinimumIsDisplayedRegardlessOfRulePosition(): void
+    public function test_password_minimum_is_displayed_regardless_of_rule_position(): void
     {
         $manager = new User;
         $manager->rating = Rating::MANAGER;
@@ -75,7 +75,7 @@ class RegistrationTranslationSettingsTest extends TestCase
         }
     }
 
-    public function testChangingRegistrationKeepsTheTranslationButNotEditorFields(): void
+    public function test_registration_change_keeps_translation_not_editor_fields(): void
     {
         $manager = new User;
         $manager->rating = Rating::MANAGER;
@@ -93,6 +93,7 @@ class RegistrationTranslationSettingsTest extends TestCase
             'en',
             'ko',
         ]);
+
         $key = null;
 
         foreach ([
@@ -101,7 +102,9 @@ class RegistrationTranslationSettingsTest extends TestCase
         ] as $sequence => $caption) {
             $prefix = 'xe_lang_preprocessor://lang/seq/'.$sequence;
             $inputs = [
-                'password_rules' => ['min' => 8],
+                'password_rules' => [
+                    'min' => 8,
+                ],
                 'xe_use_request_preprocessor' => 'Y',
                 $prefix.'/locale/en' => $caption,
                 $prefix.'/name' => 'display_name_caption',
@@ -115,10 +118,12 @@ class RegistrationTranslationSettingsTest extends TestCase
             }
 
             $request = Request::create('/', 'POST', $inputs);
+
             $middleware->handle($request, function (Request $request) use ($translator, $caption) {
                 $values = $translator->getPreprocessorValues($request->all(), 'en');
 
                 $this->assertSame($caption, $values['display_name_caption']);
+
                 (new UserRegisterHandler)->updateConfig($request->all());
 
                 return response()->noContent();

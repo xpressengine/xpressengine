@@ -32,11 +32,11 @@ use Xpressengine\MediaLibrary\Actions\ValidateUploadAction;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UploadPolicyTest extends TestCase
+final class UploadPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testWildcardAtFirstPositionBlocksUploads(): void
+    public function test_wildcard_at_first_position_blocks_uploads(): void
     {
         $this->withConfig([
             'max_size' => null,
@@ -44,7 +44,8 @@ class UploadPolicyTest extends TestCase
         ], function () {
             /** @var UploadedFile&MockInterface $file */
             $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')->andReturn('<unsafe>.png');
+            $file->shouldReceive('getClientOriginalName')
+                ->andReturn('<unsafe>.png');
             $failure = app(ValidateUploadAction::class)->validate($file);
 
             self::assertSame(406, $failure['statusCode']);
@@ -52,19 +53,31 @@ class UploadPolicyTest extends TestCase
         });
     }
 
-    public function testNumericZeroIsNotAnEmptyExtension(): void
+    public function test_numeric_zero_is_not_an_empty_extension(): void
     {
         $this->withConfig(['disallow_extensions' => ', 0, '], function () {
-            $file = new UploadedFile(__FILE__, 'file.0', test: true);
+            $file = new UploadedFile(
+                __FILE__,
+                'file.0',
+                test: true,
+            );
 
-            self::assertSame(406, app(ValidateUploadAction::class)->validate($file)['statusCode']);
-            $noExtension = new UploadedFile(__FILE__, 'file', test: true);
+            self::assertSame(
+                406,
+                app(ValidateUploadAction::class)->validate($file)['statusCode']
+            );
+
+            $noExtension = new UploadedFile(
+                __FILE__,
+                'file',
+                test: true,
+            );
 
             self::assertNull(app(ValidateUploadAction::class)->validate($noExtension));
         });
     }
 
-    public function testSizeAndCaseInsensitiveExtensions(): void
+    public function test_size_and_case_insensitive_extensions(): void
     {
         $this->withConfig([
             'max_size' => 1,
@@ -72,11 +85,16 @@ class UploadPolicyTest extends TestCase
         ], function () {
             /** @var UploadedFile&MockInterface $file */
             $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')->andReturn('image.svg');
-            $file->shouldReceive('getClientOriginalExtension')->andReturn('svg');
+            $file->shouldReceive('getClientOriginalName')
+                ->andReturn('image.svg');
+            $file->shouldReceive('getClientOriginalExtension')
+                ->andReturn('svg');
             $file->shouldReceive('getSize')->andReturn(1_024 * 1_024);
 
-            self::assertSame(406, app(ValidateUploadAction::class)->validate($file)['statusCode']);
+            self::assertSame(
+                406,
+                app(ValidateUploadAction::class)->validate($file)['statusCode']
+            );
         });
         $this->withConfig([
             'max_size' => 1,
@@ -84,10 +102,14 @@ class UploadPolicyTest extends TestCase
         ], function () {
             /** @var UploadedFile&MockInterface $file */
             $file = m::mock(UploadedFile::class);
-            $file->shouldReceive('getClientOriginalName')->andReturn('large.png');
+            $file->shouldReceive('getClientOriginalName')
+                ->andReturn('large.png');
             $file->shouldReceive('getSize')->andReturn(1_024 * 1_024 + 1);
 
-            self::assertSame(413, app(ValidateUploadAction::class)->validate($file)['statusCode']);
+            self::assertSame(
+                413,
+                app(ValidateUploadAction::class)->validate($file)['statusCode']
+            );
         });
     }
 
@@ -95,7 +117,13 @@ class UploadPolicyTest extends TestCase
     {
         $previous = Container::getInstance();
         $app = new Container;
-        $app->instance('config', new Repository(['xe' => ['media' => ['mediaLibrary' => $config]]]));
+        $app->instance('config', new Repository([
+            'xe' => [
+                'media' => [
+                    'mediaLibrary' => $config,
+                ],
+            ],
+        ]));
         Container::setInstance($app);
 
         try {

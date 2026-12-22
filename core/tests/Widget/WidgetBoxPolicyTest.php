@@ -36,7 +36,7 @@ use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Providers\WidgetServiceProvider;
 use Xpressengine\Widget\Stores\WidgetBoxPermissionStore;
 
-class WidgetBoxPolicyTest extends TestCase
+final class WidgetBoxPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -65,7 +65,10 @@ class WidgetBoxPolicyTest extends TestCase
         );
 
         self::assertTrue(
-            $policy->update($this->makeUser(Rating::SUPER), $this->makeWidgetBox('main', 'default')),
+            $policy->update(
+                $this->makeUser(Rating::SUPER),
+                $this->makeWidgetBox('main', 'default'),
+            ),
         );
         self::assertSame([['widgetbox.main', 'default']], $calls);
     }
@@ -78,7 +81,10 @@ class WidgetBoxPolicyTest extends TestCase
         );
 
         self::assertFalse(
-            $policy->update($this->makeUser(Rating::SUPER), $this->makeWidgetBox('main', 'other-site')),
+            $policy->update(
+                $this->makeUser(Rating::SUPER),
+                $this->makeWidgetBox('main', 'other-site'),
+            ),
         );
     }
 
@@ -106,6 +112,7 @@ class WidgetBoxPolicyTest extends TestCase
         $gate->shouldReceive('forUser')->andReturnSelf();
         $gate->shouldReceive('allows')->andReturn(true);
         $container->instance(GateContract::class, $gate);
+
         $site = Mockery::mock();
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $container->instance(\Xpressengine\Site\SiteHandler::class, $site);

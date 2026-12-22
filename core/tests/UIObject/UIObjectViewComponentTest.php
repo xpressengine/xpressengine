@@ -26,14 +26,14 @@ use Xpressengine\UIObject\Constructs\AbstractUIObject;
 
 final class UIObjectViewComponentTest extends TestCase
 {
-    public function test_uiobject_alias_strips_uio_prefix_from_component_name(): void
+    public function test_ui_object_alias_strips_uio_prefix_from_component_name(): void
     {
         $component = (new UIObjectViewComponent)->withName('uio::formText');
 
         self::assertSame('formText', $component->uiObjectAlias());
     }
 
-    public function test_uiobject_arguments_use_component_attribute_bag_and_slot(): void
+    public function test_ui_object_receives_attribute_bag_and_slot(): void
     {
         $component = (new UIObjectViewComponent)
             ->withName('uio::formText')
@@ -50,7 +50,7 @@ final class UIObjectViewComponentTest extends TestCase
         self::assertSame('hello', $arguments['content']);
     }
 
-    public function test_render_creates_uiobject_html_from_blade_data(): void
+    public function test_render_creates_ui_object_html_from_blade_data(): void
     {
         $app = new Application(sys_get_temp_dir());
 
@@ -71,6 +71,7 @@ final class UIObjectViewComponentTest extends TestCase
                     public function __construct()
                     {
                         parent::__construct();
+
                         $this->template = '<span>ok</span>';
                     }
                 };

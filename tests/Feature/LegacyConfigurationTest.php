@@ -29,7 +29,7 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LegacyConfigurationTest extends TestCase
+final class LegacyConfigurationTest extends TestCase
 {
     public static function smtpSettings(): array
     {
@@ -97,7 +97,11 @@ class LegacyConfigurationTest extends TestCase
                 [
                     'port' => 587,
                     'encryption' => 'tls',
-                    'mailers' => ['smtp' => ['require_tls' => false]],
+                    'mailers' => [
+                        'smtp' => [
+                            'require_tls' => false,
+                        ],
+                    ],
                 ],
                 false,
                 true,
@@ -108,7 +112,7 @@ class LegacyConfigurationTest extends TestCase
     }
 
     #[DataProvider('smtpSettings')]
-    public function testLegacyOptionsReachTheTransport(
+    public function test_legacy_options_reach_the_transport(
         array $mail,
         bool $tls,
         bool $auto,
@@ -117,7 +121,8 @@ class LegacyConfigurationTest extends TestCase
     ): void {
         $config = $this->loadOverrides('mail', ['driver' => 'smtp'] + $mail);
         $smtp = $config->get('mail.mailers.smtp');
-        $transport = $this->app->make('mail.manager')->createSymfonyTransport($smtp);
+        $transport = $this->app->make('mail.manager')
+            ->createSymfonyTransport($smtp);
 
         $this->assertSame($tls, $transport->getStream()->isTLS());
         $this->assertSame($auto, $transport->isAutoTls());
@@ -173,18 +178,25 @@ class LegacyConfigurationTest extends TestCase
     }
 
     #[DataProvider('routeExceptions')]
-    public function testRequiredFieldsExemptOnlyConfiguredRouteForms(array $names, array $expected): void
-    {
+    public function test_required_fields_exempt_only_configured_route_forms(
+        array $names,
+        array $expected
+    ): void {
         $config = $this->loadOverrides('xe', [
             'dynamicField' => [
-                'required' => ['exceptRouteNames' => $names],
+                'required' => [
+                    'exceptRouteNames' => $names,
+                ],
             ],
         ]);
 
-        $this->assertEqualsCanonicalizing($expected, $config->get('xe.dynamicField.required.exceptRouteNames'));
+        $this->assertEqualsCanonicalizing(
+            $expected,
+            $config->get('xe.dynamicField.required.exceptRouteNames'),
+        );
     }
 
-    public function testSiteSessionCookieOverridesTheDefault(): void
+    public function test_site_session_cookie_overrides_the_default(): void
     {
         $config = $this->loadOverrides('session', ['cookie' => 'custom_session']);
 
@@ -197,10 +209,13 @@ class LegacyConfigurationTest extends TestCase
 
         try {
             file_put_contents($path, '<?php return '.var_export($overrides, true).';');
+
             $loader = new LegacyConfigurationLoader($key, $path);
 
             $repository = new Repository([
-                'app' => ['env' => 'fixture'],
+                'app' => [
+                    'env' => 'fixture',
+                ],
                 'session' => require config_path('session.php'),
                 'xe' => require config_path('xe.php'),
                 'mail' => [

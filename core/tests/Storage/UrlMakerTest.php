@@ -32,19 +32,23 @@ use Xpressengine\Storage\Support\UrlMaker;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UrlMakerTest extends \PHPUnit\Framework\TestCase
+final class UrlMakerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_url()
+    public function test_builds_the_file_url()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
+
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);
 
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->once()->with('disk')->andReturn('local2');
+        $mockFile->shouldReceive('getAttribute')
+            ->once()
+            ->with('disk')
+            ->andReturn('local2');
         $mockFile->shouldReceive('getKey')->once()->andReturn(1);
 
         $urlGenerator->shouldReceive('route')->once()
@@ -60,22 +64,30 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('/url/path/1', $url);
     }
 
-    public function testLocalPrivatePathUsesTheProtectedRouteEvenWithADiskUrl(): void
+    public function test_local_private_path_uses_the_protected_route_even_with_a_disk_url(): void
     {
         [$urls, $config] = $this->getMocks();
+
         $file = m::mock(File::class);
         $file->shouldReceive('hasMacro')->andReturn(false);
-        $file->shouldReceive('getAttribute')->with('disk')->andReturn('local');
-        $file->shouldReceive('getPathname')->andReturn('private/report.pdf');
+        $file->shouldReceive('getAttribute')
+            ->with('disk')
+            ->andReturn('local');
+        $file->shouldReceive('getPathname')
+            ->andReturn('private/report.pdf');
         $file->shouldReceive('getKey')->andReturn('report');
-        $urls->shouldReceive('route')->with('file.path', ['id' => 'report'])->andReturn('/file/report');
+
+        $urls->shouldReceive('route')
+            ->with('file.path', ['id' => 'report'])
+            ->andReturn('/file/report');
 
         self::assertSame('/file/report', (new UrlMaker($urls, $config))->url($file));
     }
 
-    public function test_route()
+    public function test_generates_a_file_route_using_the_file_key()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
+
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);
 
         /** @var File&MockInterface $mockFile */
@@ -97,6 +109,7 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
     public function test_get_url()
     {
         [$urlGenerator, $filesystemConfigStore] = $this->getMocks();
+
         $instance = new UrlMaker($urlGenerator, $filesystemConfigStore);
 
         /** @var File&MockInterface $mockFile */
@@ -120,7 +133,10 @@ class UrlMakerTest extends \PHPUnit\Framework\TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock('Xpressengine\Storage\Models\File');
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->once()->with('disk')->andReturn('local2');
+        $mockFile->shouldReceive('getAttribute')
+            ->once()
+            ->with('disk')
+            ->andReturn('local2');
         $mockFile->shouldReceive('getKey')->once()->andReturn(1);
 
         $urlGenerator->shouldReceive('route')->once()

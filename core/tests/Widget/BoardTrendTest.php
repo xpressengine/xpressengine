@@ -35,7 +35,7 @@ final class BoardTrendTest extends TestCase
         self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $dates[6]);
     }
 
-    public function test_build_trends_returns_empty_array_when_there_are_no_posts(): void
+    public function test_no_posts_yield_empty_trends(): void
     {
         $widget = new BoardTrend;
 

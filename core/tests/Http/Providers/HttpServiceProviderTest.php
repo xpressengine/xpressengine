@@ -29,7 +29,7 @@ use Xpressengine\Http\Request;
 
 final class HttpServiceProviderTest extends TestCase
 {
-    public function testRebindingKeepsLocaleHttpOnlyAndUsesTheCurrentRequestScheme(): void
+    public function test_rebound_locale_cookie_is_http_only_and_follows_scheme(): void
     {
         $previous = Container::getInstance();
 
@@ -37,12 +37,22 @@ final class HttpServiceProviderTest extends TestCase
             $app = new Application;
             $cookies = new CookieJar;
             $app->instance('cookie', $cookies);
-            $app->instance('config', new Repository(['xe' => ['lang' => ['locales' => ['en', 'ko']]]]));
+            $app->instance('config', new Repository([
+                'xe' => [
+                    'lang' => [
+                        'locales' => ['en', 'ko'],
+                    ],
+                ],
+            ]));
             $app->instance('translator', new Translator(new ArrayLoader, 'en'));
             $app->instance('request', Request::create('/'));
             $app->register(HttpServiceProvider::class);
 
-            $app->instance('request', Request::create('https://example.test/?_l=ko', cookies: ['locale' => 'en']));
+            $app->instance('request', Request::create(
+                'https://example.test/?_l=ko',
+                cookies: ['locale' => 'en'],
+            ));
+
             $secure = $cookies->queued('locale');
 
             self::assertNotNull($secure);
@@ -51,7 +61,11 @@ final class HttpServiceProviderTest extends TestCase
             self::assertTrue($secure->isHttpOnly());
             self::assertTrue($secure->isSecure());
 
-            $app->instance('request', Request::create('http://example.test/', cookies: ['locale' => 'en']));
+            $app->instance('request', Request::create(
+                'http://example.test/',
+                cookies: ['locale' => 'en'],
+            ));
+
             $plain = $cookies->queued('locale');
 
             self::assertNotNull($plain);

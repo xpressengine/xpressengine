@@ -35,11 +35,11 @@ use Xpressengine\Config\Repositories\DatabaseRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CacheDecoratorTest extends TestCase
+final class CacheDecoratorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFind()
+    public function test_finds_configuration_by_key()
     {
         list($repo, $cache) = $this->getMocks();
 
@@ -53,12 +53,14 @@ class CacheDecoratorTest extends TestCase
 
         $mockItem1 = new stdClass;
         $mockItem1->name = 'foo';
+
         /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
 
         $mockItem3 = new stdClass;
         $mockItem3->name = 'baz';
+
         $calls = $this->exactly(2);
 
         $instance->expects($calls)->method('getData')
@@ -88,7 +90,7 @@ class CacheDecoratorTest extends TestCase
         $this->assertNull($config);
     }
 
-    public function testFetchAncestor(): void
+    public function test_fetch_ancestor(): void
     {
         list($repo, $cache) = $this->getMocks();
 
@@ -102,20 +104,25 @@ class CacheDecoratorTest extends TestCase
 
         $mockItem1 = new stdClass;
         $mockItem1->name = 'foo';
+
         /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
-        $instance->expects($this->once())->method('getData')->with('default', 'foo')->willReturn([
-            $mockItem1,
-            $mockItem2,
-        ]);
+
+        $instance->expects($this->once())
+            ->method('getData')
+            ->with('default', 'foo')
+            ->willReturn([
+                $mockItem1,
+                $mockItem2,
+            ]);
 
         $ancestor = $instance->fetchAncestor('default', 'foo.bar');
 
         $this->assertInstanceOf('stdClass', $ancestor[0]);
     }
 
-    public function testFetchDescendant(): void
+    public function test_fetch_descendant(): void
     {
         list($repo, $cache) = $this->getMocks();
 
@@ -130,21 +137,31 @@ class CacheDecoratorTest extends TestCase
         /** @var ConfigEntity&MockInterface $mockItem1 */
         $mockItem1 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem1->name = 'foo';
+
         /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
+
         /** @var ConfigEntity&MockInterface $mockItem3 */
         $mockItem3 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem3->name = 'foo.bar.baz';
+
         /** @var ConfigEntity&MockInterface $mockItem4 */
         $mockItem4 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem4->name = 'foo.bar.qux';
-        $instance->expects($this->exactly(2))->method('getData')->with('default', 'foo')->willReturn([
-            $mockItem1,
-            $mockItem2,
-            $mockItem3,
-            $mockItem4,
-        ]);
+
+        $instance->expects($this->exactly(2))
+            ->method('getData')
+            ->with(
+                'default',
+                'foo',
+            )
+            ->willReturn([
+                $mockItem1,
+                $mockItem2,
+                $mockItem3,
+                $mockItem4,
+            ]);
 
         $descendant = $instance->fetchDescendant('default', 'foo.bar');
 
@@ -155,18 +172,28 @@ class CacheDecoratorTest extends TestCase
         $this->assertEquals(3, count($descendant));
     }
 
-    public function testRolledBackConfigIsNotPublishedToCache(): void
+    public function test_rolled_back_config_is_not_published_to_cache(): void
     {
         /** @var DatabaseRepository&MockInterface $repo */
         $repo = m::mock(DatabaseRepository::class);
         /** @var Repository&MockInterface $cache */
         $cache = m::mock('Illuminate\Contracts\Cache\Repository');
-        $cache->shouldReceive('get')->once()->with('config@default:document')->andReturn(null);
+        $cache->shouldReceive('get')
+            ->once()
+            ->with('config@default:document')
+            ->andReturn(null);
         $cache->shouldNotReceive('put');
+
         $repo->shouldReceive('inTransaction')->andReturn(true, false);
+
         $pending = new ConfigEntity(['name' => 'document.sandbox']);
-        $repo->shouldReceive('find')->with('default', 'document.sandbox')->andReturn($pending);
-        $repo->shouldReceive('find')->with('default', 'document')->andReturn(null);
+
+        $repo->shouldReceive('find')
+            ->with('default', 'document.sandbox')
+            ->andReturn($pending);
+        $repo->shouldReceive('find')
+            ->with('default', 'document')
+            ->andReturn(null);
         $instance = new CacheDecorator($repo, $cache);
 
         $this->assertSame($pending, $instance->find('default', 'document.sandbox'));

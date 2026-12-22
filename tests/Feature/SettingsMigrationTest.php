@@ -39,19 +39,22 @@ use Xpressengine\Migrations\UserMigration;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class SettingsMigrationTest extends CoreMigrationTestCase
+final class SettingsMigrationTest extends CoreMigrationTestCase
 {
     #[DataProvider('engines')]
-    public function testCaptchaUpgradePreservesSiteCredentialsAndRemovesDuplicateBlocks(string $engine): void
+    public function test_captcha_upgrade_keeps_credentials_and_deduplicates_blocks(string $engine): void
     {
         $this->useEngine($engine);
+
         $migration = new ConfigMigration;
         $migration->install();
+
         $manager = new ConfigManager(new CacheDecorator(
             new ConfigRepository($this->connection),
             new CacheRepository(new ArrayStore),
         ));
         $this->app->instance(ConfigManager::class, $manager);
+
         $manager->add('captcha', [
             'driver' => 'google',
             'note' => 'keep',
@@ -99,6 +102,7 @@ class SettingsMigrationTest extends CoreMigrationTestCase
             'captcha',
             siteKey: 'default',
         )->getPureAll();
+
         $tenant = $manager->get(
             'captcha',
             siteKey: 'tenant',
@@ -126,23 +130,28 @@ class SettingsMigrationTest extends CoreMigrationTestCase
             siteKey: 'tenant',
         )['secret']);
         $this->assertTrue($migration->checkUpdated());
+
         $before = $this->rows(['config']);
+
         $migration->update();
 
         $this->assertSame($before, $this->rows(['config']));
     }
 
     #[DataProvider('engines')]
-    public function testCaptchaUpgradeRollsBackAllSitesOnMalformedStoredJson(string $engine): void
+    public function test_captcha_upgrade_rolls_back_all_sites_on_malformed_stored_json(string $engine): void
     {
         $this->useEngine($engine);
+
         $migration = new ConfigMigration;
         $migration->install();
+
         $manager = new ConfigManager(new CacheDecorator(
             new ConfigRepository($this->connection),
             new CacheRepository(new ArrayStore),
         ));
         $this->app->instance(ConfigManager::class, $manager);
+
         $manager->add('captcha', [
             'driver' => 'google',
             'google' => [
@@ -150,11 +159,13 @@ class SettingsMigrationTest extends CoreMigrationTestCase
                 'secret' => 'old-secret',
             ],
         ], 'default');
+
         DB::table('config')->insert([
             'site_key' => 'tenant',
             'name' => 'captcha',
             'vars' => '{invalid',
         ]);
+
         $before = $this->rows(['config']);
 
         try {
@@ -164,6 +175,7 @@ class SettingsMigrationTest extends CoreMigrationTestCase
         } catch (JsonException) {
             $this->assertSame($before, $this->rows(['config']));
         }
+
         $this->assertSame('old-secret', $manager->getVal(
             'captcha.google',
             siteKey: 'default',
@@ -171,11 +183,13 @@ class SettingsMigrationTest extends CoreMigrationTestCase
     }
 
     #[DataProvider('engines')]
-    public function testDefaultSeedsKeepExistingValuesAndSeparateSites(string $engine): void
+    public function test_default_seeds_keep_existing_values_and_separate_sites(string $engine): void
     {
         $this->useEngine($engine);
+
         (new ConfigMigration)->install();
         (new PermissionMigration)->install();
+
         $migrations = [new CounterMigration, new DocumentMigration, new DynamicFieldMigration,
             new PluginMigration, new SettingsMigration, new SkinMigration, new MenuMigration,
             new ThemeMigration, new UserMigration, new MediaLibraryMigration];
@@ -185,12 +199,14 @@ class SettingsMigrationTest extends CoreMigrationTestCase
                 $migration->installed($site);
             }
         }
+
         DB::table('config')->where('site_key', 'tenant')->where('name', 'user.register')
             ->update(['vars' => '{"joinable":false,"password_rules":"min:20"}']);
         DB::table('config')->where('site_key', 'default')->where('name', 'media_library')
             ->update(['vars' => '{"file":{"dimensions":{"MAX":{"width":123}}}}']);
         DB::table('permissions')->where('site_key', 'tenant')->where('name', 'settings')
             ->update(['grants' => '{"edit":{"user":["owner"]}}']);
+
         $before = $this->rows(['config', 'permissions']);
 
         foreach (['default', 'tenant'] as $site) {
@@ -200,6 +216,7 @@ class SettingsMigrationTest extends CoreMigrationTestCase
         }
 
         $this->assertSame($before, $this->rows(array_keys($before)));
+
         $default = json_decode(DB::table('config')->where('site_key', 'default')
             ->where('name', 'user.register')
             ->value('vars'), true, 512, JSON_THROW_ON_ERROR);
@@ -208,7 +225,10 @@ class SettingsMigrationTest extends CoreMigrationTestCase
         $this->assertSame('min:6|alpha|numeric|special_char', $default['password_rules']);
         $this->assertSame(
             1,
-            DB::table('config')->where('name', 'theme.settings.theme/together@together')->count(),
+            DB::table('config')->where(
+                'name',
+                'theme.settings.theme/together@together'
+            )->count(),
         );
         $this->assertSame('storage/framework/.composer', json_decode(DB::table('config')
             ->where('site_key', 'tenant')

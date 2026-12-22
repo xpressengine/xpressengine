@@ -41,9 +41,9 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class MenuIdentifierTest extends ModelTestCase
+final class MenuIdentifierTest extends ModelTestCase
 {
-    public function testEagerLoadingPreservesMenuAndItemIdentifiers(): void
+    public function test_eager_loading_preserves_menu_and_item_identifiers(): void
     {
         $ids = [
             '6e97ab97' => '8e123456',
@@ -73,13 +73,17 @@ class MenuIdentifierTest extends ModelTestCase
             ]);
         }
 
-        $menus = Menu::with('items.route')->findMany(array_keys($ids))->keyBy('id');
+        $menus = Menu::with('items.route')
+            ->findMany(array_keys($ids))
+            ->keyBy('id');
 
         foreach ($ids as $menuId => $itemId) {
             $this->assertArrayHasKey($menuId, $menus->all());
+
             $items = $menus[$menuId]->items;
 
             $this->assertCount(1, $items);
+
             $item = $items->first();
 
             $this->assertSame($itemId, $item->getKey());
@@ -91,6 +95,7 @@ class MenuIdentifierTest extends ModelTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         (new MenuMigration)->install();
         (new RoutingMigration)->install();
     }

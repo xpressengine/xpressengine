@@ -29,7 +29,7 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ColumnEntityTest extends TestCase
+final class ColumnEntityTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -38,7 +38,7 @@ class ColumnEntityTest extends TestCase
      *
      * @return void
      */
-    public function testAddAndDropColumn(): void
+    public function test_add_and_drop_column(): void
     {
         $connection = m::mock(\Illuminate\Database\Connection::class);
         $connection->shouldReceive('getSchemaGrammar')->andReturn(
@@ -50,6 +50,7 @@ class ColumnEntityTest extends TestCase
         $column->setNullAble();
         $column->setDefault('fallback');
         $column->add($table, 'field');
+
         (new ColumnEntity('data', ColumnDataType::STRING))->drop($table, 'field');
 
         $definition = $table->getColumns()[0];
@@ -60,6 +61,7 @@ class ColumnEntityTest extends TestCase
         $this->assertTrue($definition->unsigned);
         $this->assertTrue($definition->nullable);
         $this->assertSame('fallback', $definition->default);
+
         $commands = $table->getCommands();
         $drop = end($commands);
 

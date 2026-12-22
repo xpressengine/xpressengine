@@ -18,9 +18,9 @@ namespace Xpressengine\Tests\ToggleMenu;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\ToggleMenu\AbstractToggleMenu;
 
-class AbstractToggleMenuCompatibilityTest extends TestCase
+final class AbstractToggleMenuCompatibilityTest extends TestCase
 {
-    public function test_legacy_implementations_without_return_types_can_extend_toggle_menu(): void
+    public function test_legacy_toggle_menus_need_no_return_types(): void
     {
         $item = new LegacyToggleMenuItem;
 
@@ -36,14 +36,14 @@ class AbstractToggleMenuCompatibilityTest extends TestCase
         );
     }
 
-    public function test_legacy_falsey_allows_result_is_treated_as_not_allowed(): void
+    public function test_falsy_legacy_allows_result_denies_access(): void
     {
         $item = new LegacyDeniedToggleMenuItem;
 
         $this->assertFalse((bool) $item->allows());
     }
 
-    public function test_legacy_component_type_property_is_filled_with_target_type(): void
+    public function test_legacy_component_type_uses_target_type(): void
     {
         $item = new LegacyToggleMenuItem;
 

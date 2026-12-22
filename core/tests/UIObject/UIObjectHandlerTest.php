@@ -30,7 +30,7 @@ use Xpressengine\UIObject\Stores\UIObjectComponentStore;
 use Xpressengine\UIObject\UIObjectFactory;
 use Xpressengine\UIObject\UIObjectHandler;
 
-class UIObjectHandlerTest extends TestCase
+final class UIObjectHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -46,7 +46,7 @@ class UIObjectHandlerTest extends TestCase
         );
     }
 
-    public function test_set_alias_dispatches_registered_event_when_dispatcher_is_present(): void
+    public function test_set_alias_fires_registration_event(): void
     {
         /** @var Dispatcher&MockInterface $dispatcher */
         $dispatcher = m::mock(Dispatcher::class);
@@ -66,7 +66,7 @@ class UIObjectHandlerTest extends TestCase
         self::addToAssertionCount(1);
     }
 
-    public function test_get_resolves_registered_uiobject_class(): void
+    public function test_get_resolves_registered_ui_object_class(): void
     {
         $handler = $this->handler();
 
@@ -74,7 +74,7 @@ class UIObjectHandlerTest extends TestCase
         $this->assertSame(UIObjectStub::class, $handler->get('xpressengine@select'));
     }
 
-    public function test_get_all_returns_registered_uiobject_map(): void
+    public function test_get_all_returns_registered_ui_object_map(): void
     {
         $handler = $this->handler();
 
@@ -85,7 +85,7 @@ class UIObjectHandlerTest extends TestCase
         $this->assertArrayHasKey('uiobject|xpressengine@select', $uiObjects);
     }
 
-    public function test_create_throws_exception_when_uiobject_does_not_exist(): void
+    public function test_create_rejects_missing_ui_object(): void
     {
         $this->expectException(UIObjectNotFoundException::class);
 
@@ -94,7 +94,7 @@ class UIObjectHandlerTest extends TestCase
         $handler->create('unknown');
     }
 
-    public function test_call_creates_uiobject_from_alias(): void
+    public function test_call_creates_ui_object_from_alias(): void
     {
         $handler = $this->handler([
             'phone' => 'uiobject|xpressengine@phone',
@@ -108,8 +108,10 @@ class UIObjectHandlerTest extends TestCase
     /**
      * @param array<string, string> $aliases
      */
-    private function handler(array $aliases = [], ?Dispatcher $dispatcher = null): UIObjectHandler
-    {
+    private function handler(
+        array $aliases = [],
+        ?Dispatcher $dispatcher = null
+    ): UIObjectHandler {
         $uiObjectAliasStore = new UIObjectAliasStore($aliases);
         $uiObjectComponentStore = new UIObjectComponentStore($this->pluginRegister());
 

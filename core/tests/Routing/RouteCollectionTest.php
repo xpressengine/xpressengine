@@ -35,16 +35,16 @@ use Xpressengine\Routing\RouteCollection;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RouteCollectionTest extends TestCase
+final class RouteCollectionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
     /**
-     * testRouteAddLookup
+     *
      *
      * @return void
      */
-    public function testRouteAddLookup(): void
+    public function test_route_add_lookup(): void
     {
         /**
          * @var RouteCollection $collection;
@@ -78,11 +78,11 @@ class RouteCollectionTest extends TestCase
     }
 
     /**
-     * testRouteAddLookupNoSource
+     *
      *
      * @return void
      */
-    public function testRouteAddLookupNoSource(): void
+    public function test_route_add_lookup_no_source(): void
     {
         /**
          * @var RouteCollection $collection;
@@ -109,7 +109,7 @@ class RouteCollectionTest extends TestCase
         $this->assertEquals(['get'], $sourceRoute->methods());
     }
 
-    public function testFirstNameAndControllerSurviveLookupRefresh(): void
+    public function test_first_name_and_controller_survive_lookup_refresh(): void
     {
         $routes = new RouteCollection;
 
@@ -135,7 +135,7 @@ class RouteCollectionTest extends TestCase
         $this->assertSame($first, $routes->getByAction('UserController@index'));
     }
 
-    public function testModuleNamesStayScopedAcrossRefreshAndFluentNaming(): void
+    public function test_module_names_stay_scoped_across_refresh_and_fluent_naming(): void
     {
         $routes = new RouteCollection;
         $urls = new UrlGenerator($routes, Request::create('https://xe.test'));
@@ -157,6 +157,7 @@ class RouteCollectionTest extends TestCase
         ]));
 
         $this->assertSame($board, $routes->getByName('board.index'));
+
         $routes->refreshNameLookups();
 
         $this->assertNull($routes->getByName('index'));
@@ -165,7 +166,7 @@ class RouteCollectionTest extends TestCase
         $this->assertSame('/about/pages', $urls->route('page.index', ['about'], false));
     }
 
-    public function testInstanceRouteNamesMatchTheirModuleScopedLookups(): void
+    public function test_instance_route_names_match_their_module_scoped_lookups(): void
     {
         $previous = Container::getInstance();
 
@@ -181,11 +182,17 @@ class RouteCollectionTest extends TestCase
 
             foreach (['board', 'page'] as $module) {
                 $router->instance($module, static function (Router $router) {
-                    $router->get('/', ['as' => 'index', 'uses' => 'PostsController@index']);
-                    $router->get('preview', 'PostsController@preview')->name('preview');
+                    $router->get('/', [
+                        'as' => 'index',
+                        'uses' => 'PostsController@index',
+                    ]);
+                    $router->get('preview', 'PostsController@preview')
+                        ->name('preview');
                 });
             }
+
             $events->dispatch('booted.plugins');
+
             $routes->refreshNameLookups();
 
             $this->assertSame('board.index', $routes->getByName('board.index')->getName());
@@ -196,13 +203,14 @@ class RouteCollectionTest extends TestCase
         }
     }
 
-    public function testDomainRoutesSurviveLookupRefreshAndSharedCache(): void
+    public function test_domain_routes_survive_lookup_refresh_and_shared_cache(): void
     {
         $routes = new RouteCollection;
         $fallback = $routes->add(new Route('GET', 'settings', [
             'as' => 'settings',
             'uses' => 'DashboardController@index',
         ]));
+
         $admin = $routes->add((new Route('GET', 'settings', [
             'as' => 'dashboard',
             'uses' => 'AdminController@index',
@@ -213,15 +221,24 @@ class RouteCollectionTest extends TestCase
         $routes->refreshNameLookups();
         $routes->snapshotCacheableRoutes();
 
-        $this->assertSame($admin, $routes->match(Request::create('https://admin.xe.test/settings')));
-        $this->assertSame($fallback, $routes->match(Request::create('https://xe.test/settings')));
+        $this->assertSame(
+            $admin,
+            $routes->match(Request::create('https://admin.xe.test/settings')),
+        );
+        $this->assertSame(
+            $fallback,
+            $routes->match(Request::create('https://xe.test/settings'))
+        );
         $this->assertSame($admin, $routes->getByName('admin.dashboard'));
         $this->assertSame($admin, $routes->getByModule('admin'));
         $this->assertSame([$admin], $routes->getSettingsMenuRoutes());
-        $this->assertSame('admin.xe.test', $routes->compile()['attributes']['dashboard']['action']['domain']);
+        $this->assertSame(
+            'admin.xe.test',
+            $routes->compile()['attributes']['dashboard']['action']['domain'],
+        );
     }
 
-    public function testSharedCacheExcludesSiteSpecificPluginRoutes(): void
+    public function test_shared_cache_excludes_site_specific_plugin_routes(): void
     {
         $routes = new RouteCollection;
         $routes->add(new Route('GET', 'settings', [

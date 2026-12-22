@@ -34,17 +34,19 @@ use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Presenters\ContainerPresenter;
 use Xpressengine\Widget\Presenters\XEUIPresenter;
 
-class WidgetBoxObserverTest extends TestCase
+final class WidgetBoxObserverTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_presenter_container_policy_observer_wraps_content_when_presenter_starts_supporting_containers(): void
+    public function test_enabling_containers_wraps_content(): void
     {
         $rows = [
             [
                 'cols' => [
                     [
-                        'grid' => ['md' => 12],
+                        'grid' => [
+                            'md' => 12,
+                        ],
                     ],
                 ],
                 'options' => [],
@@ -55,7 +57,10 @@ class WidgetBoxObserverTest extends TestCase
         $widgetBox->setRawAttributes([
             WidgetBoxField::ID => 'box',
             WidgetBoxField::SITE_KEY => 'site',
-            WidgetBoxField::CONTENT => json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            WidgetBoxField::CONTENT => json_encode(
+                $rows,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+            ),
             WidgetBoxField::OPTIONS => json_encode([
                 WidgetBoxField::PRESENTER => XEUIPresenter::class,
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -80,18 +85,21 @@ class WidgetBoxObserverTest extends TestCase
         ], $widgetBox->getAttribute(WidgetBoxField::CONTENT));
     }
 
-    public function test_presenter_container_policy_observer_unwraps_container_content_when_presenter_stops_supporting_containers(): void
+    public function test_disabling_containers_unwraps_content(): void
     {
         $rows = [
             [
                 'cols' => [
                     [
-                        'grid' => ['md' => 12],
+                        'grid' => [
+                            'md' => 12,
+                        ],
                     ],
                 ],
                 'options' => [],
             ],
         ];
+
         $containers = [
             [
                 'rows' => $rows,
@@ -103,7 +111,10 @@ class WidgetBoxObserverTest extends TestCase
         $widgetBox->setRawAttributes([
             WidgetBoxField::ID => 'box',
             WidgetBoxField::SITE_KEY => 'site',
-            WidgetBoxField::CONTENT => json_encode($containers, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            WidgetBoxField::CONTENT => json_encode(
+                $containers,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+            ),
             WidgetBoxField::OPTIONS => json_encode([
                 WidgetBoxField::PRESENTER => ContainerPresenter::class,
                 WidgetBoxField::SUPPORT_CONTAINER => true,
@@ -124,7 +135,7 @@ class WidgetBoxObserverTest extends TestCase
         self::assertSame($rows, $widgetBox->getAttribute(WidgetBoxField::CONTENT));
     }
 
-    public function test_widget_box_history_observer_builds_stored_data_from_raw_original_json(): void
+    public function test_widget_history_uses_original_json(): void
     {
         $widgetBox = new WidgetBox;
         $widgetBox->setRawAttributes([
@@ -141,18 +152,28 @@ class WidgetBoxObserverTest extends TestCase
 
         self::assertSame([
             WidgetBoxField::SITE_KEY => 'site',
-            WidgetBoxField::CONTENT => ['rows' => [['cols' => []]]],
-            WidgetBoxField::OPTIONS => [WidgetBoxField::PRESENTER => 'example'],
+            WidgetBoxField::CONTENT => [
+                'rows' => [
+                    [
+                        'cols' => [],
+                    ],
+                ],
+            ],
+            WidgetBoxField::OPTIONS => [
+                WidgetBoxField::PRESENTER => 'example',
+            ],
             WidgetBoxField::WIDGETBOX_ID => 'box',
         ], $storedData);
     }
 
-    public function test_widget_box_normalizes_legacy_container_and_row_payloads_for_container_presenter(): void
+    public function test_normalizes_legacy_rows_and_containers(): void
     {
         $legacyRows = [
             [
                 [
-                    WidgetLayout::GRID => ['md' => 12],
+                    WidgetLayout::GRID => [
+                        'md' => 12,
+                    ],
                     WidgetLayout::WIDGETS => [],
                 ],
             ],
@@ -170,7 +191,9 @@ class WidgetBoxObserverTest extends TestCase
                     [
                         WidgetLayout::COLS => [
                             [
-                                WidgetLayout::GRID => ['md' => 12],
+                                WidgetLayout::GRID => [
+                                    'md' => 12,
+                                ],
                                 WidgetLayout::WIDGETS => [],
                             ],
                         ],
@@ -182,7 +205,7 @@ class WidgetBoxObserverTest extends TestCase
         ], $widgetBox->getContent());
     }
 
-    public function test_widget_box_normalizes_container_payloads_back_to_rows_for_non_container_presenter(): void
+    public function test_non_container_presenter_flattens_containers_to_rows(): void
     {
         $widgetBox = new WidgetBox;
         $widgetBox->setAttribute(WidgetBoxField::CONTENT, [
@@ -190,7 +213,9 @@ class WidgetBoxObserverTest extends TestCase
                 WidgetLayout::ROWS => [
                     [
                         [
-                            WidgetLayout::GRID => ['md' => 12],
+                            WidgetLayout::GRID => [
+                                'md' => 12,
+                            ],
                             WidgetLayout::WIDGETS => [],
                         ],
                     ],
@@ -206,7 +231,9 @@ class WidgetBoxObserverTest extends TestCase
             [
                 WidgetLayout::COLS => [
                     [
-                        WidgetLayout::GRID => ['md' => 12],
+                        WidgetLayout::GRID => [
+                            'md' => 12,
+                        ],
                         WidgetLayout::WIDGETS => [],
                     ],
                 ],
@@ -223,7 +250,7 @@ class WidgetBoxObserverTest extends TestCase
         self::assertSame('site', $widgetBox->getSiteKey());
     }
 
-    public function test_widget_box_history_observer_deletes_matching_history_rows(): void
+    public function test_deletes_matching_widget_history(): void
     {
         $schema = Mockery::mock();
         $schema->shouldReceive('hasTable')
@@ -259,8 +286,11 @@ class WidgetBoxObserverTest extends TestCase
         /** @var ConnectionResolverInterface&MockInterface $resolver */
         $resolver = Mockery::mock(\Illuminate\Database\ConnectionResolverInterface::class);
         $resolver->shouldReceive('connection')->andReturn($database);
+
         $database->shouldReceive('getSchemaBuilder')->andReturn($schema);
+
         $previous = WidgetBox::getConnectionResolver();
+
         WidgetBox::setConnectionResolver($resolver);
 
         try {

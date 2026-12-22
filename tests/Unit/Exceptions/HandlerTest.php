@@ -33,7 +33,7 @@ use ReflectionMethod;
  */
 final class HandlerTest extends TestCase
 {
-    public function testBackNavigationUsesHomeForMatchingPaths(): void
+    public function test_back_navigation_uses_home_for_matching_paths(): void
     {
         $request = Request::create(
             uri: 'https://example.com/errors/404',
@@ -49,7 +49,7 @@ final class HandlerTest extends TestCase
         ], $this->resolveErrorBackNavigation($request));
     }
 
-    public function testBackNavigationUsesPreviousUrlForDifferentPaths(): void
+    public function test_back_navigation_uses_previous_url_for_different_paths(): void
     {
         $request = Request::create(
             uri: 'https://example.com/errors/500',
@@ -65,7 +65,7 @@ final class HandlerTest extends TestCase
         ], $this->resolveErrorBackNavigation($request));
     }
 
-    public function testBackNavigationUsesHomeWithoutPreviousUrl(): void
+    public function test_back_navigation_uses_home_without_previous_url(): void
     {
         $request = Request::create('https://example.com/errors/403', 'GET');
 
@@ -80,6 +80,8 @@ final class HandlerTest extends TestCase
      *     url: string,
      *     useHomeLabel: bool
      * }
+     *
+     * @throws \ReflectionException
      */
     private function resolveErrorBackNavigation(Request $request): array
     {

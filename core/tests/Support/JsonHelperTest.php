@@ -26,26 +26,28 @@ use PHPUnit\Framework\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class JsonHelperTest extends TestCase
+final class JsonHelperTest extends TestCase
 {
-    public function testEncodeReturnsString(): void
+    public function test_encode_returns_string(): void
     {
         $array = [
             'foo' => 'bar',
             'baz' => 1,
         ];
+
         $encodeString = json_enc($array);
 
         $this->assertEquals('{"foo":"bar","baz":1}', $encodeString);
     }
 
-    public function testEncodeRejectsInvalidUtf8(): void
+    public function test_encode_rejects_invalid_utf8(): void
     {
         $this->expectException(JsonException::class);
+
         json_enc("\xB1\x31");
     }
 
-    public function testDecodeReturnsObject(): void
+    public function test_decode_returns_object(): void
     {
         $string = '{"foo":"bar","baz":1}';
         $decodeObject = json_dec($string);
@@ -56,13 +58,14 @@ class JsonHelperTest extends TestCase
         ], $decodeObject);
     }
 
-    public function testDecodeRejectsInvalidJson(): void
+    public function test_decode_rejects_invalid_json(): void
     {
         $this->expectException(JsonException::class);
+
         json_dec("{'foo':'bar','baz':1}");
     }
 
-    public function testFormatPreservesObjectShapeAndEscapingOptions(): void
+    public function test_format_preserves_object_shape_and_escaping_options(): void
     {
         $json = '{"0":"\uac00\/b"}';
 
@@ -70,9 +73,10 @@ class JsonHelperTest extends TestCase
         $this->assertSame("{\n    \"0\": \"\\uac00\\/b\"\n}", json_format($json, false, false));
     }
 
-    public function testFormatRejectsMalformedInput(): void
+    public function test_format_rejects_malformed_input(): void
     {
         $this->expectException(JsonException::class);
+
         json_format('{"missing":}');
     }
 }

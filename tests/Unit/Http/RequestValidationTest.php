@@ -38,7 +38,7 @@ use Xpressengine\Http\Request;
 final class RequestValidationTest extends TestCase
 {
     #[DataProvider('validOriginTitles')]
-    public function testValidateUsesOriginInputSnapshot(string $title): void
+    public function test_validate_uses_origin_input_snapshot(string $title): void
     {
         $request = $this->newRequest(['title' => $title]);
         $request->merge(['title' => '']);
@@ -57,26 +57,36 @@ final class RequestValidationTest extends TestCase
     }
 
     #[DataProvider('invalidOriginInputs')]
-    public function testValidationRejectsInvalidOriginEvenAfterInputReplacement(array $input): void
+    public function test_validation_rejects_invalid_origin_even_after_input_replacement(array $input): void
     {
         $request = $this->newRequest($input);
         $request->merge(['title' => 'replacement']);
 
         $this->expectException(ValidationException::class);
 
-        $request->validate(['title' => ['required']]);
+        $request->validate([
+            'title' => ['required'],
+        ]);
     }
 
     public static function invalidOriginInputs(): array
     {
         return [
             'missing title' => [[]],
-            'null title' => [['title' => null]],
-            'empty title' => [['title' => '']],
+            'null title' => [
+                [
+                    'title' => null,
+                ],
+            ],
+            'empty title' => [
+                [
+                    'title' => '',
+                ],
+            ],
         ];
     }
 
-    public function testValidateWithBagSetsErrorBagOnValidationException(): void
+    public function test_validate_with_bag_sets_error_bag_on_validation_exception(): void
     {
         $request = $this->newRequest(['title' => '']);
 

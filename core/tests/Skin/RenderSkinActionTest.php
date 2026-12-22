@@ -74,7 +74,7 @@ final class RenderSkinActionTest extends TestCase
         $this->assertSame('boardList', $rendered);
     }
 
-    public function test_render_target_skin_reports_exception_and_shows_error_to_manager_ratings(): void
+    public function test_skin_errors_are_reported_and_shown_to_managers(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -104,7 +104,8 @@ final class RenderSkinActionTest extends TestCase
         $viewFactory->shouldReceive('make')
             ->withArgs(static fn (string $view, array $data): bool => $view === 'skin.error' && isset($data['message']))
             ->andReturnSelf();
-        $viewFactory->shouldReceive('render')->andReturn('skin error occur!');
+        $viewFactory->shouldReceive('render')
+            ->andReturn('skin error occur!');
 
         $action = $this->makeAction(
             pluginRegister: $pluginRegister,
@@ -160,13 +161,15 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function test_render_target_skin_returns_empty_string_when_error_view_rendering_fails_with_debug_disabled(): void
+    public function test_failed_error_view_returns_empty_string_outside_debug(): void
     {
         $container = new \Illuminate\Foundation\Application(dirname(__DIR__, 3));
         $container->instance(
             DebugConfigStore::class,
             new DebugConfigStore(new \Illuminate\Config\Repository([
-                'app' => ['debug' => false],
+                'app' => [
+                    'debug' => false,
+                ],
             ])),
         );
         Container::setInstance($container);
@@ -210,7 +213,7 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function test_render_target_skin_injects_default_skin_entity_when_selected_skin_is_not_default(): void
+    public function test_nondefault_skin_receives_default_entity(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -245,7 +248,7 @@ final class RenderSkinActionTest extends TestCase
         );
     }
 
-    public function test_render_target_settings_skin_uses_first_registered_settings_skin_when_default_missing(): void
+    public function test_missing_default_uses_first_settings_skin(): void
     {
         /** @var PluginRegister&MockInterface $pluginRegister */
         $pluginRegister = Mockery::mock(PluginRegister::class);
@@ -271,13 +274,17 @@ final class RenderSkinActionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $container = new \Illuminate\Container\Container;
         $container->instance(
             \Xpressengine\AppConfig\Stores\DebugConfigStore::class,
             new \Xpressengine\AppConfig\Stores\DebugConfigStore(new \Illuminate\Config\Repository([
-                'app' => ['debug' => true],
+                'app' => [
+                    'debug' => true,
+                ],
             ])),
         );
+
         \Illuminate\Support\Facades\Facade::clearResolvedInstances();
         \Illuminate\Support\Facades\Facade::setFacadeApplication($container);
     }
@@ -285,6 +292,7 @@ final class RenderSkinActionTest extends TestCase
     protected function tearDown(): void
     {
         \Illuminate\Support\Facades\Facade::setFacadeApplication(null);
+
         RenderSkinActionTargetSkin::$injectedDefaultSkin = null;
 
         Facade::clearResolvedInstances();

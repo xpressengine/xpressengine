@@ -26,14 +26,14 @@ use Xpressengine\Routing\InstanceConfig;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class InstanceConfigTest extends TestCase
+final class InstanceConfigTest extends TestCase
 {
     /**
-     * testInstanceConfig
+     *
      *
      * @return void
      */
-    public function testInstanceConfig(): void
+    public function test_instance_config(): void
     {
         /**
          * @var InstanceConfig $instanceConfig

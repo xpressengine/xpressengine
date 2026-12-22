@@ -28,13 +28,22 @@ final class AppSkinLegacyTest extends TestCase
             )
         );
         $this->assertTrue(
-            is_subclass_of(\App\Skins\User\AuthSkin::class, \Xpressengine\Skin\Constructs\GenericSkin::class)
+            is_subclass_of(
+                \App\Skins\User\AuthSkin::class,
+                \Xpressengine\Skin\Constructs\GenericSkin::class,
+            )
         );
         $this->assertTrue(
-            is_subclass_of(\App\Skins\User\ProfileSkin::class, \Xpressengine\Skin\Constructs\GenericSkin::class)
+            is_subclass_of(
+                \App\Skins\User\ProfileSkin::class,
+                \Xpressengine\Skin\Constructs\GenericSkin::class,
+            )
         );
         $this->assertTrue(
-            is_subclass_of(\App\Skins\User\SettingsSkin::class, \Xpressengine\Skin\Constructs\GenericSkin::class)
+            is_subclass_of(
+                \App\Skins\User\SettingsSkin::class,
+                \Xpressengine\Skin\Constructs\GenericSkin::class,
+            )
         );
     }
 }

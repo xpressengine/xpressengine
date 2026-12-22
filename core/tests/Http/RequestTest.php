@@ -34,9 +34,9 @@ use Xpressengine\Translation\Translator as TranslationTranslator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RequestTest extends TestCase
+final class RequestTest extends TestCase
 {
-    public function testLocalePrefixMustBeACompleteSegment(): void
+    public function test_locale_prefix_must_be_a_complete_segment(): void
     {
         $request = new class extends Request
         {
@@ -61,7 +61,7 @@ class RequestTest extends TestCase
         }
     }
 
-    public function testValidationPreservesOriginalInputAndNamedErrorBag(): void
+    public function test_validation_preserves_original_input_and_named_error_bag(): void
     {
         $original = Container::getInstance();
         $container = new Container;
@@ -75,19 +75,31 @@ class RequestTest extends TestCase
                 $container,
             ),
         );
+
         $translator = $this->createMock(TranslationTranslator::class);
-        $translator->expects($this->exactly(2))->method('get')->with('xe::quantity')->willReturn('Quantity');
+        $translator->expects($this->exactly(2))
+            ->method('get')
+            ->with('xe::quantity')
+            ->willReturn('Quantity');
         $container->instance(TranslationTranslator::class, $translator);
         Container::setInstance($container);
 
         try {
-            $request = Request::createFromBase(SymfonyRequest::create('/', 'POST', ['quantity' => '12']));
+            $request = Request::createFromBase(SymfonyRequest::create(
+                '/',
+                'POST',
+                ['quantity' => '12'],
+            ));
             $request->merge(['quantity' => 'changed']);
 
-            $this->assertSame(['quantity' => '12'], $request->validate(['quantity' => 'integer']));
+            $this->assertSame(
+                ['quantity' => '12'],
+                $request->validate(['quantity' => 'integer'])
+            );
 
             try {
                 $request->validateWithBag('checkout', ['quantity' => 'integer|min:20']);
+
                 $this->fail('Invalid original input must fail validation.');
             } catch (ValidationException $exception) {
                 $this->assertSame('checkout', $exception->errorBag);

@@ -48,7 +48,7 @@ final class ComposerRouteCacheTest extends TestCase
     #[DataProvider('cacheLocations')]
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function test_post_autoload_dump_removes_existing_routes_without_booting_them(
+    public function test_autoload_dump_removes_routes_without_booting(
         ?string $dotenvPath,
         bool $insideArtisan
     ): void
@@ -63,13 +63,16 @@ final class ComposerRouteCacheTest extends TestCase
 
         try {
             self::assertTrue(chdir($root));
+
             unset($_ENV['APP_ROUTES_CACHE'], $_SERVER['APP_ROUTES_CACHE']);
+
             putenv('APP_ROUTES_CACHE');
 
             $application = new Application($root);
 
             if ($insideArtisan) {
                 define('__RUN_IN_ARTISAN__', true);
+
                 $application->useBootstrapPath($root.'/host-bootstrap');
             }
 
@@ -77,6 +80,7 @@ final class ComposerRouteCacheTest extends TestCase
 
             if ($dotenvPath !== null) {
                 $files->put($root.'/.env', "APP_ROUTES_CACHE={$dotenvPath}\n");
+
                 $routeCache = $application->basePath($dotenvPath);
             }
 
@@ -85,20 +89,30 @@ final class ComposerRouteCacheTest extends TestCase
                 $routeCache,
                 '<?php throw new \RuntimeException("The pre-upgrade route cache must not be loaded.");'
             );
+
             $unrelatedCache = $application->getCachedEventsPath();
             $files->ensureDirectoryExists(dirname($unrelatedCache));
             $files->put($unrelatedCache, '<?php return [];');
 
             $composer = new ComposerApplication;
-            $config = new Config(useEnvironment: false, baseDir: dirname(__DIR__, 3));
+            $config = new Config(
+                useEnvironment: false,
+                baseDir: dirname(__DIR__, 3),
+            );
             $composer->setConfig($config);
-            Composer::postAutoloadDump(new Event(ScriptEvents::POST_AUTOLOAD_DUMP, $composer, new NullIO));
+
+            Composer::postAutoloadDump(new Event(
+                ScriptEvents::POST_AUTOLOAD_DUMP,
+                $composer,
+                new NullIO,
+            ));
 
             self::assertFalse(Application::getInstance()->isBooted());
             self::assertFileDoesNotExist($routeCache);
             self::assertFileExists($unrelatedCache);
         } finally {
             chdir($cwd);
+
             $files->deleteDirectory($root);
         }
     }

@@ -32,11 +32,11 @@ use Xpressengine\Category\Repositories\CategoryRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CategoryHandlerTest extends TestCase
+final class CategoryHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testDeleteCate(): void
+    public function test_delete_cate(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -54,32 +54,49 @@ class CategoryHandlerTest extends TestCase
             $mockItem1,
             $mockItem2,
         ]);
-        $cateRepo->shouldReceive('delete')->once()->with($mockModel)->andReturn(true);
 
-        $instance->shouldReceive('deleteItem')->once()->with($mockItem1)->andReturnNull();
-        $instance->shouldReceive('deleteItem')->once()->with($mockItem2)->andReturnNull();
+        $cateRepo->shouldReceive('delete')
+            ->once()
+            ->with($mockModel)
+            ->andReturn(true);
+
+        $instance->shouldReceive('deleteItem')
+            ->once()
+            ->with($mockItem1)
+            ->andReturnNull();
+        $instance->shouldReceive('deleteItem')
+            ->once()
+            ->with($mockItem2)
+            ->andReturnNull();
 
         $result = $instance->deleteCate($mockModel);
 
         $this->assertTrue($result);
     }
 
-    public function testHierarchiesReuseParentsAndDistinguishSameNamedChildren(): void
+    public function test_hierarchies_reuse_parents_and_distinguish_same_named_children(): void
     {
         /** @var CategoryHandler&MockInterface $handler */
         $handler = m::mock(CategoryHandler::class, $this->getMocks());
         $handler->makePartial();
+
         $category = m::mock('Xpressengine\Category\Models\Category');
 
-        $handler->shouldReceive('createItem')->times(5)->with($category, m::type('array'))->andReturnUsing(
-            static function ($_category, $attributes) {
-                static $id = 0;
+        $handler->shouldReceive('createItem')
+            ->times(5)
+            ->with(
+                $category,
+                m::type('array'),
+            )
+            ->andReturnUsing(
+                static function ($_category, $attributes) {
+                    static $id = 0;
 
-                $attributes['id'] = ++$id;
+                    $attributes['id'] = ++$id;
 
-                return (object) $attributes;
-            },
-        );
+                    return (object) $attributes;
+                },
+            );
 
         $first = [
             'A',
@@ -110,14 +127,18 @@ class CategoryHandlerTest extends TestCase
         $this->assertNotSame($items->get('A.News')->id, $items->get('B.News')->id);
     }
 
-    public function testUpdateItem(): void
+    public function test_update_item(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
+
         $instance = new CategoryHandler($cateRepo, $itemRepo);
 
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockItem->shouldReceive('getParentIdName')->andReturn('parentId');
-        $mockItem->shouldReceive('getOriginal')->with('parentId')->andReturn(1);
+        $mockItem->shouldReceive('getOriginal')
+            ->with('parentId')
+            ->andReturn(1);
+
         $itemRepo->shouldReceive('update')->once()
             ->with($mockItem, [
                 'word' => 'test',
@@ -129,7 +150,7 @@ class CategoryHandlerTest extends TestCase
         $this->assertInstanceOf('Xpressengine\Category\Models\CategoryItem', $item);
     }
 
-    public function testForceDeleteItemRemovesDescendants(): void
+    public function test_force_delete_item_removes_descendants(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -142,18 +163,24 @@ class CategoryHandlerTest extends TestCase
 
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockDesc1 = m::mock('Xpressengine\Category\Models\CategoryItem');
+
         $mockItem->shouldReceive('hasMacro')->andReturn(false);
-        $mockItem->shouldReceive('getAttribute')->with('descendants')->andReturn([$mockDesc1]);
+        $mockItem->shouldReceive('getAttribute')
+            ->with('descendants')
+            ->andReturn([$mockDesc1]);
 
         $itemRepo->shouldReceive('delete')->once()->with($mockDesc1);
-        $itemRepo->shouldReceive('delete')->once()->with($mockItem)->andReturn(true);
+        $itemRepo->shouldReceive('delete')
+            ->once()
+            ->with($mockItem)
+            ->andReturn(true);
 
         $result = $instance->deleteItem($mockItem, true);
 
         $this->assertTrue($result);
     }
 
-    public function testDeleteItemReparentsDescendants(): void
+    public function test_delete_item_reparents_descendants(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -166,29 +193,42 @@ class CategoryHandlerTest extends TestCase
 
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockDesc1 = m::mock('Xpressengine\Category\Models\CategoryItem');
+
         $mockItem->shouldReceive('hasMacro')->andReturn(false);
-        $mockItem->shouldReceive('getAttribute')->with('descendants')->andReturn([$mockDesc1]);
+        $mockItem->shouldReceive('getAttribute')
+            ->with('descendants')
+            ->andReturn([$mockDesc1]);
 
         $mockItem->shouldReceive('getDepth')->withNoArgs()->andReturn(0);
+
         $mockDesc1->shouldReceive('getDepth')->withNoArgs()->andReturn(1);
 
-        $itemRepo->shouldReceive('setNewParent')->once()->with($mockDesc1, $mockItem);
-        $itemRepo->shouldReceive('decrementDepth')->once()->with($mockDesc1, $mockItem);
+        $itemRepo->shouldReceive('setNewParent')
+            ->once()
+            ->with($mockDesc1, $mockItem);
+        $itemRepo->shouldReceive('decrementDepth')
+            ->once()
+            ->with($mockDesc1, $mockItem);
 
-        $itemRepo->shouldReceive('delete')->once()->with($mockItem)->andReturn(true);
+        $itemRepo->shouldReceive('delete')
+            ->once()
+            ->with($mockItem)
+            ->andReturn(true);
 
         $result = $instance->deleteItem($mockItem, false);
 
         $this->assertTrue($result);
     }
 
-    public function testMoveToRejectsSelfParent(): void
+    public function test_move_to_rejects_self_parent(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
+
         $instance = new CategoryHandler($cateRepo, $itemRepo);
 
         $mockItem = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockItem->shouldReceive('getKey')->andReturn(1);
+
         $mockParent = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockParent->shouldReceive('getKey')->andReturn(1);
 
@@ -199,11 +239,14 @@ class CategoryHandlerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Category\Exceptions\UnableMoveToSelfException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Category\Exceptions\UnableMoveToSelfException',
+                $e,
+            );
         }
     }
 
-    public function testMoveTo(): void
+    public function test_move_to(): void
     {
         list($cateRepo, $itemRepo) = $this->getMocks();
 
@@ -226,16 +269,25 @@ class CategoryHandlerTest extends TestCase
 
         $mockParent = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockParent->shouldReceive('getKey')->andReturn(2);
+
         $mockOldParent = m::mock('Xpressengine\Category\Models\CategoryItem');
         $mockOldParent->shouldReceive('getKey')->andReturn(3);
 
         $mockItem->shouldReceive('getParent')->andReturn($mockOldParent);
 
-        $instance->expects($this->once())->method('unlinkHierarchy')->with($mockItem, $mockOldParent);
-        $instance->expects($this->once())->method('linkHierarchy')->with($mockItem, $mockParent);
+        $instance->expects($this->once())
+            ->method('unlinkHierarchy')
+            ->with($mockItem, $mockOldParent);
+        $instance->expects($this->once())
+            ->method('linkHierarchy')
+            ->with($mockItem, $mockParent);
 
         $mockItem->shouldReceive('newQuery')->andReturnSelf();
-        $itemRepo->shouldReceive('find')->once()->with(1)->andReturn($mockItem);
+
+        $itemRepo->shouldReceive('find')
+            ->once()
+            ->with(1)
+            ->andReturn($mockItem);
 
         $instance->moveTo($mockItem, $mockParent);
     }

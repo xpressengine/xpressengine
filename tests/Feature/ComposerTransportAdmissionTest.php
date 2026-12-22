@@ -105,7 +105,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class ComposerTransportAdmissionTest extends TestCase
+final class ComposerTransportAdmissionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -120,9 +120,13 @@ class ComposerTransportAdmissionTest extends TestCase
     private $previousFacadeApp;
 
     #[DataProvider('transports')]
-    public function testComposerPreflightAcceptsEitherTransport(bool $curl, string $streams, bool $available): void
-    {
+    public function test_composer_preflight_accepts_either_transport(
+        bool $curl,
+        string $streams,
+        bool $available
+    ): void {
         self::$transport = compact('curl', 'streams');
+
         $root = sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8));
         $files = new Filesystem;
 
@@ -143,12 +147,15 @@ class ComposerTransportAdmissionTest extends TestCase
         ] as $file) {
             $files->put($root.'/'.$file, '{}');
         }
+
         $base = $this->app->basePath();
         $storage = $this->app->storagePath();
         $config = $this->app->configPath();
+
         $this->app->setBasePath($root);
         $this->app->useStoragePath($root.'/storage');
         $this->app->useConfigPath($root.'/config');
+
         $runner = new class extends Command
         {
             use RunsComposer;
@@ -175,26 +182,40 @@ class ComposerTransportAdmissionTest extends TestCase
         try {
             try {
                 $this->assertSame(Command::SUCCESS, $tester->execute([]));
-                $this->assertTrue($available, 'Preflight admitted Composer without a transport.');
+                $this->assertTrue(
+                    $available,
+                    'Preflight admitted Composer without a transport.'
+                );
             } catch (Exception $exception) {
                 $this->assertFalse($available, $exception->getMessage());
-                $this->assertStringContainsString('curl extension or allow_url_fopen', $exception->getMessage());
+                $this->assertStringContainsString(
+                    'curl extension or allow_url_fopen',
+                    $exception->getMessage(),
+                );
             }
 
             $this->assertSame($available, $runner->checkedHome);
 
             $this->assertSame(
-                $available ? [] : ['xe' => ['console_allow_url_fopen' => false]],
+                $available ? [] : [
+                    'xe' => [
+                        'console_allow_url_fopen' => false,
+                    ],
+                ],
                 self::$generatedConfigs,
             );
 
             if ($available) {
-                $this->assertStringContainsString('Check writable composer.lock', $tester->getDisplay());
+                $this->assertStringContainsString(
+                    'Check writable composer.lock',
+                    $tester->getDisplay(),
+                );
             }
         } finally {
             $this->app->setBasePath($base);
             $this->app->useStoragePath($storage);
             $this->app->useConfigPath($config);
+
             $files->deleteDirectory($root);
         }
     }
@@ -202,23 +223,37 @@ class ComposerTransportAdmissionTest extends TestCase
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
     #[DataProvider('transports')]
-    public function testBothRealPresentationsReportTransportAvailability(
+    public function test_both_real_presentations_report_transport_availability(
         bool $curl,
         string $streams,
         bool $available
     ): void
     {
         define('__XE_VERSION__', '3.1.3');
+
         self::$transport = compact('curl', 'streams');
+
         /** @var PluginCollection&MockInterface $collection */
         $collection = Mockery::mock(PluginCollection::class);
-        $collection->shouldReceive('fetchByInstallType')->once()->with('fetched')->andReturn([]);
+        $collection->shouldReceive('fetchByInstallType')
+            ->once()
+            ->with('fetched')
+            ->andReturn([]);
+
         /** @var PluginHandler&MockInterface $handler */
         $handler = Mockery::mock(PluginHandler::class);
-        $handler->shouldReceive('getAllPlugins')->twice()->with(true)->andReturn($collection);
+        $handler->shouldReceive('getAllPlugins')
+            ->twice()
+            ->with(true)
+            ->andReturn($collection);
+
         /** @var PluginProvider&MockInterface $provider */
         $provider = Mockery::mock(PluginProvider::class);
-        $provider->shouldReceive('search')->once()->with(['collection' => 'extension'], 1, 6)->andReturn((object) [
+        $provider->shouldReceive('search')->once()->with(
+            ['collection' => 'extension'],
+            1,
+            6,
+        )->andReturn((object) [
             'items' => (object) [
                 'data' => [],
                 'total' => 0,
@@ -232,8 +267,13 @@ class ComposerTransportAdmissionTest extends TestCase
             ],
         ]);
         $provider->shouldNotReceive('sync');
+
         $presentable = Mockery::mock(Presentable::class);
-        XePresenter::shouldReceive('setSettingsSkinTargetId')->once()->with('plugins');
+
+        XePresenter::shouldReceive('setSettingsSkinTargetId')
+            ->once()
+            ->with('plugins');
+
         $componentTypes = [
             'theme' => 'xe::theme',
             'skin' => 'xe::skin',
@@ -247,12 +287,17 @@ class ComposerTransportAdmissionTest extends TestCase
             'FieldType' => 'xe::dynamicField',
             'FieldSkin' => 'xe::dynamicFieldSkin',
         ];
+
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
 
         foreach ($componentTypes as $label) {
-            $translator->shouldReceive('get')->once()->with($label, [], null)->andReturn($label);
+            $translator->shouldReceive('get')
+                ->once()
+                ->with($label, [], null)
+                ->andReturn($label);
         }
+
         $this->app->instance(Translator::class, $translator);
 
         foreach (['install.index', 'update.show'] as $view) {
@@ -260,20 +305,30 @@ class ComposerTransportAdmissionTest extends TestCase
                 function ($actualView, $data) use ($view, $available, $componentTypes) {
                     return $actualView === $view
                         && $data['available'] === $available
-                        && ($view !== 'install.index' || $data['componentTypes'] === $componentTypes);
+                        && (
+                            $view !== 'install.index' || $data['componentTypes'] === $componentTypes
+                        );
                 },
             )->andReturn($presentable);
         }
+
         $controller = new PluginInstallController;
 
         $this->assertSame($presentable, $controller->index($provider, $handler));
 
-        $operator = new Operator(sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8)).'.json');
+        $operator = new Operator(
+            sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8)).'.json'
+        );
         $release = new ReleaseProvider(new Filesystem, new Client([
             'handler' => new MockHandler([new Response(200, [], '3.0.0.zip')]),
         ]));
 
-        $this->assertSame($presentable, (new UpdateController)->show($operator, $release, $handler, $provider));
+        $this->assertSame($presentable, (new UpdateController)->show(
+            $operator,
+            $release,
+            $handler,
+            $provider,
+        ));
     }
 
     public static function transports(): array
@@ -300,19 +355,32 @@ class ComposerTransportAdmissionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previousApp = Container::getInstance();
         $this->previousFacadeApp = Facade::getFacadeApplication();
         $this->app = new Application(dirname(__DIR__, 2));
-        $this->app->instance('config', new Repository(['app' => ['env' => 'testing']]));
+        $this->app->instance('config', new Repository([
+            'app' => [
+                'env' => 'testing',
+            ],
+        ]));
         Facade::setFacadeApplication($this->app);
         XePresenter::swap(Mockery::mock(Presenter::class));
 
         if (! class_exists('XePresenter')) {
             class_alias(XePresenter::class, 'XePresenter');
         }
+
         $routes = new RouteCollection;
-        $routes->add((new Route('GET', '/plugins/install', []))->name('settings.plugins.install.items'));
-        $this->app->instance('url', new UrlGenerator($routes, Request::create('http://localhost')));
+        $routes->add((new Route(
+            'GET',
+            '/plugins/install',
+            [],
+        ))->name('settings.plugins.install.items'));
+        $this->app->instance(
+            'url',
+            new UrlGenerator($routes, Request::create('http://localhost'))
+        );
     }
 
     protected function tearDown(): void
@@ -322,6 +390,7 @@ class ComposerTransportAdmissionTest extends TestCase
         XePresenter::clearResolvedInstance(Presenter::class);
         Facade::setFacadeApplication($this->previousFacadeApp);
         Container::setInstance($this->previousApp);
+
         parent::tearDown();
     }
 }

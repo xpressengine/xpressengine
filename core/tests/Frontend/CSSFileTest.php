@@ -16,14 +16,14 @@ namespace Xpressengine\Tests\Frontend;
 use ReflectionProperty;
 use Xpressengine\Presenter\Html\Tags\CSSFile;
 
-class CSSFileTest extends \PHPUnit\Framework\TestCase
+final class CSSFileTest extends \PHPUnit\Framework\TestCase
 {
     /**
      * @var CSSFile
      */
     protected $cssFile;
 
-    public function testRenderingPreservesOrderAndSecurityAttributes(): void
+    public function test_rendering_preserves_order_and_security_attributes(): void
     {
         (new CSSFile('first.css'))->prependTo('head')
             ->nonce('a" unsafe="b')
@@ -32,6 +32,7 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
             ->integrity('sha256-value')
             ->crossorigin()
             ->loadAfter('first.css');
+
         $html = CSSFile::output('head.prepend');
 
         $this->assertLessThan(strpos($html, 'second.css'), strpos($html, 'first.css'));
@@ -43,14 +44,17 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('', CSSFile::output());
     }
 
-    public function testLocationsSeparateMinifiedAndAsyncFiles(): void
+    public function test_locations_separate_minified_and_async_files(): void
     {
         (new CSSFile('default.css'))->min('default.min.css')->load();
         (new CSSFile('early.css'))->prependTo('head')->load();
         (new CSSFile('late.css'))->appendTo('body')->load();
         (new CSSFile('async.css'))->min('async.min.css')->loadAsync();
 
-        $this->assertStringContainsString('default.min.css', CSSFile::output('head.append', true));
+        $this->assertStringContainsString(
+            'default.min.css',
+            CSSFile::output('head.append', true)
+        );
         $this->assertStringNotContainsString('early.css', CSSFile::output());
         $this->assertStringNotContainsString('late.css', CSSFile::output());
         $this->assertStringContainsString('early.css', CSSFile::output('head.prepend'));
@@ -118,7 +122,7 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_after()
+    public function test_orders_assets_after_the_specified_dependency()
     {
         $this->cssFile->load();
 
@@ -162,7 +166,7 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_min()
+    public function test_renders_the_minified_asset_path()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->min('path/to/file1.min.css')->load();
@@ -175,7 +179,7 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_type()
+    public function test_renders_the_configured_mime_type()
     {
         $cssfile = new CSSFile('path/to/file1.css');
         $cssfile->type('text/abc')->load();
@@ -207,6 +211,7 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
     protected function setUp(): void
     {
         CSSFile::init();
+
         $this->cssFile = new CSSFile([
             'path/to/file1.css',
             'path/to/file2.css',

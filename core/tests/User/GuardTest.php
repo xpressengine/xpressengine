@@ -36,11 +36,11 @@ use Xpressengine\User\Models\User;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class GuardTest extends TestCase
+final class GuardTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCheckAuthenticatesAssignedUser(): void
+    public function test_check_authenticates_assigned_user(): void
     {
         /** @var User&MockInterface $user */
         $user = m::mock(User::class);
@@ -51,7 +51,7 @@ class GuardTest extends TestCase
         $this->assertFalse($mock->guest());
     }
 
-    public function testUserReturnsCachedUser(): void
+    public function test_user_returns_cached_user(): void
     {
         /** @var User&MockInterface $user */
         $user = m::mock(User::class);
@@ -61,7 +61,7 @@ class GuardTest extends TestCase
         $this->assertEquals($user, $mock->user());
     }
 
-    public function testUserReturnsGuestWithoutSession(): void
+    public function test_user_returns_guest_without_session(): void
     {
         $mock = $this->getGuard();
         /** @var Session&MockInterface $session */
@@ -71,23 +71,27 @@ class GuardTest extends TestCase
         $this->assertInstanceOf(Guest::class, $mock->user());
     }
 
-    public function testUserCachesRetrievedUser(): void
+    public function test_user_caches_retrieved_user(): void
     {
         $mock = $this->getGuard();
         /** @var Session&MockInterface $session */
         $session = $mock->getSession();
         $session->shouldReceive('get')->once()->andReturn(1);
+
         /** @var User&MockInterface $user */
         $user = m::mock(User::class);
         /** @var UserProvider&MockInterface $provider */
         $provider = $mock->getProvider();
-        $provider->shouldReceive('retrieveById')->once()->with(1)->andReturn($user);
+        $provider->shouldReceive('retrieveById')
+            ->once()
+            ->with(1)
+            ->andReturn($user);
 
         $this->assertEquals($user, $mock->user());
         $this->assertEquals($user, $mock->getUser());
     }
 
-    public function testIdReturnsAssignedUserIdentifier(): void
+    public function test_id_returns_assigned_user_identifier(): void
     {
         /** @var User&MockInterface $user */
         $user = m::mock(User::class);
@@ -97,12 +101,13 @@ class GuardTest extends TestCase
         /** @var Session&MockInterface $session */
         $session = $mock->getSession();
         $session->shouldReceive('get')->once()->andReturn(null);
+
         $mock->setUser($user);
 
         $this->assertEquals(1, $mock->id());
     }
 
-    public function testIdReturnsNullWithoutUser(): void
+    public function test_id_returns_null_without_user(): void
     {
         $mock = $this->getGuard();
         /** @var Session&MockInterface $session */
@@ -112,7 +117,7 @@ class GuardTest extends TestCase
         $this->assertEquals(null, $mock->id());
     }
 
-    public function testLogoutRemovesSessionTokenAndRememberMeCookie(): void
+    public function test_logout_removes_session_token_and_remember_me_cookie(): void
     {
         list($session, $provider, $adminAuth, $request) = $this->getMocks();
 
@@ -133,10 +138,15 @@ class GuardTest extends TestCase
         $user = m::mock(Authenticatable::class);
         $user->shouldReceive('setRememberToken');
 
-        $mock->expects($this->once())->method('clearUserDataFromStorage')->willReturn(null);
+        $mock->expects($this->once())
+            ->method('clearUserDataFromStorage')
+            ->willReturn(null);
 
         /** @var m\MockInterface $session */
-        $session->shouldReceive('remove')->once()->with('auth.admin')->andReturnNull();
+        $session->shouldReceive('remove')
+            ->once()
+            ->with('auth.admin')
+            ->andReturnNull();
 
         $provider->shouldReceive('updateRememberToken');
 

@@ -27,9 +27,9 @@ use Xpressengine\Foundation\Application;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ApplicationPathTest extends TestCase
+final class ApplicationPathTest extends TestCase
 {
-    public function testStorageChangesIsolateInstallationVersionAndProxies(): void
+    public function test_storage_changes_isolate_installation_version_and_proxies(): void
     {
         /** @var Application $app */
         $app = $this->app;
@@ -41,6 +41,7 @@ class ApplicationPathTest extends TestCase
             $app->useStoragePath($directory);
 
             $this->assertNull($app->getInstalledVersion());
+
             file_put_contents($directory.'/app/installed', "3.1.3\n");
 
             $this->assertSame('3.1.3', $app->getInstalledVersion());
@@ -51,6 +52,7 @@ class ApplicationPathTest extends TestCase
             $this->assertSame($directory.'/other/app/interception', app('path.proxies'));
         } finally {
             $app->useStoragePath($original);
+
             (new Filesystem)->deleteDirectory($directory);
         }
     }

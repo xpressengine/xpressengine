@@ -29,7 +29,7 @@ use Xpressengine\Routing\UriValidator;
  *
  * @link        https://www.xpressengine.com/
  */
-class UriValidatorTest extends TestCase
+final class UriValidatorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -40,7 +40,7 @@ class UriValidatorTest extends TestCase
     protected $request;
 
     /**
-     * testRootUri
+     *
      *
      * @return void
      */
@@ -55,6 +55,7 @@ class UriValidatorTest extends TestCase
 
         $request = $this->request;
         $request->shouldReceive('is')->with('/')->andReturn(true);
+
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
         $route->shouldReceive('getPrefix')->andReturn('{instanceGroup}');
 
@@ -73,14 +74,17 @@ class UriValidatorTest extends TestCase
     public function test_root_uri_does_not_match_nested_instance_routes()
     {
         $this->request->shouldReceive('is')->with('/')->andReturn(true);
-        $this->route->shouldReceive('uri')->andReturn('{instanceGroup}/preview');
-        $this->route->shouldReceive('getPrefix')->andReturn('{instanceGroup}');
+
+        $this->route->shouldReceive('uri')
+            ->andReturn('{instanceGroup}/preview');
+        $this->route->shouldReceive('getPrefix')
+            ->andReturn('{instanceGroup}');
 
         $this->assertFalse($this->uriValidator->matches($this->route, $this->request));
     }
 
     /**
-     * testHomeUri
+     *
      *
      * @return void
      */
@@ -98,6 +102,7 @@ class UriValidatorTest extends TestCase
         $request = $this->request;
         $request->shouldReceive('decodedPath')->andReturn('home');
         $request->shouldReceive('is')->with('/')->andReturn(false);
+
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
 
         $uriValidator = $this->uriValidator;

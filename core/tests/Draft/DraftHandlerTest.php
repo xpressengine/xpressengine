@@ -33,13 +33,14 @@ use Xpressengine\User\UserInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DraftHandlerTest extends TestCase
+final class DraftHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGet(): void
+    public function test_get_draft(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var DraftEntity&MockInterface $mockEntity1 */
@@ -67,24 +68,29 @@ class DraftHandlerTest extends TestCase
         $this->assertEquals(2, count($drafts));
     }
 
-    public function testGetById(): void
+    public function test_get_by_id(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
 
-        $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturn($mockEntity);
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturn($mockEntity);
 
         $draft = $instance->getById('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
 
         $this->assertEquals($mockEntity, $draft);
     }
 
-    public function testSet()
+    public function test_set_draft()
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var UserInterface&MockInterface $mockUser */
@@ -106,9 +112,10 @@ class DraftHandlerTest extends TestCase
         $instance->set('someKey', 'foo', ['baz' => 'qux']);
     }
 
-    public function testSetReturnsNullWhenUserIsGuest(): void
+    public function test_set_returns_null_when_user_is_guest(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var UserInterface&MockInterface $mockUser */
@@ -122,27 +129,39 @@ class DraftHandlerTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testPut(): void
+    public function test_put_draft(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
-        $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturnNull();
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturnNull();
 
         $this->assertNull($instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo'));
 
         /** @var DraftEntity&MockInterface $mockEntity */
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
         $mockEntity->shouldReceive('offsetSet');
-        $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturn($mockEntity);
-        $repo->shouldReceive('update')->once()->with($mockEntity)->andReturn($mockEntity);
+
+        $repo->shouldReceive('find')
+            ->once()
+            ->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
+            ->andReturn($mockEntity);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with($mockEntity)
+            ->andReturn($mockEntity);
 
         $instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo', ['baz' => 'qux']);
     }
 
-    public function testRemove(): void
+    public function test_remove_draft(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var DraftEntity&MockInterface $mockEntity */
@@ -153,9 +172,10 @@ class DraftHandlerTest extends TestCase
         $instance->remove($mockEntity);
     }
 
-    public function testExists(): void
+    public function test_draft_exists(): void
     {
         list($repo, $auth) = $this->getMocks();
+
         $instance = new DraftHandler($repo, $auth);
 
         /** @var DraftEntity&MockInterface $mockEntity1 */

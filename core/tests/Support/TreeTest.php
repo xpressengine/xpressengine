@@ -27,9 +27,9 @@ use Xpressengine\Support\Tree\Tree;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TreeTest extends TestCase
+final class TreeTest extends TestCase
 {
-    public function testMissingAndRemovedOffsetsReturnNull(): void
+    public function test_missing_and_removed_offsets_return_null(): void
     {
         $tree = new Tree;
         $menu = new SettingsMenu(['id' => 'settings']);
@@ -48,7 +48,7 @@ class TreeTest extends TestCase
         $this->assertNull($tree['settings']);
     }
 
-    public function testChildLookupSerializesOnlyUnderParent(): void
+    public function test_child_lookup_serializes_only_under_parent(): void
     {
         $child = new SettingsMenu(['id' => 'settings.users']);
         $parent = new SettingsMenu(['id' => 'settings']);
@@ -58,7 +58,12 @@ class TreeTest extends TestCase
         ]);
 
         $this->assertSame($child, $tree['settings.users']);
-        $data = json_decode(json_encode($tree, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+
+        $data = json_decode(
+            json_encode($tree, JSON_THROW_ON_ERROR),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
 
         $this->assertSame(['settings'], array_keys($data));
         $this->assertSame('settings.users', $data['settings']['items']['settings.users']['id']);

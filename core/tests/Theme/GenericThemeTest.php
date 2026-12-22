@@ -38,11 +38,11 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class GenericThemeTest extends TestCase
+final class GenericThemeTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFooterHtmlDoesNotDependOnHeaderHtmlBeingConfigured(): void
+    public function test_footer_html_does_not_depend_on_header_html_being_configured(): void
     {
         $previous = Container::getInstance();
         $state = [];
@@ -57,8 +57,10 @@ class GenericThemeTest extends TestCase
 
         try {
             Html::init();
+
             $container = new Container;
             Container::setInstance($container);
+
             $container->instance(Translator::class, new class
             {
                 public function get($id, $parameters = [], $locale = null)
@@ -73,13 +75,17 @@ class GenericThemeTest extends TestCase
                     return new Html($name);
                 }
             });
+
             /** @var Factory&MockInterface $factory */
             $factory = Mockery::mock(Factory::class);
-            $factory->shouldReceive('make')->andReturn(new HtmlString('<main>theme</main>'));
+            $factory->shouldReceive('make')
+                ->andReturn(new HtmlString('<main>theme</main>'));
+
             /** @var ThemeHandler&MockInterface $handler */
             $handler = Mockery::mock(ThemeHandler::class);
             $handler->shouldReceive('getViewFactory')->andReturn($factory);
             $container->instance(ThemeHandler::class, $handler);
+
             $theme = new class extends GenericTheme
             {
                 public static function view(string $view): string
@@ -98,12 +104,16 @@ class GenericThemeTest extends TestCase
             ]));
 
             $this->assertSame('<main>theme</main>', (string) $theme->render());
-            $this->assertStringContainsString('<footer>footer only</footer>', Html::output('body.append'));
+            $this->assertStringContainsString(
+                '<footer>footer only</footer>',
+                Html::output('body.append'),
+            );
             $this->assertSame('', Html::output('head.append'));
         } finally {
             foreach ($state as $name => $value) {
                 (new ReflectionProperty(Html::class, $name))->setValue(null, $value);
             }
+
             Container::setInstance($previous);
         }
     }

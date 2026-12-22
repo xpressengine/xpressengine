@@ -32,7 +32,7 @@ use Laravel\Dusk\Page as BasePage;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class Login extends BasePage
+final class Login extends BasePage
 {
     /**
      * Get the URL for the page.

@@ -27,9 +27,9 @@ use Xpressengine\Editor\Values\FontSize;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class FontValueTest extends TestCase
+final class FontValueTest extends TestCase
 {
-    public function testFamilyPreservesUnicodeAndRejectsCssHtmlInjection(): void
+    public function test_family_preserves_unicode_and_rejects_css_html_injection(): void
     {
         $this->assertSame(
             '"Noto Sans KR", "맑은 고딕", serif',
@@ -44,7 +44,7 @@ class FontValueTest extends TestCase
         $this->assertNull(FontFamily::fromMixed('url(javascript:alert(1))'));
     }
 
-    public function testSizeAcceptsLengthsAndKeywordsRejectsInjection(): void
+    public function test_size_accepts_lengths_and_keywords_rejects_injection(): void
     {
         foreach ([
             '0',

@@ -30,11 +30,11 @@ use Xpressengine\ToggleMenu\Stores\ToggleMenuConfigStore;
 use Xpressengine\ToggleMenu\ToggleMenuFactory;
 use Xpressengine\ToggleMenu\ToggleMenuHandler;
 
-class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
+final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_zero_instance_can_clear_overrides_and_inherit(): void
+    public function test_zero_instance_clears_overrides_and_inherits(): void
     {
         [
             $config,
@@ -42,17 +42,21 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             $factory,
             , $manager,
         ] = $this->getMocks();
+
         $handler = new ToggleMenuHandler($config, $components, $factory);
+
         $manager->shouldReceive('put')->once()->with('toggleMenu@target.0', [])
             ->andReturn(new \Xpressengine\Config\ConfigEntity);
+
         $config->clearInstanceScopedActivation('target', '0');
+
         $manager->shouldReceive('getOrNew')->once()->with('toggleMenu@target.0')
             ->andReturn(new \Xpressengine\Config\ConfigEntity);
 
         self::assertTrue($handler->inheritsActivationFromParent('target', '0'));
     }
 
-    public function test_saved_activation_normalizes_and_deduplicates_scalar_item_keys(): void
+    public function test_activation_normalizes_and_deduplicates_item_keys(): void
     {
         [
             $config,
@@ -60,17 +64,41 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             $factory,
             , $manager,
         ] = $this->getMocks();
+
         $handler = new ToggleMenuHandler($config, $components, $factory);
         $stored = new \Xpressengine\Config\ConfigEntity;
-        $manager->shouldReceive('put')->once()->with('toggleMenu@target', ['activate' => ['2', 'first', '0']])
+
+        $manager->shouldReceive('put')->once()->with('toggleMenu@target', [
+            'activate' => ['2', 'first', '0'],
+        ])
             ->andReturn($stored);
 
-        self::assertSame($stored, $handler->saveActivatedItems('target', null, [2, 'first', '2', false, [], 0, null]));
+        self::assertSame($stored, $handler->saveActivatedItems(
+            'target',
+            null,
+            [
+                2,
+                'first',
+                '2',
+                false,
+                [],
+                0,
+                null,
+            ],
+        ));
     }
 
     public function test_get_items()
     {
-        [$configStore, $store, $factory, $container, $configManager, $pluginRegister] = $this->getMocks();
+        [
+            $configStore,
+            $store,
+            $factory,
+            $container,
+            $configManager,
+            $pluginRegister
+        ] = $this->getMocks();
+
         $instance = new ToggleMenuHandler($configStore, $store, $factory);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -79,26 +107,41 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('activate', [])
             ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
+
         $configManager->shouldReceive('getOrNew')
             ->once()
             ->with('toggleMenu@someType.someInstance')
             ->andReturn($mockConfig);
 
-        $pluginRegister->shouldReceive('get')->once()->with('someType/toggleMenu')->andReturn([
-            'someTypemenu/xe@somemenu1' => ItemClass::class,
-            'someTypemenu/xe@somemenu2' => ItemClass::class,
-        ]);
+        $pluginRegister->shouldReceive('get')
+            ->once()
+            ->with('someType/toggleMenu')
+            ->andReturn([
+                'someTypemenu/xe@somemenu1' => ItemClass::class,
+                'someTypemenu/xe@somemenu2' => ItemClass::class,
+            ]);
 
-        $container->shouldReceive('make')->times(2)->with(ItemClass::class)->andReturn(new ItemClass);
+        $container->shouldReceive('make')
+            ->times(2)
+            ->with(ItemClass::class)
+            ->andReturn(new ItemClass);
 
         $items = $instance->getItems('someType', 'someInstance');
 
         $this->assertEquals(2, count($items));
     }
 
-    public function test_get_items_throws_exception_when_not_instance_of_abstract_toggle_menu()
+    public function test_get_items_rejects_invalid_toggle_menus()
     {
-        [$configStore, $store, $factory, $container, $configManager, $pluginRegister] = $this->getMocks();
+        [
+            $configStore,
+            $store,
+            $factory,
+            $container,
+            $configManager,
+            $pluginRegister
+        ] = $this->getMocks();
+
         $instance = new ToggleMenuHandler($configStore, $store, $factory);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -107,17 +150,24 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('activate', [])
             ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
+
         $configManager->shouldReceive('getOrNew')
             ->once()
             ->with('toggleMenu@someType.someInstance')
             ->andReturn($mockConfig);
 
-        $pluginRegister->shouldReceive('get')->once()->with('someType/toggleMenu')->andReturn([
-            'someTypemenu/xe@somemenu1' => ItemClass::class,
-            'someTypemenu/xe@somemenu2' => NonItemClass::class,
-        ]);
+        $pluginRegister->shouldReceive('get')
+            ->once()
+            ->with('someType/toggleMenu')
+            ->andReturn([
+                'someTypemenu/xe@somemenu1' => ItemClass::class,
+                'someTypemenu/xe@somemenu2' => NonItemClass::class,
+            ]);
 
-        $container->shouldReceive('make')->once()->with(ItemClass::class)->andReturn(new ItemClass);
+        $container->shouldReceive('make')
+            ->once()
+            ->with(ItemClass::class)
+            ->andReturn(new ItemClass);
 
         try {
             $instance->getItems('someType', 'someInstance');
@@ -138,6 +188,7 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             , $configManager,
             $pluginRegister,
         ] = $this->getMocks();
+
         $instance = new ToggleMenuHandler($configStore, $store, $factory);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -146,16 +197,20 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('activate', [])
             ->andReturn(['someTypemenu/xe@somemenu1', 'someTypemenu/xe@somemenu2']);
+
         $configManager->shouldReceive('getOrNew')
             ->once()
             ->with('toggleMenu@someType.someInstance')
             ->andReturn($mockConfig);
 
-        $pluginRegister->shouldReceive('get')->twice()->with('someType/toggleMenu')->andReturn([
-            'someTypemenu/xe@somemenu1' => ItemClass::class,
-            'someTypemenu/xe@somemenu2' => ItemClass::class,
-            'someTypemenu/xe@somemenu3' => ItemClass::class,
-        ]);
+        $pluginRegister->shouldReceive('get')
+            ->twice()
+            ->with('someType/toggleMenu')
+            ->andReturn([
+                'someTypemenu/xe@somemenu1' => ItemClass::class,
+                'someTypemenu/xe@somemenu2' => ItemClass::class,
+                'someTypemenu/xe@somemenu3' => ItemClass::class,
+            ]);
 
         $deactivated = $instance->getDeactivated('someType', 'someInstance');
         $keys = array_keys($deactivated);
@@ -172,6 +227,7 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             , $configManager,
             $pluginRegister,
         ] = $this->getMocks();
+
         $instance = new ToggleMenuHandler($configStore, $store, $factory);
 
         /** @var ConfigEntity&MockInterface $mockConfig */
@@ -180,14 +236,18 @@ class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             ->once()
             ->with('activate', [])
             ->andReturn(['someTypemenu/xe@somemenu1']);
+
         $configManager->shouldReceive('getOrNew')
             ->once()
             ->with('toggleMenu@someType.someInstance')
             ->andReturn($mockConfig);
 
-        $pluginRegister->shouldReceive('get')->once()->with('someType/toggleMenu')->andReturn([
-            'someTypemenu/xe@somemenu1' => ItemClass::class,
-        ]);
+        $pluginRegister->shouldReceive('get')
+            ->once()
+            ->with('someType/toggleMenu')
+            ->andReturn([
+                'someTypemenu/xe@somemenu1' => ItemClass::class,
+            ]);
 
         $activated = $instance->getActivated('someType', 'someInstance');
 

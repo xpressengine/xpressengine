@@ -34,23 +34,23 @@ use PHPUnit\Framework\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class AbstractThemeTest extends TestCase
+final class AbstractThemeTest extends TestCase
 {
-    public function testGetTitle(): void
+    public function test_get_title(): void
     {
         $theme = new TestTheme;
 
         $this->assertEquals('Test Theme', $theme->getTitle());
     }
 
-    public function testGetScreenshot(): void
+    public function test_get_screenshot(): void
     {
         $theme = new TestTheme;
 
         $this->assertEquals('screenshot', $theme->getScreenshot());
     }
 
-    public function testGetEditFiles(): void
+    public function test_get_edit_files(): void
     {
         $theme = new TestTheme;
 

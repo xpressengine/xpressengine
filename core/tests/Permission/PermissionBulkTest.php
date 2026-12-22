@@ -53,7 +53,7 @@ use Xpressengine\User\Repositories\VirtualGroupRepositoryInterface;
  * @link        https://xpressengine.io
  */
 #[RequiresPhpExtension('pdo_sqlite')]
-class PermissionBulkTest extends TestCase
+final class PermissionBulkTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -61,7 +61,7 @@ class PermissionBulkTest extends TestCase
 
     private DatabaseRepository $repository;
 
-    public function testBulkLookupRespectsSiteAndAncestorGrants(): void
+    public function test_bulk_lookup_respects_site_and_ancestor_grants(): void
     {
         $handler = new PermissionHandler($this->repository);
         $permissions = $handler->getManyWithNames([
@@ -74,6 +74,7 @@ class PermissionBulkTest extends TestCase
             'board.news.item',
             'board.news',
         ], $permissions->keys()->all());
+
         $item = $permissions['board.news.item'];
 
         self::assertSame('board.news', $item->getParent()->name);
@@ -104,7 +105,7 @@ class PermissionBulkTest extends TestCase
         self::assertFalse($policy->undefined($guest, $item));
     }
 
-    public function testBulkCacheIsolatesSitesAcrossReadsAndWrites(): void
+    public function test_bulk_cache_isolates_sites_across_reads_and_writes(): void
     {
         $cache = new CacheRepository(new ArrayStore);
         $handler = new PermissionHandler(new CacheDecorator($this->repository, $cache));
@@ -119,12 +120,23 @@ class PermissionBulkTest extends TestCase
                 'A',
             )['board.news']['read'],
         );
-        self::assertSame(['rating' => 'user'], $handler->getManyWithNames(['board.news'], 'B')['board.news']['read']);
+        self::assertSame(
+            ['rating' => 'user'],
+            $handler->getManyWithNames(['board.news'], 'B')['board.news']['read'],
+        );
 
         $handler = new PermissionHandler(new CacheDecorator($this->repository, $cache));
 
-        self::assertSame(['rating' => 'guest'], $handler->getManyWithNames(['board.news'], 'A')['board.news']['read']);
-        $handler->register('board', (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']), 'A');
+        self::assertSame(
+            ['rating' => 'guest'],
+            $handler->getManyWithNames(['board.news'], 'A')['board.news']['read'],
+        );
+
+        $handler->register(
+            'board',
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
+            'A',
+        );
 
         self::assertSame(
             ['rating' => 'manager'],
@@ -133,7 +145,10 @@ class PermissionBulkTest extends TestCase
                 'A',
             )['board.news']['read'],
         );
-        self::assertSame(['rating' => 'user'], $handler->getManyWithNames(['board.news'], 'B')['board.news']['read']);
+        self::assertSame(
+            ['rating' => 'user'],
+            $handler->getManyWithNames(['board.news'], 'B')['board.news']['read'],
+        );
 
         $handler = new PermissionHandler(new CacheDecorator($this->repository, $cache));
 
@@ -144,10 +159,13 @@ class PermissionBulkTest extends TestCase
                 'A',
             )['board.news']['read'],
         );
-        self::assertSame(['rating' => 'user'], $handler->getManyWithNames(['board.news'], 'B')['board.news']['read']);
+        self::assertSame(
+            ['rating' => 'user'],
+            $handler->getManyWithNames(['board.news'], 'B')['board.news']['read'],
+        );
     }
 
-    public function testMemoryCacheKeepsDistinctBulkKeysAndInvalidatesMissesOnInsert(): void
+    public function test_bulk_cache_separates_keys_and_clears_misses_on_insert(): void
     {
         $handler = new PermissionHandler(new MemoryDecorator($this->repository));
 
@@ -159,22 +177,31 @@ class PermissionBulkTest extends TestCase
 
         self::assertNull($handler->get('board.archive', 'A'));
         self::assertSame([], $handler->getManyWithNames(['board.archive'], 'A')->all());
-        $handler->register('board.archive', (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']), 'A');
+
+        $handler->register(
+            'board.archive',
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
+            'A',
+        );
 
         self::assertSame(['rating' => 'manager'], $handler->get('board.archive', 'A')['read']);
-        self::assertSame(['board.archive'], $handler->getManyWithNames(['board.archive'], 'A')->keys()->all());
+        self::assertSame(
+            ['board.archive'],
+            $handler->getManyWithNames(['board.archive'], 'A')->keys()->all(),
+        );
         self::assertNull($handler->get('board.archive', 'B'));
     }
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testArrayRegistrationPersistsGrantsAndInheritance(): void
+    public function test_array_registration_persists_grants_and_inheritance(): void
     {
         $previous = Container::getInstance();
         $app = new Container;
         $handler = new PermissionHandler($this->repository);
         XePermission::swap($handler);
         Container::setInstance($app);
+
         $support = new class
         {
             use PermissionSupport;
@@ -204,6 +231,7 @@ class PermissionBulkTest extends TestCase
 
             self::assertInstanceOf(Permission::class, $saved);
             self::assertSame('A', $saved->site_key);
+
             $loaded = $handler->get('board.news', 'A');
 
             self::assertNull($loaded->pure('write'));
@@ -234,13 +262,29 @@ class PermissionBulkTest extends TestCase
                 'writeMode' => 'inherit',
                 'writeRating' => 'guest',
             ]);
-            $saved = $support->permissionRegister($request, 'board.news', ['edit', 'write'], 'B');
 
-            self::assertSame(['user' => ['owner'], 'exceptGroup' => ['suspended']], $saved->pure('edit'));
+            $saved = $support->permissionRegister(
+                $request,
+                'board.news',
+                ['edit', 'write'],
+                'B'
+            );
+
+            self::assertSame([
+                'user' => ['owner'],
+                'exceptGroup' => ['suspended'],
+            ], $saved->pure('edit'));
             self::assertNull($saved->pure('write'));
 
-            Mockery::mock('alias:'.XeSite::class)->shouldReceive('getCurrentSiteKey')->andReturn('B');
-            $saved = $support->permissionRegisterArray(['editRating' => 'manager'], 'board.news', 'edit');
+            Mockery::mock('alias:'.XeSite::class)
+                ->shouldReceive('getCurrentSiteKey')
+                ->andReturn('B');
+
+            $saved = $support->permissionRegisterArray(
+                ['editRating' => 'manager'],
+                'board.news',
+                'edit',
+            );
 
             self::assertSame('B', $saved->site_key);
             self::assertSame(
@@ -259,15 +303,24 @@ class PermissionBulkTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->database = new SQLiteConnection(new PDO('sqlite::memory:'));
         $this->database
             ->statement(
-                'CREATE TABLE permissions (id INTEGER PRIMARY KEY, site_key TEXT, name TEXT, grants TEXT, created_at TEXT, updated_at TEXT, UNIQUE(site_key, name))'
+                'CREATE TABLE permissions ('
+                .'id INTEGER PRIMARY KEY, '
+                .'site_key TEXT, '
+                .'name TEXT, '
+                .'grants TEXT, '
+                .'created_at TEXT, '
+                .'updated_at TEXT, '
+                .'UNIQUE(site_key, name))'
             );
         $this->repository = new DatabaseRepository(new VirtualConnection(
             $this->database,
             Mockery::mock(ProxyManager::class),
         ));
+
         $this->database->table('permissions')->insert([
             [
                 'site_key' => 'A',

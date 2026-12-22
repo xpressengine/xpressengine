@@ -43,9 +43,9 @@ use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class PresenterRenderingTest extends RenderingTestCase
+final class PresenterRenderingTest extends RenderingTestCase
 {
-    public function testGeneratedControllerPreservesTitleThroughPresenterInterception(): void
+    public function test_presenter_preserves_generated_controller_title(): void
     {
         $generator = new ProxyGenerator(
             new EvalLoader,
@@ -54,6 +54,7 @@ class PresenterRenderingTest extends RenderingTestCase
                 new MethodDefinitionPipe,
             ],
         );
+
         $interception = new InterceptionHandler(
             new AdvisorRegistry,
             $generator,
@@ -66,12 +67,17 @@ class PresenterRenderingTest extends RenderingTestCase
                 return collect(['site_title' => 'Site Identity']);
             }
         });
+
         /** @var ThemeHandler&MockInterface $theme */
         $theme = Mockery::mock(ThemeHandler::class);
-        $theme->shouldReceive('resolveAssignedTheme')->once()->andReturnNull();
+        $theme->shouldReceive('resolveAssignedTheme')
+            ->once()
+            ->andReturnNull();
+
         /** @var InstanceConfig&MockInterface $instance */
         $instance = Mockery::mock(InstanceConfig::class);
         $instance->shouldReceive('getInstanceId')->andReturn('test');
+
         $class = $interception->proxy(Presenter::class, 'Presenter');
         $presenter = new $class(
             $this->app['view'],
@@ -82,11 +88,14 @@ class PresenterRenderingTest extends RenderingTestCase
             $instance,
         );
         $presenter->widgetParsing(false);
+
         /** @var SeoHandler&MockInterface $seo */
         $seo = Mockery::mock(SeoHandler::class);
         $seo->shouldReceive('import')->once();
+
         $this->app->instance(ExceptionHandler::class, Mockery::mock(ExceptionHandler::class));
         $parser = $this->app->make(WidgetParser::class);
+
         $presenter->register(
             'html',
             static fn ($presenter) => new HtmlPresenter(
@@ -120,23 +129,39 @@ class PresenterRenderingTest extends RenderingTestCase
             $stub,
         );
         $stub .= "\nclass Plugin { public static function asset(\$path) { return '/fixture/'.\$path; } }\n";
+
         file_put_contents($this->directory.'/Controller.php', $stub);
+
         mkdir($this->directory.'/views', 0755, true);
-        file_put_contents($this->directory.'/views/index.blade.php', '<main>{{ $title }}</main>');
+
+        file_put_contents(
+            $this->directory.'/views/index.blade.php',
+            '<main>{{ $title }}</main>'
+        );
+
         $this->app['view']->addNamespace($namespace, $this->directory);
         require $this->directory.'/Controller.php';
+
         $controller = $namespace.'\\Controller';
         $html = (new $controller)->index()->render();
         $document = $this->document($html);
 
-        $this->assertSame('Generated A&B', trim($document->getElementsByTagName('title')->item(0)->textContent));
-        $this->assertSame('Generated A&B', $document->getElementsByTagName('main')->item(0)->textContent);
+        $this->assertSame(
+            'Generated A&B',
+            trim($document->getElementsByTagName('title')->item(0)->textContent),
+        );
+        $this->assertSame(
+            'Generated A&B',
+            $document->getElementsByTagName('main')->item(0)->textContent,
+        );
     }
 
-    public function testStringThemeResponsesRenderCommonWrapper(): void
+    public function test_string_theme_responses_render_common_wrapper(): void
     {
         file_put_contents($this->directory.'/inner.blade.php', '<p>skin content</p>');
+
         $this->app['view']->getFinder()->prependLocation($this->directory);
+
         $theme = new ThemeEntity(new class extends \Xpressengine\Theme\Constructs\AbstractTheme
         {
             public function render()
@@ -144,13 +169,18 @@ class PresenterRenderingTest extends RenderingTestCase
                 return '<aside>policy-safe error</aside>';
             }
         });
+
         /** @var ThemeHandler&MockInterface $themes */
         $themes = Mockery::mock(ThemeHandler::class);
         $themes->shouldReceive('getSelectedTheme')->andReturn($theme);
-        $themes->shouldReceive('resolveAssignedTheme')->once()->andReturn($theme);
+        $themes->shouldReceive('resolveAssignedTheme')
+            ->once()
+            ->andReturn($theme);
+
         /** @var InstanceConfig&MockInterface $instance */
         $instance = Mockery::mock(InstanceConfig::class);
         $instance->shouldReceive('getInstanceId')->andReturn('test');
+
         $presenter = new Presenter(
             $this->app['view'],
             $this->app['request'],
@@ -160,11 +190,14 @@ class PresenterRenderingTest extends RenderingTestCase
             $instance,
         );
         $presenter->widgetParsing(false);
+
         /** @var SeoHandler&MockInterface $seo */
         $seo = Mockery::mock(SeoHandler::class);
         $seo->shouldReceive('import')->once();
+
         $this->app->instance(ExceptionHandler::class, Mockery::mock(ExceptionHandler::class));
         $parser = $this->app->make(WidgetParser::class);
+
         $presenter->register(
             'html',
             static fn ($presenter) => new HtmlPresenter(
@@ -183,9 +216,16 @@ class PresenterRenderingTest extends RenderingTestCase
         $this->assertStringNotContainsString('skin content', $html);
     }
 
-    public function testUnsupportedPresenterFormatRendersHttpNotAcceptable(): void
+    public function test_unsupported_presenter_format_renders_http_not_acceptable(): void
     {
-        $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/xml']);
+        $request = Request::create(
+            '/',
+            'GET',
+            [],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/xml']
+        );
         $presenter = new Presenter(
             $this->app['view'],
             $request,
@@ -197,6 +237,7 @@ class PresenterRenderingTest extends RenderingTestCase
 
         try {
             $presenter->make('example');
+
             $this->fail('An unregistered format must not render as HTML.');
         } catch (NotFoundFormatException $exception) {
             $handler = new Handler($this->app);

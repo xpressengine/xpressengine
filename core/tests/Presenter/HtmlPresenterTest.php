@@ -53,7 +53,7 @@ use Xpressengine\Widget\WidgetParser;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class HtmlPresenterTest extends TestCase
+final class HtmlPresenterTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -81,6 +81,7 @@ class HtmlPresenterTest extends TestCase
     public function tearDown(): void
     {
         Container::setInstance($this->previousContainer);
+
         parent::tearDown();
     }
 
@@ -92,11 +93,13 @@ class HtmlPresenterTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
+
         $this->previousContainer = Container::getInstance();
         $container = new Container;
         $this->events = new Dispatcher($container);
         $container->instance('events', $this->events);
         Container::setInstance($container);
+
         /** @var Presenter&MockInterface $presenter */
         $presenter = m::mock('Xpressengine\Presenter\Presenter');
         /** @var SeoHandler&MockInterface $seo */
@@ -114,9 +117,12 @@ class HtmlPresenterTest extends TestCase
                 return 'manager content';
             }
         };
+
         /** @var PluginRegister&MockInterface $register */
         $register = m::mock(PluginRegister::class);
-        $register->shouldReceive('get')->with('widget/restricted')->andReturn($widget::class);
+        $register->shouldReceive('get')
+            ->with('widget/restricted')
+            ->andReturn($widget::class);
         $container->instance(PluginRegister::class, $register);
         $container->instance(ContainerContract::class, $container);
         $container->instance(ExceptionHandler::class, m::mock(ExceptionHandler::class));
@@ -132,7 +138,7 @@ class HtmlPresenterTest extends TestCase
      *
      * @return void
      */
-    public function testRenderer(): void
+    public function test_renderer(): void
     {
         $presenter = $this->presenter;
         $seo = $this->seo;
@@ -140,12 +146,21 @@ class HtmlPresenterTest extends TestCase
 
         /** @var ThemeHandler&MockInterface $theme */
         $theme = m::mock('Xpressengine\Theme\ThemeHandler');
-        $renderer = new HtmlPresenter($presenter, $seo, $widgetParser, ThemeRenderer::make($theme), 'name', 'popup');
+        $renderer = new HtmlPresenter(
+            $presenter,
+            $seo,
+            $widgetParser,
+            ThemeRenderer::make($theme),
+            'name',
+            'popup',
+        );
 
-        $presenter->shouldReceive('getSkinTargetId')->andReturn('skinTargetId');
+        $presenter->shouldReceive('getSkinTargetId')
+            ->andReturn('skinTargetId');
         $presenter->shouldReceive('getId')->andReturn('id');
         $presenter->shouldReceive('getIsSettings')->andReturn(true);
-        $presenter->shouldReceive('getRenderType')->andReturn(Presenter::RENDER_ALL);
+        $presenter->shouldReceive('getRenderType')
+            ->andReturn(Presenter::RENDER_ALL);
 
         $presenter->shouldReceive('getData')->andReturn([
             'key1' => 'value1',
@@ -176,15 +191,23 @@ class HtmlPresenterTest extends TestCase
 
         /** @var View&MockInterface $themeViewInstance */
         $themeViewInstance = m::mock('View', '\Illuminate\View\View');
-        $themeViewInstance->shouldReceive('render')->andReturn('theme: <xe-widget id="restricted"/>');
-        $themeViewInstance->shouldReceive('with')->once()->with('content', 'content')->andReturnSelf();
+        $themeViewInstance->shouldReceive('render')
+            ->andReturn('theme: <xe-widget id="restricted"/>');
+        $themeViewInstance->shouldReceive('with')
+            ->once()
+            ->with('content', 'content')
+            ->andReturnSelf();
 
         /** @var AbstractTheme&MockInterface $component */
         $component = m::mock(AbstractTheme::class);
-        $component->shouldReceive('render')->once()->andReturn($themeViewInstance);
+        $component->shouldReceive('render')
+            ->once()
+            ->andReturn($themeViewInstance);
         $themeInstance = new ThemeEntity($component);
 
-        $theme->shouldReceive('resolveAssignedTheme')->once()->andReturn($themeInstance);
+        $theme->shouldReceive('resolveAssignedTheme')
+            ->once()
+            ->andReturn($themeInstance);
 
         /** @var AbstractSkin&MockInterface $skinInstance */
         $skinInstance = m::mock(\Xpressengine\Skin\Constructs\AbstractSkin::class);
@@ -192,23 +215,29 @@ class HtmlPresenterTest extends TestCase
         $skinInstance->shouldReceive('setData')->andReturn($skinInstance);
         $skinInstance->shouldReceive('render')->andReturn('content');
 
-        $skin->shouldReceive('getAssignedSettings')->andReturn(new \Xpressengine\Skin\SkinEntity($skinInstance));
+        $skin->shouldReceive('getAssignedSettings')
+            ->andReturn(new \Xpressengine\Skin\SkinEntity($skinInstance));
 
         /** @var View&MockInterface $viewInstance */
         $viewInstance = m::mock('View', '\Illuminate\View\View');
         $viewInstance->shouldReceive('render')->andReturn('');
-        $viewInstance->shouldReceive('with')->once()->with('content', 'theme: manager content')->andReturnSelf();
+        $viewInstance->shouldReceive('with')
+            ->once()
+            ->with('content', 'theme: manager content')
+            ->andReturnSelf();
 
         $view->shouldReceive('make')->andReturn($viewInstance);
 
         $presenter->shouldReceive('getViewFactory')->andReturn($view);
         $presenter->shouldReceive('getRequest')->andReturn($request);
-        $presenter->shouldReceive('getInstanceConfig')->andReturn($instanceConfig);
+        $presenter->shouldReceive('getInstanceConfig')
+            ->andReturn($instanceConfig);
         $presenter->shouldReceive('getSkinHandler')->andReturn($skin);
         $presenter->shouldReceive('getThemeHandler')->andReturn($theme);
         $presenter->shouldReceive('getViewFactory')->andReturn($view);
 
         $presenter->shouldReceive('isWidgetParsing')->andReturn(true);
+
         /** @var UserInterface&MockInterface $user */
         $user = m::mock(UserInterface::class);
         $user->shouldReceive('getRating')->andReturn(Rating::MANAGER);

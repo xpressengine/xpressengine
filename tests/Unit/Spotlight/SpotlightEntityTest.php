@@ -29,9 +29,9 @@ use Xpressengine\Spotlight\SpotlightEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class SpotlightEntityTest extends TestCase
+final class SpotlightEntityTest extends TestCase
 {
-    public function testMakeBuildsTypedItemFromArray(): void
+    public function test_make_builds_typed_item_from_array(): void
     {
         $item = SpotlightEntity::make([
             'id' => 123,
@@ -46,7 +46,7 @@ class SpotlightEntityTest extends TestCase
         $this->assertSame('/dashboard', $item->getLink());
     }
 
-    public function testMakeRequiresIdTitleAndLink(): void
+    public function test_make_requires_id_title_and_link(): void
     {
         $this->expectException(SpotlightEntityException::class);
         $this->expectExceptionMessage('Required value title does not exist.');

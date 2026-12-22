@@ -24,14 +24,20 @@ use Xpressengine\Seo\SeoMetadata;
 
 final class StructuredDataBuilderTest extends TestCase
 {
-    public function testStructuredDataCannotCloseItsScriptElement(): void
+    public function test_structured_data_cannot_close_its_script_element(): void
     {
         $previous = Container::getInstance();
         $urls = $this->createStub(UrlGenerator::class);
         $urls->method('current')->willReturn('https://example.test/post');
         $urls->method('to')->willReturn('https://example.test');
+
         $title = '</script><img src=x onerror=alert(1)>';
-        $metadata = new SeoMetadata(type: 'Article', browserTitle: 'Tab title', pageTitle: $title);
+        $metadata = new SeoMetadata(
+            type: 'Article',
+            browserTitle: 'Tab title',
+            pageTitle: $title,
+        );
+
         Container::setInstance(new class extends Container
         {
             public function getLocale(): string
@@ -41,11 +47,24 @@ final class StructuredDataBuilderTest extends TestCase
         });
 
         try {
-            $content = (new StructuredDataBuilder($urls, new Repository))->buildContent($metadata);
+            $content = (new StructuredDataBuilder(
+                $urls,
+                new Repository
+            ))->buildContent($metadata);
 
             self::assertStringNotContainsString('</script><img', $content);
-            $json = substr($content, strlen('<script type="application/ld+json">'), -strlen('</script>'));
-            $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+
+            $json = substr(
+                $content,
+                strlen('<script type="application/ld+json">'),
+                -strlen('</script>'),
+            );
+
+            $data = json_decode(
+                $json,
+                true,
+                flags: JSON_THROW_ON_ERROR,
+            );
 
             self::assertSame($title, $data['name']);
             self::assertSame('Article', $data['@type']);

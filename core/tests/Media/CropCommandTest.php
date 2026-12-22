@@ -31,25 +31,25 @@ use Xpressengine\Media\Coordinators\Position;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CropCommandTest extends TestCase
+final class CropCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetName(): void
+    public function test_get_name(): void
     {
         $instance = new CropCommand;
 
         $this->assertEquals('crop', $instance->getName());
     }
 
-    public function testGetMethod(): void
+    public function test_get_method(): void
     {
         $instance = new CropCommand;
 
         $this->assertEquals('crop', $instance->getMethod());
     }
 
-    public function testGetExecArgs(): void
+    public function test_get_exec_args(): void
     {
         $instance = new CropCommand;
 
@@ -57,6 +57,7 @@ class CropCommandTest extends TestCase
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(100);
         $dimension->shouldReceive('getHeight')->andReturn(200);
+
         /** @var Position&MockInterface $position */
         $position = m::mock('Xpressengine\Media\Coordinators\Position');
         $position->shouldReceive('getLeft')->andReturn(10);

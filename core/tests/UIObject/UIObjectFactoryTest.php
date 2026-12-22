@@ -29,11 +29,11 @@ use Xpressengine\UIObject\Stores\UIObjectAliasStore;
 use Xpressengine\UIObject\Stores\UIObjectComponentStore;
 use Xpressengine\UIObject\UIObjectFactory;
 
-class UIObjectFactoryTest extends TestCase
+final class UIObjectFactoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_make_from_component_class_creates_uiobject_instance(): void
+    public function test_make_from_component_class_creates_ui_object_instance(): void
     {
         $factory = $this->factory();
 
@@ -42,7 +42,7 @@ class UIObjectFactoryTest extends TestCase
         $this->assertInstanceOf(FactoryUIObjectStub::class, $instance);
     }
 
-    public function test_make_from_component_class_passes_arguments_to_uiobject_constructor(): void
+    public function test_component_arguments_reach_ui_object_constructor(): void
     {
         $factory = $this->factory();
 
@@ -54,7 +54,7 @@ class UIObjectFactoryTest extends TestCase
         $this->assertSame(['name' => 'xpressengine'], $instance->getArguments());
     }
 
-    public function test_make_from_component_class_rejects_non_uiobject_class(): void
+    public function test_make_from_component_class_rejects_non_ui_object_class(): void
     {
         $this->expectException(InvalidUIObjectClassException::class);
 
@@ -63,7 +63,7 @@ class UIObjectFactoryTest extends TestCase
         $factory->makeFromComponentClass(stdClass::class);
     }
 
-    public function test_make_resolves_alias_and_creates_uiobject_instance(): void
+    public function test_make_resolves_alias_and_creates_ui_object_instance(): void
     {
         $pluginRegister = $this->pluginRegister();
         /** @var Mockery\Expectation $registerExpectation */
@@ -85,7 +85,7 @@ class UIObjectFactoryTest extends TestCase
         $this->assertSame(['name' => 'xpressengine'], $instance->getArguments());
     }
 
-    public function test_make_throws_when_uiobject_is_missing(): void
+    public function test_make_throws_when_ui_object_is_missing(): void
     {
         $this->expectException(UIObjectNotFoundException::class);
 
@@ -102,8 +102,10 @@ class UIObjectFactoryTest extends TestCase
     /**
      * @param array<string, string> $aliases
      */
-    private function factory(?PluginRegister $pluginRegister = null, array $aliases = []): UIObjectFactory
-    {
+    private function factory(
+        ?PluginRegister $pluginRegister = null,
+        array $aliases = []
+    ): UIObjectFactory {
         return new UIObjectFactory(
             new UIObjectAliasStore($aliases),
             new UIObjectComponentStore($pluginRegister ?? $this->pluginRegister()),

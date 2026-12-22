@@ -28,16 +28,20 @@ use Xpressengine\Permission\Grant;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class PermissionFacadeTest extends TestCase
+final class PermissionFacadeTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testPublicFacadePersistsGrantsAndKeepsBulkLookupSiteScoped(): void
+    public function test_public_facade_persists_grants_and_keeps_bulk_lookup_site_scoped(): void
     {
         $name = 'test.common.permission-facade';
         /** @var class-string<XePermission> $facade */
         $facade = 'XePermission';
-        $facade::register($name, (new Grant)->setAction('read', [Grant::RATING_TYPE => 'guest']), 'default');
+        $facade::register(
+            $name,
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'guest']),
+            'default',
+        );
 
         $permissions = $facade::getManyWithNames([
             $name,
@@ -48,7 +52,11 @@ class PermissionFacadeTest extends TestCase
         $this->assertSame(['rating' => 'guest'], $permissions[$name]['read']);
         $this->assertSame([], $facade::getManyWithNames([$name], 'other-facade-site')->all());
 
-        $facade::register($name, (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']), 'default');
+        $facade::register(
+            $name,
+            (new Grant)->setAction('read', [Grant::RATING_TYPE => 'manager']),
+            'default',
+        );
 
         $this->assertSame(['rating' => 'manager'], $facade::get($name, 'default')['read']);
     }

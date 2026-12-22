@@ -26,9 +26,9 @@ use Xpressengine\Plugin\SupportInfoTrait;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SupportInfoTraitTest extends TestCase
+final class SupportInfoTraitTest extends TestCase
 {
-    public function testDeclaredMetadataNeedsNoFileAndRemainsIsolated(): void
+    public function test_declared_metadata_needs_no_file_and_remains_isolated(): void
     {
         $this->assertSame('First', FirstDeclaredInfo::info('name'));
         $this->assertSame('Second', SecondDeclaredInfo::info('name'));
@@ -68,7 +68,9 @@ class FirstDeclaredInfo extends DeclaredInfoBase
 {
     protected static $info = [
         'name' => 'First',
-        'support' => ['desktop' => true],
+        'support' => [
+            'desktop' => true,
+        ],
     ];
 }
 

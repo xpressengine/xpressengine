@@ -33,13 +33,19 @@ use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class SkinRenderingTest extends RenderingTestCase
+final class SkinRenderingTest extends RenderingTestCase
 {
-    public function testSkinRenderReceivesNormalizedConfiguration(): void
+    public function test_skin_render_receives_normalized_configuration(): void
     {
         $skin = new class(['hero' => 'file-one']) extends GenericSkin
         {
-            protected static $info = ['setting' => ['hero' => ['_type' => 'image']]];
+            protected static $info = [
+                'setting' => [
+                    'hero' => [
+                        '_type' => 'image',
+                    ],
+                ],
+            ];
 
             protected function preview()
             {
@@ -50,32 +56,43 @@ class SkinRenderingTest extends RenderingTestCase
         $this->assertSame('/media/file-one', $skin->setView('preview')->render());
     }
 
-    public function testSkinSettingsPreserveUploadAndDeletionLifecycle(): void
+    public function test_skin_settings_preserve_upload_and_deletion_lifecycle(): void
     {
         $this->app['config']->set('skin.storage', [
             'path' => 'skins',
             'disk' => 'local',
         ]);
+
         $old = new File;
         $old->setRawAttributes(['id' => 'old']);
+
         $new = new File;
         $new->setRawAttributes([
             'id' => 'new',
             'clientname' => 'document.txt',
             'mime' => 'text/plain',
         ]);
+
         $upload = new UploadedFile(__FILE__, 'document.txt', null, null, true);
         /** @var Storage&MockInterface $storage */
         $storage = Mockery::mock(Storage::class);
         /** @var FileRepository&MockInterface $repository */
         $repository = Mockery::mock(FileRepository::class);
-        $repository->shouldReceive('fetchIn')->with(['old'])->once()->andReturn(new Collection([$old]));
-        $repository->shouldReceive('fetchIn')->with(['new'])->once()->andReturn(new Collection([$new]));
+        $repository->shouldReceive('fetchIn')
+            ->with(['old'])
+            ->once()
+            ->andReturn(new Collection([$old]));
+        $repository->shouldReceive('fetchIn')
+            ->with(['new'])
+            ->once()
+            ->andReturn(new Collection([$new]));
         $this->app->instance(FileRepository::class, $repository);
+
         /** @var MediaManager&MockInterface $media */
         $media = Mockery::mock(MediaManager::class);
         $media->shouldReceive('is')->with($new)->andReturnFalse();
         $this->app->instance(MediaManager::class, $media);
+
         $storage->shouldReceive('delete')->with($old)->once();
         $storage->shouldReceive('delete')->with($new)->once();
         $storage->shouldReceive('upload')->with(
@@ -85,14 +102,23 @@ class SkinRenderingTest extends RenderingTestCase
             'local',
         )->once()->andReturn($new);
         $this->app->instance(Storage::class, $storage);
-        $config = ['_configId' => 'skin-config.1', 'hero' => ['id' => 'old']];
+
+        $config = [
+            '_configId' => 'skin-config.1',
+            'hero' => [
+                'id' => 'old',
+            ],
+        ];
+
         /** @var ConfigManager&MockInterface $store */
         $store = Mockery::mock(ConfigManager::class);
-        $store->shouldReceive('getPureVal')->with('skins.configs.target.test', [])->andReturnUsing(
-            static function () use (&$config) {
-                return $config;
-            },
-        );
+        $store->shouldReceive('getPureVal')
+            ->with('skins.configs.target.test', [])
+            ->andReturnUsing(
+                static function () use (&$config) {
+                    return $config;
+                },
+            );
         $store->shouldReceive('setVal')
             ->twice()
             ->with('skins.configs.target.test', Mockery::type('array'))
@@ -102,29 +128,42 @@ class SkinRenderingTest extends RenderingTestCase
                 },
             );
         $this->app->instance(SkinInstanceStore::class, new SkinInstanceStore($store));
+
         $skin = new SkinEntity(new class extends GenericSkin
         {
             protected static $id = 'test';
         });
+
         $action = $this->app->make(SkinSettingsAction::class);
+
         $skin->setting($skin->resolveSetting(['hero' => $upload]));
         $action->saveConfig('target', $skin);
 
-        $this->assertSame(['id' => 'new', 'filename' => 'document.txt'], $config['hero']);
+        $this->assertSame([
+            'id' => 'new',
+            'filename' => 'document.txt',
+        ], $config['hero']);
+
         $skin->setting($skin->resolveSetting(['hero' => '__delete_file__']));
         $action->saveConfig('target', $skin);
 
-        $this->assertSame(['hero' => null, '_configId' => 'skin-config.1'], $config);
+        $this->assertSame([
+            'hero' => null,
+            '_configId' => 'skin-config.1',
+        ], $config);
     }
 
-    public function testSkinRejectsInvalidStorageSegmentBeforeUpload(): void
+    public function test_skin_rejects_invalid_storage_segment_before_upload(): void
     {
         /** @var ConfigManager&MockInterface $store */
         $store = Mockery::mock(ConfigManager::class);
-        $store->shouldReceive('getPureVal')->with('skins.configs.target.test', [])->andReturn(['_configId' => 'valid']);
+        $store->shouldReceive('getPureVal')
+            ->with('skins.configs.target.test', [])
+            ->andReturn(['_configId' => 'valid']);
         $this->app->instance(SkinInstanceStore::class, new SkinInstanceStore($store));
         $this->app->instance(Storage::class, Mockery::mock(Storage::class));
         $this->app->instance(MediaManager::class, Mockery::mock(MediaManager::class));
+
         $skin = new SkinEntity(new class extends GenericSkin
         {
             protected static $id = 'test';
@@ -135,6 +174,8 @@ class SkinRenderingTest extends RenderingTestCase
         ]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->app->make(SkinSettingsAction::class)->saveConfig('target', $skin);
+
+        $this->app->make(SkinSettingsAction::class)
+            ->saveConfig('target', $skin);
     }
 }

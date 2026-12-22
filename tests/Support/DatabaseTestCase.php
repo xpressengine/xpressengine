@@ -71,12 +71,15 @@ abstract class DatabaseTestCase extends TestCase
         $this->db = $manager->connection();
         $transactions = new DatabaseTransactionsManager;
         $dispatcher = new Dispatcher($this->app);
+
         $this->db->setTransactionManager($transactions);
         $this->db->setEventDispatcher($dispatcher);
+
         $this->app->instance('db.transactions', $transactions);
         $this->app->instance('events', $dispatcher);
 
         $xeDatabase = new DatabaseHandler($manager, ProxyManager::instance(new XeRegister));
+
         $this->app->instance('db', $manager);
         $this->app->instance('db.schema', $this->db->getSchemaBuilder());
         $this->app->instance(DatabaseHandler::class, $xeDatabase);
@@ -86,19 +89,35 @@ abstract class DatabaseTestCase extends TestCase
         $dynamicResolver = DynamicModel::getConnectionResolver();
         $morphMap = Relation::morphMap();
         $testNow = Carbon::getTestNow();
-        $this->restoreState[] = static function () use ($container, $modelResolver, $dynamicResolver, $morphMap, $testNow): void {
-            $modelResolver === null ? Model::unsetConnectionResolver() : Model::setConnectionResolver($modelResolver);
-            $dynamicResolver === null ? DynamicModel::unsetConnectionResolver() : DynamicModel::setConnectionResolver(
-                $dynamicResolver
+        $this->restoreState[] = static function () use (
+            $container,
+            $modelResolver,
+            $dynamicResolver,
+            $morphMap,
+            $testNow
+        ): void {
+            $modelResolver === null
+                ? Model::unsetConnectionResolver()
+                : Model::setConnectionResolver($modelResolver);
+            $dynamicResolver === null
+                ? DynamicModel::unsetConnectionResolver()
+                : DynamicModel::setConnectionResolver($dynamicResolver);
+
+            Relation::morphMap(
+                $morphMap,
+                merge: false,
             );
-            Relation::morphMap($morphMap, merge: false);
             Carbon::setTestNow($testNow);
             Container::setInstance($container);
         };
+
         Container::setInstance($this->app);
         Model::setConnectionResolver($manager);
         DynamicModel::setConnectionResolver($xeDatabase);
-        Relation::morphMap([], merge: false);
+        Relation::morphMap(
+            [],
+            merge: false,
+        );
         Carbon::setTestNow();
 
         $this->restoreState[] = DatabaseTestFacadeState::isolate($this->app);
@@ -127,6 +146,7 @@ abstract class DatabaseTestCase extends TestCase
             foreach (array_reverse($this->restoreState) as $restore) {
                 $restore();
             }
+
             parent::tearDown();
         }
     }
@@ -155,12 +175,20 @@ abstract class DatabaseTestModelState extends DynamicModel
             static::$globalScopes,
             static::getEventDispatcher(),
         ];
+
         static::clearBootedModels();
         static::setKeyGen(new Keygen);
         static::setEventDispatcher($dispatcher);
 
         return static function () use ($previous): void {
-            [static::$keyGenerator, static::$macros, static::$booted, static::$bootedCallbacks, static::$globalScopes, $dispatcher] = $previous;
+            [
+                static::$keyGenerator,
+                static::$macros,
+                static::$booted,
+                static::$bootedCallbacks,
+                static::$globalScopes,
+                $dispatcher
+            ] = $previous;
 
             if ($dispatcher === null) {
                 static::unsetEventDispatcher();
@@ -186,6 +214,7 @@ abstract class DatabaseTestCacheState extends VirtualConnection
     public static function isolate(): Closure
     {
         $previous = static::getCache();
+
         static::setCache(new Repository(new ArrayStore));
 
         return static function () use ($previous): void {
@@ -210,6 +239,7 @@ abstract class DatabaseTestFacadeState extends Facade
     {
         $previous = static::$resolvedInstance;
         $application = static::getFacadeApplication();
+
         static::clearResolvedInstances();
         static::setFacadeApplication($app);
 

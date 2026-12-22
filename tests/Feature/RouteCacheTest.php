@@ -26,7 +26,7 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RouteCacheTest extends TestCase
+final class RouteCacheTest extends TestCase
 {
     public function createApplication()
     {
@@ -45,9 +45,10 @@ class RouteCacheTest extends TestCase
         }
     }
 
-    public function testHttpCacheExcludesPostBootRoutes(): void
+    public function test_http_cache_excludes_post_boot_routes(): void
     {
         $this->assertFalse($this->app->runningInConsole());
+
         $routes = $this->app->make('router')->getRoutes();
 
         foreach ([

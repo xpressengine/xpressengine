@@ -47,15 +47,16 @@ use Xpressengine\UIObject\UIObjectHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UIObjectBladeTest extends TestCase
+final class UIObjectBladeTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testBladeAliasesRenderBooleanAttributesAndSlots(): void
+    public function test_blade_aliases_render_boolean_attributes_and_slots(): void
     {
         class_alias(XeUI::class, 'XeUI');
+
         $previousContainer = Container::getInstance();
         $previousFacade = Facade::getFacadeApplication();
         $resolved = new ReflectionProperty(Facade::class, 'resolvedInstance');
@@ -66,18 +67,24 @@ class UIObjectBladeTest extends TestCase
 
         try {
             $app = new Application(dirname(__DIR__, 3));
-            $app->instance('config', new Repository(['view' => [
-                'paths' => [$directory],
-                'compiled' => $directory,
-            ]]));
+            $app->instance('config', new Repository([
+                'view' => [
+                    'paths' => [$directory],
+                    'compiled' => $directory,
+                ],
+            ]));
             $app->instance('files', $files);
             $app->register(ViewServiceProvider::class);
             Container::setInstance($app);
             Facade::clearResolvedInstances();
             Facade::setFacadeApplication($app);
+
             /** @var PluginRegister&MockInterface $register */
             $register = Mockery::mock(PluginRegister::class);
-            $register->shouldReceive('get')->with('uiobject/test@button')->andReturn(BladeButton::class);
+            $register->shouldReceive('get')
+                ->with('uiobject/test@button')
+                ->andReturn(BladeButton::class);
+
             $events = new Dispatcher($app);
             $aliases = new UIObjectAliasStore(['formButton' => 'test@button']);
             $components = new UIObjectComponentStore($register);
@@ -88,6 +95,7 @@ class UIObjectBladeTest extends TestCase
                 $events
             );
             $app->instance(UIObjectHandler::class, $handler);
+
             $bridge = new UIObjectBladeBridge;
             $bridge->registerAlias('formButton');
             $events->subscribe($bridge);
@@ -96,7 +104,10 @@ class UIObjectBladeTest extends TestCase
                 '<x-uio-form-button required :disabled="false" name="go">Hello <b>XE</b></x-uio-form-button>'
             );
 
-            $this->assertSame('<button required name="go">Hello <b>XE</b></button>', trim($html));
+            $this->assertSame(
+                '<button required name="go">Hello <b>XE</b></button>',
+                trim($html)
+            );
             $this->assertSame(
                 '<button name="go"><b>raw</b></button>',
                 trim(Blade::render(
@@ -104,6 +115,7 @@ class UIObjectBladeTest extends TestCase
                     ['handler' => $handler],
                 )),
             );
+
             $handler->setAlias('laterButton', 'test@button');
 
             $this->assertSame(
@@ -119,8 +131,11 @@ class UIObjectBladeTest extends TestCase
             );
         } finally {
             $files->deleteDirectory($directory);
+
             Facade::setFacadeApplication($previousFacade);
+
             $resolved->setValue(null, $previousResolved);
+
             Container::setInstance($previousContainer);
         }
     }

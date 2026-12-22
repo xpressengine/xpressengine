@@ -30,11 +30,11 @@ use Xpressengine\User\Repositories\VirtualGroupRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class VirtualGroupRepositoryTest extends TestCase
+final class VirtualGroupRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFind(): void
+    public function test_find_virtual_group(): void
     {
         $repo = $this->makeRepository();
         $group = $repo->find('facebook');
@@ -42,7 +42,7 @@ class VirtualGroupRepositoryTest extends TestCase
         $this->assertEquals('fb_group', $group['title']);
     }
 
-    public function testFindByTitle(): void
+    public function test_find_by_title(): void
     {
         $repo = $this->makeRepository();
         $group = $repo->findByTitle('fb_group');
@@ -50,15 +50,27 @@ class VirtualGroupRepositoryTest extends TestCase
         $this->assertEquals('fb_group', $group['title']);
     }
 
-    public function testFindByUserId(): void
+    public function test_find_by_user_id(): void
     {
         $users = $this->makeUsers();
         $user = $this->makeUser();
-        $user->shouldReceive('getAccountByProvider')->once()->with('facebook')->andReturn(true);
-        $user->shouldReceive('getAccountByProvider')->once()->with('naver')->andReturn(false);
-        $user->shouldReceive('getAccountByProvider')->once()->with('github')->andReturn(false);
+        $user->shouldReceive('getAccountByProvider')
+            ->once()
+            ->with('facebook')
+            ->andReturn(true);
+        $user->shouldReceive('getAccountByProvider')
+            ->once()
+            ->with('naver')
+            ->andReturn(false);
+        $user->shouldReceive('getAccountByProvider')
+            ->once()
+            ->with('github')
+            ->andReturn(false);
 
-        $users->shouldReceive('find')->once()->with('user123')->andReturn($user);
+        $users->shouldReceive('find')
+            ->once()
+            ->with('user123')
+            ->andReturn($user);
 
         $repo = $this->makeRepository($users);
         $groups = $repo->findByUserId('user123');
@@ -68,13 +80,17 @@ class VirtualGroupRepositoryTest extends TestCase
         $this->assertSame('fb_group', $groups['facebook']->title);
     }
 
-    public function testAll(): void
+    public function test_list_virtual_groups(): void
     {
         $repo = $this->makeRepository();
 
         $groups = $repo->all();
 
-        $this->assertSame(['facebook', 'naver', 'github'], array_keys($groups));
+        $this->assertSame([
+            'facebook',
+            'naver',
+            'github'
+        ], array_keys($groups));
         $this->assertSame(
             ['facebook', 'naver', 'github'],
             array_map(static fn (UserVirtualGroup $group) => $group->id, array_values($groups)),
@@ -85,7 +101,7 @@ class VirtualGroupRepositoryTest extends TestCase
         );
     }
 
-    public function testHas(): void
+    public function test_has_virtual_group(): void
     {
         $repo = $this->makeRepository();
 

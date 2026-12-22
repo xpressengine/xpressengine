@@ -27,18 +27,24 @@ use Xpressengine\Register\Container;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ContainerTest extends TestCase
+final class ContainerTest extends TestCase
 {
-    public function testBulkKeysAndNestedUpdatesShareTheSameItems(): void
+    public function test_bulk_keys_and_nested_updates_share_the_same_items(): void
     {
         $container = new Container;
-        $container->set(['plugins.board' => 'board', 'plugins.comment' => 'comment']);
+        $container->set([
+            'plugins.board' => 'board',
+            'plugins.comment' => 'comment',
+        ]);
         $container->add('plugins.board', 'other');
 
-        $this->assertSame(['board' => 'board', 'comment' => 'comment'], $container['plugins']);
+        $this->assertSame([
+            'board' => 'board',
+            'comment' => 'comment',
+        ], $container['plugins']);
     }
 
-    public function testPush()
+    public function test_push_groups_named_entries_under_the_same_key()
     {
         $container = new Container;
 
@@ -60,16 +66,13 @@ class ContainerTest extends TestCase
         return $container;
     }
 
-    /**
-     * testHas
-     */
-    #[Depends('testPush')]
-    public function testHas($container): void
+    #[Depends('test_push_groups_named_entries_under_the_same_key')]
+    public function test_has_registered_key($container): void
     {
         $this->assertTrue($container->has('module/board/skin'));
     }
 
-    public function testPrepend(): void
+    public function test_prepend(): void
     {
         $container = new Container;
 
@@ -77,7 +80,9 @@ class ContainerTest extends TestCase
 
         $items = $container->all();
 
-        $this->assertEquals(['a/b' => ['B']], $items);
+        $this->assertEquals([
+            'a/b' => ['B'],
+        ], $items);
 
         $container->prepend('a/b', 'C');
 
@@ -91,7 +96,7 @@ class ContainerTest extends TestCase
         ], $items);
     }
 
-    public function testSet(): void
+    public function test_set_registry_entry(): void
     {
         $container = new Container;
 
@@ -108,7 +113,7 @@ class ContainerTest extends TestCase
         $this->assertEquals(['a/b' => 'C'], $items);
     }
 
-    public function testAdd(): void
+    public function test_add_registry_entry(): void
     {
         $container = new Container;
 
@@ -125,7 +130,7 @@ class ContainerTest extends TestCase
         $this->assertEquals(['a/b' => 'B'], $items);
     }
 
-    public function testPushOnlyValue()
+    public function test_push_only_value()
     {
         $container = new Container;
 
@@ -147,7 +152,7 @@ class ContainerTest extends TestCase
         return $container;
     }
 
-    public function testAll(): void
+    public function test_list_registry_entries(): void
     {
         $container = new Container;
         $container->add('a', 'b');

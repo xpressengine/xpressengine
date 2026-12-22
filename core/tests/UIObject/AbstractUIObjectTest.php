@@ -23,9 +23,9 @@ use RuntimeException;
 use Xpressengine\AppConfig\Providers\AppConfigBindServiceProvider;
 use Xpressengine\UIObject\AbstractUIObject;
 
-class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
+final class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
 {
-    public function test_seq_increments_per_uiobject(): void
+    public function test_seq_increments_per_ui_object(): void
     {
         TestUIObject::$sequence = 0;
 
@@ -66,10 +66,13 @@ class AbstractUIObjectTest extends \PHPUnit\Framework\TestCase
         Facade::setFacadeApplication($container);
 
         $user = $this->createStub(\Xpressengine\User\UserInterface::class);
-        $user->method('getRating')->willReturn(\Xpressengine\User\Rating::SUPER);
+        $user->method('getRating')
+            ->willReturn(\Xpressengine\User\Rating::SUPER);
+
         $guard = $this->createStub(\Illuminate\Contracts\Auth\Guard::class);
         $guard->method('user')->willReturn($user);
         $container->instance(\Illuminate\Contracts\Auth\Guard::class, $guard);
+
         $uio = new FailingUIObject([]);
 
         $this->expectException(RuntimeException::class);

@@ -21,12 +21,22 @@ use Symfony\Component\Process\Process;
 
 final class DoctorCommandTest extends TestCase
 {
-    public function testSkippingTheDatabaseStillChecksPhpExtensions(): void
+    public function test_skipping_the_database_still_checks_php_extensions(): void
     {
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
 
-        $this->assertSame(Command::SUCCESS, $process->getExitCode(), $process->getErrorOutput());
-        $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(
+            Command::SUCCESS,
+            $process->getExitCode(),
+            $process->getErrorOutput()
+        );
+
+        $report = json_decode(
+            $process->getOutput(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
         $statuses = array_column($report['checks'], 'status', 'name');
 
         $this->assertSame('skipped', $statuses['Database connection']);
@@ -34,7 +44,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame('ok', $statuses['PHP extension: simplexml']);
     }
 
-    public function testMissingMathExtensionFailsWithoutAConnectionAttempt(): void
+    public function test_missing_math_extension_fails_without_a_connection_attempt(): void
     {
         $script = <<<'PHP'
             namespace Xpressengine\Doctor\Diagnostics;
@@ -44,18 +54,32 @@ final class DoctorCommandTest extends TestCase
             }
             require 'artisan';
             PHP;
+
         $process = $this->runPhp('-r', $script, '--', 'xe:doctor', '--no-database', '--json');
 
-        $this->assertSame(Command::FAILURE, $process->getExitCode(), $process->getErrorOutput());
-        $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(
+            Command::FAILURE,
+            $process->getExitCode(),
+            $process->getErrorOutput()
+        );
+
+        $report = json_decode(
+            $process->getOutput(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
         $checks = array_column($report['checks'], null, 'name');
 
         $this->assertSame('error', $checks['PHP extension: bcmath']['status']);
-        $this->assertStringContainsString('bcmath', $checks['PHP extension: bcmath']['recommendation']);
+        $this->assertStringContainsString(
+            'bcmath',
+            $checks['PHP extension: bcmath']['recommendation'],
+        );
         $this->assertSame('skipped', $checks['Database connection']['status']);
     }
 
-    public function testLowSpaceInTheReleaseWorkspaceIsReportedSeparatelyFromTheProject(): void
+    public function test_release_and_project_space_errors_are_distinct(): void
     {
         $script = <<<'PHP'
             namespace Xpressengine\Doctor\Diagnostics;
@@ -74,11 +98,22 @@ final class DoctorCommandTest extends TestCase
             );
             echo json_encode($report->toArray(), JSON_THROW_ON_ERROR);
             PHP;
+
         $process = $this->runPhp('-r', $script);
 
         $this->assertTrue($process->isSuccessful(), $process->getErrorOutput());
-        $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
-        $disks = array_filter($report['checks'], static fn ($check) => $check['name'] === 'Disk free space');
+
+        $report = json_decode(
+            $process->getOutput(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        $disks = array_filter(
+            $report['checks'],
+            static fn ($check) => $check['name'] === 'Disk free space',
+        );
+
         $statuses = [];
 
         foreach ($disks as $disk) {
@@ -93,7 +128,11 @@ final class DoctorCommandTest extends TestCase
 
     private function runPhp(string ...$arguments): Process
     {
-        $process = new Process([PHP_BINARY, ...$arguments], dirname(__DIR__, 3), ['APP_ENV' => 'testing']);
+        $process = new Process(
+            [PHP_BINARY, ...$arguments],
+            dirname(__DIR__, 3),
+            ['APP_ENV' => 'testing'],
+        );
         $process->run();
 
         return $process;

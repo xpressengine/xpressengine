@@ -31,29 +31,32 @@ use Xpressengine\Keygen\Keygen;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class KeygenTest extends TestCase
+final class KeygenTest extends TestCase
 {
-    public function testGenerateReturnsUuidString(): void
+    public function test_generate_returns_uuid_string(): void
     {
         $generator = new Keygen;
 
         $id = $generator->generate();
 
         $this->assertTrue(Uuid::isValid($id));
+
         /** @var FieldsInterface $fields */
         $fields = Uuid::fromString($id)->getFields();
 
         $this->assertSame(4, $fields->getVersion());
     }
 
-    public function testGenerateRejectsUnknownMode(): void
+    public function test_generate_rejects_unknown_mode(): void
     {
         $generator = Keygen::makeMode('not-a-generator');
+
         $this->expectException(UnsupportedGenerationModeException::class);
+
         $generator->generate();
     }
 
-    public function testGenerateSupportsNewUuidAndSortableModes(): void
+    public function test_generate_supports_new_uuid_and_sortable_modes(): void
     {
         foreach ([
             6,
@@ -74,20 +77,24 @@ class KeygenTest extends TestCase
         $this->assertTrue(Ulid::isValid(Keygen::makeMode('ulid')->generate()));
     }
 
-    public function testNamespacedIdsUseTheConfiguredName(): void
+    public function test_namespaced_ids_use_the_configured_name(): void
     {
         $expected = Uuid::uuid5(Uuid::NAMESPACE_DNS, 'site-A')->toString();
 
-        $this->assertSame($expected, (new Keygen(version: 5, namespace: 'site-A'))->generate());
+        $this->assertSame($expected, (new Keygen(
+            version: 5,
+            namespace: 'site-A',
+        ))->generate());
     }
 
-    public function testNumericStringsAreNotUuidVersions(): void
+    public function test_numeric_strings_are_not_uuid_versions(): void
     {
         $this->expectException(UnsupportedGenerationModeException::class);
+
         Keygen::makeMode('5')->generate();
     }
 
-    public function testInvalidVersionIncludesTheRequestedNumber(): void
+    public function test_invalid_version_includes_the_requested_number(): void
     {
         $generator = Keygen::makeVersion(0);
 

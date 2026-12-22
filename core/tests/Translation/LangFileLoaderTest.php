@@ -29,15 +29,25 @@ use Xpressengine\Translation\Loaders\LangFileLoader;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LangFileLoaderTest extends TestCase
+final class LangFileLoaderTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFileLoad(): void
+    public function test_file_load(): void
     {
         $fileSystem = $this->getFileSystem();
-        $fileSystem->shouldReceive('isFile')->once()->with('groupKey.php')->andReturn(true);
-        $fileSystem->shouldReceive('getRequire')->once()->with('groupKey.php')->andReturn(['xe' => ['en' => 'cms']]);
+        $fileSystem->shouldReceive('isFile')
+            ->once()
+            ->with('groupKey.php')
+            ->andReturn(true);
+        $fileSystem->shouldReceive('getRequire')
+            ->once()
+            ->with('groupKey.php')
+            ->andReturn([
+                'xe' => [
+                    'en' => 'cms',
+                ],
+            ]);
 
         $loader = new LangFileLoader($fileSystem);
         $expected = new LangData;

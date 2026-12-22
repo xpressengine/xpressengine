@@ -26,7 +26,7 @@ use Xpressengine\User\Rating;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class StorageControllerTest extends TestCase
+final class StorageControllerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -41,15 +41,27 @@ class StorageControllerTest extends TestCase
     }
 
     #[DataProvider('readers')]
-    public function testAccessBeforeReadingContent(string $disk, ?string $id, string $site, bool $allowed): void
-    {
+    public function test_access_before_reading_content(
+        string $disk,
+        ?string $id,
+        string $site,
+        bool $allowed
+    ): void {
         $app = new Container;
         Container::setInstance($app);
         Facade::setFacadeApplication($app);
-        $app->instance(SiteHandler::class, Mockery::mock()->shouldReceive('getCurrentSiteKey')->andReturn('site')->getMock());
+
+        $app->instance(
+            SiteHandler::class,
+            Mockery::mock()
+                ->shouldReceive('getCurrentSiteKey')
+                ->andReturn('site')
+                ->getMock()
+        );
         $app->instance(FilesystemConfigStore::class, new FilesystemConfigStore(new Repository([
             'filesystems' => ['disks' => [$disk => ['visibility' => $disk]]],
         ])));
+
         /** @var Factory&\Mockery\MockInterface $auth */
         $auth = Mockery::mock(Factory::class);
         $auth->shouldReceive('check')->andReturn($id !== null);
@@ -57,28 +69,41 @@ class StorageControllerTest extends TestCase
             'getId' => $id, 'getRating' => $id === 'super' ? Rating::SUPER : Rating::USER,
         ]));
         $app->instance(Factory::class, $auth);
+
         $file = Mockery::mock(File::class);
         $file->shouldReceive('hasMacro')->andReturn(false);
         $file->shouldReceive('getAttribute')->andReturnUsing(fn ($key) => [
             'disk' => $disk, 'site_key' => $site, 'user_id' => 'owner', 'mime' => 'text/plain',
         ][$key]);
         $file->shouldReceive('getPathname')->andReturn('report.txt');
+
         $storage = Mockery::mock(Storage::class);
         $storage->shouldReceive('find')->with('file')->andReturn($file);
         $controller = new StorageController($storage);
+
         if (! $allowed) {
             $file->shouldNotReceive('getContent');
+
             $this->expectException(NotFoundHttpException::class);
+
             $controller->file('file');
+
             return;
         }
 
         $file->shouldReceive('getContent')->once()->andReturn('data');
+
         $responses = $this->createStub(ResponseFactory::class);
-        $responses->method('make')->willReturnCallback(fn (...$args) => new Response(...$args));
+        $responses->method('make')
+            ->willReturnCallback(fn (...$args) => new Response(...$args));
         $app->instance(ResponseFactory::class, $responses);
+
         $response = $controller->file('file');
+
         self::assertSame('data', $response->getContent());
-        self::assertSame($disk === 'private', $response->headers->hasCacheControlDirective('no-store'));
+        self::assertSame(
+            $disk === 'private',
+            $response->headers->hasCacheControlDirective('no-store')
+        );
     }
 }

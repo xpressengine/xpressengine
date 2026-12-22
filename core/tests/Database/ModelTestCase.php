@@ -44,11 +44,13 @@ abstract class ModelTestCase extends TestCase
         $container = $database->getContainer();
         $container->instance('db', $database->getDatabaseManager());
         $container->bind('db.schema', fn () => $database->getDatabaseManager()->getSchemaBuilder());
+
         DynamicModel::setConnectionResolver($database->getDatabaseManager());
         DynamicModel::setEventDispatcher(new Dispatcher($container));
 
         // XE migrations use the global Schema alias normally registered by Laravel.
         Facade::setFacadeApplication($container);
+
         class_alias(Schema::class, 'Schema');
     }
 }

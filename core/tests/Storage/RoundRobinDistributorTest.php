@@ -30,13 +30,14 @@ use Xpressengine\Storage\Stores\FilesystemConfigStore;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
+final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
     public function test_allot_returns_default_disk_when_division_not_enable()
     {
         [$filesystemConfigStore, $fileRepository] = $this->getMocks();
+
         $filesystemConfigStore = new FilesystemConfigStore(new ConfigRepository([
             'filesystems' => [
                 'default' => 'local',
@@ -64,7 +65,9 @@ class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
         $lastStoredFile = new File;
         $lastStoredFile->disk = 's3';
 
-        $fileRepository->shouldReceive('latestStoredFile')->once()->andReturn($lastStoredFile);
+        $fileRepository->shouldReceive('latestStoredFile')
+            ->once()
+            ->andReturn($lastStoredFile);
 
         $instance = new RoundRobinDistributor($filesystemConfigStore, $fileRepository);
         $disk = $instance->allot($file);

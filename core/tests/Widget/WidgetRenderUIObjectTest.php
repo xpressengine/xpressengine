@@ -56,9 +56,15 @@ final class WidgetRenderUIObjectTest extends TestCase
             'body' => 'hello',
             'take' => 5,
             'activate' => 'hidden',
-            'attributes' => ['id' => 'legacy'],
-            'data' => ['body' => 'legacy'],
-            '@attributes' => ['skin-id' => 'legacy'],
+            'attributes' => [
+                'id' => 'legacy',
+            ],
+            'data' => [
+                'body' => 'legacy',
+            ],
+            '@attributes' => [
+                'skin-id' => 'legacy',
+            ],
             'widgetId' => 'legacy.widget',
             'widget_id' => 'legacy_widget',
         ];
@@ -74,13 +80,18 @@ final class WidgetRenderUIObjectTest extends TestCase
         $containerExpectation->once()
             ->withArgs(function (string $widgetClass, array $parameters): bool {
                 self::assertSame(WidgetRenderUIObjectFakeWidget::class, $widgetClass);
+
                 $payload = $parameters['config'] ?? null;
 
                 self::assertSame([
                     'body' => 'hello',
                     'take' => 5,
-                    'attributes' => ['id' => 'legacy'],
-                    'data' => ['body' => 'legacy'],
+                    'attributes' => [
+                        'id' => 'legacy',
+                    ],
+                    'data' => [
+                        'body' => 'legacy',
+                    ],
                     WidgetAttribute::ROOT => [
                         WidgetAttribute::ID => 'widget/xpressengine@welcomeMessage',
                         WidgetAttribute::TITLE => '환영 위젯',
@@ -104,7 +115,7 @@ final class WidgetRenderUIObjectTest extends TestCase
         self::assertSame('rendered', $widgetRenderUIObject->render());
     }
 
-    public function test_render_includes_locale_in_widget_attributes_when_given_as_string_array(): void
+    public function test_widget_attributes_include_array_locale(): void
     {
         /** @var Mockery\Expectation $pluginExpectation */
         $pluginExpectation = $this->pluginRegister->shouldReceive('get');
@@ -117,6 +128,7 @@ final class WidgetRenderUIObjectTest extends TestCase
         $containerExpectation->once()
             ->withArgs(function (string $widgetClass, array $parameters): bool {
                 self::assertSame(WidgetRenderUIObjectFakeWidget::class, $widgetClass);
+
                 $payload = $parameters['config'] ?? null;
 
                 self::assertSame([
@@ -143,9 +155,10 @@ final class WidgetRenderUIObjectTest extends TestCase
         self::assertSame('rendered', $widgetRenderUIObject->render());
     }
 
-    public function test_render_throws_when_required_top_level_metadata_is_missing_or_blank(): void
+    public function test_rejects_missing_or_blank_metadata(): void
     {
         $this->pluginRegister->shouldNotReceive('get');
+
         $this->container->shouldNotReceive('make');
 
         foreach ([
@@ -185,6 +198,7 @@ final class WidgetRenderUIObjectTest extends TestCase
 
             try {
                 $uiObject->render();
+
                 self::fail('Expected InvalidArgumentException was not thrown.');
             } catch (InvalidArgumentException $exception) {
                 self::assertSame(
@@ -198,6 +212,7 @@ final class WidgetRenderUIObjectTest extends TestCase
     public function test_render_throws_for_legacy_only_input_contract(): void
     {
         $this->pluginRegister->shouldNotReceive('get');
+
         $this->container->shouldNotReceive('make');
 
         $widgetRenderUIObject = new WidgetRenderUIObject(
@@ -252,8 +267,11 @@ final class WidgetRenderUIObjectTest extends TestCase
         $user = Mockery::mock(UserInterface::class);
         $this->user = $user;
 
-        $this->authFactory->shouldReceive('guard')->andReturn($this->guard);
+        $this->authFactory->shouldReceive('guard')
+            ->andReturn($this->guard);
+
         $this->guard->shouldReceive('user')->andReturn($this->user);
+
         $this->user->shouldReceive('getRating')->andReturn(Rating::SUPER);
     }
 

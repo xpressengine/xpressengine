@@ -28,28 +28,43 @@ use Xpressengine\Editor\Constructs\AbstractEditor;
 use Xpressengine\Editor\Events\EditorCompileEvent;
 use Xpressengine\Presenter\Html\FrontendHandler;
 
-class FormRenderingIntegrationTest extends TestCase
+final class FormRenderingIntegrationTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testRatingsKeepIndependentSubmittedValuesWhenReadonly(): void
+    public function test_ratings_keep_independent_submitted_values_when_readonly(): void
     {
         $rating = uio('formFeedback', [
-            'name' => 'scores.first', 'id' => 'first-rating', 'star' => 3.5,
-            'max-rating' => 10, 'increment' => 0.5, 'label' => 'First rating',
+            'name' => 'scores.first',
+            'id' => 'first-rating',
+            'star' => 3.5,
+            'max-rating' => 10,
+            'increment' => 0.5,
+            'label' => 'First rating',
         ]);
+
         $html = (string) $rating;
 
         $this->assertSame($html, (string) $rating);
+
         $html .= (string) uio('formFeedback', [
-            'name' => 'scores.second', 'id' => 'second-rating', 'value' => 0,
-            'read-only' => true, 'label' => 'Second rating',
+            'name' => 'scores.second',
+            'id' => 'second-rating',
+            'value' => 0,
+            'read-only' => true,
+            'label' => 'Second rating',
         ]);
+
         $document = new DOMDocument;
-        $document->loadHTML('<html><body><form>'.$html.'</form></body></html>', LIBXML_NOERROR | LIBXML_NOWARNING);
+        $document->loadHTML(
+            '<html><body><form>'.$html.'</form></body></html>',
+            LIBXML_NOERROR | LIBXML_NOWARNING,
+        );
         $xpath = new DOMXPath($document);
-        $first = $xpath->query('//div[@id="first-rating"]//input[@name="scores[first]"]')->item(0);
-        $second = $xpath->query('//div[@id="second-rating"]//input[@name="scores[second]"]')->item(0);
+        $first = $xpath->query('//div[@id="first-rating"]//input[@name="scores[first]"]')
+            ->item(0);
+        $second = $xpath->query('//div[@id="second-rating"]//input[@name="scores[second]"]')
+            ->item(0);
 
         $this->assertInstanceOf(DOMElement::class, $first);
         $this->assertInstanceOf(DOMElement::class, $second);
@@ -60,7 +75,7 @@ class FormRenderingIntegrationTest extends TestCase
         $this->assertFalse($second->hasAttribute('disabled'));
     }
 
-    public function testDateAndTimeInputsShareConstructorContract(): void
+    public function test_date_and_time_inputs_share_constructor_contract(): void
     {
         foreach ([
             [
@@ -84,6 +99,7 @@ class FormRenderingIntegrationTest extends TestCase
                 'value' => $value,
                 'type' => 'text',
             ]);
+
             $document = new DOMDocument;
             $document->loadHTML((string) $component);
             $input = $document->getElementsByTagName('input')->item(0);
@@ -95,17 +111,20 @@ class FormRenderingIntegrationTest extends TestCase
         }
     }
 
-    public function testEditorStylesRejectDeclarationAndClosingTagInjection(): void
+    public function test_editor_styles_reject_declaration_and_closing_tag_injection(): void
     {
         $config = new ConfigEntity;
         $config->set('fontSize', '12px;} </style><script>badEditorStyle()</script>');
         $config->set('fontFamily', ['Noto Sans', 'bad; color: red']);
+
         /** @var AbstractEditor&MockInterface $editor */
         $editor = Mockery::mock(AbstractEditor::class);
         $editor->shouldReceive('getConfig')->andReturn($config);
-        $editor->shouldReceive('getInstanceId')->andReturn('style-test</style><script>');
+        $editor->shouldReceive('getInstanceId')
+            ->andReturn('style-test</style><script>');
 
         EditorCompileEvent::dispatch($editor);
+
         $html = (string) app(FrontendHandler::class)->output('html', 'head.append');
 
         $this->assertStringContainsString('font-family: "Noto Sans";', $html);

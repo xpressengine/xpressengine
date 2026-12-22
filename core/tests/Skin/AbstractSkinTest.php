@@ -24,7 +24,7 @@ use Xpressengine\Skin\Events\SkinRenderingAfter;
 use Xpressengine\Skin\Events\SkinRenderingBefore;
 use Xpressengine\Skin\Renderers\SkinMethodResolver;
 
-class AbstractSkinTest extends \PHPUnit\Framework\TestCase
+final class AbstractSkinTest extends \PHPUnit\Framework\TestCase
 {
     /**
      * @var array<int, string>
@@ -99,7 +99,7 @@ class AbstractSkinTest extends \PHPUnit\Framework\TestCase
         $skin->render();
     }
 
-    public function test_render_throws_when_view_contains_unsupported_characters(): void
+    public function test_unsupported_view_characters_throw(): void
     {
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('contains unsupported characters');

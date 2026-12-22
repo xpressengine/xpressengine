@@ -33,16 +33,17 @@ use Xpressengine\Site\SiteHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MenuSelectionTest extends TestCase
+final class MenuSelectionTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testAbsoluteHomepageSelectionPreservesHostQueryAndSiteBoundaries(): void
+    public function test_absolute_homepage_respects_host_query_and_site(): void
     {
         $siteHandler = app(SiteHandler::class);
         $previousSite = $siteHandler->getCurrentSite();
         $siteKey = 'menu-selection';
         $siteHandler->setCurrentSite(new Site(['site_key' => $siteKey]));
+
         $instance = InstanceConfig::instance();
         $rows = [
             [
@@ -74,8 +75,10 @@ class MenuSelectionTest extends TestCase
 
         foreach ($rows as $row) {
             DB::table('menu_item')->insert($row + [
-                'menu_id' => 'route-fixture', 'title' => 'Menu selection fixture',
-                'target' => '_self', 'type' => 'link',
+                'menu_id' => 'route-fixture',
+                'title' => 'Menu selection fixture',
+                'target' => '_self',
+                'type' => 'link',
             ]);
         }
 
@@ -83,6 +86,7 @@ class MenuSelectionTest extends TestCase
             $request = Request::create('http://EXAMPLE.test/?section=good&extra=1');
             $route = new Route(['GET'], '/', static fn () => '');
             app('events')->dispatch(new RouteMatched($route, $request));
+
             $selected = $instance->getSelectedInstanceIds();
             sort($selected);
 
@@ -92,6 +96,7 @@ class MenuSelectionTest extends TestCase
             ], $selected);
         } finally {
             $instance->reset();
+
             $siteHandler->setCurrentSite($previousSite);
         }
     }

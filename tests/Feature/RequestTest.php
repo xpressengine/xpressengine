@@ -33,9 +33,9 @@ use Xpressengine\Http\Request;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RequestTest extends TestCase
+final class RequestTest extends TestCase
 {
-    public function testLaravelRequestPreservesInputAndMobilePreference()
+    public function test_laravel_request_preserves_input_and_mobile_preference()
     {
         $this->app->make('router')->post('/request-test', function () {
             $request = request();
@@ -49,9 +49,16 @@ class RequestTest extends TestCase
             ];
         });
 
-        $response = $this->call('POST', '/request-test', ['title' => ' XE '], ['mobile' => '1'], [], [
-            'HTTP_X_REQUEST_TEST' => 'example',
-        ]);
+        $response = $this->call(
+            'POST',
+            '/request-test',
+            ['title' => ' XE '],
+            ['mobile' => '1'],
+            [],
+            [
+                'HTTP_X_REQUEST_TEST' => 'example',
+            ],
+        );
 
         $response->assertStatus(200)->assertExactJson([
             'input' => 'XE',
@@ -62,7 +69,7 @@ class RequestTest extends TestCase
         ]);
     }
 
-    public function testExistingXeRequestKeepsItsIdentityAndMobileOverride()
+    public function test_existing_xe_request_keeps_its_identity_and_mobile_override()
     {
         $this->app->make('router')->get('/request-test', function () {
             return ['mobile' => request()->isMobile()];

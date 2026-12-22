@@ -26,9 +26,9 @@ use Xpressengine\Translation\LangData;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LangDataTest extends TestCase
+final class LangDataTest extends TestCase
 {
-    public function testLangData(): void
+    public function test_lang_data(): void
     {
         $data = [
             'previous' => [

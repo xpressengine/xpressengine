@@ -23,27 +23,39 @@ use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class InterceptionHandlerTest extends TestCase
+final class InterceptionHandlerTest extends TestCase
 {
     private InterceptionHandler $handler;
 
-    public function testAdvisorNamesAreUniqueAcrossPointcuts(): void
+    public function test_advisor_names_are_unique_across_pointcuts(): void
     {
         $advice = static fn ($next) => $next();
         $this->handler->addAdvisor('Document@insert', 'audit', $advice);
+
         $this->expectException(DuplicateAdvisorNameException::class);
+
         $this->handler->addAdvisor('Document@delete', 'audit', $advice);
     }
 
-    public function testPriorityAndForwardingAreScopedToEachPointcut(): void
+    public function test_priority_and_forwarding_are_scoped_to_each_pointcut(): void
     {
         $registry = $this->handler->getAdvisorCollection();
-        $first = $this->handler->addAdvisor('Document@insert', 'first', static fn ($next, $id) => 'a'.$next($id));
+        $first = $this->handler->addAdvisor(
+            'Document@insert',
+            'first',
+            static fn ($next, $id) => 'a'.$next($id),
+        );
+
         $second = $this->handler->addAdvisor(
             ['Document@insert', 'Document@delete'],
-            ['second' => ['before' => ['first', 'third']]],
+            [
+                'second' => [
+                    'before' => ['first', 'third'],
+                ],
+            ],
             static fn ($next, $id) => 'b'.$next($id + 1),
         );
+
         $third = $this->handler
             ->addAdvisor('Document@delete', ['third' => 'first'], static fn ($next, $id) => 'c'.$next($id));
 
@@ -53,6 +65,7 @@ class InterceptionHandlerTest extends TestCase
         $this->assertSame($first, $insert->next());
         $this->assertSame($second, $insert->next());
         $this->assertNull($insert->next());
+
         $delete = $registry->getAdvisorIterator('Document@delete');
 
         $this->assertSame($third, $delete->next());
@@ -60,20 +73,33 @@ class InterceptionHandlerTest extends TestCase
         $this->assertNull($delete->next());
 
         $origin = static fn ($method, $id) => $method.':'.$id;
-        $chain = new AdvisorChainExecutor('insert', $registry->getAdvisorIterator('Document@insert'));
+        $chain = new AdvisorChainExecutor(
+            'insert',
+            $registry->getAdvisorIterator('Document@insert'),
+        );
 
         $this->assertSame('abinsert:8', $chain->callProxy([7], $origin));
-        $empty = new AdvisorChainExecutor('read', $registry->getAdvisorIterator('Document@read'));
+
+        $empty = new AdvisorChainExecutor(
+            'read',
+            $registry->getAdvisorIterator('Document@read')
+        );
 
         $this->assertSame('read:7', $empty->callProxy([7], $origin));
     }
 
-    public function testProxyResolvesAdvisorsRegisteredBeforeAlias(): void
+    public function test_proxy_resolves_advisors_registered_before_alias(): void
     {
-        $advisor = $this->handler->addAdvisor('Document@insert', 'audit', static fn ($next) => $next());
+        $advisor = $this->handler->addAdvisor(
+            'Document@insert',
+            'audit',
+            static fn ($next) => $next(),
+        );
+
         $registry = $this->handler->getAdvisorCollection();
 
         $this->assertSame($advisor, $registry->getAdvisorIterator('Document@insert')->next());
+
         $proxy = $this->handler->proxy(HandlerTarget::class, 'Document');
 
         $this->assertTrue(is_subclass_of($proxy, HandlerTarget::class));
@@ -91,6 +117,7 @@ class InterceptionHandlerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->handler = new InterceptionHandler(
             new AdvisorRegistry,
             new ProxyGenerator(new EvalLoader, [new ClassPipe, new MethodDefinitionPipe]),

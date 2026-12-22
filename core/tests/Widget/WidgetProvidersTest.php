@@ -33,7 +33,7 @@ use Xpressengine\Widget\Providers\WidgetComponentServiceProvider;
 
 final class WidgetProvidersTest extends TestCase
 {
-    public function test_component_provider_registers_widget_uiobjects(): void
+    public function test_component_provider_registers_widget_ui_objects(): void
     {
         $application = new Application(dirname(__DIR__, 3));
         $pluginRegister = new PluginRegister(new RegisterContainer);
@@ -47,21 +47,36 @@ final class WidgetProvidersTest extends TestCase
             WidgetGeneratorUIObject::class,
             $this->registeredComponents($widgetComponentServiceProvider)
         );
-        $this->assertContains(WidgetBoxUIObject::class, $this->registeredComponents($widgetComponentServiceProvider));
+        $this->assertContains(
+            WidgetBoxUIObject::class,
+            $this->registeredComponents($widgetComponentServiceProvider),
+        );
         $this->assertContains(
             WidgetRenderUIObject::class,
             $this->registeredComponents($widgetComponentServiceProvider)
         );
 
-        $reflectionMethod = new ReflectionMethod(WidgetComponentServiceProvider::class, 'addComponents');
+        $reflectionMethod = new ReflectionMethod(
+            WidgetComponentServiceProvider::class,
+            'addComponents',
+        );
         $reflectionMethod->invoke($widgetComponentServiceProvider, $pluginRegister);
 
-        $this->assertSame(WidgetGeneratorUIObject::class, $pluginRegister->get(WidgetGeneratorUIObject::getId()));
-        $this->assertSame(WidgetBoxUIObject::class, $pluginRegister->get(WidgetBoxUIObject::getId()));
-        $this->assertSame(WidgetRenderUIObject::class, $pluginRegister->get(WidgetRenderUIObject::getId()));
+        $this->assertSame(
+            WidgetGeneratorUIObject::class,
+            $pluginRegister->get(WidgetGeneratorUIObject::getId()),
+        );
+        $this->assertSame(
+            WidgetBoxUIObject::class,
+            $pluginRegister->get(WidgetBoxUIObject::getId()),
+        );
+        $this->assertSame(
+            WidgetRenderUIObject::class,
+            $pluginRegister->get(WidgetRenderUIObject::getId()),
+        );
     }
 
-    public function test_component_provider_registers_widget_uiobject_aliases_through_uiobject_handler(): void
+    public function test_provider_registers_widget_aliases_via_ui_object_handler(): void
     {
         $application = new Application(dirname(__DIR__, 3));
         $pluginRegister = new PluginRegister(new RegisterContainer);
@@ -75,7 +90,10 @@ final class WidgetProvidersTest extends TestCase
 
         $widgetComponentServiceProvider = new WidgetComponentServiceProvider($application);
 
-        $reflectionMethod = new ReflectionMethod(WidgetComponentServiceProvider::class, 'addUIObjectAliases');
+        $reflectionMethod = new ReflectionMethod(
+            WidgetComponentServiceProvider::class,
+            'addUIObjectAliases',
+        );
         $reflectionMethod->invoke($widgetComponentServiceProvider, $handler);
 
         foreach ([
@@ -100,7 +118,10 @@ final class WidgetProvidersTest extends TestCase
      */
     private function registeredComponents(WidgetComponentServiceProvider $widgetComponentServiceProvider): array
     {
-        $reflectionProperty = new ReflectionProperty($widgetComponentServiceProvider, 'components');
+        $reflectionProperty = new ReflectionProperty(
+            $widgetComponentServiceProvider,
+            'components'
+        );
 
         /** @var array<int, class-string> $components */
         $components = $reflectionProperty->getValue($widgetComponentServiceProvider);

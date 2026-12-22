@@ -44,7 +44,7 @@ final class RuleTest extends TestCase
         $this->assertStringContainsString('\u003C', $output);
     }
 
-    public function test_exports_string_rules_but_keeps_custom_rules_on_the_server(): void
+    public function test_exports_string_rules_only(): void
     {
         $previous = Container::getInstance();
         $container = new Container;
@@ -61,6 +61,7 @@ final class RuleTest extends TestCase
                 }
             }
         };
+
         $rules = [
             'business_number' => ['required', $checksum, 'string'],
             'phone' => ['nullable', static function (string $attribute, mixed $value, Closure $fail): void {
@@ -88,7 +89,11 @@ final class RuleTest extends TestCase
                 'server_only' => 'invalid',
             ], $rules)->errors();
 
-            self::assertSame(['business_number', 'phone', 'server_only'], $errors->keys());
+            self::assertSame([
+                'business_number',
+                'phone',
+                'server_only'
+            ], $errors->keys());
         } finally {
             Container::setInstance($previous);
         }

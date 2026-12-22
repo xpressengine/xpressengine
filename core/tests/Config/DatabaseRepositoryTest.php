@@ -32,23 +32,35 @@ use Xpressengine\Database\VirtualConnectionInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DatabaseRepositoryTest extends TestCase
+final class DatabaseRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testFindReturnsConfig(): void
+    public function test_find_returns_config(): void
     {
         list($conn) = $this->getMocks();
 
         $instance = new DatabaseRepository($conn);
 
-        $conn->shouldReceive('table')->once()->withAnyArgs()->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', 'board.instance1')->andReturn($conn);
-        $conn->shouldReceive('first')->once()->withNoArgs()->andReturn((object) [
-            'name' => 'board.instance1',
-            'vars' => '{"limit":20,"perPage":10}',
-        ]);
+        $conn->shouldReceive('table')
+            ->once()
+            ->withAnyArgs()
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', 'board.instance1')
+            ->andReturn($conn);
+        $conn->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturn((object) [
+                'name' => 'board.instance1',
+                'vars' => '{"limit":20,"perPage":10}',
+            ]);
 
         $config = $instance->find('default', 'board.instance1');
 
@@ -57,21 +69,33 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $config->get('perPage'));
     }
 
-    public function testFetchAncestorReturnsConfigArray(): void
+    public function test_fetch_ancestor_returns_config_array(): void
     {
         list($conn) = $this->getMocks();
 
         $instance = new DatabaseRepository($conn);
 
-        $conn->shouldReceive('table')->once()->withAnyArgs()->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($conn);
-        $conn->shouldReceive('whereIn')->once()->with('name', ['board'])->andReturn($conn);
-        $conn->shouldReceive('get')->once()->withNoArgs()->andReturn([
-            (object) [
-                'name' => 'board',
-                'vars' => '{"limit":10,"perPage":5}',
-            ],
-        ]);
+        $conn->shouldReceive('table')
+            ->once()
+            ->withAnyArgs()
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturn($conn);
+        $conn->shouldReceive('whereIn')
+            ->once()
+            ->with('name', ['board'])
+            ->andReturn($conn);
+        $conn->shouldReceive('get')
+            ->once()
+            ->withNoArgs()
+            ->andReturn([
+                (object) [
+                    'name' => 'board',
+                    'vars' => '{"limit":10,"perPage":5}',
+                ],
+            ]);
 
         $configs = $instance->fetchAncestor('default', 'board.instance1');
 
@@ -82,22 +106,37 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(5, $configs[0]->get('perPage'));
     }
 
-    public function testFetchDescendantReturnsConfigArray(): void
+    public function test_fetch_descendant_returns_config_array(): void
     {
         list($conn) = $this->getMocks();
 
         $instance = new DatabaseRepository($conn);
 
-        $conn->shouldReceive('table')->once()->withAnyArgs()->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', 'like', 'board.%')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', '<>', 'board')->andReturn($conn);
-        $conn->shouldReceive('get')->once()->withNoArgs()->andReturn([
-            (object) [
-                'name' => 'board.instance1',
-                'vars' => '{"limit":20,"perPage":10}',
-            ],
-        ]);
+        $conn->shouldReceive('table')
+            ->once()
+            ->withAnyArgs()
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', 'like', 'board.%')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', '<>', 'board')
+            ->andReturn($conn);
+        $conn->shouldReceive('get')
+            ->once()
+            ->withNoArgs()
+            ->andReturn([
+                (object) [
+                    'name' => 'board.instance1',
+                    'vars' => '{"limit":20,"perPage":10}',
+                ],
+            ]);
 
         $configs = $instance->fetchDescendant('default', 'board');
 
@@ -108,7 +147,7 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $configs[0]->get('perPage'));
     }
 
-    public function testSaveInsertsMissingConfig(): void
+    public function test_save_inserts_missing_config(): void
     {
         list($conn) = $this->getMocks();
 
@@ -124,9 +163,18 @@ class DatabaseRepositoryTest extends TestCase
         ]);
 
         $conn->shouldReceive('table')->withAnyArgs()->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', 'board.instance1')->andReturn($conn);
-        $conn->shouldReceive('first')->once()->withNoArgs()->andReturnNull();
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', 'board.instance1')
+            ->andReturn($conn);
+        $conn->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturnNull();
 
         $conn->shouldReceive('insert')->once()->with([
             'name' => 'board.instance1',
@@ -140,7 +188,7 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $config->get('perPage'));
     }
 
-    public function testSaveUpdatesExistingConfig(): void
+    public function test_save_updates_existing_config(): void
     {
         list($conn) = $this->getMocks();
 
@@ -159,15 +207,30 @@ class DatabaseRepositoryTest extends TestCase
         ]);
 
         $conn->shouldReceive('table')->withAnyArgs()->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', 'board.instance1')->andReturn($conn);
-        $conn->shouldReceive('first')->once()->withNoArgs()->andReturn((object) [
-            'name' => 'board.instance1',
-            'vars' => '{"limit":20,"perPage":10}',
-        ]);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', 'board.instance1')
+            ->andReturn($conn);
+        $conn->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturn((object) [
+                'name' => 'board.instance1',
+                'vars' => '{"limit":20,"perPage":10}',
+            ]);
 
-        $conn->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', 'board.instance1')->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', 'board.instance1')
+            ->andReturn($conn);
         $conn->shouldReceive('update')->once()->with([
             'vars' => '{"limit":25,"perPage":5}',
         ])->andReturn($conn);
@@ -179,7 +242,7 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(5, $config->get('perPage'));
     }
 
-    public function testClearLike(): void
+    public function test_clear_like(): void
     {
         list($conn) = $this->getMocks();
 
@@ -189,18 +252,33 @@ class DatabaseRepositoryTest extends TestCase
         $mockConfig->name = 'board.instance1';
 
         $conn->shouldReceive('table')->withAnyArgs()->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', 'like', 'board.instance1%')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', '<>', 'board.instance1')->andReturn($conn);
-        $conn->shouldReceive('where')->once()->with('name', 'not like', 'board.instance1.sub2%')->andReturn($conn);
-        $conn->shouldReceive('update')->once()->with(['vars' => '[]'])->andReturnNull();
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', 'like', 'board.instance1%')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', '<>', 'board.instance1')
+            ->andReturn($conn);
+        $conn->shouldReceive('where')
+            ->once()
+            ->with('name', 'not like', 'board.instance1.sub2%')
+            ->andReturn($conn);
+        $conn->shouldReceive('update')
+            ->once()
+            ->with(['vars' => '[]'])
+            ->andReturnNull();
 
         $instance = new DatabaseRepository($conn);
 
         $instance->clearLike($mockConfig, ['board.instance1.sub2']);
     }
 
-    public function testRemove()
+    public function test_remove_stored_config()
     {
         list($conn) = $this->getMocks();
 
@@ -208,27 +286,41 @@ class DatabaseRepositoryTest extends TestCase
         $query = m::mock('Illuminate\Database\Query\Builder');
 
         $conn->shouldReceive('table')->withAnyArgs()->andReturn($query);
-        $query->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($query);
+
+        $query->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturn($query);
 
         $query->shouldReceive('where')->once()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')->once()->with('name', 'like', 'board.instance1.%')->andReturn($query);
-            $query->shouldReceive('orWhere')->once()->with('name', 'board.instance1')->andReturn($query);
+            $query->shouldReceive('where')
+                ->once()
+                ->with('name', 'like', 'board.instance1.%')
+                ->andReturn($query);
+            $query->shouldReceive('orWhere')
+                ->once()
+                ->with('name', 'board.instance1')
+                ->andReturn($query);
 
             call_user_func($closure, $query);
 
             return true;
         }))->andReturn($query);
 
-        $query->shouldReceive('delete')->once()->withNoArgs()->andReturnNull();
+        $query->shouldReceive('delete')
+            ->once()
+            ->withNoArgs()
+            ->andReturnNull();
 
         $instance = new DatabaseRepository($conn);
 
         $instance->remove('default', 'board.instance1');
     }
 
-    public function testFoster()
+    public function test_foster()
     {
         list($conn) = $this->getMocks();
+
         /** @var Builder&MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
         $instance = new DatabaseRepository($conn);
@@ -239,33 +331,56 @@ class DatabaseRepositoryTest extends TestCase
         $mockConfig->name = 'board.instance1';
 
         $conn->shouldReceive('table')->andReturn($query);
-        $query->shouldReceive('where')->twice()->with('site_key', 'default')->andReturnSelf();
+
+        $query->shouldReceive('where')
+            ->twice()
+            ->with('site_key', 'default')
+            ->andReturnSelf();
 
         $query->shouldReceive('where')->twice()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')->once()->with('name', 'board.instance1')->andReturnSelf();
-            $query->shouldReceive('orWhere')->once()->with('name', 'like', 'board.instance1.%')->andReturnSelf();
+            $query->shouldReceive('where')
+                ->once()
+                ->with('name', 'board.instance1')
+                ->andReturnSelf();
+            $query->shouldReceive('orWhere')
+                ->once()
+                ->with('name', 'like', 'board.instance1.%')
+                ->andReturnSelf();
 
             call_user_func($closure, $query);
 
             return true;
         }))->andReturnSelf();
 
-        $conn->shouldReceive('raw')->once()->with("substr(`name`, length('board') + 2)")->andReturn('toNull');
-        $query->shouldReceive('update')->once()->with(['name' => 'toNull']);
+        $conn->shouldReceive('raw')
+            ->once()
+            ->with("substr(`name`, length('board') + 2)")
+            ->andReturn('toNull');
+
+        $query->shouldReceive('update')
+            ->once()
+            ->with(['name' => 'toNull']);
 
         $instance->foster($mockConfig, null);
 
-        $conn->shouldReceive('raw')->once()->with("concat('to', substr(`name`, length('board') + 1))")->andReturn(
-            'notToNull',
-        );
-        $query->shouldReceive('update')->once()->with(['name' => 'notToNull']);
+        $conn->shouldReceive('raw')
+            ->once()
+            ->with("concat('to', substr(`name`, length('board') + 1))")
+            ->andReturn(
+                'notToNull',
+            );
+
+        $query->shouldReceive('update')
+            ->once()
+            ->with(['name' => 'notToNull']);
 
         $instance->foster($mockConfig, 'to');
     }
 
-    public function testAffiliate()
+    public function test_affiliate()
     {
         list($conn) = $this->getMocks();
+
         /** @var Builder&MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
         $instance = new DatabaseRepository($conn);
@@ -276,19 +391,35 @@ class DatabaseRepositoryTest extends TestCase
         $mockConfig->name = 'board.instance1';
 
         $conn->shouldReceive('table')->andReturn($query);
-        $query->shouldReceive('where')->once()->with('site_key', 'default')->andReturnSelf();
+
+        $query->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturnSelf();
 
         $query->shouldReceive('where')->once()->with(m::on(function ($closure) use ($query) {
-            $query->shouldReceive('where')->once()->with('name', 'board.instance1')->andReturnSelf();
-            $query->shouldReceive('orWhere')->once()->with('name', 'like', 'board.instance1.%')->andReturnSelf();
+            $query->shouldReceive('where')
+                ->once()
+                ->with('name', 'board.instance1')
+                ->andReturnSelf();
+            $query->shouldReceive('orWhere')
+                ->once()
+                ->with('name', 'like', 'board.instance1.%')
+                ->andReturnSelf();
 
             call_user_func($closure, $query);
 
             return true;
         }))->andReturnSelf();
 
-        $conn->shouldReceive('raw')->once()->with("concat('to', '.', `name`)")->andReturn('toName');
-        $query->shouldReceive('update')->once()->with(['name' => 'toName']);
+        $conn->shouldReceive('raw')
+            ->once()
+            ->with("concat('to', '.', `name`)")
+            ->andReturn('toName');
+
+        $query->shouldReceive('update')
+            ->once()
+            ->with(['name' => 'toName']);
 
         $instance->affiliate($mockConfig, 'to');
     }

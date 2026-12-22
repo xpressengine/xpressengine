@@ -30,25 +30,25 @@ use Xpressengine\Media\Coordinators\Dimension;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class WidenCommandTest extends TestCase
+final class WidenCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetName(): void
+    public function test_get_name(): void
     {
         $instance = new WidenCommand;
 
         $this->assertEquals('widen', $instance->getName());
     }
 
-    public function testGetMethod(): void
+    public function test_get_method(): void
     {
         $instance = new WidenCommand;
 
         $this->assertEquals('widen', $instance->getMethod());
     }
 
-    public function testGetExecArgs(): void
+    public function test_get_exec_args(): void
     {
         $instance = new WidenCommand;
 

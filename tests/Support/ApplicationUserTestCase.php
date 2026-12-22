@@ -26,10 +26,14 @@ abstract class ApplicationUserTestCase extends TestCase
 
     protected function user(string $rating = Rating::USER): User
     {
-        $id = (string) Str::uuid();
+        $id = (string)Str::uuid();
+
         DB::table('user')->insert([
-            'id' => $id, 'login_id' => $id, 'display_name' => 'Member'.Str::random(8),
-            'rating' => $rating, 'status' => User::STATUS_ACTIVATED,
+            'id' => $id,
+            'login_id' => $id,
+            'display_name' => 'Member'.Str::random(8),
+            'rating' => $rating,
+            'status' => User::STATUS_ACTIVATED,
         ]);
 
         return User::findOrFail($id);

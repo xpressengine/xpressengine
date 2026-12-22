@@ -26,9 +26,9 @@ use Xpressengine\Config\ConfigEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ConfigEntityTest extends TestCase
+final class ConfigEntityTest extends TestCase
 {
-    public function testInheritedValuesSupportSelectionAndIteration(): void
+    public function test_inherited_values_support_selection_and_iteration(): void
     {
         $parent = new ConfigEntity([
             'name' => 'site',
@@ -45,7 +45,9 @@ class ConfigEntityTest extends TestCase
         $expected = [
             'title' => 'Site',
             'enabled' => false,
-            'layout' => ['height' => 50],
+            'layout' => [
+                'height' => 50,
+            ],
             'count' => 0,
         ];
 
@@ -65,21 +67,28 @@ class ConfigEntityTest extends TestCase
         );
         $this->assertSame([
             'enabled' => false,
-            'layout' => ['height' => 50],
+            'layout' => [
+                'height' => 50,
+            ],
         ], $child->all('enabled', 'layout.height'));
         $this->assertSame('Site', $child['title']);
         $this->assertFalse($child['enabled']);
+
         unset($child['enabled']);
 
         $this->assertTrue($child['enabled']);
+
         $child['enabled'] = 'false';
 
         $this->assertFalse($child['enabled']);
         $this->assertTrue($parent['enabled']);
-        $this->assertArrayNotHasKey('title', json_decode($child->getAttributes()['vars'], true));
+        $this->assertArrayNotHasKey(
+            'title',
+            json_decode($child->getAttributes()['vars'], true)
+        );
     }
 
-    public function testFillUpdatesVariablesAndPreservesName(): void
+    public function test_fill_updates_variables_and_preserves_name(): void
     {
         $config = new ConfigEntity([
             'name' => 'site',
@@ -94,6 +103,7 @@ class ConfigEntityTest extends TestCase
         $this->assertSame($config, $config->fill($updates));
         $this->assertSame('site', $config->name);
         $this->assertSame(['limit' => 0], $config->all());
+
         $config['enabled'] = 'false';
         $config->fill(['site_key' => 'default']);
 

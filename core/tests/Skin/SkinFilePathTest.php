@@ -53,7 +53,7 @@ final class SkinFilePathTest extends TestCase
         SkinFilePath::fromString('php://filter/resource=skins/board/list.php');
     }
 
-    public function test_from_string_throws_when_file_path_contains_parent_traversal(): void
+    public function test_rejects_parent_traversal_in_file_paths(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path cannot contain parent traversal segments.');
@@ -77,7 +77,7 @@ final class SkinFilePathTest extends TestCase
         SkinFilePath::fromString('C:\\tmp\\skin\\list.php');
     }
 
-    public function test_from_string_throws_when_file_path_is_not_php_file(): void
+    public function test_reject_non_php_skin_path(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Skin file path must point to a PHP view file.');

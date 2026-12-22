@@ -34,10 +34,10 @@ use Tests\DuskTestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LoginTest extends DuskTestCase
+final class LoginTest extends DuskTestCase
 {
     #[Group('login')]
-    public function testLogin(): void
+    public function test_dashboard_access_before_and_after_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(new Login)

@@ -37,10 +37,10 @@ use Xpressengine\Tag\TagHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TagSearchTest extends TestCase
+final class TagSearchTest extends TestCase
 {
     #[RequiresPhpExtension('pdo_sqlite')]
-    public function testAutocompleteMatchesSqlMetacharactersLiterally(): void
+    public function test_autocomplete_matches_sql_metacharacters_literally(): void
     {
         $connection = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection->statement(
@@ -67,6 +67,7 @@ class TagSearchTest extends TestCase
             ],
         ]);
         TagSearchTestTag::$database = $connection;
+
         $fetch = new readonly class($connection) extends FetchTagsAction
         {
             public function __construct(
@@ -82,7 +83,12 @@ class TagSearchTest extends TestCase
         };
 
         try {
-            self::assertSame(['literal'], $fetch->fetchSimilar('a%_!', 15, 'board')->pluck('word')->all());
+            self::assertSame(['literal'], $fetch->fetchSimilar(
+                'a%_!',
+                15,
+                'board',
+            )->pluck('word')->all());
+
             $sync = new SyncTaggablesAction($fetch);
             $decomposer = new SimpleDecomposer;
             $normalizer = new TagWordNormalizer;

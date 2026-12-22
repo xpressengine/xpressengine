@@ -30,20 +30,22 @@ use Xpressengine\Widget\Presenters\BootstrapPresenter;
 use Xpressengine\Widget\Presenters\Concerns\AbstractWidgetLayoutPresenter;
 use Xpressengine\Widget\Presenters\ContainerPresenter;
 
-class PresenterLifecycleTest extends TestCase
+final class PresenterLifecycleTest extends TestCase
 {
     /**
      * @var array<int, string>
      */
     private array $events = [];
 
-    public function test_bootstrap_presenter_renders_only_active_widgets_and_dispatches_lifecycle_events(): void
+    public function test_bootstrap_renders_active_widgets_with_lifecycle_events(): void
     {
         $presenter = new BootstrapPresenter([
             [
                 'cols' => [
                     [
-                        'grid' => ['md' => 6],
+                        'grid' => [
+                            'md' => 6,
+                        ],
                         'widgets' => [
                             [
                                 '@attributes' => [
@@ -75,7 +77,10 @@ class PresenterLifecycleTest extends TestCase
         self::assertStringContainsString('class="custom-row row"', $html);
         self::assertStringContainsString('class="col-md-6"', $html);
         self::assertStringContainsString('data-id="widget.one"', $html);
-        self::assertStringContainsString('data-title="&lt;strong&gt;title&lt;/strong&gt;"', $html);
+        self::assertStringContainsString(
+            'data-title="&lt;strong&gt;title&lt;/strong&gt;"',
+            $html
+        );
         self::assertStringContainsString('data-body="<em>body</em>"', $html);
         self::assertStringNotContainsString('widget.two', $html);
         self::assertSame([
@@ -87,7 +92,7 @@ class PresenterLifecycleTest extends TestCase
         ], $this->events);
     }
 
-    public function test_container_presenter_renders_nested_rows_and_dispatches_container_event(): void
+    public function test_container_renders_nested_rows_and_fires_event(): void
     {
         $presenter = new ContainerPresenter([
             [
@@ -98,12 +103,16 @@ class PresenterLifecycleTest extends TestCase
                     [
                         'cols' => [
                             [
-                                'grid' => ['md' => 12],
+                                'grid' => [
+                                    'md' => 12,
+                                ],
                                 'rows' => [
                                     [
                                         'cols' => [
                                             [
-                                                'grid' => ['sm' => 6],
+                                                'grid' => [
+                                                    'sm' => 6,
+                                                ],
                                                 'widgets' => [
                                                     [
                                                         '@attributes' => [

@@ -28,20 +28,27 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class CommonHttpMiddlewareTest extends TestCase
+final class CommonHttpMiddlewareTest extends TestCase
 {
-    public function testConfiguredCorsPreflightAllowsOnlyTheSelectedOrigin(): void
+    public function test_configured_cors_preflight_allows_only_the_selected_origin(): void
     {
-        config(['cors.paths' => ['api/*'], 'cors.allowed_origins' => ['https://allowed.example.test'],
-            'cors.allowed_methods' => ['GET'], 'cors.allowed_headers' => ['X-Requested-With'],
-            'cors.supports_credentials' => false]);
+        config([
+            'cors.paths' => ['api/*'],
+            'cors.allowed_origins' => ['https://allowed.example.test'],
+            'cors.allowed_methods' => ['GET'],
+            'cors.allowed_headers' => ['X-Requested-With'],
+            'cors.supports_credentials' => false,
+        ]);
 
         $this->options('/api/common-cors', [], [
-            'Origin' => 'https://allowed.example.test', 'Access-Control-Request-Method' => 'GET',
-        ])->assertStatus(204)->assertHeader('Access-Control-Allow-Origin', 'https://allowed.example.test');
+            'Origin' => 'https://allowed.example.test',
+            'Access-Control-Request-Method' => 'GET',
+        ])->assertStatus(204)
+            ->assertHeader('Access-Control-Allow-Origin', 'https://allowed.example.test');
 
         $denied = $this->options('/api/common-cors', [], [
-            'Origin' => 'https://other.example.test', 'Access-Control-Request-Method' => 'GET',
+            'Origin' => 'https://other.example.test',
+            'Access-Control-Request-Method' => 'GET',
         ]);
 
         $this->assertNotContains($denied->headers->get('Access-Control-Allow-Origin'), [
@@ -71,13 +78,19 @@ class CommonHttpMiddlewareTest extends TestCase
     }
 
     #[DataProvider('deferredResponses')]
-    public function testDeferredCallbacksFollowTheActualHttpResponse(int $status, bool $always, array $expected): void
-    {
+    public function test_deferred_callbacks_follow_the_actual_http_response(
+        int $status,
+        bool $always,
+        array $expected
+    ): void {
         $executed = [];
         Route::get('/common-deferred', function () use (&$executed, $status, $always) {
-            defer(function () use (&$executed) {
-                $executed[] = 'executed';
-            }, always: $always);
+            defer(
+                function () use (&$executed) {
+                    $executed[] = 'executed';
+                },
+                always: $always,
+            );
 
             return response('queued', $status);
         });

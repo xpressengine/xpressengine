@@ -21,13 +21,15 @@ final class WebInstallerResponseTest extends TestCase
 
     private string $ownedStorage;
 
-    public function testCompletedInstallationRedirectsToTheSite(): void
+    public function test_completed_installation_redirects_to_the_site(): void
     {
-        Artisan::shouldReceive('call')->once()->andReturnUsing(function (): int {
-            file_put_contents($this->app->getInstalledPath(), 'test-installation');
+        Artisan::shouldReceive('call')
+            ->once()
+            ->andReturnUsing(function (): int {
+                file_put_contents($this->app->getInstalledPath(), 'test-installation');
 
-            return 0;
-        });
+                return 0;
+            });
 
         $response = $this->install();
 
@@ -52,15 +54,19 @@ final class WebInstallerResponseTest extends TestCase
     }
 
     #[DataProvider('incompleteInstallations')]
-    public function testIncompleteInstallationDoesNotRedirect(int $exitCode, bool $hasMarker): void
-    {
-        Artisan::shouldReceive('call')->once()->andReturnUsing(function () use ($exitCode, $hasMarker): int {
-            if ($hasMarker) {
-                file_put_contents($this->app->getInstalledPath(), 'test-installation');
-            }
+    public function test_incomplete_installation_does_not_redirect(
+        int $exitCode,
+        bool $hasMarker
+    ): void {
+        Artisan::shouldReceive('call')
+            ->once()
+            ->andReturnUsing(function () use ($exitCode, $hasMarker): int {
+                if ($hasMarker) {
+                    file_put_contents($this->app->getInstalledPath(), 'test-installation');
+                }
 
-            return $exitCode;
-        });
+                return $exitCode;
+            });
 
         $response = $this->install();
 
@@ -69,10 +75,13 @@ final class WebInstallerResponseTest extends TestCase
         self::assertStringContainsString('Installation failed.', $response->getContent());
     }
 
-    public function testInstallerExceptionDoesNotExposeCredentials(): void
+    public function test_installer_exception_does_not_expose_credentials(): void
     {
         $secret = 'private-database-credential';
-        Artisan::shouldReceive('call')->once()->andThrow(new RuntimeException($secret));
+
+        Artisan::shouldReceive('call')
+            ->once()
+            ->andThrow(new RuntimeException($secret));
 
         $response = $this->install();
 
@@ -89,6 +98,7 @@ final class WebInstallerResponseTest extends TestCase
         $this->originalStorage = $this->app->storagePath();
         $this->ownedStorage = sys_get_temp_dir().'/xe-web-install-response-'.bin2hex(random_bytes(8));
         (new Filesystem)->makeDirectory($this->ownedStorage.'/app', 0700, true);
+
         $this->app->useStoragePath($this->ownedStorage);
     }
 
@@ -96,6 +106,7 @@ final class WebInstallerResponseTest extends TestCase
     {
         try {
             $this->app->useStoragePath($this->originalStorage);
+
             (new Filesystem)->deleteDirectory($this->ownedStorage);
         } finally {
             parent::tearDown();
@@ -113,6 +124,9 @@ final class WebInstallerResponseTest extends TestCase
             'web_url' => 'http://installer.example.test',
         ]);
 
-        return (new InstallController)->install($request, Mockery::mock(QueueingFactory::class));
+        return (new InstallController)->install(
+            $request,
+            Mockery::mock(QueueingFactory::class)
+        );
     }
 }

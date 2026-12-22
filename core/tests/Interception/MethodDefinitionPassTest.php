@@ -21,20 +21,26 @@ use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
 
-class MethodDefinitionPassTest extends TestCase
+final class MethodDefinitionPassTest extends TestCase
 {
-    public function testGeneratedOverridesRespectParameterTypesAndVisibility(): void
+    public function test_generated_overrides_respect_parameter_types_and_visibility(): void
     {
-        $generator = new ProxyGenerator(new EvalLoader, [new ClassPipe, new MethodDefinitionPipe]);
+        $generator = new ProxyGenerator(
+            new EvalLoader,
+            [new ClassPipe, new MethodDefinitionPipe]
+        );
         $class = $generator->generate(MethodPipeTarget::class);
         $method = new ReflectionMethod($class, 'apply');
 
         $this->assertSame($class, $method->getDeclaringClass()->getName());
+
         [$callback, $options] = $method->getParameters();
 
         $this->assertSame(Closure::class, (string) $callback->getType());
         $this->assertSame('array', (string) $options->getType());
-        $this->assertSame(['filters' => ['active']], $options->getDefaultValue());
+        $this->assertSame([
+            'filters' => ['active'],
+        ], $options->getDefaultValue());
         $this->assertTrue((new ReflectionMethod($class, 'resolve'))->isProtected());
         $this->assertSame(
             MethodPipeTarget::class,
@@ -46,7 +52,9 @@ class MethodDefinitionPassTest extends TestCase
 
 class MethodPipeTarget
 {
-    public function apply(Closure $callback, array $options = ['filters' => ['active']]): array
+    public function apply(Closure $callback, array $options = [
+        'filters' => ['active'],
+    ]): array
     {
         return $callback($options);
     }

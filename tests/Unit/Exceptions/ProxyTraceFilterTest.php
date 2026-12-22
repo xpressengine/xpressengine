@@ -33,7 +33,7 @@ use Xpressengine\Interception\Debug\ProxyTraceFilter;
  */
 final class ProxyTraceFilterTest extends TestCase
 {
-    public function testFilterKeepsApplicationFrames(): void
+    public function test_filter_keeps_application_frames(): void
     {
         $exception = new RuntimeException('failed');
         $this->replaceTrace($exception, [

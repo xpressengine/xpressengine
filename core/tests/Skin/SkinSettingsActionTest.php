@@ -45,10 +45,12 @@ final class SkinSettingsActionTest extends TestCase
             mimeType: 'image/png',
             test: true,
         );
+
         $oldFile = new File;
         $storedFile = new File;
 
         $oldFile->id = 'old-file-id';
+
         $storedFile->id = 'new-file-id';
         $storedFile->clientname = 'hero.png';
 
@@ -71,10 +73,12 @@ final class SkinSettingsActionTest extends TestCase
                 ],
             ])
             ->willReturn(null);
+
         $fileRepository->expects($this->once())
             ->method('fetchIn')
             ->with(['old-file-id'])
             ->willReturn(new Collection([$oldFile]));
+
         $storage->expects($this->once())
             ->method('delete')
             ->with($oldFile)
@@ -83,6 +87,7 @@ final class SkinSettingsActionTest extends TestCase
             ->method('upload')
             ->with($uploadedFile, 'skins/skin-config.1', null, 'public')
             ->willReturn($storedFile);
+
         $mediaManager->expects($this->once())
             ->method('is')
             ->with($storedFile)
@@ -98,7 +103,7 @@ final class SkinSettingsActionTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_save_config_turns_delete_marker_into_null_and_deletes_bound_file(): void
+    public function test_delete_marker_clears_config_and_bound_file(): void
     {
         $configStore = $this->createMock(ConfigManager::class);
         $skinConfigStore = $this->skinConfigStore();
@@ -125,10 +130,12 @@ final class SkinSettingsActionTest extends TestCase
                 '_configId' => 'skin-config.1',
             ])
             ->willReturn(null);
+
         $fileRepository->expects($this->once())
             ->method('fetchIn')
             ->with(['old-file-id'])
             ->willReturn(new Collection([$oldFile]));
+
         $storage->expects($this->once())
             ->method('delete')
             ->with($oldFile)
@@ -152,7 +159,12 @@ final class SkinSettingsActionTest extends TestCase
     ): SkinSettingsAction {
         return new SkinSettingsAction(
             new SkinInstanceStore($configStore),
-            new SkinSettingFileAction($skinConfigStore, $fileRepository, $storage, $mediaManager),
+            new SkinSettingFileAction(
+                $skinConfigStore,
+                $fileRepository,
+                $storage,
+                $mediaManager
+            ),
         );
     }
 

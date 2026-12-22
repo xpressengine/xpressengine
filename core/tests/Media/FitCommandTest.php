@@ -30,25 +30,25 @@ use Xpressengine\Media\Coordinators\Dimension;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class FitCommandTest extends TestCase
+final class FitCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetName(): void
+    public function test_get_name(): void
     {
         $instance = new FitCommand;
 
         $this->assertEquals('fit', $instance->getName());
     }
 
-    public function testGetMethod(): void
+    public function test_get_method(): void
     {
         $instance = new FitCommand;
 
         $this->assertEquals('fit', $instance->getMethod());
     }
 
-    public function testGetExecArgs(): void
+    public function test_get_exec_args(): void
     {
         $instance = new FitCommand;
 
@@ -56,6 +56,7 @@ class FitCommandTest extends TestCase
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(100);
         $dimension->shouldReceive('getHeight')->andReturn(200);
+
         /** @var Dimension&MockInterface $oriDimension */
         $oriDimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $oriDimension->shouldReceive('getWidth')->andReturn(150);

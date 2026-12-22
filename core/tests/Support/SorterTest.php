@@ -27,14 +27,14 @@ use Xpressengine\Support\Sorter;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SorterTest extends TestCase
+final class SorterTest extends TestCase
 {
     /**
      * @var SorterStub
      */
     protected $sorter;
 
-    public function testSortSimple(): void
+    public function test_sort_simple(): void
     {
         $this->sorter->add('2', Sorter::AFTER, '1');
         $this->sorter->add('3', Sorter::BEFORE, '1');
@@ -54,7 +54,7 @@ class SorterTest extends TestCase
         );
     }
 
-    public function testSortComplex(): void
+    public function test_sort_complex(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::AFTER, '6');
@@ -95,7 +95,7 @@ class SorterTest extends TestCase
         );
     }
 
-    public function testSortOmittedKey(): void
+    public function test_sort_omitted_key(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::AFTER, '6');
@@ -136,7 +136,7 @@ class SorterTest extends TestCase
         );
     }
 
-    public function testSortUsingArray(): void
+    public function test_sort_using_array(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add([
@@ -173,7 +173,7 @@ class SorterTest extends TestCase
         );
     }
 
-    public function testSortUsingComplexArray(): void
+    public function test_sort_using_complex_array(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add([
@@ -212,7 +212,7 @@ class SorterTest extends TestCase
         );
     }
 
-    public function testSortUsingArrayTarget(): void
+    public function test_sort_using_array_target(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::AFTER, [
@@ -257,9 +257,10 @@ class SorterTest extends TestCase
         );
     }
 
-    public function testSortRecursionException(): void
+    public function test_sort_recursion_exception(): void
     {
         $this->expectException(InfiniteRecursionException::class);
+
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::BEFORE, '1');
         $this->sorter->add('3', Sorter::BEFORE, '2');
@@ -269,7 +270,7 @@ class SorterTest extends TestCase
         $this->sorter->sort();
     }
 
-    public function testReSort(): void
+    public function test_re_sort(): void
     {
         $this->sorter->add('2', Sorter::AFTER, '1');
         $this->sorter->add('3', Sorter::BEFORE, '1');
@@ -301,7 +302,7 @@ class SorterTest extends TestCase
         );
     }
 
-    public function testSortWithKeyList(): void
+    public function test_sort_with_key_list(): void
     {
         $this->sorter->add('2', Sorter::AFTER, '1');
         $this->sorter->add('3', Sorter::BEFORE, '1');
@@ -336,7 +337,7 @@ class SorterTest extends TestCase
         );
     }
 
-    public function testSortWithKeyListComplex(): void
+    public function test_sort_with_key_list_complex(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add([
@@ -395,6 +396,7 @@ class SorterTest extends TestCase
     protected function setUp(): void
     {
         $this->sorter = new SorterStub;
+
         parent::setUp();
     }
 }

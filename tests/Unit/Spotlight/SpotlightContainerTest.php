@@ -30,14 +30,14 @@ use Xpressengine\Spotlight\SpotlightEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class SpotlightContainerTest extends TestCase
+final class SpotlightContainerTest extends TestCase
 {
     private SpotlightContainer $container;
 
     /**
      * Ensure imported items are stored under their normalized spotlight ids.
      */
-    public function testAddStoresImportedItemById(): void
+    public function test_add_stores_imported_item_by_id(): void
     {
         $this->container->add([
             'id' => 'settings.general',
@@ -55,7 +55,7 @@ class SpotlightContainerTest extends TestCase
     /**
      * Ensure search matches titles and descriptions without case sensitivity.
      */
-    public function testSearchMatchesTitleAndDescriptionCaseInsensitively(): void
+    public function test_search_matches_title_and_description_case_insensitively(): void
     {
         $this->container->add([
             'id' => 'settings.general',
@@ -82,7 +82,7 @@ class SpotlightContainerTest extends TestCase
     /**
      * Ensure missing URLs do not resolve to an unrelated spotlight item.
      */
-    public function testFindFirstByLinkReturnsNullForMissingLink(): void
+    public function test_find_first_by_link_returns_null_for_missing_link(): void
     {
         $this->assertNull($this->container->findFirstByLink('/missing'));
     }
@@ -90,7 +90,7 @@ class SpotlightContainerTest extends TestCase
     /**
      * Ensure unknown importer keys are skipped without interrupting spotlight aggregation.
      */
-    public function testAddSkipsUnknownImporter(): void
+    public function test_add_skips_unknown_importer(): void
     {
         $this->container->add([], 'missing');
 

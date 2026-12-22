@@ -16,7 +16,7 @@ namespace Xpressengine\Tests\Frontend;
 use ReflectionProperty;
 use Xpressengine\Presenter\Html\Tags\JSFile;
 
-class JSFileTest extends \PHPUnit\Framework\TestCase
+final class JSFileTest extends \PHPUnit\Framework\TestCase
 {
     /**
      * @var JSFile
@@ -46,9 +46,11 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         $output = JSFile::output('head.prepend');
 
         $this->assertEquals('', $output);
+
         $output = JSFile::output('body.prepend');
 
         $this->assertEquals('', $output);
+
         $output = JSFile::output('body.append');
 
         $this->assertEquals('', $output);
@@ -66,9 +68,11 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         $output = JSFile::output('head.prepend');
 
         $this->assertEquals('', $output);
+
         $output = JSFile::output('head.append');
 
         $this->assertEquals('', $output);
+
         $output = JSFile::output('body.append');
 
         $this->assertEquals('', $output);
@@ -122,7 +126,7 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_after()
+    public function test_orders_assets_after_the_specified_dependency()
     {
         $this->jsFile->load();
 
@@ -166,7 +170,7 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_min()
+    public function test_renders_the_minified_asset_path()
     {
         $jsfile = new JSFile('path/to/file1.js');
         $jsfile->min('path/to/file1.min.js')->load();
@@ -176,7 +180,7 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('<script src="path/to/file1.min.js"></script>', trim($output));
     }
 
-    public function test_type()
+    public function test_renders_the_configured_mime_type()
     {
         $jsfile = new JSFile('path/to/file1.js');
         $jsfile->type('javascript/abc')->load();
@@ -208,6 +212,7 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
     protected function setUp(): void
     {
         JSFile::init();
+
         $this->jsFile = new JSFile([
             'path/to/file1.js',
             'path/to/file2.js',

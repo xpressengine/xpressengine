@@ -28,7 +28,7 @@ use Tests\TestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class HttpExceptionRenderingTest extends TestCase
+final class HttpExceptionRenderingTest extends TestCase
 {
     public static function debugHtmlCases(): array
     {
@@ -67,7 +67,7 @@ class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('debugHtmlCases')]
-    public function testDebugDetailsRequireStrictModeOutsideMaintenance(
+    public function test_debug_details_require_strict_mode_outside_maintenance(
         bool|string $debug,
         int $status,
         bool $hasTrace
@@ -77,14 +77,24 @@ class HttpExceptionRenderingTest extends TestCase
             'app.debug' => $debug,
             'view.error.theme' => false,
         ]);
+
         Route::get('/common-http-exception', function () use ($status) {
-            throw new HttpException($status, 'private-rendering-detail', headers: ['X-Exception-Test' => 'preserved']);
+            throw new HttpException(
+                $status,
+                'private-rendering-detail',
+                headers: ['X-Exception-Test' => 'preserved'],
+            );
         });
 
         $response = $this->get('/common-http-exception');
-        $response->assertStatus($status)->assertHeader('X-Exception-Test', 'preserved');
 
-        $this->assertSame($hasTrace, str_contains($response->getContent(), 'HttpExceptionRenderingTest.php'));
+        $response->assertStatus($status)
+            ->assertHeader('X-Exception-Test', 'preserved');
+
+        $this->assertSame(
+            $hasTrace,
+            str_contains($response->getContent(), 'HttpExceptionRenderingTest.php'),
+        );
 
         if ($status >= 500 && $debug !== true) {
             $response->assertDontSee('private-rendering-detail');
@@ -100,15 +110,23 @@ class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('jsonDebugModes')]
-    public function testHttpExceptionsKeepJsonNegotiationAndHeaders(bool $debug): void
+    public function test_http_exceptions_keep_json_negotiation_and_headers(bool $debug): void
     {
         config(['app.debug' => $debug]);
+
         Route::get('/common-json-exception', function () {
-            throw new HttpException(500, 'private-json-detail', headers: ['X-Exception-Test' => 'preserved']);
+            throw new HttpException(
+                500,
+                'private-json-detail',
+                headers: ['X-Exception-Test' => 'preserved'],
+            );
         });
 
         $response = $this->getJson('/common-json-exception');
-        $response->assertStatus(500)->assertHeader('X-Exception-Test', 'preserved')->assertJsonStructure(['message']);
+
+        $response->assertStatus(500)
+            ->assertHeader('X-Exception-Test', 'preserved')
+            ->assertJsonStructure(['message']);
 
         if (! $debug) {
             $response->assertDontSee('private-json-detail');
@@ -138,22 +156,32 @@ class HttpExceptionRenderingTest extends TestCase
     }
 
     #[DataProvider('previousPages')]
-    public function testBackNavigationComparesPathsNotQueries(?string $previous, bool $goHome): void
-    {
+    public function test_back_navigation_compares_paths_not_queries(
+        ?string $previous,
+        bool $goHome
+    ): void {
         config([
             'app.debug' => false,
             'view.error.theme' => false,
         ]);
+
         Route::get('/common-error-back', function () {
             throw new HttpException(404, 'page not found');
         });
+
         $origin = rtrim(config('app.url'), '/');
-        $referer = $previous !== null && str_starts_with($previous, '/') ? $origin.$previous : $previous;
+        $referer = $previous !== null && str_starts_with(
+            $previous,
+            '/'
+        ) ? $origin.$previous : $previous;
         $headers = $referer === null ? [] : ['Referer' => $referer];
         $response = $this->get($origin.'/common-error-back?attempt=2', $headers);
         $expected = $goHome ? url('/') : $referer;
 
-        $response->assertStatus(404)->assertSee('href="'.e($expected).'"', escape: false);
+        $response->assertStatus(404)->assertSee(
+            'href="'.e($expected).'"',
+            escape: false,
+        );
         $response->assertSee(xe_trans($goHome ? 'xe::goToHome' : 'xe::back'));
     }
 }

@@ -35,10 +35,10 @@ use Xpressengine\Foundation\Application;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class InstallPermissionTest extends TestCase
+final class InstallPermissionTest extends TestCase
 {
     #[DataProvider('permissionPrompts')]
-    public function testBothPermissionPromptsValidateBeforeChmod(
+    public function test_both_permission_prompts_validate_before_chmod(
         string $method,
         string $directory,
         string $answer,
@@ -47,11 +47,14 @@ class InstallPermissionTest extends TestCase
         $root = sys_get_temp_dir().'/xe-install-permission-'.bin2hex(random_bytes(8));
         $files = new Filesystem;
         $files->makeDirectory($root.'/'.$directory.'/nested', 0700, true);
+
         $previous = Container::getInstance();
         $app = new Application($root);
         $app->instance('config', new Repository);
+
         $command = new XeInstallCommand($files);
         $command->setLaravel($app);
+
         $input = new ArrayInput([]);
         $output = new BufferedOutput;
         $stream = fopen('php://memory', 'r+');
@@ -60,13 +63,16 @@ class InstallPermissionTest extends TestCase
             '755; touch '.$root.'/injected', '0755',
         ] : [$answer];
         fwrite($stream, implode("\n", $inputs)."\n");
+
         rewind($stream);
+
         $input->setStream($stream);
         $command->setInput($input);
         $command->setOutput(new OutputStyle($input, $output));
 
         try {
             (new ReflectionMethod(XeInstallCommand::class, $method))->invoke($command);
+
             clearstatcache();
 
             $this->assertSame($expected, fileperms($root.'/'.$directory) & 0777);
@@ -74,16 +80,21 @@ class InstallPermissionTest extends TestCase
             $this->assertFileDoesNotExist($root.'/injected');
 
             if ($answer === 'invalid') {
-                $this->assertSame(7, substr_count($output->fetch(), 'Invalid value for directory.permission.'));
+                $this->assertSame(
+                    7,
+                    substr_count($output->fetch(), 'Invalid value for directory.permission.'),
+                );
             }
         } finally {
             fclose($stream);
+
             Container::setInstance($previous);
+
             $files->deleteDirectory($root);
         }
     }
 
-    public function testInstallConfigRoundTripsQuotedKeysAndNestedScalars(): void
+    public function test_install_config_round_trips_quoted_keys_and_nested_scalars(): void
     {
         $command = new XeInstallCommand(new Filesystem);
         $settings = [
@@ -94,8 +105,10 @@ class InstallPermissionTest extends TestCase
                 'unset' => null,
             ],
         ];
+
         $contents = (new ReflectionMethod(XeInstallCommand::class, 'buildConfigFileContents'))
             ->invoke($command, $settings);
+
         $path = tempnam(sys_get_temp_dir(), 'xe-install-config-');
 
         try {

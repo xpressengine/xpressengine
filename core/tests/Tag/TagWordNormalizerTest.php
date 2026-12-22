@@ -18,7 +18,7 @@ namespace Xpressengine\Tests\Tag;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Tag\Support\TagWordNormalizer;
 
-class TagWordNormalizerTest extends TestCase
+final class TagWordNormalizerTest extends TestCase
 {
     public function test_normalize_splits_trims_and_deduplicates_words(): void
     {

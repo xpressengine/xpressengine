@@ -32,17 +32,27 @@ use Xpressengine\Widget\WidgetParser;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class HtmlWidgetTest extends TestCase
+final class HtmlWidgetTest extends TestCase
 {
-    public function testGeneratedHtmlRoundTripsThroughTheRegisteredWidgetAndUiObject(): void
+    public function test_generated_html_round_trips_through_widget_and_ui_object(): void
     {
         $id = HtmlWidget::getId();
         $skin = HtmlWidgetSkin::getId();
         $content = '<strong>한글 &amp; café</strong><script>unsafe()</script>';
         $handler = app(WidgetHandler::class);
-        $code = $handler->generateCode($id, ['@id' => $id, '@skin-id' => $skin, 'content' => $content]);
+        $code = $handler->generateCode($id, [
+            '@id' => $id,
+            '@skin-id' => $skin,
+            'content' => $content,
+        ]);
+
         $html = app(WidgetParser::class)->parseXml($code);
-        $direct = uio('widgetRender', ['id' => $id, 'skin-id' => $skin, 'title' => 'Title', 'content' => $content]);
+        $direct = uio('widgetRender', [
+            'id' => $id,
+            'skin-id' => $skin,
+            'title' => 'Title',
+            'content' => $content,
+        ]);
 
         foreach ([$html, (string) $direct] as $rendered) {
             $this->assertStringContainsString('<strong>한글 &amp; café</strong>', $rendered);
@@ -50,7 +60,7 @@ class HtmlWidgetTest extends TestCase
         }
     }
 
-    public function testGuestAndAdminSeeSanitizedHtmlInWidgetBoxes(): void
+    public function test_guest_and_admin_see_sanitized_html_in_widget_boxes(): void
     {
         $widget = [
             '@attributes' => [
@@ -60,11 +70,19 @@ class HtmlWidgetTest extends TestCase
             'content' => '<strong>QA987</strong><em>café</em>'
                 .'<script>alert(1)</script><a href="javascript:alert(2)" onclick="alert(3)">link</a>',
         ];
+
         $column = [
-            'grid' => ['md' => 12],
+            'grid' => [
+                'md' => 12,
+            ],
             'widgets' => [$widget],
         ];
-        $code = (new BootstrapPresenter([['cols' => [$column]]]))->render();
+
+        $code = (new BootstrapPresenter([
+            [
+                'cols' => [$column],
+            ],
+        ]))->render();
 
         $this->assertSanitizedWidget($code);
 

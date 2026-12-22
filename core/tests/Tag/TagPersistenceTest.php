@@ -48,7 +48,7 @@ use Xpressengine\Tag\TagHandler;
  * @link        https://xpressengine.io
  */
 #[RequiresPhpExtension('pdo_sqlite')]
-class TagPersistenceTest extends TestCase
+final class TagPersistenceTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -62,7 +62,7 @@ class TagPersistenceTest extends TestCase
 
     private $previousFacadeApplication;
 
-    public function testClearingInstancePreservesOtherAttachmentsAndCounts(): void
+    public function test_clearing_instance_preserves_other_attachments_and_counts(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -88,6 +88,7 @@ class TagPersistenceTest extends TestCase
                 'taggable_id' => 'shared',
             ],
         ]);
+
         $result = $this->handler->set('shared', [], 'B');
 
         self::assertSame([], $result->modelKeys());
@@ -98,7 +99,7 @@ class TagPersistenceTest extends TestCase
         self::assertSame([], $this->handler->fetchByTaggable('shared', 'B')->modelKeys());
     }
 
-    public function testAttachedGetterScopesInstancesAndSkipsOrphans(): void
+    public function test_attached_getter_scopes_instances_and_skips_orphans(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -134,7 +135,7 @@ class TagPersistenceTest extends TestCase
         self::assertSame([2], $this->handler->fetchAttachedTags('shared', 'B')->modelKeys());
     }
 
-    public function testSynchronizationDoesNotDetachForeignTagsThroughInconsistentPivots(): void
+    public function test_sync_preserves_foreign_tags_on_invalid_pivots(): void
     {
         $this->database->table('tags')->insert([
             'id' => 1,
@@ -142,16 +143,20 @@ class TagPersistenceTest extends TestCase
             'site_key' => 'other',
             'count' => 1,
         ]);
-        $this->database->table('taggables')->insert(['tag_id' => 1, 'taggable_id' => 'shared']);
+        $this->database->table('taggables')->insert([
+            'tag_id' => 1,
+            'taggable_id' => 'shared',
+        ]);
 
         self::assertSame([], $this->handler->fetchByTaggable('shared')->modelKeys());
+
         $this->handler->set('shared', []);
 
         self::assertSame(1, $this->database->table('taggables')->count());
         self::assertSame(1, $this->database->table('tags')->value('count'));
     }
 
-    public function testWordGetterPreservesExactCaseAndInstanceBoundaries(): void
+    public function test_word_getter_preserves_exact_case_and_instance_boundaries(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -171,11 +176,13 @@ class TagPersistenceTest extends TestCase
             ],
         ]);
 
-        self::assertSame([1],
+        self::assertSame(
+            [1],
             $this->handler->fetchByWords([
                 'Laravel',
                 "missing'word",
-            ], 'A')->modelKeys());
+            ], 'A')->modelKeys()
+        );
         self::assertEqualsCanonicalizing([
             1,
             3,
@@ -183,7 +190,7 @@ class TagPersistenceTest extends TestCase
         self::assertSame([], $this->handler->fetchByWords([], 'A')->modelKeys());
     }
 
-    public function testPopularGetterRanksByUsage(): void
+    public function test_popular_getter_ranks_by_usage(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -216,13 +223,23 @@ class TagPersistenceTest extends TestCase
         ], $this->handler->fetchPopular(take: 2)->modelKeys());
     }
 
-    public function testReattachingTagsPreservesCountsAndOrdersMixedAttachments(): void
+    public function test_reattaching_tags_preserves_counts_and_orders_mixed_attachments(): void
     {
         $this->database->table('tags')->insert([
-            ['id' => 1, 'word' => 'first'],
-            ['id' => 2, 'word' => 'second'],
-            ['id' => 3, 'word' => 'third'],
+            [
+                'id' => 1,
+                'word' => 'first',
+            ],
+            [
+                'id' => 2,
+                'word' => 'second',
+            ],
+            [
+                'id' => 3,
+                'word' => 'third',
+            ],
         ]);
+
         $tags = $this->fetch->query()->orderBy('id')->get();
         $this->handler->attach('target', $tags->take(2));
         $this->handler->attach(
@@ -235,11 +252,18 @@ class TagPersistenceTest extends TestCase
             })()
         );
 
-        self::assertSame([2, 3, 1], $this->handler->fetchByTaggable('target')->modelKeys());
-        self::assertSame([1, 1, 1], $this->database->table('tags')->orderBy('id')->pluck('count')->all());
+        self::assertSame([
+            2,
+            3,
+            1
+        ], $this->handler->fetchByTaggable('target')->modelKeys());
+        self::assertSame(
+            [1, 1, 1],
+            $this->database->table('tags')->orderBy('id')->pluck('count')->all(),
+        );
     }
 
-    public function testAttachFailureRollsBackPivotsAndCounts(): void
+    public function test_attach_failure_rolls_back_pivots_and_counts(): void
     {
         $this->database->table('tags')->insert([
             [
@@ -255,11 +279,14 @@ class TagPersistenceTest extends TestCase
         ]);
         $this->database
             ->unprepared(
-                "CREATE TRIGGER reject_second_tag BEFORE INSERT ON taggables WHEN NEW.tag_id = 2 BEGIN SELECT RAISE(ABORT, 'reject second tag'); END"
+                "CREATE TRIGGER reject_second_tag BEFORE INSERT ON taggables "
+                ."WHEN NEW.tag_id = 2 "
+                ."BEGIN SELECT RAISE(ABORT, 'reject second tag'); END"
             );
 
         try {
             $this->handler->attach('target', $this->fetch->query()->orderBy('id')->get());
+
             self::fail('The second attachment must fail.');
         } catch (TagException $exception) {
             self::assertInstanceOf(QueryException::class, $exception->getPrevious());
@@ -271,12 +298,16 @@ class TagPersistenceTest extends TestCase
         self::assertSame([
             0,
             0,
-        ], $this->database->table('tags')->orderBy('id')->pluck('count')->all());
+        ], $this->database->table('tags')
+            ->orderBy('id')
+            ->pluck('count')
+            ->all());
     }
 
-    public function testFinalConsonantTagMatchesAJamoAutocompletePrefix(): void
+    public function test_final_consonant_tag_matches_a_jamo_autocomplete_prefix(): void
     {
         $decomposer = new SimpleDecomposer;
+
         $this->database->table('tags')->insert([
             [
                 'id' => 1,
@@ -292,6 +323,7 @@ class TagPersistenceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previousContainer = Container::getInstance();
         $this->previousFacadeApplication = Facade::getFacadeApplication();
 
@@ -308,19 +340,40 @@ class TagPersistenceTest extends TestCase
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $app->instance(SiteHandler::class, $site);
 
-        $this->database = new SQLiteConnection(new PDO('sqlite::memory:'), '', '', ['driver' => 'sqlite']);
+        $this->database = new SQLiteConnection(
+            new PDO('sqlite::memory:'),
+            '',
+            '',
+            ['driver' => 'sqlite'],
+        );
 
         $this->database
             ->statement(
-                "CREATE TABLE tags (id INTEGER PRIMARY KEY, word TEXT COLLATE NOCASE, decomposed TEXT, count INTEGER DEFAULT 0, instance_id TEXT, site_key TEXT DEFAULT 'default')"
+                "CREATE TABLE tags ("
+                ."id INTEGER PRIMARY KEY, "
+                ."word TEXT COLLATE NOCASE, "
+                ."decomposed TEXT, "
+                ."count INTEGER DEFAULT 0, "
+                ."instance_id TEXT, "
+                ."site_key TEXT DEFAULT 'default')"
             );
 
         $this->database
             ->statement(
-                "CREATE TABLE taggables (id INTEGER PRIMARY KEY, tag_id INTEGER, taggable_id TEXT, position INTEGER DEFAULT 0, created_at TEXT, site_key TEXT DEFAULT 'default', UNIQUE(tag_id, taggable_id))"
+                "CREATE TABLE taggables ("
+                ."id INTEGER PRIMARY KEY, "
+                ."tag_id INTEGER, "
+                ."taggable_id TEXT, "
+                ."position INTEGER DEFAULT 0, "
+                ."created_at TEXT, "
+                ."site_key TEXT DEFAULT 'default', "
+                ."UNIQUE(tag_id, taggable_id))"
             );
 
-        TagPersistenceTestTag::$database = new VirtualConnection($this->database, Mockery::mock(ProxyManager::class));
+        TagPersistenceTestTag::$database = new VirtualConnection(
+            $this->database,
+            Mockery::mock(ProxyManager::class),
+        );
 
         $this->fetch = new readonly class extends FetchTagsAction {
             public function query(): TagBuilder
@@ -348,6 +401,7 @@ class TagPersistenceTest extends TestCase
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->previousFacadeApplication);
         Container::setInstance($this->previousContainer);
+
         parent::tearDown();
     }
 }

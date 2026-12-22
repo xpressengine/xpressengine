@@ -27,9 +27,9 @@ use Xpressengine\Support\Entity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class EntityTest extends TestCase
+final class EntityTest extends TestCase
 {
-    public function testHydrationPreservesGuardedValuesAndFillRespectsAllowlist(): void
+    public function test_hydration_preserves_guarded_values_and_fill_respects_allowlist(): void
     {
         $entity = new class([
             'id' => 7,

@@ -20,11 +20,11 @@ use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Register\Container;
 
-class PluginRegisterTest extends \PHPUnit\Framework\TestCase
+final class PluginRegisterTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_add()
+    public function test_register_plugin()
     {
         $container = $this->makeContainer();
         $container->shouldReceive('set')

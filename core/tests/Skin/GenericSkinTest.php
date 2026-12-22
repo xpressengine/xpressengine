@@ -40,7 +40,7 @@ use Xpressengine\Skin\Renderers\SkinMethodResolver;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class GenericSkinTest extends TestCase
+final class GenericSkinTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -59,28 +59,36 @@ class GenericSkinTest extends TestCase
     }
 
     #[DataProvider('unsafeFiles')]
-    public function testRejectsUnsafeTemplatePaths(string $path): void
+    public function test_rejects_unsafe_template_paths(string $path): void
     {
         $skin = new class extends GenericSkin
         {
         };
+
         $this->expectException(InvalidArgumentException::class);
+
         $skin->setFile($path);
     }
 
-    public function testRelativePhpFileOverridesView(): void
+    public function test_relative_php_file_overrides_view(): void
     {
         $previous = Container::getInstance();
 
         try {
             $container = new Container;
             Container::setInstance($container);
+
             /** @var Factory&MockInterface $factory */
             $factory = Mockery::mock(Factory::class);
-            $factory->shouldReceive('file')->with('forms/register.blade.php', [], Mockery::type('array'))
+            $factory->shouldReceive('file')->with(
+                'forms/register.blade.php',
+                [],
+                Mockery::type('array'),
+            )
                 ->once()->andReturn('<form>register</form>');
             $container->instance('view', $factory);
             $container->instance(Factory::class, $factory);
+
             $skin = new class extends GenericSkin
             {
             };
@@ -94,7 +102,7 @@ class GenericSkinTest extends TestCase
         }
     }
 
-    public function testCustomMethodsReceiveViewAndInjectedDependencies(): void
+    public function test_custom_methods_receive_view_and_injected_dependencies(): void
     {
         $previous = Container::getInstance();
 
@@ -103,6 +111,7 @@ class GenericSkinTest extends TestCase
             $events = new Dispatcher($container);
             $container->instance('events', $events);
             Container::setInstance($container);
+
             $seen = [];
             $events->listen(SkinRenderingBefore::class, function ($event) use (&$seen) {
                 $seen[] = $event::class;
@@ -110,6 +119,7 @@ class GenericSkinTest extends TestCase
             $events->listen(SkinRenderingAfter::class, function ($event) use (&$seen) {
                 $seen[] = $event::class;
             });
+
             $skin = new class extends GenericSkin
             {
                 protected function customView($legacyName, stdClass $service)
@@ -117,6 +127,7 @@ class GenericSkinTest extends TestCase
                     return $legacyName.':'.$service->title;
                 }
             };
+
             $container->instance(stdClass::class, (object) ['title' => 'injected']);
 
             $this->assertSame('custom-view:injected', $skin->setView('custom-view')->render());
@@ -129,12 +140,15 @@ class GenericSkinTest extends TestCase
         }
     }
 
-    public function testResolverBindsNamedViewAfterServiceAndRejectsIncompatibleParameters(): void
+    public function test_resolver_binds_named_view_and_rejects_invalid_parameters(): void
     {
         $skin = new class extends GenericSkin
         {
-            protected function details(stdClass $service, string $view, string $suffix = '!'): string
-            {
+            protected function details(
+                stdClass $service,
+                string $view,
+                string $suffix = '!'
+            ): string {
                 return $view.$suffix;
             }
 
@@ -148,12 +162,14 @@ class GenericSkinTest extends TestCase
         $this->assertNull((new SkinMethodResolver)->resolve($skin, 'page', [], true));
     }
 
-    public function testFrameworkMutatorsCannotBeDispatchedAsSkinViews(): void
+    public function test_framework_mutators_cannot_be_dispatched_as_skin_views(): void
     {
         $skin = new class(['secret']) extends AbstractSkin
         {
         };
+
         $this->expectException(BadMethodCallException::class);
+
         $skin->setView('setting')->render();
     }
 }

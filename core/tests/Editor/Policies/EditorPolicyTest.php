@@ -34,13 +34,13 @@ use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 use Xpressengine\User\UserInterface;
 
-class EditorPolicyTest extends TestCase
+final class EditorPolicyTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
     private MockInterface $mock;
 
-    public function test_upload_denies_when_upload_is_inactive_without_permission_lookup(): void
+    public function test_disabled_upload_skips_permission_check(): void
     {
         $mock = $this->makeRepository();
         $mock->shouldNotReceive('findByName');
@@ -62,10 +62,14 @@ class EditorPolicyTest extends TestCase
         );
     }
 
-    public function test_upload_allows_when_permission_grants_access(): void
+    public function test_upload_allowed_with_permission(): void
     {
         $user = $this->makeUser();
-        $editor = $this->makeEditor(uploadActive: true, instanceId: 'editor.main');
+        $editor = $this->makeEditor(
+            uploadActive: true,
+            instanceId: 'editor.main',
+        );
+
         $permission = new Permission([
             'site_key' => 'default',
             'name' => 'editor.editor.main',
@@ -103,7 +107,7 @@ class EditorPolicyTest extends TestCase
         self::assertTrue($editorPolicy->upload($user, $editor));
     }
 
-    public function test_download_allows_when_permission_is_not_registered(): void
+    public function test_download_allowed_without_permission_rule(): void
     {
         $user = $this->makeUser();
         $editor = $this->makeEditor(instanceId: 'editor.main');
@@ -114,6 +118,7 @@ class EditorPolicyTest extends TestCase
             ->once()
             ->with('default', 'editor.editor.main')
             ->andReturnNull();
+
         $mock->shouldNotReceive('fetchAncestor');
 
         $editorPermissionStore = $this->makeEditorPermissionStore($mock);
@@ -133,7 +138,8 @@ class EditorPolicyTest extends TestCase
 
         $container = new Container;
         $this->mock = Mockery::mock();
-        $this->mock->shouldReceive('getCurrentSiteKey')->andReturn('default');
+        $this->mock->shouldReceive('getCurrentSiteKey')
+            ->andReturn('default');
         $container->instance(\Xpressengine\Site\SiteHandler::class, $this->mock);
 
         Container::setInstance($container);
@@ -149,8 +155,10 @@ class EditorPolicyTest extends TestCase
         parent::tearDown();
     }
 
-    private function makeEditor(bool $uploadActive = true, string $instanceId = 'editor.default'): AbstractEditor
-    {
+    private function makeEditor(
+        bool $uploadActive = true,
+        string $instanceId = 'editor.default'
+    ): AbstractEditor {
         /** @var EditorPolicyTestEditor&Stub $editor */
         $editor = $this->createStub(EditorPolicyTestEditor::class);
 

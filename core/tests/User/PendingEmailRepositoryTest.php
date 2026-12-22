@@ -31,11 +31,11 @@ use Xpressengine\User\Repositories\PendingEmailRepository;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PendingEmailRepositoryTest extends TestCase
+final class PendingEmailRepositoryTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreate()
+    public function test_create_pending_email()
     {
         $data = [
             'foo' => 'foo',
@@ -63,15 +63,21 @@ class PendingEmailRepositoryTest extends TestCase
         $this->assertEquals($email, $repo->create($user, $data));
     }
 
-    public function testFindByUserId(): void
+    public function test_find_by_user_id(): void
     {
         $userId = '123';
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('where')->once()->with('user_id', $userId)->andReturnSelf();
-        $email->shouldReceive('first')->once()->withNoArgs()->andReturnSelf();
+        $email->shouldReceive('where')
+            ->once()
+            ->with('user_id', $userId)
+            ->andReturnSelf();
+        $email->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -80,7 +86,7 @@ class PendingEmailRepositoryTest extends TestCase
         $this->assertEquals($email, $repo->findByUserId($userId));
     }
 
-    public function testFindByAddress(): void
+    public function test_find_by_address(): void
     {
         $address = 'email@address.com';
         $expected = 'foo';
@@ -88,8 +94,14 @@ class PendingEmailRepositoryTest extends TestCase
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('where')->once()->with('address', $address)->andReturnSelf();
-        $email->shouldReceive('first')->once()->withNoArgs()->andReturn($expected);
+        $email->shouldReceive('where')
+            ->once()
+            ->with('address', $address)
+            ->andReturnSelf();
+        $email->shouldReceive('first')
+            ->once()
+            ->withNoArgs()
+            ->andReturn($expected);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -98,15 +110,21 @@ class PendingEmailRepositoryTest extends TestCase
         $this->assertEquals($expected, $repo->findByAddress($address));
     }
 
-    public function testDeleteByUserIds(): void
+    public function test_delete_by_user_ids(): void
     {
         $userId = '123';
         $repo = $this->makeRepository();
 
         $email = $this->makeEmail();
         $email->shouldReceive('newQuery')->once()->andReturnSelf();
-        $email->shouldReceive('whereIn')->once()->with('user_id', ['123'])->andReturnSelf();
-        $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
+        $email->shouldReceive('whereIn')
+            ->once()
+            ->with('user_id', ['123'])
+            ->andReturnSelf();
+        $email->shouldReceive('delete')
+            ->once()
+            ->withNoArgs()
+            ->andReturn(2);
 
         $repo->shouldReceive('createModel')->andReturn($email);
 

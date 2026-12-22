@@ -34,7 +34,7 @@ use Xpressengine\Plugin\PluginRegister;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RegisterHandlerTest extends TestCase
+final class RegisterHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -69,7 +69,7 @@ class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetType(): void
+    public function test_get_type(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -104,7 +104,7 @@ class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetSkin(): void
+    public function test_get_skin(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -137,7 +137,7 @@ class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetTypes(): void
+    public function test_get_types(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -163,7 +163,10 @@ class RegisterHandlerTest extends TestCase
         $pluginRegister->shouldReceive('get')->andReturn($types);
 
         $type->shouldReceive('getId')->andReturn('id');
-        $handler->shouldReceive('getType')->with($dfHandler, 'id')->andReturn($type);
+
+        $handler->shouldReceive('getType')
+            ->with($dfHandler, 'id')
+            ->andReturn($type);
 
         $result = $handler->getTypes($dfHandler);
 
@@ -175,7 +178,7 @@ class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetSkins(): void
+    public function test_get_skins(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -202,14 +205,19 @@ class RegisterHandlerTest extends TestCase
             $skin,
         ];
 
-        $pluginRegister->shouldReceive('get')->with(RegisterHandler::FIELD_TYPE)->andReturn($types);
+        $pluginRegister->shouldReceive('get')
+            ->with(RegisterHandler::FIELD_TYPE)
+            ->andReturn($types);
 
         $pluginRegister->shouldReceive('get')->with(
             'type'.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN,
         )->andReturn($skins);
 
         $skin->shouldReceive('getId')->andReturn('id');
-        $handler->shouldReceive('getType')->with($dfHandler, 'id')->andReturn($skin);
+
+        $handler->shouldReceive('getType')
+            ->with($dfHandler, 'id')
+            ->andReturn($skin);
 
         $result = $handler->getSkins($dfHandler);
 
@@ -221,7 +229,7 @@ class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetSkinsByType(): void
+    public function test_get_skins_by_type(): void
     {
         $pluginRegister = $this->pluginRegister;
         $dispatcher = $this->dispatcher;
@@ -248,10 +256,14 @@ class RegisterHandlerTest extends TestCase
             $skin,
         ];
 
-        $pluginRegister->shouldReceive('get')->with($id.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN)
+        $pluginRegister->shouldReceive('get')->with(
+            $id.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN
+        )
             ->andReturn($skins);
 
-        $handler->shouldReceive('getSkin')->with($dfHandler, $skinId)->andReturn($skin);
+        $handler->shouldReceive('getSkin')
+            ->with($dfHandler, $skinId)
+            ->andReturn($skin);
 
         $result = $handler->getSkinsByType($dfHandler, $id);
 

@@ -42,7 +42,7 @@ final class RenderSettingsSkinActionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_render_setting_resolves_skin_config_and_renders_setting_form(): void
+    public function test_settings_form_uses_skin_config(): void
     {
         $skinId = 'module/a/skin/test';
         $skinInstanceId = 'module-a-instance';
@@ -60,7 +60,7 @@ final class RenderSettingsSkinActionTest extends TestCase
         );
     }
 
-    public function test_render_setting_reports_exception_and_shows_error_to_manager_ratings(): void
+    public function test_settings_errors_are_reported_and_shown_to_managers(): void
     {
         $skinId = 'module/a/skin/failing';
         $skinInstanceId = 'module-a-instance';
@@ -69,7 +69,8 @@ final class RenderSettingsSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin setting render failed'
+                static fn (RuntimeException $exception): bool =>
+                    $exception->getMessage() === 'skin setting render failed'
             )
             ->andReturnNull();
 
@@ -78,7 +79,8 @@ final class RenderSettingsSkinActionTest extends TestCase
         $viewFactory->shouldReceive('make')
             ->withArgs(static fn (string $view, array $data): bool => $view === 'skin.error' && isset($data['message']))
             ->andReturnSelf();
-        $viewFactory->shouldReceive('render')->andReturn('skin error occur!');
+        $viewFactory->shouldReceive('render')
+            ->andReturn('skin error occur!');
 
         $action = $this->makeAction(
             skinId: $skinId,
@@ -105,7 +107,8 @@ final class RenderSettingsSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin setting render failed'
+                static fn (RuntimeException $exception): bool =>
+                    $exception->getMessage() === 'skin setting render failed'
             )
             ->andReturnNull();
 
@@ -127,13 +130,17 @@ final class RenderSettingsSkinActionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $container = new \Illuminate\Container\Container;
         $container->instance(
             \Xpressengine\AppConfig\Stores\DebugConfigStore::class,
             new \Xpressengine\AppConfig\Stores\DebugConfigStore(new \Illuminate\Config\Repository([
-                'app' => ['debug' => true],
+                'app' => [
+                    'debug' => true,
+                ],
             ])),
         );
+
         \Illuminate\Support\Facades\Facade::clearResolvedInstances();
         \Illuminate\Support\Facades\Facade::setFacadeApplication($container);
     }

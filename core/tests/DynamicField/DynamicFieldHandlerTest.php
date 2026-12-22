@@ -40,7 +40,7 @@ use Xpressengine\Plugin\PluginRegister;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DynamicFieldHandlerTest extends TestCase
+final class DynamicFieldHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -99,7 +99,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetProperty(): void
+    public function test_get_property(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -107,7 +107,13 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
+        $handler = new DynamicFieldHandler(
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
+        );
 
         $this->assertSame($configHandler, $handler->getConfigHandler());
         $this->assertSame($registerHandler, $handler->getRegisterHandler());
@@ -120,7 +126,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testSetConnection(): void
+    public function test_set_connection(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -128,7 +134,13 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
+        $handler = new DynamicFieldHandler(
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
+        );
 
         /** @var VirtualConnectionInterface&MockInterface $newConn */
         $newConn = m::mock('NewConnector', 'Xpressengine\Database\VirtualConnectionInterface');
@@ -142,7 +154,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testCreate(): void
+    public function test_create_dynamic_field(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -150,12 +162,20 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
+        $handler = new DynamicFieldHandler(
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
+        );
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('id')->andReturn('fieldId');
         $config->shouldReceive('get')->with('typeId')->andReturn('type');
-        $config->shouldReceive('get')->with('group')->andReturn('group-name');
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group-name');
         $config->shouldReceive('set');
 
         $configHandler->shouldReceive('get')->andReturn(null);
@@ -164,8 +184,17 @@ class DynamicFieldHandlerTest extends TestCase
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $type->shouldReceive('setConfig');
         $type->shouldReceive('checkExistTypeTables')->andReturn(false);
-        $type->shouldReceive('createTypeTable')->once()->globally()->ordered();
-        $configHandler->shouldReceive('add')->once()->with($config)->globally()->ordered();
+        $type->shouldReceive('createTypeTable')
+            ->once()
+            ->globally()
+            ->ordered();
+
+        $configHandler->shouldReceive('add')
+            ->once()
+            ->with($config)
+            ->globally()
+            ->ordered();
+
         $registerHandler->shouldReceive('getType')->andReturn($type);
 
         $handler->create($config);
@@ -176,20 +205,30 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testCreateRejectsInvalidConfig(): void
+    public function test_create_rejects_invalid_config(): void
     {
         $this->expectException(InvalidConfigException::class);
+
         $conn = $this->conn;
         $configHandler = $this->configHandler;
         $registerHandler = $this->registerHandler;
         $view = $this->view;
         $register = $this->register;
 
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
+        $handler = new DynamicFieldHandler(
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
+        );
+
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('id')->andReturn(null);
         $config->shouldReceive('get')->with('typeId')->andReturn('type');
-        $config->shouldReceive('get')->with('group')->andReturn('group-name');
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group-name');
 
         $handler->create($config);
     }
@@ -199,20 +238,30 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testCreateRejectsExistingField(): void
+    public function test_create_rejects_existing_field(): void
     {
         $this->expectException(AlreadyExistException::class);
+
         $conn = $this->conn;
         $configHandler = $this->configHandler;
         $registerHandler = $this->registerHandler;
         $view = $this->view;
         $register = $this->register;
 
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
+        $handler = new DynamicFieldHandler(
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
+        );
+
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('id')->andReturn('id');
         $config->shouldReceive('get')->with('typeId')->andReturn('type');
-        $config->shouldReceive('get')->with('group')->andReturn('group-name');
+        $config->shouldReceive('get')
+            ->with('group')
+            ->andReturn('group-name');
 
         $configHandler->shouldReceive('get')->andReturn(1);
 
@@ -224,7 +273,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGets(): void
+    public function test_get_dynamic_fields(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -271,7 +320,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGet(): void
+    public function test_get_dynamic_field(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -297,6 +346,7 @@ class DynamicFieldHandlerTest extends TestCase
         $handler->shouldReceive('getByConfig')->andReturn($type);
 
         $configHandler->shouldReceive('get')->once()->andReturn(null);
+
         $result = $handler->get($group, $id);
 
         $this->assertNull($result);
@@ -305,6 +355,7 @@ class DynamicFieldHandlerTest extends TestCase
         $config->shouldReceive('get')->with('id')->andReturn('id');
 
         $configHandler->shouldReceive('get')->once()->andReturn($config);
+
         $result = $handler->get($group, $id);
 
         $this->assertInstanceOf('Xpressengine\DynamicField\AbstractType', $result);
@@ -315,7 +366,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testHas(): void
+    public function test_has_dynamic_field(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -341,6 +392,7 @@ class DynamicFieldHandlerTest extends TestCase
         $handler->shouldReceive('getByConfig')->andReturn($type);
 
         $configHandler->shouldReceive('get')->once()->andReturn(null);
+
         $result = $handler->has($group, $id);
 
         $this->assertFalse($result);
@@ -349,6 +401,7 @@ class DynamicFieldHandlerTest extends TestCase
         $config->shouldReceive('get')->with('id')->andReturn('id');
 
         $configHandler->shouldReceive('get')->once()->andReturn($config);
+
         $result = $handler->has($group, $id);
 
         $this->assertTrue($result);
@@ -359,7 +412,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetByConfig(): void
+    public function test_get_by_config(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -367,7 +420,13 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
+        $handler = new DynamicFieldHandler(
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
+        );
 
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('typeId')->andReturn('type');
@@ -395,7 +454,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetType(): void
+    public function test_get_type(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -403,12 +462,19 @@ class DynamicFieldHandlerTest extends TestCase
         $view = $this->view;
         $register = $this->register;
 
-        $handler = new DynamicFieldHandler($conn, $configHandler, $registerHandler, $view, $register);
+        $handler = new DynamicFieldHandler(
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
+        );
 
         $group = 'group';
         $id = 'id';
 
         $configHandler->shouldReceive('get')->once()->andReturn(null);
+
         $result = $handler->getType($group, $id);
 
         $this->assertNull($result);
@@ -434,7 +500,7 @@ class DynamicFieldHandlerTest extends TestCase
      *
      * @return void
      */
-    public function testGetRules(): void
+    public function test_get_rules(): void
     {
         $conn = $this->conn;
         $configHandler = $this->configHandler;
@@ -455,12 +521,17 @@ class DynamicFieldHandlerTest extends TestCase
         $id = 'id';
         $config = $this->getConfigEntity();
         $config->shouldReceive('get')->with('required')->andReturn(false);
-        $config->shouldReceive('get')->with('typeId')->andReturn(TestType2::getId());
-        $config->shouldReceive('get')->with('skinId')->andReturn(TestSkin2::getId());
+        $config->shouldReceive('get')
+            ->with('typeId')
+            ->andReturn(TestType2::getId());
+        $config->shouldReceive('get')
+            ->with('skinId')
+            ->andReturn(TestSkin2::getId());
         $config->shouldReceive('get')->with('id')->andReturn($id);
 
         $type2 = new TestType2($handler);
         $skin2 = new TestSkin2($handler);
+
         $registerHandler->shouldReceive('getType')->andReturn($type2);
         $registerHandler->shouldReceive('getSkin')->andReturn($skin2);
 

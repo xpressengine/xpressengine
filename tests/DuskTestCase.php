@@ -85,7 +85,9 @@ abstract class DuskTestCase extends BaseTestCase
             || ! in_array(parse_url($settings['url'], PHP_URL_HOST), ['127.0.0.1', '::1'], true)
             || ! in_array($settings['database_host'], ['127.0.0.1', '::1'], true)
         ) {
-            throw new RuntimeException('Refusing browser installation outside an owned loopback test site.');
+            throw new RuntimeException(
+                'Refusing browser installation outside an owned loopback test site.'
+            );
         }
 
         static::$browserSettings = $settings;
@@ -134,7 +136,10 @@ abstract class DuskTestCase extends BaseTestCase
             env('DUSK_HUB', 'http://127.0.0.1:9515'),
             DesiredCapabilities::chrome()
                 ->setCapability(ChromeOptions::CAPABILITY, $options)
-                ->setCapability('goog:loggingPrefs', ['browser' => 'ALL', 'performance' => 'ALL']),
+                ->setCapability('goog:loggingPrefs', [
+                    'browser' => 'ALL',
+                    'performance' => 'ALL',
+                ]),
         );
     }
 }

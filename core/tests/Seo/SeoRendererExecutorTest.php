@@ -36,12 +36,15 @@ final class SeoRendererExecutorTest extends TestCase
         $seoMetadata = new SeoMetadata(browserTitle: 'SEO title');
 
         $firstRenderer->shouldReceive('exec')->once()->with($seoMetadata);
+
         $secondRenderer->shouldReceive('exec')->once()->with($seoMetadata);
 
         $executor = new SeoRendererExecutor;
         $executor->add($firstRenderer);
         $executor->add($secondRenderer);
+
         $executor->execute($seoMetadata);
+
         $this->addToAssertionCount(1);
     }
 }

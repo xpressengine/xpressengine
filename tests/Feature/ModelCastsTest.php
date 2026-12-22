@@ -39,11 +39,11 @@ use Xpressengine\Widget\Presenters\BootstrapPresenter;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ModelCastsTest extends TestCase
+final class ModelCastsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testDocumentFlagsCoexistWithDynamicAttributes(): void
+    public function test_document_flags_coexist_with_dynamic_attributes(): void
     {
         $flags = [
             'status' => 30,
@@ -66,15 +66,17 @@ class ModelCastsTest extends TestCase
         ]);
 
         $this->assertAttributes($document, $flags);
+
         $document->save();
 
         $saved = Document::query()->select('*')->selectRaw("'07' AS extra_score")
-            ->withCasts(['extra_score' => 'integer'])->findOrFail($document->id);
+            ->withCasts(['extra_score' => 'integer'])
+            ->findOrFail($document->id);
 
         $this->assertAttributes($saved, $flags + ['extra_score' => 7]);
     }
 
-    public function testMenuActivationStaysNumericAndTermFlagsStayBoolean(): void
+    public function test_menu_activation_stays_numeric_and_term_flags_stay_boolean(): void
     {
         $item = new MenuItem([
             'menu_id' => 'test',
@@ -101,10 +103,12 @@ class ModelCastsTest extends TestCase
         ]);
     }
 
-    public function testLogPreservesNestedRequestData(): void
+    public function test_log_preserves_nested_request_data(): void
     {
         $fields = [
-            'parameters' => ['page' => 2],
+            'parameters' => [
+                'page' => 2,
+            ],
             'data' => [
                 'tags' => ['한글'],
                 'active' => false,
@@ -123,7 +127,7 @@ class ModelCastsTest extends TestCase
         $this->assertRoundTrip($log, $fields);
     }
 
-    public function testMediaAndMetadataReadTheSameStructuredValues(): void
+    public function test_media_and_metadata_read_the_same_structured_values(): void
     {
         $audio = [
             'audio' => [
@@ -157,6 +161,7 @@ class ModelCastsTest extends TestCase
             ]);
 
             $metadata->file_id = (string) Str::uuid();
+
             $saved = $this->assertRoundTrip($metadata, $fields);
 
             $this->assertIsInt($saved->id);
@@ -168,7 +173,7 @@ class ModelCastsTest extends TestCase
         }
     }
 
-    public function testWidgetHistorySnapshotsStaySiteScoped(): void
+    public function test_widget_history_snapshots_stay_site_scoped(): void
     {
         $id = (string) Str::uuid();
 
@@ -184,7 +189,9 @@ class ModelCastsTest extends TestCase
             $content = [
                 [
                     'cols' => [],
-                    'options' => ['label' => $site],
+                    'options' => [
+                        'label' => $site,
+                    ],
                 ],
             ];
 
@@ -194,6 +201,7 @@ class ModelCastsTest extends TestCase
             ]);
 
             $box = $this->assertRoundTrip($box, compact('content', 'options'));
+
             $box->update([
                 'content' => [],
                 'options' => $options + ['version' => $site],
@@ -210,6 +218,7 @@ class ModelCastsTest extends TestCase
                 'content' => [],
                 'options' => $options + ['version' => $site],
             ]);
+
             $history = WidgetBoxHistory::whereWidgetbox($box)->sole();
 
             $this->assertIsInt($history->id);
@@ -217,7 +226,9 @@ class ModelCastsTest extends TestCase
                 'content' => [
                     [
                         'cols' => [],
-                        'options' => ['label' => $site],
+                        'options' => [
+                            'label' => $site,
+                        ],
                     ],
                 ],
                 'options' => $options,
@@ -229,6 +240,7 @@ class ModelCastsTest extends TestCase
     private function assertRoundTrip(Model $model, array $fields): Model
     {
         $this->assertAttributes($model, $fields);
+
         $model->save();
         $saved = $model->fresh();
 
@@ -239,7 +251,11 @@ class ModelCastsTest extends TestCase
 
     private function assertAttributes(Model $model, array $fields): void
     {
-        $json = json_decode($model->toJson(), true, flags: JSON_THROW_ON_ERROR);
+        $json = json_decode(
+            $model->toJson(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
 
         foreach ($fields as $name => $value) {
             $this->assertSame($value, $model->getAttribute($name));

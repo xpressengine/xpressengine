@@ -32,7 +32,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class TranslationImportTest extends TestCase
+final class TranslationImportTest extends TestCase
 {
     private Filesystem $files;
 
@@ -40,29 +40,37 @@ class TranslationImportTest extends TestCase
 
     private string $originalBase;
 
-    public function testDirectoryImportOnlyPassesPhpSourcesAndForwardsForce(): void
+    public function test_directory_import_only_passes_php_sources_and_forwards_force(): void
     {
         $directory = $this->root.'/plugins/fixture/langs';
         $this->files->put($directory.'/en.php', '<?php return [];');
         $this->files->put($directory.'/ko.PHP', '<?php return [];');
         $this->files->put($directory.'/notes.txt', 'not a translation source');
+
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
-        $translator->shouldReceive('putFromLangDataSource')->once()->with('fixture', $directory.'/en.php', true);
-        $translator->shouldReceive('putFromLangDataSource')->once()->with('fixture', $directory.'/ko.PHP', true);
+        $translator->shouldReceive('putFromLangDataSource')
+            ->once()
+            ->with('fixture', $directory.'/en.php', true);
+        $translator->shouldReceive('putFromLangDataSource')
+            ->once()
+            ->with('fixture', $directory.'/ko.PHP', true);
         $translator->shouldNotReceive('importLaravel');
 
         $this->assertSame(Command::SUCCESS, $this->tester($translator)->execute([
-            'name' => 'fixture', '--force' => true,
+            'name' => 'fixture',
+            '--force' => true,
         ]));
     }
 
-    public function testSymlinkedSourceOutsidePluginAbortsBeforeAnyImport(): void
+    public function test_symlinked_source_outside_plugin_aborts_before_any_import(): void
     {
         $directory = $this->root.'/plugins/fixture/langs';
         $this->files->put($directory.'/en.php', '<?php return [];');
         $this->files->put($this->root.'/outside.php', '<?php return [];');
+
         symlink($this->root.'/outside.php', $directory.'/external.php');
+
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
         $translator->shouldNotReceive('putFromLangDataSource');
@@ -73,34 +81,41 @@ class TranslationImportTest extends TestCase
         $this->assertStringContainsString('Invalid path.', $tester->getDisplay());
     }
 
-    public function testExplicitSourceOutsidePluginIsRejected(): void
+    public function test_explicit_source_outside_plugin_is_rejected(): void
     {
         $this->files->put($this->root.'/outside.php', '<?php return [];');
+
         /** @var Translator&MockInterface $translator */
         $translator = Mockery::mock(Translator::class);
         $translator->shouldNotReceive('putFromLangDataSource');
         $translator->shouldNotReceive('importLaravel');
 
         $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
-            'name' => 'fixture', '--path' => 'outside.php',
+            'name' => 'fixture',
+            '--path' => 'outside.php',
         ]));
     }
 
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->files = new Filesystem;
         $this->root = sys_get_temp_dir().'/xe-translation-import-'.bin2hex(random_bytes(8));
         $this->files->makeDirectory($this->root.'/plugins/fixture/langs', 0700, true);
+
         $this->root = realpath($this->root);
         $this->originalBase = $this->app->basePath();
+
         $this->app->setBasePath($this->root);
     }
 
     protected function tearDown(): void
     {
         $this->app->setBasePath($this->originalBase);
+
         $this->files->deleteDirectory($this->root);
+
         parent::tearDown();
     }
 

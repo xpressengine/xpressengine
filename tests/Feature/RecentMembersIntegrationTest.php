@@ -24,19 +24,23 @@ use Xpressengine\Site\SiteHandler;
 use Xpressengine\User\Rating;
 use Xpressengine\Widget\Components\Widgets\UserInfo;
 
-class RecentMembersIntegrationTest extends ApplicationUserTestCase
+final class RecentMembersIntegrationTest extends ApplicationUserTestCase
 {
-    public function testRecentMembersCountThirtyDaySiteMemberships(): void
+    public function test_recent_members_count_thirty_day_site_memberships(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
+
         $sites = app(SiteHandler::class);
         $previous = $sites->getCurrentSite();
         $siteKey = 'widget-'.Str::random(8);
+
         DB::table('site')->insert([
             'site_key' => $siteKey,
             'host' => $siteKey.'.test',
         ]);
+
         $sites->setCurrentSite($sites->findBy('site_key', $siteKey));
+
         Carbon::setTestNow(Carbon::parse('2026-12-18 12:00:00'));
 
         try {
@@ -48,6 +52,7 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 'other-site',
             ] as $index => $key) {
                 $groups[$index] = (string) Str::uuid();
+
                 DB::table('user_group')->insert([
                     'id' => $groups[$index],
                     'name' => 'Group'.$index,
@@ -56,6 +61,7 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                     'site_key' => $key,
                 ]);
             }
+
             $recent = $this->user();
             $boundary = $this->user();
             $otherSite = $this->user();
@@ -68,11 +74,20 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 $otherSite,
                 $ungrouped,
             ] as $user) {
-                DB::table('user')->where('id', $user->id)->update(['created_at' => '2026-12-18 10:00:00']);
+                DB::table('user')
+                    ->where('id', $user->id)
+                    ->update(['created_at' => '2026-12-18 10:00:00']);
             }
-            DB::table('user')->where('id', $boundary->id)->update(['created_at' => '2026-11-19 00:00:00']);
-            DB::table('user')->where('id', $old->id)->update(['created_at' => '2026-11-18 23:59:59']);
-            DB::table('user')->where('id', $future->id)->update(['created_at' => '2026-12-19 00:00:00']);
+
+            DB::table('user')
+                ->where('id', $boundary->id)
+                ->update(['created_at' => '2026-11-19 00:00:00']);
+            DB::table('user')
+                ->where('id', $old->id)
+                ->update(['created_at' => '2026-11-18 23:59:59']);
+            DB::table('user')
+                ->where('id', $future->id)
+                ->update(['created_at' => '2026-12-19 00:00:00']);
 
             foreach ([
                 [
@@ -105,13 +120,18 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                     'group_id' => $groups[$group],
                 ]);
             }
+
             $viewData = [];
             view()->composer('widget.widgets.userInfo.widget', static function ($view) use (&$viewData): void {
                 $viewData = $view->getData()['viewData'];
             });
+
             $widget = new UserInfo([
-                '@attributes' => ['skin-id' => 'widget/xpressengine@userInfo/skin/xpressengine@default'],
+                '@attributes' => [
+                    'skin-id' => 'widget/xpressengine@userInfo/skin/xpressengine@default',
+                ],
             ]);
+
             $html = $widget->render();
 
             $this->assertSame(2, $viewData['totalNewUsers']);
@@ -123,6 +143,7 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 $recent->id,
                 $boundary->id,
             ], $viewData['latestUsers']->pluck('id')->all());
+
             $document = new DOMDocument;
             $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
             $xpath = new DOMXPath($document);
@@ -134,14 +155,22 @@ class RecentMembersIntegrationTest extends ApplicationUserTestCase
                 $recent,
                 $boundary,
             ] as $index => $user) {
-                $link = $xpath->query('.//td[contains(@class, "xe-col-name")]/a', $rows->item($index))->item(0);
+                $link = $xpath->query(
+                    './/td[contains(@class, "xe-col-name")]/a',
+                    $rows->item($index),
+                )
+                    ->item(0);
 
                 $this->assertInstanceOf(DOMElement::class, $link);
                 $this->assertSame($user->getDisplayName(), trim($link->textContent));
-                $this->assertSame(route('settings.user.edit', ['id' => $user->id]), $link->getAttribute('href'));
+                $this->assertSame(
+                    route('settings.user.edit', ['id' => $user->id]),
+                    $link->getAttribute('href'),
+                );
             }
         } finally {
             Carbon::setTestNow();
+
             $sites->setCurrentSite($previous);
         }
     }

@@ -9,6 +9,6 @@ $finder = Finder::create()
 return (new Config())
     ->setRules([
         '@PSR12' => true,
-        'php_unit_method_casing' => ['case' => 'camel_case'],
+        'php_unit_method_casing' => ['case' => 'snake_case'],
     ])
     ->setFinder($finder);

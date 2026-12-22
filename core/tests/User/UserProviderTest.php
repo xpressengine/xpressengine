@@ -38,16 +38,19 @@ use Xpressengine\User\UserProvider;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UserProviderTest extends TestCase
+final class UserProviderTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testRetrieveByCredentialsReturnsUser(): void
+    public function test_retrieve_by_credentials_returns_user(): void
     {
         $user = $this->getUser();
         $query = $this->makeQuery();
 
-        $query->shouldReceive('where')->once()->with('id', 1)->andReturnSelf();
+        $query->shouldReceive('where')
+            ->once()
+            ->with('id', 1)
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
 
         $user->shouldReceive('newQuery')->once()->andReturn($query);
@@ -68,20 +71,26 @@ class UserProviderTest extends TestCase
         $this->assertEquals($user, $provider->retrieveByCredentials($credentials));
     }
 
-    public function testRetrieveByCredentialsWithEmailReturnsUser()
+    public function test_retrieve_by_credentials_with_email_returns_user()
     {
         $email = 'foo@xpressengine.com';
         $user = $this->getUser();
         $query = $this->makeQuery();
 
         $validator = function ($callback) use ($query, $email) {
-            $query->shouldReceive('where')->once()->with('address', $email)->andReturnSelf();
+            $query->shouldReceive('where')
+                ->once()
+                ->with('address', $email)
+                ->andReturnSelf();
             $callback($query);
 
             return true;
         };
 
-        $query->shouldReceive('whereHas')->once()->with('emails', m::on($validator))->andReturnSelf();
+        $query->shouldReceive('whereHas')
+            ->once()
+            ->with('emails', m::on($validator))
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
 
         $user->shouldReceive('newQuery')->once()->andReturn($query);
@@ -103,7 +112,7 @@ class UserProviderTest extends TestCase
         $this->assertEquals($user, $provider->retrieveByCredentials($credentials));
     }
 
-    public function testRetrieveByCredentialsWithLoginIdReturnsUser(): void
+    public function test_retrieve_by_credentials_with_login_id_returns_user(): void
     {
         $user = $this->getUser();
         $query = $this->makeQuery();
@@ -123,15 +132,22 @@ class UserProviderTest extends TestCase
         /** @var Dispatcher&MockInterface $dispatcher */
         $dispatcher = $provider->dispatcher;
         $dispatcher->shouldReceive('dispatch')->once();
-        $query->shouldReceive('where')->once()->with('login_id', $credentials['email'])->andReturnSelf();
+
+        $query->shouldReceive('where')
+            ->once()
+            ->with('login_id', $credentials['email'])
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
 
         /** @var UserHandler&MockInterface $handler */
         $handler = m::mock(UserHandler::class);
         $handler->shouldReceive('isUseLoginId')->once()->andReturn(true);
+
         $container = new Container;
         $container->instance(UserHandler::class, $handler);
+
         $previous = Container::getInstance();
+
         Container::setInstance($container);
 
         try {
@@ -141,7 +157,7 @@ class UserProviderTest extends TestCase
         }
     }
 
-    public function testListenerReplacesUserAfterEmailConditionMismatch(): void
+    public function test_listener_replaces_user_after_email_condition_mismatch(): void
     {
         $credentials = [
             'email' => 'member@example.org',
@@ -152,6 +168,7 @@ class UserProviderTest extends TestCase
         $candidate = $this->getUser();
         $candidate->id = 7;
         $candidate->status = 'activated';
+
         $replacement = $this->getUser();
         $query = $this->makeQuery();
         $query->shouldReceive('whereHas')->once()->andReturnSelf();
@@ -167,6 +184,7 @@ class UserProviderTest extends TestCase
             function (UserRetrievedEvent $event) use ($credentials, $replacement) {
                 $this->assertNull($event->user);
                 $this->assertSame($credentials, $event->credentials);
+
                 $event->user = $replacement;
             },
         );
@@ -174,11 +192,14 @@ class UserProviderTest extends TestCase
         $this->assertSame($replacement, $provider->retrieveByCredentials($credentials));
     }
 
-    public function testQueryUsesStatusListAndIgnoresPasswordFields(): void
+    public function test_query_uses_status_list_and_ignores_password_fields(): void
     {
         $user = $this->getUser();
         $query = $this->makeQuery();
-        $query->shouldReceive('whereIn')->once()->with('status', ['activated'])->andReturnSelf();
+        $query->shouldReceive('whereIn')
+            ->once()
+            ->with('status', ['activated'])
+            ->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
         $user->shouldReceive('newQuery')->once()->andReturn($query);
 

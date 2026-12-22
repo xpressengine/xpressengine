@@ -36,7 +36,7 @@ use Xpressengine\Translation\Translator;
 
 final class PublicMetadataResolverTest extends TestCase
 {
-    public function test_to_data_falls_back_to_frontend_title_when_current_menu_item_is_missing(): void
+    public function test_missing_menu_item_uses_frontend_title(): void
     {
         $siteHandler = $this->createMock(SiteHandler::class);
         $presenter = $this->createMock(Presenter::class);
@@ -68,7 +68,10 @@ final class PublicMetadataResolverTest extends TestCase
             ->method('output')
             ->with('title')
             ->willReturn('Frontend title');
-        $translator->expects(self::exactly(2))->method('trans')->willReturnArgument(0);
+
+        $translator->expects(self::exactly(2))
+            ->method('trans')
+            ->willReturnArgument(0);
 
         $configManager->expects(self::once())
             ->method('get')
@@ -165,31 +168,44 @@ final class PublicMetadataResolverTest extends TestCase
         self::assertSame('XE3', $metadata->pageTitle);
     }
 
-    public function test_legacy_browser_titles_keep_translated_site_and_subtitle_separate_from_page_metadata(): void
+    public function test_legacy_browser_titles_stay_separate_from_metadata(): void
     {
         $previous = Container::getInstance();
         $app = new Container;
-        $app->instance('config', new Repository(['xe' => ['php85_preserve_legacy_titles' => true]]));
+        $app->instance('config', new Repository([
+            'xe' => [
+                'php85_preserve_legacy_titles' => true,
+            ],
+        ]));
         Container::setInstance($app);
 
         try {
             $siteHandler = $this->createStub(SiteHandler::class);
-            $siteHandler->method('getSiteConfig')->willReturn(new ConfigEntity);
+            $siteHandler->method('getSiteConfig')
+                ->willReturn(new ConfigEntity);
+
             $presenter = $this->createStub(Presenter::class);
             $instance = $this->createStub(InstanceConfig::class);
             $instance->method('getMenuItem')->willReturn(null);
             $presenter->method('getInstanceConfig')->willReturn($instance);
+
             $frontend = $this->createStub(FrontendHandler::class);
             $frontend->method('output')->willReturn('Page');
+
             $translator = $this->createStub(Translator::class);
             $translator->method('trans')->willReturnCallback(
-                static fn (string $key): string => ['site' => 'XE', 'subtitle' => 'Community'][$key] ?? $key,
+                static fn (string $key): string => [
+                    'site' => 'XE',
+                    'subtitle' => 'Community',
+                ][$key] ?? $key,
             );
+
             $media = $this->createStub(MediaManager::class);
             $config = $this->createStub(ConfigManager::class);
             $config->method('get')->willReturn(new ConfigEntity([
                 'vars' => '{"mainTitle":"site","subTitle":"subtitle"}',
             ]));
+
             $setting = new SeoSetting(
                 $config,
                 $this->createStub(Storage::class),
@@ -197,12 +213,21 @@ final class PublicMetadataResolverTest extends TestCase
                 $media,
                 $this->createStub(Keygen::class),
             );
-            $resolver = new PublicMetadataResolver($siteHandler, $presenter, $setting, $media, $frontend, $translator);
+
+            $resolver = new PublicMetadataResolver(
+                $siteHandler,
+                $presenter,
+                $setting,
+                $media,
+                $frontend,
+                $translator,
+            );
 
             $metadata = $resolver->toData(null);
 
             self::assertSame('XE - Community', $metadata->browserTitle);
             self::assertSame('Page', $metadata->pageTitle);
+
             $article = $this->createStub(SeoUsable::class);
             $article->method('getTitle')->willReturn('News &amp; events');
             $article->method('getImages')->willReturn([]);
@@ -226,16 +251,24 @@ final class PublicMetadataResolverTest extends TestCase
         $seoUsable = $this->createStub(SeoUsable::class);
         $menuItem = $this->createStub(MenuItem::class);
 
-        $siteConfig->method('get')->willReturnMap([['site_title', null, 'XE3']]);
+        $siteConfig->method('get')
+            ->willReturnMap([['site_title', null, 'XE3']]);
         $siteHandler->method('getSiteConfig')->willReturn($siteConfig);
+
         $translator->method('trans')->willReturnArgument(0);
-        $presenter->method('getInstanceConfig')->willReturn($instanceConfig);
+
+        $presenter->method('getInstanceConfig')
+            ->willReturn($instanceConfig);
+
         $instanceConfig->method('getMenuItem')->willReturn($menuItem);
+
         $menuItem->method('__get')->willReturnCallback(
             static fn (string $key): ?string => $key === 'title' ? '포럼' : null,
         );
+
         $seoUsable->method('getTitle')->willReturn('게시물 &amp; 제목');
         $seoUsable->method('getImages')->willReturn([]);
+
         $configManager->method('get')->willReturn(null);
 
         $seoSetting = new SeoSetting(

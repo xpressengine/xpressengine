@@ -38,7 +38,7 @@ use Xpressengine\Translation\TransCachedDatabase;
  * @link        https://www.xpressengine.com/
  */
 #[RequiresPhpExtension('pdo_sqlite')]
-class TransCacheTest extends TestCase
+final class TransCacheTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -46,29 +46,36 @@ class TransCacheTest extends TestCase
 
     private TransCachedDatabase $repository;
 
-    public function testRebuildDoesNotRepublishStaleWritesAtDestruction(): void
+    public function test_rebuild_does_not_republish_stale_writes_at_destruction(): void
     {
         $store = new Repository(new ArrayStore);
         $cache = new TransCache($store, $this->repository);
         $cache->putLine('catalog', 'title', 'en', 'Old title');
-        $this->database->table('translation')->where('namespace', 'catalog')->update(['value' => 'New title']);
+
+        $this->database->table('translation')
+            ->where('namespace', 'catalog')
+            ->update(['value' => 'New title']);
+
         $data = new LangData;
         $data->setData([]);
 
         $cache->putLangData('catalog', $data);
 
         self::assertSame('New title', $cache->getLine('catalog', 'title', 'en'));
+
         unset($cache);
+
         $nextRequest = new TransCache($store, $this->repository);
 
         self::assertSame('New title', $nextRequest->getLine('catalog', 'title', 'en'));
     }
 
-    public function testWritesAfterARebuildRemainVisibleInTheNextRequest(): void
+    public function test_writes_after_a_rebuild_remain_visible_in_the_next_request(): void
     {
         $store = new Repository(new ArrayStore);
         $cache = new TransCache($store, $this->repository);
         $cache->putLine('catalog', 'title', 'en', 'Old title');
+
         $data = new LangData;
         $data->setData([]);
         $cache->putLangData('catalog', $data);
@@ -76,7 +83,9 @@ class TransCacheTest extends TestCase
         $cache->putLine('catalog', 'title', 'en', 'Latest title');
 
         self::assertSame('Latest title', $cache->getLine('catalog', 'title', 'en'));
+
         unset($cache);
+
         $nextRequest = new TransCache($store, $this->repository);
 
         self::assertSame('Latest title', $nextRequest->getLine('catalog', 'title', 'en'));
@@ -85,14 +94,23 @@ class TransCacheTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->database = new SQLiteConnection(new PDO('sqlite::memory:'));
         $this->database
             ->statement(
-                'CREATE TABLE translation (id INTEGER PRIMARY KEY AUTOINCREMENT, namespace TEXT, item TEXT, locale TEXT, value TEXT, multiline INTEGER)'
+                'CREATE TABLE translation ('
+                .'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+                .'namespace TEXT, '
+                .'item TEXT, '
+                .'locale TEXT, '
+                .'value TEXT, '
+                .'multiline INTEGER)'
             );
+
         /** @var VirtualConnectionInterface&MockInterface $connection */
         $connection = Mockery::mock(VirtualConnectionInterface::class);
-        $connection->shouldReceive('table')->andReturnUsing(fn ($table) => $this->database->table($table));
+        $connection->shouldReceive('table')
+            ->andReturnUsing(fn ($table) => $this->database->table($table));
         $this->repository = new TransCachedDatabase($connection);
     }
 }

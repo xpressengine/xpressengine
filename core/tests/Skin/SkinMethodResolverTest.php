@@ -25,7 +25,7 @@ use Xpressengine\Skin\Renderers\SkinMethodResolver;
 
 final class SkinMethodResolverTest extends TestCase
 {
-    public function test_resolves_legacy_view_identifier_to_protected_render_method(): void
+    public function test_legacy_view_id_resolves_protected_renderer(): void
     {
         $resolver = new SkinMethodResolver;
         $skin = new TestResolverSkin;
@@ -52,7 +52,7 @@ final class SkinMethodResolverTest extends TestCase
         );
     }
 
-    public function test_can_pass_optional_view_argument_when_allowed(): void
+    public function test_pass_optional_view_argument(): void
     {
         $resolver = new SkinMethodResolver;
         $skin = new TestResolverSkin;
@@ -68,7 +68,7 @@ final class SkinMethodResolverTest extends TestCase
         $this->assertSame('edit', $render());
     }
 
-    public function test_can_pass_required_view_argument_when_allowed(): void
+    public function test_pass_required_view_argument(): void
     {
         $resolver = new SkinMethodResolver;
 
@@ -95,7 +95,7 @@ final class SkinMethodResolverTest extends TestCase
         $this->assertNull($render);
     }
 
-    public function test_passes_view_to_string_union_and_preserves_lazy_renderable(): void
+    public function test_union_keeps_view_and_lazy_renderable(): void
     {
         $skin = new class implements Renderable, Htmlable
         {
@@ -130,7 +130,9 @@ final class SkinMethodResolverTest extends TestCase
     {
         $methods = array_map(
             static fn (ReflectionMethod $method): string => $method->getName(),
-            (new ReflectionClass(SkinMethodResolver::class))->getMethods(ReflectionMethod::IS_PUBLIC),
+            (new ReflectionClass(SkinMethodResolver::class))->getMethods(
+                ReflectionMethod::IS_PUBLIC
+            ),
         );
 
         $this->assertSame(['resolve'], $methods);

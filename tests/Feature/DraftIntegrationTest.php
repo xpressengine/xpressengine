@@ -19,27 +19,34 @@ use RuntimeException;
 use Tests\Support\ApplicationUserTestCase;
 use Xpressengine\Http\Request;
 
-class DraftIntegrationTest extends ApplicationUserTestCase
+final class DraftIntegrationTest extends ApplicationUserTestCase
 {
-    public function testDraftFailuresHideExceptionDetails(): void
+    public function test_draft_failures_hide_exception_details(): void
     {
         $this->actingAs($this->user());
-        XeDraft::shouldReceive('set')->once()->andThrow(new RuntimeException('private database path'));
+
+        XeDraft::shouldReceive('set')
+            ->once()
+            ->andThrow(new RuntimeException('private database path'));
+
         $request = Request::create('/', 'POST', [
             'key' => 'draft',
             'rep' => 'title',
             'title' => 'Example',
         ]);
+
         ob_start();
 
         try {
             (new DraftController)->store($request);
+
             $this->fail('The storage failure must propagate to the exception handler.');
         } catch (RuntimeException $exception) {
             $this->assertSame('private database path', $exception->getMessage());
         } finally {
             $output = ob_get_clean();
         }
+
         $this->assertSame('', $output);
     }
 }

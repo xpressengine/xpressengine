@@ -36,8 +36,10 @@ use Xpressengine\Site\SiteHandler;
 final class SettingsControllerTest extends TestCase
 {
     #[DataProvider('siteTitleInputs')]
-    public function testSiteTitleUpdatesOnlyWhenProvided(array $inputs, ?string $expectedTitle): void
-    {
+    public function test_site_title_updates_only_when_provided(
+        array $inputs,
+        ?string $expectedTitle
+    ): void {
         $siteHandler = new class(new ArrayObject([
             'site_title' => 'DAPass',
             'favicon' => 'existing.ico',
@@ -64,7 +66,9 @@ final class SettingsControllerTest extends TestCase
 
         $container = new Container;
         $container->instance(SiteHandler::class, $siteHandler);
+
         $previousContainer = Container::getInstance();
+
         Container::setInstance($container);
 
         try {
@@ -84,11 +88,36 @@ final class SettingsControllerTest extends TestCase
     public static function siteTitleInputs(): array
     {
         return [
-            'omitted title preserves existing value' => [['favicon' => null], 'DAPass'],
-            'explicit null replaces existing value' => [['site_title' => null], null],
-            'empty title replaces existing value' => [['site_title' => ''], ''],
-            'zero title is not treated as missing' => [['site_title' => '0'], '0'],
-            'provided title replaces existing value' => [['site_title' => 'New title'], 'New title'],
+            'omitted title preserves existing value' => [
+                [
+                    'favicon' => null,
+                ],
+                'DAPass',
+            ],
+            'explicit null replaces existing value' => [
+                [
+                    'site_title' => null,
+                ],
+                null,
+            ],
+            'empty title replaces existing value' => [
+                [
+                    'site_title' => '',
+                ],
+                '',
+            ],
+            'zero title is not treated as missing' => [
+                [
+                    'site_title' => '0',
+                ],
+                '0',
+            ],
+            'provided title replaces existing value' => [
+                [
+                    'site_title' => 'New title',
+                ],
+                'New title',
+            ],
         ];
     }
 }

@@ -22,13 +22,14 @@ use ReflectionClass;
 use Xpressengine\Routing\InstanceRoute;
 use Xpressengine\Routing\Repositories\DatabaseRouteRepository;
 
-class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
+final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_all()
+    public function test_list_routes()
     {
         [$configs, $model] = $this->getMocks();
+
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
             ->onlyMethods(['createModel'])
             ->setConstructorArgs([$configs, $model])
@@ -37,9 +38,13 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var stdClass&MockInterface $mockModel */
         $mockModel = m::mock('stdClass');
         $mockModel->shouldReceive('newQuery')->andReturnSelf();
-        $mockModel->shouldReceive('get')->once()->andReturn(['route1', 'route2']);
+        $mockModel->shouldReceive('get')
+            ->once()
+            ->andReturn(['route1', 'route2']);
 
-        $instance->expects($this->once())->method('createModel')->willReturn($mockModel);
+        $instance->expects($this->once())
+            ->method('createModel')
+            ->willReturn($mockModel);
 
         $routes = $instance->all();
 
@@ -49,6 +54,7 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
     public function test_find_by_url_and_site_key()
     {
         [$configs, $model] = $this->getMocks();
+
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
             ->onlyMethods(['createModel'])
             ->setConstructorArgs([$configs, $model])
@@ -57,11 +63,19 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var stdClass&MockInterface $mockModel */
         $mockModel = m::mock('stdClass');
         $mockModel->shouldReceive('newQuery')->andReturnSelf();
-        $mockModel->shouldReceive('where')->once()->with('url', 'board')->andReturnSelf();
-        $mockModel->shouldReceive('where')->once()->with('site_key', 'default')->andReturnSelf();
+        $mockModel->shouldReceive('where')
+            ->once()
+            ->with('url', 'board')
+            ->andReturnSelf();
+        $mockModel->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturnSelf();
         $mockModel->shouldReceive('first')->once()->andReturn('route');
 
-        $instance->expects($this->once())->method('createModel')->willReturn($mockModel);
+        $instance->expects($this->once())
+            ->method('createModel')
+            ->willReturn($mockModel);
 
         $route = $instance->findByUrlAndSiteKey('board', 'default');
 
@@ -71,6 +85,7 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
     public function test_find_by_instance_id()
     {
         [$configs, $model] = $this->getMocks();
+
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
             ->onlyMethods(['createModel'])
             ->setConstructorArgs([$configs, $model])
@@ -79,10 +94,15 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var stdClass&MockInterface $mockModel */
         $mockModel = m::mock('stdClass');
         $mockModel->shouldReceive('newQuery')->andReturnSelf();
-        $mockModel->shouldReceive('where')->once()->with('instance_id', 'abcdefg')->andReturnSelf();
+        $mockModel->shouldReceive('where')
+            ->once()
+            ->with('instance_id', 'abcdefg')
+            ->andReturnSelf();
         $mockModel->shouldReceive('first')->once()->andReturn('route');
 
-        $instance->expects($this->once())->method('createModel')->willReturn($mockModel);
+        $instance->expects($this->once())
+            ->method('createModel')
+            ->willReturn($mockModel);
 
         $route = $instance->findByInstanceId('abcdefg');
 
@@ -92,6 +112,7 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
     public function test_fetch_by_site_key()
     {
         [$configs, $model] = $this->getMocks();
+
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
             ->onlyMethods(['createModel'])
             ->setConstructorArgs([$configs, $model])
@@ -100,10 +121,17 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var stdClass&MockInterface $mockModel */
         $mockModel = m::mock('stdClass');
         $mockModel->shouldReceive('newQuery')->andReturnSelf();
-        $mockModel->shouldReceive('where')->once()->with('site_key', 'default')->andReturnSelf();
-        $mockModel->shouldReceive('get')->once()->andReturn(['route1', 'route2']);
+        $mockModel->shouldReceive('where')
+            ->once()
+            ->with('site_key', 'default')
+            ->andReturnSelf();
+        $mockModel->shouldReceive('get')
+            ->once()
+            ->andReturn(['route1', 'route2']);
 
-        $instance->expects($this->once())->method('createModel')->willReturn($mockModel);
+        $instance->expects($this->once())
+            ->method('createModel')
+            ->willReturn($mockModel);
 
         $routes = $instance->fetchBySiteKey('default');
 
@@ -113,6 +141,7 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
     public function test_fetch_by_module()
     {
         [$configs, $model] = $this->getMocks();
+
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
             ->onlyMethods(['createModel'])
             ->setConstructorArgs([$configs, $model])
@@ -121,19 +150,27 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var stdClass&MockInterface $mockModel */
         $mockModel = m::mock('stdClass');
         $mockModel->shouldReceive('newQuery')->andReturnSelf();
-        $mockModel->shouldReceive('where')->once()->with('module', 'module/xe@some')->andReturnSelf();
-        $mockModel->shouldReceive('get')->once()->andReturn(['route1', 'route2']);
+        $mockModel->shouldReceive('where')
+            ->once()
+            ->with('module', 'module/xe@some')
+            ->andReturnSelf();
+        $mockModel->shouldReceive('get')
+            ->once()
+            ->andReturn(['route1', 'route2']);
 
-        $instance->expects($this->once())->method('createModel')->willReturn($mockModel);
+        $instance->expects($this->once())
+            ->method('createModel')
+            ->willReturn($mockModel);
 
         $routes = $instance->fetchByModule('module/xe@some');
 
         $this->assertEquals(2, count($routes));
     }
 
-    public function test_put()
+    public function test_put_route()
     {
         [$configs, $model] = $this->getMocks();
+
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
             ->onlyMethods(['validateUrl'])
             ->setConstructorArgs([$configs, $model])
@@ -142,19 +179,28 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var InstanceRoute&MockInterface $mockRoute */
         $mockRoute = m::mock('Xpressengine\Routing\InstanceRoute');
         $mockRoute->shouldReceive('hasMacro')->andReturn(false);
-        $mockRoute->shouldReceive('getAttribute')->with('site_key')->andReturn('default');
-        $mockRoute->shouldReceive('getAttribute')->with('url')->andReturn('board');
-        $mockRoute->shouldReceive('getAttribute')->with('exists')->andReturn(false);
+        $mockRoute->shouldReceive('getAttribute')
+            ->with('site_key')
+            ->andReturn('default');
+        $mockRoute->shouldReceive('getAttribute')
+            ->with('url')
+            ->andReturn('board');
+        $mockRoute->shouldReceive('getAttribute')
+            ->with('exists')
+            ->andReturn(false);
         $mockRoute->shouldReceive('save')->once();
 
-        $instance->expects($this->once())->method('validateUrl')->willReturn(true);
+        $instance->expects($this->once())
+            ->method('validateUrl')
+            ->willReturn(true);
 
         $instance->put($mockRoute);
     }
 
-    public function test_put_throws_exception_when_unusable_route_given()
+    public function test_put_rejects_unusable_route()
     {
         [$configs, $model] = $this->getMocks();
+
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
             ->onlyMethods(['validateUrl'])
             ->setConstructorArgs([$configs, $model])
@@ -163,11 +209,19 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         /** @var InstanceRoute&MockInterface $mockRoute */
         $mockRoute = m::mock('Xpressengine\Routing\InstanceRoute');
         $mockRoute->shouldReceive('hasMacro')->andReturn(false);
-        $mockRoute->shouldReceive('getAttribute')->with('site_key')->andReturn('default');
-        $mockRoute->shouldReceive('getAttribute')->with('url')->andReturn('board');
-        $mockRoute->shouldReceive('getAttribute')->with('exists')->andReturn(false);
+        $mockRoute->shouldReceive('getAttribute')
+            ->with('site_key')
+            ->andReturn('default');
+        $mockRoute->shouldReceive('getAttribute')
+            ->with('url')
+            ->andReturn('board');
+        $mockRoute->shouldReceive('getAttribute')
+            ->with('exists')
+            ->andReturn(false);
 
-        $instance->expects($this->once())->method('validateUrl')->willReturn(false);
+        $instance->expects($this->once())
+            ->method('validateUrl')
+            ->willReturn(false);
 
         try {
             $instance->put($mockRoute);
@@ -181,19 +235,30 @@ class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
     public function test_validate_url()
     {
         [$configs, $model] = $this->getMocks();
+
         $instance = $this->getMockBuilder(DatabaseRouteRepository::class)
             ->onlyMethods(['findByUrlAndSiteKey'])
             ->setConstructorArgs([$configs, $model])
             ->getMock();
 
-        $configs->shouldReceive('get')->once()->with('xe.routing')->andReturn([
-            'settingsPrefix' => 'settings',
-            'fixedPrefix' => 'plugin',
+        $configs->shouldReceive('get')
+            ->once()
+            ->with('xe.routing')
+            ->andReturn([
+                'settingsPrefix' => 'settings',
+                'fixedPrefix' => 'plugin',
+            ]);
+
+        $instance->expects($this->once())
+            ->method('findByUrlAndSiteKey')
+            ->with('board', 'default')
+            ->willReturn(null);
+
+        $result = $this->invokedMethod($instance, 'validateUrl', [
+            'default',
+            'board',
+            true
         ]);
-
-        $instance->expects($this->once())->method('findByUrlAndSiteKey')->with('board', 'default')->willReturn(null);
-
-        $result = $this->invokedMethod($instance, 'validateUrl', ['default', 'board', true]);
 
         $this->assertTrue($result);
     }

@@ -26,21 +26,42 @@ use Xpressengine\Http\Request;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RedirectHelperTest extends TestCase
+final class RedirectHelperTest extends TestCase
 {
-    public function testJsonDataAndSessionFlashesStaySeparate(): void
+    public function test_json_data_and_session_flashes_stay_separate(): void
     {
         $target = secure_url('articles/42');
-        $json = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+        $json = Request::create(
+            '/save',
+            'POST',
+            [],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
         $session = $this->app->make('session.store');
 
         foreach ([
             [],
-            ['data' => null],
-            ['data' => []],
-            ['data' => ['article' => 42]],
+            [
+                'data' => null,
+            ],
+            [
+                'data' => [],
+            ],
+            [
+                'data' => [
+                    'article' => 42,
+                ],
+            ],
         ] as $arguments) {
-            $response = xe_redirect('articles/42', 303, ['X-Action' => 'saved'], true, ...$arguments);
+            $response = xe_redirect(
+                'articles/42',
+                303,
+                ['X-Action' => 'saved'],
+                true,
+                ...$arguments,
+            );
 
             $this->assertSame($target, $response->getTargetUrl());
             $this->assertSame($target, $response->headers->get('Location'));
@@ -61,6 +82,7 @@ class RedirectHelperTest extends TestCase
 
             $this->assertSame('Saved', $session->get('notice'));
             $this->assertFalse($session->has('article'));
+
             $session->ageFlashData();
 
             $this->assertFalse($session->has('notice'));

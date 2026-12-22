@@ -27,15 +27,19 @@ use Xpressengine\User\Rating;
 use Xpressengine\Widget\Factories\WidgetBoxGrantFactory;
 use Xpressengine\Widget\Stores\WidgetBoxPermissionStore;
 
-class WidgetBoxPermissionStoreTest extends TestCase
+final class WidgetBoxPermissionStoreTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_register_default_edit_permission_creates_super_edit_grant(): void
+    public function test_default_edit_permission_grants_super_edit(): void
     {
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
-            registerCallback: static function (string $name, Grant $grant, ?string $siteKey = null) use (&$calls): void {
+            registerCallback: static function (
+                string $name,
+                Grant $grant,
+                ?string $siteKey = null
+            ) use (&$calls): void {
                 $calls[] = [$name, $grant];
             },
         );
@@ -48,7 +52,7 @@ class WidgetBoxPermissionStoreTest extends TestCase
         self::assertSame(Rating::SUPER, $calls[0][1]->get('edit')[Grant::RATING_TYPE]);
     }
 
-    public function test_destroy_edit_permission_uses_widget_box_permission_name(): void
+    public function test_edit_permission_removal_uses_widget_box_name(): void
     {
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
@@ -67,7 +71,11 @@ class WidgetBoxPermissionStoreTest extends TestCase
     {
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
-            registerCallback: static function (string $name, Grant $grant, ?string $siteKey = null) use (&$calls): void {
+            registerCallback: static function (
+                string $name,
+                Grant $grant,
+                ?string $siteKey = null
+            ) use (&$calls): void {
                 $calls[] = $name;
             },
         );
@@ -83,7 +91,10 @@ class WidgetBoxPermissionStoreTest extends TestCase
         $permission = new Permission;
         $calls = [];
         $permissionHandler = new WidgetBoxPermissionHandlerDouble(
-            getCallback: static function (string $name, ?string $siteKey) use (&$calls, $permission): ?Permission {
+            getCallback: static function (string $name, ?string $siteKey) use (
+                &$calls,
+                $permission
+            ): ?Permission {
                 $calls[] = [$name, $siteKey];
 
                 return $permission;

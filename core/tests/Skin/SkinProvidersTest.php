@@ -69,6 +69,7 @@ final class SkinProvidersTest extends TestCase
             new SkinComponentStore(new PluginRegister(new RegisterContainer)),
         );
         $app->instance(SkinEntityFactory::class, new SkinEntityFactory(new SkinFactory($app)));
+
         /** @var ConfigRepository&MockInterface $configRepository */
         $configRepository = m::mock(ConfigRepository::class);
         $configRepository->shouldReceive('get')
@@ -91,6 +92,7 @@ final class SkinProvidersTest extends TestCase
         $app->instance(ConfigRepository::class, $configRepository);
         $app->instance(ConfigManager::class, m::mock(ConfigManager::class));
         $app->instance('xe.register', new RegisterContainer);
+
         /** @var AuthFactory&MockInterface $auth */
         $auth = m::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn(m::mock(Guard::class));
@@ -117,6 +119,7 @@ final class SkinProvidersTest extends TestCase
             $app->make(SkinInstanceStore::class),
             $app->make(SkinInstanceStore::class),
         );
+
         $app->instance(
             SkinSettingsAction::class,
             new SkinSettingsAction(
@@ -138,7 +141,7 @@ final class SkinProvidersTest extends TestCase
         $this->assertInstanceOf(SkinHandler::class, $handler);
     }
 
-    public function test_bind_provider_registers_skin_error_services_as_singletons(): void
+    public function test_skin_error_services_are_singletons(): void
     {
         $app = new Application(dirname(__DIR__, 3));
         $register = new RegisterContainer;
@@ -202,11 +205,17 @@ final class SkinProvidersTest extends TestCase
         $provider = new SkinComponentServiceProvider($app);
         $provider->register();
 
-        $method = new ReflectionMethod(SkinComponentServiceProvider::class, 'registerComponents');
+        $method = new ReflectionMethod(
+            SkinComponentServiceProvider::class,
+            'registerComponents'
+        );
 
         $method->invoke($provider, $pluginRegister);
 
-        $this->assertSame(SkinSelectUIObject::class, $pluginRegister->get(SkinSelectUIObject::getId()));
+        $this->assertSame(
+            SkinSelectUIObject::class,
+            $pluginRegister->get(SkinSelectUIObject::getId()),
+        );
     }
 
     protected function tearDown(): void

@@ -33,24 +33,30 @@ use Xpressengine\Log\Stores\LogStore;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RequestPayloadTest extends TestCase
+final class RequestPayloadTest extends TestCase
 {
     #[DataProvider('proxyContexts')]
-    public function testPersistenceSeparatesTrustedIpAndRawNetworkContext(array $proxies, string $expectedIp): void
-    {
+    public function test_persistence_separates_trusted_ip_and_raw_network_context(
+        array $proxies,
+        string $expectedIp
+    ): void {
         $previousContainer = ApplicationContainer::getInstance();
         $previousProxies = Request::getTrustedProxies();
         $previousHeaders = Request::getTrustedHeaderSet();
         $previousForwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? null;
+
         Request::setTrustedProxies($proxies, Request::HEADER_X_FORWARDED_FOR);
+
         $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.99';
         $request = Request::create('http://example.test/settings/users', 'POST', ['password' => 'private'], [], [], [
             'REMOTE_ADDR' => '192.0.2.10',
             'HTTP_X_FORWARDED_FOR' => '198.51.100.20',
         ]);
+
         $container = new ApplicationContainer;
         $container->instance('request', $request);
         ApplicationContainer::setInstance($container);
+
         $action = new WriteLogAction(new LogStore);
 
         try {
@@ -58,8 +64,15 @@ class RequestPayloadTest extends TestCase
             $payload['data']['route'] = 'settings.users';
             $payload['data']['subject'] = 'account';
             $payload['ipaddress'] = '203.0.113.101';
-            $record = (new ReflectionMethod($action, 'securityContext'))->invoke($action, $payload, $request);
-            $record['ipaddress'] = (new ReflectionMethod($action, 'secureIp'))->invoke($action, $request);
+            $record = (new ReflectionMethod($action, 'securityContext'))->invoke(
+                $action,
+                $payload,
+                $request,
+            );
+            $record['ipaddress'] = (new ReflectionMethod($action, 'secureIp'))->invoke(
+                $action,
+                $request,
+            );
 
             $this->assertSame($expectedIp, $record['ipaddress']);
             $this->assertSame('settings.users', $record['data']['route']);
@@ -95,15 +108,18 @@ class RequestPayloadTest extends TestCase
         ];
     }
 
-    public function testMasksNestedSecretsWithoutUserOrRoute(): void
+    public function test_masks_nested_secrets_without_user_or_route(): void
     {
         $request = Request::create('/', 'POST', [
             'profile' => [
                 'Password' => 'secret',
                 'name' => 'Visible',
             ],
-            'TOKEN' => ['nested' => 'secret'],
+            'TOKEN' => [
+                'nested' => 'secret',
+            ],
         ]);
+
         $payload = $this->capture($request);
 
         $this->assertSame('[REDACTED]', $payload['parameters']['profile']['Password']);
@@ -113,9 +129,11 @@ class RequestPayloadTest extends TestCase
         $this->assertNull($payload['data']['route']);
     }
 
-    public function testMaskedQueryParametersAreNotRetainedInTheUrl(): void
+    public function test_masked_query_parameters_are_not_retained_in_the_url(): void
     {
-        $request = Request::create('https://example.test/settings?form[access_token]=private&tab=account');
+        $request = Request::create(
+            'https://example.test/settings?form[access_token]=private&tab=account'
+        );
         $payload = $this->capture($request);
 
         self::assertSame('https://example.test/settings', $payload['url']);
@@ -123,14 +141,16 @@ class RequestPayloadTest extends TestCase
         self::assertSame('account', $payload['parameters']['tab']);
     }
 
-    public function testOversizedOrUnencodableParametersAreTruncated(): void
+    public function test_oversized_or_unencodable_parameters_are_truncated(): void
     {
         foreach ([
             ['large' => str_repeat(
                 '한',
                 30_000,
             )],
-            ['invalid' => "\xff"],
+            [
+                'invalid' => "\xff",
+            ],
             [str_repeat(
                 'key',
                 30_000,
@@ -139,7 +159,10 @@ class RequestPayloadTest extends TestCase
             $payload = $this->capture(Request::create('/', 'POST', $parameters));
 
             $this->assertTrue($payload['parameters']['__system_truncated__']);
-            $this->assertLessThanOrEqual(65_535, strlen(json_encode($payload['parameters'], JSON_THROW_ON_ERROR)));
+            $this->assertLessThanOrEqual(
+                65_535,
+                strlen(json_encode($payload['parameters'], JSON_THROW_ON_ERROR)),
+            );
         }
     }
 

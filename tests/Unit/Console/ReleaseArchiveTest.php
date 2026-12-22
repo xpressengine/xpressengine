@@ -36,7 +36,7 @@ use ZipArchive;
  * @link        https://xpressengine.io
  */
 #[RequiresPhpExtension('zip')]
-class ReleaseArchiveTest extends TestCase
+final class ReleaseArchiveTest extends TestCase
 {
     private string $directory;
 
@@ -52,7 +52,7 @@ class ReleaseArchiveTest extends TestCase
     }
 
     #[DataProvider('extractionLimits')]
-    public function testConfiguredLimitsRejectBeforeExtraction(string $key, int $limit): void
+    public function test_configured_limits_reject_before_extraction(string $key, int $limit): void
     {
         config(['xe.zip.'.$key => $limit]);
 
@@ -63,6 +63,7 @@ class ReleaseArchiveTest extends TestCase
 
         try {
             $this->extract($file);
+
             self::fail('Expected the configured ZIP limit to reject extraction.');
         } catch (RuntimeException $error) {
             self::assertStringContainsString('extraction limit', $error->getMessage());
@@ -71,7 +72,7 @@ class ReleaseArchiveTest extends TestCase
         self::assertFileDoesNotExist($this->directory.'/destination/first.txt');
     }
 
-    public function testConfiguredLimitsAllowExactBoundary(): void
+    public function test_configured_limits_allow_exact_boundary(): void
     {
         config([
             'xe.zip' => [
@@ -85,16 +86,18 @@ class ReleaseArchiveTest extends TestCase
             'first.txt' => 'data',
             'second.txt' => 'next',
         ]));
+
         self::assertSame('next', file_get_contents($this->directory.'/destination/second.txt'));
     }
 
-    public function testArchiveSizeLimitAppliesBeforeOpeningTheRelease(): void
+    public function test_archive_size_limit_applies_before_opening_the_release(): void
     {
         $file = $this->archive(['normal.txt' => 'data']);
         config(['xe.zip.max_archive_bytes' => filesize($file) - 1]);
 
         try {
             $this->extract($file);
+
             self::fail('Oversized release was extracted.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('size limit', $exception->getMessage());
@@ -105,16 +108,17 @@ class ReleaseArchiveTest extends TestCase
         self::assertFileDoesNotExist($this->directory.'/destination/normal.txt');
     }
 
-    public function testInvalidArchiveLimitFailsClosed(): void
+    public function test_invalid_archive_limit_fails_closed(): void
     {
         config(['xe.zip.max_archive_bytes' => 0]);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Invalid ZIP archive size limit');
+
         $this->extract($this->archive(['normal.txt' => 'data']));
     }
 
-    public function testCoreRootServerConfigurationIsAllowedAtExactArchiveSizeLimit(): void
+    public function test_core_server_config_allowed_at_archive_size_limit(): void
     {
         $file = $this->archive([
             '.htaccess' => 'apache',
@@ -125,17 +129,24 @@ class ReleaseArchiveTest extends TestCase
 
         $this->extract($file);
 
-        self::assertSame('apache', file_get_contents($this->directory.'/destination/.htaccess'));
+        self::assertSame(
+            'apache',
+            file_get_contents($this->directory.'/destination/.htaccess')
+        );
         self::assertSame('iis', file_get_contents($this->directory.'/destination/web.config'));
-        self::assertSame('template', file_get_contents($this->directory.'/destination/.env.example'));
+        self::assertSame(
+            'template',
+            file_get_contents($this->directory.'/destination/.env.example')
+        );
     }
 
-    public function testImplicitDirectoriesCountTowardTheEntryLimit(): void
+    public function test_implicit_directories_count_toward_the_entry_limit(): void
     {
         config(['xe.zip.max_entries' => 2]);
 
         try {
             $this->extract($this->archive(['one/two/file.txt' => 'data']));
+
             self::fail('An implicit directory was not counted.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('extraction limit', $exception->getMessage());
@@ -144,13 +155,14 @@ class ReleaseArchiveTest extends TestCase
         self::assertDirectoryDoesNotExist($this->directory.'/destination/one');
     }
 
-    public function testMultiChunkFileReplacesAnEarlierRelease(): void
+    public function test_multi_chunk_file_replaces_an_earlier_release(): void
     {
         $contents = '';
 
         for ($index = 0; $index < 2049; ++$index) {
             $contents .= hash('sha512', (string) $index, true);
         }
+
         $this->extract($this->archive(['nested/file.bin' => 'earlier release']));
         $this->extract($this->archive(['nested/file.bin' => $contents]));
 
@@ -160,7 +172,7 @@ class ReleaseArchiveTest extends TestCase
         );
     }
 
-    public function testReleaseExtractsFilesAndRemovesArchive(): void
+    public function test_release_extracts_files_and_removes_archive(): void
     {
         $file = $this->archive([
             'nested/normal.txt' => 'release contents',
@@ -208,12 +220,13 @@ class ReleaseArchiveTest extends TestCase
     }
 
     #[DataProvider('unsafeEntries')]
-    public function testUnsafeArchiveFailsBeforeExtraction(string $entry): void
+    public function test_unsafe_archive_fails_before_extraction(string $entry): void
     {
         $file = $this->archive([
             'normal-first.txt' => 'must not be extracted',
             $entry => 'unsafe',
         ]);
+
         $error = null;
 
         try {
@@ -238,8 +251,10 @@ class ReleaseArchiveTest extends TestCase
     }
 
     #[DataProvider('conflictingPaths')]
-    public function testConflictingEntriesCannotPartiallyExtract(string $first, string $second): void
-    {
+    public function test_conflicting_entries_cannot_partially_extract(
+        string $first,
+        string $second
+    ): void {
         $file = $this->archive([
             $first => 'first',
             $second => 'second',
@@ -247,6 +262,7 @@ class ReleaseArchiveTest extends TestCase
 
         try {
             $this->extract($file);
+
             self::fail('Expected conflicting paths to be rejected.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('Unsafe zip entry', $exception->getMessage());
@@ -255,11 +271,13 @@ class ReleaseArchiveTest extends TestCase
         self::assertSame([], (new Filesystem)->allFiles($this->directory.'/destination'));
     }
 
-    public function testExistingDirectoryLinkIsRejectedBeforeAnyWrites(): void
+    public function test_existing_directory_link_is_rejected_before_any_writes(): void
     {
         $outside = $this->directory.'/other';
         mkdir($outside);
+
         $link = $this->directory.'/destination/linked';
+
         self::assertTrue(symlink($outside, $link));
 
         try {
@@ -267,6 +285,7 @@ class ReleaseArchiveTest extends TestCase
                 'first.txt' => 'first',
                 'linked/file.txt' => 'second',
             ]));
+
             self::fail('Expected a linked directory to be rejected.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('Unsafe zip entry', $exception->getMessage());
@@ -278,15 +297,18 @@ class ReleaseArchiveTest extends TestCase
         self::assertFileDoesNotExist($this->directory.'/destination/first.txt');
     }
 
-    public function testExistingFileLinkIsNotFollowed(): void
+    public function test_existing_file_link_is_not_followed(): void
     {
         $outside = $this->directory.'/other.txt';
         $target = $this->directory.'/destination/linked.txt';
+
         file_put_contents($outside, 'original');
+
         self::assertTrue(symlink($outside, $target));
 
         try {
             $this->extract($this->archive(['linked.txt' => 'replacement']));
+
             self::fail('Expected a linked destination file to be rejected.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('Unsafe zip entry', $exception->getMessage());
@@ -296,11 +318,13 @@ class ReleaseArchiveTest extends TestCase
         self::assertSame('original', file_get_contents($outside));
     }
 
-    public function testRegularReplacementDoesNotModifyOtherHardLinks(): void
+    public function test_regular_replacement_does_not_modify_other_hard_links(): void
     {
         $outside = $this->directory.'/other.txt';
         $target = $this->directory.'/destination/existing.txt';
+
         file_put_contents($outside, 'original');
+
         self::assertTrue(link($outside, $target));
 
         $this->extract($this->archive([
@@ -313,38 +337,49 @@ class ReleaseArchiveTest extends TestCase
         self::assertSame('', file_get_contents($this->directory.'/destination/empty.txt'));
     }
 
-    public function testCorruptEntryDoesNotReplaceExistingFileOrLeavePartialOutput(): void
+    public function test_corrupt_entry_keeps_original_and_leaves_no_partial_file(): void
     {
         $destination = $this->directory.'/destination';
         file_put_contents($destination.'/existing.txt', 'original');
+
         $file = $this->archive(['existing.txt' => 'changed']);
         $zip = new ZipArchive;
+
         self::assertTrue($zip->open($file));
         self::assertTrue($zip->setCompressionIndex(0, ZipArchive::CM_STORE));
         self::assertTrue($zip->close());
+
         $bytes = str_replace('changed', 'damaged', file_get_contents($file), $count);
+
         self::assertSame(1, $count);
+
         file_put_contents($file, $bytes);
 
         try {
             $this->extract($file);
+
             self::fail('Expected corrupt contents to be rejected.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('ZIP entry', $exception->getMessage());
         }
 
         self::assertSame('original', file_get_contents($destination.'/existing.txt'));
-        self::assertSame(['.', '..', 'existing.txt'], scandir($destination));
+        self::assertSame([
+            '.',
+            '..',
+            'existing.txt'
+        ], scandir($destination));
         self::assertFileDoesNotExist($file);
     }
 
-    public function testUnreadableArchiveIsRemoved(): void
+    public function test_unreadable_archive_is_removed(): void
     {
         $file = $this->directory.'/release.zip';
         file_put_contents($file, 'not a zip');
 
         try {
             $this->extract($file);
+
             self::fail('Invalid release was accepted.');
         } catch (RuntimeException $exception) {
             self::assertStringContainsString('Failed to open zip', $exception->getMessage());
@@ -353,7 +388,7 @@ class ReleaseArchiveTest extends TestCase
         self::assertFileDoesNotExist($file);
     }
 
-    public function testExcessiveCompressionRejectsArchiveBeforeWritingFirstFile(): void
+    public function test_compression_limit_rejects_archive_before_extraction(): void
     {
         $file = $this->archive([
             'first.txt' => 'normal',
@@ -362,6 +397,7 @@ class ReleaseArchiveTest extends TestCase
 
         try {
             $this->extract($file);
+
             self::fail('Expected the compression limit to reject the archive.');
         } catch (RuntimeException $error) {
             self::assertStringContainsString('extraction limit', $error->getMessage());
@@ -382,12 +418,13 @@ class ReleaseArchiveTest extends TestCase
     }
 
     #[DataProvider('unsafeModes')]
-    public function testUnsafeModeRejectsWholeArchiveBeforeWritingFiles(int $mode): void
+    public function test_unsafe_mode_rejects_whole_archive_before_writing_files(int $mode): void
     {
         $file = $this->archive([
             'first.txt' => 'normal',
             'link' => 'first.txt',
         ]);
+
         $zip = new ZipArchive;
 
         self::assertTrue($zip->open($file));
@@ -413,10 +450,12 @@ class ReleaseArchiveTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previousContainer = Container::getInstance();
         $container = new Container;
         $container->instance('config', new Repository);
         Container::setInstance($container);
+
         $this->directory = sys_get_temp_dir().'/xe-release-archive-'.bin2hex(random_bytes(8));
         mkdir($this->directory, 0700);
         mkdir($this->directory.'/destination', 0700);
@@ -425,7 +464,9 @@ class ReleaseArchiveTest extends TestCase
     protected function tearDown(): void
     {
         Container::setInstance($this->previousContainer);
+
         (new Filesystem)->deleteDirectory($this->directory);
+
         parent::tearDown();
     }
 
@@ -439,6 +480,7 @@ class ReleaseArchiveTest extends TestCase
         foreach ($entries as $name => $contents) {
             $this->assertTrue($zip->addFromString($name, $contents));
         }
+
         $this->assertTrue($zip->close());
 
         return $path;
@@ -448,7 +490,9 @@ class ReleaseArchiveTest extends TestCase
     {
         $reflection = new ReflectionClass(XeUpdateCommand::class);
         $command = $reflection->newInstanceWithoutConstructor();
-        $reflection->getProperty('filesystem')->setValue($command, new Filesystem);
+        $reflection->getProperty('filesystem')
+            ->setValue($command, new Filesystem);
+
         (new ReflectionMethod(
             XeUpdateCommand::class,
             'extractReleaseArchiveOrFail',

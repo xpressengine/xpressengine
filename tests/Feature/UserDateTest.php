@@ -32,13 +32,14 @@ use Xpressengine\User\Models\User;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UserDateTest extends TestCase
+final class UserDateTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testLoginPersistsDatesWithoutExposingThemInPublicJson(): void
+    public function test_login_persists_dates_without_exposing_them_in_public_json(): void
     {
         $id = (string) Str::uuid();
+
         DB::table('user')->insert([
             'id' => $id,
             'login_id' => $id,
@@ -56,10 +57,13 @@ class UserDateTest extends TestCase
 
         $passwordTime = Carbon::parse('2024-03-14 09:26:53');
         $loginTime = $passwordTime->copy()->addDay();
+
         $user->password_updated_at = $passwordTime;
         $user->save();
+
         request()->headers->set('User-Agent', 'XE test');
         request()->server->set('REMOTE_ADDR', '127.0.0.1');
+
         Carbon::withTestNow($loginTime, fn () => $guard->login($user));
 
         /** @var User $saved */
@@ -86,7 +90,7 @@ class UserDateTest extends TestCase
         $this->assertSame($passwordTime->toJSON(), $dates['password_updated_at']);
     }
 
-    public function testLegacyZeroDatesAreNotRecordedEvents(): void
+    public function test_legacy_zero_dates_are_not_recorded_events(): void
     {
         // 엄격 모드에서도 기존 DB의 0 날짜를 그대로 읽는다.
         $user = (new User)->newFromBuilder([

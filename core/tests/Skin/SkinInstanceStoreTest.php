@@ -31,7 +31,7 @@ use Xpressengine\Skin\Stores\SkinInstanceStore as Store;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SkinInstanceStoreTest extends TestCase
+final class SkinInstanceStoreTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -40,7 +40,7 @@ class SkinInstanceStoreTest extends TestCase
      */
     protected $store;
 
-    public function testGetSelectedSkin(): void
+    public function test_get_selected_skin(): void
     {
         $key = 'module/board';
 
@@ -59,7 +59,7 @@ class SkinInstanceStoreTest extends TestCase
         $this->assertEquals('desktopSkin', $ret);
     }
 
-    public function testSetSelectedSkin(): void
+    public function test_set_selected_skin(): void
     {
         $key = 'module/board';
 
@@ -84,11 +84,19 @@ class SkinInstanceStoreTest extends TestCase
         ];
 
         $this->store->setSelectedSkin($key, $value);
-        $this->store->setSelectedSkin($key, Store::SKIN_MODE_DESKTOP, $value[Store::SKIN_MODE_DESKTOP]);
-        $this->store->setSelectedSkin($key, Store::SKIN_MODE_MOBILE, $value[Store::SKIN_MODE_MOBILE]);
+        $this->store->setSelectedSkin(
+            $key,
+            Store::SKIN_MODE_DESKTOP,
+            $value[Store::SKIN_MODE_DESKTOP],
+        );
+        $this->store->setSelectedSkin(
+            $key,
+            Store::SKIN_MODE_MOBILE,
+            $value[Store::SKIN_MODE_MOBILE],
+        );
     }
 
-    public function testGetConfigs(): void
+    public function test_get_configs(): void
     {
         $key = 'module/board';
 
@@ -107,7 +115,7 @@ class SkinInstanceStoreTest extends TestCase
         $this->assertEquals(['mobileSkinConfig'], $ret);
     }
 
-    public function testSetConfigs(): void
+    public function test_set_configs(): void
     {
         $key = 'module/board';
 
@@ -131,6 +139,7 @@ class SkinInstanceStoreTest extends TestCase
     protected function setUp(): void
     {
         $this->store = new Store($this->getConfigManager());
+
         parent::setUp();
     }
 
@@ -153,8 +162,13 @@ class SkinInstanceStoreTest extends TestCase
             Store::SKIN_MODE_MOBILE => 'mobileSkin',
         ];
 
-        $skinConfig->shouldReceive('getPureAll')->withNoArgs()->andReturn($skins);
-        $manager->shouldReceive('get')->withArgs(['skins.selected.module/board'])->andReturn($skinConfig);
+        $skinConfig->shouldReceive('getPureAll')
+            ->withNoArgs()
+            ->andReturn($skins);
+
+        $manager->shouldReceive('get')
+            ->withArgs(['skins.selected.module/board'])
+            ->andReturn($skinConfig);
         $manager->shouldReceive('getPureVal')
             ->withArgs(['skins.selected.module/board.'.Store::SKIN_MODE_DESKTOP])
             ->andReturn($skins[Store::SKIN_MODE_DESKTOP]);
@@ -171,8 +185,13 @@ class SkinInstanceStoreTest extends TestCase
             'mobileSkin' => ['mobileSkinConfig'],
         ];
 
-        $cofigConfig->shouldReceive('getPureAll')->withNoArgs()->andReturn($configs);
-        $manager->shouldReceive('get')->withArgs(['skins.configs.module/board'])->andReturn($cofigConfig);
+        $cofigConfig->shouldReceive('getPureAll')
+            ->withNoArgs()
+            ->andReturn($configs);
+
+        $manager->shouldReceive('get')
+            ->withArgs(['skins.configs.module/board'])
+            ->andReturn($cofigConfig);
         $manager->shouldReceive('getPureVal')
             ->withArgs([
                 'skins.configs.module/board.desktopSkin',

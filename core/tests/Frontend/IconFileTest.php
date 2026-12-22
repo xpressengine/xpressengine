@@ -15,17 +15,22 @@ namespace Xpressengine\Tests\Frontend;
 
 use Xpressengine\Presenter\Html\Tags\IconFile;
 
-class IconFileTest extends \PHPUnit\Framework\TestCase
+final class IconFileTest extends \PHPUnit\Framework\TestCase
 {
     /**
      * @var IconFile
      */
     protected $iconFile;
 
-    public function testAppleIconsRetainEachDeclaredSize(): void
+    public function test_apple_icons_retain_each_declared_size(): void
     {
-        (new IconFile('small.png'))->appleTouchIcon()->sizes('57x57')->load();
-        (new IconFile('large.png'))->appleTouchIcon()->sizes('180x180')->load();
+        (new IconFile('small.png'))->appleTouchIcon()
+            ->sizes('57x57')
+            ->load();
+        (new IconFile('large.png'))->appleTouchIcon()
+            ->sizes('180x180')
+            ->load();
+
         $output = IconFile::output();
 
         $this->assertStringContainsString('sizes="57x57" href="small.png"', $output);
@@ -36,31 +41,43 @@ class IconFileTest extends \PHPUnit\Framework\TestCase
     {
         $iconFile = new IconFile('path/to/file.ico');
         $iconFile->load();
+
         $output = IconFile::output();
 
-        $this->assertEquals('<link rel="shortcut icon" type="image/x-icon" href="path/to/file.ico">', trim($output));
+        $this->assertEquals(
+            '<link rel="shortcut icon" type="image/x-icon" href="path/to/file.ico">',
+            trim($output),
+        );
     }
 
-    public function test_sizes()
+    public function test_renders_the_configured_icon_sizes()
     {
         $this->iconFile->appleTouchIcon()->sizes('57x57')->load();
         $output = $this->iconFile->output();
 
-        $this->assertEquals('<link rel="apple-touch-icon" sizes="57x57" href="path/to/file.ico">', trim($output));
+        $this->assertEquals(
+            '<link rel="apple-touch-icon" sizes="57x57" href="path/to/file.ico">',
+            trim($output),
+        );
     }
 
-    public function test_type()
+    public function test_renders_the_configured_mime_type()
     {
         $this->iconFile->type('image/png')->load();
         $output = $this->iconFile->output();
 
-        $this->assertEquals('<link rel="shortcut icon" type="image/png" href="path/to/file.ico">', trim($output));
+        $this->assertEquals(
+            '<link rel="shortcut icon" type="image/png" href="path/to/file.ico">',
+            trim($output),
+        );
     }
 
     protected function setUp(): void
     {
         IconFile::init();
+
         $this->iconFile = new IconFile('path/to/file.ico');
+
         parent::setUp();
     }
 }

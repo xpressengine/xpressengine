@@ -34,7 +34,7 @@ use Xpressengine\Site\SiteHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SiteSelectionTest extends TestCase
+final class SiteSelectionTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -76,33 +76,44 @@ class SiteSelectionTest extends TestCase
     }
 
     #[DataProvider('siteUrls')]
-    public function testInstalledHostSelectsMatchingSite(string $input, string $url, string $path): void
-    {
+    public function test_installed_host_selects_matching_site(
+        string $input,
+        string $url,
+        string $path
+    ): void {
         DB::table('site')->where('site_key', 'default')->delete();
+
         config(['app.url' => XeInstallCommand::normalizeSiteUrl($input)]);
+
         (new SiteMigration)->installed();
-        DB::table('site')->where('site_key', 'default')->update(['site_key' => 'other']);
+
+        DB::table('site')
+            ->where('site_key', 'default')
+            ->update(['site_key' => 'other']);
         DB::table('site')->insert([
             'site_key' => 'default',
             'host' => 'fallback.test',
         ]);
 
         $provider = new SiteServiceProvider($this->app);
+
         $this->app->instance('request', Request::create($url.'/posts', 'GET', [], [], [], [
             'SCRIPT_FILENAME' => '/var/www'.$path.'/index.php',
             'SCRIPT_NAME' => $path.'/index.php',
         ]));
+
         $provider->boot();
 
         $this->assertSame('other', app(SiteHandler::class)->getCurrentSiteKey());
 
         $this->app->instance('request', Request::create('https://unregistered.test/'));
+
         $provider->boot();
 
         $this->assertSame('default', app(SiteHandler::class)->getCurrentSiteKey());
     }
 
-    public function testExplicitAuthorityOverridesPortlessSiteMatch(): void
+    public function test_explicit_authority_overrides_portless_site_match(): void
     {
         DB::table('site')->insert([
             [
@@ -114,6 +125,7 @@ class SiteSelectionTest extends TestCase
                 'host' => 'legacy.test:8080',
             ],
         ]);
+
         $provider = new SiteServiceProvider($this->app);
 
         foreach ([
@@ -121,17 +133,21 @@ class SiteSelectionTest extends TestCase
             8_081 => 'portless',
         ] as $port => $expected) {
             $this->app->instance('request', Request::create('http://legacy.test:'.$port.'/'));
+
             $provider->boot();
 
             $this->assertSame($expected, app(SiteHandler::class)->getCurrentSiteKey());
         }
     }
 
-    public function testUnknownHostWithoutDefaultRejectsOtherSites(): void
+    public function test_unknown_host_without_default_rejects_other_sites(): void
     {
         DB::table('site')->where('site_key', 'default')->delete();
+
         $this->app->instance('request', Request::create('https://unregistered.test/'));
+
         $this->expectException(NotFoundHttpException::class);
+
         (new SiteServiceProvider($this->app))->boot();
     }
 }

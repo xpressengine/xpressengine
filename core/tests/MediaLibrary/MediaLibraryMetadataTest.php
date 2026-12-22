@@ -46,11 +46,11 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class MediaLibraryMetadataTest extends ModelTestCase
+final class MediaLibraryMetadataTest extends ModelTestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testNewRootUsesNullParentAndLegacyRootIsReused(): void
+    public function test_new_root_uses_null_parent_and_legacy_root_is_reused(): void
     {
         MediaLibraryFolder::setKeyGen(new readonly class extends Keygen
         {
@@ -59,6 +59,7 @@ class MediaLibraryMetadataTest extends ModelTestCase
                 return 'root';
             }
         });
+
         (new MediaLibraryMigration)->init();
 
         $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
@@ -68,6 +69,7 @@ class MediaLibraryMetadataTest extends ModelTestCase
         $this->assertSame(['root'], $root->ancestors(false)->get()->modelKeys());
 
         $root->update(['parent_id' => '']);
+
         (new MediaLibraryMigration)->init();
 
         $this->assertSame('root', (new MediaLibraryFolderRepository)->getRootFolderItem()->id);
@@ -84,8 +86,10 @@ class MediaLibraryMetadataTest extends ModelTestCase
     }
 
     #[DataProvider('searchTransports')]
-    public function testFolderSearchMatchesLiteralSpecialCharacters(string $method, bool $json): void
-    {
+    public function test_folder_search_matches_literal_special_characters(
+        string $method,
+        bool $json
+    ): void {
         $names = [
             'percent' => 'literal%name',
             'underscore' => 'literal_name',
@@ -97,12 +101,23 @@ class MediaLibraryMetadataTest extends ModelTestCase
 
         foreach ($names as $id => $name) {
             DB::table('media_library_folders')->insert([
-                'id' => $id, 'parent_id' => '', 'disk' => 'media', 'name' => $name, 'ordering' => 0,
+                'id' => $id,
+                'parent_id' => '',
+                'disk' => 'media',
+                'name' => $name,
+                'ordering' => 0,
             ]);
         }
+
         DB::table('media_library_folders')->insert([
-            'id' => 'foreign', 'parent_id' => '', 'disk' => 'media', 'name' => 'literal%_0\name', 'ordering' => 0, 'site_key' => 'foreign',
+            'id' => 'foreign',
+            'parent_id' => '',
+            'disk' => 'media',
+            'name' => 'literal%_0\name',
+            'ordering' => 0,
+            'site_key' => 'foreign',
         ]);
+
         $repository = new MediaLibraryFolderRepository;
 
         foreach ([
@@ -122,28 +137,39 @@ class MediaLibraryMetadataTest extends ModelTestCase
                 )
                 : Request::create('/', $method, $input);
 
-            $this->assertSame([$expected], $repository->getFolderItems($request->input('keyword'))->modelKeys());
+            $this->assertSame(
+                [$expected],
+                $repository->getFolderItems($request->input('keyword'))->modelKeys(),
+            );
         }
     }
 
-    public function testUnknownSearchTargetCannotBroadenTheSearch(): void
+    public function test_unknown_search_target_cannot_broaden_the_search(): void
     {
         $this->expectException(InvalidArgumentException::class);
+
         MediaLibraryFile::query()->whereSearchTarget('user_id', 'owner');
     }
 
-    public function testRenameToZeroPreservesDisplayedAndStoredTitle(): void
+    public function test_rename_to_zero_preserves_displayed_and_stored_title(): void
     {
         DB::table('media_library_files')->insert([
-            'id' => 'entry', 'file_id' => 'stored', 'folder_id' => 'root', 'title' => 'old',
+            'id' => 'entry',
+            'file_id' => 'stored',
+            'folder_id' => 'root',
+            'title' => 'old',
         ]);
+
         $entry = MediaLibraryFile::find('entry');
         $entry->setRelation('file', new File(['clientname' => 'original.png']));
         (new MediaLibraryFileRepository)->update($entry, ['title' => '0']);
 
         $this->assertSame('0', $entry->title);
         $this->assertSame('0', $entry->fresh()->title);
-        $this->assertSame('0', DB::table('media_library_files')->where('id', 'entry')->value('title'));
+        $this->assertSame(
+            '0',
+            DB::table('media_library_files')->where('id', 'entry')->value('title'),
+        );
 
         $entry->title = '';
 
@@ -161,9 +187,11 @@ class MediaLibraryMetadataTest extends ModelTestCase
         if (! class_exists('DB', false)) {
             class_alias(DB::class, 'DB');
         }
+
         $site = m::mock(SiteHandler::class);
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         XeSite::swap($site);
+
         (new MediaLibraryMigration)->install();
     }
 }

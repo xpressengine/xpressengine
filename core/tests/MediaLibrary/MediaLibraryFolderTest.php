@@ -42,9 +42,9 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class MediaLibraryFolderTest extends ModelTestCase
+final class MediaLibraryFolderTest extends ModelTestCase
 {
-    public function testEagerLoadingPreservesFileAndHierarchyIds(): void
+    public function test_eager_loading_preserves_file_and_hierarchy_ids(): void
     {
         $parentId = '00519625-cc74-4e40-847b-68bd675e748d';
         $childId = '5e97ab97-2ea4-4288-8e23-c17007548662';
@@ -92,7 +92,7 @@ class MediaLibraryFolderTest extends ModelTestCase
         $this->assertSame([$childId], $folders[$parentId]->descendants->modelKeys());
     }
 
-    public function testFreshInstallCanPersistOriginalFileTracking(): void
+    public function test_fresh_install_can_persist_original_file_tracking(): void
     {
         DB::table('media_library_files')->insert([
             'id' => 'edited',
@@ -110,7 +110,7 @@ class MediaLibraryFolderTest extends ModelTestCase
         );
     }
 
-    public function testUpdateRepairsConfigAndOriginalTrackingColumn(): void
+    public function test_update_repairs_config_and_original_tracking_column(): void
     {
         Schema::table('media_library_files', function ($table) {
             $table->dropColumn('origin_file_id');
@@ -120,23 +120,37 @@ class MediaLibraryFolderTest extends ModelTestCase
             $table->text('vars');
             $table->string('site_key');
         });
+
         (new StorageMigration)->install();
 
         if (! class_exists('DB', false)) {
             class_alias(DB::class, 'DB');
         }
+
         DB::table('media_library_folders')->insert([
-            'id' => 'root', 'parent_id' => '', 'disk' => 'media', 'name' => '/', 'ordering' => 0,
+            'id' => 'root',
+            'parent_id' => '',
+            'disk' => 'media',
+            'name' => '/',
+            'ordering' => 0,
         ]);
 
         $migration = new MediaLibraryMigration;
 
         $this->assertFalse($migration->checkUpdated());
+
         $migration->update();
 
-        $this->assertSame('default', DB::table('config')->where('name', 'media_library')->value('site_key'));
+        $this->assertSame(
+            'default',
+            DB::table('config')->where('name', 'media_library')->value('site_key'),
+        );
+
         DB::table('media_library_files')->insert([
-            'id' => 'edited', 'file_id' => 'current-file', 'origin_file_id' => 'original-file', 'folder_id' => 'root',
+            'id' => 'edited',
+            'file_id' => 'current-file',
+            'origin_file_id' => 'original-file',
+            'folder_id' => 'root',
         ]);
 
         $this->assertSame(
@@ -152,6 +166,7 @@ class MediaLibraryFolderTest extends ModelTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         (new MediaLibraryMigration)->install();
     }
 }

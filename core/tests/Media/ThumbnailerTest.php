@@ -36,9 +36,9 @@ use Xpressengine\Media\Thumbnailer;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ThumbnailerTest extends TestCase
+final class ThumbnailerTest extends TestCase
 {
-    public function testGenerateRejectsMissingCommand(): void
+    public function test_generate_rejects_missing_command(): void
     {
         $instance = new Thumbnailer;
 
@@ -47,16 +47,20 @@ class ThumbnailerTest extends TestCase
 
             $this->assertTrue(false);
         } catch (Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Media\Exceptions\PropertyNotSetException', $e);
+            $this->assertInstanceOf(
+                'Xpressengine\Media\Exceptions\PropertyNotSetException',
+                $e
+            );
         }
     }
 
     // Isolate the static image manager without copying the entire suite's static state.
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testGenerate(): void
+    public function test_generate(): void
     {
         Thumbnailer::setManager(ImageManager::gd());
+
         $source = file_get_contents(__DIR__.'/sample.png');
         $resize = new StretchCommand;
         $resize->setDimension(new Dimension(200, 100));
@@ -84,6 +88,7 @@ class ThumbnailerTest extends TestCase
             ],
         ] as [$command, $width, $height]) {
             $command->setDimension(new Dimension(60, 40));
+
             $output = (new Thumbnailer)->setOrigin($source)
                 ->addCommand($resize)
                 ->addCommand($command)

@@ -43,13 +43,17 @@ final class PluginRepositoryTest extends TestCase
     private string $cache;
 
     #[DataProvider('metadataTimestampOffsets')]
-    public function test_changed_composer_metadata_registers_the_new_settings_theme_without_a_newer_timestamp(
+    public function test_metadata_changes_refresh_theme_without_timestamp_bump(
         int $offset
     ): void
     {
         $timestamp = 1_700_000_000;
         $updatedMetadata = $this->themeMetadata();
-        $this->files->put($this->metadataPath, str_pad('{"name":"example/shop"}', strlen($updatedMetadata)));
+
+        $this->files->put(
+            $this->metadataPath,
+            str_pad('{"name":"example/shop"}', strlen($updatedMetadata)),
+        );
 
         self::assertTrue(touch($this->metadataPath, $timestamp));
 
@@ -61,6 +65,7 @@ final class PluginRepositoryTest extends TestCase
 
         self::assertTrue(touch($this->metadataPath, $timestamp + $offset));
         self::assertTrue(touch($this->cache, $timestamp));
+
         clearstatcache();
 
         self::assertSame($timestamp + $offset, $this->files->lastModified($this->metadataPath));
@@ -68,7 +73,10 @@ final class PluginRepositoryTest extends TestCase
 
         $after = $this->repository()->load();
 
-        self::assertSame([self::THEME_ID => self::THEME], $after['shop']->getComponentList('settingsTheme'));
+        self::assertSame(
+            [self::THEME_ID => self::THEME],
+            $after['shop']->getComponentList('settingsTheme'),
+        );
     }
 
     public static function metadataTimestampOffsets(): iterable
@@ -77,53 +85,70 @@ final class PluginRepositoryTest extends TestCase
         yield 'older timestamp' => [-60];
     }
 
-    public function test_unchanged_contents_reuse_the_manifest_despite_newer_metadata_timestamp(): void
+    public function test_timestamp_only_changes_reuse_manifest(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
+
         $this->repository()->load();
+
         $timestamp = 1_700_000_000;
 
         self::assertTrue(touch($this->cache, $timestamp));
         self::assertTrue(touch($this->metadataPath, $timestamp + 60));
+
         clearstatcache();
 
         $after = $this->repository()->load();
 
-        self::assertSame([self::THEME_ID => self::THEME], $after['shop']->getComponentList('settingsTheme'));
+        self::assertSame(
+            [self::THEME_ID => self::THEME],
+            $after['shop']->getComponentList('settingsTheme'),
+        );
         self::assertSame($timestamp, $this->files->lastModified($this->cache));
     }
 
     public function test_legacy_manifest_is_rebuilt_from_older_metadata(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
+
         $legacy = [
             'shop' => [
                 'class' => 'Example\\Plugin',
                 'path' => 'plugins/shop/plugin.php',
-                'metaData' => ['name' => 'example/shop'],
+                'metaData' => [
+                    'name' => 'example/shop',
+                ],
             ],
         ];
         $this->files->put($this->cache, '<?php return '.var_export($legacy, true).';');
 
         self::assertTrue(touch($this->metadataPath, 1_700_000_000));
         self::assertTrue(touch($this->cache, 1_700_000_060));
+
         clearstatcache();
 
         $after = $this->repository()->load();
 
-        self::assertSame([self::THEME_ID => self::THEME], $after['shop']->getComponentList('settingsTheme'));
+        self::assertSame(
+            [self::THEME_ID => self::THEME],
+            $after['shop']->getComponentList('settingsTheme'),
+        );
     }
 
     public function test_removed_sources_reconcile_cached_and_in_memory_entries(): void
     {
         $this->files->put($this->metadataPath, $this->themeMetadata());
+
         $repository = $this->repository();
 
         self::assertSame([self::THEME_ID => self::THEME], $repository->load()['shop']
             ->getComponentList('settingsTheme'));
 
         self::assertTrue($this->files->delete($this->metadataPath));
-        self::assertSame([], $this->repository()->load()['shop']->getComponentList('settingsTheme'));
+        self::assertSame(
+            [],
+            $this->repository()->load()['shop']->getComponentList('settingsTheme'),
+        );
 
         self::assertTrue($this->files->delete($this->pluginPath.'/plugin.php'));
         self::assertSame([], $this->repository()->load());
@@ -144,10 +169,16 @@ final class PluginRepositoryTest extends TestCase
         $this->pluginPath = $pluginDirectory.'/shop';
         $this->metadataPath = $this->pluginPath.'/composer.json';
         $this->cache = $this->root.'/plugins.php';
+
         $this->files->ensureDirectoryExists($this->pluginPath);
         $this->files->put($this->pluginPath.'/plugin.php', self::ENTRY);
         $this->files->put($this->metadataPath, '{"name":"example/shop"}');
-        $this->scanner = new PluginScanner(new MetaFileReader('composer.json'), $pluginDirectory, $this->root);
+
+        $this->scanner = new PluginScanner(
+            new MetaFileReader('composer.json'),
+            $pluginDirectory,
+            $this->root,
+        );
     }
 
     protected function tearDown(): void
@@ -161,7 +192,13 @@ final class PluginRepositoryTest extends TestCase
     {
         return json_encode([
             'name' => 'example/shop',
-            'extra' => ['xpressengine' => ['component' => [self::THEME_ID => self::THEME]]],
+            'extra' => [
+                'xpressengine' => [
+                    'component' => [
+                        self::THEME_ID => self::THEME,
+                    ],
+                ],
+            ],
         ], JSON_THROW_ON_ERROR);
     }
 

@@ -79,7 +79,7 @@ final class PresenterTest extends TestCase
         self::assertFalse($presenter->getIsSettings());
     }
 
-    public function test_reset_skin_target_id_clears_target_and_keeps_settings_mode(): void
+    public function test_reset_skin_target_preserves_settings_mode(): void
     {
         $presenter = $this->createPresenter();
         $presenter->setSettingsSkinTargetId('settings.board');
@@ -130,6 +130,7 @@ final class PresenterTest extends TestCase
         $presenter = $this->createPresenter();
 
         self::assertSame('value', $presenter->share('key', 'value'));
+
         $presenter->share(['key1' => 'value1']);
 
         self::assertSame([
@@ -181,9 +182,10 @@ final class PresenterTest extends TestCase
         self::assertSame('plugins.board.index', $presenter->getId());
     }
 
-    public function test_get_throws_when_request_format_is_not_registered(): void
+    public function test_get_rejects_unknown_request_format(): void
     {
         $presenter = $this->createPresenter();
+
         $this->request->queueFormats('html');
 
         $this->expectException(NotFoundFormatException::class);
@@ -191,7 +193,7 @@ final class PresenterTest extends TestCase
         $this->invokeProtectedMethod($presenter, 'get');
     }
 
-    public function test_get_presenter_throws_domain_exception_for_invalid_factory_result(): void
+    public function test_invalid_presenter_raises_domain_exception(): void
     {
         $presenter = $this->createPresenter();
         $presenter->register(
@@ -204,7 +206,7 @@ final class PresenterTest extends TestCase
         $presenter->getPresenter('html');
     }
 
-    public function test_widget_parsing_flag_can_be_toggled(): void
+    public function test_toggle_widget_parsing(): void
     {
         $presenter = $this->createPresenter();
 
@@ -239,8 +241,11 @@ final class PresenterTest extends TestCase
         );
     }
 
-    private function invokeProtectedMethod(Presenter $presenter, string $methodName, array $parameters = []): mixed
-    {
+    private function invokeProtectedMethod(
+        Presenter $presenter,
+        string $methodName,
+        array $parameters = []
+    ): mixed {
         $method = new ReflectionMethod($presenter, $methodName);
 
         return $method->invokeArgs($presenter, $parameters);

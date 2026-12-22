@@ -34,7 +34,7 @@ use Xpressengine\Register\Container;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ProxyManagerTest extends TestCase
+final class ProxyManagerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -72,10 +72,11 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testRegister(): void
+    public function test_register(): void
     {
         $register = new Container;
         $proxyManager = ProxyManager::instance($register);
+
         $proxyInstance = $this->getProxyInstance();
 
         $proxyManager->register($proxyInstance);
@@ -88,7 +89,7 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGets(): void
+    public function test_get_proxies(): void
     {
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
@@ -109,15 +110,21 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGetProxy(): void
+    public function test_get_proxy(): void
     {
         $this->expectException(NotExistsProxyException::class);
+
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
 
         $proxyInstance = $this->getProxyInstance();
-        $register->shouldReceive('get')->with(ProxyManager::REGISTER_KEY, 'a')->andReturn($proxyInstance);
-        $register->shouldReceive('get')->with(ProxyManager::REGISTER_KEY, 'b')->andReturn(null);
+
+        $register->shouldReceive('get')
+            ->with(ProxyManager::REGISTER_KEY, 'a')
+            ->andReturn($proxyInstance);
+        $register->shouldReceive('get')
+            ->with(ProxyManager::REGISTER_KEY, 'b')
+            ->andReturn(null);
 
         $result = $proxyManager->getProxy('a');
 
@@ -131,7 +138,7 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testProxyInterface(): void
+    public function test_proxy_interface(): void
     {
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
@@ -151,6 +158,7 @@ class ProxyManagerTest extends TestCase
 
         $proxyManager->set($connector, []);
         $proxyManager->insert([]);
+
         $proxyManager->update([], []);
         $proxyManager->delete([]);
 
@@ -162,10 +170,22 @@ class ProxyManagerTest extends TestCase
         $proxyInstance->shouldReceive('wheres')->andReturn($query);
         $proxyInstance->shouldReceive('orders')->andReturn($query);
 
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->get($query));
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->first($query));
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->wheres($query, []));
-        $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $proxyManager->orders($query, []));
+        $this->assertInstanceOf(
+            'Xpressengine\Database\DynamicQuery',
+            $proxyManager->get($query)
+        );
+        $this->assertInstanceOf(
+            'Xpressengine\Database\DynamicQuery',
+            $proxyManager->first($query)
+        );
+        $this->assertInstanceOf(
+            'Xpressengine\Database\DynamicQuery',
+            $proxyManager->wheres($query, []),
+        );
+        $this->assertInstanceOf(
+            'Xpressengine\Database\DynamicQuery',
+            $proxyManager->orders($query, []),
+        );
     }
 
     /**

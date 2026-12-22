@@ -30,13 +30,16 @@ use Xpressengine\Routing\Middlewares\AccessMiddleware;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class AccessMiddlewareTest extends TestCase
+final class AccessMiddlewareTest extends TestCase
 {
-    public function testMissingMenuRejectsRequestBeforeNextHandler(): void
+    public function test_missing_menu_rejects_request_before_next_handler(): void
     {
         InstanceConfig::instance()->reset();
+
         $middleware = new AccessMiddleware($this->createStub(Gate::class));
+
         $this->expectException(NotFoundHttpException::class);
+
         $middleware->handle(Request::create('/'), static function () {
             self::fail('A missing menu must never bypass its access gate.');
         });

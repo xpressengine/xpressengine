@@ -30,9 +30,9 @@ use Xpressengine\Plugin\Migrations\PluginMigrator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PluginMigratorTest extends TestCase
+final class PluginMigratorTest extends TestCase
 {
-    public function testRollbackPreservesOrderAndOtherPlugins(): void
+    public function test_rollback_preserves_order_and_other_plugins(): void
     {
         $capsule = new Manager;
         $capsule->addConnection([
@@ -41,9 +41,12 @@ class PluginMigratorTest extends TestCase
         ]);
 
         $db = $capsule->getDatabaseManager();
-        $capsule->getContainer()->bind('db.schema', fn () => $db->getSchemaBuilder());
+        $capsule->getContainer()
+            ->bind('db.schema', fn () => $db->getSchemaBuilder());
+
         $repository = new DatabaseMigrationRepository($db, 'migrations');
         $repository->createRepository();
+
         $files = new Filesystem;
         $migrator = new PluginMigrator($repository, $db, $files);
 
@@ -58,6 +61,7 @@ class PluginMigratorTest extends TestCase
 
         $directory = sys_get_temp_dir().'/xe-migrations-'.bin2hex(random_bytes(8));
         $files->makeDirectory($directory);
+
         $previous = Facade::getFacadeApplication();
 
         try {
@@ -69,6 +73,7 @@ class PluginMigratorTest extends TestCase
                 $page => 'pages',
             ] as $name => $table) {
                 $db->statement("CREATE TABLE {$table} (title TEXT)");
+
                 $repository->log($name, 1);
 
                 $files->put(
@@ -86,6 +91,7 @@ PHP,
             }
 
             $db->table('pages')->insert(['title' => 'Home']);
+
             $pageBatch = $repository->getMigrationBatches()[$page];
 
             $expected = [
@@ -94,8 +100,16 @@ PHP,
             ];
 
             // The latest migration belongs to page: --step=1 must not reach back to board.
-            $this->assertSame([], $migrator->rollbackForPlugin($directory, ['step' => 1], $pluginFiles));
-            $this->assertSame($expected, $migrator->rollbackForPlugin($directory, ['pretend' => true], $pluginFiles));
+            $this->assertSame([], $migrator->rollbackForPlugin(
+                $directory,
+                ['step' => 1],
+                $pluginFiles,
+            ));
+            $this->assertSame($expected, $migrator->rollbackForPlugin(
+                $directory,
+                ['pretend' => true],
+                $pluginFiles,
+            ));
             $this->assertSame([
                 $board,
                 $post,
@@ -107,7 +121,11 @@ PHP,
             $this->assertTrue($schema->hasTable('boards'));
             $this->assertTrue($schema->hasTable('posts'));
 
-            $this->assertSame($expected, $migrator->rollbackForPlugin($directory, [], $pluginFiles));
+            $this->assertSame($expected, $migrator->rollbackForPlugin(
+                $directory,
+                [],
+                $pluginFiles,
+            ));
             $this->assertFalse($schema->hasTable('boards'));
             $this->assertFalse($schema->hasTable('posts'));
             $this->assertSame([], $migrator->resetForPlugin($directory, false, $pluginFiles));
@@ -115,6 +133,7 @@ PHP,
             $this->assertSame(['Home'], $db->table('pages')->pluck('title')->all());
         } finally {
             Facade::setFacadeApplication($previous);
+
             $files->deleteDirectory($directory);
         }
     }

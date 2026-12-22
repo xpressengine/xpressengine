@@ -33,7 +33,7 @@ final class AppConfigServiceProviderTest extends TestCase
 {
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testFacadeAndServiceReadUpdatedApplicationSettings(): void
+    public function test_facade_and_service_read_updated_application_settings(): void
     {
         $previous = Container::getInstance();
         $facadeApp = Facade::getFacadeApplication();
@@ -42,25 +42,36 @@ final class AppConfigServiceProviderTest extends TestCase
             $app = new Application;
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstance(DebugConfigStore::class);
-            $config = new Repository(['mail' => [
-                'driver' => 'smtp',
-                'username' => ' ',
-                'mailers' => ['smtp' => ['host' => '  ', 'username' => "\t"]],
-            ]]);
+
+            $config = new Repository([
+                'mail' => [
+                    'driver' => 'smtp',
+                    'username' => ' ',
+                    'mailers' => [
+                        'smtp' => [
+                            'host' => '  ',
+                            'username' => "\t",
+                        ],
+                    ],
+                ],
+            ]);
             $app->instance('config', $config);
             $app->register(AppConfigServiceProvider::class);
             $smtp = $app->make(SmtpConfigService::class);
 
             self::assertFalse(DebugConfig::isDebugEnabled());
             self::assertFalse($smtp->isSmtpRegistered());
+
             $config->set('app.debug', 'false');
 
             self::assertFalse(DebugConfig::isDebugEnabled());
+
             $config->set('app.debug', true);
             $config->set('mail.mailers.smtp.username', 'smtp-user');
 
             self::assertTrue(DebugConfig::isDebugEnabled());
             self::assertTrue($smtp->isSmtpRegistered());
+
             $config->set('app.debug', false);
 
             self::assertFalse(DebugConfig::isDebugEnabled());

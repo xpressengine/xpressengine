@@ -35,22 +35,34 @@ use Xpressengine\Support\Exceptions\HttpXpressengineException;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ExceptionResponseTest extends TestCase
+final class ExceptionResponseTest extends TestCase
 {
-    public function testEarlyJsonResponseKeepsHttpHeadersAndHidesServerErrors(): void
+    public function test_early_json_response_keeps_http_headers_and_hides_server_errors(): void
     {
         $handler = new Handler(new Container);
-        $request = Request::create('/', 'GET', server: ['HTTP_ACCEPT' => 'application/json']);
-        $error = new HttpException(503, 'private detail', headers: ['Retry-After' => '30']);
+        $request = Request::create(
+            '/',
+            'GET',
+            server: ['HTTP_ACCEPT' => 'application/json'],
+        );
+
+        $error = new HttpException(
+            503,
+            'private detail',
+            headers: ['Retry-After' => '30'],
+        );
 
         $response = $handler->render($request, new RuntimeException('outer detail', 0, $error));
 
         $this->assertSame(503, $response->getStatusCode());
         $this->assertSame('30', $response->headers->get('Retry-After'));
-        $this->assertJsonStringEqualsJsonString('{"message":"Service Unavailable"}', $response->getContent());
+        $this->assertJsonStringEqualsJsonString(
+            '{"message":"Service Unavailable"}',
+            $response->getContent(),
+        );
     }
 
-    public function testPrepareEventsReceiveOrderedOriginalAndRenderedExceptions(): void
+    public function test_prepare_events_receive_original_then_rendered_exceptions(): void
     {
         $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));
@@ -61,7 +73,10 @@ class ExceptionResponseTest extends TestCase
             'before',
             'after',
         ] as $phase) {
-            $events->listen("exception.handler:prepare.{$phase}", function ($error) use ($phase, &$seen) {
+            $events->listen("exception.handler:prepare.{$phase}", function ($error) use (
+                $phase,
+                &$seen
+            ) {
                 $seen[] = [
                     $phase,
                     $error,
@@ -70,7 +85,12 @@ class ExceptionResponseTest extends TestCase
         }
 
         $error = new HttpException(503, 'private detail');
-        $request = Request::create('/', 'GET', server: ['HTTP_ACCEPT' => 'application/json']);
+        $request = Request::create(
+            '/',
+            'GET',
+            server: ['HTTP_ACCEPT' => 'application/json'],
+        );
+
         /** @var JsonResponse $response */
         $response = $handler->render($request, $error);
 
@@ -88,15 +108,24 @@ class ExceptionResponseTest extends TestCase
         ], $seen);
     }
 
-    public function testFailingOrReentrantListenersPreserveOriginalResponse(): void
+    public function test_failing_or_reentrant_listeners_preserve_original_response(): void
     {
         $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));
         $handler = new Handler($container);
-        $request = Request::create('/', 'GET', server: ['HTTP_ACCEPT' => 'application/json']);
+        $request = Request::create(
+            '/',
+            'GET',
+            server: ['HTTP_ACCEPT' => 'application/json'],
+        );
+
         $seen = [];
 
-        $events->listen('exception.handler:prepare.before', function () use ($handler, $request, &$seen) {
+        $events->listen('exception.handler:prepare.before', function () use (
+            $handler,
+            $request,
+            &$seen
+        ) {
             $seen[] = 'before';
 
             if (count($seen) === 1) {
@@ -119,10 +148,13 @@ class ExceptionResponseTest extends TestCase
             'after',
         ], $seen);
         $this->assertSame(503, $response->getStatusCode());
-        $this->assertJsonStringEqualsJsonString('{"message":"Service Unavailable"}', $response->getContent());
+        $this->assertJsonStringEqualsJsonString(
+            '{"message":"Service Unavailable"}',
+            $response->getContent(),
+        );
     }
 
-    public function testHeadSuppressesExceptionResponseOutsideRouter(): void
+    public function test_head_suppresses_exception_response_outside_router(): void
     {
         $handler = new Handler(new Container);
         $error = new HttpResponseException(new Response('body', 405, ['Allow' => 'POST']));

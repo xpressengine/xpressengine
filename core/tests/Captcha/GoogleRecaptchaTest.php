@@ -34,7 +34,7 @@ use Xpressengine\Presenter\Html\FrontendHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class GoogleRecaptchaTest extends TestCase
+final class GoogleRecaptchaTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -48,7 +48,7 @@ class GoogleRecaptchaTest extends TestCase
     }
 
     #[DataProvider('requestTransports')]
-    public function testVerify(string $method, bool $json): void
+    public function test_verify(string $method, bool $json): void
     {
         $request = $this->makeRequest($method, $json, 'val');
         /** @var ReCaptcha&MockInterface $client */
@@ -64,6 +64,7 @@ class GoogleRecaptchaTest extends TestCase
         /** @var Response&MockInterface $mockResponse */
         $mockResponse = m::mock('ReCaptcha\Response');
         $mockResponse->shouldReceive('isSuccess')->andReturn(true);
+
         $client->shouldReceive('setExpectedHostname')
             ->once()
             ->with('localhost')
@@ -79,12 +80,13 @@ class GoogleRecaptchaTest extends TestCase
     }
 
     #[DataProvider('requestTransports')]
-    public function testArrayResponseSkipsGoogle(string $method, bool $json): void
+    public function test_array_response_skips_google(string $method, bool $json): void
     {
         $request = $this->makeRequest($method, $json, ['not-a-token']);
         /** @var ReCaptcha&MockInterface $client */
         $client = m::mock(ReCaptcha::class);
         $client->shouldNotReceive('verify');
+
         $instance = new GoogleRecaptcha(
             'site',
             'secret',
@@ -97,7 +99,7 @@ class GoogleRecaptchaTest extends TestCase
         $this->assertSame([], $instance->errors());
     }
 
-    public function testEscapesSiteKeyWhenRendering(): void
+    public function test_escapes_site_key_when_rendering(): void
     {
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);

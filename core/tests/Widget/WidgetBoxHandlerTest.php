@@ -29,19 +29,24 @@ use Xpressengine\Widget\Stores\WidgetBoxPermissionStore;
 use Xpressengine\Widget\Stores\WidgetBoxPresenterStore;
 use Xpressengine\Widget\WidgetBoxHandler;
 
-class WidgetBoxHandlerTest extends TestCase
+final class WidgetBoxHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function test_presenter_registration_uses_register_container_boundary(): void
+    public function test_presenter_registration_uses_register_container(): void
     {
         /** @var Container&MockInterface $container */
         $container = Mockery::mock(Container::class);
-        $container->shouldReceive('push')->once()->with('widget/presenter', BootstrapPresenter::class);
-        $container->shouldReceive('get')->twice()->with('widget/presenter', [])->andReturn(
-            [],
-            [BootstrapPresenter::class],
-        );
+        $container->shouldReceive('push')
+            ->once()
+            ->with('widget/presenter', BootstrapPresenter::class);
+        $container->shouldReceive('get')
+            ->twice()
+            ->with('widget/presenter', [])
+            ->andReturn(
+                [],
+                [BootstrapPresenter::class],
+            );
 
         $handler = new WidgetBoxHandler(
             new WidgetBoxAction(

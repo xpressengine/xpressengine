@@ -22,7 +22,7 @@ use ReflectionMethod;
 use Xpressengine\Tag\Actions\FetchTagsAction;
 use Xpressengine\Tag\Models\Tag;
 
-class FetchTagsActionTest extends TestCase
+final class FetchTagsActionTest extends TestCase
 {
     public function test_tag_collection_preserves_eloquent_collection_contract(): void
     {
@@ -46,11 +46,14 @@ class FetchTagsActionTest extends TestCase
         self::assertSame($tag, $result->first());
     }
 
-    public function test_escape_like_prefix_escapes_wildcards_and_escape_character(): void
+    public function test_like_prefix_escapes_wildcards_and_escape_char(): void
     {
         $action = new FetchTagsAction;
 
-        $escapeLikePrefixMethod = new ReflectionMethod(FetchTagsAction::class, 'escapeLikePrefix');
+        $escapeLikePrefixMethod = new ReflectionMethod(
+            FetchTagsAction::class,
+            'escapeLikePrefix'
+        );
 
         $result = $escapeLikePrefixMethod->invoke(
             $action,

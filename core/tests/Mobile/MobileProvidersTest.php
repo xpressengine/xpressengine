@@ -38,7 +38,7 @@ final class MobileProvidersTest extends TestCase
 {
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testBladeAndDetectorUseTheReboundRequestAndPersistBothSelections(): void
+    public function test_rebound_request_persists_blade_and_detector_selections(): void
     {
         $previous = Container::getInstance();
         $facadeApp = Facade::getFacadeApplication();
@@ -51,9 +51,11 @@ final class MobileProvidersTest extends TestCase
             $app = new Application;
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstance('blade.compiler');
+
             $cookies = new CookieJar;
             $app->instance('cookie', $cookies);
             $app->instance('request', Request::create('/?_m=1'));
+
             $blade = new BladeCompiler($files, sys_get_temp_dir());
             $app->instance('blade.compiler', $blade);
             $app->register(MobileServiceProvider::class);
@@ -63,6 +65,7 @@ final class MobileProvidersTest extends TestCase
 
             self::assertInstanceOf(MobileDetect::class, $app->make(MobileDetect::class));
             self::assertSame($app->make(MobileDetector::class), $app->make('xe.mobile'));
+
             $files->put($template, $blade->compileString(
                 '@mobileonly mobile @endmobileonly @desktoponly desktop @enddesktoponly',
             ));
@@ -70,26 +73,40 @@ final class MobileProvidersTest extends TestCase
 
             self::assertSame('mobile', trim($engine->get($template)));
             self::assertSame('1', $cookies->queued('mobile')->getValue());
-            $app->instance('request', Request::create('/?_m=0', cookies: ['mobile' => '1']));
+
+            $app->instance('request', Request::create(
+                '/?_m=0',
+                cookies: ['mobile' => '1'],
+            ));
 
             self::assertSame('desktop', trim($engine->get($template)));
             self::assertSame('0', $cookies->queued('mobile')->getValue());
         } finally {
             $files->delete($template);
+
             Facade::clearResolvedInstance('blade.compiler');
             Facade::setFacadeApplication($facadeApp);
             Container::setInstance($previous);
         }
     }
 
-    public function testOnlySupportedCookieValuesOverrideDeviceSelection(): void
+    public function test_only_supported_cookie_values_override_device_selection(): void
     {
         $cookies = new CookieJar;
         $store = new MobileModeCookieStore($cookies);
 
-        foreach ([['1', true], ['0', false], ['yes', null], ['', null]] as [$cookie, $expected]) {
-            self::assertSame($expected, $store->resolve(Request::create('/', cookies: ['mobile' => $cookie])));
+        foreach ([
+            ['1', true],
+            ['0', false],
+            ['yes', null],
+            ['', null],
+        ] as [$cookie, $expected]) {
+            self::assertSame($expected, $store->resolve(Request::create(
+                '/',
+                cookies: ['mobile' => $cookie],
+            )));
         }
+
         self::assertNull($store->resolve(Request::create('/')));
 
         self::assertFalse($cookies->hasQueued('mobile'));

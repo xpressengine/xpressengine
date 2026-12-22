@@ -36,16 +36,35 @@ final class SettingTest extends TestCase
 
     public function test_exists_caches_resolved_configuration(): void
     {
-        [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
-        $instance = new SeoSetting($configManager, $storage, $fileRepository, $mediaManager, new Keygen);
+        [
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager
+        ] = $this->getMocks();
 
-        $configManager->shouldReceive('get')->once()->with('seo')->andReturnNull();
+        $instance = new SeoSetting(
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager,
+            new Keygen,
+        );
+
+        $configManager->shouldReceive('get')
+            ->once()
+            ->with('seo')
+            ->andReturnNull();
 
         self::assertFalse($instance->exists());
 
         /** @var ConfigEntity&MockInterface $configEntity */
         $configEntity = m::mock('Xpressengine\Config\ConfigEntity');
-        $configManager->shouldReceive('get')->once()->with('seo')->andReturn($configEntity);
+
+        $configManager->shouldReceive('get')
+            ->once()
+            ->with('seo')
+            ->andReturn($configEntity);
 
         self::assertTrue($instance->exists());
         self::assertTrue($instance->exists());
@@ -53,43 +72,95 @@ final class SettingTest extends TestCase
 
     public function test_get_returns_default_when_setting_does_not_exist(): void
     {
-        [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
-        $instance = new SeoSetting($configManager, $storage, $fileRepository, $mediaManager, new Keygen);
+        [
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager
+        ] = $this->getMocks();
 
-        $configManager->shouldReceive('get')->once()->with('seo')->andReturnNull();
+        $instance = new SeoSetting(
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager,
+            new Keygen,
+        );
+
+        $configManager->shouldReceive('get')
+            ->once()
+            ->with('seo')
+            ->andReturnNull();
 
         self::assertSame('fallback', $instance->get('title', 'fallback'));
     }
 
     public function test_set_adds_uuid_when_missing(): void
     {
-        [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
-        $instance = new SeoSetting($configManager, $storage, $fileRepository, $mediaManager, new Keygen);
+        [
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager
+        ] = $this->getMocks();
+
+        $instance = new SeoSetting(
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager,
+            new Keygen,
+        );
 
         /** @var ConfigEntity&MockInterface $configEntity */
         $configEntity = m::mock('Xpressengine\Config\ConfigEntity');
-        $configEntity->shouldReceive('get')->once()->with('uuid')->andReturnNull();
-        $configEntity->shouldReceive('set')->once()->with('uuid', m::pattern('/^[a-f0-9-]{36}$/'));
+        $configEntity->shouldReceive('get')
+            ->once()
+            ->with('uuid')
+            ->andReturnNull();
+        $configEntity->shouldReceive('set')
+            ->once()
+            ->with('uuid', m::pattern('/^[a-f0-9-]{36}$/'));
 
         $configManager->shouldReceive('set')->once()->with('seo', [
             'foo' => 'bar',
         ])->andReturn($configEntity);
-        $configManager->shouldReceive('modify')->once()->with($configEntity);
+        $configManager->shouldReceive('modify')
+            ->once()
+            ->with($configEntity);
 
         $instance->set([
             'foo' => 'bar',
         ]);
+
         $this->addToAssertionCount(1);
     }
 
     public function test_get_all_returns_stored_configuration(): void
     {
-        [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
-        $instance = new SeoSetting($configManager, $storage, $fileRepository, $mediaManager, new Keygen);
+        [
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager
+        ] = $this->getMocks();
+
+        $instance = new SeoSetting(
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager,
+            new Keygen,
+        );
+
         /** @var ConfigEntity&MockInterface $configEntity */
         $configEntity = m::mock('Xpressengine\Config\ConfigEntity');
 
-        $configManager->shouldReceive('get')->once()->with('seo')->andReturn($configEntity);
+        $configManager->shouldReceive('get')
+            ->once()
+            ->with('seo')
+            ->andReturn($configEntity);
+
         $configEntity->shouldReceive('all')->once()->andReturn([
             'mainTitle' => 'title',
         ]);
@@ -101,8 +172,20 @@ final class SettingTest extends TestCase
 
     public function test_get_site_image_builds_image_from_first_stored_file(): void
     {
-        [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
-        $instance = new SeoSetting($configManager, $storage, $fileRepository, $mediaManager, new Keygen);
+        [
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager
+        ] = $this->getMocks();
+
+        $instance = new SeoSetting(
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager,
+            new Keygen,
+        );
 
         /** @var File&MockInterface $file */
         $file = m::mock('Xpressengine\Storage\Models\File');
@@ -111,29 +194,70 @@ final class SettingTest extends TestCase
 
         /** @var ConfigEntity&MockInterface $configEntity */
         $configEntity = m::mock('Xpressengine\Config\ConfigEntity');
-        $configManager->shouldReceive('get')->once()->with('seo')->andReturn($configEntity);
-        $configEntity->shouldReceive('get')->once()->with('uuid')->andReturn('seo-uuid');
-        $fileRepository->shouldReceive('fetchByFileable')->once()->with('seo-uuid')->andReturn(new Collection([$file]));
-        $mediaManager->shouldReceive('make')->once()->with($file)->andReturn($image);
+
+        $configManager->shouldReceive('get')
+            ->once()
+            ->with('seo')
+            ->andReturn($configEntity);
+
+        $configEntity->shouldReceive('get')
+            ->once()
+            ->with('uuid')
+            ->andReturn('seo-uuid');
+
+        $fileRepository->shouldReceive('fetchByFileable')
+            ->once()
+            ->with('seo-uuid')
+            ->andReturn(new Collection([$file]));
+
+        $mediaManager->shouldReceive('make')
+            ->once()
+            ->with($file)
+            ->andReturn($image);
 
         self::assertSame($image, $instance->getSiteImage());
     }
 
     public function test_set_site_image_rebinds_stored_image(): void
     {
-        [$configManager, $storage, $fileRepository, $mediaManager] = $this->getMocks();
-        $instance = new SeoSetting($configManager, $storage, $fileRepository, $mediaManager, new Keygen);
+        [
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager
+        ] = $this->getMocks();
+
+        $instance = new SeoSetting(
+            $configManager,
+            $storage,
+            $fileRepository,
+            $mediaManager,
+            new Keygen,
+        );
+
         /** @var Image&MockInterface $image */
         $image = m::mock('Xpressengine\Media\Models\Image');
 
         /** @var ConfigEntity&MockInterface $configEntity */
         $configEntity = m::mock('Xpressengine\Config\ConfigEntity');
-        $configManager->shouldReceive('get')->once()->with('seo')->andReturn($configEntity);
-        $configEntity->shouldReceive('get')->once()->with('uuid')->andReturn('seo-uuid');
-        $storage->shouldReceive('unBindAll')->once()->with('seo-uuid', true);
+
+        $configManager->shouldReceive('get')
+            ->once()
+            ->with('seo')
+            ->andReturn($configEntity);
+
+        $configEntity->shouldReceive('get')
+            ->once()
+            ->with('uuid')
+            ->andReturn('seo-uuid');
+
+        $storage->shouldReceive('unBindAll')
+            ->once()
+            ->with('seo-uuid', true);
         $storage->shouldReceive('bind')->once()->with('seo-uuid', $image);
 
         $instance->setSiteImage($image);
+
         $this->addToAssertionCount(1);
     }
 

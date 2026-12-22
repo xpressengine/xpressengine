@@ -19,9 +19,9 @@ use RuntimeException;
 use Xpressengine\Support\Exceptions\HttpXpressengineException;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
-class ExceptionCompatibilityTest extends TestCase
+final class ExceptionCompatibilityTest extends TestCase
 {
-    public function testHttpExceptionInterpolatesDeclaredMessageAndRetainsCause(): void
+    public function test_http_exception_interpolates_declared_message_and_retains_cause(): void
     {
         $cause = new RuntimeException('offline');
         $error = new class([
@@ -38,12 +38,15 @@ class ExceptionCompatibilityTest extends TestCase
         $this->assertSame($cause, $error->getPrevious());
     }
 
-    public function testCustomMessagePreservesCauseAndHeaders(): void
+    public function test_custom_message_preserves_cause_and_headers(): void
     {
         $cause = new Error('offline');
         $error = HttpXpressengineException::withMessage(
             ':pluginName (:plugin)',
-            ['plugin' => 'news', 'pluginName' => 'News'],
+            [
+                'plugin' => 'news',
+                'pluginName' => 'News',
+            ],
             17,
             $cause,
             ['Allow' => 'GET'],
@@ -55,6 +58,7 @@ class ExceptionCompatibilityTest extends TestCase
         $this->assertSame(['Allow' => 'GET'], $error->getHeaders());
         $this->assertSame(17, $error->getCode());
         $this->assertSame($cause, $error->getPrevious());
+
         $base = XpressengineException::withMessage('Missing :plugin', ['plugin' => 'news']);
 
         $this->assertSame('Missing news', $base->getMessage());

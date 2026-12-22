@@ -44,7 +44,7 @@ use Xpressengine\User\Parts\CaptchaPart;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class CaptchaVerificationRuleTest extends TestCase
+final class CaptchaVerificationRuleTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -54,7 +54,7 @@ class CaptchaVerificationRuleTest extends TestCase
 
     private $previousFacadeApp;
 
-    public function testRegistrationTransportFailureUsesLogicValidationField(): void
+    public function test_registration_transport_failure_uses_logic_validation_field(): void
     {
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('available')->once()->andReturn(true);
@@ -81,9 +81,10 @@ class CaptchaVerificationRuleTest extends TestCase
         }
     }
 
-    public function testLegacyDisableSettingCannotBypassVerification(): void
+    public function test_legacy_disable_setting_cannot_bypass_verification(): void
     {
         $this->app->make('config')->set('captcha.disable', true);
+
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('verify')
             ->twice()
@@ -91,6 +92,7 @@ class CaptchaVerificationRuleTest extends TestCase
             ->andReturn(false);
         $this->app->instance(CaptchaManager::class, $captcha);
         $factory = $this->app->make('validator');
+
         (new CaptchaValidationRuleProvider($this->app))->boot();
 
         self::assertTrue($factory->make([], [
@@ -99,7 +101,7 @@ class CaptchaVerificationRuleTest extends TestCase
         self::assertTrue($factory->make([], ['__logic' => 'xe_captcha'])->fails());
     }
 
-    public function testImplicitRulesValidateMissingFieldsWithSelectedDriver(): void
+    public function test_implicit_rules_validate_missing_fields_with_selected_driver(): void
     {
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('verify')
@@ -108,6 +110,7 @@ class CaptchaVerificationRuleTest extends TestCase
             ->andReturn(false);
         $this->app->instance(CaptchaManager::class, $captcha);
         $factory = $this->app->make('validator');
+
         (new CaptchaValidationRuleProvider($this->app))->boot();
 
         self::assertTrue($factory->make([], [
@@ -116,9 +119,10 @@ class CaptchaVerificationRuleTest extends TestCase
         self::assertTrue($factory->make([], ['__logic' => 'xe_captcha:google'])->fails());
     }
 
-    public function testDebugRegistrationStillFailsClosedOnTransportErrors(): void
+    public function test_debug_registration_still_fails_closed_on_transport_errors(): void
     {
         $this->app->make('config')->set('app.debug', true);
+
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('available')->once()->andReturn(true);
         $captcha->shouldReceive('verify')
@@ -134,18 +138,21 @@ class CaptchaVerificationRuleTest extends TestCase
         $this->app->instance(CaptchaManager::class, $captcha);
 
         $this->expectException(ValidationException::class);
+
         (new CaptchaPart(Request::create('/register', 'POST')))->validate();
     }
 
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previous = Container::getInstance();
         $this->previousFacadeApp = Facade::getFacadeApplication();
         $this->app = new Container;
         Container::setInstance($this->app);
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->app);
+
         $this->app->instance(
             'config',
             new Repository([
@@ -155,6 +162,7 @@ class CaptchaVerificationRuleTest extends TestCase
             ]),
         );
         $this->app->alias('config', ConfigRepository::class);
+
         $translator = new Translator(new ArrayLoader, 'en');
         $this->app->instance(TranslationTranslator::class, $translator);
         $this->app->instance('validator', new Factory($translator, $this->app));
@@ -166,6 +174,7 @@ class CaptchaVerificationRuleTest extends TestCase
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->previousFacadeApp);
         Container::setInstance($this->previous);
+
         parent::tearDown();
     }
 }

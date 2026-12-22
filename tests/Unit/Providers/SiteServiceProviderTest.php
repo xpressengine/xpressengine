@@ -43,7 +43,7 @@ final class SiteServiceProviderTest extends TestCase
     private ?Container $previousContainer = null;
 
     #[DataProvider('registeredHosts')]
-    public function testHttpBootResolvesTheRegisteredSite(
+    public function test_http_boot_resolves_the_registered_site(
         string $url,
         string $scriptName,
         array $lookups,
@@ -51,10 +51,16 @@ final class SiteServiceProviderTest extends TestCase
         $site = new Site;
         $repository = $this->createMock(SiteRepository::class);
         $actualLookups = [];
+
         $repository->expects(self::exactly(count($lookups)))
             ->method('findBy')
-            ->willReturnCallback(static function (string $column, string $host) use ($site, $lookups, &$actualLookups): ?Site {
+            ->willReturnCallback(static function (string $column, string $host) use (
+                $site,
+                $lookups,
+                &$actualLookups
+            ): ?Site {
                 self::assertSame('host', $column);
+
                 $actualLookups[] = $host;
 
                 return $host === $lookups[array_key_last($lookups)] ? $site : null;
@@ -100,7 +106,7 @@ final class SiteServiceProviderTest extends TestCase
         ];
     }
 
-    public function testHttpBootReturns404ForAnUnregisteredHostname(): void
+    public function test_http_boot_returns_404_for_an_unregistered_hostname(): void
     {
         $repository = $this->createStub(SiteRepository::class);
         $repository->method('findBy')->willReturn(null);
@@ -109,6 +115,7 @@ final class SiteServiceProviderTest extends TestCase
 
         try {
             (new SiteServiceProvider($app))->boot();
+
             self::fail('An unregistered hostname must stop the request.');
         } catch (NotFoundHttpException $error) {
             self::assertSame(Response::HTTP_NOT_FOUND, $error->getStatusCode());
@@ -119,6 +126,7 @@ final class SiteServiceProviderTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->previousContainer = Container::getInstance();
     }
 
@@ -129,17 +137,25 @@ final class SiteServiceProviderTest extends TestCase
         parent::tearDown();
     }
 
-    private function httpApplication(SiteHandler $handler, string $url, string $scriptName): Application
-    {
+    private function httpApplication(
+        SiteHandler $handler,
+        string $url,
+        string $scriptName
+    ): Application {
         $app = $this->getMockBuilder(Application::class)
             ->setConstructorArgs([dirname(__DIR__, 3)])
             ->onlyMethods(['runningInConsole'])
             ->getMock();
-        $app->expects(self::once())->method('runningInConsole')->willReturn(false);
-        $app->instance('request', Request::create($url, server: [
-            'SCRIPT_NAME' => $scriptName,
-            'SCRIPT_FILENAME' => '/var/www'.$scriptName,
-        ]));
+        $app->expects(self::once())
+            ->method('runningInConsole')
+            ->willReturn(false);
+        $app->instance('request', Request::create(
+            $url,
+            server: [
+                'SCRIPT_NAME' => $scriptName,
+                'SCRIPT_FILENAME' => '/var/www'.$scriptName,
+            ],
+        ));
         $app->instance(SiteHandler::class, $handler);
 
         return $app;

@@ -36,7 +36,7 @@ use Xpressengine\User\UserInterface;
 
 final class RenderUIObjectActionTest extends TestCase
 {
-    public function test_render_returns_uiobject_html_string(): void
+    public function test_render_returns_ui_object_html_string(): void
     {
         $action = $this->makeAction(debug: false);
 
@@ -45,7 +45,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('<div>template</div>', $html->toHtml());
     }
 
-    public function test_render_returns_empty_html_when_uiobject_missing_and_debug_disabled(): void
+    public function test_missing_ui_object_renders_empty_outside_debug(): void
     {
         $action = $this->makeAction(debug: false);
 
@@ -54,7 +54,7 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('', $html->toHtml());
     }
 
-    public function test_render_returns_missing_message_when_uiobject_missing_and_debug_enabled(): void
+    public function test_debug_shows_missing_ui_object_message(): void
     {
         $action = $this->makeAction(debug: true);
 
@@ -63,9 +63,12 @@ final class RenderUIObjectActionTest extends TestCase
         $this->assertSame('UI오브젝트[missing]를 찾을 수 없습니다', $html->toHtml());
     }
 
-    public function test_render_hides_missing_message_from_guest_even_when_debug_enabled(): void
+    public function test_debug_hides_missing_ui_object_from_guests(): void
     {
-        $action = $this->makeAction(debug: true, rating: Rating::GUEST);
+        $action = $this->makeAction(
+            debug: true,
+            rating: Rating::GUEST,
+        );
 
         $html = $action->render('missing');
 

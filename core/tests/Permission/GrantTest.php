@@ -20,7 +20,7 @@ use Xpressengine\Permission\Grant;
 
 final class GrantTest extends TestCase
 {
-    public function test_set_keeps_empty_option_arrays_for_legacy_three_argument_calls(): void
+    public function test_legacy_set_preserves_empty_options(): void
     {
         $grant = new Grant;
 

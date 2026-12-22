@@ -33,9 +33,9 @@ use Xpressengine\Foundation\Application;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class DoctorTest extends TestCase
+final class DoctorTest extends TestCase
 {
-    public function testPreflightChecksWorkspaceParentsBeforeInstallation(): void
+    public function test_preflight_checks_workspace_parents_before_installation(): void
     {
         $previous = Container::getInstance();
         $root = sys_get_temp_dir().'/xe-doctor-'.bin2hex(random_bytes(8));
@@ -52,7 +52,12 @@ class DoctorTest extends TestCase
 
         try {
             $application = new Application($root);
-            $application->instance('config', new Repository(['app' => ['env' => 'production']]));
+            $application->instance('config', new Repository([
+                'app' => [
+                    'env' => 'production',
+                ],
+            ]));
+
             $doctor = new Doctor(
                 $application,
                 $files,
@@ -61,9 +66,15 @@ class DoctorTest extends TestCase
                     new ConnectionFactory($application),
                 ),
             );
-            $report = $doctor->inspect(checkDatabase: false, checkDiskSpace: true, additionalDiskPaths: [
-                $root.'/workspace/not-created/archive', $root.'/workspace/another',
-            ]);
+
+            $report = $doctor->inspect(
+                checkDatabase: false,
+                checkDiskSpace: true,
+                additionalDiskPaths: [
+                    $root.'/workspace/not-created/archive', $root.'/workspace/another',
+                ],
+            );
+
             $paths = [];
             $checks = [];
 
@@ -74,6 +85,7 @@ class DoctorTest extends TestCase
                     $paths[] = $check->context['path'];
                 }
             }
+
             $this->assertSame([
                 realpath($root),
                 realpath($root.'/workspace'),
@@ -85,11 +97,17 @@ class DoctorTest extends TestCase
             $this->assertFalse($checks['Writable path: config/production']->failed());
 
             $files->put($root.'/config/production', 'not a directory');
-            $checks = array_column($doctor->inspect(checkDatabase: false)->checks(), null, 'name');
+
+            $checks = array_column(
+                $doctor->inspect(checkDatabase: false)->checks(),
+                null,
+                'name'
+            );
 
             $this->assertTrue($checks['Writable path: config/production']->failed());
         } finally {
             Container::setInstance($previous);
+
             $files->deleteDirectory($root);
         }
     }

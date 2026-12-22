@@ -36,7 +36,7 @@ use Xpressengine\Storage\Support\MimeFilter;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MimeFilterTest extends TestCase
+final class MimeFilterTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -45,16 +45,22 @@ class MimeFilterTest extends TestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
+
         $previous = Container::getInstance();
+
         try {
             new Application(dirname(__DIR__, 3));
-            self::$blocked = (require dirname(__DIR__, 3).'/config/filesystems.php')['mimes']['blocked'];
+
+            self::$blocked = (require dirname(
+                __DIR__,
+                3
+            ).'/config/filesystems.php')['mimes']['blocked'];
         } finally {
             Container::setInstance($previous);
         }
     }
 
-    public function testLegacyMimeMapKeepsOrdinaryFilesAndBlocksScriptTypes(): void
+    public function test_legacy_mime_map_keeps_ordinary_files_and_blocks_script_types(): void
     {
         $config = new Repository([
             'filesystems' => [
@@ -65,6 +71,7 @@ class MimeFilterTest extends TestCase
                 ],
             ],
         ]);
+
         $policy = new MimeFilter(new FilesystemConfigStore($config));
         $file = m::mock(UploadedFile::class);
         $file->shouldReceive('getMimeType')->andReturn(
@@ -77,11 +84,13 @@ class MimeFilterTest extends TestCase
         self::assertTrue($policy->allows($file, 'txt', 'black'));
         self::assertFalse($policy->allows($file, 'php83', 'none'));
         self::assertFalse($policy->allows($file, 'txt', 'none'));
+
         $config->set('filesystems.mimes.blocked', []);
+
         self::assertFalse($policy->allows($file, 'txt', 'none'));
     }
 
-    public function testConfiguredBlocksApplyEvenWithoutMimeConsistencyChecks(): void
+    public function test_configured_blocks_apply_even_without_mime_consistency_checks(): void
     {
         $config = new Repository;
         $policy = new MimeFilter(new FilesystemConfigStore($config));
@@ -89,6 +98,7 @@ class MimeFilterTest extends TestCase
         $file->shouldReceive('getMimeType')->andReturn('text/plain');
 
         self::assertFalse($policy->allows($file, 'txt', 'none'));
+
         $config->set('filesystems.mimes.blocked', [
             'log' => 'application/pdf',
         ]);
@@ -96,11 +106,13 @@ class MimeFilterTest extends TestCase
         self::assertTrue($policy->allows($file, 'txt', 'none'));
         self::assertFalse($policy->allows($file, 'log', 'none'));
         self::assertTrue($policy->allows($file, 'log42', 'none'));
+
         $config->set('filesystems.mimes.blocked.log*', 'application/example*');
 
         self::assertFalse($policy->allows($file, 'log42', 'none'));
         self::assertFalse($policy->allows($file, 'log42a', 'none'));
         self::assertTrue($policy->allows($file, 'catalog', 'none'));
+
         $config->set('filesystems.mimes.blocked.log', [
             'application/pdf',
             'text/plain',
@@ -109,7 +121,7 @@ class MimeFilterTest extends TestCase
         self::assertFalse($policy->allows($file, 'txt', 'none'));
     }
 
-    public function testCustomBlocksExtendDefaultsInEveryMode(): void
+    public function test_custom_blocks_extend_defaults_in_every_mode(): void
     {
         $config = new Repository;
         $config->set('filesystems.mimes', [
@@ -131,6 +143,7 @@ class MimeFilterTest extends TestCase
                 'text/plain',
                 'text/plain',
             );
+
             self::assertFalse($filter->allows($file, 'php83', $mode));
             self::assertFalse($filter->allows($file, 'txt', $mode));
             self::assertFalse($filter->allows($file, 'txt', $mode));
@@ -139,10 +152,11 @@ class MimeFilterTest extends TestCase
         }
     }
 
-    public function testInvalidBlocksRejectUploadsAndLogWithoutExposingValues(): void
+    public function test_invalid_blocks_reject_uploads_and_log_without_exposing_values(): void
     {
         $config = new Repository;
         $config->set('filesystems.mimes.white', ['txt' => 'text/plain']);
+
         $logger = m::mock(LoggerInterface::class);
         $filter = new MimeFilter(new FilesystemConfigStore($config, $logger));
         $file = m::mock(UploadedFile::class);
@@ -163,13 +177,15 @@ class MimeFilterTest extends TestCase
         ];
         $logger->shouldReceive('error')->times(count($invalid))
             ->with('Invalid filesystems.mimes.blocked configuration; upload denied.');
+
         foreach ($invalid as $rules) {
             $config->set('filesystems.mimes.blocked', $rules);
+
             self::assertFalse($filter->allows($file, 'txt', 'none'));
         }
     }
 
-    public function testFilenamePolicyChecksAllExtensionsAndReservedNames(): void
+    public function test_filename_policy_checks_all_extensions_and_reserved_names(): void
     {
         $config = new Repository;
         $config->set('filesystems.mimes.blocked', ['custom' => 'application/custom']);
@@ -196,7 +212,7 @@ class MimeFilterTest extends TestCase
     }
 
     #[DataProvider('uploads')]
-    public function testUploadPolicy(
+    public function test_upload_policy(
         string $filter,
         string $extension,
         string $mime,
@@ -219,10 +235,14 @@ class MimeFilterTest extends TestCase
                 ],
             ],
         ];
-        $policy = new MimeFilter(new FilesystemConfigStore(new Repository(['filesystems' => $settings])));
+
+        $policy = new MimeFilter(
+            new FilesystemConfigStore(new Repository(['filesystems' => $settings]))
+        );
         /** @var UploadedFile&MockInterface $file */
         $file = m::mock(UploadedFile::class);
-        $file->shouldReceive('getClientOriginalExtension')->andReturn($extension);
+        $file->shouldReceive('getClientOriginalExtension')
+            ->andReturn($extension);
         $file->shouldReceive('getMimeType')->andReturn($mime);
         $file->shouldReceive('guessExtension')->andReturn($guess);
 

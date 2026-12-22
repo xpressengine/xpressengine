@@ -77,7 +77,7 @@ use Xpressengine\Widget\WidgetHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class WidgetCommonBehaviorTest extends TestCase
+final class WidgetCommonBehaviorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -89,7 +89,7 @@ class WidgetCommonBehaviorTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testLocaleListsReachTheRealWidgetFilter(): void
+    public function test_locale_lists_reach_the_real_widget_filter(): void
     {
         $widget = new class extends AbstractWidget
         {
@@ -102,16 +102,20 @@ class WidgetCommonBehaviorTest extends TestCase
                 return 'visible';
             }
         };
+
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
         $register->shouldReceive('get')->andReturn($widget::class);
+
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         /** @var UserInterface&MockInterface $user */
         $user = Mockery::mock(UserInterface::class);
         $user->shouldReceive('getRating')->andReturn(Rating::GUEST);
         $guard->shouldReceive('user')->andReturn($user);
+
         app()->instance(PluginRegister::class, $register);
+
         /** @var AuthFactory&MockInterface $auth */
         $auth = Mockery::mock(AuthFactory::class);
         $auth->shouldReceive('guard')->andReturn($guard);
@@ -123,14 +127,18 @@ class WidgetCommonBehaviorTest extends TestCase
                 return true;
             }
         });
+
         $lang = Mockery::mock();
         $lang->shouldReceive('getLocale')->andReturn('ko');
+
         $previousFacade = Facade::getFacadeApplication();
+
         Facade::setFacadeApplication(app());
 
         if (! class_exists('XeLang', false)) {
             class_alias(XeLang::class, 'XeLang');
         }
+
         XeLang::swap($lang);
 
         try {
@@ -148,10 +156,17 @@ class WidgetCommonBehaviorTest extends TestCase
                 ],
             ];
 
-            $this->assertSame('visible', app()->makeWith(WidgetRender::class, ['args' => $args])->render());
+            $this->assertSame(
+                'visible',
+                app()->makeWith(WidgetRender::class, ['args' => $args])->render(),
+            );
+
             $args['locale'] = ['en', 'ja'];
 
-            $this->assertSame('', app()->makeWith(WidgetRender::class, ['args' => $args])->render());
+            $this->assertSame(
+                '',
+                app()->makeWith(WidgetRender::class, ['args' => $args])->render(),
+            );
         } finally {
             Facade::clearResolvedInstance(Translator::class);
             Facade::setFacadeApplication($previousFacade);
@@ -176,43 +191,64 @@ class WidgetCommonBehaviorTest extends TestCase
     }
 
     #[DataProvider('invalidWidgetRenderArguments')]
-    public function testWidgetRendererRejectsInvalidPublicMetadata(array $arguments): void
+    public function test_widget_renderer_rejects_invalid_public_metadata(array $arguments): void
     {
         app()->instance(PluginRegister::class, Mockery::mock(PluginRegister::class));
         app()->instance(AuthFactory::class, Mockery::mock(AuthFactory::class));
+
         $widget = app()->makeWith(WidgetRender::class, ['args' => $arguments]);
 
         $this->expectException(InvalidArgumentException::class);
+
         $widget->render();
     }
 
-    public function testConfiguredAndRuntimeWidgetErrorRatingsAreHonored(): void
+    public function test_configured_and_runtime_widget_error_ratings_are_honored(): void
     {
         app()->instance('config', new Repository([
-            'xe' => ['widget' => ['error' => ['display_ratings' => [
-                ' configured ',
-                false,
-            ]]]],
+            'xe' => [
+                'widget' => [
+                    'error' => [
+                        'display_ratings' => [
+                            ' configured ',
+                            false,
+                        ],
+                    ],
+                ],
+            ],
         ]));
         app()->instance(RegisterContainer::class, new RegisterContainer);
+
         /** @var PluginRegister&MockInterface $registry */
         $registry = Mockery::mock(PluginRegister::class);
         $registry->shouldReceive('get')->andReturn(null);
+
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         /** @var UserInterface&MockInterface $user */
         $user = Mockery::mock(UserInterface::class);
-        $user->shouldReceive('getRating')->andReturn('configured', 'runtime');
+        $user->shouldReceive('getRating')
+            ->andReturn('configured', 'runtime');
         $guard->shouldReceive('user')->andReturn($user);
+
         /** @var Factory&MockInterface $view */
         $view = Mockery::mock(Factory::class);
         /** @var View&MockInterface $errorView */
         $errorView = Mockery::mock(View::class);
-        $errorView->shouldReceive('render')->twice()->andReturn('permitted error');
-        $view->shouldReceive('make')->twice()->with('widget.error', Mockery::type('array'))->andReturn($errorView);
+        $errorView->shouldReceive('render')
+            ->twice()
+            ->andReturn('permitted error');
+
+        $view->shouldReceive('make')
+            ->twice()
+            ->with('widget.error', Mockery::type('array'))
+            ->andReturn($errorView);
+
         /** @var ExceptionHandler&MockInterface $reporter */
         $reporter = Mockery::mock(ExceptionHandler::class);
-        $reporter->shouldReceive('report')->twice()->with(Mockery::type(NotFoundWidgetException::class));
+        $reporter->shouldReceive('report')
+            ->twice()
+            ->with(Mockery::type(NotFoundWidgetException::class));
         app()->instance(ExceptionHandler::class, $reporter);
         app()->instance(Translator::class, new class
         {
@@ -224,14 +260,17 @@ class WidgetCommonBehaviorTest extends TestCase
         app()->instance(PluginRegister::class, $registry);
         app()->instance(Guard::class, $guard);
         app()->instance(Factory::class, $view);
+
         $ratings = new WidgetErrorDisplayRatingStore(
             app(RegisterContainer::class),
             config('xe.widget.error.display_ratings')
         );
         app()->instance(WidgetErrorDisplayRatingStore::class, $ratings);
+
         $handler = app(WidgetHandler::class);
 
         $this->assertSame('permitted error', $handler->render('missing'));
+
         $ratings->replaceDisplayRatings([
             '',
             null,
@@ -241,29 +280,38 @@ class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('permitted error', $handler->render('missing'));
     }
 
-    public function testConstructorsReceiveConfigurationAndInjectedDependencies(): void
+    public function test_constructors_receive_configuration_and_injected_dependencies(): void
     {
         $dependency = new stdClass;
         app()->instance(stdClass::class, $dependency);
+
         /** @var PluginRegister&MockInterface $register */
         $register = Mockery::mock(PluginRegister::class);
-        $register->shouldReceive('get')->with('widget/test@injected')->andReturn(InjectedWidgetFixture::class);
+        $register->shouldReceive('get')
+            ->with('widget/test@injected')
+            ->andReturn(InjectedWidgetFixture::class);
         app()->instance(PluginRegister::class, $register);
+
         /** @var InjectedWidgetFixture $widget */
-        $widget = app(WidgetFactory::class)->make('widget/test@injected', ['value' => 'configuration']);
+        $widget = app(WidgetFactory::class)->make(
+            'widget/test@injected',
+            ['value' => 'configuration'],
+        );
 
         $this->assertSame($dependency, $widget->dependency);
         $this->assertSame('configuration', $widget->render());
     }
 
-    public function testStringSettingsViewsReceiveArgumentsAndWidgetClass(): void
+    public function test_string_settings_views_receive_arguments_and_widget_class(): void
     {
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldNotReceive('report');
         app()->instance(ExceptionHandler::class, $handler);
+
         /** @var Factory&MockInterface $view */
         $view = Mockery::mock(Factory::class);
         app()->instance(Factory::class, $view);
+
         $widget = new class(['value' => 'kept']) extends AbstractWidget
         {
             public static function info($key = null, $default = null)
@@ -281,12 +329,16 @@ class WidgetCommonBehaviorTest extends TestCase
                 return '';
             }
         };
+
         /** @var View&MockInterface $settingsView */
         $settingsView = Mockery::mock(View::class);
+
         $view->shouldReceive('make')->once()->with(
             'fixture.settings',
             [
-                'config' => ['value' => 'kept'],
+                'config' => [
+                    'value' => 'kept',
+                ],
                 '_skin' => $widget::class,
             ],
             [],
@@ -296,7 +348,7 @@ class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame($settingsView, $widget->renderSetting($widget->setting()));
     }
 
-    public function testMissingWidgetSchemaKeepsSettingsWithoutReportingAnError(): void
+    public function test_missing_widget_schema_keeps_settings_without_reporting_an_error(): void
     {
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldNotReceive('report');
@@ -316,7 +368,7 @@ class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('', $widget->renderSetting());
     }
 
-    public function testCustomWidgetSchemaFailuresAreReportedAndKeepOriginalSettings(): void
+    public function test_widget_schema_errors_are_reported_and_keep_settings(): void
     {
         $handler = Mockery::mock(ExceptionHandler::class);
         $handler->shouldReceive('report')->once()->with(Mockery::on(
@@ -328,7 +380,11 @@ class WidgetCommonBehaviorTest extends TestCase
         {
             protected static function settingFormSchema(): ?array
             {
-                return ['title' => ['_type' => 'text']];
+                return [
+                    'title' => [
+                        '_type' => 'text',
+                    ],
+                ];
             }
 
             protected function makeSettingsForm(array $data): Form
@@ -345,7 +401,7 @@ class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('Dashboard', $widget->render());
     }
 
-    public function testWidgetAndThemeRenderersReceiveNormalizedFileSettings(): void
+    public function test_widget_and_theme_renderers_receive_normalized_file_settings(): void
     {
         /** @var File&MockInterface $file */
         $file = Mockery::mock(File::class);
@@ -353,35 +409,58 @@ class WidgetCommonBehaviorTest extends TestCase
         $file->clientname = 'download.txt';
         $file->shouldReceive('getKey')->andReturn('file-id');
         $file->shouldReceive('url')->andReturn('/files/download.txt');
+
         $storage = Mockery::mock();
         $storage->shouldReceive('find')->with('file-id')->andReturn($file);
         app()->instance(Storage::class, $storage);
+
         /** @var PluginRegister&MockInterface $uiRegister */
         $uiRegister = Mockery::mock(PluginRegister::class);
-        $uiRegister->shouldReceive('get')->with(Form::getId())->andReturn(Form::class);
-        $uiRegister->shouldReceive('get')->with(FormFile::getId())->andReturn(FormFile::class);
+        $uiRegister->shouldReceive('get')
+            ->with(Form::getId())
+            ->andReturn(Form::class);
+        $uiRegister->shouldReceive('get')
+            ->with(FormFile::getId())
+            ->andReturn(FormFile::class);
+
         $aliases = new UIObjectAliasStore([
             'form' => Form::getId(),
             'formFile' => FormFile::getId(),
         ]);
+
         $components = new UIObjectComponentStore($uiRegister);
+
         app()->instance(UIObjectHandler::class, new UIObjectHandler(
             $aliases,
             $components,
             new UIObjectFactory($aliases, $components, app()),
         ));
+
         $widget = new class(['download' => 'file-id']) extends AbstractWidget
         {
-            protected static $info = ['setting' => ['download' => ['_type' => 'file']]];
+            protected static $info = [
+                'setting' => [
+                    'download' => [
+                        '_type' => 'file',
+                    ],
+                ],
+            ];
 
             public function render()
             {
                 return $this->setting()['download'];
             }
         };
+
         $theme = new class extends GenericTheme
         {
-            protected static $info = ['setting' => ['download' => ['_type' => 'file']]];
+            protected static $info = [
+                'setting' => [
+                    'download' => [
+                        '_type' => 'file',
+                    ],
+                ],
+            ];
 
             public function render()
             {
@@ -392,6 +471,7 @@ class WidgetCommonBehaviorTest extends TestCase
             'name' => 'theme.settings.fixture.0',
             'vars' => '{"download":"file-id"}',
         ]));
+
         $expected = [
             'id' => 'file-id',
             'filename' => 'download.txt',
@@ -400,13 +480,21 @@ class WidgetCommonBehaviorTest extends TestCase
 
         $this->assertSame($expected, $widget->render());
         $this->assertSame($expected, $theme->render());
+
         /** @var ExceptionHandler&MockInterface $reporter */
         $reporter = Mockery::mock(ExceptionHandler::class);
-        $reporter->shouldReceive('report')->twice()->with(Mockery::type(RuntimeException::class));
+        $reporter->shouldReceive('report')
+            ->twice()
+            ->with(Mockery::type(RuntimeException::class));
         app()->instance(ExceptionHandler::class, $reporter);
-        $storage->shouldReceive('find')->with('missing-file')->andThrow(new RuntimeException('storage unavailable'));
+
+        $storage->shouldReceive('find')
+            ->with('missing-file')
+            ->andThrow(new RuntimeException('storage unavailable'));
+
         $widgetClass = $widget::class;
         $failedWidget = new $widgetClass(['download' => 'missing-file']);
+
         $theme->setSetting(new ConfigEntity([
             'name' => 'theme.settings.fixture.1',
             'vars' => '{"download":"missing-file"}',
@@ -416,7 +504,7 @@ class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('missing-file', $theme->render());
     }
 
-    public function testBoxControlsExcludeOtherSitesBoxes(): void
+    public function test_box_controls_exclude_other_sites_boxes(): void
     {
         app()->instance(SiteHandler::class, new class
         {
@@ -435,8 +523,11 @@ class WidgetCommonBehaviorTest extends TestCase
         app()->alias(SiteHandler::class, 'xe.site');
         app()->instance(
             \Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class,
-            Mockery::mock(\Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class),
+            Mockery::mock(
+                \Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class
+            ),
         );
+
         $handler = app()->make(WidgetBoxHandler::class);
         $boxes = new Collection([
             new WidgetBox([
@@ -464,6 +555,7 @@ class WidgetCommonBehaviorTest extends TestCase
             $this->assertStringContainsString('Visible', $html);
             $this->assertStringNotContainsString('Other private title', $html);
         }
+
         $empty = (string) (new FormWidgetBoxSelect($handler, [
             'name' => 'box',
             'widgetBoxes' => new Collection,
@@ -472,7 +564,7 @@ class WidgetCommonBehaviorTest extends TestCase
         $this->assertStringContainsString(' disabled', $empty);
     }
 
-    public function testHistoryEditorRetainsUnavailableWidgetAndSkinSettings(): void
+    public function test_history_editor_retains_unavailable_widget_and_skin_settings(): void
     {
         app()->instance(WidgetHandler::class, new class
         {
@@ -488,6 +580,7 @@ class WidgetCommonBehaviorTest extends TestCase
                 return false;
             }
         });
+
         $payload = [
             '@attributes' => [
                 'id' => 'missing',
@@ -495,21 +588,34 @@ class WidgetCommonBehaviorTest extends TestCase
             ],
             'value' => ['preserved'],
         ];
+
         $history = new WidgetBoxHistory([
-            'content' => [['cols' => [[
-                'grid' => ['md' => 12],
-                'widgets' => [$payload],
-            ]]]],
-            'options' => ['presenter' => XEUIPresenter::class],
+            'content' => [
+                [
+                    'cols' => [
+                        [
+                            'grid' => [
+                                'md' => 12,
+                            ],
+                            'widgets' => [$payload],
+                        ],
+                    ],
+                ],
+            ],
+            'options' => [
+                'presenter' => XEUIPresenter::class,
+            ],
         ]);
 
         $this->assertSame($payload, $history->getContent()[0]['cols'][0]['widgets'][0]);
+
         $data = $history->getEditorData()[0]['cols'][0]['widgets'][0];
 
         $this->assertSame(['preserved'], $data['value']);
         $this->assertSame('', $data['widgetName']);
         $this->assertSame('', $data['skinName']);
         $this->assertSame('activate', $data['@attributes']['activate']);
+
         $custom = new class implements PresenterInterface
         {
             public function render(): string
@@ -521,7 +627,11 @@ class WidgetCommonBehaviorTest extends TestCase
 
         $this->assertSame($custom::class, $history->getPresenter());
         $this->assertFalse($history->isSupportContainer());
-        $this->assertSame(['preserved'], $history->getEditorData()[0]['cols'][0]['widgets'][0]['value']);
+        $this->assertSame(
+            ['preserved'],
+            $history->getEditorData()[0]['cols'][0]['widgets'][0]['value'],
+        );
+
         $history->options = null;
 
         $this->assertSame(XEUIPresenter::class, $history->getPresenter());
@@ -535,8 +645,11 @@ class WidgetCommonBehaviorTest extends TestCase
             Facade::class,
             'resolvedInstance',
         ))->getValue();
+
         Container::setInstance(new Container);
+
         app()->instance(ContainerContract::class, app());
+
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication(app());
     }
@@ -544,6 +657,7 @@ class WidgetCommonBehaviorTest extends TestCase
     protected function tearDown(): void
     {
         Facade::setFacadeApplication($this->previousFacade);
+
         (new ReflectionProperty(
             Facade::class,
             'resolvedInstance',
@@ -551,6 +665,7 @@ class WidgetCommonBehaviorTest extends TestCase
             null,
             $this->previousResolved,
         );
+
         Container::setInstance($this->previous);
     }
 }

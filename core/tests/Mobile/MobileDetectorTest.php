@@ -34,33 +34,45 @@ use Xpressengine\Mobile\Stores\MobileModeCookieStore;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MobileDetectorTest extends TestCase
+final class MobileDetectorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testExplicitSelectionOverridesCookieAndPersists(): void
+    public function test_explicit_selection_overrides_cookie_and_persists(): void
     {
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldReceive('queue')->once()->with('mobile', '0', 120);
         $detector = new MobileDetector(new MobileDetect, new MobileModeCookieStore($cookies));
-        $request = Request::create('/', 'GET', ['_m' => '0'], ['mobile' => '1']);
+        $request = Request::create(
+            '/',
+            'GET',
+            ['_m' => '0'],
+            ['mobile' => '1'],
+        );
 
         self::assertSame(DeviceMode::DESKTOP, $detector->detectDeviceMode($request));
     }
 
-    public function testInvalidSelectionUsesCookieWithoutQueuing(): void
+    public function test_invalid_selection_uses_cookie_without_queuing(): void
     {
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldNotReceive('queue');
         $detector = new MobileDetector(new MobileDetect, new MobileModeCookieStore($cookies));
 
-        self::assertTrue($detector->detect(Request::create('/', 'GET', ['_m' => ['1']], ['mobile' => '1'])));
+        self::assertTrue($detector->detect(Request::create(
+            '/',
+            'GET',
+            [
+                '_m' => ['1'],
+            ],
+            ['mobile' => '1'],
+        )));
         self::assertFalse($detector->detect(Request::create('/')));
     }
 
-    public function testForcedAgentDetectionUsesEachCurrentRequest(): void
+    public function test_forced_agent_detection_uses_each_current_request(): void
     {
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
@@ -73,6 +85,7 @@ class MobileDetectorTest extends TestCase
         );
 
         self::assertTrue($detector->detect($mobile, true));
+
         $desktop = Request::create('/');
         $desktop->headers->set(
             'User-Agent',

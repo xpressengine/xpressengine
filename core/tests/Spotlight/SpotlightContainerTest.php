@@ -37,11 +37,11 @@ use Xpressengine\Spotlight\SpotlightEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class SpotlightContainerTest extends TestCase
+final class SpotlightContainerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testZeroUnicodeAndMetacharactersAreLiteralSearchTerms(): void
+    public function test_zero_unicode_and_metacharacters_are_literal_search_terms(): void
     {
         $items = new SpotlightContainer;
         $items->add(new SpotlightEntity('zero', 'Order 0', null, '/0'));
@@ -53,7 +53,7 @@ class SpotlightContainerTest extends TestCase
         $this->assertSame([], $items->search('?')->all());
     }
 
-    public function testImportFailureAndInvalidSiblingsDoNotAbortIndex(): void
+    public function test_import_failure_and_invalid_siblings_do_not_abort_index(): void
     {
         /** @var LoggerInterface&MockInterface $logger */
         $logger = Mockery::mock(LoggerInterface::class);
@@ -82,15 +82,19 @@ class SpotlightContainerTest extends TestCase
         $this->assertSame(['kept'], array_keys($items->all()->all()));
     }
 
-    public function testEntityFieldsNormalizeScalarsAndRejectObjects(): void
+    public function test_entity_fields_normalize_scalars_and_reject_objects(): void
     {
-        $item = SpotlightEntity::make(['id' => 0, 'title' => new class implements Stringable
-        {
-            public function __toString(): string
+        $item = SpotlightEntity::make([
+            'id' => 0,
+            'title' => new class implements Stringable
             {
-                return 'title';
-            }
-        }, 'link' => false]);
+                public function __toString(): string
+                {
+                    return 'title';
+                }
+            },
+            'link' => false,
+        ]);
 
         $this->assertSame([
             'id' => '0',
@@ -99,6 +103,11 @@ class SpotlightContainerTest extends TestCase
             'link' => '',
         ], $item->toArray());
         $this->expectException(SpotlightEntityException::class);
-        SpotlightEntity::make(['id' => 'bad', 'title' => [], 'link' => '/bad']);
+
+        SpotlightEntity::make([
+            'id' => 'bad',
+            'title' => [],
+            'link' => '/bad',
+        ]);
     }
 }

@@ -29,7 +29,7 @@ use Xpressengine\Storage\Support\StorageFilename;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class StorageFilenamePolicyTest extends TestCase
+final class StorageFilenamePolicyTest extends TestCase
 {
     public static function controlCharacterNames(): iterable
     {
@@ -39,10 +39,11 @@ class StorageFilenamePolicyTest extends TestCase
     }
 
     #[DataProvider('controlCharacterNames')]
-    public function testControlCharactersCannotCrossEitherFilenameBoundary(string $filename): void
+    public function test_control_characters_cannot_cross_either_filename_boundary(string $filename): void
     {
         self::assertTrue(StorageFilenamePolicy::hasUnsafeUploadName($filename));
         $this->expectException(InvalidArgumentException::class);
+
         StorageFilename::ensureSafe($filename);
     }
 
@@ -62,13 +63,14 @@ class StorageFilenamePolicyTest extends TestCase
     }
 
     #[DataProvider('pathNames')]
-    public function testStoredNamesCannotBecomePaths(string $filename): void
+    public function test_stored_names_cannot_become_paths(string $filename): void
     {
         $this->expectException(InvalidArgumentException::class);
+
         StorageFilename::ensureSafe($filename);
     }
 
-    public function testOrdinaryUnicodeNamesRemainUnchanged(): void
+    public function test_ordinary_unicode_names_remain_unchanged(): void
     {
         $filename = '사진 A&B (1).png';
 

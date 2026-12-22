@@ -32,7 +32,7 @@ use Xpressengine\Trash\TrashManager;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TrashManagerTest extends TestCase
+final class TrashManagerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -41,7 +41,7 @@ class TrashManagerTest extends TestCase
      *
      * @return void
      */
-    public function testRegisterRetrieveAndCleanBins(): void
+    public function test_register_retrieve_and_clean_bins(): void
     {
         /** @var Container&MockInterface $container */
         $container = M::mock('Xpressengine\Register\Container');

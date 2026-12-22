@@ -39,11 +39,11 @@ use Xpressengine\Storage\Models\File;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class AudioHandlerTest extends TestCase
+final class AudioHandlerTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testMakeRejectsUnsupportedFile(): void
+    public function test_make_rejects_unsupported_file(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
 
@@ -59,9 +59,14 @@ class AudioHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('image/jpeg');
+        $mockFile->shouldReceive('getAttribute')
+            ->with('mime')
+            ->andReturn('image/jpeg');
 
-        $instance->shouldReceive('isAvailable')->once()->with('image/jpeg')->andReturn(false);
+        $instance->shouldReceive('isAvailable')
+            ->once()
+            ->with('image/jpeg')
+            ->andReturn(false);
 
         try {
             $instance->make($mockFile);
@@ -72,7 +77,7 @@ class AudioHandlerTest extends TestCase
         }
     }
 
-    public function testMake(): void
+    public function test_make_audio(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
 
@@ -88,7 +93,9 @@ class AudioHandlerTest extends TestCase
         /** @var File&MockInterface $mockFile */
         $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
-        $mockFile->shouldReceive('getAttribute')->with('mime')->andReturn('audio/wav');
+        $mockFile->shouldReceive('getAttribute')
+            ->with('mime')
+            ->andReturn('audio/wav');
 
         /** @var stdClass&MockInterface $mockRelate */
         $mockRelate = m::mock('stdClass');
@@ -104,29 +111,41 @@ class AudioHandlerTest extends TestCase
         /** @var Audio&MockInterface $mockAudio */
         $mockAudio = m::mock('Xpressengine\Media\Models\Audio');
         $mockAudio->shouldReceive('hasMacro')->andReturn(false);
-        $mockAudio->shouldReceive('getAttribute')->with('meta')->andReturnNull();
+        $mockAudio->shouldReceive('getAttribute')
+            ->with('meta')
+            ->andReturnNull();
         $mockAudio->shouldReceive('meta')->andReturn($mockRelate);
-        $mockAudio->shouldReceive('setRelation')->once()->with('meta', $mockRelate)->andReturnSelf();
+        $mockAudio->shouldReceive('setRelation')
+            ->once()
+            ->with('meta', $mockRelate)
+            ->andReturnSelf();
 
         $instance->shouldReceive('isAvailable')->once()->andReturn(true);
-        $instance->shouldReceive('makeModel')->once()->with($mockFile)->andReturn($mockAudio);
-        $instance->shouldReceive('extractInformation')->once()->with($mockAudio)->andReturn([
-            [
-                'streams' => 'some val',
-                'another' => 'another val',
-            ],
-            100,
-            12_345,
-        ]);
+        $instance->shouldReceive('makeModel')
+            ->once()
+            ->with($mockFile)
+            ->andReturn($mockAudio);
+        $instance->shouldReceive('extractInformation')
+            ->once()
+            ->with($mockAudio)
+            ->andReturn([
+                [
+                    'streams' => 'some val',
+                    'another' => 'another val',
+                ],
+                100,
+                12_345,
+            ]);
 
         $audio = $instance->make($mockFile);
 
         $this->assertInstanceOf('Xpressengine\Media\Models\Audio', $audio);
     }
 
-    public function testExtractInformation(): void
+    public function test_extract_information(): void
     {
         list($repo, $reader, $temp) = $this->getMocks();
+
         $instance = new AudioHandler($repo, $reader, $temp);
 
         /** @var Audio&MockInterface $mockAudio */

@@ -30,7 +30,7 @@ use Xpressengine\Presenter\Presenter;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class JsonPresenterTest extends TestCase
+final class JsonPresenterTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -56,7 +56,7 @@ class JsonPresenterTest extends TestCase
      *
      * @return void
      */
-    public function testRenderer(): void
+    public function test_renderer(): void
     {
         $presenter = $this->presenter;
         $renderer = new JsonPresenter($presenter);
@@ -70,12 +70,13 @@ class JsonPresenterTest extends TestCase
         ]);
 
         $this->assertEquals('json', $renderer->format());
+
         $result = $renderer->render();
 
         $this->assertEquals('value1', json_decode($result, true)['key1']);
     }
 
-    public function testRenderPreservesScalarsAndConvertsNestedObjects(): void
+    public function test_render_preserves_scalars_and_converts_nested_objects(): void
     {
         $this->presenter->shouldReceive('getData')->andReturn([
             'label' => '0',
@@ -120,13 +121,19 @@ class JsonPresenterTest extends TestCase
                         null,
                         0,
                     ],
-                    'owner' => ['id' => 5],
+                    'owner' => [
+                        'id' => 5,
+                    ],
                 ],
                 [
                     'name' => 'board',
                     'visible' => false,
                 ],
             ],
-        ], json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+        ], json_decode(
+            $json,
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        ));
     }
 }

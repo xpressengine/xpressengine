@@ -33,15 +33,16 @@ use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Plugin\PluginRepository;
 use ZipArchive;
 
-class PluginHandlerTest extends \PHPUnit\Framework\TestCase
+final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testUploadInstallsOnlyTheValidatedRootAndLeavesOtherFilesAlone(): void
+    public function test_upload_installs_only_validated_root(): void
     {
         $previous = Container::getInstance();
         $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);
+
         $files = new Filesystem;
 
         try {
@@ -54,11 +55,17 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             $handler = $this->getHandler(app: $app);
             $archive = $directory.'/upload.zip';
             $zip = new ZipArchive;
+
             self::assertTrue($zip->open($archive, ZipArchive::CREATE));
+
             $zip->addEmptyDir('package');
-            $zip->addFromString('package/composer.json', '{"name":"xpressengine-plugin/example"}');
+            $zip->addFromString(
+                'package/composer.json',
+                '{"name":"xpressengine-plugin/example"}'
+            );
             $zip->addFromString('package/plugin.php', '<?php');
             $zip->addFromString('package/vendor/example.txt', 'excluded');
+
             self::assertTrue($zip->close());
 
             $upload = new UploadedFile(
@@ -71,16 +78,20 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
             try {
                 $handler->uploadPlugin($upload);
+
                 self::fail('Oversized plugin was installed.');
             } catch (RuntimeException $error) {
                 self::assertStringContainsString('size limit', $error->getMessage());
             }
 
             self::assertDirectoryDoesNotExist($directory.'/privates');
+
             config(['xe.zip.max_archive_bytes' => filesize($archive)]);
+
             self::assertSame('example', $handler->uploadPlugin($upload));
 
             $installed = $directory.'/privates/example';
+
             self::assertSame('<?php', file_get_contents($installed.'/plugin.php'));
             self::assertDirectoryDoesNotExist($installed.'/vendor');
 
@@ -96,13 +107,16 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 '.env',
             ] as $blockedPath) {
                 self::assertTrue($zip->open($archive, ZipArchive::OVERWRITE));
+
                 $zip->addFromString('plugin.php', 'replacement');
                 $zip->addFromString('composer.json', '{"name":"xpressengine-plugin/other"}');
                 $zip->addFromString($blockedPath, 'unsafe');
+
                 self::assertTrue($zip->close());
 
                 try {
                     $handler->uploadPlugin($upload);
+
                     self::fail('Unsafe plugin archive was installed: '.$blockedPath);
                 } catch (RuntimeException $error) {
                     self::assertStringContainsString('Unsafe zip entry', $error->getMessage());
@@ -110,10 +124,15 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 }
             }
 
-            self::assertSame(['.', '..', 'example'], scandir($directory.'/privates'));
+            self::assertSame([
+                '.',
+                '..',
+                'example'
+            ], scandir($directory.'/privates'));
             self::assertSame('<?php', file_get_contents($installed.'/plugin.php'));
         } finally {
             Container::setInstance($previous);
+
             $files->deleteDirectory($directory);
         }
     }
@@ -144,7 +163,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_activate_plugin_fail_if_no_entity_found()
+    public function test_activation_rejects_missing_plugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -161,7 +180,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_activate_plugin_fail_if_entity_was_activated()
+    public function test_activation_rejects_active_plugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -174,7 +193,9 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
         $handler = $this->getHandler($repo);
 
-        $this->expectException(\Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException::class);
+        $this->expectException(
+            \Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException::class
+        );
 
         $handler->activatePlugin($pluginId);
     }
@@ -182,7 +203,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_activate_plugin_success()
+    public function test_activate_plugin()
     {
         $pluginId = 'plugin_sample';
         $entity = $this->makeEntity(
@@ -193,13 +214,16 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         );
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn([$pluginId => $entity]);
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn([$pluginId => $entity]);
 
         $app = $this->makeApp();
         $handler = $this->getHandler(
             repo: $repo,
             app: $app,
         );
+
         $config = $this->setConfig($handler);
         $config->shouldReceive('getVal')
             ->with('plugin.list', [])
@@ -221,7 +245,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_deactivate_plugin_fail_if_entity_was_not_activated()
+    public function test_deactivation_rejects_inactive_plugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -234,7 +258,9 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
         $handler = $this->getHandler($repo);
 
-        $this->expectException(\Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException::class);
+        $this->expectException(
+            \Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException::class
+        );
 
         $handler->deactivatePlugin($pluginId);
     }
@@ -242,7 +268,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     /**
      * @return void
      */
-    public function test_deactivate_plugin_success()
+    public function test_deactivate_plugin()
     {
         $pluginId = 'plugin_sample';
 
@@ -254,7 +280,9 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         );
 
         $repo = $this->makeRepository();
-        $repo->shouldReceive('load')->once()->andReturn([$pluginId => $entity]);
+        $repo->shouldReceive('load')
+            ->once()
+            ->andReturn([$pluginId => $entity]);
 
         $handler = $this->getHandler($repo);
         $config = $this->setConfig($handler);
@@ -353,8 +381,13 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         return $config;
     }
 
-    private function getHandler($repo = null, $provider = null, $factory = null, $register = null, $app = null)
-    {
+    private function getHandler(
+        $repo = null,
+        $provider = null,
+        $factory = null,
+        $register = null,
+        $app = null
+    ) {
         if ($repo === null) {
             $repo = $this->makeRepository();
         }

@@ -36,10 +36,10 @@ use Tests\DuskTestCase;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class InstallTest extends DuskTestCase
+final class InstallTest extends DuskTestCase
 {
     #[Group('install')]
-    public function testInstall(): void
+    public function test_installation_redirects_home(): void
     {
         self::assertFileDoesNotExist(storage_path('app/installed'));
 
@@ -65,7 +65,10 @@ class InstallTest extends DuskTestCase
                 ->type('admin_login_id', static::$browserSettings['admin_login_id'])
                 ->type('admin_display_name', static::$browserSettings['admin_display_name'])
                 ->type('admin_password', static::$browserSettings['admin_password'])
-                ->type('admin_password_confirmation', static::$browserSettings['admin_password'])
+                ->type(
+                    'admin_password_confirmation',
+                    static::$browserSettings['admin_password']
+                )
                 ->click('.__xe_btn_submit')
                 ->waitForLocation('/', 60)
                 ->assertPathIs('/')
@@ -79,8 +82,8 @@ class InstallTest extends DuskTestCase
     }
 
     #[Group('install')]
-    #[Depends('testInstall')]
-    public function testLogin(): void
+    #[Depends('test_installation_redirects_home')]
+    public function test_login_form_after_installation(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(new Login)

@@ -75,7 +75,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class SwapImageTest extends ModelTestCase
+final class SwapImageTest extends ModelTestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -102,13 +102,20 @@ class SwapImageTest extends ModelTestCase
     }
 
     #[DataProvider('placements')]
-    public function testReplacementPreservesOriginalTrackingAcrossAdapters(string $replacementDisk): void
+    public function test_replacement_preserves_original_tracking_across_adapters(string $replacementDisk): void
     {
         [$entry, $replacement] = $this->files($replacementDisk);
+
         app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
 
-        $this->assertSame($this->replacementBytes, $this->disks->disk('media')->get('images/original.png'));
-        $this->assertSame($this->originalBytes, $this->disks->disk($replacementDisk)->get('images/replacement.png'));
+        $this->assertSame(
+            $this->replacementBytes,
+            $this->disks->disk('media')->get('images/original.png'),
+        );
+        $this->assertSame(
+            $this->originalBytes,
+            $this->disks->disk($replacementDisk)->get('images/replacement.png'),
+        );
         $this->assertSame('replacement', $entry->fresh()->origin_file_id);
         $this->assertSame(strlen($this->replacementBytes), (int) File::find('original')->size);
         $this->assertSame(31, (int) Image::find('original')->meta->width);
@@ -121,25 +128,32 @@ class SwapImageTest extends ModelTestCase
             $this->originalThumbnailBytes,
             $this->disks->disk($replacementDisk)->get('images/replacement-thumb.png'),
         );
-        $this->assertSame(strlen($this->replacementThumbnailBytes), (int) File::find('original-thumb')->size);
+        $this->assertSame(
+            strlen($this->replacementThumbnailBytes),
+            (int) File::find('original-thumb')->size,
+        );
         $this->assertSame('image/jpeg', File::find('original-thumb')->mime);
         $this->assertSame(15, (int) Image::find('original-thumb')->meta->width);
     }
 
     #[DataProvider('placements')]
-    public function testOuterRollbackRestoresContentAndMetadata(string $replacementDisk): void
+    public function test_outer_rollback_restores_content_and_metadata(string $replacementDisk): void
     {
         [$entry, $replacement] = $this->files($replacementDisk);
+
         DB::beginTransaction();
+
         app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+
         DB::rollBack();
 
         $this->assertUnchanged($replacementDisk, $entry);
     }
 
-    public function testMetadataFailureRestoresSwappedFiles(): void
+    public function test_metadata_failure_restores_swapped_files(): void
     {
         [$entry, $replacement] = $this->files('media');
+
         MediaLibraryFile::updating(function (MediaLibraryFile $item) {
             if ($item->isDirty('origin_file_id')) {
                 throw new RuntimeException('Metadata update failed.');
@@ -148,41 +162,58 @@ class SwapImageTest extends ModelTestCase
 
         try {
             app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+
             $this->fail('Expected metadata update failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Metadata update failed.', $error->getMessage());
         }
+
         $this->assertUnchanged('media', $entry);
     }
 
-    public function testRepeatedReplacementPreservesOriginalAndDiscardsAfterCommit(): void
+    public function test_repeated_replacements_keep_original_until_commit(): void
     {
         [$entry, $replacement] = $this->files('other');
+
         $handler = app(MediaLibraryHandler::class);
         $handler->swapImageFile($entry, $replacement);
+
         $latestBytes = $this->imageBytes(41, false);
         $this->storeImage('latest', 'other', $latestBytes, 41, 'image/png');
+
         DB::table('fileables')->insert([
             'file_id' => 'latest',
             'fileable_id' => 'entry',
         ]);
         DB::beginTransaction();
+
         $handler->swapImageFile($entry->fresh(), File::find('latest'));
 
-        $this->assertSame($this->replacementBytes, $this->disks->disk('other')->get('images/latest.png'));
+        $this->assertSame(
+            $this->replacementBytes,
+            $this->disks->disk('other')->get('images/latest.png'),
+        );
+
         DB::commit();
 
-        $this->assertSame($latestBytes, $this->disks->disk('media')->get('images/original.png'));
-        $this->assertSame($this->originalBytes, $this->disks->disk('other')->get('images/replacement.png'));
+        $this->assertSame(
+            $latestBytes,
+            $this->disks->disk('media')->get('images/original.png')
+        );
+        $this->assertSame(
+            $this->originalBytes,
+            $this->disks->disk('other')->get('images/replacement.png'),
+        );
         $this->assertSame('replacement', $entry->fresh()->origin_file_id);
         $this->assertFalse($this->disks->disk('other')->exists('images/latest.png'));
         $this->assertNull(File::find('latest'));
         $this->assertFalse(DB::table('files_image')->where('file_id', 'latest')->exists());
     }
 
-    public function testAdapterMoveFailureRestoresContent(): void
+    public function test_adapter_move_failure_restores_content(): void
     {
         [$entry, $replacement] = $this->files('media');
+
         $disk = $this->disks->disk('media');
         $failing = m::mock($disk);
         $moves = 0;
@@ -197,49 +228,60 @@ class SwapImageTest extends ModelTestCase
 
         try {
             app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+
             $this->fail('Expected adapter move failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Move failed.', $error->getMessage());
         }
+
         $this->assertUnchanged('media', $entry);
 
         $this->assertFalse($disk->exists('images/swap-temporary'));
     }
 
-    public function testCrossDiskWriteFailureRestoresBothFiles(): void
+    public function test_cross_disk_write_failure_restores_both_files(): void
     {
         [$entry, $replacement] = $this->files('other');
+
         $disk = $this->disks->disk('other');
         $failing = m::mock($disk);
         $writes = 0;
-        $failing->shouldReceive('put')->andReturnUsing(function ($path, $content, $options = []) use ($disk, &$writes) {
-            if (++$writes === 1) {
-                throw new RuntimeException('Write failed.');
-            }
 
-            return $disk->put($path, $content, $options);
-        });
+        $failing->shouldReceive('put')
+            ->andReturnUsing(function ($path, $content, $options = []) use ($disk, &$writes) {
+                if (++$writes === 1) {
+                    throw new RuntimeException('Write failed.');
+                }
+
+                return $disk->put($path, $content, $options);
+            });
         $this->disks->set('other', $failing);
 
         try {
             app(MediaLibraryHandler::class)->swapImageFile($entry, $replacement);
+
             $this->fail('Expected adapter write failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Write failed.', $error->getMessage());
         }
+
         $this->assertUnchanged('other', $entry);
     }
 
     protected function setUp(): void
     {
         parent::setUp();
+
         (new StorageMigration)->install();
         (new MediaMigration)->install();
         (new MediaLibraryMigration)->install();
+
         DB::connection()->setTransactionManager(new DatabaseTransactionsManager);
+
         $this->previous = Container::getInstance();
         $app = Facade::getFacadeApplication();
         Container::setInstance($app);
+
         $this->root = sys_get_temp_dir().'/xe-swap-'.bin2hex(random_bytes(8));
         $app['config']['filesystems.disks'] = [];
         $this->disks = new FilesystemManager($app);
@@ -256,16 +298,21 @@ class SwapImageTest extends ModelTestCase
                 ]),
             );
         }
+
         $app->instance('filesystem', $this->disks);
+
         $site = m::mock();
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $app->instance(SiteHandler::class, $site);
+
         $user = m::mock(User::class);
         $user->shouldReceive('isAdmin')->andReturn(false);
         $user->shouldReceive('getId')->andReturn('owner');
+
         $auth = m::mock();
         $auth->shouldReceive('authenticate')->andReturn($user);
         $app->instance('auth', $auth);
+
         Facade::clearResolvedInstance('auth');
         Facade::clearResolvedInstance(SiteHandler::class);
 
@@ -279,6 +326,7 @@ class SwapImageTest extends ModelTestCase
                 class_alias($class, $alias);
             }
         }
+
         $app->instance(Keygen::class, new readonly class extends Keygen
         {
             public function generate(): string
@@ -286,6 +334,7 @@ class SwapImageTest extends ModelTestCase
                 return 'swap-temporary';
             }
         });
+
         $interception = new InterceptionHandler(
             new AdvisorRegistry,
             new ProxyGenerator(
@@ -297,11 +346,16 @@ class SwapImageTest extends ModelTestCase
             ),
         );
         $app->instance(InterceptionHandler::class, $interception);
+
         $storageClass = $interception->proxy(Storage::class, 'XeStorage');
+
         $app->instance(Distributor::class, m::mock(Distributor::class));
         $app->instance(FilesystemHandler::class, new FilesystemHandler($this->disks));
         $app->instance(ResponseFactory::class, m::mock(ResponseFactory::class));
-        $app->instance(FilesystemConfigStore::class, new FilesystemConfigStore(new \Illuminate\Config\Repository));
+        $app->instance(
+            FilesystemConfigStore::class,
+            new FilesystemConfigStore(new \Illuminate\Config\Repository),
+        );
         $storage = $app->make($storageClass);
         $media = new MediaManager($storage, new CommandFactory, [
             'type' => 'fit',
@@ -310,10 +364,13 @@ class SwapImageTest extends ModelTestCase
         $media->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository, $storage));
         XeMedia::swap($media);
         XeStorage::swap($storage);
+
         $app->instance(MediaManager::class, $media);
         (new MediaServiceProvider($app))->boot();
+
         $app->instance(MediaLibraryFileRepository::class, new MediaLibraryFileRepository);
         $app->instance(MediaLibraryFolderRepository::class, new MediaLibraryFolderRepository);
+
         $this->originalBytes = $this->imageBytes(21, false);
         $this->replacementBytes = $this->imageBytes(31, true);
         $this->originalThumbnailBytes = $this->imageBytes(11, false);
@@ -325,16 +382,32 @@ class SwapImageTest extends ModelTestCase
         while (DB::connection()->transactionLevel() > 0) {
             DB::connection()->rollBack();
         }
+
         Container::setInstance($this->previous);
+
         (new Filesystem)->deleteDirectory($this->root);
+
         parent::tearDown();
     }
 
     private function files(string $replacementDisk): array
     {
         $this->storeImage('original', 'media', $this->originalBytes, 21, 'image/png');
-        $this->storeImage('replacement', $replacementDisk, $this->replacementBytes, 31, 'image/jpeg');
-        $this->storeImage('original-thumb', 'media', $this->originalThumbnailBytes, 11, 'image/png', 'original');
+        $this->storeImage(
+            'replacement',
+            $replacementDisk,
+            $this->replacementBytes,
+            31,
+            'image/jpeg',
+        );
+        $this->storeImage(
+            'original-thumb',
+            'media',
+            $this->originalThumbnailBytes,
+            11,
+            'image/png',
+            'original',
+        );
         $this->storeImage(
             'replacement-thumb',
             $replacementDisk,
@@ -343,8 +416,13 @@ class SwapImageTest extends ModelTestCase
             'image/jpeg',
             'replacement',
         );
+
         DB::table('media_library_files')->insert([
-            'id' => 'entry', 'file_id' => 'original', 'folder_id' => 'root', 'site_key' => 'default', 'user_id' => 'owner',
+            'id' => 'entry',
+            'file_id' => 'original',
+            'folder_id' => 'root',
+            'site_key' => 'default',
+            'user_id' => 'owner',
         ]);
         DB::table('fileables')->insert([
             'file_id' => 'replacement',
@@ -366,20 +444,34 @@ class SwapImageTest extends ModelTestCase
         ?string $origin = null,
     ): void {
         DB::table('files')->insert([
-            'id' => $id, 'disk' => $disk, 'path' => 'images', 'filename' => $id.'.png', 'origin_id' => $origin,
-            'clientname' => $id.'.png', 'mime' => $mime, 'size' => strlen(
+            'id' => $id,
+            'disk' => $disk,
+            'path' => 'images',
+            'filename' => $id.'.png',
+            'origin_id' => $origin,
+            'clientname' => $id.'.png',
+            'mime' => $mime,
+            'size' => strlen(
                 $bytes
-            ), 'use_count' => 1, 'site_key' => 'default',
+            ),
+            'use_count' => 1,
+            'site_key' => 'default',
         ]);
         DB::table('files_image')->insert([
-            'file_id' => $id, 'width' => $width, 'height' => 20, 'code' => $origin === null ? null : 'S', 'site_key' => 'default',
+            'file_id' => $id,
+            'width' => $width,
+            'height' => 20,
+            'code' => $origin === null ? null : 'S',
+            'site_key' => 'default',
         ]);
+
         $this->disks->disk($disk)->put('images/'.$id.'.png', $bytes);
     }
 
     private function imageBytes(int $width, bool $jpeg): string
     {
         $image = imagecreatetruecolor($width, 20);
+
         ob_start();
 
         if ($jpeg) {
@@ -393,7 +485,10 @@ class SwapImageTest extends ModelTestCase
 
     private function assertUnchanged(string $replacementDisk, MediaLibraryFile $entry): void
     {
-        $this->assertSame($this->originalBytes, $this->disks->disk('media')->get('images/original.png'));
+        $this->assertSame(
+            $this->originalBytes,
+            $this->disks->disk('media')->get('images/original.png'),
+        );
         $this->assertSame(
             $this->replacementBytes,
             $this->disks->disk($replacementDisk)->get('images/replacement.png'),
@@ -410,7 +505,10 @@ class SwapImageTest extends ModelTestCase
             $this->replacementThumbnailBytes,
             $this->disks->disk($replacementDisk)->get('images/replacement-thumb.png'),
         );
-        $this->assertSame(strlen($this->originalThumbnailBytes), (int) File::find('original-thumb')->size);
+        $this->assertSame(
+            strlen($this->originalThumbnailBytes),
+            (int) File::find('original-thumb')->size,
+        );
         $this->assertSame('image/png', File::find('original-thumb')->mime);
         $this->assertSame(11, (int) Image::find('original-thumb')->meta->width);
     }

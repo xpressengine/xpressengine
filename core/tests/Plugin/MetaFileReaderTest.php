@@ -15,11 +15,11 @@ namespace Xpressengine\Tests\Plugin;
 
 use Xpressengine\Plugin\MetaFileReader;
 
-class MetaFileReaderTest extends \PHPUnit\Framework\TestCase
+final class MetaFileReaderTest extends \PHPUnit\Framework\TestCase
 {
     private ?string $temporaryDirectory = null;
 
-    public function test_read()
+    public function test_read_plugin_metadata()
     {
         $this->temporaryDirectory = sys_get_temp_dir().'/xe-meta-file-reader-'.uniqid('', true);
         mkdir($this->temporaryDirectory, 0777, true);

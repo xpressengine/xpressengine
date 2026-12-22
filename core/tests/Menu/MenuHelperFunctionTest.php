@@ -15,7 +15,6 @@ declare(strict_types=1);
 
 namespace Xpressengine\Tests\Menu;
 
-use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class MenuHelperFunctionTest extends TestCase
@@ -23,8 +22,7 @@ final class MenuHelperFunctionTest extends TestCase
     /**
      * 모듈 접두사를 제거하고 접두사가 없는 값과 대소문자도 그대로 처리한다.
      */
-    #[Test]
-    public function shortensModuleId(): void
+    public function test_shortens_module_id(): void
     {
         self::assertSame('xpressengine@board', short_module_id('module/xpressengine@board'));
         self::assertSame('xpressengine@board', short_module_id('MODULE/xpressengine@board'));
@@ -35,11 +33,13 @@ final class MenuHelperFunctionTest extends TestCase
     /**
      * 모듈 접두사가 없을 때만 붙이고 이미 포함된 접두사는 원본을 보존한다.
      */
-    #[Test]
-    public function expandsModuleId(): void
+    public function test_expands_module_id(): void
     {
         self::assertSame('module/xpressengine@board', full_module_id('xpressengine@board'));
-        self::assertSame('MODULE/xpressengine@board', full_module_id('MODULE/xpressengine@board'));
+        self::assertSame(
+            'MODULE/xpressengine@board',
+            full_module_id('MODULE/xpressengine@board')
+        );
         self::assertSame('prefix/module/board', full_module_id('prefix/module/board'));
         self::assertSame('module/', full_module_id(''));
     }

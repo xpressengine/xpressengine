@@ -19,7 +19,7 @@ use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Xpressengine\Plugin\PluginEntity;
 use Xpressengine\Tests\Plugin\Sample\PluginSample;
 
-class PluginEntityTest extends \PHPUnit\Framework\TestCase
+final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -33,7 +33,7 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_get_id()
+    public function test_returns_the_plugin_id()
     {
         $entity = $this->makeEntity();
 
@@ -44,10 +44,13 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     {
         $entity = $this->makeEntity();
 
-        $this->assertEquals('\Xpressengine\Tests\Plugin\Sample\PluginSample', $entity->getClass());
+        $this->assertEquals(
+            '\Xpressengine\Tests\Plugin\Sample\PluginSample',
+            $entity->getClass()
+        );
     }
 
-    public function test_get_obejct()
+    public function test_get_plugin_object()
     {
         $entity = $this->makeEntity();
         $plugin = $entity->getObject();
@@ -78,7 +81,9 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
         $entry = '<?php require_once '.var_export($fixture, true).';';
         $manifest = [
             'name' => $package,
-            'autoload' => ['files' => ['helpers.php', 'new.php']],
+            'autoload' => [
+                'files' => ['helpers.php', 'new.php'],
+            ],
         ];
 
         try {
@@ -86,7 +91,10 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
                 $directory = $root.'/'.$copy;
                 $files->ensureDirectoryExists($directory);
                 $files->put($directory.'/plugin.php', $entry);
-                $files->put($directory.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+                $files->put(
+                    $directory.'/composer.json',
+                    json_encode($manifest, JSON_THROW_ON_ERROR),
+                );
 
                 foreach ($manifest['autoload']['files'] as $file) {
                     $record = pathinfo($file, PATHINFO_FILENAME).':'.$copy."\n";
@@ -100,14 +108,29 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
 
             // Composer's generated bootstrap loads the installed file before XE activates the plugin.
             $GLOBALS['__composer_autoload_files'][$loadedId] = true;
+
             require $root.'/installed/helpers.php';
 
-            (new PluginEntity('sample', $root.'/active/plugin.php', PluginSample::class, []))->getObject();
-            (new PluginEntity('sample', $root.'/installed/plugin.php', PluginSample::class, []))->getObject();
+            (new PluginEntity(
+                'sample',
+                $root.'/active/plugin.php',
+                PluginSample::class,
+                [],
+            ))->getObject();
+            (new PluginEntity(
+                'sample',
+                $root.'/installed/plugin.php',
+                PluginSample::class,
+                [],
+            ))->getObject();
 
             self::assertSame("helpers:installed\nnew:active\n", $files->get($root.'/loads'));
         } finally {
-            unset($GLOBALS['__composer_autoload_files'][$loadedId], $GLOBALS['__composer_autoload_files'][$fallbackId]);
+            unset(
+                $GLOBALS['__composer_autoload_files'][$loadedId],
+                $GLOBALS['__composer_autoload_files'][$fallbackId]
+            );
+
             $files->deleteDirectory($root);
         }
     }

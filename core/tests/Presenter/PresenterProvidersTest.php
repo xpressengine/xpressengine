@@ -48,14 +48,16 @@ final class PresenterProvidersTest extends TestCase
         self::assertTrue($app->bound('xe.redirect'));
     }
 
-    public function test_presenter_preserves_page_title_and_falls_back_to_site_title(): void
+    public function test_page_title_falls_back_to_site_title(): void
     {
         $previousFacadeApp = Facade::getFacadeApplication();
         $previousTitle = Title::output();
         $app = new Application(dirname(__DIR__, 3));
         $app->instance('request', Request::create('/order-id/complete'));
+
         $site = $this->createStub(SiteHandler::class);
-        $site->method('getSiteConfig')->willReturn(new ConfigEntity(['vars' => '{"site_title":"Store"}']));
+        $site->method('getSiteConfig')
+            ->willReturn(new ConfigEntity(['vars' => '{"site_title":"Store"}']));
         $app->instance(\Xpressengine\Site\SiteHandler::class, $site);
         Facade::setFacadeApplication($app);
         XeSite::clearResolvedInstance(\Xpressengine\Site\SiteHandler::class);

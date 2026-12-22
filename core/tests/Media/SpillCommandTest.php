@@ -30,25 +30,25 @@ use Xpressengine\Media\Coordinators\Dimension;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SpillCommandTest extends TestCase
+final class SpillCommandTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testGetName(): void
+    public function test_get_name(): void
     {
         $instance = new SpillCommand;
 
         $this->assertEquals('spill', $instance->getName());
     }
 
-    public function testGetMethod(): void
+    public function test_get_method(): void
     {
         $instance = new SpillCommand;
 
         $this->assertEquals('resize', $instance->getMethod());
     }
 
-    public function testGetExecArgs(): void
+    public function test_get_exec_args(): void
     {
         $instance = new SpillCommand;
 
@@ -56,6 +56,7 @@ class SpillCommandTest extends TestCase
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(150);
         $dimension->shouldReceive('getHeight')->andReturn(150);
+
         /** @var Dimension&MockInterface $oriDimension */
         $oriDimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $oriDimension->shouldReceive('getWidth')->andReturn(200);

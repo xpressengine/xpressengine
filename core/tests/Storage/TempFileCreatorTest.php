@@ -40,28 +40,31 @@ use Xpressengine\Storage\Providers\StorageServiceProvider;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class TempFileCreatorTest extends TestCase
+final class TempFileCreatorTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    public function testCreationDestructionAndCleanup(): void
+    public function test_creation_destruction_and_cleanup(): void
     {
         $temps = new TempFileFactory(new CreateTempFileAction(new Filesystem));
         $file = $temps->create("custom\0bytes");
 
         $this->assertSame("custom\0bytes", file_get_contents($file->getPathname()));
+
         $file->destroy();
 
         $this->assertFileDoesNotExist($file->getPathname());
+
         $pending = $temps->create("pending\0bytes");
 
         $this->assertSame("pending\0bytes", file_get_contents($pending->getPathname()));
+
         $temps->destroyCreatedFiles();
 
         $this->assertFileDoesNotExist($pending->getPathname());
     }
 
-    public function testTerminationCleansTemporaryMediaAfterDecoderFailure(): void
+    public function test_termination_cleans_temporary_media_after_decoder_failure(): void
     {
         $previous = Container::getInstance();
         $app = new Application(dirname(__DIR__, 3));
@@ -73,36 +76,49 @@ class TempFileCreatorTest extends TestCase
         /** @var list<string> $pathnames */
         $pathnames = [];
         $failure = new RuntimeException('Decoder failed.');
-        $reader->shouldReceive('analyze')->once()->andReturnUsing(function (string $path) use (&$pathnames, $failure) {
-            $pathnames[] = $path;
 
-            $this->assertSame("audio\0bytes", file_get_contents($path));
+        $reader->shouldReceive('analyze')
+            ->once()
+            ->andReturnUsing(function (string $path) use (&$pathnames, $failure) {
+                $pathnames[] = $path;
 
-            throw $failure;
-        });
+                $this->assertSame("audio\0bytes", file_get_contents($path));
+
+                throw $failure;
+            });
+
         /** @var Audio&MockInterface $audio */
         $audio = m::mock(Audio::class);
-        $audio->shouldReceive('getContent')->once()->andReturn("audio\0bytes");
+        $audio->shouldReceive('getContent')
+            ->once()
+            ->andReturn("audio\0bytes");
+
         $handler = new AudioHandler(new AudioRepository, $reader, $temps);
 
         try {
             try {
-                (new ReflectionMethod($handler, 'extractInformation'))->invoke($handler, $audio);
+                (new ReflectionMethod(
+                    $handler,
+                    'extractInformation'
+                ))->invoke($handler, $audio);
+
                 $this->fail('Expected decoder failure.');
             } catch (RuntimeException $error) {
                 $this->assertSame($failure, $error);
             }
+
             $app->terminate();
 
             $this->assertCount(1, $pathnames);
             $this->assertFileDoesNotExist($pathnames[0]);
         } finally {
             $temps->destroyCreatedFiles();
+
             Container::setInstance($previous);
         }
     }
 
-    public function testTerminationRemovesContentAndUnfinishedOutputs(): void
+    public function test_termination_removes_content_and_unfinished_outputs(): void
     {
         $previous = Container::getInstance();
         $app = new Application(dirname(__DIR__, 3));
@@ -110,6 +126,7 @@ class TempFileCreatorTest extends TestCase
         $app->register(StorageServiceProvider::class);
         $temps = $app[TempFileFactory::class];
         $input = $temps->create("media\0bytes");
+
         $unfinishedOutput = $temps->getTempPathname();
         $alreadyRemoved = $temps->create('completed');
         $alreadyRemoved->destroy();
@@ -117,6 +134,7 @@ class TempFileCreatorTest extends TestCase
         try {
             $this->assertSame("media\0bytes", file_get_contents($input->getPathname()));
             $this->assertFileExists($unfinishedOutput);
+
             $app->terminate();
 
             $this->assertFileDoesNotExist($input->getPathname());
@@ -126,11 +144,13 @@ class TempFileCreatorTest extends TestCase
             $later = $temps->create('next operation');
 
             $this->assertSame('next operation', file_get_contents($later->getPathname()));
+
             $temps->destroyCreatedFiles();
 
             $this->assertFileDoesNotExist($later->getPathname());
         } finally {
             $temps->destroyCreatedFiles();
+
             Container::setInstance($previous);
         }
     }

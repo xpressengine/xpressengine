@@ -48,7 +48,7 @@ use Xpressengine\Skin\Values\SkinTarget;
 use Xpressengine\Storage\Repositories\FileRepository;
 use Xpressengine\Storage\Storage;
 
-class SkinHandlerTest extends \PHPUnit\Framework\TestCase
+final class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -57,7 +57,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
      */
     protected $handler;
 
-    public function test_get()
+    public function test_get_skin()
     {
         $id = 'module/pluginA@board/skin/pluginA@blue';
 
@@ -69,6 +69,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $skins = $this->handler->getList('module/pluginA@board');
 
         $this->assertCount(2, $skins);
+
         $skin = array_shift($skins);
 
         $this->assertEquals('module/pluginA@board/skin/pluginA@blue', $skin->getId());
@@ -117,7 +118,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($skinId, $defaultSkinStore->getSettingsSkin('module/a'));
     }
 
-    public function test_get_assignd_when_stored_data_not_exists()
+    public function test_get_assigned_skin_without_stored_data()
     {
         $key = 'module/pluginA@real';
 
@@ -131,6 +132,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn(['config']);
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/test');
@@ -141,7 +143,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertNull(SkinHandlerTestSkin::$defaultSkin);
     }
 
-    public function test_get_assignd_when_stored_data_exists()
+    public function test_get_assigned_skin_from_storage()
     {
         $key = 'module/pluginA@real';
 
@@ -155,6 +157,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn(['config']);
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/test');
@@ -178,6 +181,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn(['config']);
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/test');
@@ -187,7 +191,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(['config'], $skinObj->setting());
     }
 
-    public function test_get_assigned_uses_target_selection_when_instance_selection_missing()
+    public function test_missing_instance_selection_uses_target()
     {
         $key = 'module/pluginA@real';
         $instanceKey = $key.SkinTarget::INSTANCE_DELIMITER.'notice';
@@ -206,6 +210,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->once()
                 ->andReturn(['config']);
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/default');
@@ -216,7 +221,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf(AbstractSkin::class, SkinHandlerTestSkin::$defaultSkin);
     }
 
-    public function test_get_assignd_when_skin_not_exists()
+    public function test_get_assigned_skin_for_missing_skin()
     {
         $key = 'noskin';
 
@@ -226,6 +231,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
                 ->twice()
                 ->andReturnNull();
         });
+
         $this->handler = $this->newHandler($store);
 
         $this->expectException(\Xpressengine\Skin\Exceptions\SkinNotFoundException::class);
@@ -233,7 +239,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->handler->getAssignedSkinEntity($key, null);
     }
 
-    public function test_get_assignd_settings()
+    public function test_get_assigned_settings()
     {
         $key = 'module/pluginA@real';
 
@@ -260,6 +266,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         $this->handler = $this->newHandler($store);
 
         $this->handler->assign([$key, $instanceId], $skin);
+
         $this->addToAssertionCount(1);
     }
 
@@ -284,6 +291,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     protected function setUp(): void
     {
         $this->handler = $this->newHandler($this->getStore());
+
         parent::setUp();
     }
 
@@ -308,7 +316,11 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
             ),
             $this->makeMobileDetector(),
             $this->makeSkinSettingsAction($skinInstanceStore),
-            $this->makeRenderSettingsSkinAction($skinComponentStore, $skinInstanceStore, $skinEntityFactory),
+            $this->makeRenderSettingsSkinAction(
+                $skinComponentStore,
+                $skinInstanceStore,
+                $skinEntityFactory,
+            ),
         );
     }
 
@@ -341,37 +353,51 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         ];
 
         foreach ($skinIds as $id => $skinClass) {
-            $container->shouldReceive('get')->withArgs([$id])->andReturn($skinClass);
+            $container->shouldReceive('get')
+                ->withArgs([$id])
+                ->andReturn($skinClass);
         }
 
-        $container->shouldReceive('get')->withArgs(['noskin/skin'])->andReturnNull();
-        $container->shouldReceive('get')->withArgs(['module/pluginA@board/skin'])->andReturn(
-            [
-                'module/pluginA@board/skin/pluginA@blue' => SkinHandlerBoardBlueSkin::class,
-                'module/pluginA@board/skin/pluginA@red' => SkinHandlerBoardRedSkin::class,
-            ],
-        );
-        $container->shouldReceive('get')->withArgs(['module/pluginA@board/settingsSkin'])->andReturnNull();
+        $container->shouldReceive('get')
+            ->withArgs(['noskin/skin'])
+            ->andReturnNull();
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@board/skin'])
+            ->andReturn(
+                [
+                    'module/pluginA@board/skin/pluginA@blue' => SkinHandlerBoardBlueSkin::class,
+                    'module/pluginA@board/skin/pluginA@red' => SkinHandlerBoardRedSkin::class,
+                ],
+            );
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@board/settingsSkin'])
+            ->andReturnNull();
 
-        $container->shouldReceive('get')->withArgs(['module/pluginA@real/settingsSkin/test'])->andReturn(
-            SkinHandlerRealSettingsTestSkin::class,
-        );
-        $container->shouldReceive('get')->withArgs(['module/pluginA@real/settingsSkin'])->andReturn(
-            [
-                'module/pluginA@real/settingsSkin/test' => SkinHandlerRealSettingsTestSkin::class,
-            ],
-        );
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@real/settingsSkin/test'])
+            ->andReturn(
+                SkinHandlerRealSettingsTestSkin::class,
+            );
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@real/settingsSkin'])
+            ->andReturn(
+                [
+                    'module/pluginA@real/settingsSkin/test' => SkinHandlerRealSettingsTestSkin::class,
+                ],
+            );
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@real/skin/test'])
             ->andReturn(SkinHandlerRealTestSkin::class);
         $container->shouldReceive('get')
             ->withArgs(['module/pluginA@real/skin/default'])
             ->andReturn(SkinHandlerRealDefaultSkin::class);
-        $container->shouldReceive('get')->withArgs(['module/pluginA@real/skin'])->andReturn(
-            [
-                'module/pluginA@real/skin/test' => SkinHandlerRealTestSkin::class,
-            ],
-        );
+        $container->shouldReceive('get')
+            ->withArgs(['module/pluginA@real/skin'])
+            ->andReturn(
+                [
+                    'module/pluginA@real/skin/test' => SkinHandlerRealTestSkin::class,
+                ],
+            );
 
         return $container;
     }

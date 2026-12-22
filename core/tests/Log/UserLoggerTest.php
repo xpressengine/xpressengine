@@ -24,7 +24,7 @@ use Xpressengine\Log\Stores\LogStore;
 
 final class UserLoggerTest extends TestCase
 {
-    public function test_resolve_route_summary_returns_null_when_request_has_no_route(): void
+    public function test_missing_route_has_null_summary(): void
     {
         $logger = $this->newLogger();
         $request = Request::create('/settings/users', 'GET');
@@ -34,7 +34,7 @@ final class UserLoggerTest extends TestCase
         self::assertNull($method->invoke($logger, $request));
     }
 
-    public function test_resolve_target_id_returns_empty_string_when_request_has_no_route(): void
+    public function test_missing_route_has_empty_target_id(): void
     {
         $logger = $this->newLogger();
         $request = Request::create('/settings/users', 'GET');

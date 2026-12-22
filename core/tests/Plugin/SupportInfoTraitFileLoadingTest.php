@@ -21,7 +21,7 @@ use Xpressengine\Skin\Constructs\GenericSkin as BaseGenericSkin;
 
 final class SupportInfoTraitFileLoadingTest extends TestCase
 {
-    public function test_info_php_is_loaded_when_legacy_info_slot_is_only_inherited(): void
+    public function test_inherited_info_slot_loads_legacy_info_file(): void
     {
         self::assertSame([
             'support' => [

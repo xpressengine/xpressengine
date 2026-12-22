@@ -35,25 +35,36 @@ use Xpressengine\Register\Container as Register;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class HistoricalDetailTest extends TestCase
+final class HistoricalDetailTest extends TestCase
 {
-    public function testDetailsSupportRemovedAndRegisteredLoggers(): void
+    public function test_details_support_removed_and_registered_loggers(): void
     {
         $previous = Container::getInstance();
         $previousFacade = Facade::getFacadeApplication();
 
         try {
             $app = new Application;
+
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstances();
+
             $register = new Register(Arr::class);
-            $register->push(LoggerGroupKey::ADMIN->value, 'active-detail', ActiveDetailLogger::class);
+
+            $register->push(
+                LoggerGroupKey::ADMIN->value,
+                'active-detail',
+                ActiveDetailLogger::class,
+            );
+
             $app->instance(Register::class, $register);
+
             (new LogServiceProvider($app))->register();
+
             $removed = new Log([
                 'type' => 'removed-plugin',
                 'summary' => 'Retained historical row',
             ]);
+
             $active = new Log([
                 'type' => 'active-detail',
                 'summary' => 'Visible detail',

@@ -67,7 +67,7 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
  */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class StorageDeletionTest extends ModelTestCase
+final class StorageDeletionTest extends ModelTestCase
 {
     use MockeryPHPUnitIntegration;
 
@@ -81,7 +81,7 @@ class StorageDeletionTest extends ModelTestCase
 
     private MediaManager $media;
 
-    public function testSyncKeepsDuplicateSelectionsOnceAndDeletesUnreferencedMedia(): void
+    public function test_sync_deduplicates_selections_and_deletes_orphan_media(): void
     {
         $this->storage->sync('document', ['original', 'original']);
 
@@ -93,19 +93,21 @@ class StorageDeletionTest extends ModelTestCase
         $this->assertSame('original', $this->disk->get('files/original'));
     }
 
-    public function testDirectActionDeletesDerivedFilesWithinTheOuterTransaction(): void
+    public function test_derived_files_are_deleted_in_outer_transaction(): void
     {
         DB::beginTransaction();
+
         app(DeleteFileAction::class)->delete(File::find('original'));
 
         $this->assertSame(0, DB::table('files')->count());
         $this->assertSame(0, DB::table('fileables')->count());
+
         DB::rollBack();
 
         $this->assertOriginalState();
     }
 
-    public function testOuterCommitDeletesFilesAndBindings(): void
+    public function test_outer_commit_deletes_files_and_bindings(): void
     {
         DB::beginTransaction();
 
@@ -115,33 +117,38 @@ class StorageDeletionTest extends ModelTestCase
         $this->assertSame(0, DB::table('files_image')->count());
         $this->assertSame('original', $this->disk->get('files/original'));
         $this->assertSame('derived', $this->disk->get('files/derived'));
+
         DB::commit();
 
         $this->assertFalse($this->disk->exists('files/original'));
         $this->assertFalse($this->disk->exists('files/derived'));
     }
 
-    public function testOuterRollbackPreservesFilesAndBindings(): void
+    public function test_outer_rollback_preserves_files_and_bindings(): void
     {
         DB::beginTransaction();
+
         $this->storage->delete(File::find('original'));
+
         DB::rollBack();
 
         $this->assertOriginalState();
     }
 
-    public function testSavepointRollbackCancelsDeferredDeletion(): void
+    public function test_savepoint_rollback_cancels_deferred_deletion(): void
     {
         DB::beginTransaction();
         DB::beginTransaction();
+
         $this->storage->delete(File::find('original'));
+
         DB::rollBack();
         DB::commit();
 
         $this->assertOriginalState();
     }
 
-    public function testDatabaseFailureRestoresFilesAndBindings(): void
+    public function test_database_failure_restores_files_and_bindings(): void
     {
         Image::deleting(function (File $file) {
             if ($file->id === 'original') {
@@ -151,14 +158,16 @@ class StorageDeletionTest extends ModelTestCase
 
         try {
             $this->storage->delete(File::find('original'));
+
             $this->fail('Expected deletion failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Database deletion failed.', $error->getMessage());
         }
+
         $this->assertOriginalState();
     }
 
-    public function testMediaManagerFailureRestoresMetadataAndBytes(): void
+    public function test_media_manager_failure_restores_metadata_and_bytes(): void
     {
         Image::deleting(function () {
             throw new RuntimeException('Media deletion failed.');
@@ -166,14 +175,16 @@ class StorageDeletionTest extends ModelTestCase
 
         try {
             $this->media->delete(Image::find('original'));
+
             $this->fail('Expected media deletion failure.');
         } catch (RuntimeException $error) {
             $this->assertSame('Media deletion failed.', $error->getMessage());
         }
+
         $this->assertOriginalState();
     }
 
-    public function testLibraryDeletionFailureRestoresEntryAndFileState(): void
+    public function test_library_deletion_failure_restores_entry_and_file_state(): void
     {
         DB::table('media_library_files')->insert([
             'id' => 'document',
@@ -188,10 +199,12 @@ class StorageDeletionTest extends ModelTestCase
 
         try {
             (new MediaLibraryFileRepository)->delete(MediaLibraryFile::find('document'));
+
             $this->fail('Expected library deletion failure.');
         } catch (Error $error) {
             $this->assertSame('Library deletion failed.', $error->getMessage());
         }
+
         $this->assertSame(0, DB::connection()->transactionLevel());
 
         $this->assertTrue(DB::table('media_library_files')->where('id', 'document')->exists());
@@ -201,12 +214,15 @@ class StorageDeletionTest extends ModelTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         (new StorageMigration)->install();
         (new MediaMigration)->install();
         (new MediaLibraryMigration)->install();
+
         $this->previousContainer = Container::getInstance();
         $app = Facade::getFacadeApplication();
         Container::setInstance($app);
+
         $interception = new InterceptionHandler(
             new AdvisorRegistry,
             new ProxyGenerator(
@@ -218,8 +234,11 @@ class StorageDeletionTest extends ModelTestCase
             ),
         );
         $app->instance(InterceptionHandler::class, $interception);
+
         $storageClass = $interception->proxy(Storage::class, 'XeStorage');
+
         DB::connection()->setTransactionManager(new DatabaseTransactionsManager);
+
         $this->root = sys_get_temp_dir().'/xe-delete-'.bin2hex(random_bytes(8));
         $manager = new FilesystemManager(new Container);
         $this->disk = $manager->createLocalDriver([
@@ -227,19 +246,27 @@ class StorageDeletionTest extends ModelTestCase
             'throw' => true,
         ]);
         $manager->set('test', $this->disk);
+
         $app->instance(Distributor::class, m::mock(Distributor::class));
         $app->instance(FilesystemHandler::class, new FilesystemHandler($manager));
         $app->instance(ResponseFactory::class, m::mock(ResponseFactory::class));
-        $app->instance(FilesystemConfigStore::class, new FilesystemConfigStore(new \Illuminate\Config\Repository));
+        $app->instance(
+            FilesystemConfigStore::class,
+            new FilesystemConfigStore(new \Illuminate\Config\Repository),
+        );
         $this->storage = $app->make($storageClass);
         $this->media = new MediaManager($this->storage, new CommandFactory, []);
-        $this->media->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository, $this->storage));
+        $this->media->extend(
+            Media::TYPE_IMAGE,
+            new ImageHandler(new ImageRepository, $this->storage),
+        );
         $app->instance(MediaManager::class, $this->media);
         (new MediaServiceProvider($app))->boot();
 
         if (! class_exists('XeStorage', false)) {
             class_alias(XeStorage::class, 'XeStorage');
         }
+
         XeStorage::swap($this->storage);
 
         foreach ([
@@ -247,15 +274,24 @@ class StorageDeletionTest extends ModelTestCase
             'derived' => 'original',
         ] as $id => $origin) {
             DB::table('files')->insert([
-                'id' => $id, 'origin_id' => $origin, 'disk' => 'test', 'path' => 'files',
-                'filename' => $id, 'clientname' => $id, 'mime' => 'image/png', 'use_count' => 1,
-                'size' => strlen($id), 'site_key' => 'default',
+                'id' => $id,
+                'origin_id' => $origin,
+                'disk' => 'test',
+                'path' => 'files',
+                'filename' => $id,
+                'clientname' => $id,
+                'mime' => 'image/png',
+                'use_count' => 1,
+                'size' => strlen($id),
+                'site_key' => 'default',
             ]);
             DB::table('fileables')->insert([
                 'file_id' => $id,
                 'fileable_id' => 'document',
             ]);
+
             $this->disk->put('files/'.$id, $id);
+
             DB::table('files_image')->insert([
                 'file_id' => $id,
                 'width' => 20,
@@ -269,8 +305,11 @@ class StorageDeletionTest extends ModelTestCase
         while (DB::connection()->transactionLevel() > 0) {
             DB::connection()->rollBack();
         }
+
         (new Filesystem)->deleteDirectory($this->root);
+
         Container::setInstance($this->previousContainer);
+
         parent::tearDown();
     }
 
