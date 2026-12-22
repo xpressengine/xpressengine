@@ -1,166 +1,169 @@
 <?php
+
 /**
- * Preload
+ * Class Preload
  *
- * PHP version 7
- *
- * @category    Frontend
- * @package     Xpressengine\Presenter
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Presenter\Html\Tags;
 
+use Spatie\Html\Elements\Element;
+use Xpressengine\Presenter\Html\Tags\Concerns\AttributeTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
+
 /**
- * Preload
- *
- * @category    Frontend
- * @package     Xpressengine\Presenter
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * HTML <link rel="preload"> 태그를 관리한다.
  */
-class Preload
+final class Preload
 {
-    use EmptyStringTrait;
     use AttributeTrait;
+    use EmptyStringTrait;
 
     /**
-     * @var Preload[] $tags $tags[$attributeName] = $attributeValue;
-     */
-    protected static $tags = [];
-
-    /**
-     * @var bool
-     */
-    protected $loaded = false;
-    /**
-     * output
+     * 등록된 preload 태그 목록.
      *
-     * @return string
+     * @var array<int, array<string, string>>
      */
-    public static function output()
+    private static array $tags = [];
+
+    /**
+     * 현재 Preload 인스턴스가 static preload 목록에 load 되었는지 여부.
+     */
+    private bool $loaded = false;
+
+    /**
+     * 등록된 preload 태그들을 HTML 문자열로 렌더링한다.
+     */
+    public static function output(): string
     {
         $output = '';
 
-        foreach (static::$tags as $attributes) {
-            $tag = '<link';
-            foreach ($attributes as $name => $value) {
-                $tag .= ' '.$name.'="'.$value.'"';
-            }
-            $output .= $tag.'>'.PHP_EOL;
+        foreach (self::$tags as $tag) {
+            $output .= Element::withTag('link')
+                ->attributes($tag)
+                ->render()
+                ->toHtml().PHP_EOL;
         }
+
         return $output;
     }
 
     /**
-     * init 전역 메소드이며, preload 태그 목록을 관리하기 위해 필요한 초기 작업으로
-     * tag list를 설정한다.
+     * static preload 상태를 초기화한다.
      *
-     * @param array $tags tag list
-     *
-     * @return void
+     * @param array<int, array<string, string>> $tags
      */
-    public static function init($tags = [])
+    public static function init(array $tags = []): void
     {
-        static::$tags = $tags;
+        self::$tags = $tags;
     }
 
     /**
-     * Preload constructor.
-     */
-    public function __construct()
-    {
-    }
-
-    /**
-     * name
+     * preload 대상의 리소스 유형을 지정한다.
      *
-     * @param string $value value
-     *
-     * @return $this
+     * @return self
      */
-    public function as($value)
+    public function as(string $value): self
     {
         $this->attr('as', $value);
+
         return $this;
     }
 
     /**
-     * type
+     * MIME type 을 지정한다.
      *
-     * @param string $value value
-     *
-     * @return $this
+     * @return self
      */
-    public function type($value)
+    public function type(string $value): self
     {
         $this->attr('type', $value);
+
         return $this;
     }
 
     /**
-     * crossorigin
+     * crossorigin 속성을 지정한다.
      *
-     * @param string $value value
-     *
-     * @return $this
+     * @return self
      */
-    public function crossorigin($value = 'anonymous')
+    public function crossorigin(string $value = 'anonymous'): self
     {
         $this->attr('crossorigin', $value);
+
         return $this;
     }
 
-
     /**
-     * media
+     * media query 를 지정한다.
      *
-     * @param string $value value
-     *
-     * @return $this
+     * @return self
      */
-    public function media($value)
+    public function media(string $value): self
     {
         $this->attr('media', $value);
+
         return $this;
     }
 
     /**
-     * href
+     * preload 대상 URL 을 지정한다.
      *
-     * @param string $value value
-     *
-     * @return $this
+     * @return self
      */
-    public function href($value)
+    public function href(string $value): self
     {
         $this->attr('href', $value);
+
         return $this;
     }
 
     /**
-     * load
+     * Subresource Integrity hash 를 설정한다.
      *
-     * @return $this|void
+     * @return self
      */
-    public function load()
+    public function integrity(string $hash): self
     {
-        if ($this->loaded) {
+        $this->attr('integrity', $hash);
+
+        return $this;
+    }
+
+    /**
+     * <link rel="preload"> 태그에 CSP nonce 값을 설정한다.
+     *
+     * @return self
+     */
+    public function nonce(string $nonce): self
+    {
+        $this->attr('nonce', $nonce);
+
+        return $this;
+    }
+
+    /**
+     * 현재 preload 선언을 static 저장소에 등록한다.
+     *
+     * @return self
+     */
+    public function load(): self
+    {
+        if ($this->loaded || $this->attributes === []) {
             return $this;
         }
 
-        if (count($this->attributes) === 0) {
-            return;
-        }
-
         $this->attr('rel', 'preload');
-        static::$tags[] = $this->attributes;
 
+        self::$tags[] = $this->attributes;
         $this->loaded = true;
 
         return $this;

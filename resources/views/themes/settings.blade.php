@@ -1,5 +1,83 @@
-@use('App\Facades\XeLang')
-@use('Illuminate\Support\Facades\Request')
+@php
+    /**
+     * @var \Xpressengine\User\UserInterface $user
+     */
+    /**
+     * @var string $siteTitle
+     */
+    /**
+     * @var string $installedVersion
+     */
+    /**
+     * @var array<array-key, \Xpressengine\Settings\SettingsMenu> $menu
+     */
+    /**
+     * @var \Xpressengine\Settings\SettingsMenu|null $selectedMenu
+     */
+    /**
+     * @var string $locale
+     */
+    /**
+     * @var array-key $topId
+     */
+    /**
+     * @var \Xpressengine\Settings\SettingsMenu $top
+     */
+    /**
+     * @var bool $topHasChildren
+     */
+    /**
+     * @var bool $topSelected
+     */
+    /**
+     * @var array-key $midId
+     */
+    /**
+     * @var \Xpressengine\Settings\SettingsMenu $middle
+     */
+    /**
+     * @var bool $middleHasChildren
+     */
+    /**
+     * @var bool $middleSelected
+     */
+    /**
+     * @var mixed $middleLink
+     */
+    /**
+     * @var array-key $bottomId
+     */
+    /**
+     * @var \Xpressengine\Settings\SettingsMenu $bottom
+     */
+    /**
+     * @var string $description
+     */
+    /**
+     * @var array<string, array{
+     *     entity: \Xpressengine\Plugin\PluginEntity,
+     *     exception: \Throwable
+     * }>|null $errors
+     */
+    /**
+     * @var string $name
+     */
+    /**
+     * @var array{
+     *     entity: \Xpressengine\Plugin\PluginEntity,
+     *     exception: \Throwable
+     * } $info
+     */
+    /**
+     * @var \Illuminate\Contracts\Support\Renderable|string|null $content
+     */
+
+    use Illuminate\Support\Js;
+
+    use App\Facades\XeLang;
+    use Illuminate\Support\Facades\Request;
+@endphp
+
 
 <div class="admin-wrap">
     <header>
@@ -7,6 +85,7 @@
             <i class="xi-dedent"></i>
             <span class="sr-only">{{ xe_trans('xe::hideMenus') }}</span>
         </button>
+
         <a href="{{ url('/') }}" class="btn-site-home">
             <i class="xi-home"></i>
             <span class="sr-only">{{ xe_trans('xe::moveToSite') }}</span>
@@ -15,16 +94,16 @@
             <ul>
                 <li>
                     <a
-                        href="#"
-                        data-toggle="dropdown"
-                        aria-expanded="true"
+                            href="#"
+                            data-toggle="dropdown"
+                            aria-expanded="true"
                     >
                         <div>
                             <img
-                                src="{{ $user->getProfileImage() }}"
-                                width="40"
-                                height="40"
-                                alt="{{ xe_trans('xe::profile') }}"
+                                    src="{{ $user->getProfileImage() }}"
+                                    width="40"
+                                    height="40"
+                                    alt="{{ xe_trans('xe::profile') }}"
                             >
                             <span class="hidden-xs">{{ $user->getDisplayName() }}</span>
                             <i class="xi-angle-down"></i>
@@ -53,9 +132,9 @@
                 </li>
                 <li>
                     <a
-                        href="#"
-                        data-toggle="dropdown"
-                        aria-expanded="true"
+                            href="#"
+                            data-toggle="dropdown"
+                            aria-expanded="true"
                     >
                         <div>
                             <span class="flag-code">
@@ -90,7 +169,9 @@
                         alt="admin logo"
                     >{{ $siteTitle ?? 'XpressEngine3' }}</a></h1>
         </div>
-        <p class="list-title">MAIN MENU</p>
+        <p class="list-title">
+            MAIN MENU
+        </p>
         <ul class="snb-list">
 
             {{-- main menu --}}
@@ -112,10 +193,14 @@
                             ></i>{{ xe_trans($top->title) }}</a>
 
                         @if ($topHasChildren)
-                            <button type="button" class="btn-link toggle __xe_collapseMenu"><i
-                                    class="xi-angle-right-thin"
-                                ></i></button>
-                            <ul class="sub-depth-list">
+                            <button
+                                    type="button"
+                                    class="btn-link toggle __xe_collapseMenu"
+                                    aria-label="{{ xe_trans($top->title) }} 하위 메뉴"
+                                    aria-controls="settings-subnav-{{ $loop->iteration }}"
+                                    aria-expanded="{{ $topSelected ? 'true' : 'false' }}"
+                            ><i class="xi-angle-right-thin"></i></button>
+                            <ul id="settings-subnav-{{ $loop->iteration }}" class="sub-depth-list">
 
                                 {{-- loop for middle --}}
                                 @foreach ($top->getChildren() as $midId => $middle)
@@ -136,11 +221,18 @@
                                             >
                                                 {{ xe_trans($middle->title) }}
                                             </a>
+
                                             @if ($middleHasChildren)
-                                                <button type="button"
-                                                    class="btn-link toggle __xe_collapseMenu"
+                                                <button
+                                                        type="button"
+                                                        class="btn-link toggle __xe_collapseMenu"
+                                                        aria-label="{{ xe_trans($middle->title) }} 하위 메뉴"
+                                                        aria-controls="settings-subnav-{{ $loop->parent->iteration }}-{{ $loop->iteration }}"
+                                                        aria-expanded="{{ $middleSelected ? 'true' : 'false' }}"
                                                 ><i class="xi-angle-right-thin"></i></button>
-                                                <ul class="sub-depth-list">
+                                                <ul id="settings-subnav-{{ $loop->parent->iteration }}-{{ $loop->iteration }}"
+                                                    class="sub-depth-list"
+                                                >
                                                     {{-- loop for bottom --}}
                                                     @foreach ($middle->getChildren() as $bottomId => $bottom)
                                                         @if (data_get($bottom, 'display', true))
@@ -166,14 +258,14 @@
             @endforeach
         </ul>
     </aside>
-    <script>
+    {{-- blade-formatter-disable --}}<script>
         $(function () {
 
             const smartSelectSideMenu = function () {
                 const $snb = $('.settings-nav-sidebar .snb-list');
                 if ($snb.find('li.on').length === 0) {
-                    const url = {{ Illuminate\Support\Js::from((string) (Request::url())) }};
-                    const settingsPrefix = {{ Illuminate\Support\Js::from((string) (app('config')->get('xe.routing.settingsPrefix'))) }};
+                    const url = {{ Js::from((string) (Request::url())) }};
+                    const settingsPrefix = {{ Js::from((string) (app('config')->get('xe.routing.settingsPrefix'))) }};
                     const parts = url.split('?')[0].split('/');
                     const $links = $snb.find('a');
                     while (parts.length) {
@@ -195,8 +287,19 @@
                 }
             }
             smartSelectSideMenu();
+
+            var syncSidebarDisclosures = function () {
+                $snb.find('li.sub-depth > button.toggle').each(function () {
+                    $(this).attr('aria-expanded', $(this).parent().hasClass('open') ? 'true' : 'false');
+                });
+            };
+            var $snb = $('.settings-nav-sidebar .snb-list');
+            syncSidebarDisclosures();
+            $snb.on('click', 'li', function () {
+                window.setTimeout(syncSidebarDisclosures, 0);
+            });
         });
-    </script>
+    </script>{{-- blade-formatter-enable --}}
 
     <div id="content" class="transition">
         <div class="ct">
@@ -220,7 +323,9 @@
                             @endphp
 
                             @if ($description != '')
-                                <small>{{ $description }}</small>
+                                <small>
+                                    {{ $description }}
+                                </small>
                             @endif
                         @show
                     </div>
@@ -261,7 +366,8 @@
         </div>
 
         <div class="footer">
-            <span>Copyright ©2015 <a href="https://xpressengine.io">XpressEngine.</a> All rights
+            <span>Copyright ©2015 <a href="https://www.xpressengine.com/">XpressEngine.</a> All
+                rights
                 reserved.</span>
             <em class="pull-r">Version {{ __XE_VERSION__ }} @if ($installedVersion !== __XE_VERSION__)
                     (installed Version: {{ $installedVersion }} - <a

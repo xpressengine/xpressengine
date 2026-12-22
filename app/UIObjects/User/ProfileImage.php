@@ -1,21 +1,4 @@
 <?php
-/**
- * ProfileImage.php
- *
- * PHP version 7
- *
- * @category    UIObjects
- * @package     App\UIObjects\User
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\UIObjects\User;
-
-use XeFrontend;
-use App\UIObjects\Form\FormImage;
 
 /**
  * Class ProfileImage
@@ -25,48 +8,77 @@ use App\UIObjects\Form\FormImage;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
+namespace App\UIObjects\User;
+
+use App\Facades\XeFrontend;
+use App\UIObjects\Form\FormImage;
+
+/**
+ * 사용자 프로필 이미지 업로드 UIObject를 렌더링한다.
+ *
+ * - FormImage 기본 동작 위에 profileImage 뷰를 바인딩한다.
+ * - 프로필 이미지 업로드에 필요한 자산 목록을 명시적으로 관리한다.
+ * - 상속한 업로드 동작과 정규화 로직을 그대로 사용한다.
+ *
+ * @category    UIObjects
+ * @package     App\UIObjects\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class ProfileImage extends FormImage
 {
     /**
-     * The component id
-     *
-     * @var string
+     * UIObject 식별자.
      */
-    protected static $id = 'uiobject/xpressengine@profileImage';
+    protected static string $id = 'uiobject/xpressengine@profileImage';
 
     /**
-     * The name of view
-     *
-     * @var string
+     * 뷰 식별자.
      */
-    protected $view = 'uiobjects.user.profile-image';
+    protected string $view = 'uiobjects.user.profileImage';
 
     /**
-     * Load assets.
+     * 프로필 이미지 업로드에 사용할 JS 파일 목록이다.
      *
-     * @return void
+     * @var string[]
      */
-    protected function loadAssets()
+    protected array $jsFiles = [
+        'assets/vendor/jQuery-File-Upload/js/canvas-to-blob.min.js',
+        'assets/vendor/jQuery-File-Upload/js/load-image.all.min.js',
+        'assets/vendor/jQuery-File-Upload/js/vendor/jquery.ui.widget.js',
+        'assets/vendor/jQuery-File-Upload/js/jquery.iframe-transport.js',
+        'assets/vendor/jQuery-File-Upload/js/jquery.fileupload.js',
+        'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-ui.js',
+        'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-process.js',
+        'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-image.js',
+        'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-audio.js',
+        'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-video.js',
+        'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-validate.js',
+    ];
+
+    /**
+     * 프로필 이미지 업로드에 사용할 CSS 파일 목록이다.
+     *
+     * @var string[]
+     */
+    protected array $cssFiles = [
+        'assets/vendor/jQuery-File-Upload/css/jquery.fileupload.css',
+        'assets/vendor/jQuery-File-Upload/css/jquery.fileupload-ui.css',
+    ];
+
+    /**
+     * 업로드 위젯의 js/css 자산을 화면에 주입한다.
+     */
+    protected function loadAssets(): void
     {
-        XeFrontend::js([
-            'assets/vendor/jQuery-File-Upload/js/canvas-to-blob.min.js',
-            'assets/vendor/jQuery-File-Upload/js/load-image.all.min.js',
-            'assets/vendor/jQuery-File-Upload/js/vendor/jquery.ui.widget.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.iframe-transport.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-ui.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-process.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-image.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-audio.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-video.js',
-            'assets/vendor/jQuery-File-Upload/js/jquery.fileupload-validate.js',
-        ])->appendTo('head')->load();
-
-        XeFrontend::css([
-            'assets/vendor/jQuery-File-Upload/css/jquery.fileupload.css',
-            'assets/vendor/jQuery-File-Upload/css/jquery.fileupload-ui.css',
-        ])->load();
+        XeFrontend::js($this->jsFiles)->appendTo(location: 'head')->load();
+        XeFrontend::css($this->cssFiles)->load();
     }
 }

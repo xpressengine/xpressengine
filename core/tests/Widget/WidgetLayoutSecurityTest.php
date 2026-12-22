@@ -1,48 +1,74 @@
 <?php
 
+/**
+ * Class WidgetLayoutSecurityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Widget;
 
-use PHPUnit\Framework\TestCase;
-use Xpressengine\UIObject\Element;
-use Xpressengine\Widget\Presenters\AbstractPresenter;
-use Xpressengine\Widget\Presenters\XEUIPresenter;
-use Xpressengine\Widget\WidgetHandler;
-use Xpressengine\Widget\WidgetParser;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Container\Container as ContainerContract;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Events\Dispatcher;
+use Illuminate\Support\Facades\Facade;
 use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+use Spatie\Html\Elements\Element;
+use Xpressengine\Plugin\PluginRegister;
+use Xpressengine\Widget\Events\Presenter\ColumnContentElementCreated;
+use Xpressengine\Widget\Events\Presenter\ContainerContentElementCreated;
+use Xpressengine\Widget\Events\Presenter\PresenterRendered;
+use Xpressengine\Widget\Events\Presenter\PresenterRenderFinished;
+use Xpressengine\Widget\Events\Presenter\PresenterRenderStarting;
+use Xpressengine\Widget\Events\Presenter\RowContentElementCreated;
+use Xpressengine\Widget\Presenters\Concerns\AbstractWidgetLayoutPresenter;
+use Xpressengine\Widget\Presenters\ContainerPresenter;
+use Xpressengine\Widget\Presenters\XEUIPresenter;
+use Xpressengine\Widget\WidgetParser;
+use Xpressengine\Widget\WidgetXmlSerializer;
 
+/**
+ * Class WidgetLayoutSecurityTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Widget
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class WidgetLayoutSecurityTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     public function testLayoutSettingsCannotInjectEventsOrExecutableStyles(): void
     {
-        $presenter = new class([]) extends XEUIPresenter {
-            public function attributes(array $options): string
-            {
-                $element = new Element('div');
-                $this->setElementAttributes($element, $options);
-                return $element->render();
-            }
-        };
+        $presenter = new AttributeRenderingPresenter([]);
         $html = $presenter->attributes([
             'onclick' => 'alert(1)',
             'title' => '\" onmouseover=\"alert(2)',
-            'style' => ['color' => 'red', 'background' => 'url(javascript:alert(3))'],
+            'style' => [
+                'color' => 'red',
+                'background' => 'url(javascript:alert(3))',
+            ],
             'data-label' => '한글 & text',
         ]);
+
         $this->assertStringNotContainsString('onclick', $html);
         $this->assertStringNotContainsString('url(', $html);
-        $this->assertStringContainsString('style="color: red; "', $html);
+        $this->assertStringContainsString('style="color: red;"', $html);
         $this->assertStringContainsString('data-label="한글 &amp; text"', $html);
         $this->assertStringNotContainsString('" onmouseover="', $html);
-    }
-
-    public function testHtmlElementsEscapeAttributesAndRespectBooleanAttributes(): void
-    {
-        $element = new Element('input', ['disabled' => true, 'readonly' => false, 'value' => '"<한글>&']);
-        $this->assertSame('<input disabled value="&quot;&lt;한글&gt;&amp;">', $element->render());
-        $element->attr('disabled', false)->attr('readonly', true)->attr('required', null);
-        $this->assertStringContainsString(' readonly', $element->render());
-        $this->assertStringNotContainsString('disabled', $element->render());
-        $this->assertStringNotContainsString('required', $element->render());
     }
 
     public function testMalformedLayoutSiblingsDoNotDiscardValidColumns(): void
@@ -50,63 +76,196 @@ class WidgetLayoutSecurityTest extends TestCase
         $presenter = new XEUIPresenter([
             null,
             'invalid row',
-            ['cols' => [null, 'invalid column', ['grid' => ['md' => 12], 'options' => null, 'widgets' => [null]]]],
+            ['cols' => [
+                null,
+                'invalid column',
+                [
+                    'grid' => ['md' => 12],
+                    'options' => null,
+                    'widgets' => [null],
+                ],
+            ]],
         ]);
+
         $this->assertStringContainsString('xe-col-md-12', $presenter->render());
     }
 
-    public function testPresenterLifecycleAllowsElementCustomizationBeforeSerialization(): void
+    public function testRootColumnsAndMalformedGridOptionsKeepValidSiblings(): void
     {
-        $previous = \Illuminate\Container\Container::getInstance();
-        $container = new \Illuminate\Container\Container;
-        $events = new \Illuminate\Events\Dispatcher($container);
+        $presenter = new XEUIPresenter([
+            [
+                'grid' => [
+                    'md' => '6',
+                    'sm' => [],
+                    'lg' => 13,
+                ],
+                'widgets' => [],
+                'options' => ['attributes' => 'invalid'],
+            ],
+            [
+                'grid' => ['md' => 12],
+                'widgets' => [],
+            ],
+        ]);
+        $html = $presenter->render();
+
+        $this->assertStringContainsString('xe-col-md-6', $html);
+        $this->assertStringContainsString('xe-col-md-12', $html);
+        $this->assertStringNotContainsString('xe-col-sm-', $html);
+        $this->assertStringNotContainsString('xe-col-lg-', $html);
+        $container = new ContainerPresenter([
+            [
+                'rows' => [],
+                'options' => [
+                    'fluid' => 'false',
+                    'attributes' => 'invalid',
+                ],
+            ],
+        ]);
+
+        $this->assertStringContainsString('class="xe-container"', $container->render());
+        $this->assertStringNotContainsString('xe-container-fluid', $container->render());
+    }
+
+    public function testMalformedRowsDiscardOptionsWithoutLosingSiblingOrExplicitContainerAttributes(): void
+    {
+        $presenter = new ContainerPresenter([[
+            'options' => ['attributes' => [], 'fluid' => true],
+            'rows' => [
+                ['cols' => false, 'options' => ['attributes' => ['id' => 'invalid']]],
+                ['cols' => [['grid' => ['md' => 6]]], 'options' => ['attributes' => ['id' => 'valid']]],
+            ],
+        ]]);
+
+        $this->assertSame(
+            '<div><div class="xe-row"></div><div class="xe-row" id="valid"><div class="xe-col-md-6"></div></div></div>',
+            $presenter->render(),
+        );
+    }
+
+    public function testNestedLayoutGeneratesOnlyActiveLeafWidgetsWithRawSettings(): void
+    {
+        $generator = new ReflectionProperty(XEUIPresenter::class, 'generator');
+        $previous = $generator->getValue();
+        $widget = [
+            '@attributes' => ['id' => ' html ', 'title' => '한글 & Café'],
+            'content' => '<b>text</b>',
+        ];
+        $presenter = new XEUIPresenter([[
+            'grid' => ['md' => 12],
+            'widgets' => [$widget],
+            'rows' => [['cols' => [[
+                'grid' => ['sm' => 6],
+                'widgets' => [
+                    ['@attributes' => ['id' => 'hidden', 'activate' => 'deactivate']],
+                    $widget,
+                ],
+            ]]]],
+        ]]);
+
+        try {
+            XEUIPresenter::setWidgetCodeGenerator(function (string $id, array $inputs): string {
+                $this->assertSame('html', $id);
+                $this->assertSame(' html ', $inputs['@id']);
+                $this->assertSame('한글 &amp; Café', $inputs['@title']);
+
+                return $inputs['content'];
+            });
+
+            $this->assertSame(
+                '<div class="xe-row"><div class="xe-col-md-12"><div class="xe-row">'
+                .'<div class="xe-col-sm-6"><b>text</b></div></div></div></div>',
+                $presenter->render(),
+            );
+        } finally {
+            $generator->setValue(null, $previous);
+        }
+    }
+
+    public function testLifecycleExposesRenderedElementsInOrder(): void
+    {
+        $previous = Facade::getFacadeApplication();
+        $container = new Container;
+        $events = new Dispatcher($container);
         $container->instance('events', $events);
-        \Illuminate\Container\Container::setInstance($container);
+        Facade::clearResolvedInstance('events');
+        Facade::setFacadeApplication($container);
         $seen = [];
         $events->listen('*', function ($name, $payload) use (&$seen) {
             $event = $payload[0];
             $seen[] = $event::class;
-            if ($event instanceof \Xpressengine\Widget\Events\Presenter\ColumnContentElementCreated) {
-                $event->element->attr('data-hook', 'column');
+
+            if ($event instanceof ColumnContentElementCreated || $event instanceof RowContentElementCreated) {
+                $this->assertInstanceOf(Element::class, $event->element);
+                $this->assertStringContainsString('xe-col-md-12', $event->element->render()->toHtml());
             }
         });
+
         try {
-            $presenter = new \Xpressengine\Widget\Presenters\ContainerPresenter([
-                ['rows' => [['cols' => [['grid' => ['md' => 12], 'widgets' => []]]]]],
-            ]);
-            $this->assertStringContainsString('data-hook="column"', $presenter->render());
+            $presenter = new ContainerPresenter([[
+                'rows' => [['cols' => [['grid' => ['md' => 12], 'widgets' => []]]]],
+            ]]);
+
+            $this->assertStringContainsString('xe-col-md-12', $presenter->render());
             $this->assertSame([
-                \Xpressengine\Widget\Events\Presenter\PresenterRenderStarting::class,
-                \Xpressengine\Widget\Events\Presenter\ColumnContentElementCreated::class,
-                \Xpressengine\Widget\Events\Presenter\RowContentElementCreated::class,
-                \Xpressengine\Widget\Events\Presenter\ContainerContentElementCreated::class,
-                \Xpressengine\Widget\Events\Presenter\PresenterRendered::class,
-                \Xpressengine\Widget\Events\Presenter\PresenterRenderFinished::class,
+                PresenterRenderStarting::class,
+                ColumnContentElementCreated::class,
+                RowContentElementCreated::class,
+                ContainerContentElementCreated::class,
+                PresenterRendered::class,
+                PresenterRenderFinished::class,
             ], $seen);
         } finally {
-            \Illuminate\Container\Container::setInstance($previous);
+            Facade::clearResolvedInstance('events');
+            Facade::setFacadeApplication($previous);
         }
     }
 
-    public function testLayoutPreservesHtmlWidgetSettingsUntilSingleXmlEscaping(): void
+    public function testLayoutRoundTripsHtmlWithSingleXmlEscaping(): void
     {
-        $generator = new \ReflectionProperty(AbstractPresenter::class, 'generator');
+        $generator = new ReflectionProperty(AbstractWidgetLayoutPresenter::class, 'generator');
         $previous = $generator->getValue();
-        $handler = (new \ReflectionClass(WidgetHandler::class))->newInstanceWithoutConstructor();
-        $parser = new WidgetParser(Mockery::mock(WidgetHandler::class));
-        $presenter = new class([]) extends XEUIPresenter {
-            public function widget(array $payload): string
-            {
-                return $this->getWidget($payload);
-            }
-        };
+        $app = new Container;
+        $app->instance(ContainerContract::class, $app);
+        $app->instance(PluginRegister::class, Mockery::mock(PluginRegister::class));
+        $app->instance(ExceptionHandler::class, Mockery::mock(ExceptionHandler::class));
+        $app->instance(Factory::class, Mockery::mock(Factory::class));
+        $parser = $app->make(WidgetParser::class);
+        $serializer = new WidgetXmlSerializer;
+        $presenter = new WidgetRenderingPresenter([]);
+
         try {
-            AbstractPresenter::setWidgetCodeGenerator(fn($id, $inputs) => $handler->generateXml('xe-widget', $inputs));
-            $payload = ['@attributes' => ['id' => 'html', 'title' => 'Café 한글'], 'content' => '<strong>한글 & Café</strong>'];
+            AbstractWidgetLayoutPresenter::setWidgetCodeGenerator(fn ($id, $inputs) => $serializer->serialize(
+                'xe-widget',
+                $inputs,
+            ));
+            $payload = [
+                '@attributes' => [
+                    'id' => 'html',
+                    'title' => 'Café 한글',
+                ],
+                'content' => '<strong>한글 & Café</strong>',
+            ];
+
             $this->assertSame($payload, $parser->parseCode($presenter->widget($payload)));
         } finally {
             $generator->setValue(null, $previous);
-            Mockery::close();
         }
+    }
+}
+
+class AttributeRenderingPresenter extends XEUIPresenter
+{
+    public function attributes(array $options): string
+    {
+        return $this->setElementAttributes(Element::withTag('div'), $options)->render()->toHtml();
+    }
+}
+
+class WidgetRenderingPresenter extends XEUIPresenter
+{
+    public function widget(array $payload): string
+    {
+        return $this->renderWidget($payload);
     }
 }

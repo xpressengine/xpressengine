@@ -1,41 +1,45 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class HtmlTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Frontend;
 
-use Mockery;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Presenter\Html\Tags\Html;
 
-class HtmlTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class HtmlTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class HtmlTest extends TestCase
 {
     /**
      * @var Html
      */
     protected $html;
 
-    public function testConstruct()
+    public function testOutput(): void
     {
         $html = new Html('html1');
-        $this->assertInstanceOf('Xpressengine\Presenter\Html\Tags\Html', $html);
-
-        $html2 = new Html('alias');
-        $this->assertInstanceOf('Xpressengine\Presenter\Html\Tags\Html', $html2);
-
-        return $html;
-    }
-
-    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
-    public function testOutput(Html $html)
-    {
         $html->content('<div></div>')->load();
         $output = Html::output('body.append');
-        $this->assertEquals('<!-- html1 -->'.PHP_EOL.'<div></div>', trim($output));
+
+        $this->assertEquals('<div></div>', trim($output));
     }
 
     public function testOutputComposer()
@@ -47,10 +51,11 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
         })->load();
 
         $output = Html::output('body.append');
-        $this->assertEquals('<!-- hi -->'.PHP_EOL.'hi', trim($output));
+
+        $this->assertEquals('hi', trim($output));
     }
 
-    public function testAppendTo()
+    public function testAppendTo(): void
     {
         $content = '<p>pp</p>';
         $this->html->content($content)->appendTo('head')->load();
@@ -64,7 +69,7 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($content, trim($output));
     }
 
-    public function testPrependTo()
+    public function testPrependTo(): void
     {
         $content = '<p>pp</p>';
         $this->html->content($content)->prependTo('head')->load();
@@ -78,7 +83,7 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($content, trim($output));
     }
 
-    public function testMultiplePrependTo()
+    public function testMultiplePrependTo(): void
     {
         $html = new Html;
         $html->content('<span>1</span>');
@@ -99,22 +104,13 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
 <span>3</span>', trim($output));
     }
 
-    public function testCommentsCannotCloseEarlyOrInjectMarkup(): void
+    public function testAliasesAreNotPrintedIntoRenderedMarkup(): void
     {
         (new Html('----><script>alert(1)</script>'))
-            ->comment('----><script>alert(2)</script>')
             ->content('<b>safe</b>')
             ->load();
-        $output = Html::output('body.append');
-        $this->assertSame(1, substr_count($output, '-->'));
-        $this->assertStringNotContainsString('<script>', $output);
-        $this->assertStringContainsString('<b>safe</b>', $output);
-    }
 
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
+        $this->assertSame('<b>safe</b>', trim(Html::output('body.append')));
     }
 
     protected function setUp(): void

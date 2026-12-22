@@ -1,9 +1,14 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class RedirectResponseTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Presenter;
@@ -13,9 +18,19 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Xpressengine\Http\Request;
 use Xpressengine\Presenter\RedirectResponse;
 
+/**
+ * Class RedirectResponseTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class RedirectResponseTest extends TestCase
 {
-    public function testHtmlKeepsTheRedirectAndLocation()
+    public function testHtmlKeepsTheRedirectAndLocation(): void
     {
         $request = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
         $response = new RedirectResponse('/articles/42');
@@ -26,7 +41,7 @@ class RedirectResponseTest extends TestCase
         $this->assertSame('/articles/42', $response->headers->get('Location'));
     }
 
-    public function testJsonReturnsDataAndTheTargetLinkOnTheSameResponse()
+    public function testJsonRetainsResponseWithDataAndTargetLink(): void
     {
         $request = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $response = new RedirectResponse('/articles/42', 303, ['Content-Length' => '500']);
@@ -49,7 +64,7 @@ class RedirectResponseTest extends TestCase
         ], json_decode($response->getContent(), true));
     }
 
-    public function testSymfonyHeadRequestPreparesJsonWithoutABody()
+    public function testSymfonyHeadRequestPreparesJsonWithoutABody(): void
     {
         $request = SymfonyRequest::create('/save', 'HEAD', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $response = new RedirectResponse('/articles/42');

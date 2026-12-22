@@ -1,503 +1,298 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class PresenterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Tests\Presenter;
 
-use Mockery as m;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\View\Factory as ViewFactory;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
+use ReflectionMethod;
+use ReflectionProperty;
+use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
+use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Presenter\Presenter;
+use Xpressengine\Routing\InstanceConfig;
+use Xpressengine\Settings\SettingsHandler;
+use Xpressengine\Skin\SkinHandler;
+use Xpressengine\Theme\ThemeHandler;
 
-/**
- * Class DocumentRepositoryTest
- * @package Xpressengine\Tests\Document
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-class PresenterTest extends TestCase
+final class PresenterTest extends TestCase
 {
-    /**
-     * @var m\MockInterface|\Illuminate\Http\Request
-     */
-    protected $request;
+    protected FakePresenterRequest $request;
 
-    /**
-     * @var m\MockInterface|\Illuminate\View\Factory
-     */
-    protected $view;
+    protected ViewFactory $view;
 
-    /**
-     * @var m\MockInterface|\Xpressengine\Theme\ThemeHandler
-     */
-    protected $theme;
+    protected ThemeHandler $theme;
 
-    /**
-     * @var m\MockInterface|\Xpressengine\Skin\SkinHandler
-     */
-    protected $skin;
+    protected SkinHandler $skin;
 
-    /**
-     * @var m\MockInterface|\Xpressengine\Settings\SettingsHandler
-     */
-    protected $settings;
+    protected SettingsHandler $settings;
 
-    /**
-     * @var m\MockInterface|\Xpressengine\Routing\InstanceConfig
-     */
-    protected $instanceConfig;
+    protected InstanceConfig $instanceConfig;
 
-    /**
-     * tear down
-     *
-     * @return void
-     */
-    public function tearDown(): void
+    public function test_getters_expose_constructor_dependencies(): void
     {
-        m::close();
+        $presenter = $this->createPresenter();
+
+        self::assertSame($this->view, $presenter->getViewFactory());
+        self::assertSame($this->request, $presenter->getRequest());
+        self::assertSame($this->instanceConfig, $presenter->getInstanceConfig());
+        self::assertSame($this->skin, $presenter->getSkinHandler());
+        self::assertSame($this->theme, $presenter->getThemeHandler());
+        self::assertSame($this->settings, $presenter->getSettingsHandler());
     }
 
-    /**
-     * set up
-     *
-     * @return void
-     */
-    public function setUp(): void
+    public function test_register_stores_factory_by_format(): void
     {
-        $request = m::mock('Illuminate\Http\Request');
-        $view = m::mock('Illuminate\View\Factory');
-        $theme = m::mock('Xpressengine\Theme\ThemeHandler');
-        $skin = m::mock('Xpressengine\Skin\SkinHandler');
-        $settings = m::mock('Xpressengine\Settings\SettingsHandler');
-        $instanceConfig = m::mock('Xpressengine\Routing\InstanceConfig');
-
-        $this->request = $request;
-        $this->view = $view;
-        $this->theme = $theme;
-        $this->skin = $skin;
-        $this->settings = $settings;
-        $this->instanceConfig = $instanceConfig;
-    }
-
-    /**
-     * test get property
-     *
-     * @return void
-     */
-    public function testGetProperty()
-    {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
-
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
+        $presenter = $this->createPresenter();
+        $presenter->register(
+            'html',
+            static fn (Presenter $unusedPresenter): Presentable => new FakePresentable('html'),
         );
 
-        $this->assertInstanceOf('Illuminate\View\Factory', $presenter->getViewFactory());
-        $this->assertInstanceOf('Illuminate\Http\Request', $presenter->getRequest());
-        $this->assertInstanceOf('Xpressengine\Routing\InstanceConfig', $presenter->getInstanceConfig());
-        $this->assertInstanceOf('Xpressengine\Skin\SkinHandler', $presenter->getSkinHandler());
-        $this->assertInstanceOf('Xpressengine\Theme\ThemeHandler', $presenter->getThemeHandler());
+        $factories = $this->readProperty($presenter, 'presenterFactories');
+
+        self::assertArrayHasKey('html', $factories);
+        self::assertInstanceOf(Closure::class, $factories['html']);
     }
 
-    /**
-     * test register
-     *
-     * @return void
-     */
-    public function testRegister()
+    public function test_set_skin_target_id_updates_target_only(): void
     {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
+        $presenter = $this->createPresenter();
+        $presenter->setSkinTargetId('board');
 
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
-        );
-
-        $presenter->register('html', function () {
-        });
-
-        $reflection = new ReflectionClass(get_class($presenter));
-        $property = $reflection->getProperty('presentables');
-        $result = $property->getValue($presenter);
-
-        $this->assertTrue(isset($result['html']));
+        self::assertSame('board', $presenter->getSkinTargetId());
+        self::assertFalse($presenter->getIsSettings());
     }
 
-    /**
-     * test set skin target id
-     *
-     * @return void
-     */
-    public function testSetSkinTargetId()
+    public function test_reset_skin_target_id_clears_target_and_keeps_settings_mode(): void
     {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
+        $presenter = $this->createPresenter();
+        $presenter->setSettingsSkinTargetId('settings.board');
 
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
-        );
+        $presenter->resetSkinTargetId();
 
-        $skinTargetId = 'name';
-        $presenter->setSkinTargetId($skinTargetId);
-
-        $reflection = new ReflectionClass(get_class($presenter));
-        $property = $reflection->getProperty('skinTargetId');
-        $result = $property->getValue($presenter);
-
-        $this->assertEquals($skinTargetId, $result);
+        self::assertNull($presenter->getSkinTargetId());
+        self::assertTrue($presenter->getIsSettings());
     }
 
-    /**
-     * test set settings skin
-     *
-     * @return void
-     */
-    public function testSetSettingsSkin()
+    public function test_set_settings_skin_target_id_enables_settings_mode(): void
     {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
+        $presenter = $this->createPresenter();
+        $presenter->setSettingsSkinTargetId('settings.board');
 
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
-        );
-
-        $skinTargetId = 'name';
-        $presenter->setSettingsSkinTargetId($skinTargetId);
-
-        $reflection = new ReflectionClass(get_class($presenter));
-        $property = $reflection->getProperty('skinTargetId');
-        $result = $property->getValue($presenter);
-
-        $this->assertEquals($skinTargetId, $result);
-        $this->assertEquals($skinTargetId, $presenter->getSkinTargetId());
-
-        $property = $reflection->getProperty('isSettings');
-        $result = $property->getValue($presenter);
-        $this->assertTrue($result);
-        $this->assertTrue($presenter->getIsSettings());
+        self::assertSame('settings.board', $presenter->getSkinTargetId());
+        self::assertTrue($presenter->getIsSettings());
     }
 
-    /**
-     * test html render partial
-     *
-     * @return void
-     */
-    public function testHtmlRenderPartial()
+    public function test_html_render_partial_toggles_render_type(): void
     {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
+        $presenter = $this->createPresenter();
 
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
-        );
+        $presenter->htmlRenderPartial();
 
-        $presenter->htmlRenderPartial(true);
-
-        $reflection = new ReflectionClass(get_class($presenter));
-        $property = $reflection->getProperty('type');
-        $result = $property->getValue($presenter);
-
-        $this->assertEquals(Presenter::RENDER_CONTENT, $result);
+        self::assertSame(Presenter::RENDER_CONTENT, $presenter->getRenderType());
 
         $presenter->htmlRenderPartial(false);
-        $result = $property->getValue($presenter);
-        $this->assertEquals(Presenter::RENDER_ALL, $result);
+
+        self::assertSame(Presenter::RENDER_ALL, $presenter->getRenderType());
     }
 
-    /**
-     * test html render popup
-     *
-     * @return void
-     */
-    public function testHtmlRenderPopup()
+    public function test_html_render_popup_toggles_render_type(): void
     {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
+        $presenter = $this->createPresenter();
 
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
-        );
+        $presenter->htmlRenderPopup();
 
-        $presenter->htmlRenderPopup(true);
-
-        $reflection = new ReflectionClass(get_class($presenter));
-        $property = $reflection->getProperty('type');
-        $result = $property->getValue($presenter);
-
-        $this->assertEquals(Presenter::RENDER_POPUP, $result);
+        self::assertSame(Presenter::RENDER_POPUP, $presenter->getRenderType());
 
         $presenter->htmlRenderPopup(false);
-        $result = $property->getValue($presenter);
-        $this->assertEquals(Presenter::RENDER_ALL, $result);
+
+        self::assertSame(Presenter::RENDER_ALL, $presenter->getRenderType());
     }
 
-    /**
-     * test html render popup
-     *
-     * @return void
-     */
-    public function testShare()
+    public function test_share_merges_scalar_and_array_values(): void
     {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
+        $presenter = $this->createPresenter();
 
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
-        );
-
-        $presenter->share('key', 'value');
-        $result = $presenter->getShared();
-
-        $this->assertEquals('value', $result['key']);
-
+        self::assertSame('value', $presenter->share('key', 'value'));
         $presenter->share(['key1' => 'value1']);
-        $result = $presenter->getShared();
-        $this->assertEquals('value1', $result['key1']);
+
+        self::assertSame([
+            'key' => 'value',
+            'key1' => 'value1',
+        ], $presenter->getShared());
     }
 
-    /**
-     * test make
-     *
-     * @return void
-     */
-    public function testMake()
+    public function test_make_variants_select_presenter_and_store_view_state(): void
     {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
-
-        $presenter = m::mock(
-            'Xpressengine\Presenter\Presenter',
-            [
-                $view,
-                $request,
-                $theme,
-                $skin,
-                $settings,
-                $instanceConfig,
-            ],
-        )->shouldAllowMockingProtectedMethods()
-            ->makePartial();
-
-        $reflection = new ReflectionClass(get_class($presenter));
-        $method = $reflection->getMethod('get');
-
-        $renderer = m::mock('Renderer', Presentable::class);
-        $presenter->shouldReceive('get')->andReturn($renderer);
-
-        $id = 'id';
-        $data = ['key' => 'value'];
-        $mergeData = ['key1' => 'value1'];
-
-        $result = $presenter->make($id, $data, $mergeData);
-        $this->assertInstanceOf('Renderer', $result);
-        $this->assertEquals($id, $presenter->getId());
-
-        $result = $presenter->makeApi($data, $mergeData);
-        $this->assertInstanceOf('Renderer', $result);
-
-        $result = $presenter->makeAll($id, $data, $mergeData);
-        $this->assertInstanceOf('Renderer', $result);
-    }
-
-    /**
-     * test get
-     *
-     * @return void
-     */
-    public function testGet()
-    {
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
-
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
+        $presenter = $this->createPresenter();
+        $presenter->register(
+            'html',
+            static fn (Presenter $unusedPresenter): Presentable => new FakePresentable('html'),
+        );
+        $presenter->register(
+            'json',
+            static fn (Presenter $unusedPresenter): Presentable => new FakePresentable('json'),
         );
 
-        $htmlRenderer = m::mock('HtmlRenderer', Presentable::class);
+        $this->request->queueFormats('html', 'html', 'html');
 
-        $presenter->register('html', function ($presenter) use ($htmlRenderer) {
-            return new $htmlRenderer($presenter);
-        });
-
-        $jsonRenderer = m::mock('JsonRenderer', Presentable::class);
-
-        $presenter->register('json', function ($presenter) use ($jsonRenderer) {
-            return new $jsonRenderer($presenter);
-        });
-
-        $request->shouldReceive('format')->once()->andReturn('html');
-        $result = $this->invokeMethod($presenter, 'get');
-        $this->assertInstanceOf('HtmlRenderer', $result);
-
-        $reflection = new ReflectionClass(get_class($presenter));
-        $property = $reflection->getProperty('api');
-        $property->setValue($presenter, true);
-
-        $request->shouldReceive('format')->once()->andReturn('json');
-        $result = $this->invokeMethod($presenter, 'get');
-        $this->assertInstanceOf('JsonRenderer', $result);
-    }
-
-    /**
-     * test get not found format
-     *
-     * @return void
-     */
-    public function testGetNotFoundFormat()
-    {
-        $this->expectException(\Xpressengine\Presenter\Exceptions\NotFoundFormatException::class);
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
-
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
+        $renderedHtml = $presenter->make(
+            'plugins.board.index',
+            ['alpha' => 'one'],
+            ['beta' => 'two'],
         );
 
-        $request->shouldReceive('format')->once()->andReturn('html');
-        $this->invokeMethod($presenter, 'get');
+        self::assertSame('html', $renderedHtml->render());
+        self::assertSame('plugins.board.index', $presenter->getId());
+        self::assertSame([
+            'alpha' => 'one',
+            'beta' => 'two',
+        ], $presenter->getData());
+
+        $renderedJson = $presenter->makeApi([
+            'message' => 'saved',
+        ]);
+
+        self::assertSame('json', $renderedJson->render());
+        self::assertNull($presenter->getId());
+        self::assertSame([
+            'message' => 'saved',
+        ], $presenter->getData());
+
+        $renderedAll = $presenter->makeAll('plugins.board.index');
+
+        self::assertSame('html', $renderedAll->render());
+        self::assertSame('plugins.board.index', $presenter->getId());
     }
 
-    /**
-     * test get invalid renderer
-     *
-     * @return void
-     */
-    public function testGetInvalidPresenter()
+    public function test_get_throws_when_request_format_is_not_registered(): void
     {
-        $this->expectException(\Xpressengine\Presenter\Exceptions\InvalidPresenterException::class);
-        $request = $this->request;
-        $view = $this->view;
-        $theme = $this->theme;
-        $skin = $this->skin;
-        $settings = $this->settings;
-        $instanceConfig = $this->instanceConfig;
+        $presenter = $this->createPresenter();
+        $this->request->queueFormats('html');
 
-        $presenter = new Presenter(
-            $view,
-            $request,
-            $theme,
-            $skin,
-            $settings,
-            $instanceConfig,
+        $this->expectException(NotFoundFormatException::class);
+
+        $this->invokeProtectedMethod($presenter, 'get');
+    }
+
+    public function test_get_presenter_throws_domain_exception_for_invalid_factory_result(): void
+    {
+        $presenter = $this->createPresenter();
+        $presenter->register(
+            'html',
+            static fn (Presenter $unusedPresenter): object => new InvalidPresenterStub,
         );
 
-        $htmlPresenter = m::mock('HtmlPresenter');
+        $this->expectException(InvalidPresenterException::class);
 
-        $presenter->register('html', function ($presenter) use ($htmlPresenter) {
-            return new $htmlPresenter($presenter);
-        });
-
-        $request->shouldReceive('format')->once()->andReturn('html');
-        $this->invokeMethod($presenter, 'get');
+        $presenter->getPresenter('html');
     }
 
-    /**
-     * invoked method
-     *
-     * @param mixed $object object
-     * @param string $methodName method name
-     * @param array $parameters parameters
-     * @return mixed
-     */
-    private function invokeMethod(&$object, $methodName, array $parameters = [])
+    public function test_widget_parsing_flag_can_be_toggled(): void
     {
-        $reflection = new ReflectionClass(get_class($object));
-        $method = $reflection->getMethod($methodName);
+        $presenter = $this->createPresenter();
 
-        return $method->invokeArgs($object, $parameters);
+        self::assertTrue($presenter->isWidgetParsing());
+
+        $presenter->widgetParsing(false);
+
+        self::assertFalse($presenter->isWidgetParsing());
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->request = new FakePresenterRequest;
+        $this->view = $this->createStub(ViewFactory::class);
+        $this->theme = $this->createStub(ThemeHandler::class);
+        $this->skin = $this->createStub(SkinHandler::class);
+        $this->settings = $this->createStub(SettingsHandler::class);
+        $this->instanceConfig = $this->createStub(InstanceConfig::class);
+    }
+
+    private function createPresenter(): Presenter
+    {
+        return new Presenter(
+            $this->view,
+            $this->request,
+            $this->theme,
+            $this->skin,
+            $this->settings,
+            $this->instanceConfig,
+        );
+    }
+
+    private function invokeProtectedMethod(Presenter $presenter, string $methodName, array $parameters = []): mixed
+    {
+        $method = new ReflectionMethod($presenter, $methodName);
+
+        return $method->invokeArgs($presenter, $parameters);
+    }
+
+    private function readProperty(Presenter $presenter, string $propertyName): mixed
+    {
+        $property = new ReflectionProperty($presenter, $propertyName);
+
+        return $property->getValue($presenter);
+    }
+}
+
+final class FakePresentable implements Presentable
+{
+    public function __construct(private readonly string $type)
+    {
+    }
+
+    public static function format(): string
+    {
+        return 'fake';
+    }
+
+    public function render(): string
+    {
+        return $this->type;
+    }
+}
+
+final class InvalidPresenterStub
+{
+}
+
+final class FakePresenterRequest extends Request
+{
+    /**
+     * @var list<string>
+     */
+    private array $queuedFormats = [];
+
+    public function queueFormats(string ...$formats): void
+    {
+        $this->queuedFormats = $formats;
+    }
+
+    public function format($default = 'html')
+    {
+        if ($this->queuedFormats === []) {
+            return $default;
+        }
+
+        return array_shift($this->queuedFormats);
     }
 }

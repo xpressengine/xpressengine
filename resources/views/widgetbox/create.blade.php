@@ -1,16 +1,22 @@
+@php
+    /**
+     * @var string|null $id
+     */
+@endphp
+
 <form
-    action="{{ route('widgetbox.store') }}"
-    method="POST"
-    data-submit="xe-ajax"
-    data-callback="location.reload"
+        action="{{ route('widgetbox.store') }}"
+        method="POST"
+        data-submit="xe-ajax"
+        data-callback="location.reload"
 >
     @csrf
     <div class="xe-modal-header">
         <button
-            type="button"
-            class="btn-close"
-            data-dismiss="xe-modal"
-            aria-label="Close"
+                type="button"
+                class="btn-close"
+                data-dismiss="xe-modal"
+                aria-label="Close"
         ><i class="xi-close"></i></button>
         <strong class="xe-modal-title">{{ xe_trans('xe::createWidgetBox') }}</strong>
     </div>
@@ -33,10 +39,15 @@
     </div>
     <div class="xe-modal-footer">
         <button
-            type="button"
-            class="xe-btn xe-btn-secondary"
-            data-dismiss="xe-modal"
-        >{{ xe_trans('xe::cancel') }}</button>
-        <button type="submit" class="xe-btn xe-btn-primary">{{ xe_trans('xe::save') }}</button>
+                type="button"
+                class="xe-btn xe-btn-secondary"
+                data-dismiss="xe-modal"
+        >
+            {{ xe_trans('xe::cancel') }}
+        </button>
+
+        <button type="submit" class="xe-btn xe-btn-primary">
+            {{ xe_trans('xe::save') }}
+        </button>
     </div>
 </form>

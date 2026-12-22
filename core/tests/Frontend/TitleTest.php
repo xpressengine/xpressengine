@@ -1,39 +1,47 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class TitleTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Frontend;
 
-use Mockery;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Presenter\Html\Tags\Title;
 
-class TitleTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class TitleTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Frontend
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class TitleTest extends TestCase
 {
-    public function testConstructAndOutput()
+    public function testConstructAndOutput(): void
     {
-        $title = new Title('hi');
+        new Title('hi');
         $output = Title::output();
 
         $this->assertEquals('hi', $output);
     }
 
-    public function testInit()
+    public function testInit(): void
     {
-        $title = new Title('hi');
+        new Title('hi');
         Title::init('hello');
         $output = Title::output();
 
         $this->assertEquals('hello', $output);
-    }
-
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
     }
 }

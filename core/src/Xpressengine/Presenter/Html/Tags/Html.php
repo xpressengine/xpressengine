@@ -1,196 +1,256 @@
 <?php
+
 /**
- * Html
+ * Class Html
  *
- * PHP version 7
- *
- * @category    Frontend
- * @package     Xpressengine\Presenter
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Presenter\Html\Tags;
 
+use Closure;
 use Illuminate\Contracts\Support\Renderable;
-use Xpressengine\Support\Sorter;
+use Illuminate\Support\Arr;
+use Xpressengine\Presenter\Html\Constants\OutputLocation;
+use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\LocatableTrait;
+use Xpressengine\Presenter\Html\Tags\Concerns\SortTrait;
 
 /**
- * Html
+ * 임의의 HTML 조각을 location(head.append, body.prepend 등) 단위로 관리하고
+ * 지정된 위치에 HTML 문자열로 렌더링하는 Presenter 클래스.
  *
- * @category    Frontend
- * @package     Xpressengine\Presenter
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * 주요 책임:
+ * - HTML 조각 등록(load) / 제거(unload)
+ * - location 기준 정렬
+ * - callable / Renderable / string 콘텐츠 렌더링
+ *
+ * NOTE:
+ * - 이 클래스는 요청 생명주기 동안 static 상태를 사용한다.
+ * - 개별 인스턴스는 "하나의 HTML 블록 선언"을 의미한다.
  */
-class Html
+final class Html
 {
-    use LocatableTrait;
     use EmptyStringTrait;
+    use LocatableTrait;
     use SortTrait;
-    use HasHtmlComment;
 
     /**
-     * Html list
+     * location 별 HTML 객체 목록.
      *
-     * @var Html[]
+     * 구조:
+     * [
+     *   'body' => [
+     *     'append' => [
+     *       'alias' => Html instance
+     *     ]
+     *   ]
+     * ]
+     *
+     * @var array<string, array<string, array<string, Html>>>
      */
-    protected static $htmlList = [];
+    private static array $htmlList = [];
 
     /**
-     * The alias name list for unloads.
+     * unload 처리된 alias 목록.
      *
-     * @var string[] alias list
+     * output 시 해당 alias는 제외된다.
+     *
+     * @var string[]
      */
-    protected static $unloaded = [];
+    private static array $unloaded = [];
 
     /**
-     * The number of sequence.
-     *
-     * @var int
+     * alias 자동 생성을 위한 시퀀스 값.
      */
-    protected static $aliasSeq = 1;
+    private static int $aliasSeq = 1;
 
     /**
-     * The name of this object.
-     *
-     * @var int|string
+     * HTML 블록 식별자(alias).
      */
-    protected $alias;
+    private string $alias;
 
     /**
-     * The content of this object.
+     * HTML 콘텐츠.
      *
-     * @var string|callable
+     * - string
+     * - \Closure(): string
+     * - Renderable
      */
-    protected $content;
+    private string|Closure|Renderable|null $content = null;
+
 
     /**
-     * 주어진 위치에 해당하는 로드된 JS파일 목록을 출력한다.
+     * Html 인스턴스를 생성한다.
      *
-     * @param string $location 출력할 파일의 위치 (head.append|head.prepend|body.append|body.prepend)
-     * @return string
+     * alias 를 지정하지 않으면 내부 시퀀스를 통해 자동 생성된다.
      */
-    public static function output($location)
+    public function __construct(?string $alias = null)
+    {
+        $this->alias = $alias ?? (string) self::$aliasSeq++;
+    }
+
+
+    /**
+     * 주어진 location 에 등록된 HTML 블록들을 디버깅용 주석과 함께 렌더링한다.
+     *
+     * @param string $location 출력 위치 (예: body.append)
+     */
+    public static function output(string $location): string
     {
         $output = '';
+        /** @var array<string, Html>|null $list */
+        $list = Arr::get(self::$htmlList, $location);
 
-        if (!$list = array_get(static::$htmlList, $location)) {
+        if (blank($list)) {
             return $output;
         }
 
-        foreach (static::getSorted($location) as $name) {
-            if (in_array($name, static::$unloaded) || !isset($list[$name])) {
+        $aliases = array_diff(
+            self::getSorted($location),
+            self::$unloaded,
+        );
+
+        foreach ($aliases as $alias) {
+            if (! isset($list[$alias])) {
                 continue;
             }
 
-            if (is_string($name) || $list[$name]->hasHtmlComment) {
-                $output .= $list[$name]->buildComment((string) $name).PHP_EOL;
-            }
-            $output .= $list[$name]->render();
+            $html = $list[$alias];
+
+            $output .= $html->render();
         }
 
         return $output;
     }
 
     /**
-     * init 전역 메소드이며, javascript 파일의 목록을 관리하기 위해 필요한 초기 작업으로
-     * html list를 설정한다.
+     * static 상태 초기화.
      *
-     * @param array $htmlList html content 의 목록
-     * @return void
+     * @param array<string, array<string, array<string, Html>>> $htmlList
+     *
+     * @phpstan-param array<string, array<string, array<string, Html>>> $htmlList
      */
-    public static function init($htmlList = [])
+    public static function init(array $htmlList = []): void
     {
-        static::$htmlList = $htmlList;
+        self::$htmlList = $htmlList;
+        self::$unloaded = [];
+        self::$aliasSeq = 1;
+        self::$sorted = [];
     }
 
     /**
-     * 생성자. 태그 별칭을 전달받는다.
+     * HTML 콘텐츠를 설정한다.
      *
-     * @param string|null $alias 파일경로
+     * @return self
      */
-    public function __construct($alias = null)
+    public function content(string|callable|Renderable $content): self
     {
-        if ($alias === null) {
-            $alias = static::$aliasSeq++;
+        if (is_callable($content) && ! $content instanceof Closure) {
+            $content = Closure::fromCallable($content);
         }
-        $this->alias = $alias;
-    }
 
-    /**
-     * content
-     *
-     * @param string $content content
-     * @return $this
-     */
-    public function content($content)
-    {
         $this->content = $content;
+
         return $this;
     }
 
     /**
-     * load
+     * 현재 HTML 블록을 location 에 등록한다.
      *
-     * @return $this
+     * @return self
      */
-    public function load()
+    public function load(): self
     {
         $location = $this->getLocations()[0];
-        static::$htmlList = array_add(static::$htmlList, $location, []);
 
-        list($element, $position) = explode('.', $location);
-        static::$htmlList[$element][$position][$this->alias] = $this;
+        self::$htmlList = Arr::add(
+            self::$htmlList,
+            $location,
+            [],
+        );
 
-        $this->sort($this->alias, $location);
+        [$element, $position] = explode(
+            separator: OutputLocation::SEPARATOR,
+            string: $location,
+        );
+
+        self::$htmlList[$element][$position][$this->alias] = $this;
+
+        $this->sort(
+            items: $this->alias,
+            group: $location,
+        );
 
         return $this;
     }
 
     /**
-     * unload
+     * 현재 HTML 블록을 unload 처리한다.
      *
-     * @return void
+     * @noinspection PhpUnused
      */
-    public function unload()
+    public function unload(): void
     {
-        array_push(static::$unloaded, $this->alias);
+        self::$unloaded = array_unique(
+            [...self::$unloaded, $this->alias],
+        );
     }
 
+
     /**
-     * render
+     * HTML 콘텐츠를 문자열로 렌더링한다.
      *
-     * @return string
+     * - Closure: 실행 결과를 출력
+     * - Renderable: render() 결과 출력
+     * - string: 그대로 출력
      */
-    public function render()
+    public function render(): string
     {
-        if (is_callable($this->content)) {
-            return call_user_func($this->content).PHP_EOL;
-        } elseif ($this->content instanceof Renderable) {
-            return $this->content->render().PHP_EOL;
-        } else {
-            return (string) $this->content.PHP_EOL;
+        if ($this->content instanceof Closure) {
+            return ($this->content)().PHP_EOL;
         }
+
+        if ($this->content instanceof Renderable) {
+            return $this->content->render().PHP_EOL;
+        }
+
+        return $this->content.PHP_EOL;
     }
 
-    protected function defaultHtmlComment(): ?string
+
+    /**
+     * SortTrait 에서 사용하는 key resolver.
+     *
+     * HTML 태그는 alias 기반으로 정렬되므로
+     * 외부 입력을 그대로 key 로 사용한다.
+     */
+    protected function resolveKey(string $key): string
     {
-        return (string) $this->alias;
+        return $key;
     }
 
     /**
-     * key resolver
+     * 기본 HTML 출력 location.
      *
-     * @param string $alias alias
-     * @return string
+     * 별도 위치 지정 없이 load() 가 호출되면
+     * body.append 에 등록된다.
+     *
+     * @return string[]
+     *
+     * @noinspection PhpUnused
      */
-    protected function resolveKey($alias)
+    protected function defaultLocations(): array
     {
-        return $alias;
+        return [
+            OutputLocation::BODY_APPEND,
+        ];
     }
 }

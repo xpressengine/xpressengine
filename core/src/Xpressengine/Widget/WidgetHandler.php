@@ -1,341 +1,193 @@
 <?php
 
 /**
- * WidgetHandler
- *
- * PHP version 7
- *
- * @category  Widget
- * @package   Xpressengine\Widget
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
- */
-
-namespace Xpressengine\Widget;
-
-use Exception;
-use Illuminate\Contracts\Auth\Guard;
-use Illuminate\Contracts\Debug\ExceptionHandler;
-use Illuminate\Contracts\Support\Renderable;
-use Illuminate\Contracts\View\Factory;
-use XeLang;
-use Xpressengine\Plugin\PluginRegister;
-use Xpressengine\User\Rating;
-use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
-
-/**
- * WidgetHandler
- * Widget 을 관리하는 클래스
+ * Class WidgetHandler
  *
  * @category    Widget
  * @package     Xpressengine\Widget
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
+namespace Xpressengine\Widget;
+
+use Illuminate\Contracts\Auth\Guard;
+use Stringable;
+use Throwable;
+use Xpressengine\User\Models\Guest;
+use Xpressengine\User\UserInterface;
+use Xpressengine\Widget\Actions\RenderWidgetAction;
+use Xpressengine\Widget\Actions\SerializeWidgetCodeAction;
+use Xpressengine\Widget\Actions\WidgetErrorResponseAction;
+use Xpressengine\Widget\Constructs\AbstractWidget;
+use Xpressengine\Widget\Exceptions\InvalidWidgetClassException;
+use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
+
+/**
+ * Widget 공개 API 경계에서 렌더링 요청을 조율하고 Factory/Action/오류 처리로 위임한다.
+ *
+ * Widget 생성은 `WidgetFactory`, 렌더링 조건 검사는 `RenderWidgetAction`에 위임하고,
+ * XML 코드 생성과 오류 노출 정책은 이 핸들러에서 일관되게 조율한다.
  */
 class WidgetHandler
 {
     /**
-     * @var array $displayErrorRatings super and manager can error view on render widget exception occur
-     */
-    public static $displayErrorRatings = [
-        Rating::SUPER,
-        Rating::MANAGER,
-    ];
-
-    /**
-     * @var PluginRegister plugin registry manager 등록된 Widget 조회하기 위하여 사용됨
-     */
-    protected $register;
-
-    /**
-     * @var Guard
-     */
-    protected $guard;
-
-    /**
-     * @var bool debug mode
-     */
-    protected $debugMode;
-
-    /**
-     * @var Factory
-     */
-    private $view;
-
-    /**
-     * 생성자
-     *
-     * @param PluginRegister $register plugin registry manager
-     * @param Guard $guard guard instance
-     * @param Factory $view illuminate view factory
-     * @param bool $debugMode debug mode
+     * Widget 공개 API 경계에서 생성/렌더/직렬화 액션과 오류 처리 의존성을 조합한다.
      */
     public function __construct(
-        PluginRegister $register,
-        Guard $guard,
-        Factory $view,
-        $debugMode = false,
+        protected WidgetFactory $widgetFactory,
+        protected RenderWidgetAction $renderWidgetAction,
+        protected SerializeWidgetCodeAction $serializeWidgetCodeAction,
+        protected WidgetErrorResponseAction $widgetErrorResponseAction,
+        protected WidgetXmlSerializer $xmlGenerator,
+        protected Guard $guard,
     ) {
-        $this->register = $register;
-        $this->guard = $guard;
-        $this->debugMode = $debugMode;
-        $this->view = $view;
     }
 
     /**
-     * 주어진 id로 등록된 Widget 반환한다.
+     * 외부 caller가 widget id로 등록 class를 조회할 수 있게 하는 레거시 조회 API다.
      *
-     * @param string $widgetId 반환할 Widget id
-     *
-     * @return mixed
+     * @return class-string<AbstractWidget>|null
      */
-    public function getClassName($widgetId)
+    public function getClassName(string $widgetId): ?string
     {
-        return $this->register->get($this->fullWidgetId($widgetId));
+        return $this->widgetFactory->findClass($widgetId);
     }
 
     /**
-     * create
+     * filter가 없으면 전체 widget registry를 반환하고, 있을 경우 caller가 필요한 subset만 남긴다.
      *
-     * @param string $widgetId widget id
-     * @param array $args to create widget html arguments
-     *
-     * @return mixed
-     * @throws Exception
+     * @param (callable(class-string<AbstractWidget>): bool)|null $filter
+     * @return array<string, class-string<AbstractWidget>>
      */
-    public function render($widgetId, $args = [])
+    public function getAll(?callable $filter = null): array
     {
-        try {
-            $instance = $this->getInstance($widgetId, $args);
-            $locales = array_filter(array_wrap(array_get($args, '@attributes.locale')) ?? []);
+        $widgets = $this->widgetFactory->allClasses();
 
-            if (filled($locales) && ! in_array(XeLang::getLocale(), $locales)) {
-                return '';
-            }
-
-            if (in_array($this->guard->user()->getRating(), $instance::$ratingWhiteList, true) === false) {
-                return '';
-            }
-
-            // 스킨을 직접 조회하는 위젯도 있으므로 비활성 스킨이면 렌더링 전에 건너뛴다.
-            $skinId = array_get($args, '@attributes.skin-id');
-
-            if ($skinId && ! app('xe.skin')->has($skinId)) {
-                return e(xe_trans('xe::widgetSkinUnavailable'));
-            }
-
-            $ret = $instance->render();
-
-            if ($ret instanceof Renderable) {
-                $ret = $ret->render();
-            }
-
-            return $ret;
-        } catch (\Throwable $e) {
-            return $e instanceof Exception ? $this->handleError($e) : $this->handleThrowable($e);
-        }
+        return $filter === null
+            ? $widgets
+            : array_filter($widgets, $filter);
     }
 
     /**
-     * render widget setting form
+     * Widget을 렌더링하고, 실패 시 사용자 등급에 맞는 오류 응답으로 접는다.
      *
-     * @param string $widgetId widget id
-     * @param array $configs widget config data
+     * @param array<string, mixed> $args
+     *
+     * @throws Throwable
+     */
+    public function render(string $widgetId, array $args = []): mixed
+    {
+        $user = $this->resolveCurrentUser();
+
+        return $this->executeWithErrorPolicy(
+            fn (): mixed => $this->renderWidgetAction->render($widgetId, $args, $user),
+            $user,
+        );
+    }
+
+    /**
+     * Widget 설정 UI 렌더링은 구현체 경계에 위임한다.
+     *
+     * @param string $widgetId
+     * @param array<string, mixed> $configs
      *
      * @return mixed
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
+     * @throws Throwable
      */
-    public function setup($widgetId, $configs = [])
+    public function setup(string $widgetId, array $configs = []): mixed
     {
-        $instance = $this->getInstance($widgetId);
+        $instance = $this->getInstance(
+            $widgetId,
+        );
 
         return $instance->renderSetting($configs);
     }
 
     /**
-     * retrive all of registered widget
+     * Widget 설정 저장 전처리를 적용한 뒤 XML 코드로 직렬화한다.
+     * 저장 전처리 실패도 렌더링 오류와 같은 정책으로 다뤄 호출자에게는 항상 문자열만 반환한다.
      *
-     * @param callable|null $filter filter
+     * @param array<string, mixed> $inputs
      *
-     * @return array
+     * @throws Throwable
      */
-    public function getAll(?callable $filter = null)
+    public function generateCode(string $widgetId, array $inputs): string
     {
-        $widgets = $this->register->get('widget');
+        $user = $this->resolveCurrentUser();
 
-        if ($filter === null) {
-            return $widgets;
-        } else {
-            $widgets = array_filter($widgets, $filter);
-
-            return $widgets;
-        }
-    }
-
-    /**
-     * generate widget code by widget id and config given
-     *
-     * @param string $widgetId widget id
-     * @param array $inputs widget config data
-     *
-     * @return string
-     */
-    public function generateCode($widgetId, array $inputs)
-    {
-        try {
-            $widget = $this->getInstance($widgetId);
-
-            $inputs = $widget->resolveSetting($inputs);
-
-            return $this->generateXml('xe-widget', $inputs);
-        } catch (\Throwable $e) {
-            return $e instanceof Exception ? $this->handleError($e) : $this->handleThrowable($e);
-        }
-    }
-
-    /**
-     * xml string을 생성하여 반환한다. element명과 element의 attr, child elements 정보를 입력받는다.
-     *
-     * @param string $element xml element명
-     * @param array $inputs 설정값 또는 하위설정 데이터
-     * @param int $depth 들여쓰기 레벨
-     *
-     * @return string
-     */
-    public function generateXml($element, $inputs, $depth = 0)
-    {
-        $element = $this->normalizeXmlName($element);
-        $attr = [];
-        $children = [];
-        $space = ''; // str_repeat('  ', $depth);
-
-        foreach ($inputs as $k => $v) {
-            // attribute
-            if (strpos($k, '@') === 0) {
-                $attr[$this->normalizeXmlName(substr($k, 1))] = $this->escapeXmlValue($v);
-
-                continue;
-            }
-
-            if (is_array($v) === true) {
-                $children[] = $this->generateXml($k, $v, $depth + 1);
-
-                continue;
-            }
-
-            if (is_numeric($k) === true) {
-                $k = 'item';
-            }
-
-            $k = $this->normalizeXmlName($k);
-            $children[] = sprintf(
-                '%s<%s>%s</%s>',
-                $space,
-                $k,
-                $this->escapeXmlValue($v),
-                $k
-            );
-        }
-
-        $attrStr = '';
-
-        array_walk(
-            $attr,
-            function ($value, $key) use (&$attrStr) {
-                $attrStr .= ' '.$key.'="'.$value.'"';
-            },
+        $serializedCode = $this->executeWithErrorPolicy(
+            fn (): string => $this->serializeWidgetCodeAction->serialize($widgetId, $inputs),
+            $user,
         );
 
-        return $space.'<'.$element.$attrStr.'>'.implode('', $children).$space.'</'.$element.'>';
-    }
-
-    private function escapeXmlValue($value): string
-    {
-        $value = is_scalar($value) || $value === null
-            ? (string) $value
-            : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-
-        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_XML1, 'UTF-8');
-    }
-
-    private function normalizeXmlName($name)
-    {
-        $name = trim((string) $name);
-
-        return preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*$/D', $name) ? $name : 'item';
+        return $this->normalizeStringResult($serializedCode);
     }
 
     /**
-     * getInstance
+     * @param array<string|int, mixed> $inputs
      *
-     * @param string $widgetId widget id
-     * @param null $args widget config data
-     *
-     * @return AbstractWidget
+     * 하위 serializer가 XML 규칙을 이미 보유하므로, handler는 레거시 공개 API 시그니처만 유지한다.
      */
-    protected function getInstance($widgetId, $args = null)
+    public function generateXml(string $element, array $inputs): string
     {
-        $className = $this->getClassName($widgetId);
-
-        if ($className === null) {
-            throw new NotFoundWidgetException(['id' => $widgetId]);
-        }
-
-        $instance = new $className($args);
-
-        return $instance;
+        return $this->xmlGenerator->serialize($element, $inputs);
     }
 
     /**
-     * Error handle for output
+     * WidgetFactory 경계에서 등록 class 검증과 인스턴스 생성을 수행한다.
      *
-     * @param Exception $e exception
-     * @return string
+     * @param array<string, mixed>|null $args
+     *
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException Widget class 생성에 필요한 의존성을 container가 해석하지 못한 경우
+     * @throws InvalidWidgetClassException 등록 class가 Widget 계약을 따르지 않는 경우
+     * @throws NotFoundWidgetException 등록된 Widget id를 찾을 수 없는 경우
      */
-    protected function handleError(Exception $e)
+    protected function getInstance(string $widgetId, ?array $args = null): AbstractWidget
     {
-        return $this->handleThrowable($e);
+        return $this->widgetFactory->make($widgetId, $args);
     }
 
-    protected function handleThrowable(\Throwable $e)
+    /**
+     * 예외가 발생할 수 있는 위젯 실행 경계를 공통 오류 노출 정책으로 감싼다.
+     *
+     * @param callable(): mixed $callback
+     * @param \Xpressengine\User\UserInterface $user
+     * @return mixed
+     * @throws Throwable
+     */
+    private function executeWithErrorPolicy(callable $callback, UserInterface $user): mixed
     {
         try {
-            app(ExceptionHandler::class)->report($e);
-        } catch (\Throwable) {
-            return '';
-        }
-
-        if (!in_array($this->guard->user()->getRating(), static::$displayErrorRatings, true)) {
-            return '';
-        }
-
-        try {
-            return $this->view->make('widget.error', ['message' => $e->getMessage()])->render();
-        } catch (\Throwable $renderError) {
-            if (config('app.debug', false)) {
-                throw $renderError;
-            }
-
-            return '';
+            return $callback();
+        } catch (Throwable $throwable) {
+            return $this->widgetErrorResponseAction->toResponse($throwable, $user);
         }
     }
 
     /**
-     * prefix를 포함한 완전한 widget id를 반환한다.
-     *
-     * @param string $widgetId widget id
-     *
-     * @return string
+     * 인증 guard에서 위젯 실행 주체를 해석한다.
      */
-    protected function fullWidgetId($widgetId)
+    private function resolveCurrentUser(): UserInterface
     {
-        if (stripos($widgetId, 'widget/') !== false) {
-            return $widgetId;
-        } else {
-            return 'widget/'.$widgetId;
-        }
+        $guardUser = $this->guard->user();
+
+        return $guardUser instanceof UserInterface ? $guardUser : new Guest;
+    }
+
+    /**
+     * @return string XML/코드 생성 경계에서 문자열 결과만 허용한다.
+     */
+    private function normalizeStringResult(mixed $value): string
+    {
+        return match (true) {
+            $value instanceof Stringable, is_scalar($value) => (string) $value,
+            default => '',
+        };
     }
 }

@@ -1,3 +1,21 @@
+@php
+    /**
+     * @var array<string, mixed> $widgets
+     */
+    /**
+     * @var string|null $widget
+     */
+    /**
+     * @var mixed $code
+     */
+    /**
+     * @var array<string, \Xpressengine\Skin\SkinEntity> $skins
+     */
+    /**
+     * @var mixed $widgetForm
+     */
+@endphp
+
 {{-- select widget --}}
 <div class="widget-selector">
     {{ uio('formSelect', [
@@ -28,7 +46,7 @@
     @endisset
 </div>
 
-<script>
+{{-- blade-formatter-disable --}}<script>
 $(function () {
     const _$selectWidget = $('.__xe_select_widget');
 
@@ -47,4 +65,4 @@ $(function () {
         }
     }
 })
-</script>
+</script>{{-- blade-formatter-enable --}}

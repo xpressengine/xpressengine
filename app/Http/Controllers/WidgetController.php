@@ -1,27 +1,28 @@
 <?php
 
 /**
- * WidgetController.php
- *
- * PHP version 7
+ * Class WidgetController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers;
 
-use App\Http\Sections\WidgetSection;
+use App\Facades\XePresenter;
 use Exception;
+use JsonException;
 use XeLang;
-use XePresenter;
 use Xpressengine\Http\Request;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\Skin\SkinHandler;
-use Xpressengine\Support\JsonException;
+use Xpressengine\Widget\Consts\WidgetAttribute;
+use Xpressengine\Widget\Consts\WidgetXml;
+use Xpressengine\Widget\HttpSections\WidgetSection;
 use Xpressengine\Widget\WidgetHandler;
 use Xpressengine\Widget\WidgetParser;
 
@@ -33,14 +34,14 @@ use Xpressengine\Widget\WidgetParser;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class WidgetController extends Controller
 {
     /**
      * Show list of widget.
      *
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index()
     {
@@ -56,12 +57,14 @@ class WidgetController extends Controller
      *
      * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function generate(Request $request, WidgetHandler $widgetHandler)
     {
+        $key = WidgetXml::ATTRIBUTE_PREFIX.WidgetAttribute::ID;
+        $this->validate($request, [$key => 'required|string']);
         $inputs = $request->except('_token');
-        $widget = array_get($inputs, '@id');
+        $widget = $inputs[$key];
 
         $code = $widgetHandler->generateCode($widget, $inputs);
 
@@ -76,16 +79,16 @@ class WidgetController extends Controller
      *
      * @param Request $request request
      * @param SkinHandler $skinHandler SkinHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function skin(Request $request, SkinHandler $skinHandler)
     {
         $this->validate($request, [
-            'widget' => 'required',
+            'widget' => 'required|string',
         ]);
 
-        $widget = $request->get('widget');
-        $code = $request->get('code');
+        $widget = $request->query('widget');
+        $code = $request->query('code');
 
         try {
             $code = json_dec($code, true);
@@ -104,7 +107,7 @@ class WidgetController extends Controller
      * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @param SkinHandler $skinHandler SkinHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function form(
         Request $request,
@@ -113,13 +116,17 @@ class WidgetController extends Controller
         SkinHandler $skinHandler,
     ) {
         $this->validate($request, [
-            'widget' => 'required',
+            'widget' => 'required|string',
+            'skin' => 'nullable|string',
+            'code' => 'nullable|string',
         ]);
 
-        $widget = $request->get('widget');
-        $skin = $request->get('skin');
+        $widget = $request->query('widget');
+        $skinId = $request->query('skin');
+        $skin = $skinId === null ? null : $skinHandler->get($skinId);
+        abort_if($skinId !== null && $skin === null, 404);
 
-        $code = $request->get('code');
+        $code = $request->query('code');
         $localeSelectOptions = $this->getLocaleSelectOptions([]);
 
         // widget form
@@ -129,22 +136,26 @@ class WidgetController extends Controller
             $inputs = $widgetParser->parseCode($code);
         }
 
+        $inputs = is_array($inputs) ? $inputs : [];
+
         $widgetForm = $widgetHandler->setup($widget, $inputs);
+        $skinForm = $skin?->renderSetting();
 
-        // skin form
-        $skinForm = null;
-
-        if ($skin !== null) {
-            $skin = $skinHandler->get($skin);
-            $skinForm = $skin->renderSetting();
-        }
-
-        $title = array_get($inputs, '@attributes.title', '');
-        $activate = array_get($inputs, '@attributes.activate', 'activate');
+        $title = array_get($inputs, WidgetAttribute::TITLE_PATH, '');
+        $activate = array_get($inputs, WidgetAttribute::ACTIVATE_PATH, WidgetAttribute::ACTIVATE);
 
         return api_render(
             'widget.form',
-            compact('widget', 'skin', 'widgetForm', 'skinForm', 'code', 'title', 'activate', 'localeSelectOptions'),
+            compact(
+                'widget',
+                'skin',
+                'widgetForm',
+                'skinForm',
+                'code',
+                'title',
+                'activate',
+                'localeSelectOptions',
+            ),
         );
     }
 
@@ -155,7 +166,7 @@ class WidgetController extends Controller
      * @param WidgetParser $widgetParser WidgetParser instance
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @param SkinHandler $skinHandler SkinHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function setup(
         Request $request,
@@ -166,9 +177,9 @@ class WidgetController extends Controller
         $widgetSelector = null;
         $skinSelector = null;
 
-        $this->validate($request, ['code' => 'required']);
+        $this->validate($request, ['code' => 'required|string']);
 
-        $code = $request->get('code');
+        $code = $request->input('code');
 
         try {
             $inputs = json_dec($code, true);
@@ -176,11 +187,15 @@ class WidgetController extends Controller
             $inputs = $widgetParser->parseCode($code);
         }
 
-        $widget = array_get($inputs, '@attributes.id');
-        $title = array_get($inputs, '@attributes.title', '');
-        $activate = array_get($inputs, '@attributes.activate', 'activate');
+        $inputs = is_array($inputs) ? $inputs : [];
 
-        $locales = array_wrap(array_get($inputs, '@attributes.locale') ?? []);
+        $widget = WidgetAttribute::getId($inputs);
+
+        abort_unless(is_string($widget) && filled($widget), 422);
+        $title = array_get($inputs, WidgetAttribute::TITLE_PATH, '');
+        $activate = array_get($inputs, WidgetAttribute::ACTIVATE_PATH, WidgetAttribute::ACTIVATE);
+
+        $locales = WidgetAttribute::getLocales($inputs);
         $localeSelectOptions = $this->getLocaleSelectOptions($locales);
 
         // widget list
@@ -199,8 +214,10 @@ class WidgetController extends Controller
         $widgetForm = $widgetHandler->setup($widget, $inputs);
 
         // skin form
-        $skin = array_get($inputs, '@attributes.skin-id');
-        $skin = $skinHandler->get($skin);
+        $skinId = WidgetAttribute::getSkinId($inputs);
+        abort_unless(is_string($skinId) && filled($skinId), 422);
+        $skin = $skinHandler->get($skinId);
+        abort_if($skin === null, 404);
         $skinForm = $skin->renderSetting($inputs);
 
         return api_render(
@@ -227,14 +244,13 @@ class WidgetController extends Controller
      *
      * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @return \Xpressengine\Presenter\Presentable
      * @throws Exception
      */
-    public function render(Request $request, WidgetHandler $widgetHandler)
+    public function render(Request $request, WidgetHandler $widgetHandler): mixed
     {
-        $id = $request->get('widget');
+        $this->validate($request, ['widget' => 'required|string']);
+        $id = $request->query('widget');
         $args = $request->except('widget');
-
         $render = $widgetHandler->render($id, $args);
 
         return $render;

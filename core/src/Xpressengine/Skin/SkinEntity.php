@@ -1,291 +1,206 @@
 <?php
 
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class SkinEntity
  *
  * @category    Skin
  * @package     Xpressengine\Skin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Skin;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Jsonable;
-use Illuminate\Contracts\Support\Renderable;
+use Xpressengine\Skin\Constructs\AbstractSkin;
 
 /**
- * SkinEntity는 하나의 스킨에 대한 정보를 가지고 있는 클래스이다.
- * SkinaHandler는 등록된 스킨들의 정보를 처리할 때, SkinEntity로 생성하여 사용한다.
+ * 등록된 Skin runtime instance와 component 메타데이터 접근을 함께 제공한다.
  *
- * @category    Skin
- * @package     Xpressengine\Skin
+ * @method mixed getSettingsURI()
+ * @method bool|null support(string $version)
  * @method AbstractSkin setData($data)
  * @method AbstractSkin setView($view)
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @method mixed render()
  */
-class SkinEntity implements Arrayable, Jsonable
+final class SkinEntity implements Arrayable, Jsonable
 {
     /**
-     * @var string skin id
+     * Factory에서 생성한 runtime Skin component를 보관한다.
      */
-    protected $id;
-
-    /**
-     * @var AbstractSkin class name of skin
-     */
-    protected $class;
-
-    /**
-     * @var AbstractSkin object of skin
-     */
-    protected $object;
-
-    /**
-     * @var array
-     */
-    private $config;
-
-    /**
-     * @var SkinEntity $defaultSkin
-     */
-    protected $defaultSkin;
-
-    /**
-     * SkinEntity constructor.
-     *
-     * @param string $id skin id
-     * @param string $class skin class name
-     * @param array|null $config skin config data
-     */
-    public function __construct($id, $class, ?array $config = null)
-    {
-        $this->id = $id;
-        $this->class = $class;
-        $this->config = $config;
+    public function __construct(
+        protected AbstractSkin $skin,
+    ) {
     }
 
     /**
-     * SkinEntity에서 제공하지 않는 메소드일 경우 이 entity가 저장하고 있는 skin의 method를 호출한다.
-     *
-     * @param string $method method name
-     * @param array $arguments argument list
-     *
-     * @return mixed
+     * Entity 외부 API로 남아 있는 Skin method 호출을 실제 Skin instance로 전달한다.
      */
-    public function __call($method, $arguments)
+    public function __call(string $method, array $arguments): mixed
     {
-        return call_user_func_array([
-            $this->getObject($this->config),
-            $method,
-        ], $arguments);
+        return call_user_func_array(
+            [$this->getSkin(), $method],
+            $arguments,
+        );
     }
 
     /**
-     * get skin id
-     *
-     * @return string
+     * @noinspection PhpCastIsUnnecessaryInspection
      */
-    public function getId()
+    public function getId(): string
     {
-        return $this->id;
+        return (string) $this->skinClass()::getId();
+    }
+
+    public function getClass(): string
+    {
+        return $this->skinClass();
     }
 
     /**
-     * get class name of skin
-     *
-     * @return string
+     * Skin component 메타데이터에서 표시 이름을 읽는다.
      */
-    public function getClass()
+    public function getTitle(): mixed
     {
-        return $this->class;
-    }
-
-    /**
-     * get skin title
-     *
-     * @return mixed
-     */
-    public function getTitle()
-    {
-        $class = $this->class;
+        $class = $this->skinClass();
 
         return $class::getTitle();
     }
 
     /**
-     * get skin's description
-     *
-     * @return string
+     * Skin component 메타데이터에서 설명을 읽는다.
      */
-    public function getDescription()
+    public function getDescription(): mixed
     {
-        $class = $this->class;
+        $class = $this->skinClass();
 
         return $class::getDescription();
     }
 
     /**
-     * get screenshot of skin
-     *
-     * @return mixed
+     * Skin component 메타데이터에서 대표 screenshot 정보를 읽는다.
      */
-    public function getScreenshot()
+    public function getScreenshot(): mixed
     {
-        $class = $this->class;
+        $class = $this->skinClass();
 
         return $class::getScreenshot();
     }
 
     /**
-     * get skin setting view
-     *
-     * @param array $args skin config
-     *
-     * @return string|Renderable
+     * Skin class가 desktop 출력을 지원하는지 확인한다.
      */
-    public function renderSetting(array $args = [])
+    public function supportDesktop(): bool
     {
-        return $this->getObject()->renderSetting($args);
-    }
-
-    /**
-     * updateConfig
-     *
-     * @param array $config pure config data
-     *
-     * @return array
-     */
-    public function resolveSetting(array $config)
-    {
-        return $this->getObject()->resolveSetting($config);
-    }
-
-    /**
-     * get and set config
-     *
-     * @param array|null $config config data
-     *
-     * @return null
-     */
-    public function setting(?array $config = null)
-    {
-        return $this->getObject()->setting($config);
-    }
-
-    /**
-     * 스킨이 desktop 버전을 지원하는지 조사한다.
-     *
-     * @return bool desktop 버전을 지원할 경우 true
-     */
-    public function supportDesktop()
-    {
-        $class = $this->class;
+        $class = $this->skinClass();
 
         return $class::supportDesktop();
     }
 
     /**
-     * 스킨이 desktop 버전만을 지원하는지 조사한다.
+     * Skin class가 desktop 전용인지 확인한다.
      *
-     * @return bool desktop 버전만을 지원할 경우 true
+     * @noinspection PhpUnused
      */
-    public function supportDesktopOnly()
+    public function supportDesktopOnly(): bool
     {
-        $class = $this->class;
+        $class = $this->skinClass();
 
         return $class::supportDesktopOnly();
     }
 
     /**
-     * 스킨이 mobile 버전을 지원하는지 조사한다.
-     *
-     * @return bool mobile 버전을 지원할 경우 true
+     * Skin class가 mobile 출력을 지원하는지 확인한다.
      */
-    public function supportMobile()
+    public function supportMobile(): bool
     {
-        $class = $this->class;
+        $class = $this->skinClass();
 
         return $class::supportMobile();
     }
 
     /**
-     * 스킨이 mobile 버전만을 지원하는지 조사한다.
+     * Skin class가 mobile 전용인지 확인한다.
      *
-     * @return bool mobile 버전만을 지원할 경우 true
+     * @noinspection PhpUnused
      */
-    public function supportMobileOnly()
+    public function supportMobileOnly(): bool
     {
-        $class = $this->class;
+        $class = $this->skinClass();
 
         return $class::supportMobileOnly();
     }
 
     /**
-     * get object of skin
-     *
-     * @return AbstractSkin
+     * Skin instance의 설정값을 조회하거나 교체한다.
      */
-    public function getObject()
+    public function setting(?array $config = null): ?array
     {
-        if (isset($this->object) && is_a($this->object, 'Xpressengine\Skin\AbstractSkin')) {
-            return $this->object;
-        } else {
-            $this->object = new $this->class($this->config);
-
-            if ($this->defaultSkin) {
-                $this->object->setDefaultSkin($this->defaultSkin->getObject());
-            }
-
-            return $this->object;
-        }
+        return $this->getSkin()->setting($config);
     }
 
     /**
-     * Convert the object to its JSON representation.
-     *
-     * @param int $options json_encode option
-     *
-     * @return string
+     * 저장 전 설정값 보정 규칙을 Skin instance에 위임한다.
      */
-    public function toJson($options = 0)
+    public function resolveSetting(array $config): array
     {
-        return json_encode($this->toArray(), $options);
+        return $this->getSkin()->resolveSetting($config);
     }
 
     /**
-     * Get the instance as an array.
+     * Skin instance에 설정 화면 렌더링을 위임한다.
      *
-     * @return array
+     * @noinspection PhpMixedReturnTypeCanBeReducedInspection
      */
-    public function toArray()
+    public function renderSetting(array $args = []): mixed
+    {
+        return $this->getSkin()->renderSetting($args);
+    }
+
+    /**
+     * Factory에서 생성한 Skin instance를 반환한다.
+     */
+    public function getSkin(): AbstractSkin
+    {
+        return $this->skin;
+    }
+
+    /**
+     * Entity 메타데이터를 배열 표현으로 제공한다.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
     {
         return [
-            'id' => $this->id,
+            'id' => $this->getId(),
             'title' => $this->getTitle(),
-            'class' => $this->class,
+            'class' => $this->getClass(),
             'description' => $this->getDescription(),
             'screenshot' => $this->getScreenshot(),
         ];
     }
 
     /**
-     * 기본 스킨을 주입
-     *
-     * @param SkinEntity $defaultSkin default skin entity
-     *
-     * @return void
+     * Entity 메타데이터를 JSON 문자열로 직렬화한다.
      */
-    public function setDefaultSkin(SkinEntity $defaultSkin)
+    public function toJson($options = 0): string
     {
-        $this->defaultSkin = $defaultSkin;
+        return (string) json_encode($this->toArray(), $options);
+    }
+
+    /**
+     * Runtime Skin component의 class-string을 반환한다.
+     *
+     * @return class-string<AbstractSkin>
+     */
+    private function skinClass(): string
+    {
+        return $this->skin::class;
     }
 }

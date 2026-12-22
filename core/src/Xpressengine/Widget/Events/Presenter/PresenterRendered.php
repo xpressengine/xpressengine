@@ -1,12 +1,35 @@
 <?php
 
-/** @license http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL */
+/**
+ * Class PresenterRendered
+ *
+ * @category    Widget
+ * @package     Xpressengine\Widget\Events\Presenter
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Widget\Events\Presenter;
 
-class PresenterRendered
+use Xpressengine\Widget\Presenters\Contracts\PresenterInterface;
+
+/**
+ * Presenter가 HTML 결과를 생성한 직후 이벤트를 전달한다.
+ *
+ * 완료 이벤트보다 앞선 시점의 결과 문자열을 노출한다.
+ */
+final readonly class PresenterRendered
 {
-    public function __construct(public string $presenterClass, public string $content)
-    {
+    /**
+     * @param class-string<PresenterInterface> $presenterClass
+     */
+    public function __construct(
+        public string $presenterClass,
+        public string $content,
+    ) {
     }
 }

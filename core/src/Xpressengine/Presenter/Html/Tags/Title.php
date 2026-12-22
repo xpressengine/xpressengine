@@ -1,67 +1,78 @@
 <?php
+
 /**
- * Title
+ * Class Title
  *
- * PHP version 7
- *
- * @category    Frontend
- * @package     Xpressengine\Presenter
+ * @category    Presenter
+ * @package     Xpressengine\Presenter\Html\Tags
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Presenter\Html\Tags;
 
+use Xpressengine\Presenter\Html\Tags\Concerns\EmptyStringTrait;
+
 /**
- * Title
+ * HTML <title> 태그에 출력될 문자열을 관리하는 클래스.
  *
- * @category    Frontend
- * @package     Xpressengine\Presenter
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * - 요청 생명주기 동안 단 하나의 title 값을 유지한다.
+ * - 전역(static) 상태로 관리되며, 인스턴스 생성은 필요하지 않다.
  */
-class Title
+final class Title
 {
     use EmptyStringTrait;
 
     /**
-     * @var string
+     * 현재 설정된 title 문자열.
      */
-    protected static $title;
+    private static string $title = '';
 
     /**
-     * @return string
+     * title 값을 설정하는 생성자.
+     *
+     * static API 대신 간단한 설정 문법을 제공하기 위한 용도이다.
      */
-    public static function output()
+    public function __construct(string $title)
     {
-        return static::$title;
+        self::$title = $title;
+    }
+
+
+    /**
+     * 현재 설정된 title 원문을 반환한다.
+     *
+     * HTML escape는 최종 출력 지점(Blade)에서 담당한다.
+     */
+    public static function output(): string
+    {
+        return self::$title;
     }
 
     /**
-     * init 전역 메소드이며, meta 태그 목록을 관리하기 위해 필요한 초기 작업으로
-     * tag list를 설정한다.
+     * title 값을 초기화한다.
      *
-     * @param string $title title
-     *
-     * @return void
+     * NOTE:
+     * 주로 애플리케이션 부트스트랩 단계에서 호출되며,
+     * 이전 요청 또는 이전 처리 단계의 값을 덮어쓴다.
      */
-    public static function init($title = '')
+    public static function init(string $title = ''): void
     {
-        static::$title = $title;
+        self::$title = $title;
     }
 
     /**
-     * 생성자. 파일경로를 전달받는다.
-     * 단 하나의 파일이나 배열형식의 다중 파일을 전달 받을 수 있다.
+     * title 값을 설정한다.
      *
-     * @param string $title title
+     * init() 과 동일한 동작을 수행하지만,
+     * 의미적으로 "title 설정" 의도를 명확히 하기 위해 분리한다.
      */
-    public function __construct($title)
+    public static function set(string $title): void
     {
-        static::$title = $title;
+        self::$title = $title;
     }
 }
