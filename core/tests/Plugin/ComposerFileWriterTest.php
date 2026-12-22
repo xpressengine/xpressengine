@@ -32,6 +32,57 @@ class ComposerFileWriterTest extends TestCase
         parent::tearDown();
     }
 
+    public function testCorruptSettingsAreReadOnlyOnUseAndCanBeRepaired(): void
+    {
+        file_put_contents($this->file, '{broken');
+        $writer = new ComposerFileWriter($this->file, $this->scanner);
+        $this->assertSame($this->file, $writer->getPath());
+
+        try {
+            $writer->addRequire('vendor/b', '1.0')->write();
+            $this->fail('Invalid settings were overwritten.');
+        } catch (JsonException $e) {
+            $this->assertStringContainsString($this->file, $e->getMessage());
+            $this->assertSame('{broken', file_get_contents($this->file));
+        }
+
+        file_put_contents($this->file, '{"require":{"vendor/a":"2.0"}}');
+        $this->assertSame('2.0', $writer->get('require.vendor/a'));
+    }
+
+    public function testRollbackRestoresOriginalBytesOrAbsence(): void
+    {
+        $writer = new ComposerFileWriter($this->file, $this->scanner);
+        $writer->addRequire('vendor/a', '1.0')->write();
+        $writer->rollback();
+        $this->assertFileDoesNotExist($this->file);
+
+        $original = "{\"require\":{},\"extra\":{}}\n";
+        file_put_contents($this->file, $original);
+        $writer->load(true);
+        $writer->addRequire('vendor/a', '1.0')->write();
+        $writer->rollback();
+        $this->assertSame($original, file_get_contents($this->file));
+    }
+
+    public function testRollbackCannotOverwriteAnotherWritersChanges(): void
+    {
+        $first = new ComposerFileWriter($this->file, $this->scanner);
+        $first->addRequire('vendor/a', '1.0')->write();
+        $other = new ComposerFileWriter($this->file, $this->scanner);
+        $other->addRequire('vendor/b', '2.0')->write(true);
+        $saved = file_get_contents($this->file);
+
+        try {
+            $first->rollback();
+            $this->fail('A stale rollback replaced another writer’s configuration.');
+        } catch (RuntimeException $e) {
+            $this->assertSame($saved, file_get_contents($this->file));
+            $first->load(true);
+            $this->assertSame('2.0', $first->get('require.vendor/b'));
+        }
+    }
+
     public function testSyncRebuildsPackageMapsAndPreservesOtherSettings(): void
     {
         $writer = new ComposerFileWriter($this->file, $this->scanner);

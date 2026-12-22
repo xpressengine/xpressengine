@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginRepository.php
  *
@@ -14,7 +15,10 @@
 
 namespace Xpressengine\Plugin;
 
+use Exception;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
+use ParseError;
 
 /**
  * Class PluginRepository
@@ -66,13 +70,17 @@ class PluginRepository
     /**
      * PluginRepository constructor.
      *
-     * @param Filesystem    $files        The filesystem instance.
-     * @param PluginScanner $scanner      The plugin scanner instance.
-     * @param string        $manifestPath The manifest path.
-     * @param string        $entity       The class for plugin entity.
+     * @param Filesystem $files The filesystem instance.
+     * @param PluginScanner $scanner The plugin scanner instance.
+     * @param string $manifestPath The manifest path.
+     * @param string $entity The class for plugin entity.
      */
-    public function __construct(Filesystem $files, PluginScanner $scanner, $manifestPath, $entity = PluginEntity::class)
-    {
+    public function __construct(
+        Filesystem $files,
+        PluginScanner $scanner,
+        $manifestPath,
+        $entity = PluginEntity::class,
+    ) {
         $this->files = $files;
         $this->scanner = $scanner;
         $this->manifestPath = $manifestPath;
@@ -95,7 +103,7 @@ class PluginRepository
     }
 
     /**
-     * Load the plugin provider manifest JSON file and class.
+     * Load the cached PHP manifest and create the plugin entities.
      *
      * @param bool $force re-build the manifest
      * @return void
@@ -103,13 +111,16 @@ class PluginRepository
      */
     protected function loadManifest($force)
     {
-        if ($force || !file_exists($this->manifestPath)) {
+        $data = $force ? null : $this->readManifest();
+
+        if ($data === null) {
             $this->build();
+            $data = $this->files->getRequire($this->manifestPath);
         }
 
         $manifest = [];
 
-        foreach ($this->files->getRequire($this->manifestPath) as $id => $item) {
+        foreach ($data as $id => $item) {
             $manifest[$id] = $this->createEntity($id, $item['path'], $item['class'], $item['metaData'] ?? []);
         }
 
@@ -125,6 +136,7 @@ class PluginRepository
     {
         $data = $this->scanner->scanDirectory();
         $manifest = [];
+
         foreach ($data as $id => $info) {
             $manifest[$id] = [
                 'class' => $info['class'],
@@ -132,6 +144,7 @@ class PluginRepository
                 'metaData' => $info['metaData'],
             ];
         }
+
         $this->write($manifest);
     }
 
@@ -140,30 +153,64 @@ class PluginRepository
      *
      * @param array $manifest manifest array
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function write($manifest)
     {
-        if (!is_writable(dirname($this->manifestPath))) {
-            throw new \Exception(
-                'The '.dirname($this->manifestPath).' directory must be present and writable.'
-            );
+        $path = realpath($this->manifestPath) ?: $this->manifestPath;
+        $directory = dirname($path);
+
+        if (! is_writable($directory)) {
+            throw new Exception("The {$directory} directory must be present and writable.");
         }
 
-        $this->files->put($this->manifestPath, '<?php return '.var_export($manifest, true).';');
+        // 다른 프로세스가 require하는 파일은 쓰기가 끝난 뒤에만 교체한다.
+        $temporary = $directory.'/.plugins-'.bin2hex(random_bytes(16));
+        $contents = '<?php return '.var_export($manifest, true).';';
+
+        try {
+            if ($this->files->put($temporary, $contents) !== strlen($contents)
+                || ! $this->files->move($temporary, $path)) {
+                throw new Exception("Cannot publish the plugin manifest at {$path}.");
+            }
+        } finally {
+            if (is_file($temporary)) {
+                $this->files->delete($temporary);
+            }
+        }
+
+        if (function_exists('opcache_invalidate')) {
+            opcache_invalidate($path, true);
+        }
     }
 
     /**
      * Create a new instance of the plugin.
      *
-     * @param string $id    plugin id
-     * @param string $path  the path of plugin.php
+     * @param string $id plugin id
+     * @param string $path the path of plugin.php
      * @param string $class the class name of plugin.php
-     * @param array  $meta  the meta data for plugin
+     * @param array $meta the meta data for plugin
      * @return PluginEntity
      */
-    protected function createEntity($id, $path, $class, array $meta)
-    {
+    protected function createEntity(
+        $id,
+        $path,
+        $class,
+        array $meta,
+    ) {
         return new $this->entityClass($id, $path, $class, $meta);
+    }
+
+    private function readManifest(): ?array
+    {
+        try {
+            $data = $this->files->getRequire($this->manifestPath);
+        } catch (FileNotFoundException|ParseError) {
+            return null;
+        }
+
+        // 이전 버전에서 쓰기가 중단된 빈 PHP 파일은 require 시 1을 반환한다.
+        return is_array($data) ? $data : null;
     }
 }

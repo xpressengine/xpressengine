@@ -39,6 +39,8 @@ use Xpressengine\Support\Exceptions\HttpXpressengineException;
  */
 final class Handler extends ExceptionHandler
 {
+    private bool $dispatchingPrepareEvent = false;
+
     /**
      * A list of the exception types that are not reported.
      *
@@ -58,6 +60,8 @@ final class Handler extends ExceptionHandler
      */
     protected function prepareException(Throwable $e): Throwable
     {
+        $this->dispatchPrepareEvent('exception.handler:prepare.before', $e);
+
         if ($e instanceof AuthorizationException && !$e->hasStatus()) {
             $e = new AccessDeniedHttpException(previous: $e);
         } elseif ($e instanceof TokenMismatchException) {
@@ -66,7 +70,26 @@ final class Handler extends ExceptionHandler
             $e = parent::prepareException($e);
         }
 
-        return $this->normalizeException($e);
+        $e = $this->normalizeException($e);
+        $this->dispatchPrepareEvent('exception.handler:prepare.after', $e);
+
+        return $e;
+    }
+
+    private function dispatchPrepareEvent(string $event, Throwable $e): void
+    {
+        if ($this->dispatchingPrepareEvent || !$this->container->bound('events')) {
+            return;
+        }
+
+        $this->dispatchingPrepareEvent = true;
+        try {
+            $this->container->make('events')->dispatch($event, [$e]);
+        } catch (Throwable) {
+            // 예외 처리 중 구독자 오류로 원래 응답을 덮어쓰지 않는다.
+        } finally {
+            $this->dispatchingPrepareEvent = false;
+        }
     }
 
     /**

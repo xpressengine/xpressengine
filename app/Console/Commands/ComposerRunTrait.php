@@ -1,8 +1,7 @@
 <?php
+
 /**
  * ComposerRunTrait.php
- *
- * PHP version 7
  *
  * @category    Commands
  * @package     App\Console\Commands
@@ -15,12 +14,14 @@
 namespace App\Console\Commands;
 
 use Carbon\Carbon;
-use Composer\Console\Application;
 use Composer\Util\Platform;
-use Symfony\Component\Console\Input\ArrayInput;
+use Exception;
+use RuntimeException;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Output\StreamOutput;
-use Xpressengine\Plugin\Composer\Composer;
+use Symfony\Component\Process\PhpExecutableFinder;
+use Symfony\Component\Process\Process;
+use Xpressengine\Installer\XpressengineInstaller;
 
 /**
  * Trait ComposerRunTrait
@@ -35,27 +36,26 @@ use Xpressengine\Plugin\Composer\Composer;
 trait ComposerRunTrait
 {
     /**
-     * prepareComposer
+     * Check the PHP settings and writable paths required by Composer.
      *
      * @return void
-     * @throws \Exception
+     *
+     * @throws \Psr\Container\ContainerExceptionInterface
+     * @throws \Psr\Container\NotFoundExceptionInterface
+     * @throws Exception
      */
     protected function prepareComposer()
     {
-        if (!ini_get('allow_url_fopen')) {
+        if (! ini_get('allow_url_fopen')) {
             $key = 'xe';
-            $config = [];
-            $file = config_path(env('APP_ENV', 'production').'/'.$key.'.php');
-
-            if (is_file($file)) {
-                $config = include $file;
-            }
+            $file = config_path(config('app.env', 'production').'/'.$key.'.php');
+            $config = is_file($file) ? (include $file) : [];
 
             $config['console_allow_url_fopen'] = false;
             config_file_generate($key, $config);
 
-            throw new \Exception(
-                'allow_url_fopen is turned off. allow_url_fopen must be enabled in php.ini for executing this command.'
+            throw new Exception(
+                'allow_url_fopen is turned off. allow_url_fopen must be enabled in php.ini for executing this command.',
             );
         }
 
@@ -68,63 +68,62 @@ trait ComposerRunTrait
             base_path('vendor/composer/installed.json'),
         ];
 
-        // file permission check
         $this->warn(' Checking file permission: ');
 
         foreach ($files as $file) {
-            $type = is_dir($file) ? 'directory' : 'file';
-            $this->getOutput()->write(" $file - ");
+            $this->getOutput()->write(" {$file} - ");
 
-            if (!is_writable($file)) {
-                throw new \RuntimeException("Composer needs write permission for the $type [$file].");
+            if (! is_writable($file)) {
+                $type = is_dir($file) ? 'directory' : 'file';
+                throw new RuntimeException("Composer needs write permission for the {$type} [{$file}].");
             }
 
             $this->info('passed');
         }
 
-        // composer home check
         $this->checkComposerHome();
     }
 
     /**
-     * checkComposerHome
+     * Ensure Composer can resolve its home directory.
      *
      * @return void
-     * @throws \Exception
+     *
+     * @throws \Psr\Container\ContainerExceptionInterface
+     * @throws \Psr\Container\NotFoundExceptionInterface
      */
     protected function checkComposerHome()
     {
         $this->line('');
-        $this->warn(" Checking COMPOSER_HOME environment variable: ");
+        $this->warn(' Checking COMPOSER_HOME environment variable: ');
 
         $home = app('xe.config')->get('plugin')->get('composer_home') ?: Platform::getEnv('COMPOSER_HOME');
 
-        if (!$home && !Platform::getEnv(Platform::isWindows() ? 'APPDATA' : 'HOME')) {
-            throw new \RuntimeException(
-                'COMPOSER_HOME must be set for Composer to run correctly. Set it at '.route('settings.setting.edit')
+        if (! $home && ! Platform::getEnv(Platform::isWindows() ? 'APPDATA' : 'HOME')) {
+            throw new RuntimeException(
+                'COMPOSER_HOME must be set for Composer to run correctly. Set it at '.route('settings.setting.edit'),
             );
         }
 
-        $this->info("  passed");
+        $this->info('  passed');
     }
 
     /**
-     * runComposer
+     * Run Composer in a separate PHP process and return its exit code.
      *
-     * @param array                       $inputs
-     * @param bool                        $skipPlugin
-     * @param OutputInterface|string|null $output
+     * @param  array  $inputs
+     * @param  bool  $skipPlugin
+     * @param  OutputInterface|string|null  $output  Output sink or log path relative to storage.
      * @return int
-     * @throws \Exception
+     *
+     * @throws RuntimeException
      */
     protected function runComposer($inputs, $skipPlugin = false, $output = null)
     {
-        if (!defined('__RUN_IN_ARTISAN__')) {
-            define('__RUN_IN_ARTISAN__', true);
-        }
+        $php = (new PhpExecutableFinder)->find(includeArgs: false);
 
-        if ($skipPlugin && !defined('__XE_PLUGIN_SKIP__')) {
-            define('__XE_PLUGIN_SKIP__', true);
+        if (! $php || ! function_exists('proc_open')) {
+            throw new RuntimeException('Composer requires PHP CLI and proc_open.');
         }
 
         $config = app('xe.config')->get('plugin');
@@ -138,46 +137,75 @@ trait ComposerRunTrait
             $environment['COMPOSER_CACHE_DIR'] = Platform::isWindows() ? 'nul' : '/dev/null';
         }
 
-        $input = new ArrayInput($inputs);
-        $input->setInteractive(false);
+        // Composer가 확보한 메모리는 명령이 끝나도 같은 PHP 프로세스에서 반환되지 않을 수 있다.
+        $limit = Platform::getEnv('COMPOSER_MEMORY_LIMIT') ?: '512M';
         $output ??= 'logs/composer-'.Carbon::now()->format('YmdHis').'.log';
-
-        if (is_string($output)) {
-            $stream = fopen(storage_path($output), 'ab');
-            $output = new StreamOutput($stream);
-        }
-
-        $directory = getcwd();
-        $memoryLimit = ini_set('memory_limit', '-1');
-        $previous = [];
+        $stream = null;
+        $resultPath = null;
 
         try {
-            foreach ($environment as $name => $value) {
-                $previous[$name] = Platform::getEnv($name);
-                Platform::putEnv($name, $value);
+            if (is_string($output)) {
+                $path = storage_path($output);
+                $stream = fopen($path, 'ab');
+
+                if ($stream === false) {
+                    throw new RuntimeException("Cannot open Composer log file [{$path}].");
+                }
+
+                $output = new StreamOutput($stream);
             }
 
-            Composer::setPackagistToken($config->get('site_token') ?: null);
-            $application = new Application();
-            $application->setAutoExit(false);
+            // 플러그인 설치 결과는 일반 출력과 섞이지 않게 별도로 전달한다.
+            if (! $skipPlugin && $inputs['command'] === 'update') {
+                $resultPath = tempnam(sys_get_temp_dir(), 'xe-composer-');
 
-            return $application->run($input, $output);
+                if ($resultPath === false) {
+                    throw new RuntimeException('Cannot create Composer result file.');
+                }
+            }
+
+            $input = json_encode([
+                'inputs' => $inputs,
+                'skipPlugin' => $skipPlugin,
+                'token' => $config->get('site_token') ?: null,
+                'resultPath' => $resultPath,
+                'verbosity' => $output->getVerbosity(),
+            ], JSON_THROW_ON_ERROR);
+
+            $process = new Process(
+                [
+                    $php,
+                    '-d',
+                    'memory_limit='.$limit,
+                    base_path('bootstrap/composer.php'),
+                ],
+                base_path(),
+                $environment,
+                $input,
+                timeout: null,
+            );
+
+            $process->disableOutput();
+
+            $code = $process->run(static function ($type, $chunk) use ($output) {
+                $output->write($chunk, false, OutputInterface::OUTPUT_RAW);
+            });
+
+            if ($code === 0 && $resultPath !== null) {
+                [XpressengineInstaller::$changed, XpressengineInstaller::$failed] = json_decode(
+                    file_get_contents($resultPath),
+                    true,
+                    flags: JSON_THROW_ON_ERROR,
+                );
+            }
+
+            return $code;
         } finally {
-            Composer::setPackagistToken(null);
-
-            foreach ($previous as $name => $value) {
-                $value === false ? Platform::clearEnv($name) : Platform::putEnv($name, $value);
+            if (! empty($resultPath) && is_file($resultPath)) {
+                unlink($resultPath);
             }
 
-            if ($directory !== false && getcwd() !== $directory) {
-                chdir($directory);
-            }
-
-            if ($memoryLimit !== false) {
-                ini_set('memory_limit', $memoryLimit);
-            }
-
-            if (isset($stream)) {
+            if (is_resource($stream)) {
                 fclose($stream);
             }
         }

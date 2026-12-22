@@ -17,11 +17,13 @@ namespace App\Console\Commands;
 
 use App\Console\MultipleOutput;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Monolog\Handler\StreamHandler;
 use RuntimeException;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Output\StreamOutput;
 use Throwable;
@@ -47,6 +49,8 @@ abstract class ShouldOperation extends Command
     /** @var string */
     private $logFile;
 
+    private ?string $operationId = null;
+
     /**
      * Operator instance
      *
@@ -57,48 +61,56 @@ abstract class ShouldOperation extends Command
     /**
      * ShouldOperation constructor.
      *
-     * @param  Operator  $operator  Operator instance
+     * @param Operator $operator Operator instance
      */
     public function __construct(Operator $operator)
     {
         parent::__construct();
 
         $this->operator = $operator;
+
+        if (static::OPERATION_TYPE !== null) {
+            $this->addOption('operation-id', null, InputOption::VALUE_REQUIRED, 'Queued operation ID');
+        }
     }
 
     /**
      * Run the console command.
      *
-     * @param  InputInterface  $input  input
-     * @param  OutputInterface  $output  output
+     * @param InputInterface $input input
+     * @param OutputInterface $output output
      * @return int
      */
     public function run(InputInterface $input, OutputInterface $output): int
     {
-        $this->logFile = 'logs/operation-'.Carbon::now()->format('YmdHis-u').'.log';
+        $this->operationId = null;
+        $this->logFile = 'logs/operation-'.Carbon::now()->format('YmdHis-u').'-'.bin2hex(random_bytes(8)).'.log';
         $path = $this->laravel->storagePath($this->logFile);
         $stream = fopen($path, 'ab');
-        $output = new MultipleOutput([$output, new StreamOutput($stream)]);
+
+        $output = new MultipleOutput([
+            $output,
+            new StreamOutput($stream),
+        ]);
+
         $logger = Log::getLogger();
         $logger->pushHandler(new StreamHandler($path, 'debug'));
 
         try {
-            $this->operator->load();
+            $queued = static::OPERATION_TYPE === null ? null : $this->prepareOperation($input);
 
-            if (static::OPERATION_TYPE !== null && $this->operator->isLocked()) {
-                if (!$this->operator->timeover()) {
-                    throw new RuntimeException('The operation is locked. Make sure that another process is running.');
+            try {
+                $result = parent::run($input, $output);
+            } finally {
+                // 명령 검증에 실패해도 실행 전에 읽은 대기 작업만 종료한다.
+                if (
+                    ($result ?? self::FAILURE) !== self::SUCCESS
+                    && $queued !== null
+                    && $this->operationId === null
+                ) {
+                    $this->operator->failPending($queued, $this->logFile);
                 }
-
-                $this->operator->unlock();
             }
-
-            if (static::OPERATION_TYPE !== null && $this->operator->getType() === static::OPERATION_TYPE
-                && $this->operator->isReady()) {
-                $queued = $this->operator->getOperation();
-            }
-
-            $result = parent::run($input, $output);
         } catch (Throwable $e) {
             $output->writeln($e->getMessage(), OutputInterface::OUTPUT_RAW);
             $code = (int) $e->getCode();
@@ -108,22 +120,15 @@ abstract class ShouldOperation extends Command
             fclose($stream);
         }
 
-        // 명령 검증에 실패해도 실행 전에 읽은 대기 작업만 종료한다.
-        if ($result !== self::SUCCESS && isset($queued) && $queued === $this->operator->getOperation()
-            && !$this->operator->isLocked() && $queued->isReady()) {
-            $this->operator->log($this->logFile);
-            $this->operator->unlock();
-        }
-
         return $result;
     }
 
     /**
      * Start the operation
      *
-     * @param  string  $mode  operation mode
-     * @param  callable  $callback  callback
-     * @param  callable|null  $onError  callback for error
+     * @param string $mode operation mode
+     * @param callable $callback callback
+     * @param callable|null $onError callback for error
      * @return void
      * @throws Throwable
      */
@@ -131,8 +136,18 @@ abstract class ShouldOperation extends Command
     {
         $limit = $this->getTimeLimit();
         $previousLimit = (int) ini_get('max_execution_time');
-        $method = 'set'.ucfirst($mode).'Mode';
-        $this->operator->$method();
+
+        if (
+            $this->operator->getType() === $mode
+            && $this->operator->isReady()
+            && $this->operator->getId() !== null
+        ) {
+            $this->operator->running();
+        } else {
+            $method = 'set'.ucfirst($mode).'Mode';
+            $this->operator->$method();
+        }
+
         $this->operator->log($this->logFile);
 
         if ($limit > 0) {
@@ -140,6 +155,7 @@ abstract class ShouldOperation extends Command
         }
 
         $this->operator->lock();
+        $this->operationId = $this->operator->getId();
 
         try {
             set_time_limit($limit);
@@ -149,21 +165,18 @@ abstract class ShouldOperation extends Command
                 throw new RuntimeException('Failed to clear the cache.', $code);
             }
 
-            $this->checkOwnership($mode);
             $this->checkTimeLimit();
             $callback($this->operator);
-            $this->checkOwnership($mode);
             $this->checkTimeLimit();
             $this->setSucceed();
         } catch (Throwable $e) {
-            if (!$this->ownsOperation($mode)) {
-                throw $e;
-            }
-
-            $this->errorHandle($e, $onError);
+            $this->whileOwned(fn () => $this->errorHandle($e, $onError));
         } finally {
             try {
-                if ($this->ownsOperation($mode)) {
+                if (
+                    $this->operator->getId() === $this->operationId
+                    && $this->operator->isLocked()
+                ) {
                     $this->operator->unlock();
                 }
             } finally {
@@ -172,22 +185,15 @@ abstract class ShouldOperation extends Command
         }
     }
 
-    private function ownsOperation(string $mode): bool
+    protected function whileOwned(callable $action): void
     {
-        return $this->operator->isLocked()
-            && $this->operator->getType() === $mode
-            && $this->operator->getLogFile() === $this->logFile;
-    }
-
-    private function checkOwnership(string $mode): void
-    {
-        if (!$this->ownsOperation($mode)) {
-            throw new RuntimeException('The operation was changed by another process.');
-        }
+        $this->operator->assertOwner($this->operationId, $action);
     }
 
     protected function checkTimeLimit(): void
     {
+        $this->operator->assertOwner($this->operationId);
+
         if ($this->operator->timeover()) {
             throw new RuntimeException('The operation timed out.');
         }
@@ -196,8 +202,8 @@ abstract class ShouldOperation extends Command
     /**
      * Handle error for the operation.
      *
-     * @param  Throwable  $e  exception
-     * @param  callable|null  $callback  callback
+     * @param Throwable $e exception
+     * @param callable|null $callback callback
      * @return void
      * @throws Throwable
      */
@@ -219,8 +225,8 @@ abstract class ShouldOperation extends Command
     /**
      * Start the core operation
      *
-     * @param  callable  $callback  callback
-     * @param  callable|null  $onError  callback for error
+     * @param callable $callback callback
+     * @param callable|null $onError callback for error
      * @return void
      * @throws Throwable
      */
@@ -232,8 +238,8 @@ abstract class ShouldOperation extends Command
     /**
      * Start the plugin operation
      *
-     * @param  callable  $callback  callback
-     * @param  callable|null  $onError  callback for error
+     * @param callable $callback callback
+     * @param callable|null $onError callback for error
      * @return void
      * @throws Throwable
      */
@@ -245,8 +251,8 @@ abstract class ShouldOperation extends Command
     /**
      * Start the private plugin operation
      *
-     * @param  callable  $callback  callback
-     * @param  callable|null  $onError  callback for error
+     * @param callable $callback callback
+     * @param callable|null $onError callback for error
      * @return void
      * @throws Throwable
      */
@@ -258,9 +264,9 @@ abstract class ShouldOperation extends Command
     /**
      * Run cache clear.
      *
-     * @param  bool  $exceptProxy  except proxy when clears the cache
+     * @param bool $exceptProxy except proxy when clears the cache
      * @return int
-     * @throws \Exception
+     * @throws Exception
      */
     protected function clearCache(bool $exceptProxy = false)
     {
@@ -295,7 +301,7 @@ abstract class ShouldOperation extends Command
     /**
      * Set operation failed.
      *
-     * @param  int  $code  result code
+     * @param int $code result code
      * @return void
      */
     protected function setFailed(int $code = 1)
@@ -306,7 +312,7 @@ abstract class ShouldOperation extends Command
     /**
      * Write result.
      *
-     * @param  int  $result  result code
+     * @param int $result result code
      * @return void
      */
     protected function writeResult(int $result)
@@ -316,5 +322,29 @@ abstract class ShouldOperation extends Command
         if ($operation instanceof Operation) {
             $result !== 0 ? $operation->failed() : $operation->succeed();
         }
+    }
+
+    private function prepareOperation(InputInterface $input): ?string
+    {
+        $this->operator->load();
+
+        $queued = ! $this->operator->isLocked() && $this->operator->getType() === static::OPERATION_TYPE
+            && $this->operator->isReady() ? $this->operator->getId() : null;
+
+        $requested = $input->getParameterOption('--operation-id', null, true);
+
+        if ($requested !== null && $requested !== $queued) {
+            throw new RuntimeException('The queued operation was changed by another process.');
+        }
+
+        if ($this->operator->isLocked()) {
+            if (! $this->operator->timeover()) {
+                throw new RuntimeException('The operation is locked. Make sure that another process is running.');
+            }
+
+            $this->operator->unlock();
+        }
+
+        return $queued;
     }
 }

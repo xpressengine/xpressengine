@@ -57,7 +57,7 @@ class MethodDefinitionPass implements Pass
                 $methodDef .= ': '.$this->renderType($returnType, $method);
             }
 
-            $methodDef .= $this->renderMethodBody($name === '__call', (string) $returnType);
+            $methodDef .= $this->renderMethodBody($method);
 
             $code = $this->appendToClass($code, $methodDef);
         }
@@ -112,33 +112,62 @@ class MethodDefinitionPass implements Pass
         return $class;
     }
 
-    /**
-     * 메소드 내부 코드를 생성한다. 메소드가 실행될 때, Interception(AOP) 로직을 호출한다.
-     *
-     * @param bool   $isCallMagicMethod __call 메소드일 경우 별도 처리한다.
-     * @param string $returnType        반환 타입
-     *
-     * @return string
-     */
-    private function renderMethodBody($isCallMagicMethod, $returnType)
+    private function renderMethodBody(\ReflectionMethod $method): string
     {
-        $body = "    {\n        \$argv = func_get_args();\n";
-        $arguments = '__FUNCTION__, $argv';
-
-        if ($isCallMagicMethod) {
-            $body .= "        \$method = array_shift(\$argv);\n";
-            $arguments = '$method, $argv, true';
+        if ($method->getName() === '__call') {
+            // 어드바이스에는 호출된 이름과 인수 배열 하나를 전달한다.
+            [$name, $args] = $method->getParameters();
+            $arguments = '$'.$name->getName().', [$'.$args->getName().'], true';
+        } else {
+            $arguments = '__FUNCTION__, '.$this->renderArguments($method);
         }
 
         $invoke = "\$this->_proxyMethodCall({$arguments});";
-
-        if ($returnType === 'void' || $returnType === 'never') {
-            $body .= "        {$invoke}\n";
-        } else {
-            $body .= "        \$ret = {$invoke}\n        return \$ret;\n";
+        if ($method->isConstructor() || in_array((string) $method->getReturnType(), ['void', 'never'], true)) {
+            return "    {\n        {$invoke}\n    }";
         }
 
-        return $body.'    }';
+        if ($method->returnsReference()) {
+            return "    {\n        \$ret = {$invoke}\n        return \$ret;\n    }";
+        }
+
+        return "    {\n        return {$invoke}\n    }";
+    }
+
+    /**
+     * func_get_args()는 이름 붙은 가변 인수와 참조를 보존하지 않는다.
+     */
+    private function renderArguments(\ReflectionMethod $method): string
+    {
+        $params = $method->getParameters();
+        if ($method->isVariadic()) {
+            $variadic = '$'.array_pop($params)->getName();
+            if (!$params) {
+                return $variadic;
+            }
+        }
+
+        $fixed = [];
+        $hasReferences = false;
+        foreach ($params as $param) {
+            $byReference = $param->isPassedByReference();
+            $hasReferences = $hasReferences || $byReference;
+            $fixed[] = ($byReference ? '&$' : '$').$param->getName();
+        }
+
+        if (!isset($variadic) && !$hasReferences) {
+            return 'func_get_args()';
+        }
+
+        // 생략한 기본값은 어드바이스와 원본 메소드에도 넘기지 않는다.
+        $arguments = '['.implode(', ', $fixed).']';
+        if (count($params) > $method->getNumberOfRequiredParameters()) {
+            $arguments = "array_slice({$arguments}, 0, func_num_args())";
+        }
+
+        return isset($variadic)
+            ? "array_merge({$arguments}, {$variadic})"
+            : "{$arguments} + func_get_args()";
     }
 
     /**
