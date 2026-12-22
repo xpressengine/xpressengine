@@ -59,8 +59,9 @@ final class PluginManageControllerTest extends TestCase
 
         /** @var PluginHandler&MockInterface $plugins */
         $plugins = Mockery::mock(PluginHandler::class);
-        $plugins->shouldReceive('uploadPlugin')->once()->andThrow($error);
-
+        $plugins->shouldReceive('uploadPlugin')
+            ->once()
+            ->andThrow($error);
         $request = UploadPluginRequest::create('/settings/plugins/upload', 'POST');
         $request->files->set('plugin', UploadedFile::fake()->create('plugin.zip'));
         $factory = new Factory(new \Illuminate\Translation\Translator(new ArrayLoader, 'en'));

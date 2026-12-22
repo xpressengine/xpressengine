@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Auth;
 
 final class DraftKeyRequest extends FormRequest
 {
+    public function draftKey(): ?string
+    {
+        return $this->validated('key');
+    }
+
     public function rules(): array
     {
         if (Auth::guest()) {

@@ -15,8 +15,8 @@ namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
 use App\Facades\XeTrash;
+use App\Http\Requests\CleanTrashRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Request;
 use Xpressengine\Presenter\Presentable;
 
 /**
@@ -50,26 +50,22 @@ final class TrashController extends Controller
      *
      * @return RedirectResponse
      */
-    public function clean()
+    public function clean(CleanTrashRequest $request)
     {
-        // id 는 배열로 넘어옴
-        $ids = Request::input('ids');
-
-        if (count($ids) == 0) {
-            // 에러
-        }
+        $ids = $request->basketIds();
 
         $baskets = array_values(array_filter(
             XeTrash::gets(),
             static fn ($basket) => in_array($basket, $ids),
         ));
 
-        XeTrash::clean($baskets);
-
-        if (Request::input('redirect') != null) {
-            return redirect(Request::input('redirect'));
-        } else {
-            return redirect()->route('manage.trash.index');
+        // TrashManager treats an empty selection as a request to clean every bin.
+        if ($baskets !== []) {
+            XeTrash::clean($baskets);
         }
+
+        $redirect = $request->redirectUrl();
+
+        return filled($redirect) ? redirect($redirect) : redirect()->route('manage.trash.index');
     }
 }

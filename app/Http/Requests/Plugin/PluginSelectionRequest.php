@@ -9,6 +9,16 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 final class PluginSelectionRequest extends FormRequest
 {
+    public function pluginIds(): array
+    {
+        return $this->validated('pluginId');
+    }
+
+    public function forceDeletion(): bool
+    {
+        return $this->boolean('force');
+    }
+
     public function rules(): array
     {
         return [

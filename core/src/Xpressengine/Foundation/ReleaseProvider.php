@@ -95,7 +95,11 @@ final class ReleaseProvider
 
         $updatables = $coreStatus === 'updatable' ? $this->getUpdatableVersions() : [];
 
-        return compact('coreStatus', 'latest', 'updatables');
+        return [
+            'coreStatus' => $coreStatus,
+            'latest' => $latest,
+            'updatables' => $updatables,
+        ];
     }
 
     /**

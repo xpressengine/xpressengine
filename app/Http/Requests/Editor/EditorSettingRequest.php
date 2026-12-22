@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class EditorSettingRequest extends FormRequest
 {
+    public function editorId(): string
+    {
+        return $this->validated('editorId');
+    }
+
     public function rules(): array
     {
         return [

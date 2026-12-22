@@ -336,7 +336,11 @@
             <div
                 class="__xe_setting __xe_settingAddition __xe_settingAddition-{{ $id }}">
                 <div class="setting-group">
-                    @include($_skin::view('show-field', compact('id', 'fieldType', 'user')))
+                    @include($_skin::view('show-field', [
+                        'id' => $id,
+                        'fieldType' => $fieldType,
+                        'user' => $user,
+                    ]))
                 </div>
                 <div class="setting-detail" style="display: none;">
                 </div>

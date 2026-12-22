@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class WidgetQueryRequest extends FormRequest
 {
+    public function widgetId(): string
+    {
+        return $this->validated('widget');
+    }
+
+    public function code(): mixed
+    {
+        return $this->query('code');
+    }
+
     public function rules(): array
     {
         return [

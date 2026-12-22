@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class DownloadPluginsRequest extends FormRequest
 {
+    public function pluginSelections(): array
+    {
+        return $this->validated('plugin', []);
+    }
+
     public function rules(): array
     {
         return [

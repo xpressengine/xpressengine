@@ -8,6 +8,17 @@ use Illuminate\Support\Arr;
 
 final class MoveMediaFilesRequest extends MediaAdminRequest
 {
+    public function folderId(): string
+    {
+        return (string)$this->validated('folder_id');
+    }
+
+    /** @return list<string> */
+    public function fileIds(): array
+    {
+        return $this->validated('file_ids');
+    }
+
     public function validationData(): array
     {
         return [

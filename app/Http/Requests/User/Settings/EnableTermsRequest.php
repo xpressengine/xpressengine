@@ -10,6 +10,16 @@ final class EnableTermsRequest extends FormRequest
 {
     use ValidatesIdentifiers;
 
+    public function orderedTermIds(): array
+    {
+        return $this->validated('orders');
+    }
+
+    public function enabledTermIds(): array
+    {
+        return $this->validated('enable');
+    }
+
     public function validationData(): array
     {
         return [

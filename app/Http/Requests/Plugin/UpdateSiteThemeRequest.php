@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class UpdateSiteThemeRequest extends FormRequest
 {
+    public function desktopThemeId(): ?string
+    {
+        return $this->validated('theme_desktop');
+    }
+
+    public function mobileThemeId(): ?string
+    {
+        return $this->validated('theme_mobile');
+    }
+
     public function rules(): array
     {
         return [

@@ -498,7 +498,9 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
-        $config->shouldReceive('get')->with('typeId')->andReturn('typeId');
+        $config->shouldReceive('get')
+            ->with('typeId')
+            ->andReturn('typeId');
         $config->shouldReceive('get')
             ->with('group', null)
             ->andReturn('group');
@@ -514,7 +516,9 @@ final class AbstractTypeTest extends TestCase
         $query->shouldReceive('where')->andReturnSelf();
         $query->shouldReceive('update');
         $query->shouldReceive('insert');
-        $query->shouldReceive('first')->once()->andReturn(['id' => 'id']);
+        $query->shouldReceive('first')
+            ->once()
+            ->andReturn(['id' => 'id']);
 
         /** @var VirtualConnectionInterface&m\MockInterface $connection */
         $connection = m::mock('Xpressengine\Database\VirtualConnectionInterface');
@@ -570,7 +574,9 @@ final class AbstractTypeTest extends TestCase
         $config->shouldReceive('get')
             ->with('joinColumnName')
             ->andReturn('id');
-        $config->shouldReceive('get')->with('typeId')->andReturn('typeId');
+        $config->shouldReceive('get')
+            ->with('typeId')
+            ->andReturn('typeId');
         $config->shouldReceive('get')
             ->with('group', null)
             ->andReturn('group');
@@ -665,7 +671,9 @@ final class AbstractTypeTest extends TestCase
             ->with('joinColumnName')
             ->andReturn('id');
         $config->shouldReceive('get')->with('group')->andReturn('group');
-        $config->shouldReceive('get')->with('typeId')->andReturn('typeId');
+        $config->shouldReceive('get')
+            ->with('typeId')
+            ->andReturn('typeId');
         $config->shouldReceive('get')
             ->with('group', null)
             ->andReturn('group');

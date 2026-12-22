@@ -9,6 +9,10 @@ use Xpressengine\DynamicField\DynamicFieldHandler;
 
 abstract class DynamicFieldRequest extends FormRequest
 {
+    public function databaseName(): mixed
+    {
+        return $this->input('databaseName');
+    }
     protected function passedValidation(): void
     {
         $handler = app(DynamicFieldHandler::class);

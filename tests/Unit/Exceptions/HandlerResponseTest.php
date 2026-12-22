@@ -88,14 +88,14 @@ final class HandlerResponseTest extends TestCase
         );
 
         $route = app('router')->getRoutes()->match($request);
-        $request->setRouteResolver(static fn() => $route);
-        $request->setUserResolver(static fn() => new Guest);
+        $request->setRouteResolver(static fn () => $route);
+        $request->setUserResolver(static fn () => new Guest);
         app()->instance('request', $request);
         app('url')->setRequest($request);
 
         $response = app(SettingsMiddleware::class)->handle(
             $request,
-            static fn() => response('unexpected'),
+            static fn () => response('unexpected'),
         );
 
         self::assertSame(302, $response->getStatusCode());
@@ -118,7 +118,7 @@ final class HandlerResponseTest extends TestCase
         );
 
         $request->setUserResolver(
-            static fn(): stdClass => new stdClass,
+            static fn (): stdClass => new stdClass,
         );
 
         $response = app(Handler::class)->render(

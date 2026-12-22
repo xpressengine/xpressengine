@@ -57,7 +57,7 @@ final class CategoryItemController extends Controller
      */
     public function getChildren(CategoryItemChildrenRequest $request, Translator $translator, int $id)
     {
-        $lang = $request->validated('lang');
+        $lang = $request->language();
 
         $item = $this->categoryHandler->items()->findOrFail($id);
         $children = $item->getChildren();

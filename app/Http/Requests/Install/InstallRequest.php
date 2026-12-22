@@ -11,6 +11,11 @@ use Illuminate\Http\Response;
 
 final class InstallRequest extends InstallationRequest
 {
+    public function installationLocale(): ?string
+    {
+        return $this->validated('locale');
+    }
+
     public function validationData(): array
     {
         $input = $this->all();

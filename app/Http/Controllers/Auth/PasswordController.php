@@ -116,7 +116,10 @@ final class PasswordController extends Controller
 
         $isSmtpRegistered = $this->smtpConfigService->isSmtpRegistered();
 
-        return XePresenter::make('reset', compact('email', 'isSmtpRegistered'));
+        return XePresenter::make('reset', [
+            'email' => $email,
+            'isSmtpRegistered' => $isSmtpRegistered,
+        ]);
     }
 
     /**
@@ -157,7 +160,10 @@ final class PasswordController extends Controller
             throw new NotFoundHttpException;
         }
 
-        return XePresenter::make('password', compact('email', 'token'));
+        return XePresenter::make('password', [
+            'email' => $email,
+            'token' => $token,
+        ]);
     }
 
     /**
@@ -174,7 +180,7 @@ final class PasswordController extends Controller
         $passwordResetStatus = $this->passwords->reset(
             $credentials,
             function ($user, $password) {
-                $this->handler->update($user, compact('password'));
+                $this->handler->update($user, ['password' => $password]);
                 Event::dispatch(new PasswordReset($user));
 
                 if (app('config')->get('xe.user.registrationAutoLogin') == true) {

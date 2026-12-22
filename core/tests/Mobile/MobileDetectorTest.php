@@ -42,7 +42,9 @@ final class MobileDetectorTest extends TestCase
     {
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
-        $cookies->shouldReceive('queue')->once()->with('mobile', '0', 120);
+        $cookies->shouldReceive('queue')
+            ->once()
+            ->with('mobile', '0', 120);
         $detector = new MobileDetector(new MobileDetect, new MobileModeCookieStore($cookies));
         $request = Request::create(
             '/',

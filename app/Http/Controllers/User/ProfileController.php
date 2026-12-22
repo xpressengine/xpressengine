@@ -72,7 +72,11 @@ final class ProfileController extends Controller
 
         $widgetbox = $handler->find('user-profile');
 
-        return XePresenter::make('index', compact('user', 'grant', 'widgetbox'));
+        return XePresenter::make('index', [
+            'user' => $user,
+            'grant' => $grant,
+            'widgetbox' => $widgetbox,
+        ]);
     }
 
     /**

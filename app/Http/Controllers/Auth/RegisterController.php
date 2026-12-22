@@ -138,7 +138,7 @@ final class RegisterController extends Controller
         $requireTerms = $this->termsHandler->fetchRequireEnabled();
 
         foreach ($requireTerms as $requireTerm) {
-            if ($request->has($requireTerm->id) === false) {
+            if ($request->hasTermAgreement($requireTerm->id) === false) {
                 $isAllRequireTermAgree = false;
 
                 break;
@@ -157,7 +157,7 @@ final class RegisterController extends Controller
             )
             // 약관에 선택 약관만 존재하는데 session에 약관 동의에 대한 데이터가 없을 경우
         ) {
-            return XePresenter::make('register.agreement', compact('terms'));
+            return XePresenter::make('register.agreement', ['terms' => $terms]);
         }
 
         return $this->getRegisterForm($request);
@@ -209,7 +209,7 @@ final class RegisterController extends Controller
 
     public function getSendApproveEmail(RegistrationEmailRequest $request): RedirectResponse
     {
-        $email = $this->handler->pendingEmails()->findByAddress($request->validated('email'));
+        $email = $this->handler->pendingEmails()->findByAddress($request->email());
         abort_if($email === null, 400, xe_trans('xe::msgTokenIsInvalid'));
 
         $user = $email->user;
@@ -225,7 +225,7 @@ final class RegisterController extends Controller
 
     public function postApproveEmail(ApproveEmailRequest $request, RegisterTokenRepository $tokenRepository): Presentable
     {
-        $tokenId = $request->validated('token');
+        $tokenId = $request->token();
 
         if (! $token = $tokenRepository->find($tokenId)) {
             throw new HttpException(400, xe_trans('xe::msgTokenIsInvalid'));
@@ -235,7 +235,7 @@ final class RegisterController extends Controller
         $email = $this->handler->pendingEmails()->findByAddress($emailAddress);
         abort_if($email === null, 400, xe_trans('xe::msgTokenIsInvalid'));
 
-        $code = $request->validated('code');
+        $code = $request->code();
 
         XeDB::beginTransaction();
 
@@ -261,7 +261,7 @@ final class RegisterController extends Controller
 
         XeDB::commit();
 
-        return XePresenter::make('confirm_email', compact('user'));
+        return XePresenter::make('confirm_email', ['user' => $user]);
     }
 
     public function getRegisterAddInfo(RegisterAdditionalInfoRequest $request): Presentable
@@ -270,7 +270,10 @@ final class RegisterController extends Controller
         XeFrontend::rule('add-info', $request->fieldRules($fields));
         $userData = array_merge($request->all(), $request->user()->getAttributes());
 
-        return XePresenter::make('register.add-info', compact('fields', 'userData'));
+        return XePresenter::make('register.add-info', [
+            'fields' => $fields,
+            'userData' => $userData,
+        ]);
     }
 
     public function postRegisterAddInfo(RegisterAdditionalInfoRequest $request): RedirectResponse
@@ -287,7 +290,7 @@ final class RegisterController extends Controller
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans($error ?? 'xe::usableEmailAddress'),
-            'email' => trim($request->validated('email')),
+            'email' => trim($request->email()),
             'valid' => $error === null,
         ]);
     }
@@ -300,7 +303,7 @@ final class RegisterController extends Controller
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans($error ?? 'xe::usableDisplayName', ['displayName' => xe_trans($caption)]),
-            'displayName' => trim($request->validated('display_name')),
+            'displayName' => trim($request->displayName()),
             'valid' => $error === null,
         ]);
     }
@@ -312,7 +315,7 @@ final class RegisterController extends Controller
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans($error ?? 'xe::usableLoginId'),
-            'login_id' => trim($request->validated('login_id')),
+            'login_id' => trim($request->loginId()),
             'valid' => $error === null,
         ]);
     }
@@ -332,7 +335,7 @@ final class RegisterController extends Controller
         $enableTerms = $this->termsHandler->fetchEnabled();
 
         foreach ($enableTerms as $enableTerm) {
-            if ($request->has($enableTerm->id) === true) {
+            if ($request->hasTermAgreement($enableTerm->id) === true) {
                 $userAgreeTerms[] = $enableTerm->id;
             }
         }
@@ -345,7 +348,10 @@ final class RegisterController extends Controller
         expose_trans('xe::passwordIncludeCharacter');
         expose_trans('xe::passwordIncludeSpecialCharacter');
 
-        return XePresenter::make('register.create', compact('config', 'parts'));
+        return XePresenter::make('register.create', [
+            'config' => $config,
+            'parts' => $parts,
+        ]);
     }
 
     /**

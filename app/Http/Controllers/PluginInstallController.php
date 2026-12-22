@@ -63,11 +63,17 @@ final class PluginInstallController extends Controller
 
         $handler->getAllPlugins(true);
 
-        $plugins = $this->paginate($packages, compact('filter'));
+        $plugins = $this->paginate($packages, ['filter' => $filter]);
 
         return XePresenter::make(
             'install.index',
-            compact('plugins', 'componentTypes', 'handler', 'filter', 'available'),
+            [
+                'plugins' => $plugins,
+                'componentTypes' => $componentTypes,
+                'handler' => $handler,
+                'filter' => $filter,
+                'available' => $available,
+            ],
         );
     }
 
@@ -85,19 +91,23 @@ final class PluginInstallController extends Controller
         PluginProvider $provider,
         PluginHandler $handler,
     ) {
-        $input = $request->validated();
-
-        $page = (int) ($input['page'] ?? 1);
-        $q = $input['q'] ?? null;
-        $filter = $input['filter'] ?? null;
+        $page = $request->page();
+        $q = $request->keyword();
+        $filter = $request->collectionFilter();
         $site_token = app('xe.config')->get('plugin')?->get('site_token');
-        $pagination = compact('filter');
+        $pagination = ['filter' => $filter];
         $filters = ['site_token' => $site_token];
 
         foreach (['q' => 'query', 'author' => 'authors', 'tag' => 'tags'] as $key => $field) {
-            if (isset($input[$key]) && $input[$key] !== '') {
-                $filters[$field] = explode(' ', $input[$key]);
-                $pagination = [$key => $input[$key]];
+            $value = match ($key) {
+                'q' => $q,
+                'author' => $request->author(),
+                'tag' => $request->tag(),
+            };
+
+            if ($value !== null && $value !== '') {
+                $filters[$field] = explode(' ', $value);
+                $pagination = [$key => $value];
                 $filter = $key === 'q' ? 'search' : null;
 
                 break;
@@ -114,7 +124,11 @@ final class PluginInstallController extends Controller
                         'link' => sprintf('<a href="%s">%s</a>', $link, xe_trans('xe::moveToSetting')),
                     ]);
 
-                return api_render('install.items', compact('plugins', 'filter', 'site_error'), compact('filter'));
+                return api_render('install.items', [
+                    'plugins' => $plugins,
+                    'filter' => $filter,
+                    'site_error' => $site_error,
+                ], ['filter' => $filter]);
             }
 
             try {
@@ -139,8 +153,14 @@ final class PluginInstallController extends Controller
 
         return api_render(
             'install.items',
-            compact('plugins', 'componentTypes', 'q', 'handler', 'filter'),
-            compact('filter'),
+            [
+                'plugins' => $plugins,
+                'componentTypes' => $componentTypes,
+                'q' => $q,
+                'handler' => $handler,
+                'filter' => $filter,
+            ],
+            ['filter' => $filter],
         );
     }
 

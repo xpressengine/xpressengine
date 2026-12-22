@@ -34,8 +34,9 @@ use Xpressengine\User\Rating;
  */
 final class StorageController extends Controller
 {
-    public function __construct(private readonly Storage $storage)
-    {
+    public function __construct(
+        private readonly Storage $storage,
+    ) {
     }
 
     public function file(string $id): Response
@@ -67,7 +68,7 @@ final class StorageController extends Controller
             }
         }
 
-        $inlineMime = $public ? self::inlineMime((string) $file->mime) : null;
+        $inlineMime = $public ? self::inlineMime((string)$file->mime) : null;
 
         $headers = [
             'X-Content-Type-Options' => 'nosniff',
@@ -83,6 +84,7 @@ final class StorageController extends Controller
                 'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'none'; sandbox",
             ];
         }
+
         if (! $public) {
             $headers['Cache-Control'] = 'private, no-store';
         }

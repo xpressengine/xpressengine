@@ -173,7 +173,7 @@ final class DynamicFieldController extends Controller
             $config->set($name, $value);
         }
 
-        $dynamicField->setConnection(XeDB::connection($request->input('databaseName')));
+        $dynamicField->setConnection(XeDB::connection($request->databaseName()));
         $dynamicField->create($config);
 
         $row = $config->getPureAll();
@@ -213,7 +213,7 @@ final class DynamicFieldController extends Controller
             $config->set($name, $value);
         }
 
-        $dynamicField->setConnection(XeDB::connection($request->input('databaseName')));
+        $dynamicField->setConnection(XeDB::connection($request->databaseName()));
         $dynamicField->put($config);
 
         $row = $config->getPureAll();
@@ -275,8 +275,8 @@ final class DynamicFieldController extends Controller
          */
         $configHandler = $dynamicField->getConfigHandler();
 
-        $id = $request->validated('id');
-        $config = $configHandler->get($request->validated('group'), $id);
+        $id = $request->fieldId();
+        $config = $configHandler->get($request->group(), $id);
 
         if ($config->get('protect', false)) {
             throw new HttpException(400, xe_trans('xe::unableDeleteProtectedDynamicField', [
@@ -284,7 +284,7 @@ final class DynamicFieldController extends Controller
             ]));
         }
 
-        $dynamicField->setConnection(XeDB::connection($request->validated('databaseName')));
+        $dynamicField->setConnection(XeDB::connection($request->databaseName()));
         $dynamicField->drop($config);
 
         return XePresenter::makeApi([

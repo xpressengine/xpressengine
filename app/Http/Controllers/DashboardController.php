@@ -91,7 +91,7 @@ final class DashboardController extends Controller
             );
         }
 
-        return XePresenter::make('settings.dashboard', compact('widgetbox'));
+        return XePresenter::make('settings.dashboard', ['widgetbox' => $widgetbox]);
     }
 
     /**

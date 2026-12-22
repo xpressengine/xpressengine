@@ -8,6 +8,31 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class PluginItemsRequest extends FormRequest
 {
+    public function page(): int
+    {
+        return (int) ($this->validated('page') ?? 1);
+    }
+
+    public function keyword(): ?string
+    {
+        return $this->validated('q');
+    }
+
+    public function author(): ?string
+    {
+        return $this->validated('author');
+    }
+
+    public function tag(): ?string
+    {
+        return $this->validated('tag');
+    }
+
+    public function collectionFilter(): ?string
+    {
+        return $this->validated('filter');
+    }
+
     public function rules(): array
     {
         return [

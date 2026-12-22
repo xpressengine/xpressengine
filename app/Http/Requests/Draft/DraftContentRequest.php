@@ -5,24 +5,23 @@ declare(strict_types=1);
 namespace App\Http\Requests\Draft;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Xpressengine\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
-final class DraftContentRequest extends FormRequest
+class DraftContentRequest extends FormRequest
 {
-    private bool $updating = false;
+    protected const bool UPDATING = false;
 
-    public static function fromRequest(Request $request, bool $updating = false): self
+    public function draftKey(): ?string
     {
-        $content = self::createFrom($request);
-        $content->updating = $updating;
-        $content->setContainer(app())->setRedirector(redirect());
-        $content->validateResolved();
-
-        return $content;
+        return $this->validated('key');
     }
 
     public function rules(): array
     {
+        if (Auth::guest()) {
+            return [];
+        }
+
         $rules = [
             'rep' => [
                 'required',
@@ -30,7 +29,7 @@ final class DraftContentRequest extends FormRequest
             ],
         ];
 
-        if (! $this->updating) {
+        if (! static::UPDATING) {
             $rules['key'] = [
                 'required',
                 'string',
@@ -47,6 +46,6 @@ final class DraftContentRequest extends FormRequest
 
     public function body(): array
     {
-        return $this->except($this->updating ? ['_token', 'rep'] : ['_token', 'rep', 'key']);
+        return $this->except(static::UPDATING ? ['_token', 'rep'] : ['_token', 'rep', 'key']);
     }
 }

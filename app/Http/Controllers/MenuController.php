@@ -21,16 +21,17 @@ use App\Facades\XePresenter;
 use App\Facades\XeSite;
 use App\Facades\XeStorage;
 use App\Http\Requests\Menu\CreateMenuItemRequest;
+use App\Http\Requests\Menu\MenuItemFormRequest;
+use App\Http\Requests\Menu\MenuPermissionRequest;
 use App\Http\Requests\Menu\MoveMenuItemRequest;
 use App\Http\Requests\Menu\SaveMenuItemRequest;
 use App\Http\Requests\Menu\SaveMenuRequest;
+use App\Http\Requests\Menu\SelectMenuTypeRequest;
 use App\Http\Requests\Menu\SetHomeRequest;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request as HttpRequest;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Xpressengine\Http\Request;
 use Xpressengine\Menu\Exceptions\NotFoundModuleException;
 use Xpressengine\Menu\MenuHandler;
 use Xpressengine\Menu\MenuType\DirectLink;
@@ -136,16 +137,16 @@ final class MenuController extends Controller
      */
     public function store(SaveMenuRequest $request)
     {
-        $desktopTheme = $request->validated('theme_desktop');
-        $mobileTheme = $request->validated('theme_mobile');
+        $desktopTheme = $request->desktopTheme();
+        $mobileTheme = $request->mobileTheme();
 
         XeDB::beginTransaction();
 
         try {
             $menu = XeMenu::createMenu([
-                'title' => $request->validated('menuTitle'),
-                'description' => $request->input('menuDescription'),
-                'site_key' => $request->input('siteKey'),
+                'title' => $request->menuTitle(),
+                'description' => $request->description(),
+                'site_key' => $request->siteKey(),
             ]);
 
             XeMenu::setMenuTheme($menu, $desktopTheme, $mobileTheme);
@@ -194,15 +195,15 @@ final class MenuController extends Controller
     {
         $menu = XeMenu::menus()->find($menuId);
 
-        $desktopTheme = $request->validated('theme_desktop');
-        $mobileTheme = $request->validated('theme_mobile');
+        $desktopTheme = $request->desktopTheme();
+        $mobileTheme = $request->mobileTheme();
 
         XeDB::beginTransaction();
 
         try {
             XeMenu::updateMenu($menu, [
-                'title' => $request->validated('menuTitle'),
-                'description' => $request->input('menuDescription'),
+                'title' => $request->menuTitle(),
+                'description' => $request->description(),
             ]);
             XeMenu::updateMenuTheme($menu, $desktopTheme, $mobileTheme);
 
@@ -289,21 +290,17 @@ final class MenuController extends Controller
     /**
      * Update menu permission
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @return RedirectResponse
      */
-    public function updateMenuPermission(Request $request, $menuId)
+    public function updateMenuPermission(MenuPermissionRequest $request, $menuId)
     {
         XeDB::beginTransaction();
 
         try {
             $menu = XeMenu::menus()->find($menuId);
 
-            $this->permissionRegister($request, $menu->getKey(), [
-                MenuHandler::ACCESS,
-                MenuHandler::VISIBLE,
-            ]);
+            $this->permissionRegisterArray($request->validated(), $menu->getKey(), MenuPermissionRequest::ABILITIES);
         } catch (Exception $e) {
             XeDB::rollback();
             $request->flash();
@@ -325,13 +322,12 @@ final class MenuController extends Controller
     /**
      * Show the type select form for the menu item.
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @return Presentable
      */
-    public function selectType(Request $request, $menuId)
+    public function selectType(SelectMenuTypeRequest $request, $menuId)
     {
-        $parent = $request->query('parent', $menuId);
+        $parent = $request->parentId($menuId);
 
         return XePresenter::make('menu.selectItemType', [
             'menuId' => $menuId,
@@ -350,8 +346,8 @@ final class MenuController extends Controller
         $menu = XeMenu::menus()->find($menuId);
         $menuConfig = XeMenu::getMenuTheme($menu);
 
-        $parent = $request->query('parent');
-        $selectedMenuType = $request->validated('selectType');
+        $parent = $request->parentId();
+        $selectedMenuType = $request->selectedType();
 
         $siteKey = XeSite::getCurrentSiteKey();
         $menuTypeObj = XeMenu::getModuleHandler()->getModuleObject($selectedMenuType);
@@ -365,7 +361,7 @@ final class MenuController extends Controller
             'parent' => $parent,
             'selectedType' => $selectedMenuType,
             'menuConfig' => $menuConfig,
-            'oldItemImages' => $this->resolveOldItemImages($request),
+            'oldItemImages' => $request->oldItemImages(),
         ]);
     }
 
@@ -382,11 +378,9 @@ final class MenuController extends Controller
             'theme_desktop',
             'theme_mobile',
         ]);
-        $parentThemeMode = $request->input('parentTheme', false);
-
-        if ($parentThemeMode === false) {
-            $desktopTheme = $request->input('theme_desktop');
-            $mobileTheme = $request->input('theme_mobile');
+        if (! $request->inheritsParentTheme()) {
+            $desktopTheme = $request->desktopTheme();
+            $mobileTheme = $request->mobileTheme();
         } else {
             $desktopTheme = null;
             $mobileTheme = null;
@@ -395,7 +389,7 @@ final class MenuController extends Controller
         $menu = XeMenu::menus()->find($menuId);
 
         list($itemInput, $menuTypeInput) = $this->inputClassify($inputs);
-        $url = $this->urlAvailable(trim($request->validated('itemUrl'), " \t\n\r\0\x0B/"));
+        $url = $this->urlAvailable(trim($request->itemUrl(), " \t\n\r\0\x0B/"));
 
         $menuType = XeMenu::getModuleHandler()->getModuleObject($itemInput['selectedType']);
         $siteKey = XeSite::getCurrentSiteKey();
@@ -434,7 +428,7 @@ final class MenuController extends Controller
             $itemInput['parent'] = $itemInput['parent'] === $menu->getKey() ? null : $itemInput['parent'];
 
             $item = XeMenu::createItem($menu, [
-                'title' => $request->validated('itemTitle'),
+                'title' => $request->itemTitle(),
                 'url' => $url,
                 'description' => $itemInput['itemDescription'],
                 'target' => $itemInput['itemTarget'],
@@ -488,12 +482,11 @@ final class MenuController extends Controller
     /**
      * Show the edit form for the menu item.
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @param string $itemId item id
      * @return Presentable
      */
-    public function editItem(Request $request, $menuId, $itemId)
+    public function editItem(MenuItemFormRequest $request, $menuId, $itemId)
     {
         $item = XeMenu::items()->find($itemId);
         $menu = $item->menu;
@@ -529,7 +522,7 @@ final class MenuController extends Controller
             'parentThemeMode' => $parentThemeMode,
             'itemConfig' => $itemConfig,
             'parentConfig' => $parentConfig,
-            'oldItemImages' => $this->resolveOldItemImages($request),
+            'oldItemImages' => $request->oldItemImages(),
         ]);
     }
 
@@ -555,18 +548,16 @@ final class MenuController extends Controller
             throw new InvalidArgumentHttpException(400);
         }
 
-        $parentThemeMode = $request->input('parentTheme', false);
-
-        if ($parentThemeMode === false) {
-            $desktopTheme = $request->input('theme_desktop');
-            $mobileTheme = $request->input('theme_mobile');
+        if (! $request->inheritsParentTheme()) {
+            $desktopTheme = $request->desktopTheme();
+            $mobileTheme = $request->mobileTheme();
         } else {
             $desktopTheme = null;
             $mobileTheme = null;
         }
 
         list($itemInput, $menuTypeInput) = $this->inputClassify($inputs);
-        $url = $this->urlAvailable(trim($request->validated('itemUrl'), " \t\n\r\0\x0B/"));
+        $url = $this->urlAvailable(trim($request->itemUrl(), " \t\n\r\0\x0B/"));
 
         $menuType = XeMenu::getModuleHandler()->getModuleObject($item->type);
         $siteKey = XeSite::getCurrentSiteKey();
@@ -604,7 +595,7 @@ final class MenuController extends Controller
         try {
 
             XeMenu::updateItem($item, [
-                'title' => $request->validated('itemTitle'),
+                'title' => $request->itemTitle(),
                 'url' => $url,
                 'description' => $itemInput['itemDescription'],
                 'target' => $itemInput['itemTarget'],
@@ -769,12 +760,11 @@ final class MenuController extends Controller
     /**
      * Update a menu item permission
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @param string $itemId menu item id
      * @return RedirectResponse
      */
-    public function updateItemPermission(Request $request, $menuId, $itemId)
+    public function updateItemPermission(MenuPermissionRequest $request, $menuId, $itemId)
     {
         XeDB::beginTransaction();
 
@@ -786,13 +776,10 @@ final class MenuController extends Controller
                 throw new InvalidArgumentHttpException(400);
             }
 
-            $this->permissionRegister(
-                $request,
+            $this->permissionRegisterArray(
+                $request->validated(),
                 XeMenu::permKeyString($item),
-                [
-                    MenuHandler::ACCESS,
-                    MenuHandler::VISIBLE,
-                ],
+                MenuPermissionRequest::ABILITIES,
             );
 
         } catch (Exception $e) {
@@ -821,9 +808,9 @@ final class MenuController extends Controller
      */
     public function moveItem(MoveMenuItemRequest $request)
     {
-        $ordering = $request->validated('ordering');
-        $itemId = $request->validated('itemId');
-        $parentId = $request->validated('parent');
+        $ordering = $request->ordering();
+        $itemId = $request->itemId();
+        $parentId = $request->parentId();
 
         XeDB::beginTransaction();
 
@@ -868,7 +855,7 @@ final class MenuController extends Controller
      */
     public function setHome(SetHomeRequest $request)
     {
-        $itemId = $request->validated('itemId');
+        $itemId = $request->itemId();
         $item = XeMenu::items()->query()->where('activated', true)->find($itemId);
 
         if ($item === null) {
@@ -932,37 +919,13 @@ final class MenuController extends Controller
             return $image->getKey();
         }
 
-        if ($request->input($name) === '__delete_file__' && ! empty($item->{$columnKeyName})) {
+        if ($request->itemImageInput($name) === '__delete_file__' && ! empty($item->{$columnKeyName})) {
             XeStorage::unBind($item->getKey(), $item->{$name}, true);
 
             return null;
         }
 
         return $item->{$columnKeyName};
-    }
-
-    /**
-     * 폼으로 돌아왔을 때 다시 보여 줄 이미지 id 목록이다.
-     *
-     * old input은 요청 값 그대로이므로, 이 세션의 임시 업로드 id만 남겨
-     * 임의의 파일 id로 다른 파일의 미리보기 URL을 조회하지 못하게 한다.
-     *
-     * @return array<string, string>
-     */
-    protected function resolveOldItemImages(HttpRequest $request)
-    {
-        $pendingFileIds = SaveMenuItemRequest::pendingItemImageIds($request);
-        $oldItemImages = [];
-
-        foreach (SaveMenuItemRequest::ITEM_IMAGE_NAMES as $name) {
-            $fileId = $request->old($name);
-
-            if (is_string($fileId) && in_array($fileId, $pendingFileIds, true)) {
-                $oldItemImages[$name] = $fileId;
-            }
-        }
-
-        return $oldItemImages;
     }
 
     /**
@@ -973,7 +936,7 @@ final class MenuController extends Controller
      */
     protected function pullPendingItemImage(SaveMenuItemRequest $request, $name)
     {
-        $fileId = $request->input($name);
+        $fileId = $request->itemImageInput($name);
 
         if (! is_string($fileId) || ! in_array($fileId, SaveMenuItemRequest::pendingItemImageIds($request), true)) {
             return null;

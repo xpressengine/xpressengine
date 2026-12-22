@@ -20,6 +20,7 @@ use App\Http\Requests\Plugin\DownloadPluginsRequest;
 use App\Http\Requests\Plugin\MakePluginRequest;
 use App\Http\Requests\Plugin\MakeSkinRequest;
 use App\Http\Requests\Plugin\MakeThemeRequest;
+use App\Http\Requests\Plugin\PluginConfirmationRequest;
 use App\Http\Requests\Plugin\PluginSelectionRequest;
 use App\Http\Requests\Plugin\UploadPluginRequest;
 use Exception;
@@ -95,16 +96,13 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
      * @param string $pluginId plugin id
      * @param PluginHandler $pluginHandler plugin handler
      * @param PluginProvider $pluginProvider plugin provider
      *
      * @return mixed
-     * @noinspection PhpUnusedParameterInspection
      */
     public function getDetailPopup(
-        Request $request,
         $pluginId,
         PluginHandler $pluginHandler,
         PluginProvider $pluginProvider,
@@ -121,7 +119,10 @@ final class PluginManageController extends Controller
             ],
         )->load();
 
-        return api_render('common.detail_popup', compact('storePluginItem', 'pluginEntity'));
+        return api_render('common.detail_popup', [
+            'storePluginItem' => $storePluginItem,
+            'pluginEntity' => $pluginEntity,
+        ]);
     }
 
     /**
@@ -148,24 +149,25 @@ final class PluginManageController extends Controller
 
         $unresolvedComponents = $handler->getUnresolvedComponents($pluginId);
 
-        return XePresenter::make('show', compact('plugin', 'componentTypes', 'unresolvedComponents'));
+        return XePresenter::make('show', [
+            'plugin' => $plugin,
+            'componentTypes' => $componentTypes,
+            'unresolvedComponents' => $unresolvedComponents,
+        ]);
     }
 
     /**
-     * @param Request $request request
+     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
-    public function getActivate(Request $request, PluginHandler $handler)
+    public function getActivate(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $pluginIds = $request->query('pluginId');
-        $pluginIds = explode(',', $pluginIds);
-
         $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($pluginIds);
+        $plugins = $collection->getList($request->pluginIds());
 
-        return api_render('manage.activate', compact('plugins'));
+        return api_render('manage.activate', ['plugins' => $plugins]);
     }
 
     /**
@@ -199,20 +201,17 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
-    public function getDeactivate(Request $request, PluginHandler $handler)
+    public function getDeactivate(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $pluginIds = $request->query('pluginId');
-        $pluginIds = explode(',', $pluginIds);
-
         $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($pluginIds);
+        $plugins = $collection->getList($request->pluginIds());
 
-        return api_render('manage.deactivate', compact('plugins'));
+        return api_render('manage.deactivate', ['plugins' => $plugins]);
     }
 
     /**
@@ -249,20 +248,17 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
      */
-    public function getDelete(Request $request, PluginHandler $handler)
+    public function getDelete(PluginConfirmationRequest $request, PluginHandler $handler)
     {
-        $pluginIds = $request->query('pluginId');
-        $pluginIds = explode(',', $pluginIds);
-
         $collection = $handler->getAllPlugins(true);
-        $plugins = $collection->getList($pluginIds);
+        $plugins = $collection->getList($request->pluginIds());
 
-        return api_render('manage.delete', compact('plugins'));
+        return api_render('manage.delete', ['plugins' => $plugins]);
     }
 
     /**
@@ -278,7 +274,7 @@ final class PluginManageController extends Controller
 
         $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:uninstall', [
             'plugin' => array_keys($plugins),
-            '--force' => $request->boolean('force'),
+            '--force' => $request->forceDeletion(),
             '--no-interaction' => true,
         ]);
 
@@ -301,7 +297,7 @@ final class PluginManageController extends Controller
      */
     public function download(DownloadPluginsRequest $request, Operator $operator, PluginHandler $handler)
     {
-        $pluginSelections = $request->validated('plugin', []);
+        $pluginSelections = $request->pluginSelections();
         $plugins = [];
 
         foreach ($pluginSelections as $id => $pluginSelection) {
@@ -470,7 +466,7 @@ final class PluginManageController extends Controller
      */
     public function postUpload(UploadPluginRequest $request, PluginHandler $pluginHandler, Operator $operator)
     {
-        $uploadFile = $request->validated('plugin');
+        $uploadFile = $request->pluginArchive();
 
         try {
             $pluginName = $pluginHandler->uploadPlugin($uploadFile);
@@ -516,16 +512,16 @@ final class PluginManageController extends Controller
     public function makePlugin(MakePluginRequest $request, Operator $operator)
     {
         $parameters = [
-            'name' => $request->validated('name'),
-            'vendor' => $request->validated('vendor'),
+            'name' => $request->pluginName(),
+            'vendor' => $request->vendorName(),
             '--no-interaction' => true,
         ];
 
-        if ($namespace = $request->input('namespace')) {
+        if ($namespace = $request->pluginNamespace()) {
             $parameters['--namespace'] = $namespace;
         }
 
-        if ($title = $request->input('title')) {
+        if ($title = $request->title()) {
             $parameters['--title'] = $title;
         }
 
@@ -561,28 +557,28 @@ final class PluginManageController extends Controller
     public function makeTheme(MakeThemeRequest $request)
     {
         $parameters = [
-            'plugin' => $request->validated('plugin'),
-            'name' => $request->validated('name'),
+            'plugin' => $request->pluginId(),
+            'name' => $request->themeName(),
             '--no-interaction' => true,
         ];
 
-        if ($id = $request->input('id')) {
+        if ($id = $request->componentId()) {
             $parameters['--id'] = $id;
         }
 
-        if ($path = $request->input('path')) {
+        if ($path = $request->componentPath()) {
             $parameters['--path'] = $path;
         }
 
-        if ($class = $request->input('class')) {
+        if ($class = $request->className()) {
             $parameters['--class'] = $class;
         }
 
-        if ($title = $request->input('title')) {
+        if ($title = $request->title()) {
             $parameters['--title'] = $title;
         }
 
-        if ($description = $request->input('description')) {
+        if ($description = $request->description()) {
             $parameters['--description'] = $description;
         }
 
@@ -624,29 +620,29 @@ final class PluginManageController extends Controller
     public function makeSkin(MakeSkinRequest $request)
     {
         $parameters = [
-            'plugin' => $request->validated('plugin'),
-            'name' => $request->validated('name'),
-            'target' => $request->validated('target'),
+            'plugin' => $request->pluginId(),
+            'name' => $request->skinName(),
+            'target' => $request->skinTarget(),
             '--no-interaction' => true,
         ];
 
-        if ($id = $request->input('id')) {
+        if ($id = $request->componentId()) {
             $parameters['--id'] = $id;
         }
 
-        if ($path = $request->input('path')) {
+        if ($path = $request->componentPath()) {
             $parameters['--path'] = $path;
         }
 
-        if ($class = $request->input('class')) {
+        if ($class = $request->className()) {
             $parameters['--class'] = $class;
         }
 
-        if ($title = $request->input('title')) {
+        if ($title = $request->title()) {
             $parameters['--title'] = $title;
         }
 
-        if ($description = $request->input('description')) {
+        if ($description = $request->description()) {
             $parameters['--description'] = $description;
         }
 
@@ -678,7 +674,7 @@ final class PluginManageController extends Controller
 
     private function selectedPlugins(PluginSelectionRequest $request, PluginHandler $handler): array
     {
-        $pluginIds = $request->validated('pluginId');
+        $pluginIds = $request->pluginIds();
         $plugins = $handler->getAllPlugins(true)->getList($pluginIds);
 
         // getList omits unknown IDs. Check the whole selection before changing any plugin.

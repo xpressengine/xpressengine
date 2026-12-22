@@ -32,7 +32,7 @@ final class FieldTypeController extends Controller
     public function storeCategory(StoreCategoryRequest $request, CategoryHandler $categoryHandler)
     {
         $category = $categoryHandler->createCate([
-            'name' => $request->validated('categoryName'),
+            'name' => $request->categoryName(),
         ]);
 
         return XePresenter::makeApi(

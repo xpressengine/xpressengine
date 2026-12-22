@@ -133,7 +133,10 @@ class EmailVerifyPart extends RegisterFormPart
 
         $code = $this->request->query('code');
 
-        return compact('token', 'code');
+        return [
+            'token' => $token,
+            'code' => $code,
+        ];
     }
 
     /**

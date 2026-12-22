@@ -72,6 +72,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 'linked target' => $package,
             ] as $case => $entries) {
                 $zip = new ZipArchive;
+
                 self::assertTrue($zip->open($archive, ZipArchive::CREATE | ZipArchive::OVERWRITE));
                 foreach ($entries as $name => $contents) {
                     $zip->addFromString($name, $contents);

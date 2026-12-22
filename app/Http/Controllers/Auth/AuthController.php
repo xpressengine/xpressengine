@@ -137,7 +137,7 @@ final class AuthController extends Controller
             abort(404);
         }
 
-        return api_render('terms', compact('term'));
+        return api_render('terms', ['term' => $term]);
     }
 
     /**
@@ -149,8 +149,8 @@ final class AuthController extends Controller
     public function getConfirm(ConfirmEmailRequest $request)
     {
 
-        $address = $request->validated('email');
-        $code = $request->validated('code');
+        $address = $request->email();
+        $code = $request->code();
 
         $email = $this->handler->pendingEmails()->findByAddress($address);
 
@@ -207,7 +207,10 @@ final class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        return XePresenter::make('login', compact('config', 'loginRuleName'));
+        return XePresenter::make('login', [
+            'config' => $config,
+            'loginRuleName' => $loginRuleName,
+        ]);
     }
 
     /**
@@ -231,7 +234,7 @@ final class AuthController extends Controller
             User::STATUS_PENDING_EMAIL,
         ];
 
-        if ($this->auth->attempt($credentials, $request->has('remember'))) {
+        if ($this->auth->attempt($credentials, $request->rememberLogin())) {
             $user = $this->auth->user();
 
             switch ($user->getStatus()) {
@@ -295,7 +298,7 @@ final class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return XePresenter::make('pending_email', compact('user'));
+        return XePresenter::make('pending_email', ['user' => $user]);
     }
 
     /**
@@ -330,7 +333,7 @@ final class AuthController extends Controller
 
         $redirectUrl = $request->query('redirectUrl', $urlGenerator->previous());
 
-        return XePresenter::make('admin', compact('redirectUrl'));
+        return XePresenter::make('admin', ['redirectUrl' => $redirectUrl]);
     }
 
     /**
@@ -343,7 +346,7 @@ final class AuthController extends Controller
         $credentials = $request->validated();
 
         if ($this->auth->attemptAdminAuth($credentials)) {
-            $redirectUrl = $request->input('redirectUrl');
+            $redirectUrl = $request->redirectUrl();
 
             return redirect()->intended($redirectUrl);
         }

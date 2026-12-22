@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class UpdateDisplayNameRequest extends FormRequest
 {
+    public function displayName(): string
+    {
+        return $this->validated('name');
+    }
+
     public function rules(): array
     {
         return [

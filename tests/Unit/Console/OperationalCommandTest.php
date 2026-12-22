@@ -218,10 +218,10 @@ final class OperationalCommandTest extends TestCase
         $this->tester(new ConvertCharsetCommand(
             XeDB::getFacadeRoot(),
             $this->app['config'],
-        ))->execute(compact(
-            'charset',
-            'collation',
-        ));
+        ))->execute([
+            'charset' => $charset,
+            'collation' => $collation,
+        ]);
     }
 
     public static function invalidEncodings(): array

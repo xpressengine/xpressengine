@@ -282,7 +282,8 @@ final class PluginAuthorizationTest extends TestCase
                 ->assertStatus(422);
         } else {
             $this->mock(PluginProvider::class)->shouldNotReceive('findAll');
-            $this->getJson(route('settings.plugins.manage.upload', [], false))->assertStatus(401);
+            $this->getJson(route('settings.plugins.manage.upload', [], false))
+                ->assertStatus(401);
             $this->postJson(route('settings.plugins.manage.upload.store', [], false), [
                 'plugin' => UploadedFile::fake()->create('plugin.zip'),
             ])->assertStatus(401);
@@ -316,7 +317,6 @@ final class PluginAuthorizationTest extends TestCase
             ])->assertStatus(422);
         }
 
-
         $this->assertSame(
             $configuration,
             app(ConfigManager::class)->get('plugin')->getPureAll()
@@ -333,11 +333,13 @@ final class PluginAuthorizationTest extends TestCase
         $this->loginAs('admin');
         config(['xe.plugin.web_upload_enabled' => false]);
 
-        $this->getJson(route('settings.plugins.manage.upload', [], false))->assertStatus(401);
+        $this->getJson(route('settings.plugins.manage.upload', [], false))
+            ->assertStatus(401);
         $this->postJson(route('settings.plugins.manage.upload.store', [], false), [
             'plugin' => UploadedFile::fake()->create('plugin.zip'),
         ])->assertStatus(401);
-        $this->postJson(route('settings.plugins.install', [], false), [])->assertStatus(422);
+        $this->postJson(route('settings.plugins.install', [], false), [])
+            ->assertStatus(422);
         $this->assertFileDoesNotExist($this->directory.'/operations.json');
     }
 

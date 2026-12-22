@@ -11,6 +11,11 @@ use Xpressengine\User\Exceptions\PendingEmailNotExistsException;
 
 final class ConfirmMailRequest extends FormRequest
 {
+    public function code(): int|string
+    {
+        return $this->validated('code');
+    }
+
     public function rules(): array
     {
         return [

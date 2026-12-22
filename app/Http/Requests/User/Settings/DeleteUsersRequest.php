@@ -10,6 +10,11 @@ final class DeleteUsersRequest extends FormRequest
 {
     use ValidatesIdentifiers;
 
+    public function userIds(): array
+    {
+        return $this->validated('userId', []);
+    }
+
     public function validationData(): array
     {
         return ['userId' => array_wrap($this->input('userId'))];

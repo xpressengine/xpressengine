@@ -10,6 +10,11 @@ use Xpressengine\User\UserHandler;
 
 final class RegistrationDisplayNameRequest extends FormRequest
 {
+    public function displayName(): string
+    {
+        return $this->validated('display_name');
+    }
+
     public function rules(): array
     {
         return [
@@ -23,7 +28,7 @@ final class RegistrationDisplayNameRequest extends FormRequest
     public function availabilityError(): ?string
     {
         try {
-            app(UserHandler::class)->validateDisplayName(trim($this->validated('display_name')));
+            app(UserHandler::class)->validateDisplayName(trim($this->displayName()));
         } catch (ValidationException $exception) {
             return $exception->errors()['display_name'][0];
         }

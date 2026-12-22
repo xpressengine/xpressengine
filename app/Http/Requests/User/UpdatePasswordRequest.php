@@ -10,6 +10,16 @@ use Xpressengine\User\Models\User;
 
 final class UpdatePasswordRequest extends FormRequest
 {
+    public function password(): mixed
+    {
+        return $this->validated('password');
+    }
+
+    public function currentPassword(): ?string
+    {
+        return $this->validated('current_password');
+    }
+
     public function authorize(): bool
     {
         if (! $this->user() instanceof User) {

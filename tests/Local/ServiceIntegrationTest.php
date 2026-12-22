@@ -371,5 +371,4 @@ final class ServiceIntegrationTest extends TestCase
 
         self::assertSame($expected, $driver->verify());
     }
-
 }

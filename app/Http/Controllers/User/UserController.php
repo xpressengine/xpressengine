@@ -22,6 +22,7 @@ use App\Http\Requests\User\ConfirmMailRequest;
 use App\Http\Requests\User\LeaveRequest;
 use App\Http\Requests\User\MailAddressRequest;
 use App\Http\Requests\User\ResolvesAdditionField;
+use App\Http\Requests\User\ShowSettingsRequest;
 use App\Http\Requests\User\UpdateAdditionFieldRequest;
 use App\Http\Requests\User\UpdateDisplayNameRequest;
 use App\Http\Requests\User\UpdatePasswordRequest;
@@ -34,7 +35,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Psr\Container\ContainerExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Presenter\Presentable;
@@ -121,28 +121,18 @@ final class UserController extends Controller
     /**
      * Show section for user setting.
      *
-     * @param Request $request request
      * @param string $section section
      * @return Presentable
      */
-    public function show(Request $request, $section = 'settings')
+    public function show(ShowSettingsRequest $request, $section = 'settings')
     {
-        // get sections
-        $menus = $this->handler->getSettingsSections();
-
-        // get Selected section
-        if (isset($menus[$section]) === false) {
-            throw new NotFoundHttpException;
-        }
+        $menus = $request->sections;
 
         $menus[$section]['selected'] = true;
         $selectedSection = $menus[$section];
 
-        // get current user
         $user = $request->user();
-
         $content = $selectedSection['content'];
-        $selectedSection['selected'] = true;
         $tabContent = $content instanceof Closure ? $content($user) : $content;
 
         expose_trans('xe::validatorMin');
@@ -151,7 +141,11 @@ final class UserController extends Controller
         expose_trans('xe::passwordIncludeSpecialCharacter');
         expose_trans('xe::enterPasswordConfirmation');
 
-        return XePresenter::make('index', compact('user', 'menus', 'tabContent'));
+        return XePresenter::make('index', [
+            'user' => $user,
+            'menus' => $menus,
+            'tabContent' => $tabContent,
+        ]);
     }
 
     /**
@@ -163,7 +157,7 @@ final class UserController extends Controller
      */
     public function updateDisplayName(UpdateDisplayNameRequest $request)
     {
-        $displayName = $request->validated('name');
+        $displayName = $request->displayName();
         $displayName = str_replace('  ', ' ', trim($displayName));
 
         XeDB::beginTransaction();
@@ -203,7 +197,7 @@ final class UserController extends Controller
         return XePresenter::makeApi([
             'type' => 'success',
             'message' => xe_trans($error ?? 'xe::usableDisplayName', ['displayName' => $displayNameCaption]),
-            'displayName' => $request->validated('display_name') ?? '',
+            'displayName' => $request->displayName(),
             'valid' => $error === null,
         ]);
     }
@@ -220,8 +214,8 @@ final class UserController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        $password = $request->validated('password');
-        $currentPassword = $request->validated('current_password');
+        $password = $request->password();
+        $currentPassword = $request->currentPassword();
         $currentAuthPassword = $user->getAuthPassword();
 
         // 소셜 로그인 등 로컬 비밀번호가 없는 계정은 현재 비밀번호 검증을 건너뛴다.
@@ -303,7 +297,7 @@ final class UserController extends Controller
      */
     public function updateMainMail(MailAddressRequest $request)
     {
-        $address = $request->validated('address');
+        $address = $request->address();
 
         if ($request->user()->email === $address) {
             $e = new InvalidArgumentException;
@@ -350,9 +344,9 @@ final class UserController extends Controller
      *
      * @return Presentable
      */
-    public function getMailList()
+    public function getMailList(Request $request)
     {
-        $user = request()->user();
+        $user = $request->user();
         $mails = $user->mails;
 
         if ($mails === null) {
@@ -413,7 +407,7 @@ final class UserController extends Controller
      */
     public function confirmMail(ConfirmMailRequest $request)
     {
-        $code = $request->validated('code');
+        $code = $request->code();
         $pendingMail = $request->user()->getPendingEmail();
 
         if ($pendingMail === null) {
@@ -468,7 +462,7 @@ final class UserController extends Controller
      */
     public function deleteMail(MailAddressRequest $request)
     {
-        $address = $request->validated('address');
+        $address = $request->address();
 
         // 해당회원이 가진 이메일을 찾는다.
         $selected = null;
@@ -568,14 +562,18 @@ final class UserController extends Controller
      * @param string $field field id
      * @return Presentable
      */
-    public function showAdditionField($field)
+    public function showAdditionField(Request $request, $field)
     {
         $fieldType = $this->additionField($field);
 
-        $user = request()->user();
+        $user = $request->user();
         $id = $field;
 
-        return api_render('show-field', compact('user', 'fieldType', 'id'), compact('id'));
+        return api_render('show-field', [
+            'user' => $user,
+            'fieldType' => $fieldType,
+            'id' => $id,
+        ], ['id' => $id]);
     }
 
     /**
@@ -584,14 +582,18 @@ final class UserController extends Controller
      * @param string $field field id
      * @return Presentable
      */
-    public function editAdditionField($field)
+    public function editAdditionField(Request $request, $field)
     {
         $fieldType = $this->additionField($field);
 
-        $user = request()->user();
+        $user = $request->user();
         $id = $field;
 
-        return api_render('edit-field', compact('user', 'fieldType', 'id'), ['id' => $id]);
+        return api_render('edit-field', [
+            'user' => $user,
+            'fieldType' => $fieldType,
+            'id' => $id,
+        ], ['id' => $id]);
     }
 
     /**

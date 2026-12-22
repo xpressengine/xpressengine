@@ -374,7 +374,8 @@ final class MediaLibraryAccessTest extends TestCase
         $this->deleteJson($drop, $selection)->assertForbidden();
         $this->assertSame($contents, $disk->get($path));
 
-        $this->actingAs($this->user(Rating::SUPER))->deleteJson($drop, $selection)->assertOk();
+        $this->actingAs($this->user(Rating::SUPER))->deleteJson($drop, $selection)
+            ->assertOk();
 
         $this->assertNull($entry->fresh());
         $this->assertFalse(DB::table('files')->where('id', $entry->file_id)->exists());

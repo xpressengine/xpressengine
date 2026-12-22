@@ -195,12 +195,19 @@ final class ModelCastsTest extends TestCase
                 ],
             ];
 
-            $box = new WidgetBox(compact('id', 'options', 'content') + [
+            $box = new WidgetBox([
+                'id' => $id,
+                'options' => $options,
+                'content' => $content,
+            ] + [
                 'site_key' => $site,
                 'title' => 'Test',
             ]);
 
-            $box = $this->assertRoundTrip($box, compact('content', 'options'));
+            $box = $this->assertRoundTrip($box, [
+                'content' => $content,
+                'options' => $options,
+            ]);
 
             $box->update([
                 'content' => [],

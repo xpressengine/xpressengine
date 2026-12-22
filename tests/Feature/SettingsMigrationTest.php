@@ -190,9 +190,18 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
         (new ConfigMigration)->install();
         (new PermissionMigration)->install();
 
-        $migrations = [new CounterMigration, new DocumentMigration, new DynamicFieldMigration,
-            new PluginMigration, new SettingsMigration, new SkinMigration, new MenuMigration,
-            new ThemeMigration, new UserMigration, new MediaLibraryMigration];
+        $migrations = [
+            new CounterMigration,
+            new DocumentMigration,
+            new DynamicFieldMigration,
+            new PluginMigration,
+            new SettingsMigration,
+            new SkinMigration,
+            new MenuMigration,
+            new ThemeMigration,
+            new UserMigration,
+            new MediaLibraryMigration,
+        ];
 
         foreach (['default', 'tenant'] as $site) {
             foreach ($migrations as $migration) {
@@ -217,22 +226,28 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
 
         $this->assertSame($before, $this->rows(array_keys($before)));
 
-        $default = json_decode(DB::table('config')->where('site_key', 'default')
-            ->where('name', 'user.register')
-            ->value('vars'), true, 512, JSON_THROW_ON_ERROR);
+        $registration = $this->siteConfig('default', 'user.register');
 
-        $this->assertTrue($default['joinable']);
-        $this->assertSame('min:6|alpha|numeric|special_char', $default['password_rules']);
-        $this->assertSame(
-            1,
-            DB::table('config')->where(
-                'name',
-                'theme.settings.theme/together@together'
-            )->count(),
-        );
-        $this->assertSame('storage/framework/.composer', json_decode(DB::table('config')
-            ->where('site_key', 'tenant')
-            ->where('name', 'plugin')
-            ->value('vars'), true)['composer_home']);
+        $this->assertTrue($registration['joinable']);
+        $this->assertSame('min:6|alpha|numeric|special_char', $registration['password_rules']);
+
+        $themeCount = DB::table('config')
+            ->where('name', 'theme.settings.theme/together@together')
+            ->count();
+        $this->assertSame(1, $themeCount);
+
+        $plugin = $this->siteConfig('tenant', 'plugin');
+
+        $this->assertSame('storage/framework/.composer', $plugin['composer_home']);
+    }
+
+    private function siteConfig(string $siteKey, string $name): array
+    {
+        $vars = DB::table('config')
+            ->where('site_key', $siteKey)
+            ->where('name', $name)
+            ->value('vars');
+
+        return json_decode($vars, true, 512, JSON_THROW_ON_ERROR);
     }
 }

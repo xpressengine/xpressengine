@@ -127,8 +127,7 @@ abstract class DatabaseTestCase extends TestCase
 
     protected function withoutDynamicFields(): void
     {
-        $this->app->instance(DynamicFieldHandler::class, new class
-        {
+        $this->app->instance(DynamicFieldHandler::class, new class {
             public function getDynamicAttributes(string $_group): array
             {
                 return [];

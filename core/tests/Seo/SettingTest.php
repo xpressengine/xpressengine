@@ -254,7 +254,9 @@ final class SettingTest extends TestCase
         $storage->shouldReceive('unBindAll')
             ->once()
             ->with('seo-uuid', true);
-        $storage->shouldReceive('bind')->once()->with('seo-uuid', $image);
+        $storage->shouldReceive('bind')
+            ->once()
+            ->with('seo-uuid', $image);
 
         $instance->setSiteImage($image);
 

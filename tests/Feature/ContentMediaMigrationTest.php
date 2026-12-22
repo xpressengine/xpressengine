@@ -42,8 +42,15 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        $migrations = [new ConfigMigration, new CategoryMigration, new StorageMigration,
-            new MediaMigration, new WidgetboxMigration, new SiteMigration, new SettingsMigration];
+        $migrations = [
+            new ConfigMigration,
+            new CategoryMigration,
+            new StorageMigration,
+            new MediaMigration,
+            new WidgetboxMigration,
+            new SiteMigration,
+            new SettingsMigration,
+        ];
 
         foreach ($migrations as $migration) {
             $migration->install();
@@ -93,15 +100,11 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         $this->assertSame($before, $this->rows(array_keys($before)));
 
         $this->assertTrue(Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary'));
-        $this->assertTrue(Schema::hasIndex('files', [
-            'disk',
-            'path',
-            'filename'
-        ], 'unique'));
-        $this->assertSame(
-            3,
-            (int) DB::table('files')->where('id', 'stored')->value('use_count')
-        );
+        $this->assertTrue(Schema::hasIndex('files', ['disk', 'path', 'filename'], 'unique'));
+
+        $useCount = DB::table('files')->where('id', 'stored')->value('use_count');
+
+        $this->assertSame(3, (int) $useCount);
     }
 
     #[DataProvider('engines')]

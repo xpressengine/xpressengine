@@ -53,6 +53,7 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
         }
 
         $user = User::where('email', $email)->firstOrFail();
+
         self::assertSame(Rating::USER, $user->rating);
         self::assertSame(User::STATUS_PENDING_ADMIN, $user->status);
         self::assertNull($user->profile_image_id);
@@ -67,12 +68,14 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
         $changes = ['rating' => Rating::MANAGER, 'status' => User::STATUS_DENIED];
         $user->update($changes + ['introduction' => 'Updated']);
         $user->refresh();
+
         self::assertSame('Updated', $user->introduction);
         self::assertSame(Rating::USER, $user->rating);
         self::assertSame(User::STATUS_ACTIVATED, $user->status);
 
         app(UserHandler::class)->update($user, $changes);
         $user->refresh();
+
         self::assertSame(Rating::MANAGER, $user->rating);
         self::assertSame(User::STATUS_DENIED, $user->status);
     }
@@ -81,8 +84,10 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
     {
         $this->actingAs($this->user(Rating::SUPER));
         $url = route('settings.lang.import.store');
-        $this->postJson($url, ['name' => 'unknown-'.Str::random(12)])->assertForbidden();
-        $this->postJson($url, ['name' => 'xe', 'path' => ['invalid']])->assertUnprocessable();
+        $this->postJson($url, ['name' => 'unknown-'.Str::random(12)])
+            ->assertForbidden();
+        $this->postJson($url, ['name' => 'xe', 'path' => ['invalid']])
+            ->assertUnprocessable();
     }
 }
 

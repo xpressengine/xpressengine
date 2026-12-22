@@ -311,7 +311,9 @@ namespace Xpressengine\Tests\User {
             /** @var HasMany&MockInterface $hasMany */
             $hasMany = Mockery::mock(HasMany::class);
 
-            $user->shouldReceive('accounts')->once()->andReturn($hasMany);
+            $user->shouldReceive('accounts')
+                ->once()
+                ->andReturn($hasMany);
 
             $hasMany->shouldReceive('save')
                 ->once()
@@ -385,7 +387,7 @@ namespace Xpressengine\Tests\User {
             /** @var PresenceVerifierInterface&MockInterface $presence */
             $presence = Mockery::mock(PresenceVerifierInterface::class);
             $presence->shouldReceive('getCount')->andReturnUsing(
-                static fn(
+                static fn (
                     $table,
                     $column
                 ) => $table === 'user' && $column === 'login_id' ? 1 : 0,

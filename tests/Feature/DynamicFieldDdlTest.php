@@ -247,6 +247,7 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertSame(1, $this->db->transactionLevel());
         $this->assertNotNull($this->handler->getConfigHandler()->get('user', 'first'));
         $this->db->rollBack();
+
         $this->assertSame(0, $this->db->table('caller_writes')->count());
     }
 
@@ -423,6 +424,7 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertSame($commit ? 1 : 0, $this->db->table('translation')->count());
         $this->assertBothTablesUnchanged($before);
         $method->invoke($importer, $info);
+
         $this->assertSame(1, $this->db->table('importer_sync')->count());
         $this->assertCount(1, $this->handler->gets('user'));
         $this->assertBothTablesUnchanged($before);

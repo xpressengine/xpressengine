@@ -22,6 +22,7 @@ use App\Http\Controllers\Controller;
 
 use App\Http\Requests\Plugin\CreateThemeSettingRequest;
 use App\Http\Requests\Plugin\EditThemeFileRequest;
+use App\Http\Requests\Plugin\InstalledListingRequest;
 use App\Http\Requests\Plugin\StartThemePreviewRequest;
 use App\Http\Requests\Plugin\StoreListingRequest;
 use App\Http\Requests\Plugin\ThemeRequest;
@@ -77,27 +78,25 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param InstalledListingRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return Presentable
      */
-    public function installed(Request $request, PluginHandler $handler)
+    public function installed(InstalledListingRequest $request, PluginHandler $handler)
     {
-        $field = [];
-        $field['status'] = $request->query('status');
-        $field['keyword'] = $request->query('query', null);
+        $field = $request->filters();
 
         $themes = $handler->getAllThemes(true);
         $themes = $themes->fetch($field);
 
         $unresolvedComponents = $handler->getUnresolvedComponents();
 
-        return XePresenter::make('theme.installed', compact(
-            'handler',
-            'themes',
-            'unresolvedComponents',
-        ));
+        return XePresenter::make('theme.installed', [
+            'handler' => $handler,
+            'themes' => $themes,
+            'unresolvedComponents' => $unresolvedComponents,
+        ]);
     }
 
     /**
@@ -132,7 +131,7 @@ final class ThemeSettingsController extends Controller
     {
         $selectedTheme = $themeHandler->getSiteThemeId();
 
-        return XePresenter::make('theme.setting', compact('selectedTheme'));
+        return XePresenter::make('theme.setting', ['selectedTheme' => $selectedTheme]);
     }
 
     /**
@@ -144,8 +143,8 @@ final class ThemeSettingsController extends Controller
     public function updateSetting(ThemeHandler $themeHandler, UpdateSiteThemeRequest $request)
     {
         $theme = [
-            'desktop' => $request->validated('theme_desktop'),
-            'mobile' => $request->validated('theme_mobile'),
+            'desktop' => $request->desktopThemeId(),
+            'mobile' => $request->mobileThemeId(),
         ];
 
         $themeHandler->setSiteTheme($theme);
@@ -165,9 +164,9 @@ final class ThemeSettingsController extends Controller
     public function createConfig(CreateThemeSettingRequest $request, ThemeSettingsActionService $themeSettingsActionService)
     {
 
-        $themeComponentId = $request->validated('theme');
+        $themeComponentId = $request->themeComponentId();
 
-        $themeSettingsActionService->create($themeComponentId, (string) $request->validated('title'));
+        $themeSettingsActionService->create($themeComponentId, $request->title());
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -184,7 +183,7 @@ final class ThemeSettingsController extends Controller
     public function editConfig(ThemeRequest $request, ThemeHandler $themeHandler)
     {
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->validated('theme');
+        $themeConfigId = $request->themeConfigId();
         $theme = $themeHandler->getTheme($themeConfigId);
 
         if (! $theme->hasSetting()) {
@@ -198,7 +197,11 @@ final class ThemeSettingsController extends Controller
 
         XePresenter::widgetParsing(false);
 
-        return XePresenter::make('theme.config', compact('theme', 'config', 'themeSettingHtml'));
+        return XePresenter::make('theme.config', [
+            'theme' => $theme,
+            'config' => $config,
+            'themeSettingHtml' => $themeSettingHtml,
+        ]);
     }
 
     /**
@@ -211,7 +214,7 @@ final class ThemeSettingsController extends Controller
     {
 
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->validated('theme');
+        $themeConfigId = $request->themeConfigId();
 
         $themeSettingsActionService->update($themeConfigId, $request->all());
 
@@ -231,7 +234,7 @@ final class ThemeSettingsController extends Controller
     {
 
         // 요청의 theme 값은 ConfigManager 저장 name이 아니라 공개 theme config id다.
-        $themeConfigId = (string) $request->validated('theme');
+        $themeConfigId = $request->themeConfigId();
 
         $themeSettingsActionService->delete($themeConfigId);
 
@@ -245,7 +248,7 @@ final class ThemeSettingsController extends Controller
      */
     public function setStartPreview(StartThemePreviewRequest $request)
     {
-        $themeConfigId = $request->validated('configId');
+        $themeConfigId = $request->themeConfigId();
 
         /** @var User $user */
         $user = Auth::user();
@@ -290,13 +293,13 @@ final class ThemeSettingsController extends Controller
             unset($themes[$blankThemeId]);
         }
 
-        $themeId = $request->validated('theme');
+        $themeId = $request->themeId();
 
         if ($themeId == null) {
             $themeId = Arr::first($themes)->getId();
         }
 
-        $fileName = $request->validated('file');
+        $fileName = $request->fileName();
 
         $theme = XeTheme::getTheme($themeId);
 
@@ -363,10 +366,10 @@ final class ThemeSettingsController extends Controller
      */
     public function update(UpdateThemeFileRequest $request, ThemeHandler $themeHandler)
     {
-        $themeId = $request->validated('theme');
-        $fileName = $request->validated('file');
-        $reset = $request->validated('reset');
-        $content = $request->validated('content');
+        $themeId = $request->themeId();
+        $fileName = $request->fileName();
+        $reset = $request->reset();
+        $content = $request->content();
 
         $theme = $themeHandler->getTheme($themeId);
         $files = $theme->getEditFiles();

@@ -151,18 +151,11 @@ final class InstallController extends Controller
 
     public function testDb(CheckDatabaseRequest $request)
     {
-        $validatedInput = $request->validated();
+        $databaseSettings = $request->databaseConnectionSettings();
         $connection = null;
 
         try {
-            $connection = app('db.factory')->make([
-                'driver' => $validatedInput['database_driver'] ?? 'mysql',
-                'host' => ($validatedInput['database_host'] ?? '') ?: 'localhost',
-                'port' => $validatedInput['database_port'] ?? 3_306,
-                'database' => $validatedInput['database_name'],
-                'username' => ($validatedInput['database_user_name'] ?? '') ?: 'root',
-                'password' => $validatedInput['database_password'] ?? '',
-                'charset' => $validatedInput['database_charset'] ?? 'utf8',
+            $connection = app('db.factory')->make($databaseSettings + [
                 'collation' => null,
                 'prefix' => '',
                 'options' => [PDO::ATTR_TIMEOUT => 3],
@@ -212,8 +205,10 @@ final class InstallController extends Controller
             return $request->failureResponse('Installation failed.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        if (isset($validatedInput['locale'])) {
-            $cookie->queue($cookie->forever('locale', $validatedInput['locale']));
+        $locale = $request->installationLocale();
+
+        if ($locale !== null) {
+            $cookie->queue($cookie->forever('locale', $locale));
         }
 
         return new RedirectResponse($request->root(), Response::HTTP_SEE_OTHER);

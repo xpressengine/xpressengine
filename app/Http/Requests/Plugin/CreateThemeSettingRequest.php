@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class CreateThemeSettingRequest extends FormRequest
 {
+    public function themeComponentId(): string
+    {
+        return $this->validated('theme');
+    }
+
+    public function title(): string
+    {
+        return (string) $this->validated('title');
+    }
+
     public function rules(): array
     {
         return [

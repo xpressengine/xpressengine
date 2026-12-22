@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class EditorHashTagRequest extends FormRequest
 {
+    public function keyword(): string
+    {
+        return (string)$this->validated('string');
+    }
+
+    public function instanceId(): ?string
+    {
+        return $this->validated('instance_id');
+    }
+
     public function rules(): array
     {
         return [

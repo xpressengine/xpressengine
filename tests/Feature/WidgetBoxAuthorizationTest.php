@@ -198,8 +198,10 @@ final class WidgetBoxAuthorizationTest extends TestCase
         );
 
         $payload = ['data' => '[]', 'presenter' => stdClass::class];
-        $this->postJson(route('widgetbox.preview', ['id' => $id], false), $payload)->assertStatus(401);
-        $this->putJson(route('widgetbox.update', ['id' => $id], false), $payload)->assertStatus(401);
+        $this->postJson(route('widgetbox.preview', ['id' => $id], false), $payload)
+            ->assertStatus(401);
+        $this->putJson(route('widgetbox.update', ['id' => $id], false), $payload)
+            ->assertStatus(401);
     }
 
     public static function permissionsAndActors(): iterable

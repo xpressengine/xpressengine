@@ -53,7 +53,10 @@ final class AdditionFieldTest extends TestCase
 
         foreach (['home' => true, 'disabled' => false] as $id => $use) {
             $type = new Address($fields);
-            $type->setConfig(new ConfigEntity(['vars' => json_encode(compact('id', 'use'))]));
+            $type->setConfig(new ConfigEntity(['vars' => json_encode([
+                'id' => $id,
+                'use' => $use,
+            ])]));
             $fields->shouldReceive('get')
                 ->with('user', $id)
                 ->andReturn($type);

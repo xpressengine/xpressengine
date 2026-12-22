@@ -162,7 +162,7 @@ final class SafeModeController extends Controller
      */
     public function doPluginOff(SafeModePluginRequest $request)
     {
-        $pluginId = $request->validated('plugin_id');
+        $pluginId = $request->pluginId();
 
         $pluginConfigRecord = DB::table('config')->where('name', 'plugin')->first();
         $pluginConfig = json_dec($pluginConfigRecord->vars, true);
@@ -190,7 +190,7 @@ final class SafeModeController extends Controller
      */
     public function doPluginOn(SafeModePluginRequest $request)
     {
-        $pluginId = $request->validated('plugin_id');
+        $pluginId = $request->pluginId();
 
         $pluginConfigRecord = DB::table('config')->where('name', 'plugin')->first();
         $pluginConfig = json_dec($pluginConfigRecord->vars, true);

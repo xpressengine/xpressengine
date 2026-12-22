@@ -15,8 +15,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 /**
  * Spotlight 목록 조회 쿼리 파라미터를 정규화한다.
  *
@@ -27,16 +25,8 @@ use Illuminate\Foundation\Http\FormRequest;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-final class SpotlightIndexRequest extends FormRequest
+final class SpotlightIndexRequest extends SpotlightRequest
 {
-    /**
-     * 권한 검증은 컨트롤러 미들웨어에서 수행한다.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * Spotlight 키워드 필터를 문자열 또는 null로 반환한다.
      */

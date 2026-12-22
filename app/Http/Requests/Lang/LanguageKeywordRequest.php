@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class LanguageKeywordRequest extends FormRequest
 {
+    public function term(): ?string
+    {
+        return $this->validated('term');
+    }
+
     public function rules(): array
     {
         return [

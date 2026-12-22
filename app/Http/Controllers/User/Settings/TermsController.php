@@ -62,7 +62,7 @@ final class TermsController extends Controller
     {
         $terms = $this->handler->all();
 
-        return XePresenter::make('user.settings.setting.terms.index', compact('terms'));
+        return XePresenter::make('user.settings.setting.terms.index', ['terms' => $terms]);
     }
 
     /**
@@ -87,10 +87,10 @@ final class TermsController extends Controller
     {
         $last = $this->handler->lastOrder();
         $this->handler->create([
-            'title' => $request->validated('title'),
-            'description' => $request->input('description'),
-            'content' => $request->input('content'),
-            'is_require' => $request->input('is_require') === 'require',
+            'title' => $request->title(),
+            'description' => $request->description(),
+            'content' => $request->content(),
+            'is_require' => $request->isRequired(),
             'order' => $last === null ? 0 : $last + 1,
         ]);
 
@@ -124,10 +124,10 @@ final class TermsController extends Controller
     public function update(SaveTermsRequest $request, $id)
     {
         $this->handler->update($request->term(), [
-            'title' => $request->validated('title'),
-            'description' => $request->input('description'),
-            'content' => $request->input('content'),
-            'is_require' => $request->input('is_require') === 'require',
+            'title' => $request->title(),
+            'description' => $request->description(),
+            'content' => $request->content(),
+            'is_require' => $request->isRequired(),
         ]);
 
         return redirect()->route('settings.user.setting.terms.index')->with('alert', [
@@ -144,7 +144,7 @@ final class TermsController extends Controller
     public function destroies(DeleteTermsRequest $request)
     {
         XeDB::transaction(function () use ($request) {
-            foreach ($request->validated('id', []) as $id) {
+            foreach ($request->termIds() as $id) {
                 $this->handler->delete($this->handler->find($id));
             }
         });
@@ -163,8 +163,8 @@ final class TermsController extends Controller
     public function enable(EnableTermsRequest $request)
     {
         XeDB::transaction(function () use ($request) {
-            $orders = array_flip($request->validated('orders'));
-            $enables = $request->validated('enable');
+            $orders = array_flip($request->orderedTermIds());
+            $enables = $request->enabledTermIds();
 
             /** @var Collection $terms */
             $terms = $this->handler->all()->sortBy(function (Term $term, int $key) use ($orders) {

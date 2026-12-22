@@ -12,6 +12,26 @@ final class SaveTermsRequest extends FormRequest
 {
     private mixed $term = null;
 
+    public function title(): mixed
+    {
+        return $this->validated('title');
+    }
+
+    public function description(): mixed
+    {
+        return $this->input('description');
+    }
+
+    public function content(): mixed
+    {
+        return $this->input('content');
+    }
+
+    public function isRequired(): bool
+    {
+        return $this->input('is_require') === 'require';
+    }
+
     protected function prepareForValidation(): void
     {
         $id = $this->route('id');

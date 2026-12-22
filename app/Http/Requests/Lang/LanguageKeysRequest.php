@@ -8,6 +8,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class LanguageKeysRequest extends FormRequest
 {
+    /** @return array<array-key, string> */
+    public function translationKeys(): array
+    {
+        return $this->validated('keys');
+    }
+
     public function rules(): array
     {
         return [

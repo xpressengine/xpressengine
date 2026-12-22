@@ -51,7 +51,9 @@ final class UserAccountRepositoryTest extends TestCase
             ->andReturn($account);
 
         $accounts = Mockery::mock('\Illuminate\Database\Eloquent\Relations\HasOne');
-        $accounts->shouldReceive('save')->with($account)->andReturn($user);
+        $accounts->shouldReceive('save')
+            ->with($account)
+            ->andReturn($user);
 
         $user->shouldReceive('accounts')->once()->andReturn($accounts);
 

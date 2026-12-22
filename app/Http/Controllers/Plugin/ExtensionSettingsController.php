@@ -15,8 +15,8 @@ namespace App\Http\Controllers\Plugin;
 
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Plugin\InstalledListingRequest;
 use App\Http\Requests\Plugin\StoreListingRequest;
-use Xpressengine\Http\Request;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Presenter\Presentable;
@@ -53,17 +53,15 @@ final class ExtensionSettingsController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param InstalledListingRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return Presentable
      */
-    public function installed(Request $request, PluginHandler $handler)
+    public function installed(InstalledListingRequest $request, PluginHandler $handler)
     {
-        $field = [];
-        $field['status'] = $request->query('status');
-        $field['keyword'] = $request->query('query', null);
-        $field['component'] = $request->query('component');
+        $field = $request->filters();
+        $field['component'] = $request->component();
 
         $extensions = $handler->getAllExtensions(true);
         $extensions = $extensions->fetch($field);
@@ -71,12 +69,12 @@ final class ExtensionSettingsController extends Controller
         $unresolvedComponents = $handler->getUnresolvedComponents();
         $componentTypes = $this->getComponentTypes();
 
-        return XePresenter::make('extension.installed', compact(
-            'handler',
-            'extensions',
-            'unresolvedComponents',
-            'componentTypes',
-        ));
+        return XePresenter::make('extension.installed', [
+            'handler' => $handler,
+            'extensions' => $extensions,
+            'unresolvedComponents' => $unresolvedComponents,
+            'componentTypes' => $componentTypes,
+        ]);
     }
 
     /**

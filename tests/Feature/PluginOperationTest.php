@@ -164,8 +164,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
     public function test_delayed_or_failed_launch_rejects_replacement_requests(): void
     {
-        $launcher = new class
-        {
+        $launcher = new class {
             use ArtisanBackgroundHelper {
                 runArtisanOperation as public queue;
             }
@@ -401,6 +400,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         ], JSON_THROW_ON_ERROR));
 
         $command->prepareComposer();
+
         $this->assertSame(0, $command->runComposer(['command' => 'install', '--no-dev' => true]));
 
         foreach ([
@@ -412,6 +412,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         ] as [$environment, $action, $version]) {
             $this->app['env'] = $environment;
             $code = $tester->execute(['action' => $action, 'version' => $version ?? '*']);
+
             $this->assertSame(0, $code, $tester->getDisplay());
 
             $installed = json_decode(

@@ -8,6 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class DeleteGroupsRequest extends FormRequest
 {
+    public function groupIds(): array
+    {
+        return $this->validated('id');
+    }
+
     public function rules(): array
     {
         return [

@@ -10,6 +10,11 @@ use Xpressengine\Support\Exceptions\InvalidArgumentException;
 
 final class MailAddressRequest extends FormRequest
 {
+    public function address(): ?string
+    {
+        return $this->validated('address');
+    }
+
     public function rules(): array
     {
         return [

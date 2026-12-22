@@ -97,13 +97,13 @@ final class UpdateController extends Controller
 
         return XePresenter::make(
             'update.show',
-            $core + compact(
-                'installedVersion',
-                'plugins',
-                'available',
-                'operation',
-                'useCoreWebUpdate',
-            ),
+            $core + [
+                'installedVersion' => $installedVersion,
+                'plugins' => $plugins,
+                'available' => $available,
+                'operation' => $operation,
+                'useCoreWebUpdate' => $useCoreWebUpdate,
+            ],
         );
     }
 
@@ -118,7 +118,7 @@ final class UpdateController extends Controller
      */
     public function update(CoreUpdateRequest $request, Operator $operator, ReleaseProvider $releaseProvider)
     {
-        $version = $request->validated('version');
+        $version = $request->version();
 
         if (! in_array($version, $releaseProvider->coreVersions(), true)) {
             return back()->with('alert', [
@@ -130,9 +130,9 @@ final class UpdateController extends Controller
         $latestVersion = $releaseProvider->getLatestCoreVersion();
 
         $skipDownload = version_compare(__XE_VERSION__, $latestVersion) === 0
-            || $request->validated('skip-download');
+            || $request->shouldSkipDownload();
 
-        $skipComposer = $request->validated('skip-composer');
+        $skipComposer = $request->shouldSkipComposer();
 
         if (! $skipDownload) {
             $skipComposer = false;
@@ -177,7 +177,7 @@ final class UpdateController extends Controller
             return redirect()->to($this->resolveOperationDoneRoute($operator));
         }
 
-        return XePresenter::make('update.operation', compact('status'));
+        return XePresenter::make('update.operation', ['status' => $status]);
     }
 
     /**
@@ -188,7 +188,7 @@ final class UpdateController extends Controller
     public function recoverOperation(RecoverOperationRequest $request, Operator $operator)
     {
         try {
-            $backup = $operator->recover($request->validated('id'));
+            $backup = $operator->recover($request->operationId());
         } catch (Throwable $e) {
             return response()->json(['message' => LogMasker::mask($e->getMessage())], 409);
         }
@@ -241,7 +241,7 @@ final class UpdateController extends Controller
 
         return api_render(
             'update.progress',
-            compact('status'),
+            ['status' => $status],
             $status + [
                 'in_progress' => $inProgress,
                 'failed' => $failed,

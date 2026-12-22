@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\XeFormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
-use Xpressengine\Http\Request;
 use Xpressengine\User\TermsHandler;
 use Xpressengine\User\UserHandler;
 
-final class RegisterRequest extends FormRequest
+final class RegisterRequest extends XeFormRequest
 {
     private array $registrationData = [];
+
+    public function hasTermAgreement(string $termId): bool
+    {
+        return $this->has($termId);
+    }
 
     public function authorize(ConfigManager $config): bool
     {
@@ -60,9 +64,7 @@ final class RegisterRequest extends FormRequest
         }
 
         // 가입 폼 확장 모듈은 Laravel FormRequest 대신 원본 XE 요청을 받는다.
-        $request = app(Request::class);
-
-        return $active->map(fn($part) => new $part($request));
+        return $active->map(fn($part) => new $part($this->originalRequest));
     }
 
     protected function passedValidation(): void

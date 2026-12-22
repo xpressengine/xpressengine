@@ -17,6 +17,7 @@ use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\Settings\DeleteGroupsRequest;
+use App\Http\Requests\User\Settings\SearchGroupRequest;
 use App\Http\Requests\User\Settings\StoreGroupRequest;
 use App\Http\Requests\User\Settings\UpdateGroupRequest;
 use App\Http\Requests\User\Settings\UpdateJoinGroupRequest;
@@ -68,7 +69,10 @@ final class GroupController extends Controller
         $config = app(ConfigManager::class)->get('user.register');
         $joinGroup = $config->get('joinGroup');
 
-        return XePresenter::make('user.settings.group.index', compact('groups', 'joinGroup'));
+        return XePresenter::make('user.settings.group.index', [
+            'groups' => $groups,
+            'joinGroup' => $joinGroup,
+        ]);
     }
 
     /**
@@ -118,7 +122,7 @@ final class GroupController extends Controller
     {
         $group = $this->groups->find($id);
 
-        return XePresenter::make('user.settings.group.edit', compact('group'));
+        return XePresenter::make('user.settings.group.edit', ['group' => $group]);
     }
 
     /**
@@ -159,7 +163,7 @@ final class GroupController extends Controller
      */
     public function updateJoinGroup(UpdateJoinGroupRequest $request)
     {
-        $groupId = $request->validated('join_group');
+        $groupId = $request->joinGroupId();
 
         $joinConfig = \app(ConfigManager::class)->get('user.register');
 
@@ -182,7 +186,7 @@ final class GroupController extends Controller
      */
     public function destroy(DeleteGroupsRequest $request)
     {
-        $groupIds = $request->validated('id');
+        $groupIds = $request->groupIds();
 
         $joinConfig = \app(ConfigManager::class)->get('user.register');
         $joinGroup = $joinConfig->get('joinGroup');
@@ -215,13 +219,13 @@ final class GroupController extends Controller
      * @param string|null $keyword keyword
      * @return Presentable
      */
-    public function search($keyword = null)
+    public function search(SearchGroupRequest $request, $keyword = null)
     {
         if ($keyword === null) {
             return XePresenter::makeApi([]);
         }
 
-        $site_key = request()->query('site_key') == null ? XeSite::getCurrentSiteKey() : request()->query('site_key');
+        $site_key = $request->siteKey() ?: XeSite::getCurrentSiteKey();
         $matched = $this->groups->where(
             'name',
             'like',

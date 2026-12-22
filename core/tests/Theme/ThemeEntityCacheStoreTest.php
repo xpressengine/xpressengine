@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Xpressengine\Tests\Theme;
 
 use Illuminate\Container\Container;
-
 use Illuminate\Filesystem\FilesystemServiceProvider;
 use Illuminate\Foundation\Application;
 use PHPUnit\Framework\TestCase;

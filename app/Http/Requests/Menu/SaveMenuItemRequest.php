@@ -5,15 +5,45 @@ declare(strict_types=1);
 namespace App\Http\Requests\Menu;
 
 use App\Facades\XeStorage;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\XeFormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\Storage\Rules\StorageFileUploadRule;
 
-final class SaveMenuItemRequest extends FormRequest
+final class SaveMenuItemRequest extends XeFormRequest
 {
+    public function inheritsParentTheme(): bool
+    {
+        return $this->input('parentTheme', false) !== false;
+    }
+
+    public function desktopTheme(): mixed
+    {
+        return $this->input('theme_desktop');
+    }
+
+    public function mobileTheme(): mixed
+    {
+        return $this->input('theme_mobile');
+    }
+
+    public function itemUrl(): mixed
+    {
+        return $this->validated('itemUrl');
+    }
+
+    public function itemTitle(): mixed
+    {
+        return $this->validated('itemTitle');
+    }
+
+    public function itemImageInput(string $name): mixed
+    {
+        return $this->input($name);
+    }
+
     public const array ITEM_IMAGE_NAMES = [
         'menuImage',
         'basicImage',
@@ -63,7 +93,7 @@ final class SaveMenuItemRequest extends FormRequest
     public function forgetPendingItemImages(): void
     {
         $submitted = array_filter(
-            array_map(fn($name) => $this->input($name), self::ITEM_IMAGE_NAMES),
+            array_map($this->itemImageInput(...), self::ITEM_IMAGE_NAMES),
             'is_string',
         );
         $this->session()->put(
@@ -86,7 +116,7 @@ final class SaveMenuItemRequest extends FormRequest
 
             $this->files->remove($name);
 
-            request()->files->remove($name);
+            $this->originalRequest->files->remove($name);
 
             $validator = Validator::make(
                 [$name => $upload],
@@ -121,7 +151,7 @@ final class SaveMenuItemRequest extends FormRequest
             $id = (string)$file->getKey();
             $pending[] = $id;
             $this->merge([$name => $id]);
-            request()->merge([$name => $id]);
+            $this->originalRequest->merge([$name => $id]);
         }
 
         $this->convertedFiles = null;

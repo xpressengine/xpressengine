@@ -35,9 +35,13 @@ final class SeoRendererExecutorTest extends TestCase
         $secondRenderer = m::mock(Renderer::class);
         $seoMetadata = new SeoMetadata(browserTitle: 'SEO title');
 
-        $firstRenderer->shouldReceive('exec')->once()->with($seoMetadata);
+        $firstRenderer->shouldReceive('exec')
+            ->once()
+            ->with($seoMetadata);
 
-        $secondRenderer->shouldReceive('exec')->once()->with($seoMetadata);
+        $secondRenderer->shouldReceive('exec')
+            ->once()
+            ->with($seoMetadata);
 
         $executor = new SeoRendererExecutor;
         $executor->add($firstRenderer);

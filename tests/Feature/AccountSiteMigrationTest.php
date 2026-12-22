@@ -101,14 +101,12 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         }
 
         $migration = new UserMigration;
+        $migration->update();
+        $usersAfterFirstUpdate = $this->rows(['user']);
 
         $migration->update();
 
-        $before = $this->rows(['user']);
-
-        $migration->update();
-
-        $this->assertSame($before, $this->rows(['user']));
+        $this->assertSame($usersAfterFirstUpdate, $this->rows(['user']));
         $this->assertSame(
             'foo1',
             DB::table('user')->where('id', 'reserved')->value('login_id')

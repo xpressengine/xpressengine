@@ -81,7 +81,7 @@ class DynamicFieldPart extends RegisterFormPart
             return array_search($field->getConfig()->get('id'), $useDynamicFields);
         });
 
-        return compact('fields');
+        return ['fields' => $fields];
     }
 
     /**

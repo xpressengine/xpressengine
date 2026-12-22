@@ -121,7 +121,9 @@ final class TranslationImportTest extends TestCase
         $this->files->put($this->root.'/plugins/fixture/plugin.php', '<?php return [];');
 
         $translator = Mockery::mock(Translator::class);
-        $translator->shouldReceive('putFromLangDataSource')->once()->with('fixture', $this->root.'/'.$source, false);
+        $translator->shouldReceive('putFromLangDataSource')
+            ->once()
+            ->with('fixture', $this->root.'/'.$source, false);
         foreach (['plugins/fixture/langs/notes.txt', 'plugins/fixture/langs/../plugin.php'] as $path) {
             $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
                 'name' => 'fixture', '--path' => $path,

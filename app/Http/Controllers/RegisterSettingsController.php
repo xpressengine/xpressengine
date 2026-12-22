@@ -21,7 +21,6 @@ use XePresenter;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\DynamicField\RegisterHandler;
-use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\UserHandler;
 use Xpressengine\User\UserRegisterHandler;
@@ -39,14 +38,9 @@ use Xpressengine\User\UserRegisterHandler;
 final class RegisterSettingsController extends Controller
 {
     /**
-     * @param Request $request request
-     * @param UserHandler $userHandler user handler
-     *
      * @return Presentable
-     *
-     * @noinspection PhpUnusedParameterInspection
      */
-    public function editSetting(Request $request, UserHandler $userHandler)
+    public function editSetting(UserHandler $userHandler)
     {
         $config = app(ConfigManager::class)->get('user.register');
 
@@ -98,16 +92,16 @@ final class RegisterSettingsController extends Controller
 
         return XePresenter::make(
             'settings.register',
-            compact(
-                'config',
-                'parts',
-                'activated',
-                'passwordRules',
-                'passwordMinLength',
-                'dynamicFields',
-                'fieldTypes',
-                'dynamicFieldSection',
-            ),
+            [
+                'config' => $config,
+                'parts' => $parts,
+                'activated' => $activated,
+                'passwordRules' => $passwordRules,
+                'passwordMinLength' => $passwordMinLength,
+                'dynamicFields' => $dynamicFields,
+                'fieldTypes' => $fieldTypes,
+                'dynamicFieldSection' => $dynamicFieldSection,
+            ],
         );
     }
 
@@ -119,7 +113,7 @@ final class RegisterSettingsController extends Controller
     public function updateSetting(UpdateRegisterSettingsRequest $request)
     {
         $inputs = $request->except('_token');
-        $inputs['password_rules']['min'] = $request->validated('password_rules.min');
+        $inputs['password_rules']['min'] = $request->minimumPasswordLength();
         app(UserRegisterHandler::class)->updateConfig($inputs);
 
         return redirect()->back()->with('alert', [

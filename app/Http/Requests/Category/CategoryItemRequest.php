@@ -10,6 +10,11 @@ use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 
 abstract class CategoryItemRequest extends FormRequest
 {
+    public function itemId(): int|string|float|bool|null
+    {
+        return $this->validated('id');
+    }
+
     protected function failedValidation(Validator $validator): never
     {
         if ($validator->errors()->has('id')) {

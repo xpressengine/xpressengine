@@ -15,6 +15,21 @@ final class UpdateUserRequest extends FormRequest
 
     private UserInterface $targetUser;
 
+    public function status(): mixed
+    {
+        return $this->validated('status');
+    }
+
+    public function rating(): mixed
+    {
+        return $this->validated('rating');
+    }
+
+    public function groupIds(): mixed
+    {
+        return $this->input('group_id') ?: [];
+    }
+
     protected function prepareForValidation(): void
     {
         $user = app(UserHandler::class)->users()->with('groups', 'emails', 'accounts')->find($this->route('id'));
