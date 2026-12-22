@@ -1,97 +1,106 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class GoogleRecaptchaTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Captcha
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Captcha;
 
+use Illuminate\Http\Request;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Xpressengine\Captcha\Services\GoogleRecaptcha as Origin;
+use ReCaptcha\ReCaptcha;
+use ReCaptcha\Response;
+use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
+use Xpressengine\Presenter\Html\FrontendHandler;
 
+/**
+ * Class GoogleRecaptchaTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Captcha
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class GoogleRecaptchaTest extends TestCase
 {
-    public static $captcha;
+    use MockeryPHPUnitIntegration;
 
-    public function setUp(): void
+    public static function requestTransports(): array
     {
-        static::setCaptcha();
+        return [
+            'query' => ['GET', false],
+            'form' => ['POST', false],
+            'json' => ['POST', true],
+        ];
     }
 
-    public function tearDown(): void
+    #[DataProvider('requestTransports')]
+    public function testVerify(string $method, bool $json): void
     {
-        static::unsetCaptcha();
-        m::close();
-    }
+        $request = $this->makeRequest($method, $json, 'val');
+        /** @var ReCaptcha&MockInterface $client */
+        $client = m::mock(ReCaptcha::class);
+        $instance = new GoogleRecaptcha('site', 'secret', $request, m::mock(FrontendHandler::class), $client);
 
-    public function testVerify()
-    {
-        list($siteKey, $secret, $request, $frontend) = $this->getMocks();
-        $instance = $this->createInstance($siteKey, $secret, $request, $frontend);
-
-        $request->shouldReceive('get')->once()->andReturn('val');
-        $request->shouldReceive('ip')->once()->andReturn('0.0.0.0');
-        $request->shouldReceive('getHost')->once()->andReturn('localhost');
-
+        /** @var Response&MockInterface $mockResponse */
         $mockResponse = m::mock('ReCaptcha\Response');
         $mockResponse->shouldReceive('isSuccess')->andReturn(true);
-        static::$captcha->shouldReceive('setExpectedHostname')->once()->with('localhost')->andReturnSelf();
-        static::$captcha->shouldReceive('verify')->once()->with('val', '0.0.0.0')->andReturn($mockResponse);
+        $client->shouldReceive('setExpectedHostname')->once()->with('localhost')->andReturnSelf();
+        $client->shouldReceive('verify')->once()->with('val', '0.0.0.0')->andReturn($mockResponse);
 
         $result = $instance->verify();
 
         $this->assertTrue($result);
     }
 
-    public function testArrayResponseIsRejectedWithoutContactingGoogle()
+    #[DataProvider('requestTransports')]
+    public function testArrayResponseSkipsGoogle(string $method, bool $json): void
     {
-        list($siteKey, $secret, $request, $frontend) = $this->getMocks();
-        $request->shouldReceive('get')->with('g-recaptcha-response')->andReturn(['not-a-token']);
-        $instance = $this->createInstance($siteKey, $secret, $request, $frontend);
+        $request = $this->makeRequest($method, $json, ['not-a-token']);
+        /** @var ReCaptcha&MockInterface $client */
+        $client = m::mock(ReCaptcha::class);
+        $client->shouldNotReceive('verify');
+        $instance = new GoogleRecaptcha('site', 'secret', $request, m::mock(FrontendHandler::class), $client);
 
         $this->assertFalse($instance->verify());
         $this->assertSame([], $instance->errors());
     }
 
-    private static function setCaptcha()
+    public function testEscapesSiteKeyWhenRendering(): void
     {
-        static::$captcha = m::mock('ReCaptcha\ReCaptcha');
+        /** @var FrontendHandler&MockInterface $frontend */
+        $frontend = m::mock(FrontendHandler::class);
+        $frontend->shouldReceive('js->appendTo->load');
+        $driver = new GoogleRecaptcha('bad" onload="value', 'secret', new Request, $frontend);
+
+        self::assertStringContainsString('data-sitekey="bad&quot; onload=&quot;value"', $driver->render());
     }
 
-    private static function unsetCaptcha()
+    private function makeRequest(string $method, bool $json, mixed $response): Request
     {
-        static::$captcha = null;
-    }
+        $input = ['g-recaptcha-response' => $response];
+        $server = ['HTTP_HOST' => 'localhost', 'REMOTE_ADDR' => '0.0.0.0'];
 
-    private function getMocks()
-    {
-        return [
-            'siteKey',
-            'secret',
-            m::mock('Illuminate\Http\Request'),
-            m::mock('Xpressengine\Presenter\Html\FrontendHandler'),
-            m::mock('ReCaptcha\ReCaptcha'),
-        ];
-    }
-
-    private function createInstance(
-        $siteKey,
-        $secret,
-        $request,
-        $frontend,
-    ) {
-        return new GoogleRecaptcha($siteKey, $secret, $request, $frontend);
-    }
-}
-
-class GoogleRecaptcha extends Origin
-{
-    protected function create()
-    {
-        return $this->captcha = GoogleRecaptchaTest::$captcha;
+        return $json
+            ? Request::create(
+                '/',
+                $method,
+                server: $server + ['CONTENT_TYPE' => 'application/json'],
+                content: json_encode($input, JSON_THROW_ON_ERROR)
+            )
+            : Request::create('/', $method, $input, server: $server);
     }
 }

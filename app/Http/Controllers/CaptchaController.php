@@ -1,21 +1,4 @@
 <?php
-/**
- * CaptchaController.php
- *
- * PHP version 7
- *
- * @category    Controllers
- * @package     App\Http\Controllers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers;
-
-use Xpressengine\Captcha\Services\NaverCaptcha;
-use XePresenter;
 
 /**
  * Class CaptchaController
@@ -25,28 +8,42 @@ use XePresenter;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Facades\XePresenter;
+use Xpressengine\Captcha\CaptchaManager;
+use Xpressengine\Captcha\Drivers\NaverCaptcha;
+
+/**
+ * Class CaptchaController
+ *
+ * @category    Controllers
+ * @package     App\Http\Controllers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class CaptchaController extends Controller
 {
-    /**
-     * Reissue captcha of naver provider.
-     *
-     * @return \Xpressengine\Presenter\Presentable
-     */
-    public function naverReissue()
+    public function naverReissue(CaptchaManager $captchaManager)
     {
-        if (config('captcha.driver') !== 'naver') {
+        if ($captchaManager->getDefaultDriver() !== 'naver') {
             abort(403);
         }
 
-        /** @var NaverCaptcha $service */
-        $service = app('xe.captcha')->driver('naver');
-        $key = $service->issue();
+        /** @var NaverCaptcha $driver */
+        $driver = $captchaManager->driver('naver');
+        $key = $driver->issueKey();
 
         return XePresenter::makeApi([
             'key' => $key,
-            'img' => $service->getImgSrc($key),
+            'img' => $driver->getImageUrl($key),
         ]);
     }
 }
