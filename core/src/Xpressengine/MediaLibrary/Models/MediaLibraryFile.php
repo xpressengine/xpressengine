@@ -14,6 +14,8 @@
 namespace Xpressengine\MediaLibrary\Models;
 
 use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\MediaLibrary\Models\Builders\MediaLibraryFileBuilder;
@@ -50,8 +52,11 @@ use Xpressengine\User\Models\User;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
+#[UseEloquentBuilder(MediaLibraryFileBuilder::class)]
 final class MediaLibraryFile extends DynamicModel
 {
+    /** @use HasBuilder<MediaLibraryFileBuilder> */
+    use HasBuilder;
     private const string TABLE = 'media_library_files';
 
     public $incrementing = false;
@@ -98,11 +103,6 @@ final class MediaLibraryFile extends DynamicModel
             'id',
             'user_id',
         );
-    }
-
-    public function newEloquentBuilder($query): MediaLibraryFileBuilder
-    {
-        return new MediaLibraryFileBuilder($query);
     }
 
     public function getTitleAttribute(): string

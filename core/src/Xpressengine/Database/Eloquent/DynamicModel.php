@@ -39,6 +39,8 @@ abstract class DynamicModel extends Model
 {
     use Concerns\HasTranslations;
 
+    protected static string $builder = Builder::class;
+
     /**
      * @var Keygen key generator
      */
@@ -214,18 +216,6 @@ abstract class DynamicModel extends Model
     public function getDynamicAttributes()
     {
         return $this->dynamicAttributes;
-    }
-
-    /**
-     * Create a new Eloquent query builder for the model.
-     * Xpressengine\Database\Eloquent\Builder 울 사용하도록 변경
-     *
-     * @param DynamicQuery $query dynamic query builder
-     * @return Builder
-     */
-    public function newEloquentBuilder($query)
-    {
-        return new Builder($query);
     }
 
     /**

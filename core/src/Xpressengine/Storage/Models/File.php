@@ -17,9 +17,9 @@ namespace Xpressengine\Storage\Models;
 
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\HasBuilder;
 use UnexpectedValueException;
 use XeSite;
-use Xpressengine\Database\Eloquent\Builder;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\Storage\Models\Builders\FileBuilder;
 use Xpressengine\Storage\Support\UrlMaker;
@@ -59,6 +59,11 @@ use Xpressengine\Storage\Support\UrlMaker;
  */
 class File extends DynamicModel
 {
+    /** @use HasBuilder<FileBuilder> */
+    use HasBuilder;
+
+    protected static string $builder = FileBuilder::class;
+
     public $incrementing = false;
 
     protected $table = 'files';
@@ -94,11 +99,6 @@ class File extends DynamicModel
     protected static $reader;
 
     protected static UrlMaker $urls;
-
-    public function newEloquentBuilder($query): Builder
-    {
-        return new FileBuilder($query);
-    }
 
     public static function setContentReader(callable $reader): void
     {

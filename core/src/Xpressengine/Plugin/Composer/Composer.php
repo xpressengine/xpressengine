@@ -89,10 +89,11 @@ final class Composer
 
     public static function command(CommandEvent $commandEvent): void
     {
-        if (self::shouldSeedDefaultPluginRequirements($commandEvent->getCommandName())) {
+        $command = $commandEvent->getCommandName();
+        if (self::shouldSeedDefaultPluginRequirements($command)) {
             $pluginComposerFileWriter = self::resolvePluginComposerFileWriter();
 
-            foreach (self::DEFAULT_PLUGIN_REQUIREMENTS as $packageName => $packageVersion) {
+            foreach (self::defaultPluginRequirements($command) as $packageName => $packageVersion) {
                 $pluginComposerFileWriter->addRequire($packageName, $packageVersion);
             }
 
@@ -134,6 +135,27 @@ final class Composer
         }
 
         self::clearBootstrapCaches();
+    }
+
+    /** @return array<string, string> */
+    private static function defaultPluginRequirements(string $command): array
+    {
+        $requirements = self::DEFAULT_PLUGIN_REQUIREMENTS;
+        if ($command !== 'install') {
+            return $requirements;
+        }
+
+        // The merge plugin resolves newly added requirements again during the first install.
+        $lock = new JsonFile(Factory::getLockFile(Factory::getComposerFile()));
+        if ($lock->exists()) {
+            foreach ($lock->read()['packages'] as $package) {
+                if (isset($requirements[$package['name']])) {
+                    $requirements[$package['name']] = $package['version'];
+                }
+            }
+        }
+
+        return $requirements;
     }
 
     private static function shouldSeedDefaultPluginRequirements(string $commandName): bool

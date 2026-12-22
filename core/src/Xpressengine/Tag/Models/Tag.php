@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Xpressengine\Tag\Models;
 
+use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Query\Builder;
 use XeSite;
 use Xpressengine\Database\Eloquent\DynamicModel;
@@ -31,12 +32,15 @@ use Xpressengine\Tag\Models\Builders\TagBuilder;
  * @property int $count 동일 태그 등록 횟수
  * @property string|null $site_key 멀티 사이트 지원용 사이트 키
  *
- * @method static TagBuilder query()
- *
  * @see \Xpressengine\Migrations\TagMigration;
  */
 class Tag extends DynamicModel
 {
+    /** @use HasBuilder<TagBuilder> */
+    use HasBuilder;
+
+    protected static string $builder = TagBuilder::class;
+
     /**
      * 태그와 대상 엔티티를 연결하는 pivot 테이블 이름을 상수로 고정한다.
      */
@@ -86,13 +90,5 @@ class Tag extends DynamicModel
     public function getTaggablesTable(): string
     {
         return self::TAGGABLE_TABLE;
-    }
-
-    /**
-     * Tag 모델 전용 Eloquent builder를 연결한다.
-     */
-    public function newEloquentBuilder($query): TagBuilder
-    {
-        return new TagBuilder($query);
     }
 }

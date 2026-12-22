@@ -14,6 +14,8 @@
 namespace Xpressengine\MediaLibrary\Models;
 
 use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\HasBuilder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Xpressengine\MediaLibrary\Models\Builders\MediaLibraryFolderBuilder;
 use Xpressengine\Support\Tree\Node;
@@ -44,8 +46,11 @@ use Xpressengine\Support\Tree\Node;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
+#[UseEloquentBuilder(MediaLibraryFolderBuilder::class)]
 final class MediaLibraryFolder extends Node
 {
+    /** @use HasBuilder<MediaLibraryFolderBuilder> */
+    use HasBuilder;
     private const string TABLE = 'media_library_folders';
 
     private const string CLOSURE_TABLE = 'media_library_folder_closure';
@@ -91,11 +96,6 @@ final class MediaLibraryFolder extends Node
             'folder_id',
             'id',
         );
-    }
-
-    public function newEloquentBuilder($query): MediaLibraryFolderBuilder
-    {
-        return new MediaLibraryFolderBuilder($query);
     }
 
     public function getClosureTable(): string

@@ -2,11 +2,11 @@ name: XE Laravel 13
 
 on:
   push:
-    branches: [version-up/laravel130, integration/core]
+    branches: [version-up/laravel130, upgrade/laravel13, integration/core]
   pull_request:
-    branches: [version-up/laravel130, integration/core]
+    branches: [version-up/laravel130, upgrade/laravel13, integration/core]
   merge_group:
-    branches: [version-up/laravel130, integration/core]
+    branches: [version-up/laravel130, upgrade/laravel13, integration/core]
   workflow_dispatch:
 
 permissions:
