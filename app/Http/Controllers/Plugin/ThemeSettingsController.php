@@ -20,6 +20,7 @@ use Auth;
 use Exception;
 use File;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Redirect;
 use XePresenter;
@@ -393,7 +394,7 @@ class ThemeSettingsController extends Controller
         $themeId = $request->get('theme', null);
 
         if ($themeId == null) {
-            $themeId = array_first($themes)->getId();
+            $themeId = Arr::first($themes)->getId();
         }
 
         $fileName = $request->get('file', null);

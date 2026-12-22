@@ -122,7 +122,7 @@ class Tree implements ArrayAccess, JsonSerializable
         /** @var NodeInterface $node */
         foreach ($nodes as $node) {
             $parentId = $node->getParentNodeIdentifier();
-            if (isset($nodes[$parentId])) {
+            if ($parentId !== null && isset($nodes[$parentId])) {
                 $nodes[$parentId]->addChild($node);
                 $node->setParent($nodes[$parentId]);
             } else {
@@ -189,7 +189,7 @@ class Tree implements ArrayAccess, JsonSerializable
      *
      * @return boolean true on success or false on failure.
      */
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         return isset($this->rawNodes[$offset]);
     }
@@ -202,7 +202,7 @@ class Tree implements ArrayAccess, JsonSerializable
      *
      * @return mixed Can return all value types.
      */
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         if (isset($this->rawNodes[$offset])) {
             return $this->rawNodes[$offset];
@@ -220,7 +220,7 @@ class Tree implements ArrayAccess, JsonSerializable
      *
      * @return void
      */
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         $this->rawNodes[$offset] = $value;
     }
@@ -233,7 +233,7 @@ class Tree implements ArrayAccess, JsonSerializable
      *
      * @return void
      */
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         unset($this->rawNodes[$offset]);
     }
@@ -246,7 +246,7 @@ class Tree implements ArrayAccess, JsonSerializable
      * @return mixed data which can be serialized by <b>json_encode</b>,
      *       which is a value of any type other than a resource.
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->getTreeNodes();
     }
