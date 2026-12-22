@@ -93,6 +93,12 @@ final class JSFile
      *
      * @param string|string[] $files
      */
+    public function __construct(array|string $files)
+    {
+        foreach ((array) $files as $file) {
+            $this->files[] = $this->asset($file);
+        }
+    }
 
 
     /**
@@ -177,58 +183,9 @@ final class JSFile
     }
 
     /**
-     * 현재 로드된 JS 파일 목록 구조로부터
-     * 2-depth 기준의 dot-notation location 목록을 반환한다.
-     *
-     * 예:
-     * [
-     *   'body' => ['append' => [...]],
-     *   'head' => ['prepend' => [...]],
-     * ]
-     * →
-     * ['body.append', 'head.prepend']
-     *
-     * @return string[]
-     *
-     * @noinspection PhpUnused
-     */
-    public static function getLocationList(): array
-    {
-        $locations = [];
-
-        foreach (self::$fileList as $element => $positions) {
-            foreach (array_keys($positions) as $position) {
-                $locations[] = OutputLocation::compose($element, $position);
-            }
-        }
-
-        return $locations;
-    }
-
-    /* -----------------------------------------------------------------
-     |  Instance Lifecycle
-     | -----------------------------------------------------------------
-     */
-
-    /**
-     * 생성자.
-     *
-     * 단일 파일 또는 다중 파일 경로를 받아
-     * 내부 JSFile 인스턴스 상태로 초기화한다.
-     *
-     * @param  string|string[]  $files
-     */
-    public function __construct(array|string $files)
-    {
-        foreach ((array) $files as $file) {
-            $this->files[] = $this->asset($file);
-        }
-    }
-
-    /**
      * 현재 파일들을 async.append location 으로 로드한다.
      *
-     * @return $this
+     * @return self
      */
     public function loadAsync(): self
     {
@@ -242,7 +199,7 @@ final class JSFile
     /**
      * 현재 파일들을 기본 location 목록에 로드한다.
      *
-     * @return $this
+     * @return self
      */
     public function load(): self
     {
@@ -257,7 +214,7 @@ final class JSFile
      * 지정한 파일 뒤(after)에 현재 파일들을 로드한다.
      *
      * @param string $targetFile 기준이 되는 파일 경로
-     * @return $this
+     * @return self
      *
      * @noinspection PhpUnused
      */
@@ -274,7 +231,7 @@ final class JSFile
      * 지정한 파일 앞(before)에 현재 파일들을 로드한다.
      *
      * @param string $targetFile 기준이 되는 파일 경로
-     * @return $this
+     * @return self
      *
      * @noinspection PhpUnused
      */
@@ -303,7 +260,7 @@ final class JSFile
     /**
      * <script> 태그에 defer 속성을 설정한다.
      *
-     * @return $this
+     * @return self
      */
     public function defer(): self
     {
@@ -315,7 +272,7 @@ final class JSFile
     /**
      * <script> 태그에 async 속성을 설정한다.
      *
-     * @return $this
+     * @return self
      */
     public function async(): self
     {
@@ -327,7 +284,7 @@ final class JSFile
     /**
      * <script> 태그의 type 속성을 설정한다.
      *
-     * @return $this
+     * @return self
      */
     public function type(string $type): self
     {
@@ -339,7 +296,7 @@ final class JSFile
     /**
      * <script> 태그를 ES Module script 로 선언한다.
      *
-     * @return $this
+     * @return self
      */
     public function module(): self
     {
@@ -349,7 +306,7 @@ final class JSFile
     /**
      * <script> 태그에 nomodule 속성을 설정한다.
      *
-     * @return $this
+     * @return self
      *
      * @noinspection PhpUnused
      */
@@ -363,7 +320,7 @@ final class JSFile
     /**
      * <script> 태그에 Subresource Integrity hash 를 설정한다.
      *
-     * @return $this
+     * @return self
      */
     public function integrity(string $hash): self
     {
@@ -375,7 +332,7 @@ final class JSFile
     /**
      * <script> 태그에 crossorigin 속성을 설정한다.
      *
-     * @return $this
+     * @return self
      *
      * @noinspection PhpUnused
      */
@@ -389,7 +346,7 @@ final class JSFile
     /**
      * <script> 태그에 CSP nonce 값을 설정한다.
      *
-     * @return $this
+     * @return self
      */
     public function nonce(string $nonce): self
     {

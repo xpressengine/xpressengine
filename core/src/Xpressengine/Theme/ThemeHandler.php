@@ -108,17 +108,6 @@ class ThemeHandler
         $this->selectThemeIdentifier($identifier);
     }
 
-    private function resolveDeviceMode(?string $mode): string
-    {
-        if ($mode !== null) {
-            return $mode;
-        }
-
-        $resolver = $this->getMobileResolver();
-
-        return $resolver() === true ? DeviceMode::MOBILE->value : DeviceMode::DESKTOP->value;
-    }
-
     public function selectBlankTheme(): void
     {
         $this->themeSelectionStore->selectBlankTheme();
@@ -181,38 +170,6 @@ class ThemeHandler
         return $this->hydrateThemeCollection($this->themeComponentStore->resolveThemeComponentClasses());
     }
 
-    public function getAllSettingsTheme(): array
-    {
-        return $this->hydrateThemeCollection($this->themeComponentStore->resolveSettingsThemeComponentClasses());
-    }
-
-    public function getAllThemeSupportingMobile(): array
-    {
-        return $this->filterThemeCollection(
-            $this->getAllTheme(),
-            static fn (ThemeEntity $theme): bool => $theme->supportMobile(),
-        );
-    }
-
-    public function getAllThemeSupportingDesktop(): array
-    {
-        return $this->filterThemeCollection(
-            $this->getAllTheme(),
-            static fn (ThemeEntity $theme): bool => $theme->supportDesktop(),
-        );
-    }
-
-    private function filterThemeCollection(array $themes, callable $callback): array
-    {
-        return array_filter($themes, static fn (mixed $theme): bool => $theme instanceof ThemeEntity && $callback($theme));
-    }
-
-    private function clearThemeCache(): void
-    {
-        $this->themeEntityCacheStore->clear();
-        $this->themeSelectionStore->invalidateEntity();
-    }
-
     public function hasThemeInstance(string $themeInstanceId): bool
     {
         return $this->themeInstanceStore->hasThemeInstance($themeInstanceId);
@@ -261,14 +218,6 @@ class ThemeHandler
         }
     }
 
-    public function createThemeInstance(string $themeComponentId, string $title): string
-    {
-        $id = $this->themeInstanceStore->resolveNextThemeInstanceId(themeComponentId: $themeComponentId);
-        $this->setThemeInstanceValueByKey($id, '_configTitle', $title);
-
-        return $id;
-    }
-
     public function deleteThemeInstance(string $themeInstanceId): void
     {
         try {
@@ -286,6 +235,23 @@ class ThemeHandler
     public function loadThemeEntity(string $themeIdentifier): ?ThemeEntity
     {
         return $this->resolveThemeAction->resolve($themeIdentifier);
+    }
+
+    private function resolveDeviceMode(?string $mode): string
+    {
+        if ($mode !== null) {
+            return $mode;
+        }
+
+        $resolver = $this->getMobileResolver();
+
+        return $resolver() === true ? DeviceMode::MOBILE->value : DeviceMode::DESKTOP->value;
+    }
+
+    private function clearThemeCache(): void
+    {
+        $this->themeEntityCacheStore->clear();
+        $this->themeSelectionStore->invalidateEntity();
     }
 
     private function hydrateThemeCollection(array $classes): array

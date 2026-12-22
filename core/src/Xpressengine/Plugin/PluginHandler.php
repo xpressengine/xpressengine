@@ -15,15 +15,12 @@ namespace Xpressengine\Plugin;
 
 use Composer\Json\JsonFile;
 use Exception;
-use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Filesystem\Filesystem;
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Http\UploadedFile;
 use InvalidArgumentException;
 use RuntimeException;
-use Seld\JsonLint\ParsingException;
 use Throwable;
-use Xpressengine\Config\ConfigManager;
 use Xpressengine\Plugin\Constants\PluginFiles;
 use Xpressengine\Plugin\Exceptions\CannotDeleteActivatedPluginException;
 use Xpressengine\Plugin\Exceptions\PluginActivationFailedException;
@@ -205,13 +202,6 @@ class PluginHandler
         return $dependencyPlugins;
     }
 
-    private function isPlatformDependency(string $dependency): bool
-    {
-        return in_array($dependency, ['php', 'php-64bit', 'hhvm'], true)
-            || 0 === stripos($dependency, 'ext-')
-            || 0 === stripos($dependency, 'lib-');
-    }
-
     public function updatePlugin(string $pluginId, bool $updateStatus = true)
     {
         $entity = $this->getPlugin($pluginId);
@@ -270,75 +260,6 @@ class PluginHandler
             $this->bootingPlugin = $entity->getId();
 
             $this->bootPlugin($entity);
-        }
-    }
-
-    protected function registerPlugin(PluginEntity $entity)
-    {
-        try {
-            $pluginId = $entity->getId();
-
-            if (isset($this->registered[$pluginId]) || isset($this->errors[$pluginId])) {
-                return;
-            }
-
-            $pluginObj = $entity->getObject();
-
-            // register plugin's components
-            $this->pluginRegister->addByEntity($entity);
-
-            // bind plugin to application
-            $this->application->instance(get_class($pluginObj), $pluginObj);
-
-            // boot plugin
-            $pluginObj->register();
-
-            $this->registerViewNamespace($entity);
-
-            $this->registered[$pluginId] = true;
-        } catch (Throwable $e) {
-            $this->handleError($entity, $e);
-        }
-    }
-
-    protected function bootPlugin(PluginEntity $entity)
-    {
-        try {
-            $pluginId = $entity->getId();
-
-            if (isset($this->booted[$pluginId]) || isset($this->errors[$pluginId])) {
-                return;
-            }
-
-            // boot plugin
-            $entity->getObject()->boot();
-
-            // boot plugin's components
-            $entity->bootComponents($this->pluginRegister);
-
-            $this->booted[$pluginId] = true;
-        } catch (Throwable $e) {
-            $this->handleError($entity, $e);
-        }
-    }
-
-    protected function handleError(PluginEntity $entity, Throwable $e)
-    {
-        $isDebugMode = $this->application->make('config')['app.debug'];
-
-        $isSensitivePlugin = $this->application->make('config')['xe.plugin.sensitive'];
-
-        if ($isDebugMode === true) {
-            throw $e;
-        }
-
-        $this->errors[$entity->getId()] = [
-            'entity' => $entity,
-            'exception' => $e
-        ];
-
-        if ($entity->isActivated() && $isSensitivePlugin) {
-            $this->deactivatePlugin($entity->getId());
         }
     }
 
@@ -430,11 +351,6 @@ class PluginHandler
         return $this->plugins;
     }
 
-    protected function createCollection($items)
-    {
-        return new PluginCollection($items);
-    }
-
     public function registerAutoload(PluginEntity $entity)
     {
         if ($entity->hasAutoload()) {
@@ -450,45 +366,6 @@ class PluginHandler
     public function getPlugin($pluginId)
     {
         return $this->getPlugins()->get($pluginId);
-    }
-
-    protected function getPluginsStatus()
-    {
-        return $this->config->getVal(self::CONFIG_KEY, []);
-    }
-
-    protected function getPluginStatus($pluginId, $field = null)
-    {
-        if ($field === null) {
-            $configKey = $pluginId;
-        } else {
-            $configKey = $pluginId.'.'.$field;
-        }
-
-        $configs = $this->getPluginsStatus();
-
-        return array_get($configs, $configKey);
-    }
-
-    protected function setPluginsStatus(array $configs)
-    {
-        $this->config->setVal(self::CONFIG_KEY, $configs);
-    }
-
-    protected function setPluginStatus($pluginId, array $statusData)
-    {
-        $configs = $this->getPluginsStatus();
-        array_set($configs, $pluginId, $statusData);
-
-        $this->setPluginsStatus($configs);
-    }
-
-    private function registerViewNamespace(PluginEntity $entity)
-    {
-        $this->viewFactory->addNamespace(
-            $entity->getId(),
-            $this->getPluginsDir().'/'.$entity->getId()
-        );
     }
 
     public function isActivated($pluginId)
@@ -542,6 +419,118 @@ class PluginHandler
         }
 
         return $pluginName;
+    }
+
+    protected function registerPlugin(PluginEntity $entity)
+    {
+        try {
+            $pluginId = $entity->getId();
+
+            if (isset($this->registered[$pluginId]) || isset($this->errors[$pluginId])) {
+                return;
+            }
+
+            $pluginObj = $entity->getObject();
+
+            // register plugin's components
+            $this->pluginRegister->addByEntity($entity);
+
+            // bind plugin to application
+            $this->application->instance(get_class($pluginObj), $pluginObj);
+
+            // boot plugin
+            $pluginObj->register();
+
+            $this->registerViewNamespace($entity);
+
+            $this->registered[$pluginId] = true;
+        } catch (Throwable $e) {
+            $this->handleError($entity, $e);
+        }
+    }
+
+    protected function bootPlugin(PluginEntity $entity)
+    {
+        try {
+            $pluginId = $entity->getId();
+
+            if (isset($this->booted[$pluginId]) || isset($this->errors[$pluginId])) {
+                return;
+            }
+
+            // boot plugin
+            $entity->getObject()->boot();
+
+            // boot plugin's components
+            $entity->bootComponents($this->pluginRegister);
+
+            $this->booted[$pluginId] = true;
+        } catch (Throwable $e) {
+            $this->handleError($entity, $e);
+        }
+    }
+
+    protected function handleError(PluginEntity $entity, Throwable $e)
+    {
+        $isDebugMode = $this->application->make('config')['app.debug'];
+
+        $isSensitivePlugin = $this->application->make('config')['xe.plugin.sensitive'];
+
+        if ($isDebugMode === true) {
+            throw $e;
+        }
+
+        $this->errors[$entity->getId()] = [
+            'entity' => $entity,
+            'exception' => $e,
+        ];
+
+        if ($entity->isActivated() && $isSensitivePlugin) {
+            $this->deactivatePlugin($entity->getId());
+        }
+    }
+
+    protected function createCollection($items)
+    {
+        return new PluginCollection($items);
+    }
+
+    protected function getPluginsStatus()
+    {
+        return $this->config->getVal(self::CONFIG_KEY, []);
+    }
+
+    protected function setPluginsStatus(array $configs)
+    {
+        $this->config->setVal(self::CONFIG_KEY, $configs);
+    }
+
+    protected function setPluginStatus($pluginId, array $statusData)
+    {
+        $configs = $this->getPluginsStatus();
+        array_set($configs, $pluginId, $statusData);
+
+        $this->setPluginsStatus($configs);
+    }
+
+    protected function filesystem()
+    {
+        return $this->application->make('files');
+    }
+
+    private function isPlatformDependency(string $dependency): bool
+    {
+        return in_array($dependency, ['php', 'php-64bit', 'hhvm'], true)
+            || 0 === stripos($dependency, 'ext-')
+            || 0 === stripos($dependency, 'lib-');
+    }
+
+    private function registerViewNamespace(PluginEntity $entity)
+    {
+        $this->viewFactory->addNamespace(
+            $entity->getId(),
+            $this->getPluginsDir().'/'.$entity->getId(),
+        );
     }
 
     private function resolvePluginName(string $targetDir): string
@@ -719,10 +708,5 @@ class PluginHandler
         );
 
         $this->filesystem()->deleteDirectory($targetDir);
-    }
-
-    protected function filesystem()
-    {
-        return $this->application->make('files');
     }
 }

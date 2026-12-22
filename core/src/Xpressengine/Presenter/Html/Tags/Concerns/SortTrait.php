@@ -88,6 +88,16 @@ trait SortTrait
     }
 
     /**
+     * 지정한 group의 정렬된 tag key 목록을 반환한다.
+     *
+     * @return array<int, string>
+     */
+    public static function getSorted(string $group = '*'): array
+    {
+        return static::$sorted[$group] ?? [];
+    }
+
+    /**
      * 사용자 입력 key를 tag 구현체가 저장소에서 사용하는 정렬 key로 변환한다.
      */
     abstract protected function resolveKey(string $key): string;
@@ -116,26 +126,6 @@ trait SortTrait
         }
 
         static::$sorted[$group] = $this->uniqueList($sortableKeys);
-    }
-
-    /**
-     * 지정한 group의 정렬된 tag key 목록을 반환한다.
-     *
-     * @return array<int, string>
-     */
-    public static function getSorted(string $group = '*'): array
-    {
-        return static::$sorted[$group] ?? [];
-    }
-
-    /**
-     * static 정렬 cache를 초기화한다.
-     *
-     * tag 목록을 재초기화할 때 이전 요청이나 테스트의 출력 순서가 섞이지 않도록 함께 호출한다.
-     */
-    protected static function clearSorted(): void
-    {
-        static::$sorted = [];
     }
 
     /**

@@ -11,7 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-
 declare(strict_types=1);
 
 namespace Xpressengine\Theme\Providers;
@@ -59,6 +58,7 @@ use Xpressengine\Theme\ThemeHandler;
 final class ThemeBindServiceProvider extends ServiceProvider implements DeferrableProvider
 {
     private const string THEME_ALIAS = 'xe.theme';
+
     private const string THEME_INTERCEPTION_NAME = 'XeTheme';
 
     private const array SINGLETONS = [
@@ -107,15 +107,17 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
         $this->app->singleton(ThemeEntityCacheStore::class, static fn ($app) => new ThemeEntityCacheStore($app->storagePath('app/theme/views'), $app['files']));
         $this->app->singleton(ThemeErrorDisplayRatingStore::class, static function ($app) {
             $ratings = $app['config']->get('xe.theme.error.display_ratings', []);
+
             return new ThemeErrorDisplayRatingStore($app[Container::class], is_array($ratings) ? $ratings : []);
         });
         $this->app->singleton(ThemeSelectionStore::class, static function ($app) {
             $class = self::resolveBlankThemeComponentClass($app);
+
             return new ThemeSelectionStore($class::getId());
         });
         $this->app->singleton(ThemeErrorResponseAction::class, static fn ($app) => new ThemeErrorResponseAction($app->make(ExceptionHandler::class), $app['view'], $app->make(ThemeErrorDisplayRatingStore::class)));
         $this->app->singleton(RenderSettingThemeAction::class, static fn ($app) => new RenderSettingThemeAction($app->make(ResolveThemeAction::class), $app->make(ThemeErrorResponseAction::class), $app->make(AuthFactory::class)->guard()));
-        $this->app->singleton(RenderThemeAction::class, static fn ($app) => new RenderThemeAction($app->make(ThemeHandler::class), $app->make(ResolveThemeAction::class), $app->make(ThemeErrorResponseAction::class), $app->make(AuthFactory::class)->guard()));
+        $this->app->singleton(RenderThemeAction::class, static fn ($app) => new RenderThemeAction($app->make(ThemeHandler::class), $app->make(ThemeErrorResponseAction::class), $app->make(AuthFactory::class)->guard()));
     }
 
     private function registerThemeHandler(): void
@@ -125,6 +127,7 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
                 targetClass: ThemeHandler::class,
                 alias: self::THEME_INTERCEPTION_NAME,
             );
+
             return $app->build($proxy);
         });
     }
@@ -142,6 +145,7 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
             if ($app->resolved(ThemeSelectionStore::class)) {
                 $app[ThemeSelectionStore::class]->clear();
             }
+
             if ($app->resolved(ThemeEntityCacheStore::class)) {
                 $app[ThemeEntityCacheStore::class]->clear();
             }
@@ -151,10 +155,11 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
     private static function resolveBlankThemeComponentClass(Application $app): string
     {
         $class = $app->make('config')->get('xe.theme.blank');
-        if (!is_string($class) || !is_subclass_of($class, ConstructsAbstractTheme::class)) {
+
+        if (! is_string($class) || ! is_subclass_of($class, ConstructsAbstractTheme::class)) {
             throw ThemeInvalidException::componentClass($class);
         }
+
         return $class;
     }
-
 }

@@ -52,15 +52,6 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertStringContainsString('late.css', CSSFile::output('body.append'));
         $this->assertSame(['async.min.css'], CSSFile::getFileList('async.append', true));
         $this->assertSame(['late.css'], CSSFile::getFileList('body.append'));
-        $this->assertSame(
-            [
-                'head.append',
-                'head.prepend',
-                'body.append',
-                'async.append',
-            ],
-            CSSFile::getLocationList(),
-        );
     }
 
     public function test_output()

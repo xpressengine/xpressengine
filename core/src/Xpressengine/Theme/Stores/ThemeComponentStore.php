@@ -34,11 +34,6 @@ final readonly class ThemeComponentStore
      */
     private const string THEME_GROUP_KEY = 'theme';
 
-    /**
-     * PluginRegister에서 설정(관리)용 Theme 컴포넌트 group을 조회할 때 사용하는 key다.
-     */
-    private const string SETTINGS_THEME_GROUP_KEY = 'settingsTheme';
-
     public function __construct(
         private PluginRegister $pluginRegister,
     ) {
@@ -65,18 +60,6 @@ final readonly class ThemeComponentStore
     {
         return $this->resolveComponentClasses(
             componentType: self::THEME_GROUP_KEY,
-        );
-    }
-
-    /**
-     * 관리페이지 Theme group에 등록된 component class-string 후보 목록을 반환한다.
-     *
-     * @return array<string, string>
-     */
-    public function resolveSettingsThemeComponentClasses(): array
-    {
-        return $this->resolveComponentClasses(
-            componentType: self::SETTINGS_THEME_GROUP_KEY,
         );
     }
 

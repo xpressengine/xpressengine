@@ -104,22 +104,6 @@ class ThemeHandlerTest extends TestCase
         $this->assertEquals($id, $theme->getId());
     }
 
-    public function testGetAllSettingsTheme(): void
-    {
-        $config = $this->getConfig();
-        $config->shouldReceive('get')
-            ->andReturnNull();
-        $handler = $this->getHandler(null, $config);
-        $themes = $handler->getAllSettingsTheme();
-
-        $this->assertCount(2, $themes);
-
-        $id = 'settingsTheme/pluginA@blue';
-        $theme = $themes[$id];
-
-        $this->assertEquals($id, $theme->getId());
-    }
-
     public function testSelectedTheme(): void
     {
         $config = $this->getConfig();
@@ -397,39 +381,6 @@ class ThemeHandlerTest extends TestCase
         $handler->setThemeInstance('theme/test@theme.0', ['label' => 'updated']);
 
         $this->assertSame('updated', $handler->getSelectedTheme()->render());
-    }
-
-    public function testGetAllThemeSupportingMobile(): void
-    {
-        $config = $this->getConfig();
-        $config->shouldReceive('get')
-            ->andReturnNull();
-        $handler = $this->getHandler(null, $config);
-        $themes = $handler->getAllThemeSupportingMobile();
-
-        $this->assertCount(2, $themes);
-
-        $id = 'theme/pluginA@blue';
-        $theme = $themes[$id];
-
-        $this->assertEquals($id, $theme->getId());
-    }
-
-    public function testGetAllThemeSupportingDesktop()
-    {
-        $config = $this->getConfig();
-        $config->shouldReceive('get')
-            ->andReturnNull();
-        $handler = $this->getHandler(null, $config);
-        $themes = $handler->getAllThemeSupportingDesktop();
-
-        $this->assertCount(0, $themes);
-    }
-
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
     }
 
     protected function getHandler(
