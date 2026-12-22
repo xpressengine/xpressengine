@@ -8,6 +8,7 @@
 
 namespace Xpressengine\Tests\Presenter;
 
+use Illuminate\Contracts\Support\Arrayable;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Presenter\Json\JsonPresenter;
@@ -70,5 +71,39 @@ class JsonPresenterTest extends TestCase
         $this->assertEquals('json', $renderer->format());
         $result = $renderer->render();
         $this->assertEquals('value1', json_decode($result, true)['key1']);
+    }
+
+    public function testRenderPreservesScalarTypesAndConvertsNestedObjects(): void
+    {
+        $this->presenter->shouldReceive('getData')->andReturn([
+            'label' => '0',
+            'count' => 0,
+            'ratio' => 1.25,
+            'enabled' => false,
+            'next' => null,
+            'items' => [
+                ['values' => [false, null, 0], 'owner' => (object) ['id' => 5]],
+                new class implements Arrayable {
+                    public function toArray(): array
+                    {
+                        return ['name' => 'board', 'visible' => false];
+                    }
+                },
+            ],
+        ]);
+
+        $json = (new JsonPresenter($this->presenter))->render();
+
+        $this->assertSame([
+            'label' => '0',
+            'count' => 0,
+            'ratio' => 1.25,
+            'enabled' => false,
+            'next' => null,
+            'items' => [
+                ['values' => [false, null, 0], 'owner' => ['id' => 5]],
+                ['name' => 'board', 'visible' => false],
+            ],
+        ], json_decode($json, true, flags: JSON_THROW_ON_ERROR));
     }
 }
