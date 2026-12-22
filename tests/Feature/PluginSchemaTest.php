@@ -1,0 +1,78 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Database\SQLiteConnection;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+use Xpressengine\Foundation\Application;
+
+class PluginSchemaTest extends TestCase
+{
+    /**
+     * @throws \Random\RandomException
+     */
+    public function testPluginMigrationOnlyLoadsAnExplicitSchema(): void
+    {
+        $files = new Filesystem;
+        $directory = sys_get_temp_dir().'/xe-plugin-schema-'.bin2hex(random_bytes(8));
+        /** @var Application $app */
+        $app = $this->app;
+        $previous = $app->databasePath();
+        $default = DB::getDefaultConnection();
+        config([
+            'database.connections.plugin_schema' => [
+                'driver' => 'sqlite',
+                'database' => ':memory:',
+            ],
+        ]);
+        /** @var SQLiteConnection $db */
+        $db = DB::connection('plugin_schema');
+        $db->statement('create table existing_data (id integer)');
+        $db->table('existing_data')->insert(['id' => 1]);
+
+        $options = [
+            'plugin' => 'board',
+            '--database' => 'plugin_schema',
+            '--force' => true,
+            '--realpath' => true,
+            '--path' => [$directory.'/migrations'],
+        ];
+
+        try {
+            $app->useDatabasePath($directory);
+            $files->ensureDirectoryExists($directory.'/schema');
+            $files->ensureDirectoryExists($directory.'/migrations');
+            $schema = $directory.'/schema/plugin_schema-schema.sql';
+            $files->put($schema, 'insert into existing_data values (2);');
+            $this->assertSame(0, Artisan::call('plugin:migrate', $options + ['--pretend' => true]));
+            $this->assertFalse($db->getSchemaBuilder()->hasTable('migrations'));
+
+            // 이력 테이블이 없거나 마지막 이력을 롤백해 비어 있어도 기존 DB는 유지한다.
+            for ($attempt = 0; $attempt < 2; ++$attempt) {
+                $this->assertSame(0, Artisan::call('plugin:migrate', $options));
+                $this->assertSame([1], $db->table('existing_data')->pluck('id')->all());
+                $this->assertTrue($db->getSchemaBuilder()->hasTable('migrations'));
+                $this->assertSame($default, DB::getDefaultConnection());
+            }
+
+            $ddl = $db->table('sqlite_master')->where('name', 'migrations')->value('sql');
+            $files->append($schema, $ddl.';');
+            $explicit = $options + ['--schema-path' => $schema];
+            $this->assertSame(0, Artisan::call('plugin:migrate', $explicit + ['--pretend' => true]));
+            $this->assertSame([1], $db->table('existing_data')->pluck('id')->all());
+            $this->assertSame(0, Artisan::call('plugin:migrate', $explicit));
+            $this->assertSame([
+                1,
+                2,
+            ], $db->table('existing_data')->pluck('id')->all());
+            $this->assertSame($default, DB::getDefaultConnection());
+        } finally {
+            DB::purge('plugin_schema');
+            $app->useDatabasePath($previous);
+            $files->deleteDirectory($directory);
+        }
+    }
+}

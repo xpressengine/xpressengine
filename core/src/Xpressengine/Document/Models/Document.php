@@ -173,6 +173,18 @@ class Document extends DynamicModel
      */
     protected $keyType = 'string';
 
+    public function setAttribute($key, $value)
+    {
+        $result = parent::setAttribute($key, $value);
+
+        // 재저장 시 최초 fill 값이 이동한 인스턴스나 수정한 필드 값을 덮지 않게 한다.
+        if (array_key_exists($key, $this->dynamicAttributes) && array_key_exists($key, $this->attributes)) {
+            $this->dynamicAttributes[$key] = $this->attributes[$key];
+        }
+
+        return $result;
+    }
+
     protected function casts(): array
     {
         return array_merge(parent::casts(), [

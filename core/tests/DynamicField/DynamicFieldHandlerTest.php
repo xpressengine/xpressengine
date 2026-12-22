@@ -154,18 +154,13 @@ class DynamicFieldHandlerTest extends TestCase
         $config->shouldReceive('get')->with('group')->andReturn('group-name');
         $config->shouldReceive('set');
 
-        $conn->shouldReceive('beginTransaction');
-        $conn->shouldReceive('commit');
-
-        $configHandler->shouldReceive('add');
         $configHandler->shouldReceive('get')->andReturn(null);
-        $configHandler->shouldReceive('parent')->andReturn(null);
-        $configHandler->shouldReceive('setParent');
 
         $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
         $type->shouldReceive('setConfig');
         $type->shouldReceive('checkExistTypeTables')->andReturn(false);
-        $type->shouldReceive('createTypeTable');
+        $type->shouldReceive('createTypeTable')->once()->globally()->ordered();
+        $configHandler->shouldReceive('add')->once()->with($config)->globally()->ordered();
         $registerHandler->shouldReceive('getType')->andReturn($type);
 
         $handler->create($config);

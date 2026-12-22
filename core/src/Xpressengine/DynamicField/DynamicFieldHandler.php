@@ -106,7 +106,7 @@ class DynamicFieldHandler
      */
     public function addExistsTableName($name)
     {
-        array_push($this->existsTableNames, $name);
+        $this->existsTableNames[$this->connection->getName()][$name] = true;
     }
 
     /**
@@ -117,7 +117,7 @@ class DynamicFieldHandler
      */
     public function hasExistsTableName($name)
     {
-        return in_array($name, $this->existsTableNames);
+        return isset($this->existsTableNames[$this->connection->getName()][$name]);
     }
 
     /**
@@ -205,9 +205,6 @@ class DynamicFieldHandler
             throw new Exceptions\AlreadyExistException;
         }
 
-        if ($this->configHandler->parent($group) == null) {
-            $this->configHandler->setParent($group);
-        }
         if ($column === null) {
             $column = $this->getDefaultJoinColumn();
         }
@@ -215,16 +212,15 @@ class DynamicFieldHandler
         $config->set('joinColumnName', $column->name);
         $config->set('migration', true);
 
-        $this->connection->beginTransaction();
-        $this->configHandler->add($config);
         $type = $this->registerHandler->getType($this, $config->get('typeId'));
         $type->setConfig($config);
 
-        if ($type->checkExistTypeTables() == false) {
+        // 유형 테이블은 여러 필드가 공유한다. 설정 저장이 실패해도 재시도 시 재사용한다.
+        if (!$type->checkExistTypeTables()) {
             $type->createTypeTable();
         }
 
-        $this->connection->commit();
+        $this->configHandler->add($config);
     }
 
     /**

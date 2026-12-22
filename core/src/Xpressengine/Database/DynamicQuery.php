@@ -1,4 +1,5 @@
 <?php
+
 /**
  * DynamicQuery
  *
@@ -94,6 +95,7 @@ class DynamicQuery extends Builder
     public function useDynamic($use = true)
     {
         $this->dynamic = $use;
+
         return $this;
     }
 
@@ -106,6 +108,7 @@ class DynamicQuery extends Builder
     public function useProxy($use = true)
     {
         $this->proxy = $use;
+
         return $this;
     }
 
@@ -113,7 +116,7 @@ class DynamicQuery extends Builder
      * proxy 를 위한 options 설정
      *
      * @param array $options proxy option
-     * @param bool  $merge   merge options or not
+     * @param bool $merge merge options or not
      * @return $this
      */
     public function setProxyOption(array $options, $merge = true)
@@ -128,22 +131,6 @@ class DynamicQuery extends Builder
     }
 
     /**
-     * get table schema
-     *
-     * @return array
-     */
-    private function schema()
-    {
-        $schema = $this->connection->getSchema($this->from);
-
-        return array_reduce($schema, function ($carry, $column) {
-            $carry[] = $this->from . '.' . $column;
-            
-            return $carry;
-        }, $schema);
-    }
-
-    /**
      * set dynamic join table information
      *
      * @param string $table table name
@@ -154,6 +141,7 @@ class DynamicQuery extends Builder
         if ($this->hasDynamicTable($table) === false) {
             $this->dynamicTables[] = $table;
         }
+
         return $this;
     }
 
@@ -176,28 +164,6 @@ class DynamicQuery extends Builder
     public function getDynamicTables()
     {
         return $this->dynamicTables;
-    }
-
-    /**
-     * $args 로 넘어온 데이터와 $columns 를 비교해서 $args 값을 거른다.
-     * 처리중인 $columns 와 같은 이름을 데이터만 리턴됨
-     * 이 처리는 dynamic 을 통해 proxy 를 처리 할 경우에 대해서 동작됨
-     *
-     * @param array $args    insert, update data
-     * @param array $columns table columns
-     * @return array
-     */
-    private function filter(array $args, array $columns)
-    {
-        $pure = [];
-        foreach ($args as $column => $value) {
-            // 컬럼 이름은 문자열만 가능.
-            if (is_string($column) && in_array($column, $columns)) {
-                $pure[$column] = $args[$column];
-            }
-        }
-
-        return $pure;
     }
 
     /**
@@ -229,10 +195,8 @@ class DynamicQuery extends Builder
             return parent::insert($args);
         }
 
-        $result = true;
-        if (count($insert = $this->filter($args, $this->schema())) > 0) {
-            $result = parent::insert($insert);
-        }
+        $insert = $this->filter($args, $this->schema());
+        $result = count($insert) > 0 ? parent::insert($insert) : true;
 
         if ($this->proxy === true) {
             // autoincrement 가 primary key 일 경우 처리 할 것은?
@@ -245,7 +209,7 @@ class DynamicQuery extends Builder
     /**
      * insert data and get id
      *
-     * @param array  $args     insert data
+     * @param array $args insert data
      * @param string $sequence sequence
      * @return int
      */
@@ -255,10 +219,8 @@ class DynamicQuery extends Builder
             return parent::insertGetId($args, $sequence);
         }
 
-        $result = 0;
-        if (count($insert = $this->filter($args, $this->schema())) > 0) {
-            $result = parent::insertGetId($args, $sequence);
-        }
+        $insert = $this->filter($args, $this->schema());
+        $result = count($insert) > 0 ? parent::insertGetId($args, $sequence) : 0;
 
         if ($this->proxy === true) {
             // autoincrement 가 primary key 일 경우 처리 할 것은?
@@ -280,15 +242,14 @@ class DynamicQuery extends Builder
             return parent::update($args);
         }
 
-        $result = 0;
-        if (count($update = $this->filter($args, $this->schema())) > 0) {
-            $result = parent::update($update);
-        }
+        $update = $this->filter($args, $this->schema());
+        $result = count($update) > 0 ? parent::update($update) : 0;
 
         if ($this->proxy === true) {
-            $wheres = $this->wheres === null ? [] : $this->wheres;
+            $wheres = $this->wheres ?? [];
             $this->getProxyManager()->update($args, $wheres);
         }
+
         return $result;
     }
 
@@ -329,6 +290,7 @@ class DynamicQuery extends Builder
         if ($this->proxy === true) {
             $this->getProxyManager()->get($this);
         }
+
         return parent::count($columns);
     }
 
@@ -347,6 +309,7 @@ class DynamicQuery extends Builder
         if ($this->proxy === true) {
             $this->getProxyManager()->get($this);
         }
+
         return parent::get($columns);
     }
 
@@ -365,13 +328,14 @@ class DynamicQuery extends Builder
         if ($this->proxy === true) {
             $this->getProxyManager()->first($this);
         }
+
         return parent::first($columns);
     }
 
     /**
      * Execute a query for a single record by ID.
      *
-     * @param int   $id      ID
+     * @param int $id ID
      * @param array $columns get columns
      * @return mixed|static
      */
@@ -384,15 +348,21 @@ class DynamicQuery extends Builder
         if ($this->proxy === true) {
             $this->getProxyManager()->first($this);
         }
+
         return parent::find($id, $columns);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function paginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null, $total = null)
-    {
-        if (!$this->dynamic || !$this->proxy) {
+    public function paginate(
+        $perPage = 15,
+        $columns = ['*'],
+        $pageName = 'page',
+        $page = null,
+        $total = null,
+    ) {
+        if (! $this->dynamic || ! $this->proxy) {
             return parent::paginate($perPage, $columns, $pageName, $page, $total);
         }
 
@@ -405,5 +375,44 @@ class DynamicQuery extends Builder
         } finally {
             $this->proxy = true;
         }
+    }
+
+    /**
+     * get table schema
+     *
+     * @return array
+     */
+    private function schema()
+    {
+        $schema = $this->connection->getSchema($this->from);
+
+        return array_reduce($schema, function ($carry, $column) {
+            $carry[] = $this->from.'.'.$column;
+
+            return $carry;
+        }, $schema);
+    }
+
+    /**
+     * $args 로 넘어온 데이터와 $columns 를 비교해서 $args 값을 거른다.
+     * 처리중인 $columns 와 같은 이름을 데이터만 리턴됨
+     * 이 처리는 dynamic 을 통해 proxy 를 처리 할 경우에 대해서 동작됨
+     *
+     * @param array $args insert, update data
+     * @param array $columns table columns
+     * @return array
+     */
+    private function filter(array $args, array $columns)
+    {
+        $pure = [];
+
+        foreach ($args as $column => $value) {
+            // 컬럼 이름은 문자열만 가능.
+            if (is_string($column) && in_array($column, $columns)) {
+                $pure[$column] = $args[$column];
+            }
+        }
+
+        return $pure;
     }
 }

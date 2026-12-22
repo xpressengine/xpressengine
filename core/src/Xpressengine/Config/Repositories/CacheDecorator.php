@@ -93,6 +93,10 @@ class CacheDecorator implements ConfigRepository
      */
     public function find($siteKey, $name)
     {
+        if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {
+            return $this->repo->find($siteKey, $name);
+        }
+
         $data = $this->getData($siteKey, $this->getHead($name));
 
         return Arr::first($data, static function ($item, $idx) use ($name) {
@@ -110,6 +114,10 @@ class CacheDecorator implements ConfigRepository
      */
     public function fetchAncestor($siteKey, $name)
     {
+        if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {
+            return $this->repo->fetchAncestor($siteKey, $name);
+        }
+
         $data = $this->getData($siteKey, $this->getHead($name));
 
         return Arr::where($data, static function ($item, $idx) use ($name) {
@@ -127,6 +135,10 @@ class CacheDecorator implements ConfigRepository
      */
     public function fetchDescendant($siteKey, $name)
     {
+        if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {
+            return $this->repo->fetchDescendant($siteKey, $name);
+        }
+
         $data = $this->getData($siteKey, $this->getHead($name));
 
         return Arr::where($data, static function ($item, $idx) use ($name) {

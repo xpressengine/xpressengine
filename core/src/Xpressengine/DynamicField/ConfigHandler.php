@@ -109,7 +109,14 @@ class ConfigHandler
     public function add(ConfigEntity $config, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        $this->configManager->add($this->getConfigName($config), $config->getPureAll(),$siteKey);
+        // 필드 저장소와 설정 저장소의 연결이 다를 수 있다.
+        $this->connection->transaction(function () use ($config, $siteKey) {
+            $group = $config->get('group');
+            if ($this->parent($group, $siteKey) === null) {
+                $this->setParent($group, $siteKey);
+            }
+            $this->configManager->add($this->getConfigName($config), $config->getPureAll(), $siteKey);
+        });
     }
 
     /**
@@ -175,7 +182,7 @@ class ConfigHandler
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
         return $this->configManager->get(
-            sprintf('%s.%s', self::CONFIG_NAME, $group),$siteKey
+            sprintf('%s.%s', self::CONFIG_NAME, $group), false, $siteKey
         );
     }
 

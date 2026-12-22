@@ -1,4 +1,5 @@
 <?php
+
 /**
  * InstanceManager
  *
@@ -15,8 +16,10 @@
 
 namespace Xpressengine\Document;
 
-use Xpressengine\Database\VirtualConnectionInterface as VirtualConnection;
+use Throwable;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Database\SchemaOperation;
+use Xpressengine\Database\VirtualConnectionInterface as VirtualConnection;
 use Xpressengine\Document\Exceptions\DivisionTableAlreadyExistsException;
 use Xpressengine\Document\Models\Document;
 use Xpressengine\Migrations\DocumentMigration;
@@ -33,24 +36,21 @@ use Xpressengine\Migrations\DocumentMigration;
  */
 class InstanceManager
 {
-
     /**
      * @var VirtualConnection
      */
     protected $connection;
-
 
     /**
      * @var ConfigHandler
      */
     protected $configHandler;
 
-
     /**
      * create instance
      *
-     * @param VirtualConnection $connection    database connection
-     * @param ConfigHandler     $configHandler config handler
+     * @param VirtualConnection $connection database connection
+     * @param ConfigHandler $configHandler config handler
      */
     public function __construct(VirtualConnection $connection, ConfigHandler $configHandler)
     {
@@ -69,32 +69,25 @@ class InstanceManager
      */
     public function add(ConfigEntity $config)
     {
-        $this->connection->beginTransaction();
+        $division = $config->get('division') === true;
 
-        $this->configHandler->add($config);
-        if ($config->get('division') === true) {
+        if ($division) {
             $this->createDivisionTable($config);
         }
 
-        $this->connection->commit();
-    }
+        try {
+            $this->connection->transaction(fn () => $this->configHandler->add($config));
+        } catch (Throwable $e) {
+            if ($division) {
+                $this->dropDivisionTable($config);
+            }
 
-    /**
-     * create division table
-     *
-     * @param ConfigEntity $config document's instance config
-     * @return void
-     */
-    protected function createDivisionTable(ConfigEntity $config)
-    {
-        $table = $this->getDivisionTableName($config);
-        $schema = $this->connection->getSchemaBuilder();
-        if ($schema->hasTable($table)) {
-            throw new DivisionTableAlreadyExistsException;
+            throw $e;
         }
 
-        $migration = new DocumentMigration();
-        $migration->createDivision($schema, $table);
+        if ($division) {
+            $this->registerDivisionRollback($config);
+        }
     }
 
     /**
@@ -110,6 +103,7 @@ class InstanceManager
         }
 
         $instanceId = $config->get('instanceId');
+
         if ($instanceId === null || $instanceId === '') {
             return Document::TABLE_NAME;
         }
@@ -136,13 +130,55 @@ class InstanceManager
      */
     public function remove(ConfigEntity $config)
     {
-        $this->connection->beginTransaction();
+        $this->connection->transaction(fn () => $this->configHandler->remove($config));
 
-        $this->configHandler->remove($config);
+        if ($config->get('division') !== true) {
+            return;
+        }
 
-        $this->dropDivisionTable($config);
+        // 외부 트랜잭션이 참조한 테이블의 잠금이 풀린 뒤 삭제한다.
+        $snapshot = clone $config;
 
-        $this->connection->commit();
+        $drop = function () use ($snapshot) {
+            try {
+                $this->dropDivisionTable($snapshot);
+            } catch (Throwable $e) {
+                $this->configHandler->add($snapshot);
+
+                throw $e;
+            }
+        };
+
+        if ($this->connection->transactionLevel() > 0) {
+            $this->connection->afterCommit($drop);
+        } else {
+            $drop();
+        }
+    }
+
+    /**
+     * create division table
+     *
+     * @param ConfigEntity $config document's instance config
+     * @return void
+     */
+    protected function createDivisionTable(ConfigEntity $config)
+    {
+        $table = $this->getDivisionTableName($config);
+
+        if (
+            $table === Document::TABLE_NAME
+            || $this->connection->getSchemaBuilder()->hasTable($table)
+        ) {
+            throw new DivisionTableAlreadyExistsException;
+        }
+
+        SchemaOperation::run($this->connection, static function ($schema) use ($table) {
+            SchemaOperation::create($schema, $table, [
+                new DocumentMigration,
+                'createDivision',
+            ]);
+        });
     }
 
     /**
@@ -153,8 +189,43 @@ class InstanceManager
      */
     protected function dropDivisionTable(ConfigEntity $config)
     {
-        if ($config->get('division') === true) {
-            $this->connection->getSchemaBuilder()->drop($this->getDivisionTableName($config));
+        $table = $this->getDivisionTableName($config);
+
+        if ($table !== Document::TABLE_NAME) {
+            SchemaOperation::run($this->connection, static fn ($schema) => $schema->dropIfExists($table));
+        }
+    }
+
+    private function registerDivisionRollback(ConfigEntity $config): void
+    {
+        $level = $this->connection->transactionLevel();
+
+        if ($level === 0) {
+            return;
+        }
+
+        // 저장점 커밋 후 상위 트랜잭션이 롤백되어도 한 번만 정리한다.
+        $snapshot = clone $config;
+
+        $cleanup = function () use (&$snapshot) {
+            if ($snapshot !== null) {
+                $this->dropDivisionTable($snapshot);
+                $snapshot = null;
+            }
+        };
+
+        $this->connection->afterRollBack($cleanup);
+
+        if ($level <= 1) {
+            return;
+        }
+
+        $name = $this->connection->getName();
+
+        foreach (app('db.transactions')->getPendingTransactions() as $transaction) {
+            if ($transaction->connection === $name && $transaction->level < $level) {
+                $transaction->addCallbackForRollback($cleanup);
+            }
         }
     }
 }

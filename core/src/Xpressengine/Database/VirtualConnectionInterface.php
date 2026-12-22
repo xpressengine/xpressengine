@@ -21,6 +21,11 @@ use Illuminate\Database\ConnectionInterface;
  *
  * ConnectionInterface 를 따르며 DynamicField 처리를 위해 dynamic 메소드 추가
  *
+ * @method \Illuminate\Database\Schema\Builder getSchemaBuilder()
+ * @method void afterCommit(callable $callback)
+ * @method void afterRollBack(callable $callback)
+ * @method string getName()
+ *
  * @category    Database
  * @package     Xpressengine\Database
  * @author      XE Developers <developers@xpressengine.com>

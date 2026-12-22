@@ -20,6 +20,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Str;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Database\DynamicQuery;
+use Xpressengine\Database\SchemaOperation;
 use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\ComponentTrait;
 
@@ -290,46 +291,37 @@ abstract class AbstractType implements ComponentInterface
      */
     public function createTypeTable()
     {
-        $self = $this;
-
-        //일반 테이블 생성
-        if ($this->checkExistTable($this->getTableName()) == false) {
-            $this->handler->connection()->getSchemaBuilder()->create(
-                $this->getTableName(),
-                function (Blueprint $table) use ($self) {
-                    $table->string('field_id', 36);
-                    $table->string('target_id', 36);
-                    $table->string('group');
-
-                    foreach ($self->getColumns() as $column) {
-                        $column->add($table, '');
-                    }
-
-                    $table->index(['field_id', 'target_id', 'group'], 'index');
+        SchemaOperation::run($this->handler->connection(), function ($schema) {
+            foreach ([$this->getTableName(), $this->getRevisionTableName()] as $revision => $name) {
+                if ($schema->hasTable($name)) {
+                    continue;
                 }
-            );
+
+                SchemaOperation::create($schema, $name, function ($schema, $pending) use ($revision) {
+                    $schema->create($pending, fn (Blueprint $table) => $this->defineTypeTable($table, $revision));
+                });
+            }
+        });
+    }
+
+    private function defineTypeTable(Blueprint $table, bool $revision): void
+    {
+        if ($revision) {
+            $table->string('revision_id', 255);
+            $table->integer('revision_no')->default(0);
+        }
+        $table->string('field_id', 36);
+        $table->string('target_id', 36);
+        $table->string('group');
+
+        foreach ($this->getColumns() as $column) {
+            $column->add($table, '');
         }
 
-        //revision 테이블 생성
-        if ($this->checkExistTable($this->getRevisionTableName()) == false) {
-            $this->handler->connection()->getSchemaBuilder()->create(
-                $this->getRevisionTableName(),
-                function (Blueprint $table) use ($self) {
-                    $table->string('revision_id', 255);
-                    $table->integer('revision_no')->default(0);
-                    $table->string('field_id', 36);
-                    $table->string('target_id', 36);
-                    $table->string('group');
-
-                    foreach ($self->getColumns() as $column) {
-                        $column->add($table, '');
-                    }
-
-                    $table->primary(array('revision_id', 'field_id'), 'primaryKey');
-                    $table->index(['field_id', 'target_id', 'group'], 'index');
-                }
-            );
+        if ($revision) {
+            $table->primary(['revision_id', 'field_id'], 'primaryKey');
         }
+        $table->index(['field_id', 'target_id', 'group'], 'index');
     }
 
     /**
@@ -821,7 +813,9 @@ abstract class AbstractType implements ComponentInterface
         }
 
         $config = $this->config;
-        if ($config->get('sortable') === false && $config->get('searchable') === false) {
+        // 회원 인증도 Eloquent의 get()을 거친다. 필수 항목은 검색 설정과 무관하게 읽어야 한다.
+        if ($config->get('sortable') === false && $config->get('searchable') === false
+            && !($config->get('group') === 'user' && $config->get('required') === true)) {
             return $query;
         }
 

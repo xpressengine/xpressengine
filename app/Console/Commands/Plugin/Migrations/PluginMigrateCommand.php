@@ -130,6 +130,14 @@ final class PluginMigrateCommand extends MigrateCommand
         });
     }
 
+    protected function loadSchemaState()
+    {
+        // 플러그인 이력이 비어 있어도 XE 테이블에는 운영 데이터가 있을 수 있다.
+        if ($this->option('schema-path')) {
+            parent::loadSchemaState();
+        }
+    }
+
     /**
      * 플러그인 마이그레이션 디렉터리의 절대 경로를 반환한다.
      *
