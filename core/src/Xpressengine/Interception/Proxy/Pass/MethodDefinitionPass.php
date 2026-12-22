@@ -40,7 +40,7 @@ class MethodDefinitionPass implements Pass
     public function apply($code, ProxyConfig $config)
     {
         foreach ($config->getTargetMethods() as $method) {
-            if ($method->isStatic()) {
+            if ($method->isStatic() || $method->isFinal()) {
                 continue;
             }
 
@@ -51,7 +51,13 @@ class MethodDefinitionPass implements Pass
             $methodDef .= $method->returnsReference() ? ' & ' : '';
             $methodDef .= $name;
             $methodDef .= $this->renderParams($method);
-            $methodDef .= $this->renderMethodBody($name === '__call');
+            $returnType = $method->getReturnType();
+
+            if ($returnType !== null) {
+                $methodDef .= ': '.$this->renderType($returnType, $method);
+            }
+
+            $methodDef .= $this->renderMethodBody($name === '__call', (string) $returnType);
 
             $code = $this->appendToClass($code, $methodDef);
         }
@@ -77,11 +83,12 @@ class MethodDefinitionPass implements Pass
         foreach ($params as $param) {
             $paramDef = $this->getTypeHintAsString($param);
             $paramDef .= $param->isPassedByReference() ? ' &' : ' ';
+            $paramDef .= $param->isVariadic() ? '...' : '';
             $paramDef .= '$'.$param->getName();
 
-            if (false !== $param->isDefaultValueAvailable()) {
+            if ($param->isDefaultValueAvailable()) {
                 $paramDef .= ' = '.var_export($param->getDefaultValue(), true);
-            } elseif ($param->isOptional()) {
+            } elseif ($param->isOptional() && !$param->isVariadic()) {
                 $paramDef .= ' = null';
             }
 
@@ -108,33 +115,30 @@ class MethodDefinitionPass implements Pass
     /**
      * 메소드 내부 코드를 생성한다. 메소드가 실행될 때, Interception(AOP) 로직을 호출한다.
      *
-     * @param bool $isCallMagicMethod __call 메소드일 경우 별도 처리한다.
+     * @param bool   $isCallMagicMethod __call 메소드일 경우 별도 처리한다.
+     * @param string $returnType        반환 타입
      *
      * @return string
      */
-    private function renderMethodBody($isCallMagicMethod = false)
+    private function renderMethodBody($isCallMagicMethod, $returnType)
     {
-        $invoke = '$this->_proxyMethodCall';
+        $body = "    {\n        \$argv = func_get_args();\n";
+        $arguments = '__FUNCTION__, $argv';
 
         if ($isCallMagicMethod) {
-            $body = <<<BODY
-    {
-        \$argv = func_get_args();
-        \$method = array_shift(\$argv);
-        \$ret = {$invoke}(\$method, \$argv, true);
-        return \$ret;
-    }
-BODY;
-        } else {
-            $body = <<<BODY
-    {
-        \$argv = func_get_args();
-        \$ret = {$invoke}(__FUNCTION__, \$argv);
-        return \$ret;
-    }
-BODY;
+            $body .= "        \$method = array_shift(\$argv);\n";
+            $arguments = '$method, $argv, true';
         }
-        return $body;
+
+        $invoke = "\$this->_proxyMethodCall({$arguments});";
+
+        if ($returnType === 'void' || $returnType === 'never') {
+            $body .= "        {$invoke}\n";
+        } else {
+            $body .= "        \$ret = {$invoke}\n        return \$ret;\n";
+        }
+
+        return $body.'    }';
     }
 
     /**
@@ -148,19 +152,33 @@ BODY;
     {
         $type = $rfp->getType();
 
-        if (! $type instanceof ReflectionNamedType) {
-            return (string) $type;
+        return $type === null ? '' : $this->renderType($type, $rfp);
+    }
+
+    private function renderType(\ReflectionType $type, \ReflectionParameter|\ReflectionMethod $member): string
+    {
+        if (!$type instanceof ReflectionNamedType) {
+            $parts = [];
+
+            foreach ($type->getTypes() as $part) {
+                $name = $this->renderType($part, $member);
+                $parts[] = $part instanceof \ReflectionIntersectionType ? '('.$name.')' : $name;
+            }
+
+            return implode($type instanceof \ReflectionUnionType ? '|' : '&', $parts);
         }
 
         // self and parent refer to the original declaring class, not the generated proxy.
         $name = $type->getName();
 
         if ($name === 'self') {
-            $name = $rfp->getDeclaringClass()->getName();
+            $name = $member->getDeclaringClass()->getName();
         } elseif ($name === 'parent') {
-            $name = $rfp->getDeclaringClass()->getParentClass()->getName();
+            $name = $member->getDeclaringClass()->getParentClass()->getName();
+        } else {
+            return (string) $type;
         }
 
-        return $type->allowsNull() && $name !== 'mixed' && $name !== 'null' ? '?'.$name : $name;
+        return $type->allowsNull() ? '?'.$name : $name;
     }
 }

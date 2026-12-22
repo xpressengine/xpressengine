@@ -130,7 +130,7 @@ class Permission extends Entity implements IteratorAggregate
      * @param mixed $value  array value
      * @return void
      */
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         // nothing to do
     }
@@ -141,7 +141,7 @@ class Permission extends Entity implements IteratorAggregate
      * @param string $offset array offset
      * @return void
      */
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         // nothing to do
     }
@@ -152,7 +152,7 @@ class Permission extends Entity implements IteratorAggregate
      * @param mixed $offset array offset
      * @return bool
      */
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         return isset($this->grant->{$offset});
     }
@@ -163,7 +163,7 @@ class Permission extends Entity implements IteratorAggregate
      * @param mixed $offset array offset
      * @return mixed
      */
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         return isset($this->grant->{$offset}) ? $this->grant->{$offset}
                                             : ($this->parent !== null ? $this->parent[$offset] : null);
