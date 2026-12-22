@@ -342,11 +342,14 @@ class UserServiceProvider extends ServiceProvider
     protected function registerVirtualGroupRepository()
     {
         $this->app->singleton(VirtualGroupRepositoryInterface::class, function ($app) {
-            /** @var Closure $vGroups */
             $vGroups = $app['config']->get('xe.group.virtualGroup.all');
-            /** @var Closure $getter */
             $getter = $app['config']->get('xe.group.virtualGroup.getByUser');
-            return new VirtualGroupRepository($app['xe.users'], $vGroups(), $getter);
+
+            return new VirtualGroupRepository(
+                $app['xe.users'],
+                $vGroups === null ? [] : $vGroups(),
+                $getter === null ? static fn () => [] : Closure::fromCallable($getter),
+            );
         });
         $this->app->alias(VirtualGroupRepositoryInterface::class, 'xe.user.virtualGroups');
     }
@@ -408,7 +411,12 @@ class UserServiceProvider extends ServiceProvider
             $proxyClass = $app['xe.interception']->proxy(Guard::class, 'Auth'); // todo: 제거
             $provider = $app['auth']->createUserProvider($config['provider']);
             $guard = new $proxyClass(
-                $name, $provider, $app['session.store'], $adminAuth, $app['request']
+                $name,
+                $provider,
+                $app['session.store'],
+                $adminAuth,
+                $app['request'],
+                $app['config']->get('hashing.rehash_on_login', true)
             );
 
             if (method_exists($guard, 'setCookieJar')) {
@@ -438,53 +446,38 @@ class UserServiceProvider extends ServiceProvider
      */
     private function configValidation()
     {
-        // set display name validation to config
-        if ($this->isInstalled()) {
-            app('config')->set('xe.user.displayName.validate', function ($value) {
-                if (!is_string($value) && !is_numeric($value)) {
-                    return false;
-                }
+        // 설정 캐시에 저장할 수 있도록 클로저 대신 메서드를 등록한다.
+        $installed = $this->isInstalled();
+        $this->app['config']->set([
+            'xe.user.displayName.validate' => [self::class, $installed ? 'validDisplayName' : 'allowInstallValue'],
+            'xe.user.loginId.validate' => [self::class, $installed ? 'validLoginId' : 'allowInstallValue'],
+        ]);
+    }
 
-                if (str_contains($value, "  ")) {
-                    return false;
-                }
+    public static function allowInstallValue($value): bool
+    {
+        return true;
+    }
 
-                $byte = strlen($value);
-                $multiByte = mb_strlen($value);
-
-                if ($byte === $multiByte) {
-                    if ($byte < 3) {
-                        return false;
-                    }
-                } else {
-                    if ($multiByte < 2) {
-                        return false;
-                    }
-                }
-                return preg_match('/^[\pL\pM\pN][. \pL\pM\pN_-]*[\pL\pM\pN]$/u', $value);
-            });
-
-            app('config')->set('xe.user.loginId.validate', function ($value) {
-                if (str_contains($value, " ")) {
-                    return false;
-                }
-
-                $length = strlen($value);
-                if ($length < 5 || $length > 20) {
-                    return false;
-                }
-
-                return preg_match('/[a-z0-9][a-z0-9-_][a-z0-9-_][a-z0-9-_]+[a-z0-9]+/', $value);
-            });
-        } else {
-            app('config')->set('xe.user.displayName.validate', function ($value) {
-                return true;
-            });
-
-            app('config')->set('xe.user.loginId.validate', function ($value) {
-                return true;
-            });
+    public static function validDisplayName($value): bool
+    {
+        if ((! is_string($value) && ! is_numeric($value)) || str_contains($value, '  ')) {
+            return false;
         }
+
+        $length = mb_strlen($value);
+        $minimum = strlen($value) === $length ? 3 : 2;
+
+        return $length >= $minimum && preg_match('/^[\pL\pM\pN][. \pL\pM\pN_-]*[\pL\pM\pN]$/u', $value);
+    }
+
+    public static function validLoginId($value): bool
+    {
+        $length = strlen($value);
+
+        return $length >= 5 && $length <= 20
+            && ! str_contains($value, ' ')
+            && preg_match('/[a-z0-9][a-z0-9-_][a-z0-9-_][a-z0-9-_]+[a-z0-9]+/', $value);
     }
 
     /**
@@ -508,7 +501,7 @@ class UserServiceProvider extends ServiceProvider
 
         $this->app->resolving('validator', function ($validator) {
             // 표시이름 validation 추가
-            /** @var Closure $displayNameValidate */
+            /** @var callable $displayNameValidate */
             $displayNameValidate = app('config')->get('xe.user.displayName.validate');
             $validator->extend(
                 'display_name',
