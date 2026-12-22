@@ -50,13 +50,13 @@ class Kernel extends ConsoleKernel
      */
     protected $commands = [
         Commands\XeUpdate::class,
-        Commands\Trash::class,
-        Commands\TrashClean::class,
+        Commands\Trash\TrashCommand::class,
+        Commands\Trash\TrashCleanCommand::class,
         Commands\Schema::class,
         Commands\TranslationImport::class,
         Commands\CacheClearPlus::class,
         Commands\StorageOptimize::class,
-        Commands\Site::class,
+        Commands\Site\SiteHostUpdateCommand::class,
         Commands\PluginMake::class,
         Commands\PluginInstall::class,
         Commands\PluginUpdate::class,

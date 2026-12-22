@@ -1,0 +1,141 @@
+<?php
+/**
+ * SiteHostUpdateCommand.php
+ *
+ * PHP version 7
+ *
+ * @category    Command
+ * @package     App\Console\Commands\Site
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://xpressengine.io
+ */
+
+namespace App\Console\Commands\Site;
+
+use Illuminate\Console\Command;
+use InvalidArgumentException;
+use Xpressengine\Site\SiteHandler;
+
+/**
+ * 사이트 키에 연결된 host 정보를 갱신한다.
+ *
+ * [책임과 범위]
+ * - 명령 입력으로 받은 siteKey에 해당하는 사이트 정보를 조회한다.
+ * - host 형식을 검증한 뒤 SiteHandler에 갱신을 위임한다.
+ *
+ * @category    Command
+ * @package     App\Console\Commands\Site
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://xpressengine.io
+ */
+final class SiteHostUpdateCommand extends Command
+{
+    /**
+     * 사이트 host 갱신에 필요한 옵션을 한곳에서 선언한다.
+     *
+     * @var string
+     */
+    protected $signature = 'site:host-update
+                        {--siteKey=default : Site key}
+                        {--host= : Host information to be changed}';
+
+    /**
+     * Artisan 명령어 목록에 표시할 설명이다.
+     *
+     * @var string
+     */
+    protected $description = 'Update site host information';
+
+    /**
+     * 사이트 조회와 갱신을 담당한다.
+     *
+     * @var SiteHandler
+     */
+    private $siteHandler;
+
+    /**
+     * 사이트 host 갱신 명령에 필요한 의존성을 초기화한다.
+     */
+    public function __construct(SiteHandler $siteHandler)
+    {
+        parent::__construct();
+
+        $this->siteHandler = $siteHandler;
+    }
+
+    /**
+     * 선택한 사이트의 host 정보를 검증 후 갱신한다.
+     *
+     * @return void
+     */
+    public function handle()
+    {
+        $siteKey = $this->getSiteKeyOption();
+        $host = $this->getHostOption();
+
+        try {
+            $host = $this->validateHost($host);
+        } catch (InvalidArgumentException $e) {
+            $this->error(
+                "{$host} is incorrect host format. ex) example.com "
+            );
+
+            return;
+        }
+
+        $site = $this->siteHandler->find($siteKey);
+
+        if ($site === null) {
+            $this->error(
+                "Cannot find site information. (find key :{$siteKey})"
+            );
+
+            return;
+        }
+
+        $this->siteHandler->update($site, [
+            'host' => $host,
+        ]);
+
+        $this->comment($this->description);
+    }
+
+    /**
+     * 명령 입력에서 사이트 식별자를 조회한다.
+     */
+    private function getSiteKeyOption(): string
+    {
+        return (string) $this->option('siteKey');
+    }
+
+    /**
+     * 명령 입력에서 변경할 host 값을 조회한다.
+     */
+    private function getHostOption(): string
+    {
+        return (string) $this->option('host');
+    }
+
+    /**
+     * 저장 가능한 도메인 host 형식인지 검증한다.
+     *
+     * @throws InvalidArgumentException host 형식이 유효하지 않을 때 발생한다.
+     */
+    private function validateHost(string $host): string
+    {
+        // 도메인 라벨 문자, 전체 길이, 라벨별 길이를 분리해 검증한다.
+        if (
+            preg_match("/^([a-z\d](-*[a-z\d])*)(\.([a-z\d](-*[a-z\d])*))*$/i", $host)
+            && preg_match("/^.{1,253}$/", $host)
+            && preg_match("/^[^\.]{1,63}(\.[^\.]{1,63})*$/", $host)
+        ) {
+            return $host;
+        }
+
+        throw new InvalidArgumentException();
+    }
+}

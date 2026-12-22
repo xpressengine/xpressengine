@@ -15,6 +15,7 @@
 namespace App\Facades;
 
 use Illuminate\Support\Facades\Facade;
+use Xpressengine\Trash\TrashManager;
 
 /**
  * Class XeTrash
@@ -37,6 +38,6 @@ class XeTrash extends Facade
      */
     protected static function getFacadeAccessor()
     {
-        return 'xe.trash';
+        return TrashManager::class;
     }
 }
