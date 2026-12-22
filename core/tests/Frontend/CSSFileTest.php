@@ -23,7 +23,7 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase {
         $prop = new \ReflectionProperty(CSSFile::class, 'sorted');
 
         $prop->setAccessible(true);
-        $prop->setValue([]);
+        $prop->setValue(null, []);
         $prop->setAccessible(false);
 
         parent::tearDown();
