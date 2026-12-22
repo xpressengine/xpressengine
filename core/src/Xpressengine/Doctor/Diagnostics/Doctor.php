@@ -19,6 +19,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
 use Throwable;
 use Xpressengine\Foundation\Application;
+use Xpressengine\Foundation\Operator;
 
 /**
  * Class Doctor
@@ -74,6 +75,7 @@ final readonly class Doctor
         bool $checkDiskSpace = false,
         bool $checkDatabaseEngine = false,
         array $additionalDiskPaths = [],
+        ?Operator $operator = null,
     ): DoctorReport {
         $checks = [
             $this->checkPhpVersion(),
@@ -84,6 +86,11 @@ final readonly class Doctor
             $this->checkApplicationKey(),
             $this->checkInstalledMarker(),
         ];
+
+        // Only the standalone diagnostic should reload state, not a worker's preflight.
+        if ($operator !== null) {
+            $checks[] = $this->checkOperation($operator);
+        }
 
         if ($checkDiskSpace) {
             $paths = [$this->application->basePath(), ...$additionalDiskPaths];
@@ -134,6 +141,58 @@ final readonly class Doctor
         }
 
         return new DoctorReport($checks);
+    }
+
+    private function checkOperation(Operator $operator): DoctorCheck
+    {
+        $state = $operator->status();
+        $context = [
+            'id' => $state['id'],
+            'type' => $state['type'],
+            'status' => $state['status'],
+            'process' => $state['process'],
+            'locked' => $state['locked'],
+            'recoverable' => $state['recoverable'],
+            'recovered' => $state['recovered'],
+        ];
+
+        if ($state['diagnostic']) {
+            return new DoctorCheck(
+                name: 'Operation',
+                status: DoctorStatus::Error,
+                detail: $state['recovery_reason'],
+                recommendation: 'Run php artisan xe:operation:status and check storage permissions.',
+                context: $context,
+            );
+        }
+
+        $detail = match (true) {
+            $state['recovered'] => 'Operation already recovered.',
+            $state['type'] === null && ! $state['locked'] => 'No operation recorded.',
+            default => sprintf('%s: %s (process: %s).', $state['type'] ?? 'Operation', $state['status'], $state['process']),
+        };
+
+        $needsAttention = ! $state['recovered'] && (
+            in_array($state['status'], ['failed', 'expired'], true)
+            || ($state['status'] === 'unknown' && ($state['locked'] || $state['type'] !== null))
+            || ($state['locked'] && $state['process'] !== 'running')
+        );
+
+        $recommendation = null;
+        if ($needsAttention) {
+            $recommendation = "php artisan xe:operation:status\nphp artisan xe:operation:log\n"
+                .($state['recoverable']
+                    ? 'After review: php artisan xe:operation:reset '.$state['id']
+                    : $state['recovery_reason']);
+        }
+
+        return new DoctorCheck(
+            name: 'Operation',
+            status: $needsAttention ? DoctorStatus::Warning : DoctorStatus::Ok,
+            detail: $detail,
+            recommendation: $recommendation,
+            context: $context,
+        );
     }
 
     private function checkPhpVersion(): DoctorCheck

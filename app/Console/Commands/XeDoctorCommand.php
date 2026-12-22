@@ -23,6 +23,7 @@ use JsonException;
 use Xpressengine\Doctor\Diagnostics\Doctor;
 use Xpressengine\Doctor\Diagnostics\DoctorCheck;
 use Xpressengine\Doctor\Diagnostics\DoctorReport;
+use Xpressengine\Foundation\Operator;
 
 /**
  * XE 설치와 운영에 필요한 로컬 런타임 요구사항을 진단한다.
@@ -65,7 +66,7 @@ final class XeDoctorCommand extends Command
      * @throws JsonException JSON 출력 계약을 직렬화할 수 없는 비정상 상태일 때 발생한다.
      * @throws FileNotFoundException
      */
-    public function handle(): int
+    public function handle(Operator $operator): int
     {
         $doctorReport = $this->doctor->inspect(
             checkDatabase: $this->shouldCheckDatabase(),
@@ -73,6 +74,7 @@ final class XeDoctorCommand extends Command
             checkReleaseServer: $this->shouldCheckReleaseServer(),
             checkDiskSpace: $this->shouldCheckDiskSpace(),
             checkDatabaseEngine: $this->shouldCheckDatabaseEngine(),
+            operator: $operator,
         );
 
         if ($this->option('json')) {

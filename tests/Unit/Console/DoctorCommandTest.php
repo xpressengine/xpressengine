@@ -15,12 +15,29 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Console;
 
+use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Process\Process;
+use Xpressengine\Foundation\Operator;
 
 final class DoctorCommandTest extends TestCase
 {
+    private string $storage;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->storage = sys_get_temp_dir().'/xe-doctor-'.bin2hex(random_bytes(8));
+        mkdir($this->storage.'/app', 0700, true);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem)->deleteDirectory($this->storage);
+        parent::tearDown();
+    }
+
     public function test_skipping_the_database_still_checks_php_extensions(): void
     {
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
@@ -40,6 +57,8 @@ final class DoctorCommandTest extends TestCase
         $statuses = array_column($report['checks'], 'status', 'name');
 
         $this->assertSame('skipped', $statuses['Database connection']);
+        $this->assertSame('ok', $statuses['Operation']);
+        $this->assertFileDoesNotExist($this->storage.'/app/operations.json');
         $this->assertSame('ok', $statuses['PHP extension: bcmath']);
         $this->assertSame('ok', $statuses['PHP extension: simplexml']);
     }
@@ -126,12 +145,93 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame('error', $statuses[realpath(sys_get_temp_dir())]);
     }
 
+    public function test_doctor_only_recommends_recovery_after_the_expired_worker_exits(): void
+    {
+        $path = $this->storage.'/app/operations.json';
+        $operator = new Operator($path);
+        $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00')->lastError('private failure details');
+        $lease = $operator->startProcess();
+
+        try {
+            $operator->lock();
+            $original = file_get_contents($path);
+            $check = $this->operationCheck();
+            $this->assertSame('warning', $check['status']);
+            $this->assertSame('expired', $check['context']['status']);
+            $this->assertSame('running', $check['context']['process']);
+            $this->assertStringContainsString('xe:operation:status', $check['recommendation']);
+            $this->assertStringContainsString('xe:operation:log', $check['recommendation']);
+            $this->assertStringNotContainsString('xe:operation:reset', $check['recommendation']);
+        } finally {
+            fclose($lease);
+        }
+
+        $id = $operator->getId();
+        $table = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--fail-on-warning');
+        $this->assertSame(Command::FAILURE, $table->getExitCode());
+        $this->assertStringContainsString('php artisan xe:operation:reset '.$id, $table->getOutput());
+        $this->assertStringNotContainsString('private failure details', $table->getOutput());
+        $this->assertSame($original, file_get_contents($path));
+        $this->assertSame([], glob($path.'.recovery-*'));
+
+        $operator->recover($id);
+        $check = $this->operationCheck();
+        $this->assertSame('ok', $check['status']);
+        $this->assertNull($check['recommendation']);
+    }
+
+    public function test_doctor_distinguishes_live_failed_and_unverifiable_operations(): void
+    {
+        $operator = new Operator($this->storage.'/app/operations.json');
+        $operator->setPluginMode()->expiresAt(date(DATE_ATOM, time() + 3600));
+        $lease = $operator->startProcess();
+
+        try {
+            $operator->lock();
+            $this->assertSame('ok', $this->operationCheck()['status']);
+            $operator->failed();
+            $operator->save();
+        } finally {
+            fclose($lease);
+        }
+
+        $check = $this->operationCheck();
+        $this->assertSame('warning', $check['status']);
+        $this->assertStringContainsString('xe:operation:reset '.$operator->getId(), $check['recommendation']);
+
+        unlink($this->storage.'/app/.operation-'.$operator->getId().'.lock');
+        $check = $this->operationCheck();
+        $this->assertSame('warning', $check['status']);
+        $this->assertSame('unknown', $check['context']['process']);
+        $this->assertStringNotContainsString('xe:operation:reset', $check['recommendation']);
+    }
+
+    public function test_doctor_reports_corrupt_state_without_changing_it(): void
+    {
+        $path = $this->storage.'/app/operations.json';
+        file_put_contents($path, '{"lock":');
+        $check = $this->operationCheck(Command::FAILURE);
+        $this->assertSame('error', $check['status']);
+        $this->assertStringContainsString('xe:operation:status', $check['recommendation']);
+        $this->assertStringNotContainsString('xe:operation:reset', $check['recommendation']);
+        $this->assertSame('{"lock":', file_get_contents($path));
+    }
+
+    private function operationCheck(int $exitCode = Command::SUCCESS): array
+    {
+        $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
+        $this->assertSame($exitCode, $process->getExitCode(), $process->getErrorOutput());
+        $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+
+        return array_column($report['checks'], null, 'name')['Operation'];
+    }
+
     private function runPhp(string ...$arguments): Process
     {
         $process = new Process(
             [PHP_BINARY, ...$arguments],
             dirname(__DIR__, 3),
-            ['APP_ENV' => 'testing'],
+            ['APP_ENV' => 'testing', 'LARAVEL_STORAGE_PATH' => $this->storage],
         );
         $process->run();
 

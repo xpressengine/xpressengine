@@ -26,7 +26,6 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Foundation\Operations\OperationErrorClassifier;
-use Xpressengine\Foundation\Operator;
 
 /**
  * Class AppServiceProvider
@@ -40,19 +39,11 @@ use Xpressengine\Foundation\Operator;
  */
 final class AppServiceProvider extends ServiceProvider
 {
-    private const string OPERATIONS_FILE_PATH = 'app/operations.json';
-
     private const string LOGIN_LOG_TABLE = 'user_login_log';
 
     public function register(): void
     {
         $this->registerLoginLogListener();
-
-        $this->app->singleton(Operator::class, function () {
-            $operationsFilePath = storage_path(path: self::OPERATIONS_FILE_PATH);
-
-            return new Operator($operationsFilePath);
-        });
 
         $this->app->singleton(OperationErrorClassifier::class, function () {
             return new OperationErrorClassifier;
