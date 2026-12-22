@@ -61,7 +61,7 @@ use Xpressengine\Support\Exceptions\HttpXpressengineException;
  * Define Xpressengine Version
  */
 if (! defined('__XE_VERSION__')) {
-    define('__XE_VERSION__', '3.1.3');
+    define('__XE_VERSION__', '3.2.6');
 }
 
 // 콘솔 부트스트래퍼가 Illuminate\Http\Request::create()로 만드는 요청도 XE 요청이어야 한다.
