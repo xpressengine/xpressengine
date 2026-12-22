@@ -56,6 +56,7 @@ class DynamicQueryTest extends TestCase
         $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
 
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
+        $grammar->shouldReceive('getBitwiseOperators')->passthru();
         $grammar->shouldReceive('compileSelect')->andReturn('select * from table');
 
         $connection = m::mock('Illuminate\Database\Connection');
@@ -136,6 +137,7 @@ class DynamicQueryTest extends TestCase
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
+        $grammar->shouldReceive('getBitwiseOperators')->passthru();
         $grammar->shouldReceive('compileInsert')->andReturn('insert into table');
         $grammar->shouldReceive('compileInsertGetId')->andReturn('insert into table');
         $grammar->shouldReceive('compileUpdate')->andReturn('update table set');
@@ -185,6 +187,7 @@ class DynamicQueryTest extends TestCase
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
+        $grammar->shouldReceive('getBitwiseOperators')->passthru();
         $grammar->shouldReceive('compileInsert')->andReturn('insert into table');
         $grammar->shouldReceive('compileInsertGetId')->andReturn('insert into table');
         $grammar->shouldReceive('compileUpdate')->andReturn('update table set');
@@ -238,6 +241,7 @@ class DynamicQueryTest extends TestCase
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
+        $grammar->shouldReceive('getBitwiseOperators')->passthru();
         $grammar->shouldReceive('compileInsert')->andReturn('insert into table');
         $grammar->shouldReceive('compileInsertGetId')->andReturn('insert into table');
         $grammar->shouldReceive('compileUpdate')->andReturn('update table set');

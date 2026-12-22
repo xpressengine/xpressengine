@@ -103,9 +103,9 @@ abstract class AbstractTool implements ComponentInterface, \JsonSerializable
     /**
      * Convert the object into something JSON serializable.
      *
-     * @return mixed data which can be serialized by <b>json_encode</b>
+     * @return array
      */
-    public function jsonSerialize()
+    public function jsonSerialize(): array
     {
         return [
             'id' => $this->getId(),

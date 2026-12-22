@@ -42,8 +42,8 @@ class CaptchaManager extends Manager
         return new GoogleRecaptcha(
             $config['siteKey'],
             $config['secret'],
-            $this->app['request'],
-            $this->app['xe.frontend']
+            $this->container->make('request'),
+            $this->container->make('xe.frontend'),
         );
     }
 
@@ -59,10 +59,10 @@ class CaptchaManager extends Manager
         return new NaverCaptcha(
             $config['clientId'],
             $config['secret'],
-            $this->app['request'],
-            $this->app['xe.frontend'],
-            $this->app['view'],
-            isset($config['timeout']) ? $config['timeout'] : 0
+            $this->container->make('request'),
+            $this->container->make('xe.frontend'),
+            $this->container->make('view'),
+            isset($config['timeout']) ? $config['timeout'] : 0,
         );
     }
 
@@ -74,7 +74,7 @@ class CaptchaManager extends Manager
      */
     protected function getConfig($driver)
     {
-        $apis = $this->app['config']['captcha.apis'];
+        $apis = $this->config->get('captcha.apis');
 
         return $apis[$driver];
     }
@@ -86,7 +86,7 @@ class CaptchaManager extends Manager
      */
     public function getDefaultDriver()
     {
-        return $this->app['config']['captcha.driver'];
+        return $this->config->get('captcha.driver');
     }
 
     /**
@@ -97,6 +97,6 @@ class CaptchaManager extends Manager
      */
     public function setDefaultDriver($name)
     {
-        $this->app['config']['captcha.driver'] = $name;
+        $this->config->set('captcha.driver', $name);
     }
 }

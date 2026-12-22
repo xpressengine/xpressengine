@@ -14,8 +14,9 @@
 
 namespace Xpressengine\Permission;
 
-use IteratorAggregate;
 use ArrayIterator;
+use IteratorAggregate;
+use Traversable;
 use Xpressengine\Support\Entity;
 
 /**
@@ -173,7 +174,7 @@ class Permission extends Entity implements IteratorAggregate
      *
      * @return ArrayIterator
      */
-    public function getIterator()
+    public function getIterator(): Traversable
     {
         return new ArrayIterator($this->grant->getAttributes());
     }

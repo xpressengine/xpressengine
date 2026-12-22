@@ -14,8 +14,9 @@
 
 namespace Xpressengine\Config;
 
-use IteratorAggregate;
 use ArrayIterator;
+use IteratorAggregate;
+use Traversable;
 use Xpressengine\Support\Entity;
 use Xpressengine\Support\Caster;
 use Xpressengine\Config\Exceptions\NoParentException;
@@ -286,7 +287,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @return ArrayIterator
      */
-    public function getIterator()
+    public function getIterator(): Traversable
     {
         return new ArrayIterator($this->all());
     }

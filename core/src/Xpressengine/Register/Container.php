@@ -14,6 +14,7 @@
 
 namespace Xpressengine\Register;
 
+use ReturnTypeWillChange;
 use Xpressengine\Register\Exceptions\ValueMustBeArrayException;
 
 /**
@@ -187,6 +188,7 @@ class Container implements RegisterInterface
      *
      * @return bool
      */
+    #[ReturnTypeWillChange]
     public function offsetExists($key)
     {
         return $this->has($key);
@@ -199,6 +201,7 @@ class Container implements RegisterInterface
      *
      * @return mixed
      */
+    #[ReturnTypeWillChange]
     public function offsetGet($key)
     {
         return $this->get($key);
@@ -212,6 +215,7 @@ class Container implements RegisterInterface
      *
      * @return void
      */
+    #[ReturnTypeWillChange]
     public function offsetSet($key, $value)
     {
         $this->set($key, $value);
@@ -224,6 +228,7 @@ class Container implements RegisterInterface
      *
      * @return void
      */
+    #[ReturnTypeWillChange]
     public function offsetUnset($key)
     {
         $this->set($key, null);
