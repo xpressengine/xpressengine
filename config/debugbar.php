@@ -16,14 +16,13 @@ return [
      | Debugbar Settings
      |--------------------------------------------------------------------------
      |
-     | Debugbar is enabled by default, when debug is set to true in app.php.
-     | You can override the value by setting enable to true or false instead of null.
+     | Enable the debugbar explicitly in a non-production environment.
      |
      | You can provide an array of URI's that must be ignored (eg. 'api/*')
      |
      */
 
-    'enabled' => env('DEBUGBAR_ENABLED', false),
+    'enabled' => env('APP_ENV', 'production') !== 'production' && env('DEBUGBAR_ENABLED', false),
     'except' => [
         //
     ],
@@ -41,7 +40,8 @@ return [
      |
      */
     'storage' => [
-        'enabled'    => true,
+        'enabled' => env('DEBUGBAR_STORAGE_ENABLED', true),
+        'open' => false,
         'driver'     => 'file', // redis, file, pdo, custom
         'path'       => storage_path('debugbar'), // For file driver
         'connection' => null,   // Leave null for default connection (Redis/PDO)
@@ -119,8 +119,9 @@ return [
         'db'              => true,  // Show database (PDO) queries and bindings
         'views'           => true,  // Views with their data
         'route'           => true,  // Current route information
-        'auth'            => true, // Display Laravel authentication status
-        'gate'            => false, // Display Laravel Gate checks
+        // 두 수집기 모두 XE Guest에 없는 getKey()를 호출한다.
+        'auth'            => false,
+        'gate'            => false,
         'session'         => true,  // Display session data
         'symfony_request' => true,  // Only one can be enabled..
         'mail'            => true,  // Catch mail messages

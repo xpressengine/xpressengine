@@ -114,6 +114,8 @@ return [
         ],
     ],
 
+    'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
+
     'register' => [
         'table'  => 'user_register_token',
         'expire' => 10080,

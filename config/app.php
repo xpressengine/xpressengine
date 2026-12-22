@@ -66,6 +66,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'asset_url' => env('ASSET_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
@@ -105,6 +107,8 @@ return [
 
     'fallback_locale' => 'en',
 
+    'faker_locale' => 'en_US',
+
     /*
     |--------------------------------------------------------------------------
     | Encryption Key
@@ -119,6 +123,10 @@ return [
     'key' => env('APP_KEY'),
 
     'cipher' => 'AES-256-CBC',
+
+    'maintenance' => [
+        'driver' => 'file',
+    ],
 
     /*
     |--------------------------------------------------------------------------
