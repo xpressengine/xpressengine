@@ -177,6 +177,31 @@ class RouteCollectionTest extends TestCase
         $this->assertSame('/about/pages', $urls->route('page.index', ['about'], false));
     }
 
+    public function testDomainRoutesSurviveLookupRefreshAndSharedCache(): void
+    {
+        $routes = new RouteCollection;
+        $fallback = $routes->add(new Route('GET', 'settings', [
+            'as' => 'settings',
+            'uses' => 'DashboardController@index',
+        ]));
+        $admin = $routes->add((new Route('GET', 'settings', [
+            'as' => 'dashboard',
+            'uses' => 'AdminController@index',
+            'module' => 'admin',
+            'settings_menu' => 'dashboard',
+        ]))->domain('admin.xe.test'));
+
+        $routes->refreshNameLookups();
+        $routes->snapshotCacheableRoutes();
+
+        $this->assertSame($admin, $routes->match(Request::create('https://admin.xe.test/settings')));
+        $this->assertSame($fallback, $routes->match(Request::create('https://xe.test/settings')));
+        $this->assertSame($admin, $routes->getByName('admin.dashboard'));
+        $this->assertSame($admin, $routes->getByModule('admin'));
+        $this->assertSame([$admin], $routes->getSettingsMenuRoutes());
+        $this->assertSame('admin.xe.test', $routes->compile()['attributes']['dashboard']['action']['domain']);
+    }
+
     public function testSharedCacheExcludesSiteSpecificPluginRoutes(): void
     {
         $routes = new RouteCollection;

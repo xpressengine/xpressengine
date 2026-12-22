@@ -30,6 +30,9 @@ return [
 
     'driver' => env('SESSION_DRIVER', 'file'),
 
+    // Existing XE sessions contain PHP-serialized values.
+    'serialization' => 'php',
+
     /*
     |--------------------------------------------------------------------------
     | Session Lifetime
