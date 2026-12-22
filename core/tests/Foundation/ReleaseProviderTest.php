@@ -28,6 +28,21 @@ class ReleaseProviderTest extends TestCase
         $this->assertSame('3.1.10', $provider->getLatestCoreVersion());
     }
 
+    public function testOlderVersionsRemainVisibleForConflictDetectionButAreNeverApplied(): void
+    {
+        $provider = $this->provider("3.1.2.zip\r3.0.10.zip\r3.0.9.zip\r3.1.2.zip\r");
+        $this->assertSame(['3.0.9', '3.0.10', '3.1.2'], $provider->coreVersions());
+        $this->assertSame('3.1.2', $provider->getLatestCoreVersion());
+        $this->assertSame([], $provider->getUpdatableVersions());
+    }
+
+    public function testPrereleasesAreSortedBeforeTheCorrespondingStableRelease(): void
+    {
+        $provider = $this->provider("3.2.0.zip\n3.2.0-RC1.zip\n3.1.3-RC2.zip\n3.2.0-beta2.zip\n");
+        $this->assertSame(['3.2.0-beta2', '3.2.0-RC1', '3.2.0'], $provider->getUpdatableVersions());
+        $this->assertSame('3.2.0', $provider->getLatestCoreVersion());
+    }
+
     public function testEmptyListIsCachedAndDoesNotOfferAnUpdate()
     {
         $provider = $this->provider("\r\n \n");

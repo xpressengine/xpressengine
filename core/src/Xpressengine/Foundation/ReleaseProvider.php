@@ -15,7 +15,6 @@
 namespace Xpressengine\Foundation;
 
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Collection;
 
 /**
  * Class ReleaseProvider
@@ -39,7 +38,7 @@ class ReleaseProvider
     /**
      * Released core versions
      *
-     * @var array
+     * @var list<string>|null
      */
     protected $coreVersions;
 
@@ -63,7 +62,8 @@ class ReleaseProvider
     {
         $versions = $this->coreVersions();
 
-        return end($versions) ?: __XE_VERSION__;
+        // 이전 릴리스만 있으면 관리 화면에서 버전 충돌을 표시할 수 있어야 한다.
+        return $versions === [] ? __XE_VERSION__ : $versions[array_key_last($versions)];
     }
 
     /**
@@ -85,10 +85,18 @@ class ReleaseProvider
                 throw new \Exception('fail to get released information');
             }
 
-            $lines = explode("\n", $response->getBody()->getContents());
-            $this->coreVersions = Collection::make($lines)->map(function ($line) {
-                return basename(trim($line), '.zip');
-            })->filter()->uniqueStrict()->sort('version_compare')->values()->all();
+            $versions = [];
+
+            foreach (preg_split('/\r\n?|\n/', $response->getBody()->getContents()) as $line) {
+                $version = basename(trim($line), '.zip');
+
+                if ($version !== '') {
+                    $versions[$version] = $version;
+                }
+            }
+
+            usort($versions, 'version_compare');
+            $this->coreVersions = $versions;
         }
 
         return $this->coreVersions;
@@ -102,10 +110,15 @@ class ReleaseProvider
      */
     public function getUpdatableVersions()
     {
-        return Collection::make($this->coreVersions())
-            ->filter(function ($version) {
-                return version_compare($version, __XE_VERSION__, '>');
-            })->values()->all();
+        $updates = [];
+
+        foreach ($this->coreVersions() as $version) {
+            if (version_compare($version, __XE_VERSION__, '>')) {
+                $updates[] = $version;
+            }
+        }
+
+        return $updates;
     }
 
     /**

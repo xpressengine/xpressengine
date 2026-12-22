@@ -2,7 +2,11 @@
 
 namespace Xpressengine\Tests\Foundation;
 
+use JsonException;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Xpressengine\Foundation\Operator;
 
 class OperatorTest extends TestCase
@@ -17,8 +21,126 @@ class OperatorTest extends TestCase
 
     protected function tearDown(): void
     {
-        unlink($this->path);
+        if (is_file($this->path)) {
+            unlink($this->path);
+        }
+
         parent::tearDown();
+    }
+
+    public function testConcurrentFirstSaveCannotReplaceAnotherCommandsLock(): void
+    {
+        unlink($this->path);
+        $first = new Operator($this->path);
+        $second = new Operator($this->path);
+        $this->assertNull($first->getOperation());
+        $this->assertFileDoesNotExist($this->path);
+
+        $first->setCoreMode()->lock();
+        $original = file_get_contents($this->path);
+
+        try {
+            $second->setPluginMode()->lock();
+            $this->fail('A competing first save replaced the lock.');
+        } catch (RuntimeException $e) {
+            $this->assertFalse($second->isLocked());
+            $this->assertSame($original, file_get_contents($this->path));
+        }
+
+        $first->unlock();
+        $second->load();
+        $second->setPluginMode()->lock();
+        $saved = new Operator($this->path);
+        $this->assertTrue($saved->isPlugin());
+        $this->assertTrue($saved->isLocked());
+        $this->assertTrue($saved->getOperation(Operator::TYPE_CORE)->isFailed());
+    }
+
+    public function testUnreadablePathPreservesTheLoadedOperationAndItsWriteSnapshot(): void
+    {
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->install('vendor/example', '1.0');
+        $operator->lock();
+        $original = file_get_contents($this->path);
+
+        // 권한과 무관하게 읽기와 쓰기가 실패하도록 경로를 디렉터리로 바꾼다.
+        rename($this->path, $this->path.'.old');
+        mkdir($this->path);
+
+        try {
+            foreach (['load', 'unlock'] as $method) {
+                try {
+                    $operator->$method();
+                    $this->fail("Unexpected success: $method");
+                } catch (RuntimeException $e) {
+                    $this->assertTrue($operator->isLocked());
+                    $this->assertTrue($operator->isRunning());
+                    $this->assertNull($operator->getCompletedAt());
+                    $this->assertSame(['vendor/example' => '1.0'], $operator->getInstall());
+                    $this->assertSame($original, file_get_contents($this->path.'.old'));
+                }
+            }
+        } finally {
+            rmdir($this->path);
+            rename($this->path.'.old', $this->path);
+        }
+
+        $operator->succeed();
+        $operator->unlock();
+        $this->assertTrue((new Operator($this->path))->isSucceed());
+    }
+
+    public function testMalformedReloadDoesNotClearOrReplaceThePreviousLock(): void
+    {
+        $operator = new Operator($this->path);
+        $operator->setCoreMode()->lock();
+        file_put_contents($this->path, '{"lock":');
+
+        try {
+            $operator->load();
+            $this->fail('Incomplete operation JSON was accepted.');
+        } catch (JsonException $e) {
+            $this->assertTrue($operator->isCore());
+            $this->assertTrue($operator->isLocked());
+        }
+
+        try {
+            $operator->unlock();
+            $this->fail('The failed reload advanced the write snapshot.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('{"lock":', file_get_contents($this->path));
+        }
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testShortWriteLeavesThePreviousFileIntactAndCanBeRetried(): void
+    {
+        if (!function_exists('posix_setrlimit') || !function_exists('pcntl_signal') || !defined('SIGXFSZ')) {
+            $this->markTestSkipped('The file size limit requires POSIX and PCNTL.');
+        }
+
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->lock();
+        $original = file_get_contents($this->path);
+        $operator->install('vendor/example', str_repeat('1', 4096));
+
+        // 파일 크기 제한으로 실제 부분 쓰기를 유도한다.
+        pcntl_signal(SIGXFSZ, SIG_IGN);
+        $this->assertTrue(posix_setrlimit(POSIX_RLIMIT_FSIZE, 1024, POSIX_RLIMIT_INFINITY));
+
+        try {
+            $operator->save();
+            $this->fail('The short write was reported as successful.');
+        } catch (RuntimeException $e) {
+            $this->assertSame($original, file_get_contents($this->path));
+            $this->assertTrue($operator->isLocked());
+        } finally {
+            posix_setrlimit(POSIX_RLIMIT_FSIZE, POSIX_RLIMIT_INFINITY, POSIX_RLIMIT_INFINITY);
+        }
+
+        $operator->save();
+        $this->assertSame($operator->getInstall(), (new Operator($this->path))->getInstall());
     }
 
     public function testQueuedPluginDoesNotExposePreviousResultsOrOverwriteCoreHistory()
@@ -89,6 +211,30 @@ class OperatorTest extends TestCase
         $this->assertTrue($operator->isExpired());
         $this->assertFalse($operator->isLocked());
         $this->assertNotNull($operator->getCompletedAt());
+    }
+
+    public function testExpiredCommandCannotReleaseTheRetriedCommandsLock(): void
+    {
+        $expired = new Operator($this->path);
+        $expired->setCoreMode()->expiresAt('2000-01-01 00:00:00');
+        $expired->lock();
+
+        $retry = new Operator($this->path);
+        $this->assertTrue($retry->timeover());
+        $retry->unlock();
+        $retry->setPrivateMode()->lock();
+        $original = file_get_contents($this->path);
+
+        try {
+            $expired->unlock();
+            $this->fail('The expired process released a newer lock.');
+        } catch (RuntimeException $e) {
+            $this->assertSame($original, file_get_contents($this->path));
+            $expired->load();
+            $this->assertTrue($expired->isLocked());
+            $this->assertTrue($expired->isPrivate());
+            $this->assertTrue($expired->getOperation(Operator::TYPE_CORE)->isExpired());
+        }
     }
 
     public function testStaleWriterCannotReplaceAnotherCommandsLock()
