@@ -1,77 +1,74 @@
-require('babel-core/register')
-var resolveAlias = require('./webpack.config.babel').resolveAlias
+require('@babel/register')
+const webpack = require('webpack')
+const path = require('path')
+const glob = require('glob')
+const webpackConfig = require('./webpack.config.babel').default
+const { VueLoaderPlugin } = require('vue-loader')
+const commonConfig = require('./dll.webpack.config.babel').default.find(
+  config => config.name === 'common'
+)
+const testFiles = process.env.XE_TEST_FILES
+  ? process.env.XE_TEST_FILES.split(',')
+      .map(file => file.trim())
+      .filter(Boolean)
+  : ['tests/**/*.spec.js']
+
+const expandFiles = (pattern, options = {}) =>
+  glob
+    .sync(path.resolve(__dirname, pattern), {
+      nodir: true,
+      follow: true
+    })
+    .map(file => Object.assign({ pattern: file }, options))
 
 module.exports = function (config) {
   config.set({
-    // base path that will be used to resolve all patterns (eg. files, exclude)
     basePath: '',
-
-    // frameworks to use
-    // available frameworks: https://npmjs.org/browse/keyword/karma-adapter
-    frameworks: ['mocha', 'jquery-3.2.1'],
-
-    // list of files / patterns to load in the browser
+    frameworks: ['mocha'],
     files: [
-      'tests/**/*.spec.js'
+      ...expandFiles('node_modules/jquery/dist/jquery.js', { watched: false }),
+      ...expandFiles('../../assets/vendor.js', { watched: false }),
+      ...expandFiles('../../assets/common.js', { watched: false }),
+      ...expandFiles('../../assets/**/*.{css,png,jpg,jpeg,gif,svg,woff,woff2,ttf,eot}', {
+        included: false,
+        watched: false
+      }),
+      ...expandFiles('../../assets/core/**/*.js', { included: false, watched: false }),
+      ...expandFiles('../../assets/vendor/**/*.js', { included: false, watched: false }),
+      ...[].concat(...testFiles.map(pattern => expandFiles(pattern)))
     ],
-
-    // plugins: ['karma-coverage-istanbul-reporter'],
-
-    // list of files / patterns to exclude
-    exclude: [
-    ],
-
-    // preprocess matching files before serving them to the browser
-    // available preprocessors: https://npmjs.org/browse/keyword/karma-preprocessor
+    proxies: {
+      '/assets/': '/absolute' + path.resolve(__dirname, '../../assets') + '/'
+    },
     preprocessors: {
-      'core/**/*.js': ['webpack', 'coverage'],
       'tests/**/*.js': ['webpack']
     },
-
-    // test results reporter to use
-    // possible values: 'dots', 'progress'
-    // available reporters: https://npmjs.org/browse/keyword/karma-reporter
-    reporters: ['mocha', 'coverage-istanbul'],
-
-    // web server port
+    reporters: ['mocha'],
+    hostname: '127.0.0.1',
+    listenAddress: '127.0.0.1',
     port: 9876,
-
-    // enable / disable colors in the output (reporters and logs)
     colors: true,
-
-    // level of logging
-    // possible values: config.LOG_DISABLE || config.LOG_ERROR || config.LOG_WARN || config.LOG_INFO || config.LOG_DEBUG
     logLevel: config.LOG_INFO,
-
-    // enable / disable watching file and executing tests whenever any file changes
-    autoWatch: true,
-
-    // start these browsers
-    // available browser launchers: https://npmjs.org/browse/keyword/karma-launcher
+    autoWatch: !process.env.CI,
     browsers: ['jsdom'],
-
-    // Continuous Integration mode
-    // if true, Karma captures browsers, runs the tests and exits
-    singleRun: false,
-
-    // Concurrency level
-    // how many browser should be started simultaneous
-    concurrency: Infinity,
-
+    singleRun: Boolean(process.env.CI),
+    concurrency: 1,
     webpack: {
+      mode: 'development',
+      devtool: 'inline-source-map',
       module: {
-        loaders: [
-          {
-            test: /\.js$/,
-            exclude: /node_modules|\.spec\.js$|tests|translator\.js|xe-ui-component\/js|_deprecated\.js/,
-            loader: 'babel-loader?presets[]=env'
-          }
+        rules: [
+          ...webpackConfig.module.rules,
+          ...commonConfig.module.rules.filter(rule => rule.test.test('.vue'))
         ]
       },
-      resolve: {
-        alias: resolveAlias
-      },
-      watch: true
+      resolve: webpackConfig.resolve,
+      externals: webpackConfig.externals,
+      plugins: [
+        ...webpackConfig.plugins.filter(plugin => plugin instanceof webpack.DllReferencePlugin),
+        new VueLoaderPlugin()
+      ],
+      watch: false
     },
     webpackServer: {
       noInfo: true

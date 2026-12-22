@@ -104,10 +104,10 @@ import filesize from 'filesize'
 export default {
   props: ['media'],
   methods: {
-    closeModal () {
+    closeModal() {
       EventBus.$emit('modal.close')
     },
-    save () {
+    save() {
       return new Promise((resolve, reject) => {
         window.XE.put(['media_library.update_file', { mediaLibraryFileId: this.media.id }], {
           file_id: this.media.id,
@@ -115,21 +115,21 @@ export default {
           caption: this.media.caption,
           alt_text: this.media.alt_text,
           description: this.media.description
+        }).then(response => {
+          XE.toast('success', response.data.message)
+          resolve()
         })
-          .then((response) => {
-            XE.toast('success', response.data.message)
-            resolve()
-          })
       })
     },
-    urlCopy (e) {
-      $(e.target).select();
-      if (typeof document.execCommand === "function") {
-          document.execCommand('copy');
-      }else{ //ie 대응
-          window.clipboardData.setData('Text', this.media.file.url);
+    urlCopy(e) {
+      $(e.target).select()
+      if (typeof document.execCommand === 'function') {
+        document.execCommand('copy')
+      } else {
+        //ie 대응
+        window.clipboardData.setData('Text', this.media.file.url)
       }
-    },
+    }
   },
   computed: {
     thumbnailUrl() {

@@ -2,17 +2,21 @@
 /* global $,XE */
 
 $(function () {
-  $('.container-fluid .container-fluid').parent('.container-fluid').removeClass('container-fluid')
-
-  $('.sort-list').sortable({
-    handle: '.__handler',
-    cancel: ''
-  }).disableSelection()
+  $('.sort-list')
+    .sortable({
+      handle: '.__handler',
+      cancel: ''
+    })
+    .disableSelection()
 
   // --disabled 체크박스의 해제 제한
-  $('.admin-table__signup').on('click change', '.xu-label-checkradio--disabled input:checkbox', function () {
-    return false
-  })
+  $('.admin-table__signup').on(
+    'click change',
+    '.xu-label-checkradio--disabled input:checkbox',
+    function () {
+      return false
+    }
+  )
 
   // 이름, 패스워드 정책 수정 영역
   var $areaSettingDisplayName = $('.__area-setting-display-name')
@@ -24,7 +28,7 @@ $(function () {
 
   // start:login_id
   // wrap
-  var $wrapLoginId = $('.__regsetting-loginid-wrap');
+  var $wrapLoginId = $('.__regsetting-loginid-wrap')
 
   $wrapLoginId.find('[name=use_login_id]').on('change', function () {
     $('[name=require_login_id]').prop('checked', $(this).prop('checked'))
@@ -140,17 +144,32 @@ $.widget('xe.userRegisterDynamicFiled', {
 
     // toggle use
     this.element.on('change', '.' + this.options.classess.useToggle, function () {
-      that.useToggleField(that.getFieldId(this), that.getFieldTypeId(this), that.getFieldSkinId(this), $(this).prop('checked'))
+      that.useToggleField(
+        that.getFieldId(this),
+        that.getFieldTypeId(this),
+        that.getFieldSkinId(this),
+        $(this).prop('checked')
+      )
     })
 
     // require use
     this.element.on('change', '.' + this.options.classess.requireToggle, function () {
-      that.requireToggleField(that.getFieldId(this), that.getFieldTypeId(this), that.getFieldSkinId(this), $(this).prop('checked'))
+      that.requireToggleField(
+        that.getFieldId(this),
+        that.getFieldTypeId(this),
+        that.getFieldSkinId(this),
+        $(this).prop('checked')
+      )
     })
 
     // protect use
     this.element.on('change', '.' + this.options.classess.protectToggle, function () {
-      that.protectToggleField(that.getFieldId(this), that.getFieldTypeId(this), that.getFieldSkinId(this), $(this).prop('checked'))
+      that.protectToggleField(
+        that.getFieldId(this),
+        that.getFieldTypeId(this),
+        that.getFieldSkinId(this),
+        $(this).prop('checked')
+      )
     })
 
     this.$modal.on('change', '.__xe_type_id', function (e) {
@@ -171,7 +190,9 @@ $.widget('xe.userRegisterDynamicFiled', {
     this.$modal.on('click', '.__xe_checkbox-config', function (e) {
       var $target = $(e.target)
       var form = $(this).closest('form')
-      form.find('[name="' + $target.data('name') + '"]').val($target.prop('checked') == true ? 'true' : 'false')
+      form
+        .find('[name="' + $target.data('name') + '"]')
+        .val($target.prop('checked') == true ? 'true' : 'false')
     })
   },
   getFieldId: function ($el) {
@@ -229,44 +250,45 @@ $.widget('xe.userRegisterDynamicFiled', {
     XE.get('manage.dynamicField.getEditInfo', {
       group: this.group,
       id: id
-    })
-      .then(function (res) {
-        var data = res.data
-        var $form = that.$form.clone()
-        that.$modal.xeModal('show').show()
-        that.$modal.find('.modal-body').html($form)
-        that.$modal.find('.__xe-udfield-form').show()
-        that.$modal.find('form').data('isEdit', '1')
-        that.$modal.find('form').attr('action', window.XE.route('manage.dynamicField.update'))
+    }).then(function (res) {
+      var data = res.data
+      var $form = that.$form.clone()
+      that.$modal.xeModal('show').show()
+      that.$modal.find('.modal-body').html($form)
+      that.$modal.find('.__xe-udfield-form').show()
+      that.$modal.find('form').data('isEdit', '1')
+      that.$modal.find('form').attr('action', window.XE.route('manage.dynamicField.update'))
 
-        $form.find('[name="id"]').val(data.config.id).prop('readonly', true)
-        $form.find('[name="typeId"] option').each(function () {
-          var $option = $(this)
-          if ($option.val() == data.config.typeId) {
-            $option.prop('selected', true)
-          }
-        })
-
-        var $langBox = $form.find('.dynamic-lang-editor-box')
-        $langBox.addClass('lang-editor-box')
-
-        $langBox.each(function (idx, element) {
-          $(element).data('lang-key', data.config[$(element).data('name')])
-          window.langEditorBoxRender($(element)) // FIXME
-        })
-
-        // @FIXME
-        $form.find('[name="use"]').val(that.checkBox(data.config.use) ? 'true' : 'false')
-        $form.find('[name="required"]').val(that.checkBox(data.config.required) ? 'true' : 'false')
-        $form.find('[name="sortable"]').val(that.checkBox(data.config.sortable) ? 'true' : 'false')
-        $form.find('[name="searchable"]').val(that.checkBox(data.config.searchable) ? 'true' : 'false')
-
-        $form.find('[data-name="use"]').prop('checked', that.checkBox(data.config.use))
-        $form.find('[data-name="required"]').prop('checked', that.checkBox(data.config.required))
-        $form.find('[data-name="searchable"]').prop('checked', that.checkBox(data.config.searchable))
-
-        that.getSkinOption($form)
+      $form.find('[name="id"]').val(data.config.id).prop('readonly', true)
+      $form.find('[name="typeId"] option').each(function () {
+        var $option = $(this)
+        if ($option.val() == data.config.typeId) {
+          $option.prop('selected', true)
+        }
       })
+
+      var $langBox = $form.find('.dynamic-lang-editor-box')
+      $langBox.addClass('lang-editor-box')
+
+      $langBox.each(function (idx, element) {
+        $(element).data('lang-key', data.config[$(element).data('name')])
+        window.langEditorBoxRender($(element)) // FIXME
+      })
+
+      // @FIXME
+      $form.find('[name="use"]').val(that.checkBox(data.config.use) ? 'true' : 'false')
+      $form.find('[name="required"]').val(that.checkBox(data.config.required) ? 'true' : 'false')
+      $form.find('[name="sortable"]').val(that.checkBox(data.config.sortable) ? 'true' : 'false')
+      $form
+        .find('[name="searchable"]')
+        .val(that.checkBox(data.config.searchable) ? 'true' : 'false')
+
+      $form.find('[data-name="use"]').prop('checked', that.checkBox(data.config.use))
+      $form.find('[data-name="required"]').prop('checked', that.checkBox(data.config.required))
+      $form.find('[data-name="searchable"]').prop('checked', that.checkBox(data.config.searchable))
+
+      that.getSkinOption($form)
+    })
   },
   newField: function () {
     var $form = this.$form.clone()
@@ -293,9 +315,7 @@ $.widget('xe.userRegisterDynamicFiled', {
     }
     XE._.assign(data, config)
 
-    XE.post('manage.dynamicField.update', data)
-      .then(function (res) {
-      })
+    XE.post('manage.dynamicField.update', data).then(function (res) {})
   },
   store: function () {
     var $form = this.$modal.find('form')
@@ -321,10 +341,12 @@ $.widget('xe.userRegisterDynamicFiled', {
           $row.find('.__udfield-use').prop('checked', res.use)
           $row.find('.__udfield-require').prop('checked', res.required)
         } else {
-          var useAttr = (res.use) ? 'checked' : ''
-          var requireAttr = (res.required) ? 'checked' : ''
+          var useAttr = res.use ? 'checked' : ''
+          var requireAttr = res.required ? 'checked' : ''
 
-          var compile = XE._.template('<li class="__udfield-item" data-field-id="<%= id %>" data-field-typeid="<%= typeId %>" data-field-skinid="<%= skinId %>"><div class="sort-list__handler"><button type="button" class="xu-button xu-button--subtle-link xu-button--icon __handler"><span class="xu-button__icon"><i class="xi-drag-vertical"></i></span></button></div><p class="sort-list__text"><%= label %></p><div class="sort-list__button"><button type="button" class="xu-button xu-button--subtle xu-button--icon __udfield-btn-edit"><span class="xu-button__icon"><i class="xi-pen"></i></span></button></div><div class="sort-list__button"><button type="button" class="xu-button xu-button--subtle xu-button--icon __udfield-btn-delete"><span class="xu-button__icon"><i class="xi-trash"></i></span></button></div><div class="sort-list__checkradio"><label class="xu-label-checkradio"><input type="checkbox" class="__udfield-use" name="dynamic_fields[<%= id %>]" <%= useAttr %>><span class="xu-label-checkradio__helper"></span></label></div><div class="sort-list__checkradio"><label class="xu-label-checkradio"><input type="checkbox" class="__udfield-require" name="df_required[<%= id %>]" <%= requireAttr %>><span class="xu-label-checkradio__helper"></span></label></div><div class="sort-list__checkradio"><label class="xu-label-checkradio"><input type="checkbox" class="__udfield-protect" name="df_protect[<%= id %>]"><span class="xu-label-checkradio__helper"></span></label></div></li>')
+          var compile = XE._.template(
+            '<li class="__udfield-item" data-field-id="<%= id %>" data-field-typeid="<%= typeId %>" data-field-skinid="<%= skinId %>"><div class="sort-list__handler"><button type="button" class="xu-button xu-button--subtle-link xu-button--icon __handler"><span class="xu-button__icon"><i class="xi-drag-vertical"></i></span></button></div><p class="sort-list__text"><%= label %></p><div class="sort-list__button"><button type="button" class="xu-button xu-button--subtle xu-button--icon __udfield-btn-edit"><span class="xu-button__icon"><i class="xi-pen"></i></span></button></div><div class="sort-list__button"><button type="button" class="xu-button xu-button--subtle xu-button--icon __udfield-btn-delete"><span class="xu-button__icon"><i class="xi-trash"></i></span></button></div><div class="sort-list__checkradio"><label class="xu-label-checkradio"><input type="checkbox" class="__udfield-use" name="dynamic_fields[<%= id %>]" <%= useAttr %>><span class="xu-label-checkradio__helper"></span></label></div><div class="sort-list__checkradio"><label class="xu-label-checkradio"><input type="checkbox" class="__udfield-require" name="df_required[<%= id %>]" <%= requireAttr %>><span class="xu-label-checkradio__helper"></span></label></div><div class="sort-list__checkradio"><label class="xu-label-checkradio"><input type="checkbox" class="__udfield-protect" name="df_protect[<%= id %>]"><span class="xu-label-checkradio__helper"></span></label></div></li>'
+          )
           var html = compile(XE._.assign(res, { useAttr: useAttr, requireAttr: requireAttr }))
           $('.__udfield-items').append(html)
         }
@@ -339,7 +361,8 @@ $.widget('xe.userRegisterDynamicFiled', {
     this.$modal.xeModal('hide')
   },
   deleteField: function (id) {
-    if (confirm('이동작은 되돌릴 수 없습니다. 계속하시겠습니까?') === false) { // @FIXME
+    if (confirm('이동작은 되돌릴 수 없습니다. 계속하시겠습니까?') === false) {
+      // @FIXME
       return
     }
 
@@ -358,19 +381,19 @@ $.widget('xe.userRegisterDynamicFiled', {
     })
   },
   useToggleField: function (id, typeId, skinId, value) {
-    value = (value === true) ? 'true' : 'false'
+    value = value === true ? 'true' : 'false'
     this.updateAttribute(id, typeId, skinId, {
       use: value
     })
   },
   requireToggleField: function (id, typeId, skinId, value) {
-    value = (value === true) ? 'true' : 'false'
+    value = value === true ? 'true' : 'false'
     this.updateAttribute(id, typeId, skinId, {
       required: value
     })
   },
   protectToggleField: function (id, typeId, skinId, value) {
-    value = (value === true) ? 'true' : 'false'
+    value = value === true ? 'true' : 'false'
     this.updateAttribute(id, typeId, skinId, {
       protect: value
     })
@@ -433,18 +456,16 @@ $.widget('xe.userRegisterDynamicFiled', {
       params[item.name] = item.value
     })
 
-    window.XE.get('manage.dynamicField.getAdditionalConfigure', params, { headers: { 'X-XE-Async-Expose': true } })
-      .then(function (response) {
-        $form.find('.__xe_additional_configure').html(response.data.result)
-      })
+    window.XE.get('manage.dynamicField.getAdditionalConfigure', params, {
+      headers: { 'X-XE-Async-Expose': true }
+    }).then(function (response) {
+      $form.find('.__xe_additional_configure').html(response.data.result)
+    })
   },
   validateCheck: function ($form) {
     XE.Validator.check($form)
   },
-  _destroy: function () {
-  },
-  _setOptions: function () {
-  },
-  _setOption: function (key, value) {
-  }
+  _destroy: function () {},
+  _setOptions: function () {},
+  _setOption: function (key, value) {}
 })

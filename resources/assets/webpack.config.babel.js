@@ -116,7 +116,4 @@ export default {
   }
 }
 
-export {
-  pathInfo,
-  resolveAlias
-}
+export { pathInfo, resolveAlias }

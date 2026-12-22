@@ -10,23 +10,24 @@ import config from 'xe/config'
  * @requires Translator
  */
 class Lang extends App {
-  constructor () {
+  constructor() {
     super()
+
     Translator.placeHolderPrefix = ':'
     Translator.placeHolderSuffix = ''
   }
 
-  static appName () {
+  static appName() {
     return 'Lang'
   }
 
-  boot (XE, options) {
+  boot(XE, options) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    return new Promise((resolve) => {
-      super.boot(XE)
+    return new Promise(resolve => {
+      const boot = super.boot(XE)
       if (options.translation.locales) {
         this.$$config.dispatch('lang/setLocales', {
           locales: options.translation.locales,
@@ -34,10 +35,12 @@ class Lang extends App {
           current: options.locale
         })
       }
+
       if (options.translation) {
         this.set(options.translation.terms)
       }
-      resolve(this)
+
+      resolve(boot)
     })
   }
 
@@ -45,7 +48,7 @@ class Lang extends App {
   * 번역리스트를 Translator 객체에 담는다.
   * @param {object} items
   */
-  set (items) {
+  set(items) {
     $.each(items, function (key, value) {
       Translator.add(key, value)
     })
@@ -55,9 +58,10 @@ class Lang extends App {
   * Locale을 세팅한다.
   * @param {locales} locales
   */
-  setLocales (locales) {
-    this.$$config.dispatch('lang/setLocales', locales)
-    Translator.locale = (locales.length > 0) ? locales[0] : 'en'
+  setLocales(locales) {
+    this.$$config.dispatch('lang/setLocales', { locales })
+    const languages = this.$$config.getters['lang/locales']
+    Translator.locale = languages.length ? languages[0].code : 'en'
   }
 
   /**
@@ -65,7 +69,7 @@ class Lang extends App {
   * @param {string} locale
   * @return {string}
   */
-  getLangCode (locale) {
+  getLangCode(locale) {
     return locale ? _items[locale] : _items
   }
 
@@ -73,7 +77,7 @@ class Lang extends App {
   * 현재 선택된 locale 정보를 반환한다.
   * @return {string}
   */
-  getCurrentLocale () {
+  getCurrentLocale() {
     return this.$$config.getters['lang/current'].code
   }
 
@@ -83,7 +87,7 @@ class Lang extends App {
   * @param {object} parameters
   * @return {string}
   */
-  trans (id, parameters) {
+  trans(id, parameters) {
     return Translator.trans(id, parameters)
   }
 
@@ -94,22 +98,14 @@ class Lang extends App {
   * @param {function} callback @deprecated
   * @return {Promise}
   */
-  requestTrans (id, parameters, callback) {
+  requestTrans(id, parameters, callback) {
     const item = id.split('::')[1]
-    let message = ''
-
-    return new Promise((resolve, reject) => {
-      const currentLocale = this.getCurrentLocale()
-      this.$$xe.get('/lang/lines/' + item).then((response) => {
-        if (Array.isArray(response.data)) {
-          message = $$.find(response.data, { 'locale': currentLocale })
-          Translator.add(id, message)
-        }
-        resolve(message)
-        if (typeof callback === 'function') {
-          callback(item, message) // @deprecated
-        }
-      })
+    const locale = this.getCurrentLocale()
+    return this.$$xe.get('/lang/lines/' + item).then(response => {
+      const line = Array.isArray(response.data) ? $$.find(response.data, { locale }) : ''
+      if (line) Translator.add(id, line.value)
+      if (typeof callback === 'function') callback(item, line) // @deprecated
+      return line
     })
   }
 
@@ -119,22 +115,25 @@ class Lang extends App {
   * @param {function} callback @deprecated
   * @return {Promise}
   */
-  requestTransAll (langKeys, callback) {
-    const result = {}
+  requestTransAll(langKeys, callback) {
+    const translationsByKey = {}
+
     return new Promise((resolve, reject) => {
-      this.$$xe.post(`${this.$$config.getters['router/origin']}/lang/lines/many`, { keys: langKeys }).then(response => {
-        $$.forEach(response.data, (val, key) => {
-          if (val.length) {
-            result[key] = $$.find(val, { 'locale': config.getters['lang/current'].code }).value
-            Translator.add(key, result[key])
+      this.$$xe
+        .post(this.$$config.getters['router/origin'] + '/lang/lines/many', { keys: langKeys })
+        .then(response => {
+          $$.forEach(response.data, (localizedLines, translationKey) => {
+            if (localizedLines.length) {
+              translationsByKey[translationKey] = $$.find(localizedLines, { 'locale': config.getters['lang/current'].code }).value
+              Translator.add(translationKey, translationsByKey[translationKey])
+            }
+          })
+
+          resolve(translationsByKey)
+          if (typeof callback === 'function') {
+            callback(response.data, translationsByKey) // @deprecated
           }
         })
-
-        resolve(result)
-        if (typeof callback === 'function') {
-          callback(response.data, result) // @deprecated
-        }
-      })
     })
   }
 
@@ -144,7 +143,7 @@ class Lang extends App {
   * @param {number} number
   * @param {object} parameters
   */
-  transChoice (id, number, parameters) {
+  transChoice(id, number, parameters) {
     return Translator.transChoice(id, number, parameters)
   }
 }

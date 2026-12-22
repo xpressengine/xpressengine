@@ -8,29 +8,29 @@ const assets = {
 }
 
 export default class DynamicLoadManager extends App {
-  constructor () {
+  constructor() {
     super()
 
     $$.eventify(this)
   }
 
-  boot (XE) {
-    return new Promise((resolve) => {
+  boot(XE) {
+    return new Promise(resolve => {
       if (this.booted()) {
         resolve(this)
       } else {
-        super.boot(XE)
-
+        const boot = super.boot(XE)
         assets.js.add(this.$$config.getters['router/origin'] + '/assets/vendor.js')
         assets.js.add(this.$$config.getters['router/origin'] + '/assets/common.js')
-        assets.js.add(this.$$config.getters['router/origin'] + '/assets/core/common/js/xe.bundle.js')
-
-        resolve(this)
+        assets.js.add(
+          this.$$config.getters['router/origin'] + '/assets/core/common/js/xe.bundle.js'
+        )
+        resolve(boot)
       }
     })
   }
 
-  static appName () {
+  static appName() {
     return 'DynamicLoadManager'
   }
 
@@ -45,42 +45,45 @@ export default class DynamicLoadManager extends App {
   *     - complete
   * </pre>
   */
-  jsLoadMultiple (arrjs, callbackObj) {
-    var count = 0
+  jsLoadMultiple(arrjs, callbackObj) {
+    var loadedCount = 0
     callbackObj = callbackObj || {}
-    let result = Promise.resolve()
+    let loadSequence = Promise.resolve()
 
-    for (let idx in arrjs) {
-      let src = $$.asset(arrjs[idx])
-      if (!assets.js.has(src)) {
-        result = result.then(() => new Promise((resolve, reject) => {
-          this.$$xe.ajax({
-            url: src,
-            dataType: 'script',
-            success: function () {
-              count++
+    for (let scriptIndex in arrjs) {
+      let scriptUrl = $$.asset(arrjs[scriptIndex])
+      if (!assets.js.has(scriptUrl)) {
+        loadSequence = loadSequence.then(
+          () =>
+            new Promise((resolve, reject) => {
+              this.$$xe.ajax({
+                url: scriptUrl,
+                dataType: 'script',
+                success: function () {
+                  loadedCount++
 
-              if (callbackObj.load) {
-                callbackObj.load()
-              }
+                  if (callbackObj.load) {
+                    callbackObj.load()
+                  }
 
-              if (count === arrjs.length && !!callbackObj.complete) {
-                callbackObj.complete()
-              }
+                  if (loadedCount === arrjs.length && !!callbackObj.complete) {
+                    callbackObj.complete()
+                  }
 
-              resolve()
-            },
-            error: callbackObj.error
-          })
-        }))
+                  resolve()
+                },
+                error: callbackObj.error
+              })
+            })
+        )
       } else {
-        count++
+        loadedCount++
 
         if (callbackObj.load) {
           callbackObj.load()
         }
 
-        if (count === arrjs.length && !!callbackObj.complete) {
+        if (loadedCount === arrjs.length && !!callbackObj.complete) {
           callbackObj.complete()
         }
       }
@@ -94,7 +97,7 @@ export default class DynamicLoadManager extends App {
   * @param {function} load
   * @param {function} error
   */
-  jsLoad (url, load, error) {
+  jsLoad(url, load, error) {
     var src = $$.asset(url)
 
     if (!assets.js.has(src) && !$('script[src*="' + src + '"]').length) {
@@ -128,7 +131,7 @@ export default class DynamicLoadManager extends App {
   * @param {function} load
   * @param {function} error
   */
-  cssLoad (url, load, error) {
+  cssLoad(url, load, error) {
     return new Promise((resolve, reject) => {
       const src = $$.asset(url)
 
@@ -142,7 +145,7 @@ export default class DynamicLoadManager extends App {
           }
         })
 
-        $css.on('error', (err) => {
+        $css.on('error', err => {
           reject(src)
           if (error) {
             error(err)

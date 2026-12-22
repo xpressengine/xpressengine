@@ -37,7 +37,7 @@
 import EventBus from '../eventBus'
 
 export default {
-  data: function() {
+  data: function () {
     return {
       folderName: ''
     }
@@ -52,8 +52,7 @@ export default {
         name: this.folderName,
         parent_id: this.$store.getters['media/currentFolder'].id,
         disk: 'media'
-      })
-      .then(response => {
+      }).then(response => {
         this.folderName = ''
         this.close()
         this.$store.dispatch('media/loadData', { folder_id: response.data[0].parent_id })

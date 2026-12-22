@@ -197,7 +197,7 @@ var SearchHead = (function (XE, $) {
             var title = obj.title.split(value).join('<em>' + value + '</em>')
             var url = _createMenuUrl + '/' + obj.menu_id + '/items/' + obj.id
 
-            list += '<li data-id="' + obj.id + '"><a href="'+ url +'">' + title + '</a></li>'
+            list += '<li data-id="' + obj.id + '"><a href="' + url + '">' + title + '</a></li>'
           })
 
           list += '</ul>'
@@ -247,7 +247,7 @@ var SearchHead = (function (XE, $) {
       if (index >= 0) {
         _this.$searchInput.blur()
 
-        if (currentIndex > ($list.length - 1)) {
+        if (currentIndex > $list.length - 1) {
           currentIndex = 0
         }
 

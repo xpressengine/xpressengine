@@ -62,19 +62,22 @@ export default {
     return {}
   },
   methods: {
-    selectMedia (event) {
+    selectMedia(event) {
       if (event) {
         $(event.target).closest('li').toggleClass('active')
-        if ( $(event.target).closest('li').hasClass('active') ) {
+        if ($(event.target).closest('li').hasClass('active')) {
           this.$root.putSelectedMedia(this)
           $(event.target).closest('li').find('.media-library__input-checkbox').prop('checked', true)
         } else {
           this.$root.removeSelectedMedia(this)
-          $(event.target).closest('li').find('.media-library__input-checkbox').prop('checked', false)
+          $(event.target)
+            .closest('li')
+            .find('.media-library__input-checkbox')
+            .prop('checked', false)
         }
       }
     },
-    showMedia (mediaId, event) {
+    showMedia(mediaId, event) {
       if (typeof mediaId !== 'undefined') {
         EventBus.$emit('modal.open', mediaId, {
           headerTitle: '파일 상세정보',
@@ -84,10 +87,10 @@ export default {
     }
   },
   computed: {
-    ext ({ $props }) {
+    ext({ $props }) {
       return $props.media.ext
     },
-    preview () {
+    preview() {
       return !!this.thumbnailUrl
     },
     thumbnailUrl({ $props }) {
@@ -97,13 +100,13 @@ export default {
         return $props.media.file.url
       }
 
-      return false;
+      return false
     },
     thumbnailBackground({ $props }) {
       if (!!this.thumbnailUrl) {
-        if(!!$props.media.file.thumbnail_url) {
+        if (!!$props.media.file.thumbnail_url) {
           return `url('${$props.media.file.thumbnail_url}')`
-        }else {
+        } else {
           return `url('${$props.media.file.url}')`
         }
       }
@@ -118,7 +121,7 @@ export default {
     filesize({ $props }) {
       return filesize($props.media.file.size)
     },
-    date ({ $props }) {
+    date({ $props }) {
       return moment($props.media.updated_at).format('L')
     }
   }

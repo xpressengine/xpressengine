@@ -10,7 +10,7 @@ import XE from 'xe'
  * @extends App
  */
 class Editor extends App {
-  constructor () {
+  constructor() {
     super()
 
     this.toolsSet = {}
@@ -38,27 +38,23 @@ class Editor extends App {
     }
   }
 
-  static appName () {
+  static appName() {
     return 'Editor'
   }
 
-  boot (XE) {
+  boot(XE) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    return new Promise((resolve) => {
-      super.boot(XE)
-
-      resolve(this)
-    })
+    return super.boot(XE)
   }
 
   /**
    * 에디터를 정의한다.
    * @property {editorDefinition} obj
    **/
-  define (obj) {
+  define(obj) {
     const editorSettings = obj.editorSettings
     const interfaces = obj.interfaces
 
@@ -79,12 +75,12 @@ class Editor extends App {
    * @param {string} name
    * @return {Promise}
    **/
-  getEditor (name) {
+  getEditor(name) {
     if (this.editorSet[name]) {
       return Promise.resolve(this.editorSet[name])
     }
 
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.$$on('editor.define', (eventName, editor) => {
         resolve(editor)
       })
@@ -96,7 +92,7 @@ class Editor extends App {
    *
    * @param {editorToolDefinition} obj
    */
-  defineTool (obj) {
+  defineTool(obj) {
     try {
       if (EditorValidation.isValidToolsObject(obj)) {
         this.toolsSet[obj.id] = new EditorTool(obj)
@@ -112,7 +108,7 @@ class Editor extends App {
    * @param {string} id
    * @return {EditorTool}
    */
-  getTool (id) {
+  getTool(id) {
     return this.toolsSet[id]
   }
 
@@ -122,7 +118,7 @@ class Editor extends App {
    * @param {string} id
    * @return {string} HTML markup string
    **/
-  attachDomId (content, id) {
+  attachDomId(content, id) {
     return $(content).attr('xe-tool-id', id).clone().wrapAll('<div/>').parent().html()
   }
 
@@ -131,7 +127,7 @@ class Editor extends App {
    * @param {string} id
    * @return {string} HTML selector string
    **/
-  getDomSelector (id) {
+  getDomSelector(id) {
     return '[xe-tool-id="' + id + '"]'
   }
 }

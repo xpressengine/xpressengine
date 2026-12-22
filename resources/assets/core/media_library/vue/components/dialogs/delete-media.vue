@@ -26,18 +26,18 @@
 
 <script>
 export default {
-  data: function() {
+  data: function () {
     return {
       name: null
-    };
+    }
   },
   methods: {
     close() {
-      this.$root.dialog = null;
+      this.$root.dialog = null
     },
     deleteItems() {
       this.$root.remove()
     }
   }
-};
+}
 </script>

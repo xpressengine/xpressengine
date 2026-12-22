@@ -7,7 +7,7 @@ class Item {
    * @memberof Item
    * @param {object} obj
    **/
-  getTemplate (obj) {
+  getTemplate(obj) {
     _nodeTemplate = obj.nodeTemplate
 
     return this.getItemsTemplate(obj.items, obj.rootId, true)
@@ -21,24 +21,24 @@ class Item {
    * @param {boolean} isRoot
    * @return {string}
    **/
-  getItemsTemplate (items, rootId, isRoot) {
-    let temp = ''
+  getItemsTemplate(items, rootId, isRoot) {
+    let itemsMarkup = ''
 
-    if (items && items.length != 0 || isRoot) {
+    if ((items && items.length != 0) || isRoot) {
       if (isRoot && rootId) {
-        temp += '<ul class="item-container" data-parent="' + rootId + '">'
+        itemsMarkup += '<ul class="item-container" data-parent="' + rootId + '">'
       } else {
-        temp += '<ul class="item-container">'
+        itemsMarkup += '<ul class="item-container">'
       }
     }
 
-    temp += this.makeItem(items, _nodeTemplate)
+    itemsMarkup += this.makeItem(items, _nodeTemplate)
 
-    if (items && items.length != 0 || isRoot) {
-      temp += '</ul>'
+    if ((items && items.length != 0) || isRoot) {
+      itemsMarkup += '</ul>'
     }
 
-    return temp
+    return itemsMarkup
   }
 
   /**
@@ -52,12 +52,12 @@ class Item {
      * @param {function} nodeTemplate
      * @return {string}
      **/
-  makeItem (items, nodeTemplate) {
+  makeItem(items, nodeTemplate) {
     let itemNode = ''
 
     for (const prop in items) {
       const item = items[prop]
-      const move = (item.items && item.items.length) ? 'move' : ''
+      const move = item.items && item.items.length ? 'move' : ''
 
       itemNode += "<li class='item " + move + "' id='item_" + item.id + "'>"
       itemNode += "<div class='item-content' data-item='" + JSON.stringify(item) + "'>"

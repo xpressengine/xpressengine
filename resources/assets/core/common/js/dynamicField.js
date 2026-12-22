@@ -24,7 +24,8 @@ var DynamicField = function () {
     this.databaseName = databaseName
     this.containerName = '__xe_container_DF_setting_' + group
     this.$container = $('#' + this.containerName)
-    this.$container.$form = this.$container.find('.__xe_add_form') || $(this.$container.data('form'))
+    this.$container.$form =
+      this.$container.find('.__xe_add_form') || $(this.$container.data('form'))
     this.$container.$modal = this.$container.find('.__xe_df_modal')
     this.$container.$modal.$body = this.$container.$modal.find('.modal-body')
     this.validator = new Validator()
@@ -92,7 +93,9 @@ var DynamicField = function () {
     this.$container.on('click', '.__xe_checkbox-config', function (e) {
       var $target = $(e.target)
       var form = $(this).closest('form')
-      form.find('[name="' + $target.data('name') + '"]').val($target.prop('checked') == true ? 'true' : 'false')
+      form
+        .find('[name="' + $target.data('name') + '"]')
+        .val($target.prop('checked') == true ? 'true' : 'false')
     })
   }
 
@@ -171,7 +174,10 @@ var DynamicField = function () {
     row.find('td.__xe_column_use').html(data.use == true ? 'True' : 'False')
 
     if (this.$container.find('.__xe_tbody').find('.__xe_row_' + data.id).length != 0) {
-      this.$container.find('.__xe_tbody').find('.__xe_row_' + data.id).replaceWith(row.show())
+      this.$container
+        .find('.__xe_tbody')
+        .find('.__xe_row_' + data.id)
+        .replaceWith(row.show())
     } else {
       this.removeRow(data.id)
       this.$container.find('.__xe_tbody').append(row.show())
@@ -183,7 +189,10 @@ var DynamicField = function () {
    * @param {string} id
    */
   this.removeRow = function (id) {
-    this.$container.find('.__xe_tbody').find('.__xe_row_' + id).remove()
+    this.$container
+      .find('.__xe_tbody')
+      .find('.__xe_row_' + id)
+      .remove()
   }
 
   /**
@@ -228,13 +237,21 @@ var DynamicField = function () {
 
         // @FIXME
         form.find('[name="use"]').val(that.checkBox(response.config.use) ? 'true' : 'false')
-        form.find('[name="required"]').val(that.checkBox(response.config.required) ? 'true' : 'false')
-        form.find('[name="sortable"]').val(that.checkBox(response.config.sortable) ? 'true' : 'false')
-        form.find('[name="searchable"]').val(that.checkBox(response.config.searchable) ? 'true' : 'false')
+        form
+          .find('[name="required"]')
+          .val(that.checkBox(response.config.required) ? 'true' : 'false')
+        form
+          .find('[name="sortable"]')
+          .val(that.checkBox(response.config.sortable) ? 'true' : 'false')
+        form
+          .find('[name="searchable"]')
+          .val(that.checkBox(response.config.searchable) ? 'true' : 'false')
 
         form.find('[data-name="use"]').prop('checked', that.checkBox(response.config.use))
         form.find('[data-name="required"]').prop('checked', that.checkBox(response.config.required))
-        form.find('[data-name="searchable"]').prop('checked', that.checkBox(response.config.searchable))
+        form
+          .find('[data-name="searchable"]')
+          .prop('checked', that.checkBox(response.config.searchable))
 
         that.getSkinOption(form)
       }
@@ -266,7 +283,8 @@ var DynamicField = function () {
    * @param {jQuery} target
    */
   this.destroy = function (target) {
-    if (confirm('이동작은 되돌릴 수 없습니다. 계속하시겠습니까?') === false) { // @FIXME
+    if (confirm('이동작은 되돌릴 수 없습니다. 계속하시겠습니까?') === false) {
+      // @FIXME
       return
     }
 
@@ -348,14 +366,15 @@ var DynamicField = function () {
    */
   this.getAdditionalConfigure = function ($form) {
     const params = {}
-    $form.serializeArray().forEach((item) => {
+    $form.serializeArray().forEach(item => {
       params[item.name] = item.value
     })
 
-    window.XE.get('manage.dynamicField.getAdditionalConfigure', params, { headers: { 'X-XE-Async-Expose': true } })
-      .then(response => {
-        $form.find('.__xe_additional_configure').html(response.data.result)
-      })
+    window.XE.get('manage.dynamicField.getAdditionalConfigure', params, {
+      headers: { 'X-XE-Async-Expose': true }
+    }).then(response => {
+      $form.find('.__xe_additional_configure').html(response.data.result)
+    })
   }
 
   /**
@@ -412,7 +431,11 @@ export default DynamicField
 
 // @FIXME
 var instance = new DynamicField()
-if (typeof window.dynamicFieldData !== 'undefined' && typeof window.dynamicFieldData.group !== 'undefined' && typeof window.dynamicFieldData.databaseName !== 'undefined') {
+if (
+  typeof window.dynamicFieldData !== 'undefined' &&
+  typeof window.dynamicFieldData.group !== 'undefined' &&
+  typeof window.dynamicFieldData.databaseName !== 'undefined'
+) {
   instance.init(window.dynamicFieldData.group, window.dynamicFieldData.databaseName)
   instance.getList()
 }

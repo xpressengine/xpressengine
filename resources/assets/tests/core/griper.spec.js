@@ -1,13 +1,23 @@
 import { expect } from 'chai'
-import griper from 'xe-common/griper'
+import $ from 'jquery'
+import Toast from 'xe/griper/plugin.toast'
+import { extractErrorMessage } from 'xe/request'
 
 /* global describe, it */
 
 describe('griper', function () {
-  it('아직 테스트하지 않았지만 메소드는 존재해야 함', function () {
-    expect(griper).to.have.property('toast').that.is.a('function')
-    expect(griper.toast).to.have.property('fn').that.is.a('object')
-    expect(griper).to.have.property('form').that.is.a('function')
-    expect(griper.form).to.have.property('fn').that.is.a('object')
+  it('danger와 warning 오류를 접근 가능한 알림과 안전한 텍스트로 표시', function () {
+    const toast = new Toast()
+    const box = $('<div>')
+    toast.container = () => box
+    const message = '<img src=x onerror="unsafe()">'
+    const escaped = extractErrorMessage({ message }, 500)
+
+    toast.create('danger', escaped, 'center')
+    toast.create('warning', escaped, 'center')
+
+    expect(box.find('.xe-alert[role="alert"]').length).to.equal(2)
+    expect(box.find('img').length).to.equal(0)
+    expect(box.text()).to.contain(message)
   })
 })

@@ -7,7 +7,7 @@ const symbolDummy = Symbol('Aspect-dummy')
  * @property {Proxy} proxy
  */
 class Aspect {
-  constructor (pointcut, target) {
+  constructor(pointcut, target) {
     if (this.proxy) return this
 
     if (mapTargets.has(target.prototype)) {
@@ -22,7 +22,7 @@ class Aspect {
     }
 
     this.proxy = new Proxy(target, {
-      apply (target, thisArg, params) {
+      apply(target, thisArg, params) {
         let result = symbolDummy
         const adviceArguments = { params, result }
         that.applyTarget('before', thisArg, adviceArguments)
@@ -35,8 +35,8 @@ class Aspect {
             that.applyTarget('afterReturn', thisArg, adviceArguments)
 
             if (result instanceof Promise) {
-              result.catch((error) => {
-                throw (error)
+              result.catch(error => {
+                throw error
               })
             }
           }
@@ -62,7 +62,7 @@ class Aspect {
    * @param {string} pointcut
    * @param {function} target
    */
-  static aspect (pointcut, target) {
+  static aspect(pointcut, target) {
     if (mapTargets.has(target.prototype)) {
       return mapTargets.get(target.prototype)
     }
@@ -76,7 +76,7 @@ class Aspect {
    * @param {function} advice
    * @return {Aspect}
    */
-  before (name, advice) {
+  before(name, advice) {
     this.registerAdvice('before', name, advice)
 
     return this
@@ -88,7 +88,7 @@ class Aspect {
    * @param {function} advice
    * @return {Aspect}
    */
-  after (name, advice) {
+  after(name, advice) {
     this.registerAdvice('after', name, advice)
 
     return this
@@ -100,11 +100,11 @@ class Aspect {
    * @param {object} thisArg
    * @param {object} adviceArguments
    */
-  applyTarget (position, thisArg, adviceArguments) {
+  applyTarget(position, thisArg, adviceArguments) {
     if (this[symbolAdvices].has(position)) {
       let advices = this[symbolAdvices].get(position)
 
-      advices.forEach((advice) => {
+      advices.forEach(advice => {
         advice(adviceArguments)
       })
     }
@@ -115,7 +115,7 @@ class Aspect {
    * @param {*} name
    * @return {function} advice
    */
-  getAdvice (position, name) {
+  getAdvice(position, name) {
     return this[symbolAdvices].get(position).get(name)
   }
 
@@ -124,7 +124,7 @@ class Aspect {
    * @param {*} name
    * @param {*} advice
    */
-  registerAdvice (position, name, advice) {
+  registerAdvice(position, name, advice) {
     if (!this[symbolAdvices].has(position)) {
       this[symbolAdvices].set(position, new Map())
     }

@@ -10,15 +10,16 @@ import { module as validator } from 'xe/validator/store'
 Vue.use(Vuex)
 Vue.config.productionTip = false
 
-const store = () => new Vuex.Store({
-  modules: {
-    lang,
-    mediaLibrary,
-    request,
-    router,
-    user,
-    validator
-  }
-})
+const store = () =>
+  new Vuex.Store({
+    modules: {
+      lang,
+      mediaLibrary,
+      request,
+      router,
+      user,
+      validator
+    }
+  })
 
 export default store()

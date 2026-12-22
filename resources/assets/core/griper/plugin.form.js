@@ -14,31 +14,36 @@ const defaultOptions = {
   }
 }
 
-function scrollToElement ($element) {
+function scrollToElement($element) {
   if ($element instanceof $) {
-    $('body').stop().animate({
-      scrollTop: $element.offset().top - (window.innerHeight / 3)
-    }, 800)
+    $('body')
+      .stop()
+      .animate(
+        {
+          scrollTop: $element.offset().top - window.innerHeight / 3
+        },
+        800
+      )
   }
 }
 
 export default class Form extends Plugin {
-  constructor () {
+  constructor() {
     super()
 
     this.options = Object.assign({}, defaultOptions)
   }
 
-  get name () {
+  get name() {
     return 'Form'
   }
 
-  boot (XE, App) {
+  boot(XE, App) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       super.boot(XE, App)
 
       const that = this
@@ -55,14 +60,14 @@ export default class Form extends Plugin {
           put: that.put,
           clear: that.clear
         }
-      }())
+      })()
     })
   }
 
   /**
    * 메시지 출력
    */
-  message ($element, message, type = 'error', replace = true) {
+  message($element, message, type = 'error', replace = true) {
     this.putByElement($element, message, type, replace)
     scrollToElement($element)
   }
@@ -74,7 +79,7 @@ export default class Form extends Plugin {
 
   // }
 
-  form ($element, message, type = 'error', replace = true) {
+  form($element, message, type = 'error', replace = true) {
     this.putByElement($element, message, type, replace)
     scrollToElement($element)
   }
@@ -82,23 +87,23 @@ export default class Form extends Plugin {
   /**
    * @private
    */
-  putByElement ($element, message, type, replace) {
-    let $elMessage = $element.closest(this.getGroup($element)).find(this.options.selectors.elMessage)
+  putByElement($element, message, type, replace) {
+    let $elMessage = $element
+      .closest(this.getGroup($element))
+      .find(this.options.selectors.elMessage)
 
     if (!replace || !$elMessage.length) {
       $elMessage = this.put(this.getGroup($element), message, $element)
     }
 
-    $elMessage
-      .attr('class', this.options.classes.message.join(' '))
-      .text(message)
+    $elMessage.attr('class', this.options.classes.message.join(' ')).text(message)
 
     if (type) {
       $elMessage.addClass('xu-text--' + type)
     }
   }
 
-  put ($group, message, $element) {
+  put($group, message, $element) {
     var $elMessage = $('<' + this.options.tags.message + '>')
       .addClass(this.options.classes.message.join(' '))
       .text(message)
@@ -116,7 +121,7 @@ export default class Form extends Plugin {
    * 옵션 지정
    * @param {object} options
    */
-  setOption (options = {}) {
+  setOption(options = {}) {
     Object.assign(this.optinos, options || {})
   }
 
@@ -124,11 +129,11 @@ export default class Form extends Plugin {
    * @private
    * @param {jQuery} $element
    */
-  getGroup ($element) {
+  getGroup($element) {
     return $element.closest(this.options.selectors.elGroup)
   }
 
-  clear ($form) {
+  clear($form) {
     $form.find(this.options.selectors.elMessage).remove()
     $form.find('.xe-form-group--invalid').removeClass('xe-form-group--invalid')
     $form.find('.xe-form-control--invalid').removeClass('xe-form-control--invalid')

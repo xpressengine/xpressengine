@@ -64,7 +64,7 @@ export default {
       EventBus.$emit('modal.close')
     }
   },
-  created: function() {
+  created: function () {
     EventBus.$on('modal.open', (mediaId, slots = {}, options = {}) => {
       this.visible = true
     })

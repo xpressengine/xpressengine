@@ -78,9 +78,9 @@ export default {
     }
   },
   computed: {
-    editable () {
+    editable() {
       return ['gif', 'png', 'jpeg', 'jpg'].includes(this.$props.media.ext)
-    },
+    }
   }
 }
 </script>

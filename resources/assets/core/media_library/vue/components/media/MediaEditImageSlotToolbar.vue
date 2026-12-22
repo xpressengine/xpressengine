@@ -52,24 +52,24 @@ import EventBus from '../eventBus'
 
 export default {
   props: ['media'],
-  data: function() {
+  data: function () {
     return {
       modeCommand: null
     }
   },
-  mounted: function() {
+  mounted: function () {
     EventBus.$on('photoeditor.modeCommand', payload => {
       this.modeCommand = payload.command
     })
   },
   computed: {},
   methods: {
-    crop (ratio) {
+    crop(ratio) {
       EventBus.$emit('photoeditor.cropper.crop', {
         ratio
       })
     },
-    toggleDropdown (event) {
+    toggleDropdown(event) {
       let button = event.target
       if (event.target.tagName !== 'BUTTON') {
         button = event.target.parentElement

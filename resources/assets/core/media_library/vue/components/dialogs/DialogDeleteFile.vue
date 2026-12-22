@@ -35,7 +35,7 @@ import EventBus from '../eventBus'
 
 export default {
   props: ['media'],
-  data: function() {
+  data: function () {
     return {}
   },
   methods: {
@@ -51,30 +51,13 @@ export default {
         target_ids = [...this.$root.selectedMedia]
       }
 
-      window.XE.delete('media_library.drop', { target_ids: target_ids })
-        .then(() => {
-          EventBus.$emit('dialog.close')
-          EventBus.$emit('modal.close')
-          this.$store.dispatch('media/deleteMedia', target_ids)
-        })
-
-      this.deleteFolder();
-    },
-    deleteFolder() {
-      let target_ids = []
-
-      if (this.folder && this.folder.id) {
-        target_ids.push(this.folder.id)
-      } else {
-        target_ids = [...this.$root.selectedMedia]
-      }
-
-      window.XE.delete('media_library.drop', { target_ids: target_ids })
-        .then(() => {
-          EventBus.$emit('dialog.close')
-          EventBus.$emit('modal.close')
-          this.$store.dispatch('media/deleteFolder', target_ids)
-        })
+      return window.XE.delete('media_library.drop', { target_ids: target_ids }).then(() => {
+        this.$store.dispatch('media/deleteMedia', target_ids)
+        this.$store.commit('media/DELETE_FOLDER', target_ids)
+        this.$root.clearSelectedMedia()
+        EventBus.$emit('dialog.close')
+        EventBus.$emit('modal.close')
+      })
     }
   }
 }

@@ -4,14 +4,24 @@ import XeError from 'xe/error'
  * @extends XeError
  */
 class RequestError extends XeError {
-  constructor (message, request, responseData = null, responseHeaders = null) {
-    super(message)
+  constructor(
+    message,
+    request = null,
+    responseData = null,
+    responseHeaders = null,
+    response = null
+  ) {
+    super(typeof message === 'string' ? message : '')
 
     this.name = this.constructor.name
 
     this.request = request
-    this.status = request.status
-    this.statusText = request.statusText
+    this.status =
+      response && response.status !== undefined ? response.status : request && request.status
+    this.statusText =
+      response && response.statusText !== undefined
+        ? response.statusText
+        : request && request.statusText
 
     this.data = responseData
     this.headers = responseHeaders

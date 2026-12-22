@@ -22,27 +22,26 @@
 
 <script>
 const types = {
-  'DELETE_FOLDER' : 'DELETE_FOLDER'
+  'DELETE_FOLDER': 'DELETE_FOLDER'
 }
 
 export default {
-  data () {
+  data() {
     return {}
   },
-  methods: {
-  },
+  methods: {},
   mutations: {
     // [types.DELETE_FOLDER] (state, folder) {
     // }
   },
   computed: {
-    media () {
+    media() {
       return this.$store.getters['media/media'](this.$route.params.id)
     },
-    imageUrl () {
+    imageUrl() {
       const media = this.media
       return '/storage/app/' + media.file.path + '/' + media.file.filename
-    },
+    }
     // name ({ $props }) {
     //   const folder = $props.folder
     //   return folder.name

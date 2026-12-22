@@ -16,7 +16,17 @@ import _ from 'lodash'
  * </pre>
  * */
 class LangEditorBox {
-  constructor ({ $wrapper, seq, name, langKey, multiline, lines, autocomplete, placeholder, required }) {
+  constructor({
+    $wrapper,
+    seq,
+    name,
+    langKey,
+    multiline,
+    lines,
+    autocomplete,
+    placeholder,
+    required
+  }) {
     this.$wrapper = $wrapper
     this.seq = seq
     this.name = name
@@ -24,18 +34,18 @@ class LangEditorBox {
     this.multiline = multiline
     this.lines = lines || []
     this.autocomplete = autocomplete
-    this.placeholder = placeholder || ''
+    this.placeholder = placeholder
     this.required = required
 
     var that = this
-    window.XE.app('Lang').then((appLang) => {
+    window.XE.app('Lang').then(appLang => {
       $(function () {
         that.init()
       })
     })
   }
 
-  init () {
+  init() {
     if (this.langKey && this.lines.length === 0) {
       window.XE.ajax({
         type: 'get',
@@ -53,7 +63,14 @@ class LangEditorBox {
     }
   }
 
-  bindEvents () {
+  bindEvents() {
+    this.$wrapper
+      .off('focus.xeLangEditor', 'input, textarea')
+      .on('focus.xeLangEditor', 'input, textarea', () => {
+        const sub = this.$wrapper.find('.sub')
+        if (sub.is(':hidden')) sub.slideDown('fast')
+      })
+
     if (this.autocomplete) {
       this.$wrapper.find('input[type=text]:first,textarea:first').autocomplete({
         source: '/lang/search/' + config.getters['lang/current'].code,
@@ -67,16 +84,14 @@ class LangEditorBox {
         }
       })
     }
-
-    this.$wrapper.on('focus', 'input, textarea', () => {
-      const $sub = this.$wrapper.find('.sub');
-      if ($sub.is(':hidden')) {
-        $sub.slideDown('fast');
-      }
-    });
   }
 
-  render () {
+  render() {
+    if (this.$wrapper.data('direct-inputs')) {
+      this.renderDirectInputs()
+      return
+    }
+
     var _this = this
     var locale = config.getters['lang/default']
     var fallback = config.getters['lang/fallback']
@@ -98,7 +113,9 @@ class LangEditorBox {
         `<div key="${locale.code}" class="input-group">`,
         `${editor}`,
         `<span class="input-group-addon">`,
-        `<span class="flag-code"><i class="${locale.code + ' xe-flag'}"></i>${locale.nativeName}</span>`,
+        `<span class="flag-code"><i class="${locale.code + ' xe-flag'}"></i>${
+          locale.nativeName
+        }</span>`,
         `</span>`,
         `</div>`
       ].join('\n')
@@ -114,7 +131,9 @@ class LangEditorBox {
       `<div key="${locale.code}" class="input-group">`,
       `${editor}`,
       `<span class="input-group-addon">`,
-      `<span class="flag-code"><i class="${locale.code + ' xe-flag'}"></i>${locale.nativeName}</span>`,
+      `<span class="flag-code"><i class="${locale.code + ' xe-flag'}"></i>${
+        locale.nativeName
+      }</span>`,
       `</span>`,
       `</div>`,
       `<div class="sub">${subTemplate}</div>`,
@@ -122,19 +141,127 @@ class LangEditorBox {
     ].join('\n')
 
     this.$wrapper.html(template)
+    this.applyFieldMetadata()
   }
 
-  setLines (lines) {
+  renderDirectInputs() {
+    const fields = Object.entries(this.$wrapper.data('direct-inputs'))
+    const defaultLocale = config.getters['lang/default'].code
+    const explicitPrimary = fields.findIndex(([, field]) => field.primary)
+    const primary =
+      explicitPrimary === -1
+        ? fields.findIndex(([code]) => code === defaultLocale)
+        : explicitPrimary
+    if (primary > 0) fields.unshift(...fields.splice(primary, 1))
+
+    const label = this.$wrapper.prev('label')
+    const sub = $('<div class="sub">')
+    const rows = $('<div>').addClass(this.multiline ? 'textarea' : 'text')
+    fields.forEach(([code, field], index) => {
+      const id = field.id || `input-${this.seq}-${code}`
+      const input = $(
+        this.multiline
+          ? '<textarea class="form-control">'
+          : '<input type="text" class="form-control">'
+      )
+        .attr({
+          id,
+          name: field.name,
+          placeholder: field.placeholder,
+          required: field.required || undefined,
+          maxlength: this.$wrapper.data('maxlength'),
+          'aria-label': `${field.ariaLabel || label.text().trim()} (${field.label})`
+        })
+        .val(field.value)
+      const flag = $('<span class="flag-code">')
+      if (!field.primary) flag.append($('<i>').addClass(`${code} xe-flag`))
+      flag.append(document.createTextNode(field.label))
+      const row = $('<div class="input-group">').append(
+        input,
+        $('<span class="input-group-addon">').append(flag)
+      )
+      if (index === 0) {
+        label.attr('for', id)
+        rows.append(row)
+      } else {
+        sub.append(row)
+      }
+    })
+    this.$wrapper.empty().append(rows.append(sub))
+    this.applyFieldMetadata()
+  }
+
+  ensureElementId($element, suffix) {
+    var id = $element.attr('id')
+    if (!id) {
+      id = 'lang-editor-' + this.seq + '-' + suffix
+      $element.attr('id', id)
+    }
+
+    return id
+  }
+
+  labelElement() {
+    var $formGroup = this.$wrapper.closest('.form-group')
+    var $label = $formGroup.find('label:first')
+
+    return $label.length > 0 ? $label : $()
+  }
+
+  descriptionElement() {
+    var $formGroup = this.$wrapper.closest('.form-group')
+    var $description = $formGroup.find('small, .help-block, .description, .desc').first()
+
+    return $description.length > 0 ? $description : $()
+  }
+
+  applyFieldMetadata() {
+    var logicalName = this.name || this.$wrapper.data('name') || ''
+    var labelId = ''
+    var descriptionId = ''
+    var $label = this.labelElement()
+    var $description = this.descriptionElement()
+
+    if ($label.length > 0) {
+      labelId = this.ensureElementId($label, 'label')
+    }
+
+    if ($description.length > 0) {
+      descriptionId = this.ensureElementId($description, 'description')
+    }
+
+    this.$wrapper.find('input:not([type=hidden]), textarea').each(function () {
+      var $field = $(this)
+      if (labelId && !$field.attr('aria-label')) {
+        $field.attr('aria-labelledby', labelId)
+      } else if (logicalName && !$field.attr('aria-label')) {
+        $field.attr('aria-label', logicalName)
+      }
+
+      if (descriptionId) {
+        var describedBy = $field.attr('aria-describedby') || ''
+        if ((' ' + describedBy + ' ').indexOf(' ' + descriptionId + ' ') === -1) {
+          $field.attr(
+            'aria-describedby',
+            describedBy ? describedBy + ' ' + descriptionId : descriptionId
+          )
+        }
+      }
+    })
+  }
+
+  setLines(lines) {
+    var _this = this
     this.lines = lines
 
-    config.getters['lang/locales'].forEach(locale => {
-      const selector = `#input-${this.seq}-${locale.code}`
-      const value = this.getValueFromLinesWithLocale(locale.code)
+    config.getters['lang/locales'].forEach(function (locale) {
+      var selector = '#input-' + _this.seq + '-' + locale.code
+      var value = _this.getValueFromLinesWithLocale(locale.code)
       $(selector).val(value)
     })
   }
 
-  getValueFromLinesWithLocale (locale) {
+  getValueFromLinesWithLocale(locale) {
     var lines = this.lines
     var i = lines.length
     var l = {}
@@ -147,25 +274,34 @@ class LangEditorBox {
     }
   }
 
-  getEditor (resource, locale, value) {
+  getEditor(resource, locale, value) {
     var edit = null
-    var id = ('input-' + this.seq + '-' + locale)
-    var name = (resource + '/locale/' + locale)
-    var placeholder = this.placeholder;
-    var required = '';
-
-    if(_.isArray(placeholder)) {
-      placeholder = _.find(placeholder, (o) => { return o.locale === locale }).value;
+    var id = 'input-' + this.seq + '-' + locale
+    var name = resource + '/locale/' + locale
+    var placeholder = this.placeholder || ''
+    if (_.isArray(placeholder)) {
+      const translated = _.find(placeholder, item => item.locale === locale)
+      placeholder = translated ? translated.value : ''
     }
-    if(this.required === 'required' || this.required === 'true' || this.required === true || this.required === 1) {
-      required = 'required'
-    }
-
-    if (!this.multiline) {
-      edit = $(`<input type="text" class="form-control" id="${id}" name="${name}" placeholder="${placeholder}" ${required} />`).attr('value', value).attr('data-origin-value', value)
+    const required =
+      this.required === 'required' ||
+      this.required === 'true' ||
+      this.required === true ||
+      this.required === 1
+    const label = this.$wrapper.prev('label').text().trim()
+    edit = $(
+      this.multiline
+        ? '<textarea class="form-control">'
+        : '<input type="text" class="form-control">'
+    )
+      .attr({ id, name, placeholder, required: required || undefined })
+      .attr('data-origin-value', value)
+    if (this.multiline) {
+      edit.text(value)
     } else {
-      edit = $(`<textarea class="form-control" id="${id}" name="${name}"></textarea>`).text(value).attr('data-origin-value', value)
+      edit.attr('value', value)
     }
+    if (label) edit.attr('aria-label', label)
 
     return edit.prop('outerHTML')
   }
@@ -189,14 +325,37 @@ window.langEditorBoxRender = function ($data, type) {
     let target = $data.target
     let placeholder = $data.placeholder
     let required = $data.required
-    new LangEditorBox({ $wrapper: $($data.target), seq, name, langKey, multiline, lines, autocomplete, placeholder, required })
+    new LangEditorBox({
+      $wrapper: $($data.target),
+      seq,
+      name,
+      langKey,
+      multiline,
+      lines,
+      autocomplete,
+      placeholder,
+      required
+    })
   } else {
     var name = $data.data('name')
     var langKey = $data.data('lang-key')
     var multiline = $data.data('multiline')
     var lines = $data.data('lines')
     var autocomplete = $data.data('autocomplete')
-    new LangEditorBox({ $wrapper: $data, seq, name, langKey, multiline, lines, autocomplete })
+    var placeholder = $data.data('placeholder')
+    var required = $data.data('required')
+
+    new LangEditorBox({
+      $wrapper: $data,
+      seq,
+      name,
+      langKey,
+      multiline,
+      lines,
+      autocomplete,
+      placeholder,
+      required
+    })
   }
 
   seq++
@@ -208,10 +367,10 @@ $(function () {
 })
 
 // @FIXME
-function renderLangEditorBox () {
-  let langKeys = []
+function renderLangEditorBox() {
+  let translationKeys = []
   let langObj = {}
-  let langs = []
+  let editorConfigs = []
   let idx = 0
 
   if ($('.lang-editor-box').length > 0) {
@@ -227,14 +386,14 @@ function renderLangEditorBox () {
       let required = $this.data('required')
 
       if (langKey) {
-        langKeys.push(langKey)
+        translationKeys.push(langKey)
       }
 
       if (placeholder) {
-        langKeys.push(placeholder)
+        translationKeys.push(placeholder)
       }
 
-      langs.push({
+      editorConfigs.push({
         name,
         langKey,
         multiline,
@@ -246,47 +405,59 @@ function renderLangEditorBox () {
       })
 
       idx++
-
     })
 
-    if (langKeys.length > 0) {
+    if (translationKeys.length > 0) {
       window.XE.ajax({
         type: 'post',
         dataType: 'json',
         url: config.getters['router/origin'] + '/lang/lines/many',
         data: {
-          keys: langKeys
+          keys: translationKeys
         },
-        success: function (result) {
-          $.each(result, (key, arr) => {
-            $.each(langs, function () {
-              if (key === this.langKey) {
-                this.lines = arr
+        success: function (translationsByKey) {
+          $.each(translationsByKey, (translationKey, localizedLines) => {
+            $.each(editorConfigs, function () {
+              if (translationKey === this.langKey) {
+                this.lines = localizedLines
               }
             })
           })
-          $.each(langs, function () {
-            if(_.hasIn(result, this.placeholder) && !_.isEmpty(result[this.placeholder])) {
-              this.placeholder = result[this.placeholder];
+          $.each(editorConfigs, function () {
+            if (_.hasIn(translationsByKey, this.placeholder) && !_.isEmpty(translationsByKey[this.placeholder])) {
+              this.placeholder = translationsByKey[this.placeholder]
             }
             window.langEditorBoxRender(this, 'obj') // @FIXME
           })
         }
       })
     } else {
-      $.each(langs, function () {
+      $.each(editorConfigs, function () {
         window.langEditorBoxRender(this, 'obj') // @FIXME
       })
     }
   }
 
   window.XE.Validator.put('langrequired', function ($dst, parameters) {
-    var $input = $dst.closest('.lang-editor-box').find("input[name^='xe_lang_preprocessor']:not(:hidden):first")
-    var value = $input.val()
-    var name = $dst.closest('.lang-editor-box').data('valid-name') || $dst.closest('.lang-editor-box').data('name')
+    var $box = $dst.closest('.lang-editor-box')
+    var direct = $box.data('direct-inputs')
+    var field = direct && direct[config.getters['lang/default'].code]
+    var $input = direct
+      ? $box
+          .find('input[type="text"], textarea')
+          .filter(function () {
+            return !field || this.name === field.name
+          })
+          .first()
+      : $box.find("input[name^='xe_lang_preprocessor']:not(:hidden):first")
+    var value = direct && !field ? '' : $input.val()
+    var name = $box.data('valid-name') || $box.data('name')
 
-    if (value === '') {
-      window.XE.Validator.error($input, window.XE.Lang.trans('validation.required', { attribute: name }))
+    if (value === '' || (direct && typeof value === 'string' && value.trim() === '')) {
+      window.XE.Validator.error(
+        $input,
+        window.XE.Lang.trans('validation.required', { attribute: name })
+      )
       return false
     }
 

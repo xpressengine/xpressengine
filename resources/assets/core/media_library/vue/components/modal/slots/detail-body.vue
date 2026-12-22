@@ -51,7 +51,7 @@ export default {
   data() {
     return {}
   },
-  mounted: function() {},
+  mounted: function () {},
   methods: {
     prevMedia() {
       EventBus.$emit('modal.prevMedia')
@@ -69,11 +69,14 @@ export default {
     }
   },
   computed: {
-    isMedia () {
+    isMedia() {
       return this.editable
     },
-    editable () {
-      return ['gif', 'png', 'jpeg', 'jpg'].includes(this.$props.media.ext)
+    editable() {
+      return (
+        ['image/gif', 'image/png', 'image/jpeg'].includes(this.$props.media.file.mime) ||
+        ['gif', 'png', 'jpeg', 'jpg'].includes(this.$props.media.ext)
+      )
     },
     thumbnailUrl() {
       return this.$props.media.objectURL || this.$props.media.file.url

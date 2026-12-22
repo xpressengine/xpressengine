@@ -8,16 +8,14 @@ import _ from 'lodash'
 
 export default {
   props: ['media'],
-  mounted: function() {
+  mounted: function () {
     const that = this
 
-    EventBus.$on('photoeditor.command', function(command, args) {
-    })
+    EventBus.$on('photoeditor.command', function (command, args) {})
 
-    EventBus.$on('photoeditor.save', function(command, args) {
-    })
+    EventBus.$on('photoeditor.save', function (command, args) {})
   },
-  data: function() {
+  data: function () {
     return {
       command: []
     }
@@ -33,7 +31,7 @@ export default {
 
       EventBus.$on('photoeditor.resetCommand')
     },
-    removeCommand (command) {
+    removeCommand(command) {
       delete this.command[command]
       EventBus.$on('photoeditor.removeCommand', command)
     }

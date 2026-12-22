@@ -79,25 +79,52 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
         homeOn = 'home-on'
       }
 
-      var temp = ''
-      temp += "<div class='item-info'>"
-      temp += "<i class='xi-paper'></i>"
-      temp += '<dl>'
-      temp += "<dt class='sr-only'>" + XE.Lang.trans(item.title) + '</dt>'
-      temp += "<dd class='ellipsis'><a href='" + _menusUrl + '/' + item.menu_id + '/items/' + item.id + "'>" + XE.Lang.trans(item.title) + '</a></dd>'
-      temp += "<dt class='sr-only'>" + url + '</dt>'
-      temp += "<dd class='text-blue ellipsis'><a href='" + url + "' class='item-url'>" + url + '</a><em>[' + item.type + ']</em></dd>'
-      temp += '</dl>'
-      temp += '</div>'
-      temp += '<div class="btn-group pull-right">'
-      temp += '<button type="button" class="btn-more visible-xs"><i class="xi-ellipsis-v"></i></button>'
-      temp += '<button type="button" class="btn btn-link btn-sethome hidden-xs ' + homeOn + '"><i class="xi-home"></i></button>'
-      temp += '</div>'
-      temp += '<div class="visible-xs more-area" style="display: none !important;">'
-      temp += '<button class="btn btn-sethome" type="button">' + XE.Lang.trans('xe::setHome') + '</button><a href="' + url + '" class="btn">' + XE.Lang.trans('xe::goLink') + '</a>'
-      temp += '</div>'
+      var nodeMarkup = ''
+      nodeMarkup += "<div class='item-info'>"
+      nodeMarkup += "<i class='xi-paper'></i>"
+      nodeMarkup += '<dl>'
+      nodeMarkup += "<dt class='sr-only'>" + XE.Lang.trans(item.title) + '</dt>'
+      nodeMarkup +=
+        "<dd class='ellipsis'><a href='" +
+        _menusUrl +
+        '/' +
+        item.menu_id +
+        '/items/' +
+        item.id +
+        "'>" +
+        XE.Lang.trans(item.title) +
+        '</a></dd>'
+      nodeMarkup += "<dt class='sr-only'>" + url + '</dt>'
+      nodeMarkup +=
+        "<dd class='text-blue ellipsis'><a href='" +
+        url +
+        "' class='item-url'>" +
+        url +
+        '</a><em>[' +
+        item.type +
+        ']</em></dd>'
+      nodeMarkup += '</dl>'
+      nodeMarkup += '</div>'
+      nodeMarkup += '<div class="btn-group pull-right">'
+      nodeMarkup +=
+        '<button type="button" class="btn-more visible-xs"><i class="xi-ellipsis-v"></i></button>'
+      nodeMarkup +=
+        '<button type="button" class="btn btn-link btn-sethome hidden-xs ' +
+        homeOn +
+        '"><i class="xi-home"></i></button>'
+      nodeMarkup += '</div>'
+      nodeMarkup += '<div class="visible-xs more-area" style="display: none !important;">'
+      nodeMarkup +=
+        '<button class="btn btn-sethome" type="button">' +
+        XE.Lang.trans('xe::setHome') +
+        '</button><a href="' +
+        url +
+        '" class="btn">' +
+        XE.Lang.trans('xe::goLink') +
+        '</a>'
+      nodeMarkup += '</div>'
 
-      return temp
+      return nodeMarkup
     },
     /**
      * Menu에 사용되는 HTML을 만든다.
@@ -237,9 +264,12 @@ var SiteMap = (function (XE, $, Tree, SearchHead, Menu) {
         },
         success: function (data) {
           var itemData = obj.item.find('> .item-content').data('item')
-          var currentMenuId = (obj.item.parents('.item').length > 0) ? obj.item.parents('.item').parents('.item-container:last()').data('parent') : obj.item.parent().data('parent')
+          var currentMenuId =
+            obj.item.parents('.item').length > 0
+              ? obj.item.parents('.item').parents('.item-container:last()').data('parent')
+              : obj.item.parent().data('parent')
 
-          itemData.parentId = (obj.parentId) ? obj.parentId : null
+          itemData.parentId = obj.parentId ? obj.parentId : null
           itemData.ordering = obj.ordering
 
           obj.item.find('> .item-content').attr('data-item', JSON.stringify(itemData))

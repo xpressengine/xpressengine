@@ -9,7 +9,7 @@
     var position = options.position || 'outer'
     var _this = null
     var keyPress = false
-    var tmpValue = ''
+    var previousValue = ''
 
     return {
       init: function () {
@@ -37,7 +37,10 @@
       getCurrentValues: function (e) {
         var $target = $(e.target)
         var currentValue = $target.val()
-        var updatedValue = (e.type === 'paste') ? $target.val() + e.originalEvent.clipboardData.getData('Text') : $target.val() + String.fromCharCode(e.keyCode)
+        var updatedValue =
+          e.type === 'paste'
+            ? $target.val() + e.originalEvent.clipboardData.getData('Text')
+            : $target.val() + String.fromCharCode(e.keyCode)
 
         return {
           currentValue: currentValue,
@@ -46,7 +49,7 @@
       },
 
       countValue: function (value) {
-        var count = (limitBy === 'byte') ? _this.getByteLength(value) : value.length
+        var count = limitBy === 'byte' ? _this.getByteLength(value) : value.length
         _this.$element.parent().find('.num').text(count)
       },
 
@@ -55,7 +58,7 @@
           return false
         }
 
-        tmpValue = _this.$element.val()
+        previousValue = _this.$element.val()
         keyPress = true
 
         if (options.onKeydown && typeof options.onKeyup === 'function') {
@@ -72,12 +75,12 @@
             _this.countValue(value)
           }
         } else {
-          _this.$element.val(tmpValue)
-          _this.countValue(tmpValue)
+          _this.$element.val(previousValue)
+          _this.countValue(previousValue)
 
           if (options.onOverCount && typeof options.onOverCount === 'function') {
             options.onOverCount.call(element, {
-              currentValue: tmpValue,
+              currentValue: previousValue,
               updatedValue: value
             })
           }
@@ -101,39 +104,49 @@
        * </pre>
        * */
       isValid: function (data) {
-        if (limitBy === 'byte' && _this.getByteLength(data.updatedValue) > limit ||
-          limitBy === 'count' && data.updatedValue.length > limit) {
+        if (
+          (limitBy === 'byte' && _this.getByteLength(data.updatedValue) > limit) ||
+          (limitBy === 'count' && data.updatedValue.length > limit)
+        ) {
           return false
         } else {
           return true
         }
       },
 
-      getByteLength: function (s, b, i, c) {
-        for (b = i = 0; c = s.charCodeAt(i++); b += c >> 11 ? 2 : c >> 7 ? 2 : 1);
-        return b
+      getByteLength: function (text, byteLength, index, charCode) {
+        for (byteLength = index = 0; (charCode = text.charCodeAt(index++)); byteLength += charCode >> 11 ? 2 : charCode >> 7 ? 2 : 1);
+        return byteLength
       },
 
       bindTemplate: function (position) {
         var currentCount = this.$element.val().length
-        var limitBox = showLimitBox ? [
-          '<p class="xe-form-sum right">',
-          '(<span class="num">' + currentCount + '</span> / <span>' + limit + '</span>)',
-          '</p>'
-        ].join('\n') : ''
+        var limitBox = showLimitBox
+          ? [
+              '<p class="xe-form-sum right">',
+              '(<span class="num">' + currentCount + '</span> / <span>' + limit + '</span>)',
+              '</p>'
+            ].join('\n')
+          : ''
 
         switch (position) {
           case 'inner':
             var $limitBox = $(limitBox).addClass('inner')
 
-            this.$element.addClass('xe-form-control').wrapAll('<div class="xe-form-group" />').before($limitBox)
+            this.$element
+              .addClass('xe-form-control')
+              .wrapAll('<div class="xe-form-group" />')
+              .before($limitBox)
 
             break
 
           case 'outer':
             var $limitBox = $(limitBox)
 
-            this.$element.addClass('xe-form-control').wrapAll('<div class="xe-form-group" />').before($limitBox)
+            this.$element
+              .addClass('xe-form-control')
+              .wrapAll('<div class="xe-form-group" />')
+              .before($limitBox)
 
             break
 

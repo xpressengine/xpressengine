@@ -20,8 +20,10 @@
       const that = this
       const $medialibraryContainer = $(this.element)
 
-      this.files = _.get(this, 'options.files', [])
-      this.options.templates.addItem = `<li class="xeuio-ml__add-item"><label for="${this.options.elementFileId}" class="xeuio-ml__button xeuio-ml__add"><i class="xi-plus"></i><span>추가</span></label></li>`
+      this.files = Array.isArray(_.get(this, 'options.files')) ? _.get(this, 'options.files') : []
+      this.options.templates.addItem = _.has(this, 'options.browser')
+        ? `<li class="xeuio-ml__add-item"><label for="${this.options.elementFileId}" class="xeuio-ml__button xeuio-ml__add"><i class="xi-plus"></i><span>추가</span></label></li>`
+        : `<li class="xeuio-ml__add-item"><button type="button" class="xeuio-ml__button xeuio-ml__add"><i class="xi-plus"></i><span>추가</span></button></li>`
 
       if (_.has(that, 'options.browser')) {
         XE.app('MediaLibrary').then(function (appMediaLibrary) {
@@ -162,6 +164,7 @@
       if (that.options.limit) {
         if (that.options.limit === 1) {
           that.files = [file]
+          return
         } else if (that.files.length >= that.options.limit) {
           return
         }

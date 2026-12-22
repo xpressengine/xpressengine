@@ -1,4 +1,3 @@
-import $ from 'jquery'
 import * as $$ from 'xe/utils'
 import bindAjaxForm from './ajax'
 
@@ -7,23 +6,17 @@ import bindAjaxForm from './ajax'
 */
 class formEntity {
   /**
-  * @param {DOM|jQuery} element
-  */
-  constructor (element) {
-    $$.eventify(this)
+   * @param {HTMLFormElement} element
+   */
+  constructor(element) {
+    if (!(element instanceof HTMLFormElement)) {
+      throw new TypeError('element must be an HTMLFormElement')
+    }
 
+    $$.eventify(this)
     this.preventedSubmit = false
     this.initialized = false
-
-    if (element.tagName !== 'FORM') {
-      element = $(element).closest('form')[0]
-    }
-
     this.element = element
-    this.$element = $(element)
-    this.options = {
-      wait: 750
-    }
 
     this.init()
   }
@@ -31,43 +24,44 @@ class formEntity {
   /**
    * @private
    */
-  init () {
+  init() {
     if (this.initialized) return
 
-    const that = this
     this.initialized = true
+    this.submitting = false
+    this.element.addEventListener('submit', event => {
+      if (!this.$$hasListener('submit')) return
+      event.preventDefault()
+      if (this.submitting) return
 
-    const emitFormSubmit = $$.debounce(function emitFormSubmit (element, event) {
-      return that.$$emit('submit', { element, event, preventSubmit: that.preventSubmit.bind(that) })
-    }, this.options.wait, { leading: true, trailing: false })
-
-    this.$element.on('submit', function (event) {
-      if (that.$$hasListener('submit')) {
-        emitFormSubmit(that.element, event)
-          .then(() => {
-            // preventSubmit()으로 임의 중단한 경우 폼 전송 중지
-            if (that.submitPrevented()) {
-              event.preventDefault()
-            }
-          })
-          .catch(() => {
-          })
-      }
+      this.submitting = true
+      this.preventedSubmit = false
+      this.$$emit('submit', {
+        element: this.element,
+        event,
+        preventSubmit: this.preventSubmit.bind(this)
+      })
+        .then(() => {
+          if (!this.submitPrevented()) this.submit()
+        })
+        .finally(() => {
+          this.submitting = false
+        })
     })
 
     // ajax 폼 전송
     bindAjaxForm(this)
   }
 
-  submit () {
+  submit() {
     this.element.submit()
   }
 
-  preventSubmit () {
+  preventSubmit() {
     this.preventedSubmit = true
   }
 
-  submitPrevented () {
+  submitPrevented() {
     return this.preventedSubmit
   }
 }

@@ -288,8 +288,8 @@
         '<span class="widget-name">' + this.data['widgetName'] + '</span>',
         '<span class="skin-name">(' + this.data['skinName'] + ')</span>',
         '<div class="xe-pull-right widget-config-btn">',
-        '<a href="#" class="xe-btn xe-btn-link btn-widget-config"><i class="xi-cog"></i></a>',
-        '<button type="button" class="xe-btn xe-btn-link btn-remove-widget"><i class="xi-trash"></i></button>',
+        '<a href="#" class="xe-btn xe-btn-link btn-widget-config" title="위젯 편집"><i class="xi-cog"></i><span class="widget-config-btn__label">편집</span></a>',
+        '<button type="button" class="xe-btn xe-btn-link btn-remove-widget" title="위젯 삭제"><i class="xi-trash"></i><span class="widget-config-btn__label">삭제</span></button>',
         '</div>',
         '</div>'
       ].join('\n')
@@ -809,7 +809,6 @@
           return
         }
 
-        debugger;
         container.addOption(option)
 
         _this.render()

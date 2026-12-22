@@ -53,13 +53,16 @@ var EmailBox = (function (XE, $) {
         var $li = $(this)
 
         if (!$li.find('> span.pull-right').length) {
-          var temp = '<span class="pull-right">'
-          temp += '<a href="#" class="btn btn-sm btn-link btnDeleteEmail" style="display: inline-block;">삭제</a>'
-          temp += '<a href="#" class="btn btn-sm btn-link btnDeleteEmailConfirm" style="display: none;">삭제확인</a>'
-          temp += '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancle" style="display: none;">취소</a>'
-          temp += '</span>'
+          var emailActionsMarkup = '<span class="pull-right">'
+          emailActionsMarkup +=
+            '<a href="#" class="btn btn-sm btn-link btnDeleteEmail" style="display: inline-block;">삭제</a>'
+          emailActionsMarkup +=
+            '<a href="#" class="btn btn-sm btn-link btnDeleteEmailConfirm" style="display: none;">삭제확인</a>'
+          emailActionsMarkup +=
+            '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancle" style="display: none;">취소</a>'
+          emailActionsMarkup += '</span>'
 
-          $li.append(temp)
+          $li.append(emailActionsMarkup)
         }
       })
 
@@ -86,12 +89,14 @@ var EmailBox = (function (XE, $) {
     },
 
     getEmailList: function () {
-      XE.get('settings.user.mail.list', { userId: _userId }).then((response) => {
-        _mails = response.data.mails
-        _this.render(response.data.mails)
-      }).catch((error) => {
-        XE.toast('danger', error, '.__xe_alertEmailModal')
-      })
+      XE.get('settings.user.mail.list', { userId: _userId })
+        .then(response => {
+          _mails = response.data.mails
+          _this.render(response.data.mails)
+        })
+        .catch(error => {
+          XE.toast('danger', error, '.__xe_alertEmailModal')
+        })
     },
 
     delete: function (email) {
@@ -124,40 +129,52 @@ var EmailBox = (function (XE, $) {
     },
 
     render: function (emails) {
-      var temp = ''
+      var emailListMarkup = ''
 
-      temp += '<div>'
+      emailListMarkup += '<div>'
 
       if (emails.length > 0) {
-        temp += '<ul class="list-group">'
+        emailListMarkup += '<ul class="list-group">'
 
         emails.forEach(function (email, i) {
           var address = email.address
-          var checked = (address === _email) ? 'checked="checked"' : ''
+          var checked = address === _email ? 'checked="checked"' : ''
 
-          temp += '<li class="list-group-item clearfix">'
-          temp += '<label><input type="radio" name="email" value="' + address + '" ' + checked + '/> ' + address + '</label>'
+          emailListMarkup += '<li class="list-group-item clearfix">'
+          emailListMarkup +=
+            '<label><input type="radio" name="email" value="' +
+            address +
+            '" ' +
+            checked +
+            '/> ' +
+            address +
+            '</label>'
 
           if (email.address !== _email) {
-            temp += '<span class="pull-right">'
-            temp += '<a href="#" class="btn btn-sm btn-link btnDeleteEmail" style="display: inline-block;">삭제</a>'
-            temp += '<a href="#" class="btn btn-sm btn-link btnDeleteEmailConfirm" style="display: none;">삭제확인</a>'
-            temp += '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancle" style="display: none;">취소</a>'
-            temp += '</span>'
+            emailListMarkup += '<span class="pull-right">'
+            emailListMarkup +=
+              '<a href="#" class="btn btn-sm btn-link btnDeleteEmail" style="display: inline-block;">삭제</a>'
+            emailListMarkup +=
+              '<a href="#" class="btn btn-sm btn-link btnDeleteEmailConfirm" style="display: none;">삭제확인</a>'
+            emailListMarkup +=
+              '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancle" style="display: none;">취소</a>'
+            emailListMarkup += '</span>'
           }
 
-          temp += '</li>'
+          emailListMarkup += '</li>'
         })
 
-        temp += '</ul>'
+        emailListMarkup += '</ul>'
       }
 
-      temp += '<div class="input-group input-group-sm" style="margin-bottom: 20px;">'
-      temp += '<input type="text" class="form-control" id="__xe_addedEmailInput" placeholder="이메일을 입력하세요">'
-      temp += '<span class="input-group-btn"><buttion id="__xe_emailAddBtn" class="btn btn-default" type="button">추가</buttion></span>'
-      temp += '</div>'
+      emailListMarkup += '<div class="input-group input-group-sm" style="margin-bottom: 20px;">'
+      emailListMarkup +=
+        '<input type="text" class="form-control" id="__xe_addedEmailInput" placeholder="이메일을 입력하세요">'
+      emailListMarkup +=
+        '<span class="input-group-btn"><buttion id="__xe_emailAddBtn" class="btn btn-default" type="button">추가</buttion></span>'
+      emailListMarkup += '</div>'
 
-      _$wrapper.html(temp)
+      _$wrapper.html(emailListMarkup)
     }
   }
 })(window.XE, window.jQuery)

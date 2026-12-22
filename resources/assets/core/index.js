@@ -16,7 +16,7 @@ import Griper from 'xe/griper'
 import Lang from 'xe/lang'
 import MediaLibrary from 'xe/media_library'
 import Progress from 'xe/common/js/progress'
-import Request from 'xe/request'
+import Request, { parseResponseData, extractErrorMessage } from 'xe/request'
 import Router from 'xe/router'
 import Translator from 'xe/common/js/translator'
 import Validator from 'xe/validator'
@@ -52,7 +52,7 @@ const defaultConfig = {
  * @borrows config
  */
 class XE {
-  constructor () {
+  constructor() {
     if (typeof window.XE !== 'undefined') return window.XE
     window.XE = this
 
@@ -109,7 +109,7 @@ class XE {
    * @param {*} callback pass instance
    * @return {Promise}
    */
-  app (name, callback) {
+  app(name, callback) {
     const app = this[symbolApp].get(name)
 
     if (typeof callback === 'function') {
@@ -119,7 +119,7 @@ class XE {
     return app.boot(this, this.options) // return promise
   }
 
-  registerApp (name, appInstance) {
+  registerApp(name, appInstance) {
     if (!this[symbolApp].has(name)) {
       this[symbolApp].set(name, appInstance)
     }
@@ -127,12 +127,12 @@ class XE {
     return appInstance
   }
 
-  intercept (appName, pointcut) {
+  intercept(appName, pointcut) {
     const app = this.app(appName)
     return app.intercept(pointcut)
   }
 
-  boot () {
+  boot() {
     if (this[booted]) {
       Promise.resolve()
     }
@@ -146,7 +146,7 @@ class XE {
         }
 
         if (exposed.assets.css) {
-          exposed.assets.css.forEach((src) => {
+          exposed.assets.css.forEach(src => {
             this.DynamicLoadManager.cssLoad(src)
           })
         }
@@ -157,7 +157,7 @@ class XE {
       this.Lang.set(exposed.translations)
 
       if (exposed.rules) {
-        Object.entries(exposed.rules).forEach((rule) => {
+        Object.entries(exposed.rules).forEach(rule => {
           if (rule[1]) {
             this.Validator.setRules(rule[0], rule[1])
           }
@@ -179,7 +179,7 @@ class XE {
         this.$$emit('content.render', { element })
       })
 
-      $('body').on('click', 'a[target]', (e) => {
+      $('body').on('click', 'a[target]', e => {
         const $this = $(e.target)
         const href = String($this.attr('href')).trim()
         const target = String($this.attr('target')).trim()
@@ -221,86 +221,63 @@ class XE {
     ])
       .then(() => {
         // @FIXME
-        $(document).ajaxSend((event, jqxhr, settings) => {
-          if (settings.useXeSpinner) {
-            Progress.start((typeof settings.context === 'undefined') ? $('body') : settings.context)
-          }
-        }).ajaxComplete((event, jqxhr, settings) => {
-          if (settings.useXeSpinner) {
-            Progress.done((typeof settings.context === 'undefined') ? $('body') : settings.context)
-          }
-        }).ajaxError((event, jqxhr, settings, thrownError) => {
-          if (settings.useXeSpinner) {
-            Progress.done()
-          }
-
-          if (settings.useXeToast === false) {
-            return
-          }
-
-          const status = jqxhr.status
-          let errorMessage = 'Not defined error message (' + status + ')'
-
-          // @TODO dataType 에 따라 메시지 획득 방식을 추가 해야함.
-          if (jqxhr.status === 422) {
-            var list = JSON.parse(jqxhr.responseText).errors || {}
-
-            errorMessage = ''
-            errorMessage += '<ul>'
-            for (var i in list) {
-              errorMessage += '<li>' + list[i] + '</li>'
+        $(document)
+          .ajaxSend((event, jqxhr, settings) => {
+            if (settings.useXeSpinner) {
+              Progress.start(typeof settings.context === 'undefined' ? $('body') : settings.context)
             }
+          })
+          .ajaxComplete((event, jqxhr, settings) => {
+            if (settings.useXeSpinner) {
+              Progress.done(typeof settings.context === 'undefined' ? $('body') : settings.context)
+            }
+          })
+          .ajaxError((event, jqxhr, settings, thrownError) => {
+            const ajaxSettings = settings || {}
+            const xhr = jqxhr || {}
+            if (ajaxSettings.useXeSpinner) {
+              Progress.done()
+            }
+            if (ajaxSettings.useXeToast === false) return
 
-            errorMessage += '</ul>'
-          } else if (settings.dataType === 'json') {
-            errorMessage = JSON.parse(jqxhr.responseText).message
-          } else {
-            errorMessage = jqxhr.statusText
-          }
-
-          this.toastByStatus(status, errorMessage)
-        })
+            const status = xhr.status || 0
+            const errorMessage = extractErrorMessage(
+              parseResponseData(xhr),
+              status,
+              xhr.statusText,
+              thrownError
+            )
+            this.toastByStatus(status, errorMessage)
+          })
 
         // @FIXME 분리
         this.Request.$$on('start', (eventName, options) => {
-          Progress.start((typeof options.container === 'undefined') ? 'body' : options.container)
+          Progress.start(typeof options.container === 'undefined' ? 'body' : options.container)
           return Promise.resolve()
         })
         this.Request.$$on('sucess', (eventName, options) => {
-          Progress.done((typeof options.container === 'undefined') ? 'body' : options.container)
+          Progress.done(typeof options.container === 'undefined' ? 'body' : options.container)
           return Promise.resolve()
         })
         this.Request.$$on('error', (eventName, error) => {
-          Progress.done((typeof error._axiosConfig.container === 'undefined') ? 'body' : error._axiosConfig.container)
-
-          let errorMessage = ''
-
-          if (error.status === 422) {
-            var list = error.data.errors || {}
-
-            errorMessage = error.data.message
-            errorMessage += '<ul>'
-            for (var i in list) {
-              errorMessage += '<li>' + list[i] + '</li>'
-            }
-
-            errorMessage += '</ul>'
-          } else if (error.request.responseType === 'json') {
-            errorMessage = JSON.parse(error.request.responseText).message
-          } else {
-            errorMessage = error.statusText
-
-            if (error.data && error.data.message) {
-              errorMessage = error.data.message
-            }
-          }
-
-          this.toastByStatus(error.status, errorMessage)
+          const requestError = error || {}
+          const errorConfig = requestError._axiosConfig || {}
+          const status = requestError.status || 0
+          Progress.done(
+            typeof errorConfig.container === 'undefined' ? 'body' : errorConfig.container
+          )
+          const errorMessage = extractErrorMessage(
+            requestError.data,
+            status,
+            requestError.statusText,
+            requestError.message
+          )
+          this.toastByStatus(status, errorMessage)
 
           return Promise.resolve()
         })
       })
-      .catch((e) => {
+      .catch(e => {
         console.debug('app.promise error', e)
       })
   }
@@ -314,14 +291,14 @@ class XE {
    *   - useXESpinner : ajax요청시 UI상에 spinner 사용여부
    * </pre>
    */
-  setup (options = {}) {
+  setup(options = {}) {
     this.configure(options)
     this.boot().then(() => {
       this.$$emit('setup', this.options)
     })
   }
 
-  configure (options = {}) {
+  configure(options = {}) {
     const config = Object.assign({}, defaultConfig, options)
     this.options = Object.assign({}, this.options, config)
 
@@ -349,7 +326,7 @@ class XE {
     }
   }
 
-  route (routeName, params = {}) {
+  route(routeName, params = {}) {
     return this.Router.get(routeName).url(params)
   }
 
@@ -358,7 +335,7 @@ class XE {
    * @param {url} url css file path
    * @DEPRECATED
    */
-  cssLoad (url, load, error) {
+  cssLoad(url, load, error) {
     this.DynamicLoadManager.cssLoad(url, load, error)
   }
 
@@ -367,7 +344,7 @@ class XE {
    * @param {string} url js file path
    * @DEPRECATED
    */
-  jsLoad (url, load, error) {
+  jsLoad(url, load, error) {
     this.DynamicLoadManager.jsLoad(url)
   }
 
@@ -377,12 +354,23 @@ class XE {
    * @param {object} options jQuery ajax options
    * site_key가 global로 선언되어있으면 ajax 전송시 site_key를 붙여줌. // by xiso
    */
-  ajax (url, options) {
+  ajax(url, options) {
     if (typeof url === 'object') {
-      options = $.extend({}, this.Request.config, { headers: { 'X-CSRF-TOKEN': this.config.getters['request/xsrfToken'] } }, url)
+      options = $.extend(
+        {},
+        this.Request.config,
+        { headers: { 'X-CSRF-TOKEN': this.config.getters['request/xsrfToken'] } },
+        url
+      )
       url = undefined
     } else {
-      options = $.extend({}, options, this.Request.config, { headers: { 'X-CSRF-TOKEN': this.config.getters['request/xsrfToken'] } }, { url: url })
+      options = $.extend(
+        {},
+        options,
+        this.Request.config,
+        { headers: { 'X-CSRF-TOKEN': this.config.getters['request/xsrfToken'] } },
+        { url: url }
+      )
       url = undefined
     }
 
@@ -412,28 +400,28 @@ class XE {
   /**
    * @alias Request.get
    */
-  get (...args) {
+  get(...args) {
     return this.Request.get(...args)
   }
 
   /**
    * @alias Request.post
    */
-  post (...args) {
+  post(...args) {
     return this.Request.post(...args)
   }
 
   /**
    * @alias Request.put
    */
-  put (...args) {
+  put(...args) {
     return this.Request.put(...args)
   }
 
   /**
    * @alias Request.delete
    */
-  delete (...args) {
+  delete(...args) {
     return this.Request.delete(...args)
   }
 
@@ -443,7 +431,7 @@ class XE {
    * @param {object} options jQuery ajax options
    * @return {boolean}
    */
-  isSameHost (url) {
+  isSameHost(url) {
     if (typeof url !== 'string') return false
 
     const base = {
@@ -466,10 +454,10 @@ class XE {
 
     // port
     if (!base.port) {
-      base.port = (base.protocol === 'http') ? 80 : 443
+      base.port = base.protocol === 'http' ? 80 : 443
     }
     if (!target.port) {
-      target.port = (target.protocol === 'http') ? 80 : 443
+      target.port = target.protocol === 'http' ? 80 : 443
     }
 
     if (base.port !== target.port) {
@@ -512,7 +500,7 @@ class XE {
    *   - bottomRight
    * </pre>
    */
-  toast (type = 'danger', message, pos) {
+  toast(type = 'danger', message, pos) {
     this.Griper.toast(type, message, pos)
   }
 
@@ -525,7 +513,7 @@ class XE {
    * </pre>
    * @param {string} 팝업에 출력될 메시지
    */
-  toastByStatus (status, message) {
+  toastByStatus(status, message) {
     this.Griper.toast(this.Griper.toast.fn.statusToType(status), message)
   }
 
@@ -534,7 +522,7 @@ class XE {
    * @param {object} form element object
    * @param {string} message 엘리먼트에 출력될 메시지
    */
-  formError ($element, message) {
+  formError($element, message) {
     this.Griper.form($element, message)
   }
 
@@ -542,7 +530,7 @@ class XE {
    * 폼 요소의 메시지를 모두 제거한다.
    * @param {object} jquery form object
    */
-  formErrorClear ($form) {
+  formErrorClear($form) {
     return this.Griper.form.fn.clear($form)
   }
 
@@ -550,7 +538,7 @@ class XE {
    * 설정된 폼의 유효성 체크를 한다.
    * @param {object} jquery form object
    */
-  formValidate ($form) {
+  formValidate($form) {
     this.Validator.formValidate($form)
   }
 
@@ -558,7 +546,7 @@ class XE {
    * baseURL 반환
    * @return {string} baseURL
    */
-  get baseURL () {
+  get baseURL() {
     return this.config.getters['router/origin']
   }
 
@@ -566,7 +554,7 @@ class XE {
    * locale 정보를 반환
    * @return {string} locale
    */
-  get locale () {
+  get locale() {
     return this.config.getters['lang/current'].code
   }
 
@@ -574,7 +562,7 @@ class XE {
    * locale 지정
    * @param {string} 변경할 locale
    */
-  set locale (locale) {
+  set locale(locale) {
     this.config.dispatch('lang/changeLocale', locale)
     this.options.locale = locale
   }
@@ -582,7 +570,7 @@ class XE {
   /**
    * @DEPRECATED
    */
-  getLocale () {
+  getLocale() {
     return this.locale
   }
 
@@ -590,14 +578,14 @@ class XE {
    * default locale 정보를 반환한다.
    * @return {string} defaultLocale
    */
-  get defaultLocale () {
+  get defaultLocale() {
     return this.config.getters['lang/default'].code
   }
 
   /**
    * @DEPRECATED
    */
-  getDefaultLocale () {
+  getDefaultLocale() {
     return this.defaultLocale
   }
 }

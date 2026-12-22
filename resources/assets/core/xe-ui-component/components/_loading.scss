@@ -14,9 +14,7 @@
     animation: keyframesloading 0.6s infinite both;
     -webkit-animation-delay: $delay;
     animation-delay: $delay;
-  }
-
-  @else if $type == type2 {
+  } @else if $type == type2 {
     top: 0;
     width: 5px;
     height: 12px;
@@ -116,17 +114,27 @@
 @keyframes keyframesloading {
   from,
   to,
-  60% { background: #eae7e4; }
+  60% {
+    background: #eae7e4;
+  }
 
   65%,
-  70% { background: #2e2f34; }
+  70% {
+    background: #2e2f34;
+  }
 
   75%,
-  100% { background: #6e7078; }
+  100% {
+    background: #6e7078;
+  }
 }
 
 @keyframes keyframesloading2 {
   from,
-  to { transform: translateY(0); }
-  50% { transform: translateY(10px); }
+  to {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(10px);
+  }
 }

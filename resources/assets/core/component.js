@@ -9,28 +9,27 @@ import 'xe-tooltip' // @FIXME https://github.com/xpressengine/xpressengine/issue
 import $ from 'jquery'
 
 export default class Component extends App {
-  constructor () {
+  constructor() {
     super()
 
     eventify(this)
   }
 
-  static appName () {
+  static appName() {
     return 'Component'
   }
 
-  boot (XE) {
+  boot(XE) {
     if (this.booted()) {
       return Promise.resolve(this)
     }
 
-    return new Promise((resolve) => {
-      super.boot(XE)
-
+    return new Promise(resolve => {
+      const boot = super.boot(XE)
       moment.locale(this.$$config.getters['lang/current'].code)
 
       $(() => {
-        this.$$xe.app('DynamicLoadManager').then((DynamicLoadManager) => {
+        this.$$xe.app('DynamicLoadManager').then(DynamicLoadManager => {
           DynamicLoadManager.cssLoad('/assets/core/xe-ui-component/xe-ui-component.css')
         })
 
@@ -39,7 +38,7 @@ export default class Component extends App {
           if ($this.data().xeTimeagoCalled === true) return false
 
           let dataDate = $this.data('xe-timeago')
-          let isTimestamp = (parseInt(dataDate) == dataDate)
+          let isTimestamp = parseInt(dataDate) == dataDate
 
           if (isTimestamp) {
             dataDate = moment.unix(dataDate)
@@ -55,8 +54,7 @@ export default class Component extends App {
           $(this).xeDropdown()
         })
 
-        $(document).on('boot.xe.modal', '[data-toggle=xe-modal]', function () {
-        })
+        $(document).on('boot.xe.modal', '[data-toggle=xe-modal]', function () {})
 
         $(document).on('boot.xe.tooltip', '[data-toggle=xe-tooltip]', function () {
           $(this).xeTooltip()
@@ -69,7 +67,7 @@ export default class Component extends App {
         $('[data-toggle=dropdown]').trigger('boot.dropdown')
       })
 
-      resolve(this)
+      resolve(boot)
     })
   }
 
@@ -77,7 +75,7 @@ export default class Component extends App {
   * 시간 설정을 바인딩한다.
   * @memberof module:Component
   */
-  timeago () {
+  timeago() {
     $('[data-xe-timeago]').trigger('boot.xe.timeago')
   }
 }

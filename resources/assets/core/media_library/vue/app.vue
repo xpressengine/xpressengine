@@ -17,7 +17,7 @@ export default {
     DetailContainer,
     DetailModal,
     DialogContainer,
-    DialogCreateFolder,
+    DialogCreateFolder
   },
   methods: {
     importMedia() {
@@ -26,7 +26,7 @@ export default {
       this.$root.selectedMedia.forEach(item => {
         const media = this.$store.getters['media/media'](item)
         if (typeof media !== 'undefined') {
-          media.thumbnailUrl = '/storage/app/' + media.file.path + '/' + media.file.filename
+          media.thumbnailUrl = media.file.thumbnail_url || media.file.url
           mediaList.push(media)
         }
       })
@@ -46,7 +46,7 @@ export default {
       this.$root.clearSelectedMedia()
     }
   },
-  mounted: function() {
+  mounted: function () {
     this.$root.$on('show-detail-media', (id, media) => {
       this.media = media
     })
@@ -60,7 +60,7 @@ export default {
       })
     })
 
-    EventBus.$on('photoeditor.complete', (payload) => {
+    EventBus.$on('photoeditor.complete', payload => {
       this.modal.slots.headerTitle = '파일 상세보기'
       this.modal.slots.body = SlotDetailBody
       this.modal.slots.aside = SlotDetailAside

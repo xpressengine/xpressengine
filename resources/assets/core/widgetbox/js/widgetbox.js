@@ -164,17 +164,17 @@
     },
     removeGrid: function (mode) {
       var self = this
-      var temp = {}
-      var keys = Object.keys(this.grid).filter(function (key) {
+      var remainingGrid = {}
+      var remainingModes = Object.keys(this.grid).filter(function (key) {
         return key !== mode
       })
 
-      $.each(keys, function (i, k) {
-        return temp[k] = self.grid[k]
+      $.each(remainingModes, function (i, gridMode) {
+        return remainingGrid[gridMode] = self.grid[gridMode]
       })
 
-      if (!$.isEmptyObject(temp)) {
-        this.grid = temp
+      if (!$.isEmptyObject(remainingGrid)) {
+        this.grid = remainingGrid
       }
     },
     setParent: function (parent) {
@@ -288,8 +288,8 @@
         '<span class="widget-name">' + this.data['widgetName'] + '</span>',
         '<span class="skin-name">(' + this.data['skinName'] + ')</span>',
         '<div class="xe-pull-right widget-config-btn">',
-        '<a href="#" class="xe-btn xe-btn-link btn-widget-config"><i class="xi-cog"></i></a>',
-        '<button type="button" class="xe-btn xe-btn-link btn-remove-widget"><i class="xi-trash"></i></button>',
+        '<a href="#" class="xe-btn xe-btn-link btn-widget-config" title="위젯 편집"><i class="xi-cog"></i><span class="widget-config-btn__label">편집</span></a>',
+        '<button type="button" class="xe-btn xe-btn-link btn-remove-widget" title="위젯 삭제"><i class="xi-trash"></i><span class="widget-config-btn__label">삭제</span></button>',
         '</div>',
         '</div>'
       ].join('\n')
@@ -521,19 +521,19 @@
         })
         // add or update widget
         _this.$btnPlaceWidget.click(function () {
-          var attr = {}
-          var data = {}
+          var widgetAttributes = {}
+          var widgetSettings = {}
           var inputs = $('#widgetGen').widgetGenerator('data')
 
-          for (var i in inputs) {
-            if (i.indexOf('@') === 0) {
-              attr[i.substr(1)] = inputs[i]
+          for (var inputName in inputs) {
+            if (inputName.indexOf('@') === 0) {
+              widgetAttributes[inputName.substr(1)] = inputs[inputName]
             } else {
-              data[i] = inputs[i]
+              widgetSettings[inputName] = inputs[inputName]
             }
           }
 
-          if (!attr['id'] || !attr['skin-id']) {
+          if (!widgetAttributes['id'] || !widgetAttributes['skin-id']) {
             XE.toast('error', '위젯과 스킨을 선택하세요')
             return
           }
@@ -546,9 +546,9 @@
               return
             }
 
-            _this.addWidget(_flat[$selected.data('uid')], $.extend({}, data, { '@attributes': attr }))
+            _this.addWidget(_flat[$selected.data('uid')], $.extend({}, widgetSettings, { '@attributes': widgetAttributes }))
           } else {
-            _this.updateWidget(widgetId, $.extend({}, data, { '@attributes': attr }))
+            _this.updateWidget(widgetId, $.extend({}, widgetSettings, { '@attributes': widgetAttributes }))
             _this.$btnPlaceWidget.data('widget', null)
           }
 
@@ -779,8 +779,8 @@
         }).disableSelection()
       },
       addCol: function (target, mode, span) {
-        var data = { grid: {} }
-        data.grid[mode] = span
+        var columnDefinition = { grid: {} }
+        columnDefinition.grid[mode] = span
 
         if (target instanceof Col) {
           if (target.widgets.length) {
@@ -800,7 +800,7 @@
           return
         }
 
-        target.addCol(_this.createCol(data))
+        target.addCol(_this.createCol(columnDefinition))
 
         _this.render()
       },
@@ -809,7 +809,6 @@
           return
         }
 
-        debugger;
         container.addOption(option)
 
         _this.render()

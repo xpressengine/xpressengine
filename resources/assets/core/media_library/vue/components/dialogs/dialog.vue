@@ -31,7 +31,7 @@ export default {
       this.visible = false
     }
   },
-  created: function() {
+  created: function () {
     EventBus.$on('dialog.open', (component, payload) => {
       this.visible = true
       this.slots.content = component

@@ -12,7 +12,7 @@ class EditorInstance {
    * @param {object} editorOptions
    * @param {array} toolInfoList 에디터에 추가될 tool 정보 리스트
    */
-  constructor (editorName, sel, editorOptions, toolInfoList) {
+  constructor(editorName, sel, editorOptions, toolInfoList) {
     /** @private */
     let _options = {
       editorOptions: editorOptions,
@@ -42,7 +42,7 @@ class EditorInstance {
    * @method
    * @return {object}
    */
-  getInstance () {
+  getInstance() {
     return this
   }
 
@@ -51,7 +51,7 @@ class EditorInstance {
    * @method
    * @return {string}
    */
-  getContents () {
+  getContents() {
     return XEeditor.editorSet[this.editorName].getContents.call(this)
   }
 
@@ -60,7 +60,7 @@ class EditorInstance {
    * @method
    * @param {string} text
    */
-  setContents (text) {
+  setContents(text) {
     XEeditor.editorSet[this.editorName].setContents.call(this, text)
   }
 
@@ -69,7 +69,7 @@ class EditorInstance {
    * @method
    * @param {string} text
    */
-  addContents (text) {
+  addContents(text) {
     XEeditor.editorSet[this.editorName].addContents.call(this, text)
   }
 
@@ -78,7 +78,7 @@ class EditorInstance {
    * @method
    * @param {object} obj
    */
-  addProps (obj) {
+  addProps(obj) {
     for (var o in obj) {
       this.props[o] = obj[o]
     }
@@ -89,8 +89,12 @@ class EditorInstance {
    * @method
    * @param {array} toolInstanceList
    */
-  addTools (toolInstanceList) {
-    XEeditor.editorSet[this.editorName].addTools.call(this, this.getOptions().toolInfoList, toolInstanceList)
+  addTools(toolInstanceList) {
+    XEeditor.editorSet[this.editorName].addTools.call(
+      this,
+      this.getOptions().toolInfoList,
+      toolInstanceList
+    )
   }
 
   /**
@@ -99,7 +103,7 @@ class EditorInstance {
    * @param {string} eventName
    * @param {function} callback event callback
    */
-  on (eventName, callback) {
+  on(eventName, callback) {
     XEeditor.editorSet[this.editorName].on.call(this, eventName, callback)
   }
 
@@ -108,11 +112,11 @@ class EditorInstance {
    * @method
    * @param {object} customOptions
    */
-  renderFileUploader (customOptions) {
+  renderFileUploader(customOptions) {
     XEeditor.editorSet[this.editorName].renderFileUploader.call(this, customOptions)
   }
 
-  getContentDom () {
+  getContentDom() {
     if (typeof XEeditor.editorSet[this.editorName].getContentDom === 'function') {
       return XEeditor.editorSet[this.editorName].getContentDom.call(this)
     }
@@ -124,7 +128,7 @@ class EditorInstance {
    * @method
    * @param {object} customOptions
    */
-  reset () {
+  reset() {
     XEeditor.editorSet[this.editorName].reset.call(this)
   }
 }

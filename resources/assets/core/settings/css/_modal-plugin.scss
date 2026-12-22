@@ -132,8 +132,12 @@
   }
 
   @keyframes like-loading {
-    0% { opacity: 1; }
-    100% { opacity: 0; }
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
   }
 
   .plugin-detail .plugin-summary .text-gray {
@@ -951,8 +955,6 @@
     color: #2c8beb;
   }
 } //.xe-modal-plugin-detail {
-
-
 
 @media (min-width: 768px) {
   .xe-modal-plugin-detail {

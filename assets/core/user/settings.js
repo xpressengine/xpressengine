@@ -21,9 +21,15 @@ window.jQuery(function ($) {
     this.$element = $(element)
     this.options = this.getOptions(options)
 
-    this.$element.find(this.options.indicator).on('click', this.options.editBtn, $.proxy(this.edit, this))
-    this.$element.find(this.options.editor).on('click', this.options.cancelBtn, $.proxy(this.cancel, this))
-    this.$element.find(this.options.editor).on('click', this.options.saveBtn, $.proxy(this.save, this))
+    this.$element
+      .find(this.options.indicator)
+      .on('click', this.options.editBtn, $.proxy(this.edit, this))
+    this.$element
+      .find(this.options.editor)
+      .on('click', this.options.cancelBtn, $.proxy(this.cancel, this))
+    this.$element
+      .find(this.options.editor)
+      .on('click', this.options.saveBtn, $.proxy(this.save, this))
 
     this.$element.on('xe.setting.cancel', $.proxy(this.cancel, this))
   }
@@ -68,13 +74,12 @@ window.jQuery(function ($) {
     sub.prototype.constructor = sub
     $.each(prototypes, function (index, value) {
       sub.prototype[index] = value
-    }
-    )
+    })
     return sub
   }
 
   Setting.generate = function (Sub) {
-    function Plugin (option) {
+    function Plugin(option) {
       return this.each(function () {
         var $this = $(this)
         var data = $this.data('xe.setting')
@@ -103,8 +108,8 @@ window.jQuery(function ($) {
   var DisplayNameSetting = window.XE.Setting.extend(
     function (element, options) {
       this.init(element, options)
-    }, {
-
+    },
+    {
       defaults: {
         checkUrl: false,
         saveUrl: false
@@ -123,9 +128,11 @@ window.jQuery(function ($) {
           messageText: $this.find('.__xe_message')
         }
 
-        this.ui.nameInput.focusout($.proxy(function (e) {
-          this.check($.proxy(this.checked, this))
-        }, this))
+        this.ui.nameInput.focusout(
+          $.proxy(function (e) {
+            this.check($.proxy(this.checked, this))
+          }, this)
+        )
       },
 
       edit: function () {
@@ -151,12 +158,12 @@ window.jQuery(function ($) {
           dataType: 'json',
           data: { name: input },
           success: function (data, textStatus, jqXHR) {
-          // save에 성공하면 새로고침
+            // save에 성공하면 새로고침
             window.location.reload()
           },
 
           error: function (jqXHR, textStatus, errorThrown) {
-          // save에 실패하면 오류 출력
+            // save에 실패하면 오류 출력
             // _this.setStatus(false, jqXHR.responseJSON.message)
           }
         })
@@ -177,8 +184,12 @@ window.jQuery(function ($) {
           inputUserDisplayNameMessage = '회원 이름을 입력하세요.'
 
         if (caption) {
-          isYourCurrentDisplayNameMessage = XE.Lang.trans('xe::isYourCurrentDisplayName', {'displayName': caption})
-          inputUserDisplayNameMessage = XE.Lang.trans('xe::inputUserDisplayName', {'displayName': caption})
+          isYourCurrentDisplayNameMessage = XE.Lang.trans('xe::isYourCurrentDisplayName', {
+            'displayName': caption
+          })
+          inputUserDisplayNameMessage = XE.Lang.trans('xe::inputUserDisplayName', {
+            'displayName': caption
+          })
         }
 
         if (input.length == 0) {
@@ -208,25 +219,23 @@ window.jQuery(function ($) {
         }
 
         var _this = this
-        XE.ajax(
-          {
-            url: this.options.checkUrl,
-            type: 'POST',
-            dataType: 'json',
-            data: { name: input },
-            success: function (data, textStatus, jqXHR) {
-              if (_this.checkedName == input) {
-                if (callback != undefined) {
-                  if (data.valid) {
-                    callback(true, data)
-                  } else {
-                    callback(false, data)
-                  }
+        XE.ajax({
+          url: this.options.checkUrl,
+          type: 'POST',
+          dataType: 'json',
+          data: { name: input },
+          success: function (data, textStatus, jqXHR) {
+            if (_this.checkedName == input) {
+              if (callback != undefined) {
+                if (data.valid) {
+                  callback(true, data)
+                } else {
+                  callback(false, data)
                 }
               }
             }
           }
-        )
+        })
       },
 
       checked: function (result, data) {
@@ -242,8 +251,8 @@ window.jQuery(function ($) {
   var PasswordSetting = window.XE.Setting.extend(
     function (element, options) {
       this.init(element, options)
-    }, {
-
+    },
+    {
       defaults: {
         checkUrl: false,
         saveUrl: false
@@ -288,7 +297,8 @@ window.jQuery(function ($) {
         var currentPassword = this.ui.inputCurrent.val()
         var password = this.ui.inputNew.val()
         var passwordConfirmation = this.ui.inputConfirm.val()
-        var validated = (currentPassword && passwordConfirmation && password && password === passwordConfirmation)
+        var validated =
+          currentPassword && passwordConfirmation && password && password === passwordConfirmation
         var $this = this.$element
         var _this = this
         if (!validated || !this.beforeCheck()) {
@@ -312,7 +322,7 @@ window.jQuery(function ($) {
             password_confirmation: passwordConfirmation
           },
           success: function (data, textStatus, jqXHR) {
-          // save에 성공하면 새로고침
+            // save에 성공하면 새로고침
             if (data.result) {
               window.location.reload()
             } else {
@@ -351,7 +361,7 @@ window.jQuery(function ($) {
 
       beforeCheck: function () {
         var input = this.ui.inputNew.val()
-        return input.length != 0;
+        return input.length != 0
       },
 
       check: function () {
@@ -360,7 +370,6 @@ window.jQuery(function ($) {
         if (this.checkedPassword != input) {
           this.checkedPassword = input
         } else {
-
         }
 
         // _this = this
@@ -387,14 +396,12 @@ window.jQuery(function ($) {
       checkConfirm: function () {
         // var input = this.ui.inputNew.val()
         // var input2 = this.ui.inputConfirm.val()
-
         // if (input != input2) {
         //   _this.setStatus(_this.ui.confirmBox, false, '확인을 위해 동일한 비밀번호를 입력해주세요')
         // } else {
         //   _this.setStatus(_this.ui.confirmBox, true, '비밀번호 확인')
         // }
       }
-
     }
   )
   $.fn.xePasswordSetting = XE.Setting.generate(PasswordSetting)
@@ -404,8 +411,8 @@ window.jQuery(function ($) {
   var EmailSetting = window.XE.Setting.extend(
     function (element, options) {
       this.init(element, options)
-    }, {
-
+    },
+    {
       defaults: {
         checkUrl: false,
         saveUrl: false
@@ -470,7 +477,7 @@ window.jQuery(function ($) {
       },
 
       add: function () {
-      // 입력확인
+        // 입력확인
         var input = this.ui.addInput.val()
         if (input.length == 0 || this.checkedEmail == input) {
           return
@@ -491,7 +498,7 @@ window.jQuery(function ($) {
           },
 
           error: function (jqXHR, textStatus, errorThrown) {
-          // add에 실패하면 오류 출력
+            // add에 실패하면 오류 출력
             _this.setStatus(_this.ui.addEmailBox, false, jqXHR.responseJSON.message)
           }
         })
@@ -518,7 +525,7 @@ window.jQuery(function ($) {
           },
 
           error: function (jqXHR, textStatus, errorThrown) {
-          // add에 실패하면 오류 출력
+            // add에 실패하면 오류 출력
             _this.setStatus(_this.ui.confirmEmailBox, false, jqXHR.responseJSON.message)
           }
         })
@@ -539,7 +546,7 @@ window.jQuery(function ($) {
           },
 
           error: function (jqXHR, textStatus, errorThrown) {
-          // delete에 실패하면 오류 출력
+            // delete에 실패하면 오류 출력
             window.XE.toast('danger', jqXHR.responseJSON.message)
           }
         })
@@ -560,7 +567,7 @@ window.jQuery(function ($) {
           },
 
           error: function (jqXHR, textStatus, errorThrown) {
-          // delete에 실패하면 오류 출력
+            // delete에 실패하면 오류 출력
             window.XE.toast('danger', jqXHR.responseJSON.message)
           }
         })
@@ -579,7 +586,7 @@ window.jQuery(function ($) {
           },
 
           error: function (jqXHR, textStatus, errorThrown) {
-          // resend에 실패하면 오류 출력
+            // resend에 실패하면 오류 출력
             window.XE.toast('danger', jqXHR.responseJSON.message)
           }
         })
@@ -598,12 +605,12 @@ window.jQuery(function ($) {
           dataType: 'json',
           data: { address: input },
           success: function (data, textStatus, jqXHR) {
-          // save에 성공하면 새로고침
+            // save에 성공하면 새로고침
             window.location.reload()
           },
 
           error: function (jqXHR, textStatus, errorThrown) {
-          // save에 실패하면 오류 출력
+            // save에 실패하면 오류 출력
             _this.setStatus(false, jqXHR.responseJSON.message)
           }
         })
@@ -626,8 +633,8 @@ window.jQuery(function ($) {
   var LeaveSetting = window.XE.Setting.extend(
     function (element, options) {
       this.init(element, options)
-    }, {
-
+    },
+    {
       defaults: {
         checkUrl: false,
         saveUrl: false
