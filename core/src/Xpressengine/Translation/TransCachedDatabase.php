@@ -179,6 +179,6 @@ class TransCachedDatabase implements Repository
      */
     public function chunk(callable $callback, $count = 100)
     {
-        $this->conn->table('translation')->orderBy('id')->chunk($count, $callback);
+        $this->conn->table('translation')->useWritePdo()->orderBy('id')->chunk($count, $callback);
     }
 }

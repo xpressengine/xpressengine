@@ -36,6 +36,7 @@ use Xpressengine\Translation\Translator;
 #[Signature('translation:import
     {name=xe : The name of the plugin}
     {--path= : The directory or file path for translation}
+    {--sync : Sync the full plugin catalog, preserving edited translations}
     {--f|force : Update all translation data}')]
 #[Description('Translation data import to database')]
 final class ImportTranslationsCommand extends Command
@@ -67,6 +68,26 @@ final class ImportTranslationsCommand extends Command
         $translationSourcePath = $this->resolveTranslationSourcePathInput();
 
         $force = $this->shouldForceImport();
+
+        if ($this->option('sync')) {
+            if ($force || $this->option('path') !== null || in_array($targetName, ['xe', 'user'], true)) {
+                $this->components->error('Use --sync with a plugin name only, without --force or --path.');
+
+                return self::FAILURE;
+            }
+
+            $directory = $this->resolveImportPath($targetName);
+            if ($directory === false || $this->resolveTranslationFiles($targetName, null) === null) {
+                $this->components->error('Invalid plugin catalog path.');
+
+                return self::FAILURE;
+            }
+
+            $this->translator->catalog($targetName, $directory)->sync();
+            $this->components->info('Language synchronization complete!');
+
+            return self::SUCCESS;
+        }
 
         $translationFiles = $this->resolveTranslationFiles(
             $targetName,

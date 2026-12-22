@@ -47,6 +47,8 @@ use Xpressengine\Translation\Translator;
  * @method static void importLaravel(string $path, bool $force = false) Laravel 언어 데이터 임포트
  * @method static void import(string $namespace, string|null $path = null, bool $force = false) CMS 언어 데이터 임포트
  * @method static void putFromLangDataSource(string $namespace, string $source, bool $force = false) 외부 다국어 파일 저장
+ * @method static \Xpressengine\Translation\TranslationCatalog catalog(string $namespace, string $directory)
+ * @method static void refreshAfterCommit()
  * @method static string getUserNamespace() 사용자 네임스페이스 반환
  *
  * @see Translator

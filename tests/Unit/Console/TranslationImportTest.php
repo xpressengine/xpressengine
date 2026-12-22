@@ -134,6 +134,32 @@ final class TranslationImportTest extends TestCase
         ]));
     }
 
+    public function test_sync_rejects_force_partial_paths_and_non_plugin_targets(): void
+    {
+        $this->files->put($this->root.'/plugins/fixture/langs/text.php', '<?php return [];');
+        $translator = Mockery::mock(Translator::class);
+        $translator->shouldNotReceive('catalog', 'putFromLangDataSource');
+
+        foreach ([
+            ['--force' => true],
+            ['--path' => 'plugins/fixture/langs/text.php'],
+            ['--path' => 'plugins/fixture/langs/subdirectory'],
+            ['name' => '../fixture'],
+            ['name' => 'xe'],
+            ['name' => 'user'],
+        ] as $options) {
+            $this->assertSame(Command::FAILURE, $this->tester($translator)->execute(
+                $options + ['name' => 'fixture', '--sync' => true],
+            ));
+        }
+
+        $this->files->put($this->root.'/outside.php', '<?php return [];');
+        symlink($this->root.'/outside.php', $this->root.'/plugins/fixture/langs/link.php');
+        $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
+            'name' => 'fixture', '--sync' => true,
+        ]));
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

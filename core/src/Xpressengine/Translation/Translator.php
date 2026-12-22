@@ -320,6 +320,18 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         static::$aliases[$alias] = $origin;
     }
 
+    public function catalog(string $namespace, string $directory): TranslationCatalog
+    {
+        return new TranslationCatalog($this, $namespace, $directory);
+    }
+
+    public function refreshAfterCommit(): void
+    {
+        if ($this->repo instanceof TransCache) {
+            $this->repo->refreshAfterCommit();
+        }
+    }
+
     public function import(string $namespace, ?string $path = null, bool $force = false): void
     {
         $path ??= app()->langPath();

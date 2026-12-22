@@ -127,6 +127,11 @@ class TransCache implements Repository
         }
     }
 
+    public function refreshAfterCommit(): void
+    {
+        $this->repo->afterCommit(fn () => $this->build());
+    }
+
     /** @param array<string, string|null> $values */
     public function writeUserLines(string $item, array $values, bool $multiline): void
     {

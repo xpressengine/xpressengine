@@ -261,9 +261,16 @@ class CacheDecorator implements ConfigRepository
     protected function erase($siteKey, $name)
     {
         $key = $this->makeKey($siteKey, $this->getHead($name));
+        $invalidate = function () use ($key): void {
+            unset($this->bag[$key]);
+            $this->cache->forget($this->getCacheKey($key));
+        };
 
-        unset($this->bag[$key]);
-        $this->cache->forget($this->getCacheKey($key));
+        if ($this->repo instanceof DatabaseRepository && $this->repo->inTransaction()) {
+            $this->repo->afterCommit($invalidate);
+        } else {
+            $invalidate();
+        }
     }
 
     /**

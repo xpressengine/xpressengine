@@ -53,6 +53,11 @@ class DatabaseRepository implements ConfigRepository
         $this->conn = $conn;
     }
 
+    public function afterCommit(callable $callback): void
+    {
+        $this->conn->afterCommit($callback);
+    }
+
     public function inTransaction(): bool
     {
         return $this->conn->transactionLevel() > 0;
