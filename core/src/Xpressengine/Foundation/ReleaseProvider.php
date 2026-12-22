@@ -34,7 +34,7 @@ class ReleaseProvider
      *
      * @var Filesystem
      */
-    protected $filesystem;
+    protected readonly Filesystem $filesystem;
 
     /**
      * Released core versions

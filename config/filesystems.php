@@ -37,6 +37,9 @@ return [
 
     'cloud' => env('FILESYSTEM_CLOUD', 's3'),
 
+    // XE의 웹 루트에는 이미 storage 디렉터리가 있다.
+    'links' => [],
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

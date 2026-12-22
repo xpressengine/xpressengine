@@ -116,9 +116,7 @@ class UpdateController extends Controller
             $skipComposer = false;
         }
 
-        $operator->setCoreMode(false)->save();
-
-        $this->runArtisan('xe:update', [
+        $this->runArtisanOperation($operator->setCoreMode(false), 'xe:update', [
             'version' => $version,
             '--skip-download' => $skipDownload,
             '--skip-composer' => $skipComposer,

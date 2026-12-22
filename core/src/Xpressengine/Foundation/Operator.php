@@ -37,7 +37,7 @@ class Operator
      *
      * @var string
      */
-    protected $path;
+    protected readonly string $path;
 
     /**
      * The operation raw data

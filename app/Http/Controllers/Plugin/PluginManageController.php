@@ -270,9 +270,7 @@ class PluginManageController extends Controller
             }
         }
 
-        $operator->setPluginMode(false)->save();
-
-        $this->runArtisan('plugin:uninstall', [
+        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:uninstall', [
             'plugin' => $pluginIds,
             '--force' => !!$force,
             '--no-interaction' => true,
@@ -321,9 +319,7 @@ class PluginManageController extends Controller
             ]);
         }
 
-        $operator->setPluginMode(false)->save();
-
-        $this->runArtisan('plugin:update', [
+        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:update', [
             'plugin' => $plugins,
             '--no-interaction' => true,
         ]);
@@ -360,9 +356,7 @@ class PluginManageController extends Controller
 
         $pluginIds = array_pluck($pluginsData, 'plugin_id');
 
-        $operator->setPluginMode(false)->save();
-
-        $this->runArtisan('plugin:install', [
+        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:install', [
             'plugin' => $pluginIds,
             '--no-interaction' => true,
         ]);
@@ -507,9 +501,7 @@ class PluginManageController extends Controller
             ]);
         }
 
-        $operator->setPrivateMode(false)->save();
-
-        $this->runArtisan('private:update', ['name' => $pluginId]);
+        $this->runArtisanOperation($operator->setPrivateMode(false), 'private:update', ['name' => $pluginId]);
 
         return redirect()->route('settings.operation.index')
             ->with('alert', ['type' => 'success', 'message' => xe_trans('xe::startingOperation')]);
@@ -536,6 +528,10 @@ class PluginManageController extends Controller
      */
     public function postUpload(Request $request, PluginHandler $pluginHandler, Operator $operator)
     {
+        if ($operator->isLocked()) {
+            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
+        }
+
         $uploadFile = $request->file('plugin');
         if ($uploadFile == null) {
             return redirect()->back();
@@ -544,9 +540,7 @@ class PluginManageController extends Controller
         try {
             $pluginName = $pluginHandler->uploadPlugin($uploadFile);
 
-            $operator->setPrivateMode(false)->save();
-
-            $this->runArtisan('plugin:private_install', [
+            $this->runArtisanOperation($operator->setPrivateMode(false), 'plugin:private_install', [
                 'name' => $pluginName,
                 '--no-interaction' => true
             ]);
@@ -579,6 +573,10 @@ class PluginManageController extends Controller
      */
     public function makePlugin(Request $request, Operator $operator)
     {
+        if ($operator->isLocked()) {
+            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
+        }
+
         $this->validate($request, [
             'name' => 'required|alpha_dash',
             'vendor' => 'required|alpha_dash',
@@ -596,9 +594,7 @@ class PluginManageController extends Controller
             $parameters['--title'] = $title;
         }
 
-        $operator->setPrivateMode(false)->save();
-
-        $this->runArtisan('make:plugin', $parameters);
+        $this->runArtisanOperation($operator->setPrivateMode(false), 'make:plugin', $parameters);
 
         return redirect()->route('settings.operation.index')
             ->with('alert', ['type' => 'success', 'message' => xe_trans('xe::startingOperation')]);
