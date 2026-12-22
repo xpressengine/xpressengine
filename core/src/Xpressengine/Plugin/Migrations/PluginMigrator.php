@@ -30,6 +30,36 @@ use Illuminate\Database\Migrations\Migrator;
 class PluginMigrator extends Migrator
 {
     /**
+     * Laravel 8 restores the connection only when the callback succeeds.
+     */
+    public function usingConnection($name, callable $callback)
+    {
+        $previous = $this->resolver->getDefaultConnection();
+
+        try {
+            $this->setConnection($name);
+
+            return $callback();
+        } finally {
+            $this->setConnection($previous);
+        }
+    }
+
+    /**
+     * Without a repository every migration is pending in the first batch.
+     * Preview them without creating or querying the migrations table.
+     */
+    public function pretendWithoutRepository(array $paths): void
+    {
+        $files = $this->getMigrationFiles($paths);
+        $this->requireFiles($files);
+
+        foreach ($files as $file) {
+            $this->runUp($file, 1, true);
+        }
+    }
+
+    /**
      * Rollback for Plugin
      *
      * @param array|string $paths

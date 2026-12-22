@@ -148,7 +148,10 @@ class Application extends BaseApplication
                 \Illuminate\Contracts\Cookie\QueueingFactory::class
             ],
             'encrypter' => [\Illuminate\Encryption\Encrypter::class, \Illuminate\Contracts\Encryption\Encrypter::class],
-            'db' => [\Illuminate\Database\DatabaseManager::class],
+            'db' => [
+                \Illuminate\Database\DatabaseManager::class,
+                \Illuminate\Database\ConnectionResolverInterface::class,
+            ],
             'db.connection' => [
                 \Illuminate\Database\Connection::class,
                 \Illuminate\Database\ConnectionInterface::class

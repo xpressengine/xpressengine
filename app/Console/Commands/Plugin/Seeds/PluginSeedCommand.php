@@ -72,21 +72,31 @@ final class PluginSeedCommand extends Command
     public function handle()
     {
         $plugin = $this->resolvePlugin();
-        $class = $this->buildSeederClass($plugin);
+        $name = $this->getSeederClassName();
+        $class = $this->buildSeederClass($plugin, $name);
 
-        // 플러그인의 PSR-4 경로가 src/로 제한되어도 생성한 기본 시더를 사용할 수 있다.
-        if ($this->getSeederClassName() === 'DatabaseSeeder' && !class_exists($class)) {
-            $file = $plugin->getPath().'/database/seeds/DatabaseSeeder.php';
+        // PSR-4 경로가 src/로 제한된 플러그인의 시더도 불러온다.
+        if (! class_exists($class)) {
+            $file = $plugin->getPath().'/database/seeds/'.str_replace('\\', '/', $name).'.php';
+
             if (is_file($file)) {
                 require_once $file;
             }
         }
 
-        return $this->call('db:seed', [
-            '--class' => $class,
-            '--database' => $this->getDatabaseConnection(),
-            '--force' => $this->getForceOption(),
-        ]);
+        $resolver = $this->laravel['db'];
+        $previous = $resolver->getDefaultConnection();
+
+        try {
+            return $this->call('db:seed', [
+                '--class' => $class,
+                '--database' => $this->getDatabaseConnection(),
+                '--force' => $this->getForceOption(),
+            ]);
+        } finally {
+            // Laravel 8의 db:seed는 예외가 발생하면 연결을 복구하지 않는다.
+            $resolver->setDefaultConnection($previous);
+        }
     }
 
     /**
@@ -116,7 +126,13 @@ final class PluginSeedCommand extends Command
      */
     private function getSeederClassName(): string
     {
-        return $this->option('class') ?: 'DatabaseSeeder';
+        $name = $this->option('class') ?: 'DatabaseSeeder';
+
+        if (! preg_match('/\A(?:[a-zA-Z_]\w*\\\\)*[a-zA-Z_]\w*\z/', $name)) {
+            throw new RuntimeException('Invalid plugin seeder class name.');
+        }
+
+        return $name;
     }
 
     /**
@@ -154,15 +170,16 @@ final class PluginSeedCommand extends Command
     /**
      * 플러그인 진입 클래스 네임스페이스를 기준으로 실행할 seeder FQCN을 조립한다.
      *
-     * @param  PluginEntity  $plugin
+     * @param PluginEntity $plugin
+     * @param string $name
      * @return string
      *
      * @throws ReflectionException 플러그인 진입 클래스가 reflection으로 해석되지 않을 때 발생한다.
      */
-    private function buildSeederClass(PluginEntity $plugin): string
+    private function buildSeederClass(PluginEntity $plugin, string $name): string
     {
         $pluginClass = new ReflectionClass($plugin->getClass());
 
-        return $pluginClass->getNamespaceName().'\\Database\\Seeds\\'.$this->getSeederClassName();
+        return $pluginClass->getNamespaceName().'\\Database\\Seeds\\'.$name;
     }
 }

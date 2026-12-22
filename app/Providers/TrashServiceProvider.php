@@ -45,6 +45,22 @@ final class TrashServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerManageMenu();
+
+        // comment 1.0.6 reads every trashed document from the shared table.
+        // Guard removal before plugins register file, tag and counter side effects.
+        $this->app['events']->listen('booting.plugins', static function ($plugins) {
+            $comment = $plugins->getPlugin('comment');
+
+            if ($comment && $comment->getVersion() === '1.0.6') {
+                intercept(
+                    \Xpressengine\Plugins\Comment\Handler::class.'@remove',
+                    'trash.comment.type',
+                    static function ($next, $document) {
+                        return $document->type === 'comment' ? $next($document) : false;
+                    },
+                );
+            }
+        });
     }
 
     /**
