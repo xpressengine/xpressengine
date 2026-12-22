@@ -13,6 +13,222 @@ class OperatorTest extends TestCase
 {
     private $path;
 
+    public function testExpiredLiveProcessIsReadOnlyAndCannotBeRecovered(): void
+    {
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
+        $lease = $operator->startProcess();
+        $operator->lock();
+        $original = file_get_contents($this->path);
+        try {
+            $status = (new Operator($this->path))->status();
+            $this->assertSame('expired', $status['status']);
+            $this->assertSame('running', $status['process']);
+            $this->assertFalse($status['recoverable']);
+            $this->assertSame($original, file_get_contents($this->path));
+            try {
+                (new Operator($this->path))->recover($status['id']);
+                $this->fail('A live process was recovered.');
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString('still running', $e->getMessage());
+                $this->assertSame($original, file_get_contents($this->path));
+            }
+        } finally {
+            fclose($lease);
+        }
+    }
+
+    public function testReplacedProcessLeaseCannotBeMistakenForATerminatedWorker(): void
+    {
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
+        $lease = $operator->startProcess();
+        $operator->lock();
+        $original = file_get_contents($this->path);
+        $path = glob(dirname($this->path).'/.operation-*.lock')[0];
+        rename($path, $path.'.held');
+        file_put_contents($path, $operator->getId());
+        try {
+            $status = (new Operator($this->path))->status();
+            $this->assertSame('unknown', $status['process']);
+            $this->assertFalse($status['recoverable']);
+            try {
+                (new Operator($this->path))->recover($operator->getId());
+                $this->fail('A replacement lease bypassed process ownership.');
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString('cannot be confirmed', $e->getMessage());
+                $this->assertSame($original, file_get_contents($this->path));
+            }
+        } finally {
+            fclose($lease);
+        }
+    }
+
+    public function testChildProcessRetainsTheWorkerLeaseUntilItExits(): void
+    {
+        if (! function_exists('proc_open') || PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('Requires POSIX child-process descriptor inheritance.');
+        }
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
+        $lease = $operator->startProcess();
+        $operator->lock();
+        $child = proc_open(
+            [PHP_BINARY, '-r', 'echo "ready\\n"; fflush(STDOUT); fgets(STDIN);'],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+        );
+        try {
+            $this->assertIsResource($child);
+            stream_set_timeout($pipes[1], 3);
+            $this->assertSame("ready\n", fgets($pipes[1]));
+            fclose($lease);
+            $lease = null;
+            $status = (new Operator($this->path))->status();
+            $this->assertSame('running', $status['process']);
+            $this->assertFalse($status['recoverable']);
+        } finally {
+            if (is_resource($lease)) {
+                fclose($lease);
+            }
+            if (is_resource($child)) {
+                fwrite($pipes[0], "\n");
+                foreach ($pipes as $pipe) {
+                    fclose($pipe);
+                }
+                proc_close($child);
+            }
+        }
+        $this->assertSame('ended', (new Operator($this->path))->status()['process']);
+    }
+
+    public function testRecoveryArchivesExactlyOnceAndPreservesTheOriginalLog(): void
+    {
+        mkdir(dirname($this->path).'/logs');
+        $log = "DB_PASSWORD=not-for-output\n<script>alert(1)</script>\n";
+        file_put_contents(dirname($this->path).'/logs/current.log', $log);
+        $operator = new Operator($this->path);
+        $operator->setCoreMode()->version('3.1.3')->log('logs/current.log')->expiresAt('2000-01-01 00:00:00');
+        $lease = $operator->startProcess();
+        $operator->lock();
+        fclose($lease);
+        $original = file_get_contents($this->path);
+        $first = new Operator($this->path);
+        $second = new Operator($this->path);
+        $id = $first->status()['id'];
+        $this->assertTrue($second->status()['recoverable']);
+        $backup = $first->recover($id);
+        $this->assertSame($original, file_get_contents($backup));
+        $this->assertSame($log, file_get_contents(dirname($this->path).'/logs/current.log'));
+        $status = $first->status();
+        $this->assertSame('expired', $status['status']);
+        $this->assertFalse($status['locked']);
+        $this->assertTrue($status['recovered']);
+        $this->assertNotNull($status['completed_at']);
+        $saved = file_get_contents($this->path);
+        try {
+            $second->recover($id);
+            $this->fail('A concurrent recovery ran twice.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('Already recovered', $e->getMessage());
+            $this->assertSame($saved, file_get_contents($this->path));
+            $this->assertSame([$backup], glob($this->path.'.recovery-*.json'));
+        }
+    }
+
+    public function testRecoveryRejectsAnOwnerChangedSinceObservationAndUnknownLegacyProcess(): void
+    {
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
+        $operator->lock();
+        $status = $operator->status();
+        $this->assertSame('unknown', $status['process']);
+        $this->assertFalse($status['recoverable']);
+        $operator->unlock();
+        $operator->setPrivateMode()->lock();
+        $original = file_get_contents($this->path);
+        try {
+            (new Operator($this->path))->recover($status['id']);
+            $this->fail('Recovery changed the replacement owner.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('changed', $e->getMessage());
+            $this->assertSame($original, file_get_contents($this->path));
+        }
+    }
+
+    public function testCorruptStateHasAnActionableReadOnlyDiagnostic(): void
+    {
+        foreach (['{"lock":', '{"type":"core","operations":{"core":{"status":[]}}}', '{"operations":{"core":{"expires_at":"not-a-date"}}}'] as $json) {
+            file_put_contents($this->path, $json);
+            $status = (new Operator($this->path))->status();
+            $this->assertSame('unknown', $status['status']);
+            $this->assertTrue($status['diagnostic']);
+            $this->assertFalse($status['recoverable']);
+            $this->assertNotEmpty($status['last_error']);
+            $this->assertSame($json, file_get_contents($this->path));
+        }
+    }
+
+    public function testBackupPermissionFailurePreservesStateAndLock(): void
+    {
+        if (DIRECTORY_SEPARATOR === '\\' || (function_exists('posix_geteuid') && posix_geteuid() === 0)) {
+            $this->markTestSkipped('Requires a non-root POSIX permission check.');
+        }
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->failed();
+        $lease = $operator->startProcess();
+        $operator->lock();
+        fclose($lease);
+        $original = file_get_contents($this->path);
+        chmod(dirname($this->path), 0500);
+        try {
+            try {
+                (new Operator($this->path))->recover($operator->getId());
+                $this->fail('Recovery proceeded without a backup.');
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString('backup', $e->getMessage());
+                $this->assertSame($original, file_get_contents($this->path));
+            }
+        } finally {
+            chmod(dirname($this->path), 0700);
+        }
+    }
+
+    public function testLogsAreOwnerScopedMaskedAndNeverFollowOutsideSymlinks(): void
+    {
+        mkdir(dirname($this->path).'/logs');
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->log('logs/current.log');
+        $operator->save();
+        $original = "<img src=x onerror=alert(1)>\nDB_PASSWORD=secret-one\n{\"token\":\"secret-two\"}\n"
+            ."Authorization: Bearer secret-three\nhttps://user:secret-four@example.org/\n"
+            ."APP_KEY=secret-five\n--password secret-six\n{\"password\":\"escaped\\\"secret-seven\"}\n";
+        file_put_contents(dirname($this->path).'/logs/current.log', $original);
+        $read = $operator->readLog($operator->getId());
+        $this->assertNull($read['error']);
+        $this->assertStringContainsString('<img src=x onerror=alert(1)>', $read['text']);
+        foreach (['secret-one', 'secret-two', 'secret-three', 'secret-four', 'secret-five', 'secret-six', 'secret-seven'] as $secret) {
+            $this->assertStringNotContainsString($secret, $read['text']);
+        }
+        $this->assertSame($original, file_get_contents(dirname($this->path).'/logs/current.log'));
+        $this->assertNotNull($operator->readLog(str_repeat('a', 32))['error']);
+        if (DIRECTORY_SEPARATOR !== '\\' && (! function_exists('posix_geteuid') || posix_geteuid() !== 0)) {
+            chmod(dirname($this->path).'/logs/current.log', 0000);
+            try {
+                $this->assertNotNull($operator->readLog()['error']);
+            } finally {
+                chmod(dirname($this->path).'/logs/current.log', 0600);
+            }
+        }
+        $operator->log('logs/missing.log');
+        $operator->save();
+        $this->assertNotNull($operator->readLog()['error']);
+        symlink($this->path, dirname($this->path).'/logs/outside.log');
+        $operator->log('logs/outside.log');
+        $operator->save();
+        $this->assertNotNull($operator->readLog()['error']);
+    }
+
     public function testCorruptStateIsReadOnlyOnUseAndCanBeRepaired(): void
     {
         file_put_contents($this->path, '{"lock":');
@@ -301,14 +517,23 @@ class OperatorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->path = tempnam(sys_get_temp_dir(), 'xe-operation-');
+        $directory = sys_get_temp_dir().'/xe-operation-'.bin2hex(random_bytes(8));
+        mkdir($directory, 0700);
+        $this->path = $directory.'/operations.json';
+        touch($this->path);
     }
 
     protected function tearDown(): void
     {
-        if (is_file($this->path)) {
-            unlink($this->path);
+        $directory = dirname($this->path);
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST,
+        );
+        foreach ($files as $file) {
+            $file->isDir() && ! $file->isLink() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
+        rmdir($directory);
 
         parent::tearDown();
     }

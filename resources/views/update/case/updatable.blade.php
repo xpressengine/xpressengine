@@ -153,18 +153,7 @@
                         class="label label-danger">{{ xe_trans('xe::fail') }}({{ xe_trans('xe::timeoutExceeded') }})</span>
                 @endif
                 {{ $operation->getCompletedAt() }}
-                @if ($filePath = $operation->getLogFile())
-                    <button
-                        type="button"
-                        class="xe-btn btn-link btn-sm"
-                        data-toggle="collapse"
-                        aria-expanded="false"
-                        data-target=".operation-log"
-                    >로그보기</button>
-                    <div class="collapse operation-log">
-                        <div class="well">{!! nl2br(file_get_contents(storage_path($filePath))) !!}</div>
-                    </div>
-                @endif
+                <a class="xe-btn btn-link btn-sm" href="{{ route('settings.operation.index') }}">View operation status and masked log</a>
             </p>
         @endif
     </div>

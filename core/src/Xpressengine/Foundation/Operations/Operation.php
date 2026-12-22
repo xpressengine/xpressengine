@@ -262,6 +262,36 @@ abstract class Operation
      *
      * @return array
      */
+    public function execution(array $process)
+    {
+        $this->data['process'] = $process;
+        $this->data['started_at'] = Carbon::now()->toDateTimeString();
+
+        return $this;
+    }
+
+    public function lastError(?string $message)
+    {
+        $this->data['last_error'] = $message;
+
+        return $this;
+    }
+
+    public function recoveredAt(string $datetime)
+    {
+        $this->data['recovered_at'] = $datetime;
+
+        return $this;
+    }
+
+    public function resetExecution()
+    {
+        unset($this->data['process'], $this->data['started_at'], $this->data['recovered_at']);
+        $this->data['last_error'] = null;
+
+        return $this;
+    }
+
     public function toArray()
     {
         return $this->data;

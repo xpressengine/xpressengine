@@ -42,6 +42,57 @@ class PluginOperationTest extends TestCase
 
     private CommandTester $command;
 
+    public function testPluginWorkerLeaseSurvivesExpiryAndPublishesMaskedFailureAfterExit(): void
+    {
+        $command = new class($this->operator, $this->handler, app(PluginProvider::class)) extends PluginCommand {
+            protected $signature = 'test:plugin-recovery';
+
+            public array $running;
+            public array $expired;
+            public string $beforePoll;
+            public string $afterPoll;
+
+            public function handle(): void
+            {
+                $this->startPlugin(function () {
+                    $observer = new Operator(storage_path('operations.json'));
+                    $this->running = $observer->status();
+                    Carbon::setTestNow(Carbon::now()->addMinute());
+                    $this->beforePoll = file_get_contents(storage_path('operations.json'));
+                    $this->expired = $observer->status();
+                    $this->afterPoll = file_get_contents(storage_path('operations.json'));
+
+                    throw new RuntimeException('Plugin failed: token=private-plugin-token', 19);
+                });
+            }
+
+            protected function clearCache(bool $exceptProxy = false): int
+            {
+                return self::SUCCESS;
+            }
+        };
+        $command->setLaravel($this->app);
+        $tester = new CommandTester($command);
+        config(['xe.plugin.operation.time_limit' => 30]);
+
+        Carbon::withTestNow('2026-04-01 12:00:00', function () use ($tester, $command) {
+            $this->assertSame(19, $tester->execute([]));
+        });
+        $this->assertSame('running', $command->running['status']);
+        $this->assertSame('running', $command->running['process']);
+        $this->assertSame('expired', $command->expired['status']);
+        $this->assertSame('running', $command->expired['process']);
+        $this->assertFalse($command->expired['recoverable']);
+        $this->assertSame($command->beforePoll, $command->afterPoll);
+        $status = $this->operator->status();
+        $this->assertSame('expired', $status['status']);
+        $this->assertSame('ended', $status['process']);
+        $this->assertFalse($status['locked']);
+        $this->assertStringNotContainsString('private-plugin-token', $status['last_error']);
+        $this->assertStringContainsString('private-plugin-token', file_get_contents(storage_path($status['log_path'])));
+        $this->assertStringNotContainsString('private-plugin-token', $this->operator->readLog($status['id'])['text']);
+    }
+
     public function testFailedThemeAndSkinCommandsReturnDangerInsteadOfCreationNotice(): void
     {
         $kernel = $this->app->make(Kernel::class);
