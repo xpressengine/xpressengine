@@ -96,7 +96,7 @@ class HttpXpressengineException extends XpressengineException implements HttpExc
      *
      * @return int status code
      */
-    public function getStatusCode()
+    public function getStatusCode(): int
     {
         return $this->statusCode;
     }
@@ -106,7 +106,7 @@ class HttpXpressengineException extends XpressengineException implements HttpExc
      *
      * @return array Response headers
      */
-    public function getHeaders()
+    public function getHeaders(): array
     {
         return $this->headers;
     }
