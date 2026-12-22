@@ -14,10 +14,13 @@
 
 namespace App\Providers;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Config\ConfigManager;
-use Xpressengine\Config\Repositories\DatabaseRepository;
 use Xpressengine\Config\Repositories\CacheDecorator;
+use Xpressengine\Config\Repositories\DatabaseRepository;
+use Xpressengine\Database\DatabaseHandler;
+use Xpressengine\Interception\InterceptionHandler;
 
 /**
  * Class ConfigServiceProvider
@@ -38,20 +41,18 @@ class ConfigServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(ConfigManager::class, function ($app) {
-            $repo = new DatabaseRepository($app['xe.db']->connection());
-            
-            if ($app['config']['app.debug'] !== true) {
-                $repo = new CacheDecorator(
-                    $repo,
-                    $app['cache.store']
-                );
+        $this->app->singleton(ConfigManager::class, static function (Application $app): ConfigManager {
+            $repository = new DatabaseRepository($app[DatabaseHandler::class]->connection());
+
+            if ($app['config']->get('app.debug') !== true) {
+                $repository = new CacheDecorator($repository, $app['cache.store']);
             }
 
-            $proxyClass = $app['xe.interception']->proxy(ConfigManager::class, 'XeConfig');
-            $configManager = new $proxyClass($repo);
-            return $configManager;
+            $proxy = $app[InterceptionHandler::class]->proxy(ConfigManager::class, 'XeConfig');
+
+            return new $proxy($repository);
         });
+
         $this->app->alias(ConfigManager::class, 'xe.config');
     }
 }

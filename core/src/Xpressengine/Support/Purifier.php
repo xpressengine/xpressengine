@@ -194,9 +194,7 @@ class Purifier
      */
     public function purify($content)
     {
-        $isAdmin = optional($this->app['request']->user())->isAdmin() ?? false;
-
-        if ($isAdmin === true) {
+        if ($this->app['request']->user()?->isAdmin() === true) {
             $this->config->set('HTML.Nofollow', true);
         }
 

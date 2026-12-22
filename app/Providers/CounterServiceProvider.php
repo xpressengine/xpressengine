@@ -36,9 +36,7 @@ class CounterServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(Factory::class, function ($app) {
-            return new Factory($app['xe.interception']);
-        });
+        $this->app->singleton(Factory::class);
         $this->app->alias(Factory::class, 'xe.counter');
     }
 }

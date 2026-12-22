@@ -14,9 +14,13 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\AuthManager;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\Draft\DraftHandler;
 use Xpressengine\Draft\DraftRepository;
+use Xpressengine\Interception\InterceptionHandler;
 
 /**
  * Class DraftServiceProvider
@@ -38,11 +42,17 @@ class DraftServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(DraftHandler::class, function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(DraftHandler::class, 'XeDraft');
-            return new $proxyClass(
-                new DraftRepository($app['xe.db']->connection(), $app['xe.keygen']), $app['auth']
-            );
+            return $this->createDraftHandler($app);
         });
+
         $this->app->alias(DraftHandler::class, 'xe.draft');
+    }
+
+    private function createDraftHandler(Application $app): DraftHandler
+    {
+        $proxyClass = $app[InterceptionHandler::class]->proxy(DraftHandler::class, 'XeDraft');
+        $repository = new DraftRepository($app[DatabaseHandler::class]->connection(), $app['xe.keygen']);
+
+        return new $proxyClass($repository, $app[AuthManager::class]);
     }
 }
