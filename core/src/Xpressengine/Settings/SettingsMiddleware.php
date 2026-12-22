@@ -18,6 +18,7 @@ use Closure;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Xpressengine\Permission\Instance;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\IpMatch;
@@ -86,7 +87,17 @@ class SettingsMiddleware
 
         \XeFrontend::title(sprintf('%s %s', xe_trans(\XeFrontend::output('title')), xe_trans('xe::manage')));
 
-        return $next($request);
+        // The settings theme uses Bootstrap 3. Keep the site's paginator views intact.
+        $view = Paginator::$defaultView;
+        $simpleView = Paginator::$defaultSimpleView;
+        Paginator::useBootstrapThree();
+
+        try {
+            return $next($request);
+        } finally {
+            Paginator::defaultView($view);
+            Paginator::defaultSimpleView($simpleView);
+        }
     }
 
     /**
