@@ -125,6 +125,51 @@ class TransCachedDatabase implements Repository
         return $value;
     }
 
+    public function inTransaction(): bool
+    {
+        return $this->conn->transactionLevel() > 0;
+    }
+
+    public function afterCommit(callable $callback): void
+    {
+        $this->conn->afterCommit($callback);
+    }
+
+    /** @param array<string, string|null> $values */
+    public function writeUserLines(string $item, array $values, bool $multiline): void
+    {
+        if (! $this->inTransaction()) {
+            throw new \LogicException('Save translations inside the model transaction.');
+        }
+
+        $rows = [];
+        $removed = [];
+        foreach ($values as $locale => $value) {
+            if ($value === null) {
+                $removed[] = $locale;
+                continue;
+            }
+
+            $rows[] = [
+                'namespace' => 'user',
+                'item' => $item,
+                'locale' => $locale,
+                'value' => $value,
+                'multiline' => $multiline,
+            ];
+        }
+
+        if ($removed !== []) {
+            $this->conn->table('translation')->where('namespace', 'user')
+                ->where('item', $item)->whereIn('locale', $removed)->delete();
+        }
+        if ($rows !== []) {
+            $this->conn->table('translation')->upsert(
+                $rows, ['namespace', 'item', 'locale'], ['value', 'multiline'],
+            );
+        }
+    }
+
     /**
      * Chunk the data of translation.
      *

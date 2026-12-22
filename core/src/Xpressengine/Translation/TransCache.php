@@ -40,6 +40,9 @@ class TransCache implements Repository
 
     private $added = [];
 
+    /** @var array<string, true> */
+    private array $pendingUsers = [];
+
     /**
      * Constructor
      *
@@ -82,7 +85,12 @@ class TransCache implements Repository
      */
     public function getLine($namespace, $item, $locale)
     {
-        if (! $this->cachedLines) {
+        if (($this->cachedLines === null || ($namespace === 'user' && isset($this->pendingUsers[$item])))
+            && $this->repo->inTransaction()) {
+            return $this->repo->getLine($namespace, $item, $locale);
+        }
+
+        if ($this->cachedLines === null) {
             $this->load();
         }
 
@@ -112,7 +120,29 @@ class TransCache implements Repository
     ) {
         $this->repo->putLine($namespace, $item, $locale, $value, $multiLine, true);
 
-        $this->add($namespace, $item, $locale, $value);
+        if ($namespace === 'user' && $this->repo->inTransaction()) {
+            $this->publishAfterCommit($item, [$locale => $value]);
+        } else {
+            $this->add($namespace, $item, $locale, $value);
+        }
+    }
+
+    /** @param array<string, string|null> $values */
+    public function writeUserLines(string $item, array $values, bool $multiline): void
+    {
+        $this->repo->writeUserLines($item, $values, $multiline);
+        $this->publishAfterCommit($item, $values);
+    }
+
+    private function publishAfterCommit(string $item, array $values): void
+    {
+        $this->pendingUsers[$item] = true;
+        $this->repo->afterCommit(function () use ($item, $values) {
+            unset($this->pendingUsers[$item]);
+            foreach ($values as $locale => $value) {
+                $this->add('user', $item, $locale, $value);
+            }
+        });
     }
 
     /**
@@ -219,7 +249,7 @@ class TransCache implements Repository
         // 매 line 마다 캐시를 다시 쓰는 행위를 피하기위해 메모리상에 임시저장 함.
         $this->added[$namespace][$item][$locale] = $value;
 
-        if ($this->cachedLines) {
+        if ($this->cachedLines !== null) {
             $this->cachedLines[$namespace][$item][$locale] = $value;
         }
     }

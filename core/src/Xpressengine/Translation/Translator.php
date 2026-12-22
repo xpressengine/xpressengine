@@ -18,6 +18,8 @@ namespace Xpressengine\Translation;
 use Illuminate\Contracts\Translation\Translator as TranslatorContract;
 use Illuminate\Support\Collection;
 use Illuminate\Translation\MessageSelector;
+use InvalidArgumentException;
+use LogicException;
 use UnexpectedValueException;
 use Xpressengine\Keygen\Keygen;
 use Xpressengine\Translation\Exceptions\EmptyLocaleException;
@@ -40,6 +42,8 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     public const string PREPROCESSOR_PROTOCOL = 'xe_lang_preprocessor://';
 
     protected array $locales = [];
+
+    private string $defaultLocale;
 
     protected array $texts = [];
 
@@ -77,6 +81,13 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if ($this->locales === []) {
             throw new EmptyLocaleException;
         }
+
+        $this->defaultLocale = $this->locales[0];
+    }
+
+    public function getDefaultLocale(): string
+    {
+        return $this->defaultLocale;
     }
 
     public function getLocale(): string
@@ -216,6 +227,47 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     ): void {
         [$namespace, $item] = $this->parseKey($key);
         $this->repo->putLine($namespace, $item, (string) $locale, (string) $value, (bool) $multiLine, true);
+    }
+
+    /**
+     * @param array<string, string|null> $values Only submitted locales are changed.
+     */
+    public function saveUserLines(?string $key, array $values, bool $multiline = false): ?string
+    {
+        $prefix = $this->userKeyPrefix.'::';
+        if ($key !== null && (! str_starts_with($key, $prefix) || $key === $prefix)) {
+            throw new InvalidArgumentException('Expected a user translation key.');
+        }
+
+        $hasText = false;
+        foreach ($values as $locale => $value) {
+            if (! in_array($locale, $this->locales, true) || ($value !== null && ! is_string($value))) {
+                throw new InvalidArgumentException("Invalid translation for [{$locale}].");
+            }
+
+            if ($value === null || trim($value) === '') {
+                $values[$locale] = null;
+                continue;
+            }
+
+            if (str_starts_with(trim($value), $prefix)) {
+                throw new InvalidArgumentException('Translation keys cannot be assigned.');
+            }
+            $hasText = true;
+        }
+
+        if ($values === [] || ($key === null && ! $hasText)) {
+            return $key;
+        }
+
+        if (! $this->repo instanceof TransCache && ! $this->repo instanceof TransCachedDatabase) {
+            throw new LogicException('Model translations require the XE database store.');
+        }
+
+        $key ??= $this->genUserKey();
+        $this->repo->writeUserLines(substr($key, strlen($prefix)), $values, $multiline);
+
+        return $key;
     }
 
     public function parsePreprocessor($key): ?array
