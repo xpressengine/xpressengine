@@ -16,6 +16,8 @@ class ClassPassTest extends \PHPUnit\Framework\TestCase
 
     const CODE = "namespace Xpressengine\\Interception\\Proxy;  class Proxy{ use ProxyTrait; }";
 
+    private ClassPass $pass;
+
     public function setUp(): void
     {
         $this->pass = new ClassPass();

@@ -46,6 +46,8 @@ class ProxyInvocationHandler
      */
     protected $originMethodCall;
 
+    public AdvisorList $advisorList;
+
     /**
      * ProxyInvocationHandler constructor.
      *

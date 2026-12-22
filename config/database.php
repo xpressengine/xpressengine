@@ -26,6 +26,9 @@ return [
 
     'default' => env('DB_CONNECTION', 'mysql'),
 
+    // 바인딩 값이 포함되므로 쿼리 파일 기록은 명시적으로 켜야 한다.
+    'query_log' => filter_var(env('DB_QUERY_LOG', false), FILTER_VALIDATE_BOOLEAN),
+
     /*
     |--------------------------------------------------------------------------
     | Database Connections

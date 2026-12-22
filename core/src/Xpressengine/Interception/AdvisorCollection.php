@@ -56,6 +56,8 @@ class AdvisorCollection
      */
     protected $sorted = [];
 
+    public Sorter $sorter;
+
     /**
      * 생성자.
      *

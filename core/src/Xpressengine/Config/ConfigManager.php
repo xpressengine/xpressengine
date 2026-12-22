@@ -62,6 +62,8 @@ class ConfigManager
      */
     protected $maxNameLength = 255;
 
+    public $site_key;
+
     /**
      * constructor
      *

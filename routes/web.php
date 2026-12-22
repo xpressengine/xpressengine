@@ -556,9 +556,6 @@ Route::settings(
             ]
         );
 
-        // ajax 로 전체 menu list 가져오기
-        Route::get('list', ['as' => 'settings.menu.list', 'uses' => Controllers\MenuController::class . '@menuList']);
-
         // ajax 로 move Item
         Route::put('moveItem', ['as' => 'settings.menu.move.item', 'uses' => Controllers\MenuController::class . '@moveItem']);
 
@@ -639,11 +636,6 @@ Route::settings(
             'as' => 'settings.theme.install',
             'uses' => Controllers\Plugin\ThemeSettingsController::class . '@install',
             'settings_menu' => 'theme.install'
-        ]);
-
-        Route::get('test', [
-            'as' => 'settings.theme.test',
-            'uses' => Controllers\Plugin\ThemeSettingsController::class . '@test'
         ]);
 
         Route::get('setting', [
@@ -917,10 +909,6 @@ Route::settings('category', function () {
         Route::post('item/move', [
             'as' => 'manage.category.edit.item.move',
             'uses' => Controllers\CategoryController::class . '@moveItem'
-        ]);
-        Route::get('item/roots', [
-            'as' => 'manage.category.edit.item.roots',
-            'uses' => Controllers\CategoryController::class . '@roots'
         ]);
         Route::get('item/children', [
             'as' => 'manage.category.edit.item.children',

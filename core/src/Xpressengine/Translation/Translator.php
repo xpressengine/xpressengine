@@ -72,6 +72,8 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
      */
     protected $preprocessorProtocol = 'xe_lang_preprocessor://';
 
+    public MessageSelector $selector;
+
     /**
      * @var array
      */
