@@ -38,28 +38,28 @@ class LoadConfiguration extends BaseLoadConfiguration
      */
     protected function loadConfigurationFiles(Application $app, RepositoryContract $repository)
     {
-        // app 에서 env 값이 설정되기 전이므로 시스템 값을 사용함
         $env = env('APP_ENV', 'production');
-
         $files = $this->getConfigurationFiles($app);
         $filesByEnv = [];
+        $merge = !method_exists($app, 'shouldMergeFrameworkConfiguration') || $app->shouldMergeFrameworkConfiguration();
+        $base = $merge ? $this->getBaseConfiguration() : [];
 
-        foreach ($files as $key => $path) {
-            // cascading config 지원을 위하여 별도로 저장.
-            if (strpos($key, $env.'.') === 0) {
-                $filesByEnv[$key] = $path;
-                continue;
+        // XE에 없는 설정은 Laravel 기본값을 쓰고, 공통 설정은 Laravel의 병합 규칙을 따른다.
+        foreach ($base as $key => $config) {
+            if (!isset($files[$key])) {
+                $repository->set($key, $config);
             }
-
-            // cascading config 지원을 위하여 laravel 5.0 이상에서 제공하는 nesting config는 지원하지 않음.
-            if (strpos($key, '.') !== false) {
-                continue;
-            }
-
-            $repository->set($key, require $path);
         }
 
-        // cascading config 적용
+        foreach ($files as $key => $path) {
+            if (str_starts_with($key, $env.'.')) {
+                $filesByEnv[$key] = $path;
+            } elseif (!str_contains($key, '.')) {
+                $base = $this->loadConfigurationFile($repository, $key, $path, $base);
+            }
+        }
+
+        // 다른 환경의 하위 디렉터리는 읽지 않는다.
         $this->mergeEnv($repository, $env, $filesByEnv);
     }
 
@@ -78,7 +78,7 @@ class LoadConfiguration extends BaseLoadConfiguration
             $key = substr($key, $ignoreCount);
             $origin = $repository->get($key, []);
 
-            $overrides = require $path;
+            $overrides = (static fn () => require $path)();
 
             if ($key === 'mail') {
                 $overrides = $this->normalizeMailConfig($overrides);

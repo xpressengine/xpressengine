@@ -341,12 +341,8 @@ return [
 
     'group' => [
         'virtualGroup' => [
-            'all' => function () {
-                return [];
-            },
-            'getByUser' => function (\Xpressengine\User\UserInterface $user) {
-                return [];
-            },
+            'all' => null,
+            'getByUser' => null,
 
             // sample code
             //'all' => function () {
