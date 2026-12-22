@@ -90,6 +90,19 @@ class Application extends BaseApplication
     }
 
     /**
+     * Keep storage-dependent XE paths in sync with Laravel's configuration bootstrap.
+     */
+    public function useStoragePath($path)
+    {
+        parent::useStoragePath($path);
+
+        $this->instance('path.proxies', $this->proxiesPath());
+        $this->installedVersion = null;
+
+        return $this;
+    }
+
+    /**
      * Get the path to the cached plugins.php file.
      *
      * @return string

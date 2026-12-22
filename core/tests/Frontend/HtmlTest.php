@@ -35,9 +35,7 @@ class HtmlTest extends \PHPUnit\Framework\TestCase
         return $html;
     }
 
-    /**
-     * @depends testConstruct
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testOutput(Html $html)
     {
         $html->content('<div></div>')->load();

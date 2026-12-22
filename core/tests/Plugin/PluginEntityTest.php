@@ -39,30 +39,30 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
 
 
     /**
-     * @depends testConstruct
      *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testGetId($entity)
     {
         $this->assertEquals('plugin_sample', $entity->getId());
     }
 
     /**
-     * @depends testConstruct
      *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testGetClass($entity)
     {
         $this->assertEquals('\Xpressengine\Tests\Plugin\Sample\PluginSample', $entity->getClass());
     }
 
     /**
-     * @depends testConstruct
      *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testGetObejct($entity)
     {
         $plugin = $entity->getObject();
@@ -81,10 +81,10 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
      *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testCheckUpdate($entity)
     {
         $entity->setInstalledVersion('2.0.0');
@@ -92,20 +92,20 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
      *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testToArray($entity)
     {
         $this->assertEquals('plugin_sample', $entity->toArray()['id']);
     }
 
     /**
-     * @depends testConstruct
      *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testGetMetaData($entity)
     {
         $meta = $entity->getMetaData();
@@ -116,10 +116,10 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
      *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testGetComponentList($entity)
     {
         $components = $entity->getComponentList();
@@ -132,10 +132,10 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
      *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testGetters($entity)
     {
         $this->assertEquals('title',$entity->getTitle());

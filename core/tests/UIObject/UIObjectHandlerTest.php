@@ -28,9 +28,7 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
         return $handler;
     }
 
-    /**
-     * @depends testConstruct
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testSetAlias(UIObjectHandler $handler)
     {
         $handler->setAlias('phone', 'uiobject|xpressengine@phone');
@@ -42,9 +40,7 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
         return $handler;
     }
 
-    /**
-     * @depends testSetAlias
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testSetAlias')]
     public function testGet(UIObjectHandler $handler)
     {
         $class = $handler->get('uiobject|xpressengine@phone');
@@ -56,9 +52,7 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
         return $handler;
     }
 
-    /**
-     * @depends testGet
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testGet')]
     public function testGetAll(UIObjectHandler $handler)
     {
         $uiobjects = $handler->getAll();
@@ -69,18 +63,14 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
         return $handler;
     }
 
-    /**
-     * @depends testGetAll
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testGetAll')]
     public function testCallNotExists(UIObjectHandler $handler)
     {
         $this->expectException(\Xpressengine\UIObject\Exceptions\UIObjectNotFoundException::class);
         $instance = $handler->unknown([]);
     }
 
-    /**
-     * @depends testSetAlias
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testSetAlias')]
     public function testCall(UIObjectHandler $handler)
     {
         $instance = $handler->phone([]);

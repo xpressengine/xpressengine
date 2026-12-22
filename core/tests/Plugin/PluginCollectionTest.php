@@ -26,6 +26,8 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         PluginCollection::setConfig($configs);
 
         try {
+            $this->assertSame([], iterator_to_array(new PluginCollection([])));
+
             $plugins = [];
             foreach ($this->getPluginInfos() as $id => $info) {
                 $plugins[$id] = new PluginEntityStub($id, $info['path'], $info['class'], $info['metaData']);
@@ -40,9 +42,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         return $collection;
     }
 
-    /**
-     * @depends testInitializeWithRefresh
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
     public function testFetch(PluginCollection $collection)
     {
         $data = $collection->fetch(['component' => 'menu']);
@@ -61,9 +61,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $this->assertCount(1, $data);
     }
 
-    /**
-     * @depends testInitializeWithRefresh
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
     public function testHas(PluginCollection $collection)
     {
         $this->assertTrue($collection->has('plugin_sample'));
@@ -71,9 +69,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($collection->has('plugin_sample3'));
     }
 
-    /**
-     * @depends testInitializeWithRefresh
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
     public function testGet(PluginCollection $collection)
     {
         $this->assertInstanceOf('\Xpressengine\Tests\Plugin\PluginEntityStub', $collection->get('plugin_sample'));
@@ -82,9 +78,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
     }
 
 
-    /**
-     * @depends testInitializeWithRefresh
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
     public function testGets(PluginCollection $collection)
     {
         $this->assertCount(2, $collection->getList());
@@ -93,23 +87,19 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $this->assertCount(1, $collection->getList(['plugin_sample', 'plugin_sample3']));
     }
 
-    /**
-     * @depends testInitializeWithRefresh
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
     public function testIterator(PluginCollection $collection)
     {
-        $i = 0;
-        foreach ($collection as $entity) {
-            $this->assertInstanceOf('\Xpressengine\Tests\Plugin\PluginEntityStub', $entity);
-            $i++;
+        $ids = [];
+        foreach ($collection as $id => $entity) {
+            $this->assertSame($collection->get($id), $entity);
+            $ids[] = $id;
         }
 
-        $this->assertEquals(2, $i);
+        $this->assertSame(['plugin_sample', 'plugin_sample2'], $ids);
     }
 
-    /**
-     * @depends testInitializeWithRefresh
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
     public function testCount(PluginCollection $collection)
     {
         $this->assertEquals(2, $collection->count());

@@ -30,9 +30,7 @@ class IconFileTest extends \PHPUnit\Framework\TestCase
         return $iconFile;
     }
 
-    /**
-     * @depends testConstruct
-     */
+    #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testOutput(IconFileStub $iconFile)
     {
         $iconFile->load();

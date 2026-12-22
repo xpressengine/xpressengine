@@ -15,6 +15,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Session\TokenMismatchException;
@@ -141,18 +142,33 @@ final class Handler extends ExceptionHandler
     {
         // 안전 모드에서는 일반 로그인 라우트를 등록하지 않는다.
         if ($request->routeIs('__safe_mode.*') && !$this->shouldReturnJson($request, $exception)) {
-            return redirect()->guest(route('__safe_mode.auth'))->prepare($request);
+            return redirect()->guest(route('__safe_mode.auth'));
         }
 
-        return parent::unauthenticated($request, $exception)->prepare($request);
+        return parent::unauthenticated($request, $exception);
     }
 
     /**
-     * 라우터 밖에서 발생한 예외도 HEAD 요청이면 본문을 보내지 않는다.
+     * 초기 부팅 중에는 응답 팩터리가 의존하는 뷰 서비스가 아직 없다.
      */
-    protected function prepareJsonResponse($request, Throwable $e): SymfonyResponse
+    protected function prepareJsonResponse($request, Throwable $e): JsonResponse
     {
-        return parent::prepareJsonResponse($request, $e)->withException($e)->prepare($request);
+        $http = $e instanceof HttpExceptionInterface;
+
+        return (new JsonResponse(
+            $this->convertExceptionToArray($e),
+            $http ? $e->getStatusCode() : 500,
+            $http ? $e->getHeaders() : [],
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
+        ))->withException($e);
+    }
+
+    /**
+     * 라우터 밖에서 발생한 예외도 최종 응답이 HEAD 요청이면 본문을 보내지 않는다.
+     */
+    protected function finalizeRenderedResponse($request, $response, Throwable $e): SymfonyResponse
+    {
+        return parent::finalizeRenderedResponse($request, $response, $e)->prepare($request);
     }
 
     /**
@@ -179,15 +195,15 @@ final class Handler extends ExceptionHandler
             || !$this->container->bound('view')
             || !config('session.driver')) {
             return (new Response($this->renderExceptionWithSymfony($e, false), $e->getStatusCode(), $e->getHeaders()))
-                ->withException($e)->prepare($request);
+                ->withException($e);
         }
 
         // 설치 전 점검 화면은 암호화 키가 없어도 열려야 한다.
         if ($e->getStatusCode() === 503 || !config('app.key')) {
-            return $this->buildViewResponse($e)->withException($e)->prepare($request);
+            return $this->buildViewResponse($e)->withException($e);
         }
 
-        return $this->runExceptionRenderingPipeline($request, $e)->prepare($request);
+        return $this->runExceptionRenderingPipeline($request, $e);
     }
 
     /**

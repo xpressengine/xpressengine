@@ -43,8 +43,8 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
     /**
      * testHas
      *
-     * @depends testPush
      */
+    #[\PHPUnit\Framework\Attributes\Depends('testPush')]
     public function testHas($container)
     {
         $this->assertTrue($container->has('module/board/skin'));

@@ -87,7 +87,7 @@ class GuardTest extends \PHPUnit\Framework\TestCase {
         $user = m::mock(\Illuminate\Contracts\Auth\Authenticatable::class);
         $user->shouldReceive('setRememberToken');
 
-        $mock->expects($this->once())->method('clearUserDataFromStorage')->will($this->returnValue(null));
+        $mock->expects($this->once())->method('clearUserDataFromStorage')->willReturn(null);
 
         /** @var m\MockInterface $session */
         $session->shouldReceive('remove')->once()->with('auth.admin')->andReturnNull();

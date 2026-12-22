@@ -75,9 +75,7 @@ namespace Xpressengine\Tests\Frontend {
 
         }
 
-        /**
-         * @depends testConstructWithTagArray
-         */
+        #[\PHPUnit\Framework\Attributes\Depends('testConstructWithTagArray')]
         public function testMagicMethodForJSFile(FrontendHandler $frontend)
         {
             \Xpressengine\Presenter\Html\Tags\JSFile::init();

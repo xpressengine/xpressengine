@@ -28,11 +28,11 @@ class InstanceRouteTest extends TestCase
     use MockeryPHPUnitIntegration;
 
     /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
      *
      * @return void
      */
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     public function testInstanceRoute()
     {
         $resolver = m::mock(ConnectionResolverInterface::class);

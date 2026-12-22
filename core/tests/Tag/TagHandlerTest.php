@@ -19,10 +19,8 @@ class TagHandlerTest extends \PHPUnit\Framework\TestCase
         m::close();
     }
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     public function testSet()
     {
         m::mock('alias:XeDB')->shouldReceive('transaction')->once()->andReturnUsing(function ($callback) {

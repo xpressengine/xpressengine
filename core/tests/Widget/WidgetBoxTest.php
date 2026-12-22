@@ -20,10 +20,8 @@ use Xpressengine\Widget\Presenters\XEUIPresenter;
 
 require_once __DIR__.'/../Database/ModelTestCase.php';
 
-/**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
 class WidgetBoxTest extends ModelTestCase
 {
     protected function setUp(): void
@@ -63,9 +61,7 @@ class WidgetBoxTest extends ModelTestCase
         $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($second)->count());
     }
 
-    /**
-     * @dataProvider layouts
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('layouts')]
     public function testPresenterChangePreservesRowsAndHistory($from, $to, $original, $expected)
     {
         $options = ['presenter' => $from, 'supportContainer' => $from::SUPPORT_CONTAINER];

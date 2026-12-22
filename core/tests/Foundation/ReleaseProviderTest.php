@@ -9,10 +9,8 @@ use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Foundation\ReleaseProvider;
 
-/**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
 class ReleaseProviderTest extends TestCase
 {
     protected function setUp(): void
