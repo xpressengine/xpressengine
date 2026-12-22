@@ -1,12 +1,41 @@
-@use('App\Facades\XePlugin')
-@use('Illuminate\Support\Facades\Request')
+@php
+    use App\Facades\XePlugin;
+
+    /**
+     * @var iterable<\Xpressengine\Plugin\PluginEntity> $plugins
+     */
+    /**
+     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     */
+    /**
+     * @var array<string, string> $componentTypes
+     */
+    /**
+     * @var string $type
+     */
+    /**
+     * @var string $typeText
+     */
+    /**
+     * @var string $name
+     */
+    /**
+     * @var mixed $value
+     */
+    use Illuminate\Support\Facades\Request;
+@endphp
+
 
 @section('page_title')
-    <h2>{{ xe_trans('xe::pluginInstalled') }}</h2>
+    <h2>
+        {{ xe_trans('xe::pluginInstalled') }}
+    </h2>
 @endsection
 
 @section('page_description')
-    <small>{{ xe_trans('xe::pluginListDescription') }}</small>
+    <small>
+        {{ xe_trans('xe::pluginListDescription') }}
+    </small>
 @endsection
 
 @include($_skin::view('index.tab'))
@@ -24,10 +53,10 @@
                             <form>
                                 <div class="search-group-filter">
                                     <button
-                                        type="button"
-                                        class="btn btn-default dropdown-toggle"
-                                        data-toggle="dropdown"
-                                        aria-expanded="false"
+                                            type="button"
+                                            class="btn btn-default dropdown-toggle"
+                                            data-toggle="dropdown"
+                                            aria-expanded="false"
                                     ><span class="text">{{ xe_trans('xe::order') }}
                                             {{ xe_trans('xe::filter') }}</span> <span
                                             class="caret"></span></button>
@@ -60,7 +89,7 @@
                                         data-toggle="dropdown"
                                         aria-expanded="false"
                                     >
-                                        {{ Request::get('component') ? $componentTypes[Request::get('component')] : xe_trans('xe::supportingComponents') }}
+                                        {{ Request::query('component') ? $componentTypes[Request::query('component')] : xe_trans('xe::supportingComponents') }}
                                         <span class="caret"></span>
                                     </button>
                                     <ul class="dropdown-menu" role="menu">
@@ -73,7 +102,7 @@
                                             <li>
                                                 <a
                                                     href="{{ route('settings.plugins', array_merge(Request::all(), ['component' => $type])) }}"><span
-                                                        @class(['text-muted' => Request::get('component') === $type])
+                                                        @class(['text-muted' => Request::query('component') === $type])
                                                     >{{ $typeText }}</span></a>
                                             </li>
                                         @endforeach
@@ -82,18 +111,18 @@
                                 <div class="search-input-group">
                                     @foreach (Request::except(['query']) as $name => $value)
                                         <input
-                                            type="hidden"
-                                            name="{{ $name }}"
-                                            value="{{ $value }}"
-                                        >
+                                                type="hidden"
+                                                name="{{ $name }}"
+                                                value="{{ $value }}"
+                                        />
                                     @endforeach
                                     <input
-                                        type="text"
-                                        class="form-control"
-                                        placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                        name="query"
-                                        value="{{ Request::get('query') }}"
-                                    >
+                                            type="text"
+                                            class="form-control"
+                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                            name="query"
+                                            value="{{ Request::query('query') }}"
+                                    />
                                     <button class="btn-link">
                                         <i class="xi-search"></i>
                                         <span class="sr-only">{{ xe_trans('xe::search') }}</span>
@@ -106,15 +135,19 @@
                     <div class="pull-left">
                         <div class="btn-group">
                             <button
-                                class="btn btn-default __xe_check_all">{{ xe_trans('xe::selectAll') }}</button>
+                                class="btn btn-default __xe_check_all">
+                                {{ xe_trans('xe::selectAll') }}
+                            </button>
                         </div>
                         <div class="btn-group __xe_controll_btn">
                             <a href="{{ route('settings.plugins.manage.activate') }}"
                                 class="btn btn-default on __xe_activate_plugin"
                             ><span>{{ xe_trans('xe::activate') }}</span></a>
+
                             <a href="{{ route('settings.plugins.manage.deactivate') }}"
                                 class="btn btn-default on __xe_deactivate_plugin"
                             ><span>{{ xe_trans('xe::deactivate') }}</span></a>
+
                             <a href="{{ route('settings.plugins.manage.delete') }}"
                                 class="btn btn-default on __xe_remove_plugin"
                             ><span>{{ xe_trans('xe::delete') }}</span></a>

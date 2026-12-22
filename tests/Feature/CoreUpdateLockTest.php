@@ -1,17 +1,38 @@
 <?php
 
+/**
+ * Class CoreUpdateLockTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
-use App\Console\Commands\XeUpdate;
-use App\Console\Commands\OperationReset;
+use App\Console\Commands\Operation\OperationResetCommand;
+use App\Console\Commands\XeUpdateCommand;
 use Illuminate\Foundation\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
 use Xpressengine\Foundation\Operator;
 
+/**
+ * Class CoreUpdateLockTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class CoreUpdateLockTest extends TestCase
 {
-    public function testInterruptedCoreUpdateRequiresExplicitOwnerSafeRecoveryBeforeRetry(): void
+    public function testInterruptedUpdateRequiresOwnerSafeRecoveryBeforeRetry(): void
     {
         /** @var Application $app */
         $app = $this->app;
@@ -28,11 +49,14 @@ class CoreUpdateLockTest extends TestCase
             $lease = $operator->startProcess();
             $operator->lock();
             fclose($lease);
-            $command = $app->make(XeUpdate::class, ['operator' => $operator]);
+            $command = $app->make(XeUpdateCommand::class, ['operator' => $operator]);
             $command->setLaravel($app);
             $tester = new CommandTester($command);
             // Stop at version validation, before any project or database changes.
-            $arguments = ['version' => '99.0.0', '--skip-download' => true];
+            $arguments = [
+                'version' => '99.0.0',
+                '--skip-download' => true,
+            ];
 
             $this->assertSame(1, $tester->execute($arguments));
             $this->assertTrue($operator->isLocked());
@@ -40,21 +64,27 @@ class CoreUpdateLockTest extends TestCase
             $this->assertTrue(flock($lock, LOCK_EX | LOCK_NB));
             fwrite($lock, $operator->getId());
             fflush($lock);
+
             $this->assertSame(1, $tester->execute($arguments));
             $this->assertStringContainsString('Another core update', $tester->getDisplay());
             $this->assertTrue($operator->isLocked());
 
             flock($lock, LOCK_UN);
+
             $this->assertSame(1, $tester->execute($arguments));
             $this->assertStringContainsString('xe:operation:status', $tester->getDisplay());
             $this->assertTrue($operator->isLocked());
 
-            $reset = new OperationReset;
+            $reset = new OperationResetCommand;
             $reset->setLaravel($app);
             $recovery = new CommandTester($reset);
             // Explicit construction avoids resolving the production singleton path.
             $app->instance(Operator::class, $operator);
-            $this->assertSame(0, $recovery->execute(['id' => $operator->getId(), '--force' => true]));
+
+            $this->assertSame(0, $recovery->execute([
+                'id' => $operator->getId(),
+                '--force' => true,
+            ]));
             $this->assertFalse($operator->isLocked());
             $this->assertSame(1, $tester->execute($arguments));
             $this->assertStringContainsString('--skip-download requires', $tester->getDisplay());

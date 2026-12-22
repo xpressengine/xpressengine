@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * Class PluginPrivateUpdateCommand
+ *
+ * @category    Commands
+ * @package     App\Console\Commands\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Console\Commands\Plugin;
+
+use Composer\Util\Filesystem as ComposerFilesystem;
+use Exception;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Filesystem\Filesystem;
+use RuntimeException;
+use Throwable;
+use Xpressengine\Foundation\Operator;
+use Xpressengine\Plugin\PluginEntity;
+use Xpressengine\Plugin\PluginHandler;
+use Xpressengine\Plugin\PluginProvider;
+
+/**
+ * Class PluginPrivateUpdateCommand
+ *
+ * @category    Commands
+ * @package     App\Console\Commands\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://xpressengine.io
+ */
+#[Signature('private:update {name : The name of the plugin}')]
+#[Description('Update the private plugin.')]
+final class PluginPrivateUpdateCommand extends PluginOperationCommand
+{
+    protected const string OPERATION_TYPE = Operator::TYPE_PRIVATE;
+
+    protected const bool CHECK_PLUGIN_REPOSITORY = true;
+
+
+
+    public function __construct(
+        Operator $operator,
+        PluginHandler $pluginHandler,
+        PluginProvider $pluginProvider,
+        private readonly ComposerFilesystem $composerFilesystem,
+        private readonly Filesystem $filesystem,
+    ) {
+        parent::__construct($operator, $pluginHandler, $pluginProvider);
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @throws Throwable
+     */
+    public function handle(): int
+    {
+        $plugin = $this->resolvePrivatePlugin();
+        $name = $plugin->getId();
+        $path = $plugin->getPath();
+        $deactivated = false;
+        $unlinked = false;
+
+        $this->startPrivate(function () use ($plugin, $name, $path, &$deactivated, &$unlinked) {
+            if ($plugin->isActivated()) {
+                $this->components->task('Deactivate plugin before update', fn () => $this->deactivatePlugin($name));
+                $deactivated = true;
+            }
+
+            $this->components->task('Unlink private plugin', function () use ($path, &$unlinked) {
+                $this->whileOperationIsOwned(fn () => $this->unlinkPrivatePlugin($path));
+                $unlinked = true;
+            });
+
+            $this->installPrivatePluginPackage($name);
+        }, function () use ($name, $path, &$deactivated, &$unlinked) {
+            if ($unlinked && ! is_link($path) && ! file_exists($path)) {
+                $this->filesystem->link(app('path.privates').DIRECTORY_SEPARATOR.$name, $path);
+            }
+
+            if ($deactivated) {
+                $this->activatePlugin($name);
+            }
+        });
+
+        if ($deactivated) {
+            $this->components->task('Reactivate plugin', fn () => $this->activatePlugin($name));
+        }
+
+        $this->components->info('Plugin is updated.');
+
+        return self::SUCCESS;
+    }
+
+    private function unlinkPrivatePlugin(string $path): void
+    {
+        $files = $this->composerFilesystem;
+        $removed = is_link($path)
+            ? $files->unlink($path)
+            : $files->isJunction($path) && $files->removeJunction($path);
+
+        if (! $removed) {
+            throw new RuntimeException("Unable to unlink private plugin [{$path}].");
+        }
+    }
+
+    private function resolvePrivatePlugin(): PluginEntity
+    {
+        $pluginId = $this->resolvePrivatePluginNameInput();
+        $pluginEntity = $this->pluginHandler->getPlugin($pluginId);
+
+        if (! $pluginEntity instanceof PluginEntity) {
+            throw new Exception("The plugin[{$pluginId}] is not found.");
+        }
+
+        if (! $pluginEntity->isPrivate()) {
+            throw new Exception("The plugin[{$pluginId}] is not private plugin");
+        }
+
+        return $pluginEntity;
+    }
+}

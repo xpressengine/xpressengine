@@ -1,7 +1,19 @@
-@use('App\Facades\XeFrontend')
-
 @php
+    use Xpressengine\Config\ConfigManager;
+
+    /**
+     * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\Term> $terms
+     */
+    /**
+     * @var \Xpressengine\User\Models\Term $term
+     */
+    /**
+     * @var bool $required
+     */
+    use App\Facades\XeFrontend;
+
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
+
     XeFrontend::js('assets/core/user/user_register.js')->load();
 @endphp
 
@@ -11,7 +23,7 @@
     </h2>
 
     <p class="user__text">
-        {!! nl2br(e(app('xe.config')->getVal('user.register.register_guide'))) !!}
+        {!! nl2br(e(app(ConfigManager::class)->getVal('user.register.register_guide'))) !!}
     </p>
 
     <form method="post" action="{{ route('auth.register.term_agree') }}">
@@ -22,10 +34,10 @@
             <div class="user-terms">
                 <label class="xu-label-checkradio">
                     <input
-                        type="checkbox"
-                        name="agree"
-                        class="__xe-register-aggrement-all"
-                    >
+                            type="checkbox"
+                            name="agree"
+                            class="__xe-register-aggrement-all"
+                    />
                     <span class="xu-label-checkradio__helper"></span>
 
                     <span class="xu-label-checkradio__text">
@@ -46,7 +58,9 @@
                                 @if ($required) data-valid="required" required @endif
                             >
                             <span class="xu-label-checkradio__helper"></span>
-                            <span class="xu-label-checkradio__text" id="term-title-{{ $term->id }}">
+                            <span class="xu-label-checkradio__text"
+                                id="term-title-{{ $term->id }}"
+                            >
                                 {{ xe_trans($term->title) }}
                                 <span class="xu-label-checkradio__empase">
                                     ({{ xe_trans($required ? 'xe::require' : 'xe::optional') }})
@@ -54,12 +68,12 @@
                             </span>
                         </label>
                         <div
-                            class="terms-content"
-                            role="region"
-                            aria-labelledby="term-title-{{ $term->id }}"
-                            tabindex="0"
+                                class="terms-content"
+                                role="region"
+                                aria-labelledby="term-title-{{ $term->id }}"
+                                tabindex="0"
                         >
-                            {!! nl2br(xe_trans($term->content)) !!}
+                            {!! xe_trans($term->content) !!}
                         </div>
                     </div>
                 @endforeach
@@ -86,7 +100,7 @@
     </form>
 </div>
 
-<style>
+{{-- blade-formatter-disable --}}<style>
     .user--terms .xu-label-checkradio input[type="checkbox"] {
         opacity: 0;
         width: 16px;
@@ -105,4 +119,4 @@
         color: #505f79;
         overflow-wrap: anywhere;
     }
-</style>
+</style>{{-- blade-formatter-enable --}}

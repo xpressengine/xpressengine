@@ -1,81 +1,96 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class VirtualGroupRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\User;
 
 use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\User\Models\UserVirtualGroup;
 use Xpressengine\User\Repositories\VirtualGroupRepository;
 
-class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class VirtualGroupRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class VirtualGroupRepositoryTest extends TestCase
 {
-    public function testConstruct()
-    {
-        $repo = $this->makeRepository();
-        $this->assertInstanceOf(\Xpressengine\User\Repositories\VirtualGroupRepository::class, $repo);
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testFind()
+    public function testFind(): void
     {
         $repo = $this->makeRepository();
         $group = $repo->find('facebook');
+
         $this->assertEquals('fb_group', $group['title']);
     }
 
-    public function testFindByTitle()
+    public function testFindByTitle(): void
     {
         $repo = $this->makeRepository();
         $group = $repo->findByTitle('fb_group');
+
         $this->assertEquals('fb_group', $group['title']);
     }
 
-    public function testFindByUserId()
+    public function testFindByUserId(): void
     {
         $users = $this->makeUsers();
         $user = $this->makeUser();
-        $user->shouldReceive('getAccountByProvider')->times(3)->andReturn(true, false, false);
+        $user->shouldReceive('getAccountByProvider')->once()->with('facebook')->andReturn(true);
+        $user->shouldReceive('getAccountByProvider')->once()->with('naver')->andReturn(false);
+        $user->shouldReceive('getAccountByProvider')->once()->with('github')->andReturn(false);
 
         $users->shouldReceive('find')->once()->with('user123')->andReturn($user);
 
         $repo = $this->makeRepository($users);
         $groups = $repo->findByUserId('user123');
 
-        $this->assertCount(1, $groups);
-
-        foreach ($groups as $group) {
-            $this->assertInstanceOf(\Xpressengine\User\Models\UserVirtualGroup::class, $group);
-        }
+        $this->assertSame(['facebook' => $repo->find('facebook')], $groups);
+        $this->assertSame('facebook', $groups['facebook']->id);
+        $this->assertSame('fb_group', $groups['facebook']->title);
     }
 
-    public function testAll()
+    public function testAll(): void
     {
         $repo = $this->makeRepository();
 
         $groups = $repo->all();
-        $this->assertCount(3, $groups);
 
-        foreach ($groups as $group) {
-            $this->assertInstanceOf(\Xpressengine\User\Models\UserVirtualGroup::class, $group);
-        }
+        $this->assertSame(['facebook', 'naver', 'github'], array_keys($groups));
+        $this->assertSame(
+            ['facebook', 'naver', 'github'],
+            array_map(static fn (UserVirtualGroup $group) => $group->id, array_values($groups)),
+        );
+        $this->assertSame(
+            ['fb_group', 'naver_group', 'github_group'],
+            array_map(static fn (UserVirtualGroup $group) => $group->title, array_values($groups)),
+        );
     }
 
-    public function testHas()
+    public function testHas(): void
     {
         $repo = $this->makeRepository();
 
         $this->assertTrue($repo->has('naver'));
         $this->assertFalse($repo->has('naver2'));
-    }
-
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
     }
 
     /**
@@ -87,7 +102,6 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
      */
     protected function makeRepository($users = null, $vGroups = null, $getter = null)
     {
-
         $vGroups = $vGroups ?: [
             'facebook' => [
                 'title' => 'fb_group',
@@ -128,7 +142,7 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
      *
      * @param null $model
      *
-     * @return Mockery\MockInterface
+     * @return MockInterface
      */
     protected function makeUsers()
     {
@@ -140,7 +154,7 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * makeUser
      *
-     * @return Mockery\MockInterface
+     * @return MockInterface
      */
     private function makeUser()
     {
@@ -150,7 +164,7 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * makeEmail
      *
-     * @return Mockery\MockInterface
+     * @return MockInterface
      */
     private function makeEmail()
     {
@@ -160,7 +174,7 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * makeQuery
      *
-     * @return Mockery\MockInterface
+     * @return MockInterface
      */
     private function makeQuery()
     {

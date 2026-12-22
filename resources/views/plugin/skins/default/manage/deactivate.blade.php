@@ -1,15 +1,24 @@
+@php
+    /**
+     * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
+     */
+    /**
+     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     */
+@endphp
+
 <form
-    action="{{ route('settings.plugins.manage.deactivate') }}"
-    method="post"
-    data-xe-plugin-selection
+        action="{{ route('settings.plugins.manage.deactivate') }}"
+        method="post"
+        data-xe-plugin-selection
 >
     @csrf
     <div class="xe-modal-header">
         <button
-            type="button"
-            class="btn-close"
-            data-dismiss="xe-modal"
-            aria-label="Close"
+                type="button"
+                class="btn-close"
+                data-dismiss="xe-modal"
+                aria-label="Close"
         ><i class="xi-close"></i></button>
         <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
             {{ xe_trans('xe::deactivate') }}</strong>
@@ -25,10 +34,10 @@
                     @if (!$plugin->isActivated())
                         <label class="xe-label">
                             <input
-                                type="checkbox"
-                                disabled
-                                checked
-                            >
+                                    type="checkbox"
+                                    disabled
+                                    checked
+                            />
                             <span class="xe-input-helper"></span>
                             <div class="xe-label-text">
                                 <span>{{ $plugin->getTitle() }}</span><b>({{ $plugin->getId() }})</b>
@@ -38,12 +47,12 @@
                     @else
                         <label class="xe-label">
                             <input
-                                type="checkbox"
-                                class="__xe_select-plugin"
-                                name="pluginId[]"
-                                value="{{ $plugin->getId() }}"
-                                checked
-                            >
+                                    type="checkbox"
+                                    class="__xe_select-plugin"
+                                    name="pluginId[]"
+                                    value="{{ $plugin->getId() }}"
+                                    checked
+                            />
                             <span class="xe-input-helper"></span>
                             <div class="xe-label-text">
                                 <span>{{ $plugin->getTitle() }}</span><b>({{ $plugin->getId() }})</b>
@@ -56,11 +65,16 @@
     </div>
     <div class="xe-modal-footer">
         <button
-            type="button"
-            class="xe-btn xe-btn-secondary"
-            data-dismiss="xe-modal"
-        >{{ xe_trans('xe::cancel') }}</button>
+                type="button"
+                class="xe-btn xe-btn-secondary"
+                data-dismiss="xe-modal"
+        >
+            {{ xe_trans('xe::cancel') }}
+        </button>
+
         <button type="submit"
-            class="xe-btn xe-btn-primary">{{ xe_trans('xe::deactivate') }}</button>
+            class="xe-btn xe-btn-primary">
+            {{ xe_trans('xe::deactivate') }}
+        </button>
     </div>
 </form>

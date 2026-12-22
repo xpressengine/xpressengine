@@ -1,24 +1,24 @@
 <?php
+
 /**
- * EmailBroker class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class EmailBroker
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User;
 
+use Exception;
 use Illuminate\Notifications\Notifiable;
 use Xpressengine\User\Exceptions\InvalidConfirmationCodeException;
 use Xpressengine\User\Notifications\AddEmail;
-use Xpressengine\User\Notifications\RegisterEmailApprove;
 use Xpressengine\User\Notifications\RegisterConfirm;
+use Xpressengine\User\Notifications\RegisterEmailApprove;
 
 /**
  * 이 클래스는 Xpressengine에서 이메일 인증 처리를 수행하는 클래스이다.
@@ -28,7 +28,7 @@ use Xpressengine\User\Notifications\RegisterConfirm;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class EmailBroker
 {
@@ -50,15 +50,16 @@ class EmailBroker
     /**
      * 회원가입 전에 이메일 인증을 위한 이메일을 전송한다.
      *
-     * @param EmailInterface $mail  전송할 이메일 정보
-     * @param string         $token 회원가입 토큰 id
+     * @param EmailInterface $mail 전송할 이메일 정보
+     * @param string $token 회원가입 토큰 id
      *
      * @return void
      * @deprecated since 3.0.8 회원가입 전 이메일 인증 기능 삭제
      */
     public function sendEmailForRegister(EmailInterface $mail, $token)
     {
-        (new class($mail) {
+        (new class($mail)
+        {
             use Notifiable;
 
             protected $mail;
@@ -99,10 +100,12 @@ class EmailBroker
 
     /**
      * @param EmailInterface $mail
+     * @param $token
      */
     public function sendEmailForRegisterApprove(EmailInterface $mail, $token)
     {
-        (new class($mail) {
+        (new class($mail)
+        {
             use Notifiable;
 
             protected $mail;
@@ -149,7 +152,8 @@ class EmailBroker
      */
     public function sendEmailForAddingEmail(EmailInterface $mail)
     {
-        (new class($mail) {
+        (new class($mail)
+        {
             use Notifiable;
 
             protected $mail;
@@ -187,12 +191,11 @@ class EmailBroker
         })();
     }
 
-
     /**
      * 주어진 이메일의 인증코드를 검사한다.
      *
      * @param EmailInterface $mail 인증할 이메일 정보
-     * @param string         $code 인증코드
+     * @param string $code 인증코드
      *
      * @return bool 주어진 이메일에 등록된 인증코드가 일치할 경우 true, 일치하지 않으면 false를 반환한다.
      */
@@ -207,15 +210,15 @@ class EmailBroker
      * 해당 이메일을 해당회원의 실제 이메일로 등록하고, 본 등록대기 이메일은 삭제한다.
      *
      * @param EmailInterface $email 인증할 이메일
-     * @param string         $code  인증코드
+     * @param string $code 인증코드
      *
      * @return bool 주어진 이메일의 인증처리가 성공하면 true를 반환한다.
-     * @throws \Exception
+     * @throws Exception
      */
     public function confirmEmail(EmailInterface $email, $code)
     {
         if ($this->validateConfirmCode($email, $code) === false) {
-            throw new InvalidConfirmationCodeException();
+            throw new InvalidConfirmationCodeException;
         }
 
         $info = [
@@ -225,6 +228,7 @@ class EmailBroker
         // remove pending email & create confirmed email
         $this->handler->createEmail($email->user, $info, true);
         $this->handler->deleteEmail($email);
+
         return true;
     }
 
@@ -232,17 +236,18 @@ class EmailBroker
      * 이메일 인증 후 가입 옵션을 사용할 때 메일 인증 처리
      *
      * @param EmailInterface $email 인증할 이메일
-     * @param string         $code  인증코드
+     * @param string $code 인증코드
      *
      * @return bool
      */
     public function approvalEmail(EmailInterface $email, $code)
     {
         if ($this->validateConfirmCode($email, $code) === false) {
-            throw new InvalidConfirmationCodeException();
+            throw new InvalidConfirmationCodeException;
         }
 
         $this->handler->deleteEmail($email);
+
         return true;
     }
 }

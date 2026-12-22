@@ -1,4 +1,12 @@
-<h3>{{ xe_trans('xe::coreVersionNotCorrect') }}</h3>
+@php
+    /**
+     * @var string $installedVersion
+     */
+@endphp
+
+<h3>
+    {{ xe_trans('xe::coreVersionNotCorrect') }}
+</h3>
 <div class="panel">
     <div class="panel-body">
         <p><strong>{{ xe_trans('xe::currentInstalledVersion') }} : {{ $installedVersion }}</strong>

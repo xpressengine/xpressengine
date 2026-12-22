@@ -1,20 +1,25 @@
 <?php
 
 /**
- * PluginMigrateRefreshCommand.php
- *
- * PHP version 7
+ * Class PluginMigrateRefreshCommand
  *
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Migrations
- * @author      darron1217 (developers) <darron1217@gmail.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
+ * @author darron1217 (developers) <darron1217@gmail.com>
  */
 
 namespace App\Console\Commands\Plugin\Migrations;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Database\Console\Migrations\RefreshCommand;
 use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
@@ -24,51 +29,37 @@ use Xpressengine\Plugin\PluginHandler;
 /**
  * 지정한 플러그인의 마이그레이션만 reset 후 다시 실행한다.
  *
- * [책임과 범위]
- * - 플러그인 전용 rollback/reset, migrate, seed 명령을 순서대로 오케스트레이션한다.
- * - Trait 공유 로직에 의존하지 않고 플러그인 조회와 마이그레이션 경로 검증을 이 명령 안에서 처리한다.
- *
  * @category    Commands
  * @package     App\Console\Commands\Plugin\Migrations
- * @author      darron1217 (developers) <darron1217@gmail.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
+#[Signature('plugin:migrate:refresh {plugin : The name of the plugin}
+    {--database= : The database connection to use}
+    {--force : Force the operation to run when in production}
+    {--seed : Indicates if the seed task should be re-run}
+    {--seeder= : The class name of the root seeder}
+    {--step= : The number of migrations to be reverted & re-run}')]
+#[Description('Reset and re-run plugin\'s all migrations')]
 final class PluginMigrateRefreshCommand extends RefreshCommand
 {
-    /**
-     * 플러그인 refresh 실행에 필요한 인자와 옵션을 한곳에서 선언한다.
-     *
-     * @var string
-     */
-    protected $signature = 'plugin:migrate:refresh {plugin : The name of the plugin}
-                        {--database= : The database connection to use}
-                        {--force : Force the operation to run when in production}
-                        {--seed : Indicates if the seed task should be re-run}
-                        {--seeder= : The class name of the root seeder}
-                        {--step= : The number of migrations to be reverted & re-run}';
 
-    /**
-     * Artisan 명령어 목록에 표시할 설명이다.
-     *
-     * @var string
-     */
-    protected $description = 'Reset and re-run plugin\'s all migrations';
 
     /**
      * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
      *
      * @var PluginHandler
      */
-    private $pluginHandler;
+    private PluginHandler $pluginHandler;
 
     /**
      * 플러그인 마이그레이션 디렉터리 존재 여부를 검증한다.
      *
      * @var Filesystem
      */
-    private $filesystem;
+    private Filesystem $filesystem;
 
     /**
      * 플러그인 refresh 명령에 필요한 의존성을 초기화한다.
@@ -89,15 +80,15 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
      *
      * @throws RuntimeException 플러그인을 찾을 수 없거나 마이그레이션 디렉터리가 없을 때 발생한다.
      */
-    public function handle()
+    public function handle(): int
     {
         if ($this->confirmToProceed() === false) {
-            return 1;
+            return self::FAILURE;
         }
 
         $database = $this->getDatabaseConnection();
 
-        $this->resolveMigrationPath();
+        PluginMigrationPaths::resolve($this->resolvePlugin(), $this->filesystem);
         $step = $this->getStepOption();
 
         $options = [
@@ -107,20 +98,20 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
         ];
 
         $status = $step > 0
-            ? $this->call('plugin:migrate:rollback', $options + ['--step' => $step])
-            : $this->call('plugin:migrate:reset', $options);
+            ? $this->rollbackPluginMigrations($database, $step)
+            : $this->resetPluginMigrations($database);
 
-        if ($status !== 0) {
+        if ($status !== self::SUCCESS) {
             return $status;
         }
 
         $status = $this->call('plugin:migrate', $options);
 
-        if ($status !== 0 || ! $this->needsSeeding()) {
+        if ($status !== self::SUCCESS || ! $this->needsSeeding()) {
             return $status;
         }
 
-        return $this->call('plugin:seed', $options + ['--class' => $this->getSeederClassName()]);
+        return $this->seedPluginDatabase($database);
     }
 
     /**
@@ -128,6 +119,35 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
      *
      * @return string
      */
+    private function rollbackPluginMigrations(?string $database, int $step): int
+    {
+        return $this->call('plugin:migrate:rollback', [
+            'plugin' => $this->getPluginId(),
+            '--database' => $database,
+            '--step' => $step,
+            '--force' => $this->getForceOption(),
+        ]);
+    }
+
+    private function resetPluginMigrations(?string $database): int
+    {
+        return $this->call('plugin:migrate:reset', [
+            'plugin' => $this->getPluginId(),
+            '--database' => $database,
+            '--force' => $this->getForceOption(),
+        ]);
+    }
+
+    private function seedPluginDatabase(?string $database): int
+    {
+        return $this->call('plugin:seed', [
+            'plugin' => $this->getPluginId(),
+            '--database' => $database,
+            '--class' => $this->getSeederClassName(),
+            '--force' => $this->getForceOption(),
+        ]);
+    }
+
     private function getPluginId(): string
     {
         return (string) $this->argument('plugin');
@@ -174,24 +194,6 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
     }
 
     /**
-     * 플러그인 마이그레이션 디렉터리의 절대 경로를 반환한다.
-     *
-     * @return string
-     *
-     * @throws RuntimeException 플러그인을 찾을 수 없거나 마이그레이션 디렉터리가 없을 때 발생한다.
-     * @noinspection PhpReturnValueOfMethodIsNeverUsedInspection
-     */
-    private function resolveMigrationPath(): string
-    {
-        $plugin = $this->resolvePlugin();
-        $migrationPath = $this->buildPluginMigrationPath($plugin);
-
-        $this->ensureMigrationPathExists($migrationPath);
-
-        return $migrationPath;
-    }
-
-    /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
      *
      * @return PluginEntity
@@ -207,33 +209,5 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
         }
 
         return $plugin;
-    }
-
-    /**
-     * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
-     *
-     * @param PluginEntity $plugin
-     * @return string
-     */
-    private function buildPluginMigrationPath(PluginEntity $plugin): string
-    {
-        return $plugin->getPath().DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
-    }
-
-    /**
-     * 플러그인 마이그레이션 디렉터리가 실제로 존재하는지 검증한다.
-     *
-     * @param string $migrationPath
-     * @return void
-     *
-     * @throws RuntimeException 마이그레이션 디렉터리가 없을 때 발생한다.
-     */
-    private function ensureMigrationPathExists(string $migrationPath): void
-    {
-        if ($this->filesystem->exists($migrationPath) === false) {
-            throw new RuntimeException(
-                'Directory ['.$migrationPath.'] does not exist',
-            );
-        }
     }
 }

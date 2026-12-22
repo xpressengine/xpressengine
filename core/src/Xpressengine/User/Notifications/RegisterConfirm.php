@@ -1,18 +1,19 @@
 <?php
+
 /**
- * RegisterConfirm.php
- *
- * PHP version 7
+ * Class RegisterConfirm
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Notifications
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
 namespace Xpressengine\User\Notifications;
 
+use Xpressengine\Site\SiteHandler;
 use Xpressengine\Support\CustomizableMailNotification;
 use Xpressengine\User\EmailInterface;
 
@@ -24,7 +25,7 @@ use Xpressengine\User\EmailInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class RegisterConfirm extends CustomizableMailNotification
 {
@@ -45,24 +46,13 @@ class RegisterConfirm extends CustomizableMailNotification
     /**
      * Create a notification instance.
      *
-     * @param EmailInterface $mail  mail instance
-     * @param mixed          $token confirm token
+     * @param EmailInterface $mail mail instance
+     * @param mixed $token confirm token
      */
     public function __construct(EmailInterface $mail, $token)
     {
         $this->mail = $mail;
         $this->token = $token;
-    }
-
-    /**
-     * Get data for message
-     *
-     * @param mixed $notifiable notifiable
-     * @return array
-     */
-    protected function getData($notifiable)
-    {
-        return ['mail' => $this->mail, 'token' => $this->token];
     }
 
     /**
@@ -83,6 +73,20 @@ class RegisterConfirm extends CustomizableMailNotification
      */
     public function getDefaultSubject($notifiable)
     {
-        return xe_trans(app('xe.site')->getSiteConfig()->get('site_title')).' '.xe_trans('xe::emailConfirm');
+        return xe_trans(app(SiteHandler::class)->getSiteConfig()->get('site_title')).' '.xe_trans('xe::emailConfirm');
+    }
+
+    /**
+     * Get data for message
+     *
+     * @param mixed $notifiable notifiable
+     * @return array
+     */
+    protected function getData($notifiable)
+    {
+        return [
+            'mail' => $this->mail,
+            'token' => $this->token,
+        ];
     }
 }

@@ -1,9 +1,20 @@
+@php
+    /**
+     * @var \Xpressengine\Log\Models\Log $log
+     */
+    /**
+     * @var int|string $key
+     */
+    /**
+     * @var mixed $value
+     */
+@endphp
     <div class="xe-modal-header">
         <button
-            type="button"
-            class="btn-close"
-            data-dismiss="xe-modal"
-            aria-label="Close"
+                type="button"
+                class="btn-close"
+                data-dismiss="xe-modal"
+                aria-label="Close"
         ><i class="xi-close"></i></button>
         <strong class="xe-modal-title">{{ xe_trans('xe::details') }}</strong>
     </div>
@@ -66,8 +77,10 @@
     </div>
     <div class="xe-modal-footer">
         <button
-            type="button"
-            class="xe-btn xe-btn-secondary"
-            data-dismiss="xe-modal"
-        >{{ xe_trans('xe::close') }}</button>
+                type="button"
+                class="xe-btn xe-btn-secondary"
+                data-dismiss="xe-modal"
+        >
+            {{ xe_trans('xe::close') }}
+        </button>
     </div>

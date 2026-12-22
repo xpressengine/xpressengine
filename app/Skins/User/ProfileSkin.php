@@ -1,20 +1,4 @@
 <?php
-/**
- * ProfileSkin.php
- *
- * PHP version 7
- *
- * @category    Skins
- * @package     App\Skins\User
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Skins\User;
-
-use Xpressengine\Skin\GenericSkin;
 
 /**
  * Class ProfileSkin
@@ -24,7 +8,24 @@ use Xpressengine\Skin\GenericSkin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Skins\User;
+
+use Exception;
+use Xpressengine\Presenter\Html\FrontendHandler;
+use Xpressengine\Skin\Constructs\GenericSkin;
+
+/**
+ * Class ProfileSkin
+ *
+ * @category    Skins
+ * @package     App\Skins\User
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class ProfileSkin extends GenericSkin
 {
@@ -42,7 +43,7 @@ class ProfileSkin extends GenericSkin
      */
     protected static $componentInfo = [
         'name' => '기본 프로필페이지 스킨',
-        'description' => 'Xpressengine의 기본 프로필페이지 스킨입니다'
+        'description' => 'Xpressengine의 기본 프로필페이지 스킨입니다',
     ];
 
     /**
@@ -64,7 +65,7 @@ class ProfileSkin extends GenericSkin
      * Get the evaluated contents of the object.
      *
      * @return string
-     * @throws \Exception
+     * @throws Exception
      */
     public function render()
     {
@@ -79,8 +80,8 @@ class ProfileSkin extends GenericSkin
                     'name' => 'profile_img_file',
                     'image' => $user->getProfileImage(),
                     'width' => 120,
-                    'height' => 120
-                ]
+                    'height' => 120,
+                ],
             );
             // todo: 사용하지 않는것으로 보임 확인 필요
             $this->data['bgImageHtml'] = uio(
@@ -88,9 +89,9 @@ class ProfileSkin extends GenericSkin
                 [
                     'name' => 'bgImgFile',
                     'image' => $user->getProfileImage(),
-                    'width' => 2048,
-                    'height' => 2048
-                ]
+                    'width' => 2_048,
+                    'height' => 2_048,
+                ],
             );
         }
 
@@ -104,7 +105,7 @@ class ProfileSkin extends GenericSkin
      */
     private function loadAssets()
     {
-        $frontend = app('xe.frontend');
+        $frontend = app(FrontendHandler::class);
 
         if ($this->data['grant']['modify']) {
             $frontend->js('assets/core/user/profile.js')->load();
@@ -113,8 +114,8 @@ class ProfileSkin extends GenericSkin
         $frontend->css(
             [
                 'assets/core/xe-ui-component/xe-ui-component.css',
-                'assets/core/user/profile.css'
-            ]
+                'assets/core/user/profile.css',
+            ],
         )->load();
     }
 }

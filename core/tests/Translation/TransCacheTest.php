@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class TransCacheTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Translation;
 
 use Illuminate\Cache\ArrayStore;
@@ -7,6 +18,7 @@ use Illuminate\Cache\Repository;
 use Illuminate\Database\SQLiteConnection;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PDO;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
@@ -15,26 +27,26 @@ use Xpressengine\Translation\LangData;
 use Xpressengine\Translation\TransCache;
 use Xpressengine\Translation\TransCachedDatabase;
 
+/**
+ * Class TransCacheTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Translation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 #[RequiresPhpExtension('pdo_sqlite')]
 class TransCacheTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
     private SQLiteConnection $database;
+
     private TransCachedDatabase $repository;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->database = new SQLiteConnection(new PDO('sqlite::memory:'));
-        $this->database->statement('CREATE TABLE translation (id INTEGER PRIMARY KEY AUTOINCREMENT, namespace TEXT, item TEXT, locale TEXT, value TEXT, multiline INTEGER)');
-        /** @var VirtualConnectionInterface&\Mockery\MockInterface $connection */
-        $connection = Mockery::mock(VirtualConnectionInterface::class);
-        $connection->shouldReceive('table')->andReturnUsing(fn ($table) => $this->database->table($table));
-        $this->repository = new TransCachedDatabase($connection);
-    }
-
-    public function testRebuildingDoesNotRepublishEarlierWritesWhenTheRequestEnds(): void
+    public function testRebuildDoesNotRepublishStaleWritesAtDestruction(): void
     {
         $store = new Repository(new ArrayStore);
         $cache = new TransCache($store, $this->repository);
@@ -48,6 +60,7 @@ class TransCacheTest extends TestCase
         self::assertSame('New title', $cache->getLine('catalog', 'title', 'en'));
         unset($cache);
         $nextRequest = new TransCache($store, $this->repository);
+
         self::assertSame('New title', $nextRequest->getLine('catalog', 'title', 'en'));
     }
 
@@ -65,6 +78,21 @@ class TransCacheTest extends TestCase
         self::assertSame('Latest title', $cache->getLine('catalog', 'title', 'en'));
         unset($cache);
         $nextRequest = new TransCache($store, $this->repository);
+
         self::assertSame('Latest title', $nextRequest->getLine('catalog', 'title', 'en'));
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->database = new SQLiteConnection(new PDO('sqlite::memory:'));
+        $this->database
+            ->statement(
+                'CREATE TABLE translation (id INTEGER PRIMARY KEY AUTOINCREMENT, namespace TEXT, item TEXT, locale TEXT, value TEXT, multiline INTEGER)'
+            );
+        /** @var VirtualConnectionInterface&MockInterface $connection */
+        $connection = Mockery::mock(VirtualConnectionInterface::class);
+        $connection->shouldReceive('table')->andReturnUsing(fn ($table) => $this->database->table($table));
+        $this->repository = new TransCachedDatabase($connection);
     }
 }

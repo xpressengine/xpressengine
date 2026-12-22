@@ -1,21 +1,18 @@
 <?php
 
 /**
- * SettingsMenu class.
- *
- * PHP version 7
+ * Class SettingsMenu
  *
  * @category    Settings
  * @package     Xpressengine\Settings
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Settings;
 
-use Closure;
 use Exception;
 use Illuminate\Routing\Route;
 use JsonSerializable;
@@ -31,7 +28,7 @@ use Xpressengine\Support\Tree\NodeInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
 {
@@ -96,11 +93,7 @@ class SettingsMenu extends Entity implements NodeInterface, JsonSerializable
 
         // menu에 링크 정보가 있을 경우
         if ($this->link !== null) {
-            if ($this->link instanceof Closure) {
-                return call_user_func($this->link);
-            } else {
-                return $this->link;
-            }
+            return value($this->link);
         }
 
         // 어떤 링크정보도 찾을 수 없으면 #

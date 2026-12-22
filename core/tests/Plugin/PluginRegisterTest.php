@@ -1,27 +1,30 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class PluginRegisterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Plugin;
 
 use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use Xpressengine\Plugin\ComponentInterface;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Register\Container;
 
 class PluginRegisterTest extends \PHPUnit\Framework\TestCase
 {
-    public function testConstruct()
-    {
-        $this->assertInstanceOf(PluginRegister::class, $this->getRegister());
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testAdd()
+    public function test_add()
     {
         $container = $this->makeContainer();
         $container->shouldReceive('set')
@@ -37,12 +40,9 @@ class PluginRegisterTest extends \PHPUnit\Framework\TestCase
         $register->add(TestComponent::class);
     }
 
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
-    }
-
+    /**
+     * @return Container&MockInterface
+     */
     protected function makeContainer()
     {
         return Mockery::mock('\Xpressengine\Register\Container');

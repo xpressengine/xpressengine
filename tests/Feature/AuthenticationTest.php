@@ -1,22 +1,39 @@
 <?php
 
 /**
- * AuthenticationTest.php
- *
- * PHP version 7
+ * Class AuthenticationTest
  *
  * @category    Tests
  * @package     Tests\Feature
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
+ */
+
 namespace Tests\Feature;
 
 use Tests\TestCase;
 
+/**
+ * Class AuthenticationTest
+ *
+ * @category    Tests
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class AuthenticationTest extends TestCase
 {
-    public function testGuestCanOpenLoginForm()
+    public function testGuestCanOpenLoginForm(): void
     {
         $this->get('/auth/login')
             ->assertStatus(200)
@@ -25,8 +42,21 @@ class AuthenticationTest extends TestCase
             ->assertSee('name="password"', false);
     }
 
-    public function testGuestCannotAccessDashboard()
+    public function testRetiredPreRegistrationEmailConfirmationIsUnavailable(): void
     {
-        $this->get('/settings/dashboard')->assertStatus(401);
+        $this->post('/auth/register/confirm', ['email' => 'retired@example.test'])
+            ->assertNotFound();
+    }
+
+    public function testGuestCannotAccessDashboard(): void
+    {
+        $this->get('/settings/dashboard')
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('url.intended', url('/settings/dashboard'))
+            ->assertSessionHas('alert', [
+                'type' => 'warning',
+                'message' => xe_trans('xe::tryAfterLogin'),
+            ]);
+        $this->getJson('/settings/dashboard')->assertUnauthorized();
     }
 }

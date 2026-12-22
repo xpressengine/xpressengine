@@ -1,17 +1,16 @@
 <?php
 
 /**
- * PluginProvider class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class PluginProvider
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
 namespace Xpressengine\Plugin;
 
 use GuzzleHttp\Client;
@@ -27,7 +26,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class PluginProvider
 {
@@ -69,11 +68,11 @@ class PluginProvider
         $query = array_get($filters, 'query');
         $q = implode(',', (array) $query);
 
-        $authors_query = array_get($filters, 'authors');
-        $tags_query = array_get($filters, 'tags');
+        $authorFilters = array_get($filters, 'authors');
+        $tagFilters = array_get($filters, 'tags');
 
-        $authors = implode(',', (array) $authors_query);
-        $tags = implode(',', (array) $tags_query);
+        $authors = implode(',', (array) $authorFilters);
+        $tags = implode(',', (array) $tagFilters);
 
         $collection = array_get($filters, 'collection');
 
@@ -197,10 +196,10 @@ class PluginProvider
         }
 
         $ids = array_keys($plugins);
-        $infos = $this->findAll($ids) ?: [];
+        $remotePlugins = $this->findAll($ids) ?: [];
 
-        foreach ($infos as $data) {
-            list($vendor, $id) = explode('/', $data->name);
+        foreach ($remotePlugins as $data) {
+            list(, $id) = explode('/', $data->name);
             $plugin = $plugins[$id];
 
             if ($plugin->isSelfInstalled() === false) {
@@ -238,7 +237,7 @@ class PluginProvider
         }
 
         try {
-            $res = $client->request(
+            $response = $client->request(
                 'GET',
                 $url,
                 $options,
@@ -261,6 +260,6 @@ class PluginProvider
             throw $e;
         }
 
-        return json_decode($res->getBody());
+        return json_decode($response->getBody());
     }
 }

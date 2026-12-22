@@ -1,11 +1,32 @@
+@php
+    /**
+     * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
+     */
+    /**
+     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     */
+    /**
+     * @var array<string, class-string> $targets
+     */
+    /**
+     * @var string $key
+     */
+    /**
+     * @var class-string $class
+     */
+    /**
+     * @var mixed $name
+     */
+@endphp
+
 <form action="{{ route('settings.plugins.manage.make.skin') }}" method="post">
     @csrf
     <div class="xe-modal-header">
         <button
-            type="button"
-            class="btn-close"
-            data-dismiss="xe-modal"
-            aria-label="Close"
+                type="button"
+                class="btn-close"
+                data-dismiss="xe-modal"
+                aria-label="Close"
         ><i class="xi-close"></i></button>
         <strong class="xe-modal-title">{{ xe_trans('xe::skin') }}
             {{ xe_trans('xe::create') }}</strong>
@@ -14,7 +35,9 @@
         <div class="xe-lypop-plugin">
 
             <div class="input-group">
-                <label>{{ xe_trans('xe::plugin') }}</label>
+                <label>
+                    {{ xe_trans('xe::plugin') }}
+                </label>
                 <select name="plugin" class="form-control">
                     @foreach ($plugins as $plugin)
                         <option value="{{ $plugin->getId() }}">{{ $plugin->getTitle() }}</option>
@@ -25,69 +48,81 @@
                 </p>
             </div>
             <div class="input-group">
-                <label>{{ xe_trans('xe::skin') }} {{ xe_trans('xe::name') }}</label>
+                <label>
+                    {{ xe_trans('xe::skin') }} {{ xe_trans('xe::name') }}
+                </label>
                 <input
-                    type="text"
-                    class="form-control"
-                    name="name"
-                    placeholder="my_skin"
-                >
+                        type="text"
+                        class="form-control"
+                        name="name"
+                        placeholder="my_skin"
+                />
                 <p class="help-block"></p>
             </div>
             <div class="input-group">
-                <label>{{ xe_trans('xe::target') }} ID</label>
+                <label>
+                    {{ xe_trans('xe::target') }} ID
+                </label>
                 <select name="target" class="form-control">
                     <option value="__direct">{{ xe_trans('xe::directInput') }}</option>
                     @foreach ($targets as $key => $class)
-                        <option value="{{ $key }}">{{ $key }}{{ ($name = $class::getComponentInfo('name')) ? '['.$name.']' : '' }}</option>
+                        {{-- blade-formatter-disable --}}<option value="{{ $key }}">{{ $key }}{{ ($name = $class::getComponentInfo('name')) ? '['.$name.']' : '' }}</option>{{-- blade-formatter-enable --}}
                     @endforeach
                 </select>
                 <input
-                    type="text"
-                    class="form-control"
-                    name="target_direct"
-                >
-                <p class="help-block">{{ xe_trans('xe::selectTargetIDToCreateSkin') }}</p>
+                        type="text"
+                        class="form-control"
+                        name="target_direct"
+                />
+                <p class="help-block">
+                    {{ xe_trans('xe::selectTargetIDToCreateSkin') }}
+                </p>
             </div>
 
             <p class="xe-lypop-plugin-text">
                 <button
-                    type="button"
-                    class="btn btn-link __xe_opt-btn"
-                    aria-expanded="false"
+                        type="button"
+                        class="btn btn-link __xe_opt-btn"
+                        aria-expanded="false"
                 ><i class="xi-angle-right-min"></i> {{ xe_trans('xe::option') }}</button>
             </p>
             <div class="xe-lypop-plugin-check version __xe_opt-box" style="display: none;">
 
 
                 <div class="input-group">
-                    <label>ID</label>
+                    <label>
+                        ID
+                    </label>
                     <input
-                        type="text"
-                        class="form-control"
-                        name="id"
-                        placeholder="ex) plugin@skin"
-                    >
+                            type="text"
+                            class="form-control"
+                            name="id"
+                            placeholder="ex) plugin@skin"
+                    />
                     <p class="help-block"></p>
                 </div>
                 <div class="input-group">
-                    <label>{{ xe_trans('xe::path') }}</label>
+                    <label>
+                        {{ xe_trans('xe::path') }}
+                    </label>
                     <input
-                        type="text"
-                        class="form-control"
-                        name="path"
-                        placeholder="ex) Skin/MySkin"
-                    >
+                            type="text"
+                            class="form-control"
+                            name="path"
+                            placeholder="ex) Skin/MySkin"
+                    />
                     <p class="help-block"></p>
                 </div>
                 <div class="input-group">
-                    <label>{{ xe_trans('xe::class') }} {{ xe_trans('xe::name') }}</label>
+                    <label>
+                        {{ xe_trans('xe::class') }} {{ xe_trans('xe::name') }}
+                    </label>
                     <input
-                        type="text"
-                        class="form-control"
-                        name="class"
-                        placeholder="ex) MySkin"
-                    >
+                            type="text"
+                            class="form-control"
+                            name="class"
+                            placeholder="ex) MySkin"
+                    />
                     <p class="help-block"></p>
                 </div>
 
@@ -96,15 +131,20 @@
     </div>
     <div class="xe-modal-footer">
         <button
-            type="button"
-            class="xe-btn xe-btn-secondary"
-            data-dismiss="xe-modal"
-        >{{ xe_trans('xe::cancel') }}</button>
-        <button type="submit" class="xe-btn xe-btn-primary">{{ xe_trans('xe::create') }}</button>
+                type="button"
+                class="xe-btn xe-btn-secondary"
+                data-dismiss="xe-modal"
+        >
+            {{ xe_trans('xe::cancel') }}
+        </button>
+
+        <button type="submit" class="xe-btn xe-btn-primary">
+            {{ xe_trans('xe::create') }}
+        </button>
     </div>
 </form>
 
-<script>
+{{-- blade-formatter-disable --}}<script>
   jQuery(function ($) {
     $('.__xe_opt-btn').off('click.xeOptions').on('click.xeOptions', function () {
         const expanded = this.getAttribute('aria-expanded') !== 'true';
@@ -120,4 +160,4 @@
         }
     });
   });
-</script>
+</script>{{-- blade-formatter-enable --}}

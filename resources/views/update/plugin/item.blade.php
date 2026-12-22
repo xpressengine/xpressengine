@@ -1,6 +1,19 @@
-@use('Illuminate\Support\Arr')
-
 @php
+    /**
+     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     */
+    /**
+     * @var string $pluginId
+     */
+    /**
+     * @var array<string, mixed>|null $author
+     */
+    /**
+     * @var mixed $release
+     */
+
+    use Illuminate\Support\Arr;
+
     $pluginId = $plugin->getId();
 @endphp
 
@@ -8,10 +21,10 @@
     <div class="list-group-item-checkbox">
         <label class="xe-label">
             <input
-                type="checkbox"
-                name="plugin[{{ $pluginId }}][update]"
-                value="1"
-            >
+                    type="checkbox"
+                    name="plugin[{{ $pluginId }}][update]"
+                    value="1"
+            />
             <span class="xe-input-helper"></span>
             <span class="xe-label-text xe-sr-only">체크박스</span>
         </label>
@@ -32,7 +45,9 @@
             <dt class="sr-only">{{ xe_trans('xe::installPath') }}</dt>
             <dd>plugins/{{ $pluginId }}</dd>
         </dl>
-        <p class="ellipsis">{{ $plugin->getDescription() }}</p>
+        <p class="ellipsis">
+            {{ $plugin->getDescription() }}
+        </p>
 
         <hr>
         <p>

@@ -1,3 +1,16 @@
+@php
+    use Illuminate\Support\Js;
+
+    /**
+     * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserGroup> $groups
+     */
+    /**
+     * @var \Xpressengine\User\Models\UserGroup $group
+     */
+    /**
+     * @var mixed $joinGroup
+     */
+@endphp
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <div class="col-sm-12">
@@ -24,7 +37,9 @@
                             <div class="pull-left">
                                 <div class="btn-group" role="group">
                                     <button type="button"
-                                        class="__xe_remove btn btn-default">{{ xe_trans('xe::deleteSelected') }}</button>
+                                        class="__xe_remove btn btn-default">
+                                        {{ xe_trans('xe::deleteSelected') }}
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -77,14 +92,14 @@
     </div>
 </div>
 
-<script type="text/javascript">
+{{-- blade-formatter-disable --}}<script type="text/javascript">
     $(function () {
 
         $('.__xe_check_join_group').on('change', function () {
             const join_group = $(this).val();
             XE.ajax({
                 type: 'post',
-                url: {{ Illuminate\Support\Js::from((string) (route('manage.group.update.join'))) }},
+                url: {{ Js::from((string) (route('manage.group.update.join'))) }},
                 cache: false,
                 data: {'join_group':join_group},
                 dataType: 'json',
@@ -122,9 +137,9 @@
                 return false;
             }
             const $f = $('#__xe_fList');
-            $f.attr('action', {{ Illuminate\Support\Js::from((string) (route('manage.group.destroy'))) }});
+            $f.attr('action', {{ Js::from((string) (route('manage.group.destroy'))) }});
             $('<input type="hidden" name="_method" value="DELETE">').prependTo($f);
             $f.submit();
         });
     })
-</script>
+</script>{{-- blade-formatter-enable --}}

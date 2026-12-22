@@ -1,24 +1,25 @@
 <?php
 
 /**
- * DashboardController.php
- *
- * PHP version 7
+ * Class DashboardController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers;
 
+use App\Facades\XePresenter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use XePresenter;
 use Xpressengine\Migrations\WidgetboxMigration;
 use Xpressengine\Permission\Grant;
+use Xpressengine\Permission\PermissionHandler;
+use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\Rating;
 use Xpressengine\Widget\Presenters\XEUIPresenter;
 use Xpressengine\Widget\WidgetBoxHandler;
@@ -31,7 +32,7 @@ use Xpressengine\Widget\WidgetBoxHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class DashboardController extends Controller
 {
@@ -39,14 +40,15 @@ class DashboardController extends Controller
      * Show the dashboard.
      *
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
-     * @return \Xpressengine\Presenter\Presentable
+     * @return Presentable
      */
     public function index(WidgetBoxHandler $handler)
     {
+        $widgetboxPrefix = 'dashboard-';
         $userId = auth()->id();
-        $id = 'dashboard-'.$userId;
+        $id = $widgetboxPrefix.$userId;
         $widgetbox = $handler->find($id);
-        $permission = app('xe.permission');
+        $permission = app(PermissionHandler::class);
 
         $grantMissing = ! $permission->get('widgetbox.'.$id);
 
@@ -94,7 +96,7 @@ class DashboardController extends Controller
     /**
      * Redirect to dashboard.
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function redirect()
     {

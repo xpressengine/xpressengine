@@ -1,3 +1,9 @@
+@php
+    /**
+     * @var string $installType
+     */
+@endphp
+
 <div class="row">
     <div class="col-sm-12">
         <div class="panel admin-tab">

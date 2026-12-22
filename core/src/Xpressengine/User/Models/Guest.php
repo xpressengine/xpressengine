@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is guest user
- *
- * PHP version 7
+ * Class Guest
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Models;
@@ -29,7 +28,7 @@ use Xpressengine\User\UserInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class Guest implements UserInterface, AuthorizableContract
 {
@@ -59,7 +58,7 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * Get the unique identifier
      *
-     * @return string
+     * @return string|null
      */
     public function getId()
     {
@@ -155,7 +154,7 @@ class Guest implements UserInterface, AuthorizableContract
      *
      * @param string $provider provider
      *
-     * @return AccountEntity
+     * @return AccountEntity|null
      */
     public function getAccountByProvider(string $provider)
     {
@@ -187,7 +186,7 @@ class Guest implements UserInterface, AuthorizableContract
      *
      * @param mixed $groups groups
      *
-     * @return static
+     * @return void
      */
     public function joinGroups($groups)
     {
@@ -199,21 +198,11 @@ class Guest implements UserInterface, AuthorizableContract
      *
      * @param array $groups groups
      *
-     * @return static
+     * @return void
      */
     public function leaveGroups(array $groups)
     {
         $this->throwNotSupportedException();
-    }
-
-    /**
-     * throw NotSupportedException
-     *
-     * @return void
-     */
-    private function throwNotSupportedException()
-    {
-        throw new UnsupportedOperationForGuestOrUnknownException();
     }
 
     /**
@@ -236,6 +225,16 @@ class Guest implements UserInterface, AuthorizableContract
      */
     public function getAgreedTerms()
     {
-        return new Collection();
+        return new Collection;
+    }
+
+    /**
+     * throw NotSupportedException
+     *
+     * @return void
+     */
+    private function throwNotSupportedException()
+    {
+        throw new UnsupportedOperationForGuestOrUnknownException;
     }
 }

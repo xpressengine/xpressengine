@@ -1,28 +1,39 @@
 <?php
 
 /**
- * UserServiceProvider.php
- *
- * PHP version 7
+ * Class UserServiceProvider
  *
  * @category    Providers
  * @package     App\Providers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Providers;
 
-use App\ToggleMenus\User\ManageItem;
-use App\ToggleMenus\User\ProfileItem;
+use App\Skins\User\AuthSkin;
+use App\Skins\User\ProfileSkin;
+use App\Skins\User\SettingsSkin;
+use App\ToggleMenus\User\UserManagementToggleMenu;
+use App\ToggleMenus\User\UserProfileToggleMenu;
 use Closure;
 use Exception;
+use Illuminate\Auth\AuthManager;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Database\DatabaseHandler;
+use Xpressengine\DynamicField\DynamicFieldHandler;
+use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Keygen\Keygen;
 use Xpressengine\Media\MediaManager;
 use Xpressengine\Media\Thumbnailer;
+use Xpressengine\Plugin\PluginRegister;
+use Xpressengine\Presenter\Html\FrontendHandler;
+use Xpressengine\Register\Container;
+use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Storage\Storage;
 use Xpressengine\User\EmailBroker;
 use Xpressengine\User\Guard;
@@ -69,7 +80,7 @@ use Xpressengine\User\UserRegisterHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserServiceProvider extends ServiceProvider
 {
@@ -81,9 +92,6 @@ class UserServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->setModels();
-
-        // extend xe auth
-        $this->extendAuth();
 
         // set guest's display name
         Guest::setName($this->app['config']['xe.user.guest.name']);
@@ -110,14 +118,14 @@ class UserServiceProvider extends ServiceProvider
         // register toggle menu
         $this->registerToggleMenu();
 
-        UserHandler::setContainer($this->app['xe.register']);
+        UserHandler::setContainer($this->app[Container::class]);
         // add RegiserForm
         $this->addRegisterFormParts();
 
         $this->addUserSettingSection();
 
         $this->app->resolving('mailer', function ($mailer) {
-            $config = $this->app['xe.config']->get('user.common');
+            $config = $this->app[ConfigManager::class]->get('user.common');
 
             if (! empty($config->get('webmasterEmail'))) {
                 $mailer->alwaysFrom($config->get('webmasterEmail'), $config->get('webmasterName'));
@@ -154,6 +162,8 @@ class UserServiceProvider extends ServiceProvider
 
         // register validation extension for email prefix
         $this->extendValidator();
+
+        $this->extendAuth();
     }
 
     public static function allowInstallValue($value): bool
@@ -163,7 +173,13 @@ class UserServiceProvider extends ServiceProvider
 
     public static function validDisplayName($value): bool
     {
-        if ((! is_string($value) && ! is_numeric($value)) || str_contains($value, '  ')) {
+        if (
+            (
+                ! is_string($value)
+                && ! is_numeric($value)
+            )
+            || str_contains($value, '  ')
+        ) {
             return false;
         }
 
@@ -193,9 +209,10 @@ class UserServiceProvider extends ServiceProvider
         $this->app->singleton(
             'xe.auth.email',
             function ($app) {
-                return new EmailBroker($app['xe.user']);
+                return new EmailBroker($app[UserHandler::class]);
             },
         );
+        $this->app->alias('xe.auth.email', EmailBroker::class);
     }
 
     /**
@@ -207,14 +224,14 @@ class UserServiceProvider extends ServiceProvider
     {
         // register register-token repository
         $this->app->singleton(RegisterTokenRepository::class, function ($app) {
-            $connection = $app['xe.db']->connection();
+            $connection = $app[DatabaseHandler::class]->connection();
 
             // The database token repository is an implementation of the token repository
             // interface, and is responsible for the actual storing of auth tokens and
             // their e-mail addresses. We will inject this table and hash key to it.
             $table = $app['config']['auth.register.table'];
 
-            $keygen = $app['xe.keygen'];
+            $keygen = $app[Keygen::class];
 
             $expire = $app['config']->get('auth.register.expire', 10_080);
 
@@ -231,8 +248,8 @@ class UserServiceProvider extends ServiceProvider
      */
     protected function registerToggleMenu()
     {
-        $this->app['xe.pluginRegister']->add(ProfileItem::class);
-        $this->app['xe.pluginRegister']->add(ManageItem::class);
+        $this->app[PluginRegister::class]->add(UserProfileToggleMenu::class);
+        $this->app[PluginRegister::class]->add(UserManagementToggleMenu::class);
     }
 
     /**
@@ -243,7 +260,7 @@ class UserServiceProvider extends ServiceProvider
     protected function registerRepositories()
     {
         $this->registerUserRepository();
-        $this->registerAccoutRepository();
+        $this->registerAccountRepository();
         $this->registerGroupRepository();
         $this->registerVirtualGroupRepository();
         $this->registerMailRepository();
@@ -291,7 +308,7 @@ class UserServiceProvider extends ServiceProvider
             $getter = $app['config']->get('xe.group.virtualGroup.getByUser');
 
             return new VirtualGroupRepository(
-                $app['xe.users'],
+                $app[UserRepositoryInterface::class],
                 $vGroups === null ? [] : $vGroups(),
                 $getter === null ? static fn () => [] : Closure::fromCallable($getter),
             );
@@ -317,7 +334,7 @@ class UserServiceProvider extends ServiceProvider
      */
     protected function addRegisterFormParts()
     {
-        RegisterFormPart::setSkinResolver($this->app['xe.skin']);
+        RegisterFormPart::setSkinResolver($this->app[SkinHandler::class]);
         RegisterFormPart::setContainer($this->app);
 
         UserHandler::addRegisterPart(DefaultPart::class);
@@ -337,11 +354,11 @@ class UserServiceProvider extends ServiceProvider
             'title' => 'xe::defaultSettings',
             'content' => function ($user) {
                 // dynamic field
-                $fieldTypes = array_filter($this->app['xe.dynamicField']->gets('user'), function ($field) {
+                $fieldTypes = array_filter($this->app[DynamicFieldHandler::class]->gets('user'), function ($field) {
                     return $field->getConfig()->get('use');
                 });
 
-                $this->app['xe.frontend']->js(
+                $this->app[FrontendHandler::class]->js(
                     [
                         'assets/core/xe-ui-component/js/xe-form.js',
                         'assets/core/xe-ui-component/js/xe-page.js',
@@ -351,11 +368,7 @@ class UserServiceProvider extends ServiceProvider
                 expose_trans('xe::isYourCurrentDisplayName');
                 expose_trans('xe::inputUserDisplayName');
 
-                $this->app['xe.skin']->setMobileResolver(function () {
-                    return app('request')->isMobile();
-                });
-
-                $skin = $this->app['xe.skin']->getAssigned('user/settings');
+                $skin = $this->app[SkinHandler::class]->getAssignedSkinEntity('user/settings');
 
                 return $skin->setView('edit')->setData(compact('user', 'fieldTypes'));
             },
@@ -390,8 +403,8 @@ class UserServiceProvider extends ServiceProvider
                 $profileImgConfig = config('xe.user.profileImage');
 
                 return new UserImageHandler(
-                    $app['xe.storage'],
-                    $app['xe.media'],
+                    $app[Storage::class],
+                    $app[MediaManager::class],
                     function () {
                         return Thumbnailer::getManager();
                     },
@@ -399,6 +412,7 @@ class UserServiceProvider extends ServiceProvider
                 );
             },
         );
+        $this->app->alias('xe.user.image', UserImageHandler::class);
     }
 
     /**
@@ -409,18 +423,18 @@ class UserServiceProvider extends ServiceProvider
     private function registerHandler()
     {
         $this->app->singleton(UserHandler::class, function ($app) {
-            $proxyClass = $app['xe.interception']->proxy(UserHandler::class, 'XeUser');
+            $proxyClass = $app[InterceptionHandler::class]->proxy(UserHandler::class, 'XeUser');
 
             $userHandler = new $proxyClass(
-                $app['xe.users'],
-                $app['xe.user.accounts'],
-                $app['xe.user.groups'],
-                $app['xe.user.emails'],
-                $app['xe.user.pendingEmails'],
-                $app['xe.user.image'],
+                $app[UserRepositoryInterface::class],
+                $app[UserAccountRepositoryInterface::class],
+                $app[UserGroupRepositoryInterface::class],
+                $app[UserEmailRepositoryInterface::class],
+                $app[PendingEmailRepositoryInterface::class],
+                $app[UserImageHandler::class],
                 $app['hash'],
                 $app['validator'],
-                $app['xe.config'],
+                $app[ConfigManager::class],
                 $app['events'],
             );
 
@@ -454,6 +468,7 @@ class UserServiceProvider extends ServiceProvider
         $this->app->singleton('xe.password.validator', function ($app) {
             return new PasswordValidator($app);
         });
+        $this->app->alias('xe.password.validator', PasswordValidator::class);
     }
 
     /**
@@ -461,7 +476,7 @@ class UserServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    private function registerAccoutRepository()
+    private function registerAccountRepository()
     {
         $this->app->singleton(UserAccountRepositoryInterface::class, function ($app) {
             return new UserAccountRepository;
@@ -524,37 +539,39 @@ class UserServiceProvider extends ServiceProvider
      */
     private function extendAuth()
     {
-        $this->app['auth']->extend('xe', function ($app, $name, $config) {
-            $adminAuth = $app['config']->get('auth.admin');
-            $proxyClass = $app['xe.interception']->proxy(Guard::class, 'Auth'); // todo: 제거
-            $provider = $app['auth']->createUserProvider($config['provider']);
+        $this->callAfterResolving('auth', function (AuthManager $auth): void {
+            $auth->extend('xe', function ($app, $name, $config) use ($auth) {
+                $adminAuth = $app['config']->get('auth.admin');
+                $proxyClass = $app[InterceptionHandler::class]->proxy(Guard::class, 'Auth');
+                $provider = $auth->createUserProvider($config['provider']);
 
-            $guard = new $proxyClass(
-                $name,
-                $provider,
-                $app['session.store'],
-                $adminAuth,
-                $app['request'],
-                $app['config']->get('hashing.rehash_on_login', true),
-            );
+                $guard = new $proxyClass(
+                    $name,
+                    $provider,
+                    $app['session.store'],
+                    $adminAuth,
+                    $app['request'],
+                    $app['config']->get('hashing.rehash_on_login', true),
+                );
 
-            if (method_exists($guard, 'setCookieJar')) {
-                $guard->setCookieJar($app['cookie']);
-            }
+                if (method_exists($guard, 'setCookieJar')) {
+                    $guard->setCookieJar($app['cookie']);
+                }
 
-            if (method_exists($guard, 'setDispatcher')) {
-                $guard->setDispatcher($app['events']);
-            }
+                if (method_exists($guard, 'setDispatcher')) {
+                    $guard->setDispatcher($app['events']);
+                }
 
-            if (method_exists($guard, 'setRequest')) {
-                $guard->setRequest($app->refresh('request', $guard, 'setRequest'));
-            }
+                if (method_exists($guard, 'setRequest')) {
+                    $guard->setRequest($app->refresh('request', $guard, 'setRequest'));
+                }
 
-            return $guard;
-        });
+                return $guard;
+            });
 
-        $this->app['auth']->provider('xe', function ($app, $config) {
-            return new UserProvider($app['hash'], $config['model'], $app['events']);
+            $auth->provider('xe', function ($app, $config) {
+                return new UserProvider($app['hash'], $config['model'], $app['events']);
+            });
         });
     }
 
@@ -600,7 +617,7 @@ class UserServiceProvider extends ServiceProvider
                 },
                 xe_trans(
                     'xe::validationDisplayName',
-                    ['attribute' => xe_trans(app('xe.config')->getVal('user.register.display_name_caption'))],
+                    ['attribute' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'))],
                 ),
             );
 
@@ -616,11 +633,11 @@ class UserServiceProvider extends ServiceProvider
             );
 
             $validator->extend('xe_password', function ($attribute, $value, $parameters) {
-                return $this->app['xe.password.validator']->handle($value);
+                return $this->app[PasswordValidator::class]->handle($value);
             });
 
             $validator->replacer('xe_password', function () {
-                return $this->app['xe.password.validator']->getMessage();
+                return $this->app[PasswordValidator::class]->getMessage();
             });
         });
     }
@@ -632,10 +649,10 @@ class UserServiceProvider extends ServiceProvider
      */
     private function registerDefaultSkins()
     {
-        $pluginRegister = $this->app['xe.pluginRegister'];
-        $pluginRegister->add(\App\Skins\User\AuthSkin::class);
-        $pluginRegister->add(\App\Skins\User\SettingsSkin::class);
-        $pluginRegister->add(\App\Skins\User\ProfileSkin::class);
+        $pluginRegister = $this->app[PluginRegister::class];
+        $pluginRegister->add(AuthSkin::class);
+        $pluginRegister->add(SettingsSkin::class);
+        $pluginRegister->add(ProfileSkin::class);
     }
 
     /**
@@ -646,7 +663,7 @@ class UserServiceProvider extends ServiceProvider
     private function registerSettingsPermissions()
     {
         $this->app['events']->listen(RouteMatched::class, function ($event) {
-            $register = $this->app['xe.register'];
+            $register = $this->app[Container::class];
 
             $permissions = [
                 'user.list' => [
@@ -675,8 +692,8 @@ class UserServiceProvider extends ServiceProvider
         User::setProfileImageResolver(
             function ($imageId) {
                 $default = $this->app['config']['xe.user.profileImage.default'];
-                $storage = $this->app['xe.storage'];
-                $media = $this->app['xe.media'];
+                $storage = $this->app[Storage::class];
+                $media = $this->app[MediaManager::class];
 
                 try {
                     if ($imageId !== null) {
@@ -690,7 +707,7 @@ class UserServiceProvider extends ServiceProvider
                             return asset($mediaFile->url());
                         }
                     }
-                } catch (Exception $e) {
+                } catch (Exception) {
                 }
 
                 return asset($default);

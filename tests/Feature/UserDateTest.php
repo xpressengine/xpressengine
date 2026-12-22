@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class UserDateTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -11,11 +22,21 @@ use Tests\TestCase;
 use Xpressengine\User\Guard;
 use Xpressengine\User\Models\User;
 
+/**
+ * Class UserDateTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class UserDateTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testLoginPersistsDatesWithoutExposingThemInPublicJson()
+    public function testLoginPersistsDatesWithoutExposingThemInPublicJson(): void
     {
         $id = (string) Str::uuid();
         DB::table('user')->insert([
@@ -27,7 +48,9 @@ class UserDateTest extends TestCase
 
         /** @var Guard $guard */
         $guard = Auth::guard('web');
+        /** @var User $user */
         $user = $guard->getProvider()->retrieveById($id);
+
         $this->assertNull($user->login_at);
         $this->assertNull($user->password_updated_at);
 
@@ -39,13 +62,16 @@ class UserDateTest extends TestCase
         request()->server->set('REMOTE_ADDR', '127.0.0.1');
         Carbon::withTestNow($loginTime, fn () => $guard->login($user));
 
+        /** @var User $saved */
         $saved = $guard->getProvider()->retrieveById($id);
+
         $this->assertInstanceOf(Carbon::class, $saved->login_at);
         $this->assertInstanceOf(Carbon::class, $saved->password_updated_at);
         $this->assertTrue($loginTime->equalTo($saved->login_at));
         $this->assertTrue($passwordTime->equalTo($saved->password_updated_at));
 
         $public = json_decode($saved->toJson(), true);
+
         $this->assertSame($id, $public['id']);
         $this->assertArrayNotHasKey('login_at', $public);
         $this->assertArrayNotHasKey('password_updated_at', $public);
@@ -55,11 +81,12 @@ class UserDateTest extends TestCase
             'password_updated_at',
         ]);
         $dates = json_decode($saved->toJson(), true);
+
         $this->assertSame($loginTime->toJSON(), $dates['login_at']);
         $this->assertSame($passwordTime->toJSON(), $dates['password_updated_at']);
     }
 
-    public function testLegacyZeroDatesAreNotRecordedEvents()
+    public function testLegacyZeroDatesAreNotRecordedEvents(): void
     {
         // 엄격 모드에서도 기존 DB의 0 날짜를 그대로 읽는다.
         $user = (new User)->newFromBuilder([

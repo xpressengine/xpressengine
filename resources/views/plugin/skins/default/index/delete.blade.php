@@ -1,17 +1,25 @@
 {{-- @deprecated since 3.0.4 use instead use manage/delete.blade.php --}}
+@php
+    /**
+     * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
+     */
+    /**
+     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     */
+@endphp
 <form
-    action="{{ route('settings.plugins.manage.delete') }}"
-    method="post"
-    data-xe-plugin-selection
+        action="{{ route('settings.plugins.manage.delete') }}"
+        method="post"
+        data-xe-plugin-selection
 >
     @csrf
 
     <div class="xe-modal-header">
         <button
-            type="button"
-            class="btn-close"
-            data-dismiss="xe-modal"
-            aria-label="Close"
+                type="button"
+                class="btn-close"
+                data-dismiss="xe-modal"
+                aria-label="Close"
         ><i class="xi-close"></i></button>
         <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
             {{ xe_trans('xe::delete') }}</strong>
@@ -31,12 +39,12 @@
                 @foreach ($plugins as $plugin)
                     <label class="xe-label">
                         <input
-                            type="checkbox"
-                            class="__xe_select-plugin"
-                            name="pluginId[]"
-                            value="{{ $plugin->getId() }}"
-                            checked
-                        >
+                                type="checkbox"
+                                class="__xe_select-plugin"
+                                name="pluginId[]"
+                                value="{{ $plugin->getId() }}"
+                                checked
+                        />
                         <span class="xe-input-helper"></span>
                         <div class="xe-label-text">
                             <span>{{ $plugin->getTitle() }}</span><b>({{ $plugin->getId() }})</b>
@@ -49,11 +57,11 @@
             <div>
                 <label>
                     <input
-                        type="checkbox"
-                        name="force"
-                        value="1"
-                        checked
-                    >
+                            type="checkbox"
+                            name="force"
+                            value="1"
+                            checked
+                    />
                     <span>{{ xe_trans('xe::descDeleteActivatedPlugin') }}
                         {{ xe_trans('xe::checkToRemove') }}</span>
                 </label>
@@ -62,10 +70,15 @@
     </div>
     <div class="xe-modal-footer">
         <button
-            type="button"
-            class="xe-btn xe-btn-secondary"
-            data-dismiss="xe-modal"
-        >{{ xe_trans('xe::cancel') }}</button>
-        <button type="submit" class="xe-btn xe-btn-primary">{{ xe_trans('xe::delete') }}</button>
+                type="button"
+                class="xe-btn xe-btn-secondary"
+                data-dismiss="xe-modal"
+        >
+            {{ xe_trans('xe::cancel') }}
+        </button>
+
+        <button type="submit" class="xe-btn xe-btn-primary">
+            {{ xe_trans('xe::delete') }}
+        </button>
     </div>
 </form>

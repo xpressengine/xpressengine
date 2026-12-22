@@ -1,16 +1,44 @@
 <?php
 
+/**
+ * Class PluginAutoloadTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Plugin;
 
+use Composer\Autoload\ClassLoader;
+use ErrorException;
 use Exception;
 use Illuminate\Filesystem\Filesystem;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use Xpressengine\Plugin\AbstractPlugin;
 use Xpressengine\Plugin\Exceptions\PluginFileNotFoundException;
 use Xpressengine\Plugin\MetaFileReader;
 use Xpressengine\Plugin\PluginEntity;
 use Xpressengine\Plugin\PluginRepository;
 use Xpressengine\Plugin\PluginScanner;
 
+/**
+ * Class PluginAutoloadTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class PluginAutoloadTest extends TestCase
 {
     private string $directory;
@@ -29,19 +57,80 @@ class PluginAutoloadTest extends TestCase
         $entity->getObject();
     }
 
-    public function testRefreshDropsRemovedPluginsEvenWhenTheManifestBecomesEmpty(): void
+    public function testRefreshDropsRemovedPluginsFromEmptyManifest(): void
     {
         file_put_contents($this->entry, '<?php class CachedExample {}');
         file_put_contents(dirname($this->entry).'/composer.json', '{"name":"vendor/example","version":"1.0"}');
         $manifest = $this->directory.'/plugins.php';
         $repository = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+
         $this->assertSame('1.0', $repository->load()['example']->getVersion());
 
         unlink($this->entry);
         $cached = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+
         $this->assertSame([], $cached->load());
         $this->assertSame([], $repository->load(true));
         $this->assertSame([], (new PluginRepository(new Filesystem, $this->scanner, $manifest))->load());
+    }
+
+    public function testRemovedMetadataRefreshesCachesWithoutExecutingPlugins(): void
+    {
+        $metadata = dirname($this->entry).'/composer.json';
+        $marker = $this->directory.'/unexpected-entry-execution';
+        file_put_contents(
+            $this->entry,
+            '<?php file_put_contents('.var_export(
+                $marker,
+                true,
+            ).', "entry"); class MetadataRemovedPlugin {}',
+        );
+        file_put_contents($metadata, json_encode([
+            'name' => 'vendor/example',
+            'extra' => ['xpressengine' => ['component' => ['widget/example' => ['class' => 'ExampleWidget']]]],
+        ]));
+        $path = $this->directory.'/plugins.php';
+        $repository = new PluginRepository(new Filesystem, $this->scanner, $path);
+
+        $this->assertArrayHasKey('widget/example', $repository->load()['example']->getComponentList());
+
+        unlink($metadata);
+        set_error_handler(static function (
+            $severity,
+            $message,
+            $file,
+            $line,
+        ) {
+            throw new ErrorException($message, 0, $severity, $file, $line);
+        });
+
+        try {
+            $cached = new PluginRepository(new Filesystem, $this->scanner, $path);
+
+            foreach ([
+                $cached->load(),
+                $repository->load(true),
+                (new PluginRepository(
+                    new Filesystem,
+                    $this->scanner,
+                    $path,
+                ))->load(),
+            ] as $plugins) {
+                $this->assertSame('MetadataRemovedPlugin', $plugins['example']->getClass());
+                $this->assertSame([], $plugins['example']->getComponentList());
+                $this->assertSame([], $plugins['example']->toArray()['metaData']);
+            }
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertFileDoesNotExist($marker);
+
+        $this->assertSame([], (new Filesystem)->getRequire($path)['example']['metaData']);
+        unlink($this->entry);
+
+        $this->assertSame([], (new PluginRepository(new Filesystem, $this->scanner, $path))->load());
+        $this->assertSame([], $repository->load(true));
     }
 
     public function testIncompleteManifestIsRebuiltAndReused(): void
@@ -56,20 +145,23 @@ class PluginAutoloadTest extends TestCase
             file_put_contents($this->entry, '<?php class RecoveredPlugin {}');
             file_put_contents($manifest, $incomplete);
             $repository = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+
             $this->assertArrayHasKey('example', $repository->load());
 
             unlink($this->entry);
             $reader = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+
             $this->assertSame([], $reader->load());
         }
     }
 
-    public function testShortWriteLeavesPreviousManifestAvailableToOtherReaders(): void
+    public function testShortWritePreservesPublishedManifest(): void
     {
         $manifest = $this->directory.'/plugins.php';
         file_put_contents($this->entry, '<?php class CachedPlugin {}');
         file_put_contents(dirname($this->entry).'/composer.json', '{"name":"vendor/example","version":"1.0"}');
         $reader = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+
         $this->assertArrayHasKey('example', $reader->load());
         unlink($this->entry);
 
@@ -137,6 +229,7 @@ class PluginAutoloadTest extends TestCase
         try {
             $entity = new PluginEntity('example', $this->entry, 'XeLoaderTest\\Entry', $metadata);
             $object = $entity->getObject();
+
             $this->assertInstanceOf('XeLoaderTest\\Base', $object);
             $this->assertSame($object, $entity->getObject());
             $this->assertTrue(class_exists('XeLoaderTest\\Parts\\Other'));
@@ -144,8 +237,10 @@ class PluginAutoloadTest extends TestCase
             $this->assertTrue(class_exists('XeLoaderBundle'));
             $this->assertFalse(class_exists('XeLoaderOutside\\Outside'));
             $registered = spl_autoload_functions();
+
             $this->assertSame($before, array_slice($registered, 0, count($before)));
             (new PluginEntity('example', $this->entry, 'XeLoaderTest\\Entry', $metadata))->getObject();
+
             $this->assertSame($registered, spl_autoload_functions());
         } finally {
             foreach (spl_autoload_functions() as $loader) {
@@ -156,7 +251,7 @@ class PluginAutoloadTest extends TestCase
         }
     }
 
-    public function testVendorBootstrapRunsBeforeEntryAndOnlyOnceAcrossEntities(): void
+    public function testVendorBootstrapPrecedesEntryOnceAcrossEntities(): void
     {
         $root = dirname($this->entry);
         mkdir($root.'/vendor');
@@ -168,30 +263,195 @@ file_put_contents(__DIR__.'/loaded', 'x', FILE_APPEND);
 trait XeVendorFeature { public function boot() {} }
 PHP,
         );
+        file_put_contents($root.'/composer.json', json_encode([
+            'autoload' => ['files' => ['helpers.php']],
+        ]));
+        file_put_contents(
+            $root.'/helpers.php',
+            '<?php trait XeManifestFeature { use XeVendorFeature; }',
+        );
         file_put_contents(
             $this->entry,
-            '<?php class XeVendorEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { use XeVendorFeature; }',
+            '<?php class XeVendorEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { use XeManifestFeature; }',
         );
 
         (new PluginEntity('example', $this->entry, 'XeVendorEntry', []))->getObject();
         (new PluginEntity('example', $this->entry, 'XeVendorEntry', []))->getObject();
+
         $this->assertSame('x', file_get_contents($root.'/vendor/loaded'));
     }
 
-    public function testCachedManifestTracksChangedMetadataAndEntryWithoutForcedRefresh(): void
+    public function testCachedManifestDetectsMetadataAndEntryChanges(): void
     {
         file_put_contents($this->entry, '<?php class BeforeRefresh {}');
         $metadata = dirname($this->entry).'/composer.json';
         file_put_contents($metadata, '{"name":"vendor/example","version":"1.0"}');
         $path = $this->directory.'/plugins.php';
         $repository = new PluginRepository(new Filesystem, $this->scanner, $path);
+
         $this->assertSame('1.0', $repository->load()['example']->getVersion());
 
         file_put_contents($metadata, '{"name":"vendor/example","version":"2.0"}');
         file_put_contents($this->entry, '<?php class AfterRefresh {}');
         $plugin = (new PluginRepository(new Filesystem, $this->scanner, $path))->load()['example'];
+
         $this->assertSame('2.0', $plugin->getVersion());
         $this->assertSame('AfterRefresh', $plugin->getClass());
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    #[DataProvider('incompleteAutoloadMetadata')]
+    public function testDirectEntitiesLazilyLoadHelpersOnceAcrossCopies(array $metadata): void
+    {
+        $suffix = bin2hex(random_bytes(8));
+        $package = 'vendor/xe-manifest-'.$suffix;
+        $helper = 'xeManifestHelper'.$suffix;
+        $marker = $this->directory.'/manifest-helper-execution';
+        $bootMarker = $this->directory.'/manifest-helper-value';
+        $entities = [];
+
+        foreach ([
+            'first',
+            'second',
+        ] as $id) {
+            $directory = $this->directory.'/plugins/'.$id;
+            $class = 'XeManifestEntry'.$id.$suffix;
+            mkdir($directory);
+            file_put_contents($directory.'/composer.json', json_encode([
+                'name' => $package,
+                'autoload' => ['files' => ['helpers.php']],
+            ]));
+            file_put_contents(
+                $directory.'/helpers.php',
+                '<?php function '.$helper.'() { return "manifest helper"; } file_put_contents('.var_export(
+                    $marker,
+                    true,
+                ).', "x", FILE_APPEND);',
+            );
+            file_put_contents(
+                $directory.'/plugin.php',
+                '<?php class '.$class.' extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() { file_put_contents('.var_export(
+                    $bootMarker,
+                    true,
+                ).', '.$helper.'()); } }',
+            );
+            $entities[] = new PluginEntity($id, $directory.'/plugin.php', $class, $metadata);
+        }
+
+        $this->scanner->refreshManifest([]);
+
+        $this->assertFileDoesNotExist($marker);
+
+        foreach ($entities as $entity) {
+            $this->assertFalse($entity->isActivated());
+            $object = $entity->getObject();
+            $object->boot();
+
+            $this->assertSame('manifest helper', file_get_contents($bootMarker));
+            $this->assertSame($object, $entity->getObject());
+        }
+        $this->assertSame('x', file_get_contents($marker));
+    }
+
+    public static function incompleteAutoloadMetadata(): iterable
+    {
+        yield 'empty metadata' => [[]];
+        yield 'missing autoload' => [['version' => '1.0']];
+        yield 'missing files' => [['autoload' => ['psr-4' => []]]];
+        yield 'empty files' => [['autoload' => ['files' => []]]];
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testManifestFallbackKeepsHelperPathsInsideThePlugin(): void
+    {
+        $directory = dirname($this->entry);
+        $outside = $this->directory.'/outside.php';
+        $marker = $this->directory.'/escaped-helper';
+        file_put_contents($outside, '<?php file_put_contents('.var_export($marker, true).', "escaped");');
+        symlink($outside, $directory.'/escape.php');
+        file_put_contents($directory.'/composer.json', json_encode([
+            'name' => 'vendor/contained-manifest',
+            'autoload' => ['files' => [
+                '../../outside.php',
+                'escape.php',
+            ]],
+        ]));
+        file_put_contents(
+            $this->entry,
+            '<?php class XeContainedManifestEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() {} }',
+        );
+
+        $this->assertInstanceOf(
+            AbstractPlugin::class,
+            (new PluginEntity('example', $this->entry, 'XeContainedManifestEntry', []))->getObject(),
+        );
+        $this->assertFileDoesNotExist($marker);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testManifestFallbackDefersRootPackagesToComposer(): void
+    {
+        $package = 'vendor/xe-root-boundary';
+        $marker = $this->directory.'/root-package-helper';
+        $bootMarker = $this->directory.'/copy-helper-value';
+        $root = dirname($this->entry);
+        $copy = $this->directory.'/plugins/copy';
+        mkdir($copy);
+
+        foreach ([
+            $root,
+            $copy,
+        ] as $directory) {
+            file_put_contents($directory.'/composer.json', json_encode([
+                'name' => $package,
+                'autoload' => ['files' => ['helpers.php']],
+            ]));
+            file_put_contents(
+                $directory.'/helpers.php',
+                '<?php function xeRootBoundaryHelper() { return "local copy"; } file_put_contents('.var_export(
+                    $marker,
+                    true,
+                ).', "x", FILE_APPEND);',
+            );
+        }
+        file_put_contents(
+            $this->entry,
+            '<?php class XeRootComposerEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() {} }',
+        );
+        file_put_contents(
+            $copy.'/plugin.php',
+            '<?php class XeLocalComposerEntry extends \\Xpressengine\\Plugin\\AbstractPlugin { public function boot() { file_put_contents('.var_export(
+                $bootMarker,
+                true,
+            ).', xeRootBoundaryHelper()); } }',
+        );
+
+        $vendor = $this->directory.'/vendor';
+        mkdir($vendor.'/composer', 0700, true);
+        file_put_contents($vendor.'/composer/installed.php', '<?php return '.var_export([
+            'root' => ['name' => 'fixture/root'],
+            'versions' => [
+                $package => [
+                    'pretty_version' => '1.0.0',
+                    'version' => '1.0.0.0',
+                    'install_path' => $root,
+                ],
+            ],
+        ], true).';');
+        $composer = new ClassLoader($vendor);
+        $composer->register();
+
+        (new PluginEntity('example', $this->entry, 'XeRootComposerEntry', []))->getObject();
+
+        $this->assertFileDoesNotExist($marker);
+        $object = (new PluginEntity('copy', $copy.'/plugin.php', 'XeLocalComposerEntry', []))->getObject();
+        $object->boot();
+
+        $this->assertSame('local copy', file_get_contents($bootMarker));
+        $this->assertSame('x', file_get_contents($marker));
     }
 
     public function testComposerFilesAreDeduplicatedAcrossPluginCopies(): void
@@ -199,22 +459,27 @@ PHP,
         $package = 'vendor/xe-copy-'.bin2hex(random_bytes(8));
         $identifier = md5($package.':helpers.php');
         $marker = $this->directory.'/autoloaded';
+
         try {
-            foreach (['first', 'second'] as $id) {
+            foreach ([
+                'first',
+                'second',
+            ] as $id) {
                 $directory = $this->directory.'/'.$id;
                 mkdir($directory);
                 file_put_contents($directory.'/plugin.php', '<?php');
-                file_put_contents($directory.'/helpers.php', '<?php file_put_contents('.var_export($marker, true).', "x", FILE_APPEND);');
-                $entity = new class($id, $directory.'/plugin.php', 'UnusedClass', [
+                file_put_contents(
+                    $directory.'/helpers.php',
+                    '<?php file_put_contents('.var_export(
+                        $marker,
+                        true,
+                    ).', "x", FILE_APPEND);',
+                );
+                $entity = new PluginEntity($id, $directory.'/plugin.php', 'UnusedClass', [
                     'name' => $package,
                     'autoload' => ['files' => ['helpers.php']],
-                ]) extends PluginEntity {
-                    public function loadAutoload(): void
-                    {
-                        $this->registerPluginAutoload();
-                    }
-                };
-                $entity->loadAutoload();
+                ]);
+                (new ReflectionMethod($entity, 'registerPluginAutoload'))->invoke($entity);
             }
             $this->assertSame('x', file_get_contents($marker));
         } finally {

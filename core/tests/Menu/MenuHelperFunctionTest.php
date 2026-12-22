@@ -1,66 +1,46 @@
 <?php
 
 /**
- * MenuHelperFunctionTest class
+ * Class MenuHelperFunctionTest
  *
- * PHP version 5
- *
- * @category  Test
- * @package   Xpressengine\Tests\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Test
+ * @package     Xpressengine\Tests\Menu
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Tests\Menu;
 
-use Mockery as m;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Xpressengine\Routing\InstanceConfig;
 
-/**
- * MenuHelperFunctionTest
- *
- * @category Menu
- * @package  Xpressengine\Menu
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-class MenuHelperFunctionTest extends TestCase
+final class MenuHelperFunctionTest extends TestCase
 {
     /**
-     * tearDown
-     *
-     * @return void
+     * 모듈 접두사를 제거하고 접두사가 없는 값과 대소문자도 그대로 처리한다.
      */
-    public function tearDown(): void
+    #[Test]
+    public function shortensModuleId(): void
     {
-        m::close();
-    }
-
-    public function testGetCurrentInstanceId()
-    {
-        /**
-         * @var InstanceConfig $instanceConfig
-         */
-        $instanceConfig = InstanceConfig::instance();
-        $instanceConfig->setInstanceId('testInstanceId');
-
-        $instanceId = current_instance_id();
-
-        $this->assertEquals('testInstanceId', $instanceId);
+        self::assertSame('xpressengine@board', short_module_id('module/xpressengine@board'));
+        self::assertSame('xpressengine@board', short_module_id('MODULE/xpressengine@board'));
+        self::assertSame('xpressengine@board', short_module_id('xpressengine@board'));
+        self::assertSame('prefix/board', short_module_id('prefix/module/board'));
     }
 
     /**
-     * setUp
-     *
-     * @return void
+     * 모듈 접두사가 없을 때만 붙이고 이미 포함된 접두사는 원본을 보존한다.
      */
-    public function setUp(): void
+    #[Test]
+    public function expandsModuleId(): void
     {
-
+        self::assertSame('module/xpressengine@board', full_module_id('xpressengine@board'));
+        self::assertSame('MODULE/xpressengine@board', full_module_id('MODULE/xpressengine@board'));
+        self::assertSame('prefix/module/board', full_module_id('prefix/module/board'));
+        self::assertSame('module/', full_module_id(''));
     }
 }

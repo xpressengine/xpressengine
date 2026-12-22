@@ -1,6 +1,41 @@
-@use('App\Facades\XeFrontend')
-
 @php
+    use App\Facades\XeFrontend;
+
+    /**
+     * @var \Xpressengine\Theme\ThemeEntity $theme
+     */
+    /**
+     * @var array<string, \Xpressengine\Theme\ThemeEntity> $themes
+     */
+    /**
+     * @var \Xpressengine\Theme\ThemeEntity $editableTheme
+     */
+    /**
+     * @var array<string, array{
+     *     path: string,
+     *     ext: string,
+     *     hasCache: bool
+     * }> $files
+     */
+    /**
+     * @var string $name
+     */
+    /**
+     * @var array{
+     *     path: string,
+     *     ext: string,
+     *     hasCache: bool
+     * } $file
+     */
+    /**
+     * @var array{
+     *     fileName: string,
+     *     path: string|false,
+     *     hasCache: bool,
+     *     content: string|false
+     * } $editFile
+     */
+
     XeFrontend::js([
         'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.51.0/codemirror.min.js',
         'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.51.0/addon/runmode/runmode.min.js',
@@ -11,6 +46,7 @@
         'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.51.0/mode/htmlmixed/htmlmixed.min.js',
         'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.51.0/addon/selection/active-line.min.js',
     ])->load();
+
     XeFrontend::css([
         'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.51.0/codemirror.min.css',
         'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.51.0/theme/dracula.min.css',
@@ -22,7 +58,9 @@
 @endsection
 
 @section('page_description')
-    <small>{{ xe_trans('xe::themeEditorDescription') }}</small>
+    <small>
+        {{ xe_trans('xe::themeEditorDescription') }}
+    </small>
 @endsection
 
 <div class="row">
@@ -40,10 +78,10 @@
                         <div class="input-group search-group">
                             <div class="input-group-btn">
                                 <button
-                                    type="button"
-                                    class="btn btn-default dropdown-toggle"
-                                    data-toggle="dropdown"
-                                    aria-expanded="false"
+                                        type="button"
+                                        class="btn btn-default dropdown-toggle"
+                                        data-toggle="dropdown"
+                                        aria-expanded="false"
                                 >
                                     <span class="selected-type">{{ $theme->getTitle() }}</span>
                                     <span class="caret"></span>
@@ -68,6 +106,9 @@
 
 @if (count($files) === 0)
     @php
+        /**
+         * @var string $message
+         */
         $message = xe_trans('xe::themeNotSupportEdit');
     @endphp
     @include($_skin::view('empty'))
@@ -102,28 +143,33 @@
                         class="pull-right btn btn-sm btn-primary"
                         data-toggle="modal"
                         data-target="#resetModal"
-                    >{{ xe_trans('xe::resetToOrigin') }}</button>
+                    >
+                        {{ xe_trans('xe::resetToOrigin') }}
+                    </button>
                 @endif
             </div>
             <form
-                role="form"
-                action="{{ route('settings.theme.edit') }}"
-                method="post"
-                id="_theme"
+                    role="form"
+                    action="{{ route('settings.theme.edit') }}"
+                    method="post"
+                    id="_theme"
             >
                 @csrf
                 <input
-                    type="hidden"
-                    name="theme"
-                    value="{{ $theme->getId() }}"
-                >
+                        type="hidden"
+                        name="theme"
+                        value="{{ $theme->getId() }}"
+                />
                 <input
-                    type="hidden"
-                    name="file"
-                    value="{{ $editFile['fileName'] }}"
-                >
+                        type="hidden"
+                        name="file"
+                        value="{{ $editFile['fileName'] }}"
+                />
 
                 @php
+                    /**
+                     * @var mixed $oldContent
+                     */
                     $oldContent = old('content', $editFile['content']);
                 @endphp
                 <textarea
@@ -136,13 +182,18 @@
 
                 <div class="pull-right" style="margin-top:10px;">
                     <button
-                        type="button"
-                        class="btn btn-primary"
-                        data-toggle="modal"
-                        data-target="#widgetModal"
-                    >{{ xe_trans('xe::addWidget') }}</button>
+                            type="button"
+                            class="btn btn-primary"
+                            data-toggle="modal"
+                            data-target="#widgetModal"
+                    >
+                        {{ xe_trans('xe::addWidget') }}
+                    </button>
+
                     <button type="submit"
-                        class="btn btn-default">{{ xe_trans('xe::applyModified') }}</button>
+                        class="btn btn-default">
+                        {{ xe_trans('xe::applyModified') }}
+                    </button>
                 </div>
             </form>
         </div>
@@ -150,37 +201,44 @@
 
     {{-- widget modal --}}
     <div
-        class="modal fade"
-        id="widgetModal"
-        tabindex="-1"
-        role="dialog"
-        aria-labelledby="myModalLabel"
+            class="modal fade"
+            id="widgetModal"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="myModalLabel"
     >
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <button
-                        type="button"
-                        class="close"
-                        data-dismiss="modal"
-                        aria-label="Close"
+                            type="button"
+                            class="close"
+                            data-dismiss="modal"
+                            aria-label="Close"
                     ><span aria-hidden="true">&times;</span></button>
-                    <h4 class="modal-title" id="myModalLabel">{{ xe_trans('xe::addWidget') }}</h4>
+                    <h4 class="modal-title" id="myModalLabel">
+                        {{ xe_trans('xe::addWidget') }}
+                    </h4>
                 </div>
                 <div class="modal-body">
                     {{ uio('widget', ['id' => 'widgetGen', 'show_code' => false]) }}
                 </div>
                 <div class="xe-modal-footer">
                     <button
-                        type="button"
-                        class="xe-btn xe-btn-secondary"
-                        data-dismiss="modal"
-                    >{{ xe_trans('xe::cancel') }}</button>
+                            type="button"
+                            class="xe-btn xe-btn-secondary"
+                            data-dismiss="modal"
+                    >
+                        {{ xe_trans('xe::cancel') }}
+                    </button>
+
                     <button
-                        type="button"
-                        class="xe-btn xe-btn-primary __xe_insert_widget"
-                        data-dismiss="modal"
-                    >{{ xe_trans('xe::insert') }}</button>
+                            type="button"
+                            class="xe-btn xe-btn-primary __xe_insert_widget"
+                            data-dismiss="modal"
+                    >
+                        {{ xe_trans('xe::insert') }}
+                    </button>
                 </div>
             </div>
         </div>
@@ -188,37 +246,37 @@
 
     @if ($editFile['hasCache'])
         <div
-            class="modal fade"
-            id="resetModal"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="myModalLabel"
+                class="modal fade"
+                id="resetModal"
+                tabindex="-1"
+                role="dialog"
+                aria-labelledby="myModalLabel"
         >
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
                     <form
-                        role="form"
-                        action="{{ route('settings.theme.edit', ['reset' => 'Y']) }}"
-                        method="post"
-                        id="_theme"
+                            role="form"
+                            action="{{ route('settings.theme.edit', ['reset' => 'Y']) }}"
+                            method="post"
+                            id="_theme"
                     >
                         @csrf
                         <input
-                            type="hidden"
-                            name="theme"
-                            value="{{ $theme->getId() }}"
-                        >
+                                type="hidden"
+                                name="theme"
+                                value="{{ $theme->getId() }}"
+                        />
                         <input
-                            type="hidden"
-                            name="file"
-                            value="{{ $editFile['fileName'] }}"
-                        >
+                                type="hidden"
+                                name="file"
+                                value="{{ $editFile['fileName'] }}"
+                        />
                         <div class="modal-header">
                             <button
-                                type="button"
-                                class="close"
-                                data-dismiss="modal"
-                                aria-label="Close"
+                                    type="button"
+                                    class="close"
+                                    data-dismiss="modal"
+                                    aria-label="Close"
                             ><span aria-hidden="true">&times;</span></button>
                             <h4 class="modal-title" id="myModalLabel">
                                 {{ xe_trans('xe::revertContents') }}</h4>
@@ -228,12 +286,17 @@
                         </div>
                         <div class="xe-modal-footer">
                             <button
-                                type="button"
-                                class="xe-btn xe-btn-secondary"
-                                data-dismiss="modal"
-                            >{{ xe_trans('xe::cancel') }}</button>
+                                    type="button"
+                                    class="xe-btn xe-btn-secondary"
+                                    data-dismiss="modal"
+                            >
+                                {{ xe_trans('xe::cancel') }}
+                            </button>
+
                             <button type="submit"
-                                class="xe-btn xe-btn-primary">{{ xe_trans('xe::confirm') }}</button>
+                                class="xe-btn xe-btn-primary">
+                                {{ xe_trans('xe::confirm') }}
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -243,14 +306,20 @@
 @endif
 
 @php
+    /**
+     * @var string $codemirrorMode
+     */
     $codemirrorMode = 'htmlmixed';
+    /**
+     * @var string $ext
+     */
     $ext = $files[$editFile['fileName']]['ext'];
     if ($ext === 'css') {
         $codemirrorMode = 'css';
     }
 @endphp
 
-@php
+{{-- blade-formatter-disable --}}@php
     XeFrontend::html('theme.insert-widget')->content(
         "
     <script>
@@ -281,10 +350,10 @@
     </script>
     ",
     )->load();
-@endphp
+@endphp{{-- blade-formatter-enable --}}
 
-<style>
+{{-- blade-formatter-disable --}}<style>
 .CodeMirror {
     height: auto;
 }
-</style>
+</style>{{-- blade-formatter-enable --}}

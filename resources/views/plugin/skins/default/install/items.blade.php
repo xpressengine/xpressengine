@@ -1,3 +1,18 @@
+@php
+    /**
+     * @var string $filter
+     */
+    /**
+     * @var string|null $site_error
+     */
+    /**
+     * @var \Illuminate\Pagination\LengthAwarePaginator<int, object> $plugins
+     */
+    /**
+     * @var object $plugin
+     */
+@endphp
+
 <div class="row">
     <div class="col-sm-12">
         <div class="panel admin-tab">
@@ -8,27 +23,27 @@
             <ul class="admin-tab-list __xe-tab-list">
                 <li @class(['on' => $filter === 'extension', 'extension'])>
                     <a
-                        href="{{ route('settings.plugins.install.items', ['filter' => 'extension']) }}"
-                        data-toggle="xe-page"
-                        data-target=".__xe_plugin_items"
+                            href="{{ route('settings.plugins.install.items', ['filter' => 'extension']) }}"
+                            data-toggle="xe-page"
+                            data-target=".__xe_plugin_items"
                     >
                         {{ xe_trans('xe::extension') }}
                     </a>
                 </li>
                 <li @class(['on' => $filter === 'theme', 'theme'])>
                     <a
-                        href="{{ route('settings.plugins.install.items', ['filter' => 'theme']) }}"
-                        data-toggle="xe-page"
-                        data-target=".__xe_plugin_items"
+                            href="{{ route('settings.plugins.install.items', ['filter' => 'theme']) }}"
+                            data-toggle="xe-page"
+                            data-target=".__xe_plugin_items"
                     >
                         {{ xe_trans('xe::theme') }}
                     </a>
                 </li>
                 <li @class(['on' => $filter === 'purchased', 'purchased'])>
                     <a
-                        href="{{ route('settings.plugins.install.items', ['filter' => 'purchased']) }}"
-                        data-toggle="xe-page"
-                        data-target=".__xe_plugin_items"
+                            href="{{ route('settings.plugins.install.items', ['filter' => 'purchased']) }}"
+                            data-toggle="xe-page"
+                            data-target=".__xe_plugin_items"
                     >
                         {{ xe_trans('xe::mySitePlugins') }}
                     </a>
@@ -41,17 +56,17 @@
             <div class="admin-tab-search desktop">
                 <div class="input-group search-group">
                     <form
-                        action="{{ route('settings.plugins.install.items') }}"
-                        data-submit="xe-plugin-items"
-                        method="GET"
+                            action="{{ route('settings.plugins.install.items') }}"
+                            data-submit="xe-plugin-items"
+                            method="GET"
                     >
 
                         <div class="input-group-btn">
                             <button
-                                type="button"
-                                class="btn btn-default dropdown-toggle"
-                                data-toggle="dropdown"
-                                aria-expanded="false"
+                                    type="button"
+                                    class="btn btn-default dropdown-toggle"
+                                    data-toggle="dropdown"
+                                    aria-expanded="false"
                             >
                                 <span class="selected-type">키워드</span>
                                 <span class="caret"></span>
@@ -70,12 +85,12 @@
                         </div>
                         <div class="search-input-group">
                             <input
-                                type="text"
-                                class="form-control"
-                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                name="q"
-                                value=""
-                            >
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                    name="q"
+                                    value=""
+                            />
                             <button class="btn-link">
                                 <i class="xi-close"></i>
                                 <span class="sr-only">{{ xe_trans('xe::search') }}</span>
@@ -94,7 +109,9 @@
 @else
     <div class="row">
         <div class="col-sm-12">
-            <p>XE Store에 등록된 내 사이트에 추가한 플러그인을 쉬운설치할 수 있습니다.</p>
+            <p>
+                XE Store에 등록된 내 사이트에 추가한 플러그인을 쉬운설치할 수 있습니다.
+            </p>
             <div class="pull-right">
                 <nav class="__xe_plugin_items_link" data-url="">
                     {!! $plugins->links($_skin::view('install.pagination')) !!}
@@ -113,17 +130,17 @@
                 <div class="admin-tab-search mobile">
                     <div class="input-group search-group">
                         <form
-                            action="{{ route('settings.plugins.install.items') }}"
-                            data-submit="xe-plugin-items"
-                            method="GET"
+                                action="{{ route('settings.plugins.install.items') }}"
+                                data-submit="xe-plugin-items"
+                                method="GET"
                         >
 
                             <div class="input-group-btn">
                                 <button
-                                    type="button"
-                                    class="btn btn-default dropdown-toggle"
-                                    data-toggle="dropdown"
-                                    aria-expanded="false"
+                                        type="button"
+                                        class="btn btn-default dropdown-toggle"
+                                        data-toggle="dropdown"
+                                        aria-expanded="false"
                                 >
                                     <span class="selected-type">키워드</span>
                                     <span class="caret"></span>
@@ -142,12 +159,12 @@
                             </div>
                             <div class="search-input-group">
                                 <input
-                                    type="text"
-                                    class="form-control"
-                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                    name="q"
-                                    value=""
-                                >
+                                        type="text"
+                                        class="form-control"
+                                        placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                        name="q"
+                                        value=""
+                                />
                                 <button class="btn-link">
                                     <i class="xi-close"></i>
                                     <span class="sr-only">{{ xe_trans('xe::search') }}</span>
@@ -168,10 +185,12 @@
             @endforeach
         </div>
     @else
-        <p>{{ xe_trans('xe::noPlugins') }}</p>
+        <p>
+            {{ xe_trans('xe::noPlugins') }}
+        </p>
     @endif
 @endisset
-<style>
+{{-- blade-formatter-disable --}}<style>
     .panel.admin-tab{
         display: flex;
         justify-content: space-between;
@@ -202,4 +221,4 @@
             display: block;
         }
     }
-</style>
+</style>{{-- blade-formatter-enable --}}

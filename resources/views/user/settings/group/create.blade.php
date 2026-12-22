@@ -4,14 +4,16 @@
             <div class="panel-group">
                 <div class="panel">
                     <form
-                        name="fGroupCreate"
-                        method="post"
-                        action="{{ route('manage.group.create') }}"
+                            name="fGroupCreate"
+                            method="post"
+                            action="{{ route('manage.group.create') }}"
                     >
                         @csrf
                         <div class="panel-heading">
                             <div class="pull-left">
-                                <h3 class="panel-title">{{ xe_trans('xe::addNewGroup') }}</h3>
+                                <h3 class="panel-title">
+                                    {{ xe_trans('xe::addNewGroup') }}
+                                </h3>
                             </div>
                         </div>
                         <div class="panel-body">
@@ -38,9 +40,14 @@
                             <div class="pull-right">
                                 <a href="{{ route('manage.group.index') }}"
                                     class="btn btn-default btn-lg"
-                                >{{ xe_trans('xe::cancel') }}</a>
+                                >
+                                    {{ xe_trans('xe::cancel') }}
+                                </a>
+
                                 <button type="submit"
-                                    class="btn btn-primary btn-lg">{{ xe_trans('xe::save') }}</button>
+                                    class="btn btn-primary btn-lg">
+                                    {{ xe_trans('xe::save') }}
+                                </button>
                             </div>
                         </div>
                     </form>

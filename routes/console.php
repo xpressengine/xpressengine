@@ -1,13 +1,20 @@
 <?php
 
 /**
- * console.php
- *
- * PHP version 7
+ * This file defines console.php.
  *
  * @category    Routes
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Routes
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
  */
 
 use Illuminate\Foundation\Inspiring;

@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * Class SettingsControllerTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Http\Controllers\SettingsController;
+use ArrayObject;
+use Illuminate\Container\Container;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use Xpressengine\Site\SiteHandler;
+
+/**
+ * Class SettingsControllerTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://xpressengine.io
+ */
+final class SettingsControllerTest extends TestCase
+{
+    #[DataProvider('siteTitleInputs')]
+    public function testSiteTitleUpdatesOnlyWhenProvided(array $inputs, ?string $expectedTitle): void
+    {
+        $siteHandler = new class(new ArrayObject([
+            'site_title' => 'DAPass',
+            'favicon' => 'existing.ico',
+            'locale' => 'ko',
+        ]))
+        {
+            public ?ArrayObject $savedConfig = null;
+
+            public function __construct(
+                private ArrayObject $config,
+            ) {
+            }
+
+            public function getSiteConfig(): ArrayObject
+            {
+                return $this->config;
+            }
+
+            public function putSiteConfig(ArrayObject $config): void
+            {
+                $this->savedConfig = $config;
+            }
+        };
+
+        $container = new Container;
+        $container->instance(SiteHandler::class, $siteHandler);
+        $previousContainer = Container::getInstance();
+        Container::setInstance($container);
+
+        try {
+            $method = new ReflectionMethod(SettingsController::class, 'updateDefaultSetting');
+            $method->invoke(new SettingsController, $inputs);
+        } finally {
+            Container::setInstance($previousContainer);
+        }
+
+        self::assertSame([
+            'site_title' => $expectedTitle,
+            'favicon' => 'existing.ico',
+            'locale' => 'ko',
+        ], $siteHandler->savedConfig->getArrayCopy());
+    }
+
+    public static function siteTitleInputs(): array
+    {
+        return [
+            'omitted title preserves existing value' => [['favicon' => null], 'DAPass'],
+            'explicit null replaces existing value' => [['site_title' => null], null],
+            'empty title replaces existing value' => [['site_title' => ''], ''],
+            'zero title is not treated as missing' => [['site_title' => '0'], '0'],
+            'provided title replaces existing value' => [['site_title' => 'New title'], 'New title'],
+        ];
+    }
+}

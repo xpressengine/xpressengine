@@ -1,30 +1,28 @@
 <?php
+
 /**
- * This file is not supported exception
- *
- * PHP version 7
+ * Class NotSupportedException
  *
  * @category    Permission
- * @package     Xpressengine\Permission
+ * @package     Xpressengine\Permission\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Permission\Exceptions;
 
-use Xpressengine\Permission\PermissionException;
-
 /**
- * 지원되지 않는 case 에 대한 exception
+ * 권한 모듈이 구현하지 않은 동작을 요청받았을 때 사용한다.
  *
- * @category    Permission
- * @package     Xpressengine\Permission
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * [Failure Semantics]
+ * - 현재 지원 범위를 벗어난 분기 진입을 명시적으로 차단한다.
+ * - 호출부는 기능 가용성 체크와 우회 경로를 명시적으로 선택해야 한다.
+ *
+ * @see \Xpressengine\Settings\SettingsMiddleware::handle()
  */
 class NotSupportedException extends PermissionException
 {

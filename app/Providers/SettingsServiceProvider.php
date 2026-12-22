@@ -1,28 +1,4 @@
 <?php
-/**
- * SettingsServiceProvider.php
- *
- * PHP version 7
- *
- * @category    Providers
- * @package     App\Providers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Providers;
-
-use App\Themes\DefaultSettings;
-use App\Themes\SettingsTheme;
-use App\UIObjects\Settings\SettingsPermission;
-use Illuminate\Support\ServiceProvider;
-use Xpressengine\Log\Loggers\UserLogger;
-use Xpressengine\Log\LogHandler;
-use Xpressengine\Register\Container;
-use Xpressengine\Settings\SettingsHandler;
-use Xpressengine\Settings\SettingsMenuPermission;
 
 /**
  * Class SettingsServiceProvider
@@ -32,7 +8,35 @@ use Xpressengine\Settings\SettingsMenuPermission;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Providers;
+
+use App\Facades\XeSEO;
+use App\Themes\SettingsTheme;
+use App\UIObjects\Settings\SettingsPermission;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View;
+use Xpressengine\AppConfig\Services\SmtpConfigService;
+use Xpressengine\Captcha\CaptchaManager;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Plugin\PluginRegister;
+use Xpressengine\Register\Container;
+use Xpressengine\Settings\SettingsHandler;
+use Xpressengine\Site\SiteHandler;
+
+/**
+ * Class SettingsServiceProvider
+ *
+ * @category    Providers
+ * @package     App\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class SettingsServiceProvider extends ServiceProvider
 {
@@ -44,22 +48,26 @@ class SettingsServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton('xe.settings', function ($app) {
-            $handler = $app['xe.interception']->proxy(SettingsHandler::class, 'XeSettings');
-            $handler = new $handler(
-                $app['xe.register'],
-                $app['router'],
-                $app['xe.config'],
-                $app['Illuminate\Contracts\Auth\Access\Gate']
+            $handler = $app[InterceptionHandler::class]->proxy(
+                SettingsHandler::class,
+                'XeSettings',
             );
 
-            return $handler;
+            return new $handler(
+                $app[Container::class],
+                $app['router'],
+                $app[ConfigManager::class],
+                $app['Illuminate\Contracts\Auth\Access\Gate'],
+            );
         });
+        $this->app->alias('xe.settings', SettingsHandler::class);
     }
 
     /**
      * Bootstrap the application events.
      *
      * @return void
+     * @throws BindingResolutionException
      */
     public function boot()
     {
@@ -72,54 +80,72 @@ class SettingsServiceProvider extends ServiceProvider
         // register settings permission uiobject
         $this->registerPermissionUIObject();
 
-        $this->registerLoggers();
-    }
+        $this->app->make('view')->composer('settings.site-settings-form', function (View $view) {
+            $site = $this->app->make(SiteHandler::class);
+            $config = $this->app->make(ConfigManager::class);
+            $seoSetting = XeSEO::getSetting();
 
-    /**
-     * Register the ui object of the permission.
-     *
-     * @return void
-     */
-    private function registerPermissionUIObject()
-    {
-        $this->app['xe.pluginRegister']->add(SettingsPermission::class);
+            expose_trans('xe::browserTitle');
+            expose_trans('xe::browserSubTitle');
+            expose_trans('xe::siteSettingSEOInputDescription');
+
+            $view->with([
+                'siteConfig' => $site->getSiteConfig(),
+                'seoSetting' => $seoSetting,
+                'userConfig' => $config->get('user.common'),
+                'registerConfig' => $config->get('user.register'),
+                'pluginConfig' => $config->get('plugin'),
+                'currentSite' => $site->getCurrentSite(),
+                'captchaManager' => $this->app->make(CaptchaManager::class),
+                'smtpRegistered' => $this->app->make(SmtpConfigService::class)->isSmtpRegistered(),
+                'langs' => [
+                    'mainTitle' => xe_trans($seoSetting->get('mainTitle', '')),
+                    'subTitle' => xe_trans($seoSetting->get('subTitle', '')),
+                    'description' => xe_trans($seoSetting->get('description', '')),
+                ],
+            ]);
+        });
     }
 
     /**
      * Register the default theme.
      *
      * @return void
+     *
+     * @throws BindingResolutionException
      */
     protected function registerDefaultTheme()
     {
-        $this->app['xe.pluginRegister']->add(SettingsTheme::class);
+        $this->app->make(PluginRegister::class)->add(SettingsTheme::class);
         SettingsTheme::boot();
+    }
+
+    /**
+     * Register the ui object of the permission.
+     *
+     * @return void
+     *
+     * @throws BindingResolutionException
+     */
+    private function registerPermissionUIObject()
+    {
+        $this->app->make(PluginRegister::class)->add(SettingsPermission::class);
     }
 
     /**
      * Register the setting menus.
      *
      * @return void
+     *
+     * @throws BindingResolutionException
      */
     private function registerSettingsMenus()
     {
-        $menus = $this->app['config']->get('xe.settings.menus');
-        $register = $this->app['xe.register'];
+        $menus = $this->app->make('config')->get('xe.settings.menus');
+        $register = $this->app->make(Container::class);
 
         foreach ($menus as $id => $menu) {
             $register->push('settings/menu', $id, $menu);
         }
-    }
-
-    /**
-     * Register the logger.
-     *
-     * @return void
-     */
-    private function registerLoggers()
-    {
-        /** @var Container $register */
-        $register = $this->app['xe.register'];
-        $register->push(LogHandler::ADMIN_LOGGER_KEY, UserLogger::ID, UserLogger::class);
     }
 }

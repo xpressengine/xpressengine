@@ -1,29 +1,31 @@
 <?php
+
 /**
- * UserGroup
- *
- * PHP version 7
+ * Class UserTermAgree
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Models;
 
+use App\Facades\XeSite;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
 /**
+ * Class UserTermAgree
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class UserTermAgree extends DynamicModel
 {
@@ -52,7 +54,7 @@ class UserTermAgree extends DynamicModel
     protected $fillable = [
         'user_id',
         'term_id',
-        'site_key'
+        'site_key',
     ];
 
     /**
@@ -64,7 +66,7 @@ class UserTermAgree extends DynamicModel
 
         $currentSiteKeyResolver = static function ($model) {
             if (isset($model->site_key) === false) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         };
 

@@ -1,149 +1,166 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class PluginCollectionTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Plugin;
 
 use Mockery;
-use ReflectionObject;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use Xpressengine\Config\ConfigManager;
 use Xpressengine\Plugin\PluginCollection;
+use Xpressengine\Plugin\PluginEntity;
 use Xpressengine\Plugin\PluginHandler as Plugin;
 
 class PluginCollectionTest extends \PHPUnit\Framework\TestCase
 {
-    public function testInitializeWithRefresh()
+    use MockeryPHPUnitIntegration;
+
+    public function test_initialize_with_refresh()
     {
+        /** @var ConfigManager&MockInterface $configs */
         $configs = Mockery::mock('Xpressengine\Config\ConfigManager');
-        $configs->shouldReceive('getVal')->andReturn([]);
+        $configs->shouldReceive('getVal')->once()->with('plugin.list', [])->andReturn([
+            'plugin_sample' => ['status' => Plugin::STATUS_ACTIVATED, 'version' => '2.0.0'],
+            'missing_plugin' => ['status' => Plugin::STATUS_ACTIVATED, 'version' => '1.0.0'],
+        ]);
         PluginCollection::setConfig($configs);
+        $plugins = [
+            'plugin_sample' => new PluginEntity('plugin_sample', 'sample.php', 'Sample', []),
+            'plugin_sample2' => new PluginEntity('plugin_sample2', 'sample2.php', 'Sample2', []),
+        ];
+        $collection = new PluginCollection($plugins);
 
-        try {
-            $this->assertSame([], iterator_to_array(new PluginCollection([])));
+        $this->assertSame($plugins, $collection->getList());
+        $this->assertSame(Plugin::STATUS_ACTIVATED, $plugins['plugin_sample']->getStatus());
+        $this->assertSame('2.0.0', $plugins['plugin_sample']->getInstalledVersion());
+        $this->assertSame(Plugin::STATUS_DEACTIVATED, $plugins['plugin_sample2']->getStatus());
+        $this->assertNull($plugins['plugin_sample2']->getInstalledVersion());
 
-            $plugins = [];
+        $plugins['plugin_sample']->setStatus(Plugin::STATUS_DEACTIVATED);
+        $plugins['plugin_sample']->setInstalledVersion('0.0.0');
+        $collection->initialize();
 
-            foreach ($this->getPluginInfos() as $id => $info) {
-                $plugins[$id] = new PluginEntityStub($id, $info['path'], $info['class'], $info['metaData']);
-            }
-
-            $collection = new PluginCollection($plugins);
-        } finally {
-            PluginCollection::setConfig(null);
-        }
-
-        $this->assertCount(2, $this->getPropertyValue($collection, 'plugins'));
-
-        return $collection;
+        $this->assertSame(Plugin::STATUS_ACTIVATED, $plugins['plugin_sample']->getStatus());
+        $this->assertSame('2.0.0', $plugins['plugin_sample']->getInstalledVersion());
+        $this->assertNull($collection->get('missing_plugin'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
-    public function testFetch(PluginCollection $collection)
+    public function test_fetch()
     {
-        $data = $collection->fetch(['component' => 'menu']);
-        $this->assertCount(2, $data);
+        $plugins = $this->getPluginInfos();
+        $inactive = $this->getMockBuilder(PluginEntityStub::class)
+            ->setConstructorArgs([
+                'plugin_sample2',
+                __DIR__.'/plugins/plugin_sample2/plugin.php',
+                'Xpressengine\Tests\Plugin\Sample\PluginSample2',
+            ])
+            ->onlyMethods(['getStatus', 'getComponentList'])
+            ->getMock();
+        $inactive->expects($this->atLeastOnce())->method('getStatus')->willReturn(Plugin::STATUS_DEACTIVATED);
+        $inactive->expects($this->once())->method('getComponentList')->with('menu')->willReturn([]);
+        $plugins['plugin_sample2'] = $inactive;
+        $collection = $this->makeCollection($plugins);
 
-        $data = $collection->fetch(['status' => Plugin::STATUS_ACTIVATED]);
-        $this->assertCount(2, $data);
+        $active = ['plugin_sample' => $plugins['plugin_sample']];
+        $inactivePlugins = ['plugin_sample2' => $inactive];
 
-        $data = $collection->fetch(['keyword' => 'sample2']);
-        $this->assertCount(1, $data);
-
-        $data = $collection->fetch(['keyword' => 'xe']);
-        $this->assertCount(0, $data);
-
-        $data = $collection->fetch(['keyword' => 'sample_author']);
-        $this->assertCount(1, $data);
+        $this->assertSame($active, $collection->fetch(['component' => 'menu']));
+        $this->assertSame($active, $collection->fetch(['status' => Plugin::STATUS_ACTIVATED]));
+        $this->assertSame($inactivePlugins, $collection->fetch(['status' => Plugin::STATUS_DEACTIVATED]));
+        $this->assertSame($inactivePlugins, $collection->fetch(['keyword' => 'sample2']));
+        $this->assertSame([], $collection->fetch(['keyword' => 'xe']));
+        $this->assertSame($active, $collection->fetch(['keyword' => 'sample_author']));
+        $this->assertSame([], $collection->fetch([
+            'status' => Plugin::STATUS_ACTIVATED,
+            'keyword' => 'sample2',
+        ]));
     }
 
-    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
-    public function testHas(PluginCollection $collection)
+    public function test_has()
     {
+        $collection = $this->makeCollection();
+
         $this->assertTrue($collection->has('plugin_sample'));
         $this->assertTrue($collection->has('plugin_sample2'));
         $this->assertFalse($collection->has('plugin_sample3'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
-    public function testGet(PluginCollection $collection)
+    public function test_get()
     {
-        $this->assertInstanceOf('\Xpressengine\Tests\Plugin\PluginEntityStub', $collection->get('plugin_sample'));
-        $this->assertInstanceOf('\Xpressengine\Tests\Plugin\PluginEntityStub', $collection->get('plugin_sample2'));
+        $plugins = $this->getPluginInfos();
+        $collection = $this->makeCollection($plugins);
+
+        $this->assertSame($plugins['plugin_sample'], $collection->get('plugin_sample'));
+        $this->assertSame($plugins['plugin_sample2'], $collection->get('plugin_sample2'));
         $this->assertNull($collection->get('plugin_sample3'));
     }
 
-    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
-    public function testGets(PluginCollection $collection)
+    public function test_gets()
     {
-        $this->assertCount(2, $collection->getList());
-        $this->assertCount(1, $collection->getList('plugin_sample'));
-        $this->assertCount(2, $collection->getList([
-            'plugin_sample',
-            'plugin_sample2',
-        ]));
-        $this->assertCount(1, $collection->getList([
-            'plugin_sample',
-            'plugin_sample3',
-        ]));
+        $plugins = $this->getPluginInfos();
+        $collection = $this->makeCollection($plugins);
+
+        $this->assertSame($plugins, $collection->getList());
+        $this->assertSame(
+            ['plugin_sample' => $plugins['plugin_sample']],
+            $collection->getList('plugin_sample'),
+        );
+        $this->assertSame($plugins, $collection->getList(['plugin_sample', 'plugin_sample2']));
+        $this->assertSame(
+            ['plugin_sample' => $plugins['plugin_sample']],
+            $collection->getList(['plugin_sample', 'plugin_sample3']),
+        );
     }
 
-    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
-    public function testIterator(PluginCollection $collection)
+    public function test_iterator()
     {
-        $ids = [];
+        $plugins = $this->getPluginInfos();
+        $collection = $this->makeCollection($plugins);
 
-        foreach ($collection as $id => $entity) {
-            $this->assertSame($collection->get($id), $entity);
-            $ids[] = $id;
-        }
-
-        $this->assertSame([
-            'plugin_sample',
-            'plugin_sample2',
-        ], $ids);
+        $this->assertSame($plugins, iterator_to_array($collection));
     }
 
-    #[\PHPUnit\Framework\Attributes\Depends('testInitializeWithRefresh')]
-    public function testCount(PluginCollection $collection)
+    public function test_count()
     {
+        $collection = $this->makeCollection();
+
         $this->assertEquals(2, $collection->count());
     }
 
-    protected function tearDown(): void
+    private function makeCollection(?array $plugins = null): PluginCollection
     {
-        Mockery::close();
-        parent::tearDown();
-    }
+        /** @var ConfigManager&MockInterface $configs */
+        $configs = Mockery::mock('Xpressengine\Config\ConfigManager');
+        $configs->shouldReceive('getVal')->andReturn([]);
+        PluginCollection::setConfig($configs);
 
-    protected function getPropertyValue($object, $property)
-    {
-        $refl = new ReflectionObject($object);
-        $repoProp = $refl->getProperty($property);
-
-        return $repoProp->getValue($object);
+        return new PluginCollection($plugins ?? $this->getPluginInfos());
     }
 
     private function getPluginInfos()
     {
-
-        $infos = [
-            'plugin_sample' => [
-                'class' => 'Xpressengine\Tests\Plugin\Sample\PluginSample',
-                'path' => __DIR__.'/plugins/plugin_sample/plugin.php',
-                'metaData' => [],
-            ],
-            'plugin_sample2' => [
-                'class' => 'Xpressengine\Tests\Plugin\Sample\PluginSample2',
-                'path' => __DIR__.'/plugins/plugin_sample2/plugin.php',
-                'metaData' => [],
-            ],
+        return [
+            'plugin_sample' => new PluginEntityStub(
+                'plugin_sample',
+                __DIR__.'/plugins/plugin_sample/plugin.php',
+                'Xpressengine\Tests\Plugin\Sample\PluginSample',
+            ),
+            'plugin_sample2' => new PluginEntityStub(
+                'plugin_sample2',
+                __DIR__.'/plugins/plugin_sample2/plugin.php',
+                'Xpressengine\Tests\Plugin\Sample\PluginSample2',
+            ),
         ];
-
-        return $infos;
     }
 }
 
@@ -157,12 +174,8 @@ class PluginEntityStub
 
     protected $metaData;
 
-    public function __construct(
-        $id,
-        $path,
-        $class,
-        $metaData = [],
-    ) {
+    public function __construct($id, $path, $class, $metaData = [])
+    {
         $this->id = $id;
         $this->path = $path;
         $this->class = $class;
@@ -185,10 +198,7 @@ class PluginEntityStub
 
     public function getKeywords()
     {
-        return [
-            $this->id.'_keyword',
-            $this->id.'_keyword2',
-        ];
+        return [$this->id.'_keyword', $this->id.'_keyword2'];
     }
 
     public function getAuthors()

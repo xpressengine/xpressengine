@@ -1,13 +1,21 @@
 <?php
 
+use Xpressengine\User\Models\User;
 /**
- * auth.php
- *
- * PHP version 7
+ * This file defines auth.php.
  *
  * @category    Config
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
  */
 
 return [
@@ -82,7 +90,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'xe',
-            'model' => Xpressengine\User\Models\User::class,
+            'model' => User::class,
         ],
 
         'user_db' => [

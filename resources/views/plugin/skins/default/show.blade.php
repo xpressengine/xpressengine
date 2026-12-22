@@ -1,4 +1,68 @@
-@use('Illuminate\Support\Arr')
+@php
+    use Illuminate\Support\Arr;
+
+    /**
+     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     */
+    /**
+     * @var array<string, mixed> $unresolvedComponents
+     */
+    /**
+     * @var string $cId
+     */
+    /**
+     * @var mixed $info
+     */
+    /**
+     * @var array<string, string> $componentTypes
+     */
+    /**
+     * @var string $type
+     */
+    /**
+     * @var string $typeText
+     */
+    /**
+     * @var string $key
+     */
+    /**
+     * @var array<string, mixed> $component
+     */
+    /**
+     * @var class-string|null $class
+     */
+    /**
+     * @var array<string, string> $color
+     */
+    /**
+     * @var array<string, mixed>|null $author
+     */
+    /**
+     * @var array<int, array<string, mixed>> $authors
+     */
+    /**
+     * @var mixed $email
+     */
+    /**
+     * @var mixed $homepage
+     */
+    /**
+     * @var mixed $source
+     */
+    /**
+     * @var array<int, string> $screenshots
+     */
+    /**
+     * @var string $screenshot
+     */
+    /**
+     * @var string $readme
+     */
+    /**
+     * @var string $changelog
+     */
+@endphp
+
 
 @section('page_title')
     <h2><a href="{{ route('settings.extension.installed', request()->all()) }}"><i
@@ -12,9 +76,9 @@
 
             @if (count($unresolvedComponents))
                 <div
-                    class="alert alert-warning"
-                    role="alert"
-                    style="margin-top:10px;"
+                        class="alert alert-warning"
+                        role="alert"
+                        style="margin-top:10px;"
                 >
                     <p><i class="xi-info-o txt_red"></i>
                         {{ xe_trans('xe::componentNotRegisteredProperly') }}</p>
@@ -29,22 +93,24 @@
             <div class="panel plugin-detail">
                 <div class="panel-heading">
                     <div class="pull-left">
-                        <p class="plugin-title">{{ $plugin->getTitle() }}</p>
+                        <p class="plugin-title">
+                            {{ $plugin->getTitle() }}
+                        </p>
                         <div class="plugin-summary">
                             <div class="img-thumbnail">
                                 @if ($plugin->getIcon() === null)
                                     <img
-                                        src="{{ asset('assets/core/plugin/img/noicon.png') }}"
-                                        width="100"
-                                        height="100"
-                                        alt="{{ $plugin->getTitle() }}"
+                                            src="{{ asset('assets/core/plugin/img/noicon.png') }}"
+                                            width="100"
+                                            height="100"
+                                            alt="{{ $plugin->getTitle() }}"
                                     >
                                 @else
                                     <img
-                                        src="{{ $plugin->getIcon() }}"
-                                        width="100"
-                                        height="100"
-                                        alt="{{ $plugin->getTitle() }}"
+                                            src="{{ $plugin->getIcon() }}"
+                                            width="100"
+                                            height="100"
+                                            alt="{{ $plugin->getTitle() }}"
                                     >
                                 @endif
                             </div>
@@ -82,7 +148,9 @@
                                 @if ($source = $plugin->getSupport('source'))
                                     <dt class="sr-only">Source</dt>
                                     <a href="{{ $source }}"
-                                        target="_blank">{{ $source }}</a>
+                                        target="_blank">
+                                        {{ $source }}
+                                    </a>
                                     </dd>
                                 @endif
                             </dl>
@@ -92,16 +160,18 @@
                     <div class="pull-right">
                         @if ($plugin->isActivated())
                             <form
-                                method="POST"
-                                action="{{ route('settings.plugins.deactivate', [$plugin->getId()]) }}"
-                                accept-charset="UTF-8"
-                                role="form"
-                                style="display: inline;"
+                                    method="POST"
+                                    action="{{ route('settings.plugins.deactivate', [$plugin->getId()]) }}"
+                                    accept-charset="UTF-8"
+                                    role="form"
+                                    style="display: inline;"
                             >
                                 @csrf
                                 @method('PUT')
                                 <button
-                                    class="btn btn-danger">{{ xe_trans('xe::deactivation') }}</button>
+                                    class="btn btn-danger">
+                                    {{ xe_trans('xe::deactivation') }}
+                                </button>
                             </form>
 
                             @if ($plugin->needUpdateInstall())
@@ -115,27 +185,33 @@
                                     @csrf
                                     @method('PUT')
                                     <button
-                                        class="btn btn-default">{{ xe_trans('xe::updates') }}</button>
+                                        class="btn btn-default">
+                                        {{ xe_trans('xe::updates') }}
+                                    </button>
                                 </form>
                             @endif
 
                             @if ($plugin->getSettingsURI())
                                 <a href="{{ $plugin->getSettingsURI() }}"
                                     class="xe-btn xe-btn-default blue v2"
-                                >{{ xe_trans('xe::settings') }}</a>
+                                >
+                                    {{ xe_trans('xe::settings') }}
+                                </a>
                             @endif
                         @else
                             <form
-                                method="POST"
-                                action="{{ route('settings.plugins.activate', [$plugin->getId()]) }}"
-                                accept-charset="UTF-8"
-                                role="form"
-                                style="display: inline;"
+                                    method="POST"
+                                    action="{{ route('settings.plugins.activate', [$plugin->getId()]) }}"
+                                    accept-charset="UTF-8"
+                                    role="form"
+                                    style="display: inline;"
                             >
                                 @csrf
                                 @method('PUT')
                                 <button
-                                    class="btn btn-default">{{ xe_trans('xe::activation') }}</button>
+                                    class="btn btn-default">
+                                    {{ xe_trans('xe::activation') }}
+                                </button>
                             </form>
                         @endif
 
@@ -152,18 +228,18 @@
                         </li>
                         <li>
                             <a
-                                href="#readme"
-                                data-toggle="tab"
-                                role="tab"
+                                    href="#readme"
+                                    data-toggle="tab"
+                                    role="tab"
                             >
                                 Documentation
                             </a>
                         </li>
                         <li>
                             <a
-                                href="#changelog"
-                                data-toggle="tab"
-                                role="tab"
+                                    href="#changelog"
+                                    data-toggle="tab"
+                                    role="tab"
                             >
                                 Change Log
                             </a>
@@ -173,17 +249,23 @@
                 <div class="tab-content">
                     {{-- 세부사항 --}}
                     <div
-                        role="tabpanel"
-                        id="details"
-                        class="tab-pane fade in active"
+                            role="tabpanel"
+                            id="details"
+                            class="tab-pane fade in active"
                     >
                         <ul class="list-group">
                             <li class="list-group-item">
-                                <p class="tit">{{ xe_trans('xe::description') }}</p>
-                                <p>{{ $plugin->getDescription() }}</p>
+                                <p class="tit">
+                                    {{ xe_trans('xe::description') }}
+                                </p>
+                                <p>
+                                    {{ $plugin->getDescription() }}
+                                </p>
                             </li>
                             <li class="list-group-item">
-                                <p class="tit">{{ xe_trans('xe::information') }}</p>
+                                <p class="tit">
+                                    {{ xe_trans('xe::information') }}
+                                </p>
                                 <div>
                                     <table class="plugin_tbl">
                                         <colgroup>
@@ -220,9 +302,9 @@
                                                 @foreach ($componentTypes as $type => $typeText)
                                                     @foreach ($plugin->getComponentList($type) as $key => $component)
                                                         <span
-                                                            class="label label-{{ $color[$type] }}"
-                                                            title="{{ $component['name'] }}"
-                                                            data-toggle="tooltip"
+                                                                class="label label-{{ $color[$type] }}"
+                                                                title="{{ $component['name'] }}"
+                                                                data-toggle="tooltip"
                                                         >{{ $typeText }}</span>
                                                     @endforeach
                                                 @endforeach
@@ -237,7 +319,9 @@
                                 </div>
                             </li>
                             <li class="list-group-item">
-                                <p class="tit">Screenshot</p>
+                                <p class="tit">
+                                    Screenshot
+                                </p>
                                 @if ($screenshots = $plugin->getScreenshots())
                                     <div class="swiper-container swiper">
                                         <div class="swiper-wrapper">
@@ -245,9 +329,9 @@
                                                 <div class="swiper-slide">
                                                     <div class="thum_plugin">
                                                         <img
-                                                            src="{{ $screenshot }}"
-                                                            height="400"
-                                                            alt="plugin screenshot"
+                                                                src="{{ $screenshot }}"
+                                                                height="400"
+                                                                alt="plugin screenshot"
                                                         >
                                                     </div>
                                                 </div>
@@ -270,7 +354,9 @@
 
                             </li>
                             <li class="list-group-item">
-                                <p class="tit">{{ xe_trans('xe::supportComponents') }}</p>
+                                <p class="tit">
+                                    {{ xe_trans('xe::supportComponents') }}
+                                </p>
                                 <div class="table-responsive">
                                     <table class="table">
                                         <thead>
@@ -328,9 +414,9 @@
 
                     {{-- 문서정보 --}}
                     <div
-                        role="tabpanel"
-                        class="tab-pane fade panel-body"
-                        id="readme"
+                            role="tabpanel"
+                            class="tab-pane fade panel-body"
+                            id="readme"
                     >
                         @if ($readme = $plugin->getReadMe())
                             {!! $readme !!}
@@ -346,9 +432,9 @@
 
                     {{-- 업데이트 기록 --}}
                     <div
-                        role="tabpanel"
-                        class="tab-pane fade panel-body"
-                        id="changelog"
+                            role="tabpanel"
+                            class="tab-pane fade panel-body"
+                            id="changelog"
                     >
                         @if ($changelog = $plugin->getChangeLog())
                             {!! nl2br($changelog) !!}

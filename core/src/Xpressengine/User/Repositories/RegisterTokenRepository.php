@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is user register token repository.
- *
- * PHP version 7
+ * Class RegisterTokenRepository
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
@@ -20,207 +19,144 @@ use Illuminate\Support\Fluent;
 use Xpressengine\Keygen\Keygen;
 
 /**
- * 회원가입시 회원가입 자격을 인증하는 register token의 Repository
+ * Class RegisterTokenRepository
  *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class RegisterTokenRepository
 {
-    /**
-     * The database connection instance.
-     *
-     * @var \Illuminate\Database\ConnectionInterface
-     */
     private $connection;
 
-    /**
-     * The register-token database table.
-     *
-     * @var string
-     */
     private $table;
 
-    /**
-     * The number of seconds a token should last.
-     *
-     * @var int
-     */
     private $expires;
 
-    /**
-     * @var Keygen
-     */
     private $keygen;
 
-    /**
-     * Create a new token repository instance.
-     *
-     * @param ConnectionInterface $connection db connection
-     * @param Keygen              $keygen     token id generator
-     * @param string              $table      token table name
-     * @param int                 $expires    duration that token is valid
-     */
-    public function __construct(ConnectionInterface $connection, Keygen $keygen, $table, $expires = 60)
-    {
+    public function __construct(
+        ConnectionInterface $connection,
+        Keygen $keygen,
+        $table,
+        $expires = 60,
+    ) {
         $this->table = $table;
         $this->expires = $expires * 60;
         $this->connection = $connection;
         $this->keygen = $keygen;
     }
 
-    /**
-     * Create a new token record.
-     *
-     * @param string $guard register guard
-     * @param array  $data  token data
-     *
-     * @return Fluent token entity
-     */
     public function create($guard, $data)
     {
-        // We will create a new, random token for the user so that we can e-mail them
-        // a safe link to the password reset form. Then we will insert a record in
-        // the database so that we can verify the token within the actual reset.
         $id = $this->createNewToken();
+        $payload = [
+            'id' => $id,
+            'guard' => $guard,
+            'data' => serialize($data),
+            'created_at' => new Carbon,
+        ];
+        $this->getTable()->insert($payload);
 
-        $payload = ['id' => $id, 'guard' => $guard, 'data' => serialize($data), 'created_at' => new Carbon];
-
-        $result = $this->getTable()->insert($payload);
-
-        $token = $this->resolveToken($id, $guard, $data);
-
-        return $token;
+        return $this->resolveToken($id, $guard, $data);
     }
 
-    /**
-     * find token
-     *
-     * @param string $id token id
-     *
-     * @return Fluent|null token
-     */
     public function find($id)
     {
-        $token = (array) $this->getTable()->where('id', $id)->first();
+        $row = $this->getTable()->where('id', $id)->first();
 
-        if ($token === null || $this->tokenExpired($token)) {
+        if ($row === null) {
             return null;
         }
-        $token = $this->resolveToken($token['id'], $token['guard'], @unserialize($token['data']));
-        return $token;
+        $token = (array) $row;
+
+        if ($this->tokenExpired($token) || ! is_string($token['data'] ?? null)) {
+            return null;
+        }
+        // Retain the persisted serialization format without instantiating classes.
+        $data = @unserialize($token['data'], ['allowed_classes' => false]);
+
+        if (! is_array($data) || ! $this->isSafeTokenData($data)) {
+            return null;
+        }
+
+        return $this->resolveToken($token['id'], $token['guard'], $data);
     }
 
-    /**
-     * Determine if a token record exists and is valid.
-     *
-     * @param string $id token id
-     *
-     * @return bool
-     */
     public function exists($id)
     {
-        $token = (array) $this->getTable()->where('id', $id)->first();
-
-        return $token && !$this->tokenExpired($token);
+        return $this->find($id) !== null;
     }
 
-    /**
-     * Determine if the token has expired.
-     *
-     * @param  array $token token info
-     *
-     * @return bool
-     */
-    private function tokenExpired($token)
-    {
-        $expirationTime = strtotime($token['created_at']) + $this->expires;
-
-        return $expirationTime < $this->getCurrentTime();
-    }
-
-    /**
-     * Get the current UNIX timestamp.
-     *
-     * @return int
-     */
-    private function getCurrentTime()
-    {
-        return time();
-    }
-
-    /**
-     * Delete a token record by token.
-     *
-     * @param string $id token id
-     *
-     * @return void
-     */
     public function delete($id)
     {
         $this->getTable()->where('id', $id)->delete();
     }
 
-    /**
-     * Delete expired tokens.
-     *
-     * @return void
-     */
     public function deleteExpired()
     {
         $expiredAt = Carbon::now()->subSeconds($this->expires);
-
         $this->getTable()->where('created_at', '<', $expiredAt)->delete();
     }
 
-    /**
-     * Create a new token id
-     *
-     * @return string
-     */
-    private function createNewToken()
-    {
-        return $this->keygen->generate();
-    }
-
-    /**
-     * Begin a new database query against the table.
-     *
-     * @return \Illuminate\Database\Query\Builder
-     */
-    private function getTable()
-    {
-        return $this->connection->table($this->table);
-    }
-
-    /**
-     * Get the database connection instance.
-     *
-     * @return \Illuminate\Database\ConnectionInterface
-     */
     public function getConnection()
     {
         return $this->connection;
     }
 
-    /**
-     * convert token info to token entity
-     *
-     * @param string $id    token id
-     * @param string $guard the guard creating token
-     * @param array  $data  token data
-     *
-     * @return Fluent
-     */
     protected function resolveToken($id, $guard, $data)
     {
         $token = new Fluent($data);
         $token->id = $id;
         $token->guard = $guard;
+
         return $token;
+    }
+
+    private function isSafeTokenData(array $data): bool
+    {
+        foreach ($data as $value) {
+            if (is_array($value)) {
+                if (! $this->isSafeTokenData($value)) {
+                    return false;
+                }
+            } elseif ($value !== null && ! is_scalar($value)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function tokenExpired($token)
+    {
+        if (! isset($token['created_at']) || ! is_string($token['created_at'])) {
+            return true;
+        }
+        $createdAt = strtotime($token['created_at']);
+
+        if ($createdAt === false) {
+            return true;
+        }
+
+        return $createdAt + $this->expires < $this->getCurrentTime();
+    }
+
+    private function getCurrentTime()
+    {
+        return time();
+    }
+
+    private function createNewToken()
+    {
+        return $this->keygen->generate();
+    }
+
+    private function getTable()
+    {
+        return $this->connection->table($this->table);
     }
 }

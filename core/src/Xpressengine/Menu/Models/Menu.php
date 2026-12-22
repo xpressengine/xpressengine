@@ -1,38 +1,37 @@
 <?php
 
 /**
- * Menu
+ * Class Menu
  *
- * PHP version 7
- *
- * @category  Menu
- * @package   Xpressengine\Menu
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Menu
+ * @package     Xpressengine\Menu\Models
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Menu\Models;
 
-use XeSite;
+use App\Facades\XeSite;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Site\Site;
 
 /**
  * Class Menu
  *
- * @category  Menu
- * @package   Xpressengine\Menu
- *
  * @property string $id
  * @property string $title
  * @property string $site_key
  * @property string $description
+ *
+ * @category    Menu
+ * @package     Xpressengine\Menu
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class Menu extends Category
 {
@@ -51,7 +50,7 @@ class Menu extends Category
     public $incrementing = false;
 
     /**
-     * Keep eight-character menu IDs such as "5e97ab97" intact during eager loading.
+     * 메뉴 ID는 8자리 16진 문자열이므로 정수 캐스팅(예: "5e97ab97" → 5e97)을 막는다.
      *
      * @var string
      */
@@ -87,7 +86,7 @@ class Menu extends Category
     /**
      * Relation of site
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function site()
     {

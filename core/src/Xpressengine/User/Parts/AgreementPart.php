@@ -1,22 +1,25 @@
 <?php
+
 /**
- * AgreementPart.php
- *
- * PHP version 7
+ * Class AgreementPart
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Parts
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Parts;
 
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
+use Xpressengine\Config\ConfigManager;
 use Xpressengine\Http\Request;
 use Xpressengine\User\Models\Term;
+use Xpressengine\User\TermsHandler;
 use Xpressengine\User\UserRegisterHandler;
 
 /**
@@ -27,15 +30,15 @@ use Xpressengine\User\UserRegisterHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class AgreementPart extends RegisterFormPart
 {
-    const ID = 'agreements';
+    const string ID = 'agreements';
 
-    const NAME = 'xe::acceptTerms';
+    const string NAME = 'xe::acceptTerms';
 
-    const DESCRIPTION = 'xe::descAcceptTerms';
+    const string DESCRIPTION = 'xe::descAcceptTerms';
 
     private $enabled;
 
@@ -50,15 +53,22 @@ class AgreementPart extends RegisterFormPart
     protected static $implicit = true;
 
     /**
+     * The view for the form part
+     *
+     * @var string
+     */
+    protected static $view = 'register.forms.agreements';
+
+    /**
      * AgreementPart constructor.
      *
      * @param Request $request request
      */
     public function __construct(Request $request)
     {
-        $this->isUsePart = app('xe.config')->getVal(
+        $this->isUsePart = app(ConfigManager::class)->getVal(
             'user.register.term_agree_type',
-            UserRegisterHandler::TERM_AGREE_WITH
+            UserRegisterHandler::TERM_AGREE_WITH,
         ) === UserRegisterHandler::TERM_AGREE_WITH;
 
         $this->getEnabled();
@@ -67,14 +77,7 @@ class AgreementPart extends RegisterFormPart
     }
 
     /**
-     * The view for the form part
-     *
-     * @var string
-     */
-    protected static $view = 'register.forms.agreements';
-
-    /**
-     * @return \Illuminate\Support\HtmlString|string
+     * @return HtmlString|string
      */
     public function render()
     {
@@ -83,6 +86,59 @@ class AgreementPart extends RegisterFormPart
         }
 
         return parent::render();
+    }
+
+    /**
+     * 기존 스킨과 호환되도록 validation 정의
+     *
+     * @return void
+     *
+     * @throws ValidationException
+     */
+    public function validate()
+    {
+        $rules = ['agree' => 'accepted'];
+        $requireTerms = $this->service(TermsHandler::class)->fetchRequireEnabled();
+
+        if (
+            $this->isUsePart === false
+            || $this->enabled->isEmpty()
+            || $requireTerms->isEmpty()
+        ) {
+            $rules = [];
+        } elseif ($this->request->has('agree') === true) {
+            $rules['agree'] = 'accepted';
+        } else {
+            $request = $this->request;
+
+            if ($requireTerms->isNotEmpty() && $request->has('user_agree_terms') === true) {
+                $requireTermValidator = Validator::make(
+                    $request->all(),
+                    [],
+                    ['user_agree_terms.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')],
+                );
+
+                $requireTermValidator->sometimes(
+                    'user_agree_terms',
+                    'accepted',
+                    function ($input) use ($requireTerms) {
+                        $userAgreeTerms = $input['user_agree_terms'];
+
+                        foreach ($requireTerms as $requireTerm) {
+                            if (in_array($requireTerm->id, $userAgreeTerms) === false) {
+                                return true;
+                            }
+                        }
+
+                        return false;
+                    },
+                )->validate();
+
+                $rules = [];
+            }
+        }
+
+        $this->traitValidate($this->request, $rules, ['*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')]);
     }
 
     /**
@@ -102,59 +158,10 @@ class AgreementPart extends RegisterFormPart
      */
     protected function getEnabled()
     {
-        if (!$this->enabled) {
-            $this->enabled = $this->service('xe.terms')->fetchEnabled();
+        if (! $this->enabled) {
+            $this->enabled = $this->service(TermsHandler::class)->fetchEnabled();
         }
 
         return $this->enabled;
-    }
-
-    /**
-     * 기존 스킨과 호환되도록 validation 정의
-     *
-     * @return array|void
-     *
-     * @throws \Illuminate\Validation\ValidationException
-     */
-    public function validate()
-    {
-        $rules = ['agree' => 'accepted'];
-        $requireTerms = $this->service('xe.terms')->fetchRequireEnabled();
-
-        if ($this->isUsePart === false || $this->enabled->count() === 0 || $requireTerms->count() === 0) {
-            $rules = [];
-        } elseif ($this->request->has('agree') === true) {
-            $rules['agree'] = 'accepted';
-        } else {
-            $request = $this->request;
-
-            if (($requireTerms->count() > 0) && $request->has('user_agree_terms') === true) {
-                $requireTermValidator = Validator::make(
-                    $request->all(),
-                    [],
-                    ['user_agree_terms.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')]
-                );
-
-                $requireTermValidator->sometimes(
-                    'user_agree_terms',
-                    'accepted',
-                    function ($input) use ($requireTerms) {
-                        $userAgreeTerms = $input['user_agree_terms'];
-
-                        foreach ($requireTerms as $requireTerm) {
-                            if (in_array($requireTerm->id, $userAgreeTerms) === false) {
-                                return true;
-                            }
-                        }
-
-                        return false;
-                    }
-                )->validate();
-
-                $rules = [];
-            }
-        }
-
-        $this->traitValidate($this->request, $rules, ['*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')]);
     }
 }

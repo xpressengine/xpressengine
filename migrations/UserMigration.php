@@ -1,25 +1,32 @@
 <?php
+
 /**
- * UserMigration.php
- *
- * PHP version 7
+ * Class UserMigration
  *
  * @category    Migrations
  * @package     Xpressengine\Migrations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Migrations;
 
+use App\Facades\XeLang;
 use Illuminate\Database\Schema\Blueprint;
-use DB;
-use Schema;
-use XeLang;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use XeSite;
+use Xpressengine\Config\ConfigManager;
+use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\Support\Migration;
+use Xpressengine\User\Guard;
 use Xpressengine\User\Models\User;
+use Xpressengine\User\UserHandler;
 use Xpressengine\User\UserRegisterHandler;
 
 /**
@@ -30,371 +37,751 @@ use Xpressengine\User\UserRegisterHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class UserMigration extends Migration
+final class UserMigration extends Migration
 {
-    /**
-     * Run when install the application.
-     *
-     * @return void
-     */
-    public function install()
+    private const string USER_TABLE = 'user';
+
+    private const string USER_GROUP_TABLE = 'user_group';
+
+    private const string USER_GROUP_USER_TABLE = 'user_group_user';
+
+    private const string USER_ACCOUNT_TABLE = 'user_account';
+
+    private const string USER_EMAIL_TABLE = 'user_email';
+
+    private const string USER_PENDING_EMAIL_TABLE = 'user_pending_email';
+
+    private const string USER_PASSWORD_RESETS_TABLE = 'user_password_resets';
+
+    private const string USER_REGISTER_TOKEN_TABLE = 'user_register_token';
+
+    private const string USER_TERMS_TABLE = 'user_terms';
+
+    private const string USER_LOGIN_LOG_TABLE = 'user_login_log';
+
+    private const string USER_TERM_AGREES_TABLE = 'user_term_agrees';
+
+    private const string CONFIG_TABLE = 'config';
+
+    private const string CONFIG_NAME_USER = 'user';
+
+    private const string CONFIG_NAME_USER_COMMON = 'user.common';
+
+    private const string CONFIG_NAME_USER_REGISTER = 'user.register';
+
+    private const string CONFIG_NAME_TOGGLE_MENU = 'toggleMenu@user';
+
+    private const string DEFAULT_SITE_KEY = 'default';
+
+    private const string SITE_KEY_COLUMN = 'site_key';
+
+    private const int SITE_KEY_LENGTH = 50;
+
+    private const string LOGIN_ID_COLUMN = 'login_id';
+
+    private const array SITE_KEY_TABLES = [
+        self::USER_GROUP_TABLE,
+        self::USER_TERM_AGREES_TABLE,
+        self::USER_TERMS_TABLE,
+    ];
+
+    private const array USER_CONFIG_RECORDS = [
+        self::CONFIG_NAME_USER => [],
+        self::CONFIG_NAME_USER_COMMON => [
+            'useCaptcha' => false,
+            'webmasterName' => 'webmaster',
+            'webmasterEmail' => 'webmaster@domain.com',
+        ],
+        self::CONFIG_NAME_USER_REGISTER => [
+            'secureLevel' => 'low',
+            'joinable' => true,
+            'register_process' => 'activated',
+            'term_agree_type' => 'pre',
+            'display_name_unique' => false,
+            'use_display_name' => true,
+            'password_rules' => 'min:6|alpha|numeric|special_char',
+        ],
+        self::CONFIG_NAME_TOGGLE_MENU => [
+            'activate' => [
+                'user/toggleMenu/xpressengine@profile',
+                'user/toggleMenu/xpressengine@manage',
+            ],
+        ],
+    ];
+
+    private const array INITIAL_USER_GROUPS = [
+        [
+            'name' => '정회원',
+            'description' => 'default user group',
+        ],
+        [
+            'name' => '준회원',
+            'description' => 'sub user group',
+        ],
+    ];
+
+    private const array DISPLAY_NAME_CAPTIONS = [
+        'ko' => '닉네임',
+        'en' => 'Nickname',
+    ];
+
+    private const string DEFAULT_PASSWORD_RULE_KEY = 'low';
+
+    public function install(): void
     {
-        Schema::create('user', function (Blueprint $table) {
-            $table->engine = "InnoDB";
+        $this->createUsers();
+        $this->createUserGroups();
+        $this->createGroupUsers();
+        $this->createUserAccounts();
+        $this->createUserEmails();
+        $this->createPendingEmails();
+        $this->createPasswordResets();
+        $this->createRegisterTokens();
+        $this->createUserTerms();
+        $this->createLoginLogs();
+        $this->createTermAgreements();
 
-            $table->string('id', 36)->comment('user ID');
-            $table->string('display_name', 255)->comment('display name.');
-            $table->string('email', 255)->nullable()->comment('email');
-            $table->string('login_id', 255)->unique()->comment('id');
-            $table->string('password', 255)->nullable()->comment('password');
-            $table->string('rating', 15)->default('user')->comment('user rating. guest/user/manager/super');
-            $table->string('status', 20)->comment('account status. activated/deactivated');
-            $table->text('introduction')->default(null)->nullable()->comment('user introduction');
-            $table->string('profile_image_id', 36)->nullable()->comment('profile image file ID');
-            $table->string('remember_token', 255)->nullable()->comment('token for keep login');
-            $table->timestamp('login_at')->nullable()->comment('login date');
-            $table->timestamp('created_at')->nullable()->index()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->index()->comment('updated date');
-            $table->timestamp('password_updated_at')->nullable()->comment('password updated date');
-
-            $table->primary('id');
-        });
-        Schema::create('user_group', function (Blueprint $table) {
-            $table->engine = "InnoDB";
-
-            $table->string('id', 36)->comment('group ID');
-            $table->string('name')->comment('group name');
-            $table->string('description', 1000)->comment('group description');
-            $table->integer('order')->default(0)->index()->comment('order number');
-            $table->timestamp('created_at')->nullable()->index()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->comment('updated date');
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->primary('id');
-        });
-
-        Schema::create('user_group_user', function (Blueprint $table) {
-            // user IDs included in the use group
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->string('group_id', 36)->comment('group ID');
-            $table->string('user_id', 36)->comment('user ID');
-            $table->timestamp('created_at')->nullable()->comment('created date');
-
-            $table->unique(['group_id', 'user_id']);
-            $table->index('group_id');
-            $table->index('user_id');
-        });
-
-        Schema::create('user_account', function (Blueprint $table) {
-            // user account. Login via account information provided by other providers. As like OAuth.
-            $table->engine = "InnoDB";
-
-            $table->string('id', 36)->comment('ID');
-            $table->string('user_id')->comment('user ID');
-            $table->string('account_id')->comment('account Id');
-            $table->string('email')->nullable()->comment('email');
-            $table->char('provider', 20)->comment('OAuth provider. naver/twitter/facebook/...');
-            $table->string('token', 500)->comment('token');
-            $table->string('token_secret', 500)->comment('token secret');
-            $table->timestamp('created_at')->nullable()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->comment('updated date');
-
-            $table->primary('id');
-            $table->unique(['provider', 'account_id']);
-        });
-
-        Schema::create('user_email', function (Blueprint $table) {
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->string('user_id', 36)->comment('user ID');
-            $table->string('address')->comment('email address');
-            $table->timestamp('created_at')->nullable()->index()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->comment('updated date');
-
-            $table->index('user_id');
-            $table->index('address');
-        });
-
-        Schema::create('user_pending_email', function (Blueprint $table) {
-            // email confirm
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->string('user_id', 36)->comment('user ID');
-            $table->string('address')->comment('email address');
-            $table->string('confirmation_code')->nullable()->comment('confirmation code');
-            $table->timestamp('created_at')->nullable()->index()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->comment('updated date');
-
-            $table->index('user_id');
-            $table->index('address');
-        });
-
-        Schema::create('user_password_resets', function (Blueprint $table) {
-            // find account password
-            $table->engine = "InnoDB";
-
-            $table->increments('id')->comment('ID');
-            $table->string('email')->index()->comment('email address');
-            $table->string('token')->index()->comment('token');
-            $table->timestamp('created_at')->nullable()->comment('created date');
-        });
-
-        Schema::create('user_register_token', function (Blueprint $table) {
-            // find account password
-            $table->engine = "InnoDB";
-
-            $table->string('id', 36)->comment('user ID');
-            $table->string('guard', 100)->comment('the guard creating token');
-            $table->text('data')->comment('token data');
-            $table->timestamp('created_at')->nullable()->comment('created date');
-        });
-
-        Schema::create('user_terms', function (Blueprint $table) {
-            $table->string('id', 36);
-            $table->string('title');
-            $table->string('content')->nullable();
-            $table->string('description')->nullable();
-            $table->integer('order')->default(0);
-            $table->boolean('is_enabled')->default(false);
-            $table->boolean('is_require')->default(true);
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->index('site_key');
-            $table->primary('id');
-            $table->engine = "InnoDB";
-        });
-
-        Schema::create('user_login_log', function (Blueprint $table) {
-            $table->engine = "InnoDB";
-
-            $table->bigIncrements('id')->comment('row id');
-            $table->string('user_id', 36)->comment('user ID');
-            $table->string('user_agent')->comment('user agent');
-            $table->string('ip', 15)->comment('ip');
-            $table->timestamp('created_at')->nullable()->comment('created date');
-
-            $table->index('user_id');
-        });
-
-        $this->createUserTermAgreeTable();
     }
 
-    /**
-     * Run after installation.
-     *
-     * @return void
-     */
-    public function installed($site_key = 'default')
+    public function installed(?string $siteKey = self::DEFAULT_SITE_KEY): void
     {
-        DB::table('config')->insert([
-            ['name' => 'user', 'vars' => '[]', 'site_key' => $site_key],
-            ['name' => 'user.common', 'vars' => '{"useCaptcha":false,"webmasterName":"webmaster","webmasterEmail":"webmaster@domain.com"}', 'site_key' => $site_key],
-            ['name' => 'user.register', 'vars' => '{"secureLevel":"low","joinable":true,"register_process":"activated","term_agree_type":"pre","display_name_unique":false,"use_display_name":true,"password_rules":"min:6|alpha|numeric|special_char"}', 'site_key' => $site_key],
-            ['name' => 'toggleMenu@user', 'vars' => '{"activate":["user\/toggleMenu\/xpressengine@profile","user\/toggleMenu\/xpressengine@manage"]}', 'site_key' => $site_key]
-        ]);
+        $siteKey ??= XeSite::getCurrentSiteKey();
+        $this->seedDefaultConfigs($siteKey);
     }
 
-    /**
-     * Run after service activation.
-     *
-     * @return void
-     */
-    public function init()
+    public function checkUpdated($installedVersion = null): bool
     {
-        $registerConfig = app('xe.config')->get('user.register');
+        return $this->hasLegacyJoinConfig() === false
+            && $this->hasRegisterConfig()
+            && $this->hasRequiredTermsColumns()
+            && $this->hasTermAgreementsTable()
+            && $this->hasLoginIdColumn()
+            && Schema::hasIndex(self::USER_TABLE, [self::LOGIN_ID_COLUMN], 'unique')
+            && ! $this->hasDisplayNameUniqueIndex()
+            && $this->hasSiteKeyColumns();
+    }
 
-        // add default user groups
-        $joinGroup = app('xe.user')->groups()->create(
-            [
-                'name' => '정회원',
-                'description' => 'default user group'
-            ]
+    public function update($installedVersion = null): void
+    {
+        if ($this->hasLegacyJoinConfig()) {
+            $this->mergeLegacyJoinConfig();
+        }
+
+        if ($this->hasRegisterConfig() === false) {
+            $this->splitCommonConfig();
+        }
+
+        if ($this->hasRequiredTermsColumns() === false) {
+            $this->addMissingTermsColumns();
+            $this->normalizeTermDefaults();
+        }
+
+        if ($this->hasTermAgreementsTable() === false) {
+            $this->createTermAgreements();
+        }
+
+        $this->dropDisplayNameUniqueIndex();
+
+        if ($this->hasLoginIdColumn() === false) {
+            $this->addLoginIdColumn();
+        }
+
+        if (! Schema::hasIndex(self::USER_TABLE, [self::LOGIN_ID_COLUMN], 'unique')) {
+            DB::transaction(function (): void {
+                $this->rebuildLoginIds();
+            });
+            $this->addLoginIdUniqueIndex();
+        }
+
+        $this->ensureSiteKeyColumns();
+    }
+
+    public function init(): void
+    {
+        $registerConfig = app(ConfigManager::class)->get(
+            'user.register',
         );
-        app('xe.user')->groups()->create(
-            [
-                'name' => '준회원',
-                'description' => 'sub user group'
-            ]
-        );
+
+        if ($registerConfig->get('joinGroup') !== null) {
+            return;
+        }
+
+        $joinGroup = $this->seedInitialGroups();
         $registerConfig->set('joinGroup', $joinGroup->id);
 
-        $displayNameCaption = XeLang::genUserKey();
+        $registerConfig->set('display_name_caption', $this->createDisplayNameCaption());
+
+        app(ConfigManager::class)->modify($registerConfig);
+
+        /** @var Guard $guard */
+        $guard = app('auth')->guard();
+        $guard->user()->joinGroups($joinGroup);
+    }
+
+    private function createUsers(): void
+    {
+        if (Schema::hasTable(self::USER_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->string('id', 36)
+                    ->comment('user ID');
+
+                $blueprint->string('display_name', 255)
+                    ->comment('display name.');
+
+                $blueprint->string('email', 255)
+                    ->nullable()
+                    ->comment('email');
+
+                $blueprint->string(self::LOGIN_ID_COLUMN, 255)
+                    ->unique()
+                    ->comment('id');
+
+                $blueprint->string('password', 255)
+                    ->nullable()
+                    ->comment('password');
+
+                $blueprint->string('rating', 15)
+                    ->default('user')
+                    ->comment('user rating. guest/user/manager/super');
+
+                $blueprint->string('status', 20)
+                    ->comment('account status. activated/deactivated');
+
+                $blueprint->text('introduction')
+                    ->default(null)
+                    ->nullable()
+                    ->comment('user introduction');
+
+                $blueprint->string('profile_image_id', 36)
+                    ->nullable()
+                    ->comment('profile image file ID');
+
+                $blueprint->string('remember_token', 255)
+                    ->nullable()
+                    ->comment('token for keep login');
+
+                $blueprint->timestamp('login_at')
+                    ->nullable()
+                    ->comment('login date');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->index()
+                    ->comment('created date');
+
+                $blueprint->timestamp('updated_at')
+                    ->nullable()
+                    ->index()
+                    ->comment('updated date');
+
+                $blueprint->timestamp('password_updated_at')
+                    ->nullable()
+                    ->comment('password updated date');
+
+                $blueprint->primary('id');
+            },
+        );
+    }
+
+    private function createUserGroups(): void
+    {
+        if (Schema::hasTable(self::USER_GROUP_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_GROUP_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->string('id', 36)
+                    ->comment('group ID');
+
+                $blueprint->string('name')
+                    ->comment('group name');
+
+                $blueprint->string('description', 1_000)
+                    ->comment('group description');
+
+                $blueprint->integer('order')
+                    ->default(0)
+                    ->index()
+                    ->comment('order number');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->index()
+                    ->comment('created date');
+
+                $blueprint->timestamp('updated_at')
+                    ->nullable()
+                    ->comment('updated date');
+
+                $blueprint->string(self::SITE_KEY_COLUMN, self::SITE_KEY_LENGTH)
+                    ->nullable()
+                    ->default(self::DEFAULT_SITE_KEY)
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index(self::SITE_KEY_COLUMN);
+                $blueprint->primary('id');
+            },
+        );
+    }
+
+    private function createGroupUsers(): void
+    {
+        if (Schema::hasTable(self::USER_GROUP_USER_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_GROUP_USER_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('group_id', 36)
+                    ->comment('group ID');
+
+                $blueprint->string('user_id', 36)
+                    ->comment('user ID');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('created date');
+
+                $blueprint->unique([
+                    'group_id',
+                    'user_id',
+                ]);
+                $blueprint->index('group_id');
+                $blueprint->index('user_id');
+            },
+        );
+    }
+
+    private function createUserAccounts(): void
+    {
+        if (Schema::hasTable(self::USER_ACCOUNT_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_ACCOUNT_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->string('id', 36)
+                    ->comment('ID');
+
+                $blueprint->string('user_id')
+                    ->comment('user ID');
+
+                $blueprint->string('account_id')
+                    ->comment('account Id');
+
+                $blueprint->string('email')
+                    ->nullable()
+                    ->comment('email');
+
+                $blueprint->char('provider', 20)
+                    ->comment('OAuth provider. naver/twitter/facebook/...');
+
+                $blueprint->string('token', 500)
+                    ->comment('token');
+
+                $blueprint->string('token_secret', 500)
+                    ->comment('token secret');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('created date');
+
+                $blueprint->timestamp('updated_at')
+                    ->nullable()
+                    ->comment('updated date');
+
+                $blueprint->primary('id');
+                $blueprint->unique([
+                    'provider',
+                    'account_id',
+                ]);
+            },
+        );
+    }
+
+    private function createUserEmails(): void
+    {
+        if (Schema::hasTable(self::USER_EMAIL_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_EMAIL_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('user_id', 36)
+                    ->comment('user ID');
+
+                $blueprint->string('address')
+                    ->comment('email address');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->index()
+                    ->comment('created date');
+
+                $blueprint->timestamp('updated_at')
+                    ->nullable()
+                    ->comment('updated date');
+
+                $blueprint->index('user_id');
+                $blueprint->index('address');
+            },
+        );
+    }
+
+    private function createPendingEmails(): void
+    {
+        if (Schema::hasTable(self::USER_PENDING_EMAIL_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_PENDING_EMAIL_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('user_id', 36)
+                    ->comment('user ID');
+
+                $blueprint->string('address')
+                    ->comment('email address');
+
+                $blueprint->string('confirmation_code')
+                    ->nullable()
+                    ->comment('confirmation code');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->index()
+                    ->comment('created date');
+
+                $blueprint->timestamp('updated_at')
+                    ->nullable()
+                    ->comment('updated date');
+
+                $blueprint->index('user_id');
+                $blueprint->index('address');
+            },
+        );
+    }
+
+    private function createPasswordResets(): void
+    {
+        if (Schema::hasTable(self::USER_PASSWORD_RESETS_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_PASSWORD_RESETS_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->increments('id')
+                    ->comment('ID');
+
+                $blueprint->string('email')
+                    ->index()
+                    ->comment('email address');
+
+                $blueprint->string('token')
+                    ->index()
+                    ->comment('token');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('created date');
+            },
+        );
+    }
+
+    private function createRegisterTokens(): void
+    {
+        if (Schema::hasTable(self::USER_REGISTER_TOKEN_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_REGISTER_TOKEN_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->string('id', 36)
+                    ->comment('user ID');
+
+                $blueprint->string('guard', 100)
+                    ->comment('the guard creating token');
+
+                $blueprint->text('data')
+                    ->comment('token data');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('created date');
+            },
+        );
+    }
+
+    private function createUserTerms(): void
+    {
+        if (Schema::hasTable(self::USER_TERMS_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_TERMS_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->string('id', 36);
+
+                $blueprint->string('title');
+                $blueprint->string('content')
+                    ->nullable();
+
+                $blueprint->string('description')
+                    ->nullable();
+
+                $blueprint->integer('order')
+                    ->default(0);
+
+                $blueprint->boolean('is_enabled')
+                    ->default(false);
+
+                $blueprint->boolean('is_require')
+                    ->default(true);
+
+                $blueprint->string(self::SITE_KEY_COLUMN, self::SITE_KEY_LENGTH)
+                    ->nullable()
+                    ->default(self::DEFAULT_SITE_KEY)
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->index(self::SITE_KEY_COLUMN);
+                $blueprint->primary('id');
+                $blueprint->engine = 'InnoDB';
+            },
+        );
+    }
+
+    private function createLoginLogs(): void
+    {
+        if (Schema::hasTable(self::USER_LOGIN_LOG_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_LOGIN_LOG_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
+
+                $blueprint->bigIncrements('id')
+                    ->comment('row id');
+
+                $blueprint->string('user_id', 36)
+                    ->comment('user ID');
+
+                $blueprint->string('user_agent')
+                    ->comment('user agent');
+
+                $blueprint->string('ip', 15)
+                    ->comment('ip');
+
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('created date');
+
+                $blueprint->index('user_id');
+            },
+        );
+    }
+
+    private function createTermAgreements(): void
+    {
+        if (Schema::hasTable(self::USER_TERM_AGREES_TABLE)) {
+            return;
+        }
+
+        Schema::create(
+            self::USER_TERM_AGREES_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->string('id', 36);
+
+                $blueprint->string('user_id', 36);
+                $blueprint->string('term_id', 36);
+                $blueprint->string(self::SITE_KEY_COLUMN, self::SITE_KEY_LENGTH)
+                    ->nullable()
+                    ->default(self::DEFAULT_SITE_KEY)
+                    ->comment('site key. for multi web site support.');
+
+                $blueprint->softDeletes();
+                $blueprint->timestamps();
+
+                $blueprint->unique([
+                    'user_id',
+                    'term_id',
+                ]);
+                $blueprint->index(self::SITE_KEY_COLUMN);
+                $blueprint->index('user_id');
+                $blueprint->index('term_id');
+            },
+        );
+    }
+
+    private function seedDefaultConfigs(string $siteKey): void
+    {
+        foreach (self::USER_CONFIG_RECORDS as $name => $vars) {
+            DB::table(self::CONFIG_TABLE)->insertOrIgnore([
+                'name' => $name,
+                'vars' => json_encode($vars, flags: JSON_THROW_ON_ERROR),
+                'site_key' => $siteKey,
+            ]);
+        }
+    }
+
+    private function seedInitialGroups()
+    {
+
+        $groups = app(UserHandler::class)->groups();
+
+        $joinGroup = null;
+
+        foreach (self::INITIAL_USER_GROUPS as $index => $groupData) {
+            $created = $groups->create($groupData);
+
+            if ($index === 0) {
+                $joinGroup = $created;
+            }
+        }
+
+        return $joinGroup;
+    }
+
+    private function createDisplayNameCaption(): string
+    {
+        $langKey = XeLang::genUserKey();
+
         foreach (XeLang::getLocales() as $locale) {
-            $value = "닉네임";
-            if ($locale != 'ko') {
-                $value = "Nickname";
-            }
-            XeLang::save($displayNameCaption, $locale, $value);
+            $value = self::DISPLAY_NAME_CAPTIONS[$locale] ?? 'Nickname';
+
+            XeLang::save(
+                $langKey,
+                $locale,
+                $value,
+                multiLine: false,
+            );
         }
-        $registerConfig->set('display_name_caption', $displayNameCaption);
 
-        app('xe.config')->modify($registerConfig);
-
-        // set admin's group
-        auth()->user()->joinGroups($joinGroup);
+        return $langKey;
     }
 
-    /**
-     * check updated
-     *
-     * @param null $installedVersion installed version
-     *
-     * @return bool
-     */
-    public function checkUpdated($installedVersion = null)
+    private function hasLegacyJoinConfig(): bool
     {
-        if ($this->checkNeedMergeConfig() == true) {
-            return false;
-        }
 
-        if ($this->checkExistRegisterConfig() == false) {
-            return false;
-        }
+        $configManager = app(ConfigManager::class);
 
-        if ($this->checkNeedAddTermTableColumns() === false) {
-            return false;
-        }
+        $configEntity = $configManager->get(
+            'user.join',
+        );
 
-        if ($this->checkExistUserTermAgreeTable() === false) {
-            return false;
-        }
-
-        if ($this->checkExistUserLoginIdColumn() === false) {
-            return false;
-        }
-
-        $need_sitekey_table = ['user_group','user_term_agrees','user_terms'];
-        foreach($need_sitekey_table as $table){
-            if ($this->checkSiteKeyColumn($table) == false) return false;
-        }
-
-        return true;
+        return $configEntity !== null;
     }
 
-    /**
-     * run update
-     *
-     * @param null $installedVersion installed version
-     *
-     * @return void
-     */
-    public function update($installedVersion = null)
+    private function mergeLegacyJoinConfig(): void
     {
-        if ($this->checkNeedMergeConfig() == true) {
-            $this->mergeConfig();
-        }
 
-        if ($this->checkExistRegisterConfig() == false) {
-            $this->divideRegisterConfig();
-        }
+        $configManager = app(ConfigManager::class);
 
-        if ($this->checkNeedAddTermTableColumns() === false) {
-            $this->addTermTableColumns();
-            $this->updateOldTermsRequire();
-        }
+        $configEntity = $configManager->get(
+            'user.common',
+        );
 
-        if ($this->checkExistUserTermAgreeTable() === false) {
-            $this->createUserTermAgreeTable();
-        }
+        $joinConfig = $configManager->get(
+            'user.join',
+        );
 
-        //TODO 실행 조건 추가
-        $this->deleteDisplayNameUnique();
-
-        if ($this->checkExistUserLoginIdColumn() === false) {
-            $this->createUserLoginIdColumn();
-            $this->migrationLoginIdColumn();
-            $this->setLoginIdColumnUnique();
-        }
-
-        $need_sitekey_table = ['user_group','user_term_agrees','user_terms'];
-        foreach($need_sitekey_table as $table_name){
-            if(Schema::hasColumn($table_name, 'site_key') == false) {
-                Schema::table($table_name, function (Blueprint $table) {
-//                    $table->dropPrimary('id');
-
-                    $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-                    $table->index('site_key');
-                });
-            }
-        }
-    }
-
-
-    /**
-     * User 테이블에 login_id 컬럼이 존재 여부 확인
-     *
-     * @return bool
-     */
-    private function checkSiteKeyColumn($table)
-    {
-        return Schema::hasColumn($table, 'site_key');
-    }
-
-    /**
-     * check need user setting merge(common, join)
-     *
-     * @return bool
-     */
-    private function checkNeedMergeConfig()
-    {
-        return app('xe.config')->get('user.join') !== null;
-    }
-
-    /**
-     * run user setting merge(common, join)
-     *
-     * @return void
-     */
-    private function mergeConfig()
-    {
-        $commonConfig = app('xe.config')->get('user.common');
-        $joinConfig = app('xe.config')->get('user.join');
-
-        $commonConfigAttribute = $commonConfig->getPureAll();
+        $commonConfigAttribute = $configEntity->getPureAll();
         $joinConfigAttribute = $joinConfig->getPureAll();
 
         foreach ($joinConfigAttribute as $name => $value) {
             $commonConfigAttribute[$name] = $value;
         }
 
-        app('xe.config')->put('user.common', $commonConfigAttribute);
-        app('xe.config')->remove($joinConfig);
+        $configManager->put(
+            'user.common',
+            $commonConfigAttribute,
+        );
+
+        $configManager->remove(
+            $joinConfig,
+        );
     }
 
-    /**
-     * check exist register config
-     *
-     * @return bool
-     */
-    private function checkExistRegisterConfig()
+    private function hasRegisterConfig(): bool
     {
-        return app('xe.config')->get('user.register') !== null;
+
+        $configManager = app(ConfigManager::class);
+
+        $configEntity = $configManager->get(
+            'user.register',
+        );
+
+        return $configEntity !== null;
     }
 
-    /**
-     * divide from user.common to user.register
-     *
-     * @return void
-     */
-    private function divideRegisterConfig()
+    private function splitCommonConfig(): void
     {
-        $commonConfig = app('xe.config')->get('user.common');
-        $originalCommonConfigAttribute = $commonConfig->getPureAll();
 
-        $commonConfigAttribute = ['useCaptcha', 'webmasterName', 'webmasterEmail'];
-        $registerConfigAttribute = array_diff_key($originalCommonConfigAttribute, array_flip($commonConfigAttribute));
+        $configManager = app(ConfigManager::class);
+
+        $configEntity = $configManager->get(
+            'user.common',
+        );
+
+        $originalCommonConfigAttribute = $configEntity->getPureAll();
+
+        $commonConfigAttribute = [
+            'useCaptcha',
+            'webmasterName',
+            'webmasterEmail',
+        ];
+
+        $registerConfigAttribute = array_diff_key(
+            $originalCommonConfigAttribute,
+            array_flip($commonConfigAttribute),
+        );
 
         $newCommonConfigAttribute = [];
-        foreach ($commonConfigAttribute as $config) {
-            if (isset($originalCommonConfigAttribute[$config]) === true) {
-                $newCommonConfigAttribute[$config] = $originalCommonConfigAttribute[$config];
+
+        foreach ($commonConfigAttribute as $configKey) {
+            if (isset($originalCommonConfigAttribute[$configKey])) {
+                $newCommonConfigAttribute[$configKey] = $originalCommonConfigAttribute[$configKey];
             }
         }
 
@@ -403,170 +790,215 @@ class UserMigration extends Migration
         } else {
             $registerConfigAttribute['register_process'] = User::STATUS_ACTIVATED;
         }
+
         unset($registerConfigAttribute['guard_forced']);
 
         $registerConfigAttribute['term_agree_type'] = UserRegisterHandler::TERM_AGREE_PRE;
-
         $registerConfigAttribute['display_name_unique'] = true;
         $registerConfigAttribute['use_display_name'] = true;
         $registerConfigAttribute['use_login_id'] = true;
 
-        $registerConfigAttribute['dynamic_fields'] = array_keys(app('xe.dynamicField')->gets('user'));
+        $registerConfigAttribute['dynamic_fields'] = array_keys(
+            app(DynamicFieldHandler::class)->gets('user'),
+        );
 
-        $displayNameCaption = XeLang::genUserKey();
-        foreach (XeLang::getLocales() as $locale) {
-            $value = "닉네임";
-            if ($locale != 'ko') {
-                $value = "Nickname";
-            }
-            XeLang::save($displayNameCaption, $locale, $value);
-        }
-        $registerConfigAttribute['display_name_caption'] = $displayNameCaption;
+        $registerConfigAttribute['display_name_caption'] = $this->createDisplayNameCaption();
 
-        $passwordRuleLevel = app('config')->get('xe.user.password.default');
-        $registerConfigAttribute['password_rules'] = app('config')->get("xe.user.password.levels.{$passwordRuleLevel}");
-        if (isset($registerConfigAttribute['secureLevel']) === true) {
+        $passwordRuleLevel = config(
+            key: 'xe.user.password.default',
+            default: self::DEFAULT_PASSWORD_RULE_KEY,
+        );
+
+        $registerConfigAttribute['password_rules'] = config(
+            key: "xe.user.password.levels.{$passwordRuleLevel}",
+        );
+
+        if (isset($registerConfigAttribute['secureLevel'])) {
             unset($registerConfigAttribute['secureLevel']);
         }
 
-        app('xe.config')->put('user.common', $newCommonConfigAttribute);
-        app('xe.config')->set('user.register', $registerConfigAttribute);
+        $configManager->put(
+            'user.common',
+            $newCommonConfigAttribute,
+        );
+
+        $configManager->set(
+            'user.register',
+            $registerConfigAttribute,
+        );
     }
 
-    /**
-     * Check need term table update
-     *
-     * @return bool
-     */
-    private function checkNeedAddTermTableColumns()
+    private function hasRequiredTermsColumns(): bool
     {
-        return Schema::hasColumn('user_terms', 'is_require') && Schema::hasColumn('user_terms', 'description');
+        return Schema::hasColumn(self::USER_TERMS_TABLE, 'is_require')
+            && Schema::hasColumn(self::USER_TERMS_TABLE, 'description');
     }
 
-    /**
-     * Add term table description, is_require columns
-     *
-     * @return void
-     */
-    private function addTermTableColumns()
+    private function addMissingTermsColumns(): void
     {
-        Schema::table('user_terms', function (Blueprint $table) {
-            $table->string('description')->after('title')->nullable();
-            $table->boolean('is_require')->default(true)->nullable();
+        Schema::table(self::USER_TERMS_TABLE, function (Blueprint $blueprint): void {
+            if (! Schema::hasColumn(self::USER_TERMS_TABLE, 'description')) {
+                $blueprint->string('description')->after('title')->nullable();
+            }
+
+            if (! Schema::hasColumn(self::USER_TERMS_TABLE, 'is_require')) {
+                $blueprint->boolean('is_require')->default(true)->nullable();
+            }
         });
     }
 
-    /**
-     * Old term update require
-     *
-     * @return void
-     */
-    private function updateOldTermsRequire()
+    private function normalizeTermDefaults(): void
     {
-        \DB::table('user_terms')->update(['is_require' => true]);
+        DB::table(self::USER_TERMS_TABLE)->whereNull('is_require')->update([
+            'is_require' => true,
+        ]);
     }
 
-    /**
-     * Check exist user term agree table
-     *
-     * @return bool
-     */
-    private function checkExistUserTermAgreeTable()
+    private function hasTermAgreementsTable(): bool
     {
-        return Schema::hasTable('user_term_agrees');
+        return Schema::hasTable(self::USER_TERM_AGREES_TABLE);
     }
 
-    /**
-     * Create user term agree table
-     *
-     * @return void
-     */
-    private function createUserTermAgreeTable()
+    private function dropDisplayNameUniqueIndex(): void
     {
-        Schema::create('user_term_agrees', function (Blueprint $table) {
-            $table->string('id', 36);
-
-            $table->string('user_id', 36);
-            $table->string('term_id', 36);
-            $table->string('site_key', 50)->nullable()->default('default')->comment('site key. for multi web site support.');
-
-            $table->softDeletes();
-            $table->timestamps();
-
-            $table->unique(['user_id', 'term_id']);
-            $table->index('site_key');
-            $table->index('user_id');
-            $table->index('term_id');
-        });
-    }
-
-    /**
-     * display_name field unique 삭제
-     *
-     * @return void
-     */
-    private function deleteDisplayNameUnique()
-    {
-        try {
-            Schema::table('user', function (Blueprint $table) {
-                $table->dropUnique('user_display_name_unique');
-            });
-        } catch (\Exception $e) {
-        }
-    }
-
-    /**
-     * User 테이블에 login_id 컬럼이 존재 여부 확인
-     *
-     * @return bool
-     */
-    private function checkExistUserLoginIdColumn()
-    {
-        return Schema::hasColumn('user', 'login_id');
-    }
-
-    /**
-     * User 테이블에 login_id 컬럼 생성
-     *
-     * @return void
-     */
-    private function createUserLoginIdColumn()
-    {
-        Schema::table('user', function (Blueprint $table) {
-            $table->string('login_id')->after('email');
-        });
-    }
-
-    /**
-     * user email에서 계정을 login_id로 update
-     * 중복된 login_id는 확인해서 login_id 뒤에 index를 붙임
-     *
-     * @return void
-     */
-    private function migrationLoginIdColumn()
-    {
-        \DB::table('user')->update(['login_id' =>  \DB::raw("REPLACE(SUBSTRING_INDEX(email, '@', 1), '.', '')")]);
-
-        $duplicateEmails = \DB::table('user')->select('login_id')
-            ->groupBy('login_id')->havingRaw('count(login_id) > 1')->get();
-        foreach ($duplicateEmails as $duplicateEmail) {
-            $duplicateUsers = User::where('login_id', $duplicateEmail->login_id)->orderBy('created_at')->get();
-            foreach ($duplicateUsers as $index => $duplicateUser) {
-                $duplicateUser->login_id .= ($index + 1);
-                $duplicateUser->save();
+        foreach (Schema::getIndexes(self::USER_TABLE) as $index) {
+            if ($index['unique'] && $index['columns'] === ['display_name']) {
+                Schema::table(self::USER_TABLE, static function (Blueprint $blueprint) use ($index): void {
+                    $blueprint->dropUnique($index['name']);
+                });
             }
         }
     }
 
-    /**
-     * login_id 업데이트 후 unique 지정
-     *
-     * @return void
-     */
-    private function setLoginIdColumnUnique()
+    private function hasLoginIdColumn(): bool
     {
-        Schema::table('user', function (Blueprint $table) {
-            $table->unique('login_id');
+        return Schema::hasColumn(self::USER_TABLE, self::LOGIN_ID_COLUMN);
+    }
+
+    private function addLoginIdColumn(): void
+    {
+        Schema::table(self::USER_TABLE, static function (Blueprint $blueprint): void {
+            $blueprint->string(self::LOGIN_ID_COLUMN)->nullable()->after('email');
         });
+    }
+
+    private function rebuildLoginIds(): void
+    {
+        $this->seedLoginIdsFromEmail();
+
+        $duplicateEmails = $this->findDuplicateLoginIds();
+
+        foreach ($duplicateEmails as $duplicateEmail) {
+            $this->appendDuplicateLoginSuffix(
+                $duplicateEmail->login_id,
+            );
+        }
+    }
+
+    private function seedLoginIdsFromEmail(): void
+    {
+        $users = DB::table(self::USER_TABLE)
+            ->where(static function ($query): void {
+                $query->whereNull(self::LOGIN_ID_COLUMN)->orWhere(self::LOGIN_ID_COLUMN, '');
+            })
+            ->orderBy('created_at')->orderBy('id')->cursor();
+
+        foreach ($users as $user) {
+            $base = str_replace('.', '', explode('@', (string) $user->email, 2)[0]);
+
+            if ($base === '') {
+                $base = 'user'.str_replace('-', '', (string) $user->id);
+            }
+            $candidate = mb_substr($base, 0, 255);
+            $suffix = 0;
+
+            while (DB::table(self::USER_TABLE)->where(self::LOGIN_ID_COLUMN, $candidate)->exists()) {
+                $number = (string) ++$suffix;
+                $candidate = mb_substr($base, 0, 255 - strlen($number)).$number;
+            }
+            DB::table(self::USER_TABLE)->where('id', $user->id)->update([
+                self::LOGIN_ID_COLUMN => $candidate,
+            ]);
+        }
+    }
+
+    private function findDuplicateLoginIds(): Collection
+    {
+        return DB::table(self::USER_TABLE)
+            ->select(self::LOGIN_ID_COLUMN)
+            ->groupBy(self::LOGIN_ID_COLUMN)
+            ->havingRaw('COUNT(*) > 1')
+            ->get();
+    }
+
+    private function appendDuplicateLoginSuffix(string $baseLoginId): void
+    {
+        $ids = DB::table(self::USER_TABLE)
+            ->where(self::LOGIN_ID_COLUMN, $baseLoginId)
+            ->orderBy('created_at')->orderBy('id')->pluck('id');
+
+        foreach ($ids as $index => $id) {
+            if ($index === 0) {
+                continue;
+            }
+            $suffix = $index;
+            do {
+                $number = (string) $suffix++;
+                $candidate = mb_substr($baseLoginId, 0, 255 - strlen($number)).$number;
+            } while (DB::table(self::USER_TABLE)->where(self::LOGIN_ID_COLUMN, $candidate)->exists());
+            DB::table(self::USER_TABLE)->where('id', $id)->update([
+                self::LOGIN_ID_COLUMN => $candidate,
+            ]);
+        }
+    }
+
+    private function addLoginIdUniqueIndex(): void
+    {
+        Schema::table(self::USER_TABLE, static function (Blueprint $blueprint): void {
+            $blueprint->string(self::LOGIN_ID_COLUMN)->nullable(false)->change();
+            $blueprint->unique(self::LOGIN_ID_COLUMN);
+        });
+    }
+
+    private function hasSiteKeyColumns(): bool
+    {
+        foreach (self::SITE_KEY_TABLES as $tableName) {
+            if ($this->hasSiteKeyColumn($tableName) === false) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function ensureSiteKeyColumns(): void
+    {
+        foreach (self::SITE_KEY_TABLES as $tableName) {
+            if ($this->hasSiteKeyColumn($tableName)) {
+                continue;
+            }
+
+            Schema::table(
+                table: $tableName,
+                callback: function (Blueprint $blueprint): void {
+                    $blueprint->string(self::SITE_KEY_COLUMN, self::SITE_KEY_LENGTH)
+                        ->nullable()
+                        ->default(self::DEFAULT_SITE_KEY)
+                        ->comment('site key. for multi web site support.');
+
+                    $blueprint->index(self::SITE_KEY_COLUMN);
+                },
+            );
+        }
+    }
+
+    private function hasSiteKeyColumn(string $tableName): bool
+    {
+        return Schema::hasColumn($tableName, self::SITE_KEY_COLUMN);
+    }
+
+    private function hasDisplayNameUniqueIndex(): bool
+    {
+        return Schema::hasIndex(self::USER_TABLE, ['display_name'], 'unique');
     }
 }

@@ -1,17 +1,16 @@
 <?php
 
 /**
- * SafeModeServiceProvider.php
- *
- * PHP version 7
+ * Class SafeModeServiceProvider
  *
  * @category    Providers
  * @package     App\Providers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
 namespace App\Providers;
 
 use Illuminate\Support\Facades\Route;
@@ -25,20 +24,24 @@ use Illuminate\Support\ServiceProvider;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class SafeModeServiceProvider extends ServiceProvider
+final class SafeModeServiceProvider extends ServiceProvider
 {
+    private const string SAFE_ROUTES_PATH = 'routes/safe.php';
+
     /**
      * Service Provider Boot
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
-        Route::prefix(config('xe.routing.safeModePrefix'))
+        $safeModePrefix = config('xe.routing.safeModePrefix');
+
+        Route::prefix($safeModePrefix)
             ->middleware('safe')
-            ->group(base_path('routes/safe.php'));
+            ->group(base_path(path: self::SAFE_ROUTES_PATH));
     }
 
     /**
@@ -46,7 +49,7 @@ class SafeModeServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function register()
+    public function register(): void
     {
 
     }

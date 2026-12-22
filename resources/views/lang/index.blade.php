@@ -1,7 +1,32 @@
-@use('App\Facades\XeFrontend')
-
 @php
+    use Illuminate\Support\Js;
+
+    /**
+     * @var mixed $selected_namespace
+     */
+    /**
+     * @var mixed $selected_keyword
+     */
+    /**
+     * @var array<int, string|null> $namespaces
+     */
+    /**
+     * @var string|null $namespace
+     */
+    /**
+     * @var array<int, object> $searchList
+     */
+    /**
+     * @var object $search
+     */
+    /**
+     * @var \Illuminate\Pagination\LengthAwarePaginator $pagination
+     */
+
+    use App\Facades\XeFrontend;
+
     XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
+
     XeFrontend::js('assets/core/xe-ui-component/js/xe-modal.js')->load();
 @endphp
 
@@ -12,7 +37,9 @@
                 <div class="panel">
                     <div class="panel-heading">
                         <div class="pull-left">
-                            <h3 class="panel-title">{{ xe_trans('xe::multilingualInput') }}</h3>
+                            <h3 class="panel-title">
+                                {{ xe_trans('xe::multilingualInput') }}
+                            </h3>
                         </div>
                     </div>
                     <div class="panel-heading">
@@ -35,17 +62,17 @@
                             <div class="input-group search-group">
                                 <form>
                                     <input
-                                        type="hidden"
-                                        name="namespace"
-                                        value="{{ $selected_namespace ?: '' }}"
-                                    >
+                                            type="hidden"
+                                            name="namespace"
+                                            value="{{ $selected_namespace ?: '' }}"
+                                    />
                                     {{-- <div id="namespace" data-namespace="{{ $selected_namespace ?: '' }}"> --}}
                                     <div class="input-group-btn" id="__xe_namespace">
                                         <button
-                                            type="button"
-                                            class="btn btn-default dropdown-toggle"
-                                            data-toggle="dropdown"
-                                            aria-expanded="false"
+                                                type="button"
+                                                class="btn btn-default dropdown-toggle"
+                                                data-toggle="dropdown"
+                                                aria-expanded="false"
                                         >{{ $selected_namespace ?: xe_trans('xe::all') }} <span
                                                 class="caret"
                                             ></span></button>
@@ -68,17 +95,17 @@
                                     </div>
                                     <div class="search-input-group">
                                         <input
-                                            type="text"
-                                            class="form-control"
-                                            name="keyword"
-                                            aria-label="Text input with dropdown button"
-                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                            value="{{ $selected_keyword }}"
-                                        >
+                                                type="text"
+                                                class="form-control"
+                                                name="keyword"
+                                                aria-label="Text input with dropdown button"
+                                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                                value="{{ $selected_keyword }}"
+                                        />
                                         <button
-                                            class="btn-link"
-                                            id="btn-search"
-                                            type="submit"
+                                                class="btn-link"
+                                                id="btn-search"
+                                                type="submit"
                                         >
                                             <i class="xi-search"></i>
                                             <span
@@ -93,13 +120,18 @@
                     <div class="panel-body lang-settings">
                         @foreach ($searchList as $search)
                             @php
+                                /**
+                                 * @var string $keyString
+                                 */
                                 $keyString =
                                     ($search->namespace ? $search->namespace . '::' : '') .
                                     $search->item;
                             @endphp
                             <form>
                                 <div class="form-group">
-                                    <label for="item-title">{{ $keyString }}</label>
+                                    <label for="item-title">
+                                        {{ $keyString }}
+                                    </label>
                                     @include('lang.editorbox', [
                                         'name' => $keyString,
                                         'langKey' => $keyString,
@@ -125,10 +157,12 @@
                         </div>
                         <div class="pull-right">
                             <button
-                                type="button"
-                                class="btn btn-default"
-                                id="__xe_lang-import"
-                            >{{ xe_trans('xe::import') }}</button>
+                                    type="button"
+                                    class="btn btn-default"
+                                    id="__xe_lang-import"
+                            >
+                                {{ xe_trans('xe::import') }}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -137,7 +171,7 @@
     </div>
 </div>
 
-<script>
+{{-- blade-formatter-disable --}}<script>
     window.jQuery(function ($) {
         // @FIXME 네가 왜 여기서 나와
         $('button.save').on('click', function () {
@@ -161,10 +195,10 @@
         });
 
       $('#__xe_lang-import').on('click', function () {
-        const url = {{ Illuminate\Support\Js::from((string) (route('settings.lang.import'))) }};
+        const url = {{ Js::from((string) (route('settings.lang.import'))) }};
         window.XE.pageModal(url);
 
         return false
       });
     });
-</script>
+</script>{{-- blade-formatter-enable --}}

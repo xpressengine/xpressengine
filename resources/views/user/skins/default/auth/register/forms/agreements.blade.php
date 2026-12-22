@@ -1,30 +1,54 @@
-@use('App\Facades\XeFrontend')
-
 @php
+    use App\Facades\XeFrontend;
+
+    /**
+     * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\Term> $terms
+     */
+    /**
+     * @var \Xpressengine\User\Models\Term $term
+     */
+
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
+
     XeFrontend::js('assets/core/user/user_register.js')->load();
 @endphp
 
 @if ($terms->count() > 0)
     @php
+        /**
+         * @var mixed $agreedTerms
+         */
         $agreedTerms = old('user_agree_terms', []);
         $agreedTerms = is_array($agreedTerms) ? $agreedTerms : [];
+        /**
+         * @var array<array-key, mixed> $agreedTerms
+         */
     @endphp
 
-    <div class="terms-box __xe-register-aggrements" role="group" aria-label="{{ xe_trans('xe::acceptTerms') }}">
+    <div
+            class="terms-box __xe-register-aggrements"
+            role="group"
+            aria-label="{{ xe_trans('xe::acceptTerms') }}"
+    >
         <label class="xu-label-checkradio">
             <input
-                type="checkbox"
-                name="agree"
-                class="__xe-register-aggrement-all"
-            >
+                    type="checkbox"
+                    name="agree"
+                    class="__xe-register-aggrement-all"
+            />
             <span class="xu-label-checkradio__helper"></span>
             <span class="xu-label-checkradio__text">{{ xe_trans('xe::msgAgreeAllTerms') }}</span>
         </label>
         <ul class="terms-list xu-form-group">
             @foreach ($terms as $term)
                 @php
+                    /**
+                     * @var bool $required
+                     */
                     $required = $term->isRequire();
+                    /**
+                     * @var string $title
+                     */
                     $title = xe_trans($term->title);
                 @endphp
                 <li>
@@ -46,10 +70,10 @@
                         </span>
                     </label>
                     <a
-                        href="{{ route('auth.terms', $term->id) }}"
-                        class="terms-list__term-button __xe_terms"
-                        aria-label="{{ $title }}: {{ xe_trans('xe::viewContents') }}"
-                        aria-haspopup="dialog"
+                            href="{{ route('auth.terms', $term->id) }}"
+                            class="terms-list__term-button __xe_terms"
+                            aria-label="{{ $title }}: {{ xe_trans('xe::viewContents') }}"
+                            aria-haspopup="dialog"
                     >
                         {{ xe_trans('xe::viewContents') }}
                     </a>
@@ -57,7 +81,7 @@
             @endforeach
         </ul>
     </div>
-    @php
+    {{-- blade-formatter-disable --}}@php
         XeFrontend::html('auth.register.terms')->content("
 <script>
     $(function($) {
@@ -69,9 +93,9 @@
     });
 </script>
 ")->load();
-    @endphp
+    @endphp{{-- blade-formatter-enable --}}
 
-    <style>
+    {{-- blade-formatter-disable --}}<style>
         .terms-box.__xe-register-aggrements .xu-label-checkradio input[type="checkbox"] {
             opacity: 0;
             width: 16px;
@@ -85,5 +109,5 @@
             outline: 2px solid #345bd9;
             outline-offset: 2px;
         }
-    </style>
+    </style>{{-- blade-formatter-enable --}}
 @endif

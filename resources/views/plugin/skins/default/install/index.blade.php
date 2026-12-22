@@ -1,5 +1,13 @@
+@php
+    /**
+     * @var class-string<\Xpressengine\Skin\AbstractSkin> $_skin
+     */
+@endphp
+
 @section('page_title')
-    <h2>{{ xe_trans('xe::installPlugin') }}</h2>
+    <h2>
+        {{ xe_trans('xe::installPlugin') }}
+    </h2>
 @endsection
 
 <div class="__xe_plugin_items">
@@ -7,14 +15,14 @@
 </div>
 
 <form
-    action="{{ route('settings.plugins.install') }}"
-    method="POST"
-    id="xe-install-plugin"
+        action="{{ route('settings.plugins.install') }}"
+        method="POST"
+        id="xe-install-plugin"
 >
     @csrf
     <input type="hidden" name="pluginId[]">
 </form>
-<script>
+{{-- blade-formatter-disable --}}<script>
     $(function(){
         $(document).on('click','.plugin-install',function(){
             $("#xe-install-plugin").find('[name="pluginId[]"]').val($(this).data('target'));
@@ -25,4 +33,4 @@
             $(".search-group").find('.selected-type').text($(this).text());
         })
     });
-</script>
+</script>{{-- blade-formatter-enable --}}

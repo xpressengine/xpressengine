@@ -1,30 +1,28 @@
 <?php
 
 /**
- * LangController.php
- *
- * PHP version 7
+ * Class LangController
  *
  * @category    Controllers
  * @package     App\Http\Controllers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Http\Controllers;
 
-use Artisan;
+use App\Facades\XeDB;
+use App\Facades\XeFrontend;
+use App\Facades\XeLang;
+use App\Facades\XePlugin;
+use App\Facades\XePresenter;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use XePlugin;
-use XePresenter;
-use XeLang;
-use XeDB;
-use XeFrontend;
+use Illuminate\Support\Facades\Artisan;
 use Xpressengine\Database\DynamicQuery;
 use Xpressengine\Presenter\Presentable;
 
@@ -36,23 +34,23 @@ use Xpressengine\Presenter\Presentable;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class LangController extends Controller
 {
     /**
      * Show a list of languages.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      */
     public function index(Request $request)
     {
-        $namespace = $request->get('namespace');
-        $keyword = $request->get('keyword');
+        $namespace = $request->query('namespace');
+        $keyword = $request->query('keyword');
 
         XeFrontend::translation([
-            'xe::saved', 'xe::failed'
+            'xe::saved', 'xe::failed',
         ]);
 
         $conditions = [];
@@ -60,6 +58,7 @@ class LangController extends Controller
         if ($namespace) {
             $conditions['namespace'] = $namespace;
         }
+
         if ($keyword) {
             $conditions['keyword'] = $keyword;
         }
@@ -82,15 +81,15 @@ class LangController extends Controller
             'searchList' => $searchList,
             'pagination' => $pagination->appends($request->except([
                 $pagination->getPageName(),
-            ]))
+            ])),
         ]);
     }
 
     /**
      * Search languages by a given keyword.
      *
-     * @param  Request  $request  request
-     * @param  string  $locale  locale
+     * @param Request $request request
+     * @param string $locale locale
      * @return Presentable
      */
     public function searchKeyword(Request $request, $locale)
@@ -110,7 +109,7 @@ class LangController extends Controller
     /**
      * Get language by a given key.
      *
-     * @param  string  $key  key
+     * @param string $key key
      * @return Presentable
      */
     public function getLinesWithKey($key)
@@ -128,20 +127,25 @@ class LangController extends Controller
     /**
      * Get languages by given keys.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      */
     public function getLinesMany(Request $request)
     {
-        $keys = $request->get('keys');
+        $keys = $request->input('keys');
+
         if (is_array($keys) === false) {
-            $keys = [$request->get('keys')];
+            $keys = [$request->input('keys')];
         }
 
         $fetch = [];
+
         foreach ($keys as $key) {
             list($namespace, $item) = XeLang::parseKey($key);
-            $fetch[$key] = $this->search(['namespace' => $namespace, 'item' => $item])->get()->toArray();
+            $fetch[$key] = $this->search([
+                'namespace' => $namespace,
+                'item' => $item,
+            ])->get()->toArray();
         }
 
         return XePresenter::makeApi($fetch);
@@ -155,13 +159,67 @@ class LangController extends Controller
      */
     public function save()
     {
-        return XePresenter::makeApi();
+        return XePresenter::makeApi([]);
+    }
+
+    /**
+     * Show plugins for imports target.
+     *
+     * @return Presentable
+     */
+    public function getImport()
+    {
+        return api_render('lang.import', [
+            'plugins' => XePlugin::getAllPlugins(),
+        ]);
+    }
+
+    /**
+     * Import languages.
+     *
+     * @param Request $request request
+     * @return RedirectResponse
+     * @throws AuthorizationException
+     */
+    public function import(Request $request)
+    {
+        if (! $request->user()->isAdmin()) {
+            throw new AuthorizationException(
+                xe_trans('xe::accessDenied'),
+            );
+        }
+
+        $this->validate($request, [
+            'name' => 'required',
+        ]);
+
+        $parameters = [
+            'name' => $request->input('name'),
+            '--no-interaction' => true,
+        ];
+
+        if ($request->input('force')) {
+            $parameters['--force'] = true;
+        }
+
+        if ($path = $request->input('path')) {
+            $parameters['--path'] = $path;
+        }
+
+        if (Artisan::call('translation:import', $parameters) !== 0) {
+            abort(403, 'Invalid path.');
+        }
+
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::processed'),
+        ]);
     }
 
     /**
      * Make a query by given conditions.
      *
-     * @param  array  $conditions  conditions
+     * @param array $conditions conditions
      * @return DynamicQuery
      */
     private function search($conditions = [])
@@ -200,7 +258,7 @@ class LangController extends Controller
     /**
      * Search line for a searched list.
      *
-     * @param  array  $searchList  search list
+     * @param array $searchList search list
      * @return void
      */
     private function withLines($searchList)
@@ -213,62 +271,8 @@ class LangController extends Controller
                 [
                     'namespace' => $namespace,
                     'item' => $item,
-                ]
+                ],
             )->get()->toArray();
         }
-    }
-
-    /**
-     * Show plugins for imports target.
-     *
-     * @return Presentable
-     */
-    public function getImport()
-    {
-        return api_render('lang.import', [
-            'plugins' => XePlugin::getAllPlugins(),
-        ]);
-    }
-
-    /**
-     * Import languages.
-     *
-     * @param  Request  $request  request
-     * @return RedirectResponse
-     * @throws AuthorizationException
-     */
-    public function import(Request $request)
-    {
-        if (!$request->user()->isAdmin()) {
-            throw new AuthorizationException(
-                xe_trans('xe::accessDenied')
-            );
-        }
-
-        $this->validate($request, [
-            'name' => 'required',
-        ]);
-
-        $parameters = [
-            'name' => $request->get('name'),
-            '--no-interaction' => true,
-        ];
-
-        if ($request->get('force')) {
-            $parameters['--force'] = true;
-        }
-
-        if ($path = $request->get('path')) {
-            $parameters['--path'] = $path;
-        }
-
-        if (Artisan::call('translation:import', $parameters) !== 0) {
-            abort(403, 'Invalid path.');
-        }
-
-        return redirect()->back()->with('alert', [
-            'type' => 'success',
-            'message' => xe_trans('xe::processed'),
-        ]);
     }
 }

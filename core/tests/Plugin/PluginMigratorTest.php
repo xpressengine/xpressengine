@@ -1,9 +1,14 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class PluginMigratorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Plugin;
@@ -15,9 +20,19 @@ use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Plugin\Migrations\PluginMigrator;
 
+/**
+ * Class PluginMigratorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Plugin
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class PluginMigratorTest extends TestCase
 {
-    public function testRollbackFiltersTheGlobalBatchWithoutReorderingOrTouchingAnotherPlugin()
+    public function testRollbackPreservesOrderAndOtherPlugins(): void
     {
         $capsule = new Manager;
         $capsule->addConnection([
@@ -88,6 +103,7 @@ PHP,
             ], $repository->getRan());
 
             $schema = $db->getSchemaBuilder();
+
             $this->assertTrue($schema->hasTable('boards'));
             $this->assertTrue($schema->hasTable('posts'));
 

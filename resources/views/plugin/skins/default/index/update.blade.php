@@ -1,16 +1,31 @@
+@php
+    /**
+     * @var iterable<\Xpressengine\Plugin\PluginEntity> $plugins
+     */
+    /**
+     * @var \Xpressengine\Plugin\PluginEntity $plugin
+     */
+    /**
+     * @var bool $available
+     */
+    /**
+     * @var object $release
+     */
+@endphp
+
 <form
-    action="{{ route('settings.plugins.manage.update') }}"
-    method="post"
-    data-xe-plugin-selection
+        action="{{ route('settings.plugins.manage.update') }}"
+        method="post"
+        data-xe-plugin-selection
 >
     @csrf
 
     <div class="xe-modal-header">
         <button
-            type="button"
-            class="btn-close"
-            data-dismiss="xe-modal"
-            aria-label="Close"
+                type="button"
+                class="btn-close"
+                data-dismiss="xe-modal"
+                aria-label="Close"
         ><i class="xi-close"></i></button>
         <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
             {{ xe_trans('xe::updates') }}</strong>
@@ -33,12 +48,12 @@
                     @foreach ($plugins as $plugin)
                         <label class="xe-label">
                             <input
-                                type="checkbox"
-                                class="__xe_select-plugin"
-                                name="plugin[{{ $plugin->getId() }}][update]"
-                                value="1"
-                                checked
-                            >
+                                    type="checkbox"
+                                    class="__xe_select-plugin"
+                                    name="plugin[{{ $plugin->getId() }}][update]"
+                                    value="1"
+                                    checked
+                            />
                             <span class="xe-input-helper"></span>
                             <div class="xe-label-text">
                                 <span>{{ $plugin->getTitle() }}</span><b>({{ $plugin->getId() }})</b>
@@ -51,7 +66,7 @@
                                     <dd>
                                         <select name="plugin[{{ $plugin->getId() }}][version]">
                                             @foreach (array_reverse($plugin->getVersions()) as $release)
-                                                <option value="{{$release->version}}">ver.{{ $release->version }}</option>
+                                                {{-- blade-formatter-disable --}}<option value="{{$release->version}}">ver.{{ $release->version }}</option>{{-- blade-formatter-enable --}}
                                             @endforeach
                                         </select>
                                     </dd>
@@ -69,14 +84,18 @@
     </div>
     <div class="xe-modal-footer">
         <button
-            type="button"
-            class="xe-btn xe-btn-secondary"
-            data-dismiss="xe-modal"
-        >{{ xe_trans('xe::cancel') }}</button>
+                type="button"
+                class="xe-btn xe-btn-secondary"
+                data-dismiss="xe-modal"
+        >
+            {{ xe_trans('xe::cancel') }}
+        </button>
 
         @if ($available && count($plugins))
             <button type="submit"
-                class="xe-btn xe-btn-primary">{{ xe_trans('xe::updates') }}</button>
+                class="xe-btn xe-btn-primary">
+                {{ xe_trans('xe::updates') }}
+            </button>
         @endif
     </div>
 </form>

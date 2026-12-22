@@ -1,15 +1,14 @@
 <?php
+
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Interface UserGroupRepositoryInterface
  *
  * @category    User
- * @package     Xpressengine\User
+ * @package     Xpressengine\User\Repositories
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\User\Repositories;
@@ -25,7 +24,7 @@ use Xpressengine\User\UserInterface;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 interface UserGroupRepositoryInterface
 {
@@ -33,7 +32,7 @@ interface UserGroupRepositoryInterface
      * 주어진 그룹에 주어진 회원을 추가한다.
      *
      * @param GroupInterface $group 대상 그룹
-     * @param UserInterface  $user  추가할 회원
+     * @param UserInterface $user 추가할 회원
      *
      * @return mixed
      */
@@ -43,7 +42,7 @@ interface UserGroupRepositoryInterface
      * 주어진 회원을 그룹에서 제외시킨다.
      *
      * @param GroupInterface $group 대상 그룹
-     * @param UserInterface  $user  제외시킬 회원
+     * @param UserInterface $user 제외시킬 회원
      *
      * @return void
      */

@@ -1,13 +1,152 @@
 <?php
 
+use App\Facades\XeCaptcha;
+use App\Facades\XeCategory;
+use App\Facades\XeConfig;
+use App\Facades\XeCounter;
+use App\Facades\XeDB;
+use App\Facades\XeDocument;
+use App\Facades\XeDraft;
+use App\Facades\XeDynamicField;
+use App\Facades\XeEditor;
+use App\Facades\XeFrontend;
+use App\Facades\XeInterception;
+use App\Facades\XeLang;
+use App\Facades\XeMedia;
+use App\Facades\XeMenu;
+use App\Facades\XePermission;
+use App\Facades\XePlugin;
+use App\Facades\XePresenter;
+use App\Facades\XeRegister;
+use App\Facades\XeSEO;
+use App\Facades\XeSettings;
+use App\Facades\XeSite;
+use App\Facades\XeSkin;
+use App\Facades\XeStorage;
+use App\Facades\XeTag;
+use App\Facades\XeTheme;
+use App\Facades\XeToggleMenu;
+use App\Facades\XeTrash;
+use App\Facades\XeUI;
+use App\Facades\XeUser;
+use App\Facades\XeWidget;
+use App\Facades\XeWidgetBox;
+use App\Providers\AppServiceProvider;
+use App\Providers\AuthServiceProvider as ProvidersAuthServiceProvider;
+use App\Providers\CategoryServiceProvider;
+use App\Providers\ConfigServiceProvider;
+use App\Providers\CounterServiceProvider;
+use App\Providers\DatabaseServiceProvider as ProvidersDatabaseServiceProvider;
+use App\Providers\DocumentServiceProvider;
+use App\Providers\DraftServiceProvider;
+use App\Providers\DynamicFieldServiceProvider;
+use App\Providers\EventServiceProvider;
+use App\Providers\MediaServiceProvider;
+use App\Providers\MenuServiceProvider;
+use App\Providers\PluginServiceProvider;
+use App\Providers\PurifierServiceProvider;
+use App\Providers\RouteServiceProvider;
+use App\Providers\RoutingServiceProvider;
+use App\Providers\SettingsServiceProvider;
+use App\Providers\SiteServiceProvider;
+use App\Providers\TranslationServiceProvider as ProvidersTranslationServiceProvider;
+use App\Providers\TrashServiceProvider;
+use App\Providers\UserServiceProvider;
+use Asika\Agent\AgentServiceProvider;
+use Asika\Agent\Facades\Agent;
+use Illuminate\Auth\AuthServiceProvider;
+use Illuminate\Auth\Passwords\PasswordResetServiceProvider;
+use Illuminate\Broadcasting\BroadcastServiceProvider;
+use Illuminate\Bus\BusServiceProvider;
+use Illuminate\Cache\CacheServiceProvider;
+use Illuminate\Cookie\CookieServiceProvider;
+use Illuminate\Database\DatabaseServiceProvider;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Encryption\EncryptionServiceProvider;
+use Illuminate\Filesystem\FilesystemServiceProvider;
+use Illuminate\Foundation\Providers\ConsoleSupportServiceProvider;
+use Illuminate\Foundation\Providers\FoundationServiceProvider;
+use Illuminate\Hashing\HashServiceProvider;
+use Illuminate\Mail\MailServiceProvider;
+use Illuminate\Notifications\NotificationServiceProvider;
+use Illuminate\Pagination\PaginationServiceProvider;
+use Illuminate\Pipeline\PipelineServiceProvider;
+use Illuminate\Queue\QueueServiceProvider;
+use Illuminate\Redis\RedisServiceProvider;
+use Illuminate\Session\SessionServiceProvider;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\View;
+use Illuminate\Translation\TranslationServiceProvider;
+use Illuminate\Validation\ValidationServiceProvider;
+use Illuminate\View\ViewServiceProvider;
+use Xpressengine\AppConfig\Providers\AppConfigServiceProvider;
+use Xpressengine\Captcha\Providers\CaptchaServiceProvider;
+use Xpressengine\Editor\Providers\EditorServiceProvider;
+use Xpressengine\Http\Providers\HttpServiceProvider;
+use Xpressengine\Interception\Providers\InterceptionServiceProvider;
+use Xpressengine\Keygen\Providers\KeygenBindServiceProvider;
+use Xpressengine\Log\Providers\LogServiceProvider;
+use Xpressengine\MediaLibrary\Providers\MediaLibraryProvider;
+use Xpressengine\Mobile\Providers\MobileServiceProvider;
+use Xpressengine\Permission\Providers\BindServiceProvider;
+use Xpressengine\Permission\Providers\ComponentServiceProvider;
+use Xpressengine\Permission\Providers\PolicyServiceProvider;
+use Xpressengine\Presenter\Providers\PresenterServiceProvider;
+use Xpressengine\Register\Providers\RegisterServiceProvider;
+use Xpressengine\Seo\Providers\SeoBindServiceProvider;
+use Xpressengine\Skin\Providers\SkinServiceProvider;
+use Xpressengine\Spotlight\Providers\SpotlightServiceProvider;
+use Xpressengine\Storage\Providers\StorageServiceProvider;
+use Xpressengine\Tag\Providers\TagServiceProvider;
+use Xpressengine\Theme\Providers\ThemeServiceProvider;
+use Xpressengine\ToggleMenu\Providers\ToggleMenuServiceProvider;
+use Xpressengine\UIObject\Providers\UIObjectServiceProvider;
+use Xpressengine\Widget\Providers\WidgetServiceProvider;
 /**
- * app.php
- *
- * PHP version 7
+ * This file defines app.php.
  *
  * @category    Config
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @package     Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
  */
 
 return [
@@ -145,84 +284,86 @@ return [
         /*
          * Laravel Framework Service Providers...
          */
-        Illuminate\Auth\AuthServiceProvider::class,
-        Illuminate\Broadcasting\BroadcastServiceProvider::class,
-        Illuminate\Bus\BusServiceProvider::class,
-        Illuminate\Cache\CacheServiceProvider::class,
-        Illuminate\Foundation\Providers\ConsoleSupportServiceProvider::class,
-        Illuminate\Cookie\CookieServiceProvider::class,
-        Illuminate\Database\DatabaseServiceProvider::class,
-        Illuminate\Encryption\EncryptionServiceProvider::class,
-        Illuminate\Filesystem\FilesystemServiceProvider::class,
-        Illuminate\Foundation\Providers\FoundationServiceProvider::class,
-        Illuminate\Hashing\HashServiceProvider::class,
-        Illuminate\Mail\MailServiceProvider::class,
-        Illuminate\Notifications\NotificationServiceProvider::class,
-        Illuminate\Pagination\PaginationServiceProvider::class,
-        Illuminate\Pipeline\PipelineServiceProvider::class,
-        Illuminate\Queue\QueueServiceProvider::class,
-        Illuminate\Redis\RedisServiceProvider::class,
-        Illuminate\Auth\Passwords\PasswordResetServiceProvider::class,
-        Illuminate\Session\SessionServiceProvider::class,
-        Illuminate\Translation\TranslationServiceProvider::class,
-        Illuminate\Validation\ValidationServiceProvider::class,
-        Illuminate\View\ViewServiceProvider::class,
+        AuthServiceProvider::class,
+        BroadcastServiceProvider::class,
+        BusServiceProvider::class,
+        CacheServiceProvider::class,
+        ConsoleSupportServiceProvider::class,
+        CookieServiceProvider::class,
+        DatabaseServiceProvider::class,
+        EncryptionServiceProvider::class,
+        FilesystemServiceProvider::class,
+        FoundationServiceProvider::class,
+        HashServiceProvider::class,
+        MailServiceProvider::class,
+        NotificationServiceProvider::class,
+        PaginationServiceProvider::class,
+        PipelineServiceProvider::class,
+        QueueServiceProvider::class,
+        RedisServiceProvider::class,
+        PasswordResetServiceProvider::class,
+        SessionServiceProvider::class,
+        TranslationServiceProvider::class,
+        ValidationServiceProvider::class,
+        ViewServiceProvider::class,
 
         /*
          * Package Service Providers...
          */
+        AgentServiceProvider::class,
 
         /*
          * Application Service Providers...
          */
-        Asika\Agent\AgentServiceProvider::class,
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
+        AppServiceProvider::class,
+        ProvidersAuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\RouteServiceProvider::class,
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
 
         /*
          * Xpressengine Service Providers...
          */
-        Xpressengine\Mobile\Providers\MobileServiceProvider::class,
-        Xpressengine\AppConfig\Providers\AppConfigServiceProvider::class,
-        Xpressengine\Http\Providers\HttpServiceProvider::class,
-        Xpressengine\Interception\Providers\InterceptionServiceProvider::class,
-        App\Providers\PluginServiceProvider::class,
-        Xpressengine\UIObject\Providers\UIObjectServiceProvider::class,
-        Xpressengine\Theme\Providers\ThemeServiceProvider::class,
-        Xpressengine\Skin\Providers\SkinServiceProvider::class,
-        Xpressengine\Editor\Providers\EditorServiceProvider::class,
-        App\Providers\SettingsServiceProvider::class,
-        Xpressengine\Register\Providers\RegisterServiceProvider::class,
-        App\Providers\RoutingServiceProvider::class,
-        App\Providers\MenuServiceProvider::class,
-        App\Providers\ConfigServiceProvider::class,
-        App\Providers\DocumentServiceProvider::class,
-        App\Providers\DatabaseServiceProvider::class,
-        App\Providers\DynamicFieldServiceProvider::class,
-        Xpressengine\Keygen\Providers\KeygenBindServiceProvider::class,
-        App\Providers\UserServiceProvider::class,
-        Xpressengine\Storage\Providers\StorageServiceProvider::class,
-        App\Providers\MediaServiceProvider::class,
-        App\Providers\PermissionServiceProvider::class,
-        Xpressengine\Presenter\Providers\PresenterServiceProvider::class,
-        App\Providers\CategoryServiceProvider::class,
-        Xpressengine\Captcha\Providers\CaptchaServiceProvider::class,
-        Xpressengine\Widget\Providers\WidgetServiceProvider::class,
-        App\Providers\CounterServiceProvider::class,
-        Xpressengine\Tag\Providers\TagServiceProvider::class,
-        App\Providers\ToggleMenuServiceProvider::class,
-        App\Providers\DraftServiceProvider::class,
-        App\Providers\TrashServiceProvider::class,
-        App\Providers\TranslationServiceProvider::class,
-        App\Providers\SeoServiceProvider::class,
-        App\Providers\SiteServiceProvider::class,
-        App\Providers\PurifierServiceProvider::class,
-        App\Providers\LogServiceProvider::class,
-        Xpressengine\MediaLibrary\Providers\MediaLibraryProvider::class,
-        App\Providers\SpotlightServiceProvider::class,
+        MobileServiceProvider::class,
+        AppConfigServiceProvider::class,
+        HttpServiceProvider::class,
+        InterceptionServiceProvider::class,
+        PluginServiceProvider::class,
+        UIObjectServiceProvider::class,
+        ThemeServiceProvider::class,
+        SkinServiceProvider::class,
+        EditorServiceProvider::class,
+        SettingsServiceProvider::class,
+        RegisterServiceProvider::class,
+        RoutingServiceProvider::class,
+        MenuServiceProvider::class,
+        ConfigServiceProvider::class,
+        DocumentServiceProvider::class,
+        ProvidersDatabaseServiceProvider::class,
+        DynamicFieldServiceProvider::class,
+        KeygenBindServiceProvider::class,
+        UserServiceProvider::class,
+        StorageServiceProvider::class,
+        MediaServiceProvider::class,
+        BindServiceProvider::class,
+        ComponentServiceProvider::class,
+        PolicyServiceProvider::class,
+        PresenterServiceProvider::class,
+        CategoryServiceProvider::class,
+        CaptchaServiceProvider::class,
+        WidgetServiceProvider::class,
+        CounterServiceProvider::class,
+        TagServiceProvider::class,
+        ToggleMenuServiceProvider::class,
+        DraftServiceProvider::class,
+        TrashServiceProvider::class,
+        ProvidersTranslationServiceProvider::class,
+        SeoBindServiceProvider::class,
+        SiteServiceProvider::class,
+        PurifierServiceProvider::class,
+        LogServiceProvider::class,
+        MediaLibraryProvider::class,
+        SpotlightServiceProvider::class,
     ],
 
     /*
@@ -238,71 +379,73 @@ return [
 
     'aliases' => [
 
-        'App' => Illuminate\Support\Facades\App::class,
-        'Artisan' => Illuminate\Support\Facades\Artisan::class,
-        'Auth' => Illuminate\Support\Facades\Auth::class,
-        'Blade' => Illuminate\Support\Facades\Blade::class,
-        'Broadcast' => Illuminate\Support\Facades\Broadcast::class,
-        'Bus' => Illuminate\Support\Facades\Bus::class,
-        'Cache' => Illuminate\Support\Facades\Cache::class,
-        'Config' => Illuminate\Support\Facades\Config::class,
-        'Cookie' => Illuminate\Support\Facades\Cookie::class,
-        'Crypt' => Illuminate\Support\Facades\Crypt::class,
-        'DB' => Illuminate\Support\Facades\DB::class,
-        'Eloquent' => Illuminate\Database\Eloquent\Model::class,
-        'Event' => Illuminate\Support\Facades\Event::class,
-        'File' => Illuminate\Support\Facades\File::class,
-        'Gate' => Illuminate\Support\Facades\Gate::class,
-        'Hash' => Illuminate\Support\Facades\Hash::class,
-        'Lang' => Illuminate\Support\Facades\Lang::class,
-        'Log' => Illuminate\Support\Facades\Log::class,
-        'Mail' => Illuminate\Support\Facades\Mail::class,
-        'Notification' => Illuminate\Support\Facades\Notification::class,
-        'Password' => Illuminate\Support\Facades\Password::class,
-        'Queue' => Illuminate\Support\Facades\Queue::class,
-        'Redirect' => Illuminate\Support\Facades\Redirect::class,
-        'Redis' => Illuminate\Support\Facades\Redis::class,
-        'Request' => Illuminate\Support\Facades\Request::class,
-        'Response' => Illuminate\Support\Facades\Response::class,
-        'Route' => Illuminate\Support\Facades\Route::class,
-        'Schema' => Illuminate\Support\Facades\Schema::class,
-        'Session' => Illuminate\Support\Facades\Session::class,
-        'Storage' => Illuminate\Support\Facades\Storage::class,
-        'URL' => Illuminate\Support\Facades\URL::class,
-        'Validator' => Illuminate\Support\Facades\Validator::class,
-        'View' => Illuminate\Support\Facades\View::class,
+        'App' => App::class,
+        'Artisan' => Artisan::class,
+        'Auth' => Auth::class,
+        'Blade' => Blade::class,
+        'Broadcast' => Broadcast::class,
+        'Bus' => Bus::class,
+        'Cache' => Cache::class,
+        'Config' => Config::class,
+        'Cookie' => Cookie::class,
+        'Crypt' => Crypt::class,
+        'DB' => DB::class,
+        'Eloquent' => Model::class,
+        'Event' => Event::class,
+        'File' => File::class,
+        'Gate' => Gate::class,
+        'Hash' => Hash::class,
+        'Lang' => Lang::class,
+        'Log' => Log::class,
+        'Mail' => Mail::class,
+        'Notification' => Notification::class,
+        'Password' => Password::class,
+        'Queue' => Queue::class,
+        'Redirect' => Redirect::class,
+        'Redis' => Redis::class,
+        'Request' => Request::class,
+        'Response' => Response::class,
+        'Route' => Route::class,
+        'Schema' => Schema::class,
+        'Session' => Session::class,
+        'Storage' => Storage::class,
+        'URL' => URL::class,
+        'Validator' => Validator::class,
+        'View' => View::class,
 
-        'Agent' => Asika\Agent\Facades\Agent::class,
+        'Agent' => Agent::class,
 
-        'XeUser' => App\Facades\XeUser::class,
-        'XePlugin' => App\Facades\XePlugin::class,
-        'XeInterception' => App\Facades\XeInterception::class,
-        'XeUI' => App\Facades\XeUI::class,
-        'XeTheme' => App\Facades\XeTheme::class,
-        'XeSkin' => App\Facades\XeSkin::class,
-        'XeEditor' => App\Facades\XeEditor::class,
-        'XeRegister' => App\Facades\XeRegister::class,
-        'XeSettings' => App\Facades\XeSettings::class,
-        'XeMenu' => App\Facades\XeMenu::class,
-        'XeConfig' => App\Facades\XeConfig::class,
-        'XeStorage' => App\Facades\XeStorage::class,
-        'XeSite' => App\Facades\XeSite::class,
-        'XePresenter' => App\Facades\XePresenter::class,
-        'XeFrontend' => App\Facades\XeFrontend::class,
-        'XeDynamicField' => App\Facades\XeDynamicField::class,
-        'XeDB' => App\Facades\XeDB::class,
-        'XeDocument' => App\Facades\XeDocument::class,
-        'XeCategory' => App\Facades\XeCategory::class,
-        'XeWidget' => App\Facades\XeWidget::class,
-        'XeWidgetBox' => App\Facades\XeWidgetBox::class,
-        'XeCounter' => App\Facades\XeCounter::class,
-        'XeTag' => App\Facades\XeTag::class,
-        'XeToggleMenu' => App\Facades\XeToggleMenu::class,
-        'XeDraft' => App\Facades\XeDraft::class,
-        'XeTrash' => App\Facades\XeTrash::class,
-        'XeMedia' => App\Facades\XeMedia::class,
-        'XeLang' => App\Facades\XeLang::class,
-        'XeSEO' => App\Facades\XeSEO::class,
+        'XeCaptcha' => XeCaptcha::class,
+        'XeUser' => XeUser::class,
+        'XePlugin' => XePlugin::class,
+        'XeInterception' => XeInterception::class,
+        'XeUI' => XeUI::class,
+        'XeTheme' => XeTheme::class,
+        'XeSkin' => XeSkin::class,
+        'XeEditor' => XeEditor::class,
+        'XeRegister' => XeRegister::class,
+        'XeSettings' => XeSettings::class,
+        'XeMenu' => XeMenu::class,
+        'XeConfig' => XeConfig::class,
+        'XePermission' => XePermission::class,
+        'XeStorage' => XeStorage::class,
+        'XeSite' => XeSite::class,
+        'XePresenter' => XePresenter::class,
+        'XeFrontend' => XeFrontend::class,
+        'XeDynamicField' => XeDynamicField::class,
+        'XeDB' => XeDB::class,
+        'XeDocument' => XeDocument::class,
+        'XeCategory' => XeCategory::class,
+        'XeWidget' => XeWidget::class,
+        'XeWidgetBox' => XeWidgetBox::class,
+        'XeCounter' => XeCounter::class,
+        'XeTag' => XeTag::class,
+        'XeToggleMenu' => XeToggleMenu::class,
+        'XeDraft' => XeDraft::class,
+        'XeTrash' => XeTrash::class,
+        'XeMedia' => XeMedia::class,
+        'XeLang' => XeLang::class,
+        'XeSEO' => XeSEO::class,
     ],
 
 ];

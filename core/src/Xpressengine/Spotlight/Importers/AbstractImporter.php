@@ -1,20 +1,55 @@
 <?php
 
+/**
+ * Class AbstractImporter
+ *
+ * @category    Spotlight
+ * @package     Xpressengine\Spotlight\Importers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
 namespace Xpressengine\Spotlight\Importers;
 
-use Xpressengine\Spotlight\SpotlightItem;
+use Xpressengine\Spotlight\Importers\Concerns\SpotlightImporter;
+use Xpressengine\Spotlight\SpotlightEntity;
 
-abstract class AbstractImporter
+/**
+ * 지원되는 도메인 객체를 하나 이상의 Spotlight 검색 엔티티로 정규화한다.
+ */
+abstract class AbstractImporter implements SpotlightImporter
 {
     /**
-     * @param $value
-     * @return mixed
+     * 입력값을 Spotlight 엔티티로 변환한다.
+     *
+     * @return SpotlightEntity|array<int, SpotlightEntity>|mixed
      */
-    public abstract function convert($value);
+    final public function convert(mixed $value): mixed
+    {
+        return $this->importItems($value);
+    }
 
     /**
-     * @param $value
-     * @return boolean
+     * 주어진 값이 현재 importer의 처리 대상인지 판단한다.
      */
-    public abstract function checkTarget($value);
+    final public function isValid(mixed $value): bool
+    {
+        return $this->supportsValue($value);
+    }
+
+    /**
+     * 주어진 값을 Spotlight 항목으로 정규화한다.
+     *
+     * @return SpotlightEntity|array<int, SpotlightEntity>|mixed
+     */
+    abstract protected function importItems(mixed $value): mixed;
+
+    /**
+     * 주어진 값이 현재 importer의 처리 대상인지 판단한다.
+     */
+    abstract protected function supportsValue(mixed $value): bool;
 }

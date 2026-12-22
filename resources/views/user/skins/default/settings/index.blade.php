@@ -1,4 +1,20 @@
-@use('Illuminate\Support\Arr')
+@php
+    use Illuminate\Support\Arr;
+
+    /**
+     * @var array<string, array<string, mixed>> $menus
+     */
+    /**
+     * @var string $id
+     */
+    /**
+     * @var array<string, mixed> $menu
+     */
+    /**
+     * @var mixed $tabContent
+     */
+@endphp
+
 
 <div class="xe-container">
     <!--[D]  setting 영역-->
@@ -13,13 +29,17 @@
                             <span class="icon-bar v2"></span>
                             <span class="icon-bar"></span>
                         </button>
-                        <p>{{ xe_trans('xe::defaultSettings') }}</p>
+                        <p>
+                            {{ xe_trans('xe::defaultSettings') }}
+                        </p>
                     </div>
                     <ul class="snb-list">
                         @foreach ($menus as $id => $menu)
                             <li @class(['on' => Arr::get($menu, 'selected', false)])>
                                 <a
-                                    href="{{ route('user.settings', ['section' => $id]) }}">{{ xe_trans($menu['title']) }}</a>
+                                    href="{{ route('user.settings', ['section' => $id]) }}">
+                                    {{ xe_trans($menu['title']) }}
+                                </a>
                             </li>
                         @endforeach
                     </ul>
