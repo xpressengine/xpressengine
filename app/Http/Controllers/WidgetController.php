@@ -14,10 +14,13 @@
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
+use App\Http\Requests\Widget\GenerateWidgetRequest;
+use App\Http\Requests\Widget\SetupWidgetRequest;
+use App\Http\Requests\Widget\WidgetFormRequest;
+use App\Http\Requests\Widget\WidgetQueryRequest;
 use Exception;
 use JsonException;
 use XeLang;
-use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Widget\Consts\WidgetAttribute;
@@ -55,16 +58,13 @@ final class WidgetController extends Controller
     /**
      * Generate custom markup code of the widget.
      *
-     * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @return Presentable
      */
-    public function generate(Request $request, WidgetHandler $widgetHandler)
+    public function generate(GenerateWidgetRequest $request, WidgetHandler $widgetHandler)
     {
-        $key = WidgetXml::ATTRIBUTE_PREFIX.WidgetAttribute::ID;
-        $this->validate($request, [$key => 'required|string']);
         $inputs = $request->except('_token');
-        $widget = $inputs[$key];
+        $widget = $request->validated(WidgetXml::ATTRIBUTE_PREFIX.WidgetAttribute::ID);
 
         $code = $widgetHandler->generateCode($widget, $inputs);
 
@@ -77,17 +77,12 @@ final class WidgetController extends Controller
     /**
      * Show the skins of the widget.
      *
-     * @param Request $request request
      * @param SkinHandler $skinHandler SkinHandler instance
      * @return Presentable
      */
-    public function skin(Request $request, SkinHandler $skinHandler)
+    public function skin(WidgetQueryRequest $request, SkinHandler $skinHandler)
     {
-        $this->validate($request, [
-            'widget' => 'required|string',
-        ]);
-
-        $widget = $request->query('widget');
+        $widget = $request->validated('widget');
         $code = $request->query('code');
 
         try {
@@ -104,29 +99,22 @@ final class WidgetController extends Controller
     /**
      * 주어진 위젯과 스킨에 대한 설정 폼을 반환한다.
      *
-     * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @param SkinHandler $skinHandler SkinHandler instance
      * @return Presentable
      */
     public function form(
-        Request $request,
+        WidgetFormRequest $request,
         WidgetParser $widgetParser,
         WidgetHandler $widgetHandler,
         SkinHandler $skinHandler,
     ) {
-        $this->validate($request, [
-            'widget' => 'required|string',
-            'skin' => 'nullable|string',
-            'code' => 'nullable|string',
-        ]);
-
-        $widget = $request->query('widget');
-        $skinId = $request->query('skin');
+        $widget = $request->validated('widget');
+        $skinId = $request->validated('skin');
         $skin = $skinId === null ? null : $skinHandler->get($skinId);
         abort_if($skinId !== null && $skin === null, 404);
 
-        $code = $request->query('code');
+        $code = $request->validated('code');
         $localeSelectOptions = $this->getLocaleSelectOptions([]);
 
         // widget form
@@ -162,14 +150,13 @@ final class WidgetController extends Controller
     /**
      * Show inputs for setup by given code.
      *
-     * @param Request $request request
      * @param WidgetParser $widgetParser WidgetParser instance
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @param SkinHandler $skinHandler SkinHandler instance
      * @return Presentable
      */
     public function setup(
-        Request $request,
+        SetupWidgetRequest $request,
         WidgetParser $widgetParser,
         WidgetHandler $widgetHandler,
         SkinHandler $skinHandler,
@@ -177,9 +164,7 @@ final class WidgetController extends Controller
         $widgetSelector = null;
         $skinSelector = null;
 
-        $this->validate($request, ['code' => 'required|string']);
-
-        $code = $request->input('code');
+        $code = $request->validated('code');
 
         try {
             $inputs = json_dec($code, true);
@@ -242,14 +227,12 @@ final class WidgetController extends Controller
     /**
      * Render widget.
      *
-     * @param Request $request request
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @throws Exception
      */
-    public function render(Request $request, WidgetHandler $widgetHandler): mixed
+    public function render(WidgetQueryRequest $request, WidgetHandler $widgetHandler): mixed
     {
-        $this->validate($request, ['widget' => 'required|string']);
-        $id = $request->query('widget');
+        $id = $request->validated('widget');
         $args = $request->except('widget');
         $render = $widgetHandler->render($id, $args);
 

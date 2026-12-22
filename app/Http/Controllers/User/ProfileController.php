@@ -17,16 +17,11 @@ use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\ResolvesProfile;
+use App\Http\Requests\User\UpdateProfileRequest;
 use Exception;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use Xpressengine\Permission\Instance;
 use Xpressengine\Presenter\Presentable;
-use Xpressengine\User\Exceptions\UserNotFoundException;
-use Xpressengine\User\Guard;
-use Xpressengine\User\Models\User;
 use Xpressengine\User\UserHandler;
 use Xpressengine\User\UserImageHandler;
 use Xpressengine\Widget\WidgetBoxHandler;
@@ -43,6 +38,8 @@ use Xpressengine\Widget\WidgetBoxHandler;
  */
 final class ProfileController extends Controller
 {
+    use ResolvesProfile;
+
     /**
      * @var UserHandler
      */
@@ -70,7 +67,7 @@ final class ProfileController extends Controller
      */
     public function index($user, WidgetBoxHandler $handler)
     {
-        $user = $this->retrieveUser($user);
+        $user = $this->retrieveUser($user, $this->handler);
         $grant = $this->getGrant($user);
 
         $widgetbox = $handler->find('user-profile');
@@ -82,23 +79,14 @@ final class ProfileController extends Controller
      * Update user profile.
      *
      * @param string $userId user id
-     * @param Request $request request
+     * @param UpdateProfileRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function update($userId, Request $request)
+    public function update($userId, UpdateProfileRequest $request)
     {
-        $user = $this->retrieveUser($userId);
-        abort_unless($this->getGrant($user)['modify'], 403);
-
-        // Only the submitted body and uploaded file can change a profile.
-        $profileInput = $request->isJson() ? $request->json()->all() : $request->post();
-        $profileInput['profile_img_file'] = $request->file('profile_img_file');
-        $validatedProfile = validator($profileInput, [
-            'display_name' => 'required|string|max:255',
-            'introduction' => 'nullable|string',
-            'profile_img_file' => 'nullable|image',
-        ])->validate();
+        $user = $request->profileUser();
+        $validatedProfile = $request->validated();
 
         XeDB::transaction(function () use ($user, $validatedProfile) {
             if ($profileFile = $validatedProfile['profile_img_file'] ?? null) {
@@ -112,54 +100,5 @@ final class ProfileController extends Controller
             'type' => 'success',
             'message' => xe_trans('xe::saved'),
         ]);
-    }
-
-    /**
-     * Retrieve user
-     *
-     * @param string $id user id
-     * @return User
-     */
-    protected function retrieveUser($id)
-    {
-        $user = $this->handler->users()->find($id);
-
-        if ($user === null) {
-            $user = $this->handler->users()->where(['display_name' => $id])->first();
-        }
-
-        if ($user === null) {
-            $e = new UserNotFoundException;
-
-            throw new HttpException(404, xe_trans('xe::userNotFound'), $e);
-        }
-
-        return $user;
-    }
-
-    /**
-     * Get grant
-     *
-     * @param User $user user
-     * @return array
-     */
-    protected function getGrant(User $user)
-    {
-        if (! Auth::check()) {
-            return [
-                'modify' => false,
-                'manage' => false,
-            ];
-        }
-
-        /** @var Guard $guard */
-        $guard = Auth::guard();
-        $logged = $guard->user();
-        $isAdmin = $logged->isAdmin();
-
-        return [
-            'modify' => $isAdmin || $logged->getId() === $user->getId(),
-            'manage' => $isAdmin || ($logged->isManager() && $logged->can('access', new Instance('settings.user.edit'))),
-        ];
     }
 }

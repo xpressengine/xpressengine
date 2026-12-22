@@ -559,7 +559,12 @@ final class XeInstallCommand extends Command
     private function validateAdminEmail(mixed $email): string
     {
         $email = trim((string) $email);
-        $validator = app('validator')->make(['email' => $email], ['email' => 'required|email']);
+        $validator = app('validator')->make(['email' => $email], [
+            'email' => [
+                'required',
+                'email',
+            ],
+        ]);
 
         if ($validator->fails()) {
             throw new RuntimeException('Invalid Email address.');

@@ -24,6 +24,9 @@ use App\Facades\XeFrontend;
 use App\Facades\XePresenter;
 use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\AdminAuthRequest;
+use App\Http\Requests\Auth\ConfirmEmailRequest;
+use App\Http\Requests\Auth\LoginRequest;
 use Exception;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\RedirectResponse;
@@ -140,19 +143,14 @@ final class AuthController extends Controller
     /**
      * 이메일 인증 페이지. 사용자가 개인 설정에서 이메일을 추가했을 때, 전송되는 이메일의 링크를 통해 이 페이지에 접근한다.
      *
-     * @param Request $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function getConfirm(Request $request)
+    public function getConfirm(ConfirmEmailRequest $request)
     {
-        $this->validate($request, [
-            'email' => 'required|email',
-            'code' => 'required',
-        ]);
 
-        $address = $request->query('email');
-        $code = $request->query('code');
+        $address = $request->validated('email');
+        $code = $request->validated('code');
 
         $email = $this->handler->pendingEmails()->findByAddress($address);
 
@@ -215,20 +213,15 @@ final class AuthController extends Controller
     /**
      * Handle a login request to the application.
      *
-     * @param Request $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function postLogin(Request $request)
+    public function postLogin(LoginRequest $request)
     {
-        $this->validate($request, [
-            'email' => 'required',
-            'password' => 'required',
-        ]);
 
         $this->checkCaptcha();
 
-        $credentials = $request->only('email', 'password');
+        $credentials = $request->validated();
 
         $credentials['email'] = trim($credentials['email']);
 
@@ -343,16 +336,11 @@ final class AuthController extends Controller
     /**
      * Attempt authenticate for administrator
      *
-     * @param Request $request request
      * @return RedirectResponse
      */
-    public function postAdminAuth(Request $request)
+    public function postAdminAuth(AdminAuthRequest $request)
     {
-        $this->validate($request, [
-            'password' => 'required',
-        ]);
-
-        $credentials = $request->only('password');
+        $credentials = $request->validated();
 
         if ($this->auth->attemptAdminAuth($credentials)) {
             $redirectUrl = $request->input('redirectUrl');

@@ -13,10 +13,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\SafeModePluginRequest;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -56,21 +57,11 @@ final class SafeModeController extends Controller
     /**
      * Attempt to log the user into the application.
      *
-     * @param Request $request request
      * @return RedirectResponse
      */
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $this->validate($request, [
-            'email' => 'required',
-            'password' => 'required',
-        ]);
-
-        if (Auth::guard('safe')->attempt([
-            'email' => $request->input('email'),
-            'password' => $request->input('password'),
-            'rating' => 'super',
-        ])) {
+        if (Auth::guard('safe')->attempt($request->validated() + ['rating' => 'super'])) {
             return redirect()->route('__safe_mode.dashboard');
         }
 
@@ -166,12 +157,12 @@ final class SafeModeController extends Controller
     /**
      * Turn off the plugins.
      *
-     * @param Request $request request
+     * @param SafeModePluginRequest $request request
      * @return RedirectResponse
      */
-    public function doPluginOff(Request $request)
+    public function doPluginOff(SafeModePluginRequest $request)
     {
-        $pluginId = $request->input('plugin_id');
+        $pluginId = $request->validated('plugin_id');
 
         $pluginConfigRecord = DB::table('config')->where('name', 'plugin')->first();
         $pluginConfig = json_dec($pluginConfigRecord->vars, true);
@@ -194,12 +185,12 @@ final class SafeModeController extends Controller
     /**
      * Turn on the plugins.
      *
-     * @param Request $request request
+     * @param SafeModePluginRequest $request request
      * @return RedirectResponse
      */
-    public function doPluginOn(Request $request)
+    public function doPluginOn(SafeModePluginRequest $request)
     {
-        $pluginId = $request->input('plugin_id');
+        $pluginId = $request->validated('plugin_id');
 
         $pluginConfigRecord = DB::table('config')->where('name', 'plugin')->first();
         $pluginConfig = json_dec($pluginConfigRecord->vars, true);

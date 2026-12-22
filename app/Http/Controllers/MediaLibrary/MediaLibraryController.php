@@ -18,24 +18,28 @@ namespace App\Http\Controllers\MediaLibrary;
 use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MediaLibrary\CreateMediaFolderRequest;
+use App\Http\Requests\MediaLibrary\DropMediaItemsRequest;
+use App\Http\Requests\MediaLibrary\MediaFileUploadRequest;
+use App\Http\Requests\MediaLibrary\MediaLibraryIndexRequest;
+use App\Http\Requests\MediaLibrary\MoveMediaFilesRequest;
+use App\Http\Requests\MediaLibrary\MoveMediaFolderRequest;
+use App\Http\Requests\MediaLibrary\UpdateMediaFileRequest;
+use App\Http\Requests\MediaLibrary\UpdateMediaFolderRequest;
 use Exception;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
-use Xpressengine\Http\Request;
 use Xpressengine\MediaLibrary\Consts\MediaLibraryIndexMode;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\MediaLibraryHandler;
-use Xpressengine\MediaLibrary\Models\Builders\MediaLibraryFileBuilder;
 use Xpressengine\MediaLibrary\Models\MediaLibraryFolder;
-use Xpressengine\MediaLibrary\Rules\MediaLibraryFileUploadRule;
 use Xpressengine\Presenter\Presentable;
-use Xpressengine\Storage\Rules\StorageFileUploadRule;
 use Xpressengine\Storage\Storage;
 use Xpressengine\User\Models\User;
 
@@ -58,15 +62,8 @@ final class MediaLibraryController extends Controller
     /**
      * 현재 요청자가 접근 가능한 폴더 경로, 폴더 목록, 파일 목록을 반환한다.
      */
-    public function index(Request $request): Presentable
+    public function index(MediaLibraryIndexRequest $request): Presentable
     {
-        $this->validate($request, [
-            'folder_id' => 'sometimes|nullable|string',
-            'index_mode' => 'sometimes|integer',
-            'keyword' => 'sometimes|nullable|string',
-            'target' => ['sometimes', 'nullable', 'string', Rule::in(MediaLibraryFileBuilder::SEARCHABLE_COLUMNS)],
-        ]);
-
         $currentUser = $this->resolveCurrentUser(
             $request,
         );
@@ -74,15 +71,8 @@ final class MediaLibraryController extends Controller
         $folderId = (string) $request->query(key: 'folder_id', default: '');
         $currentFolder = $this->resolveCurrentFolder($folderId, $currentUser);
 
-        $indexMode = (int) $request->input(
-            key: 'index_mode',
-            default: MediaLibraryIndexMode::USER,
-        );
-
-        $keyword = (string) $request->input(
-            key: 'keyword',
-            default: '',
-        );
+        $indexMode = (int) $request->validated('index_mode', MediaLibraryIndexMode::USER);
+        $keyword = (string) $request->validated('keyword', '');
 
         // 검색 중에는 현재 폴더 기준 대신 키워드와 조회 모드 기준으로 폴더 목록을 구성한다.
         $folderList = $this->resolveFolderList(
@@ -112,16 +102,12 @@ final class MediaLibraryController extends Controller
      *
      * @throws Exception
      */
-    public function drop(Request $request): Presentable
+    public function drop(DropMediaItemsRequest $request): Presentable
     {
-        $this->validate($request, [
-            'target_ids' => 'required',
-        ]);
-
         $this->assertAdminUser($this->resolveCurrentUser($request));
 
         $this->mediaLibraryHandler->dropItems(
-            (array) $request->input('target_ids', []),
+            (array) $request->validated('target_ids'),
         );
 
         return XePresenter::makeApi();
@@ -154,17 +140,12 @@ final class MediaLibraryController extends Controller
      *
      * @throws Exception
      */
-    public function createFolder(Request $request): Presentable
+    public function createFolder(CreateMediaFolderRequest $request): Presentable
     {
-        $this->validate($request, [
-            'parent_id' => 'sometimes|nullable|string',
-            'name' => 'required|string',
-        ]);
-
         $this->assertAdminUser($this->resolveCurrentUser($request));
 
-        $parentId = (string) $request->input('parent_id', '');
-        $name = (string) $request->input('name');
+        $parentId = (string) $request->validated('parent_id', '');
+        $name = $request->validated('name');
 
         $createdFolder = $this->mediaLibraryHandler->createFolder(
             $parentId,
@@ -181,17 +162,13 @@ final class MediaLibraryController extends Controller
      *
      * @noinspection PhpUnused
      */
-    public function moveFolder(Request $request, string $folderId): Presentable
+    public function moveFolder(MoveMediaFolderRequest $request, string $folderId): Presentable
     {
-        $this->validate($request, [
-            'parent_id' => 'required|string',
-        ]);
-
         $this->assertAdminUser($this->resolveCurrentUser($request));
 
         $destinationParentFolder = $this->mediaLibraryHandler->moveFolder(
             $folderId,
-            (string) $request->input('parent_id'),
+            $request->validated('parent_id'),
         );
 
         return XePresenter::makeApi([
@@ -204,13 +181,11 @@ final class MediaLibraryController extends Controller
      *
      * @noinspection PhpUnused
      */
-    public function updateFolder(Request $request, string $folderId): Presentable
+    public function updateFolder(UpdateMediaFolderRequest $request, string $folderId): Presentable
     {
-        $this->assertAdminUser($this->resolveCurrentUser($request));
-
         $this->mediaLibraryHandler->updateFolder(
             $folderId,
-            $request->except('_token'),
+            $request->validated(),
         );
 
         return XePresenter::makeApi([
@@ -240,15 +215,8 @@ final class MediaLibraryController extends Controller
      *
      * @noinspection PhpUnused
      */
-    public function updateFile(Request $request, string $mediaLibraryFileId): Presentable
+    public function updateFile(UpdateMediaFileRequest $request, string $mediaLibraryFileId): Presentable
     {
-        $this->validate($request, [
-            'title' => 'required|string',
-            'caption' => 'sometimes|nullable|string',
-            'alt_text' => 'sometimes|nullable|string',
-            'description' => 'sometimes|nullable|string',
-        ]);
-
         $currentUser = $this->resolveCurrentUser(
             $request,
         );
@@ -256,12 +224,7 @@ final class MediaLibraryController extends Controller
         // 파일 메타데이터 수정은 허용된 표시 필드만 handler로 전달한다.
         $this->mediaLibraryHandler->updateFile(
             $mediaLibraryFileId,
-            $request->only([
-                'title',
-                'caption',
-                'alt_text',
-                'description',
-            ]),
+            $request->validated(),
             $currentUser,
         );
 
@@ -277,24 +240,11 @@ final class MediaLibraryController extends Controller
      *
      * @throws Exception
      */
-    public function moveFile(Request $request): Presentable
+    public function moveFile(MoveMediaFilesRequest $request): Presentable
     {
-        $this->assertAdminUser($this->resolveCurrentUser($request));
-
-        $folderId = (string) $request->input(
-            'folder_id',
-            '',
-        );
-
-        $fileIds = (array) $request->input(
-            'file_id',
-            $request->input('file_ids', []),
-        );
-
-        // 선택된 파일들은 관리자 요청의 대상 폴더로 일괄 이동한다.
         $this->mediaLibraryHandler->moveMediaLibraryFile(
-            $folderId,
-            $fileIds,
+            (string) $request->validated('folder_id'),
+            $request->validated('file_ids'),
         );
 
         return XePresenter::makeApi();
@@ -305,18 +255,8 @@ final class MediaLibraryController extends Controller
      *
      * @throws Throwable
      */
-    public function upload(Request $request): Presentable
+    public function upload(MediaFileUploadRequest $request): Presentable
     {
-        // Storage 공통 업로드 검증을 먼저 통과한 뒤 미디어 라이브러리 전용 정책을 적용한다.
-        $this->validate($request, [
-            'file' => [
-                'required',
-                'file',
-                StorageFileUploadRule::make(),
-                MediaLibraryFileUploadRule::make(),
-            ],
-        ]);
-
         $currentUser = $this->resolveCurrentUser(
             $request,
         );
@@ -369,18 +309,8 @@ final class MediaLibraryController extends Controller
      *
      * @noinspection PhpUnused
      */
-    public function modifyFile(Request $request, string $originFileId): RedirectResponse
+    public function modifyFile(MediaFileUploadRequest $request, string $originFileId): RedirectResponse
     {
-        // Storage 공통 업로드 검증을 먼저 통과한 뒤 미디어 라이브러리 전용 정책을 적용한다.
-        $this->validate($request, [
-            'file' => [
-                'required',
-                'file',
-                StorageFileUploadRule::make(),
-                MediaLibraryFileUploadRule::make(),
-            ],
-        ]);
-
         $currentUser = $this->resolveCurrentUser(
             $request,
         );
@@ -461,9 +391,9 @@ final class MediaLibraryController extends Controller
      *
      * @throws HttpException 업로드 파일 입력이 유효하지 않은 경우
      */
-    private function resolveUploadedFile(Request $request): UploadedFile
+    private function resolveUploadedFile(MediaFileUploadRequest $request): UploadedFile
     {
-        $uploadFile = $request->file('file');
+        $uploadFile = $request->validated('file');
 
         if ($uploadFile instanceof UploadedFile) {
             return $uploadFile;

@@ -15,6 +15,8 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\Plugin\ThemeSettingsController;
 use App\Http\Controllers\ThemeController;
+use App\Http\Requests\Plugin\CreateThemeSettingRequest;
+use App\Http\Requests\Plugin\ThemeRequest;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -52,22 +54,27 @@ final class ThemeInstanceTest extends TestCase
 
     public function test_creation_controllers_start_empty_themes_at_zero(): void
     {
-        foreach ([
+        foreach (
             [
-                ThemeController::class,
-                'createSetting',
-                'updateSetting',
-                'deleteSetting',
-            ],
-            [
-                ThemeSettingsController::class,
-                'createConfig',
-                'updateConfig',
-                'deleteConfig',
-            ],
-        ] as [$controller, $method, $update, $delete]) {
+                [
+                    ThemeController::class,
+                    'createSetting',
+                    'updateSetting',
+                    'deleteSetting',
+                ],
+                [
+                    ThemeSettingsController::class,
+                    'createConfig',
+                    'updateConfig',
+                    'deleteConfig',
+                ],
+            ] as [$controller, $method, $update, $delete]
+        ) {
             $siteKey = 'first-theme-'.Str::uuid();
-            app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
+
+            app(SiteHandler::class)->setCurrentSite(
+                new Site(['site_key' => $siteKey])
+            );
 
             (new ThemeMigration)->installed($siteKey);
 
@@ -75,16 +82,16 @@ final class ThemeInstanceTest extends TestCase
 
             $handler = app(ThemeHandler::class);
 
-            $this->assertFalse($handler->hasThemeInstance('theme/test@first'));
-
-            $request = Request::create(
-                '/settings/theme',
-                'POST',
-                [
-                    'theme' => 'theme/test@first',
-                    'title' => 'First instance',
-                ],
+            $this->assertFalse(
+                $handler->hasThemeInstance('theme/test@first'),
             );
+
+            $request = CreateThemeSettingRequest::createFrom(Request::create('/settings/theme', 'POST', [
+                'theme' => 'theme/test@first',
+                'title' => 'First instance',
+            ]));
+
+            $request->setContainer(app())->validateResolved();
 
             $response = app()->call([app($controller), $method], ['request' => $request]);
 
@@ -115,13 +122,14 @@ final class ThemeInstanceTest extends TestCase
             $this->assertStringContainsString('data-config-id="theme/test@first.0"', $html);
             $this->assertStringContainsString('First instance', $html);
 
-            $request = Request::create('/settings/theme', 'PUT', [
+            $request = ThemeRequest::createFrom(Request::create('/settings/theme', 'PUT', [
                 'theme' => 'theme/test@first.0',
                 '_configId' => 'theme/test@other.1',
                 '_configTitle' => 'Updated',
                 'description' => null,
                 '_token' => 'not-a-setting',
-            ]);
+            ]));
+            $request->setContainer(app())->validateResolved();
             app()->call([app($controller), $update], ['request' => $request]);
 
             $saved = $handler->getTheme('theme/test@first.0')->setting();
@@ -131,11 +139,10 @@ final class ThemeInstanceTest extends TestCase
             $this->assertSame('', $saved->get('description'));
             $this->assertArrayNotHasKey('_token', $saved->getPureAll());
 
-            $request = Request::create(
-                '/settings/theme',
-                'DELETE',
-                ['theme' => 'theme/test@first.0'],
-            );
+            $request = ThemeRequest::createFrom(Request::create('/settings/theme', 'DELETE', [
+                'theme' => 'theme/test@first.0',
+            ]));
+            $request->setContainer(app())->validateResolved();
             app()->call([app($controller), $delete], ['request' => $request]);
 
             $this->assertFalse($handler->hasThemeInstance('theme/test@first.0'));
@@ -176,8 +183,7 @@ final class ThemeInstanceTest extends TestCase
 
     public function test_schema_settings_allow_overrides_of_stored_values(): void
     {
-        $theme = new class extends GenericTheme
-        {
+        $theme = new class extends GenericTheme {
             protected static $id = 'theme/test@schema';
 
             protected static $info = [
@@ -233,25 +239,28 @@ final class ThemeInstanceTest extends TestCase
 
     public function test_selector_offers_creation_and_unconfigured_themes(): void
     {
-        $configurable = new ThemeEntity(new class extends FirstThemeFixture
-        {
-            protected static $id = 'theme/test@configurable';
+        $configurable = new ThemeEntity(
+            new class extends FirstThemeFixture {
+                protected static $id = 'theme/test@configurable';
 
-            public static function hasSetting()
-            {
-                return true;
+                public static function hasSetting()
+                {
+                    return true;
+                }
             }
-        });
+        );
 
-        $plain = new ThemeEntity(new class extends PlainThemeFixture
-        {
-            protected static $id = 'theme/test@plain';
-        });
+        $plain = new ThemeEntity(
+            new class extends PlainThemeFixture {
+                protected static $id = 'theme/test@plain';
+            }
+        );
 
-        $blank = new ThemeEntity(new class extends PlainThemeFixture
-        {
-            protected static $id = 'theme/test@blank';
-        });
+        $blank = new ThemeEntity(
+            new class extends PlainThemeFixture {
+                protected static $id = 'theme/test@blank';
+            }
+        );
 
         /** @var ThemeHandler&MockInterface $handler */
         $handler = Mockery::mock(ThemeHandler::class);

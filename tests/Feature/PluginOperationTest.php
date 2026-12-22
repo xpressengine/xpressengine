@@ -21,6 +21,8 @@ use App\Console\Commands\Plugin\Scaffolds\ThemeMake;
 use App\Console\Kernel as ConsoleKernel;
 use App\Http\Controllers\ArtisanBackgroundHelper;
 use App\Http\Controllers\Plugin\PluginManageController;
+use App\Http\Requests\Plugin\MakeSkinRequest;
+use App\Http\Requests\Plugin\MakeThemeRequest;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Contracts\Console\Kernel;
@@ -127,9 +129,9 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $session = $this->app->make('session.store');
 
         foreach ([
-            'makeTheme' => ThemeMake::class,
-            'makeSkin' => SkinMake::class,
-        ] as $action => $class) {
+            'makeTheme' => [ThemeMake::class, MakeThemeRequest::class],
+            'makeSkin' => [SkinMake::class, MakeSkinRequest::class],
+        ] as $action => [$class, $requestClass]) {
             $kernel->registerCommand(
                 new $class(
                     app('files'),
@@ -141,11 +143,12 @@ final class PluginOperationTest extends PluginSandboxTestCase
 
             $session->forget('alert');
 
-            $request = Request::create('/settings/plugins/make', 'POST', [
+            $request = $requestClass::createFrom(Request::create('/settings/plugins/make', 'POST', [
                 'plugin' => 'missing',
                 'name' => 'Example',
                 'target' => 'widget/test',
-            ]);
+            ]));
+            $request->setContainer(app())->validateResolved();
 
             $response = $controller->$action($request);
 

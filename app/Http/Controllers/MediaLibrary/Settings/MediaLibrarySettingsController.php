@@ -16,8 +16,8 @@ namespace App\Http\Controllers\MediaLibrary\Settings;
 use App\Facades\XeFrontend;
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MediaLibrary\UpdateMediaSettingsRequest;
 use Illuminate\Http\RedirectResponse;
-use Xpressengine\Http\Request;
 use Xpressengine\MediaLibrary\MediaLibraryConfigHandler;
 use Xpressengine\Presenter\Presentable;
 
@@ -38,11 +38,11 @@ final class MediaLibrarySettingsController extends Controller
         return XePresenter::make('mediaLibrary.settings.index');
     }
 
-    public function storeFileSetting(Request $request, MediaLibraryConfigHandler $mediaLibraryConfigHandler): RedirectResponse
-    {
-        $fileConfig = $request->except('_token');
-
-        $mediaLibraryConfigHandler->storeConfig(['file' => $fileConfig]);
+    public function storeFileSetting(
+        UpdateMediaSettingsRequest $request,
+        MediaLibraryConfigHandler $mediaLibraryConfigHandler,
+    ): RedirectResponse {
+        $mediaLibraryConfigHandler->storeConfig(['file' => $request->validated()]);
 
         return redirect()->route('settings.mediaLibrary.index')->with(
             'alert',

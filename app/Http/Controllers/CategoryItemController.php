@@ -15,10 +15,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Category\CategoryItemChildrenRequest;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use XePresenter;
 use Xpressengine\Category\CategoryHandler;
-use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Translation\Translator;
 
@@ -51,14 +51,13 @@ final class CategoryItemController extends Controller
     /**
      * Get children of an item.
      *
-     * @param Request $request request
      * @param int $id identifier
      * @return Presentable
      * @throws BindingResolutionException
      */
-    public function getChildren(Request $request, Translator $translator, int $id)
+    public function getChildren(CategoryItemChildrenRequest $request, Translator $translator, int $id)
     {
-        $lang = $request->query('lang');
+        $lang = $request->validated('lang');
 
         $item = $this->categoryHandler->items()->findOrFail($id);
         $children = $item->getChildren();

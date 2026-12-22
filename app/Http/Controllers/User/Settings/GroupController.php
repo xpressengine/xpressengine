@@ -16,11 +16,14 @@ namespace App\Http\Controllers\User\Settings;
 use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\Settings\DeleteGroupsRequest;
+use App\Http\Requests\User\Settings\StoreGroupRequest;
+use App\Http\Requests\User\Settings\UpdateGroupRequest;
+use App\Http\Requests\User\Settings\UpdateJoinGroupRequest;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use XeSite;
 use Xpressengine\Config\ConfigManager;
-use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\Repositories\UserGroupRepository;
 use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
@@ -81,21 +84,13 @@ final class GroupController extends Controller
     /**
      * Store group
      *
-     * @param Request $request request
+     * @param StoreGroupRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function store(Request $request)
+    public function store(StoreGroupRequest $request)
     {
-        $input = $request->only([
-            'name',
-            'description',
-        ]);
-
-        $this->validate($request, [
-            'name' => 'Required',
-            'description' => 'Required',
-        ]);
+        $input = $request->validated();
 
         XeDB::beginTransaction();
 
@@ -129,19 +124,14 @@ final class GroupController extends Controller
     /**
      * Update group information.
      *
-     * @param Request $request request
+     * @param UpdateGroupRequest $request request
      * @param string $id identifier
      * @return RedirectResponse
      * @throws Exception
      */
-    public function update(Request $request, $id)
+    public function update(UpdateGroupRequest $request, $id)
     {
-        $input = $request->only([
-            'name',
-            'description',
-        ]);
-
-        $this->validate($request, ['name' => 'required']);
+        $input = $request->validated();
 
         $group = $this->groups->find($id);
 
@@ -164,14 +154,12 @@ final class GroupController extends Controller
     /**
      * Set the group to be registered when the user registered.
      *
-     * @param Request $request request
+     * @param UpdateJoinGroupRequest $request request
      * @return Presentable
      */
-    public function updateJoinGroup(Request $request)
+    public function updateJoinGroup(UpdateJoinGroupRequest $request)
     {
-        $this->validate($request, ['join_group' => 'required']);
-
-        $groupId = $request->input('join_group');
+        $groupId = $request->validated('join_group');
 
         $joinConfig = \app(ConfigManager::class)->get('user.register');
 
@@ -188,14 +176,13 @@ final class GroupController extends Controller
     /**
      * Delete a group
      *
-     * @param Request $request request
+     * @param DeleteGroupsRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function destroy(Request $request)
+    public function destroy(DeleteGroupsRequest $request)
     {
-        $this->validate($request, ['id' => 'required|array']);
-        $groupIds = $request->input('id');
+        $groupIds = $request->validated('id');
 
         $joinConfig = \app(ConfigManager::class)->get('user.register');
         $joinGroup = $joinConfig->get('joinGroup');

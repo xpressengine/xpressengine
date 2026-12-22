@@ -14,12 +14,13 @@
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
+use App\Http\Requests\CoreUpdateRequest;
+use App\Http\Requests\RecoverOperationRequest;
 use ErrorException;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 use Xpressengine\Doctor\Diagnostics\Doctor;
 use Xpressengine\Foundation\Application;
@@ -27,7 +28,6 @@ use Xpressengine\Foundation\Operations\CoreOperation;
 use Xpressengine\Foundation\Operations\OperationErrorClassifier;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Foundation\ReleaseProvider;
-use Xpressengine\Http\Request;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Presenter\Presentable;
@@ -110,42 +110,29 @@ final class UpdateController extends Controller
     /**
      * Update core.
      *
-     * @param  Request  $request  request
+     * @param  CoreUpdateRequest  $request  request
      * @param  Operator  $operator  Operator instance
      * @param  ReleaseProvider  $releaseProvider  ReleaseProvider
      * @return RedirectResponse
      * @throws GuzzleException
      */
-    public function update(Request $request, Operator $operator, ReleaseProvider $releaseProvider)
+    public function update(CoreUpdateRequest $request, Operator $operator, ReleaseProvider $releaseProvider)
     {
-        if ($operator->isLocked()) {
-            throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
-        }
+        $version = $request->validated('version');
 
-        $useCoreWebUpdate = config('xe.settings.use_core_web_update');
-
-        if ($useCoreWebUpdate == false && $request->input('use_core_web_update') != 'Y') {
+        if (! in_array($version, $releaseProvider->coreVersions(), true)) {
             return back()->with('alert', [
                 'type' => 'danger',
-                'message' => xe_trans('xe::adminSiteDisableCoreWebUpdate'),
-            ]);
-        }
-
-        $version = $request->input('version') ?: __XE_VERSION__;
-
-        if (! is_string($version) || ! in_array($version, $releaseProvider->coreVersions(), true)) {
-            return back()->with('alert', [
-                'type' => 'danger',
-                'message' => xe_trans('xe::unknownVersion', ['ver' => is_string($version) ? $version : '']),
+                'message' => xe_trans('xe::unknownVersion', ['ver' => $version]),
             ]);
         }
 
         $latestVersion = $releaseProvider->getLatestCoreVersion();
 
         $skipDownload = version_compare(__XE_VERSION__, $latestVersion) === 0
-            || $request->input('skip-download') === 'Y';
+            || $request->validated('skip-download');
 
-        $skipComposer = $request->input('skip-composer') === 'Y';
+        $skipComposer = $request->validated('skip-composer');
 
         if (! $skipDownload) {
             $skipComposer = false;
@@ -198,18 +185,10 @@ final class UpdateController extends Controller
      *
      * @noinspection PhpUnused
      */
-    public function recoverOperation(Request $request, Operator $operator)
+    public function recoverOperation(RecoverOperationRequest $request, Operator $operator)
     {
-        $request->validate([
-            'id' => [
-                'required',
-                'string',
-                'regex:/^[a-f0-9]{32}$/D',
-            ]
-        ]);
-
         try {
-            $backup = $operator->recover($request->input('id'));
+            $backup = $operator->recover($request->validated('id'));
         } catch (Throwable $e) {
             return response()->json(['message' => LogMasker::mask($e->getMessage())], 409);
         }

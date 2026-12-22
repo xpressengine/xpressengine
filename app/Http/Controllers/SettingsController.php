@@ -20,6 +20,9 @@ use App\Facades\XeSEO;
 use App\Facades\XeSite;
 
 use App\Facades\XeStorage;
+use App\Http\Requests\Auth\AdminAuthRequest;
+use App\Http\Requests\UpdatePermissionRequest;
+use App\Http\Requests\UpdateSettingsRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\UrlGenerator;
@@ -40,7 +43,6 @@ use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Settings\SettingsHandler;
 use Xpressengine\Site\SiteHandler;
-use Xpressengine\Storage\Rules\StorageFileUploadRule;
 use Xpressengine\User\Models\UnknownUser;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserHandler;
@@ -59,8 +61,6 @@ final class SettingsController extends Controller
 {
     private const string DELETE_FILE_MARKER = '__delete_file__';
 
-    private const int FAVICON_MAX_KILOBYTES = 9_765;
-
     /**
      * Show the form for setting.
      *
@@ -74,30 +74,21 @@ final class SettingsController extends Controller
     /**
      * Update setting.
      *
-     * @param Request $request request
      * @return RedirectResponse
      */
-    public function updateSetting(Request $request)
+    public function updateSetting(UpdateSettingsRequest $request)
     {
-        $this->validate($request, $this->getUpdateSettingRules($request));
-
-        $defaultSettingInputs = $request->only([
-            'site_title',
-            'favicon',
-        ]);
-        $this->updateDefaultSetting($defaultSettingInputs);
-
-        $siteInputs = $request->only(['site_address']);
-        $this->updateSite($siteInputs);
+        $validated = $request->safe();
+        $this->updateDefaultSetting($request->only('site_title') + $validated->only('favicon'));
+        $this->updateSite($validated->only('site_address'));
 
         $seoSettingInputs = $request->only([
             'mainTitle',
             'subTitle',
             'description',
             'keywords',
-            'siteImage',
         ]);
-        $this->updateSEOSetting($seoSettingInputs);
+        $this->updateSEOSetting($seoSettingInputs + $validated->only('siteImage'));
 
         $webmasterInputs = $request->only([
             'webmasterName',
@@ -151,20 +142,17 @@ final class SettingsController extends Controller
      * Update setting of the site permission.
      *
      * @param PermissionHandler $permissionHandler PermissionHandler instance
-     * @param Request $request request
+     * @param UpdatePermissionRequest $request request
      * @param string $permissionId identifier
      * @return RedirectResponse
      */
-    public function updatePermission(PermissionHandler $permissionHandler, Request $request, $permissionId)
+    public function updatePermission(PermissionHandler $permissionHandler, UpdatePermissionRequest $request, $permissionId)
     {
-        $permissionHandler->register($permissionId, $this->createAccessGrant(
-            $request->only([
-                'accessRating',
-                'accessGroup',
-                'accessUser',
-                'accessExcept',
-            ]),
-        ), $request->input('site_key'));
+        $permissionHandler->register(
+            $permissionId,
+            $this->createAccessGrant($request->validated()),
+            $request->validated('site_key'),
+        );
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -326,17 +314,11 @@ final class SettingsController extends Controller
     /**
      * Attempt authenticate for administrator
      *
-     * @param Request $request request
-     *
      * @return RedirectResponse
      */
-    public function postAdminAuth(Request $request)
+    public function postAdminAuth(AdminAuthRequest $request)
     {
-        $this->validate($request, [
-            'password' => 'required',
-        ]);
-
-        $credentials = $request->only('password');
+        $credentials = $request->validated();
 
         if (app('auth')->attemptAdminAuth($credentials)) {
             $redirectUrl = $request->input('redirectUrl');
@@ -556,9 +538,9 @@ final class SettingsController extends Controller
         $grant = new Grant;
 
         $rating = array_get($inputs, 'accessRating', Rating::SUPER);
-        $group = $this->innerParamParsing($inputs['accessGroup']);
-        $user = $this->innerParamParsing($inputs['accessUser']);
-        $except = $this->innerParamParsing($inputs['accessExcept']);
+        $group = $this->innerParamParsing($inputs['accessGroup'] ?? '');
+        $user = $this->innerParamParsing($inputs['accessUser'] ?? '');
+        $except = $this->innerParamParsing($inputs['accessExcept'] ?? '');
 
         $grant->add('access', 'rating', $rating);
         $grant->add('access', 'group', $group);
@@ -630,35 +612,5 @@ final class SettingsController extends Controller
         }
 
         return $query;
-    }
-
-    /**
-     * Returns validation rules.
-     *
-     * @return array
-     */
-    private function getUpdateSettingRules(Request $request)
-    {
-        $rules = [
-            'site_address' => 'required',
-            'siteImage' => [
-                'nullable',
-                'file',
-                'image',
-                'max:'.self::FAVICON_MAX_KILOBYTES,
-                StorageFileUploadRule::make(),
-            ],
-        ];
-
-        if ($request->hasFile('favicon')) {
-            $rules['favicon'] = [
-                'file',
-                'mimes:ico,png,jpg,jpeg',
-                'max:'.self::FAVICON_MAX_KILOBYTES,
-                StorageFileUploadRule::make(),
-            ];
-        }
-
-        return $rules;
     }
 }

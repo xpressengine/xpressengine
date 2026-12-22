@@ -14,7 +14,7 @@
 namespace Tests\Feature;
 
 use App\Facades\XeStorage;
-use App\Http\Controllers\MenuController;
+use App\Http\Requests\Menu\SaveMenuItemRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -33,10 +33,10 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
 
         $disk = Storage::fake('local');
         $session = app('session')->driver();
-        $request = Request::create('/', 'POST', [
+        $request = SaveMenuItemRequest::createFrom(Request::create('/', 'POST', [
             'itemUrl' => '',
             'itemTitle' => '',
-        ]);
+        ]));
         $request->setLaravelSession($session);
         $request->files->set('menuImage', UploadedFile::fake()->create(
             'payload.php',
@@ -45,7 +45,7 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
         ));
 
         try {
-            (new MenuController)->storeItem($request, 'unused');
+            $request->setContainer(app())->setRedirector(app('redirect'))->validateResolved();
 
             $this->fail('Non-image uploads must fail validation.');
         } catch (ValidationException $exception) {
@@ -54,15 +54,15 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
 
         $this->assertSame([], $disk->allFiles());
 
-        $request = Request::create('/', 'POST', [
+        $request = SaveMenuItemRequest::createFrom(Request::create('/', 'POST', [
             'itemUrl' => '',
             'itemTitle' => '',
-        ]);
+        ]));
         $request->setLaravelSession($session);
         $request->files->set('menuImage', UploadedFile::fake()->image('menu.png', 8, 8));
 
         try {
-            (new MenuController)->storeItem($request, 'unused');
+            $request->setContainer(app())->setRedirector(app('redirect'))->validateResolved();
 
             $this->fail('The missing URL must still be rejected.');
         } catch (ValidationException $exception) {
@@ -88,10 +88,10 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
         $session = app('session')->driver();
         $session->forget('settings.menu.pendingItemImages');
 
-        $request = Request::create('/', 'POST', [
+        $request = SaveMenuItemRequest::createFrom(Request::create('/', 'POST', [
             'itemUrl' => '',
             'itemTitle' => '',
-        ]);
+        ]));
         $request->setLaravelSession($session);
 
         $upload = UploadedFile::fake()->image('menu.png', 8, 8);
@@ -112,7 +112,7 @@ final class MenuImageIntegrationTest extends ApplicationUserTestCase
 
         try {
             try {
-                (new MenuController)->storeItem($request, 'unused');
+                $request->setContainer(app())->setRedirector(app('redirect'))->validateResolved();
 
                 $this->fail('Storage rejection must become an image validation error.');
             } catch (ValidationException $exception) {

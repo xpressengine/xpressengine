@@ -15,6 +15,7 @@ namespace App\Http\Controllers\Plugin;
 
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Plugin\StoreListingRequest;
 use Xpressengine\Http\Request;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
@@ -79,13 +80,13 @@ final class ExtensionSettingsController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * @param StoreListingRequest $request request
      * @param PluginHandler $pluginHandler plugin handler
      * @param PluginProvider $pluginProvider plugin provider
      *
      * @return mixed|Presentable
      */
-    public function install(Request $request, PluginHandler $pluginHandler, PluginProvider $pluginProvider)
+    public function install(StoreListingRequest $request, PluginHandler $pluginHandler, PluginProvider $pluginProvider)
     {
         $listing = $this->loadStoreListing($request, $pluginProvider, 'extension');
         XePresenter::share('pluginHandler', $pluginHandler);

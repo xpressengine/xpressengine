@@ -80,26 +80,12 @@ final class WidgetBoxController extends Controller
     /**
      * Store the new widget box.
      *
-     * @param Request $request request
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @return Presentable
      */
-    public function store(Request $request, WidgetBoxHandler $handler)
+    public function store(StoreWidgetBoxRequest $request, WidgetBoxHandler $handler)
     {
-        if (! $request->user()->isAdmin()) {
-            throw new AccessDeniedHttpException;
-        }
-
-        $this->validate($request, [
-            WidgetBoxField::ID => 'required',
-            WidgetBoxField::TITLE => 'required',
-        ]);
-
-        $inputs = $request->only([
-            WidgetBoxField::ID,
-            WidgetBoxField::TITLE,
-        ]);
-
+        $inputs = $request->validated();
         $widgetbox = $handler->find($inputs[WidgetBoxField::ID]);
 
         if ($widgetbox) {

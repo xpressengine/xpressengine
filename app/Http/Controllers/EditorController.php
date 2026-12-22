@@ -16,25 +16,28 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
+use App\Http\Requests\Editor\EditorDetailSettingRequest;
+use App\Http\Requests\Editor\EditorFileUploadRequest;
+use App\Http\Requests\Editor\EditorHashTagRequest;
+use App\Http\Requests\Editor\EditorMentionRequest;
+use App\Http\Requests\Editor\EditorSettingRequest;
+use App\Http\Requests\Editor\EditorToolSettingRequest;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as IlluminateResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Xpressengine\AppConfig\Facades\DebugConfig;
 use Xpressengine\Editor\EditorHandler;
-use Xpressengine\Editor\Rules\EditorFileUploadRule;
 use Xpressengine\Http\Request;
 use Xpressengine\Media\MediaManager;
 use Xpressengine\Permission\Instance as PermissionInstance;
 use Xpressengine\Permission\PermissionSupport;
 use Xpressengine\Presenter\Presentable;
-use Xpressengine\Storage\Rules\StorageFileUploadRule;
 use Xpressengine\Storage\Storage;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
@@ -67,13 +70,9 @@ final class EditorController extends Controller
     /**
      * 개별 에디터 instance의 활성 에디터 타입을 저장한다.
      */
-    public function setting(Request $request, string $instanceId): RedirectResponse
+    public function setting(EditorSettingRequest $request, string $instanceId): RedirectResponse
     {
-        $this->validate($request, [
-            'editorId' => 'required|string',
-        ]);
-
-        $editorId = $request->input('editorId');
+        $editorId = $request->validated('editorId');
 
         $this->editorHandler->setInstance(
             $instanceId,
@@ -96,11 +95,11 @@ final class EditorController extends Controller
             $instanceId,
         );
 
-        $uploadMaxSize = $this->iniSizeToMb(
+        $uploadMaxSize = EditorDetailSettingRequest::iniSizeToMb(
             ini_get('upload_max_filesize'),
         );
 
-        $postMaxSize = $this->iniSizeToMb(
+        $postMaxSize = EditorDetailSettingRequest::iniSizeToMb(
             ini_get('post_max_size'),
         );
 
@@ -115,26 +114,14 @@ final class EditorController extends Controller
     /**
      * 개별 에디터 instance의 상세 설정을 저장한다.
      *
-     * @param Request $request 요청 객체
+     * @param EditorDetailSettingRequest $request 요청 객체
      * @param string $instanceId 에디터 instance 식별자
      *
      * @noinspection PhpUnused
      */
-    public function postDetailSetting(Request $request, string $instanceId): RedirectResponse
+    public function postDetailSetting(EditorDetailSettingRequest $request, string $instanceId): RedirectResponse
     {
-        $fileSizeRules = $this->buildFileSizeRules(
-            $request,
-        );
-
-        $this->validate($request, $fileSizeRules, [], [
-            'height' => xe_trans('xe::editorHeight'),
-            'fileMaxSize' => xe_trans('xe::maxFileSize'),
-        ]);
-
-        $editorConfigPayload = $this->buildEditorConfigPayload(
-            request: $request,
-            defaultUploadActive: null,
-        );
+        $editorConfigPayload = $request->configPayload(defaultUploadActive: null);
 
         $this->editorHandler->setConfig(
             $instanceId,
@@ -226,18 +213,13 @@ final class EditorController extends Controller
     /**
      * 개별 에디터 instance의 도구 설정을 저장한다.
      *
-     * @param Request $request 요청 객체
+     * @param EditorToolSettingRequest $request 요청 객체
      * @param string $instanceId 에디터 instance 식별자
      */
-    public function postToolSetting(Request $request, string $instanceId): RedirectResponse
+    public function postToolSetting(EditorToolSettingRequest $request, string $instanceId): RedirectResponse
     {
-        $this->validate($request, [
-            'inherit' => 'nullable|boolean',
-            'tools' => 'array',
-        ]);
-
-        $inherit = $request->boolean('inherit');
-        $tools = $request->input('tools', []);
+        $inherit = (bool) $request->validated('inherit');
+        $tools = $request->validated('tools', []);
 
         // 상속 모드면 인스턴스 전용 설정을 비우고, 아니면 현재 선택한 tool 목록을 명시적으로 저장한다.
         if ($inherit) {
@@ -269,11 +251,11 @@ final class EditorController extends Controller
     {
         $editorGlobalConfig = $this->editorHandler->getGlobalConfig();
 
-        $uploadMaxSize = $this->iniSizeToMb(
+        $uploadMaxSize = EditorDetailSettingRequest::iniSizeToMb(
             ini_get('upload_max_filesize'),
         );
 
-        $postMaxSize = $this->iniSizeToMb(
+        $postMaxSize = EditorDetailSettingRequest::iniSizeToMb(
             ini_get('post_max_size'),
         );
 
@@ -287,28 +269,11 @@ final class EditorController extends Controller
     /**
      * 전역 에디터 상세 설정을 저장한다.
      *
-     * @param Request $request 요청 객체
+     * @param EditorDetailSettingRequest $request 요청 객체
      */
-    public function postGlobalDetailSetting(Request $request): RedirectResponse
+    public function postGlobalDetailSetting(EditorDetailSettingRequest $request): RedirectResponse
     {
-        $fileSizeRules = $this->buildFileSizeRules(
-            $request,
-        );
-
-        $globalDetailSettingRules = array_merge($fileSizeRules, [
-            'height' => 'required|numeric',
-            'fontSize' => 'required',
-        ]);
-
-        $this->validate($request, $globalDetailSettingRules, [], [
-            'height' => xe_trans('xe::editorHeight'),
-            'fileMaxSize' => xe_trans('xe::maxFileSize'),
-        ]);
-
-        $editorConfigPayload = $this->buildEditorConfigPayload(
-            request: $request,
-            defaultUploadActive: false,
-        );
+        $editorConfigPayload = $request->configPayload(defaultUploadActive: false);
 
         $this->editorHandler->setGlobalConfig(
             $editorConfigPayload,
@@ -379,15 +344,11 @@ final class EditorController extends Controller
     /**
      * 전역 에디터 도구 설정을 저장한다.
      *
-     * @param Request $request 요청 객체
+     * @param EditorToolSettingRequest $request 요청 객체
      */
-    public function postGlobalToolSetting(Request $request): RedirectResponse
+    public function postGlobalToolSetting(EditorToolSettingRequest $request): RedirectResponse
     {
-        $this->validate($request, [
-            'tools' => 'array',
-        ]);
-
-        $tools = $request->input('tools', []);
+        $tools = $request->validated('tools', []);
 
         $this->editorHandler->setGlobalTools($tools);
 
@@ -400,55 +361,16 @@ final class EditorController extends Controller
     /**
      * 에디터 첨부 파일을 업로드하고 미디어 메타 정보를 함께 반환한다.
      *
-     * @param Request $request 요청 객체
+     * @param EditorFileUploadRequest $request 요청 객체
      * @param string $instanceId 에디터 instance 식별자
      *
      * @throws BindingResolutionException
      */
-    public function fileUpload(Request $request, string $instanceId): Presentable
+    public function fileUpload(EditorFileUploadRequest $request, string $instanceId): Presentable
     {
-        // 에디터 구현체에 따라 일반 파일 업로드와 이미지 업로드 필드 이름이 다를 수 있어 둘 다 허용한다.
-        $uploadedFile = null;
-
-        if ($request->file('file') !== null) {
-            $uploadedFile = $request->file('file');
-        } elseif ($request->file('image') !== null) {
-            $uploadedFile = $request->file('image');
-        }
-
-        if ($uploadedFile === null) {
-            throw new InvalidArgumentException;
-        }
-
-        $editor = $this->editorHandler->get($instanceId);
-        $editorConfig = $editor->getConfig();
-
-        $editorPermissionKey = $this->editorHandler->getPermKey($instanceId);
-        $editorPermissionInstance = new PermissionInstance(
-            $editorPermissionKey,
-        );
-
-        // 업로드 기능이 꺼져 있거나 권한이 없으면 파일 자체를 받지 않는다.
-        $uploadActive = $editorConfig->get('uploadActive');
-
-        if (! $uploadActive || Gate::denies('upload', $editorPermissionInstance)) {
-            throw new AccessDeniedHttpException;
-        }
-
-        // Storage 공통 업로드 검증을 먼저 통과한 뒤 Editor 전용 크기/확장자 정책을 적용한다.
-        Validator::make(
-            ['file' => $uploadedFile],
-            [
-                'file' => [
-                    StorageFileUploadRule::make(),
-                    EditorFileUploadRule::make($editor),
-                ],
-            ],
-        )->validate();
-
         // 업로드된 원본 파일을 먼저 저장한 뒤, 필요하면 미디어 메타 정보와 썸네일 세트를 응답에 덧붙인다.
         $storedFile = $this->storage->upload(
-            $uploadedFile,
+            $request->validated('file'),
             EditorHandler::FILE_UPLOAD_PATH,
         );
 
@@ -587,18 +509,12 @@ final class EditorController extends Controller
     /**
      * 해시태그 자동완성 후보 목록을 API 응답으로 반환한다.
      *
-     * @param Request $request 요청 객체
+     * @param EditorHashTagRequest $request 요청 객체
      */
-    public function hashTag(Request $request, TagHandler $tagHandler): Presentable
+    public function hashTag(EditorHashTagRequest $request, TagHandler $tagHandler): Presentable
     {
-        $this->validate($request, [
-            'string' => 'nullable|string',
-            'instance_id' => 'sometimes|nullable|string',
-        ]);
-
-        $query = (string) $request->query('string', '');
-
-        $instanceId = $request->input('instance_id');
+        $query = (string) $request->validated('string');
+        $instanceId = $request->validated('instance_id');
         $instanceId = $instanceId === '' ? null : $instanceId;
 
         if ($instanceId === null) {
@@ -629,13 +545,9 @@ final class EditorController extends Controller
      *
      * @noinspection PhpUndefinedMethodInspection
      */
-    public function mention(Request $request, UserHandler $userHandler): Presentable
+    public function mention(EditorMentionRequest $request, UserHandler $userHandler): Presentable
     {
-        $this->validate($request, [
-            'string' => 'nullable|string',
-        ]);
-
-        $string = (string) $request->query('string', '');
+        $string = (string) $request->validated('string');
 
         // 멘션 자동완성은 prefix 검색 의도를 유지해야 하므로 LIKE wildcard 문자를 일반 문자로 escape 한다.
         $escapedLikeKeyword = str_replace(
@@ -677,23 +589,6 @@ final class EditorController extends Controller
     }
 
     /**
-     * `php.ini` 용량 표기를 MB 단위 숫자로 변환한다.
-     */
-    protected function iniSizeToMb(false|string $originalSize): float
-    {
-        $quantity = trim((string) $originalSize);
-        $size = (float) $quantity;
-
-        return match (strtoupper(substr($quantity, -1))) {
-            'K' => $size / 1_024,
-            'M' => $size,
-            'G' => $size * 1_024,
-            'T' => $size * 1_024 * 1_024,
-            default => $size / (1_024 * 1_024),
-        };
-    }
-
-    /**
      * 라우트 파라미터와 쿼리 파라미터를 함께 해석해 에디터 첨부 파일을 조회하고, 없으면 즉시 실패시킨다.
      *
      * @noinspection PhpUndefinedMethodInspection
@@ -729,29 +624,6 @@ final class EditorController extends Controller
         }
 
         return $request->input('fileId');
-    }
-
-    /**
-     * 에디터 업로드 설정이 PHP ini 한계를 넘지 않도록 검증 규칙을 조립한다.
-     *
-     * @return array<string, string>
-     */
-    private function buildFileSizeRules(Request $request): array
-    {
-        $fileMaxSize = $this->positiveLimit($request->input('fileMaxSize'));
-        $attachMaxSize = $this->positiveLimit($request->input('attachMaxSize'));
-
-        // PHP의 무제한 설정은 제외하고, 총 첨부 한도가 PHP 한도를 완화하지 않도록 한다.
-        $limits = array_filter([
-            $this->iniSizeToMb(ini_get('upload_max_filesize')),
-            $this->iniSizeToMb(ini_get('post_max_size')),
-            $attachMaxSize,
-        ], static fn (?float $limit): bool => $limit > 0);
-
-        return [
-            'fileMaxSize' => 'nullable|numeric|min:1'.($limits ? '|max:'.min($limits) : ''),
-            'attachMaxSize' => 'nullable|numeric|min:'.max(1, $fileMaxSize ?? 1),
-        ];
     }
 
     /**
@@ -793,71 +665,5 @@ final class EditorController extends Controller
         }
 
         return $toolItems;
-    }
-
-    /**
-     * 인스턴스/전역 설정 저장이 공유하는 에디터 config payload를 조립한다.
-     *
-     * `uploadActive`는 요청에 값이 없을 때 대체할 기본 상태다.
-     * 인스턴스 설정에서는 `null`을 넘겨 "이 인스턴스에서는 별도 설정 없음" 의미를 유지하고,
-     * 전역 설정에서는 `false`를 넘겨 명시적인 on/off 값으로 저장한다.
-     *
-     * @return array<string, mixed>
-     */
-    private function buildEditorConfigPayload(Request $request, ?bool $defaultUploadActive): array
-    {
-        $height = $request->input('height');
-        $fontSize = $request->input('fontSize');
-        $fontFamily = $request->input('fontFamily');
-        $stylesheet = $request->input('stylesheet');
-
-        $fileMaxSize = $this->storedLimit(
-            $request->input('fileMaxSize'),
-        );
-
-        $attachMaxSize = $this->storedLimit(
-            $request->input('attachMaxSize'),
-        );
-
-        $extensions = $request->input('extensions');
-
-        $uploadActive = $request->has('uploadActive')
-            ? $request->boolean('uploadActive')
-            : $defaultUploadActive;
-
-        return [
-            'height' => $height,
-            'fontSize' => $fontSize,
-            'fontFamily' => blank($fontFamily) ? null : (string) $fontFamily,
-            'stylesheet' => $stylesheet,
-            'uploadActive' => $uploadActive,
-            'fileMaxSize' => $fileMaxSize,
-            'attachMaxSize' => $attachMaxSize,
-            'extensions' => blank($extensions) ? null : strtolower((string) $extensions),
-        ];
-    }
-
-    /**
-     * 설정 저장 시 빈 값이나 0 이하 값은 상위 설정을 따르도록 null로 정리한다.
-     */
-    private function storedLimit(mixed $value): ?string
-    {
-        $limit = $this->positiveLimit($value);
-
-        return $limit !== null ? (string) $value : null;
-    }
-
-    /**
-     * 용량 제한으로 사용할 수 있는 0보다 큰 숫자만 반환한다.
-     */
-    private function positiveLimit(mixed $value): ?float
-    {
-        if (blank($value) || ! is_numeric($value)) {
-            return null;
-        }
-
-        $limit = (float) $value;
-
-        return $limit > 0.0 ? $limit : null;
     }
 }

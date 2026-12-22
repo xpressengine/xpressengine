@@ -20,12 +20,15 @@ use App\Facades\XeMenu;
 use App\Facades\XePresenter;
 use App\Facades\XeSite;
 use App\Facades\XeStorage;
+use App\Http\Requests\Menu\CreateMenuItemRequest;
+use App\Http\Requests\Menu\MoveMenuItemRequest;
+use App\Http\Requests\Menu\SaveMenuItemRequest;
+use App\Http\Requests\Menu\SaveMenuRequest;
+use App\Http\Requests\Menu\SetHomeRequest;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Request as HttpRequest;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Http\Request;
 use Xpressengine\Menu\Exceptions\NotFoundModuleException;
@@ -35,9 +38,7 @@ use Xpressengine\Menu\Models\Menu;
 use Xpressengine\Menu\Models\MenuItem;
 use Xpressengine\Permission\PermissionSupport;
 use Xpressengine\Presenter\Presentable;
-use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\Storage\Models\File;
-use Xpressengine\Storage\Rules\StorageFileUploadRule;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 
 /**
@@ -53,36 +54,6 @@ use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 final class MenuController extends Controller
 {
     use PermissionSupport;
-
-    /**
-     * 메뉴 아이템 이미지 입력 이름 목록이다.
-     */
-    private const array ITEM_IMAGE_NAMES = [
-        'menuImage',
-        'basicImage',
-        'hoverImage',
-        'selectedImage',
-        'mBasicImage',
-        'mHoverImage',
-        'mSelectedImage',
-    ];
-
-    /**
-     * 아직 메뉴 아이템에 연결되지 않은 임시 업로드 이미지 id를 보관하는 세션 key다.
-     */
-    private const string PENDING_ITEM_IMAGES_SESSION_KEY = 'settings.menu.pendingItemImages';
-
-    /**
-     * 세션에 보관할 임시 업로드 이미지 id의 최대 개수다. 오래된 id부터 버린다.
-     *
-     * 버려진 id의 파일은 어디에도 연결되지 않으므로(use_count = 0) `storage:optimize`가 정리한다.
-     */
-    private const int PENDING_ITEM_IMAGES_LIMIT = 50;
-
-    /**
-     * 메뉴 아이템 이미지 최대 크기(KB)다. formImage UIObject의 기본 maxSize(5,000,000 byte)와 맞춘다.
-     */
-    private const int ITEM_IMAGE_MAX_KILOBYTES = 4_882;
 
     /**
      * Show menu
@@ -161,27 +132,18 @@ final class MenuController extends Controller
     /**
      * Store new menu.
      *
-     * @param Request $request request
      * @return RedirectResponse
      */
-    public function store(Request $request)
+    public function store(SaveMenuRequest $request)
     {
-        $desktopTheme = $request->input('theme_desktop');
-        $mobileTheme = $request->input('theme_mobile');
-
-        $rules = [
-            'menuTitle' => 'required',
-            'theme_desktop' => 'required',
-            'theme_mobile' => 'required',
-        ];
-
-        $this->validate($request, $rules);
+        $desktopTheme = $request->validated('theme_desktop');
+        $mobileTheme = $request->validated('theme_mobile');
 
         XeDB::beginTransaction();
 
         try {
             $menu = XeMenu::createMenu([
-                'title' => $request->input('menuTitle'),
+                'title' => $request->validated('menuTitle'),
                 'description' => $request->input('menuDescription'),
                 'site_key' => $request->input('siteKey'),
             ]);
@@ -225,30 +187,21 @@ final class MenuController extends Controller
     /**
      * Update a menu.
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @return RedirectResponse
      */
-    public function update(Request $request, $menuId)
+    public function update(SaveMenuRequest $request, $menuId)
     {
         $menu = XeMenu::menus()->find($menuId);
 
-        $desktopTheme = $request->input('theme_desktop');
-        $mobileTheme = $request->input('theme_mobile');
-
-        $rules = [
-            'menuTitle' => 'required',
-            'theme_desktop' => 'required',
-            'theme_mobile' => 'required',
-        ];
-
-        $this->validate($request, $rules);
+        $desktopTheme = $request->validated('theme_desktop');
+        $mobileTheme = $request->validated('theme_mobile');
 
         XeDB::beginTransaction();
 
         try {
             XeMenu::updateMenu($menu, [
-                'title' => $request->input('menuTitle'),
+                'title' => $request->validated('menuTitle'),
                 'description' => $request->input('menuDescription'),
             ]);
             XeMenu::updateMenuTheme($menu, $desktopTheme, $mobileTheme);
@@ -389,19 +342,16 @@ final class MenuController extends Controller
     /**
      * Show the create from for the menu item.
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @return Presentable
      */
-    public function createItem(Request $request, $menuId)
+    public function createItem(CreateMenuItemRequest $request, $menuId)
     {
-        $this->validate($request, ['selectType' => 'required']);
-
         $menu = XeMenu::menus()->find($menuId);
         $menuConfig = XeMenu::getMenuTheme($menu);
 
         $parent = $request->query('parent');
-        $selectedMenuType = $request->query('selectType');
+        $selectedMenuType = $request->validated('selectType');
 
         $siteKey = XeSite::getCurrentSiteKey();
         $menuTypeObj = XeMenu::getModuleHandler()->getModuleObject($selectedMenuType);
@@ -422,19 +372,11 @@ final class MenuController extends Controller
     /**
      * Store a new menu item.
      *
-     * @param Request $request request
      * @param string $menuId where to store
      * @return RedirectResponse
      */
-    public function storeItem(Request $request, $menuId)
+    public function storeItem(SaveMenuItemRequest $request, $menuId)
     {
-        $this->keepUploadedItemImages($request);
-
-        $this->validate($request, [
-            'itemUrl' => 'required',
-            'itemTitle' => 'langRequired',
-        ], $this->getItemValidationMessages());
-
         $inputs = $request->except([
             '_token',
             'theme_desktop',
@@ -453,7 +395,7 @@ final class MenuController extends Controller
         $menu = XeMenu::menus()->find($menuId);
 
         list($itemInput, $menuTypeInput) = $this->inputClassify($inputs);
-        $url = $this->urlAvailable(trim($itemInput['itemUrl'], " \t\n\r\0\x0B/"));
+        $url = $this->urlAvailable(trim($request->validated('itemUrl'), " \t\n\r\0\x0B/"));
 
         $menuType = XeMenu::getModuleHandler()->getModuleObject($itemInput['selectedType']);
         $siteKey = XeSite::getCurrentSiteKey();
@@ -492,7 +434,7 @@ final class MenuController extends Controller
             $itemInput['parent'] = $itemInput['parent'] === $menu->getKey() ? null : $itemInput['parent'];
 
             $item = XeMenu::createItem($menu, [
-                'title' => $itemInput['itemTitle'],
+                'title' => $request->validated('itemTitle'),
                 'url' => $url,
                 'description' => $itemInput['itemDescription'],
                 'target' => $itemInput['itemTarget'],
@@ -534,7 +476,7 @@ final class MenuController extends Controller
         }
 
         XeDB::commit();
-        $this->forgetPendingItemImages($request);
+        $request->forgetPendingItemImages();
 
         return redirect()->route('settings.menu.index')
             ->with('alert', [
@@ -594,20 +536,12 @@ final class MenuController extends Controller
     /**
      * Update a menu item.
      *
-     * @param Request $request request
      * @param string $menuId menu id
      * @param string $itemId item id
      * @return RedirectResponse
      */
-    public function updateItem(Request $request, $menuId, $itemId)
+    public function updateItem(SaveMenuItemRequest $request, $menuId, $itemId)
     {
-        $this->keepUploadedItemImages($request);
-
-        $this->validate($request, [
-            'itemUrl' => 'required',
-            'itemTitle' => 'langRequired',
-        ], $this->getItemValidationMessages());
-
         $inputs = $request->except([
             '_token',
             'theme_desktop',
@@ -632,7 +566,7 @@ final class MenuController extends Controller
         }
 
         list($itemInput, $menuTypeInput) = $this->inputClassify($inputs);
-        $url = $this->urlAvailable(trim($itemInput['itemUrl'], " \t\n\r\0\x0B/"));
+        $url = $this->urlAvailable(trim($request->validated('itemUrl'), " \t\n\r\0\x0B/"));
 
         $menuType = XeMenu::getModuleHandler()->getModuleObject($item->type);
         $siteKey = XeSite::getCurrentSiteKey();
@@ -670,7 +604,7 @@ final class MenuController extends Controller
         try {
 
             XeMenu::updateItem($item, [
-                'title' => $itemInput['itemTitle'],
+                'title' => $request->validated('itemTitle'),
                 'url' => $url,
                 'description' => $itemInput['itemDescription'],
                 'target' => $itemInput['itemTarget'],
@@ -706,7 +640,7 @@ final class MenuController extends Controller
         }
 
         XeDB::commit();
-        $this->forgetPendingItemImages($request);
+        $request->forgetPendingItemImages();
 
         return redirect()->route('settings.menu.index')
             ->with('alert', [
@@ -882,15 +816,14 @@ final class MenuController extends Controller
     /**
      * Move a menu item to another position.
      *
-     * @param Request $request request
      * @return Presentable
      * @throws Exception
      */
-    public function moveItem(Request $request)
+    public function moveItem(MoveMenuItemRequest $request)
     {
-        $ordering = $request->input('ordering');
-        $itemId = $request->input('itemId');
-        $parentId = $request->input('parent');
+        $ordering = $request->validated('ordering');
+        $itemId = $request->validated('itemId');
+        $parentId = $request->validated('parent');
 
         XeDB::beginTransaction();
 
@@ -931,14 +864,11 @@ final class MenuController extends Controller
     /**
      * Set given menu item to home.
      *
-     * @param Request $request request
      * @return Presentable
      */
-    public function setHome(Request $request)
+    public function setHome(SetHomeRequest $request)
     {
-        $this->validate($request, ['itemId' => 'required']);
-
-        $itemId = $request->input('itemId');
+        $itemId = $request->validated('itemId');
         $item = XeMenu::items()->query()->where('activated', true)->find($itemId);
 
         if ($item === null) {
@@ -984,16 +914,13 @@ final class MenuController extends Controller
     /**
      * Register a image of menu item.
      *
-     * @param Request $request request
      * @param MenuItem $item menu item
      * @param string $name image field name
      * @return string|null
      */
-    protected function registerItemImage(Request $request, MenuItem $item, $name)
+    protected function registerItemImage(SaveMenuItemRequest $request, MenuItem $item, $name)
     {
         $columnKeyName = $this->getItemImageKeyName($name);
-
-        // 업로드는 keepUploadedItemImages()에서 미리 해 두었으므로 여기서는 임시 이미지를 아이템에 연결한다.
         if ($pendingFile = $this->pullPendingItemImage($request, $name)) {
             $image = XeMedia::make($pendingFile);
             XeStorage::bind($item->getKey(), $image);
@@ -1015,162 +942,19 @@ final class MenuController extends Controller
     }
 
     /**
-     * 메뉴 아이템 유효성 검사 메시지다. 입력 이름(itemUrl 등) 대신 사용자가 보는 항목 이름으로 안내한다.
-     *
-     * @return array<string, string>
-     */
-    protected function getItemValidationMessages()
-    {
-        return [
-            'itemUrl.required' => xe_trans('xe::menuItemUrlRequired'),
-            'itemTitle.lang_required' => xe_trans('xe::menuItemTitleRequired'),
-        ];
-    }
-
-    /**
-     * 새로 업로드된 아이템 이미지를 유효성 검사 전에 임시로 저장한다.
-     *
-     * 유효성 검사에 실패해 폼으로 돌아가면 브라우저는 파일 입력칸을 다시 채울 수 없다.
-     * 그래서 업로드된 파일을 먼저 저장하고 입력값을 파일 id로 바꿔 둔다.
-     * 이 id는 old input으로 폼에 돌아가 미리보기와 hidden input으로 다시 제출된다.
-     * 임의의 파일 id를 연결하지 못하도록, 이 세션에서 업로드한 id만 세션에 기록해 허용한다.
-     *
-     * @param Request $request request
-     * @return void
-     */
-    protected function keepUploadedItemImages(Request $request)
-    {
-        $pendingFileIds = $this->getPendingItemImageIds($request);
-        $errors = [];
-
-        foreach (self::ITEM_IMAGE_NAMES as $name) {
-            $uploadImg = $request->file($name);
-
-            if (! $uploadImg) {
-                continue;
-            }
-
-            $request->files->remove($name);
-
-            // 검증에 실패한 파일은 저장하지 않는다. 이전 요청에서 올려 둔 임시 id(hidden input)는 그대로 남는다.
-            $error = $this->validateItemImage($name, $uploadImg);
-
-            if ($error !== null) {
-                $errors[$name] = $error;
-
-                continue;
-            }
-
-            try {
-                $file = XeStorage::upload($uploadImg, 'public/menu');
-            } catch (InvalidFileException $e) {
-                $errors[$name] = $e->getMessage();
-
-                continue;
-            }
-
-            $fileId = (string) $file->getKey();
-            $pendingFileIds[] = $fileId;
-            $request->merge([$name => $fileId]);
-        }
-
-        $pendingFileIds = array_values(array_unique($pendingFileIds));
-
-        $request->session()->put(
-            self::PENDING_ITEM_IMAGES_SESSION_KEY,
-            array_slice($pendingFileIds, -self::PENDING_ITEM_IMAGES_LIMIT),
-        );
-
-        // 통과한 파일은 임시 id로 바뀐 상태이므로, 실패한 항목만 고쳐서 다시 제출하면 된다.
-        if ($errors !== []) {
-            throw ValidationException::withMessages($errors);
-        }
-    }
-
-    /**
-     * 메뉴 아이템 이미지 업로드 파일을 검증하고, 실패하면 첫 오류 메시지를 돌려준다.
-     *
-     * 브라우저의 accept/acceptFileTypes 검사와 별개로, 실제 파일 내용 기준 이미지 형식·크기와
-     * Storage 업로드 정책을 서버에서 다시 확인한다.
-     *
-     * @param string $name image field name
-     * @param UploadedFile $uploaded uploaded file
-     * @return string|null
-     */
-    protected function validateItemImage($name, UploadedFile $uploaded)
-    {
-        $validator = Validator::make(
-            [$name => $uploaded],
-            [$name => [
-                'file',
-                'image',
-                'mimes:gif,jpg,jpeg,png',
-                'max:'.self::ITEM_IMAGE_MAX_KILOBYTES,
-                StorageFileUploadRule::make(),
-            ]],
-            [],
-            [$name => $this->getItemImageLabel($name)],
-        );
-
-        return $validator->fails() ? $validator->errors()->first($name) : null;
-    }
-
-    /**
-     * 유효성 검사 메시지에 쓸 메뉴 아이템 이미지 항목 이름이다.
-     *
-     * @param string $name image field name
-     * @return string
-     */
-    protected function getItemImageLabel($name)
-    {
-        $state = [
-            'basicImage' => 'xe::default',
-            'hoverImage' => 'xe::hover',
-            'selectedImage' => 'xe::selected',
-            'mBasicImage' => 'xe::default',
-            'mHoverImage' => 'xe::hover',
-            'mSelectedImage' => 'xe::selected',
-        ];
-
-        if (! isset($state[$name])) {
-            return xe_trans('xe::menuImage');
-        }
-
-        return (str_starts_with($name, 'm') ? 'Mobile' : 'PC').' - '.xe_trans($state[$name]);
-    }
-
-    /**
-     * 이 세션에서 업로드했지만 아직 아이템에 연결하지 않은 이미지 id 목록이다.
-     *
-     * @param Request $request request
-     * @return string[]
-     */
-    protected function getPendingItemImageIds(Request $request)
-    {
-        $pendingFileIds = $request->session()->get(self::PENDING_ITEM_IMAGES_SESSION_KEY, []);
-
-        if (! is_array($pendingFileIds)) {
-            return [];
-        }
-
-        return array_values(array_map('strval', array_filter($pendingFileIds, 'is_scalar')));
-    }
-
-    /**
      * 폼으로 돌아왔을 때 다시 보여 줄 이미지 id 목록이다.
      *
      * old input은 요청 값 그대로이므로, 이 세션의 임시 업로드 id만 남겨
      * 임의의 파일 id로 다른 파일의 미리보기 URL을 조회하지 못하게 한다.
      *
-     * @param Request $request request
      * @return array<string, string>
      */
-    protected function resolveOldItemImages(Request $request)
+    protected function resolveOldItemImages(HttpRequest $request)
     {
-        $pendingFileIds = $this->getPendingItemImageIds($request);
+        $pendingFileIds = SaveMenuItemRequest::pendingItemImageIds($request);
         $oldItemImages = [];
 
-        foreach (self::ITEM_IMAGE_NAMES as $name) {
+        foreach (SaveMenuItemRequest::ITEM_IMAGE_NAMES as $name) {
             $fileId = $request->old($name);
 
             if (is_string($fileId) && in_array($fileId, $pendingFileIds, true)) {
@@ -1184,40 +968,19 @@ final class MenuController extends Controller
     /**
      * 입력값이 이 세션의 임시 업로드 이미지 id면 그 파일을 돌려준다.
      *
-     * @param Request $request request
      * @param string $name image field name
      * @return File|null
      */
-    protected function pullPendingItemImage(Request $request, $name)
+    protected function pullPendingItemImage(SaveMenuItemRequest $request, $name)
     {
         $fileId = $request->input($name);
 
-        if (! is_string($fileId) || ! in_array($fileId, $this->getPendingItemImageIds($request), true)) {
+        if (! is_string($fileId) || ! in_array($fileId, SaveMenuItemRequest::pendingItemImageIds($request), true)) {
             return null;
         }
 
         // storage:optimize가 먼저 정리했다면 null이 되어 기존 이미지를 유지한다.
         return XeStorage::find($fileId);
-    }
-
-    /**
-     * 저장이 끝난 뒤 아이템에 연결된 이미지 id를 임시 목록에서 뺀다.
-     *
-     * 트랜잭션이 롤백되면 같은 id로 다시 제출할 수 있어야 하므로 커밋 후에만 호출한다.
-     *
-     * @param Request $request request
-     * @return void
-     */
-    protected function forgetPendingItemImages(Request $request)
-    {
-        $submittedFileIds = array_filter(
-            array_map(fn ($name) => $request->input($name), self::ITEM_IMAGE_NAMES),
-            'is_string',
-        );
-        $request->session()->put(
-            self::PENDING_ITEM_IMAGES_SESSION_KEY,
-            array_values(array_diff($this->getPendingItemImageIds($request), $submittedFileIds)),
-        );
     }
 
     /**

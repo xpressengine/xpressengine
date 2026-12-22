@@ -13,7 +13,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\MediaLibrary\MediaLibraryController;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -29,7 +28,6 @@ use RuntimeException;
 use Tests\TestCase;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Editor\EditorHandler;
-use Xpressengine\Http\Request;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFolderException;
 use Xpressengine\MediaLibrary\MediaLibraryHandler;
@@ -524,14 +522,11 @@ final class MediaLibraryAccessTest extends TestCase
     public function test_foreign_destination_is_rejected_before_writing_an_upload(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
-        $request = Request::create('/', 'POST', ['folder_id' => $this->folder('other')], [], [
-            'file' => UploadedFile::fake()->create('document.txt', 1),
-        ]);
-
-        $request->setUserResolver(static fn () => Auth::user());
-
         try {
-            app(MediaLibraryController::class)->upload($request);
+            $this->withoutExceptionHandling()->postJson(route('media_library.upload'), [
+                'folder_id' => $this->folder('other'),
+                'file' => UploadedFile::fake()->create('document.txt', 1),
+            ]);
 
             $this->fail('A foreign folder cannot receive an upload.');
         } catch (NotFoundFolderException) {

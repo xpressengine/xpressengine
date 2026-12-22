@@ -14,6 +14,8 @@
 namespace App\Http\Controllers;
 
 use App\Console\Commands\XeInstallCommand;
+use App\Http\Requests\Install\CheckDatabaseRequest;
+use App\Http\Requests\Install\InstallRequest;
 use Illuminate\Contracts\Cookie\QueueingFactory as JarContract;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -25,12 +27,10 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use InvalidArgumentException;
-use LogicException;
 use PDO;
 use PDOException;
 use RuntimeException;
 use Symfony\Component\Yaml\Yaml;
-use Xpressengine\Foundation\Application as XeApplication;
 
 /**
  * Class InstallController
@@ -44,15 +44,6 @@ use Xpressengine\Foundation\Application as XeApplication;
  */
 final class InstallController extends Controller
 {
-    private const array DATABASE_RULES = [
-        'database_driver' => 'nullable|string|in:mysql,cubrid',
-        'database_host' => 'nullable|string|max:255|not_regex:/[;\x00]/',
-        'database_port' => 'bail|nullable|integer|between:1,65535',
-        'database_name' => 'required|string|max:64|not_regex:/[;\x00]/',
-        'database_user_name' => 'nullable|string|max:255',
-        'database_charset' => 'nullable|string|regex:/^[A-Za-z0-9_]{1,64}$/D',
-    ];
-
     /**
      * Show page for installation.
      *
@@ -158,29 +149,9 @@ final class InstallController extends Controller
         ]);
     }
 
-    public function testDb(Request $request)
+    public function testDb(CheckDatabaseRequest $request)
     {
-        if ($this->isInstalled()) {
-            return response()->json([
-                'result' => false,
-                'message' => 'Already installed.',
-            ], Response::HTTP_CONFLICT);
-        }
-        $validator = $this->getValidationFactory()->make($request->all(), [
-            'database_password' => 'nullable|string',
-        ] + self::DATABASE_RULES, [
-            'database_name.required' => 'Database name is required.',
-            'database_driver.in' => 'Unsupported database driver.',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'result' => false,
-                'message' => $validator->errors()->first(),
-            ], Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        $validatedInput = $validator->validated();
+        $validatedInput = $request->validated();
         $connection = null;
 
         try {
@@ -218,38 +189,13 @@ final class InstallController extends Controller
     /**
      * Do install the application.
      *
-     * @param Request $request request
+     * @param InstallRequest $request request
      * @param JarContract $cookie cookie
      * @return RedirectResponse|Response
      */
-    public function install(Request $request, JarContract $cookie)
+    public function install(InstallRequest $request, JarContract $cookie)
     {
-        if ($this->isInstalled()) {
-            return response('Already installed.', Response::HTTP_CONFLICT);
-        }
-
-        $input = $request->all();
-        $url = $input['web_url'] ?? 'http://localhost';
-        $input['web_url'] = is_string($url) ? XeInstallCommand::normalizeSiteUrl($url) : $url;
-
-        $validator = $this->getValidationFactory()->make($input, [
-            'admin_email' => 'bail|required|string|email',
-            'admin_password' => 'bail|required|string|confirmed',
-            'admin_password_confirmation' => 'required|string',
-            'admin_login_id' => 'nullable|string',
-            'admin_display_name' => 'nullable|string',
-            'database_password' => 'required|string',
-            'database_prefix' => 'nullable|string',
-            'web_url' => 'required|string',
-            'web_timezone' => 'nullable|string|timezone',
-            'locale' => 'nullable|string|in:ko,en',
-        ] + self::DATABASE_RULES);
-
-        if ($validator->fails()) {
-            return $this->back($validator->errors()->first(), Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        $validatedInput = $validator->validated();
+        $validatedInput = $request->validated();
 
         try {
             $exitCode = $this->runInstaller($validatedInput);
@@ -262,8 +208,8 @@ final class InstallController extends Controller
             $exitCode = XeInstallCommand::FAILURE;
         }
 
-        if ($exitCode !== XeInstallCommand::SUCCESS || ! $this->isInstalled()) {
-            return $this->back('Installation failed.', Response::HTTP_INTERNAL_SERVER_ERROR);
+        if ($exitCode !== XeInstallCommand::SUCCESS || ! $request->isInstalled()) {
+            return $request->failureResponse('Installation failed.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
         if (isset($validatedInput['locale'])) {
@@ -271,16 +217,6 @@ final class InstallController extends Controller
         }
 
         return new RedirectResponse($request->root(), Response::HTTP_SEE_OTHER);
-    }
-
-    /**
-     * Indicate if the application was installed
-     *
-     * @return bool
-     */
-    protected function isInstalled()
-    {
-        return file_exists($this->xeApplication()->getInstalledPath());
     }
 
     private function runInstaller(array $validatedInput): int
@@ -328,26 +264,5 @@ final class InstallController extends Controller
         } finally {
             fclose($configStream);
         }
-    }
-
-    // 설치 중 세션 키가 바뀌므로 입력값을 세션에 저장하지 않는다.
-    private function back(string $message, int $status): Response
-    {
-        $message = json_encode($message, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
-
-        return response("<script>alert({$message}); history.back();</script>", $status);
-    }
-
-    private function xeApplication(): XeApplication
-    {
-        $application = app();
-
-        if (! $application instanceof XeApplication) {
-            throw new LogicException(
-                message: 'XE install controller requires an Xpressengine application instance.',
-            );
-        }
-
-        return $application;
     }
 }

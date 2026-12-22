@@ -13,13 +13,13 @@
 
 namespace App\Http\Controllers\Plugin;
 
+use App\Http\Requests\Plugin\StoreListingRequest;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use stdClass;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Traversable;
 use UnexpectedValueException;
-use Xpressengine\Http\Request;
 use Xpressengine\Plugin\PluginProvider;
 
 /**
@@ -35,15 +35,11 @@ use Xpressengine\Plugin\PluginProvider;
 trait LoadsStoreListing
 {
     private function loadStoreListing(
-        Request $request,
+        StoreListingRequest $request,
         PluginProvider $provider,
         string $collection,
     ): array {
-        $request->validate([
-            'order_key' => 'nullable|in:1,2,3,4,5',
-            'page' => 'nullable|integer|min:1',
-        ]);
-        $page = (int) $request->input('page', 1);
+        $page = (int) $request->validated('page', 1);
         $saleType = $request->query('sale_type', 'free');
         $orderTypes = [
             1 => ['name' => xe_trans('xe::sortPopular'), 'order' => 'downloadeds', 'order_type' => 'desc'],
@@ -59,7 +55,7 @@ trait LoadsStoreListing
             'sale_type' => $saleType,
         ];
 
-        if ($orderKey = $request->query('order_key')) {
+        if ($orderKey = $request->validated('order_key')) {
             $filters['order'] = $orderTypes[$orderKey]['order'];
             $filters['order_type'] = $orderTypes[$orderKey]['order_type'];
         }

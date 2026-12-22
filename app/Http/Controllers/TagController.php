@@ -16,7 +16,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
-use Xpressengine\Http\Request;
+use App\Http\Requests\Tag\TagAutoCompleteRequest;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Tag\TagHandler;
 
@@ -39,15 +39,10 @@ final class TagController extends Controller
     /**
      * 요청 문자열 기준 자동완성 단어 목록을 API 응답으로 반환한다.
      */
-    public function autoComplete(Request $request): Presentable
+    public function autoComplete(TagAutoCompleteRequest $request): Presentable
     {
-        $this->validate($request, [
-            'string' => 'nullable|string',
-            'instance_id' => 'sometimes|nullable|string',
-        ]);
-
-        $query = (string) $request->query(key: 'string', default: '');
-        $instanceId = $request->query('instance_id');
+        $query = (string) $request->validated('string');
+        $instanceId = $request->validated('instance_id');
         $instanceId = $instanceId === '' ? null : $instanceId;
 
         // 공개 자동완성은 instance 범위가 명시된 경우에만 조회해 전역 태그 사전 열거를 막는다.

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\DynamicField;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Xpressengine\DynamicField\DynamicFieldHandler;
+
+abstract class DynamicFieldRequest extends FormRequest
+{
+    protected function passedValidation(): void
+    {
+        $handler = app(DynamicFieldHandler::class);
+        $registry = $handler->getRegisterHandler();
+        $type = $registry->getType($handler, $this->validated('typeId'));
+        $skin = $registry->getSkin($handler, $this->input('skinId'));
+
+        validator($this->all(), array_merge(
+            $type->getSettingsRules(),
+            $skin->getSettingsRules(),
+        ))->validate();
+    }
+
+    public function settings(): array
+    {
+        // 플러그인별 설정과 다국어 입력은 기본 규칙에 없는 필드도 필요하다.
+        return $this->validated() + $this->except('databaseName');
+    }
+}

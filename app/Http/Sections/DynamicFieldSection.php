@@ -76,10 +76,20 @@ class DynamicFieldSection extends Section
     public static function getCreateRules()
     {
         return [
-            'typeId' => 'Required',
-            'id' => 'Required|df_id|Between:2,20',
-            'label' => 'LangRequired',
-            'skinId' => 'Required',
+            'typeId' => [
+                'Required',
+            ],
+            'id' => [
+                'Required',
+                'df_id',
+                'Between:2,20',
+            ],
+            'label' => [
+                'LangRequired',
+            ],
+            'skinId' => [
+                'Required',
+            ],
         ];
     }
 
@@ -91,8 +101,14 @@ class DynamicFieldSection extends Section
     public static function getUpdateRules()
     {
         return [
-            'typeId' => 'Required',
-            'id' => 'Required|df_id|Between:2,20',
+            'typeId' => [
+                'Required',
+            ],
+            'id' => [
+                'Required',
+                'df_id',
+                'Between:2,20',
+            ],
         ];
     }
 

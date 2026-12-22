@@ -6,9 +6,10 @@ namespace Tests\Unit\User;
 
 use App\FieldTypes\Address;
 use App\Http\Controllers\User\UserController;
+use App\Http\Requests\User\UpdateAdditionFieldRequest;
 use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Foundation\Application;
-use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
@@ -76,11 +77,12 @@ final class AdditionFieldTest extends TestCase
     public function test_only_selected_address_columns_reach_the_authenticated_user(): void
     {
         $address = ['home_postcode' => '01234', 'home_address1' => 'Seoul'];
-        $request = Request::create('/?home_address2=query', 'PUT', $address + [
+        $request = UpdateAdditionFieldRequest::create('/home?home_address2=query', 'PUT', $address + [
             'id' => 'other', 'rating' => 'super', 'status' => 'disabled', 'group_id' => ['other'],
             'password' => 'unrelated', 'office_postcode' => 'other', 'home_unknown' => 'other',
         ]);
         $request->setUserResolver(fn () => $this->user);
+        $this->resolveRequest($request);
 
         $this->handler->shouldReceive('update')
             ->once()
@@ -109,17 +111,25 @@ final class AdditionFieldTest extends TestCase
         array $input,
         int $status
     ): void {
-        $request = Request::create('/', 'PUT', $input);
+        $request = UpdateAdditionFieldRequest::create('/'.$field, 'PUT', $input);
         $request->setUserResolver(fn () => $member ? $this->user : null);
 
         $this->handler->shouldNotReceive('update');
 
         try {
+            $this->resolveRequest($request);
             $this->controller->updateAdditionField($request, $field);
 
             self::fail('Expected the update to be denied.');
         } catch (HttpException $error) {
             self::assertSame($status, $error->getStatusCode());
         }
+    }
+
+    private function resolveRequest(UpdateAdditionFieldRequest $request): void
+    {
+        $route = (new Route('PUT', '/{field}', [UserController::class, 'updateAdditionField']))->bind($request);
+        $request->setRouteResolver(static fn () => $route);
+        $request->setContainer(app())->validateResolved();
     }
 }

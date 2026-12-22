@@ -23,6 +23,8 @@ use App\Events\UserPasswordResettingEvent;
 use App\Facades\XePresenter;
 use App\Facades\XeTheme;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\PasswordResetLinkRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Auth\PasswordBroker;
@@ -120,16 +122,13 @@ final class PasswordController extends Controller
     /**
      * Send a reset link to the given user.
      *
-     * @param Request $request request
      * @return RedirectResponse
      */
-    public function postReset(Request $request)
+    public function postReset(PasswordResetLinkRequest $request)
     {
-        $this->validate($request, ['email' => 'required|email']);
-
-        $resetLinkStatus = $this->passwords->sendResetLink($request->only('email'));
-
-        $email = $request->input('email');
+        $credentials = $request->validated();
+        $resetLinkStatus = $this->passwords->sendResetLink($credentials);
+        $email = $credentials['email'];
 
         switch ($resetLinkStatus) {
             case PasswordBroker::RESET_LINK_SENT:
@@ -164,18 +163,11 @@ final class PasswordController extends Controller
     /**
      * Reset the given user's password.
      *
-     * @param Request $request request
      * @return RedirectResponse
      */
-    public function postPassword(Request $request)
+    public function postPassword(ResetPasswordRequest $request)
     {
-        $this->validate($request, [
-            'token' => 'required',
-            'email' => 'required|email',
-            'password' => 'required|confirmed|xe_password',
-        ]);
-
-        $credentials = $request->only('email', 'password', 'password_confirmation', 'token');
+        $credentials = $request->validated();
 
         Event::dispatch(new UserPasswordResettingEvent($credentials));
 
@@ -201,7 +193,7 @@ final class PasswordController extends Controller
 
             case PasswordBroker::INVALID_USER:
                 return redirect()->back()
-                    ->withInput($request->only('email'))
+                    ->withInput(['email' => $credentials['email']])
                     ->with('alert', [
                         'type' => 'danger',
                         'message' => xe_trans('xe::userNotFound'),
@@ -209,7 +201,7 @@ final class PasswordController extends Controller
 
             case PasswordBroker::INVALID_TOKEN:
                 return redirect()->back()
-                    ->withInput($request->only('email'))
+                    ->withInput(['email' => $credentials['email']])
                     ->with('alert', [
                         'type' => 'danger',
                         'message' => xe_trans('xe::msgTokenIsInvalid'),
@@ -217,7 +209,7 @@ final class PasswordController extends Controller
 
             default:
                 return redirect()->back()
-                    ->withInput($request->only('email'))
+                    ->withInput(['email' => $credentials['email']])
                     ->with('alert', [
                         'type' => 'danger',
                         'message' => app(PasswordValidator::class)->getMessage(),

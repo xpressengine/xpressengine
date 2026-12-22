@@ -16,6 +16,7 @@ namespace Xpressengine\Tests\Captcha;
 use App\Facades\XeCaptcha;
 use App\Facades\XeSite;
 use App\Http\Controllers\CaptchaSettingsController;
+use App\Http\Requests\UpdateCaptchaSettingsRequest;
 use DOMDocument;
 use DOMElement;
 use DOMNodeList;
@@ -205,7 +206,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         $frontend->shouldReceive('js->appendTo->load');
         $this->app->instance(FrontendHandler::class, $frontend);
 
-        (new CaptchaSettingsController)->update(Request::create('/settings/captcha', 'POST', [
+        (new CaptchaSettingsController)->update($this->settingsRequest([
             'driver' => 'google',
             'apis' => [
                 'google' => [
@@ -250,7 +251,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
         $controller = new CaptchaSettingsController;
-        $controller->update(Request::create('/settings/captcha', 'POST', [
+        $controller->update($this->settingsRequest([
             'driver' => 'google',
             'apis' => [
                 'google' => [
@@ -261,7 +262,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         self::assertSame('old-google', $configs->getVal('captcha.apis')['google']['secretKey']);
 
-        $controller->update(Request::create('/settings/captcha', 'POST', [
+        $controller->update($this->settingsRequest([
             'driver' => 'google',
             'apis' => [
                 'google' => [
@@ -333,7 +334,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertStringNotContainsString('unregistered-secret', $html);
         self::assertStringNotContainsString('apis[unregistered]', $html);
 
-        $controller->update(Request::create('/settings/captcha', 'POST', [
+        $controller->update($this->settingsRequest([
             'driver' => 'custom',
             'apis' => [
                 'custom' => [
@@ -352,7 +353,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
-        $controller->update(Request::create('/settings/captcha', 'POST', [
+        $controller->update($this->settingsRequest([
             'driver' => 'custom',
             'apis' => [
                 'custom' => [
@@ -415,14 +416,10 @@ final class CaptchaSettingsControllerTest extends TestCase
             ],
         ] as $apis) {
             try {
-                (new CaptchaSettingsController)->update(Request::create(
-                    '/settings/captcha',
-                    'POST',
-                    [
-                        'driver' => 'custom',
-                        'apis' => $apis,
-                    ],
-                ), $this->settings);
+                (new CaptchaSettingsController)->update($this->settingsRequest([
+                    'driver' => 'custom',
+                    'apis' => $apis,
+                ]), $this->settings);
 
                 self::fail('Unsupported CAPTCHA settings were accepted.');
             } catch (ValidationException $error) {
@@ -431,6 +428,14 @@ final class CaptchaSettingsControllerTest extends TestCase
 
             self::assertSame($before, $configs->get('captcha')->getPureAll());
         }
+    }
+
+    private function settingsRequest(array $input): UpdateCaptchaSettingsRequest
+    {
+        $request = UpdateCaptchaSettingsRequest::createFrom(Request::create('/settings/captcha', 'POST', $input));
+        $request->setContainer($this->app)->setRedirector($this->app->make('redirect'))->validateResolved();
+
+        return $request;
     }
 
     protected function setUp(): void
