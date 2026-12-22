@@ -13,7 +13,6 @@
 
 namespace Xpressengine\MediaLibrary;
 
-use Exception;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -93,11 +92,6 @@ final class MediaLibraryHandler
         $this->manageFolderAction->dropItems($targetIds);
     }
 
-    public function getInstanceFolderItem($instanceId): MediaLibraryFolder
-    {
-        return $this->fetchFoldersAction->getInstanceFolderItem($instanceId);
-    }
-
     public function getFolderItem($folderId): MediaLibraryFolder
     {
         return $this->fetchFoldersAction->getFolderItem(
@@ -159,16 +153,6 @@ final class MediaLibraryHandler
         return $this->manageFileAction->uploadModifyFile(
             $uploadFile,
             $mediaLibraryFile,
-        );
-    }
-
-    public function storeMediaLibraryFile(UploadedFile $uploadFile, array $args, User $user, bool $force = false): MediaLibraryFile
-    {
-        return $this->manageFileAction->storeMediaLibraryFile(
-            $uploadFile,
-            $args,
-            $user,
-            $force
         );
     }
 

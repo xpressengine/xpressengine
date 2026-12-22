@@ -40,28 +40,4 @@ class MimeTypeScope implements Scope
     {
         $builder->whereIn('mime', $model->getMimes());
     }
-
-    /**
-     * Remove the scope from the given Eloquent query builder.
-     *
-     * @param Builder $builder query builder instance
-     * @param Model $model model instance
-     * @return void
-     */
-    public function remove(Builder $builder, Model $model)
-    {
-        $query = $builder->getQuery();
-        $bindings = $query->getRawBindings();
-
-        foreach ((array) $query->wheres as $key => $where) {
-            if (strtolower($where['type']) == 'in' && $where['column'] == 'mime') {
-                unset($query->wheres[$key]);
-
-                $query->wheres = array_values($query->wheres);
-                $query->setBindings(array_diff($bindings['where'], $model->getMimes()), 'where');
-
-                break;
-            }
-        }
-    }
 }

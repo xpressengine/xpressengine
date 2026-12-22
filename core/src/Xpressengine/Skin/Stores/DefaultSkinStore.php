@@ -46,14 +46,6 @@ final class DefaultSkinStore
     }
 
     /**
-     * target에 기본 Skin이 등록되어 있는지 확인한다.
-     */
-    public function hasSkin(string $target): bool
-    {
-        return isset($this->defaultSkins[$target]);
-    }
-
-    /**
      * target별 기본 Skin id를 runtime mapping에 반영한다.
      *
      * 설정 파일에서 주입된 기본값을 요청 처리 중 갱신할 때 사용한다.

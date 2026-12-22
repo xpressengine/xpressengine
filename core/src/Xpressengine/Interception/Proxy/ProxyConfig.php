@@ -51,16 +51,6 @@ final class ProxyConfig
     }
 
     /**
-     * 대상 클래스의 ReflectionClass를 반환한다.
-     *
-     * @return ReflectionClass<object>
-     */
-    public function getReflectionClass(): ReflectionClass
-    {
-        return $this->resolveRfc();
-    }
-
-    /**
      * 프록시가 가로채야 할 public/protected 메서드 목록을 반환한다.
      *
      * @return array<int, ReflectionMethod>

@@ -177,15 +177,4 @@ class VideoHandler extends AbstractHandler
             $analysisResult['bitrate'],
         ];
     }
-
-    /**
-     * Set a extension
-     *
-     * @param ExtensionInterface $extension extension instance
-     * @return void
-     */
-    public function setExtension(ExtensionInterface $extension)
-    {
-        $this->extension = $extension;
-    }
 }

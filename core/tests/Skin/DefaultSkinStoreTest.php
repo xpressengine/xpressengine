@@ -25,9 +25,7 @@ class DefaultSkinStoreTest extends TestCase
         ]);
 
         $this->assertSame('module/a/skin/default', $store->getSkin('module/a'));
-        $this->assertTrue($store->hasSkin('module/a'));
         $this->assertNull($store->getSkin('module/b'));
-        $this->assertFalse($store->hasSkin('module/b'));
     }
 
     public function test_set_skin()
