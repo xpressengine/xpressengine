@@ -20,11 +20,8 @@ use Illuminate\Contracts\Cache\Repository as CacheContract;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DetectsLostConnections;
-use Illuminate\Database\MySqlConnection;
 use Illuminate\Database\Query\Expression;
-use ReflectionFunction;
 use Throwable;
-use Xpressengine\Plugins\Comment\Plugin as CommentPlugin;
 
 /**
  * VirtualConnection
@@ -319,38 +316,7 @@ class VirtualConnection implements VirtualConnectionInterface
      */
     public function transaction(Closure $callback, $attempts = 1)
     {
-        $connection = $this->connection;
-
-        // Temporary (#30): remove in #38 once the bundled comment plugin runs its DDL
-        // outside install/uninstall transactions. DDL cannot be rolled back.
-        if (
-            ! $connection instanceof MySqlConnection
-            || $connection->transactionLevel() !== 0
-            || ! ((new ReflectionFunction($callback))->getClosureThis() instanceof CommentPlugin)
-        ) {
-            return $connection->transaction(fn () => $callback($this), $attempts);
-        }
-
-        return $connection->transaction(function (MySqlConnection $mysqlConnection) use ($callback) {
-            $pdo = $mysqlConnection->getPdo();
-            $schema = $mysqlConnection->getSchemaBuilder();
-            $tableExisted = $schema->hasTable('comment_target');
-
-            $callbackResult = $callback($this);
-
-            // MySQL ended the PDO transaction, not Laravel's transaction scope.
-            // Restore it before Laravel commits: a failed commit now discards callbacks.
-            if (
-                $mysqlConnection->transactionLevel() === 1
-                && $mysqlConnection->getRawPdo() === $pdo
-                && ! $pdo->inTransaction()
-                && $schema->hasTable('comment_target') !== $tableExisted
-            ) {
-                $pdo->beginTransaction();
-            }
-
-            return $callbackResult;
-        }, $attempts);
+        return $this->connection->transaction(fn () => $callback($this), $attempts);
     }
 
     /**
