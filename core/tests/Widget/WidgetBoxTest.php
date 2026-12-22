@@ -32,6 +32,37 @@ class WidgetBoxTest extends ModelTestCase
         (new WidgetboxMigration())->install();
     }
 
+    public function testSameIdHasIndependentContentAndHistoryPerSite()
+    {
+        $attributes = [
+            'id' => 'shared',
+            'title' => 'Layout',
+            'content' => [],
+            'options' => ['presenter' => XEUIPresenter::class],
+        ];
+        $first = WidgetBox::create(['site_key' => 'default'] + $attributes);
+        $second = WidgetBox::create(['site_key' => 'second'] + $attributes);
+        $second->update(['content' => [['cols' => [2]]]]);
+        $first->update(['content' => [['cols' => [1]]]]);
+
+        $migration = new WidgetboxMigration();
+        $migration->install();
+        $migration->update();
+
+        $this->assertTrue($migration->checkUpdated());
+        $this->assertSame([['cols' => [1]]], $first->refresh()->content);
+        $this->assertSame([['cols' => [2]]], $second->fresh()->content);
+        $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($first)->count());
+        $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($second)->count());
+
+        $first->delete();
+
+        $this->assertNull(WidgetBox::where('site_key', 'default')->find('shared'));
+        $this->assertSame('second', $second->refresh()->site_key);
+        $this->assertSame(0, WidgetBoxHistory::whereWidgetbox($first)->count());
+        $this->assertSame(1, WidgetBoxHistory::whereWidgetbox($second)->count());
+    }
+
     /**
      * @dataProvider layouts
      */

@@ -68,9 +68,9 @@ class User extends DynamicModel implements
     /**
      * @var string[]
      */
-    protected $dates = [
-        'password_updated_at',
-        'login_at'
+    protected $casts = [
+        'password_updated_at' => 'datetime',
+        'login_at' => 'datetime',
     ];
 
     /**
@@ -455,11 +455,12 @@ class User extends DynamicModel implements
      */
     public function getLoginAtAttribute($value)
     {
-        if ($value === null) {
+        if ($value === null || $value === '0000-00-00 00:00:00') {
             return null;
         }
 
         $at = $this->asDateTime($value);
+
         if ($at->timestamp <= 0) {
             return null;
         }

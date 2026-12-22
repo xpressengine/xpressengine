@@ -7,7 +7,6 @@ use XePresenter;
 use Xpressengine\Permission\Instance;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Widget\Exceptions\NotFoundWidgetBoxException;
-use Xpressengine\Widget\Exceptions\NotFoundWidgetBoxHistoryException;
 use Xpressengine\Widget\Models\WidgetBoxHistory;
 use Xpressengine\Widget\WidgetBoxHandler;
 
@@ -42,11 +41,8 @@ class WidgetBoxHistoryController extends Controller
     public function code($historyId)
     {
         /** @var WidgetBoxHistory $widgetBoxHistory */
-        $widgetBoxHistory = WidgetBoxHistory::findOrFail($historyId);
-
-        if ($widgetBoxHistory === null) {
-            throw new NotFoundWidgetBoxHistoryException();
-        }
+        $widgetBoxHistory = WidgetBoxHistory::where(WidgetBoxHistory::SITE_KEY, \XeSite::getCurrentSiteKey())
+            ->findOrFail($historyId);
 
         return XePresenter::makeApi([
             'presenter' => $widgetBoxHistory->getPresenter(),
