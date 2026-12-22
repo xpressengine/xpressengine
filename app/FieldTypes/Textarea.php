@@ -29,7 +29,7 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class Textarea extends AbstractType
+final class Textarea extends AbstractType
 {
     protected static $id = 'fieldType/xpressengine@Textarea';
 

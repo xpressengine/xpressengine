@@ -50,7 +50,7 @@ use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class MenuController extends Controller
+final class MenuController extends Controller
 {
     use PermissionSupport;
 

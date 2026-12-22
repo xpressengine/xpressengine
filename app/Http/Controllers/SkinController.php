@@ -28,7 +28,7 @@ use Xpressengine\Skin\SkinHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SkinController extends Controller
+final class SkinController extends Controller
 {
     /**
      * Set the skin to the target instance

@@ -35,7 +35,7 @@ use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CategoryController extends Controller
+final class CategoryController extends Controller
 {
     /**
      * List of categories.

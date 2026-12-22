@@ -43,7 +43,7 @@ use Xpressengine\Presenter\RedirectResponse as PresenterRedirectResponse;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class XeRedirect extends Facade
+final class XeRedirect extends Facade
 {
     protected static function getFacadeAccessor(): string
     {

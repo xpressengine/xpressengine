@@ -31,7 +31,7 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class Category extends AbstractType
+final class Category extends AbstractType
 {
     /**
      * @var string

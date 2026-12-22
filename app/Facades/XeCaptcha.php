@@ -44,6 +44,6 @@ use Xpressengine\Captcha\Facades\Captcha;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class XeCaptcha extends Captcha
+final class XeCaptcha extends Captcha
 {
 }

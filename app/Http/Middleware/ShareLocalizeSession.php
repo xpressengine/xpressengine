@@ -27,7 +27,7 @@ use Illuminate\Http\Request;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ShareLocalizeSession
+final class ShareLocalizeSession
 {
     /**
      * Application instance

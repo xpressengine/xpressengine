@@ -25,7 +25,7 @@ use Xpressengine\DynamicField\AbstractSkin;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class UrlSkin extends AbstractSkin
+final class UrlSkin extends AbstractSkin
 {
     protected static $id = 'fieldType/xpressengine@Text/fieldSkin/xpressengine@TextUrl';
 

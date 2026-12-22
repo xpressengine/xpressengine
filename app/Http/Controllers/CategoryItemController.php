@@ -32,7 +32,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CategoryItemController extends Controller
+final class CategoryItemController extends Controller
 {
     /**
      * @var CategoryHandler

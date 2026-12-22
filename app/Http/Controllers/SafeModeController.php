@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
+use Xpressengine\Foundation\Application;
 
 /**
  * Class SafeModeController
@@ -32,7 +33,7 @@ use Illuminate\View\View;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class SafeModeController extends Controller
+final class SafeModeController extends Controller
 {
     /**
      * SafeModeController constructor.
@@ -116,7 +117,7 @@ class SafeModeController extends Controller
 
         // check core version
         $sourceVersion = __XE_VERSION__;
-        $installedVersion = app()->getInstalledVersion();
+        $installedVersion = app(Application::class)->getInstalledVersion();
 
         return view('safeMode.dashboard', [
             'activatedPluginList' => $activatedPluginList,

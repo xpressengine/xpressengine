@@ -48,6 +48,6 @@ use Xpressengine\Skin\Stores\SkinInstanceStore;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class XeSkin extends Skin
+final class XeSkin extends Skin
 {
 }

@@ -25,8 +25,6 @@ use Xpressengine\Editor\EditorHandler;
  * 에디터(Editor) 도메인의 주요 기능에 접근하기 위한 Facade입니다.
  *
  * @method static array getAll() 등록된 에디터 ID 목록 조회
- * @method static void setDefaultEditorId(string $editorId) 기본 에디터 ID 설정
- * @method static void updateDefaultEditorId(string $editorId) 기본 에디터 ID 업데이트
  * @method static string getDefaultEditorId() 기본 에디터 ID 조회
  * @method static void setInstance($instanceId, $editorId) 인스턴스별 에디터 설정
  * @method static string getEditorId($instanceId) 인스턴스 ID로 에디터 ID 조회
@@ -39,7 +37,7 @@ use Xpressengine\Editor\EditorHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class XeEditor extends Facade
+final class XeEditor extends Facade
 {
     /**
      * 이 Facade가 참조할 서비스 컨테이너 바인딩 키를 반환합니다.

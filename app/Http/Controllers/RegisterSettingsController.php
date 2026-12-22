@@ -35,13 +35,15 @@ use Xpressengine\User\UserRegisterHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class RegisterSettingsController extends Controller
+final class RegisterSettingsController extends Controller
 {
     /**
      * @param Request $request request
      * @param UserHandler $userHandler user handler
      *
      * @return Presentable
+     *
+     * @noinspection PhpUnusedParameterInspection
      */
     public function editSetting(Request $request, UserHandler $userHandler)
     {

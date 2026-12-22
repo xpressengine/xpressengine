@@ -36,7 +36,7 @@ use Xpressengine\Theme\Exceptions\ThemeNotSupportedException;
 use Xpressengine\Theme\Services\ThemeSettingsActionService;
 use Xpressengine\Theme\ThemeHandler;
 use Xpressengine\Theme\Values\ThemeInstanceName;
-use Xpressengine\User\UserInterface;
+use Xpressengine\User\Models\User;
 
 /**
  * Class ThemeSettingsController
@@ -48,7 +48,7 @@ use Xpressengine\User\UserInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ThemeSettingsController extends Controller
+final class ThemeSettingsController extends Controller
 {
     use LoadsStoreListing;
 
@@ -254,7 +254,7 @@ class ThemeSettingsController extends Controller
     {
         $themeConfigId = $request->query('configId');
 
-        /** @var UserInterface $user */
+        /** @var User $user */
         $user = Auth::user();
         $array = [
             'configId' => $themeConfigId,
@@ -269,7 +269,8 @@ class ThemeSettingsController extends Controller
     /**
      * @param Request $request request
      *
-     * @return void
+     * @return RedirectResponse
+     * @noinspection PhpUnusedParameterInspection
      */
     public function setStopPreview(Request $request)
     {

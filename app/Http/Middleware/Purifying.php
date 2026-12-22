@@ -27,7 +27,7 @@ use Symfony\Component\HttpFoundation\InputBag;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class Purifying
+final class Purifying
 {
     /**
      * Handle an incoming request.

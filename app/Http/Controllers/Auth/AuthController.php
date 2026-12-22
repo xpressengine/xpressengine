@@ -54,7 +54,7 @@ use Xpressengine\User\UserHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class AuthController extends Controller
+final class AuthController extends Controller
 {
     use AuthenticatesUsers;
 

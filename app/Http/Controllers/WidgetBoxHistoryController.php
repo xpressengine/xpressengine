@@ -37,8 +37,11 @@ use Xpressengine\Widget\WidgetBoxHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class WidgetBoxHistoryController extends Controller
+final class WidgetBoxHistoryController extends Controller
 {
+    /**
+     * @param string $widgetboxId
+     */
     public function index(WidgetBoxHandler $widgetBoxHandler, $widgetboxId)
     {
         $widgetbox = $widgetBoxHandler->find($widgetboxId);
@@ -69,6 +72,8 @@ class WidgetBoxHistoryController extends Controller
 
     /**
      * WidgetBox 이력의 presenter와 편집용 content payload를 반환한다.
+     *
+     * @param int|string $historyId
      *
      * @throws NotFoundWidgetBoxHistoryException 요청한 widgetbox 이력을 찾을 수 없는 경우
      * @throws SkinNotFoundException 저장된 skin id가 등록되어 있으나 class를 찾을 수 없는 경우

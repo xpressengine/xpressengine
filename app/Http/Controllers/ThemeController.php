@@ -39,7 +39,7 @@ use Xpressengine\Theme\Values\ThemeInstanceName;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class ThemeController extends Controller
+final class ThemeController extends Controller
 {
     /**
      * Show the edit form for the theme.

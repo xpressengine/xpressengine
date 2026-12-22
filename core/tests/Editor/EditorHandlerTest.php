@@ -279,7 +279,7 @@ class EditorHandlerTest extends TestCase
         $container->shouldReceive('make')->once()
             ->with(EditorStub::class, ['instanceId' => 'someinstanceid'])->andReturn($mockEditor);
 
-        $instance->setDefaultEditorId('editor/foo@bar');
+        $defaultEditorStore->setEditorId('editor/foo@bar');
         $editor = $instance->get('someinstanceid');
 
         $this->assertInstanceOf(AbstractEditor::class, $editor);
@@ -319,7 +319,7 @@ class EditorHandlerTest extends TestCase
         $globalConfig = m::mock(ConfigEntity::class);
         /** @var ConfigEntity&MockInterface $instanceConfig */
         $instanceConfig = m::mock(ConfigEntity::class);
-        $editorHandler->setDefaultEditorId('editor/foo@bar');
+        $defaultEditorStore->setEditorId('editor/foo@bar');
         $register->shouldReceive('get')->once()->with('editor/foo@bar')->andReturn(EditorStub::class);
         $configManager->shouldReceive('getOrNew')
             ->once()
@@ -487,7 +487,7 @@ class EditorHandlerTest extends TestCase
             ->getMock();
 
         $instance->expects($this->once())->method('getEditorId')->with('someinstanceid')->willReturn(null);
-        $instance->setDefaultEditorId('editor/foo@bar');
+        $defaultEditorStore->setEditorId('editor/foo@bar');
 
         /** @var AbstractEditor&MockInterface $mockEditor */
         $mockEditor = m::mock(AbstractEditor::class);
@@ -507,30 +507,6 @@ class EditorHandlerTest extends TestCase
         $content = $instance->compile('someinstanceid', '<div></div>', true);
 
         $this->assertEquals('<div attr="foo"></div>', $content);
-    }
-
-    public function test_update_default_editor_id_persists_global_config(): void
-    {
-        [$componentStore, $configs, $defaultEditorStore, $editorPermissionStore, $factory, $compileContent, $renderEditor, $resolveAttachedFiles, $register, $container, $configManager] = $this->getMocks();
-        $editorHandler = new EditorHandler($componentStore, $configs, $defaultEditorStore, $editorPermissionStore, $factory, $compileContent, $renderEditor, $resolveAttachedFiles);
-
-        $configEntity = new ConfigEntity;
-        $configEntity->set('fontSize', '16px');
-        /** @var ConfigEntity&MockInterface $mock */
-        $mock = m::mock(ConfigEntity::class);
-
-        $register->shouldReceive('get')->once()->with('editor/foo@bar')->andReturn(EditorStub::class);
-        $configManager->shouldReceive('getOrNew')->twice()->with(EditorConfigStore::CONFIG_KEY_PREFIX)->andReturn($configEntity);
-        $configManager->shouldReceive('set')->once()
-            ->with(EditorConfigStore::CONFIG_KEY_PREFIX, [
-                'fontSize' => '16px',
-                'id' => 'editor/foo@bar',
-            ])
-            ->andReturn($mock);
-
-        $editorHandler->updateDefaultEditorId('editor/foo@bar');
-
-        $this->assertSame('editor/foo@bar', $editorHandler->getDefaultEditorId());
     }
 
     public function test_compile_content_action_delegates_registered_tool_and_removes_unknown_tool(): void

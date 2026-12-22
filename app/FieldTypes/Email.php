@@ -29,7 +29,7 @@ use Xpressengine\DynamicField\ColumnEntity;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class Email extends AbstractType
+final class Email extends AbstractType
 {
     protected static $id = 'fieldType/xpressengine@Email';
 

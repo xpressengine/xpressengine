@@ -17,9 +17,6 @@ declare(strict_types=1);
 
 namespace Xpressengine\Editor;
 
-use Illuminate\Contracts\Container\BindingResolutionException;
-use JsonException;
-use Spatie\Html\Exceptions\InvalidHtml;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Editor\Actions\CompileContentAction;
 use Xpressengine\Editor\Actions\RenderEditorAction;
@@ -27,14 +24,11 @@ use Xpressengine\Editor\Actions\ResolveAttachedFilesAction;
 use Xpressengine\Editor\Constructs\AbstractEditor;
 use Xpressengine\Editor\Constructs\AbstractTool;
 use Xpressengine\Editor\Exceptions\EditorNotFoundException;
-use Xpressengine\Editor\Exceptions\InvalidEditorClassException;
-use Xpressengine\Editor\Exceptions\InvalidEditorToolClassException;
 use Xpressengine\Editor\Stores\DefaultEditorStore;
 use Xpressengine\Editor\Stores\EditorComponentStore;
 use Xpressengine\Editor\Stores\EditorConfigStore;
 use Xpressengine\Editor\Stores\EditorPermissionStore;
 use Xpressengine\Editor\Values\RenderContext;
-use Xpressengine\Storage\Models\File;
 
 /**
  * Coordinates editor selection, rendering and compilation through the shared services.
@@ -49,8 +43,6 @@ use Xpressengine\Storage\Models\File;
 class EditorHandler
 {
     public const string CONFIG_NAME = EditorConfigStore::CONFIG_KEY_PREFIX;
-
-    public const string MAP_CONFIG_NAME = EditorConfigStore::SELECTED_EDITOR_CONFIG_KEY;
 
     public const string FILE_UPLOAD_PATH = 'public/editor';
 
@@ -71,24 +63,6 @@ class EditorHandler
     public function getAll(): array
     {
         return $this->editorComponentStore->resolveEditorClasses();
-    }
-
-    public function setDefaultEditorId(string $editorId): void
-    {
-        $this->defaultEditorStore->setEditorId($editorId);
-    }
-
-    public function updateDefaultEditorId(string $editorId): void
-    {
-        if (!$this->editorComponentStore->findEditorClass($editorId)) {
-            throw new EditorNotFoundException;
-        }
-
-        $globalConfig = $this->getGlobalConfig();
-        $globalConfig->set('id', $editorId);
-
-        $this->setGlobalConfig($globalConfig->getPureAll());
-        $this->setDefaultEditorId($editorId);
     }
 
     public function getDefaultEditorId(): string

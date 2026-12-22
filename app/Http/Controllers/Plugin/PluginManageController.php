@@ -40,7 +40,7 @@ use Xpressengine\Support\Exceptions\XpressengineException;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class PluginManageController extends Controller
+final class PluginManageController extends Controller
 {
     use ArtisanBackgroundHelper;
 
@@ -73,6 +73,7 @@ class PluginManageController extends Controller
      * @param PluginProvider $pluginProvider plugin provider
      *
      * @return mixed
+     * @noinspection PhpUnusedParameterInspection
      */
     public function getDetailPopup(
         Request $request,

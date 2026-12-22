@@ -39,8 +39,9 @@ use Xpressengine\Storage\Storage;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Exceptions\InvalidArgumentException;
 use Xpressengine\Tag\TagHandler;
+use Xpressengine\User\Models\Guest;
+use Xpressengine\User\Models\User;
 use Xpressengine\User\UserHandler;
-use Xpressengine\User\UserInterface;
 
 /**
  * 에디터 설정, 파일 업로드, 태그/멘션 자동완성 요청을 조율한다.
@@ -52,7 +53,7 @@ use Xpressengine\User\UserInterface;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class EditorController extends Controller
+final class EditorController extends Controller
 {
     use PermissionSupport;
 
@@ -557,7 +558,7 @@ class EditorController extends Controller
             id: $id,
         );
 
-        /** @var UserInterface $currentUser */
+        /** @var User|Guest $currentUser */
         $currentUser = Auth::user();
 
         // 첨부 파일 삭제는 업로더 본인이나 관리자에게만 허용한다.
@@ -759,7 +760,7 @@ class EditorController extends Controller
      * @param array<string, class-string> $tools
      * @param array<int, string> $toolIds
      * @return array<string, array{
-     *     class: class-string|string,
+     *     class: int|string,
      *     activated: bool
      * }>
      *

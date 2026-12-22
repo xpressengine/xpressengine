@@ -38,7 +38,7 @@ use Xpressengine\Settings\SettingsMenu;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class XeSettings extends Facade
+final class XeSettings extends Facade
 {
     protected static function getFacadeAccessor(): string
     {

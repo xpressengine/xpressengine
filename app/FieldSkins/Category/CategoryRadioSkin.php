@@ -27,7 +27,7 @@ use Xpressengine\DynamicField\AbstractSkin;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class CategoryRadioSkin extends AbstractSkin
+final class CategoryRadioSkin extends AbstractSkin
 {
     protected static $id = 'fieldType/xpressengine@Category/fieldSkin/xpressengine@radio';
 

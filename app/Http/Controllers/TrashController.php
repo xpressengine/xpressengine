@@ -29,7 +29,7 @@ use Xpressengine\Presenter\Presentable;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TrashController extends Controller
+final class TrashController extends Controller
 {
     /**
      * Show the list.
@@ -59,13 +59,10 @@ class TrashController extends Controller
             // 에러
         }
 
-        $baskets = [];
-
-        foreach (XeTrash::gets() as $basket) {
-            if (in_array($basket, $ids)) {
-                $baskets[] = $basket;
-            }
-        }
+        $baskets = array_values(array_filter(
+            XeTrash::gets(),
+            static fn ($basket) => in_array($basket, $ids),
+        ));
 
         XeTrash::clean($baskets);
 

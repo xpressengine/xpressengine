@@ -36,7 +36,7 @@ use Xpressengine\Presenter\Presentable;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class LangController extends Controller
+final class LangController extends Controller
 {
     /**
      * Show a list of languages.
