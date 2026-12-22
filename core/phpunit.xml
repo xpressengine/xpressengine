@@ -14,15 +14,15 @@
             <directory suffix="Test.php">./tests/</directory>
         </testsuite>
     </testsuites>
-    <filter>
-        <whitelist processUncoveredFilesFromWhitelist="false">
+    <coverage processUncoveredFiles="false">
+        <include>
             <directory suffix=".php">./src/</directory>
-            <exclude>
-                <directory suffix="ServiceProvider.php">./src/</directory>
-                <directory suffix="Facade.php">./src/</directory>
-                <directory suffix="Exception.php">./src/</directory>
-                <directory suffix="helpers.php">./src/</directory>
-            </exclude>
-        </whitelist>
-    </filter>
+        </include>
+        <exclude>
+            <directory suffix="ServiceProvider.php">./src/</directory>
+            <directory suffix="Facade.php">./src/</directory>
+            <directory suffix="Exception.php">./src/</directory>
+            <directory suffix="helpers.php">./src/</directory>
+        </exclude>
+    </coverage>
 </phpunit>
