@@ -124,19 +124,19 @@ class CacheClearPlus extends ClearCommand
     }
 
     /**
-     * Get the console command options.
+     * Register XE options alongside Laravel's signature-defined options.
      *
-     * @return array
+     * @return void
      */
-    protected function getOptions()
+    protected function configure()
     {
-        return array_merge(parent::getOptions(), [
-            [
-                'except-proxy',
-                null,
-                InputOption::VALUE_NONE,
-                'The interception proxy is except.',
-            ],
-        ]);
+        parent::configure();
+
+        $this->addOption(
+            'except-proxy',
+            null,
+            InputOption::VALUE_NONE,
+            'The interception proxy is except.'
+        );
     }
 }
