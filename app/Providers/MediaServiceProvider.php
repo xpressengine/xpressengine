@@ -52,7 +52,7 @@ class MediaServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        Thumbnailer::setManager(new ImageManager());
+        Thumbnailer::setManager(ImageManager::gd(autoOrientation: false));
 
         ImageRepository::setModel(Image::class);
         VideoRepository::setModel(Video::class);

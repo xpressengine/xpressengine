@@ -20,22 +20,22 @@
   "type": "project",
   "require": {
     "php": "^8.2",
-    "cweagans/composer-patches": "^2.0",
     "erusev/parsedown": "^1.7",
-    "ezyang/htmlpurifier": "~4.7",
+    "ezyang/htmlpurifier": "^4.19.1",
     "google/recaptcha": "^1.2",
     "guzzlehttp/guzzle": "^7.2",
-    "intervention/image": "2.1.*",
+    "intervention/image": "^3.11.10",
     "james-heinrich/getid3": "1.9.*",
     "jenssegers/agent": "~2.6",
-    "laravel/framework": "^12.0",
+    "laravel/framework": "^12.40",
     "laravel/helpers": "^1.5",
     "laravel/tinker": "^2.0",
     "laravel/ui": "^4.0",
     "ramsey/uuid": "^4.2.2",
     "league/flysystem-aws-s3-v3": "^3.0",
-    "symfony/dom-crawler": "^6.2 || ^7.0",
-    "symfony/http-client": "^6.2 || ^7.0",
+    "symfony/dom-crawler": "^7.4.27",
+    "symfony/http-client": "^7.4.27",
+    "symfony/mailer": "^7.4.27",
     "symfony/mailgun-mailer": "^6.2 || ^7.0",
     "symfony/postmark-mailer": "^6.2 || ^7.0",
     "symfony/yaml": "^6.2 || ^7.0",
@@ -50,6 +50,13 @@
     "nunomaduro/collision": "^8.1",
     "phpunit/phpunit": "^11.5",
     "spatie/laravel-ignition": "^2.0"
+  },
+  "conflict": {
+    "symfony/error-handler": "<7.4.27",
+    "symfony/http-foundation": "<7.4.27",
+    "symfony/http-kernel": "<7.4.27",
+    "symfony/mime": "<7.4.27",
+    "symfony/routing": "<7.4.27"
   },
   "repositories": [
     {
@@ -103,20 +110,6 @@
     }
   },
   "extra": {
-    "composer-patches": {
-      "disable-resolvers": [
-        "\\cweagans\\Composer\\Resolver\\Dependencies",
-        "\\cweagans\\Composer\\Resolver\\PatchesFile"
-      ]
-    },
-    "patches": {
-      "xpressengine-plugin/board": {
-        "Declare nullable parameters explicitly for PHP 8.4 (board 1.0.16)": "patches/board-php84.patch"
-      },
-      "intervention/image": {
-        "Declare nullable parameters explicitly for PHP 8.4 (Image 2.1.4)": "patches/intervention-image-php84.patch"
-      }
-    },
     "laravel": {
       "dont-discover": []
     },
@@ -138,12 +131,6 @@
     "command": [
       "Xpressengine\\Plugin\\Composer\\Composer::command"
     ],
-    "pre-update-cmd": [
-      "Xpressengine\\Plugin\\Composer\\Composer::preUpdateOrInstall"
-    ],
-    "pre-install-cmd": [
-      "Xpressengine\\Plugin\\Composer\\Composer::preUpdateOrInstall"
-    ],
     "post-dependencies-solving": [
       "Xpressengine\\Plugin\\Composer\\Composer::postDependenciesSolving"
     ],
@@ -153,8 +140,6 @@
     "post-update-cmd": [
       "Xpressengine\\Plugin\\Composer\\Composer::postUpdate"
     ],
-    "post-root-package-install": [],
-    "post-create-project-cmd": [],
     "post-autoload-dump": [
       "Xpressengine\\Plugin\\Composer\\Composer::postAutoloadDump",
       "@php artisan package:discover"
@@ -165,7 +150,6 @@
     "sort-packages": true,
     "optimize-autoloader": true,
     "allow-plugins": {
-      "cweagans/composer-patches": true,
       "composer/installers": true,
       "wikimedia/composer-merge-plugin": true,
       "xpressengine/installer": true
