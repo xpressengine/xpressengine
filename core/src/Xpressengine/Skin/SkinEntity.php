@@ -66,7 +66,7 @@ class SkinEntity implements Arrayable, Jsonable
      * @param string $class  skin class name
      * @param array  $config skin config data
      */
-    public function __construct($id, $class, array $config = null)
+    public function __construct($id, $class, ?array $config = null)
     {
         $this->id = $id;
         $this->class = $class;
@@ -157,7 +157,7 @@ class SkinEntity implements Arrayable, Jsonable
      *
      * @return null
      */
-    public function setting(array $config = null)
+    public function setting(?array $config = null)
     {
         return $this->getObject()->setting($config);
     }

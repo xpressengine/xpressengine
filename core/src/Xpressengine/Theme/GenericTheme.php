@@ -110,7 +110,7 @@ abstract class GenericTheme extends AbstractTheme
      *
      * @return \Illuminate\Contracts\View\View|void
      */
-    public function renderSetting(ConfigEntity $config = null)
+    public function renderSetting(?ConfigEntity $config = null)
     {
         if ($config === null) {
             $config = $this->setting();
@@ -304,7 +304,7 @@ abstract class GenericTheme extends AbstractTheme
      *
      * @return ConfigEntity
      */
-    public function setting(ConfigEntity $config = null)
+    public function setting(?ConfigEntity $config = null)
     {
         if ($config !== null) {
             $this->config = $config;

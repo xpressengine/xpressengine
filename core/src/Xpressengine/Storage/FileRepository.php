@@ -93,7 +93,7 @@ class FileRepository
      * @param callable $scope 검색 조건
      * @return array ex.) [mime => bytes]
      */
-    public function bytesByMime(callable $scope = null)
+    public function bytesByMime(?callable $scope = null)
     {
         $query = $this->query()->getQuery();
 
@@ -120,7 +120,7 @@ class FileRepository
      * @param callable $scope 검색 조건
      * @return array ex.) [mime => count]
      */
-    public function countByMime(callable $scope = null)
+    public function countByMime(?callable $scope = null)
     {
         $query = $this->query()->getQuery();
 

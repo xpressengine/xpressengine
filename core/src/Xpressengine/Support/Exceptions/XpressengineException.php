@@ -43,7 +43,7 @@ class XpressengineException extends RuntimeException
      * @param int       $code     The Exception code.
      * @param Throwable|null $previous The previous exception used for the exception chaining. Since 5.3.0
      */
-    public function __construct(array $args = [], $code = 0, Throwable $previous = null)
+    public function __construct(array $args = [], $code = 0, ?Throwable $previous = null)
     {
         $this->args = $args;
 
@@ -60,7 +60,7 @@ class XpressengineException extends RuntimeException
      *
      * @return static
      */
-    public static function withMessage(string $message, array $args = [], $code = 0, Throwable $previous = null)
+    public static function withMessage(string $message, array $args = [], $code = 0, ?Throwable $previous = null)
     {
         $exception = new static($args, $code, $previous);
         $exception->setMessage($message);

@@ -487,7 +487,9 @@ return [
     ],
     'dynamicField' => [
         'required' => [
-            'exceptRouteNames' => ['auth.pending_admin', 'auth.pending_email', 'auth.register.add', 'logout']
+            'exceptRouteNames' => [
+                'auth.pending_admin', 'auth.pending_email', 'auth.register.add', 'auth.register.add.store', 'logout'
+            ]
         ]
     ]
 ];

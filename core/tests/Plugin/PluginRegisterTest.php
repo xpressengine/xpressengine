@@ -48,7 +48,7 @@ class PluginRegisterTest extends \PHPUnit\Framework\TestCase
         return Mockery::mock('\Xpressengine\Register\Container');
     }
 
-    protected function getRegister(Container $container = null)
+    protected function getRegister(?Container $container = null)
     {
         if ($container === null) {
             $container = $this->makeContainer();

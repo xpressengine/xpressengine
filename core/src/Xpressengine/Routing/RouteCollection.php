@@ -39,6 +39,8 @@ class RouteCollection extends LaravelRouteCollection
 
     protected $settingsMenuList = [];
 
+    private ?array $cacheableRoutes = null;
+
     /**
      * Add the route to any look-up tables if necessary.
      *
@@ -48,24 +50,35 @@ class RouteCollection extends LaravelRouteCollection
      */
     protected function addLookups($route)
     {
-        // If the route has a name, we will add it to the name look-up table so that we
-        // will quickly be able to find any route associate with a name and not have
-        // to iterate through every route every time we need to perform a look-up.
         $action = $route->getAction();
+        $this->addNameLookup($action, $route);
 
-        if (isset($action['as'])) {
-            if (isset($action['module'])) {
-                $this->nameList[$action['module'] . "." . $action['as']] = $route;
-            } else {
-                $this->nameList[$action['as']] = $route;
-            }
-        }
-
-        // When the route is routing to a controller we will also store the action that
-        // is used by the route. This will let us reverse route to controllers while
-        // processing a request and easily generate URLs to the given controllers.
         if (isset($action['controller'])) {
             $this->addToActionList($action, $route);
+        }
+    }
+
+    protected function addToActionList($action, $route)
+    {
+        $this->actionList[trim($action['controller'], '\\')] ??= $route;
+    }
+
+    public function refreshNameLookups()
+    {
+        $this->nameList = [];
+        $this->moduleList = [];
+        $this->settingsMenuList = [];
+
+        foreach ($this->allRoutes as $route) {
+            $this->addNameLookup($route->getAction(), $route);
+        }
+    }
+
+    private function addNameLookup(array $action, Route $route): void
+    {
+        if (isset($action['as'])) {
+            $name = isset($action['module']) ? $action['module'].'.'.$action['as'] : $action['as'];
+            $this->nameList[$name] ??= $route;
         }
 
         if (isset($action['module'])) {
@@ -75,6 +88,28 @@ class RouteCollection extends LaravelRouteCollection
         if (isset($action['settings_menu'])) {
             $this->addToSettingsMenuList($route);
         }
+    }
+
+    /**
+     * 사이트마다 활성 플러그인이 다르므로 플러그인 부팅 전 라우트만 공유 캐시에 넣는다.
+     */
+    public function snapshotCacheableRoutes(): void
+    {
+        $this->cacheableRoutes = $this->allRoutes;
+    }
+
+    public function compile()
+    {
+        if ($this->cacheableRoutes === null) {
+            return parent::compile();
+        }
+
+        $routes = new LaravelRouteCollection();
+        foreach ($this->cacheableRoutes as $route) {
+            $routes->add($route);
+        }
+
+        return $routes->compile();
     }
 
     /**

@@ -219,7 +219,7 @@ class MediaManager
     public function createThumbnails(
         Media $media,
         $type = null,
-        array $dimensions = null,
+        ?array $dimensions = null,
         $path = null,
         $disk = null,
         $option = []

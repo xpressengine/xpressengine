@@ -53,7 +53,7 @@ class HttpXpressengineException extends XpressengineException implements HttpExc
      * @param array           $headers    header
      * @param int             $code       code
      */
-    final public function __construct($args = [], $statusCode = null, Throwable $previous = null, array $headers = [], $code = 0)
+    final public function __construct($args = [], $statusCode = null, ?Throwable $previous = null, array $headers = [], $code = 0)
     {
         if ($statusCode !== null) {
             $this->statusCode = $statusCode;
@@ -73,7 +73,7 @@ class HttpXpressengineException extends XpressengineException implements HttpExc
         string $message,
         array $args = [],
         $code = 0,
-        Throwable $previous = null,
+        ?Throwable $previous = null,
         array $headers = [],
         ?int $statusCode = null
     ) {

@@ -68,7 +68,7 @@ class UrlMaker
      * @param Closure $callback callback function
      * @return string
      */
-    public function url(File $file, Closure $callback = null)
+    public function url(File $file, ?Closure $callback = null)
     {
         $url = $this->getUrl($file) ?: $this->route($file);
 

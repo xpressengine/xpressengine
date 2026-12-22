@@ -1,0 +1,57 @@
+--- a/src/Plugin/Resources.php
++++ b/src/Plugin/Resources.php
+@@ -288,5 +288,5 @@
+             DynamicFieldHandler::class . '@create',
+             'board@commonSkin::createDynamicField',
+-            function ($func, ConfigEntity $config, ColumnEntity $column = null) {
++            function ($func, ConfigEntity $config, ?ColumnEntity $column = null) {
+                 $func($config, $column);
+
+--- a/src/UrlHandler.php
++++ b/src/UrlHandler.php
+@@ -91,5 +91,5 @@
+      * @return string
+      */
+-    public function getShow(Board $board, $params = [], ConfigEntity $config = null)
++    public function getShow(Board $board, $params = [], ?ConfigEntity $config = null)
+     {
+         if ($config === null) {
+--- a/src/Validator.php
++++ b/src/Validator.php
+@@ -67,5 +67,5 @@
+      * @return array
+      */
+-    public function getCreateRule(UserInterface $user, ConfigEntity $config, array $rules = null)
++    public function getCreateRule(UserInterface $user, ConfigEntity $config, ?array $rules = null)
+     {
+         $rules = $this->makeRule($config, $rules);
+@@ -85,5 +85,5 @@
+      * @return array
+      */
+-    public function getEditRule(UserInterface $user, ConfigEntity $config, array $rules = null)
++    public function getEditRule(UserInterface $user, ConfigEntity $config, ?array $rules = null)
+     {
+         $rules = $this->makeRule($config, $rules);
+@@ -115,5 +115,5 @@
+      * @return array
+      */
+-    public function makeRule(ConfigEntity $config, array $rules = null)
++    public function makeRule(ConfigEntity $config, ?array $rules = null)
+     {
+         if ($rules === null) {
+--- a/src/helpers.php
++++ b/src/helpers.php
+@@ -65,5 +65,5 @@
+      * @return void
+      */
+-    function send_notice_email($tag, $email, $title, $contents, callable $subjectResolver = null)
++    function send_notice_email($tag, $email, $title, $contents, ?callable $subjectResolver = null)
+     {
+         (new class($tag, $email, $title, $contents, $subjectResolver) {
+@@ -85,5 +85,5 @@
+              * @param callable|null $subjectResolver subject resolver
+              */
+-            public function __construct($tag, $email, $title, $contents, callable $subjectResolver = null)
++            public function __construct($tag, $email, $title, $contents, ?callable $subjectResolver = null)
+             {
+                 $this->tag = $tag;

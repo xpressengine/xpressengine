@@ -1,0 +1,36 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+use Xpressengine\Http\Request;
+
+class RedirectHelperTest extends TestCase
+{
+    public function testOptionalDataIsForJsonAndOnlyWithFlashesToTheSession(): void
+    {
+        $target = secure_url('articles/42');
+        $json = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+        $session = $this->app->make('session.store');
+
+        foreach ([[], ['data' => null], ['data' => []], ['data' => ['article' => 42]]] as $arguments) {
+            $response = xe_redirect('articles/42', 303, ['X-Action' => 'saved'], true, ...$arguments);
+            $this->assertSame($target, $response->getTargetUrl());
+            $this->assertSame($target, $response->headers->get('Location'));
+            $this->assertSame(303, $response->getStatusCode());
+            $this->assertSame('saved', $response->headers->get('X-Action'));
+
+            $response->with('notice', 'Saved')->prepare($json);
+            $this->assertSame(200, $response->getStatusCode());
+            $this->assertSame(($arguments['data'] ?? []) + [
+                'links' => ['rel' => 'self', 'href' => $target],
+            ], json_decode($response->getContent(), true));
+
+            $session->ageFlashData();
+            $this->assertSame('Saved', $session->get('notice'));
+            $this->assertFalse($session->has('article'));
+            $session->ageFlashData();
+            $this->assertFalse($session->has('notice'));
+        }
+    }
+}

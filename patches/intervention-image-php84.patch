@@ -1,0 +1,73 @@
+--- a/src/Intervention/Image/Gd/Driver.php
++++ b/src/Intervention/Image/Gd/Driver.php
+@@ -13,5 +13,5 @@
+      * @param Encoder $encoder
+      */
+-    public function __construct(Decoder $decoder = null, Encoder $encoder = null)
++    public function __construct(?Decoder $decoder = null, ?Encoder $encoder = null)
+     {
+         if ( ! $this->coreAvailable()) {
+--- a/src/Intervention/Image/Image.php
++++ b/src/Intervention/Image/Image.php
+@@ -83,5 +83,5 @@
+      * @param mixed  $core
+      */
+-    public function __construct(AbstractDriver $driver = null, $core = null)
++    public function __construct(?AbstractDriver $driver = null, $core = null)
+     {
+         $this->driver = $driver;
+--- a/src/Intervention/Image/ImageManagerStatic.php
++++ b/src/Intervention/Image/ImageManagerStatic.php
+@@ -19,5 +19,5 @@
+      * @param ImageManager $manager
+      */
+-    public function __construct(ImageManager $manager = null)
++    public function __construct(?ImageManager $manager = null)
+     {
+         self::$manager = $manager ? $manager : new ImageManager;
+--- a/src/Intervention/Image/Imagick/Driver.php
++++ b/src/Intervention/Image/Imagick/Driver.php
+@@ -13,5 +13,5 @@
+      * @param Encoder $encoder
+      */
+-    public function __construct(Decoder $decoder = null, Encoder $encoder = null)
++    public function __construct(?Decoder $decoder = null, ?Encoder $encoder = null)
+     {
+         if ( ! $this->coreAvailable()) {
+--- a/src/Intervention/Image/Size.php
++++ b/src/Intervention/Image/Size.php
+@@ -35,5 +35,5 @@
+      * @param Point   $pivot
+      */
+-    public function __construct($width = null, $height = null, Point $pivot = null)
++    public function __construct($width = null, $height = null, ?Point $pivot = null)
+     {
+         $this->width = is_numeric($width) ? intval($width) : 1;
+@@ -102,5 +102,5 @@
+      * @return Size
+      */
+-    public function resize($width, $height, Closure $callback = null)
++    public function resize($width, $height, ?Closure $callback = null)
+     {
+         if (is_null($width) && is_null($height)) {
+@@ -137,5 +137,5 @@
+      * @return Size
+      */
+-    private function resizeWidth($width, Closure $callback = null)
++    private function resizeWidth($width, ?Closure $callback = null)
+     {
+         $constraint = $this->getConstraint($callback);
+@@ -173,5 +173,5 @@
+      * @return Size
+      */
+-    private function resizeHeight($height, Closure $callback = null)
++    private function resizeHeight($height, ?Closure $callback = null)
+     {
+         $constraint = $this->getConstraint($callback);
+@@ -361,5 +361,5 @@
+      * @return \Intervention\Image\Constraint
+      */
+-    private function getConstraint(Closure $callback = null)
++    private function getConstraint(?Closure $callback = null)
+     {
+         $constraint = new Constraint(clone $this);

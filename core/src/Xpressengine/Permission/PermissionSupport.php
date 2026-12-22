@@ -95,7 +95,7 @@ trait PermissionSupport
      * @param string     $siteKey site key
      * @return void
      */
-    public function permissionRegisterGrant($key, Grant $grant = null, $siteKey = null)
+    public function permissionRegisterGrant($key, ?Grant $grant = null, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
         $grant = $grant ?: new Grant;

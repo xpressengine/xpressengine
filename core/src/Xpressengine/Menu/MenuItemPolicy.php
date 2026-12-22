@@ -39,7 +39,7 @@ class MenuItemPolicy extends Policy
      * @param Menu|null     $menu menu instance
      * @return bool
      */
-    public function access(UserInterface $user, MenuItem $item, Menu $menu = null)
+    public function access(UserInterface $user, MenuItem $item, ?Menu $menu = null)
     {
         return $this->check($user, $this->get($item->getMenuPath($menu)), 'access');
     }
@@ -52,7 +52,7 @@ class MenuItemPolicy extends Policy
      * @param Menu|null     $menu menu instance
      * @return bool
      */
-    public function visible(UserInterface $user, MenuItem $item, Menu $menu = null)
+    public function visible(UserInterface $user, MenuItem $item, ?Menu $menu = null)
     {
         return $item->activated === 1
             && $this->check($user, $this->get($item->getMenuPath($menu)), 'visible');

@@ -69,7 +69,7 @@ Route::settings('lang', function () {
     ]);
 
     Route::get('import', ['as' => 'settings.lang.import', 'uses' => Controllers\LangController::class . '@getImport']);
-    Route::post('import', ['as' => 'settings.lang.import', 'uses' => Controllers\LangController::class . '@import']);
+    Route::post('import', ['as' => 'settings.lang.import.store', 'uses' => Controllers\LangController::class . '@import']);
 });
 
 Route::group(
@@ -91,7 +91,7 @@ Route::group(
     function () {
         // login
         Route::get('login', ['as' => 'login', 'uses' => Controllers\Auth\AuthController::class . '@getLogin']);
-        Route::post('login', ['as' => 'login', 'uses' => Controllers\Auth\AuthController::class . '@postLogin']);
+        Route::post('login', ['as' => 'login.store', 'uses' => Controllers\Auth\AuthController::class . '@postLogin']);
 
         // register
         Route::get('register', ['as' => 'auth.register', 'uses' => Controllers\Auth\RegisterController::class . '@getRegister']); // for select method to confirm user
@@ -108,7 +108,7 @@ Route::group(
         Route::get('approve_email', ['as' => 'auth.approve_email', 'uses' => Controllers\Auth\RegisterController::class . '@postApproveEmail']);
 
         Route::get('register/add', ['as' => 'auth.register.add', 'uses' => Controllers\Auth\RegisterController::class . '@getRegisterAddInfo']);
-        Route::post('register/add', ['as' => 'auth.register.add', 'uses' => Controllers\Auth\RegisterController::class . '@postRegisterAddInfo']);
+        Route::post('register/add', ['as' => 'auth.register.add.store', 'uses' => Controllers\Auth\RegisterController::class . '@postRegisterAddInfo']);
 
         Route::post('register/check/email', ['as' => 'auth.register.check.email', 'uses' => Controllers\Auth\RegisterController::class . '@validateEmail']);
         Route::post('register/check/name', ['as' => 'auth.register.check.name', 'uses' => Controllers\Auth\RegisterController::class . '@validateDisplayName']);
@@ -122,18 +122,18 @@ Route::group(
 
         // password reset request
         Route::get('reset', ['as' => 'auth.reset', 'uses' => Controllers\Auth\PasswordController::class . '@getReset']);
-        Route::post('reset', ['as' => 'auth.reset', 'uses' => Controllers\Auth\PasswordController::class . '@postReset']);
+        Route::post('reset', ['as' => 'auth.reset.store', 'uses' => Controllers\Auth\PasswordController::class . '@postReset']);
 
         // password reset
         Route::get('password', ['as' => 'auth.password', 'uses' => Controllers\Auth\PasswordController::class . '@getPassword']);
-        Route::post('password', ['as' => 'auth.password', 'uses' => Controllers\Auth\PasswordController::class . '@postPassword']);
+        Route::post('password', ['as' => 'auth.password.update', 'uses' => Controllers\Auth\PasswordController::class . '@postPassword']);
 
         // terms
         Route::get('terms/{id}', ['as' => 'auth.terms', 'uses' => Controllers\Auth\AuthController::class . '@terms']);
 
         // admin auth
         Route::get('admin', ['as' => 'auth.admin', 'uses' => Controllers\Auth\AuthController::class . '@getAdminAuth']);
-        Route::post('admin', ['as' => 'auth.admin', 'uses' => Controllers\Auth\AuthController::class . '@postAdminAuth']);
+        Route::post('admin', ['as' => 'auth.admin.store', 'uses' => Controllers\Auth\AuthController::class . '@postAdminAuth']);
 
         // pending user
         Route::get('/pending_admin', ['as' => 'auth.pending_admin', 'uses' => Controllers\Auth\AuthController::class . '@pendingAdmin']);
@@ -454,7 +454,7 @@ Route::settings(
 
         // create
         Route::get('create', ['as' => 'manage.group.create', 'uses' => Controllers\User\Settings\GroupController::class . '@create', 'settings_menu' => ['user.group.create']]);
-        Route::post('create', ['as' => 'manage.group.create', 'uses' => Controllers\User\Settings\GroupController::class . '@store']);
+        Route::post('create', ['as' => 'manage.group.store', 'uses' => Controllers\User\Settings\GroupController::class . '@store']);
 
         // edit
         Route::get(
@@ -465,7 +465,7 @@ Route::settings(
                 'settings_menu' => ['user.group.edit']
             ]
         )->where('id', '[0-9a-z\-]+');
-        Route::post('{id}/edit', ['as' => 'manage.group.edit', 'uses' => Controllers\User\Settings\GroupController::class . '@update'])
+        Route::post('{id}/edit', ['as' => 'manage.group.update', 'uses' => Controllers\User\Settings\GroupController::class . '@update'])
             ->where('id', '[0-9a-z\-]+');
 
         Route::post('update/join', ['as' => 'manage.group.update.join', 'uses' => Controllers\User\Settings\GroupController::class . '@updateJoinGroup'])
@@ -530,7 +530,7 @@ Route::settings('setting', function () {
     ]);
 
     Route::post('/admin', [
-        'as' => 'settings.auth.admin',
+        'as' => 'settings.auth.admin.store',
         'uses' => Controllers\SettingsController::class . '@postAdminAuth'
     ]);
 
@@ -650,14 +650,14 @@ Route::settings(
 
         Route::group(['prefix' => 'config'], function () {
             Route::get('/', ['as' => 'settings.theme.config', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@editConfig']);
-            Route::put('/', ['as' => 'settings.theme.config', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@updateConfig']);
+            Route::put('/', ['as' => 'settings.theme.config.update', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@updateConfig']);
             Route::delete(
                 '/',
-                ['as' => 'settings.theme.config', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@deleteConfig']
+                ['as' => 'settings.theme.config.destroy', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@deleteConfig']
             );
             Route::post(
                 '/',
-                ['as' => 'settings.theme.config', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@createConfig']
+                ['as' => 'settings.theme.config.store', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@createConfig']
             );
         });
 
@@ -681,7 +681,7 @@ Route::settings(
                         'settings_menu' => 'theme.editor',
                     ]
                 );
-                Route::post('edit', ['as' => 'settings.theme.edit', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@update']);
+                Route::post('edit', ['as' => 'settings.theme.update', 'uses' => Controllers\Plugin\ThemeSettingsController::class . '@update']);
             }
         );
     }
@@ -735,7 +735,7 @@ Route::settings(
             Route::get(
                 '/',
                 [
-                    'as' => 'settings.plugins',
+                    'as' => 'settings.plugins.index',
                     'uses' => Controllers\PluginController::class . '@index',
                 ]
             );
@@ -759,7 +759,7 @@ Route::settings(
                 ]);
 
                 Route::post('delete', [
-                    'as' => 'settings.plugins.manage.delete',
+                    'as' => 'settings.plugins.manage.destroy',
                     'uses' => Controllers\Plugin\PluginManageController::class . '@delete'
                 ]);
 
@@ -774,7 +774,7 @@ Route::settings(
                 ]);
 
                 Route::post('activate', [
-                    'as' => 'settings.plugins.manage.activate',
+                    'as' => 'settings.plugins.manage.activate.store',
                     'uses' => Controllers\Plugin\PluginManageController::class . '@activate'
                 ]);
 
@@ -784,7 +784,7 @@ Route::settings(
                 ]);
 
                 Route::post('deactivate', [
-                    'as' => 'settings.plugins.manage.deactivate',
+                    'as' => 'settings.plugins.manage.deactivate.store',
                     'uses' => Controllers\Plugin\PluginManageController::class . '@deactivate'
                 ]);
 
@@ -793,7 +793,7 @@ Route::settings(
                     'uses' => Controllers\Plugin\PluginManageController::class . '@getUpload'
                 ]);
                 Route::post('upload', [
-                    'as' => 'settings.plugins.manage.upload',
+                    'as' => 'settings.plugins.manage.upload.store',
                     'uses' => Controllers\Plugin\PluginManageController::class . '@postUpload'
                 ]);
 
@@ -803,7 +803,7 @@ Route::settings(
                         'uses' => Controllers\Plugin\PluginManageController::class . '@getMakePlugin'
                     ]);
                     Route::post('plugin', [
-                        'as' => 'settings.plugins.manage.make.plugin',
+                        'as' => 'settings.plugins.manage.make.plugin.store',
                         'uses' => Controllers\Plugin\PluginManageController::class . '@makePlugin'
                     ]);
                     Route::get('theme', [
@@ -811,7 +811,7 @@ Route::settings(
                         'uses' => Controllers\Plugin\PluginManageController::class . '@getMakeTheme'
                     ]);
                     Route::post('theme', [
-                        'as' => 'settings.plugins.manage.make.theme',
+                        'as' => 'settings.plugins.manage.make.theme.store',
                         'uses' => Controllers\Plugin\PluginManageController::class . '@makeTheme'
                     ]);
                     Route::get('skin', [
@@ -819,7 +819,7 @@ Route::settings(
                         'uses' => Controllers\Plugin\PluginManageController::class . '@getMakeSkin'
                     ]);
                     Route::post('skin', [
-                        'as' => 'settings.plugins.manage.make.skin',
+                        'as' => 'settings.plugins.manage.make.skin.store',
                         'uses' => Controllers\Plugin\PluginManageController::class . '@makeSkin'
                     ]);
                 });
@@ -1062,7 +1062,7 @@ Route::settings(
     'skin',
     function () {
         Route::get('/section', ['as' => 'settings.skin.section.setting', 'uses' => Controllers\SkinController::class . '@getSetting']);
-        Route::post('/section', ['as' => 'settings.skin.section.setting', 'uses' => Controllers\SkinController::class . '@postSetting']);
+        Route::post('/section', ['as' => 'settings.skin.section.update', 'uses' => Controllers\SkinController::class . '@postSetting']);
         Route::put('/assign', ['as' => 'settings.skin.section.assign', 'uses' => Controllers\SkinController::class . '@putAssign']);
     }
 );
@@ -1070,24 +1070,24 @@ Route::settings(
 Route::settings('editor', function () {
     Route::group(['prefix' => 'global', 'settings_menu' => 'setting.editor'], function () {
         Route::get('detail', ['as' => 'settings.editor.global.detail', 'uses' => Controllers\EditorController::class . '@getGlobalDetailSetting']);
-        Route::post('detail', ['as' => 'settings.editor.global.detail', 'uses' => Controllers\EditorController::class . '@postGlobalDetailSetting']);
+        Route::post('detail', ['as' => 'settings.editor.global.detail.update', 'uses' => Controllers\EditorController::class . '@postGlobalDetailSetting']);
         Route::get('perm', ['as' => 'settings.editor.global.perm', 'uses' => Controllers\EditorController::class . '@getGlobalPermSetting']);
-        Route::post('perm', ['as' => 'settings.editor.global.perm', 'uses' => Controllers\EditorController::class . '@postGlobalPermSetting']);
+        Route::post('perm', ['as' => 'settings.editor.global.perm.update', 'uses' => Controllers\EditorController::class . '@postGlobalPermSetting']);
         Route::get('tool', ['as' => 'settings.editor.global.tool', 'uses' => Controllers\EditorController::class . '@getGlobalToolSetting']);
-        Route::post('tool', ['as' => 'settings.editor.global.tool', 'uses' => Controllers\EditorController::class . '@postGlobalToolSetting']);
+        Route::post('tool', ['as' => 'settings.editor.global.tool.update', 'uses' => Controllers\EditorController::class . '@postGlobalToolSetting']);
 
         Route::get('/', ['as' => 'settings.editor.global.redirect', 'uses' => Controllers\EditorController::class . '@redirectGlobalSetting']);
     });
     Route::group(['prefix' => 'setting'], function () {
         Route::post('{instanceId}', ['as' => 'settings.editor.setting', 'uses' => Controllers\EditorController::class . '@setting']);
         Route::get('{instanceId}/detail', ['as' => 'settings.editor.setting.detail', 'uses' => Controllers\EditorController::class . '@getDetailSetting']);
-        Route::post('{instanceId}/detail', ['as' => 'settings.editor.setting.detail', 'uses' => Controllers\EditorController::class . '@postDetailSetting']);
+        Route::post('{instanceId}/detail', ['as' => 'settings.editor.setting.detail.update', 'uses' => Controllers\EditorController::class . '@postDetailSetting']);
 
         Route::get('{instanceId}/perm', ['as' => 'settings.editor.setting.perm', 'uses' => Controllers\EditorController::class . '@getPermSetting']);
-        Route::post('{instanceId}/perm', ['as' => 'settings.editor.setting.perm', 'uses' => Controllers\EditorController::class . '@postPermSetting']);
+        Route::post('{instanceId}/perm', ['as' => 'settings.editor.setting.perm.update', 'uses' => Controllers\EditorController::class . '@postPermSetting']);
 
         Route::get('{instanceId}/tool', ['as' => 'settings.editor.setting.tool', 'uses' => Controllers\EditorController::class . '@getToolSetting']);
-        Route::post('{instanceId}/tool', ['as' => 'settings.editor.setting.tool', 'uses' => Controllers\EditorController::class . '@postToolSetting']);
+        Route::post('{instanceId}/tool', ['as' => 'settings.editor.setting.tool.update', 'uses' => Controllers\EditorController::class . '@postToolSetting']);
     });
 });
 

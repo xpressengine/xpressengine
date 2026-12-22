@@ -51,7 +51,7 @@ class Purifier
      *
      * @param Container $app container instance
      */
-    public function __construct(Container $app = null)
+    public function __construct(?Container $app = null)
     {
         $this->app = $app ?: $this->getContainer();
 

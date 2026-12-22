@@ -336,7 +336,7 @@ abstract class AbstractSkin implements ComponentInterface
      * @param ConfigEntity $config dynamic field config entity
      * @return string
      */
-    public function settings(ConfigEntity $config = null)
+    public function settings(?ConfigEntity $config = null)
     {
         $viewFactory = $this->handler->getViewFactory();
         return $viewFactory->make($this->getViewPath('settings'), [

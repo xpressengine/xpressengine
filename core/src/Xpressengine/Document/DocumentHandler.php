@@ -147,7 +147,7 @@ class DocumentHandler
      * @param ConfigEntity $config config entity
      * @return array
      */
-    public function proxyOption(ConfigEntity $config = null)
+    public function proxyOption(?ConfigEntity $config = null)
     {
         $options = [];
         if ($config != null) {

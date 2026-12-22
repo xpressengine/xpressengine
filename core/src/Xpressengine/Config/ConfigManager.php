@@ -202,7 +202,7 @@ class ConfigManager
      * @param string   $siteKey site key
      * @return void
      */
-    public function setVal($key, $value, $toDesc = false, callable $filter = null, $siteKey = null)
+    public function setVal($key, $value, $toDesc = false, ?callable $filter = null, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
@@ -230,7 +230,7 @@ class ConfigManager
      * @param string   $siteKey    site key
      * @return ConfigEntity
      */
-    public function set($group, array $collection, $toDesc = false, callable $filter = null, $siteKey = null)
+    public function set($group, array $collection, $toDesc = false, ?callable $filter = null, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
         $this->site_key = $siteKey;
@@ -261,7 +261,7 @@ class ConfigManager
      * @return ConfigEntity
      * @throws NotExistsException
      */
-    public function put($group, array $collection, $toDesc = false, callable $filter = null, $siteKey = null)
+    public function put($group, array $collection, $toDesc = false, ?callable $filter = null, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
@@ -363,7 +363,7 @@ class ConfigManager
      * @param array        $items  item key list
      * @return void
      */
-    protected function convey(ConfigEntity $config, callable $filter = null, array $items = null)
+    protected function convey(ConfigEntity $config, ?callable $filter = null, ?array $items = null)
     {
         $descendants = $this->repo->fetchDescendant($config->site_key, $config->name);
 

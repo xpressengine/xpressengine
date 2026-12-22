@@ -232,10 +232,14 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerInstanceMacro(Router $router)
     {
-        static $seq = 1;
-        $instanceMacro = function ($key, Closure $callback, array $routeOptions = null) use (&$seq) {
+        // Router가 매크로를 호출마다 다시 바인딩해도 같은 앱에서는 순번을 공유한다.
+        $nextGroup = static function () {
+            static $seq = 0;
 
-            $pattern = '{instanceGroup'.$seq++.'}';
+            return ++$seq;
+        };
+        $instanceMacro = function ($key, Closure $callback, ?array $routeOptions = null) use ($nextGroup) {
+            $pattern = '{instanceGroup'.$nextGroup().'}';
             $attributes = [
                 'prefix' => $pattern,
                 'module' => $key,
@@ -271,8 +275,12 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerRouteCollection(Router $router)
     {
-        $router->setRoutes(
-            new RouteCollection()
-        );
+        $router->setRoutes(new RouteCollection());
+
+        if ($this->app->runningInConsole()) {
+            $this->app['events']->listen('booting.plugins', static function () use ($router) {
+                $router->getRoutes()->snapshotCacheableRoutes();
+            });
+        }
     }
 }

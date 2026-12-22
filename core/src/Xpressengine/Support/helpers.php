@@ -120,11 +120,11 @@ if (! function_exists('xe_redirect')) {
      * @param  int         $status  status code
      * @param  array       $headers headers
      * @param  bool        $secure  secure mode
-     * @param  array       $data    data
+     * @param  array|null  $data    data
      *
      * @return \Xpressengine\Presenter\RedirectResponse|\Xpressengine\Presenter\Redirector
      */
-    function xe_redirect($to = null, $status = 302, $headers = [], $secure = null, array $data = null)
+    function xe_redirect($to = null, $status = 302, $headers = [], $secure = null, ?array $data = null)
     {
         if (is_null($to)) {
             return app('xe.redirect');
