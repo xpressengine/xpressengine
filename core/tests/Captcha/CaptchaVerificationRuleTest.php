@@ -58,47 +58,62 @@ class CaptchaVerificationRuleTest extends TestCase
     {
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('available')->once()->andReturn(true);
-        $captcha->shouldReceive('verify')->once()->with(null)->andThrow(new ConnectException(
-            'Offline',
-            new HttpRequest(
-                'GET',
-                'https://captcha.example.test',
-            ),
-        ));
+        $captcha->shouldReceive('verify')
+            ->once()
+            ->with(null)
+            ->andThrow(new ConnectException(
+                'Offline',
+                new HttpRequest(
+                    'GET',
+                    'https://captcha.example.test',
+                ),
+            ));
         $this->app->instance(CaptchaManager::class, $captcha);
 
         try {
             (new CaptchaPart(Request::create('/register', 'POST')))->validate();
+
             self::fail('Registration accepted an unverifiable CAPTCHA.');
         } catch (ValidationException $error) {
-            self::assertSame(['__logic' => ['xe::msgFailToPassCAPTCHA']], $error->errors());
+            self::assertSame([
+                '__logic' => ['xe::msgFailToPassCAPTCHA'],
+            ], $error->errors());
         }
     }
 
-    public function testDisabledRulesSkipBackend(): void
+    public function testLegacyDisableSettingCannotBypassVerification(): void
     {
         $this->app->make('config')->set('captcha.disable', true);
         $captcha = m::mock(CaptchaManager::class);
-        $captcha->shouldNotReceive('verify');
+        $captcha->shouldReceive('verify')
+            ->twice()
+            ->with(null)
+            ->andReturn(false);
         $this->app->instance(CaptchaManager::class, $captcha);
         $factory = $this->app->make('validator');
         (new CaptchaValidationRuleProvider($this->app))->boot();
 
-        self::assertTrue($factory->make([], ['__logic' => [CaptchaVerificationRule::make()]])->passes());
-        self::assertTrue($factory->make([], ['__logic' => 'xe_captcha'])->passes());
+        self::assertTrue($factory->make([], [
+            '__logic' => [CaptchaVerificationRule::make()],
+        ])->fails());
+        self::assertTrue($factory->make([], ['__logic' => 'xe_captcha'])->fails());
     }
 
     public function testImplicitRulesValidateMissingFieldsWithSelectedDriver(): void
     {
-        $this->app->make('config')->set('captcha.disable', 'false');
         $captcha = m::mock(CaptchaManager::class);
-        $captcha->shouldReceive('verify')->twice()->with('naver')->andReturn(false);
+        $captcha->shouldReceive('verify')
+            ->twice()
+            ->with('google')
+            ->andReturn(false);
         $this->app->instance(CaptchaManager::class, $captcha);
         $factory = $this->app->make('validator');
         (new CaptchaValidationRuleProvider($this->app))->boot();
 
-        self::assertTrue($factory->make([], ['__logic' => [CaptchaVerificationRule::make('naver')]])->fails());
-        self::assertTrue($factory->make([], ['__logic' => 'xe_captcha:naver'])->fails());
+        self::assertTrue($factory->make([], [
+            '__logic' => [CaptchaVerificationRule::make('google')],
+        ])->fails());
+        self::assertTrue($factory->make([], ['__logic' => 'xe_captcha:google'])->fails());
     }
 
     public function testDebugRegistrationStillFailsClosedOnTransportErrors(): void
@@ -106,13 +121,16 @@ class CaptchaVerificationRuleTest extends TestCase
         $this->app->make('config')->set('app.debug', true);
         $captcha = m::mock(CaptchaManager::class);
         $captcha->shouldReceive('available')->once()->andReturn(true);
-        $captcha->shouldReceive('verify')->once()->with(null)->andThrow(new ConnectException(
-            'Offline',
-            new HttpRequest(
-                'GET',
-                'https://captcha.example.test',
-            ),
-        ));
+        $captcha->shouldReceive('verify')
+            ->once()
+            ->with(null)
+            ->andThrow(new ConnectException(
+                'Offline',
+                new HttpRequest(
+                    'GET',
+                    'https://captcha.example.test',
+                ),
+            ));
         $this->app->instance(CaptchaManager::class, $captcha);
 
         $this->expectException(ValidationException::class);
@@ -131,8 +149,9 @@ class CaptchaVerificationRuleTest extends TestCase
         $this->app->instance(
             'config',
             new Repository([
-                'app' => ['debug' => false],
-                'captcha' => ['disable' => false],
+                'app' => [
+                    'debug' => false,
+                ],
             ]),
         );
         $this->app->alias('config', ConfigRepository::class);

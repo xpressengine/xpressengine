@@ -16,7 +16,6 @@ declare(strict_types=1);
 namespace Xpressengine\Captcha\Rules;
 
 use Closure;
-use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Validation\ValidationRule;
 use InvalidArgumentException;
 use RuntimeException;
@@ -38,7 +37,6 @@ final readonly class CaptchaVerificationRule implements ValidationRule
     public bool $implicit;
 
     private function __construct(
-        private Repository $repository,
         private CaptchaManager $captchaManager,
         private ?string $driverName,
     ) {
@@ -48,15 +46,11 @@ final readonly class CaptchaVerificationRule implements ValidationRule
 
     public static function make(?string $driverName = null): self
     {
-        return new self(app(Repository::class), app(CaptchaManager::class), $driverName !== '' ? $driverName : null);
+        return new self(app(CaptchaManager::class), $driverName !== '' ? $driverName : null);
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if ($this->validationDisabled()) {
-            return;
-        }
-
         try {
             if ($this->captchaManager->verify($this->driverName)) {
                 return;
@@ -65,10 +59,5 @@ final readonly class CaptchaVerificationRule implements ValidationRule
             // An unavailable verification service must not authorize the request.
         }
         $fail(xe_trans('xe::msgFailToPassCAPTCHA'));
-    }
-
-    private function validationDisabled(): bool
-    {
-        return $this->repository->get('captcha.disable', false) === true;
     }
 }

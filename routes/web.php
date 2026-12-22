@@ -21,7 +21,6 @@ use App\Http\Controllers;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\CaptchaSettingsController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CategoryItemController;
@@ -1880,16 +1879,6 @@ Route::group(['prefix' => 'spotlights'], function () {
         'as' => 'spotlights.api.show',
         'uses' => SpotlightController::class.'@show',
     ]);
-});
-
-Route::group(['prefix' => 'captcha'], function () {
-    Route::get(
-        'naver/reissue',
-        [
-            'as' => 'captcha.naver.reissue',
-            'uses' => CaptchaController::class.'@naverReissue',
-        ],
-    );
 });
 
 Route::settings('register', function () {

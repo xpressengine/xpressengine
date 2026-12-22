@@ -162,7 +162,6 @@ final readonly class CaptchaSettingsService
         $rules = [];
         $builtinFields = [
             'google' => ['siteKey', 'secretKey'],
-            'naver' => ['clientId', 'clientSecret', 'timeout'],
         ];
 
         foreach ($driverNames as $driverName) {
@@ -170,10 +169,7 @@ final readonly class CaptchaSettingsService
             $rules['apis.'.$driverName] = $fields === [] ? 'prohibited' : 'nullable|array:'.implode(',', $fields);
 
             foreach ($fields as $field) {
-                $rules['apis.'.$driverName.'.'.$field] = match ($driverName.'.'.$field) {
-                    'naver.timeout' => 'nullable|numeric|min:0',
-                    default => 'nullable|string',
-                };
+                $rules['apis.'.$driverName.'.'.$field] = 'nullable|string';
             }
         }
 

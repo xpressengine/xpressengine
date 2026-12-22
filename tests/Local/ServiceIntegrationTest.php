@@ -15,13 +15,9 @@ namespace Tests\Local;
 
 use Aws\S3\S3Client;
 use GuzzleHttp\Client;
-use GuzzleHttp\HandlerStack;
-use GuzzleHttp\Middleware;
-use GuzzleHttp\Psr7\Uri;
 use Illuminate\Contracts\Console\Kernel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Http\Message\RequestInterface;
 use ReCaptcha\ReCaptcha;
 use ReCaptcha\RequestMethod;
 use ReCaptcha\RequestParameters;
@@ -31,7 +27,6 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mime\Email;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
-use Xpressengine\Captcha\Drivers\NaverCaptcha;
 use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Storage\Exceptions\FileDoesNotExistException;
@@ -93,14 +88,21 @@ class ServiceIntegrationTest extends TestCase
         self::$app->make(Kernel::class)->bootstrap();
         self::$bucket = 'xe-local-'.bin2hex(random_bytes(6));
         $disk = [
-            'driver' => 's3', 'key' => 'S3RVER', 'secret' => 'S3RVER', 'region' => 'us-east-1',
-            'bucket' => self::$bucket, 'endpoint' => self::$settings['s3_endpoint'],
+            'driver' => 's3',
+            'key' => 'S3RVER',
+            'secret' => 'S3RVER',
+            'region' => 'us-east-1',
+            'bucket' => self::$bucket,
+            'endpoint' => self::$settings['s3_endpoint'],
             'url' => self::$settings['s3_endpoint'].'/'.self::$bucket,
-            'use_path_style_endpoint' => true, 'throw' => true,
+            'use_path_style_endpoint' => true,
+            'throw' => true,
         ];
         self::$app['config']->set('filesystems.disks.local_s3', $disk);
         self::$s3 = new S3Client([
-            'version' => 'latest', 'region' => $disk['region'], 'endpoint' => $disk['endpoint'],
+            'version' => 'latest',
+            'region' => $disk['region'],
+            'endpoint' => $disk['endpoint'],
             'credentials' => [
                 'key' => $disk['key'],
                 'secret' => $disk['secret'],
@@ -114,7 +116,10 @@ class ServiceIntegrationTest extends TestCase
     public static function tearDownAfterClass(): void
     {
         if (self::$bucketCreated) {
-            foreach (self::$s3->getPaginator('ListObjectsV2', ['Bucket' => self::$bucket]) as $page) {
+            foreach (self::$s3->getPaginator(
+                'ListObjectsV2',
+                ['Bucket' => self::$bucket],
+            ) as $page) {
                 foreach ($page['Contents'] ?? [] as $object) {
                     self::$s3->deleteObject([
                         'Bucket' => self::$bucket,
@@ -164,7 +169,9 @@ class ServiceIntegrationTest extends TestCase
 
         self::assertSame($subject, $message['Subject']);
         self::assertStringContainsString($body, $message['Text']);
-        $raw = $api->get('/api/v1/message/'.$id.'/raw')->getBody()->getContents();
+        $raw = $api->get('/api/v1/message/'.$id.'/raw')
+            ->getBody()
+            ->getContents();
 
         self::assertStringContainsString('payload.bin', $raw);
         self::assertStringContainsString(base64_encode($attachment), $raw);
@@ -179,8 +186,10 @@ class ServiceIntegrationTest extends TestCase
         self::assertSame('127.0.0.1', $transport->getStream()->getHost());
         self::assertSame(self::$settings['smtp_port'], $transport->getStream()->getPort());
         $message = (new Email)
-            ->from('local-sender@example.test')->to('local-recipient@example.test')
-            ->subject('Must not be delivered')->text('Invalid credential probe');
+            ->from('local-sender@example.test')
+            ->to('local-recipient@example.test')
+            ->subject('Must not be delivered')
+            ->text('Invalid credential probe');
         $api = new Client([
             'base_uri' => self::$settings['mailpit_url'],
             'timeout' => 5,
@@ -191,6 +200,7 @@ class ServiceIntegrationTest extends TestCase
             512,
             JSON_THROW_ON_ERROR,
         )['total'];
+
         $this->expectException(TransportExceptionInterface::class);
 
         try {
@@ -252,7 +262,13 @@ class ServiceIntegrationTest extends TestCase
         try {
             $bytes = file_get_contents($path);
             $upload = new UploadedFile($path, 'capture', 'image/png', UPLOAD_ERR_OK, true);
-            $file = self::$app[Storage::class]->upload($upload, 'qa', null, 'local_s3', User::firstOrFail());
+            $file = self::$app[Storage::class]->upload(
+                $upload,
+                'qa',
+                null,
+                'local_s3',
+                User::firstOrFail(),
+            );
 
             self::assertSame('capture.png', $file->clientname);
             self::assertStringEndsWith('.png', $file->filename);
@@ -268,26 +284,34 @@ class ServiceIntegrationTest extends TestCase
 
     public static function googleResponses(): array
     {
-        return ['accepted' => [
-            'valid',
-            true,
-        ], 'rejected' => [
-            'invalid',
-            false,
-        ],
+        return [
+            'accepted' => [
+                'valid',
+                true,
+            ],
+            'rejected' => [
+                'invalid',
+                false,
+            ],
             'hostname mismatch' => [
                 'wrong-host',
                 false,
-            ], 'invalid JSON' => [
+            ],
+            'invalid JSON' => [
                 'malformed',
                 false,
-            ]];
+            ],
+        ];
     }
 
     #[DataProvider('googleResponses')]
     public function testGoogleProtocolResponseAndHostnameValidation(string $token, bool $expected): void
     {
-        $request = Request::create('http://captcha.example.test/', 'POST', ['g-recaptcha-response' => $token]);
+        $request = Request::create(
+            'http://captcha.example.test/',
+            'POST',
+            ['g-recaptcha-response' => $token],
+        );
         $transport = new class(self::$settings['captcha_url'].'/google') implements RequestMethod
         {
             public function __construct(private readonly string $endpoint)
@@ -313,51 +337,4 @@ class ServiceIntegrationTest extends TestCase
         self::assertSame($expected, $driver->verify());
     }
 
-    public static function naverResponses(): array
-    {
-        return ['accepted' => [
-            'valid',
-            true,
-        ], 'rejected' => [
-            'invalid',
-            false,
-        ],
-            'truthy string rejected' => [
-                'truthy',
-                false,
-            ], 'invalid JSON' => [
-                'malformed',
-                false,
-            ],
-            'service error' => [
-                'unavailable',
-                false,
-            ], 'redirect not followed' => [
-                'redirect',
-                false,
-            ]];
-    }
-
-    #[DataProvider('naverResponses')]
-    public function testNaverIssuanceAndVerificationOverLocalHttp(string $value, bool $expected): void
-    {
-        $request = Request::create('http://captcha.example.test/', 'POST', [
-            'naver_recaptcha_response' => $value, 'key' => 'local-issued-key',
-        ]);
-        $stack = HandlerStack::create();
-        $endpoint = new Uri(self::$settings['captcha_url'].'/naver/nkey');
-        $stack->push(Middleware::mapRequest(static fn (RequestInterface $request) => $request->withUri(
-            $endpoint->withQuery($request->getUri()->getQuery()),
-        )));
-        $driver = new NaverCaptcha(
-            'local-id',
-            'local-secret',
-            $request,
-            self::$app['view'],
-            new Client(['timeout' => 3, 'allow_redirects' => false, 'handler' => $stack]),
-        );
-
-        self::assertSame('local-issued-key', $driver->issueKey());
-        self::assertSame($expected, $driver->verify());
-    }
 }

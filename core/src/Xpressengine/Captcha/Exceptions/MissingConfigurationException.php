@@ -39,9 +39,9 @@ final class MissingConfigurationException extends CaptchaException
     private function buildMessage(?string $driverName): string
     {
         return $driverName === null
-            ? 'CAPTCHA 설정을 불러올 수 없습니다. 필수 값(siteKey, secretKey, clientId 등)이 누락되었을 수 있습니다.'
+            ? 'CAPTCHA 설정을 불러올 수 없습니다. 필수 설정값을 확인하세요.'
             : sprintf(
-                'CAPTCHA 드라이버 [%s]에 필요한 설정이 누락되었습니다. 필수 값(siteKey, secretKey, clientId 등)이 모두 설정되어 있어야 합니다.',
+                'CAPTCHA 드라이버 [%s]에 필요한 설정이 누락되었습니다. 필수 설정값을 확인하세요.',
                 $driverName,
             );
     }

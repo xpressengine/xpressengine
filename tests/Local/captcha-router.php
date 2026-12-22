@@ -37,40 +37,5 @@ if ($path === '/google') {
     return;
 }
 
-if ($path === '/naver/nkey') {
-    if (($_GET['code'] ?? '') === '0') {
-        echo json_encode(['key' => 'local-issued-key']);
-
-        return;
-    }
-    $value = $_GET['value'] ?? '';
-
-    if ($value === 'redirect') {
-        header('Location: /redirect-must-not-be-followed', true, 302);
-
-        return;
-    }
-
-    if ($value === 'unavailable') {
-        http_response_code(503);
-        echo json_encode(['errorCode' => 'local-unavailable', 'errorMessage' => 'Local service unavailable']);
-    } elseif ($value === 'malformed') {
-        echo '{not-json';
-    } elseif ($value === 'truthy') {
-        echo json_encode(['result' => 'true']);
-    } else {
-        echo json_encode(['result' => $value === 'valid' && ($_GET['key'] ?? '') === 'local-issued-key']);
-    }
-
-    return;
-}
-
-if ($path === '/redirect-must-not-be-followed') {
-    // A successful body would expose a regression that follows provider redirects.
-    echo json_encode(['result' => true]);
-
-    return;
-}
-
 http_response_code(404);
 echo json_encode(['error' => 'Unknown local protocol route']);

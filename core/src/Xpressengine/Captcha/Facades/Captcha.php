@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\Facade;
 use Xpressengine\Captcha\CaptchaManager;
 use Xpressengine\Captcha\Contracts\CaptchaDriver;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
-use Xpressengine\Captcha\Drivers\NaverCaptcha;
 
 /**
  * CAPTCHA manager를 정적 API로 노출한다.
@@ -33,7 +32,6 @@ use Xpressengine\Captcha\Drivers\NaverCaptcha;
  * @method static array<int|string, string> errors(?string $driverName = null)
  * @method static CaptchaDriver driver(?string $driverName = null)
  * @method static GoogleRecaptcha createGoogleDriver()
- * @method static NaverCaptcha createNaverDriver()
  * @method static string getDefaultDriver()
  * @method static void setDefaultDriver(string $driverName)
  * @method static bool supportsDriver(string $driverName)

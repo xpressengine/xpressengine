@@ -76,14 +76,9 @@ final class ConfigMigration extends Migration
 
     private function normalizeCredentials(string $driver, array $values): array
     {
-        $key = match ($driver) {
-            'google', 'cloudflare' => 'secretKey',
-            'naver' => 'clientSecret',
-            default => null,
-        };
-        if ($key !== null && array_key_exists('secret', $values)) {
-            if (blank($values[$key] ?? null)) {
-                $values[$key] = $values['secret'];
+        if ($driver === 'google' && array_key_exists('secret', $values)) {
+            if (blank($values['secretKey'] ?? null)) {
+                $values['secretKey'] = $values['secret'];
             }
             unset($values['secret']);
         }

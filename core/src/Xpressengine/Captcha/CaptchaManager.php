@@ -15,15 +15,12 @@ declare(strict_types=1);
 
 namespace Xpressengine\Captcha;
 
-use GuzzleHttp\Client;
-use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Manager;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 use Xpressengine\AppConfig\Stores\DebugConfigStore;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
-use Xpressengine\Captcha\Drivers\NaverCaptcha;
 use Xpressengine\Captcha\Exceptions\InvalidDriverException;
 use Xpressengine\Captcha\Exceptions\MissingConfigurationException;
 use Xpressengine\Captcha\Stores\CaptchaRuntimeConfigStore;
@@ -52,25 +49,6 @@ class CaptchaManager extends Manager
             $secretKey,
             $this->container->make('request'),
             $this->container->make(FrontendHandler::class),
-        );
-    }
-
-    public function createNaverDriver(): NaverCaptcha
-    {
-        $naverConfig = $this->resolveDriverConfig('naver');
-        $clientId = $this->resolveRequiredConfigString(config: $naverConfig, key: 'clientId', driverName: 'naver');
-        $clientSecret = $this->resolveRequiredConfigString(config: $naverConfig, key: 'clientSecret', driverName: 'naver');
-        $timeout = $naverConfig['timeout'] ?? 0;
-
-        return new NaverCaptcha(
-            $clientId,
-            $clientSecret,
-            $this->container->make('request'),
-            $this->container->make(Factory::class),
-            new Client([
-                'timeout' => $timeout,
-                'allow_redirects' => false,
-            ]),
         );
     }
 
