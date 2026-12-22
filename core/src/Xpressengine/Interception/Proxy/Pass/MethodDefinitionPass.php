@@ -14,6 +14,7 @@
 
 namespace Xpressengine\Interception\Proxy\Pass;
 
+use ReflectionNamedType;
 use Xpressengine\Interception\Proxy\ProxyConfig;
 
 /**
@@ -145,56 +146,21 @@ BODY;
      */
     protected function getTypeHintAsString(\ReflectionParameter $rfp)
     {
-        if (method_exists($rfp, 'getTypehintText')) {
-            // Available in HHVM
-            $typehint = $rfp->getTypehintText();
+        $type = $rfp->getType();
 
-            // not exhaustive, but will do for now
-            if (in_array($typehint, array('int', 'integer', 'float', 'string', 'bool', 'boolean'))) {
-                return '';
-            }
-
-            return $typehint;
+        if (! $type instanceof ReflectionNamedType) {
+            return (string) $type;
         }
 
-        if ($rfp->isArray()) {
-            return 'array';
+        // self and parent refer to the original declaring class, not the generated proxy.
+        $name = $type->getName();
+
+        if ($name === 'self') {
+            $name = $rfp->getDeclaringClass()->getName();
+        } elseif ($name === 'parent') {
+            $name = $rfp->getDeclaringClass()->getParentClass()->getName();
         }
 
-        /*
-         * PHP < 5.4.1 has some strange behaviour with a typehint of self and
-         * subclass signatures, so we risk the regexp instead
-         */
-        if ((version_compare(PHP_VERSION, '5.4.1') >= 0)) {
-            try {
-                if ($rfp->getClass()) {
-                    return $rfp->getClass()->getName();
-                }
-            } catch (\ReflectionException $re) {
-                // noop
-            }
-        }
-
-        if (preg_match(
-            '/^Parameter #[0-9]+ \[ \<(required|optional)\> (?<typehint>\S+ )?.*\$'.$rfp->getName().' .*\]$/',
-            $rfp->__toString(),
-            $typehintMatch
-        )) {
-            if (!empty($typehintMatch['typehint'])) {
-                $typehint = $typehintMatch['typehint'];
-
-                if (strpos($typehint, 'boolean') !== false) {
-                    $typehint = str_replace('boolean', 'bool', $typehint);
-                }
-
-                if (strpos($typehint, 'integer') !== false) {
-                    $typehint = str_replace('integer', 'int', $typehint);
-                }
-
-                return $typehint;
-            }
-        }
-
-        return '';
+        return $type->allowsNull() && $name !== 'mixed' && $name !== 'null' ? '?'.$name : $name;
     }
 }

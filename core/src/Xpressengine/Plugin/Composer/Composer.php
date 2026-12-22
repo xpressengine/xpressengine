@@ -13,6 +13,7 @@
  */
 namespace Xpressengine\Plugin\Composer;
 
+use Composer\Autoload\ClassLoader;
 use Composer\Installer\InstallerEvent;
 use Composer\Plugin\CommandEvent;
 use Composer\Script\Event;
@@ -183,7 +184,13 @@ class Composer
      */
     public static function postAutoloadDump(Event $event)
     {
-        require_once $event->getComposer()->getConfig()->get('vendor-dir').'/autoload.php';
+        $loader = require_once $event->getComposer()->getConfig()->get('vendor-dir').'/autoload.php';
+
+        // Composer CLI와 충돌하지 않도록 새로 불러온 오토로더만 뒤로 보낸다.
+        if ($loader instanceof ClassLoader) {
+            $loader->unregister();
+            $loader->register(false);
+        }
 
         static::clearCompiled();
     }
