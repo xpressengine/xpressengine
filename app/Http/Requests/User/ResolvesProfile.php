@@ -33,9 +33,6 @@ trait ResolvesProfile
 
     /**
      * Get grant
-     *
-     * @param User $user user
-     * @return array
      */
     private function getGrant(User $user): array
     {

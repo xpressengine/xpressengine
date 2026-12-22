@@ -20,7 +20,9 @@ use Tests\TestCase;
 use Xpressengine\Document\Models\Document;
 use Xpressengine\Log\Models\Log;
 use Xpressengine\Media\Models\Audio;
+use Xpressengine\Media\Models\Media;
 use Xpressengine\Media\Models\Meta\AudioMeta;
+use Xpressengine\Media\Models\Meta\Meta;
 use Xpressengine\Media\Models\Meta\VideoMeta;
 use Xpressengine\Media\Models\Video;
 use Xpressengine\Menu\Models\MenuItem;
@@ -143,34 +145,8 @@ final class ModelCastsTest extends TestCase
             ],
         ];
 
-        foreach ([
-            [
-                Audio::class,
-                AudioMeta::class,
-                $audio,
-            ],
-            [
-                Video::class,
-                VideoMeta::class,
-                $video,
-            ],
-        ] as [$media, $meta, $fields]) {
-            $metadata = new $meta($fields + [
-                'playtime' => 60,
-                'bitrate' => 128,
-            ]);
-
-            $metadata->file_id = (string) Str::uuid();
-
-            $saved = $this->assertRoundTrip($metadata, $fields);
-
-            $this->assertIsInt($saved->id);
-
-            $file = (new $media)->newFromBuilder($saved->getAttributes());
-            $file->setVisible(array_keys($fields));
-
-            $this->assertAttributes($file, $fields);
-        }
+        $this->assertMediaRoundTrip(Audio::class, AudioMeta::class, $audio);
+        $this->assertMediaRoundTrip(Video::class, VideoMeta::class, $video);
     }
 
     public function test_widget_history_snapshots_stay_site_scoped(): void
@@ -242,6 +218,29 @@ final class ModelCastsTest extends TestCase
                 'site_key' => $site,
             ]);
         }
+    }
+
+    /**
+     * @param class-string<Media> $media
+     * @param class-string<Meta> $meta
+     */
+    private function assertMediaRoundTrip(string $media, string $meta, array $fields): void
+    {
+        $metadata = new $meta($fields + [
+            'playtime' => 60,
+            'bitrate' => 128,
+        ]);
+
+        $metadata->file_id = (string) Str::uuid();
+
+        $saved = $this->assertRoundTrip($metadata, $fields);
+
+        $this->assertIsInt($saved->id);
+
+        $file = (new $media)->newFromBuilder($saved->getAttributes());
+        $file->setVisible(array_keys($fields));
+
+        $this->assertAttributes($file, $fields);
     }
 
     private function assertRoundTrip(Model $model, array $fields): Model

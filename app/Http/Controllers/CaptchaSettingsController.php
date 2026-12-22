@@ -72,8 +72,6 @@ final class CaptchaSettingsController extends Controller
      *     driver: string,
      *     apis: array<string, array<string, mixed>>
      * }
-     *
-     * @noinspection DuplicatedCode
      */
     private function prepareConfigForView(array $config): array
     {

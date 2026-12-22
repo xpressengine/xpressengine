@@ -20,6 +20,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\HtmlString;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -43,17 +44,20 @@ final class FormRenderingIntegrationTest extends TestCase
             'label' => 'First rating',
         ]);
 
-        $html = (string) $rating;
+        $this->assertInstanceOf(HtmlString::class, $rating);
+        $html = $rating->toHtml();
 
-        $this->assertSame($html, (string) $rating);
+        $this->assertSame($html, $rating->toHtml());
 
-        $html .= (string) uio('formFeedback', [
+        $readonlyRating = uio('formFeedback', [
             'name' => 'scores.second',
             'id' => 'second-rating',
             'value' => 0,
             'read-only' => true,
             'label' => 'Second rating',
         ]);
+        $this->assertInstanceOf(HtmlString::class, $readonlyRating);
+        $html .= $readonlyRating->toHtml();
 
         $document = new DOMDocument;
         $document->loadHTML(

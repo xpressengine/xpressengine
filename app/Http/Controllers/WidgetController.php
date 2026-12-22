@@ -18,8 +18,11 @@ use App\Http\Requests\Widget\GenerateWidgetRequest;
 use App\Http\Requests\Widget\SetupWidgetRequest;
 use App\Http\Requests\Widget\WidgetFormRequest;
 use App\Http\Requests\Widget\WidgetQueryRequest;
-use Exception;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use JsonException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
 use XeLang;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Skin\SkinHandler;
@@ -60,6 +63,8 @@ final class WidgetController extends Controller
      *
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @return Presentable
+     *
+     * @throws Throwable
      */
     public function generate(GenerateWidgetRequest $request, WidgetHandler $widgetHandler)
     {
@@ -79,6 +84,8 @@ final class WidgetController extends Controller
      *
      * @param SkinHandler $skinHandler SkinHandler instance
      * @return Presentable
+     *
+     * @throws BindingResolutionException
      */
     public function skin(WidgetQueryRequest $request, SkinHandler $skinHandler)
     {
@@ -106,6 +113,10 @@ final class WidgetController extends Controller
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @param SkinHandler $skinHandler SkinHandler instance
      * @return Presentable
+     *
+     * @throws BindingResolutionException
+     * @throws NotFoundHttpException
+     * @throws Throwable
      */
     public function form(
         WidgetFormRequest $request,
@@ -158,6 +169,10 @@ final class WidgetController extends Controller
      * @param WidgetHandler $widgetHandler WidgetHandler instance
      * @param SkinHandler $skinHandler SkinHandler instance
      * @return Presentable
+     *
+     * @throws BindingResolutionException
+     * @throws HttpException
+     * @throws Throwable
      */
     public function setup(
         SetupWidgetRequest $request,
@@ -232,22 +247,16 @@ final class WidgetController extends Controller
      * Render widget.
      *
      * @param WidgetHandler $widgetHandler WidgetHandler instance
-     * @throws Exception
+     * @throws Throwable
      */
     public function render(WidgetQueryRequest $request, WidgetHandler $widgetHandler): mixed
     {
         $id = $request->widgetId();
         $args = $request->except('widget');
-        $render = $widgetHandler->render($id, $args);
 
-        return $render;
+        return $widgetHandler->render($id, $args);
     }
 
-    /**
-     * @param array $inputLocales
-     *
-     * @return array
-     */
     private function getLocaleSelectOptions(array $inputLocales): array
     {
         $options = collect(XeLang::getLocales())->mapWithKeys(function (string $locale) use ($inputLocales) {

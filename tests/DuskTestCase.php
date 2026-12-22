@@ -11,12 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace Tests;
 
 use Facebook\WebDriver\Chrome\ChromeOptions;
@@ -39,6 +33,8 @@ use RuntimeException;
 abstract class DuskTestCase extends BaseTestCase
 {
     use CreatesApplication;
+
+    private const string DEFAULT_DUSK_HUB = 'http://127.0.0.1:9515';
 
     /**
      * @var array{
@@ -92,12 +88,14 @@ abstract class DuskTestCase extends BaseTestCase
 
         static::$browserSettings = $settings;
 
-        if (env('DUSK_STARTDRIVER', true)) {
-            if ($binary = env('DUSK_CHROMEDRIVER')) {
+        $startDriver = getenv('DUSK_STARTDRIVER');
+
+        if ($startDriver === false || filter_var($startDriver, FILTER_VALIDATE_BOOL)) {
+            if ($binary = getenv('DUSK_CHROMEDRIVER')) {
                 static::useChromedriver($binary);
             }
 
-            $port = parse_url(env('DUSK_HUB', 'http://127.0.0.1:9515'), PHP_URL_PORT) ?? 9_515;
+            $port = parse_url(self::hubUrl(), PHP_URL_PORT) ?? 9_515;
             static::startChromeDriver(['--port='.$port]);
 
             if (! static::$chromeProcess->waitUntil(
@@ -128,12 +126,12 @@ abstract class DuskTestCase extends BaseTestCase
             '--window-size=1440,1000',
         ]);
 
-        if ($binary = env('DUSK_CHROME_BINARY')) {
+        if ($binary = getenv('DUSK_CHROME_BINARY')) {
             $options->setBinary($binary);
         }
 
         return RemoteWebDriver::create(
-            env('DUSK_HUB', 'http://127.0.0.1:9515'),
+            self::hubUrl(),
             DesiredCapabilities::chrome()
                 ->setCapability(ChromeOptions::CAPABILITY, $options)
                 ->setCapability('goog:loggingPrefs', [
@@ -141,5 +139,10 @@ abstract class DuskTestCase extends BaseTestCase
                     'performance' => 'ALL',
                 ]),
         );
+    }
+
+    private static function hubUrl(): string
+    {
+        return getenv('DUSK_HUB') ?: self::DEFAULT_DUSK_HUB;
     }
 }

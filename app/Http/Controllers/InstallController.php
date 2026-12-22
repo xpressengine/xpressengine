@@ -47,7 +47,6 @@ final class InstallController extends Controller
     /**
      * Show page for installation.
      *
-     * @param Request $request request
      * @return View
      */
     public function index(Request $request)
@@ -69,7 +68,6 @@ final class InstallController extends Controller
     /**
      * Check system environment.
      *
-     * @param Request $request request
      * @return JsonResponse
      */
     public function check(Request $request)
@@ -182,8 +180,6 @@ final class InstallController extends Controller
     /**
      * Do install the application.
      *
-     * @param InstallRequest $request request
-     * @param JarContract $cookie cookie
      * @return RedirectResponse|Response
      */
     public function install(InstallRequest $request, JarContract $cookie)

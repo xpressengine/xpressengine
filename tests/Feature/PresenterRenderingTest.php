@@ -36,6 +36,7 @@ use Xpressengine\Seo\SeoHandler;
 use Xpressengine\Settings\SettingsHandler;
 use Xpressengine\Site\SiteHandler;
 use Xpressengine\Skin\SkinHandler;
+use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\ThemeEntity;
 use Xpressengine\Theme\ThemeHandler;
 use Xpressengine\Widget\WidgetParser;
@@ -161,7 +162,7 @@ final class PresenterRenderingTest extends RenderingTestCase
 
         $this->app['view']->getFinder()->prependLocation($this->directory);
 
-        $theme = new ThemeEntity(new class extends \Xpressengine\Theme\Constructs\AbstractTheme
+        $theme = new ThemeEntity(new class extends AbstractTheme
         {
             public function render()
             {

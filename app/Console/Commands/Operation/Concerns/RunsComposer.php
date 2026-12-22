@@ -44,7 +44,6 @@ trait RunsComposer
     /**
      * Check the PHP settings and writable paths required by Composer.
      *
-     * @return void
      *
      * @throws Exception
      */
@@ -67,8 +66,6 @@ trait RunsComposer
 
     /**
      * Ensure Composer can resolve its home directory.
-     *
-     * @return void
      */
     protected function checkComposerHome(): void
     {
@@ -84,10 +81,7 @@ trait RunsComposer
     /**
      * Run Composer in a separate PHP process and return its exit code.
      *
-     * @param array $inputs
-     * @param bool $skipPlugin
      * @param OutputInterface|string|null $output Output sink or log path relative to storage.
-     * @return int
      *
      * @throws RuntimeException
      */

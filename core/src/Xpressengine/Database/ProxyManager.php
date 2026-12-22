@@ -144,7 +144,6 @@ class ProxyManager
      * DynamicQuery 에서 주입 받음
      *
      * @param VirtualConnectionInterface $conn connection
-     * @param array $options options
      * @return void
      */
     public function set(VirtualConnectionInterface $conn, array $options)

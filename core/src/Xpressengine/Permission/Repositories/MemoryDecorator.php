@@ -31,19 +31,16 @@ use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 final class MemoryDecorator implements PermissionRepository
 {
     /**
-     * 실제 조회와 변경을 위임할 저장소입니다.
-     */
-    private readonly PermissionRepository $repository;
-
-    /**
      * 요청 안에서만 유지되는 조회 결과 캐시입니다.
      */
     private array $requestCache = [];
 
     public function __construct(
-        PermissionRepository $repository,
+        /**
+         * 실제 조회와 변경을 위임할 저장소입니다.
+         */
+        private readonly PermissionRepository $repository,
     ) {
-        $this->repository = $repository;
     }
 
     /**

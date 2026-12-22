@@ -32,12 +32,11 @@ final class HttpProtocol
      * Handle an incoming request.
      *
      * @param Request $request
-     * @param Closure $next
      * @return mixed
      */
     public function handle($request, Closure $next)
     {
-        if (app('config')->get('xe.ssl.always') == true && $request->secure() == false) {
+        if (config('xe.ssl.always') && ! $request->secure()) {
             return redirect()->secure($request->getRequestUri());
         }
 

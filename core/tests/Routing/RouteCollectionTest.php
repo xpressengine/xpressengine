@@ -39,11 +39,6 @@ final class RouteCollectionTest extends TestCase
 {
     use MockeryPHPUnitIntegration;
 
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_route_add_lookup(): void
     {
         /**
@@ -77,11 +72,6 @@ final class RouteCollectionTest extends TestCase
         $this->assertEquals($route, $settingMenuRoutes[0]);
     }
 
-    /**
-     *
-     *
-     * @return void
-     */
     public function test_route_add_lookup_no_source(): void
     {
         /**
@@ -263,8 +253,6 @@ final class RouteCollectionTest extends TestCase
 
     /**
      * setUp
-     *
-     * @return void
      */
     protected function setUp(): void
     {

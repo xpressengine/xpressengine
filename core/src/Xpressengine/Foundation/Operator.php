@@ -72,7 +72,6 @@ final class Operator
      * Dynamically call the current operation instance.
      *
      * @param  string  $name  method
-     * @param  array  $arguments  arguments
      * @return mixed
      */
     public function __call(string $name, array $arguments)
@@ -87,7 +86,6 @@ final class Operator
     /**
      * Load the raw data
      *
-     * @return void
      *
      * @throws \JsonException
      */
@@ -160,7 +158,6 @@ final class Operator
     /**
      * Unlock the operation.
      *
-     * @return void
      * @throws Exception
      */
     public function unlock(): void
@@ -189,8 +186,6 @@ final class Operator
 
     /**
      * Determine if the operation is locked.
-     *
-     * @return bool
      */
     public function isLocked(): bool
     {
@@ -257,8 +252,6 @@ final class Operator
 
     /**
      * Write current data to the file.
-     *
-     * @return void
      */
     public function write(): void
     {
@@ -267,8 +260,6 @@ final class Operator
 
     /**
      * Save current data
-     *
-     * @return void
      */
     public function save(): void
     {
@@ -301,8 +292,6 @@ final class Operator
 
     /**
      * Determine if the current operation type is core.
-     *
-     * @return bool
      */
     public function isCore(): bool
     {
@@ -311,8 +300,6 @@ final class Operator
 
     /**
      * Determine if the current operation type is plugin.
-     *
-     * @return bool
      */
     public function isPlugin(): bool
     {
@@ -321,8 +308,6 @@ final class Operator
 
     /**
      * Determine if the current operation type is private.
-     *
-     * @return bool
      */
     public function isPrivate(): bool
     {
@@ -853,8 +838,6 @@ final class Operator
      * Keep the lock until the caller closes the file.
      *
      * @param  resource  $file
-     * @param  int  $lock
-     * @return string
      */
     private function readLocked($file, int $lock): string
     {

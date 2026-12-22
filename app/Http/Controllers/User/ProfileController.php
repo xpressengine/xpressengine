@@ -40,18 +40,8 @@ final class ProfileController extends Controller
 {
     use ResolvesProfile;
 
-    /**
-     * @var UserHandler
-     */
-    protected $handler;
-
-    /**
-     * ProfileController constructor.
-     */
-    public function __construct()
+    public function __construct(private readonly UserHandler $handler)
     {
-        $this->handler = app(UserHandler::class);
-
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/profile');
     }
@@ -82,12 +72,10 @@ final class ProfileController extends Controller
     /**
      * Update user profile.
      *
-     * @param string $userId user id
-     * @param UpdateProfileRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
-    public function update($userId, UpdateProfileRequest $request)
+    public function update(UpdateProfileRequest $request)
     {
         $user = $request->profileUser();
         $validatedProfile = $request->validated();

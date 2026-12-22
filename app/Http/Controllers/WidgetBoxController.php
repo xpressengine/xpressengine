@@ -22,7 +22,9 @@ use App\Http\Requests\WidgetBox\WidgetBoxContentRequest;
 use App\Http\Requests\WidgetBox\WidgetBoxPermissionRequest;
 use Exception;
 use Illuminate\Support\Facades\Gate;
+use JsonException;
 use RuntimeException;
+use Throwable;
 use Xpressengine\Permission\PermissionSupport;
 use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Presenter\Presentable;
@@ -31,6 +33,8 @@ use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\User\UserInterface;
 use Xpressengine\Widget\Consts\WidgetBoxField;
 use Xpressengine\Widget\Exceptions\IDAlreadyExistsException;
+use Xpressengine\Widget\Exceptions\IDNotFoundException;
+use Xpressengine\Widget\Exceptions\InvalidIDException;
 use Xpressengine\Widget\Exceptions\NotFoundWidgetBoxException;
 use Xpressengine\Widget\Models\Policies\WidgetBoxPolicy;
 use Xpressengine\Widget\Models\WidgetBox;
@@ -57,6 +61,8 @@ final class WidgetBoxController extends Controller
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @param FrontendHandler $frontend FrontendHandler instance
      * @return Presentable
+     *
+     * @throws IDAlreadyExistsException
      */
     public function create(CreateWidgetBoxRequest $request, WidgetBoxHandler $handler, FrontendHandler $frontend)
     {
@@ -78,6 +84,10 @@ final class WidgetBoxController extends Controller
      *
      * @param WidgetBoxHandler $handler WidgetBoxHandler instance
      * @return Presentable
+     *
+     * @throws IDAlreadyExistsException
+     * @throws IDNotFoundException
+     * @throws InvalidIDException
      */
     public function store(StoreWidgetBoxRequest $request, WidgetBoxHandler $handler)
     {
@@ -189,10 +199,13 @@ final class WidgetBoxController extends Controller
      * Preview the widget box by given id
      *
      * @param WidgetParser $parser WidgetParser instance
-     * @param string $id identifier
      * @return Presentable
+     *
+     * @throws AccessDeniedHttpException
+     * @throws JsonException
+     * @throws Throwable
      */
-    public function preview(WidgetBoxContentRequest $request, WidgetParser $parser, WidgetBoxHandler $handler, $id)
+    public function preview(WidgetBoxContentRequest $request, WidgetParser $parser, WidgetBoxHandler $handler)
     {
         $presenterClass = $this->resolvePresenterClass(
             $handler,

@@ -15,7 +15,12 @@ namespace App\Http\Controllers;
 
 use App\Facades\XePresenter;
 use App\Http\Requests\Plugin\SkinRequest;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
 use Xpressengine\Presenter\Presentable;
+use Xpressengine\Skin\Exceptions\SkinNotFoundException;
 use Xpressengine\Skin\SkinHandler;
 
 /**
@@ -33,9 +38,10 @@ final class SkinController extends Controller
     /**
      * Set the skin to the target instance
      *
-     * @param SkinRequest $request request
-     * @param SkinHandler $skinHandler SkinHandler
      * @return Presentable
+     *
+     * @throws BindingResolutionException
+     * @throws NotFoundHttpException
      */
     public function putAssign(SkinRequest $request, SkinHandler $skinHandler)
     {
@@ -60,9 +66,12 @@ final class SkinController extends Controller
     /**
      * Show the setting form for the skin of instance.
      *
-     * @param SkinRequest $request request
      * @param SkinHandler $skinHandler SkinHandler instance
-     * @return mixed
+     * @return Presentable
+     *
+     * @throws BindingResolutionException
+     * @throws SkinNotFoundException
+     * @throws Throwable
      */
     public function getSetting(SkinRequest $request, SkinHandler $skinHandler)
     {
@@ -81,9 +90,11 @@ final class SkinController extends Controller
     /**
      * Save the setting for the skin of instance.
      *
-     * @param SkinRequest $request request
      * @param SkinHandler $skinHandler SkinHandler instance
-     * @return Presentable
+     * @return Response
+     *
+     * @throws BindingResolutionException
+     * @throws NotFoundHttpException
      */
     public function postSetting(SkinRequest $request, SkinHandler $skinHandler)
     {

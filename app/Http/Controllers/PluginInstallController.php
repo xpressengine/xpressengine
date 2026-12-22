@@ -50,6 +50,7 @@ final class PluginInstallController extends Controller
      * @param PluginHandler $handler PluginHandler instance
      *
      * @return Presentable
+     * @throws HttpException
      */
     public function index(PluginProvider $provider, PluginHandler $handler)
     {
@@ -80,11 +81,11 @@ final class PluginInstallController extends Controller
     /**
      * Show the list of plugins.
      *
-     * @param PluginItemsRequest $request request
      * @param PluginProvider $provider PluginProvider instance
      * @param PluginHandler $handler PluginHandler instance
      *
      * @return Presentable
+     * @throws HttpException
      */
     public function items(
         PluginItemsRequest $request,
@@ -171,7 +172,7 @@ final class PluginInstallController extends Controller
      */
     protected function getComponentTypes()
     {
-        $componentTypes = [
+        return [
             'theme' => xe_trans('xe::theme'),
             'skin' => xe_trans('xe::skin'),
             'settingsSkin' => xe_trans('xe::settingsSkin'),
@@ -184,8 +185,6 @@ final class PluginInstallController extends Controller
             'FieldType' => xe_trans('xe::dynamicField'),
             'FieldSkin' => xe_trans('xe::dynamicFieldSkin'),
         ];
-
-        return $componentTypes;
     }
 
     private function search(PluginProvider $provider, array $filters, int $page): mixed

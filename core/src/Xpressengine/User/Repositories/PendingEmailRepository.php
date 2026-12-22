@@ -38,7 +38,6 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      * create
      *
      * @param User&UserInterface $user user
-     * @param array $data data
      *
      * @return EmailInterface
      */

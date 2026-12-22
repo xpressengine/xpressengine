@@ -86,7 +86,6 @@ final class XeUpdateCommand extends ShouldOperationCommand
     /**
      * Execute the console command.
      *
-     * @return int
      * @throws Throwable
      */
     public function handle(): int
@@ -380,7 +379,6 @@ final class XeUpdateCommand extends ShouldOperationCommand
      * Clone project for update
      *
      * @param string $destination destination dir
-     * @return void
      * @throws Exception
      */
     private function cloneProjectForUpdate(string $destination): void
@@ -421,7 +419,6 @@ final class XeUpdateCommand extends ShouldOperationCommand
      * @param string $targetVersion version
      * @param string $destination destination dir
      * @param string $updatesPath operation-specific download directory
-     * @return void
      * @throws Exception|GuzzleException
      */
     private function downloadReleaseFiles(string $targetVersion, string $destination, string $updatesPath): void
@@ -541,9 +538,6 @@ final class XeUpdateCommand extends ShouldOperationCommand
 
     /**
      * Mark installed.
-     *
-     * @param string $version version
-     * @return void
      */
     private function writeInstalledVersion(string $version): void
     {

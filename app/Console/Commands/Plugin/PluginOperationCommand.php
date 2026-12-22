@@ -71,7 +71,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      *
      * @param string $action keyword for action (install, update, uninstall)
      * @param array $data data for plugins
-     * @return void
      */
     protected function writeRequire(string $action, array $data): void
     {
@@ -121,7 +120,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      * Execute composer update.
      *
      * @param array $packages specific package name. no need version
-     * @return void
      * @throws Throwable
      */
     protected function composerUpdate(array $packages): void
@@ -176,7 +174,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      * Run composer dump command.
      *
      * @param string $path working directory
-     * @return int
      * @throws Exception
      */
     protected function composerDump(string $path): int
@@ -193,7 +190,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      * Activate plugin.
      *
      * @param string $pluginId plugin id
-     * @return void
      *
      * @throws Throwable
      */
@@ -210,7 +206,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      * Deactivate plugin.
      *
      * @param string $pluginId plugin id
-     * @return void
      *
      * @throws Throwable
      */
@@ -225,8 +220,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
 
     /**
      * Get changed.
-     *
-     * @return array
      */
     protected function resolvedChangedPlugins(): array
     {
@@ -241,8 +234,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
 
     /**
      * Get failed.
-     *
-     * @return array
      */
     protected function resolvedFailedPlugins(): array
     {
@@ -259,7 +250,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      * Print changed.
      *
      * @param array $changed changed information
-     * @return void
      */
     protected function printChangedPlugins(array $changed): void
     {
@@ -299,8 +289,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
 
     /**
      * Print failed.
-     *
-     * @return void
      */
     protected function printFailedPlugins(): void
     {
@@ -347,7 +335,6 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
      * Parse plugin string.
      *
      * @param string $string name and version
-     * @return array
      */
     protected function parse(string $string): array
     {

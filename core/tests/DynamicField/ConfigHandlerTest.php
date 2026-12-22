@@ -38,8 +38,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test config handler
-     *
-     * @return void
      */
     public function test_get_default_with_and_without_stored_config(): void
     {
@@ -62,8 +60,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test config add
-     *
-     * @return void
      */
     public function test_add_field_config(): void
     {
@@ -105,8 +101,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test config put
-     *
-     * @return void
      */
     public function test_put_field_config(): void
     {
@@ -140,8 +134,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test get config
-     *
-     * @return void
      */
     public function test_get_field_config(): void
     {
@@ -183,8 +175,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test set parent config
-     *
-     * @return void
      */
     public function test_set_parent(): void
     {
@@ -203,8 +193,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test get values
-     *
-     * @return void
      */
     public function test_get_values(): void
     {

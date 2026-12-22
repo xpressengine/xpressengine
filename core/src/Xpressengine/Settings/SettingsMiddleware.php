@@ -158,7 +158,6 @@ class SettingsMiddleware
     /**
      * 클라이언트 주소가 설정페이지에 접근할수 있도록 허가되었는지 확인합니다.
      *
-     * @param Request $request request
      * @return void
      */
     protected function checkTrustClient(Request $request)

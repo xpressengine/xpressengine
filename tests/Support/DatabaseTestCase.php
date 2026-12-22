@@ -27,6 +27,7 @@ use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Events\Dispatcher;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Database\DatabaseHandler;
@@ -51,7 +52,7 @@ abstract class DatabaseTestCase extends TestCase
 {
     protected Connection $db;
 
-    protected Container $app;
+    protected Application $app;
 
     /** @var list<Closure(): void> */
     private array $restoreState = [];
@@ -60,13 +61,17 @@ abstract class DatabaseTestCase extends TestCase
     {
         parent::setUp();
 
-        $this->app = new Container;
+        $container = Container::getInstance();
+        $this->app = new Application;
         $this->app->instance('config', new Config);
+
         $capsule = new Capsule($this->app);
+
         $capsule->addConnection([
             'driver' => 'sqlite',
             'database' => ':memory:',
         ]);
+
         $manager = $capsule->getDatabaseManager();
         $this->db = $manager->connection();
         $transactions = new DatabaseTransactionsManager;
@@ -84,11 +89,11 @@ abstract class DatabaseTestCase extends TestCase
         $this->app->instance('db.schema', $this->db->getSchemaBuilder());
         $this->app->instance(DatabaseHandler::class, $xeDatabase);
 
-        $container = Container::getInstance();
         $modelResolver = Model::getConnectionResolver();
         $dynamicResolver = DynamicModel::getConnectionResolver();
         $morphMap = Relation::morphMap();
         $testNow = Carbon::getTestNow();
+
         $this->restoreState[] = static function () use (
             $container,
             $modelResolver,
@@ -111,7 +116,6 @@ abstract class DatabaseTestCase extends TestCase
             Container::setInstance($container);
         };
 
-        Container::setInstance($this->app);
         Model::setConnectionResolver($manager);
         DynamicModel::setConnectionResolver($xeDatabase);
         Relation::morphMap(
@@ -127,12 +131,9 @@ abstract class DatabaseTestCase extends TestCase
 
     protected function withoutDynamicFields(): void
     {
-        $this->app->instance(DynamicFieldHandler::class, new class {
-            public function getDynamicAttributes(string $_group): array
-            {
-                return [];
-            }
-        });
+        $handler = $this->createStub(DynamicFieldHandler::class);
+        $handler->method('getDynamicAttributes')->willReturn([]);
+        $this->app->instance(DynamicFieldHandler::class, $handler);
     }
 
     protected function tearDown(): void
@@ -152,6 +153,7 @@ abstract class DatabaseTestCase extends TestCase
 }
 
 // XE's public setters cannot restore an unset key generator or previous model boot state.
+
 /**
  * Class DatabaseTestModelState
  *
@@ -234,7 +236,7 @@ abstract class DatabaseTestCacheState extends VirtualConnection
  */
 abstract class DatabaseTestFacadeState extends Facade
 {
-    public static function isolate(Container $app): Closure
+    public static function isolate(Application $app): Closure
     {
         $previous = static::$resolvedInstance;
         $application = static::getFacadeApplication();

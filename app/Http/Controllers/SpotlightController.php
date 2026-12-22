@@ -56,7 +56,7 @@ final class SpotlightController extends Controller
     /**
      * 식별자로 Spotlight 항목 하나를 조회한다.
      */
-    public function show(SpotlightRequest $request, string $id): JsonResponse
+    public function show(SpotlightRequest $_, string $id): JsonResponse
     {
         $spotlightEntity = $this->spotlightService->getOrFail($id);
 

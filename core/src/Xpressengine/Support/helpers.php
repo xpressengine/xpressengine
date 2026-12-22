@@ -212,7 +212,6 @@ if (function_exists('api_render') === false) {
      * @package Xpressengine\Presenter
      *
      * @param string $id view id
-     * @param array $data data
      * @param array $responseData data
      *
      * @return mixed
@@ -944,7 +943,6 @@ if (! function_exists('config_file_generate')) {
      * Generate a config file.
      *
      * @param string $key key name
-     * @param array $data data
      * @return void
      */
     function config_file_generate($key, array $data)
@@ -1050,7 +1048,6 @@ if (! function_exists('array_depth')) {
     /**
      * get array's depth
      *
-     * @param array $array
      * @return int
      */
     function array_depth(array $array)
@@ -1254,8 +1251,6 @@ if (! function_exists('put_translator_lang_data')) {
     /**
      * Put translator lang data
      *
-     * @param string $namespace
-     * @param array $langTexts
      * @return string
      */
     function put_translator_lang_data(string $namespace, array $langTexts)

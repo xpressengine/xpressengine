@@ -43,8 +43,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test get config
-     *
-     * @return void
      */
     public function test_get_config(): void
     {
@@ -93,8 +91,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test add config
-     *
-     * @return void
      */
     public function test_add_config(): void
     {
@@ -144,8 +140,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test put exception
-     *
-     * @return void
      */
     public function test_put_rejects_missing_config(): void
     {
@@ -170,8 +164,6 @@ final class ConfigHandlerTest extends TestCase
 
     /**
      * test put exception
-     *
-     * @return void
      */
     public function test_put_rejects_missing_config_with_changed_instance_id(): void
     {

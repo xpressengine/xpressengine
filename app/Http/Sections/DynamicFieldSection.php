@@ -141,12 +141,7 @@ class DynamicFieldSection extends Section
          */
         $dynamicFieldHandler = app(DynamicFieldHandler::class);
         $registerHandler = $dynamicFieldHandler->getRegisterHandler();
-        $types = $registerHandler->getTypes($dynamicFieldHandler);
-        $fieldTypes = [];
-
-        foreach ($types as $types) {
-            $fieldTypes[] = $types;
-        }
+        $fieldTypes = array_values($registerHandler->getTypes($dynamicFieldHandler));
 
         XeFrontend::rule('dynamicFieldSection', static::getCreateRules());
         XeFrontend::translation(['xe::validation.df_id']);

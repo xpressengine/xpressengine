@@ -24,6 +24,7 @@ use App\Http\Requests\Plugin\PluginConfirmationRequest;
 use App\Http\Requests\Plugin\PluginSelectionRequest;
 use App\Http\Requests\Plugin\UploadPluginRequest;
 use Exception;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
@@ -51,10 +52,7 @@ final class PluginManageController extends Controller
 {
     use ArtisanBackgroundHelper;
 
-    /**
-     * PluginManageController constructor.
-     */
-    public function __construct()
+    public function __construct(private readonly Operator $operator)
     {
         XePresenter::setSettingsSkinTargetId('plugins');
 
@@ -87,7 +85,7 @@ final class PluginManageController extends Controller
             return $next($request);
         }, ['only' => ['getUpload', 'postUpload']]);
         $this->middleware(function ($request, $next) {
-            if (app(Operator::class)->isLocked()) {
+            if ($this->operator->isLocked()) {
                 throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
             }
 
@@ -101,6 +99,8 @@ final class PluginManageController extends Controller
      * @param PluginProvider $pluginProvider plugin provider
      *
      * @return mixed
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function getDetailPopup(
         $pluginId,
@@ -131,6 +131,8 @@ final class PluginManageController extends Controller
      * @param PluginProvider $provider plugin provider
      *
      * @return Presentable
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function show($pluginId, PluginHandler $handler, PluginProvider $provider)
     {
@@ -157,7 +159,6 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
@@ -171,7 +172,6 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginSelectionRequest $request request
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
@@ -201,7 +201,6 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
@@ -215,7 +214,6 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginSelectionRequest $request request
      * @param PluginHandler $handler plugin handler
      * @param InterceptionHandler $interceptionHandler intercept handler
      *
@@ -248,7 +246,6 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginConfirmationRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return mixed
@@ -262,17 +259,16 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param PluginSelectionRequest $request request
      * @param PluginHandler $handler plugin handler
-     * @param Operator $operator operator
      *
      * @return RedirectResponse
+     * @throws HttpException
      */
-    public function delete(PluginSelectionRequest $request, PluginHandler $handler, Operator $operator)
+    public function delete(PluginSelectionRequest $request, PluginHandler $handler)
     {
         $plugins = $this->selectedPlugins($request, $handler);
 
-        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:uninstall', [
+        $this->runArtisanOperation($this->operator->setPluginMode(false), 'plugin:uninstall', [
             'plugin' => array_keys($plugins),
             '--force' => $request->forceDeletion(),
             '--no-interaction' => true,
@@ -290,12 +286,10 @@ final class PluginManageController extends Controller
     /**
      * Update plugins.
      *
-     * @param DownloadPluginsRequest $request request
-     * @param Operator $operator Operator instance
      * @param PluginHandler $handler PluginHandler instance
      * @return RedirectResponse
      */
-    public function download(DownloadPluginsRequest $request, Operator $operator, PluginHandler $handler)
+    public function download(DownloadPluginsRequest $request, PluginHandler $handler)
     {
         $pluginSelections = $request->pluginSelections();
         $plugins = [];
@@ -320,7 +314,7 @@ final class PluginManageController extends Controller
             ]);
         }
 
-        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:update', [
+        $this->runArtisanOperation($this->operator->setPluginMode(false), 'plugin:update', [
             'plugin' => $plugins,
             '--no-interaction' => true,
         ]);
@@ -411,14 +405,14 @@ final class PluginManageController extends Controller
 
     /**
      * @param PluginHandler $handler plugin handler
-     * @param Operator $operator operator
      * @param string $pluginId plugin id
      *
      * @return RedirectResponse
+     * @throws HttpException
      */
-    public function renewPlugin(PluginHandler $handler, Operator $operator, $pluginId)
+    public function renewPlugin(PluginHandler $handler, $pluginId)
     {
-        if ($operator->isLocked()) {
+        if ($this->operator->isLocked()) {
             throw new HttpException(422, xe_trans('xe::alreadyProceeding'));
         }
 
@@ -436,7 +430,7 @@ final class PluginManageController extends Controller
             ]);
         }
 
-        $this->runArtisanOperation($operator->setPrivateMode(false), 'private:update', ['name' => $pluginId]);
+        $this->runArtisanOperation($this->operator->setPrivateMode(false), 'private:update', ['name' => $pluginId]);
 
         return redirect()->route('settings.operation.index')
             ->with('alert', [
@@ -446,32 +440,27 @@ final class PluginManageController extends Controller
     }
 
     /**
-     * @param Request $request request
      *
      * @return mixed
      */
     public function getUpload(Request $request)
     {
-        $typeName = xe_trans('xe::'.$request->query('type'));
-
-        return api_render('common.upload_popup', ['typeName' => $typeName]);
+        return api_render('common.upload_popup', ['typeName' => xe_trans('xe::'.$request->query('type'))]);
     }
 
     /**
-     * @param UploadPluginRequest $request request
      * @param PluginHandler $pluginHandler plugin handler
-     * @param Operator $operator operator
      *
      * @return RedirectResponse
      */
-    public function postUpload(UploadPluginRequest $request, PluginHandler $pluginHandler, Operator $operator)
+    public function postUpload(UploadPluginRequest $request, PluginHandler $pluginHandler)
     {
         $uploadFile = $request->pluginArchive();
 
         try {
             $pluginName = $pluginHandler->uploadPlugin($uploadFile);
 
-            $this->runArtisanOperation($operator->setPrivateMode(false), 'plugin:private_install', [
+            $this->runArtisanOperation($this->operator->setPrivateMode(false), 'plugin:private_install', [
                 'name' => $pluginName,
                 '--no-interaction' => true,
             ]);
@@ -506,10 +495,9 @@ final class PluginManageController extends Controller
     /**
      * Make new plugin.
      *
-     * @param MakePluginRequest $request request
      * @return RedirectResponse
      */
-    public function makePlugin(MakePluginRequest $request, Operator $operator)
+    public function makePlugin(MakePluginRequest $request)
     {
         $parameters = [
             'name' => $request->pluginName(),
@@ -525,7 +513,7 @@ final class PluginManageController extends Controller
             $parameters['--title'] = $title;
         }
 
-        $this->runArtisanOperation($operator->setPrivateMode(false), 'plugin:make:plugin', $parameters);
+        $this->runArtisanOperation($this->operator->setPrivateMode(false), 'plugin:make:plugin', $parameters);
 
         return redirect()->route('settings.operation.index')
             ->with('alert', [
@@ -551,7 +539,6 @@ final class PluginManageController extends Controller
     /**
      * Make new theme.
      *
-     * @param MakeThemeRequest $request request
      * @return RedirectResponse
      */
     public function makeTheme(MakeThemeRequest $request)
@@ -614,7 +601,6 @@ final class PluginManageController extends Controller
     /**
      * Make new skin.
      *
-     * @param MakeSkinRequest $request request
      * @return RedirectResponse
      */
     public function makeSkin(MakeSkinRequest $request)
@@ -654,7 +640,7 @@ final class PluginManageController extends Controller
      */
     protected function getComponentTypes()
     {
-        $componentTypes = [
+        return [
             'theme' => xe_trans('xe::theme'),
             'skin' => xe_trans('xe::skin'),
             'settingsSkin' => xe_trans('xe::settingsSkin'),
@@ -668,8 +654,6 @@ final class PluginManageController extends Controller
             'fieldSkin' => xe_trans('xe::dynamicFieldSkin'),
             'toggleMenu' => xe_trans('xe::toggleMenu'),
         ];
-
-        return $componentTypes;
     }
 
     private function selectedPlugins(PluginSelectionRequest $request, PluginHandler $handler): array

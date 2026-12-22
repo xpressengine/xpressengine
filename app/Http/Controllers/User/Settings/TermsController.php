@@ -38,20 +38,7 @@ use Xpressengine\User\TermsHandler;
  */
 final class TermsController extends Controller
 {
-    /**
-     * @var TermsHandler
-     */
-    protected $handler;
-
-    /**
-     * TermsController constructor.
-     *
-     * @param TermsHandler $handler
-     */
-    public function __construct(TermsHandler $handler)
-    {
-        $this->handler = $handler;
-    }
+    public function __construct(private readonly TermsHandler $handler) {}
 
     /**
      * Show list for registered terms.
@@ -80,7 +67,6 @@ final class TermsController extends Controller
     /**
      * Create a term.
      *
-     * @param SaveTermsRequest $request request
      * @return RedirectResponse
      */
     public function store(SaveTermsRequest $request)
@@ -117,11 +103,9 @@ final class TermsController extends Controller
     /**
      * Update a term.
      *
-     * @param SaveTermsRequest $request request
-     * @param string $id identifier
      * @return RedirectResponse
      */
-    public function update(SaveTermsRequest $request, $id)
+    public function update(SaveTermsRequest $request)
     {
         $this->handler->update($request->term(), [
             'title' => $request->title(),
@@ -138,7 +122,6 @@ final class TermsController extends Controller
     /**
      * Destroy terms.
      *
-     * @param DeleteTermsRequest $request request
      * @return RedirectResponse
      */
     public function destroies(DeleteTermsRequest $request)
@@ -157,7 +140,6 @@ final class TermsController extends Controller
     /**
      * Set enables terms.
      *
-     * @param EnableTermsRequest $request request
      * @return RedirectResponse
      */
     public function enable(EnableTermsRequest $request)

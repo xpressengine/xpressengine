@@ -28,16 +28,10 @@ use Xpressengine\MediaLibrary\Stores\MediaLibraryRuntimeConfigStore;
  */
 final class MediaLibraryConfigHandler
 {
-    private MediaLibraryConfigStores $mediaLibraryConfigStores;
-
-    private MediaLibraryRuntimeConfigStore $mediaLibraryRuntimeConfigStore;
-
     public function __construct(
-        MediaLibraryConfigStores $mediaLibraryConfigStores,
-        MediaLibraryRuntimeConfigStore $mediaLibraryRuntimeConfigStore,
+        private MediaLibraryConfigStores $mediaLibraryConfigStores,
+        private MediaLibraryRuntimeConfigStore $mediaLibraryRuntimeConfigStore,
     ) {
-        $this->mediaLibraryConfigStores = $mediaLibraryConfigStores;
-        $this->mediaLibraryRuntimeConfigStore = $mediaLibraryRuntimeConfigStore;
     }
 
     public function initializeRuntimeConfig(): void

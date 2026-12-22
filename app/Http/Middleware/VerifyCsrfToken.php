@@ -11,16 +11,11 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery as Middleware;
+use Illuminate\Http\Exceptions\OriginMismatchException;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpFoundation\Response;
@@ -57,6 +52,7 @@ class VerifyCsrfToken extends Middleware
      * @param Request $request request
      * @param Closure $next to be called next
      * @return Response
+     * @throws OriginMismatchException
      * @throws TokenMismatchException
      */
     public function handle($request, Closure $next)

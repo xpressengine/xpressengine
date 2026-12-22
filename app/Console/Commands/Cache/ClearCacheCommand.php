@@ -58,21 +58,17 @@ final class ClearCacheCommand extends ClearCommand
 
 
     /**
-     * Interception proxy cache 정리를 담당하는 협력자.
-     */
-    private InterceptionHandler $interceptionHandler;
-
-    /**
      * cache:clear 확장 명령에 필요한 협력자를 주입한다.
      */
     public function __construct(
         CacheManager $cacheManager,
         Filesystem $filesystem,
-        InterceptionHandler $interceptionHandler,
+        /**
+         * Interception proxy cache 정리를 담당하는 협력자.
+         */
+        private InterceptionHandler $interceptionHandler,
     ) {
         parent::__construct($cacheManager, $filesystem);
-
-        $this->interceptionHandler = $interceptionHandler;
     }
 
     /**

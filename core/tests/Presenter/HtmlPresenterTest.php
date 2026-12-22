@@ -75,8 +75,6 @@ final class HtmlPresenterTest extends TestCase
 
     /**
      * tear down
-     *
-     * @return void
      */
     public function tearDown(): void
     {
@@ -87,8 +85,6 @@ final class HtmlPresenterTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -135,8 +131,6 @@ final class HtmlPresenterTest extends TestCase
 
     /**
      * test renderer
-     *
-     * @return void
      */
     public function test_renderer(): void
     {

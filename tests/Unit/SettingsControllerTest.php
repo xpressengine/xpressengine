@@ -49,7 +49,7 @@ final class SettingsControllerTest extends TestCase
             public ?ArrayObject $savedConfig = null;
 
             public function __construct(
-                private ArrayObject $config,
+                private readonly ArrayObject $config,
             ) {
             }
 

@@ -168,8 +168,6 @@ readonly class FetchTagsAction
 
     /**
      * 위 model scope들이 기대하는 XE 전용 Eloquent builder를 노출한다.
-     *
-     * @return TagBuilder
      */
     public function query(): TagBuilder
     {

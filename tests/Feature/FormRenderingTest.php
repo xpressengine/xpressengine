@@ -51,6 +51,7 @@ use Xpressengine\Media\MediaManager;
 use Xpressengine\Media\Models\Image;
 use Xpressengine\Media\Repositories\ImageRepository;
 use Xpressengine\Permission\PermissionHandler;
+use Xpressengine\Permission\Repositories\Concerns\PermissionRepository;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Skin\SkinHandler;
@@ -579,11 +580,7 @@ final class FormRenderingTest extends RenderingTestCase
         $this->app
             ->instance(
                 PermissionHandler::class,
-                new PermissionHandler(
-                    Mockery::mock(
-                        \Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class
-                    )
-                )
+                new PermissionHandler(Mockery::mock(PermissionRepository::class)),
             );
 
         /** @var InterceptionHandler&MockInterface $interception */

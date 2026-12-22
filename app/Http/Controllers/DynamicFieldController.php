@@ -20,10 +20,14 @@ use App\Http\Requests\DynamicField\DestroyDynamicFieldRequest;
 use App\Http\Requests\DynamicField\StoreDynamicFieldRequest;
 use App\Http\Requests\DynamicField\UpdateDynamicFieldRequest;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
 use Xpressengine\Config\ConfigEntity;
-use Xpressengine\DynamicField\ConfigHandler;
+use Xpressengine\Config\Exceptions\DuplicateException;
+use Xpressengine\Config\Exceptions\NotExistsException;
+use Xpressengine\Config\Exceptions\ValidationException;
 use Xpressengine\DynamicField\DynamicFieldHandler;
-use Xpressengine\DynamicField\RegisterHandler;
+use Xpressengine\DynamicField\Exceptions\AlreadyExistException;
+use Xpressengine\DynamicField\Exceptions\InvalidConfigException;
 use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Translation\Translator;
@@ -43,7 +47,6 @@ final class DynamicFieldController extends Controller
     /**
      * Show list of dynamic field.
      *
-     * @param Request $request request
      * @return Presentable
      */
     public function index(Request $request)
@@ -77,7 +80,6 @@ final class DynamicFieldController extends Controller
     /**
      * Get skin options.
      *
-     * @param Request $request request
      * @return Presentable
      */
     public function getSkinOption(Request $request)
@@ -87,9 +89,6 @@ final class DynamicFieldController extends Controller
          */
         $dynamicField = app(DynamicFieldHandler::class);
 
-        /**
-         * @var ConfigHandler $configHandler
-         */
         $configHandler = $dynamicField->getConfigHandler();
         $skinId = '';
 
@@ -100,9 +99,6 @@ final class DynamicFieldController extends Controller
             $skinId = $config->get('skinId');
         }
 
-        /**
-         * @var RegisterHandler $registerHandler
-         */
         $registerHandler = $dynamicField->getRegisterHandler();
 
         // fieldType 에 따른 Skin 리스트
@@ -121,8 +117,9 @@ final class DynamicFieldController extends Controller
     /**
      * Get additional configure.
      *
-     * @param Request $request request
      * @return Presentable
+     *
+     * @throws Throwable
      */
     public function getAdditionalConfigure(Request $request)
     {
@@ -154,6 +151,12 @@ final class DynamicFieldController extends Controller
      *
      * @param Translator $translator Translator instance
      * @return Presentable
+     *
+     * @throws AlreadyExistException
+     * @throws InvalidConfigException
+     * @throws DuplicateException
+     * @throws ValidationException
+     * @throws Throwable
      */
     public function store(StoreDynamicFieldRequest $request, Translator $translator)
     {
@@ -194,6 +197,8 @@ final class DynamicFieldController extends Controller
      *
      * @param Translator $translator Translator instance
      * @return Presentable
+     *
+     * @throws NotExistsException
      */
     public function update(UpdateDynamicFieldRequest $request, Translator $translator)
     {
@@ -235,7 +240,6 @@ final class DynamicFieldController extends Controller
     /**
      * Get edit information
      *
-     * @param Request $request request
      * @return Presentable
      */
     public function getEditInfo(Request $request)
@@ -245,9 +249,6 @@ final class DynamicFieldController extends Controller
          */
         $dynamicField = app(DynamicFieldHandler::class);
 
-        /**
-         * @var ConfigHandler $configHandler
-         */
         $configHandler = $dynamicField->getConfigHandler();
         $config = $configHandler->get($request->query('group'), $request->query('id'));
 
@@ -260,6 +261,7 @@ final class DynamicFieldController extends Controller
      * Destroy a field.
      *
      * @throws HttpException
+     * @throws Throwable
      *
      * @return Presentable
      */
@@ -270,9 +272,6 @@ final class DynamicFieldController extends Controller
          */
         $dynamicField = app(DynamicFieldHandler::class);
 
-        /**
-         * @var ConfigHandler $configHandler
-         */
         $configHandler = $dynamicField->getConfigHandler();
 
         $id = $request->fieldId();

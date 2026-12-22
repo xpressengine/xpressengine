@@ -25,7 +25,6 @@ use App\Http\Requests\Editor\EditorPermissionRequest;
 use App\Http\Requests\Editor\EditorSettingRequest;
 use App\Http\Requests\Editor\EditorToolSettingRequest;
 use Exception;
-use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as IlluminateResponse;
 use Illuminate\Support\Facades\Auth;
@@ -350,11 +349,8 @@ final class EditorController extends Controller
      * 에디터 첨부 파일을 업로드하고 미디어 메타 정보를 함께 반환한다.
      *
      * @param EditorFileUploadRequest $request 요청 객체
-     * @param string $instanceId 에디터 instance 식별자
-     *
-     * @throws BindingResolutionException
      */
-    public function fileUpload(EditorFileUploadRequest $request, string $instanceId): Presentable
+    public function fileUpload(EditorFileUploadRequest $request): Presentable
     {
         // 업로드된 원본 파일을 먼저 저장한 뒤, 필요하면 미디어 메타 정보와 썸네일 세트를 응답에 덧붙인다.
         $storedFile = $this->storage->upload(

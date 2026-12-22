@@ -55,9 +55,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 
     /**
      * 플러그인 seeder 생성 명령에 필요한 의존성을 초기화한다.
-     *
-     * @param Filesystem $filesystem
-     * @param PluginHandler $pluginPluginHandler
      */
     public function __construct(Filesystem $filesystem, PluginHandler $pluginPluginHandler)
     {
@@ -89,8 +86,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 
     /**
      * 생성할 seeder 클래스 이름을 검증한다.
-     *
-     * @return string
      */
     protected function getNameInput(): string
     {
@@ -105,8 +100,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 
     /**
      * 플러그인 클래스 네임스페이스를 기준으로 seeder 네임스페이스를 반환한다.
-     *
-     * @return string
      */
     protected function rootNamespace(): string
     {
@@ -119,7 +112,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
      * 플러그인 seed 디렉터리를 준비한 뒤 생성할 파일 경로를 반환한다.
      *
      * @param string $name
-     * @return string
      *
      * @throws RuntimeException seed 디렉터리를 생성할 수 없을 때 발생한다.
      */
@@ -142,8 +134,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 
     /**
      * 명령 입력에서 플러그인 식별자만 분리해 조회한다.
-     *
-     * @return string
      */
     private function getPluginId(): string
     {
@@ -153,7 +143,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
      *
-     * @return PluginEntity
      *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */
@@ -170,9 +159,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 
     /**
      * 플러그인 루트 경로에서 seed 디렉터리 경로를 조립한다.
-     *
-     * @param PluginEntity $plugin
-     * @return string
      */
     private function buildPluginSeedPath(PluginEntity $plugin): string
     {
@@ -182,8 +168,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     /**
      * 플러그인 seed 디렉터리가 없으면 생성하고 최종 존재 여부를 검증한다.
      *
-     * @param string $seedPath
-     * @return void
      *
      * @throws RuntimeException seed 디렉터리를 생성할 수 없을 때 발생한다.
      */

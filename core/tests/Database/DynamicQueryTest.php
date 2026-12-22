@@ -67,8 +67,6 @@ final class DynamicQueryTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -315,8 +313,6 @@ final class DynamicQueryTest extends TestCase
 
     /**
      * test proxy setting
-     *
-     * @return void
      */
     public function test_set_proxy(): void
     {
@@ -374,8 +370,6 @@ final class DynamicQueryTest extends TestCase
 
     /**
      * test query builder interface without proxy, dynamic
-     *
-     * @return void
      */
     public function test_without_dynamic_and_proxy(): void
     {
@@ -440,8 +434,6 @@ final class DynamicQueryTest extends TestCase
 
     /**
      * test query builder interface without proxy, dynamic
-     *
-     * @return void
      */
     public function test_with_dynamic_without_proxy(): void
     {
@@ -516,8 +508,6 @@ final class DynamicQueryTest extends TestCase
 
     /**
      * test query builder interface without proxy, dynamic
-     *
-     * @return void
      */
     public function test_with_dynamic_and_proxy(): void
     {

@@ -157,8 +157,6 @@ class Tree implements ArrayAccess, JsonSerializable
      *
      * @param mixed $offset array access offset
      * @param mixed $value array access value
-     *
-     * @return void
      */
     public function offsetSet(mixed $offset, mixed $value): void
     {
@@ -170,8 +168,6 @@ class Tree implements ArrayAccess, JsonSerializable
      * Offset to unset
      *
      * @param mixed $offset array access offset
-     *
-     * @return void
      */
     public function offsetUnset(mixed $offset): void
     {

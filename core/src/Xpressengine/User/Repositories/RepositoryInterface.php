@@ -32,8 +32,6 @@ interface RepositoryInterface
     /**
      * update
      *
-     * @param Model $item item
-     * @param array $data data
      *
      * @return Model
      */

@@ -346,9 +346,9 @@ final class ServiceIntegrationTest extends TestCase
             ['g-recaptcha-response' => $token],
         );
 
-        $transport = new class(self::$settings['captcha_url'].'/google') implements RequestMethod
+        $transport = new readonly class(self::$settings['captcha_url'].'/google') implements RequestMethod
         {
-            public function __construct(private readonly string $endpoint)
+            public function __construct(private string $endpoint)
             {
             }
 

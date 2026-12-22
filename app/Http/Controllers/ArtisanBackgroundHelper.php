@@ -39,8 +39,6 @@ trait ArtisanBackgroundHelper
 {
     /**
      * Determine if the php binary is available
-     *
-     * @return bool
      */
     public function availableProcess(): bool
     {
@@ -52,9 +50,7 @@ trait ArtisanBackgroundHelper
      * Run artisan command
      *
      * @param string $command artisan command
-     * @param array $parameters parameters
      * @param callable|null $callback callback
-     * @return void
      */
     public function runArtisan(string $command, array $parameters = [], ?callable $callback = null): void
     {
@@ -76,8 +72,6 @@ trait ArtisanBackgroundHelper
      * Run artisan command on application
      *
      * @param string $command artisan command
-     * @param array $parameters parameters
-     * @return int
      */
     protected function runByApp(string $command, array $parameters): int
     {
@@ -99,8 +93,6 @@ trait ArtisanBackgroundHelper
      * Run artisan command by the process
      *
      * @param string $command artisan command
-     * @param array $parameters parameters
-     * @return int
      */
     protected function runByProcess(string $command, array $parameters): int
     {
@@ -293,8 +285,11 @@ trait ArtisanBackgroundHelper
             $isFpm = function_exists('php_sapi_name') && strpos(php_sapi_name(), 'fpm') !== false;
 
             if ($isFpm) {
-                while (ob_get_level() > 0 && @ob_end_flush()) {
+                while (ob_get_level() > 0) {
                     // A non-removable buffer must not block command dispatch.
+                    if (! @ob_end_flush()) {
+                        break;
+                    }
                 }
                 @flush();
                 fastcgi_finish_request();

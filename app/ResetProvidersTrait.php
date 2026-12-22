@@ -30,7 +30,6 @@ trait ResetProvidersTrait
     /**
      * Define for providers of framework.
      *
-     * @param array $customs
      * @return void
      */
     protected function resetProviders(array $customs = [])

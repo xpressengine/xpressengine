@@ -26,8 +26,6 @@ final class UriValidator implements ValidatorInterface
      *
      * @param Route $route illuminate route
      * @param Request $request illuminate request
-     *
-     * @return bool
      */
     public function matches(Route $route, Request $request): bool
     {

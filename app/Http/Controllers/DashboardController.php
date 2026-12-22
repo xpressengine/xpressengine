@@ -17,7 +17,9 @@ use App\Facades\XePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 use Xpressengine\Migrations\WidgetboxMigration;
+use Xpressengine\Permission\Exceptions\PermissionException;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Presenter\Presentable;
@@ -40,8 +42,11 @@ final class DashboardController extends Controller
     /**
      * Show the dashboard.
      *
-     * @param WidgetBoxHandler $handler WidgetBoxHandler instance
+     * @param  WidgetBoxHandler  $handler  WidgetBoxHandler instance
      * @return Presentable
+     *
+     * @throws PermissionException
+     * @throws Throwable
      */
     public function index(WidgetBoxHandler $handler)
     {
@@ -91,7 +96,9 @@ final class DashboardController extends Controller
             );
         }
 
-        return XePresenter::make('settings.dashboard', ['widgetbox' => $widgetbox]);
+        return XePresenter::make('settings.dashboard', [
+            'widgetbox' => $widgetbox,
+        ]);
     }
 
     /**

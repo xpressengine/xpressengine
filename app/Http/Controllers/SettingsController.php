@@ -31,19 +31,26 @@ use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Response;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use XePresenter;
 use Xpressengine\Captcha\Exceptions\MissingConfigurationException;
 use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Config\Exceptions\InvalidArgumentException as InvalidConfigArgumentException;
+use Xpressengine\Config\Exceptions\NotExistsException;
 use Xpressengine\Log\Models\Log;
 use Xpressengine\Log\Services\LoggerStoreService;
 use Xpressengine\Log\Services\LogPersistenceService;
+use Xpressengine\Media\Exceptions\UnknownTypeException;
+use Xpressengine\Permission\Exceptions\PermissionException;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Presenter\Presentable;
+use Xpressengine\Settings\Exceptions\PermissionIDNotFoundException;
 use Xpressengine\Settings\SettingsHandler;
 use Xpressengine\Site\SiteHandler;
+use Xpressengine\Storage\Exceptions\InvalidFileException;
 use Xpressengine\User\Models\UnknownUser;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserHandler;
@@ -76,6 +83,11 @@ final class SettingsController extends Controller
      * Update setting.
      *
      * @return RedirectResponse
+     * @throws InvalidConfigArgumentException
+     * @throws InvalidFileException
+     * @throws MissingConfigurationException
+     * @throws NotExistsException
+     * @throws UnknownTypeException
      */
     public function updateSetting(UpdateSettingsRequest $request)
     {
@@ -97,6 +109,8 @@ final class SettingsController extends Controller
      *
      * @param PermissionHandler $permissionHandler PermissionHandler instance
      * @return Presentable
+     * @throws PermissionIDNotFoundException
+     * @throws PermissionException
      */
     public function editPermissions(PermissionHandler $permissionHandler)
     {
@@ -123,9 +137,9 @@ final class SettingsController extends Controller
      * Update setting of the site permission.
      *
      * @param PermissionHandler $permissionHandler PermissionHandler instance
-     * @param UpdatePermissionRequest $request request
      * @param string $permissionId identifier
      * @return RedirectResponse
+     * @throws PermissionException
      */
     public function updatePermission(PermissionHandler $permissionHandler, UpdatePermissionRequest $request, $permissionId)
     {
@@ -146,6 +160,7 @@ final class SettingsController extends Controller
      *
      * @param UserHandler $userHandler UserHandler instance
      * @return Presentable
+     * @throws InvalidArgumentException
      */
     public function indexLog(
         SearchLogRequest $request,
@@ -294,7 +309,7 @@ final class SettingsController extends Controller
     }
 
     /**
-     * Attempt authenticate for administrator
+     * Attempt to authenticate the administrator.
      *
      * @return RedirectResponse
      */
@@ -323,6 +338,9 @@ final class SettingsController extends Controller
      * @param array $inputs default setting inputs
      *
      * @return void
+     * @throws InvalidConfigArgumentException
+     * @throws InvalidFileException
+     * @throws NotExistsException
      */
     protected function updateDefaultSetting($inputs)
     {
@@ -373,6 +391,9 @@ final class SettingsController extends Controller
      * @param array $inputs SEO setting inputs
      *
      * @return void
+     * @throws InvalidFileException
+     * @throws NotExistsException
+     * @throws UnknownTypeException
      */
     protected function updateSEOSetting($inputs)
     {
@@ -392,6 +413,7 @@ final class SettingsController extends Controller
      * @param array $inputs Webmaster setting inputs
      *
      * @return void
+     * @throws NotExistsException
      */
     protected function updateWebmasterSetting($inputs)
     {
@@ -412,6 +434,7 @@ final class SettingsController extends Controller
      * @param array $inputs plugin install inputs
      *
      * @return void
+     * @throws NotExistsException
      */
     protected function updatePluginInstallSetting($inputs)
     {
@@ -433,6 +456,8 @@ final class SettingsController extends Controller
     }
 
     /**
+     * @throws MissingConfigurationException
+     * @throws NotExistsException
      */
     protected function updateLoginCaptcha(mixed $useCaptcha)
     {
@@ -470,10 +495,10 @@ final class SettingsController extends Controller
      *
      * @param ConfigEntity $oldSetting config for old
      * @param string $key config field key
-     * @param UploadedFile $file file
      * @param string $path path
      * @param string $disk disk name
      * @return array
+     * @throws InvalidFileException
      */
     protected function saveFile(
         $oldSetting,
@@ -495,8 +520,6 @@ final class SettingsController extends Controller
             'id' => $file->id,
             'filename' => $file->clientname,
         ];
-
-        $mediaFile = null;
 
         if (app('xe.media')->is($file)) {
             $mediaFile = app('xe.media')->make($file);
@@ -576,15 +599,14 @@ final class SettingsController extends Controller
 
         // resolve search keyword
         // keyfield가 지정되지 않을 경우 url, summary를 대상으로 검색함
-        $field = $request->query('keyfield', 'url,summary');
-        $field = ($field === '' || $field == null) ? 'url,summary' : $field;
+        $field = $request->searchFields();
 
         if ($keyword = $request->keyword()) {
             $query->where(
                 function (Builder $q) use ($field, $keyword) {
                     foreach (explode(',', $field) as $f) {
                         $q->orWhere($f, 'like', '%'.$keyword.'%');
-                    };
+                    }
                 },
             );
         }

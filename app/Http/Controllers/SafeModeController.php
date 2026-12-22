@@ -16,12 +16,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\SafeModePluginRequest;
 use Illuminate\Cache\CacheManager;
-use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
+use JsonException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Xpressengine\Foundation\Application;
 
 /**
@@ -58,6 +59,7 @@ final class SafeModeController extends Controller
      * Attempt to log the user into the application.
      *
      * @return RedirectResponse
+     * @throws RouteNotFoundException
      */
     public function login(LoginRequest $request)
     {
@@ -72,6 +74,7 @@ final class SafeModeController extends Controller
      * Log the user out of the application.
      *
      * @return RedirectResponse
+     * @throws RouteNotFoundException
      */
     public function logout()
     {
@@ -84,13 +87,14 @@ final class SafeModeController extends Controller
      * Show the dashboard for safe mode.
      *
      * @return View
-     * @throws FileNotFoundException
+     * @throws JsonException
      */
     public function dashboard()
     {
         // plugin list
         $pluginConfigRecord = DB::table('config')->where('name', 'plugin')->first();
         $pluginConfig = json_dec($pluginConfigRecord->vars, true);
+
         $activatedPluginList = [];
         $deactivatedPluginList = [];
 
@@ -103,6 +107,7 @@ final class SafeModeController extends Controller
                 $deactivatedPluginList[] = $configuredPluginId;
             }
         }
+
         asort($activatedPluginList);
         asort($deactivatedPluginList);
 
@@ -121,8 +126,9 @@ final class SafeModeController extends Controller
     /**
      * Clear cache.
      *
-     * @param CacheManager $cache CacheManager instance
+     * @param  CacheManager  $cache  CacheManager instance
      * @return RedirectResponse
+     * @throws RouteNotFoundException
      */
     public function doCacheClear(CacheManager $cache)
     {
@@ -143,6 +149,7 @@ final class SafeModeController extends Controller
      * Delete log files.
      *
      * @return RedirectResponse
+     * @throws RouteNotFoundException
      */
     public function doLogClear()
     {
@@ -157,8 +164,10 @@ final class SafeModeController extends Controller
     /**
      * Turn off the plugins.
      *
-     * @param SafeModePluginRequest $request request
      * @return RedirectResponse
+     *
+     * @throws JsonException
+     * @throws RouteNotFoundException
      */
     public function doPluginOff(SafeModePluginRequest $request)
     {
@@ -185,8 +194,9 @@ final class SafeModeController extends Controller
     /**
      * Turn on the plugins.
      *
-     * @param SafeModePluginRequest $request request
      * @return RedirectResponse
+     * @throws JsonException
+     * @throws RouteNotFoundException
      */
     public function doPluginOn(SafeModePluginRequest $request)
     {

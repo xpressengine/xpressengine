@@ -57,6 +57,8 @@ final class DraftController extends Controller
 
             return XePresenter::makeApi($drafts);
         }
+
+        return null;
     }
 
     /**
@@ -70,7 +72,7 @@ final class DraftController extends Controller
         if (! Auth::guest()) {
             $draft = XeDraft::set($request->draftKey(), $request->representative(), $request->body());
 
-            return XePresenter::makeApi(['draftId' => $draft->id]);
+            return XePresenter::makeApi(['draftId' => $draft?->value('id')]);
         }
 
         return XePresenter::makeApi(['draftId' => null]);
@@ -94,7 +96,7 @@ final class DraftController extends Controller
             $request->body()
         );
 
-        return XePresenter::makeApi(['draftId' => $draft->id]);
+        return XePresenter::makeApi(['draftId' => $draft?->value('id')]);
     }
 
     /**
@@ -110,7 +112,7 @@ final class DraftController extends Controller
                 /** @var User $user */
                 $user = Auth::user();
 
-                if ($user->getId() == $draft->user_id) {
+                if ($user->getId() == $draft->value('user_id')) {
                     XeDraft::remove($draft);
                 }
             }
@@ -133,10 +135,12 @@ final class DraftController extends Controller
         $key = $request->draftKey();
 
         if ($draft = XeDraft::getAuto($key)) {
-            XeDraft::put($draft->id, $request->representative(), $request->body());
+            XeDraft::put($draft->value('id'), $request->representative(), $request->body());
         } else {
             XeDraft::set($key, $request->representative(), $request->body(), true);
         }
+
+        return null;
     }
 
     /**
@@ -153,5 +157,7 @@ final class DraftController extends Controller
         if ($draft = XeDraft::getAuto($request->draftKey())) {
             XeDraft::remove($draft);
         }
+
+        return null;
     }
 }

@@ -14,6 +14,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Response;
 use Xpressengine\Http\Request;
@@ -52,9 +53,9 @@ final class LangPreprocessor
     /**
      * Handle an incoming request.
      *
-     * @param Request $request request
      * @param Closure $next to be called next
      * @return Response
+     * @throws BindingResolutionException
      */
     public function handle(Request $request, Closure $next)
     {
@@ -77,6 +78,7 @@ final class LangPreprocessor
      * Indicate it is available.
      *
      * @return bool
+     * @throws BindingResolutionException
      */
     private function available()
     {
@@ -90,6 +92,7 @@ final class LangPreprocessor
      * Pair the editor fields by sequence before merging their persistent keys.
      *
      * @return array
+     * @throws BindingResolutionException
      */
     private function prepare(Request $request)
     {
@@ -136,6 +139,8 @@ final class LangPreprocessor
 
     /**
      * Read the translated text after downstream input purification.
+     *
+     * @throws BindingResolutionException
      */
     private function conduct(Request $request, array $editors)
     {

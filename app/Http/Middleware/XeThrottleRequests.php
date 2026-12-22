@@ -40,23 +40,13 @@ class XeThrottleRequests extends ThrottleRequests
     protected function resolveRequestSignature($request)
     {
         $userResolver = $request->getUserResolver();
+        $user = $request->user();
+        $request->setUserResolver(static fn () => $user instanceof User ? $user : null);
 
-        // Set custom user resolver
-        $request->setUserResolver(function () use ($userResolver) {
-            $user = $userResolver();
-
-            if ($user instanceof User) {
-                return $user;
-            }
-
-            return null;
-        });
-
-        $key = parent::resolveRequestSignature($request);
-
-        // Restore user resolver
-        $request->setUserResolver($userResolver);
-
-        return $key;
+        try {
+            return parent::resolveRequestSignature($request);
+        } finally {
+            $request->setUserResolver($userResolver);
+        }
     }
 }

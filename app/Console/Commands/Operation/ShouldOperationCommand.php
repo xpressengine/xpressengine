@@ -89,9 +89,6 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Run the console command.
      *
-     * @param  InputInterface  $input  input
-     * @param  OutputInterface  $output  output
-     * @return int
      *
      * @throws \Random\RandomException
      */
@@ -166,9 +163,7 @@ abstract class ShouldOperationCommand extends Command
      * Start the operation
      *
      * @param  string  $mode  operation mode
-     * @param  callable  $callback  callback
      * @param  callable|null  $onError  callback for error
-     * @return void
      * @throws Throwable
      */
     protected function start(string $mode, callable $callback, ?callable $onError = null): void
@@ -270,7 +265,6 @@ abstract class ShouldOperationCommand extends Command
      *
      * @param  Throwable  $e  exception
      * @param  callable|null  $callback  callback
-     * @return void
      * @throws Throwable
      */
     protected function errorHandle(Throwable $e, ?callable $callback = null): void
@@ -298,9 +292,7 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Start the core operation
      *
-     * @param  callable  $callback  callback
      * @param  callable|null  $onError  callback for error
-     * @return void
      * @throws Throwable
      */
     protected function startCore(callable $callback, ?callable $onError = null): void
@@ -311,9 +303,7 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Start the plugin operation
      *
-     * @param  callable  $callback  callback
      * @param  callable|null  $onError  callback for error
-     * @return void
      * @throws Throwable
      */
     protected function startPlugin(callable $callback, ?callable $onError = null): void
@@ -324,9 +314,7 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Start the private plugin operation
      *
-     * @param  callable  $callback  callback
      * @param  callable|null  $onError  callback for error
-     * @return void
      * @throws Throwable
      */
     protected function startPrivate(callable $callback, ?callable $onError = null): void
@@ -338,7 +326,6 @@ abstract class ShouldOperationCommand extends Command
      * Run cache clear.
      *
      * @param  bool  $exceptProxy  except proxy when clears the cache
-     * @return int
      * @throws Exception
      */
     protected function clearCache(bool $exceptProxy = false): int
@@ -352,8 +339,6 @@ abstract class ShouldOperationCommand extends Command
 
     /**
      * Get time limit.
-     *
-     * @return int
      */
     protected function getTimeLimit(): int
     {
@@ -366,8 +351,6 @@ abstract class ShouldOperationCommand extends Command
 
     /**
      * Set operation succeed.
-     *
-     * @return void
      */
     protected function setSucceed(): void
     {
@@ -379,8 +362,6 @@ abstract class ShouldOperationCommand extends Command
      *
      * @param  int  $result  result code
      * @param  string|null  $errorMessage
-     *
-     * @return void
      */
     protected function writeResult(int $result, ?string $errorMessage = null): void
     {

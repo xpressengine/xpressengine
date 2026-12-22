@@ -84,7 +84,6 @@ class SiteHandler
     /**
      * setCurrentSite
      *
-     * @param Site $site site
      *
      * @return void
      */

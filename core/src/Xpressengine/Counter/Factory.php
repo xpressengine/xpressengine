@@ -50,7 +50,6 @@ class Factory
     /**
      * counter instance 반환
      *
-     * @param Request $request request
      * @param string $name counter name
      * @param array $options counter options
      * @return Counter

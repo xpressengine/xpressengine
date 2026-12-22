@@ -51,8 +51,6 @@ final class InstanceManagerTest extends TestCase
 
     /**
      * set up
-     *
-     * @return void
      */
     public function setUp(): void
     {
@@ -195,8 +193,6 @@ final class InstanceManagerTest extends TestCase
 
     /**
      * test remove instance
-     *
-     * @return void
      */
     public function test_remove_document_instance(): void
     {
@@ -227,8 +223,6 @@ final class InstanceManagerTest extends TestCase
 
     /**
      * test remove instance
-     *
-     * @return void
      */
     public function test_get_division_table_name(): void
     {

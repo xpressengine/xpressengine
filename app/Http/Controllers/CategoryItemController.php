@@ -34,19 +34,7 @@ use Xpressengine\Translation\Translator;
  */
 final class CategoryItemController extends Controller
 {
-    /**
-     * @var CategoryHandler
-     */
-    private $categoryHandler;
-
-    /**
-     * CategoryItemController constructor.
-     * @param CategoryHandler $categoryHandler
-     */
-    public function __construct(CategoryHandler $categoryHandler)
-    {
-        $this->categoryHandler = $categoryHandler;
-    }
+    public function __construct(private readonly CategoryHandler $categoryHandler) {}
 
     /**
      * Get children of an item.

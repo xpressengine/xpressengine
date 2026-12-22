@@ -11,12 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace App\Http\Controllers\Auth;
 
 use App\Facades\XeDB;
@@ -63,44 +57,18 @@ final class RegisterController extends Controller
     use RedirectsUsers;
 
     /**
-     * The authentication manager.
-     *
-     * @var AuthManager
-     */
-    protected $auth;
-
-    /**
-     * @var UserHandler
-     */
-    protected $handler;
-
-    /**
-     * @var EmailBroker
-     */
-    protected $emailBroker;
-
-    /**
-     * @var TermsHandler
-     */
-    protected $termsHandler;
-
-    /**
      * redirect path
      *
      * @var string
      */
     protected $redirectTo = '/';
 
-    /**
-     * RegisterController constructor.
-     */
-    public function __construct()
-    {
-        $this->auth = app('auth');
-        $this->handler = app(UserHandler::class);
-        $this->emailBroker = app(EmailBroker::class);
-        $this->termsHandler = app(TermsHandler::class);
-
+    public function __construct(
+        private readonly AuthManager $auth,
+        private readonly UserHandler $handler,
+        private readonly EmailBroker $emailBroker,
+        private readonly TermsHandler $termsHandler,
+    ) {
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/auth');
 
@@ -231,7 +199,7 @@ final class RegisterController extends Controller
             throw new HttpException(400, xe_trans('xe::msgTokenIsInvalid'));
         }
 
-        $emailAddress = $token->email;
+        $emailAddress = $token->value('email');
         $email = $this->handler->pendingEmails()->findByAddress($emailAddress);
         abort_if($email === null, 400, xe_trans('xe::msgTokenIsInvalid'));
 

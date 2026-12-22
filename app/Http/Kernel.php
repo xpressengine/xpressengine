@@ -11,12 +11,6 @@
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 namespace App\Http;
 
 use App\Bootstrappers\LoadConfiguration;
@@ -24,6 +18,7 @@ use App\Http\Middleware\TrustProxies;
 use App\ModeCheckTrait;
 use App\Providers\InstallServiceProvider;
 use App\ResetProvidersTrait;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Bootstrap\BootProviders;
 use Illuminate\Foundation\Bootstrap\HandleExceptions;
 use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
@@ -82,7 +77,8 @@ final class Kernel extends HttpKernel
     /**
      * Bootstrap the application for HTTP requests.
      *
-     * @return void
+     * @throws BindingResolutionException
+     * @throws LogicException
      */
     public function bootstrap(): void
     {
@@ -116,7 +112,7 @@ final class Kernel extends HttpKernel
     /**
      * Is installed
      *
-     * @return bool
+     * @throws LogicException
      */
     private function isInstalled(): bool
     {
@@ -125,8 +121,6 @@ final class Kernel extends HttpKernel
 
     /**
      * Reset for install
-     *
-     * @return void
      */
     private function resetForInstall(): void
     {
@@ -138,7 +132,7 @@ final class Kernel extends HttpKernel
     /**
      * is maintenance mode
      *
-     * @return bool
+     * @throws LogicException
      */
     private function isMaintenanceMode(): bool
     {
@@ -148,14 +142,15 @@ final class Kernel extends HttpKernel
 
     /**
      * Reset for maintenance mode
-     *
-     * @return void
      */
     private function resetForMaintenanceMode(): void
     {
         $this->resetProviders();
     }
 
+    /**
+     * @throws LogicException
+     */
     private function xeApplication(): Application
     {
         if (! $this->app instanceof Application) {

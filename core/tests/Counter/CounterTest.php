@@ -57,8 +57,6 @@ final class CounterTest extends TestCase
 
     /**
      * test Factory make
-     *
-     * @return void
      */
     public function test_make_counter(): void
     {
@@ -76,8 +74,6 @@ final class CounterTest extends TestCase
 
     /**
      * test Counter add
-     *
-     * @return void
      */
     public function test_add_counter(): void
     {
@@ -167,8 +163,6 @@ final class CounterTest extends TestCase
 
     /**
      * test get
-     *
-     * @return void
      */
     public function test_get_counter(): void
     {
@@ -206,8 +200,6 @@ final class CounterTest extends TestCase
 
     /**
      * test get by name
-     *
-     * @return void
      */
     public function test_get_by_name(): void
     {
@@ -244,8 +236,6 @@ final class CounterTest extends TestCase
 
     /**
      * test has log
-     *
-     * @return void
      */
     public function test_has_counter(): void
     {
@@ -273,8 +263,6 @@ final class CounterTest extends TestCase
 
     /**
      * test remove
-     *
-     * @return void
      */
     public function test_remove_counter(): void
     {
@@ -340,8 +328,6 @@ final class CounterTest extends TestCase
 
     /**
      * test get point sum
-     *
-     * @return void
      */
     public function test_get_point(): void
     {
@@ -363,8 +349,6 @@ final class CounterTest extends TestCase
 
     /**
      * test get users
-     *
-     * @return void
      */
     public function test_get_users(): void
     {

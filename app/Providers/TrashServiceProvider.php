@@ -69,9 +69,6 @@ final class TrashServiceProvider extends ServiceProvider
      *
      * TrashManager는 전역 레지스트리와 데이터베이스 연결을 함께 사용하므로
      * Provider에서 생성 경계를 고정해 컨테이너가 항상 동일한 구성의 싱글톤을 제공하게 한다.
-     *
-     * @param Application $app
-     * @return TrashManager
      */
     private function createTrashManager(Application $app): TrashManager
     {

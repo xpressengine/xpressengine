@@ -148,8 +148,6 @@ final class Html
 
     /**
      * HTML 콘텐츠를 설정한다.
-     *
-     * @return self
      */
     public function content(string|callable|Renderable $content): self
     {
@@ -164,8 +162,6 @@ final class Html
 
     /**
      * 현재 HTML 블록을 location 에 등록한다.
-     *
-     * @return self
      */
     public function load(): self
     {

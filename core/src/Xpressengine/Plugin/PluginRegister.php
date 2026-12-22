@@ -42,8 +42,6 @@ class PluginRegister
 
     /**
      * PluginRegister constructor.
-     *
-     * @param Container $register Register
      */
     public function __construct(Container $register)
     {

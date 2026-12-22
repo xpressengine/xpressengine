@@ -78,7 +78,6 @@ namespace Xpressengine\Tests\Widget {
         /**
          * getSettingForm
          *
-         * @param array $args
          *
          * @return string
          */
@@ -161,11 +160,6 @@ namespace Xpressengine\Tests\Widget {
 
         private ExceptionHandler&MockInterface $reporter;
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_get_class_name(): void
         {
             $widgetHandler = $this->makeHandler();
@@ -233,11 +227,6 @@ namespace Xpressengine\Tests\Widget {
             }
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_render_widget(): void
         {
             $widgetHandler = $this->makeHandler();
@@ -254,11 +243,6 @@ namespace Xpressengine\Tests\Widget {
             $this->assertSame('fake Render String', $fakeWidgetRenderString->render());
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_render_no_guard(): void
         {
             $widgetHandler = $this->makeHandler();
@@ -274,11 +258,6 @@ namespace Xpressengine\Tests\Widget {
             $this->assertEquals('', $fakeWidgetRenderString);
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_render_shows_errors_to_superuser(): void
         {
             $widgetHandler = $this->makeHandler();
@@ -299,11 +278,6 @@ namespace Xpressengine\Tests\Widget {
             );
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_render_hides_errors_from_guests(): void
         {
             $widgetHandler = $this->makeHandler();
@@ -316,11 +290,6 @@ namespace Xpressengine\Tests\Widget {
             $this->assertEquals('', $this->renderMissingWidget($widgetHandler));
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_set_up_widget(): void
         {
             $widgetHandler = $this->makeHandler();
@@ -334,11 +303,6 @@ namespace Xpressengine\Tests\Widget {
             $this->assertEquals('fake Setup String', $fakeWidgetSetupString);
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_setup_rejects_missing_widget(): void
         {
             $this->expectException(NotFoundWidgetException::class);
@@ -351,11 +315,6 @@ namespace Xpressengine\Tests\Widget {
             $widgetHandler->setup('testWidgetId');
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_list_widgets(): void
         {
             $widgetHandler = $this->makeHandler();
@@ -372,11 +331,6 @@ namespace Xpressengine\Tests\Widget {
             $this->assertSame(['widget/sample' => FakeWidget::class], $widgetHandler->getAll());
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_widget_type_errors_are_reported_and_rendering_continues(): void
         {
             $broken = new class extends FakeWidget
@@ -426,11 +380,6 @@ namespace Xpressengine\Tests\Widget {
             $this->assertEquals([], $fakeWidgets);
         }
 
-        /**
-         *
-         *
-         * @return void
-         */
         public function test_get_generated_code(): void
         {
             $widgetHandler = $this->makeHandler();
@@ -458,8 +407,6 @@ namespace Xpressengine\Tests\Widget {
 
         /**
          * setUp
-         *
-         * @return void
          */
         public function setUp(): void
         {

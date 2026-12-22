@@ -45,34 +45,11 @@ use Xpressengine\Plugin\PluginHandler;
 #[Description('Reset and re-run plugin\'s all migrations')]
 final class PluginMigrateRefreshCommand extends RefreshCommand
 {
-
-
-    /**
-     * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
-     *
-     * @var PluginHandler
-     */
-    private PluginHandler $pluginHandler;
-
-    /**
-     * 플러그인 마이그레이션 디렉터리 존재 여부를 검증한다.
-     *
-     * @var Filesystem
-     */
-    private Filesystem $filesystem;
-
-    /**
-     * 플러그인 refresh 명령에 필요한 의존성을 초기화한다.
-     *
-     * @param PluginHandler $pluginHandler
-     * @param Filesystem $filesystem
-     */
-    public function __construct(PluginHandler $pluginHandler, Filesystem $filesystem)
-    {
+    public function __construct(
+        private readonly PluginHandler $pluginHandler,
+        private readonly Filesystem $filesystem,
+    ) {
         parent::__construct();
-
-        $this->pluginHandler = $pluginHandler;
-        $this->filesystem = $filesystem;
     }
 
     /**
@@ -165,8 +142,6 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
 
     /**
      * rollback 범위로 사용할 step 옵션 값을 정수로 반환한다.
-     *
-     * @return int
      */
     private function getStepOption(): int
     {
@@ -175,8 +150,6 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
 
     /**
      * 명령 입력에서 force 옵션 값을 조회한다.
-     *
-     * @return bool
      */
     private function getForceOption(): bool
     {
@@ -185,8 +158,6 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
 
     /**
      * 실행할 플러그인 seeder 클래스 이름을 조회한다.
-     *
-     * @return string
      */
     private function getSeederClassName(): string
     {
@@ -196,7 +167,6 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
      *
-     * @return PluginEntity
      *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */

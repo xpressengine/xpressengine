@@ -42,22 +42,15 @@ final class PluginSeedCommand extends Command
 
 
     /**
-     * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
-     *
-     * @var PluginHandler
-     */
-    private PluginHandler $pluginHandler;
-
-    /**
      * 플러그인 seed 명령에 필요한 의존성을 초기화한다.
-     *
-     * @param PluginHandler $pluginHandler
      */
-    public function __construct(PluginHandler $pluginHandler)
-    {
+    public function __construct(
+        /**
+         * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
+         */
+        private PluginHandler $pluginHandler,
+    ) {
         parent::__construct();
-
-        $this->pluginHandler = $pluginHandler;
     }
 
     /**
@@ -98,8 +91,6 @@ final class PluginSeedCommand extends Command
 
     /**
      * 명령 입력에서 플러그인 식별자만 분리해 조회한다.
-     *
-     * @return string
      */
     private function getPluginId(): string
     {
@@ -118,8 +109,6 @@ final class PluginSeedCommand extends Command
 
     /**
      * 실행할 플러그인 seeder 클래스 이름을 조회한다.
-     *
-     * @return string
      */
     private function getSeederClassName(): string
     {
@@ -134,8 +123,6 @@ final class PluginSeedCommand extends Command
 
     /**
      * 명령 입력에서 force 옵션 값을 조회한다.
-     *
-     * @return bool
      */
     private function getForceOption(): bool
     {
@@ -145,7 +132,6 @@ final class PluginSeedCommand extends Command
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
      *
-     * @return PluginEntity
      *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */
@@ -165,9 +151,6 @@ final class PluginSeedCommand extends Command
     /**
      * 플러그인 진입 클래스 네임스페이스를 기준으로 실행할 seeder FQCN을 조립한다.
      *
-     * @param PluginEntity $plugin
-     * @param string $name
-     * @return string
      *
      * @throws ReflectionException 플러그인 진입 클래스가 reflection으로 해석되지 않을 때 발생한다.
      */

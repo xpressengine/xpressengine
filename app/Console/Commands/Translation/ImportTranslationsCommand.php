@@ -43,24 +43,19 @@ final class ImportTranslationsCommand extends Command
 
 
     /**
-     * 번역 데이터 import를 담당하는 협력자.
-     */
-    private Translator $translator;
-
-    /**
-     * 번역 파일 존재 여부와 디렉터리 파일 조회를 담당하는 협력자.
-     */
-    private Filesystem $filesystem;
-
-    /**
      * 번역 import 명령에 필요한 협력자를 주입한다.
      */
-    public function __construct(Translator $translator, Filesystem $filesystem)
-    {
+    public function __construct(
+        /**
+         * 번역 데이터 import를 담당하는 협력자.
+         */
+        private Translator $translator,
+        /**
+         * 번역 파일 존재 여부와 디렉터리 파일 조회를 담당하는 협력자.
+         */
+        private Filesystem $filesystem,
+    ) {
         parent::__construct();
-
-        $this->translator = $translator;
-        $this->filesystem = $filesystem;
     }
 
     /**

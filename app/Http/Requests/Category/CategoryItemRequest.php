@@ -6,6 +6,7 @@ namespace App\Http\Requests\Category;
 
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\ValidationException;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
 
 abstract class CategoryItemRequest extends FormRequest
@@ -15,7 +16,11 @@ abstract class CategoryItemRequest extends FormRequest
         return $this->validated('id');
     }
 
-    protected function failedValidation(Validator $validator): never
+    /**
+     * @throws InvalidArgumentHttpException
+     * @throws ValidationException
+     */
+    protected function failedValidation(Validator $validator): void
     {
         if ($validator->errors()->has('id')) {
             throw new InvalidArgumentHttpException;

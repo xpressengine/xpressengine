@@ -93,10 +93,8 @@ class WidgetHandler
     /**
      * Widget 설정 UI 렌더링은 구현체 경계에 위임한다.
      *
-     * @param string $widgetId
      * @param array<string, mixed> $configs
      *
-     * @return mixed
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      * @throws Throwable
      */
@@ -158,7 +156,6 @@ class WidgetHandler
      *
      * @param callable(): mixed $callback
      * @param \Xpressengine\User\UserInterface $user
-     * @return mixed
      * @throws Throwable
      */
     private function executeWithErrorPolicy(callable $callback, UserInterface $user): mixed

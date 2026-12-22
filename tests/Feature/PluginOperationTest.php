@@ -27,9 +27,11 @@ use Carbon\Carbon;
 use Closure;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Filesystem\Filesystem;
+use PHPUnit\Framework\Assert;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\Support\PluginSandboxTestCase;
+use Xpressengine\Foundation\Operations\PluginOperation;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Http\Request;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
@@ -125,7 +127,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
     {
         /** @var ConsoleKernel $kernel */
         $kernel = $this->app->make(Kernel::class);
-        $controller = new PluginManageController;
+        $controller = new PluginManageController($this->operator);
         $session = $this->app->make('session.store');
 
         foreach ([
@@ -406,12 +408,12 @@ final class PluginOperationTest extends PluginSandboxTestCase
         foreach ([
             ['production', 'install', '1.0'],
             ['production', 'update', '2.0'],
-            ['production', 'uninstall', null],
+            ['production', 'uninstall', '*'],
             ['local', 'install', '1.0'],
             ['testing', 'update', '2.0'],
         ] as [$environment, $action, $version]) {
             $this->app['env'] = $environment;
-            $code = $tester->execute(['action' => $action, 'version' => $version ?? '*']);
+            $code = $tester->execute(['action' => $action, 'version' => $version]);
 
             $this->assertSame(0, $code, $tester->getDisplay());
 
@@ -422,7 +424,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             );
             $versions = array_column($installed['packages'], 'version', 'name');
 
-            $this->assertSame($version, $versions['vendor/plugin'] ?? null);
+            $this->assertSame($action === 'uninstall' ? null : $version, $versions['vendor/plugin'] ?? null);
             $this->assertSame($environment !== 'production', isset($versions['vendor/dev-only']));
             $this->assertSame($environment === 'production', str_contains($tester->getDisplay(), '--no-dev'));
         }
@@ -627,7 +629,9 @@ final class PluginOperationTest extends PluginSandboxTestCase
                             'name' => 'vendor/removed',
                         ],
                     ]);
-                    $this->applyRequire($operator->getOperation());
+                    $operation = $operator->getOperation();
+                    Assert::assertInstanceOf(PluginOperation::class, $operation);
+                    $this->applyRequire($operation);
                 });
             }
 

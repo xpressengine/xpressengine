@@ -168,18 +168,17 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
 
         $before = $this->rows(['config']);
 
+        $this->expectException(JsonException::class);
+
         try {
             $migration->update();
-
-            $this->fail('Malformed configuration must not partially migrate other sites.');
-        } catch (JsonException) {
+        } finally {
             $this->assertSame($before, $this->rows(['config']));
+            $this->assertSame('old-secret', $manager->getVal(
+                'captcha.google',
+                siteKey: 'default',
+            )['secret']);
         }
-
-        $this->assertSame('old-secret', $manager->getVal(
-            'captcha.google',
-            siteKey: 'default',
-        )['secret']);
     }
 
     #[DataProvider('engines')]

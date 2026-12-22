@@ -158,7 +158,7 @@ final class RenderingAssetsTest extends RenderingTestCase
 
     public function test_public_wrapper_preserves_custom_head_viewport(): void
     {
-        $this->app[FrontendHandler::class]->html()->content(
+        $this->app[FrontendHandler::class]->html('custom-viewport')->content(
             "<meta content='width=640' name='viewport'>"
         )
             ->location('head.append')->load();

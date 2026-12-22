@@ -143,12 +143,6 @@ use Xpressengine\Widget\Providers\WidgetServiceProvider;
  * @link        https://www.xpressengine.com/
  */
 
-/*
- * Original attribution and license notices:
- * @license https://opensource.org/licenses/MIT MIT
- * @link https://laravel.com
- */
-
 return [
 
     /*

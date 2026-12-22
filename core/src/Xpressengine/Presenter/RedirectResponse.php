@@ -52,7 +52,6 @@ class RedirectResponse extends BaseRedirectResponse
      *
      * JSON 요청에서는 HTTP redirect를 수행하지 않고 self link와 presenter 데이터를 JSON 본문으로 노출한다.
      *
-     * @param Request $request request
      * @return $this
      */
     public function prepare(Request $request): static
@@ -68,8 +67,6 @@ class RedirectResponse extends BaseRedirectResponse
 
     /**
      * JSON 요청에서 redirect 위치와 presenter 데이터를 현재 응답 객체의 JSON 본문으로 옮긴다.
-     *
-     * @return self
      */
     private function prepareJsonRedirectResponse(): self
     {

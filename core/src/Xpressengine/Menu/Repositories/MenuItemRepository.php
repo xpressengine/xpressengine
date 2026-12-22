@@ -79,7 +79,6 @@ class MenuItemRepository
     /**
      * Create menu item
      *
-     * @param array $attributes attributes
      * @return \Illuminate\Database\Eloquent\Model
      */
     public function create(array $attributes = [])
@@ -141,8 +140,6 @@ class MenuItemRepository
     }
 
     /**
-     * @param string $url
-     * @param array $with
      * @return mixed
      */
     public function fetchByUrl(string $url, array $with = [])
@@ -246,8 +243,6 @@ class MenuItemRepository
     }
 
     /**
-     * @param string $urlPath
-     * @param array $with
      * @return mixed
      */
     protected function fetchByUrlPath(string $urlPath, array $with = [])

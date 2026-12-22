@@ -236,7 +236,6 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Determine if a given offset exists.
      *
      * @param string $offset array key name
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -247,7 +246,6 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Get the value at a given offset.
      *
      * @param string $offset array key name
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {
@@ -259,7 +257,6 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @param string $offset array key name
      * @param mixed $value array value
-     * @return void
      */
     public function offsetSet($offset, $value): void
     {
@@ -270,7 +267,6 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Unset the value at a given offset.
      *
      * @param string $offset array key name
-     * @return void
      */
     public function offsetUnset($offset): void
     {
@@ -279,8 +275,6 @@ class ConfigEntity extends Entity implements IteratorAggregate
 
     /**
      * Get an iterator for the items.
-     *
-     * @return ArrayIterator
      */
     public function getIterator(): ArrayIterator
     {

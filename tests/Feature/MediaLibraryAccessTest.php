@@ -28,6 +28,7 @@ use RuntimeException;
 use Tests\TestCase;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Editor\EditorHandler;
+use Xpressengine\MediaLibrary\Actions\FetchFilesAction;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFolderException;
 use Xpressengine\MediaLibrary\MediaLibraryHandler;
@@ -457,7 +458,7 @@ final class MediaLibraryAccessTest extends TestCase
         ], array_column($items->items(), 'id'));
         $this->assertSame(
             $other->id,
-            app(\Xpressengine\MediaLibrary\Actions\FetchFilesAction::class)->getFileForUpdate(
+            app(FetchFilesAction::class)->getFileForUpdate(
                 $other->id,
                 $admin,
             )->id

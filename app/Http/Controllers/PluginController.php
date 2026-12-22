@@ -36,7 +36,7 @@ final class PluginController extends Controller
 {
     use ArtisanBackgroundHelper;
 
-    public function __construct()
+    public function __construct(private readonly Operator $operator)
     {
         XePresenter::setSettingsSkinTargetId('plugins');
 
@@ -46,7 +46,7 @@ final class PluginController extends Controller
                     throw new AuthorizationException(xe_trans('xe::accessDenied'));
                 }
 
-                if (app(Operator::class)->isLocked()) {
+                if ($this->operator->isLocked()) {
                     throw new HttpException(
                         statusCode: 422,
                         message: xe_trans('xe::alreadyProceeding'),
@@ -70,7 +70,6 @@ final class PluginController extends Controller
         InstallPluginRequest $request,
         PluginHandler $handler,
         PluginProvider $provider,
-        Operator $operator,
     ): RedirectResponse {
         $selectedPluginIds = $request->pluginIds();
 
@@ -100,7 +99,7 @@ final class PluginController extends Controller
             }
         }
 
-        $this->runArtisanOperation($operator->setPluginMode(false), 'plugin:install', [
+        $this->runArtisanOperation($this->operator->setPluginMode(false), 'plugin:install', [
             'plugin' => $pluginIds,
             '--no-interaction' => true,
         ]);

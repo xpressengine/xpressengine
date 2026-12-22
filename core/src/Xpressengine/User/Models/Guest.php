@@ -152,7 +152,6 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * 회원이 소유한 계정 중에 주어진 provider를 가진 계정을 반환한다.
      *
-     * @param string $provider provider
      *
      * @return AccountEntity|null
      */
@@ -196,7 +195,6 @@ class Guest implements UserInterface, AuthorizableContract
     /**
      * leave groups
      *
-     * @param array $groups groups
      *
      * @return void
      */

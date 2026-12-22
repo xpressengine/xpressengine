@@ -15,6 +15,7 @@ namespace Xpressengine\Plugin;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\GuzzleException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -60,6 +61,8 @@ class PluginProvider
      * @param int $count limit
      *
      * @return mixed|null
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function search($filters = [], $page = 1, $count = 10)
     {
@@ -110,6 +113,8 @@ class PluginProvider
      *
      * @param string $collection collection keyword
      * @return mixed|null
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function getPluginCategories($collection)
     {
@@ -125,6 +130,8 @@ class PluginProvider
      * @param string $site_token site_token
      *
      * @return mixed|null
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function purchased($site_token)
     {
@@ -140,6 +147,8 @@ class PluginProvider
      * @param string $id plugin id
      *
      * @return object
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function find($id)
     {
@@ -155,6 +164,8 @@ class PluginProvider
      * @param array $ids list of plugin id
      *
      * @return array
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function findAll(array $ids)
     {
@@ -173,6 +184,8 @@ class PluginProvider
      * @param string $version version of release
      *
      * @return array|null
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function findRelease($id, $version)
     {
@@ -188,6 +201,8 @@ class PluginProvider
      * @param PluginEntity|PluginEntity[] $plugins list of plugins
      *
      * @return bool 성공여부
+     * @throws GuzzleException
+     * @throws HttpException
      */
     public function sync($plugins)
     {
@@ -217,6 +232,8 @@ class PluginProvider
      * @param array $queries list of query string
      *
      * @return mixed
+     * @throws GuzzleException
+     * @throws HttpException
      */
     protected function request($url, $queries = [])
     {

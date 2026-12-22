@@ -32,14 +32,10 @@ final class UrlMaker
 {
     private const string DOWNLOAD_ROUTE_NAME = 'file.path';
 
-    private UrlGenerator $urlGenerator;
-
-    private FilesystemConfigStore $filesystemConfigStore;
-
-    public function __construct(UrlGenerator $urlGenerator, FilesystemConfigStore $filesystemConfigStore)
-    {
-        $this->urlGenerator = $urlGenerator;
-        $this->filesystemConfigStore = $filesystemConfigStore;
+    public function __construct(
+        private UrlGenerator $urlGenerator,
+        private FilesystemConfigStore $filesystemConfigStore,
+    ) {
     }
 
     public function url(File $file, ?Closure $callback = null): string

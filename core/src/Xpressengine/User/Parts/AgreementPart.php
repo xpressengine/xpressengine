@@ -61,8 +61,6 @@ class AgreementPart extends RegisterFormPart
 
     /**
      * AgreementPart constructor.
-     *
-     * @param Request $request request
      */
     public function __construct(Request $request)
     {

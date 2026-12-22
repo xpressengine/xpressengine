@@ -38,20 +38,15 @@ final class SiteHostUpdateCommand extends Command
 
 
     /**
-     * 사이트 조회와 갱신을 담당한다.
-     *
-     * @var SiteHandler
-     */
-    private SiteHandler $siteHandler;
-
-    /**
      * 사이트 host 갱신 명령에 필요한 의존성을 초기화한다.
      */
-    public function __construct(SiteHandler $siteHandler)
-    {
+    public function __construct(
+        /**
+         * 사이트 조회와 갱신을 담당한다.
+         */
+        private SiteHandler $siteHandler,
+    ) {
         parent::__construct();
-
-        $this->siteHandler = $siteHandler;
     }
 
     /**

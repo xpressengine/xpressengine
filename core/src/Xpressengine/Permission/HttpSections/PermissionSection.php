@@ -68,8 +68,6 @@ final class PermissionSection extends Section
 
     /**
      * 액션 경로를 초기화해 기본 동작 경로 의존성을 제거한다.
-     *
-     * @return self
      */
     public function unsetActionPath(): self
     {
@@ -82,7 +80,6 @@ final class PermissionSection extends Section
      * 액션 경로를 지정해 섹션이 제출할 대상 URL을 변경한다.
      *
      * @param string $actionPath 폼 또는 링크의 action 경로
-     * @return self
      */
     public function setActionPath(string $actionPath): self
     {
@@ -95,7 +92,6 @@ final class PermissionSection extends Section
      * 뷰 경로를 지정해 렌더링 대상 블레이드를 교체한다.
      *
      * @param string $viewPath blade view path
-     * @return self
      */
     public function setViewPath(string $viewPath): self
     {
@@ -106,8 +102,6 @@ final class PermissionSection extends Section
 
     /**
      * 뷰 경로를 기본값으로 되돌린다.
-     *
-     * @return self
      */
     public function unsetViewPath(): self
     {
@@ -118,8 +112,6 @@ final class PermissionSection extends Section
 
     /**
      * 아코디언 UI를 활성화해 다단 섹션을 접었다 펼칠 수 있게 한다.
-     *
-     * @return self
      */
     public function enableAccordion(): self
     {
@@ -130,8 +122,6 @@ final class PermissionSection extends Section
 
     /**
      * 아코디언 UI를 비활성화해 고정 노출 형태로 동작시킨다.
-     *
-     * @return self
      */
     public function disableAccordion(): self
     {

@@ -19,19 +19,13 @@ use Xpressengine\Plugin\Exceptions\PluginNotFoundException;
 
 final class PluginScanner
 {
-    private MetaFileReader $metaFileReader;
-
-    private string $pluginDirectory;
-
     private string $basePath;
 
     public function __construct(
-        MetaFileReader $metaFileReader,
-        string $pluginDirectory,
+        private MetaFileReader $metaFileReader,
+        private string $pluginDirectory,
         string $basePath,
     ) {
-        $this->metaFileReader = $metaFileReader;
-        $this->pluginDirectory = $pluginDirectory;
 
         $pathSeparator = '/';
 

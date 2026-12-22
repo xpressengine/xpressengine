@@ -33,8 +33,8 @@ use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Psr\Container\ContainerExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Presenter\Presentable;
@@ -48,11 +48,9 @@ use Xpressengine\User\Exceptions\InvalidPasswordException;
 use Xpressengine\User\Exceptions\PendingEmailAlreadyExistsException;
 use Xpressengine\User\Exceptions\PendingEmailNotExistsException;
 use Xpressengine\User\HttpUserException;
+use Xpressengine\User\Models\User;
 use Xpressengine\User\PasswordValidator;
-use Xpressengine\User\Repositories\PendingEmailRepositoryInterface;
-use Xpressengine\User\Repositories\UserAccountRepositoryInterface;
 use Xpressengine\User\Repositories\UserEmailRepositoryInterface;
-use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
 use Xpressengine\User\Repositories\UserRepository;
 use Xpressengine\User\Repositories\UserRepositoryInterface;
 use Xpressengine\User\UserHandler;
@@ -71,48 +69,12 @@ final class UserController extends Controller
 {
     use ResolvesAdditionField;
 
-    /**
-     * @var UserRepository
-     */
-    protected $users;
-
-    /**
-     * @var UserGroupRepositoryInterface
-     */
-    protected $groups;
-
-    /**
-     * @var UserEmailRepositoryInterface
-     */
-    protected $emails;
-
-    /**
-     * @var UserHandler
-     */
-    protected $handler;
-
-    /**
-     * @var PendingEmailRepositoryInterface
-     */
-    protected $pendingMails;
-
-    /**
-     * @var UserAccountRepositoryInterface
-     */
-    protected $accounts;
-
-    /**
-     * UserController constructor.
-     */
-    public function __construct()
-    {
-        $this->handler = app(UserHandler::class);
-        $this->users = app(UserRepositoryInterface::class);
-        $this->groups = app(UserGroupRepositoryInterface::class);
-        $this->emails = app(UserEmailRepositoryInterface::class);
-        $this->pendingMails = app(PendingEmailRepositoryInterface::class);
-        $this->accounts = app(UserAccountRepositoryInterface::class);
-
+    public function __construct(
+        private readonly UserHandler $handler,
+        /** @var UserRepository */
+        private readonly UserRepositoryInterface $users,
+        private readonly UserEmailRepositoryInterface $emails,
+    ) {
         XeTheme::selectSiteTheme();
         XePresenter::setSkinTargetId('user/settings');
         $this->middleware('auth');
@@ -151,7 +113,6 @@ final class UserController extends Controller
     /**
      * Update display name of user.
      *
-     * @param UpdateDisplayNameRequest $request
      * @return Presentable
      * @throws Exception
      */
@@ -184,10 +145,8 @@ final class UserController extends Controller
     /**
      * Validate display name of user.
      *
-     * @param ValidateDisplayNameRequest $request request
      * @return Presentable
      * @throws Exception
-     * @throws ContainerExceptionInterface
      */
     public function validateDisplayName(ValidateDisplayNameRequest $request)
     {
@@ -205,13 +164,12 @@ final class UserController extends Controller
     /**
      * Update the password of the user.
      *
-     * @param UpdatePasswordRequest $request request
      * @return Presentable
-     * @throws Exception
+     * @throws Throwable
      */
     public function updatePassword(UpdatePasswordRequest $request)
     {
-        /** @var User|null $user */
+        /** @var User $user */
         $user = $request->user();
 
         $password = $request->password();
@@ -274,7 +232,6 @@ final class UserController extends Controller
     /**
      * Validate the password of the user.
      *
-     * @param ValidatePasswordRequest $request request
      * @return Presentable
      * @throws Exception
      */
@@ -292,8 +249,8 @@ final class UserController extends Controller
     /**
      * Update user's main email address.
      *
-     * @param MailAddressRequest $request request
      * @return Presentable
+     * @throws InvalidArgumentException
      */
     public function updateMainMail(MailAddressRequest $request)
     {
@@ -361,7 +318,6 @@ final class UserController extends Controller
     /**
      * Add email to a user.
      *
-     * @param AddMailRequest $request request
      * @return Presentable
      * @throws Exception
      */
@@ -401,7 +357,6 @@ final class UserController extends Controller
     /**
      * Confirm email by given code.
      *
-     * @param ConfirmMailRequest $request request
      * @return Presentable
      * @throws Exception
      */
@@ -418,7 +373,7 @@ final class UserController extends Controller
 
         try {
             app(EmailBroker::class)->confirmEmail($pendingMail, $code);
-        } catch (InvalidConfirmationCodeException $e) {
+        } catch (InvalidConfirmationCodeException) {
             $e = new InvalidArgumentHttpException;
             $e->setMessage(xe_trans('xe::invalidConfirmationCodeCheckAndRetry'));
 
@@ -437,8 +392,8 @@ final class UserController extends Controller
     /**
      * Resend pending email.
      *
-     * @param Request $request request
      * @return Presentable
+     * @throws PendingEmailNotExistsException
      */
     public function resendPendingMail(Request $request)
     {
@@ -456,7 +411,6 @@ final class UserController extends Controller
     /**
      * Delete a email.
      *
-     * @param MailAddressRequest $request request
      * @return Presentable
      * @throws Exception
      */
@@ -513,7 +467,6 @@ final class UserController extends Controller
     /**
      * Delete user's pending email
      *
-     * @param MailAddressRequest $request request
      * @return Presentable
      * @throws Exception
      */
@@ -525,7 +478,6 @@ final class UserController extends Controller
     /**
      * Leave the application.
      *
-     * @param LeaveRequest $request request
      * @return RedirectResponse
      * @throws Exception
      */
@@ -561,6 +513,7 @@ final class UserController extends Controller
      *
      * @param string $field field id
      * @return Presentable
+     * @throws NotFoundHttpException
      */
     public function showAdditionField(Request $request, $field)
     {
@@ -581,6 +534,7 @@ final class UserController extends Controller
      *
      * @param string $field field id
      * @return Presentable
+     * @throws NotFoundHttpException
      */
     public function editAdditionField(Request $request, $field)
     {
@@ -599,7 +553,6 @@ final class UserController extends Controller
     /**
      * Update additional field for user.
      *
-     * @param UpdateAdditionFieldRequest $request request
      * @param string $field field id
      * @return Presentable
      */

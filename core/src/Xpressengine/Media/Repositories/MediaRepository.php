@@ -47,8 +47,6 @@ abstract class MediaRepository extends FileRepository
 
     /**
      * query
-     *
-     * @return Builder
      */
     public function query(): Builder
     {

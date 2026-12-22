@@ -84,10 +84,6 @@ final class ToggleMenuController extends Controller
      * 토글 메뉴 활성화 설정을 저장한 뒤 관리 화면으로 되돌린다.
      *
      * 상속 모드와 명시 활성화 목록을 분기해 현재 범위 설정을 갱신하고, 완료 후에는 지정된 URL 또는 기본 메뉴 설정 화면으로 이동한다.
-     *
-     * @param ToggleMenuSettingRequest $request
-     * @param ToggleMenuConfigStore $toggleMenuConfigStore
-     * @return RedirectResponse
      */
     public function postSetting(ToggleMenuSettingRequest $request, ToggleMenuConfigStore $toggleMenuConfigStore): RedirectResponse
     {

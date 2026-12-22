@@ -153,9 +153,6 @@ final class UIObjectHandlerTest extends TestCase
         return $pluginRegister;
     }
 
-    /**
-     * @return UIObjectAliasStore
-     */
     private function getAliasStore(UIObjectHandler $handler): UIObjectAliasStore
     {
         $reflection = new ReflectionObject($handler);

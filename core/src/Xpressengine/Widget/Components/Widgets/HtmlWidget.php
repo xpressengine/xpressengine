@@ -71,8 +71,6 @@ final class HtmlWidget extends AbstractWidget
 
     /**
      * 위젯 제목을 반환한다.
-     *
-     * @return string
      */
     public static function getTitle(): string
     {
@@ -82,7 +80,6 @@ final class HtmlWidget extends AbstractWidget
     /**
      * 저장된 HTML 값을 복원해 기본 스킨으로 렌더링한다.
      *
-     * @return string
      *
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -125,7 +122,6 @@ final class HtmlWidget extends AbstractWidget
      * 설정 payload에서 HTML content 값을 문자열로 안전하게 꺼낸다.
      *
      * @param array<string, mixed>|null $payload
-     * @return string
      */
     private function resolveContentValue(?array $payload): string
     {

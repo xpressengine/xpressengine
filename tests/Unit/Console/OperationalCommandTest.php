@@ -36,6 +36,7 @@ use Tests\TestCase;
 use Xpressengine\Database\DatabaseHandler;
 use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\Doctor\Diagnostics\Doctor;
+use Xpressengine\Foundation\Application;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
@@ -125,6 +126,8 @@ final class OperationalCommandTest extends TestCase
                 $command = new PluginComposerSync;
 
                 break;
+            default:
+                self::fail("Unknown operational command: {$name}");
         }
 
         $tester = $this->tester($command);
@@ -207,7 +210,7 @@ final class OperationalCommandTest extends TestCase
     ): void {
         $manager = Mockery::mock(DatabaseManager::class);
         $manager->shouldNotReceive('connection');
-        $this->app->instance(Doctor::class, new Doctor($this->app, $this->files, $manager));
+        $this->bindDoctor($manager);
 
         XeDB::shouldReceive('unprepared')->never();
         XeDB::shouldReceive('select')->never();
@@ -501,7 +504,14 @@ final class OperationalCommandTest extends TestCase
                 ->andThrow(new RuntimeException('installed database is offline'));
         }
 
-        $this->app->instance(Doctor::class, new Doctor($this->app, $this->files, $manager));
+        $this->bindDoctor($manager);
+    }
+
+    private function bindDoctor(DatabaseManager $manager): void
+    {
+        /** @var Application $app The XE application created by Tests\CreatesApplication. */
+        $app = $this->app;
+        $app->instance(Doctor::class, new Doctor($app, $this->files, $manager));
     }
 
     private function tester(Command $command): CommandTester

@@ -61,7 +61,6 @@ class CategoryItemRepository
     /**
      * Create category item
      *
-     * @param array $attributes attributes
      * @return CategoryItem
      */
     public function create(array $attributes = [])

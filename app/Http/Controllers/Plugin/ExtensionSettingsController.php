@@ -19,6 +19,7 @@ use App\Http\Requests\Plugin\InstalledListingRequest;
 use App\Http\Requests\Plugin\StoreListingRequest;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
+use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Presenter\Presentable;
 
 /**
@@ -35,16 +36,13 @@ final class ExtensionSettingsController extends Controller
 {
     use LoadsStoreListing;
 
-    /**
-     * ExtensionSettingsController constructor.
-     */
-    public function __construct()
+    public function __construct(FrontendHandler $frontend)
     {
         XePresenter::setSettingsSkinTargetId('plugins');
 
-        app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-form.js')->load();
-        app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-page.js')->load();
-        app('xe.frontend')->js('assets/core/plugin/js/plugin-index.js')->after(
+        $frontend->js('assets/core/xe-ui-component/js/xe-form.js')->load();
+        $frontend->js('assets/core/xe-ui-component/js/xe-page.js')->load();
+        $frontend->js('assets/core/plugin/js/plugin-index.js')->after(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
                 'assets/core/xe-ui-component/js/xe-form.js',
@@ -53,7 +51,6 @@ final class ExtensionSettingsController extends Controller
     }
 
     /**
-     * @param InstalledListingRequest $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return Presentable
@@ -78,7 +75,6 @@ final class ExtensionSettingsController extends Controller
     }
 
     /**
-     * @param StoreListingRequest $request request
      * @param PluginHandler $pluginHandler plugin handler
      * @param PluginProvider $pluginProvider plugin provider
      *
@@ -104,7 +100,7 @@ final class ExtensionSettingsController extends Controller
      */
     protected function getComponentTypes()
     {
-        $componentTypes = [
+        return [
             'theme' => xe_trans('xe::theme'),
             'skin' => xe_trans('xe::skin'),
             'settingsSkin' => xe_trans('xe::settingsSkin'),
@@ -118,7 +114,5 @@ final class ExtensionSettingsController extends Controller
             'fieldSkin' => xe_trans('xe::dynamicFieldSkin'),
             'toggleMenu' => xe_trans('xe::toggleMenu'),
         ];
-
-        return $componentTypes;
     }
 }
