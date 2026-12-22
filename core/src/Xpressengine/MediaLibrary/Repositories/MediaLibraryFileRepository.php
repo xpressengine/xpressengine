@@ -165,6 +165,14 @@ class MediaLibraryFileRepository
             $fileItem->user->makeVisible(['profile_image_url']);
         }
 
+        $isSvg = empty($fileItem->file) === false
+            && in_array($fileItem->file->mime, ['image/svg', 'image/svg+xml'], true);
+        if ($isSvg) {
+            $fileItem->file->setAttribute('url', null);
+            $fileItem->file->setAttribute('thumbnail_url', null);
+            $fileItem->file->makeVisible(['url', 'thumbnail_url']);
+        }
+
         if (
             empty($fileItem->file) === false
             && Storage::disk($fileItem->file->disk)->exists(
@@ -191,12 +199,11 @@ class MediaLibraryFileRepository
                 }
 
                 $fileItem->file->setAttribute('thumbnail_url', $thumbnailUrl);
-            } else if (in_array($fileItem->file->mime, [
-                'image/svg',
-                'image/svg+xml',
-            ])) {
-                $svg = file_get_contents($fileItem->file->url());
-                $base64Image = 'data:image/svg+xml;base64,'.base64_encode(unescape(rawurlencode($svg)));
+            } else if ($isSvg) {
+                $svg = Storage::disk($fileItem->file->disk)->get($fileItem->file->getPathname());
+                $base64Image = $svg === null || $svg === false
+                    ? null
+                    : 'data:image/svg+xml;base64,'.base64_encode($svg);
 
                 $fileItem->file->setAttribute('url', $base64Image);
                 $fileItem->file->setAttribute('thumbnail_url', $base64Image);

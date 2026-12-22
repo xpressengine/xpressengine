@@ -1770,7 +1770,7 @@ Route::group(['prefix' => 'editor'], function () {
     ]);
 });
 
-Route::group(['prefix' => 'widgetbox'], function () {
+Route::group(['prefix' => 'widgetbox', 'middleware' => 'auth'], function () {
 
     Route::get('create', [
         'as' => 'widgetbox.create',
