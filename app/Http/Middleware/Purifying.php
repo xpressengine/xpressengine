@@ -15,6 +15,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Symfony\Component\HttpFoundation\InputBag;
 
 /**
  * Class Purifying
@@ -37,20 +38,37 @@ class Purifying
      */
     public function handle($request, Closure $next)
     {
-        if (!$request->isManageRequest()) {
-            $inputs = $request->except('_token');
-
-            $request->merge($this->execute($inputs));
+        if (! $request->isManageRequest()) {
+            // Keep query, body and files separate regardless of the accessor used downstream.
+            $this->purifyBag($request->query);
+            $this->purifyBag($request->request);
+            if ($request->isJson() && $request->json() !== $request->request) {
+                $this->purifyBag($request->json());
+            }
         }
 
         return $next($request);
     }
 
+    private function purifyBag(InputBag $bag): void
+    {
+        foreach ($bag as $key => $value) {
+            if ($key === '_token') {
+                continue;
+            }
+
+            $clean = $this->execute($value);
+            if ($clean !== $value) {
+                $bag->set($key, $clean);
+            }
+        }
+    }
+
     /**
      * Run the purifier for a given inputs.
      *
-     * @param array $input inputs
-     * @return array
+     * @param mixed $input inputs
+     * @return mixed
      */
     protected function execute($input)
     {
@@ -60,6 +78,6 @@ class Purifying
             }, $input);
         }
 
-        return $input != strip_tags($input) ? app('purifier')->purify($input) : $input;
+        return is_string($input) && $input !== strip_tags($input) ? app('purifier')->purify($input) : $input;
     }
 }

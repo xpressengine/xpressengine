@@ -32,6 +32,12 @@ class MediaLibraryFolderRepository
 {
     use EloquentRepositoryTrait {
         update as traitUpdate;
+        query as private newQuery;
+    }
+
+    public function query()
+    {
+        return $this->newQuery()->where('site_key', \XeSite::getCurrentSiteKey());
     }
 
     /**
@@ -137,7 +143,7 @@ class MediaLibraryFolderRepository
         $rootFolderItem = $this->query()->where([['parent_id', ''], ['name', '/']])->first();
 
         if ($rootFolderItem == null) {
-            throw new NotExistRootFolderException();
+            throw new NotExistRootFolderException(statusCode: 404);
         }
 
         return $rootFolderItem;

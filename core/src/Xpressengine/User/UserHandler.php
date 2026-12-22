@@ -248,6 +248,7 @@ class UserHandler
         }
 
         $this->validateForCreate($data);
+        $this->purifyIntroduction($data);
 
         /* 회원가입 절차 */
         $userData = array_except(
@@ -343,6 +344,7 @@ class UserHandler
     public function update(UserInterface $user, $userData)
     {
         $this->validateForUpdate($user, $userData);
+        $this->purifyIntroduction($userData);
 
         // encrypt password
         if (! empty($userData['password'])) {
@@ -380,6 +382,19 @@ class UserHandler
         }
 
         return $user;
+    }
+
+    // Settings and registration can also write introductions without the web purifier.
+    private function purifyIntroduction(array &$data): void
+    {
+        if (! isset($data['introduction'])) {
+            return;
+        }
+
+        $this->validator->make(['introduction' => $data['introduction']], ['introduction' => 'string'])->validate();
+        if (str_contains($data['introduction'], '<')) {
+            $data['introduction'] = app('purifier')->purify($data['introduction']);
+        }
     }
 
     /**

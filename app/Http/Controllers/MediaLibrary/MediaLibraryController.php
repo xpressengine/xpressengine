@@ -228,7 +228,7 @@ class MediaLibraryController extends Controller
 
     public function modifyFile(Request $request, $originFileId)
     {
-        $originalMediaLibraryFileItem = $this->handler->getMediaLibraryFileItem($originFileId);
+        $originalMediaLibraryFileItem = $this->handler->getFileForUpdate($originFileId);
 
         if ($request->file('file') == null) {
             throw new UploadFileNotExistException;

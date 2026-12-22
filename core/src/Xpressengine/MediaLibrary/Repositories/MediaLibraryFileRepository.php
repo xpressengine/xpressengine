@@ -40,6 +40,12 @@ class MediaLibraryFileRepository
     use EloquentRepositoryTrait {
         delete as traitDelete;
         update as traitUpdate;
+        query as private newQuery;
+    }
+
+    public function query()
+    {
+        return $this->newQuery()->where('media_library_files.site_key', \XeSite::getCurrentSiteKey());
     }
 
     const ORDER_TYPE_UPDATED_DESC = 1;
@@ -59,7 +65,9 @@ class MediaLibraryFileRepository
      */
     public function getItems($attributes)
     {
-        $query = $this->query();
+        $query = $this->query()->whereHas('file', function ($query) {
+            $query->where('files.site_key', \XeSite::getCurrentSiteKey());
+        });
 
         $query = $this->makeWhere($query, $attributes);
         $query = $this->makeOrder($query, $attributes);
@@ -196,7 +204,7 @@ class MediaLibraryFileRepository
 
             $fileItem->file->setAttribute(
                 'download_url',
-                route('media_library.download_file', ['file_id' => $fileItem->id]),
+                route('media_library.download_file', ['mediaLibraryFileId' => $fileItem->id]),
             );
             $fileItem->file->makeVisible(
                 [
@@ -249,11 +257,9 @@ class MediaLibraryFileRepository
      */
     protected function makeWhere($query, $attributes)
     {
-        if (isset($attributes['index_mode']) === false
-            || (int) $attributes['index_mode'] === MediaLibraryHandler::MODE_USER
-        ) {
-            $userId = auth()->user()->getId();
-            $query = $query->where('user_id', $userId);
+        $user = auth()->authenticate();
+        if (! $user->isAdmin() || (int) ($attributes['index_mode'] ?? 0) !== MediaLibraryHandler::MODE_ADMIN) {
+            $query->where('media_library_files.user_id', $user->getId());
         }
 
         if (isset($attributes['folder_id']) === true) {
@@ -263,19 +269,19 @@ class MediaLibraryFileRepository
         if (isset($attributes['startDate']) === true) {
             $startDate = date('Y-m-d', strtotime($attributes['startDate']));
 
-            $query = $query->where('updated_at', '>=', $startDate);
+            $query = $query->where('media_library_files.updated_at', '>=', $startDate);
         }
 
         if (isset($attributes['endDate']) === true) {
             $endDate = date('Y-m-d', strtotime($attributes['endDate']));
 
-            $query = $query->where('updated_at', '<=', $endDate);
+            $query = $query->where('media_library_files.updated_at', '<=', $endDate);
         }
 
         if (isset($attributes['keyword']) === true) {
             $keyword = $attributes['keyword'];
 
-            if (isset($attributes['target']) === false) {
+            if (! in_array($attributes['target'] ?? null, ['title', 'caption', 'alt_text', 'description'], true)) {
                 $query = $query->where(function ($query) use ($keyword) {
                     $query->where('title', 'like', '%'.$keyword.'%')
                         ->orWhere('caption', 'like', '%'.$keyword.'%')
@@ -283,7 +289,7 @@ class MediaLibraryFileRepository
                         ->orWhere('description', 'like', '%'.$keyword.'%');
                 });
             } else {
-                $query = $query->where($attributes['target'], 'like', '%'.$keyword.'%');
+                $query = $query->where('media_library_files.'.$attributes['target'], 'like', '%'.$keyword.'%');
             }
         }
 
@@ -331,13 +337,15 @@ class MediaLibraryFileRepository
                 break;
 
             case self::ORDER_TYPE_FILE_SIZE_DESC:
-                $query = $query->with('file')->join('files', 'files.id', '=', 'media_library_files.file_id')
+                $query = $query->select('media_library_files.*')->with('file')
+                    ->join('files', 'files.id', '=', 'media_library_files.file_id')
                     ->orderBy('files.size', 'desc');
 
                 break;
 
             case self::ORDER_TYPE_USER_NAME_ASC:
-                $query = $query->with('user')->join('user', 'user.id', '=', 'media_library_files.user_id')
+                $query = $query->select('media_library_files.*')->with('user')
+                    ->join('user', 'user.id', '=', 'media_library_files.user_id')
                     ->orderBy('display_name', 'asc');
 
                 break;

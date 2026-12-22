@@ -71,7 +71,7 @@ class StorageServiceProvider extends ServiceProvider
 
             return new $proxyClass(
                 new FileRepository,
-                new FilesystemHandler($app['filesystem']),
+                new FilesystemHandler($app['filesystem'], $app->storagePath('app/public')),
                 $app['auth']->guard(),
                 $app['xe.keygen'],
                 $distributor,
