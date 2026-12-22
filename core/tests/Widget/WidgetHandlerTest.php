@@ -30,6 +30,7 @@ namespace Xpressengine\Tests\Widget {
     use PHPUnit\Framework\TestCase;
     use Mockery as m;
 
+    use Xpressengine\Skin\Exceptions\SkinNotFoundException;
     use Xpressengine\User\Rating;
     use Xpressengine\Widget\AbstractWidget;
     use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
@@ -161,6 +162,43 @@ namespace Xpressengine\Tests\Widget {
 
             $this->assertEquals($this->fakeWidgetClassName, $widgetClassName);
 
+        }
+
+        public function testDisabledSkinDoesNotBreakOtherWidgets(): void
+        {
+            $widget = new class extends FakeWidget
+            {
+                public function render()
+                {
+                    return $this->renderSkin([]);
+                }
+            };
+
+            $this->register->shouldReceive('get')->andReturn(FakeWidget::class, $widget::class, FakeWidget::class);
+            $this->guard->shouldReceive('user->getRating')->andReturn(Rating::USER);
+            $handler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
+            $skins = m::mock();
+            $skins->shouldReceive('has')->with('disabled')->andReturnFalse();
+            $skins->shouldReceive('get')->with(null, m::type('array'))->andReturnNull();
+            $reporter = m::mock(ExceptionHandler::class);
+            $reporter->shouldReceive('report')->once()->with(m::type(SkinNotFoundException::class));
+
+            $previous = Container::getInstance();
+            $container = new Container;
+            $container->instance('xe.skin', $skins);
+            $translator = m::mock();
+            $translator->shouldReceive('get')->with('xe::widgetSkinUnavailable', [], null)->andReturn('Widget unavailable');
+            $container->instance('xe.translator', $translator);
+            $container->instance(ExceptionHandler::class, $reporter);
+            Container::setInstance($container);
+
+            try {
+                $this->assertSame('Widget unavailable', $handler->render('first', ['@attributes' => ['skin-id' => 'disabled']]));
+                $this->assertSame('', $handler->render('missing'));
+                $this->assertSame('fake Render String', $handler->render('second'));
+            } finally {
+                Container::setInstance($previous);
+            }
         }
 
         /**

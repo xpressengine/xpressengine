@@ -52,6 +52,7 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         Commands\RouteListCommand::class,
         Commands\XeUpdate::class,
+        Commands\WidgetboxRepair::class,
         Commands\Trash\TrashCommand::class,
         Commands\Trash\TrashCleanCommand::class,
         Commands\Schema::class,

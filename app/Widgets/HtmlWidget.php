@@ -14,8 +14,6 @@
 
 namespace App\Widgets;
 
-use Config;
-use View;
 use Xpressengine\Widget\AbstractWidget;
 
 /**
@@ -54,7 +52,10 @@ class HtmlWidget extends AbstractWidget
      */
     public function render()
     {
-        $content = htmlspecialchars_decode(array_get($this->config, 'content'));
+        // WidgetBox encodes the content before WidgetHandler escapes the XML.
+        $html = html_entity_decode($this->config['content'] ?? '', ENT_QUOTES | ENT_HTML401, 'UTF-8');
+        $content = app('purifier')->purify($html);
+
         return $this->renderSkin(compact('content'));
     }
 
@@ -68,20 +69,5 @@ class HtmlWidget extends AbstractWidget
     public function renderSetting(array $args = [])
     {
         return uio('formTextarea', ['id'=>'', 'name'=>'content', 'label'=>'HTML', 'value'=>array_get($args, 'content')]);
-    }
-
-    /**
-     * Handle given input before saved.
-     *
-     * @param array $inputs inputs
-     * @return array
-     */
-    public function resolveSetting(array $inputs = [])
-    {
-        $content = array_get($inputs, 'content');
-        //$content = '<![CDATA['.$content.']]>';
-        $content = htmlspecialchars($content);
-        array_set($inputs, 'content', $content);
-        return $inputs;
     }
 }
