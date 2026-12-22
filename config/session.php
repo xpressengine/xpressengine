@@ -1,4 +1,5 @@
 <?php
+
 /**
  * session.php
  *
@@ -8,6 +9,8 @@
  * @license     https://opensource.org/licenses/MIT MIT
  * @link        https://laravel.com
  */
+
+use Illuminate\Support\Str;
 
 return [
 
@@ -118,7 +121,10 @@ return [
     |
     */
 
-    'lottery' => [2, 100],
+    'lottery' => [
+        2,
+        100,
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -133,7 +139,7 @@ return [
 
     'cookie' => env(
         'SESSION_COOKIE',
-        str_slug(env('APP_NAME', 'laravel'), '_').'_session'
+        Str::slug(env('APP_NAME', 'laravel'), '_').'_session',
     ),
 
     /*

@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -17,6 +18,7 @@ namespace Xpressengine\User;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Hashing\Hasher as HasherContract;
+use SensitiveParameter;
 use Xpressengine\User\Contracts\CanResetPassword;
 use Xpressengine\User\Events\UserRetrievedEvent;
 
@@ -33,11 +35,12 @@ use Xpressengine\User\Events\UserRetrievedEvent;
 class UserProvider extends EloquentUserProvider
 {
     public $dispatcher;
+
     /**
      * Create a new database user provider.
      *
-     * @param \Illuminate\Contracts\Hashing\Hasher    $hasher     hasher
-     * @param string                                  $model      model
+     * @param \Illuminate\Contracts\Hashing\Hasher $hasher hasher
+     * @param string $model model
      * @param \Illuminate\Contracts\Events\Dispatcher $dispatcher dispatcher
      * @return void
      */
@@ -50,85 +53,92 @@ class UserProvider extends EloquentUserProvider
     /**
      * Retrieve a user by the given credentials.
      *
-     * @param  array $credentials credentials for retrieving
+     * @param array $credentials credentials for retrieving
      *
      * @return \Illuminate\Contracts\Auth\Authenticatable|null user entity
      */
-    public function retrieveByCredentials(#[\SensitiveParameter] array $credentials)
-    {
+    public function retrieveByCredentials(
+        #[SensitiveParameter]
+        array $credentials,
+    ) {
         $query = $this->createModel()->newQuery();
 
         $where = [];
+
         foreach ($credentials as $key => $value) {
-            if (!str_contains($key, 'password')) {
+            if (! str_contains($key, 'password')) {
                 $where[$key] = $value;
             }
         }
 
-        if (isset($where['status']) == true) {
-            $where['status'] = is_array($where['status']) ? $where['status'] : [$where['status']];
+        if (isset($where['status']) && ! is_array($where['status'])) {
+            $where['status'] = [$where['status']];
         }
 
-        $user = null;
-        $emailPrefix = null;
-
-        // retrieve by email
         if (isset($where['email'])) {
             $email = $where['email'];
             unset($where['email']);
 
-            //login_id를 사용해서 로그인
-            if (!str_contains($email, '@')) {
-                $user = app('xe.user')->isUseLoginId() === true ? $query->where('login_id', $email)->first() : null;
-            } else {
-                $user = $query->whereHas(
-                    'emails',
-                    function ($q) use ($email) {
-                        $q->where('address', $email);
-                    }
-                )->first();
+            $user = $this->findByEmailOrLoginId($query, $email);
+
+            if ($user !== null && ! $this->matchesConditions($user, $where)) {
+                $user = null;
             }
 
-            if ($user !== null) {
-                // check other fields
-                foreach ($where as $key => $value) {
-                    if ($key === 'status') {
-                        if (in_array($user->status, $value)) {
-                            continue;
-                        }
-                    } else {
-                        if ($user->$key === $value) {
-                            continue;
-                        }
-                    }
-
-                    $user = null;
-                    break;
-                }
-            }
-
-            // password reset을 위한 요청일 때를 위하여 필요한 email 필드를 지정해 줌
             if ($user instanceof CanResetPassword) {
-                if ($emailPrefix === null) {
-                    $user->setEmailForPasswordReset($credentials['email']);
-                }
+                $user->setEmailForPasswordReset($email);
             }
         } else {
-            // retrieve user without email
             foreach ($where as $key => $value) {
-                if (strpos($key, 'password') === false) {
-                    if ($key === 'status') {
-                        $query->whereIn($key, $value);
-                    } else {
-                        $query->where($key, $value);
-                    }
+                if ($key === 'status') {
+                    $query->whereIn($key, $value);
+                } else {
+                    $query->where($key, $value);
                 }
             }
+
             $user = $query->first();
         }
 
+        // 플러그인이 이벤트에서 조회 결과를 참조로 바꿀 수 있다.
         $this->dispatcher->dispatch(new UserRetrievedEvent($user, $credentials));
 
         return $user;
+    }
+
+    private function findByEmailOrLoginId(
+        $query,
+        #[SensitiveParameter]
+        $email,
+    ) {
+        if (! str_contains($email, '@')) {
+            if (app('xe.user')->isUseLoginId() !== true) {
+                return null;
+            }
+
+            return $query->where('login_id', $email)->first();
+        }
+
+        return $query->whereHas('emails', function ($query) use ($email) {
+            $query->where('address', $email);
+        })->first();
+    }
+
+    private function matchesConditions(
+        $user,
+        #[SensitiveParameter]
+        array $conditions,
+    ): bool {
+        foreach ($conditions as $key => $value) {
+            $matches = $key === 'status'
+                ? in_array($user->status, $value)
+                : $user->$key === $value;
+
+            if (! $matches) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

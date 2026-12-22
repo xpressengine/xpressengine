@@ -15,6 +15,7 @@
 namespace App\Providers;
 
 use Closure;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Matching\HostValidator;
 use Illuminate\Routing\Matching\MethodValidator;
@@ -277,7 +278,8 @@ class RoutingServiceProvider extends ServiceProvider
     {
         $router->setRoutes(new RouteCollection());
 
-        if ($this->app->runningInConsole()) {
+        // HTTP에서 route:cache를 호출해도 캐시를 만드는 새 앱은 콘솔 커널로 부팅한다.
+        if ($this->app->resolved(ConsoleKernel::class)) {
             $this->app['events']->listen('booting.plugins', static function () use ($router) {
                 $router->getRoutes()->snapshotCacheableRoutes();
             });

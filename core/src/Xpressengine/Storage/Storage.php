@@ -168,24 +168,15 @@ class Storage
         $disk = $disk ?: $this->distributor->allot($uploaded);
         $user = $user ?: $this->auth->user();
 
-        if (!$this->files->store(file_get_contents($uploaded->getPathname()), $path . '/' . $name, $disk, $option)) {
-            throw new WritingFailException;
-        }
-
-        $mime = $uploaded->getClientMimeType();
-        if ($force == false) {
-            $mime = $uploaded->getMimeType();
-        }
-
-        return $this->repo->create([
+        return $this->storeFile($id, [
             'user_id' => $user->getId(),
             'disk' => $disk,
             'path' => $path,
             'filename' => $name,
             'clientname' => $this->getNormalizedOriginalName($uploaded),
-            'mime' => $mime,
+            'mime' => $force ? $uploaded->getClientMimeType() : $uploaded->getMimeType(),
             'size' => $uploaded->getSize(),
-        ], $id);
+        ], file_get_contents($uploaded->getPathname()), $option);
     }
 
     /**
@@ -257,27 +248,43 @@ class Storage
         $path = $this->makePath($id, $path);
 
         $tempFile = $this->tempFiles->create($content);
-        $disk = $disk ?: $this->distributor->allot($tempFile);
-        $user = $user ?: $this->auth->user();
+        try {
+            return $this->storeFile($id, [
+                'user_id' => ($user ?: $this->auth->user())->getId(),
+                'disk' => $disk ?: $this->distributor->allot($tempFile),
+                'path' => $path,
+                'filename' => $name,
+                'clientname' => $name,
+                'mime' => $tempFile->getMimeType(),
+                'size' => $tempFile->getSize(),
+                'origin_id' => $originId,
+            ], $content, $option);
+        } finally {
+            $tempFile->destroy();
+        }
+    }
 
-        if (!$this->files->store($content, $path . '/' . $name, $disk, $option)) {
+    private function storeFile($id, array $attributes, $content, $option)
+    {
+        $pathname = $attributes['path'].'/'.$attributes['filename'];
+        if ($content === false || !$this->files->store($content, $pathname, $attributes['disk'], $option)) {
             throw new WritingFailException;
         }
 
-        $file = $this->repo->create([
-            'user_id' => $user->getId(),
-            'disk' => $disk,
-            'path' => $path,
-            'filename' => $name,
-            'clientname' => $name,
-            'mime' => $tempFile->getMimeType(),
-            'size' => $tempFile->getSize(),
-            'origin_id' => $originId,
-        ], $id);
+        try {
+            return $this->repo->create($attributes, $id);
+        } catch (\Throwable $error) {
+            // DB에 등록되지 않은 파일은 원본의 파생 파일 조회로 찾을 수 없다.
+            try {
+                if (!$this->files->delete(new File($attributes))) {
+                    report(new \RuntimeException("Failed to remove unregistered file: $pathname"));
+                }
+            } catch (\Throwable $cleanupError) {
+                report($cleanupError);
+            }
 
-        $tempFile->destroy();
-
-        return $file;
+            throw $error;
+        }
     }
 
     /**
@@ -445,7 +452,8 @@ class Storage
      */
     private function makePath($id, $path)
     {
-        $dividePath = implode('/', [substr($id, 0, 2), substr($id, 2, 2)]);
+        // 같은 이름과 ID 접두사를 가진 다른 요청의 파일을 덮어쓰거나 지우지 않는다.
+        $dividePath = substr($id, 0, 2).'/'.substr($id, 2);
 
         $path = trim($path, '/');
         if (empty($path) !== true) {
