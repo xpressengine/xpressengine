@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is variable type caster
  *
@@ -40,14 +41,17 @@ class Caster
         }
 
         $methods = get_class_methods(self::class);
+
         foreach ($methods as $method) {
             if ($method == 'cast') {
                 continue;
             }
 
             $castVal = self::$method($value);
+
             if ($castVal !== null) {
                 $value = $castVal;
+
                 break;
             }
         }
@@ -80,9 +84,9 @@ class Caster
      */
     protected static function castInt($v)
     {
-        $c = !preg_match('/[^0-9]/', $v) ? (int)$v : null;
+        $c = ! preg_match('/[^0-9]/', $v) ? (int) $v : null;
 
-        if ($c !== null && (string)$v === (string)$c) {
+        if ($c !== null && (string) $v === (string) $c) {
             return $c;
         }
     }
@@ -95,11 +99,12 @@ class Caster
      */
     protected static function castFloat($v)
     {
-        $c = !preg_match('/[^0-9\.]/', $v) ? (float)$v : null;
+        $c = ! preg_match('/[^0-9\.]/', $v) ? (float) $v : null;
 
-        if ($c != null && (string)$v !== (string)$c) {
+        if ($c != null && (string) $v !== (string) $c) {
             return $v;
         }
+
         return $c;
     }
 }

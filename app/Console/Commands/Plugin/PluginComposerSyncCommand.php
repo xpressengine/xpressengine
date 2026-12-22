@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginComposerSyncCommand.php
  *
@@ -13,6 +14,7 @@
  */
 namespace App\Console\Commands\Plugin;
 
+use Exception;
 use Illuminate\Console\Command;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
 
@@ -48,13 +50,15 @@ class PluginComposerSyncCommand extends Command
      *
      * @param ComposerFileWriter $writer ComposerFileWriter
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle(ComposerFileWriter $writer)
     {
         $writer->load(true);
         $writer->reset()->write(true);
 
-        $this->output->success("The installation information of the plug-in was synchronized with the composer file(".$writer->getPath().").");
+        $this->output->success(
+            'The installation information of the plug-in was synchronized with the composer file('.$writer->getPath().').',
+        );
     }
 }

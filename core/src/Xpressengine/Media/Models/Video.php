@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is Video model class
  *
@@ -41,18 +42,17 @@ class Video extends Media
      * @var array
      */
     protected static $mimes = [
-        'video/x-flv', 'video/mp4', 'application/x-mpegURL', 'video/MP2T',
-        'video/3gpp', 'video/quicktime', 'video/x-msvideo', 'video/x-ms-wmv',
-        'video/ogg', 'video/webm'
+        'video/x-flv',
+        'video/mp4',
+        'application/x-mpegURL',
+        'video/MP2T',
+        'video/3gpp',
+        'video/quicktime',
+        'video/x-msvideo',
+        'video/x-ms-wmv',
+        'video/ogg',
+        'video/webm',
     ];
-
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), [
-            'audio' => 'array',
-            'video' => 'array',
-        ]);
-    }
 
     /**
      * Returns meta data model for current model
@@ -72,8 +72,8 @@ class Video extends Media
      */
     public function render(array $option = [])
     {
-        return '<div class="embed-responsive embed-responsive-16by9">' .
-        '<iframe class="embed-responsive-item" src="' . $this->url() . '"></iframe>' .
+        return '<div class="embed-responsive embed-responsive-16by9">'.
+        '<iframe class="embed-responsive-item" src="'.$this->url().'"></iframe>'.
         '</div>';
     }
 
@@ -85,5 +85,13 @@ class Video extends Media
     public function getType()
     {
         return Media::TYPE_VIDEO;
+    }
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'audio' => 'array',
+            'video' => 'array',
+        ]);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace Xpressengine\Tests\Storage;
 
 use Mockery as m;
@@ -32,8 +33,8 @@ class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
 
         $conn->shouldReceive('table')->once()->andReturn($conn);
         $conn->shouldReceive('orderBy')->once()->with('created_at', 'desc')->andReturn($conn);
-        $conn->shouldReceive('first')->once()->withNoArgs()->andReturn((object)[
-            'disk' => 's3'
+        $conn->shouldReceive('first')->once()->withNoArgs()->andReturn((object) [
+            'disk' => 's3',
         ]);
 
         $instance = new RoundRobinDistributor($config, $conn);
@@ -49,10 +50,16 @@ class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
                 'default' => 'local',
                 'division' => [
                     'enable' => true,
-                    'disks' => ['local', 's3', 'rackspace', 'ftp', 'sftp']
-                ]
+                    'disks' => [
+                        'local',
+                        's3',
+                        'rackspace',
+                        'ftp',
+                        'sftp',
+                    ],
+                ],
             ],
-            m::mock('Xpressengine\Database\VirtualConnectionInterface')
+            m::mock('Xpressengine\Database\VirtualConnectionInterface'),
         ];
     }
 }

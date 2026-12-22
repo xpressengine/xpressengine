@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ToggleMenuServiceProvider.php
  *

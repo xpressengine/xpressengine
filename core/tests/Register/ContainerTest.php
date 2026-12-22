@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,17 +9,12 @@
 
 namespace Xpressengine\Tests\Register;
 
-use Xpressengine\Register\Container as Container;
+use Mockery;
+use ReflectionObject;
+use Xpressengine\Register\Container;
 
 class ContainerTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         $container = new Container('\Illuminate\Support\Arr');
@@ -34,7 +30,13 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
         $repo = $this->getRepoProperty($container);
 
         $this->assertEquals(
-            ['module/board/skin' => ['blue' => 'My\\Class\\Blue', 'white' => 'My\\Class\\White']], $repo
+            [
+                'module/board/skin' => [
+                    'blue' => 'My\\Class\\Blue',
+                    'white' => 'My\\Class\\White',
+                ],
+            ],
+            $repo,
         );
 
         return $container;
@@ -42,7 +44,6 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
 
     /**
      * testHas
-     *
      */
     #[\PHPUnit\Framework\Attributes\Depends('testPush')]
     public function testHas($container)
@@ -58,13 +59,18 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
 
         $items = $this->getRepoProperty($container);
 
-        $this->assertEquals(['a/b'=>['B']], $items);
+        $this->assertEquals(['a/b' => ['B']], $items);
 
         $container->prepend('a/b', 'C');
 
         $items = $this->getRepoProperty($container);
 
-        $this->assertEquals(['a/b'=>['C', 'B']], $items);
+        $this->assertEquals([
+            'a/b' => [
+                'C',
+                'B',
+            ],
+        ], $items);
     }
 
     public function testSet()
@@ -75,13 +81,13 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
 
         $items = $this->getRepoProperty($container);
 
-        $this->assertEquals(['a/b'=>'B'], $items);
+        $this->assertEquals(['a/b' => 'B'], $items);
 
         $container->set('a/b', 'C');
 
         $items = $this->getRepoProperty($container);
 
-        $this->assertEquals(['a/b'=>'C'], $items);
+        $this->assertEquals(['a/b' => 'C'], $items);
     }
 
     public function testAdd()
@@ -92,13 +98,13 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
 
         $items = $this->getRepoProperty($container);
 
-        $this->assertEquals(['a/b'=>'B'], $items);
+        $this->assertEquals(['a/b' => 'B'], $items);
 
         $container->add('a/b', 'C');
 
         $items = $this->getRepoProperty($container);
 
-        $this->assertEquals(['a/b'=>'B'], $items);
+        $this->assertEquals(['a/b' => 'B'], $items);
     }
 
     public function testPushOnlyValue()
@@ -111,7 +117,13 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
         $repo = $this->getRepoProperty($container);
 
         $this->assertEquals(
-            ['module/board/skin' => ['My\\Class\\Blue', 'My\\Class\\White']], $repo
+            [
+                'module/board/skin' => [
+                    'My\\Class\\Blue',
+                    'My\\Class\\White',
+                ],
+            ],
+            $repo,
         );
 
         return $container;
@@ -121,14 +133,19 @@ class ContainerTest extends \PHPUnit\Framework\TestCase
     {
         $container = new Container('\Illuminate\Support\Arr');
         $container->add('a', 'b');
-        $this->assertEquals(['a'=>'b'], $container->all());
+        $this->assertEquals(['a' => 'b'], $container->all());
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 
     protected function getRepoProperty($container)
     {
-        $refl     = new \ReflectionObject($container);
+        $refl = new ReflectionObject($container);
         $repoProp = $refl->getProperty('items');
-        $repoProp->setAccessible(true);
 
         return $repoProp->getValue($container);
     }

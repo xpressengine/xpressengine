@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is generate file url.
  *
@@ -53,7 +54,7 @@ class UrlMaker
      * Constructor
      *
      * @param UrlGenerator $urlGenerator UrlGenerator instance
-     * @param array        $config       Disk config array
+     * @param array $config Disk config array
      */
     public function __construct(UrlGenerator $urlGenerator, array $config)
     {
@@ -64,8 +65,8 @@ class UrlMaker
     /**
      * get url src
      *
-     * @param File    $file     file instance
-     * @param Closure $callback callback function
+     * @param File $file file instance
+     * @param Closure|null $callback callback function
      * @return string
      */
     public function url(File $file, ?Closure $callback = null)
@@ -73,7 +74,10 @@ class UrlMaker
         $url = $this->getUrl($file) ?: $this->route($file);
 
         if ($callback !== null) {
-            call_user_func_array($callback, [$file, &$url]);
+            call_user_func_array($callback, [
+                $file,
+                &$url,
+            ]);
         }
 
         return $url;
@@ -88,36 +92,6 @@ class UrlMaker
     public function route(File $file)
     {
         return $this->urlGenerator->route($this->routeName, ['id' => $file->id]);
-    }
-
-    /**
-     * get file url path
-     *
-     * @param File $file file instance
-     * @return string
-     */
-    protected function getUrl(File $file)
-    {
-        $config = $this->getConfig($file->disk);
-
-        if (isset($config['url']) === true) {
-            return $this->urlGenerator->asset(
-                rtrim($config['url'], '/') . '/' . ltrim($file->getPathname(), '/')
-            );
-        }
-
-        return null;
-    }
-
-    /**
-     * get storage disk config
-     *
-     * @param string $name disk name
-     * @return array
-     */
-    protected function getConfig($name)
-    {
-        return $this->config[$name];
     }
 
     /**
@@ -139,5 +113,35 @@ class UrlMaker
     public function setRouteName($name)
     {
         $this->routeName = $name;
+    }
+
+    /**
+     * get file url path
+     *
+     * @param File $file file instance
+     * @return string
+     */
+    protected function getUrl(File $file)
+    {
+        $config = $this->getConfig($file->disk);
+
+        if (isset($config['url']) === true) {
+            return $this->urlGenerator->asset(
+                rtrim($config['url'], '/').'/'.ltrim($file->getPathname(), '/'),
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * get storage disk config
+     *
+     * @param string $name disk name
+     * @return array
+     */
+    protected function getConfig($name)
+    {
+        return $this->config[$name];
     }
 }

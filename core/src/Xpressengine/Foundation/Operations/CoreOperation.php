@@ -1,4 +1,5 @@
 <?php
+
 /**
  * CoreOperation.php
  *
@@ -24,7 +25,6 @@ namespace Xpressengine\Foundation\Operations;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-
 class CoreOperation extends Operation
 {
     /**

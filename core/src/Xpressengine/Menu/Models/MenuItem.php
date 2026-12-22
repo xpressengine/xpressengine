@@ -1,4 +1,5 @@
 <?php
+
 /**
  * MenuItem
  *
@@ -15,6 +16,8 @@
 namespace Xpressengine\Menu\Models;
 
 use Closure;
+use ReflectionClass;
+use XeSite;
 use Xpressengine\Category\Models\CategoryItem;
 use Xpressengine\Media\Models\Image;
 use Xpressengine\Routing\InstanceRoute;
@@ -29,19 +32,19 @@ use Xpressengine\Routing\InstanceRoute;
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link      https://xpressengine.io
  *
- * @property string $id          자동 생성된 고유한 식별자
- * @property string $menu_id     소속된 MenuEntity 의 ID
- * @property string $parent_id    부모의 ID
- * @property string $url         해당 메뉴의 URL
- * @property string $pre_title    UI 에서 출력을 위해서 사용되는 property title 출력전에 추가
- * @property string $title       사용자에게 보여지는 이름
- * @property string $post_title   UI 에서 출력을 위해서 사용되는 property title 출력후에 추가
+ * @property string $id 자동 생성된 고유한 식별자
+ * @property string $menu_id 소속된 MenuEntity 의 ID
+ * @property string $parent_id 부모의 ID
+ * @property string $url 해당 메뉴의 URL
+ * @property string $pre_title UI 에서 출력을 위해서 사용되는 property title 출력전에 추가
+ * @property string $title 사용자에게 보여지는 이름
+ * @property string $post_title UI 에서 출력을 위해서 사용되는 property title 출력후에 추가
  * @property string $description 설명
- * @property string $target      링크의 클릭시 옵션
- * @property bool   $activated   활성/비활성 유무
- * @property string $type        해당 메뉴의 type
- * @property int    $ordering    정렬을 위한 순서
- * @property Menu   $menu        객체가 속한 메뉴
+ * @property string $target 링크의 클릭시 옵션
+ * @property bool $activated 활성/비활성 유무
+ * @property string $type 해당 메뉴의 type
+ * @property int $ordering 정렬을 위한 순서
+ * @property Menu $menu 객체가 속한 메뉴
  */
 class MenuItem extends CategoryItem
 {
@@ -93,9 +96,23 @@ class MenuItem extends CategoryItem
      * @var array
      */
     protected $fillable = [
-        'menu_id', 'parent_id', 'title', 'url', 'description', 'target', 'type' , 'ordering', 'activated',
-        'menu_image_id', 'basic_image_id', 'hover_image_id', 'selected_image_id',
-        'm_basic_image_id', 'm_hover_image_id', 'm_selected_image_id', 'site_key'
+        'menu_id',
+        'parent_id',
+        'title',
+        'url',
+        'description',
+        'target',
+        'type',
+        'ordering',
+        'activated',
+        'menu_image_id',
+        'basic_image_id',
+        'hover_image_id',
+        'selected_image_id',
+        'm_basic_image_id',
+        'm_hover_image_id',
+        'm_selected_image_id',
+        'site_key',
     ];
 
     /**
@@ -111,11 +128,6 @@ class MenuItem extends CategoryItem
      * @var string
      */
     protected static $aggregator = Menu::class;
-
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), ['activated' => 'integer']);
-    }
 
     /**
      * Alias aggregator
@@ -134,7 +146,7 @@ class MenuItem extends CategoryItem
     {
         $menuId = ($menu ?? $this->menu)?->getKey() ?? $this->menu_id;
 
-        return $menuId . '.' . implode('.', $this->getBreadcrumbs()->modelKeys());
+        return $menuId.'.'.implode('.', $this->getBreadcrumbs()->modelKeys());
     }
 
     /**
@@ -194,7 +206,7 @@ class MenuItem extends CategoryItem
      */
     public function getHoverImage()
     {
-        if (!$this->getAttribute('hover_image_id')) {
+        if (! $this->getAttribute('hover_image_id')) {
             return $this->getRelationValue('basicImage');
         }
 
@@ -208,7 +220,7 @@ class MenuItem extends CategoryItem
      */
     public function getSelectedImage()
     {
-        if (!$this->getAttribute('selected_image_id')) {
+        if (! $this->getAttribute('selected_image_id')) {
             return $this->getHoverImage();
         }
 
@@ -252,7 +264,7 @@ class MenuItem extends CategoryItem
      */
     public function getMBasicImage()
     {
-        if (!$this->getAttribute('m_basic_image_id')) {
+        if (! $this->getAttribute('m_basic_image_id')) {
             return $this->getRelationValue('basicImage');
         }
 
@@ -266,7 +278,7 @@ class MenuItem extends CategoryItem
      */
     public function getMHoverImage()
     {
-        if (!$this->getAttribute('m_hover_image_id')) {
+        if (! $this->getAttribute('m_hover_image_id')) {
             return $this->getMBasicImage();
         }
 
@@ -280,7 +292,7 @@ class MenuItem extends CategoryItem
      */
     public function getMSelectedImage()
     {
-        if (!$this->getAttribute('m_selected_image_id')) {
+        if (! $this->getAttribute('m_selected_image_id')) {
             return $this->getMHoverImage();
         }
 
@@ -294,7 +306,7 @@ class MenuItem extends CategoryItem
      */
     public function getChildren()
     {
-        $rfc = new \ReflectionClass($this);
+        $rfc = new ReflectionClass($this);
         $method = $rfc->getParentClass()->getParentClass()->getMethod('getChildren');
 
         return $method->invoke($this);
@@ -366,6 +378,7 @@ class MenuItem extends CategoryItem
     public function getLinkAttribute()
     {
         $callback = static::$linkResolver;
+
         return $callback($this);
     }
 
@@ -403,23 +416,28 @@ class MenuItem extends CategoryItem
     {
         parent::boot();
 
-        self::creating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::creating(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
-        self::updating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::updating(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
-        self::saving(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::saving(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
+    }
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), ['activated' => 'integer']);
     }
 }

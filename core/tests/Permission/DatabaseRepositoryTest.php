@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -25,7 +26,7 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $conn->shouldReceive('table')->andReturn($query);
         $query->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($query);
         $query->shouldReceive('where')->once()->with('name', 'board.notice')->andReturn($query);
-        $query->shouldReceive('first')->once()->withNoArgs()->andReturn((object)[
+        $query->shouldReceive('first')->once()->withNoArgs()->andReturn((object) [
             'id' => 1,
             'name' => 'board.notice',
             'grants' => '{"access":{"type":"power","value":"guest"},"create":{"type":"power","value":"user"},"read":{"type":"power","value":"guest"},"update":{"type":"group","value":["group_id_1","group_id_2"]},"delete":{"type":"group","value":["group_id_1","group_id_2"]}}',
@@ -35,14 +36,18 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $registered = $instance->findByName('default', 'board.notice');
 
         $this->assertInstanceOf('Xpressengine\Permission\Permission', $registered);
-        $this->assertEquals(['type' => 'power', 'value' => 'guest'], $registered['access']);
+        $this->assertEquals([
+            'type' => 'power',
+            'value' => 'guest',
+        ], $registered['access']);
         $this->assertEquals('board.notice', $registered->name);
         $this->assertTrue(isset($registered['create']));
 
         $keys = '';
         $comma = '';
+
         foreach ($registered as $key => $value) {
-            $keys .= $comma . $key;
+            $keys .= $comma.$key;
             $comma = ',';
         }
 
@@ -61,6 +66,7 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $conn->shouldReceive('table')->andReturn($query);
+
         $query->shouldReceive('insertGetId')->once()->with(m::on(function ($array) {
             return $array['name'] === 'board.notice'
             && $array['grants'] === '{"access":{"type":"power","value":"guest"},"create":{"type":"power","value":"user"}}';
@@ -70,7 +76,10 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $registered = $instance->insert($mockRegistered);
 
         $this->assertEquals(1, $registered->id);
-        $this->assertEquals(['type' => 'power', 'value' => 'guest'], $registered['access']);
+        $this->assertEquals([
+            'type' => 'power',
+            'value' => 'guest',
+        ], $registered['access']);
         $this->assertEquals('board.notice', $registered->name);
     }
 
@@ -101,7 +110,10 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $registered = $instance->update($mockRegistered);
 
         $this->assertEquals(1, $registered->id);
-        $this->assertEquals(['type' => 'power', 'value' => 'user'], $registered['create']);
+        $this->assertEquals([
+            'type' => 'power',
+            'value' => 'user',
+        ], $registered['create']);
         $this->assertEquals('board.notice', $registered->name);
         $this->assertEquals('instance', $registered->type);
     }
@@ -127,8 +139,11 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $conn->shouldReceive('table')->andReturn($query);
         $query->shouldReceive('where')->once()->with('site_key', 'default')->andReturn($query);
-        $query->shouldReceive('whereIn')->once()->with('name', ['board', 'board.notice'])->andReturn($query);
-        $query->shouldReceive('get')->once()->withNoArgs()->andReturn((object)[
+        $query->shouldReceive('whereIn')->once()->with('name', [
+            'board',
+            'board.notice',
+        ])->andReturn($query);
+        $query->shouldReceive('get')->once()->withNoArgs()->andReturn((object) [
             [
                 'id' => 1,
                 'type' => 'instance',
@@ -140,7 +155,7 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
                 'type' => 'instance',
                 'name' => 'board.notice',
                 'grants' => '{"access":{"type":"power","value":"guest"},"create":{"type":"power","value":"super"}}',
-            ]
+            ],
         ]);
 
         $instance = new DatabaseRepository($conn);
@@ -148,10 +163,16 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(2, count($registereds));
 
-        $this->assertEquals(['type' => 'power', 'value' => 'user'], $registereds[0]['create']);
+        $this->assertEquals([
+            'type' => 'power',
+            'value' => 'user',
+        ], $registereds[0]['create']);
         $this->assertEquals('board', $registereds[0]->name);
 
-        $this->assertEquals(['type' => 'power', 'value' => 'super'], $registereds[1]['create']);
+        $this->assertEquals([
+            'type' => 'power',
+            'value' => 'super',
+        ], $registereds[1]['create']);
         $this->assertEquals('board.notice', $registereds[1]->name);
     }
 
@@ -166,6 +187,7 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $conn->shouldReceive('table')->andReturn($query);
         $query->shouldReceive('where')->twice()->with('site_key', 'default')->andReturnSelf();
+
         $query->shouldReceive('where')->twice()->with(m::on(function ($closure) use ($query) {
             $query->shouldReceive('where')->once()->with('name', 'prev.from')->andReturnSelf();
             $query->shouldReceive('orWhere')->once()->with('name', 'like', 'prev.from.%')->andReturnSelf();
@@ -175,13 +197,14 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
             return true;
         }))->andReturnSelf();
 
-
         $conn->shouldReceive('raw')->once()->with("substr(`name`, length('prev') + 2)")->andReturn('newName');
         $query->shouldReceive('update')->once();
 
         $instance->foster($mockRegistered, null);
 
-        $conn->shouldReceive('raw')->once()->with("concat('valid.to', substr(`name`, length('prev') + 1))")->andReturn('newName');
+        $conn->shouldReceive('raw')->once()->with("concat('valid.to', substr(`name`, length('prev') + 1))")->andReturn(
+            'newName',
+        );
         $query->shouldReceive('update')->once();
 
         $instance->foster($mockRegistered, 'valid.to');
@@ -198,6 +221,7 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $conn->shouldReceive('table')->andReturn($query);
         $query->shouldReceive('where')->once()->with('site_key', 'default')->andReturnSelf();
+
         $query->shouldReceive('where')->once()->with(m::on(function ($closure) use ($query) {
             $query->shouldReceive('where')->once()->with('name', 'prev.from')->andReturnSelf();
             $query->shouldReceive('orWhere')->once()->with('name', 'like', 'prev.from.%')->andReturnSelf();
@@ -213,12 +237,11 @@ class DatabaseRepositoryTest extends \PHPUnit\Framework\TestCase
         $instance->affiliate($mockRegistered, 'valid.to');
     }
 
-
     private function getMocks()
     {
         return [
             m::mock('Xpressengine\Database\VirtualConnectionInterface'),
-            m::mock('Xpressengine\Database\DynamicQuery')
+            m::mock('Xpressengine\Database\DynamicQuery'),
         ];
     }
 }

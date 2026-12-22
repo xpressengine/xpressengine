@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -11,7 +12,9 @@ namespace Xpressengine\Tests\Database;
 use Illuminate\Database\MultipleColumnsSelectedException;
 use Illuminate\Database\SQLiteConnection;
 use Mockery as m;
+use PDO;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use Xpressengine\Database\DynamicQuery;
 use Xpressengine\Database\ProxyManager;
 use Xpressengine\Database\VirtualConnection;
@@ -27,8 +30,11 @@ use Xpressengine\Database\VirtualConnection;
 class DynamicQueryTest extends TestCase
 {
     protected $processor;
+
     protected $grammar;
+
     protected $connection;
+
     protected $connector;
 
     /**
@@ -50,59 +56,35 @@ class DynamicQueryTest extends TestCase
     {
     }
 
-    /**
-     * get query builder instance
-     *
-     * @return DynamicQuery
-     */
-    private function getInstance($proxy = false)
-    {
-        $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
-
-        $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
-        $grammar->shouldReceive('getBitwiseOperators')->passthru();
-        $grammar->shouldReceive('compileSelect')->andReturn('select * from table');
-
-        $connection = m::mock('Illuminate\Database\Connection');
-        $connection->shouldReceive('getPostProcessor')->andReturn($processor);
-        $connection->shouldReceive('getQueryGrammar')->andReturn($grammar);
-
-        $connector = m::mock('Xpressengine\Database\VirtualConnection');
-        $connector->shouldReceive('getDefaultConnection')->andReturn($connection);
-
-        $this->processor = $processor;
-        $this->grammar = $grammar;
-        $this->connection = $connection;
-        $this->connector = $connector;
-
-        /** @var \Xpressengine\Database\VirtualConnection $connector */
-        $dynamicQuery = m::mock('Xpressengine\Database\DynamicQuery', [$this->connector, $this->grammar, $this->processor])
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
-
-        $dynamicQuery->setProxyOption([]);
-        $dynamicQuery->useDynamic(true);
-        $dynamicQuery->useProxy($proxy);
-        return $dynamicQuery->from('table');
-    }
-
     public function testPaginateHonorsPageAndOptionalTotalForPlainAndDynamicQueries(): void
     {
-        $db = new SQLiteConnection(new \PDO('sqlite::memory:'));
+        $db = new SQLiteConnection(new PDO('sqlite::memory:'));
         $db->statement('create table posts (id integer primary key, visible integer)');
         $db->statement('insert into posts values (1, 0), (2, 1), (3, 1), (4, 1)');
         $db->enableQueryLog();
 
         $proxy = m::mock(ProxyManager::class);
         $proxy->shouldReceive('set');
+
         $proxy->shouldReceive('get')->andReturnUsing(function (DynamicQuery $query) {
             $query->join('posts as visible_posts', 'posts.id', '=', 'visible_posts.id')
                 ->where('visible_posts.visible', 1);
         });
+
         $connection = new VirtualConnection($db, $proxy);
 
-        foreach (['table' => [4, 2], 'dynamic' => [3, 3]] as $method => [$rowCount, $secondId]) {
+        foreach ([
+            'table' => [
+                4,
+                2,
+            ],
+            'dynamic' => [
+                3,
+                3,
+            ],
+        ] as $method => [$rowCount, $secondId]) {
             $calls = 0;
+
             $count = function () use (&$calls) {
                 ++$calls;
 
@@ -110,10 +92,26 @@ class DynamicQueryTest extends TestCase
             };
 
             foreach ([
-                [[], $rowCount, 2],
-                [[9], 9, 1],
-                [[$count], 13, 1],
-                [[0], 0, 0],
+                [
+                    [],
+                    $rowCount,
+                    2,
+                ],
+                [
+                    [9],
+                    9,
+                    1,
+                ],
+                [
+                    [$count],
+                    13,
+                    1,
+                ],
+                [
+                    [0],
+                    0,
+                    0,
+                ],
             ] as [$arguments, $expectedTotal, $queryCount]) {
                 $query = $connection->{$method}('posts')->orderBy('posts.id');
                 $db->flushQueryLog();
@@ -129,8 +127,10 @@ class DynamicQueryTest extends TestCase
             $this->assertSame(1, $calls);
 
             $db->flushQueryLog();
+
             $simple = $connection->{$method}('posts')->orderBy('posts.id')
                 ->simplePaginate(1, ['posts.id'], 'posts_page', 2);
+
             $this->assertSame([$secondId], $simple->pluck('id')->all());
             $this->assertCount(1, $db->getQueryLog());
         }
@@ -138,8 +138,8 @@ class DynamicQueryTest extends TestCase
 
     public function testScalarUsesBindingsAndSelectedConnectionAndPreservesEmptyValues(): void
     {
-        $write = new \PDO('sqlite::memory:');
-        $read = new \PDO('sqlite::memory:');
+        $write = new PDO('sqlite::memory:');
+        $read = new PDO('sqlite::memory:');
         $write->exec('create table posts (id integer); insert into posts values (5)');
         $read->exec('create table posts (id integer); insert into posts values (0)');
         $db = new SQLiteConnection($write);
@@ -166,12 +166,10 @@ class DynamicQueryTest extends TestCase
         $query = $this->getInstance();
 
         $query->useProxy(true);
-        $reflection = new \ReflectionClass(get_class($query));
+        $reflection = new ReflectionClass(get_class($query));
         $propertyProxy = $reflection->getProperty('proxy');
-        $propertyProxy->setAccessible(true);
         $proxy = $propertyProxy->getValue($query);
         $propertyDynamic = $reflection->getProperty('dynamic');
-        $propertyDynamic->setAccessible(true);
         $dynamic = $propertyDynamic->getValue($query);
         $this->assertTrue($proxy);
         $this->assertTrue($dynamic);
@@ -183,10 +181,13 @@ class DynamicQueryTest extends TestCase
         $dynamic = $propertyDynamic->getValue($query);
         $this->assertFalse($dynamic);
 
-        $setOptions = ['option1', 'option2'];
+        $setOptions = [
+            'option1',
+            'option2',
+        ];
+
         $query->setProxyOption($setOptions);
         $property = $reflection->getProperty('options');
-        $property->setAccessible(true);
         $options = $property->getValue($query);
         $this->assertEquals($setOptions, $options);
 
@@ -207,7 +208,7 @@ class DynamicQueryTest extends TestCase
     public function testWithoutDynamicAndProxy()
     {
         $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
-        $processor->shouldReceive('processSelect')->andReturn([['id'=>1]]);
+        $processor->shouldReceive('processSelect')->andReturn([['id' => 1]]);
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
@@ -232,7 +233,7 @@ class DynamicQueryTest extends TestCase
         $connector->shouldReceive('delete')->andReturn(1);
         $connector->shouldReceive('select')->andReturn(1);
 
-        $params = ['some'=>'some'];
+        $params = ['some' => 'some'];
 
         /** @var \Xpressengine\Database\VirtualConnection $connector */
         $query = new DynamicQuery($connector, $grammar, $processor);
@@ -241,8 +242,8 @@ class DynamicQueryTest extends TestCase
         $this->assertEquals(1, $query->insertGetId($params));
         $this->assertEquals(true, $query->update($params));
         $this->assertEquals(true, $query->delete($params));
-        $this->assertEquals([['id'=>1]], $query->get()->all());
-        $this->assertEquals(['id'=>1], $query->first());
+        $this->assertEquals([['id' => 1]], $query->get()->all());
+        $this->assertEquals(['id' => 1], $query->first());
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $query->where([]));
     }
 
@@ -253,10 +254,10 @@ class DynamicQueryTest extends TestCase
      */
     public function testWithDynamicWithoutProxy()
     {
-        $params = ['some'=>'some'];
+        $params = ['some' => 'some'];
 
         $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
-        $processor->shouldReceive('processSelect')->andReturn([['id'=>1]]);
+        $processor->shouldReceive('processSelect')->andReturn([['id' => 1]]);
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
@@ -294,8 +295,8 @@ class DynamicQueryTest extends TestCase
         $this->assertEquals(1, $query->insertGetId($params));
         $this->assertEquals(true, $query->update($params));
         $this->assertEquals(true, $query->delete($params));
-        $this->assertEquals([['id'=>1]], $query->get()->all());
-        $this->assertEquals(['id'=>1], $query->first());
+        $this->assertEquals([['id' => 1]], $query->get()->all());
+        $this->assertEquals(['id' => 1], $query->first());
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $query->where([]));
     }
 
@@ -306,10 +307,10 @@ class DynamicQueryTest extends TestCase
      */
     public function testWithDynamicAndProxy()
     {
-        $params = ['some'=>'some'];
+        $params = ['some' => 'some'];
 
         $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
-        $processor->shouldReceive('processSelect')->andReturn([['id'=>1]]);
+        $processor->shouldReceive('processSelect')->andReturn([['id' => 1]]);
         $processor->shouldReceive('processInsertGetId')->andReturn(1);
 
         $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
@@ -338,7 +339,6 @@ class DynamicQueryTest extends TestCase
         $proxyManager->shouldReceive('wheres');
         $proxyManager->shouldReceive('orders');
 
-
         $connector = m::mock('Xpressengine\Database\VirtualConnection');
         $connector->shouldReceive('getDefaultConnection')->andReturn($connection);
         $connector->shouldReceive('getSchemaBuilder')->andReturn($schemaBuilder);
@@ -359,11 +359,54 @@ class DynamicQueryTest extends TestCase
         $this->assertEquals(true, $query->delete($params));
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $query->where([]));
 
-
         $proxyManager->shouldReceive('get');
         $proxyManager->shouldReceive('first');
 
-        $this->assertEquals([['id'=>1]], $query->get()->all());
-        $this->assertEquals(['id'=>1], $query->first());
+        $this->assertEquals([['id' => 1]], $query->get()->all());
+        $this->assertEquals(['id' => 1], $query->first());
+    }
+
+    /**
+     * get query builder instance
+     *
+     * @return DynamicQuery
+     */
+    private function getInstance($proxy = false)
+    {
+        $processor = m::mock('Illuminate\Database\Query\Processors\Processor');
+
+        $grammar = m::mock('Illuminate\Database\Query\Grammars\Grammar');
+        $grammar->shouldReceive('getBitwiseOperators')->passthru();
+        $grammar->shouldReceive('compileSelect')->andReturn('select * from table');
+
+        $connection = m::mock('Illuminate\Database\Connection');
+        $connection->shouldReceive('getPostProcessor')->andReturn($processor);
+        $connection->shouldReceive('getQueryGrammar')->andReturn($grammar);
+
+        $connector = m::mock('Xpressengine\Database\VirtualConnection');
+        $connector->shouldReceive('getDefaultConnection')->andReturn($connection);
+
+        $this->processor = $processor;
+        $this->grammar = $grammar;
+        $this->connection = $connection;
+        $this->connector = $connector;
+
+        /** @var \Xpressengine\Database\VirtualConnection $connector */
+        $dynamicQuery = m::mock(
+            'Xpressengine\Database\DynamicQuery',
+            [
+                $this->connector,
+                $this->grammar,
+                $this->processor,
+            ],
+        )
+            ->shouldAllowMockingProtectedMethods()
+            ->makePartial();
+
+        $dynamicQuery->setProxyOption([]);
+        $dynamicQuery->useDynamic(true);
+        $dynamicQuery->useProxy($proxy);
+
+        return $dynamicQuery->from('table');
     }
 }

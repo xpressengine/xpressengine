@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SeoServiceProvider.php
  *
@@ -70,7 +71,14 @@ class SeoServiceProvider extends ServiceProvider
     private function createSeoHandler(Application $app): SeoHandler
     {
         $proxyClass = $app[InterceptionHandler::class]->proxy(SeoHandler::class, 'SeoHandler');
-        $setting = new Setting($app[ConfigManager::class], $app[Storage::class], $app[MediaManager::class], $app['xe.keygen']);
+
+        $setting = new Setting(
+            $app[ConfigManager::class],
+            $app[Storage::class],
+            $app[MediaManager::class],
+            $app['xe.keygen'],
+        );
+
         $frontend = $app[FrontendHandler::class];
 
         return new $proxyClass(
@@ -78,7 +86,7 @@ class SeoServiceProvider extends ServiceProvider
             $setting,
             $app[Translator::class],
             $frontend,
-            $app['xe.presenter']
+            $app['xe.presenter'],
         );
     }
 

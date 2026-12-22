@@ -1,4 +1,5 @@
 <?php
+
 /**
  * InterceptionServiceProvider.php
  *
@@ -59,21 +60,21 @@ final class InterceptionServiceProvider extends ServiceProvider
      * InterceptionHandler는 런타임에 등록되는 advice와 프록시 클래스를 함께 다루므로
      * Provider에서 생성 경계를 고정해 컨테이너가 항상 같은 구성의 싱글톤을 제공하게 한다.
      *
-     * @param  Application  $app
+     * @param Application $app
      * @return InterceptionHandler
      */
     private function createInterceptionHandler(Application $app): InterceptionHandler
     {
         return new InterceptionHandler(
-            new AdvisorCollection(),
-            $this->createProxyGenerator($app)
+            new AdvisorCollection,
+            $this->createProxyGenerator($app),
         );
     }
 
     /**
      * 프록시 클래스 생성에 필요한 로더와 변환 단계를 구성한다.
      *
-     * @param  Application  $app
+     * @param Application $app
      * @return ProxyGenerator
      */
     private function createProxyGenerator(Application $app): ProxyGenerator
@@ -83,12 +84,12 @@ final class InterceptionServiceProvider extends ServiceProvider
         return new ProxyGenerator(
             new FileLoader(
                 $app['path.proxies'],
-                $isDebugMode
+                $isDebugMode,
             ),
             [
-                new ClassPass(),
-                new MethodDefinitionPass(),
-            ]
+                new ClassPass,
+                new MethodDefinitionPass,
+            ],
         );
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,7 +9,9 @@
 
 namespace Xpressengine\Tests\Media;
 
+use Exception;
 use Mockery as m;
+use ReflectionClass;
 use Xpressengine\Media\Handlers\VideoHandler;
 
 class VideoHandlerTest extends \PHPUnit\Framework\TestCase
@@ -29,7 +32,7 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
             $instance->getPicture($mockImage);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Media\Exceptions\WrongInstanceException', $e);
         }
     }
@@ -50,7 +53,14 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMakeThrownExceptionWhenGivenFileNotAvailable()
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
-        $instance = m::mock(VideoHandler::class, [$repo, $reader, $temp, $extension, $fromSecond])
+
+        $instance = m::mock(VideoHandler::class, [
+            $repo,
+            $reader,
+            $temp,
+            $extension,
+            $fromSecond,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -64,7 +74,7 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
             $instance->make($mockFile);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Media\Exceptions\NotAvailableException', $e);
         }
     }
@@ -72,7 +82,14 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMake()
     {
         list($repo, $reader, $temp, $extension, $fromSecond) = $this->getMocks();
-        $instance = m::mock(VideoHandler::class, [$repo, $reader, $temp, $extension, $fromSecond])
+
+        $instance = m::mock(VideoHandler::class, [
+            $repo,
+            $reader,
+            $temp,
+            $extension,
+            $fromSecond,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -83,14 +100,14 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
         $mockRelate = m::mock('stdClass');
         $mockRelate->shouldReceive('create')->once()->with([
             'audio' => [
-                'streams' => true
+                'streams' => true,
             ],
             'video' => [
                 'var1' => 'val1',
-                'var2' => 'val2'
+                'var2' => 'val2',
             ],
             'playtime' => 30,
-            'bitrate' => 123456
+            'bitrate' => 123_456,
         ])->andReturnSelf();
 
         $mockVideo = m::mock('Xpressengine\Media\Models\Video');
@@ -103,9 +120,12 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->shouldReceive('makeModel')->once()->with($mockFile)->andReturn($mockVideo);
         $instance->shouldReceive('extractInformation')->once()->with($mockVideo)->andReturn([
             ['streams' => true],
-            ['var1' => 'val1', 'var2' => 'val2' ],
+            [
+                'var1' => 'val1',
+                'var2' => 'val2',
+            ],
             30,
-            123456
+            123_456,
         ]);
 
         $video = $instance->make($mockFile);
@@ -130,22 +150,25 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
 
         $reader->shouldReceive('analyze')->once()->with('/tmp/pathname')->andReturn([
             'audio' => [
-                'streams' => true
+                'streams' => true,
             ],
             'video' => [
                 'var1' => 'val1',
-                'var2' => 'val2'
+                'var2' => 'val2',
             ],
             'playtime_seconds' => 30,
-            'bitrate' => 123456
+            'bitrate' => 123_456,
         ]);
 
         $info = $this->invokeMethod($instance, 'extractInformation', [$mockVideo]);
 
         $this->assertFalse(isset($info[0]['streams']));
-        $this->assertEquals(['var1' => 'val1', 'var2' => 'val2'], $info[1]);
+        $this->assertEquals([
+            'var1' => 'val1',
+            'var2' => 'val2',
+        ], $info[1]);
         $this->assertEquals(30, $info[2]);
-        $this->assertEquals(123456, $info[3]);
+        $this->assertEquals(123_456, $info[3]);
     }
 
     private function getMocks()
@@ -155,15 +178,14 @@ class VideoHandlerTest extends \PHPUnit\Framework\TestCase
             m::mock('getID3'),
             m::mock('Xpressengine\Storage\TempFileCreator'),
             m::mock('Xpressengine\Media\Extensions\ExtensionInterface'),
-            10
+            10,
         ];
     }
 
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
     {
-        $reflection = new \ReflectionClass(get_class($object));
+        $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
 
         return $method->invokeArgs($object, $parameters);
     }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,7 +9,6 @@
 
 namespace Xpressengine\Tests\Interception;
 
-
 use Mockery;
 use ReflectionClass;
 use Xpressengine\Interception\Proxy\Pass\MethodDefinitionPass;
@@ -17,7 +17,7 @@ class MethodDefinitionPassTest extends \PHPUnit\Framework\TestCase
 {
     public function testApply()
     {
-        $pass = new MethodDefinitionPass();
+        $pass = new MethodDefinitionPass;
 
         $config = $this->getProxyConfig();
 
@@ -58,18 +58,16 @@ class TestTargetClass
 {
     public function funcA(array $a)
     {
-        return "funcA";
+        return 'funcA';
     }
 
     public function funcB(\Closure $b)
     {
-        return "funcB";
+        return 'funcB';
     }
 
     protected function funC()
     {
-        return "funcC";
+        return 'funcC';
     }
 }
-
-

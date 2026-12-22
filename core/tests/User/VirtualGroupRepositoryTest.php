@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -13,12 +14,6 @@ use Xpressengine\User\Repositories\VirtualGroupRepository;
 
 class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
 {
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         $repo = $this->makeRepository();
@@ -51,6 +46,7 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
         $groups = $repo->findByUserId('user123');
 
         $this->assertCount(1, $groups);
+
         foreach ($groups as $group) {
             $this->assertInstanceOf(\Xpressengine\User\Models\UserVirtualGroup::class, $group);
         }
@@ -62,6 +58,7 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
 
         $groups = $repo->all();
         $this->assertCount(3, $groups);
+
         foreach ($groups as $group) {
             $this->assertInstanceOf(\Xpressengine\User\Models\UserVirtualGroup::class, $group);
         }
@@ -75,7 +72,11 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($repo->has('naver2'));
     }
 
-
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
 
     /**
      * getRepository
@@ -87,36 +88,40 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
     protected function makeRepository($users = null, $vGroups = null, $getter = null)
     {
 
-        $vGroups = $vGroups?:[
+        $vGroups = $vGroups ?: [
             'facebook' => [
-                'title' => 'fb_group'
+                'title' => 'fb_group',
             ],
             'naver' => [
-                'title' => 'naver_group'
+                'title' => 'naver_group',
             ],
             'github' => [
-                'title' => 'github_group'
+                'title' => 'github_group',
             ],
         ];
-        $getter = $getter?:function ($user) {
+
+        $getter = $getter ?: function ($user) {
             $providers = [];
+
             if ($user->getAccountByProvider('facebook')) {
                 $providers[] = 'facebook';
             }
+
             if ($user->getAccountByProvider('naver')) {
                 $providers[] = 'naver';
             }
+
             if ($user->getAccountByProvider('github')) {
                 $providers[] = 'github';
             }
+
             return $providers;
         };
 
-        $users = $users?:$this->makeUsers();
+        $users = $users ?: $this->makeUsers();
 
         return new VirtualGroupRepository($users, $vGroups, $getter);
     }
-
 
     /**
      * getRepository
@@ -128,6 +133,7 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
     protected function makeUsers()
     {
         $repo = Mockery::mock('\Xpressengine\User\Repositories\UserRepository')->makePartial();
+
         return $repo;
     }
 
@@ -160,6 +166,4 @@ class VirtualGroupRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         return Mockery::mock('\Illuminate\Database\Eloquent\Builder');
     }
-
-
 }

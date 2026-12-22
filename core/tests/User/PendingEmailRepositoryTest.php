@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -15,13 +16,6 @@ use Xpressengine\User\Repositories\PendingEmailRepository;
 
 class PendingEmailRepositoryTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         /** @var PendingEmailRepository $repo */
@@ -32,7 +26,7 @@ class PendingEmailRepositoryTest extends \PHPUnit\Framework\TestCase
     public function testCreate()
     {
         $data = [
-            'foo' => 'foo'
+            'foo' => 'foo',
         ];
 
         $repo = $this->makeRepository();
@@ -42,10 +36,11 @@ class PendingEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $email = $this->makeEmail();
         $self = $this;
 
-
         $relation = Mockery::mock('\Illuminate\Database\Eloquent\Relations\HasOne');
-        $relation->shouldReceive('create')->with(Mockery::on(function($d) use($self){
+
+        $relation->shouldReceive('create')->with(Mockery::on(function ($d) use ($self) {
             $self->assertArrayHasKey('confirmation_code', $d);
+
             return true;
         }))->once()->andReturn($email);
 
@@ -108,6 +103,12 @@ class PendingEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, $repo->deleteByUserIds($userId));
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
     /**
      * getRepository
      *
@@ -118,6 +119,7 @@ class PendingEmailRepositoryTest extends \PHPUnit\Framework\TestCase
     protected function makeRepository()
     {
         $repo = Mockery::mock(PendingEmailRepository::class)->makePartial();
+
         return $repo;
     }
 
@@ -140,7 +142,4 @@ class PendingEmailRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         return Mockery::mock(PendingEmail::class);
     }
-
-
 }
-

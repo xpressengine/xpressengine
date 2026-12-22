@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,23 +9,18 @@
 
 namespace Xpressengine\Tests\Frontend;
 
+use Mockery;
+use ReflectionObject;
 use Xpressengine\Presenter\Html\Tags\BodyClass;
 
-class BodyClassTest extends \PHPUnit\Framework\TestCase {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
+class BodyClassTest extends \PHPUnit\Framework\TestCase
+{
     public function testConstruct()
     {
         $tag = new BodyClass('sm');
 
-        $refl = new \ReflectionObject($tag);
+        $refl = new ReflectionObject($tag);
         $class = $refl->getProperty('class');
-        $class->setAccessible(true);
 
         $this->assertEquals('sm', $class->getValue($tag));
 
@@ -52,5 +48,11 @@ class BodyClassTest extends \PHPUnit\Framework\TestCase {
         $output = BodyClass::output();
 
         $this->assertEquals('sm', $output);
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 }

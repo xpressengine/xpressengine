@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is Audio model class
  *
@@ -39,12 +40,11 @@ class Audio extends Media
      *
      * @var array
      */
-    protected static $mimes = ['audio/mpeg', 'audio/ogg', 'audio/wav'];
-
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), ['audio' => 'array']);
-    }
+    protected static $mimes = [
+        'audio/mpeg',
+        'audio/ogg',
+        'audio/wav',
+    ];
 
     /**
      * Returns meta data model for current model
@@ -64,8 +64,8 @@ class Audio extends Media
      */
     public function render(array $option = [])
     {
-        return '<audio controls src="' . $this->url() . '">' .
-            'Your user agent does not support the HTML5 Audio element.' .
+        return '<audio controls src="'.$this->url().'">'.
+            'Your user agent does not support the HTML5 Audio element.'.
             '</audio>';
     }
 
@@ -77,5 +77,10 @@ class Audio extends Media
     public function getType()
     {
         return Media::TYPE_AUDIO;
+    }
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), ['audio' => 'array']);
     }
 }

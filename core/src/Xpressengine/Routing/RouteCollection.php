@@ -1,4 +1,5 @@
 <?php
+
 /**
  * RouteCollection
  *
@@ -29,7 +30,6 @@ use Illuminate\Routing\RouteCollection as LaravelRouteCollection;
  */
 class RouteCollection extends LaravelRouteCollection
 {
-
     /**
      * A look-up table of routes by xpressengine source.
      *
@@ -41,10 +41,66 @@ class RouteCollection extends LaravelRouteCollection
 
     private ?array $cacheableRoutes = null;
 
+    public function refreshNameLookups()
+    {
+        $this->nameList = [];
+        $this->moduleList = [];
+        $this->settingsMenuList = [];
+
+        foreach ($this->allRoutes as $route) {
+            $this->addNameLookup($route->getAction(), $route);
+        }
+    }
+
+    /**
+     * 사이트마다 활성 플러그인이 다르므로 플러그인 부팅 전 라우트만 공유 캐시에 넣는다.
+     */
+    public function snapshotCacheableRoutes(): void
+    {
+        $this->cacheableRoutes = $this->allRoutes;
+    }
+
+    public function compile()
+    {
+        if ($this->cacheableRoutes === null) {
+            return parent::compile();
+        }
+
+        $routes = new LaravelRouteCollection;
+
+        foreach ($this->cacheableRoutes as $route) {
+            $routes->add($route);
+        }
+
+        return $routes->compile();
+    }
+
+    /**
+     * Get a route instance by its source.
+     *
+     * @param string $module module id
+     *
+     * @return Route|null
+     */
+    public function getByModule($module)
+    {
+        return isset($this->moduleList[$module]) ? $this->moduleList[$module] : null;
+    }
+
+    /**
+     * getSettingsMenuRoutes
+     *
+     * @return array
+     */
+    public function getSettingsMenuRoutes()
+    {
+        return $this->settingsMenuList;
+    }
+
     /**
      * Add the route to any look-up tables if necessary.
      *
-     * @param  Route $route illuminate route
+     * @param Route $route illuminate route
      *
      * @return void
      */
@@ -63,60 +119,11 @@ class RouteCollection extends LaravelRouteCollection
         $this->actionList[trim($action['controller'], '\\')] ??= $route;
     }
 
-    public function refreshNameLookups()
-    {
-        $this->nameList = [];
-        $this->moduleList = [];
-        $this->settingsMenuList = [];
-
-        foreach ($this->allRoutes as $route) {
-            $this->addNameLookup($route->getAction(), $route);
-        }
-    }
-
-    private function addNameLookup(array $action, Route $route): void
-    {
-        if (isset($action['as'])) {
-            $name = isset($action['module']) ? $action['module'].'.'.$action['as'] : $action['as'];
-            $this->nameList[$name] ??= $route;
-        }
-
-        if (isset($action['module'])) {
-            $this->addToModuleList($action, $route);
-        }
-
-        if (isset($action['settings_menu'])) {
-            $this->addToSettingsMenuList($route);
-        }
-    }
-
-    /**
-     * 사이트마다 활성 플러그인이 다르므로 플러그인 부팅 전 라우트만 공유 캐시에 넣는다.
-     */
-    public function snapshotCacheableRoutes(): void
-    {
-        $this->cacheableRoutes = $this->allRoutes;
-    }
-
-    public function compile()
-    {
-        if ($this->cacheableRoutes === null) {
-            return parent::compile();
-        }
-
-        $routes = new LaravelRouteCollection();
-        foreach ($this->cacheableRoutes as $route) {
-            $routes->add($route);
-        }
-
-        return $routes->compile();
-    }
-
     /**
      * Add a route to the controller source dictionary.
      *
-     * @param  array $action action array
-     * @param  Route $route  route
+     * @param array $action action array
+     * @param Route $route route
      *
      * @return void
      */
@@ -137,25 +144,19 @@ class RouteCollection extends LaravelRouteCollection
         $this->settingsMenuList[] = $route;
     }
 
-    /**
-     * Get a route instance by its source.
-     *
-     * @param  string $module module id
-     *
-     * @return Route|null
-     */
-    public function getByModule($module)
+    private function addNameLookup(array $action, Route $route): void
     {
-        return isset($this->moduleList[$module]) ? $this->moduleList[$module] : null;
-    }
+        if (isset($action['as'])) {
+            $name = isset($action['module']) ? $action['module'].'.'.$action['as'] : $action['as'];
+            $this->nameList[$name] ??= $route;
+        }
 
-    /**
-     * getSettingsMenuRoutes
-     *
-     * @return array
-     */
-    public function getSettingsMenuRoutes()
-    {
-        return $this->settingsMenuList;
+        if (isset($action['module'])) {
+            $this->addToModuleList($action, $route);
+        }
+
+        if (isset($action['settings_menu'])) {
+            $this->addToSettingsMenuList($route);
+        }
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * DynamicFieldMakeCommand.php
  *
@@ -12,6 +13,8 @@
  * @link        http://www.xpressengine.com
  */
 namespace App\Console\Commands\Plugin\Make;
+
+use Exception;
 
 /**
  * Class DynamicFieldMakeCommand
@@ -60,7 +63,7 @@ class DynamicFieldMakeCommand extends ComponentMakeCommand
      */
     protected function getDefaultPath()
     {
-        return 'DynamicFields/' . studly_case($this->argument('name'));
+        return 'DynamicFields/'.studly_case($this->argument('name'));
     }
 
     /**
@@ -70,15 +73,15 @@ class DynamicFieldMakeCommand extends ComponentMakeCommand
      */
     protected function getClassName()
     {
-        return $this->option('class') ?: studly_case($this->argument('name')) . 'Field';
+        return $this->option('class') ?: studly_case($this->argument('name')).'Field';
     }
 
     protected function getComponentId()
     {
-        $id = 'fieldType/' . $this->getLocalId();
+        $id = 'fieldType/'.$this->getLocalId();
 
         if (app('xe.dynamicField')->hasDynamicField($id)) {
-            throw new \Exception("DynamicField[$id] already exists.");
+            throw new Exception("DynamicField[{$id}] already exists.");
         }
 
         return $id;
@@ -89,7 +92,7 @@ class DynamicFieldMakeCommand extends ComponentMakeCommand
      *
      * @param Fluent|array $attr
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function makeUsable($attr)
     {
@@ -107,7 +110,7 @@ class DynamicFieldMakeCommand extends ComponentMakeCommand
      *
      * @param Fluent|array $attr attributes
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function makeFieldClass($attr)
     {
@@ -120,14 +123,17 @@ class DynamicFieldMakeCommand extends ComponentMakeCommand
             'DummyPluginId',
             'DummyFieldDirname',
             'DummyName',
-            'DummyDescription'];
+            'DummyDescription',
+        ];
+
         $replace = [
             $attr['namespace'],
             $attr['className'],
             $attr['plugin']->getId(),
             $attr['path'],
             addcslashes($attr['title'], "'\\"),
-            addcslashes($attr['description'], "'\\")];
+            addcslashes($attr['description'], "'\\"),
+        ];
 
         $this->buildFile($path.'/field.stub', $search, $replace, $plugin->getPath($attr['file']));
     }

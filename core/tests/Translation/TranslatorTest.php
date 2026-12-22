@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,7 +9,7 @@
 
 namespace Xpressengine\Tests\Translation;
 
-include "TranslationTestCase.php";
+include 'TranslationTestCase.php';
 
 use Mockery as m;
 use Xpressengine\Translation\Exceptions\EmptyLocaleException;
@@ -16,6 +17,95 @@ use Xpressengine\Translation\Exceptions\EmptyLocaleException;
 class TranslatorTest extends TranslationTestCase
 {
     private $t = null;
+
+    public function testTrans()
+    {
+        $this->assertEquals('unknown', $this->t->trans('test::unknown'));
+        $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
+        $this->assertEquals('Welcome, XE3!', $this->t->trans('test::welcome', ['name' => 'XE3']));
+        $this->assertEquals(
+            'msg! message!',
+            $this->t->trans('test::replacements', [
+                'long' => 'msg',
+                'longer' => 'message',
+            ]),
+        );
+
+        $this->assertEquals('monday', $this->t->trans('namespace::week.mon'));
+        $this->assertEquals('monday', $this->t->trans('namespace::week.mon', [], 'en'));
+        $this->assertEquals('월', $this->t->trans('namespace::week.mon', [], 'ko'));
+
+        $this->assertEquals('There is none', $this->t->transChoice('test::choice', 0));
+        $this->assertEquals('There are some', $this->t->transChoice('test::choice', 1));
+        $this->assertEquals('There are some', $this->t->transChoice('test::choice', 19));
+        $this->assertEquals('There are many', $this->t->transChoice('test::choice', 20));
+        $this->assertEquals('There are many', $this->t->transChoice('test::choice', 9_999));
+    }
+
+    public function testPluralBoundsPreserveTextAndCount()
+    {
+        $this->assertSame('Information: -1', $this->t->transChoice('test::limits', -1));
+        $this->assertSame('Information: 0', $this->t->transChoice('test::limits', 0));
+        $this->assertSame('Infinite: 1', $this->t->transChoice('test::limits', 1));
+        $this->assertSame('Infinite: 2', $this->t->transChoice('test::limits', [
+            'a',
+            'b',
+        ]));
+        $this->assertSame('많이 있습니다', $this->t->transChoice('test::choice', 20, [], 'ko'));
+    }
+
+    public function testLocales()
+    {
+        $this->assertEquals('en', $this->t->getLocale());
+
+        $this->t->setLocale('unknown');
+        $this->assertEquals('en', $this->t->getLocale());
+
+        $this->assertEquals([
+            'en',
+            'ko',
+        ], $this->t->getLocales());
+
+        $this->t->setLocale('ko');
+        $this->assertEquals('ko', $this->t->getLocale());
+        $this->assertEquals([
+            'ko',
+            'en',
+        ], $this->t->getLocales());
+
+        $this->t->setLocales(['en']);
+        $this->t->setLocale('en');
+        $this->assertEquals('en', $this->t->getLocale());
+        $this->assertEquals(['en'], $this->t->getLocales());
+
+        $this->expectException(EmptyLocaleException::class);
+        $this->t->setLocales([]);
+    }
+
+    public function testGetOriginalLine()
+    {
+        $this->t->setLocale('en');
+        $this->assertEquals('Welcome, :name!', $this->t->getOriginalLine('test::welcome'));
+        $this->t->setLocale('ko');
+        $this->assertEquals(':name님 환영합니다!', $this->t->getOriginalLine('test::welcome'));
+    }
+
+    public function testGenUserKey()
+    {
+        $this->assertEquals(strlen($this->t->genUserKey()), strlen('user::') + 36);
+        $this->assertNotEquals($this->t->genUserKey(), $this->t->genUserKey());
+    }
+
+    public function testSave()
+    {
+        $this->assertEquals('message', $this->t->trans('temp::message'));
+        $this->t->save('temp::message', 'en', 'A temp message~!');
+        $this->assertEquals('A temp message~!', $this->t->trans('temp::message'));
+
+        $this->assertEquals('message', $this->t->trans('message'));
+        $this->t->save('message', 'en', 'A temp message~!');
+        $this->assertEquals('A temp message~!', $this->t->trans('message'));
+    }
 
     protected function tearDown(): void
     {
@@ -25,14 +115,16 @@ class TranslatorTest extends TranslationTestCase
 
     protected function setUp(): void
     {
-        $this->t = $this->createTranslator
-        (
+        $this->t = $this->createTranslator(
             [
-                'locales' => ['en', 'ko'],
+                'locales' => [
+                    'en',
+                    'ko',
+                ],
                 'localeTexts' => [
                     'ko' => '대한민국',
                     'en' => 'U.S.',
-                ]
+                ],
             ],
             [
                 'source_1.php' => [
@@ -81,10 +173,13 @@ class TranslatorTest extends TranslationTestCase
                     ],
                 ],
 
-            ]
+            ],
         );
 
-        $this->t->setLocales(['en', 'ko']);
+        $this->t->setLocales([
+            'en',
+            'ko',
+        ]);
         $this->t->putFromLangDataSource('namespace', 'source_1.php');
 
         $this->t->putFromLangDataSource('test', 'source_2.php', 'file');
@@ -92,79 +187,5 @@ class TranslatorTest extends TranslationTestCase
 
         $this->t->putFromLangDataSource('test', 'source_3.php', 'unknown');
         $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
-    }
-
-    public function testTrans()
-    {
-        $this->assertEquals('unknown', $this->t->trans('test::unknown'));
-        $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
-        $this->assertEquals('Welcome, XE3!', $this->t->trans('test::welcome', ['name' => 'XE3']));
-        $this->assertEquals('msg! message!', $this->t->trans('test::replacements', ['long' => 'msg', 'longer' => 'message']));
-
-        $this->assertEquals('monday', $this->t->trans('namespace::week.mon'));
-        $this->assertEquals('monday', $this->t->trans('namespace::week.mon', [], 'en'));
-        $this->assertEquals('월', $this->t->trans('namespace::week.mon', [], 'ko'));
-
-        $this->assertEquals('There is none', $this->t->transChoice('test::choice', 0));
-        $this->assertEquals('There are some', $this->t->transChoice('test::choice', 1));
-        $this->assertEquals('There are some', $this->t->transChoice('test::choice', 19));
-        $this->assertEquals('There are many', $this->t->transChoice('test::choice', 20));
-        $this->assertEquals('There are many', $this->t->transChoice('test::choice', 9999));
-    }
-
-    public function testPluralBoundsPreserveTextAndCount()
-    {
-        $this->assertSame('Information: -1', $this->t->transChoice('test::limits', -1));
-        $this->assertSame('Information: 0', $this->t->transChoice('test::limits', 0));
-        $this->assertSame('Infinite: 1', $this->t->transChoice('test::limits', 1));
-        $this->assertSame('Infinite: 2', $this->t->transChoice('test::limits', ['a', 'b']));
-        $this->assertSame('많이 있습니다', $this->t->transChoice('test::choice', 20, [], 'ko'));
-    }
-
-    public function testLocales()
-    {
-        $this->assertEquals('en', $this->t->getLocale());
-
-        $this->t->setLocale('unknown');
-        $this->assertEquals('en', $this->t->getLocale());
-
-        $this->assertEquals(['en', 'ko'], $this->t->getLocales());
-
-        $this->t->setLocale('ko');
-        $this->assertEquals('ko', $this->t->getLocale());
-        $this->assertEquals(['ko', 'en'], $this->t->getLocales());
-
-        $this->t->setLocales(['en']);
-        $this->t->setLocale('en');
-        $this->assertEquals('en', $this->t->getLocale());
-        $this->assertEquals(['en'], $this->t->getLocales());
-
-        $this->expectException(EmptyLocaleException::class);
-        $this->t->setLocales([]);
-    }
-
-    public function testGetOriginalLine()
-    {
-        $this->t->setLocale('en');
-        $this->assertEquals('Welcome, :name!', $this->t->getOriginalLine('test::welcome'));
-        $this->t->setLocale('ko');
-        $this->assertEquals(':name님 환영합니다!', $this->t->getOriginalLine('test::welcome'));
-    }
-
-    public function testGenUserKey()
-    {
-        $this->assertEquals(strlen($this->t->genUserKey()), strlen('user::') + 36);
-        $this->assertNotEquals($this->t->genUserKey(), $this->t->genUserKey());
-    }
-
-    public function testSave()
-    {
-        $this->assertEquals('message', $this->t->trans('temp::message'));
-        $this->t->save('temp::message', 'en', 'A temp message~!');
-        $this->assertEquals('A temp message~!', $this->t->trans('temp::message'));
-
-        $this->assertEquals('message', $this->t->trans('message'));
-        $this->t->save('message', 'en', 'A temp message~!');
-        $this->assertEquals('A temp message~!', $this->t->trans('message'));
     }
 }

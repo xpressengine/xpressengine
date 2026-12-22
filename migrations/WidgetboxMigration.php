@@ -1,4 +1,5 @@
 <?php
+
 /**
  * WidgetboxMigration.php
  *
@@ -17,6 +18,7 @@ namespace Xpressengine\Migrations;
 use Illuminate\Database\Schema\Blueprint;
 use RuntimeException;
 use Schema;
+use XeSite;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\PermissionHandler;
 use Xpressengine\Support\Migration;
@@ -40,41 +42,18 @@ class WidgetboxMigration extends Migration
      */
     public function install()
     {
-        if (!Schema::hasTable('widgetbox')) {
+        if (! Schema::hasTable('widgetbox')) {
             $this->createWidgetboxTable();
         }
 
-        if (!Schema::hasTable('widgetbox_history')) {
+        if (! Schema::hasTable('widgetbox_history')) {
             $this->createHistoryTable();
         }
     }
 
-    private function createWidgetboxTable()
-    {
-        Schema::create('widgetbox', function (Blueprint $table) {
-            $table->engine = 'InnoDB';
-
-            $table->string('id', 100)->comment('ID');
-            $table->string('title', 200)->comment('widget box title');
-            $table->text('content')->comment('widget information. HTML string');
-            $table->text('options')->comment('options');
-            $this->siteKey($table);
-            $table->timestamp('created_at')->nullable()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->comment('updated date');
-
-            $table->index('site_key');
-            $table->primary(['site_key', 'id']);
-        });
-    }
-
-    private function siteKey(Blueprint $table)
-    {
-        return $table->string('site_key', 50)->default('default')->comment('site key. for multi web site support.');
-    }
-
     public function installed($siteKey = 'default')
     {
-        $siteKey = $siteKey == null ? \XeSite::getCurrentSiteKey() : $siteKey;
+        $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
         if ($siteKey !== 'default') {
             $this->init($siteKey);
@@ -88,30 +67,37 @@ class WidgetboxMigration extends Migration
      */
     public function init($site_key = 'default')
     {
-        $site_key = $site_key == null ? \XeSite::getCurrentSiteKey() : $site_key;
+        $site_key = $site_key == null ? XeSite::getCurrentSiteKey() : $site_key;
 
         /** @var PermissionHandler $permission */
         $permission = app('xe.permission');
 
         if ($permission->get('widgetbox', $site_key) === null) {
-            $permission->register('widgetbox', new Grant(), $site_key);
+            $permission->register('widgetbox', new Grant, $site_key);
         }
 
         $handler = app('xe.widgetbox');
-        $ids = $handler->query()->where('site_key', $site_key)
-            ->whereIn('id', ['dashboard', 'user-profile'])->pluck('id');
 
-        if (!$ids->contains('dashboard')) {
+        $ids = $handler->query()->where('site_key', $site_key)
+            ->whereIn('id', [
+                'dashboard',
+                'user-profile',
+            ])->pluck('id');
+
+        if (! $ids->contains('dashboard')) {
             $handler->create([
                 'id' => 'dashboard',
                 'title' => 'dashboard',
                 'content' => self::getDefaultDashboard(),
-                'options' => ['presenter' => \Xpressengine\Widget\Presenters\XEUIPresenter::class]
+                'options' => ['presenter' => \Xpressengine\Widget\Presenters\XEUIPresenter::class],
             ], $site_key);
         }
 
-        if (!$ids->contains('user-profile')) {
-            $handler->create(['id' => 'user-profile', 'title' => 'User Profile'], $site_key);
+        if (! $ids->contains('user-profile')) {
+            $handler->create([
+                'id' => 'user-profile',
+                'title' => 'User Profile',
+            ], $site_key);
         }
     }
 
@@ -126,19 +112,14 @@ class WidgetboxMigration extends Migration
     {
         return $this->siteKeyNullable('widgetbox') === false
             && $this->siteKeyNullable('widgetbox_history') === false
-            && Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary')
-            && Schema::hasIndex('widgetbox_history', ['site_key', 'widgetbox_id']);
-    }
-
-    private function siteKeyNullable(string $table): ?bool
-    {
-        foreach (Schema::getColumns($table) as $column) {
-            if ($column['name'] === 'site_key') {
-                return $column['nullable'];
-            }
-        }
-
-        return null;
+            && Schema::hasIndex('widgetbox', [
+                'site_key',
+                'id',
+            ], 'primary')
+            && Schema::hasIndex('widgetbox_history', [
+                'site_key',
+                'widgetbox_id',
+            ]);
     }
 
     /**
@@ -151,8 +132,15 @@ class WidgetboxMigration extends Migration
     public function update($installedVersion = null)
     {
         // NULL을 default로 바꿀 때 충돌하는 원본은 임의로 합치지 않는다.
-        if (Schema::hasTable('widgetbox') && !Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary')) {
+        if (
+            Schema::hasTable('widgetbox')
+            && ! Schema::hasIndex('widgetbox', [
+                'site_key',
+                'id',
+            ], 'primary')
+        ) {
             $groups = Schema::getConnection()->table('widgetbox')->select('id')->groupBy('id');
+
             if (Schema::hasColumn('widgetbox', 'site_key')) {
                 $groups->groupByRaw('COALESCE(site_key, ?)', ['default']);
             }
@@ -164,7 +152,10 @@ class WidgetboxMigration extends Migration
 
         $this->install();
 
-        foreach (['widgetbox', 'widgetbox_history'] as $name) {
+        foreach ([
+            'widgetbox',
+            'widgetbox_history',
+        ] as $name) {
             $nullable = $this->siteKeyNullable($name);
 
             if ($nullable === null) {
@@ -173,25 +164,38 @@ class WidgetboxMigration extends Migration
                 });
             } elseif ($nullable) {
                 Schema::getConnection()->table($name)->whereNull('site_key')->update(['site_key' => 'default']);
+
                 Schema::table($name, function (Blueprint $table) {
                     $this->siteKey($table)->nullable(false)->change();
                 });
             }
         }
 
-        if (!Schema::hasIndex('widgetbox', ['site_key', 'id'], 'primary')) {
+        if (! Schema::hasIndex('widgetbox', [
+            'site_key',
+            'id',
+        ], 'primary')) {
             Schema::table('widgetbox', function (Blueprint $table) {
                 if (Schema::hasIndex('widgetbox', 'primary', 'primary')) {
                     $table->dropPrimary();
                 }
 
-                $table->primary(['site_key', 'id']);
+                $table->primary([
+                    'site_key',
+                    'id',
+                ]);
             });
         }
 
-        if (!Schema::hasIndex('widgetbox_history', ['site_key', 'widgetbox_id'])) {
+        if (! Schema::hasIndex('widgetbox_history', [
+            'site_key',
+            'widgetbox_id',
+        ])) {
             Schema::table('widgetbox_history', function (Blueprint $table) {
-                $table->index(['site_key', 'widgetbox_id']);
+                $table->index([
+                    'site_key',
+                    'widgetbox_id',
+                ]);
             });
         }
     }
@@ -203,7 +207,10 @@ class WidgetboxMigration extends Migration
      */
     public static function getDefaultDashboard()
     {
-        return json_decode('[[{"grid":{"md":6,"xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@systemInfo","title":"System Info","skin-id":"widget\/xpressengine@systemInfo\/skin\/xpressengine@default"},"skin":""}]},{"grid":{"md":6,"xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@storageSpace","title":"Storage \uc0ac\uc6a9\ub7c9","skin-id":"widget\/xpressengine@storageSpace\/skin\/xpressengine@default"},"limit":"5","skin":""}]}],[{"grid":{"md":"6","xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@contentInfo","title":"Content Info","skin-id":"widget\/xpressengine@contentInfo\/skin\/xpressengine@default"}}]},{"grid":{"md":"6","xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/news_client@news","title":"News","skin-id":"widget\/news_client@news\/skin\/news_client@default"}}]}]]', true);
+        return json_decode(
+            '[[{"grid":{"md":6,"xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@systemInfo","title":"System Info","skin-id":"widget\/xpressengine@systemInfo\/skin\/xpressengine@default"},"skin":""}]},{"grid":{"md":6,"xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@storageSpace","title":"Storage \uc0ac\uc6a9\ub7c9","skin-id":"widget\/xpressengine@storageSpace\/skin\/xpressengine@default"},"limit":"5","skin":""}]}],[{"grid":{"md":"6","xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/xpressengine@contentInfo","title":"Content Info","skin-id":"widget\/xpressengine@contentInfo\/skin\/xpressengine@default"}}]},{"grid":{"md":"6","xs":"12"},"rows":[],"widgets":[{"@attributes":{"id":"widget\/news_client@news","title":"News","skin-id":"widget\/news_client@news\/skin\/news_client@default"}}]}]]',
+            true,
+        );
     }
 
     /**
@@ -223,7 +230,47 @@ class WidgetboxMigration extends Migration
             $table->text('options')->comment('written options');
             $table->timestamp('created_at')->nullable()->comment('created_at');
 
-            $table->index(['site_key', 'widgetbox_id'], 'WIDGETBOX_INDEX');
+            $table->index([
+                'site_key',
+                'widgetbox_id',
+            ], 'WIDGETBOX_INDEX');
         });
+    }
+
+    private function createWidgetboxTable()
+    {
+        Schema::create('widgetbox', function (Blueprint $table) {
+            $table->engine = 'InnoDB';
+
+            $table->string('id', 100)->comment('ID');
+            $table->string('title', 200)->comment('widget box title');
+            $table->text('content')->comment('widget information. HTML string');
+            $table->text('options')->comment('options');
+            $this->siteKey($table);
+            $table->timestamp('created_at')->nullable()->comment('created date');
+            $table->timestamp('updated_at')->nullable()->comment('updated date');
+
+            $table->index('site_key');
+            $table->primary([
+                'site_key',
+                'id',
+            ]);
+        });
+    }
+
+    private function siteKey(Blueprint $table)
+    {
+        return $table->string('site_key', 50)->default('default')->comment('site key. for multi web site support.');
+    }
+
+    private function siteKeyNullable(string $table): ?bool
+    {
+        foreach (Schema::getColumns($table) as $column) {
+            if ($column['name'] === 'site_key') {
+                return $column['nullable'];
+            }
+        }
+
+        return null;
     }
 }

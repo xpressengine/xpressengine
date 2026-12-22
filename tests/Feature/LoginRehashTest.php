@@ -17,36 +17,10 @@ class LoginRehashTest extends TestCase
     use DatabaseTransactions;
 
     private string $id;
+
     private string $originalHash;
+
     private array $credentials;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        config(['hashing.driver' => 'bcrypt', 'hashing.bcrypt.rounds' => 5, 'hashing.rehash_on_login' => true]);
-        Hash::forgetDrivers();
-        Auth::forgetGuards();
-        request()->headers->set('User-Agent', 'XE test');
-        request()->server->set('REMOTE_ADDR', '127.0.0.1');
-
-        $this->id = (string) Str::uuid();
-        $this->credentials = [
-            'email' => $this->id . '@example.org',
-            'password' => 'Original!73X',
-            'status' => [User::STATUS_ACTIVATED],
-        ];
-        $this->originalHash = Hash::make($this->credentials['password'], ['rounds' => 4]);
-        DB::table('user')->insert([
-            'id' => $this->id,
-            'login_id' => $this->id,
-            'display_name' => 'Rehash test',
-            'status' => User::STATUS_ACTIVATED,
-            'password' => $this->originalHash,
-            'password_updated_at' => '2024-03-14 09:26:53',
-        ]);
-        DB::table('user_email')->insert(['user_id' => $this->id, 'address' => $this->credentials['email']]);
-    }
 
     public function testOnlySuccessfulLoginUpgradesCostWithoutChangingPasswordAge(): void
     {
@@ -99,12 +73,14 @@ class LoginRehashTest extends TestCase
         $user = Password::broker()->getUser(['email' => $email]);
         $this->assertSame($email, $user->getEmailForPasswordReset());
         $password = 'Reset!42Secure';
+
         $credentials = [
             'email' => $email,
             'token' => Password::broker()->createToken($user),
             'password' => $password,
             'password_confirmation' => $password,
         ];
+
         $this->post('/auth/password', $credentials)->assertSessionHas('status', PasswordBroker::PASSWORD_RESET);
 
         $saved = User::findOrFail($this->id);
@@ -115,9 +91,47 @@ class LoginRehashTest extends TestCase
         $this->assertAuthenticatedAs($saved);
         $this->assertSame(1, $this->loginCount());
         $this->assertDatabaseMissing('user_password_resets', ['email' => $email]);
+
         $this->assertSame(PasswordBroker::INVALID_TOKEN, Password::broker()->reset($credentials, function () {
             $this->fail('A used token must not allow a second password reset.');
         }));
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'hashing.driver' => 'bcrypt',
+            'hashing.bcrypt.rounds' => 5,
+            'hashing.rehash_on_login' => true,
+        ]);
+        Hash::forgetDrivers();
+        Auth::forgetGuards();
+        request()->headers->set('User-Agent', 'XE test');
+        request()->server->set('REMOTE_ADDR', '127.0.0.1');
+
+        $this->id = (string) Str::uuid();
+
+        $this->credentials = [
+            'email' => $this->id.'@example.org',
+            'password' => 'Original!73X',
+            'status' => [User::STATUS_ACTIVATED],
+        ];
+
+        $this->originalHash = Hash::make($this->credentials['password'], ['rounds' => 4]);
+        DB::table('user')->insert([
+            'id' => $this->id,
+            'login_id' => $this->id,
+            'display_name' => 'Rehash test',
+            'status' => User::STATUS_ACTIVATED,
+            'password' => $this->originalHash,
+            'password_updated_at' => '2024-03-14 09:26:53',
+        ]);
+        DB::table('user_email')->insert([
+            'user_id' => $this->id,
+            'address' => $this->credentials['email'],
+        ]);
     }
 
     private function loginCount(): int

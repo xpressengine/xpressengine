@@ -8,7 +8,6 @@
  * @license  https://opensource.org/licenses/MIT MIT
  * @link     https://laravel.com
  */
-
 define('LARAVEL_START', microtime(true));
 
 /*
@@ -58,7 +57,7 @@ if (($_ENV['HTTPS'] ?? null) === 'on') {
 $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
 
 $response = $kernel->handle(
-    $request = Xpressengine\Http\Request::capture()
+    $request = Xpressengine\Http\Request::capture(),
 );
 
 $response->send();

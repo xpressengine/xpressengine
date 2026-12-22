@@ -1,4 +1,5 @@
 <?php
+
 /**
  * BlankTheme.php
  *
@@ -63,7 +64,7 @@ class BlankTheme extends AbstractTheme
      */
     public static function getTitle()
     {
-        return xe_trans('xe::theme') . ' ' . xe_trans('xe::disuse');
+        return xe_trans('xe::theme').' '.xe_trans('xe::disuse');
     }
 
     /**

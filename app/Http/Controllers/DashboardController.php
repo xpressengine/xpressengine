@@ -1,4 +1,5 @@
 <?php
+
 /**
  * DashboardController.php
  *
@@ -15,6 +16,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use XePresenter;
 use Xpressengine\Migrations\WidgetboxMigration;
 use Xpressengine\Permission\Grant;
 use Xpressengine\User\Rating;
@@ -46,36 +48,47 @@ class DashboardController extends Controller
         $widgetbox = $handler->find($id);
         $permission = app('xe.permission');
 
-        $grantMissing = !$permission->get('widgetbox.'.$id);
+        $grantMissing = ! $permission->get('widgetbox.'.$id);
+
         if ($widgetbox === null || $grantMissing) {
-            $widgetbox = DB::transaction(function () use ($handler, $widgetbox, $permission, $grantMissing, $id, $userId) {
-                if ($widgetbox === null) {
-                    $dashboard = $handler->find('dashboard');
-                    $widgetbox = $handler->create([
-                        'id' => $id,
-                        'title' => 'Dashboard',
-                        'content' => $dashboard?->content ?? WidgetboxMigration::getDefaultDashboard(),
-                        'options' => $dashboard?->options ?? ['presenter' => XEUIPresenter::class],
-                    ]);
-                }
+            $widgetbox = DB::transaction(
+                function () use (
+                    $handler,
+                    $widgetbox,
+                    $permission,
+                    $grantMissing,
+                    $id,
+                    $userId,
+                ) {
+                    if ($widgetbox === null) {
+                        $dashboard = $handler->find('dashboard');
 
-                if ($grantMissing) {
-                    $grant = new Grant();
-                    $grant->set('edit', [
-                        Grant::RATING_TYPE => Rating::SUPER,
-                        Grant::GROUP_TYPE => [],
-                        Grant::USER_TYPE => [$userId],
-                        Grant::EXCEPT_TYPE => [],
-                        Grant::VGROUP_TYPE => []
-                    ]);
-                    $permission->register('widgetbox.'.$id, $grant);
-                }
+                        $widgetbox = $handler->create([
+                            'id' => $id,
+                            'title' => 'Dashboard',
+                            'content' => $dashboard?->content ?? WidgetboxMigration::getDefaultDashboard(),
+                            'options' => $dashboard?->options ?? ['presenter' => XEUIPresenter::class],
+                        ]);
+                    }
 
-                return $widgetbox;
-            });
+                    if ($grantMissing) {
+                        $grant = new Grant;
+                        $grant->set('edit', [
+                            Grant::RATING_TYPE => Rating::SUPER,
+                            Grant::GROUP_TYPE => [],
+                            Grant::USER_TYPE => [$userId],
+                            Grant::EXCEPT_TYPE => [],
+                            Grant::VGROUP_TYPE => [],
+                        ]);
+                        $permission->register('widgetbox.'.$id, $grant);
+                    }
+
+                    return $widgetbox;
+                },
+            );
         }
 
-        return \XePresenter::make('settings.dashboard', compact('widgetbox'));
+        return XePresenter::make('settings.dashboard', compact('widgetbox'));
     }
 
     /**

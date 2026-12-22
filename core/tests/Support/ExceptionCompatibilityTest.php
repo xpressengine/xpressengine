@@ -2,9 +2,12 @@
 
 namespace Xpressengine\Tests\Support;
 
+use Error;
+use Exception;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Xpressengine\Support\Exceptions\HttpXpressengineException;
 use Xpressengine\Support\Exceptions\XpressengineException;
 
@@ -14,11 +17,13 @@ class ExceptionCompatibilityTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testLegacyHttpExceptionCanOwnItsConstructorAndMessage(): void
     {
-        $cause = new \RuntimeException('offline');
-        $error = new class('news', $cause) extends HttpXpressengineException {
+        $cause = new RuntimeException('offline');
+
+        $error = new class('news', $cause) extends HttpXpressengineException
+        {
             protected $message = 'Unavailable: :plugin';
 
-            public function __construct($plugin, \Exception $previous)
+            public function __construct($plugin, Exception $previous)
             {
                 parent::__construct(['plugin' => $plugin], 503, $previous, ['Retry-After' => '30'], 42);
             }
@@ -38,14 +43,18 @@ class ExceptionCompatibilityTest extends TestCase
 
     public function testCustomMessagesHonorBothHooksAndRetainThrowableAndHeaders(): void
     {
-        $cause = new \Error('offline');
+        $cause = new Error('offline');
+
         $error = CustomHttpException::withMessage(
             ':pluginName (:plugin)',
-            ['plugin' => 'news', 'pluginName' => 'News'],
+            [
+                'plugin' => 'news',
+                'pluginName' => 'News',
+            ],
             17,
             $cause,
             ['Allow' => 'GET'],
-            405
+            405,
         );
 
         $this->assertSame('[legacy] News (news)', $error->getMessage());

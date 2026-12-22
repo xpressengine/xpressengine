@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -42,12 +43,11 @@ class OpenGraphImporterTest extends \PHPUnit\Framework\TestCase
 
         $frontend->shouldReceive('load');
 
-
         $instance->exec([
             'type' => 'article',
             'url' => 'http://domain.com/path/name',
             'siteName' => 'site name',
-            'title' => 'site title'
+            'title' => 'site title',
         ]);
     }
 

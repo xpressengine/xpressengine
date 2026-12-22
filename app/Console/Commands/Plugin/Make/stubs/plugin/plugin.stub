@@ -1,4 +1,5 @@
 <?php
+
 namespace DummyNamespace;
 
 use Route;
@@ -16,21 +17,6 @@ class Plugin extends AbstractPlugin
         // implement code
 
         $this->route();
-    }
-
-    protected function route()
-    {
-        // implement code
-
-        Route::fixed(
-            $this->getId(),
-            function () {
-                Route::get('/', [
-                    'as' => 'DummyPluginName::index','uses' => 'DummyNamespace\Controller@index'
-                ]);
-            }
-        );
-
     }
 
     /**
@@ -89,5 +75,20 @@ class Plugin extends AbstractPlugin
         // implement code
 
         return parent::checkUpdated();
+    }
+
+    protected function route()
+    {
+        // implement code
+
+        Route::fixed(
+            $this->getId(),
+            function () {
+                Route::get('/', [
+                    'as' => 'DummyPluginName::index', 'uses' => 'DummyNamespace\Controller@index',
+                ]);
+            },
+        );
+
     }
 }

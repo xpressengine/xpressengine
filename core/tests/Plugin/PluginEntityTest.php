@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -9,37 +10,25 @@
 namespace Xpressengine\Tests\Plugin;
 
 use Mockery;
-use Mockery\MockInterface;
-use Xpressengine\Plugin\PluginCollection;
 use Xpressengine\Plugin\PluginEntity;
 
 class PluginEntityTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         $entity = new PluginEntity(
             'plugin_sample',
             __DIR__.'/plugins/plugin_sample/plugin.php',
             '\Xpressengine\Tests\Plugin\Sample\PluginSample',
-            $this->getMetaData()
+            $this->getMetaData(),
         );
-
 
         $this->assertInstanceOf('\Xpressengine\Plugin\PluginEntity', $entity);
 
         return $entity;
     }
 
-
     /**
-     *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -49,7 +38,6 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -59,7 +47,6 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -74,14 +61,13 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
             [
                 'setId' => null,
                 'setComponentInfo' => null,
-            ]
+            ],
         );
 
         return $plugin;
     }
 
     /**
-     *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -92,7 +78,6 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -102,7 +87,6 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -116,7 +100,6 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -132,19 +115,27 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @param \Xpressengine\Plugin\PluginEntity $entity
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
     public function testGetters($entity)
     {
-        $this->assertEquals('title',$entity->getTitle());
+        $this->assertEquals('title', $entity->getTitle());
         $this->assertEquals('sample plugin.', $entity->getDescription());
         $this->assertCount(6, $entity->getSupport());
         $this->assertEquals('xe/plugin_sample', $entity->getName());
-        $this->assertEquals(['xpressengine', 'board'], $entity->getKeywords());
-        $this->assertEquals('xe',$entity->getAuthors()[0]['name']);
-        $this->assertEquals('LGPL-2.0',$entity->getLicense());
+        $this->assertEquals([
+            'xpressengine',
+            'board',
+        ], $entity->getKeywords());
+        $this->assertEquals('xe', $entity->getAuthors()[0]['name']);
+        $this->assertEquals('LGPL-2.0', $entity->getLicense());
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 
     private function getMetaData()
@@ -241,9 +232,7 @@ class PluginEntityTest extends \PHPUnit\Framework\TestCase
                         "xe3/ncenter": "*"
                       }
                     }',
-            true
+            true,
         );
     }
-
 }
-

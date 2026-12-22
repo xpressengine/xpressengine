@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -14,7 +15,12 @@
 
 namespace Xpressengine\Interception\Proxy\Pass;
 
+use ReflectionIntersectionType;
+use ReflectionMethod;
 use ReflectionNamedType;
+use ReflectionParameter;
+use ReflectionType;
+use ReflectionUnionType;
 use Xpressengine\Interception\Proxy\ProxyConfig;
 
 /**
@@ -32,7 +38,7 @@ class MethodDefinitionPass implements Pass
     /**
      * 주어진 프록시 클래스 템플릿 코드의 메소드 선언부를 변환한다.
      *
-     * @param string      $code   프록시 클래스 탬플릿 코드
+     * @param string $code 프록시 클래스 탬플릿 코드
      * @param ProxyConfig $config 동적으로 생성하려는 프록시 클래스 정보
      *
      * @return string
@@ -68,18 +74,19 @@ class MethodDefinitionPass implements Pass
     /**
      * 주어진 메소드의 파라메터 목록을 작성한다.
      *
-     * @param \ReflectionMethod $method 메소드
+     * @param ReflectionMethod $method 메소드
      *
      * @return string
      */
-    protected function renderParams(\ReflectionMethod $method)
+    protected function renderParams(ReflectionMethod $method)
     {
 
-        $methodParams = array();
+        $methodParams = [];
         /**
-         * @var \ReflectionParameter[] $params
+         * @var ReflectionParameter[] $params
          */
         $params = $method->getParameters();
+
         foreach ($params as $param) {
             $paramDef = $this->getTypeHintAsString($param);
             $paramDef .= $param->isPassedByReference() ? ' &' : ' ';
@@ -88,12 +95,13 @@ class MethodDefinitionPass implements Pass
 
             if ($param->isDefaultValueAvailable()) {
                 $paramDef .= ' = '.var_export($param->getDefaultValue(), true);
-            } elseif ($param->isOptional() && !$param->isVariadic()) {
+            } elseif ($param->isOptional() && ! $param->isVariadic()) {
                 $paramDef .= ' = null';
             }
 
             $methodParams[] = $paramDef;
         }
+
         return '('.implode(', ', $methodParams).')';
     }
 
@@ -101,18 +109,33 @@ class MethodDefinitionPass implements Pass
      * 작성한 메소드 목록을 클래스 코드에 추가한다.
      *
      * @param string $class 클래스 코드
-     * @param string $code  메소드 선언부 코드
+     * @param string $code 메소드 선언부 코드
      *
      * @return string
      */
     protected function appendToClass($class, $code)
     {
-        $lastBrace = strrpos($class, "}");
+        $lastBrace = strrpos($class, '}');
         $class = substr($class, 0, $lastBrace).$code."\n}\n";
+
         return $class;
     }
 
-    private function renderMethodBody(\ReflectionMethod $method): string
+    /**
+     * 파라메터의 TypeHint를 반환한다.
+     *
+     * @param ReflectionParameter $rfp 파라메터 정보
+     *
+     * @return string
+     */
+    protected function getTypeHintAsString(ReflectionParameter $rfp)
+    {
+        $type = $rfp->getType();
+
+        return $type === null ? '' : $this->renderType($type, $rfp);
+    }
+
+    private function renderMethodBody(ReflectionMethod $method): string
     {
         if ($method->getName() === '__call') {
             // 어드바이스에는 호출된 이름과 인수 배열 하나를 전달한다.
@@ -123,7 +146,14 @@ class MethodDefinitionPass implements Pass
         }
 
         $invoke = "\$this->_proxyMethodCall({$arguments});";
-        if ($method->isConstructor() || in_array((string) $method->getReturnType(), ['void', 'never'], true)) {
+
+        if (
+            $method->isConstructor()
+            || in_array((string) $method->getReturnType(), [
+                'void',
+                'never',
+            ], true)
+        ) {
             return "    {\n        {$invoke}\n    }";
         }
 
@@ -137,30 +167,34 @@ class MethodDefinitionPass implements Pass
     /**
      * func_get_args()는 이름 붙은 가변 인수와 참조를 보존하지 않는다.
      */
-    private function renderArguments(\ReflectionMethod $method): string
+    private function renderArguments(ReflectionMethod $method): string
     {
         $params = $method->getParameters();
+
         if ($method->isVariadic()) {
             $variadic = '$'.array_pop($params)->getName();
-            if (!$params) {
+
+            if (! $params) {
                 return $variadic;
             }
         }
 
         $fixed = [];
         $hasReferences = false;
+
         foreach ($params as $param) {
             $byReference = $param->isPassedByReference();
             $hasReferences = $hasReferences || $byReference;
             $fixed[] = ($byReference ? '&$' : '$').$param->getName();
         }
 
-        if (!isset($variadic) && !$hasReferences) {
+        if (! isset($variadic) && ! $hasReferences) {
             return 'func_get_args()';
         }
 
         // 생략한 기본값은 어드바이스와 원본 메소드에도 넘기지 않는다.
         $arguments = '['.implode(', ', $fixed).']';
+
         if (count($params) > $method->getNumberOfRequiredParameters()) {
             $arguments = "array_slice({$arguments}, 0, func_num_args())";
         }
@@ -170,31 +204,17 @@ class MethodDefinitionPass implements Pass
             : "{$arguments} + func_get_args()";
     }
 
-    /**
-     * 파라메터의 TypeHint를 반환한다.
-     *
-     * @param \ReflectionParameter $rfp 파라메터 정보
-     *
-     * @return string
-     */
-    protected function getTypeHintAsString(\ReflectionParameter $rfp)
+    private function renderType(ReflectionType $type, ReflectionParameter|ReflectionMethod $member): string
     {
-        $type = $rfp->getType();
-
-        return $type === null ? '' : $this->renderType($type, $rfp);
-    }
-
-    private function renderType(\ReflectionType $type, \ReflectionParameter|\ReflectionMethod $member): string
-    {
-        if (!$type instanceof ReflectionNamedType) {
+        if (! $type instanceof ReflectionNamedType) {
             $parts = [];
 
             foreach ($type->getTypes() as $part) {
                 $name = $this->renderType($part, $member);
-                $parts[] = $part instanceof \ReflectionIntersectionType ? '('.$name.')' : $name;
+                $parts[] = $part instanceof ReflectionIntersectionType ? '('.$name.')' : $name;
             }
 
-            return implode($type instanceof \ReflectionUnionType ? '|' : '&', $parts);
+            return implode($type instanceof ReflectionUnionType ? '|' : '&', $parts);
         }
 
         // self and parent refer to the original declaring class, not the generated proxy.

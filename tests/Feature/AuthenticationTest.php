@@ -1,4 +1,5 @@
 <?php
+
 /**
  * AuthenticationTest.php
  *

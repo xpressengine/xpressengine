@@ -13,21 +13,6 @@ class OperatorTest extends TestCase
 {
     private $path;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->path = tempnam(sys_get_temp_dir(), 'xe-operation-');
-    }
-
-    protected function tearDown(): void
-    {
-        if (is_file($this->path)) {
-            unlink($this->path);
-        }
-
-        parent::tearDown();
-    }
-
     public function testCorruptStateIsReadOnlyOnUseAndCanBeRepaired(): void
     {
         file_put_contents($this->path, '{"lock":');
@@ -119,10 +104,13 @@ class OperatorTest extends TestCase
         mkdir($this->path);
 
         try {
-            foreach (['load', 'unlock'] as $method) {
+            foreach ([
+                'load',
+                'unlock',
+            ] as $method) {
                 try {
                     $operator->$method();
-                    $this->fail("Unexpected success: $method");
+                    $this->fail("Unexpected success: {$method}");
                 } catch (RuntimeException $e) {
                     $this->assertTrue($operator->isLocked());
                     $this->assertTrue($operator->isRunning());
@@ -167,18 +155,22 @@ class OperatorTest extends TestCase
     #[PreserveGlobalState(false)]
     public function testShortWriteLeavesThePreviousFileIntactAndCanBeRetried(): void
     {
-        if (!function_exists('posix_setrlimit') || !function_exists('pcntl_signal') || !defined('SIGXFSZ')) {
+        if (
+            ! function_exists('posix_setrlimit')
+            || ! function_exists('pcntl_signal')
+            || ! defined('SIGXFSZ')
+        ) {
             $this->markTestSkipped('The file size limit requires POSIX and PCNTL.');
         }
 
         $operator = new Operator($this->path);
         $operator->setPluginMode()->lock();
         $original = file_get_contents($this->path);
-        $operator->install('vendor/example', str_repeat('1', 4096));
+        $operator->install('vendor/example', str_repeat('1', 4_096));
 
         // 파일 크기 제한으로 실제 부분 쓰기를 유도한다.
         pcntl_signal(SIGXFSZ, SIG_IGN);
-        $this->assertTrue(posix_setrlimit(POSIX_RLIMIT_FSIZE, 1024, POSIX_RLIMIT_INFINITY));
+        $this->assertTrue(posix_setrlimit(POSIX_RLIMIT_FSIZE, 1_024, POSIX_RLIMIT_INFINITY));
 
         try {
             $operator->save();
@@ -202,6 +194,7 @@ class OperatorTest extends TestCase
             'log' => 'logs/core.log',
             'completed_at' => '2022-04-06 12:00:00',
         ];
+
         file_put_contents($this->path, json_encode([
             'type' => 'core',
             'lock' => false,
@@ -298,10 +291,25 @@ class OperatorTest extends TestCase
         try {
             $second->setPluginMode()->lock();
             $this->fail('A competing command acquired the lock.');
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             $second->load();
             $this->assertTrue($second->isCore());
             $this->assertTrue($second->isLocked());
         }
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->path = tempnam(sys_get_temp_dir(), 'xe-operation-');
+    }
+
+    protected function tearDown(): void
+    {
+        if (is_file($this->path)) {
+            unlink($this->path);
+        }
+
+        parent::tearDown();
     }
 }

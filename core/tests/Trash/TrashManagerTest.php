@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -45,7 +46,7 @@ class TrashManagerTest extends TestCase
         $container->shouldReceive('push');
         $container->shouldReceive('set');
         $container->shouldReceive('get')->andReturn([
-            Bin::class
+            Bin::class,
         ]);
 
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
@@ -66,7 +67,6 @@ class TrashManagerTest extends TestCase
 
         $trash->clean([Bin::class]);
     }
-
 }
 
 /**
@@ -79,10 +79,8 @@ class TrashManagerTest extends TestCase
  */
 class Bin implements RecycleBinInterface
 {
-
     /**
      * 휴지통 이름 반환
-     *
      *
      * @return string
      */

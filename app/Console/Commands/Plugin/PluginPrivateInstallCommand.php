@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginPrivateInstallCommand.php
  *
@@ -14,6 +15,7 @@
 
 namespace App\Console\Commands\Plugin;
 
+use Throwable;
 use Xpressengine\Foundation\Operator;
 
 /**
@@ -46,7 +48,7 @@ class PluginPrivateInstallCommand extends PluginCommand
 
     /**
      * @return void
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function handle()
     {
@@ -54,7 +56,10 @@ class PluginPrivateInstallCommand extends PluginCommand
 
         $this->startPrivate(function () use ($name) {
             $this->writeRequire('install', [
-                ['name' => $packageName = 'xpressengine-plugin/' . $name, 'version' => '*']
+                [
+                    'name' => $packageName = 'xpressengine-plugin/'.$name,
+                    'version' => '*',
+                ],
             ]);
 
             $this->composerUpdate([$packageName]);

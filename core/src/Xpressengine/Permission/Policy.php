@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is the abstract policy for permission.
  *
@@ -14,11 +15,11 @@
 
 namespace Xpressengine\Permission;
 
+use XeSite;
 use Xpressengine\User\Models\Guest;
 use Xpressengine\User\Rating;
 use Xpressengine\User\Repositories\VirtualGroupRepositoryInterface;
 use Xpressengine\User\UserInterface;
-use XeSite;
 
 /**
  * Abstract class Policy
@@ -48,7 +49,7 @@ abstract class Policy
 
     /**
      * Policy constructor.
-     * @param PermissionHandler               $perm    PermissionHandler instance
+     * @param PermissionHandler $perm PermissionHandler instance
      * @param VirtualGroupRepositoryInterface $vgroups VirtualGroupRepository instance
      */
     public function __construct(PermissionHandler $perm, VirtualGroupRepositoryInterface $vgroups)
@@ -60,22 +61,23 @@ abstract class Policy
     /**
      * Get a permission
      *
-     * @param string $name    permission name
+     * @param string $name permission name
      * @param string $siteKey site key name
      * @return Permission|null
      */
     protected function get($name, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
+
         return $this->perm->get($name, $siteKey);
     }
 
     /**
      * Check allows
      *
-     * @param UserInterface   $user       user instance
+     * @param UserInterface $user user instance
      * @param Permission|null $permission permission instance
-     * @param string          $action     action keyword
+     * @param string $action action keyword
      * @return bool
      */
     protected function check(UserInterface $user, ?Permission $permission, $action)
@@ -96,9 +98,11 @@ abstract class Policy
         }
 
         $result = false;
+
         foreach ($grants as $type => $value) {
             if ($this->checker($user, $type, $value)) {
                 $result = true;
+
                 break;
             }
         }
@@ -116,7 +120,7 @@ abstract class Policy
     {
         $excepts = isset($grants[Grant::EXCEPT_TYPE]) ? $grants[Grant::EXCEPT_TYPE] : [];
 
-        if (!empty($excepts) || count($excepts) == 0) {
+        if (! empty($excepts) || count($excepts) == 0) {
             unset($grants[Grant::EXCEPT_TYPE]);
         }
 
@@ -126,8 +130,8 @@ abstract class Policy
     /**
      * Check except user
      *
-     * @param UserInterface $user    user instance
-     * @param array         $userIds except target identifiers
+     * @param UserInterface $user user instance
+     * @param array $userIds except target identifiers
      * @return bool
      */
     protected function isExcepted(UserInterface $user, array $userIds = [])
@@ -142,14 +146,14 @@ abstract class Policy
     /**
      * 타입에 맞는 권한 판별 메서드를 호출 함.
      *
-     * @param UserInterface $user  user instance
-     * @param string        $type  check type
-     * @param mixed         $value given value
+     * @param UserInterface $user user instance
+     * @param string $type check type
+     * @param mixed $value given value
      * @return bool
      */
     protected function checker(UserInterface $user, $type, $value)
     {
-        $inspectMethod = $type . 'Inspect';
+        $inspectMethod = $type.'Inspect';
 
         return $this->$inspectMethod($user, $value);
     }
@@ -157,13 +161,14 @@ abstract class Policy
     /**
      * User 가 속한 그룹이 권한이 있는지 판별.
      *
-     * @param UserInterface $user      user instance
-     * @param array         $criterion criterion group ids
+     * @param UserInterface $user user instance
+     * @param array $criterion criterion group ids
      * @return bool
      */
     protected function groupInspect(UserInterface $user, $criterion)
     {
         $groups = $user->getGroups();
+
         foreach ($groups as $group) {
             if (in_array($group->id, $criterion)) {
                 return true;
@@ -176,8 +181,8 @@ abstract class Policy
     /**
      * User 가 속한 가상그룹이 권한이 있는지 판별.
      *
-     * @param UserInterface $user      user instance
-     * @param array         $criterion criterion vgroup ids
+     * @param UserInterface $user user instance
+     * @param array $criterion criterion vgroup ids
      * @return bool
      */
     protected function vgroupInspect(UserInterface $user, $criterion)
@@ -187,25 +192,26 @@ abstract class Policy
         }
 
         $groups = $this->vgroups->findByUserId($user->getId());
+
         $groups = array_map(function ($group) {
             return $group->id;
         }, $groups);
 
         $intersect = array_intersect($groups, $criterion);
 
-        return !empty($intersect);
+        return ! empty($intersect);
     }
 
     /**
      * User 가 권한이 있는 대상으로 지정되어 있는지 판별
      *
-     * @param UserInterface $user      user instance
-     * @param array         $criterion criterion user ids
+     * @param UserInterface $user user instance
+     * @param array $criterion criterion user ids
      * @return bool
      */
     protected function userInspect(UserInterface $user, $criterion)
     {
-        if (!$this->isGuest($user) && in_array($user->getId(), $criterion)) {
+        if (! $this->isGuest($user) && in_array($user->getId(), $criterion)) {
             return true;
         }
 
@@ -215,8 +221,8 @@ abstract class Policy
     /**
      * User 가 권한이 있는 등급인지 판별
      *
-     * @param UserInterface $user      user instance
-     * @param string        $criterion user rating keyword
+     * @param UserInterface $user user instance
+     * @param string $criterion user rating keyword
      * @return bool
      */
     protected function ratingInspect(UserInterface $user, $criterion)

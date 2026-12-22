@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,25 +9,20 @@
 
 namespace Xpressengine\Tests\Frontend;
 
+use Mockery;
 use Xpressengine\Presenter\Html\Tags\IconFile;
 
 class IconFileTest extends \PHPUnit\Framework\TestCase
 {
-
     /**
      * @var IconFileStub
      */
     protected $iconFile;
 
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         $iconFile = new IconFileStub('path/to/file.ico');
+
         return $iconFile;
     }
 
@@ -55,6 +51,12 @@ class IconFileTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('<link rel="shortcut icon" type="image/png" href="path/to/file.ico">', trim($output));
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         IconFile::init();
@@ -70,4 +72,3 @@ class IconFileStub extends IconFile
         return $file;
     }
 }
-

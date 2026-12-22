@@ -1,4 +1,5 @@
 <?php
+
 /**
  * UserController.php
  *
@@ -109,8 +110,8 @@ class UserController extends Controller
     /**
      * Show section for user setting.
      *
-     * @param  Request  $request  request
-     * @param  string  $section  section
+     * @param Request $request request
+     * @param string $section section
      * @return Presentable
      */
     public function show(Request $request, $section = 'settings')
@@ -120,7 +121,7 @@ class UserController extends Controller
 
         // get Selected section
         if (isset($menus[$section]) === false) {
-            throw new NotFoundHttpException();
+            throw new NotFoundHttpException;
         }
 
         $menus[$section]['selected'] = true;
@@ -142,11 +143,10 @@ class UserController extends Controller
         return XePresenter::make('index', compact('user', 'menus', 'tabContent'));
     }
 
-
     /**
      * Update display name of user.
      *
-     * @param  Request  $request
+     * @param Request $request
      * @return Presentable
      * @throws Exception
      */
@@ -156,23 +156,30 @@ class UserController extends Controller
         $displayName = str_replace('  ', ' ', trim($displayName));
 
         XeDB::beginTransaction();
+
         try {
             $this->handler->update($request->user(), ['display_name' => $displayName]);
         } catch (Exception $e) {
             XeDB::rollback();
+
             throw $e;
         }
+
         XeDB::commit();
 
         return XePresenter::makeApi(
-            ['type' => 'success', 'message' => 'success', 'displayName' => $displayName]
+            [
+                'type' => 'success',
+                'message' => 'success',
+                'displayName' => $displayName,
+            ],
         );
     }
 
     /**
      * Validate display name of user.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      * @throws Exception
      * @throws ContainerExceptionInterface
@@ -203,21 +210,21 @@ class UserController extends Controller
             'type' => 'success',
             'message' => xe_trans($message, ['displayName' => $displayNameCaption]),
             'displayName' => $displayName,
-            'valid' => $valid
+            'valid' => $valid,
         ]);
     }
 
     /**
      * Update the password of the user.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      * @throws Exception
      */
     public function updatePassword(Request $request)
     {
         $this->validate($request, [
-            'password' => 'required|confirmed|xe_password'
+            'password' => 'required|confirmed|xe_password',
         ]);
 
         $password = $request->get('password');
@@ -230,7 +237,7 @@ class UserController extends Controller
         if (empty($request->user()->getAuthPassword()) === false) {
             $credentials = [
                 'id' => $request->user()->getId(),
-                'password' => $currentPassword
+                'password' => $currentPassword,
             ];
 
             if (Auth::validate($credentials) === false) {
@@ -242,16 +249,20 @@ class UserController extends Controller
 
         if ($result === true) {
             XeDB::beginTransaction();
+
             try {
                 // save password
                 $this->handler->update($request->user(), compact('password'));
             } catch (InvalidPasswordException $e) {
                 XeDB::rollback();
+
                 throw new HttpException(422, $e->getMessage(), $e);
             } catch (Exception $e) {
                 XeDB::rollback();
+
                 throw $e;
             }
+
             XeDB::commit();
         }
 
@@ -259,15 +270,14 @@ class UserController extends Controller
             'type' => 'success',
             'result' => $result,
             'message' => $message,
-            'target' => $target
+            'target' => $target,
         ]);
     }
-
 
     /**
      * Validate the password of the user.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      * @throws Exception
      */
@@ -277,11 +287,19 @@ class UserController extends Controller
             $this->validate($request, ['password' => 'xe_password']);
 
             return XePresenter::makeApi(
-                ['type' => 'success', 'message' => 'success', 'valid' => true]
+                [
+                    'type' => 'success',
+                    'message' => 'success',
+                    'valid' => true,
+                ],
             );
         } catch (ValidationException) {
             return XePresenter::makeApi(
-                ['type' => 'success', 'message' => app('xe.password.validator')->getMessage(), 'valid' => false]
+                [
+                    'type' => 'success',
+                    'message' => app('xe.password.validator')->getMessage(),
+                    'valid' => false,
+                ],
             );
         }
     }
@@ -289,7 +307,7 @@ class UserController extends Controller
     /**
      * Update user's main email address.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      */
     public function updateMainMail(Request $request)
@@ -297,34 +315,40 @@ class UserController extends Controller
         $address = $request->get('address');
 
         if ($request->user()->email === $address) {
-            $e = new InvalidArgumentException();
+            $e = new InvalidArgumentException;
             $e->setMessage(xe_trans('xe::SameAsMainEmail'));
+
             throw $e;
         }
 
         $selected = null;
+
         foreach ($request->user()->emails as $mail) {
             if ($mail->address === $address) {
                 $selected = $mail;
+
                 break;
             }
         }
 
         // 해당회원이 가진 이메일이 아닐 경우 예외처리한다.
         if ($selected === null) {
-            $e = new InvalidArgumentException();
+            $e = new InvalidArgumentException;
             $e->setMessage(xe_trans('xe::emailNotFound'));
+
             throw $e;
         }
 
         $request->user()->email = $address;
 
         XeDB::beginTransaction();
+
         try {
             $this->users->update($request->user());
         } catch (Exception) {
             XeDB::rollback();
         }
+
         XeDB::commit();
 
         return XePresenter::makeApi(['message' => xe_trans('xe::saved')]);
@@ -339,18 +363,20 @@ class UserController extends Controller
     {
         $user = request()->user();
         $mails = $user->mails;
+
         if ($mails === null) {
             $mails = $this->emails->findByUserId($user->getId());
         } else {
             $mails = array_values($mails);
         }
+
         return XePresenter::makeApi(['mails' => $mails]);
     }
 
     /**
      * Add email to a user.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      * @throws Exception
      */
@@ -362,24 +388,28 @@ class UserController extends Controller
 
         // 이미 인증 요청중인 이메일이 있는지 확인한다.
         $useEmailConfirm = app('xe.config')->getVal('user.common.guard_forced') === true;
+
         if ($useEmailConfirm && $request->user()->getPendingEmail() !== null) {
-            throw new PendingEmailAlreadyExistsException();
+            throw new PendingEmailAlreadyExistsException;
         }
 
         // 이미 존재하는 이메일이 있는지 확인한다.
         $this->handler->validateEmail($input['address']);
 
         XeDB::beginTransaction();
+
         try {
-            $mail = $this->handler->createEmail($request->user(), $input, !$useEmailConfirm);
+            $mail = $this->handler->createEmail($request->user(), $input, ! $useEmailConfirm);
 
             if ($useEmailConfirm) {
                 app('xe.auth.email')->sendEmailForAddingEmail($mail);
             }
         } catch (Exception $e) {
             XeDB::rollback();
+
             throw $e;
         }
+
         XeDB::commit();
 
         return XePresenter::makeApi(['message' => xe_trans('xe::saved')]);
@@ -388,7 +418,7 @@ class UserController extends Controller
     /**
      * Confirm email by given code.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      * @throws Exception
      */
@@ -398,20 +428,24 @@ class UserController extends Controller
         $pendingMail = $request->user()->getPendingEmail();
 
         if ($pendingMail === null) {
-            throw new PendingEmailNotExistsException();
+            throw new PendingEmailNotExistsException;
         }
 
         XeDB::beginTransaction();
+
         try {
             app('xe.auth.email')->confirmEmail($pendingMail, $code);
         } catch (InvalidConfirmationCodeException $e) {
-            $e = new InvalidArgumentHttpException();
+            $e = new InvalidArgumentHttpException;
             $e->setMessage(xe_trans('xe::invalidConfirmationCodeCheckAndRetry'));
+
             throw $e;
         } catch (Exception $e) {
             XeDB::rollback();
+
             throw $e;
         }
+
         XeDB::commit();
 
         return XePresenter::makeApi(['message' => xe_trans('xe::confirmed')]);
@@ -420,7 +454,7 @@ class UserController extends Controller
     /**
      * Resend pending email.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      */
     public function resendPendingMail(Request $request)
@@ -428,7 +462,7 @@ class UserController extends Controller
         $pendingMail = $request->user()->getPendingEmail();
 
         if ($pendingMail === null) {
-            throw new PendingEmailNotExistsException();
+            throw new PendingEmailNotExistsException;
         }
 
         app('xe.auth.email')->sendEmailForAddingEmail($pendingMail);
@@ -439,7 +473,7 @@ class UserController extends Controller
     /**
      * Delete a email.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      * @throws Exception
      */
@@ -451,12 +485,14 @@ class UserController extends Controller
         $selected = null;
 
         $pendingEmail = $request->user()->getPendingEmail();
+
         if ($pendingEmail !== null && $pendingEmail->getAddress() === $address) {
             $selected = $pendingEmail;
         } else {
             foreach ($request->user()->emails as $mail) {
                 if ($mail->address === $address) {
                     $selected = $mail;
+
                     break;
                 }
             }
@@ -464,23 +500,28 @@ class UserController extends Controller
 
         // 해당회원이 가진 이메일이 아닐 경우 예외처리한다.
         if ($selected === null) {
-            $e = new InvalidArgumentException();
+            $e = new InvalidArgumentException;
             $e->setMessage(xe_trans('xe::emailNotFound'));
+
             throw $e;
         }
 
         XeDB::beginTransaction();
+
         try {
             $this->handler->deleteEmail($selected);
         } catch (CannotDeleteMainEmailOfUserException $e) {
             XeDB::rollback();
             $e = new HttpUserException([], 400, $e);
             $e->setMessage('xe::cannotDeleteMainEmailOfUser');
+
             throw $e;
         } catch (Exception $e) {
             XeDB::rollback();
+
             throw $e;
         }
+
         XeDB::commit();
 
         return XePresenter::makeApi(['message' => xe_trans('xe::deleted')]);
@@ -489,7 +530,7 @@ class UserController extends Controller
     /**
      * Delete user's pending email
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return Presentable
      * @throws Exception
      */
@@ -501,7 +542,7 @@ class UserController extends Controller
     /**
      * Leave the application.
      *
-     * @param  Request  $request  request
+     * @param Request $request request
      * @return RedirectResponse
      * @throws Exception
      */
@@ -510,25 +551,30 @@ class UserController extends Controller
         $confirm = $request->get('confirm_leave');
 
         if ($confirm !== 'Y') {
-            $e = new InvalidArgumentException();
+            $e = new InvalidArgumentException;
             $e->setMessage(xe_trans('xe::AgreementIsRequired'));
+
             throw $e;
         }
 
         $id = $request->user()->getId();
 
         XeDB::beginTransaction();
+
         try {
             $this->handler->leave($id);
         } catch (CannotDeleteUserHavingSuperRatingException $e) {
             XeDB::rollback();
             $e = new HttpUserException([], 400, $e);
             $e->setMessage('xe::cannotLeaveHaveSuperRatingUser');
+
             throw $e;
         } catch (Exception $e) {
             XeDB::rollback();
+
             throw $e;
         }
+
         XeDB::commit();
 
         Auth::logout();
@@ -539,7 +585,7 @@ class UserController extends Controller
     /**
      * Show additional field for the user.
      *
-     * @param  string  $field  field id
+     * @param string $field field id
      * @return Presentable
      */
     public function showAdditionField($field)
@@ -556,7 +602,7 @@ class UserController extends Controller
     /**
      * Show an edit form for an additional field for the user.
      *
-     * @param  string  $field  field id
+     * @param string $field field id
      * @return Presentable
      */
     public function editAdditionField($field)
@@ -573,18 +619,27 @@ class UserController extends Controller
     /**
      * Update additional field for user.
      *
-     * @param  Request  $request  request
-     * @param  string  $field  field id
+     * @param Request $request request
+     * @param string $field field id
      * @return Presentable
      */
     public function updateAdditionField(Request $request, $field)
     {
-        $inputs = $request->except(['_token', 'rating']);
+        $inputs = $request->except([
+            '_token',
+            'rating',
+        ]);
+
         $this->handler->update($request->user(), $inputs);
         $showUrl = route('user.settings.additions.show', ['field' => $field]);
 
         return XePresenter::makeApi(
-            ['type' => 'success', 'message' => 'success', 'field' => $field, 'showUrl' => $showUrl]
+            [
+                'type' => 'success',
+                'message' => 'success',
+                'field' => $field,
+                'showUrl' => $showUrl,
+            ],
         );
     }
 }

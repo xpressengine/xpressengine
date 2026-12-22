@@ -1,7 +1,10 @@
 <?php
+
 namespace Xpressengine\Tests\Frontend;
 
+use Exception;
 use Mockery as m;
+use stdClass;
 use Xpressengine\Editor\EditorHandler;
 
 class EditorHandlerTest extends \PHPUnit\Framework\TestCase
@@ -18,14 +21,14 @@ class EditorHandlerTest extends \PHPUnit\Framework\TestCase
 
         $register->shouldReceive('get')->once()->with('editor')->andReturn([
             'editor/foo@bar' => 'class1',
-            'editor/baz@qux' => 'class2'
+            'editor/baz@qux' => 'class2',
         ]);
 
         $all = $instance->getAll();
 
         $this->assertEquals([
             'editor/foo@bar' => 'class1',
-            'editor/baz@qux' => 'class2'
+            'editor/baz@qux' => 'class2',
         ], $all);
     }
 
@@ -40,7 +43,7 @@ class EditorHandlerTest extends \PHPUnit\Framework\TestCase
             $instance->setInstance('someinstanceid', 'editor/foo@bar');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Editor\Exceptions\EditorNotFoundException', $e);
         }
     }
@@ -74,9 +77,16 @@ class EditorHandlerTest extends \PHPUnit\Framework\TestCase
     public function testGet()
     {
         list($register, $configs, $container, $storage, $medias) = $this->getMocks();
+
         $instance = $this->getMockBuilder(EditorHandler::class)
             ->onlyMethods(['getEditorId'])
-            ->setConstructorArgs([$register, $configs, $container, $storage, $medias])
+            ->setConstructorArgs([
+                $register,
+                $configs,
+                $container,
+                $storage,
+                $medias,
+            ])
             ->getMock();
 
         $instance->expects($this->once())->method('getEditorId')->with('someinstanceid')->willReturn(null);
@@ -99,19 +109,32 @@ class EditorHandlerTest extends \PHPUnit\Framework\TestCase
     public function testRender()
     {
         list($register, $configs, $container, $storage, $medias) = $this->getMocks();
+
         $instance = $this->getMockBuilder(EditorHandler::class)
             ->onlyMethods(['get'])
-            ->setConstructorArgs([$register, $configs, $container, $storage, $medias])
+            ->setConstructorArgs([
+                $register,
+                $configs,
+                $container,
+                $storage,
+                $medias,
+            ])
             ->getMock();
 
         $mockEditor = m::mock('Xpressengine\Editor\AbstractEditor');
         $instance->expects($this->once())->method('get')->with('someinstanceid')->willReturn($mockEditor);
 
         $mockEditor->shouldReceive('setArguments')->once()
-            ->with(['var1' => 'foo', 'var2' => 'bar'])->andReturnSelf();
+            ->with([
+                'var1' => 'foo',
+                'var2' => 'bar',
+            ])->andReturnSelf();
         $mockEditor->shouldReceive('render')->once()->andReturn('<div></div>');
 
-        $html = $instance->render('someinstanceid', ['var1' => 'foo', 'var2' => 'bar']);
+        $html = $instance->render('someinstanceid', [
+            'var1' => 'foo',
+            'var2' => 'bar',
+        ]);
 
         $this->assertEquals('<div></div>', $html);
     }
@@ -123,31 +146,38 @@ class EditorHandlerTest extends \PHPUnit\Framework\TestCase
 
         $register->shouldReceive('get')->once()->with('editortool')->andReturn([
             'editortool/foo@bar' => 'class1',
-            'editortool/baz@qux' => 'class2'
+            'editortool/baz@qux' => 'class2',
         ]);
 
         $all = $instance->getToolAll();
 
         $this->assertEquals([
             'editortool/foo@bar' => 'class1',
-            'editortool/baz@qux' => 'class2'
+            'editortool/baz@qux' => 'class2',
         ], $all);
     }
 
     public function testGetTool()
     {
         list($register, $configs, $container, $storage, $medias) = $this->getMocks();
+
         $instance = $this->getMockBuilder(EditorHandler::class)
             ->onlyMethods(['getToolAll'])
-            ->setConstructorArgs([$register, $configs, $container, $storage, $medias])
+            ->setConstructorArgs([
+                $register,
+                $configs,
+                $container,
+                $storage,
+                $medias,
+            ])
             ->getMock();
 
         $instance->expects($this->exactly(2))->method('getToolAll')->willReturn([
             'editortool/foo@bar' => 'class1',
-            'editortool/baz@qux' => 'class2'
+            'editortool/baz@qux' => 'class2',
         ]);
         $container->shouldReceive('make')->once()
-            ->with('class1', ['instanceId' => 'someinstanceid'])->andReturn(new \stdClass());
+            ->with('class1', ['instanceId' => 'someinstanceid'])->andReturn(new stdClass);
 
         $tool = $instance->getTool('editortool/foo@bar', 'someinstanceid');
         $this->assertInstanceOf('stdClass', $tool);
@@ -159,9 +189,19 @@ class EditorHandlerTest extends \PHPUnit\Framework\TestCase
     public function testCompile()
     {
         list($register, $configs, $container, $storage, $medias) = $this->getMocks();
+
         $instance = $this->getMockBuilder(EditorHandler::class)
-            ->onlyMethods(['get', 'compileTools'])
-            ->setConstructorArgs([$register, $configs, $container, $storage, $medias])
+            ->onlyMethods([
+                'get',
+                'compileTools',
+            ])
+            ->setConstructorArgs([
+                $register,
+                $configs,
+                $container,
+                $storage,
+                $medias,
+            ])
             ->getMock();
 
         $mockEditor = m::mock('Xpressengine\Editor\AbstractEditor');

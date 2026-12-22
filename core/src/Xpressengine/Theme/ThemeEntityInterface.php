@@ -1,4 +1,5 @@
 <?php
+
 /**
  *  This file is part of the Xpressengine package.
  *
@@ -83,7 +84,7 @@ interface ThemeEntityInterface extends Arrayable, Jsonable
     /**
      * return editConfigView
      *
-     * @param ConfigEntity $config config data
+     * @param ConfigEntity|null $config config data
      *
      * @return \Illuminate\Contracts\View\View|void
      */
@@ -101,7 +102,7 @@ interface ThemeEntityInterface extends Arrayable, Jsonable
     /**
      * get and set config
      *
-     * @param ConfigEntity $config config data
+     * @param ConfigEntity|null $config config data
      *
      * @return null
      */

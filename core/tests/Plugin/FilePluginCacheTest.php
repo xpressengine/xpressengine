@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -28,12 +29,6 @@ use Xpressengine\Plugin\Cache\PluginCache;
 
 class FilePluginCacheTest extends \PHPUnit\Framework\TestCase
 {
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         $this->assertInstanceOf(FilePluginCache::class, $this->getCache());
@@ -63,14 +58,14 @@ class FilePluginCacheTest extends \PHPUnit\Framework\TestCase
 
     public function testEmptyListIsCachedUntilTheBackendIsInvalidated()
     {
-        $memory = new ArrayPluginCache();
+        $memory = new ArrayPluginCache;
         $this->assertInstanceOf(PluginCache::class, $memory);
         $this->assertFalse($memory->hasCachedPlugins());
         $memory->setPluginsToCache([]);
         $this->assertTrue($memory->hasCachedPlugins());
         $this->assertSame([], $memory->getPluginsFromCache());
 
-        $repo = new Repository(new \Illuminate\Cache\ArrayStore());
+        $repo = new Repository(new \Illuminate\Cache\ArrayStore);
         $cache = $this->getCache($repo);
         $this->assertInstanceOf(PluginCache::class, $cache);
         $cache->setPluginsToCache([]);
@@ -90,22 +85,10 @@ class FilePluginCacheTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($cache->hasCachedPlugins());
     }
 
-    private function getPluginInfos()
+    protected function tearDown(): void
     {
-
-        $infos = [
-            "plugin_sample" => [
-                'class' => 'Xpressengine\Tests\Plugin\Sample\PluginSample',
-                'path' => __DIR__.'/plugins/plugin_sample/plugin.php',
-                'metaData' => []
-            ],
-            "plugin_sample2" => [
-                'class' => 'Xpressengine\Tests\Plugin\Sample\PluginSample2',
-                'path' => __DIR__.'/plugins/plugin_sample2/plugin.php',
-                'metaData' => []
-            ]
-        ];
-        return $infos;
+        Mockery::close();
+        parent::tearDown();
     }
 
     protected function makeRepo()
@@ -115,10 +98,29 @@ class FilePluginCacheTest extends \PHPUnit\Framework\TestCase
 
     protected function getCache(?Repository $repo = null, $cacheKey = 'list')
     {
-        if($repo === null) {
+        if ($repo === null) {
             $repo = $this->makeRepo();
         }
 
         return new FilePluginCache($repo, $cacheKey);
+    }
+
+    private function getPluginInfos()
+    {
+
+        $infos = [
+            'plugin_sample' => [
+                'class' => 'Xpressengine\Tests\Plugin\Sample\PluginSample',
+                'path' => __DIR__.'/plugins/plugin_sample/plugin.php',
+                'metaData' => [],
+            ],
+            'plugin_sample2' => [
+                'class' => 'Xpressengine\Tests\Plugin\Sample\PluginSample2',
+                'path' => __DIR__.'/plugins/plugin_sample2/plugin.php',
+                'metaData' => [],
+            ],
+        ];
+
+        return $infos;
     }
 }

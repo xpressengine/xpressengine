@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is abstract class for entity.
  *
@@ -71,10 +72,8 @@ abstract class Entity extends Fluent
      */
     public function __construct($attributes = [])
     {
-        // Fluent 생성자가 호출하는 fill()의 대량 할당 제한은 초기값에 적용하지 않는다.
-        foreach ($attributes as $key => $value) {
-            $this->attributes[$key] = $value;
-        }
+        // 초기 속성은 XE의 대량 할당 제한을 거치지 않고 복원한다.
+        parent::fill($attributes);
 
         $this->syncOriginal();
     }
@@ -100,8 +99,8 @@ abstract class Entity extends Fluent
     /**
      * Get the entity's original attribute values.
      *
-     * @param string|null $key     key name
-     * @param mixed       $default default value when not exists
+     * @param string|null $key key name
+     * @param mixed $default default value when not exists
      * @return array
      */
     public function getOriginal($key = null, $default = null)
@@ -122,29 +121,6 @@ abstract class Entity extends Fluent
         }
 
         return $this;
-    }
-
-    /**
-     * Laravel 11 초기 버전에서도 Fluent와 같은 방식으로 키를 선택한다.
-     *
-     * @param array|string|null $keys
-     * @return array
-     */
-    public function all($keys = null)
-    {
-        $attributes = $this->get(null);
-
-        if (! $keys) {
-            return $attributes;
-        }
-
-        $selected = [];
-
-        foreach (is_array($keys) ? $keys : func_get_args() as $key) {
-            Arr::set($selected, $key, Arr::get($attributes, $key));
-        }
-
-        return $selected;
     }
 
     /**

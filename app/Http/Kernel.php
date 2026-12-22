@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Kernel.php
  *
@@ -97,7 +98,7 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
-        ]
+        ],
     ];
 
     /**
@@ -127,7 +128,7 @@ class Kernel extends HttpKernel
     public function handle($request)
     {
         // createFromBase() bypasses the Symfony request factory.
-        if (!$request instanceof Request) {
+        if (! $request instanceof Request) {
             $request = Request::createFromBase($request);
         }
 
@@ -141,7 +142,7 @@ class Kernel extends HttpKernel
      */
     public function bootstrap()
     {
-        if (!$this->app instanceof Application) {
+        if (! $this->app instanceof Application) {
             throw new LogicException('The HTTP kernel requires an Xpressengine application.');
         }
 
@@ -161,7 +162,7 @@ class Kernel extends HttpKernel
         // 점검 중에는 설치 화면도 열지 않고, 설치 전에는 안전 모드를 열지 않는다.
         if ($this->isMaintenanceMode()) {
             $this->resetForMaintenanceMode();
-        } elseif (!$this->isInstalled()) {
+        } elseif (! $this->isInstalled()) {
             $this->resetForInstall();
         } else {
             $this->checkSafeMode();
@@ -188,7 +189,7 @@ class Kernel extends HttpKernel
     protected function resetForInstall()
     {
         $this->resetProviders([
-            \App\Providers\InstallServiceProvider::class
+            \App\Providers\InstallServiceProvider::class,
         ]);
     }
 

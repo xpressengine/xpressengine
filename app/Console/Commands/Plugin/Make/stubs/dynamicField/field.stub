@@ -4,12 +4,11 @@ namespace DummyNamespace;
 
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\DynamicField\AbstractType;
-use Xpressengine\DynamicField\ColumnEntity;
 use Xpressengine\DynamicField\ColumnDataType;
+use Xpressengine\DynamicField\ColumnEntity;
 
 class DummyClass extends AbstractType
 {
-
     protected static $path = 'DummyPluginId/DummyFieldDirname';
 
     /**
@@ -40,7 +39,7 @@ class DummyClass extends AbstractType
     public function getColumns()
     {
         return [
-            'column'=>new ColumnEntity('column', ColumnDataType::STRING)
+            'column' => new ColumnEntity('column', ColumnDataType::STRING),
         ];
     }
 

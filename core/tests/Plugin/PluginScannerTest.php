@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,24 +9,19 @@
 
 namespace Xpressengine\Tests\Plugin;
 
-use Xpressengine\Plugin\MetaFileReader;
+use Mockery;
 use Xpressengine\Plugin\PluginScanner;
 
 class PluginScannerTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     public function testLegacyScannerCanOverrideClassResolution(): void
     {
         $dir = __DIR__.'/plugins';
-        $scanner = new class($this->getReaderMock($dir), $dir, __DIR__) extends PluginScanner {
+
+        $scanner = new class($this->getReaderMock($dir), $dir, __DIR__) extends PluginScanner
+        {
             public function scanDirectory($pluginId = null)
             {
                 return parent::scanDirectory($pluginId);
@@ -45,7 +41,7 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
     public function testConstruct()
     {
         $base = __DIR__;
-        $dir    = __DIR__.'/plugins';
+        $dir = __DIR__.'/plugins';
         $reader = $this->getReaderMock($dir);
 
         $scanner = new PluginScanner($reader, $dir, $base);
@@ -56,7 +52,6 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @param PluginScanner $scanner
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -69,17 +64,19 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('Xpressengine\Tests\Plugin\Sample\PluginSample', $pluginsInfos['plugin_sample']['class']);
         $this->assertEquals(
             'xe/plugin_sample',
-            $pluginsInfos['plugin_sample']['metaData']['name']
+            $pluginsInfos['plugin_sample']['metaData']['name'],
         );
-        $this->assertEquals('Xpressengine\Tests\Plugin\Sample\PluginSample2', $pluginsInfos['plugin_sample2']['class']);
+        $this->assertEquals(
+            'Xpressengine\Tests\Plugin\Sample\PluginSample2',
+            $pluginsInfos['plugin_sample2']['class'],
+        );
         $this->assertEquals(
             'xe/plugin_sample2',
-            $pluginsInfos['plugin_sample2']['metaData']['name']
+            $pluginsInfos['plugin_sample2']['metaData']['name'],
         );
     }
 
     /**
-     *
      * @param PluginScanner $scanner
      */
     #[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
@@ -89,10 +86,13 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(1, count($pluginsInfos));
 
-        $this->assertEquals('Xpressengine\Tests\Plugin\Sample\PluginSample2', $pluginsInfos['plugin_sample2']['class']);
+        $this->assertEquals(
+            'Xpressengine\Tests\Plugin\Sample\PluginSample2',
+            $pluginsInfos['plugin_sample2']['class'],
+        );
         $this->assertEquals(
             'xe/plugin_sample2',
-            $pluginsInfos['plugin_sample2']['metaData']['name']
+            $pluginsInfos['plugin_sample2']['metaData']['name'],
         );
     }
 
@@ -109,7 +109,7 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
     public function testScanDirectoryInvalidPluginFile()
     {
         $base = __DIR__;
-        $dir    = __DIR__.'/invalid_plugins';
+        $dir = __DIR__.'/invalid_plugins';
         $reader = $this->getReaderMock($dir);
 
         $scanner = new PluginScanner($reader, $dir, $base);
@@ -119,6 +119,12 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
         $this->assertEmpty($pluginsInfos);
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
     /**
      * getReaderMock
      *
@@ -126,12 +132,12 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
      */
     protected function getReaderMock($dir)
     {
-        $reader = \Mockery::mock('Xpressengine\Plugin\MetaFileReader');
+        $reader = Mockery::mock('Xpressengine\Plugin\MetaFileReader');
         $reader->shouldReceive('read')
             ->withArgs([$dir.'/plugin_sample'])
             ->andReturn(
                 json_decode(
-                '{
+                    '{
                       "name": "xe/plugin_sample",
                       "description": "xe 플러그인입니다.",
                       "keywords": [
@@ -220,15 +226,16 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
                         "xe3/ncenter": "*",
                         "vender/package": "x.x.x"
                       }
-                    }', true
-            )
+                    }',
+                    true,
+                ),
             );
 
         $reader->shouldReceive('read')
             ->withArgs([$dir.'/plugin_sample2'])
             ->andReturn(
                 json_decode(
-                '{
+                    '{
                       "name": "xe/plugin_sample2",
                       "description": "xe 플러그인입니다.",
                       "keywords": [
@@ -317,16 +324,16 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
                         "xe3/ncenter": "*",
                         "vender/package": "x.x.x"
                       }
-                    }', true
-            )
+                    }',
+                    true,
+                ),
             );
-
 
         $reader->shouldReceive('read')
             ->withArgs(['/home/DOMAINS/LOCALHOST/xe/xe3-core/core/tests/Plugin/invalid_plugins/plugin_sample2'])
             ->andReturn(
                 json_decode(
-                '{
+                    '{
                       "name": "xe/plugin_sample2",
                       "description": "xe 플러그인입니다.",
                       "keywords": [
@@ -415,8 +422,9 @@ class PluginScannerTest extends \PHPUnit\Framework\TestCase
                         "xe3/ncenter": "*",
                         "vender/package": "x.x.x"
                       }
-                    }', true
-            )
+                    }',
+                    true,
+                ),
             );
 
         return $reader;

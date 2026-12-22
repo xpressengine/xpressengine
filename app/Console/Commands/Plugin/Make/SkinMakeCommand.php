@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SkinMakeCommand.php
  *
@@ -13,6 +14,8 @@
  */
 
 namespace App\Console\Commands\Plugin\Make;
+
+use Exception;
 
 /**
  * Class SkinMakeCommand
@@ -62,7 +65,7 @@ class SkinMakeCommand extends ComponentMakeCommand
      */
     protected function getDefaultPath()
     {
-        return 'Skins/' . studly_case($this->argument('name'));
+        return 'Skins/'.studly_case($this->argument('name'));
     }
 
     /**
@@ -72,7 +75,7 @@ class SkinMakeCommand extends ComponentMakeCommand
      */
     protected function getClassName()
     {
-        return $this->option('class') ?: studly_case($this->argument('name')) . 'Skin';
+        return $this->option('class') ?: studly_case($this->argument('name')).'Skin';
     }
 
     protected function getComponentId()
@@ -82,10 +85,10 @@ class SkinMakeCommand extends ComponentMakeCommand
 
     protected function getSkinId()
     {
-        $id = $this->getSkinTarget() . '/skin/' . $this->getLocalId();
+        $id = $this->getSkinTarget().'/skin/'.$this->getLocalId();
 
         if (app('xe.skin')->get($id) !== null) {
-            throw new \Exception("Skin[$id] already exists.");
+            throw new Exception("Skin[{$id}] already exists.");
         }
 
         return $id;
@@ -106,7 +109,7 @@ class SkinMakeCommand extends ComponentMakeCommand
      *
      * @param array $attr attributes
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function makeUsable($attr)
     {
@@ -125,15 +128,26 @@ class SkinMakeCommand extends ComponentMakeCommand
      *
      * @param array $attr attributes
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function makeSkinClass($attr)
     {
         $plugin = $attr['plugin'];
         $path = $plugin->getPath($attr['path']);
 
-        $search = ['DummyNamespace', 'DummyClass', 'DummyPluginId', 'DummySkinDirname'];
-        $replace = [$attr['namespace'], $attr['className'], $attr['plugin']->getId(), $attr['path']];
+        $search = [
+            'DummyNamespace',
+            'DummyClass',
+            'DummyPluginId',
+            'DummySkinDirname',
+        ];
+
+        $replace = [
+            $attr['namespace'],
+            $attr['className'],
+            $attr['plugin']->getId(),
+            $attr['path'],
+        ];
 
         $this->buildFile($path.'/skin.stub', $search, $replace, $plugin->getPath($attr['file']));
     }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * InstallController.php
  *
@@ -22,6 +23,8 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -45,9 +48,14 @@ class InstallController extends Controller
     public function index(Request $request)
     {
         $locale = $request->input('_l');
-        if (in_array($locale, ['ko', 'en'], true)) {
+
+        if (in_array($locale, [
+            'ko',
+            'en',
+        ], true)) {
             app()->setLocale($locale);
         }
+
         Lang::getLoader()->addNamespace('xe', resource_path('views/install/lang'));
 
         return view('install.index');
@@ -65,57 +73,68 @@ class InstallController extends Controller
         $message = null;
 
         switch ($request->get('key')) {
-            case "directoryPermission" :
+            case 'directoryPermission':
                 $paths = [
                     base_path('bootstrap/cache'),
-                    base_path('config/' . env('APP_ENV', 'production')),
+                    base_path('config/'.env('APP_ENV', 'production')),
                     base_path('storage/'),
                 ];
 
                 $result = true;
+
                 foreach ($paths as $path) {
-                    if (!is_writable($path)) {
+                    if (! is_writable($path)) {
                         $result = false;
                         $message = 'Write permission required to "'.$path.'" directory ';
+
                         break;
                     }
                 }
+
                 break;
 
-            case "phpVersion" :
+            case 'phpVersion':
                 $result = PHP_VERSION_ID >= 80_200;
+
                 break;
 
-            case 'pdo' :
-                $result = extension_loaded('PDO') &&
-                    (extension_loaded('pdo_mysql') || extension_loaded('pdo_cubrid'));
+            case 'pdo':
+                $result = extension_loaded('PDO')
+                    && (extension_loaded('pdo_mysql') || extension_loaded('pdo_cubrid'));
+
                 break;
 
-            case "curl" :
+            case 'curl':
                 $result = extension_loaded('curl');
+
                 break;
 
-            case "fileinfo" :
+            case 'fileinfo':
                 $result = extension_loaded('fileinfo');
+
                 break;
 
-            case "gd" :
-                $result = extension_loaded('gd') &&
-                    function_exists('imagejpeg') &&
-                    function_exists('imagepng') &&
-                    function_exists('imagegif');
+            case 'gd':
+                $result = extension_loaded('gd')
+                    && function_exists('imagejpeg')
+                    && function_exists('imagepng')
+                    && function_exists('imagegif');
+
                 break;
 
-            case "mbstring" :
+            case 'mbstring':
                 $result = extension_loaded('mbstring');
+
                 break;
 
-            case "openssl" :
+            case 'openssl':
                 $result = extension_loaded('openssl');
+
                 break;
 
-            case "zip" :
+            case 'zip':
                 $result = extension_loaded('zip');
+
                 break;
         }
 
@@ -128,8 +147,8 @@ class InstallController extends Controller
     /**
      * Do install the application.
      *
-     * @param Request     $request request
-     * @param JarContract $cookie  cookie
+     * @param Request $request request
+     * @param JarContract $cookie cookie
      * @return RedirectResponse|Response
      */
     public function install(Request $request, JarContract $cookie)
@@ -166,15 +185,19 @@ class InstallController extends Controller
         }
 
         $data = $validator->validated();
+
         try {
             $status = $this->runInstaller($data);
-        } catch (\RuntimeException | \InvalidArgumentException | ValidationException $error) {
+        } catch (RuntimeException|InvalidArgumentException|ValidationException $error) {
             // 설치 오류에 DB 접속 정보가 포함될 수 있어 예외 메시지는 노출하지 않는다.
-            app('log')->error('XE installation failed.', ['type' => $error::class, 'code' => $error->getCode()]);
+            app('log')->error('XE installation failed.', [
+                'type' => $error::class,
+                'code' => $error->getCode(),
+            ]);
             $status = XeInstall::FAILURE;
         }
 
-        if ($status !== XeInstall::SUCCESS || !$this->isInstalled()) {
+        if ($status !== XeInstall::SUCCESS || ! $this->isInstalled()) {
             return $this->back('Installation failed.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
@@ -183,6 +206,16 @@ class InstallController extends Controller
         }
 
         return new RedirectResponse($request->root(), Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * Indicate if the application was installed
+     *
+     * @return bool
+     */
+    protected function isInstalled()
+    {
+        return file_exists(app()->getInstalledPath());
     }
 
     private function runInstaller(array $data): int
@@ -213,13 +246,14 @@ class InstallController extends Controller
 
         // 설치 중 권한이 바뀌는 storage 밖에 두고, 스트림이 닫히면 삭제한다.
         $file = tmpfile();
+
         if ($file === false) {
-            throw new \RuntimeException('Unable to create the installation configuration.');
+            throw new RuntimeException('Unable to create the installation configuration.');
         }
 
         try {
-            if (fwrite($file, $config) !== strlen($config) || !fflush($file)) {
-                throw new \RuntimeException('Unable to write the installation configuration.');
+            if (fwrite($file, $config) !== strlen($config) || ! fflush($file)) {
+                throw new RuntimeException('Unable to write the installation configuration.');
             }
 
             return Artisan::call('xe:install', [
@@ -229,16 +263,6 @@ class InstallController extends Controller
         } finally {
             fclose($file);
         }
-    }
-
-    /**
-     * Indicate if the application was installed
-     *
-     * @return bool
-     */
-    protected function isInstalled()
-    {
-        return file_exists(app()->getInstalledPath());
     }
 
     // 설치 중 세션 키가 바뀌므로 입력값을 세션에 저장하지 않는다.

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Config object class
  *
@@ -15,11 +16,12 @@
 namespace Xpressengine\Config;
 
 use ArrayIterator;
+use Closure;
 use IteratorAggregate;
 use Traversable;
-use Xpressengine\Support\Entity;
-use Xpressengine\Support\Caster;
 use Xpressengine\Config\Exceptions\NoParentException;
+use Xpressengine\Support\Caster;
+use Xpressengine\Support\Entity;
 
 /**
  * 대상의 설정을 가지고 제공해주는 클래스
@@ -66,17 +68,24 @@ class ConfigEntity extends Entity implements IteratorAggregate
         $this->setValueObject($attributes);
     }
 
+    // name, site_key 등 엔티티 속성은 설정값과 별도로 읽는다.
+    public function __get($key)
+    {
+        return parent::value($key);
+    }
+
     /**
-     * Set value object
+     * Dynamically set attributes on the object.
      *
-     * @param array $attributes name and variables
+     * override. Fluent::__set call offsetGet
+     *
+     * @param string $key key
+     * @param mixed $value value
      * @return void
      */
-    private function setValueObject(array $attributes)
+    public function __set($key, $value)
     {
-        $info = isset($attributes['vars'])
-            && empty($attributes['vars']) === false ? json_decode($attributes['vars'], true) : [];
-        $this->vo = new ConfigVO($info);
+        $this->attributes[$key] = $value;
     }
 
     /**
@@ -103,8 +112,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
     /**
      * get value, chain of responsibility
      *
-     * @param string|null $name    variable name
-     * @param mixed       $default default value
+     * @param string|null $name variable name
+     * @param mixed $default default value
      * @return mixed
      */
     public function get($name, $default = null)
@@ -116,7 +125,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
         $var = $this->getPure($name);
 
         if ($var !== null) {
-            return $var instanceof \Closure ? $var($this) : $var;
+            return $var instanceof Closure ? $var($this) : $var;
         } elseif ($this->parent !== null) {
             return $this->parent->get($name, $default);
         }
@@ -137,8 +146,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
     /**
      * get pure value
      *
-     * @param string $name    variable name
-     * @param mixed  $default default value
+     * @param string $name variable name
+     * @param mixed $default default value
      * @return mixed
      */
     public function getPure($name, $default = null)
@@ -148,7 +157,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
 
         if ($this->vo->{$key} !== null) {
             $value = $this->vo->{$key};
-            if (empty($segments) || !is_array($value)) {
+
+            if (empty($segments) || ! is_array($value)) {
                 return $value;
             }
 
@@ -161,8 +171,8 @@ class ConfigEntity extends Entity implements IteratorAggregate
     /**
      * set entity value
      *
-     * @param string $name  variable name
-     * @param mixed  $value variable value
+     * @param string $name variable name
+     * @param mixed $value variable value
      * @return void
      */
     public function set($name, $value)
@@ -181,7 +191,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      */
     public function clear()
     {
-        $this->vo = new ConfigVO();
+        $this->vo = new ConfigVO;
     }
 
     /**
@@ -197,8 +207,9 @@ class ConfigEntity extends Entity implements IteratorAggregate
             $this->parent = $ancestor;
         } else {
             if (is_null($this->parent)) {
-                throw new NoParentException();
+                throw new NoParentException;
             }
+
             $this->parent->setParent($ancestor);
         }
     }
@@ -221,18 +232,6 @@ class ConfigEntity extends Entity implements IteratorAggregate
     public function getDepth()
     {
         return count(explode('.', $this->name));
-    }
-
-    /**
-     * check adjacency
-     *
-     * @param string $ancestorName   higher level target name
-     * @param string $descendantName lower level target name
-     * @return boolean
-     */
-    private function isAdjacency($ancestorName, $descendantName)
-    {
-        return count(explode('.', $descendantName)) - count(explode('.', $ancestorName)) === 1;
     }
 
     /**
@@ -261,7 +260,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      * Set the value at a given offset.
      *
      * @param string $offset array key name
-     * @param mixed  $value  array value
+     * @param mixed $value array value
      * @return void
      */
     public function offsetSet($offset, $value): void
@@ -290,12 +289,6 @@ class ConfigEntity extends Entity implements IteratorAggregate
         return new ArrayIterator($this->all());
     }
 
-    // name, site_key 등 엔티티 속성은 설정값과 별도로 읽는다.
-    public function __get($key)
-    {
-        return parent::value($key);
-    }
-
     /**
      * returns current attributes
      *
@@ -309,16 +302,28 @@ class ConfigEntity extends Entity implements IteratorAggregate
     }
 
     /**
-     * Dynamically set attributes on the object.
+     * Set value object
      *
-     * override. Fluent::__set call offsetGet
-     *
-     * @param string $key   key
-     * @param mixed  $value value
+     * @param array $attributes name and variables
      * @return void
      */
-    public function __set($key, $value)
+    private function setValueObject(array $attributes)
     {
-        $this->attributes[$key] = $value;
+        $info = isset($attributes['vars'])
+            && empty($attributes['vars']) === false ? json_decode($attributes['vars'], true) : [];
+
+        $this->vo = new ConfigVO($info);
+    }
+
+    /**
+     * check adjacency
+     *
+     * @param string $ancestorName higher level target name
+     * @param string $descendantName lower level target name
+     * @return boolean
+     */
+    private function isAdjacency($ancestorName, $descendantName)
+    {
+        return count(explode('.', $descendantName)) - count(explode('.', $ancestorName)) === 1;
     }
 }

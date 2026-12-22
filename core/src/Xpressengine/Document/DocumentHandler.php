@@ -1,4 +1,5 @@
 <?php
+
 /**
  * DocumentHandler
  *
@@ -15,6 +16,7 @@
 namespace Xpressengine\Document;
 
 use Illuminate\Http\Request;
+use XeSite;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Database\DynamicQuery;
 use Xpressengine\Database\VirtualConnectionInterface as VirtualConnection;
@@ -34,7 +36,6 @@ use Xpressengine\Document\Models\Revision;
  */
 class DocumentHandler
 {
-
     /**
      * @var document model class
      */
@@ -66,16 +67,16 @@ class DocumentHandler
     protected $request;
 
     /**
-     * @param VirtualConnection $conn            database connection
-     * @param ConfigHandler     $configHandler   config handler
-     * @param InstanceManager   $instanceManager instance manager
-     * @param Request           $request         Request
+     * @param VirtualConnection $conn database connection
+     * @param ConfigHandler $configHandler config handler
+     * @param InstanceManager $instanceManager instance manager
+     * @param Request $request Request
      */
     public function __construct(
         VirtualConnection $conn,
         ConfigHandler $configHandler,
         InstanceManager $instanceManager,
-        Request $request
+        Request $request,
     ) {
         $this->conn = $conn;
         $this->configHandler = $configHandler;
@@ -107,7 +108,7 @@ class DocumentHandler
      * create document instance
      *
      * @param string $instanceId instance id
-     * @param array  $params     parameters
+     * @param array $params parameters
      * @return ConfigEntity
      */
     public function createInstance($instanceId, $params = [])
@@ -122,7 +123,7 @@ class DocumentHandler
      * destroy document instance
      *
      * @param string $instanceId instance id
-     * @param int    $chunk      chunk count
+     * @param int $chunk chunk count
      * @return void
      */
     public function destroyInstance($instanceId, $chunk = 100)
@@ -131,25 +132,27 @@ class DocumentHandler
         $this->instanceManager->remove($config);
 
         $documentHandler = $this;
+
         Document::where('instance_id', $config->get('instanceId'))->chunk(
             $chunk,
             function ($docs) use ($documentHandler) {
                 foreach ($docs as $doc) {
                     $documentHandler->remove($doc);
                 }
-            }
+            },
         );
     }
 
     /**
      * get database proxy options
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      * @return array
      */
     public function proxyOption(?ConfigEntity $config = null)
     {
         $options = [];
+
         if ($config != null) {
             $options['table'] = Document::TABLE_NAME;
             $options['id'] = $config->get('instanceId');
@@ -199,9 +202,11 @@ class DocumentHandler
         $doc->getConnection()->beginTransaction();
 
         $doc->pure_content = $doc->getPureContent($doc->content);
+
         if ($doc->ipaddress == '') {
             $doc->ipaddress = $this->request->ip();
         }
+
         $doc->checkRequired($doc->getAttributes());
         $doc->setProxyOptions($this->proxyOption($this->getConfig($doc->instance_id)));
         $doc->save();
@@ -222,19 +227,24 @@ class DocumentHandler
     public function addRevision(Document $doc)
     {
         $instanceId = $doc->instance_id;
+
         if ($instanceId === null || $instanceId == '') {
             return false;
         }
+
         $config = $this->getConfig($instanceId);
+
         if ($config === null) {
             return false;
         }
+
         if ($config->get('revision') !== true) {
             return false;
         }
 
         $revisionNo = 0;
         $lastRevision = $this->newRevisionModel()->where('id', $doc->id)->max('revision_no');
+
         if ($lastRevision !== null) {
             $revisionNo = $lastRevision + 1;
         }
@@ -254,21 +264,6 @@ class DocumentHandler
     }
 
     /**
-     * pivot Division Table
-     *
-     * @param Document     $doc    document entity
-     * @param ConfigEntity $config config entity
-     *
-     * @return string
-     */
-    protected function pivotDivisionTable(Document $doc, ConfigEntity $config)
-    {
-        return $doc->table == Document::TABLE_NAME ?
-            $this->instanceManager->getDivisionTableName($config) :
-            Document::TABLE_NAME;
-    }
-
-    /**
      * add division
      *
      * @param Document $doc document model
@@ -277,13 +272,17 @@ class DocumentHandler
     public function addDivision(Document $doc)
     {
         $instanceId = $doc->instance_id;
+
         if ($instanceId === null || $instanceId == '') {
             return false;
         }
+
         $config = $this->getConfig($instanceId);
+
         if ($config === null) {
             return false;
         }
+
         if ($config->get('division') !== true) {
             return false;
         }
@@ -309,8 +308,10 @@ class DocumentHandler
         $instanceId = $doc->instance_id;
 
         $original = $doc->getRawOriginal('instance_id');
+
         if ($instanceId != $original) {
             $originConfig = $this->configHandler->getOrDefault($original);
+
             if ($originConfig->get('division') === true) {
                 $origin = $this->instanceManager->getDivisionTableName($originConfig);
                 $connection = $doc->getConnection();
@@ -321,6 +322,7 @@ class DocumentHandler
                     $dirty = $doc->filter($doc->getDirty(), $connection->getSchema(Document::TABLE_NAME));
                     $connection->table(Document::TABLE_NAME)->where('id', $doc->id)->update($dirty);
                 }
+
                 $connection->table($origin)->delete($doc->id);
             }
         }
@@ -328,10 +330,13 @@ class DocumentHandler
         if ($instanceId === null || $instanceId == '') {
             return false;
         }
+
         $config = $this->getConfig($instanceId);
+
         if ($config === null) {
             return false;
         }
+
         if ($config->get('division') !== true) {
             return false;
         }
@@ -346,6 +351,7 @@ class DocumentHandler
             $clone->useProxy(false);
             $clone->from($this->pivotDivisionTable($doc, $config));
             $dirty = $doc->getDirty();
+
             if (count($dirty) > 0) {
                 $clone->where('id', '=', $doc->id)->update($dirty);
             }
@@ -363,13 +369,17 @@ class DocumentHandler
     public function removeDivision(Document $doc)
     {
         $instanceId = $doc->instance_id;
+
         if ($instanceId === null || $instanceId == '') {
             return false;
         }
+
         $config = $this->getConfig($instanceId);
+
         if ($config === null) {
             return false;
         }
+
         if ($config->get('division') !== true) {
             return false;
         }
@@ -378,6 +388,7 @@ class DocumentHandler
         $query = $this->newModel()->getQuery();
         $query->from($this->pivotDivisionTable($doc, $config));
         $query->delete($doc->id);
+
         return true;
     }
 
@@ -404,10 +415,50 @@ class DocumentHandler
      * @param string $instanceId instance id
      * @return ConfigEntity
      */
-    public function getConfig($instanceId,$site_key = null)
+    public function getConfig($instanceId, $site_key = null)
     {
-        $site_key = $site_key == null ? \XeSite::getCurrentSiteKey() : $site_key;
+        $site_key = $site_key == null ? XeSite::getCurrentSiteKey() : $site_key;
+
         return $this->configHandler->getOrDefault($instanceId, $site_key);
+    }
+
+    /**
+     * get document
+     *
+     * @param string $id document id
+     * @param string $instanceId instance id
+     * @return Document
+     */
+    public function get($id, $instanceId = null)
+    {
+        $model = $this->newModel();
+
+        if ($instanceId !== null) {
+            $model->where('instance_id', '=', $instanceId);
+        }
+
+        $doc = $model->where('id', '=', $id)->first();
+
+        if ($doc == null) {
+            throw new DocumentNotFoundException;
+        }
+
+        return $doc;
+    }
+
+    /**
+     * pivot Division Table
+     *
+     * @param Document $doc document entity
+     * @param ConfigEntity $config config entity
+     *
+     * @return string
+     */
+    protected function pivotDivisionTable(Document $doc, ConfigEntity $config)
+    {
+        return $doc->table == Document::TABLE_NAME ?
+            $this->instanceManager->getDivisionTableName($config) :
+            Document::TABLE_NAME;
     }
 
     /**
@@ -439,25 +490,5 @@ class DocumentHandler
     protected function newRevisionModel(array $attributes = [])
     {
         return new $this->revisionModel($attributes);
-    }
-
-    /**
-     * get document
-     *
-     * @param string $id         document id
-     * @param string $instanceId instance id
-     * @return Document
-     */
-    public function get($id, $instanceId = null)
-    {
-        $model = $this->newModel();
-        if ($instanceId !== null) {
-            $model->where('instance_id', '=', $instanceId);
-        }
-        $doc = $model->where('id', '=', $id)->first();
-        if ($doc == null) {
-            throw new DocumentNotFoundException;
-        }
-        return $doc;
     }
 }

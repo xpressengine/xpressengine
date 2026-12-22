@@ -1,4 +1,5 @@
 <?php
+
 /**
  * XpressengineException class.
  *
@@ -39,8 +40,8 @@ class XpressengineException extends RuntimeException
      * 생성자에서는 message 대신 message에서 사용되는 변수 목록을 입력받는다.
      * message는 이 클래스를 상속받는 클래스를 정의할 때 $message 필드에 지정해야 한다
      *
-     * @param array     $args     message 변환시 사용될 변수 목록
-     * @param int       $code     The Exception code.
+     * @param array $args message 변환시 사용될 변수 목록
+     * @param int $code The Exception code.
      * @param Throwable|null $previous The previous exception used for the exception chaining. Since 5.3.0
      */
     public function __construct(array $args = [], $code = 0, ?Throwable $previous = null)
@@ -50,7 +51,7 @@ class XpressengineException extends RuntimeException
         parent::__construct(
             $this->makeMessage(),
             $code,
-            $previous
+            $previous,
         );
     }
 
@@ -60,8 +61,12 @@ class XpressengineException extends RuntimeException
      *
      * @return static
      */
-    public static function withMessage(string $message, array $args = [], $code = 0, ?Throwable $previous = null)
-    {
+    public static function withMessage(
+        string $message,
+        array $args = [],
+        $code = 0,
+        ?Throwable $previous = null,
+    ) {
         $exception = new static($args, $code, $previous);
         $exception->setMessage($message);
         $exception->message = $exception->makeMessage();
@@ -112,13 +117,13 @@ class XpressengineException extends RuntimeException
             function ($key) {
                 return ':'.$key;
             },
-            array_keys($this->args)
+            array_keys($this->args),
         );
 
         $this->message = str_replace(
             $keys,
             $this->args,
-            $this->message
+            $this->message,
         );
 
         return $this->message;

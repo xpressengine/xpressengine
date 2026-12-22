@@ -1,4 +1,5 @@
 <?php
+
 /**
  * CacheClearPlus.php
  *
@@ -48,14 +49,14 @@ class CacheClearPlus extends ClearCommand
     {
         $this->laravel['events']->dispatch('cache:clearing', [
             $this->argument('store'),
-            $this->tags()
+            $this->tags(),
         ]);
 
         $cleared = $this->cache()->flush();
 
         $this->flushFacades();
 
-        if (!$cleared || !$this->flushXeCaches()) {
+        if (! $cleared || ! $this->flushXeCaches()) {
             $this->error('Failed to clear cache. Make sure you have the appropriate permissions.');
 
             return self::FAILURE;
@@ -63,7 +64,7 @@ class CacheClearPlus extends ClearCommand
 
         $this->laravel['events']->dispatch('cache:cleared', [
             $this->argument('store'),
-            $this->tags()
+            $this->tags(),
         ]);
 
         if (function_exists('opcache_reset')) {
@@ -87,7 +88,10 @@ class CacheClearPlus extends ClearCommand
         /**
          * default flush stores
          */
-        $stores = ['file', 'schema',];
+        $stores = [
+            'file',
+            'schema',
+        ];
 
         $storeName = $this->argument('store');
 
@@ -97,19 +101,21 @@ class CacheClearPlus extends ClearCommand
 
         foreach ($stores as $storeName) {
             $this->laravel['events']->dispatch('cache:clearing', [
-                $storeName, $this->tags()
+                $storeName,
+                $this->tags(),
             ]);
 
-            if (!$this->cache->store($storeName)->flush()) {
+            if (! $this->cache->store($storeName)->flush()) {
                 return false;
             }
 
             $this->laravel['events']->dispatch('cache:cleared', [
-                $storeName, $this->tags()
+                $storeName,
+                $this->tags(),
             ]);
         }
 
-        if (!$this->option('except-proxy')) {
+        if (! $this->option('except-proxy')) {
             /** flush interception proxy store */
             app(InterceptionHandler::class)->clearProxies();
         }
@@ -125,7 +131,12 @@ class CacheClearPlus extends ClearCommand
     protected function getOptions()
     {
         return array_merge(parent::getOptions(), [
-            ['except-proxy', null, InputOption::VALUE_NONE, 'The interception proxy is except.'],
+            [
+                'except-proxy',
+                null,
+                InputOption::VALUE_NONE,
+                'The interception proxy is except.',
+            ],
         ]);
     }
 }

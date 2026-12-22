@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is File model
  *
@@ -17,6 +18,7 @@ namespace Xpressengine\Storage;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use XeSite;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
 /**
@@ -78,7 +80,7 @@ class File extends DynamicModel
         'clientname',
         'mime',
         'size',
-        'site_key'
+        'site_key',
     ];
 
     /**
@@ -92,7 +94,7 @@ class File extends DynamicModel
         'clientname',
         'mime',
         'size',
-        'download_count'
+        'download_count',
     ];
 
     /**
@@ -162,7 +164,7 @@ class File extends DynamicModel
     public function getRawDerives()
     {
         $class = __CLASS__;
-        $model = new $class();
+        $model = new $class;
 
         return $model->derives($this)->get();
     }
@@ -170,7 +172,7 @@ class File extends DynamicModel
     /**
      * Get a file url
      *
-     * @param  \Closure|null  $callback  callback
+     * @param Closure|null $callback callback
      * @return string
      */
     public function url(?Closure $callback = null)
@@ -181,8 +183,8 @@ class File extends DynamicModel
     /**
      * Scope for derives
      *
-     * @param  Builder  $query  query builder instance
-     * @param  File  $file  file instance
+     * @param Builder $query query builder instance
+     * @param File $file file instance
      * @return Builder
      */
     public function scopeDerives(Builder $query, File $file)
@@ -193,7 +195,7 @@ class File extends DynamicModel
     /**
      * Set the ContentReader instance
      *
-     * @param  callable  $reader  file content reader
+     * @param callable $reader file content reader
      * @return void
      */
     public static function setContentReader(callable $reader)
@@ -204,7 +206,7 @@ class File extends DynamicModel
     /**
      * Set the UrlMaker instance
      *
-     * @param  UrlMaker  $urlMaker  UrlMaker instance
+     * @param UrlMaker $urlMaker UrlMaker instance
      * @return void
      */
     public static function setUrlMaker(UrlMaker $urlMaker)
@@ -231,7 +233,7 @@ class File extends DynamicModel
 
         $currentSiteKeyResolver = static function ($model) {
             if (isset($model->site_key) === false) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         };
 

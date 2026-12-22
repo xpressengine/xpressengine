@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,7 +9,9 @@
 
 namespace Xpressengine\Tests\Media;
 
+use Exception;
 use Mockery as m;
+use ReflectionClass;
 use Xpressengine\Media\Handlers\AudioHandler;
 
 class AudioHandlerTest extends \PHPUnit\Framework\TestCase
@@ -21,7 +24,12 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMakeThrownExceptionWhenNotAvailable()
     {
         list($repo, $reader, $temp) = $this->getMocks();
-        $instance = m::mock(AudioHandler::class, [$repo, $reader, $temp])
+
+        $instance = m::mock(AudioHandler::class, [
+            $repo,
+            $reader,
+            $temp,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -35,7 +43,7 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
             $instance->make($mockFile);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Media\Exceptions\NotAvailableException', $e);
         }
     }
@@ -43,7 +51,12 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMake()
     {
         list($repo, $reader, $temp) = $this->getMocks();
-        $instance = m::mock(AudioHandler::class, [$repo, $reader, $temp])
+
+        $instance = m::mock(AudioHandler::class, [
+            $repo,
+            $reader,
+            $temp,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -55,10 +68,10 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
         $mockRelate->shouldReceive('create')->once()->with([
             'audio' => [
                 'streams' => 'some val',
-                'another' => 'another val'
+                'another' => 'another val',
             ],
             'playtime' => 100,
-            'bitrate' => 12345,
+            'bitrate' => 12_345,
         ])->andReturnSelf();
 
         $mockAudio = m::mock('Xpressengine\Media\Models\Audio');
@@ -70,7 +83,12 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->shouldReceive('isAvailable')->once()->andReturn(true);
         $instance->shouldReceive('makeModel')->once()->with($mockFile)->andReturn($mockAudio);
         $instance->shouldReceive('extractInformation')->once()->with($mockAudio)->andReturn([
-            ['streams' => 'some val', 'another' => 'another val'], 100, 12345
+            [
+                'streams' => 'some val',
+                'another' => 'another val',
+            ],
+            100,
+            12_345,
         ]);
 
         $audio = $instance->make($mockFile);
@@ -96,24 +114,23 @@ class AudioHandlerTest extends \PHPUnit\Framework\TestCase
         $reader->shouldReceive('analyze')->once()->with('/tmp/pathname')->andReturn([
             'audio' => [
                 'streams' => 'some val',
-                'another' => 'another val'
+                'another' => 'another val',
             ],
             'playtime_seconds' => 100,
-            'bitrate' => 12345
+            'bitrate' => 12_345,
         ]);
 
         $info = $this->invokeMethod($instance, 'extractInformation', [$mockAudio]);
 
         $this->assertEquals(['another' => 'another val'], $info[0]);
         $this->assertEquals(100, $info[1]);
-        $this->assertEquals(12345, $info[2]);
+        $this->assertEquals(12_345, $info[2]);
     }
 
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
     {
-        $reflection = new \ReflectionClass(get_class($object));
+        $reflection = new ReflectionClass(get_class($object));
         $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
 
         return $method->invokeArgs($object, $parameters);
     }

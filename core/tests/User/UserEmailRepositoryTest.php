@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -14,13 +15,6 @@ use Xpressengine\User\Repositories\UserEmailRepository;
 
 class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         /** @var UserEmailRepository $repo */
@@ -31,7 +25,7 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
     public function testCreate()
     {
         $data = [
-            'foo' => 'foo'
+            'foo' => 'foo',
         ];
 
         $repo = $this->makeRepository();
@@ -40,7 +34,10 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $user->shouldReceive('getId')->andReturn('identifier');
 
         $email = $this->makeEmail();
-        $email->shouldReceive('create')->with(['foo' => 'foo', 'user_id' => 'identifier'])->once()->andReturnSelf();
+        $email->shouldReceive('create')->with([
+            'foo' => 'foo',
+            'user_id' => 'identifier',
+        ])->once()->andReturnSelf();
 
         $repo->shouldReceive('createModel')->andReturn($email);
 
@@ -87,7 +84,6 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
 
     /**
      * testDeleteWhenEmailIsMainEmail
-     *
      */
     public function testDeleteWhenEmailIsMainEmail()
     {
@@ -101,7 +97,7 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $email = $this->makeEmail();
         $email->shouldReceive('hasMacro')->andReturn(false);
         $email->shouldReceive('getAttribute')->with('user')->once()->andReturn($user);
-        //$email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
+        // $email->shouldReceive('delete')->once()->withNoArgs()->andReturn(2);
         $email->shouldReceive('getAddress')->once()->withNoArgs()->andReturn('foo@email.com');
 
         /** @var UserEmailRepository $repo */
@@ -143,6 +139,12 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, $repo->deleteByUserIds($userId));
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
     /**
      * getRepository
      *
@@ -153,6 +155,7 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
     protected function makeRepository()
     {
         $repo = Mockery::mock('\Xpressengine\User\Repositories\UserEmailRepository')->makePartial();
+
         return $repo;
     }
 
@@ -175,7 +178,4 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         return Mockery::mock('\Xpressengine\User\Models\UserEmail');
     }
-
-
 }
-

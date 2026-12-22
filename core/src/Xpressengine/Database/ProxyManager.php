@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ProxyManager
  *
@@ -30,7 +31,6 @@ use Xpressengine\Register\Container;
  */
 class ProxyManager
 {
-
     const REGISTER_KEY = 'DATABASE_PROXY';
 
     /**
@@ -132,6 +132,7 @@ class ProxyManager
     public function getProxy($name)
     {
         $proxy = $this->container->get(self::REGISTER_KEY, $name);
+
         if ($proxy == null) {
             throw new Exceptions\NotExistsProxyException;
         }
@@ -144,8 +145,8 @@ class ProxyManager
      * 등록된 proxy 로 connection 을 주입하기 위해 connection 정보를 가짐
      * DynamicQuery 에서 주입 받음
      *
-     * @param VirtualConnectionInterface $conn    connection
-     * @param array                      $options options
+     * @param VirtualConnectionInterface $conn connection
+     * @param array $options options
      * @return void
      */
     public function set(VirtualConnectionInterface $conn, array $options)
@@ -172,8 +173,8 @@ class ProxyManager
     /**
      * update
      *
-     * @param array $args   parameters
-     * @param array $wheres \Illuminate\Database\Query\Builder's wheres attribute
+     * @param array $args parameters
+     * @param array|null $wheres \Illuminate\Database\Query\Builder's wheres attribute
      * @return void
      */
     public function update(array $args, ?array $wheres = null)
@@ -213,6 +214,7 @@ class ProxyManager
             $proxy->set($this->conn, $this->options);
             $query = $proxy->get($query);
         }
+
         return $query;
     }
 
@@ -229,14 +231,15 @@ class ProxyManager
             $proxy->set($this->conn, $this->options);
             $query = $proxy->first($query);
         }
+
         return $query;
     }
 
     /**
      * 등록된 모든 proxy의 wheres()를 처리함.
      *
-     * @param Builder $query  query builder
-     * @param array   $wheres parameters for where
+     * @param Builder $query query builder
+     * @param array $wheres parameters for where
      * @return Builder
      */
     public function wheres(Builder $query, array $wheres)
@@ -246,14 +249,15 @@ class ProxyManager
             $proxy->set($this->conn, $this->options);
             $query = $proxy->wheres($query, $wheres);
         }
+
         return $query;
     }
 
     /**
      * 등록된 모든 proxy의 orders()를 처리함.
      *
-     * @param Builder $query  query builder
-     * @param array   $orders parameters for order
+     * @param Builder $query query builder
+     * @param array $orders parameters for order
      * @return Builder
      */
     public function orders(Builder $query, array $orders)
@@ -263,6 +267,7 @@ class ProxyManager
             $proxy->set($this->conn, $this->options);
             $query = $proxy->orders($query, $orders);
         }
+
         return $query;
     }
 }

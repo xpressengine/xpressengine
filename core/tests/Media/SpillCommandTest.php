@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -20,21 +21,21 @@ class SpillCommandTest extends \PHPUnit\Framework\TestCase
 
     public function testGetName()
     {
-        $instance = new SpillCommand();
+        $instance = new SpillCommand;
 
         $this->assertEquals('spill', $instance->getName());
     }
 
     public function testGetMethod()
     {
-        $instance = new SpillCommand();
+        $instance = new SpillCommand;
 
         $this->assertEquals('resize', $instance->getMethod());
     }
 
     public function testGetExecArgs()
     {
-        $instance = new SpillCommand();
+        $instance = new SpillCommand;
 
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(150);
@@ -46,6 +47,9 @@ class SpillCommandTest extends \PHPUnit\Framework\TestCase
         $instance->setDimension($dimension);
         $instance->setOriginDimension($oriDimension);
 
-        $this->assertEquals([150, 225], $instance->getExecArgs());
+        $this->assertEquals([
+            150,
+            225,
+        ], $instance->getExecArgs());
     }
 }

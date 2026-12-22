@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,6 +9,7 @@
 
 namespace Xpressengine\Tests\Media;
 
+use Exception;
 use Mockery as m;
 use Xpressengine\Media\Coordinators\Dimension;
 use Xpressengine\Media\MediaManager;
@@ -29,11 +31,6 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         $this->handler = m::mock('Xpressengine\Media\Handlers\AbstractHandler');
     }
 
-    private function beforeSetUp(MediaManager $manager)
-    {
-        $manager->extend(Media::TYPE_IMAGE, $this->handler);
-    }
-
     public function testGetHandlerThrownExceptionWhenGivenUnknownType()
     {
         list($storage, $factory, $config) = $this->getMocks();
@@ -44,7 +41,7 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
             $instance->getHandler('unknown');
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Media\Exceptions\UnknownTypeException', $e);
         }
     }
@@ -63,9 +60,15 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
     public function testGetHandlerByFileThrownExceptionWhenGivenFileTypeIsUnknown()
     {
         list($storage, $factory, $config) = $this->getMocks();
-        $instance = m::mock(MediaManager::class, [$storage, $factory, $config])
+
+        $instance = m::mock(MediaManager::class, [
+            $storage,
+            $factory,
+            $config,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
+
         $this->beforeSetUp($instance);
 
         $mockFile = m::mock('Xpressengine\Storage\File');
@@ -75,7 +78,7 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
             $instance->getHandlerByFile($mockFile);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Media\Exceptions\UnknownTypeException', $e);
         }
     }
@@ -83,9 +86,15 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
     public function testGetHandlerByFile()
     {
         list($storage, $factory, $config) = $this->getMocks();
-        $instance = m::mock(MediaManager::class, [$storage, $factory, $config])
+
+        $instance = m::mock(MediaManager::class, [
+            $storage,
+            $factory,
+            $config,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
+
         $this->beforeSetUp($instance);
 
         $mockFile = m::mock('Xpressengine\Storage\File');
@@ -121,9 +130,15 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
     public function testMake()
     {
         list($storage, $factory, $config) = $this->getMocks();
-        $instance = m::mock(MediaManager::class, [$storage, $factory, $config])
+
+        $instance = m::mock(MediaManager::class, [
+            $storage,
+            $factory,
+            $config,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
+
         $this->beforeSetUp($instance);
 
         $mockFile = m::mock('Xpressengine\Storage\File');
@@ -159,9 +174,15 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
     public function testCreateThumbnailsReturnsEmptyArrayWhenMediaHasNotPicture()
     {
         list($storage, $factory, $config) = $this->getMocks();
-        $instance = m::mock(MediaManager::class, [$storage, $factory, $config])
+
+        $instance = m::mock(MediaManager::class, [
+            $storage,
+            $factory,
+            $config,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
+
         $this->beforeSetUp($instance);
 
         $mockMedia = m::mock('Xpressengine\Media\Models\Media');
@@ -175,9 +196,15 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
     public function testCreateThumbnails()
     {
         list($storage, $factory, $config) = $this->getMocks();
-        $instance = m::mock(MediaManager::class, [$storage, $factory, $config])
+
+        $instance = m::mock(MediaManager::class, [
+            $storage,
+            $factory,
+            $config,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
+
         $this->beforeSetUp($instance);
 
         $originId = 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
@@ -191,12 +218,15 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         $this->handler->shouldReceive('getPicture')->once()->with($mockMedia)->andReturn($mockImage);
 
         $mockCommand = m::mock('Xpressengine\Media\Commands\AbstractCommand');
+
         $mockCommand->shouldReceive('setDimension')->once()->with(m::on(function ($object) {
             return $object instanceof Dimension && $object->getWidth() == 200 && $object->getHeight() == 200;
         }));
+
         $mockCommand->shouldReceive('setDimension')->once()->with(m::on(function ($object) {
             return $object instanceof Dimension && $object->getWidth() == 400 && $object->getHeight() == 400;
         }));
+
         $factory->shouldReceive('make')->twice()->with('fit')->andReturn($mockCommand);
 
         $instance->shouldReceive('getHandler')->twice()->with(Media::TYPE_IMAGE)->andReturn($this->handler);
@@ -209,6 +239,11 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         $instance->createThumbnails($mockMedia);
     }
 
+    private function beforeSetUp(MediaManager $manager)
+    {
+        $manager->extend(Media::TYPE_IMAGE, $this->handler);
+    }
+
     private function getMocks()
     {
         return [
@@ -219,10 +254,16 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
                 'path' => 'path',
                 'type' => 'fit',
                 'dimensions' => [
-                    'S' => ['width' => 200,'height' => 200,],
-                    'M' => ['width' => 400,'height' => 400,],
+                    'S' => [
+                        'width' => 200,
+                        'height' => 200,
+                    ],
+                    'M' => [
+                        'width' => 400,
+                        'height' => 400,
+                    ],
                 ],
-            ]
+            ],
         ];
     }
 }

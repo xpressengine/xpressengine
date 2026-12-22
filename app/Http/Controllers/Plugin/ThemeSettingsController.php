@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ThemeSettingsController
  *
@@ -15,10 +16,14 @@
 namespace App\Http\Controllers\Plugin;
 
 use App\Http\Controllers\Controller;
+use Auth;
+use Exception;
 use File;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Redirect;
 use XePresenter;
+use XeTheme;
 use Xpressengine\Http\Request;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginProvider;
@@ -51,13 +56,13 @@ class ThemeSettingsController extends Controller
         app('xe.frontend')->js('assets/core/plugin/js/plugin-index.js')->before(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
-                'assets/core/xe-ui-component/js/xe-form.js'
-            ]
+                'assets/core/xe-ui-component/js/xe-form.js',
+            ],
         )->load();
     }
 
     /**
-     * @param Request       $request request
+     * @param Request $request request
      * @param PluginHandler $handler plugin handler
      *
      * @return \Xpressengine\Presenter\Presentable
@@ -76,13 +81,13 @@ class ThemeSettingsController extends Controller
         return XePresenter::make('theme.installed', compact(
             'handler',
             'themes',
-            'unresolvedComponents'
+            'unresolvedComponents',
         ));
     }
 
     /**
-     * @param Request        $request        request
-     * @param PluginHandler  $pluginHandler  plugin handler
+     * @param Request $request request
+     * @param PluginHandler $pluginHandler plugin handler
      * @param PluginProvider $pluginProvider plugin provider
      *
      * @return \Xpressengine\Presenter\Presentable
@@ -94,15 +99,35 @@ class ThemeSettingsController extends Controller
         $filter = [
             'collection' => 'theme',
             'site_token' => app('xe.config')->get('plugin')->get('site_token'),
-            'sale_type' => $saleType
+            'sale_type' => $saleType,
         ];
 
         $orderTypes = [
-            '1' => ['name' => '인기순', 'order' => 'downloadeds', 'order_type' => 'desc'],
-            '2' => ['name' => '업데이트', 'order' => 'updated_at', 'order_type' => 'desc'],
-            '3' => ['name' => '최신순', 'order' => 'latest', 'order_type' => 'asc'],
-            '4' => ['name' => '가격 낮은 순', 'order' => 'price', 'order_type' => 'asc'],
-            '5' => ['name' => '가격 높은 순', 'order' => 'price', 'order_type' => 'desc'],
+            '1' => [
+                'name' => '인기순',
+                'order' => 'downloadeds',
+                'order_type' => 'desc',
+            ],
+            '2' => [
+                'name' => '업데이트',
+                'order' => 'updated_at',
+                'order_type' => 'desc',
+            ],
+            '3' => [
+                'name' => '최신순',
+                'order' => 'latest',
+                'order_type' => 'asc',
+            ],
+            '4' => [
+                'name' => '가격 낮은 순',
+                'order' => 'price',
+                'order_type' => 'asc',
+            ],
+            '5' => [
+                'name' => '가격 높은 순',
+                'order' => 'price',
+                'order_type' => 'desc',
+            ],
         ];
 
         if ($orderType = $request->get('order_key')) {
@@ -114,14 +139,16 @@ class ThemeSettingsController extends Controller
         $storeThemeInformation = $pluginProvider->search(
             array_merge(
                 $filter,
-                $request->except('_token', 'order_key')
+                $request->except('_token', 'order_key'),
             ),
-            $request->get('page', 1)
+            $request->get('page', 1),
         );
+
         $storeThemes = $storeThemeInformation->items;
         $storeThemeCounts = $storeThemeInformation->counts;
         $themeCategoriesResponse = $pluginProvider->getPluginCategories('theme');
         $themeCategories = [];
+
         foreach ($themeCategoriesResponse as $value => $themeCategory) {
             $themeCategories[$value] = $themeCategory;
         }
@@ -132,14 +159,15 @@ class ThemeSettingsController extends Controller
             $items,
             $storeThemes->total,
             $storeThemes->per_page,
-            $storeThemes->current_page
+            $storeThemes->current_page,
         );
+
         $themes->setPath(route('settings.theme.install'));
         $themes->appends('filter', $filter);
 
         return XePresenter::make(
             'theme.install',
-            compact('saleType', 'themes', 'themeCategories', 'pluginHandler', 'orderTypes', 'storeThemeCounts')
+            compact('saleType', 'themes', 'themeCategories', 'pluginHandler', 'orderTypes', 'storeThemeCounts'),
         );
     }
 
@@ -152,27 +180,38 @@ class ThemeSettingsController extends Controller
     {
         $selectedTheme = $themeHandler->getSiteThemeId();
 
-        return \XePresenter::make('theme.setting', compact('selectedTheme'));
+        return XePresenter::make('theme.setting', compact('selectedTheme'));
     }
 
     /**
      * @param ThemeHandler $themeHandler theme handler
-     * @param Request      $request      request
+     * @param Request $request request
      *
      * @return \Illuminate\Http\RedirectResponse
      */
     public function updateSetting(ThemeHandler $themeHandler, Request $request)
     {
         // resolve theme
-        $theme = $request->only(['theme_desktop', 'theme_mobile']);
-        $theme = ['desktop' => $theme['theme_desktop'], 'mobile' => $theme['theme_mobile']];
+        $theme = $request->only([
+            'theme_desktop',
+            'theme_mobile',
+        ]);
+
+        $theme = [
+            'desktop' => $theme['theme_desktop'],
+            'mobile' => $theme['theme_mobile'],
+        ];
+
         $themeHandler->setSiteTheme($theme);
 
-        return \Redirect::back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return Redirect::back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return \Illuminate\Http\RedirectResponse
@@ -183,8 +222,8 @@ class ThemeSettingsController extends Controller
         $title = $request->get('title');
         $theme = $themeHandler->getTheme($instanceId);
 
-        if (!$theme->hasSetting()) {
-            throw new NotSupportSettingException();
+        if (! $theme->hasSetting()) {
+            throw new NotSupportSettingException;
         }
 
         $configs = $themeHandler->getThemeConfigList($theme->getId());
@@ -193,17 +232,25 @@ class ThemeSettingsController extends Controller
         $lastId = $last->name;
 
         $prefix = $themeHandler->getConfigId($theme->getId());
-        $id = str_replace([$prefix, $themeHandler->configDelimiter], '', $lastId);
-        $id = (int)$id + 1;
+
+        $id = str_replace([
+            $prefix,
+            $themeHandler->configDelimiter,
+        ], '', $lastId);
+
+        $id = (int) $id + 1;
         $newId = $instanceId.$themeHandler->configDelimiter.$id;
 
         $themeHandler->setThemeConfig($newId, '_configTitle', $title);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::wasCreated')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::wasCreated'),
+        ]);
     }
 
     /**
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
@@ -217,18 +264,19 @@ class ThemeSettingsController extends Controller
         $themeId = $request->get('theme');
         $theme = $themeHandler->getTheme($themeId);
 
-        if (!$theme->hasSetting()) {
-            throw new NotSupportSettingException();
+        if (! $theme->hasSetting()) {
+            throw new NotSupportSettingException;
         }
 
         $config = $theme->setting();
 
         XePresenter::widgetParsing(false);
-        return \XePresenter::make('theme.config', compact('theme', 'config'));
+
+        return XePresenter::make('theme.config', compact('theme', 'config'));
     }
 
     /**
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return \Illuminate\Http\RedirectResponse
@@ -252,13 +300,13 @@ class ThemeSettingsController extends Controller
         $themeId = $request->get('theme');
         $theme = $themeHandler->getTheme($themeId);
 
-        if (!$theme->hasSetting()) {
-            throw new NotSupportSettingException();
+        if (! $theme->hasSetting()) {
+            throw new NotSupportSettingException;
         }
 
         $configInfo = $request->only('_configTitle', '_configId');
 
-        $inputs =  $request->except('_token', '_method');
+        $inputs = $request->except('_token', '_method');
         $inputs['_configId'] = $themeId;
 
         // 해당 테마에게 config를 가공할 수 있는 기회를 준다.
@@ -268,11 +316,14 @@ class ThemeSettingsController extends Controller
 
         $themeHandler->setThemeConfig($config['_configId'], $config);
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 
     /**
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return \Xpressengine\Presenter\Presentable
@@ -287,7 +338,7 @@ class ThemeSettingsController extends Controller
 
         $themeHandler->deleteThemeConfig($themeId);
 
-        return \XePresenter::makeApi([]);
+        return XePresenter::makeApi([]);
     }
 
     /**
@@ -301,7 +352,7 @@ class ThemeSettingsController extends Controller
 
         $array = [
             'configId' => $configId,
-            'userId' => \Auth::user()->getId()
+            'userId' => Auth::user()->getId(),
         ];
 
         file_put_contents(app_storage_path('theme_preview.json'), json_enc($array));
@@ -317,14 +368,14 @@ class ThemeSettingsController extends Controller
     public function setStopPreview(Request $request)
     {
         if (file_exists(app_storage_path('theme_preview.json'))) {
-            \File::delete(app_storage_path('theme_preview.json'));
+            File::delete(app_storage_path('theme_preview.json'));
         }
 
         return redirect()->back();
     }
 
     /**
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return \Xpressengine\Presenter\Presentable
@@ -340,26 +391,27 @@ class ThemeSettingsController extends Controller
         }
 
         $themeId = $request->get('theme', null);
+
         if ($themeId == null) {
             $themeId = array_first($themes)->getId();
         }
 
         $fileName = $request->get('file', null);
 
-        $theme = \XeTheme::getTheme($themeId);
+        $theme = XeTheme::getTheme($themeId);
 
         /** @var ThemeEntityInterface $theme */
         $files = $theme->getEditFiles();
 
         if (empty($files)) {
-            return \XePresenter::make('theme.edit', [
+            return XePresenter::make('theme.edit', [
                 'themes' => $themes,
                 'theme' => $theme,
                 'files' => $files,
             ]);
         }
 
-        foreach($files as $file => &$item) {
+        foreach ($files as $file => &$item) {
             $filePath = realpath($item);
             $ext = last(explode('.', $file));
 
@@ -370,7 +422,7 @@ class ThemeSettingsController extends Controller
             $item = [
                 'path' => $item,
                 'ext' => $ext,
-                'hasCache' => $themeHandler->hasCache($filePath)
+                'hasCache' => $themeHandler->hasCache($filePath),
             ];
         }
 
@@ -395,16 +447,16 @@ class ThemeSettingsController extends Controller
 
         $editFile['content'] = $fileContent;
 
-        return \XePresenter::make('theme.edit', [
+        return XePresenter::make('theme.edit', [
             'themes' => $themes,
             'theme' => $theme,
             'files' => $files,
-            'editFile' => $editFile
+            'editFile' => $editFile,
         ]);
     }
 
     /**
-     * @param Request      $request      request
+     * @param Request $request request
      * @param ThemeHandler $themeHandler theme handler
      *
      * @return \Illuminate\Http\RedirectResponse
@@ -433,10 +485,13 @@ class ThemeSettingsController extends Controller
             } else {
                 file_put_contents($cachePath, $content);
             }
-        } catch (\Exception) {
-            throw new FileAccessDeniedHttpException();
+        } catch (Exception) {
+            throw new FileAccessDeniedHttpException;
         }
 
-        return redirect()->back()->with('alert', ['type' => 'success', 'message' => xe_trans('xe::saved')]);
+        return redirect()->back()->with('alert', [
+            'type' => 'success',
+            'message' => xe_trans('xe::saved'),
+        ]);
     }
 }

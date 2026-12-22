@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -20,21 +21,21 @@ class HeightenCommandTest extends \PHPUnit\Framework\TestCase
 
     public function testGetName()
     {
-        $instance = new HeightenCommand();
+        $instance = new HeightenCommand;
 
         $this->assertEquals('heighten', $instance->getName());
     }
 
     public function testGetMethod()
     {
-        $instance = new HeightenCommand();
+        $instance = new HeightenCommand;
 
         $this->assertEquals('heighten', $instance->getMethod());
     }
 
     public function testGetExecArgs()
     {
-        $instance = new HeightenCommand();
+        $instance = new HeightenCommand;
 
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getHeight')->andReturn(200);

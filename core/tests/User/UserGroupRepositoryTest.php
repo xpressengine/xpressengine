@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -12,12 +13,6 @@ use Mockery;
 
 class UserGroupRepositoryTest extends \PHPUnit\Framework\TestCase
 {
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
-
     public function testDelete()
     {
         $repo = $this->makeRepository();
@@ -64,6 +59,12 @@ class UserGroupRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($group, $repo->exceptUser($group, $user));
     }
 
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
     /**
      * getRepository
      *
@@ -74,6 +75,7 @@ class UserGroupRepositoryTest extends \PHPUnit\Framework\TestCase
     protected function makeRepository()
     {
         $repo = Mockery::mock(\Xpressengine\User\Repositories\UserGroupRepository::class)->makePartial();
+
         return $repo;
     }
 
@@ -106,5 +108,4 @@ class UserGroupRepositoryTest extends \PHPUnit\Framework\TestCase
     {
         return Mockery::mock(\Illuminate\Database\Eloquent\Builder::class);
     }
-
 }

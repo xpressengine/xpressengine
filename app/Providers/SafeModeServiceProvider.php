@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SafeModeServiceProvider.php
  *
@@ -13,8 +14,8 @@
  */
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
 
 /**
  * Class SafeModeServiceProvider

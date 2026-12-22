@@ -1,4 +1,5 @@
 <?php
+
 /**
  * WidgetHandler
  *
@@ -19,6 +20,7 @@ use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Contracts\View\Factory;
+use XeLang;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\User\Rating;
 use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
@@ -39,20 +41,26 @@ class WidgetHandler
     /**
      * @var array $displayErrorRatings super and manager can error view on render widget exception occur
      */
-    public static $displayErrorRatings = [Rating::SUPER, Rating::MANAGER];
+    public static $displayErrorRatings = [
+        Rating::SUPER,
+        Rating::MANAGER,
+    ];
 
     /**
      * @var PluginRegister plugin registry manager 등록된 Widget 조회하기 위하여 사용됨
      */
     protected $register;
+
     /**
      * @var Guard
      */
     protected $guard;
+
     /**
      * @var bool debug mode
      */
     protected $debugMode;
+
     /**
      * @var Factory
      */
@@ -61,16 +69,16 @@ class WidgetHandler
     /**
      * 생성자
      *
-     * @param PluginRegister $register  plugin registry manager
-     * @param Guard          $guard     guard instance
-     * @param Factory        $view      illuminate view factory
-     * @param bool           $debugMode debug mode
+     * @param PluginRegister $register plugin registry manager
+     * @param Guard $guard guard instance
+     * @param Factory $view illuminate view factory
+     * @param bool $debugMode debug mode
      */
     public function __construct(
         PluginRegister $register,
         Guard $guard,
         Factory $view,
-        $debugMode = false
+        $debugMode = false,
     ) {
         $this->register = $register;
         $this->guard = $guard;
@@ -91,29 +99,10 @@ class WidgetHandler
     }
 
     /**
-     * getInstance
-     *
-     * @param string $widgetId widget id
-     * @param null   $args     widget config data
-     *
-     * @return AbstractWidget
-     */
-    protected function getInstance($widgetId, $args = null)
-    {
-        $className = $this->getClassName($widgetId);
-        if ($className === null) {
-            throw new NotFoundWidgetException(['id' => $widgetId]);
-        }
-
-        $instance = new $className($args);
-        return $instance;
-    }
-
-    /**
      * create
      *
      * @param string $widgetId widget id
-     * @param array  $args     to create widget html arguments
+     * @param array $args to create widget html arguments
      *
      * @return mixed
      * @throws Exception
@@ -124,7 +113,7 @@ class WidgetHandler
             $instance = $this->getInstance($widgetId, $args);
             $locales = array_filter(array_wrap(array_get($args, '@attributes.locale')) ?? []);
 
-            if (filled($locales) && !in_array(\XeLang::getLocale(), $locales)) {
+            if (filled($locales) && ! in_array(XeLang::getLocale(), $locales)) {
                 return '';
             }
 
@@ -155,30 +144,33 @@ class WidgetHandler
      * render widget setting form
      *
      * @param string $widgetId widget id
-     * @param array  $configs  widget config data
+     * @param array $configs widget config data
      *
      * @return mixed
      */
     public function setup($widgetId, $configs = [])
     {
         $instance = $this->getInstance($widgetId);
+
         return $instance->renderSetting($configs);
     }
 
     /**
      * retrive all of registered widget
      *
-     * @param callable $filter filter
+     * @param callable|null $filter filter
      *
      * @return array
      */
     public function getAll(?callable $filter = null)
     {
         $widgets = $this->register->get('widget');
+
         if ($filter === null) {
             return $widgets;
         } else {
             $widgets = array_filter($widgets, $filter);
+
             return $widgets;
         }
     }
@@ -187,7 +179,7 @@ class WidgetHandler
      * generate widget code by widget id and config given
      *
      * @param string $widgetId widget id
-     * @param array  $inputs   widget config data
+     * @param array $inputs widget config data
      *
      * @return string
      */
@@ -205,6 +197,75 @@ class WidgetHandler
     }
 
     /**
+     * xml string을 생성하여 반환한다. element명과 element의 attr, child elements 정보를 입력받는다.
+     *
+     * @param string $element xml element명
+     * @param array $inputs 설정값 또는 하위설정 데이터
+     * @param int $depth 들여쓰기 레벨
+     *
+     * @return string
+     */
+    public function generateXml($element, $inputs, $depth = 0)
+    {
+        $attr = [];
+        $children = [];
+        $space = ''; // str_repeat('  ', $depth);
+
+        foreach ($inputs as $k => $v) {
+            // attribute
+            if (strpos($k, '@') === 0) {
+                $attr[substr($k, 1)] = htmlentities((string) $v);
+
+                continue;
+            }
+
+            if (is_array($v) === true) {
+                $children[] = $this->generateXml($k, $v, $depth + 1);
+
+                continue;
+            }
+
+            if (is_numeric($k) === true) {
+                $k = 'item';
+            }
+
+            $children[] = sprintf('%s<%s>%s</%s>', $space, $k, htmlentities($v), $k);
+        }
+
+        $attrStr = '';
+
+        array_walk(
+            $attr,
+            function ($value, $key) use (&$attrStr) {
+                $attrStr .= ' '.$key.'="'.$value.'"';
+            },
+        );
+
+        return $space.'<'.$element.$attrStr.'>'.implode('', $children).$space.'</'.$element.'>';
+    }
+
+    /**
+     * getInstance
+     *
+     * @param string $widgetId widget id
+     * @param null $args widget config data
+     *
+     * @return AbstractWidget
+     */
+    protected function getInstance($widgetId, $args = null)
+    {
+        $className = $this->getClassName($widgetId);
+
+        if ($className === null) {
+            throw new NotFoundWidgetException(['id' => $widgetId]);
+        }
+
+        $instance = new $className($args);
+
+        return $instance;
+    }
+
+    /**
      * Error handle for output
      *
      * @param Exception $e exception
@@ -219,51 +280,6 @@ class WidgetHandler
         }
 
         return '';
-    }
-
-    /**
-     * xml string을 생성하여 반환한다. element명과 element의 attr, child elements 정보를 입력받는다.
-     *
-     * @param string $element xml element명
-     * @param array  $inputs  설정값 또는 하위설정 데이터
-     * @param int    $depth   들여쓰기 레벨
-     *
-     * @return string
-     */
-    public function generateXml($element, $inputs, $depth = 0)
-    {
-        $attr = [];
-        $children = [];
-        $space = '';//str_repeat('  ', $depth);
-
-        foreach ($inputs as $k => $v) {
-            // attribute
-            if (strpos($k, '@') === 0) {
-                $attr[substr($k, 1)] = htmlentities((string) $v);
-                continue;
-            }
-
-            if (is_array($v) === true) {
-                $children[] = $this->generateXml($k, $v, $depth + 1);
-                continue;
-            }
-
-            if (is_numeric($k) === true) {
-                $k = 'item';
-            }
-
-            $children[] = sprintf('%s<%s>%s</%s>', $space, $k, htmlentities($v), $k);
-        }
-
-        $attrStr = '';
-        array_walk(
-            $attr,
-            function ($value, $key) use (&$attrStr) {
-                $attrStr .= ' '.$key.'="'.$value.'"';
-            }
-        );
-
-        return $space.'<'.$element.$attrStr.'>'.implode('', $children).$space.'</'.$element.'>';
     }
 
     /**

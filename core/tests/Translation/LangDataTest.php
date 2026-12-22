@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -63,8 +64,9 @@ class LangDataTest extends TestCase
 
         $retrievedData = [];
 
-        $langData = new LangData();
+        $langData = new LangData;
         $langData->setData($data);
+
         $langData->each(function ($item, $locale, $value) use (&$retrievedData) {
             $retrievedData[$item][$locale] = $value;
         });

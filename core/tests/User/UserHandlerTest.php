@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -6,9 +7,8 @@
  * @link      https://xpressengine.io
  */
 
-
 namespace Xpressengine\User {
-    function xe_trans($id = null, $parameters = array(), $domain = 'messages', $locale = null)
+    function xe_trans($id = null, $parameters = [], $domain = 'messages', $locale = null)
     {
         return $id;
     }
@@ -16,15 +16,13 @@ namespace Xpressengine\User {
 
 namespace Xpressengine\Tests\User {
 
+    use Illuminate\Container\Container;
     use Illuminate\Contracts\Hashing\Hasher;
     use Illuminate\Contracts\Validation\Factory;
-    use Illuminate\Contracts\Validation\Validator;
     use Illuminate\Events\Dispatcher;
     use Illuminate\Support\Fluent;
-    use Illuminate\Support\MessageBag;
     use Mockery;
     use Xpressengine\Config\ConfigManager;
-    use Illuminate\Container\Container;
     use Xpressengine\User\Models\User;
     use Xpressengine\User\Rating;
     use Xpressengine\User\Repositories\PendingEmailRepositoryInterface;
@@ -38,32 +36,6 @@ namespace Xpressengine\Tests\User {
 
     class UserHandlerTest extends \PHPUnit\Framework\TestCase
     {
-        /**
-         * Tears down the fixture, for example, close a network connection.
-         * This method is called after a test is executed.
-         */
-        protected function tearDown(): void
-        {
-            Mockery::close();
-            parent::tearDown();
-        }
-
-        private function createUser(UserHandler $handler, ConfigManager $configManager, array $data)
-        {
-            $configManager->shouldReceive('getVal')->once()->with('user.register.use_login_id', true)->andReturn(true);
-            $configManager->shouldReceive('get')->once()->with('user.register')->andReturn(new Fluent(['joinGroup' => null]));
-
-            $container = new Container();
-            $container->instance('xe.config', $configManager);
-            $previous = Container::getInstance();
-            Container::setInstance($container);
-            try {
-                return $handler->create($data);
-            } finally {
-                Container::setInstance($previous);
-            }
-        }
-
         public function testCreate()
         {
             /** @var Mockery\MockInterface $hasher */
@@ -73,7 +45,7 @@ namespace Xpressengine\Tests\User {
             $configManager = $this->getConfigManager();
 
             /** @var Mockery\MockInterface $handler */
-            $handler = $this->getHandlerMock(null,null,null,null,null,null,$hasher, null, $configManager);
+            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
             $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
 
             $data = [
@@ -90,10 +62,15 @@ namespace Xpressengine\Tests\User {
                     'display_name' => 'foo',
                     'password' => 'encrypted',
                     'rating' => Rating::USER,
-                    'status' => User::STATUS_ACTIVATED
+                    'status' => User::STATUS_ACTIVATED,
                 ])->andReturn($user);
 
-            $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
+            $configManager->shouldReceive('getVal')->with(
+                'user.register.register_process',
+                User::STATUS_ACTIVATED,
+            )->andReturn(
+                User::STATUS_ACTIVATED,
+            );
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
@@ -108,7 +85,7 @@ namespace Xpressengine\Tests\User {
             $configManager = $this->getConfigManager();
 
             /** @var Mockery\MockInterface $handler */
-            $handler = $this->getHandlerMock(null,null,null,null,null,null,$hasher, null, $configManager);
+            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
             $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
 
             $data = [
@@ -127,9 +104,11 @@ namespace Xpressengine\Tests\User {
             $users->shouldReceive('create')
                 ->once()
                 ->with([
-                    'display_name' => 'foo', 'password' => 'encrypted', 'email'=>'foo@bar.com',
+                    'display_name' => 'foo',
+                    'password' => 'encrypted',
+                    'email' => 'foo@bar.com',
                     'rating' => Rating::USER,
-                    'status' => User::STATUS_ACTIVATED
+                    'status' => User::STATUS_ACTIVATED,
                 ])->andReturn($user);
 
             /** @var Mockery\MockInterface $emails */
@@ -137,7 +116,10 @@ namespace Xpressengine\Tests\User {
             $email = $this->makeEmail();
             $emails->shouldReceive('create')
                 ->once()
-                ->with($user, ['user_id' => 'baz', 'address' => 'foo@bar.com'])
+                ->with($user, [
+                    'user_id' => 'baz',
+                    'address' => 'foo@bar.com',
+                ])
                 ->andReturn($email);
 
             /** @var Mockery\MockInterface $emails */
@@ -148,7 +130,12 @@ namespace Xpressengine\Tests\User {
                 ->with('baz')
                 ->andReturnNull();
 
-            $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
+            $configManager->shouldReceive('getVal')->with(
+                'user.register.register_process',
+                User::STATUS_ACTIVATED,
+            )->andReturn(
+                User::STATUS_ACTIVATED,
+            );
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
@@ -163,7 +150,7 @@ namespace Xpressengine\Tests\User {
             $configManager = $this->getConfigManager();
 
             /** @var Mockery\MockInterface $handler */
-            $handler = $this->getHandlerMock(null,null,null,null,null,null,$hasher, null, $configManager);
+            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
             $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
 
             $data = [
@@ -182,20 +169,23 @@ namespace Xpressengine\Tests\User {
             $users->shouldReceive('create')
                 ->once()
                 ->with([
-                    'display_name' => 'foo', 'password' => 'encrypted', 'email'=>'foo@bar.com',
+                    'display_name' => 'foo',
+                    'password' => 'encrypted',
+                    'email' => 'foo@bar.com',
                     'rating' => Rating::USER,
-                    'status' => User::STATUS_ACTIVATED
+                    'status' => User::STATUS_ACTIVATED,
                 ])->andReturn($user);
-
 
             /** @var Mockery\MockInterface $emails */
             $emails = $handler->emails();
             $email = $this->makeEmail();
             $emails->shouldReceive('create')
                 ->once()
-                ->with($user, ['user_id' => 'baz', 'address' => 'foo@bar.com'])
+                ->with($user, [
+                    'user_id' => 'baz',
+                    'address' => 'foo@bar.com',
+                ])
                 ->andReturn($email);
-
 
             /** @var Mockery\MockInterface $emails */
             $pendingEmails = $handler->pendingEmails();
@@ -205,7 +195,12 @@ namespace Xpressengine\Tests\User {
                 ->with('baz')
                 ->andReturnNull();
 
-            $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
+            $configManager->shouldReceive('getVal')->with(
+                'user.register.register_process',
+                User::STATUS_ACTIVATED,
+            )->andReturn(
+                User::STATUS_ACTIVATED,
+            );
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
@@ -220,30 +215,42 @@ namespace Xpressengine\Tests\User {
             $configManager = $this->getConfigManager();
 
             /** @var Mockery\MockInterface $handler */
-            $handler = $this->getHandlerMock(null,null,null,null,null,null,$hasher, null, $configManager);
+            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
             $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
 
             $data = [
                 'display_name' => 'foo',
                 'password' => 'secret',
-                'group_id' => ['bar','baz']
+                'group_id' => [
+                    'bar',
+                    'baz',
+                ],
             ];
 
             /** @var Mockery\MockInterface $users */
             $users = $handler->users();
             $user = $this->makeUser();
-            $user->shouldReceive('joinGroups')->with(['bar','baz'])->andReturnSelf();
+            $user->shouldReceive('joinGroups')->with([
+                'bar',
+                'baz',
+            ])->andReturnSelf();
 
             $users->shouldReceive('create')
                 ->once()
                 ->with([
-                    'display_name' => 'foo', 'password' => 'encrypted',
+                    'display_name' => 'foo',
+                    'password' => 'encrypted',
                     'rating' => Rating::USER,
-                    'status' => User::STATUS_ACTIVATED
+                    'status' => User::STATUS_ACTIVATED,
                 ])
                 ->andReturn($user);
 
-            $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
+            $configManager->shouldReceive('getVal')->with(
+                'user.register.register_process',
+                User::STATUS_ACTIVATED,
+            )->andReturn(
+                User::STATUS_ACTIVATED,
+            );
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
@@ -258,7 +265,7 @@ namespace Xpressengine\Tests\User {
             $configManager = $this->getConfigManager();
 
             /** @var Mockery\MockInterface $handler */
-            $handler = $this->getHandlerMock(null,null,null,null,null,null,$hasher, null, $configManager);
+            $handler = $this->getHandlerMock(null, null, null, null, null, null, $hasher, null, $configManager);
             $handler->shouldReceive('validateForCreate')->withAnyArgs()->andReturn(true);
 
             $data = [
@@ -271,7 +278,7 @@ namespace Xpressengine\Tests\User {
                     'data' => [],
                     'token' => 'token',
                     'token_secret' => 'tokenSecret',
-                ]
+                ],
             ];
 
             $account = $this->makeAccount();
@@ -301,12 +308,18 @@ namespace Xpressengine\Tests\User {
             $users->shouldReceive('create')
                 ->once()
                 ->with([
-                    'display_name' => 'foo', 'password' => 'encrypted',
+                    'display_name' => 'foo',
+                    'password' => 'encrypted',
                     'rating' => Rating::USER,
-                    'status' => User::STATUS_ACTIVATED
+                    'status' => User::STATUS_ACTIVATED,
                 ])->andReturn($user);
 
-            $configManager->shouldReceive('getVal')->with('user.register.register_process', User::STATUS_ACTIVATED)->andReturn(User::STATUS_ACTIVATED);
+            $configManager->shouldReceive('getVal')->with(
+                'user.register.register_process',
+                User::STATUS_ACTIVATED,
+            )->andReturn(
+                User::STATUS_ACTIVATED,
+            );
             $configManager->shouldReceive('getVal')->with('user.register.use_display_name')->andReturn(true);
 
             $this->assertEquals($user, $this->createUser($handler, $configManager, $data));
@@ -315,10 +328,12 @@ namespace Xpressengine\Tests\User {
         public function testValidateForCreateFail()
         {
             $this->expectException(\Xpressengine\Support\Exceptions\InvalidArgumentException::class);
+
             $data = [
                 'rating' => Rating::USER,
-                'display_name' => 'foo'
+                'display_name' => 'foo',
             ];
+
             /** @var UserHandler $handler */
             $handler = $this->getHandler();
             $handler->validateForCreate($data);
@@ -327,11 +342,13 @@ namespace Xpressengine\Tests\User {
         public function testValidateForCreateWithoutEmailAndAccount()
         {
             $this->expectException(\Xpressengine\Support\Exceptions\InvalidArgumentException::class);
+
             $data = [
                 'rating' => Rating::USER,
                 'display_name' => 'foo',
-                'status' => User::STATUS_ACTIVATED
+                'status' => User::STATUS_ACTIVATED,
             ];
+
             /** @var UserHandler $handler */
             $handler = $this->getHandler();
             $handler->validateForCreate($data);
@@ -348,146 +365,13 @@ namespace Xpressengine\Tests\User {
         }
 
         /**
-         * @param null $users
-         * @param null $accounts
-         * @param null $groups
-         * @param null $emails
-         * @param null $pendingEmails
-         * @param null $imageHandler
-         * @param null $hasher
-         * @param null $validator
-         * @param null $configManager
-         *
-         * @return UserHandler
+         * Tears down the fixture, for example, close a network connection.
+         * This method is called after a test is executed.
          */
-        private function getHandler(
-            $users = null,
-            $accounts = null,
-            $groups = null,
-            $emails = null,
-            $pendingEmails = null,
-            $imageHandler = null,
-            $hasher = null,
-            $validator = null,
-            $configManager = null
-        ) {
-            if ($users === null) {
-                /** @var UserRepositoryInterface $users */
-                $users = $this->getUsers();
-            }
-            if ($accounts === null) {
-                /** @var UserAccountRepositoryInterface $accounts */
-                $accounts = $this->getAccounts();
-            }
-            if ($groups === null) {
-                /** @var UserGroupRepositoryInterface $groups */
-                $groups = $this->mockGroupRepository();
-            }
-            if ($emails === null) {
-                /** @var UserEmailRepositoryInterface $emails */
-                $emails = $this->getMails();
-            }
-            if ($pendingEmails === null) {
-                /** @var PendingEmailRepositoryInterface $pendingEmails */
-                $pendingEmails = $this->getPendingMails();
-            }
-            if ($imageHandler === null) {
-                /** @var UserImageHandler $imageHandler */
-                $imageHandler = $this->getImageHander();
-            }
-            if ($hasher === null) {
-                /** @var Hasher $hasher */
-                $hasher = $this->getHasher();
-            }
-            if ($validator === null) {
-                /** @var Factory $validator */
-                $validator = $this->getValidator();
-            }
-            if ($configManager === null) {
-                /** @var ConfigManager $configManager */
-                $configManager = $this->getConfigManager();
-            }
-
-            $handler = new UserHandler(
-                $users,
-                $accounts,
-                $groups,
-                $emails,
-                $pendingEmails,
-                $imageHandler,
-                $hasher,
-                $validator,
-                $configManager,
-                new Dispatcher()
-            );
-            return $handler;
-        }
-
-        /**
-         * @return \Xpressengine\User\UserHandler
-         */
-        private function getHandlerMock(
-            $users = null,
-            $accounts = null,
-            $groups = null,
-            $emails = null,
-            $pendingEmails = null,
-            $imageHandler = null,
-            $hasher = null,
-            $validator = null,
-            $configManager = null
-        ) {
-            if ($users === null) {
-                /** @var UserRepositoryInterface $users */
-                $users = $this->getUsers();
-            }
-            if ($accounts === null) {
-                /** @var UserAccountRepositoryInterface $accounts */
-                $accounts = $this->getAccounts();
-            }
-            if ($groups === null) {
-                /** @var UserGroupRepositoryInterface $groups */
-                $groups = $this->mockGroupRepository();
-            }
-            if ($emails === null) {
-                /** @var UserEmailRepositoryInterface $emails */
-                $emails = $this->getMails();
-            }
-            if ($pendingEmails === null) {
-                /** @var PendingEmailRepositoryInterface $pendingEmails */
-                $pendingEmails = $this->getPendingMails();
-            }
-            if ($imageHandler === null) {
-                /** @var UserImageHandler $imageHandler */
-                $imageHandler = $this->getImageHander();
-            }
-            if ($hasher === null) {
-                /** @var Hasher $hasher */
-                $hasher = $this->getHasher();
-            }
-            if ($validator === null) {
-                /** @var Factory $validator */
-                $validator = $this->getValidator();
-            }
-            if ($configManager === null) {
-                /** @var ConfigManager $configManager */
-                $configManager = $this->getConfigManager();
-            }
-
-            $handler = Mockery::mock(UserHandler::class, [
-                $users,
-                $accounts,
-                $groups,
-                $emails,
-                $pendingEmails,
-                $imageHandler,
-                $hasher,
-                $validator,
-                $configManager,
-                new Dispatcher()
-            ])->makePartial();
-
-            return $handler;
+        protected function tearDown(): void
+        {
+            Mockery::close();
+            parent::tearDown();
         }
 
         protected function getUsers()
@@ -498,11 +382,6 @@ namespace Xpressengine\Tests\User {
         protected function getAccounts()
         {
             return Mockery::mock(UserAccountRepositoryInterface::class);
-        }
-
-        private function mockGroupRepository()
-        {
-            return Mockery::mock(UserGroupRepositoryInterface::class);
         }
 
         protected function getVgroups()
@@ -538,6 +417,190 @@ namespace Xpressengine\Tests\User {
         protected function getImageHander()
         {
             return Mockery::mock(UserImageHandler::class);
+        }
+
+        private function createUser(UserHandler $handler, ConfigManager $configManager, array $data)
+        {
+            $configManager->shouldReceive('getVal')->once()->with('user.register.use_login_id', true)->andReturn(true);
+            $configManager->shouldReceive('get')->once()->with('user.register')->andReturn(
+                new Fluent(['joinGroup' => null]),
+            );
+
+            $container = new Container;
+            $container->instance('xe.config', $configManager);
+            $previous = Container::getInstance();
+            Container::setInstance($container);
+
+            try {
+                return $handler->create($data);
+            } finally {
+                Container::setInstance($previous);
+            }
+        }
+
+        /**
+         * @param null $users
+         * @param null $accounts
+         * @param null $groups
+         * @param null $emails
+         * @param null $pendingEmails
+         * @param null $imageHandler
+         * @param null $hasher
+         * @param null $validator
+         * @param null $configManager
+         *
+         * @return UserHandler
+         */
+        private function getHandler(
+            $users = null,
+            $accounts = null,
+            $groups = null,
+            $emails = null,
+            $pendingEmails = null,
+            $imageHandler = null,
+            $hasher = null,
+            $validator = null,
+            $configManager = null,
+        ) {
+            if ($users === null) {
+                /** @var UserRepositoryInterface $users */
+                $users = $this->getUsers();
+            }
+
+            if ($accounts === null) {
+                /** @var UserAccountRepositoryInterface $accounts */
+                $accounts = $this->getAccounts();
+            }
+
+            if ($groups === null) {
+                /** @var UserGroupRepositoryInterface $groups */
+                $groups = $this->mockGroupRepository();
+            }
+
+            if ($emails === null) {
+                /** @var UserEmailRepositoryInterface $emails */
+                $emails = $this->getMails();
+            }
+
+            if ($pendingEmails === null) {
+                /** @var PendingEmailRepositoryInterface $pendingEmails */
+                $pendingEmails = $this->getPendingMails();
+            }
+
+            if ($imageHandler === null) {
+                /** @var UserImageHandler $imageHandler */
+                $imageHandler = $this->getImageHander();
+            }
+
+            if ($hasher === null) {
+                /** @var Hasher $hasher */
+                $hasher = $this->getHasher();
+            }
+
+            if ($validator === null) {
+                /** @var Factory $validator */
+                $validator = $this->getValidator();
+            }
+
+            if ($configManager === null) {
+                /** @var ConfigManager $configManager */
+                $configManager = $this->getConfigManager();
+            }
+
+            $handler = new UserHandler(
+                $users,
+                $accounts,
+                $groups,
+                $emails,
+                $pendingEmails,
+                $imageHandler,
+                $hasher,
+                $validator,
+                $configManager,
+                new Dispatcher,
+            );
+
+            return $handler;
+        }
+
+        /**
+         * @return \Xpressengine\User\UserHandler
+         */
+        private function getHandlerMock(
+            $users = null,
+            $accounts = null,
+            $groups = null,
+            $emails = null,
+            $pendingEmails = null,
+            $imageHandler = null,
+            $hasher = null,
+            $validator = null,
+            $configManager = null,
+        ) {
+            if ($users === null) {
+                /** @var UserRepositoryInterface $users */
+                $users = $this->getUsers();
+            }
+
+            if ($accounts === null) {
+                /** @var UserAccountRepositoryInterface $accounts */
+                $accounts = $this->getAccounts();
+            }
+
+            if ($groups === null) {
+                /** @var UserGroupRepositoryInterface $groups */
+                $groups = $this->mockGroupRepository();
+            }
+
+            if ($emails === null) {
+                /** @var UserEmailRepositoryInterface $emails */
+                $emails = $this->getMails();
+            }
+
+            if ($pendingEmails === null) {
+                /** @var PendingEmailRepositoryInterface $pendingEmails */
+                $pendingEmails = $this->getPendingMails();
+            }
+
+            if ($imageHandler === null) {
+                /** @var UserImageHandler $imageHandler */
+                $imageHandler = $this->getImageHander();
+            }
+
+            if ($hasher === null) {
+                /** @var Hasher $hasher */
+                $hasher = $this->getHasher();
+            }
+
+            if ($validator === null) {
+                /** @var Factory $validator */
+                $validator = $this->getValidator();
+            }
+
+            if ($configManager === null) {
+                /** @var ConfigManager $configManager */
+                $configManager = $this->getConfigManager();
+            }
+
+            $handler = Mockery::mock(UserHandler::class, [
+                $users,
+                $accounts,
+                $groups,
+                $emails,
+                $pendingEmails,
+                $imageHandler,
+                $hasher,
+                $validator,
+                $configManager,
+                new Dispatcher,
+            ])->makePartial();
+
+            return $handler;
+        }
+
+        private function mockGroupRepository()
+        {
+            return Mockery::mock(UserGroupRepositoryInterface::class);
         }
 
         /**

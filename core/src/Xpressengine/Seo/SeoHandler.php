@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is search engine optimizer handler.
  *
@@ -17,9 +18,9 @@ namespace Xpressengine\Seo;
 use Xpressengine\Media\Models\Media;
 use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Presenter\Presenter;
-use Xpressengine\User\UserInterface;
 use Xpressengine\Seo\Importers\AbstractImporter;
 use Xpressengine\Translation\Translator;
+use Xpressengine\User\UserInterface;
 
 /**
  * Class SeoHandler
@@ -85,18 +86,18 @@ class SeoHandler
     /**
      * Constructor
      *
-     * @param AbstractImporter[] $importers  Importer instances
-     * @param Setting            $setting    Setting instances
-     * @param Translator         $translator Translator instances
-     * @param FrontendHandler    $frontend   Frontend instance
-     * @param Presenter          $presenter  Presenter instance
+     * @param AbstractImporter[] $importers Importer instances
+     * @param Setting $setting Setting instances
+     * @param Translator $translator Translator instances
+     * @param FrontendHandler $frontend Frontend instance
+     * @param Presenter $presenter Presenter instance
      */
     public function __construct(
         array $importers,
         Setting $setting,
         Translator $translator,
         FrontendHandler $frontend,
-        Presenter $presenter
+        Presenter $presenter,
     ) {
         $this->importers = $importers;
         $this->setting = $setting;
@@ -115,6 +116,7 @@ class SeoHandler
     {
         if ($this->executable !== true) {
             $this->noIndex();
+
             return;
         }
 
@@ -132,6 +134,37 @@ class SeoHandler
     }
 
     /**
+     * Add Importer
+     *
+     * @param AbstractImporter $importer Importer instance
+     * @return void
+     */
+    public function addImporter(AbstractImporter $importer)
+    {
+        $this->importers[] = $importer;
+    }
+
+    /**
+     * Set will not executed
+     *
+     * @return void
+     */
+    public function notExec()
+    {
+        $this->executable = false;
+    }
+
+    /**
+     * Returns Setting instance
+     *
+     * @return Setting
+     */
+    public function getSetting()
+    {
+        return $this->setting;
+    }
+
+    /**
      * Extract item of seo usable
      *
      * @param array $items view 에서 사용되어지는 모든 아이템 목록
@@ -140,9 +173,11 @@ class SeoHandler
     protected function extract(array $items)
     {
         $seoUsable = null;
+
         foreach ($items as $item) {
             if ($item instanceof SeoUsable) {
                 $seoUsable = $item;
+
                 break;
             }
         }
@@ -153,7 +188,7 @@ class SeoHandler
     /**
      * Data resolve
      *
-     * @param SeoUsable $item item instance
+     * @param SeoUsable|null $item item instance
      * @return array
      */
     protected function resolveData(?SeoUsable $item = null)
@@ -163,8 +198,10 @@ class SeoHandler
         $data['siteName'] = $this->translator->trans($this->setting->get('mainTitle'));
         $data['url'] = $item ? $item->getUrl() : '';
         $data['title'] = $this->makeTitle($item);
+
         $data['description'] = $item ? $item->getDescription()
             : $this->translator->trans($this->setting->get('description'));
+
         $data['keywords'] = $item ? $item->getKeyword() : $this->translator->trans($this->setting->get('keywords'));
         $data['author'] = $item ? $item->getAuthor() : '';
         $data['images'] = $item ? $item->getImages() : [];
@@ -178,6 +215,7 @@ class SeoHandler
         }
 
         $menuItem = $this->presenter->getInstanceConfig()->getMenuItem();
+
         if ($menuItem && $image = $menuItem->menuImage) {
             $data['images'][] = $image;
         }
@@ -204,19 +242,20 @@ class SeoHandler
     /**
      * Make title text
      *
-     * @param SeoUsable $item item instance
+     * @param SeoUsable|null $item item instance
      * @return string
      */
     protected function makeTitle(?SeoUsable $item = null)
     {
         $siteTitle = $this->frontend->output('title');
         $mainTitle = $this->setting->get('mainTitle');
+
         if ($mainTitle != '') {
             $siteTitle = $mainTitle;
         }
 
         if ($item) {
-            $title = $item->getTitle() . ' - ' . $this->translator->trans($siteTitle);
+            $title = $item->getTitle().' - '.$this->translator->trans($siteTitle);
             $title = strip_tags(html_entity_decode($title));
             $this->frontend->title($title);
 
@@ -224,35 +263,15 @@ class SeoHandler
         }
 
         $subTitle = $this->setting->get('subTitle');
+
         if ($mainTitle == '' && $subTitle == '') {
             return $this->translator->trans($siteTitle);
         } else {
             return implode(' - ', [
                 $this->translator->trans($mainTitle),
-                $this->translator->trans($subTitle)
+                $this->translator->trans($subTitle),
             ]);
         }
-    }
-
-    /**
-     * Add Importer
-     *
-     * @param AbstractImporter $importer Importer instance
-     * @return void
-     */
-    public function addImporter(AbstractImporter $importer)
-    {
-        $this->importers[] = $importer;
-    }
-
-    /**
-     * Set will not executed
-     *
-     * @return void
-     */
-    public function notExec()
-    {
-        $this->executable = false;
     }
 
     /**
@@ -263,15 +282,5 @@ class SeoHandler
     protected function noIndex()
     {
         $this->frontend->meta('robots')->name('robots')->content('noindex')->load();
-    }
-
-    /**
-     * Returns Setting instance
-     *
-     * @return Setting
-     */
-    public function getSetting()
-    {
-        return $this->setting;
     }
 }

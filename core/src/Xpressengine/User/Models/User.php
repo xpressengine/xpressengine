@@ -1,4 +1,5 @@
 <?php
+
 /**
  * User
  *
@@ -16,14 +17,15 @@ namespace Xpressengine\User\Models;
 
 use Closure;
 use Illuminate\Auth\Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\Authorizable;
+use Illuminate\Notifications\Notifiable;
+use XeSite;
+use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\User\Contracts\CanResetPassword as CanResetPasswordContract;
 use Xpressengine\User\Notifications\ResetPassword as ResetPasswordNotification;
-use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
 
@@ -44,6 +46,14 @@ class User extends DynamicModel implements
     use Authenticatable;
     use Authorizable;
     use Notifiable;
+
+    public const STATUS_ACTIVATED = 'activated';
+
+    public const STATUS_DENIED = 'denied';
+
+    public const STATUS_PENDING_ADMIN = 'pending_admin';
+
+    public const STATUS_PENDING_EMAIL = 'pending_email';
 
     /**
      * @var bool
@@ -77,7 +87,7 @@ class User extends DynamicModel implements
         'status',
         'introduction',
         'profile_image_id',
-        'password_updated_at'
+        'password_updated_at',
     ];
 
     /**
@@ -89,7 +99,7 @@ class User extends DynamicModel implements
         'id',
         'display_name',
         'introduction',
-        'profileImage'
+        'profileImage',
     ];
 
     /**
@@ -98,12 +108,12 @@ class User extends DynamicModel implements
      * @var array
      */
     protected $appends = [
-        'profileImage'
+        'profileImage',
     ];
 
     /**
-     * @var \Closure 회원의 프로필 이미지 Resolver.
-     * 프로필 이미지 아이디에 해당하는 프로필 이미지 URL을 반환한다.
+     * @var Closure 회원의 프로필 이미지 Resolver.
+     *              프로필 이미지 아이디에 해당하는 프로필 이미지 URL을 반환한다.
      */
     protected static $profileImageResolver;
 
@@ -117,11 +127,6 @@ class User extends DynamicModel implements
      */
     public static $displayField = 'display_name';
 
-    public const STATUS_ACTIVATED = 'activated';
-    public const STATUS_DENIED = 'denied';
-    public const STATUS_PENDING_ADMIN = 'pending_admin';
-    public const STATUS_PENDING_EMAIL = 'pending_email';
-
     /**
      * @var array
      */
@@ -129,13 +134,13 @@ class User extends DynamicModel implements
         self::STATUS_DENIED,
         self::STATUS_ACTIVATED,
         self::STATUS_PENDING_ADMIN,
-        self::STATUS_PENDING_EMAIL
+        self::STATUS_PENDING_EMAIL,
     ];
 
     /**
      * User constructor.
      *
-     * @param  array  $attributes  attributes
+     * @param array $attributes attributes
      */
     public function __construct(array $attributes = [])
     {
@@ -145,28 +150,10 @@ class User extends DynamicModel implements
         parent::__construct($attributes);
     }
 
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), [
-            'password_updated_at' => 'datetime',
-            'login_at' => 'datetime',
-        ]);
-    }
-
-    protected function castAttribute($key, $value)
-    {
-        // 이전 DB의 0 날짜는 비밀번호 변경 기록이 없는 경우다.
-        if ($key === 'password_updated_at' && $value === '0000-00-00 00:00:00') {
-            return null;
-        }
-
-        return parent::castAttribute($key, $value);
-    }
-
     /**
      * setProfileImageResolver
      *
-     * @param  Closure  $callback  회원의 프로필 이미지를 처리하기 위한 resolver
+     * @param Closure $callback 회원의 프로필 이미지를 처리하기 위한 resolver
      *
      * @return void
      */
@@ -182,7 +169,12 @@ class User extends DynamicModel implements
      */
     public function allSiteGroups()
     {
-        return $this->belongsToMany(UserGroup::class, 'user_group_user', 'user_id', 'group_id');
+        return $this->belongsToMany(
+            UserGroup::class,
+            'user_group_user',
+            'user_id',
+            'group_id',
+        );
     }
 
     /**
@@ -192,11 +184,16 @@ class User extends DynamicModel implements
      */
     public function groups()
     {
-        $site_key = $this->site_key ?? \XeSite::getCurrentSiteKey();
+        $site_key = $this->site_key ?? XeSite::getCurrentSiteKey();
 
-        return $this->belongsToMany(UserGroup::class, 'user_group_user', 'user_id', 'group_id')->where(
+        return $this->belongsToMany(
+            UserGroup::class,
+            'user_group_user',
+            'user_id',
+            'group_id',
+        )->where(
             'site_key',
-            $site_key
+            $site_key,
         );
     }
 
@@ -207,7 +204,10 @@ class User extends DynamicModel implements
      */
     public function accounts()
     {
-        return $this->hasMany(UserAccount::class, 'user_id');
+        return $this->hasMany(
+            UserAccount::class,
+            'user_id',
+        );
     }
 
     /**
@@ -217,7 +217,10 @@ class User extends DynamicModel implements
      */
     public function emails()
     {
-        return $this->hasMany(UserEmail::class, 'user_id');
+        return $this->hasMany(
+            UserEmail::class,
+            'user_id',
+        );
     }
 
     /**
@@ -227,7 +230,10 @@ class User extends DynamicModel implements
      */
     public function pendingEmail()
     {
-        return $this->hasOne(PendingEmail::class, 'user_id');
+        return $this->hasOne(
+            PendingEmail::class,
+            'user_id',
+        );
     }
 
     /**
@@ -237,7 +243,12 @@ class User extends DynamicModel implements
      */
     public function allSiteAgreedTerms()
     {
-        return $this->belongsToMany(Term::class, 'user_term_agrees', 'user_id', 'term_id');
+        return $this->belongsToMany(
+            Term::class,
+            'user_term_agrees',
+            'user_id',
+            'term_id',
+        );
     }
 
     /**
@@ -247,10 +258,16 @@ class User extends DynamicModel implements
      */
     public function agreedTerms()
     {
-        $site_key = $this->site_key ?? \XeSite::getCurrentSiteKey();
-        return $this->belongsToMany(Term::class, 'user_term_agrees', 'user_id', 'term_id')->where(
+        $site_key = $this->site_key ?? XeSite::getCurrentSiteKey();
+
+        return $this->belongsToMany(
+            Term::class,
+            'user_term_agrees',
+            'user_id',
+            'term_id',
+        )->where(
             'user_terms.site_key',
-            $site_key
+            $site_key,
         )->whereNull('user_term_agrees.deleted_at');
     }
 
@@ -278,7 +295,7 @@ class User extends DynamicModel implements
     /**
      * Send the password reset notification.
      *
-     * @param  string  $token  token for password reset
+     * @param string $token token for password reset
      * @return void
      */
     public function sendPasswordResetNotification($token)
@@ -289,7 +306,7 @@ class User extends DynamicModel implements
     /**
      * setEmailForPasswordReset() 메소드에서 반환할 email 정보를 지정한다.
      *
-     * @param  string  $email  지정할 email주소
+     * @param string $email 지정할 email주소
      *
      * @return void
      */
@@ -372,6 +389,7 @@ class User extends DynamicModel implements
     public function getProfileImage()
     {
         $resolver = static::$profileImageResolver;
+
         return $resolver($this->profile_image_id);
     }
 
@@ -398,7 +416,7 @@ class User extends DynamicModel implements
     /**
      * 회원이 소유한 계정 중에 주어진 provider를 가진 계정을 반환한다.
      *
-     * @param  string  $provider  provider
+     * @param string $provider provider
      *
      * @return UserAccount
      */
@@ -416,7 +434,7 @@ class User extends DynamicModel implements
     /**
      * add this user to groups
      *
-     * @param  mixed  $groups  groups
+     * @param mixed $groups groups
      *
      * @return static
      */
@@ -424,13 +442,14 @@ class User extends DynamicModel implements
     {
         // todo: increment group's count!!
         $this->groups()->attach($groups);
+
         return $this;
     }
 
     /**
      * leave groups
      *
-     * @param  array  $groups  groups
+     * @param array $groups groups
      *
      * @return static
      */
@@ -438,13 +457,14 @@ class User extends DynamicModel implements
     {
         // todo: decrement group's count!!
         $this->groups()->detach($groups);
+
         return $this;
     }
 
     /**
      * 최종 로그인 시간을 기록한다.
      *
-     * @param  mixed  $time  로그인 시간
+     * @param mixed $time 로그인 시간
      *
      * @return void
      */
@@ -453,13 +473,14 @@ class User extends DynamicModel implements
         if ($time === null) {
             $time = $this->freshTimestamp();
         }
+
         $this->login_at = $time;
     }
 
     /**
      * loginAt 처리, loginAt이 지정되지 않았을 경우, null을 반환하도록 처리한다.
      *
-     * @param  string  $value  date time string
+     * @param string $value date time string
      *
      * @return \Carbon\Carbon|null
      */
@@ -499,5 +520,23 @@ class User extends DynamicModel implements
     public function getAgreedTerms()
     {
         return $this->getAttribute('agreedTerms');
+    }
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'password_updated_at' => 'datetime',
+            'login_at' => 'datetime',
+        ]);
+    }
+
+    protected function castAttribute($key, $value)
+    {
+        // 이전 DB의 0 날짜는 비밀번호 변경 기록이 없는 경우다.
+        if ($key === 'password_updated_at' && $value === '0000-00-00 00:00:00') {
+            return null;
+        }
+
+        return parent::castAttribute($key, $value);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -79,16 +80,6 @@ class DynamicFieldHandlerTest extends TestCase
         $this->registerHandler = $registerHandler;
         $this->view = $view;
         $this->register = $pluginRegister;
-    }
-
-    /**
-     * get config entity
-     *
-     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
-     */
-    private function getConfigEntity()
-    {
-        return m::mock('Xpressengine\Config\ConfigEntity');
     }
 
     /**
@@ -280,7 +271,11 @@ class DynamicFieldHandlerTest extends TestCase
         $register = $this->register;
 
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler', [
-            $conn, $configHandler, $registerHandler, $view, $register
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
         ])->shouldAllowMockingProtectedMethods()->makePartial();
 
         $group = 'group';
@@ -292,8 +287,9 @@ class DynamicFieldHandlerTest extends TestCase
         $config1->shouldReceive('get')->with('id')->andReturn('id');
 
         $configs = [
-            $config1
+            $config1,
         ];
+
         $configHandler->shouldReceive('gets')->andReturn($configs);
 
         $result = $handler->gets($group);
@@ -319,7 +315,11 @@ class DynamicFieldHandlerTest extends TestCase
         $register = $this->register;
 
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler', [
-            $conn, $configHandler, $registerHandler, $view, $register
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
         ])->shouldAllowMockingProtectedMethods()->makePartial();
 
         $group = 'group';
@@ -354,7 +354,11 @@ class DynamicFieldHandlerTest extends TestCase
         $register = $this->register;
 
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler', [
-            $conn, $configHandler, $registerHandler, $view, $register
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
         ])->shouldAllowMockingProtectedMethods()->makePartial();
 
         $group = 'group';
@@ -459,7 +463,11 @@ class DynamicFieldHandlerTest extends TestCase
         $register = $this->register;
 
         $handler = m::mock('Xpressengine\DynamicField\DynamicFieldHandler', [
-            $conn, $configHandler, $registerHandler, $view, $register
+            $conn,
+            $configHandler,
+            $registerHandler,
+            $view,
+            $register,
         ])->shouldAllowMockingProtectedMethods()->makePartial();
 
         $id = 'id';
@@ -474,8 +482,18 @@ class DynamicFieldHandlerTest extends TestCase
         $registerHandler->shouldReceive('getType')->andReturn($type2);
         $registerHandler->shouldReceive('getSkin')->andReturn($skin2);
 
-        $result =$handler->getRules($config);
-        $this->assertEquals('required', $result[$id . '_f1']);
+        $result = $handler->getRules($config);
+        $this->assertEquals('required', $result[$id.'_f1']);
+    }
+
+    /**
+     * get config entity
+     *
+     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
+     */
+    private function getConfigEntity()
+    {
+        return m::mock('Xpressengine\Config\ConfigEntity');
     }
 }
 
@@ -544,7 +562,7 @@ class TestType2 extends AbstractType
      * Dynamic Field 설정 페이지에서 각 fieldType 에 필요한 설정 등록 페이지 반환
      * return html tag string
      *
-     * @param ConfigEntity $config config entity
+     * @param ConfigEntity|null $config config entity
      * @return string
      */
     public function getSettingsView(?ConfigEntity $config = null)
@@ -587,4 +605,3 @@ class TestSkin2 extends AbstractSkin
         return ['skin_setting_rules'];
     }
 }
-

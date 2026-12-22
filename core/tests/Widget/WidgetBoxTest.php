@@ -1,4 +1,5 @@
 <?php
+
 /**
  * WidgetBoxTest.php
  *
@@ -28,12 +29,6 @@ require_once __DIR__.'/../Database/ModelTestCase.php';
 #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
 class WidgetBoxTest extends ModelTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        (new WidgetboxMigration())->install();
-    }
-
     public function testSameIdHasIndependentContentAndHistoryPerSite()
     {
         $attributes = [
@@ -42,12 +37,13 @@ class WidgetBoxTest extends ModelTestCase
             'content' => [],
             'options' => ['presenter' => XEUIPresenter::class],
         ];
+
         $first = WidgetBox::create(['site_key' => 'default'] + $attributes);
         $second = WidgetBox::create(['site_key' => 'second'] + $attributes);
         $second->update(['content' => [['cols' => [2]]]]);
         $first->update(['content' => [['cols' => [1]]]]);
 
-        $migration = new WidgetboxMigration();
+        $migration = new WidgetboxMigration;
         $migration->install();
         $migration->update();
 
@@ -68,18 +64,26 @@ class WidgetBoxTest extends ModelTestCase
     public function testMissingSiteKeyCannotBeGuessedForAnUpdateOrDelete(): void
     {
         $box = WidgetBox::create([
-            'id' => 'shared', 'site_key' => 'second', 'title' => 'Original',
-            'content' => [], 'options' => ['presenter' => XEUIPresenter::class],
+            'id' => 'shared',
+            'site_key' => 'second',
+            'title' => 'Original',
+            'content' => [],
+            'options' => ['presenter' => XEUIPresenter::class],
         ]);
 
-        foreach (['update', 'delete'] as $operation) {
+        foreach ([
+            'update',
+            'delete',
+        ] as $operation) {
             $partial = WidgetBox::select('id', 'content', 'options')->findOrFail($box->id);
+
             try {
                 if ($operation === 'update') {
                     $partial->update(['content' => [['cols' => [1]]]]);
                 } else {
                     $partial->delete();
                 }
+
                 $this->fail('Missing site key accepted for '.$operation);
             } catch (LogicException $e) {
                 $this->assertStringContainsString('site_key', $e->getMessage());
@@ -93,18 +97,29 @@ class WidgetBoxTest extends ModelTestCase
     public function testLegacySiteCollisionStopsBeforeBackfillAndCanBeRetried(): void
     {
         Schema::drop('widgetbox');
+
         Schema::create('widgetbox', function (Blueprint $table) {
             $table->string('id', 100);
             $table->string('site_key', 50)->nullable();
             $table->string('title');
         });
+
         $boxes = Schema::getConnection()->table('widgetbox');
         $boxes->insert([
-            ['id' => 'dashboard', 'site_key' => null, 'title' => 'Legacy'],
-            ['id' => 'dashboard', 'site_key' => 'default', 'title' => 'Current'],
+            [
+                'id' => 'dashboard',
+                'site_key' => null,
+                'title' => 'Legacy',
+            ],
+            [
+                'id' => 'dashboard',
+                'site_key' => 'default',
+                'title' => 'Current',
+            ],
         ]);
 
-        $migration = new WidgetboxMigration();
+        $migration = new WidgetboxMigration;
+
         try {
             $migration->update();
             $this->fail('Conflicting widgets should not be merged.');
@@ -118,14 +133,25 @@ class WidgetBoxTest extends ModelTestCase
         $migration->update();
 
         $this->assertTrue($migration->checkUpdated());
-        $this->assertSame(['default' => 'Legacy', 'second' => 'Current'], $boxes->orderBy('site_key')
+        $this->assertSame([
+            'default' => 'Legacy',
+            'second' => 'Current',
+        ], $boxes->orderBy('site_key')
             ->pluck('title', 'site_key')->all());
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('layouts')]
-    public function testPresenterChangePreservesRowsAndHistory($from, $to, $original, $expected)
-    {
-        $options = ['presenter' => $from, 'supportContainer' => $from::SUPPORT_CONTAINER];
+    public function testPresenterChangePreservesRowsAndHistory(
+        $from,
+        $to,
+        $original,
+        $expected,
+    ) {
+        $options = [
+            'presenter' => $from,
+            'supportContainer' => $from::SUPPORT_CONTAINER,
+        ];
+
         $box = WidgetBox::create([
             'id' => 'layout-'.bin2hex(random_bytes(8)),
             'site_key' => 'default',
@@ -133,6 +159,7 @@ class WidgetBoxTest extends ModelTestCase
             'content' => $original,
             'options' => $options,
         ]);
+
         $box->options = array_merge($options, ['presenter' => $to]);
         $box->title = 'Updated';
         $box->save();
@@ -142,6 +169,7 @@ class WidgetBoxTest extends ModelTestCase
         $this->assertSame($to::SUPPORT_CONTAINER, $box->options['supportContainer']);
         $history = WidgetBoxHistory::where('widgetbox_id', $box->id)->get();
         $this->assertCount($from === $to ? 0 : 1, $history);
+
         if ($from !== $to) {
             $this->assertSame($original, $history->first()->content);
             $this->assertSame($options, $history->first()->options);
@@ -152,18 +180,77 @@ class WidgetBoxTest extends ModelTestCase
     {
         $row = XEUIPresenter::class;
         $container = ContainerPresenter::class;
-        $rows = [['cols' => [1]], ['cols' => [2]]];
-        $containers = [['rows' => [$rows[0]]], ['rows' => [$rows[1]]]];
+
+        $rows = [
+            ['cols' => [1]],
+            ['cols' => [2]],
+        ];
+
+        $containers = [
+            ['rows' => [$rows[0]]],
+            ['rows' => [$rows[1]]],
+        ];
 
         return [
-            'enable' => [$row, $container, $rows, [['rows' => $rows, 'options' => []]]],
-            'disable' => [$container, $row, $containers, $rows],
-            'keep rows' => [$row, $row, $rows, $rows],
-            'keep containers' => [$container, $container, $containers, $containers],
-            'empty enable' => [$row, $container, [], []],
-            'empty disable' => [$container, $row, [], []],
-            'empty rows' => [$row, $row, [], []],
-            'empty containers' => [$container, $container, [], []],
+            'enable' => [
+                $row,
+                $container,
+                $rows,
+                [
+                    [
+                        'rows' => $rows,
+                        'options' => [],
+                    ],
+                ],
+            ],
+            'disable' => [
+                $container,
+                $row,
+                $containers,
+                $rows,
+            ],
+            'keep rows' => [
+                $row,
+                $row,
+                $rows,
+                $rows,
+            ],
+            'keep containers' => [
+                $container,
+                $container,
+                $containers,
+                $containers,
+            ],
+            'empty enable' => [
+                $row,
+                $container,
+                [],
+                [],
+            ],
+            'empty disable' => [
+                $container,
+                $row,
+                [],
+                [],
+            ],
+            'empty rows' => [
+                $row,
+                $row,
+                [],
+                [],
+            ],
+            'empty containers' => [
+                $container,
+                $container,
+                [],
+                [],
+            ],
         ];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        (new WidgetboxMigration)->install();
     }
 }

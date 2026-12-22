@@ -14,6 +14,8 @@
  */
 namespace App\Console\Commands\Plugin;
 
+use Exception;
+
 /**
  * Class PluginDeactivateCommand
  *
@@ -45,7 +47,7 @@ class PluginDeactivateCommand extends PluginCommand
      * Execute the console command.
      *
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle()
     {
@@ -53,15 +55,15 @@ class PluginDeactivateCommand extends PluginCommand
 
         foreach ($plugins as $id => $plugin) {
             if ($plugin === null) {
-                throw new \Exception('Plugin not found : '.$id);
+                throw new Exception('Plugin not found : '.$id);
             }
 
             if ($plugin->isActivated()) {
-                $this->line("Deactivating $id");
+                $this->line("Deactivating {$id}");
                 $this->handler->deactivatePlugin($plugin->getId());
-                $this->output->success("$id is deactivated");
+                $this->output->success("{$id} is deactivated");
             } else {
-                $this->output->success("$id is already deactivated");
+                $this->output->success("{$id} is already deactivated");
             }
         }
     }

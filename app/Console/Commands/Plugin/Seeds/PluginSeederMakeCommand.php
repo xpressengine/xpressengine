@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginSeederMakeCommand.php
  *
@@ -57,8 +58,8 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     /**
      * 플러그인 seeder 생성 명령에 필요한 의존성을 초기화한다.
      *
-     * @param  Filesystem  $files
-     * @param  PluginHandler  $pluginHandler
+     * @param Filesystem $files
+     * @param PluginHandler $pluginHandler
      */
     public function __construct(Filesystem $files, PluginHandler $pluginHandler)
     {
@@ -113,7 +114,7 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     /**
      * 플러그인 seed 디렉터리를 준비한 뒤 생성할 파일 경로를 반환한다.
      *
-     * @param  string  $name
+     * @param string $name
      * @return string
      *
      * @throws RuntimeException seed 디렉터리를 생성할 수 없을 때 발생한다.
@@ -158,7 +159,7 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     /**
      * 플러그인 루트 경로에서 seed 디렉터리 경로를 조립한다.
      *
-     * @param  PluginEntity  $plugin
+     * @param PluginEntity $plugin
      * @return string
      */
     private function buildPluginSeedPath(PluginEntity $plugin): string
@@ -169,7 +170,7 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     /**
      * 플러그인 seed 디렉터리가 없으면 생성하고 최종 존재 여부를 검증한다.
      *
-     * @param  string  $seedPath
+     * @param string $seedPath
      * @return void
      *
      * @throws RuntimeException seed 디렉터리를 생성할 수 없을 때 발생한다.
@@ -178,9 +179,9 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
     {
         $this->files->ensureDirectoryExists($seedPath);
 
-        if (!$this->files->isDirectory($seedPath)) {
+        if (! $this->files->isDirectory($seedPath)) {
             throw new RuntimeException(
-                'Cannot make directory ['.$seedPath.']'
+                'Cannot make directory ['.$seedPath.']',
             );
         }
     }

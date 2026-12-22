@@ -1,4 +1,5 @@
 <?php
+
 /**
  * CategoryServiceProvider.php
  *
@@ -45,7 +46,10 @@ class CategoryServiceProvider extends ServiceProvider
     public function boot()
     {
         CategoryRepository::setModel(Category::class);
-        CategoryItemRepository::setCategoryModelProvider([CategoryRepository::class, 'getModel']);
+        CategoryItemRepository::setCategoryModelProvider([
+            CategoryRepository::class,
+            'getModel',
+        ]);
         CategoryItemRepository::setModel(CategoryItem::class);
 
         $this->app[Dispatcher::class]->subscribe(EventListener::class);

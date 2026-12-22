@@ -79,9 +79,9 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
     /**
      * 플러그인 rollback 명령에 필요한 의존성을 초기화한다.
      *
-     * @param  PluginMigrator  $migrator
-     * @param  PluginHandler  $pluginHandler
-     * @param  Filesystem  $filesystem
+     * @param PluginMigrator $migrator
+     * @param PluginHandler $pluginHandler
+     * @param Filesystem $filesystem
      */
     public function __construct(PluginMigrator $migrator, PluginHandler $pluginHandler, Filesystem $filesystem)
     {
@@ -103,7 +103,7 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
         }
 
         $this->migrator->usingConnection($this->getDatabaseConnection(), function () {
-            if (!$this->migrator->repositoryExists()) {
+            if (! $this->migrator->repositoryExists()) {
                 $this->comment('Migration table not found.');
 
                 return;
@@ -139,7 +139,10 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
     /**
      * 플러그인 롤백에 전달할 옵션을 Laravel migrator 형식으로 구성한다.
      *
-     * @return array{pretend: mixed, step: int}
+     * @return array{
+     *     pretend: mixed,
+     *     step: int,
+     * }
      */
     private function getRollbackOptions(): array
     {
@@ -203,7 +206,7 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
         $fileList = collect($fileList)->map(
             function (SplFileInfo $file) {
                 return $file->getBasename('.'.$file->getExtension());
-            }
+            },
         );
 
         return $fileList->all();
@@ -230,7 +233,7 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
     /**
      * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
      *
-     * @param  PluginEntity  $plugin
+     * @param PluginEntity $plugin
      * @return string
      */
     private function buildPluginMigrationPath(PluginEntity $plugin): string
@@ -241,7 +244,7 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
     /**
      * 플러그인 마이그레이션 디렉터리가 실제로 존재하는지 검증한다.
      *
-     * @param  string  $migrationPath
+     * @param string $migrationPath
      * @return void
      *
      * @throws RuntimeException 마이그레이션 디렉터리가 없을 때 발생한다.
@@ -250,7 +253,7 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
     {
         if ($this->filesystem->exists($migrationPath) === false) {
             throw new RuntimeException(
-                'Directory ['.$migrationPath.'] does not exist'
+                'Directory ['.$migrationPath.'] does not exist',
             );
         }
     }

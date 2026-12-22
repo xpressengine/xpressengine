@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginServiceProvider.php
  *
@@ -18,6 +19,7 @@ use App\Skins\Plugin\PluginSettingsSkin;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\ServiceProvider;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
+use Xpressengine\Plugin\Constants\PluginFiles;
 use Xpressengine\Plugin\MetaFileReader;
 use Xpressengine\Plugin\Migrations\PluginMigrator;
 use Xpressengine\Plugin\PluginCollection;
@@ -26,7 +28,6 @@ use Xpressengine\Plugin\PluginProvider;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Plugin\PluginRepository;
 use Xpressengine\Plugin\PluginScanner;
-use Xpressengine\Plugin\Constants\PluginFiles;
 
 /**
  * Class PluginServiceProvider
@@ -100,7 +101,7 @@ class PluginServiceProvider extends ServiceProvider
                 $pluginRegister->add(PluginSettingsSkin::class);
 
                 return $pluginRegister;
-            }
+            },
         );
     }
 
@@ -117,7 +118,7 @@ class PluginServiceProvider extends ServiceProvider
             return new PluginScanner(
                 $metaFileReader,
                 $app['path.plugins'],
-                $app['path.base']
+                $app['path.base'],
             );
         });
     }
@@ -135,20 +136,26 @@ class PluginServiceProvider extends ServiceProvider
             $repo = new PluginRepository(
                 $app['files'],
                 $app[PluginScanner::class],
-                $app->getCachedPluginsPath()
+                $app->getCachedPluginsPath(),
             );
 
             /** @var \Xpressengine\Interception\InterceptionHandler $interception */
             $interception = $app['xe.interception'];
             $pluginHandler = $interception->proxy(PluginHandler::class, 'XePlugin');
+
             $pluginHandler = new $pluginHandler(
-                $repo, $app['xe.plugin.provider'], $app['view'], $app['xe.pluginRegister'], $app
+                $repo,
+                $app['xe.plugin.provider'],
+                $app['view'],
+                $app['xe.pluginRegister'],
+                $app,
             );
 
             $pluginHandler->setConfig($app['xe.config']);
 
             return $pluginHandler;
         });
+
         $this->app->alias(PluginHandler::class, 'xe.plugin');
     }
 
@@ -162,8 +169,10 @@ class PluginServiceProvider extends ServiceProvider
         $this->app->singleton(PluginProvider::class, function ($app) {
             $url = $app['config']->get('xe.plugin.api.url');
             $auth = $app['config']->get('xe.plugin.api.auth');
+
             return new PluginProvider($url, $auth);
         });
+
         $this->app->alias(PluginProvider::class, 'xe.plugin.provider');
     }
 
@@ -182,27 +191,6 @@ class PluginServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the settings permission.
-     *
-     * @return void
-     */
-    private function registerSettingsPermissions()
-    {
-        $this->app['events']->listen(RouteMatched::class, function ($event) {
-            $register = $this->app['xe.register'];
-            $permissions = [
-                'plugin' => [
-                    'title' => xe_trans('xe::plugin').' '.xe_trans('xe::manage'),
-                    'tab' => xe_trans('xe::plugin')
-                ]
-            ];
-            foreach ($permissions as $id => $permission) {
-                $register->push('settings/permission', $id, $permission);
-            }
-        });
-    }
-
-    /**
      * Register the migrator service.
      *
      * @return void
@@ -213,6 +201,29 @@ class PluginServiceProvider extends ServiceProvider
             $repository = $app['migration.repository'];
 
             return new PluginMigrator($repository, $app['db'], $app['files']);
+        });
+    }
+
+    /**
+     * Register the settings permission.
+     *
+     * @return void
+     */
+    private function registerSettingsPermissions()
+    {
+        $this->app['events']->listen(RouteMatched::class, function ($event) {
+            $register = $this->app['xe.register'];
+
+            $permissions = [
+                'plugin' => [
+                    'title' => xe_trans('xe::plugin').' '.xe_trans('xe::manage'),
+                    'tab' => xe_trans('xe::plugin'),
+                ],
+            ];
+
+            foreach ($permissions as $id => $permission) {
+                $register->push('settings/permission', $id, $permission);
+            }
         });
     }
 }

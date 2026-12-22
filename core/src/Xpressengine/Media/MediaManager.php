@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is management Media package
  *
@@ -19,10 +20,10 @@ use Illuminate\Support\Str;
 use Xpressengine\Media\Coordinators\Dimension;
 use Xpressengine\Media\Exceptions\NotAvailableException;
 use Xpressengine\Media\Exceptions\UnknownTypeException;
-use Xpressengine\Media\Models\Media;
-use Xpressengine\Media\Models\Image;
-use Xpressengine\Storage\File;
 use Xpressengine\Media\Handlers\MediaHandler;
+use Xpressengine\Media\Models\Image;
+use Xpressengine\Media\Models\Media;
+use Xpressengine\Storage\File;
 use Xpressengine\Storage\Storage;
 
 /**
@@ -68,15 +69,33 @@ class MediaManager
     /**
      * Constructor
      *
-     * @param Storage        $storage Storage instance
+     * @param Storage $storage Storage instance
      * @param CommandFactory $factory CommandFactory instance
-     * @param array          $config  config data
+     * @param array $config config data
      */
     public function __construct(Storage $storage, CommandFactory $factory, array $config)
     {
         $this->storage = $storage;
         $this->factory = $factory;
         $this->config = $config;
+    }
+
+    /**
+     * __call
+     *
+     * @param string $name method name
+     * @param array|null $arguments arguments
+     * @return MediaHandler|null
+     */
+    public function __call($name, $arguments)
+    {
+        $name = Str::singular($name);
+
+        if (! array_key_exists($name, $this->handlers)) {
+            return null;
+        }
+
+        return $this->handlers[$name];
     }
 
     /**
@@ -89,7 +108,7 @@ class MediaManager
     public function getHandler($type)
     {
         if (isset($this->handlers[$type]) !== true) {
-            throw new UnknownTypeException();
+            throw new UnknownTypeException;
         }
 
         return $this->handlers[$type];
@@ -104,8 +123,8 @@ class MediaManager
      */
     public function getHandlerByFile(File $file)
     {
-        if (!$type = $this->getFileType($file)) {
-            throw new UnknownTypeException();
+        if (! $type = $this->getFileType($file)) {
+            throw new UnknownTypeException;
         }
 
         return $this->getHandler($type);
@@ -208,12 +227,12 @@ class MediaManager
     /**
      * 섬네일 생성
      *
-     * @param Media       $media      media instance
-     * @param string|null $type       섬네일 생성 방식
-     * @param array|null  $dimensions 섬네일 크기
-     * @param null        $path       directory for saved
-     * @param string|null $disk       disk for saved
-     * @param mixed       $option     disk option (ex. aws s3 'visibility: public')
+     * @param Media $media media instance
+     * @param string|null $type 섬네일 생성 방식
+     * @param array|null $dimensions 섬네일 크기
+     * @param null $path directory for saved
+     * @param string|null $disk disk for saved
+     * @param mixed $option disk option (ex. aws s3 'visibility: public')
      * @return Collection|Image[]
      */
     public function createThumbnails(
@@ -222,7 +241,7 @@ class MediaManager
         ?array $dimensions = null,
         $path = null,
         $disk = null,
-        $option = []
+        $option = [],
     ) {
         $type = strtolower($type ?: $this->config['type']);
         $path = $path ?: $this->config['path'];
@@ -230,11 +249,12 @@ class MediaManager
         $dimensions = $dimensions ?: $this->config['dimensions'];
         $handler = $this->getHandlerByMedia($media);
 
-        if (!$content = $handler->getPicture($media)) {
+        if (! $content = $handler->getPicture($media)) {
             return [];
         }
 
         $thumbnails = [];
+
         foreach ($dimensions as $code => $dimension) {
             $command = $this->factory->make($type);
             $command->setDimension(new Dimension($dimension['width'], $dimension['height']));
@@ -247,7 +267,7 @@ class MediaManager
                     $disk,
                     $path,
                     $media->getOriginKey(),
-                    $option
+                    $option,
                 );
         }
 
@@ -277,30 +297,12 @@ class MediaManager
      * is() method 를 통해 파일이 미디어 인지 판별할 수 있어야 하므로
      * 각각의 handler 들은 활성화된 상태로 전달 받도록 함
      *
-     * @param string       $type    media type
+     * @param string $type media type
      * @param MediaHandler $handler media handler
      * @return void
      */
     public function extend($type, MediaHandler $handler)
     {
         $this->handlers[$type] = $handler;
-    }
-
-    /**
-     * __call
-     *
-     * @param string     $name      method name
-     * @param array|null $arguments arguments
-     * @return MediaHandler|null
-     */
-    public function __call($name, $arguments)
-    {
-        $name = Str::singular($name);
-
-        if (!array_key_exists($name, $this->handlers)) {
-            return null;
-        }
-
-        return $this->handlers[$name];
     }
 }

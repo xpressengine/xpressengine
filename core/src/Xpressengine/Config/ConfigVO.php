@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Value object class
  *
@@ -37,6 +38,7 @@ class ConfigVO extends Fluent
     public function scalar()
     {
         $scalars = [];
+
         foreach ($this->attributes as $key => $value) {
             if ($value instanceof Closure === false) {
                 $scalars[$key] = $value;

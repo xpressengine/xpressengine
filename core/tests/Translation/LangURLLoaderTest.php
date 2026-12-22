@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -21,7 +22,7 @@ class LangURLLoaderTest extends TestCase
 
     public function testURLLoad()
     {
-        $loader = new LangURLLoader();
+        $loader = new LangURLLoader;
         $loader->load('source');
     }
 }

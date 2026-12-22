@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginInstallController.php
  *
@@ -14,6 +15,7 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -50,9 +52,9 @@ class PluginInstallController extends Controller
     /**
      * Show the list of installable plugins.
      *
-     * @param PluginProvider     $provider PluginProvider instance
-     * @param PluginHandler      $handler  PluginHandler instance
-     * @param ComposerFileWriter $writer   ComposerFileWriter instance
+     * @param PluginProvider $provider PluginProvider instance
+     * @param PluginHandler $handler PluginHandler instance
+     * @param ComposerFileWriter $writer ComposerFileWriter instance
      *
      * @return Presentable
      */
@@ -78,22 +80,26 @@ class PluginInstallController extends Controller
 
         return XePresenter::make(
             'install.index',
-            compact('plugins', 'componentTypes', 'handler', 'filter', 'available')
+            compact('plugins', 'componentTypes', 'handler', 'filter', 'available'),
         );
     }
 
     /**
      * Show the list of plugins.
      *
-     * @param Request            $request  request
-     * @param PluginProvider     $provider PluginProvider instance
-     * @param PluginHandler      $handler  PluginHandler instance
-     * @param ComposerFileWriter $writer   CopmoserFileWriter instance
+     * @param Request $request request
+     * @param PluginProvider $provider PluginProvider instance
+     * @param PluginHandler $handler PluginHandler instance
+     * @param ComposerFileWriter $writer CopmoserFileWriter instance
      *
      * @return Presentable
      */
-    public function items(Request $request, PluginProvider $provider, PluginHandler $handler, ComposerFileWriter $writer)
-    {
+    public function items(
+        Request $request,
+        PluginProvider $provider,
+        PluginHandler $handler,
+        ComposerFileWriter $writer,
+    ) {
         $page = $request->get('page', 1);
         $q = $query = $request->get('q');
         $authors = $request->get('author');
@@ -118,21 +124,24 @@ class PluginInstallController extends Controller
             $filter = null;
             $packages = $provider->search(compact('tags', 'site_token'), $page, 6);
         } elseif ($filter === 'purchased') {
-            if (!$site_token) {
+            if (! $site_token) {
                 $link = route('settings.setting.edit');
                 $plugins = new LengthAwarePaginator(collect(), 0, 1, '');
+
                 $site_error =
                     xe_trans('xe::needSiteTokenToViewListOfPurchased', [
-                        'link' => sprintf('<a href="%s">%s</a>', $link, xe_trans('xe::moveToSetting'))
+                        'link' => sprintf('<a href="%s">%s</a>', $link, xe_trans('xe::moveToSetting')),
                     ]);
+
                 return api_render('install.items', compact('plugins', 'filter', 'site_error'), compact('filter'));
             }
+
             try {
                 $packages = $provider->purchased($site_token);
-            } catch (\Exception) {
+            } catch (Exception) {
                 throw new HttpException(
                     Response::HTTP_BAD_REQUEST,
-                    xe_trans('xe::InvalidSiteTokenInformation')
+                    xe_trans('xe::InvalidSiteTokenInformation'),
                 );
             }
         } else {
@@ -141,9 +150,16 @@ class PluginInstallController extends Controller
             $packages = $provider->search($filters, $page, 6);
         }
 
-        if (!$plugins) {
+        if (! $plugins) {
             $items = new Collection($packages->data);
-            $plugins = new LengthAwarePaginator($items, $packages->total, $packages->per_page, $packages->current_page);
+
+            $plugins = new LengthAwarePaginator(
+                $items,
+                $packages->total,
+                $packages->per_page,
+                $packages->current_page,
+            );
+
             $plugins->setPath(route('settings.plugins.install.items'));
             $plugins->appends('filter', $filter);
             $plugins->appends('q', $q);
@@ -152,10 +168,15 @@ class PluginInstallController extends Controller
         if ($query) {
             $filter = 'search';
         }
+
         $handler->getAllPlugins(true);
         $componentTypes = $this->getComponentTypes();
 
-        return api_render('install.items', compact('plugins', 'componentTypes', 'q', 'handler', 'filter'), compact('filter'));
+        return api_render(
+            'install.items',
+            compact('plugins', 'componentTypes', 'q', 'handler', 'filter'),
+            compact('filter'),
+        );
     }
 
     /**
@@ -178,6 +199,7 @@ class PluginInstallController extends Controller
             'FieldType' => xe_trans('xe::dynamicField'),
             'FieldSkin' => xe_trans('xe::dynamicFieldSkin'),
         ];
+
         return $componentTypes;
     }
 }

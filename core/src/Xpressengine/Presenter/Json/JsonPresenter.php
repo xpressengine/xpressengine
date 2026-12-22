@@ -1,4 +1,5 @@
 <?php
+
 /**
  * JsonPresenter
  *
@@ -15,10 +16,10 @@
 namespace Xpressengine\Presenter\Json;
 
 use Illuminate\Contracts\Support\Arrayable;
-use Xpressengine\Presenter\Presentable;
-use Xpressengine\Presenter\Presenter;
 use Illuminate\Contracts\Support\Jsonable;
 use JsonSerializable;
+use Xpressengine\Presenter\Presentable;
+use Xpressengine\Presenter\Presenter;
 
 /**
  * JsonPresenter
@@ -74,10 +75,43 @@ class JsonPresenter implements Presentable, Jsonable, Arrayable
     }
 
     /**
+     * return json format string
+     *
+     * @param int $options options
+     * @return string
+     */
+    public function toJson($options = 0)
+    {
+        $this->data = $this->convert($this->toArray());
+
+        return json_encode($this->data, $options);
+    }
+
+    /**
+     * return json format string
+     *
+     * @return string
+     */
+    public function render()
+    {
+        return $this->toJson();
+    }
+
+    /**
+     * Get the instance as an array.
+     *
+     * @return array
+     */
+    public function toArray()
+    {
+        return $this->presenter->getData();
+    }
+
+    /**
      * data convert to array
      *
      * @param mixed $data data
-     * @param mixed $key  key
+     * @param mixed $key key
      * @return array
      */
     private function convert($data, $key = null)
@@ -114,37 +148,5 @@ class JsonPresenter implements Presentable, Jsonable, Arrayable
         } else {
             return (array) $data;
         }
-    }
-
-    /**
-     * return json format string
-     *
-     * @param int $options options
-     * @return string
-     */
-    public function toJson($options = 0)
-    {
-        $this->data = $this->convert($this->toArray());
-        return json_encode($this->data, $options);
-    }
-
-    /**
-     * return json format string
-     *
-     * @return string
-     */
-    public function render()
-    {
-        return $this->toJson();
-    }
-
-    /**
-     * Get the instance as an array.
-     *
-     * @return array
-     */
-    public function toArray()
-    {
-        return $this->presenter->getData();
     }
 }

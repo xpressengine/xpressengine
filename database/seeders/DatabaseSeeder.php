@@ -1,4 +1,5 @@
 <?php
+
 /**
  * DatabaseSeeder.php
  *

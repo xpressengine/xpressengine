@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
@@ -29,7 +30,10 @@ class RedirectResponseTest extends TestCase
     {
         $request = Request::create('/save', 'POST', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $response = new RedirectResponse('/articles/42', 303, ['Content-Length' => '500']);
-        $response->setData(['message' => 'Saved', 'links' => ['href' => '/old']]);
+        $response->setData([
+            'message' => 'Saved',
+            'links' => ['href' => '/old'],
+        ]);
 
         $this->assertSame($response, $response->prepare($request));
         $this->assertSame(200, $response->getStatusCode());
@@ -38,7 +42,10 @@ class RedirectResponseTest extends TestCase
         $this->assertFalse($response->headers->has('Content-Length'));
         $this->assertSame([
             'message' => 'Saved',
-            'links' => ['rel' => 'self', 'href' => '/articles/42'],
+            'links' => [
+                'rel' => 'self',
+                'href' => '/articles/42',
+            ],
         ], json_decode($response->getContent(), true));
     }
 

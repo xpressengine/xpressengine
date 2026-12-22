@@ -1,4 +1,5 @@
 <?php
+
 /**
  * FileRepository.php
  *
@@ -35,8 +36,8 @@ class FileRepository
     /**
      * Save a new file model and return the instance.
      *
-     * @param array       $data attributes
-     * @param string|null $id   file id
+     * @param array $data attributes
+     * @param string|null $id file id
      * @return File
      */
     public function create(array $data = [], $id = null)
@@ -56,7 +57,7 @@ class FileRepository
     /**
      * Get files by given ids
      *
-     * @param array $ids     file ids
+     * @param array $ids file ids
      * @param array $columns columns
      * @return Collection|File[]
      */
@@ -69,7 +70,7 @@ class FileRepository
      * Get the files for fileable
      *
      * @param string $fileableId fileable identifier
-     * @param array  $columns    columns
+     * @param array $columns columns
      * @return Collection|File[]
      */
     public function fetchByFileable($fileableId, $columns = ['*'])
@@ -81,16 +82,16 @@ class FileRepository
             $model->getFileableTable(),
             $model->getTable().'.id',
             '=',
-            $model->getFileableTable().'.file_id'
+            $model->getFileableTable().'.file_id',
         )->where('fileable_id', $fileableId)->select(array_map(function ($column) use ($model) {
-            return $model->getTable() . '.' . $column;
+            return $model->getTable().'.'.$column;
         }, $columns))->orderBy($model->getFileableTable().'.created_at')->get();
     }
 
     /**
      * mime 별 파일 용량 정보 반환
      *
-     * @param callable $scope 검색 조건
+     * @param callable|null $scope 검색 조건
      * @return array ex.) [mime => bytes]
      */
     public function bytesByMime(?callable $scope = null)
@@ -102,12 +103,16 @@ class FileRepository
         }
 
         $rows = $query->groupBy('mime')
-            ->select(['mime', new Expression('sum(`size`) as amount')])
+            ->select([
+                'mime',
+                new Expression('sum(`size`) as amount'),
+            ])
             ->get();
 
         $array = [];
+
         foreach ($rows as $row) {
-            $row = (array)$row;
+            $row = (array) $row;
             $array[$row['mime']] = $row['amount'];
         }
 
@@ -117,7 +122,7 @@ class FileRepository
     /**
      * mime 별 파일 갯수 반환
      *
-     * @param callable $scope 검색 조건
+     * @param callable|null $scope 검색 조건
      * @return array ex.) [mime => count]
      */
     public function countByMime(?callable $scope = null)
@@ -129,12 +134,16 @@ class FileRepository
         }
 
         $rows = $query->groupBy('mime')
-            ->select(['mime', new Expression('count(*) as cnt')])
+            ->select([
+                'mime',
+                new Expression('count(*) as cnt'),
+            ])
             ->get();
 
         $array = [];
+
         foreach ($rows as $row) {
-            $row = (array)$row;
+            $row = (array) $row;
             $array[$row['mime']] = $row['cnt'];
         }
 

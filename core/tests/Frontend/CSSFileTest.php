@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,26 +9,16 @@
 
 namespace Xpressengine\Tests\Frontend;
 
+use Mockery;
+use ReflectionProperty;
 use Xpressengine\Presenter\Html\Tags\CSSFile;
 
-class CSSFileTest extends \PHPUnit\Framework\TestCase {
-
+class CSSFileTest extends \PHPUnit\Framework\TestCase
+{
     /**
      * @var CSSFileStub
      */
     protected $cssFile;
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        $prop = new \ReflectionProperty(CSSFile::class, 'sorted');
-
-        $prop->setAccessible(true);
-        $prop->setValue(null, []);
-        $prop->setAccessible(false);
-
-        parent::tearDown();
-    }
 
     public function testConstruct()
     {
@@ -51,10 +42,12 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase {
         $output = CSSFileStub::output();
 
         $this->assertEquals(
-'<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
+            '<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
 <link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
 <link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
-<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">', trim($output));
+<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">',
+            trim($output),
+        );
     }
 
     public function testTarget()
@@ -64,14 +57,14 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase {
         $output = CSSFileStub::output();
 
         $this->assertEquals(
-'<!--[if gt IE 10]><!-->;<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
+            '<!--[if gt IE 10]><!-->;<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
 <![endif]--><!--[if gt IE 10]><!-->;<link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
 <![endif]--><!--[if gt IE 10]><!-->;<link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
 <![endif]--><!--[if gt IE 10]><!-->;<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">
-<![endif]-->', trim($output));
+<![endif]-->',
+            trim($output),
+        );
     }
-
-
 
     public function testBefore()
     {
@@ -83,12 +76,14 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase {
         $output = CSSFileStub::output();
 
         $this->assertEquals(
-'<!--[if gt IE 10]><!-->;<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
+            '<!--[if gt IE 10]><!-->;<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
 <![endif]--><!--[if gt IE 10]><!-->;<link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
 <![endif]--><!--[if gt IE 10]><!-->;<link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
 <![endif]--><link href="path/to/afterfile.css" type="text/css" rel="stylesheet" media="all">
 <!--[if gt IE 10]><!-->;<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">
-<![endif]-->', trim($output));
+<![endif]-->',
+            trim($output),
+        );
     }
 
     public function testBefore2()
@@ -107,11 +102,13 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase {
         $output = CSSFileStub::output();
 
         $this->assertEquals(
-'<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
+            '<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
 <link href="path/to/target.css" type="text/css" rel="stylesheet" media="all">
 <link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
 <link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
-<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">', trim($output));
+<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">',
+            trim($output),
+        );
     }
 
     public function testMin()
@@ -121,7 +118,10 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase {
 
         $output = $cssfile->output('head.append', true);
 
-        $this->assertEquals('<link href="path/to/file1.min.css" type="text/css" rel="stylesheet" media="all">', trim($output));
+        $this->assertEquals(
+            '<link href="path/to/file1.min.css" type="text/css" rel="stylesheet" media="all">',
+            trim($output),
+        );
     }
 
     public function testType()
@@ -131,12 +131,26 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase {
 
         $output = $cssfile->output();
 
-        $this->assertEquals('<link href="path/to/file1.css" type="text/abc" rel="stylesheet" media="all">', trim($output));
+        $this->assertEquals(
+            '<link href="path/to/file1.css" type="text/abc" rel="stylesheet" media="all">',
+            trim($output),
+        );
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        $prop = new ReflectionProperty(CSSFile::class, 'sorted');
+
+        $prop->setValue(null, []);
+
+        parent::tearDown();
     }
 
     protected function setUp(): void
     {
         CSSFileStub::init();
+
         $this->cssFile = new CSSFileStub([
             'path/to/file1.css',
             'path/to/file2.css',
@@ -150,13 +164,13 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase {
 
 class CSSFileStub extends CSSFile
 {
-    protected function asset($file)
-    {
-        return $file;
-    }
-
     public function getFiles()
     {
         return $this->files;
+    }
+
+    protected function asset($file)
+    {
+        return $file;
     }
 }

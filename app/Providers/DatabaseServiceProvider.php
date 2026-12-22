@@ -1,4 +1,5 @@
 <?php
+
 /**
  * DatabaseServiceProvider.php
  *
@@ -15,13 +16,14 @@
 namespace App\Providers;
 
 use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\ServiceProvider;
 use Monolog\Handler\RotatingFileHandler;
 use Monolog\Logger;
 use Xpressengine\Database\DatabaseHandler;
-use Xpressengine\Database\ProxyManager;
 use Xpressengine\Database\Eloquent\DynamicModel;
+use Xpressengine\Database\ProxyManager;
 use Xpressengine\Database\VirtualConnection;
 
 /**
@@ -46,21 +48,25 @@ class DatabaseServiceProvider extends ServiceProvider
         if ($this->app['config']->get('database.query_log') === true) {
             $logger = new Logger('log', [new RotatingFileHandler(storage_path('logs/query.log'), 7, Logger::INFO)]);
 
-            $this->app['events']->listen(QueryExecuted::class, static function (QueryExecuted $executed) use ($logger) {
-                $prep = $executed->sql;
+            $this->app['events']->listen(
+                QueryExecuted::class,
+                static function (QueryExecuted $executed) use ($logger) {
+                    $prep = $executed->sql;
 
-                foreach ($executed->bindings as $binding) {
-                    if ($binding instanceof \DateTimeInterface) {
-                        $binding = new Carbon(
-                            $binding->format('Y-m-d H:i:s.u'), $binding->getTimezone()
-                        );
+                    foreach ($executed->bindings as $binding) {
+                        if ($binding instanceof DateTimeInterface) {
+                            $binding = new Carbon(
+                                $binding->format('Y-m-d H:i:s.u'),
+                                $binding->getTimezone(),
+                            );
+                        }
+
+                        $prep = preg_replace('#\?#', is_numeric($binding) ? $binding : "'".$binding."'", $prep, 1);
                     }
 
-                    $prep = preg_replace('#\?#', is_numeric($binding) ? $binding : "'" . $binding . "'", $prep, 1);
-                }
-
-                $logger->info($prep);
-            });
+                    $logger->info($prep);
+                },
+            );
         }
 
         DynamicModel::setKeyGen($this->app['xe.keygen']);
@@ -88,6 +94,7 @@ class DatabaseServiceProvider extends ServiceProvider
 
             return new $proxyClass($app['db'], $app['xe.db.proxy']);
         });
+
         $this->app->alias(DatabaseHandler::class, 'xe.db');
     }
 }

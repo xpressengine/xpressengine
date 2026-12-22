@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -29,14 +30,15 @@ class PolicyTest extends \PHPUnit\Framework\TestCase
             'group' => [],
             'user' => [],
             'except' => [],
-            'vgroup' => ['virtual']
+            'vgroup' => ['virtual'],
         ];
+
         $readGrant = [
             'rating' => 'guest',
             'group' => [],
             'user' => [],
             'except' => [],
-            'vgroup' => []
+            'vgroup' => [],
         ];
 
         $mockPermission = m::mock('Xpressengine\Permission\Permission');
@@ -52,7 +54,6 @@ class PolicyTest extends \PHPUnit\Framework\TestCase
 
         $handler->shouldReceive('get')->twice()->with('plugin.dummy', 'default')->andReturn($mockPermission);
 
-
         $this->assertTrue($instance->read($mockUser, 'plugin.dummy', 'default'));
         $this->assertFalse($instance->update($mockUser, 'plugin.dummy', 'default'));
     }
@@ -61,10 +62,18 @@ class PolicyTest extends \PHPUnit\Framework\TestCase
     {
         [$handler, $vgroups] = $this->getMocks();
         $policy = new InstancePolicy($handler, $vgroups);
-        $guest = new Guest();
+        $guest = new Guest;
 
-        $parent = new Permission(['name' => 'board', 'grants' => '{"read":{"rating":"guest"}}']);
-        $child = new Permission(['name' => 'board.news', 'grants' => '{"write":{"rating":"user"}}']);
+        $parent = new Permission([
+            'name' => 'board',
+            'grants' => '{"read":{"rating":"guest"}}',
+        ]);
+
+        $child = new Permission([
+            'name' => 'board.news',
+            'grants' => '{"write":{"rating":"user"}}',
+        ]);
+
         $child->addParent($parent);
 
         $handler->shouldReceive('get')->with('board.news', 'main')->andReturn($child);
@@ -96,4 +105,3 @@ class SamplePolicy extends Policy
         return $this->check($user, $this->get($name, $siteKey), 'read');
     }
 }
-

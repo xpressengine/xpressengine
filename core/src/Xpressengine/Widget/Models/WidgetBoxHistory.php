@@ -2,6 +2,7 @@
 
 namespace Xpressengine\Widget\Models;
 
+use ArrayAccess;
 use Illuminate\Support\Arr;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
@@ -21,10 +22,15 @@ class WidgetBoxHistory extends DynamicModel
      * Columns
      */
     public const ID = 'id';
+
     public const WIDGETBOX_ID = 'widgetbox_id';
+
     public const SITE_KEY = 'site_key';
+
     public const CONTENT = 'content';
+
     public const OPTIONS = 'options';
+
     public const UPDATED_AT = null;
 
     /**
@@ -36,7 +42,7 @@ class WidgetBoxHistory extends DynamicModel
      * @var string[]
      */
     public $timestamps = [
-        'created_at'
+        'created_at',
     ];
 
     /**
@@ -54,19 +60,11 @@ class WidgetBoxHistory extends DynamicModel
         self::WIDGETBOX_ID,
         self::SITE_KEY,
         self::CONTENT,
-        self::OPTIONS
+        self::OPTIONS,
     ];
 
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), [
-            self::CONTENT => 'array',
-            self::OPTIONS => 'array',
-        ]);
-    }
-
     /**
-     * @return array|\ArrayAccess|mixed
+     * @return array|ArrayAccess|mixed
      */
     public function getPresenter()
     {
@@ -74,7 +72,7 @@ class WidgetBoxHistory extends DynamicModel
     }
 
     /**
-     * @return array|\ArrayAccess|mixed
+     * @return array|ArrayAccess|mixed
      */
     public function isSupportContainer()
     {
@@ -99,14 +97,30 @@ class WidgetBoxHistory extends DynamicModel
 
     /**
      * @param $query
-     * @param  \Xpressengine\Widget\Models\WidgetBox  $widgetBox
+     * @param \Xpressengine\Widget\Models\WidgetBox $widgetBox
      * @return mixed
      */
     public function scopeWhereWidgetbox($query, WidgetBox $widgetBox)
     {
         return $query->where([
-            [self::WIDGETBOX_ID, '=', $widgetBox->getAttribute('id')],
-            [self::SITE_KEY, '=', $widgetBox->getAttribute('site_key')],
+            [
+                self::WIDGETBOX_ID,
+                '=',
+                $widgetBox->getAttribute('id'),
+            ],
+            [
+                self::SITE_KEY,
+                '=',
+                $widgetBox->getAttribute('site_key'),
+            ],
+        ]);
+    }
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            self::CONTENT => 'array',
+            self::OPTIONS => 'array',
         ]);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Presenter
  *
@@ -58,8 +59,12 @@ class RedirectResponse extends BaseRedirectResponse
 
         if ($format === 'json') {
             $data = array_merge($this->data, [
-                'links' => ['rel' => 'self', 'href' => $this->targetUrl],
+                'links' => [
+                    'rel' => 'self',
+                    'href' => $this->targetUrl,
+                ],
             ]);
+
             $content = json_encode($data);
 
             if ($content === false) {

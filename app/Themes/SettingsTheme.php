@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SettingsTheme.php
  *
@@ -14,6 +15,8 @@
 
 namespace App\Themes;
 
+use Auth;
+use XeSettings;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Theme\AbstractTheme;
 use Xpressengine\User\Rating;
@@ -50,47 +53,26 @@ class SettingsTheme extends AbstractTheme
     public function render()
     {
         $this->loadFrontend();
-        $user = \Auth::user();
+        $user = Auth::user();
         $isSuper = $user->getRating() === Rating::SUPER;
-        $menu = \XeSettings::getSettingsMenus($isSuper);
+        $menu = XeSettings::getSettingsMenus($isSuper);
         $siteTitle = app('xe.site')->getSiteConfigValue('site_title');
         $siteTitle = $siteTitle !== null ? xe_trans($siteTitle) : 'XpressEngine';
-        $selectedMenu = \XeSettings::getSelectedMenu($isSuper);
+        $selectedMenu = XeSettings::getSelectedMenu($isSuper);
 
         $installedVersion = app()->getInstalledVersion();
-        if(__XE_VERSION__ !== $installedVersion) {
+
+        if (__XE_VERSION__ !== $installedVersion) {
             app('xe.frontend')->js([
                 'assets/core/xe-ui-component/js/xe-page.js',
-                'assets/core/xe-ui-component/js/xe-form.js'
+                'assets/core/xe-ui-component/js/xe-form.js',
             ])->load();
         }
 
-        return view()->make('themes.settings', compact('menu', 'selectedMenu', 'user', 'siteTitle', 'installedVersion'));
-    }
-
-    /**
-     * Load assets.
-     *
-     * @return void
-     */
-    private function loadFrontend()
-    {
-        /** @var \Xpressengine\Presenter\Html\FrontendHandler $frontendHandler */
-        $frontendHandler = app('xe.frontend');
-
-        $frontendHandler->meta()->name('viewport')->content(
-            'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'
-        )->load();
-
-        $frontendHandler->css([
-            'assets/vendor/bootstrap/css/bootstrap.min.css',
-            'assets/core/xe-ui-component/xe-ui-component.css',
-            'assets/core/settings/css/admin.css',
-        ])->load();
-
-        $frontendHandler->js([
-             'assets/core/settings/js/admin.bundle.js'
-         ])->appendTo('head')->load();
+        return view()->make(
+            'themes.settings',
+            compact('menu', 'selectedMenu', 'user', 'siteTitle', 'installedVersion'),
+        );
     }
 
     /**
@@ -104,4 +86,28 @@ class SettingsTheme extends AbstractTheme
         return '';
     }
 
+    /**
+     * Load assets.
+     *
+     * @return void
+     */
+    private function loadFrontend()
+    {
+        /** @var \Xpressengine\Presenter\Html\FrontendHandler $frontendHandler */
+        $frontendHandler = app('xe.frontend');
+
+        $frontendHandler->meta()->name('viewport')->content(
+            'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no',
+        )->load();
+
+        $frontendHandler->css([
+            'assets/vendor/bootstrap/css/bootstrap.min.css',
+            'assets/core/xe-ui-component/xe-ui-component.css',
+            'assets/core/settings/css/admin.css',
+        ])->load();
+
+        $frontendHandler->js([
+            'assets/core/settings/js/admin.bundle.js',
+        ])->appendTo('head')->load();
+    }
 }

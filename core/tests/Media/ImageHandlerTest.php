@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,7 +9,9 @@
 
 namespace Xpressengine\Tests\Media;
 
+use Exception;
 use Mockery as m;
+use ReflectionMethod;
 use Xpressengine\Media\Handlers\ImageHandler;
 
 class ImageHandlerTest extends \PHPUnit\Framework\TestCase
@@ -29,7 +32,7 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
             $instance->getPicture($mockMedia);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Media\Exceptions\WrongInstanceException', $e);
         }
     }
@@ -48,7 +51,11 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
     public function testCreateThumbnails()
     {
         list($repo, $storage) = $this->getMocks();
-        $instance = m::mock(ImageHandler::class, [$repo, $storage])
+
+        $instance = m::mock(ImageHandler::class, [
+            $repo,
+            $storage,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -69,20 +76,26 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
         $thumbnailer->shouldReceive('generate')->once()->andReturn('content string');
 
         $mockThumbFile = m::mock('Xpressengine\Storage\File');
+
         $storage->shouldReceive('create')->once()->with(
             'content string',
             '',
-            m::on(function () { return true; }),
+            m::on(function () {
+                return true;
+            }),
             null,
             null,
             null,
-            []
+            [],
         )->andReturn($mockThumbFile);
 
         $mockThumbImg = m::mock('Xpressengine\Media\Models\Image');
 
         $instance->shouldReceive('makeModel')->once()->with($mockThumbFile)->andReturn($mockThumbImg);
-        $instance->shouldReceive('setMetaData')->once()->with($mockThumbImg, ['type' => 'letter', 'code' => null]);
+        $instance->shouldReceive('setMetaData')->once()->with($mockThumbImg, [
+            'type' => 'letter',
+            'code' => null,
+        ]);
 
         $instance->createThumbnails($imageContent, $mockCommand);
     }
@@ -90,7 +103,11 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMakeThrownExceptionWhenGivenFileIsNotAvailable()
     {
         list($repo, $storage) = $this->getMocks();
-        $instance = m::mock(ImageHandler::class, [$repo, $storage])
+
+        $instance = m::mock(ImageHandler::class, [
+            $repo,
+            $storage,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -104,7 +121,7 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
             $instance->make($mockFile);
 
             $this->assertTrue(false);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertInstanceOf('Xpressengine\Media\Exceptions\NotAvailableException', $e);
         }
     }
@@ -112,7 +129,11 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
     public function testMake()
     {
         list($repo, $storage) = $this->getMocks();
-        $instance = m::mock(ImageHandler::class, [$repo, $storage])
+
+        $instance = m::mock(ImageHandler::class, [
+            $repo,
+            $storage,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -132,7 +153,11 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
     public function testSetMetaData()
     {
         list($repo, $storage) = $this->getMocks();
-        $instance = m::mock(ImageHandler::class, [$repo, $storage])
+
+        $instance = m::mock(ImageHandler::class, [
+            $repo,
+            $storage,
+        ])
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
@@ -142,7 +167,7 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
         $mockMeta->shouldReceive('create')->once()->with([
             'width' => 200,
             'height' => 300,
-            'type' => 'test'
+            'type' => 'test',
         ])->andReturnSelf();
 
         $mockImage->shouldReceive('hasMacro')->andReturn(false);
@@ -150,15 +175,20 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
         $mockImage->shouldReceive('meta')->andReturn($mockMeta);
         $mockImage->shouldReceive('setRelation')->once()->with('meta', $mockMeta)->andReturnSelf();
 
-        $instance->shouldReceive('extractDimension')->once()->with($mockImage)->andReturn([200, 300]);
+        $instance->shouldReceive('extractDimension')->once()->with($mockImage)->andReturn([
+            200,
+            300,
+        ]);
 
-        $this->invokeMethod($instance, 'setMetaData', [$mockImage, ['type' => 'test']]);
+        $this->invokeMethod($instance, 'setMetaData', [
+            $mockImage,
+            ['type' => 'test'],
+        ]);
     }
 
     private function invokeMethod($object, $method, $arguments)
     {
-        $rfm = new \ReflectionMethod($object, $method);
-        $rfm->setAccessible(true);
+        $rfm = new ReflectionMethod($object, $method);
 
         return $rfm->invokeArgs($object, $arguments);
     }

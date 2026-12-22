@@ -14,6 +14,7 @@ if (PHP_SAPI !== 'cli') {
 // 인증 정보는 명령행이나 환경 변수에 노출하지 않는다.
 $job = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
 define('__RUN_IN_ARTISAN__', true);
+
 if ($job['skipPlugin']) {
     define('__XE_PLUGIN_SKIP__', true);
 }
@@ -24,12 +25,16 @@ require __DIR__.'/app.php';
 Composer::setPackagistToken($job['token']);
 $input = new ArrayInput($job['inputs']);
 $input->setInteractive(false);
-$composer = new ComposerApplication();
+$composer = new ComposerApplication;
 $composer->setAutoExit(false);
 $code = $composer->run($input, new StreamOutput(STDERR, $job['verbosity']));
 
 if ($code === 0 && $job['resultPath'] !== null) {
-    $result = json_encode([XpressengineInstaller::$changed, XpressengineInstaller::$failed], JSON_THROW_ON_ERROR);
+    $result = json_encode([
+        XpressengineInstaller::$changed,
+        XpressengineInstaller::$failed,
+    ], JSON_THROW_ON_ERROR);
+
     if (file_put_contents($job['resultPath'], $result) !== strlen($result)) {
         throw new RuntimeException('Cannot write Composer installation results.');
     }

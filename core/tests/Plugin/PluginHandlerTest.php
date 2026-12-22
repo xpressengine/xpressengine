@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -8,31 +9,18 @@
 
 namespace Xpressengine\Tests\Plugin;
 
-use Illuminate\Contracts\View\Factory;
+use Error;
+use Exception;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
 use Mockery;
+use RuntimeException;
 use Xpressengine\Plugin\PluginCollection;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Plugin\PluginRegister;
 
 class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $config = Mockery::mock(\Xpressengine\Config\ConfigManager::class);
-        $config->shouldReceive('getVal')->with('plugin.list', [])->andReturn([]);
-        PluginCollection::setConfig($config);
-    }
-
-    protected function tearDown(): void
-    {
-        PluginCollection::setConfig(null);
-        Mockery::close();
-        parent::tearDown();
-    }
-
     public function testConstruct()
     {
         $handler = $this->getHandler();
@@ -50,13 +38,20 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $app = $this->makeApp();
         $app->shouldReceive('offsetGet')->with('path.plugins')->andReturn('/installed/plugins');
 
-        $legacy = new PluginHandler(repo: $repo, provider: $provider, viewFactory: $factory, register: $register, app: $app);
+        $legacy = new PluginHandler(
+            repo: $repo,
+            provider: $provider,
+            viewFactory: $factory,
+            register: $register,
+            app: $app,
+        );
+
         $current = new PluginHandler(
             pluginRepository: $repo,
             pluginProvider: $provider,
             viewFactory: $factory,
             pluginRegister: $register,
-            application: $app
+            application: $app,
         );
 
         $this->assertSame('xpressengine-plugin/news', PluginHandler::PLUGIN_VENDOR_NAME.'/news');
@@ -70,8 +65,15 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     public function testLegacyExceptionHookAndNativeBootErrorsKeepTheirCauses(): void
     {
         $app = $this->makeApp();
-        $app->shouldReceive('offsetGet')->with('config')->andReturn(['app.debug' => false, 'xe.plugin.sensitive' => false]);
-        $handler = new class($this->makeRepository(), $this->makeProvider(), $this->makeViewFactory(), $this->makeRegister(), $app) extends PluginHandler {
+        $app->shouldReceive('offsetGet')->with('config')->andReturn(
+            [
+                'app.debug' => false,
+                'xe.plugin.sensitive' => false,
+            ],
+        );
+
+        $handler = new class($this->makeRepository(), $this->makeProvider(), $this->makeViewFactory(), $this->makeRegister(), $app) extends PluginHandler
+        {
             public $caught;
 
             public function bootPlugin(\Xpressengine\Plugin\PluginEntity $entity)
@@ -79,16 +81,20 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 parent::bootPlugin($entity);
             }
 
-            protected function handleError(\Xpressengine\Plugin\PluginEntity $entity, \Exception $e)
+            protected function handleError(\Xpressengine\Plugin\PluginEntity $entity, Exception $e)
             {
                 $this->caught = $e;
                 parent::handleError($entity, $e);
             }
         };
 
-        $exception = new \RuntimeException('unavailable');
-        $error = new \Error('plugin error');
-        foreach (['first' => $exception, 'second' => $error] as $id => $cause) {
+        $exception = new RuntimeException('unavailable');
+        $error = new Error('plugin error');
+
+        foreach ([
+            'first' => $exception,
+            'second' => $error,
+        ] as $id => $cause) {
             $entity = $this->makeEntity();
             $entity->shouldReceive('getId')->andReturn($id);
             $entity->shouldReceive('getObject')->andThrow($cause);
@@ -96,6 +102,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             $handler->bootPlugin($entity);
             $this->assertSame($cause, $handler->getErrors()[$id]['exception']);
         }
+
         $this->assertSame($exception, $handler->caught);
     }
 
@@ -132,7 +139,6 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @return void
      */
     public function testActivatePluginFailIfNoEntityFound()
@@ -149,7 +155,6 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @return void
      */
     public function testActivatePluginFailIfEntityWasActivated()
@@ -169,7 +174,6 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @return void
      */
     public function testActivatePluginSuccess()
@@ -178,7 +182,6 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
         $plugin = Mockery::mock('\Xpressengine\Plugin\AbstractPlugin');
         $plugin->shouldReceive('register')->withNoArgs()->andReturnNull();
-
 
         $entity = $this->makeEntity();
         $entity->shouldReceive('getStatus')->once()->withNoArgs()->andReturn(PluginHandler::STATUS_DEACTIVATED);
@@ -192,7 +195,6 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $entity->shouldReceive('activate')->with('0.9')->andReturn(true);
         $entity->shouldReceive('getId')->withNoArgs()->andReturn($pluginId);
 
-
         $repo = $this->makeRepository();
         $repo->shouldReceive('load')->once()->andReturn([$pluginId => $entity]);
 
@@ -202,7 +204,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $handler = $this->getHandler($repo, null, null, null, $app);
         $config = $this->setConfig($handler);
         $config->shouldReceive('getVal')->with('plugin.list', [])->once()->andReturn([
-           $pluginId => []
+            $pluginId => [],
         ]);
         $config->shouldReceive('setVal')->withAnyArgs()->once()->andReturnNull();
 
@@ -210,7 +212,6 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @return void
      */
     public function testDeactivatePluginFailIfEntityWasNotActivated()
@@ -230,7 +231,6 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     *
      * @return void
      */
     public function testDeactivatePluginSuccess()
@@ -247,7 +247,6 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $entity->shouldReceive('getObject')->once()->withNoArgs()->andReturn($plugin);
         $entity->shouldReceive('getInstalledVersion')->withNoArgs()->andReturn('0.9');
 
-
         $repo = $this->makeRepository();
         $repo->shouldReceive('load')->once()->andReturn([$pluginId => $entity]);
 
@@ -255,12 +254,27 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $config = $this->setConfig($handler);
         $config->shouldReceive('getVal')->with('plugin.list', [])->once()->andReturn(
             [
-                $pluginId => []
-            ]
+                $pluginId => [],
+            ],
         );
         $config->shouldReceive('setVal')->withAnyArgs()->once()->andReturnNull();
 
         $handler->deactivatePlugin($pluginId);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $config = Mockery::mock(\Xpressengine\Config\ConfigManager::class);
+        $config->shouldReceive('getVal')->with('plugin.list', [])->andReturn([]);
+        PluginCollection::setConfig($config);
+    }
+
+    protected function tearDown(): void
+    {
+        PluginCollection::setConfig(null);
+        Mockery::close();
+        parent::tearDown();
     }
 
     /**
@@ -279,7 +293,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     private function makeViewFactory()
     {
         return Mockery::mock('\Illuminate\View\Factory', [
-            'addNamespace' => null
+            'addNamespace' => null,
         ]);
 
     }
@@ -292,7 +306,7 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     private function makeRegister()
     {
         return Mockery::mock('\Xpressengine\Plugin\PluginRegister', [
-            'addByEntity' => null
+            'addByEntity' => null,
         ]);
     }
 
@@ -321,16 +335,37 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     {
         $config = Mockery::mock('\Xpressengine\Config\ConfigManager');
         $handler->setConfig($config);
+
         return $config;
     }
 
-    private function getHandler($repo = null, $provider = null, $factory = null, $register = null, $app = null)
-    {
-        if($repo === null) $repo = $this->makeRepository();
-        if($provider === null) $provider = $this->makeProvider();
-        if($factory === null) $factory = $this->makeViewFactory();
-        if($register === null) $register = $this->makeRegister();
-        if($app === null) $app = $this->makeApp();
+    private function getHandler(
+        $repo = null,
+        $provider = null,
+        $factory = null,
+        $register = null,
+        $app = null,
+    ) {
+        if ($repo === null) {
+            $repo = $this->makeRepository();
+        }
+
+        if ($provider === null) {
+            $provider = $this->makeProvider();
+        }
+
+        if ($factory === null) {
+            $factory = $this->makeViewFactory();
+        }
+
+        if ($register === null) {
+            $register = $this->makeRegister();
+        }
+
+        if ($app === null) {
+            $app = $this->makeApp();
+        }
+
         return new PluginHandler($repo, $provider, $factory, $register, $app);
     }
 }

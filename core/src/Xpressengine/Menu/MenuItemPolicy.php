@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Menu Entity
  *
@@ -14,10 +15,10 @@
 
 namespace Xpressengine\Menu;
 
-use Xpressengine\User\UserInterface;
 use Xpressengine\Menu\Models\Menu;
-use Xpressengine\Permission\Policy;
 use Xpressengine\Menu\Models\MenuItem;
+use Xpressengine\Permission\Policy;
+use Xpressengine\User\UserInterface;
 
 /**
  * Class MenuItemPolicy
@@ -35,8 +36,8 @@ class MenuItemPolicy extends Policy
      * Check access allows
      *
      * @param UserInterface $user user instance
-     * @param MenuItem      $item menu item instance
-     * @param Menu|null     $menu menu instance
+     * @param MenuItem $item menu item instance
+     * @param Menu|null $menu menu instance
      * @return bool
      */
     public function access(UserInterface $user, MenuItem $item, ?Menu $menu = null)
@@ -48,8 +49,8 @@ class MenuItemPolicy extends Policy
      * Check visible allows
      *
      * @param UserInterface $user user instance
-     * @param MenuItem      $item menu item instance
-     * @param Menu|null     $menu menu instance
+     * @param MenuItem $item menu item instance
+     * @param Menu|null $menu menu instance
      * @return bool
      */
     public function visible(UserInterface $user, MenuItem $item, ?Menu $menu = null)

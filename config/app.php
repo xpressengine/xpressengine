@@ -1,4 +1,5 @@
 <?php
+
 /**
  * app.php
  *
@@ -283,7 +284,7 @@ return [
         'XeMenu' => App\Facades\XeMenu::class,
         'XeConfig' => App\Facades\XeConfig::class,
         'XeStorage' => App\Facades\XeStorage::class,
-        'XeSite'      => App\Facades\XeSite::class,
+        'XeSite' => App\Facades\XeSite::class,
         'XePresenter' => App\Facades\XePresenter::class,
         'XeFrontend' => App\Facades\XeFrontend::class,
         'XeDynamicField' => App\Facades\XeDynamicField::class,

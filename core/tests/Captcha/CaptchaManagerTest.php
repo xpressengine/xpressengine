@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -46,17 +47,17 @@ class CaptchaManagerTest extends TestCase
 
     private function getContainer()
     {
-        $app = new Container();
+        $app = new Container;
         $app->instance('config', new Repository([
             'captcha' => [
                 'driver' => 'google',
                 'apis' => [
                     'google' => [
                         'siteKey' => 'site_key',
-                        'secret' => 'secret_str'
-                    ]
-                ]
-            ]
+                        'secret' => 'secret_str',
+                    ],
+                ],
+            ],
         ]));
 
         return $app;

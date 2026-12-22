@@ -12,6 +12,7 @@ class RouteCacheTest extends TestCase
         // HTTP에서 route:cache가 새 앱을 부팅할 때와 같은 조건이다.
         $previous = $_SERVER['APP_RUNNING_IN_CONSOLE'] ?? null;
         $_SERVER['APP_RUNNING_IN_CONSOLE'] = 'false';
+
         try {
             return parent::createApplication();
         } finally {
@@ -27,11 +28,18 @@ class RouteCacheTest extends TestCase
     {
         $this->assertFalse($this->app->runningInConsole());
         $routes = $this->app->make('router')->getRoutes();
-        foreach (['first', 'second'] as $module) {
-            $routes->add(new Route('GET', "$module/posts", [
-                'module' => $module, 'as' => 'posts', 'uses' => 'PostsController@index',
+
+        foreach ([
+            'first',
+            'second',
+        ] as $module) {
+            $routes->add(new Route('GET', "{$module}/posts", [
+                'module' => $module,
+                'as' => 'posts',
+                'uses' => 'PostsController@index',
             ]));
         }
+
         $routes->refreshNameLookups();
         $cached = $routes->compile()['attributes'];
 

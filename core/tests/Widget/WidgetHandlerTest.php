@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -22,13 +23,12 @@ namespace Xpressengine\Support\Exceptions {
     }
 }
 
-
 namespace Xpressengine\Tests\Widget {
 
     use Illuminate\Container\Container;
     use Illuminate\Contracts\Debug\ExceptionHandler;
-    use PHPUnit\Framework\TestCase;
     use Mockery as m;
+    use PHPUnit\Framework\TestCase;
 
     use Xpressengine\Skin\Exceptions\SkinNotFoundException;
     use Xpressengine\User\Rating;
@@ -46,17 +46,11 @@ namespace Xpressengine\Tests\Widget {
         /**
          * @var array
          */
-        public static $ratingWhiteList = [Rating::SUPER, Rating::MANAGER, Rating::USER];
-
-        /**
-         * init
-         *
-         * @return void
-         */
-        protected function init()
-        {
-            // TODO: Implement init() method.
-        }
+        public static $ratingWhiteList = [
+            Rating::SUPER,
+            Rating::MANAGER,
+            Rating::USER,
+        ];
 
         /**
          * getSettingForm
@@ -95,13 +89,23 @@ namespace Xpressengine\Tests\Widget {
          *
          * @return mixed
          * @internal param array $args to render parameter array
-         *
          */
         public function render()
         {
             $dummyView = m::mock('Illuminate\Contracts\Support\Renderable');
             $dummyView->shouldReceive('render')->andReturn('fake Render String');
+
             return $dummyView;
+        }
+
+        /**
+         * init
+         *
+         * @return void
+         */
+        protected function init()
+        {
+            // TODO: Implement init() method.
         }
     }
 
@@ -116,10 +120,12 @@ namespace Xpressengine\Tests\Widget {
          * @var \Mockery\MockInterface $guard
          */
         protected $guard;
+
         /**
          * @var \Mockery\MockInterface $register
          */
         protected $register;
+
         /**
          * @var \Mockery\MockInterface $register
          */
@@ -247,21 +253,6 @@ namespace Xpressengine\Tests\Widget {
             $this->assertEquals('', $fakeWidgetRenderString);
         }
 
-        private function renderMissingWidget(WidgetHandler $widgetHandler)
-        {
-            $reporter = m::mock(ExceptionHandler::class);
-            $reporter->shouldReceive('report')->once()->with(m::type(NotFoundWidgetException::class));
-            $container = new Container();
-            $container->instance(ExceptionHandler::class, $reporter);
-            $previous = Container::getInstance();
-            Container::setInstance($container);
-            try {
-                return $widgetHandler->render('testWidgetId', []);
-            } finally {
-                Container::setInstance($previous);
-            }
-        }
-
         /**
          * testRenderExceptionOccurOnSuper
          *
@@ -314,7 +305,7 @@ namespace Xpressengine\Tests\Widget {
          * @return void
          */
         public function testSetup()
-            {
+        {
             $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
 
             $register = $this->register;
@@ -330,7 +321,6 @@ namespace Xpressengine\Tests\Widget {
          * testSetUpFail
          *
          * @return void
-         *
          */
         public function testSetUpFail()
         {
@@ -392,6 +382,7 @@ namespace Xpressengine\Tests\Widget {
             $widgetHandler = new WidgetHandler($this->register, $this->guard, $this->factory, false);
 
             $id = 'fakeWidgetId';
+
             $inputs = [
                 'args1' => 'value1',
                 'args2' => 'value2',
@@ -421,7 +412,22 @@ namespace Xpressengine\Tests\Widget {
             $this->guard = $guardMock;
             $this->factory = $factoryMock;
         }
-    }
 
+        private function renderMissingWidget(WidgetHandler $widgetHandler)
+        {
+            $reporter = m::mock(ExceptionHandler::class);
+            $reporter->shouldReceive('report')->once()->with(m::type(NotFoundWidgetException::class));
+            $container = new Container;
+            $container->instance(ExceptionHandler::class, $reporter);
+            $previous = Container::getInstance();
+            Container::setInstance($container);
+
+            try {
+                return $widgetHandler->render('testWidgetId', []);
+            } finally {
+                Container::setInstance($previous);
+            }
+        }
+    }
 
 }

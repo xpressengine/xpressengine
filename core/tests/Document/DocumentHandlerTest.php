@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -11,7 +12,6 @@ namespace Xpressengine\Tests\Document;
 use ArrayIterator;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
-use Xpressengine\Document\DocumentHandler;
 
 /**
  * Class DocumentHandler
@@ -26,8 +26,11 @@ use Xpressengine\Document\DocumentHandler;
 class DocumentHandlerTest extends TestCase
 {
     protected $conn;
+
     protected $configHandler;
+
     protected $instanceManager;
+
     protected $request;
 
     /**
@@ -63,92 +66,6 @@ class DocumentHandlerTest extends TestCase
         $this->request = $request;
     }
 
-
-    /**
-     * @return m\MockInterface|\Xpressengine\Document\Models\Document
-     */
-    private function getDocModel()
-    {
-        $doc = m::mock('Xpressengine\Document\Models\Document');
-        $doc->shouldReceive('getConnection')->andReturn($this->conn);
-        return $doc;
-    }
-
-    /**
-     * @return m\MockInterface|\Xpressengine\Document\Models\Revision
-     */
-    private function getRevisionModel()
-    {
-        $revision = m::mock('Xpressengine\Document\Models\Revision');
-        $revision->shouldReceive('getConnection')->andReturn($this->conn);
-        return $revision;
-    }
-
-    /**
-     * get User instance
-     *
-     * @return m\MockInterface|\Xpressengine\User\UserInterface
-     */
-    private function getUser()
-    {
-        $user = m::mock(
-            'Xpressengine\User\Models\User',
-            'Xpressengine\User\UserInterface'
-        );
-        return $user;
-    }
-
-    /**
-     * get config entity
-     *
-     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
-     */
-    private function getConfigEntity()
-    {
-        return m::mock('Xpressengine\Config\ConfigEntity');
-    }
-
-    /**
-     * @param array $items items
-     *
-     * @return m\MockInterface|\Illuminate\Pagination\LengthAwarePaginator
-     */
-    private function getPaginator(array $items)
-    {
-        $paginator = m::mock('Illuminate\Pagination\LengthAwarePaginator');
-        $paginator->shouldReceive('offsetSet');
-
-        $arrayIterator = new ArrayIterator($items);
-
-        $paginator->shouldReceive('getIterator')->andReturn($arrayIterator);
-
-        return $paginator;
-    }
-
-
-    /**
-     * get document handler instance
-     *
-     * return DocumentHandler
-     */
-    private function getHandler()
-    {
-        $conn = $this->conn;
-        $configHandler = $this->configHandler;
-        $instanceManager = $this->instanceManager;
-        $request = $this->request;
-
-        $handler = m::mock('Xpressengine\Document\DocumentHandler', [
-                $conn,
-                $configHandler,
-                $instanceManager,
-                $request
-            ])
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
-
-        return $handler;
-    }
     /**
      * test get property
      *
@@ -292,9 +209,16 @@ class DocumentHandlerTest extends TestCase
 
     public function testRefillingDocumentKeepsLaterMoveAndDynamicEdit()
     {
-        $this->conn->shouldReceive('getSchema')->with('documents')->andReturn(['instance_id', 'title']);
+        $this->conn->shouldReceive('getSchema')->with('documents')->andReturn([
+            'instance_id',
+            'title',
+        ]);
         $doc = $this->getDocModel()->makePartial();
-        $doc->fill(['instance_id' => 'old', 'title' => 'title', 'more_text' => 'original']);
+        $doc->fill([
+            'instance_id' => 'old',
+            'title' => 'title',
+            'more_text' => 'original',
+        ]);
         $doc->instance_id = 'new';
         $doc->more_text = 'edited';
 
@@ -314,6 +238,7 @@ class DocumentHandlerTest extends TestCase
             'email' => 'guest@example.com',
             'ipaddress' => '127.0.0.1',
         ];
+
         $doc = $this->getDocModel()->makePartial();
         $doc->shouldReceive('getAttribute')->with('instance_id')->andReturn('target');
         $doc->shouldReceive('getAttributes')->andReturn($stored + ['extra_text' => 'dynamic']);
@@ -368,7 +293,9 @@ class DocumentHandlerTest extends TestCase
         $originConfigEntity->shouldReceive('get')->with('group')->andReturn($group);
 
         $this->configHandler->shouldReceive('get')->with($originInstanceId)->andReturn($originConfigEntity);
-        $this->configHandler->shouldReceive('getOrDefault')->with($originInstanceId, 'site-a')->andReturn($originConfigEntity);
+        $this->configHandler->shouldReceive('getOrDefault')->with($originInstanceId, 'site-a')->andReturn(
+            $originConfigEntity,
+        );
         $this->configHandler->shouldReceive('getOrDefault')->with(null, 'site-a')->andReturn($originConfigEntity);
 
         $this->request->shouldReceive('ip')->andReturn('127.0.0.1');
@@ -468,10 +395,8 @@ class DocumentHandlerTest extends TestCase
         $this->assertInstanceOf('\Xpressengine\Document\Models\Document', $doc);
     }
 
-
     /**
      * test get
-     *
      */
     public function testGetFailDocumentNotFound()
     {
@@ -487,5 +412,93 @@ class DocumentHandlerTest extends TestCase
         $handler->shouldReceive('newModel')->andReturn($docModel);
 
         $handler->get($docId, $instanceId);
+    }
+
+    /**
+     * @return m\MockInterface|\Xpressengine\Document\Models\Document
+     */
+    private function getDocModel()
+    {
+        $doc = m::mock('Xpressengine\Document\Models\Document');
+        $doc->shouldReceive('getConnection')->andReturn($this->conn);
+
+        return $doc;
+    }
+
+    /**
+     * @return m\MockInterface|\Xpressengine\Document\Models\Revision
+     */
+    private function getRevisionModel()
+    {
+        $revision = m::mock('Xpressengine\Document\Models\Revision');
+        $revision->shouldReceive('getConnection')->andReturn($this->conn);
+
+        return $revision;
+    }
+
+    /**
+     * get User instance
+     *
+     * @return m\MockInterface|\Xpressengine\User\UserInterface
+     */
+    private function getUser()
+    {
+        $user = m::mock(
+            'Xpressengine\User\Models\User',
+            'Xpressengine\User\UserInterface',
+        );
+
+        return $user;
+    }
+
+    /**
+     * get config entity
+     *
+     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
+     */
+    private function getConfigEntity()
+    {
+        return m::mock('Xpressengine\Config\ConfigEntity');
+    }
+
+    /**
+     * @param array $items items
+     *
+     * @return m\MockInterface|\Illuminate\Pagination\LengthAwarePaginator
+     */
+    private function getPaginator(array $items)
+    {
+        $paginator = m::mock('Illuminate\Pagination\LengthAwarePaginator');
+        $paginator->shouldReceive('offsetSet');
+
+        $arrayIterator = new ArrayIterator($items);
+
+        $paginator->shouldReceive('getIterator')->andReturn($arrayIterator);
+
+        return $paginator;
+    }
+
+    /**
+     * get document handler instance
+     *
+     * return DocumentHandler
+     */
+    private function getHandler()
+    {
+        $conn = $this->conn;
+        $configHandler = $this->configHandler;
+        $instanceManager = $this->instanceManager;
+        $request = $this->request;
+
+        $handler = m::mock('Xpressengine\Document\DocumentHandler', [
+            $conn,
+            $configHandler,
+            $instanceManager,
+            $request,
+        ])
+            ->shouldAllowMockingProtectedMethods()
+            ->makePartial();
+
+        return $handler;
     }
 }

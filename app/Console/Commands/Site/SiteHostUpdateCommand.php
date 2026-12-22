@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SiteHostUpdateCommand.php
  *
@@ -82,7 +83,7 @@ final class SiteHostUpdateCommand extends Command
             $host = $this->validateHost($host);
         } catch (InvalidArgumentException $e) {
             $this->error(
-                "{$host} is incorrect host format. ex) example.com "
+                "{$host} is incorrect host format. ex) example.com ",
             );
 
             return 1;
@@ -92,7 +93,7 @@ final class SiteHostUpdateCommand extends Command
 
         if ($site === null) {
             $this->error(
-                "Cannot find site information. (find key :{$siteKey})"
+                "Cannot find site information. (find key :{$siteKey})",
             );
 
             return 1;
@@ -152,12 +153,12 @@ final class SiteHostUpdateCommand extends Command
         // 도메인 라벨 문자, 전체 길이, 라벨별 길이를 분리해 검증한다.
         if (
             preg_match("/^([a-z\d](-*[a-z\d])*)(\.([a-z\d](-*[a-z\d])*))*$/i", $host)
-            && preg_match("/^.{1,253}$/", $host)
+            && preg_match('/^.{1,253}$/', $host)
             && preg_match("/^[^\.]{1,63}(\.[^\.]{1,63})*$/", $host)
         ) {
             return $host;
         }
 
-        throw new InvalidArgumentException();
+        throw new InvalidArgumentException;
     }
 }

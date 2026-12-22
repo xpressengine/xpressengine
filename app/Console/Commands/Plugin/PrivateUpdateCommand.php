@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PrivateUpdateCommand.php
  *
@@ -15,6 +16,8 @@
 namespace App\Console\Commands\Plugin;
 
 use Composer\Util\Filesystem;
+use Exception;
+use RuntimeException;
 use Xpressengine\Foundation\Operator;
 
 /**
@@ -49,16 +52,16 @@ class PrivateUpdateCommand extends PluginCommand
      * Execute the console command.
      *
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle()
     {
-        if (!$plugin = $this->handler->getPlugin($name = $this->argument('name'))) {
-            throw new \Exception("The plugin[$name] is not found.");
+        if (! $plugin = $this->handler->getPlugin($name = $this->argument('name'))) {
+            throw new Exception("The plugin[{$name}] is not found.");
         }
 
-        if (!$plugin->isPrivate()) {
-            throw new \Exception("The plugin[$name] is not private plugin");
+        if (! $plugin->isPrivate()) {
+            throw new Exception("The plugin[{$name}] is not private plugin");
         }
 
         $activated = false;
@@ -70,20 +73,25 @@ class PrivateUpdateCommand extends PluginCommand
 
             $this->info('Unlink plugin');
             $this->output->write('  - Unlinking ... ');
+
             // 윈도우와의 호환성을 위해 Composer FileSystem 유틸로 삭제 (Junction 삭제 지원)
-            if (!app(Filesystem::class)->remove($plugin->getPath())) {
-                throw new \RuntimeException('Unable to unlink.');
+            if (! app(Filesystem::class)->remove($plugin->getPath())) {
+                throw new RuntimeException('Unable to unlink.');
             }
+
             $this->info('done');
 
             $this->updatePackages('install', [
-                ['name' => 'xpressengine-plugin/'.$plugin->getId(), 'version' => '*']
+                [
+                    'name' => 'xpressengine-plugin/'.$plugin->getId(),
+                    'version' => '*',
+                ],
             ]);
         }, function () use ($plugin, &$activated) {
-            if (!is_link($plugin->getPath())) {
+            if (! is_link($plugin->getPath())) {
                 app('files')->link(
                     app('path.privates').DIRECTORY_SEPARATOR.$plugin->getId(),
-                    $plugin->getPath()
+                    $plugin->getPath(),
                 );
             }
 

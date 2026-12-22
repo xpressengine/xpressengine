@@ -2,14 +2,14 @@
 
 namespace Xpressengine\Widget\Models;
 
-use Schema;
 use Illuminate\Support\Arr;
+use Schema;
 
 class WidgetBoxHistoryObserver
 {
     const WRITTEN_FIELDS = [
         WidgetBoxHistory::CONTENT,
-        WidgetBoxHistory::OPTIONS
+        WidgetBoxHistory::OPTIONS,
     ];
 
     public function updating(WidgetBox $widgetBox)
@@ -37,6 +37,7 @@ class WidgetBoxHistoryObserver
 
             if ($widgetBox->getRawOriginal($field) !== $updatedValue) {
                 $isUpdated = true;
+
                 break;
             }
         }
@@ -53,7 +54,7 @@ class WidgetBoxHistoryObserver
         $writtenHistoryData[WidgetBoxHistory::OPTIONS] = json_decode(Arr::get($writtenHistoryData, 'options'));
 
         if (array_key_exists('id', $writtenHistoryData)) {
-            unset($writtenHistoryData["id"]);
+            unset($writtenHistoryData['id']);
         }
 
         return $writtenHistoryData;

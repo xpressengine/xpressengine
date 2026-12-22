@@ -1,11 +1,11 @@
 <?php
+
 namespace DummyNamespace;
 
 use Xpressengine\DynamicField\AbstractSkin;
 
 class DummyClass extends AbstractSkin
 {
-
     /**
      * get name of skin
      *

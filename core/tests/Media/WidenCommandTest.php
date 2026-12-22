@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -20,21 +21,21 @@ class WidenCommandTest extends \PHPUnit\Framework\TestCase
 
     public function testGetName()
     {
-        $instance = new WidenCommand();
+        $instance = new WidenCommand;
 
         $this->assertEquals('widen', $instance->getName());
     }
 
     public function testGetMethod()
     {
-        $instance = new WidenCommand();
+        $instance = new WidenCommand;
 
         $this->assertEquals('widen', $instance->getMethod());
     }
 
     public function testGetExecArgs()
     {
-        $instance = new WidenCommand();
+        $instance = new WidenCommand;
 
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $dimension->shouldReceive('getWidth')->andReturn(200);

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -10,6 +11,7 @@ namespace Xpressengine\Tests\DynamicField;
 
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use Xpressengine\DynamicField\DatabaseProxy;
 
 /**
@@ -22,7 +24,6 @@ use Xpressengine\DynamicField\DatabaseProxy;
  */
 class DatabaseProxyTest extends TestCase
 {
-
     /**
      * @var m\MockInterface|\Xpressengine\DynamicField\DynamicFieldHandler
      */
@@ -63,37 +64,9 @@ class DatabaseProxyTest extends TestCase
         $handler->shouldReceive('getConfigHandler')->andReturn($configHandler);
         $handler->shouldReceive('getRegisterHandler')->andReturn($registerHandler);
 
-
         $this->handler = $handler;
         $this->configHandler = $configHandler;
         $this->registerHandler = $registerHandler;
-    }
-
-    /**
-     * invoked method
-     *
-     * @param mixed  $object     object
-     * @param string $methodName method name
-     * @param array  $parameters parameters
-     * @return mixed
-     */
-    private function invokeMethod(&$object, $methodName, array $parameters = array())
-    {
-        $reflection = new \ReflectionClass(get_class($object));
-        $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
-
-        return $method->invokeArgs($object, $parameters);
-    }
-
-    /**
-     * get config entity
-     *
-     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
-     */
-    private function getConfigEntity()
-    {
-        return m::mock('Xpressengine\Config\ConfigEntity');
     }
 
     /**
@@ -357,5 +330,31 @@ class DatabaseProxyTest extends TestCase
 
         $result = $proxy->orders($query, []);
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $result);
+    }
+
+    /**
+     * invoked method
+     *
+     * @param mixed $object object
+     * @param string $methodName method name
+     * @param array $parameters parameters
+     * @return mixed
+     */
+    private function invokeMethod(&$object, $methodName, array $parameters = [])
+    {
+        $reflection = new ReflectionClass(get_class($object));
+        $method = $reflection->getMethod($methodName);
+
+        return $method->invokeArgs($object, $parameters);
+    }
+
+    /**
+     * get config entity
+     *
+     * @return m\MockInterface|\Xpressengine\Config\ConfigEntity
+     */
+    private function getConfigEntity()
+    {
+        return m::mock('Xpressengine\Config\ConfigEntity');
     }
 }

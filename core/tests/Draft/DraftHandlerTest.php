@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -31,8 +32,14 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
 
         $auth->shouldReceive('user')->andReturn($mockUser);
 
-        $repo->shouldReceive('fetch')->once()->with(['user_id' => 'userId', 'key' => 'someKey'])
-            ->andReturn([$mockEntity1, $mockEntity2]);
+        $repo->shouldReceive('fetch')->once()->with([
+            'user_id' => 'userId',
+            'key' => 'someKey',
+        ])
+            ->andReturn([
+                $mockEntity1,
+                $mockEntity2,
+            ]);
 
         $drafts = $instance->get('someKey');
 
@@ -86,7 +93,6 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
 
         $auth->shouldReceive('guest')->andReturn(true);
 
-
         $result = $instance->set('someKey', ['foo' => 'bar']);
 
         $this->assertNull($result);
@@ -100,7 +106,6 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
         $repo->shouldReceive('find')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturnNull();
 
         $this->assertNull($instance->put('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', 'foo'));
-
 
         $mockEntity = m::mock('Xpressengine\Draft\DraftEntity');
         $mockEntity->shouldReceive('offsetSet');
@@ -135,7 +140,15 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
 
         $auth->shouldReceive('user')->andReturn($mockUser);
 
-        $repo->shouldReceive('fetch')->once()->with(['user_id' => 'userId', 'key' => 'someKey'])->andReturn([$mockEntity1, $mockEntity2]);
+        $repo->shouldReceive('fetch')->once()->with([
+            'user_id' => 'userId',
+            'key' => 'someKey',
+        ])->andReturn(
+            [
+                $mockEntity1,
+                $mockEntity2,
+            ],
+        );
 
         $this->assertTrue($instance->exists('someKey'));
     }
@@ -144,7 +157,7 @@ class DraftHandlerTest extends \PHPUnit\Framework\TestCase
     {
         return [
             m::mock('Xpressengine\Draft\DraftRepository'),
-            m::mock('Illuminate\Auth\AuthManager')
+            m::mock('Illuminate\Auth\AuthManager'),
         ];
     }
 }

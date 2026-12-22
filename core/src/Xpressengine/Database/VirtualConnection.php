@@ -1,4 +1,5 @@
 <?php
+
 /**
  * VirtualConnection
  *
@@ -15,6 +16,8 @@
 namespace Xpressengine\Database;
 
 use Closure;
+use Exception;
+use Generator;
 use Illuminate\Contracts\Cache\Repository as CacheContract;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DetectsLostConnections;
@@ -61,7 +64,7 @@ class VirtualConnection implements VirtualConnectionInterface
      *
      * @var int
      */
-    protected $seconds = 3600;
+    protected $seconds = 3_600;
 
     /**
      * The database table schemas
@@ -74,12 +77,28 @@ class VirtualConnection implements VirtualConnectionInterface
      * Create instance
      *
      * @param ConnectionInterface $connection connection instance
-     * @param ProxyManager        $proxy      proxy manager instance
+     * @param ProxyManager $proxy proxy manager instance
      */
     public function __construct(ConnectionInterface $connection, ProxyManager $proxy)
     {
         $this->connection = $connection;
         $this->proxy = $proxy;
+    }
+
+    /**
+     * 인터페이스에 정의되지 않은 기능을 수행 하기 위함.
+     * Illuminate\Database\Connection 의 method 실행.
+     *
+     * @param string $method method name
+     * @param array $parameters parameters
+     * @return mixed
+     */
+    public function __call($method, $parameters)
+    {
+        return call_user_func_array([
+            $this->connection,
+            $method,
+        ], $parameters);
     }
 
     /**
@@ -110,9 +129,9 @@ class VirtualConnection implements VirtualConnectionInterface
      * DynamicField 를 이용해 처리.
      * ProxyManager 에 register 된 Proxy 들을 처리.
      *
-     * @param string $table   table name
-     * @param array  $options proxy options
-     * @param bool   $proxy   use proxy
+     * @param string $table table name
+     * @param array $options proxy options
+     * @param bool $proxy use proxy
      * @return DynamicQuery
      */
     public function dynamic($table, array $options = [], $proxy = true)
@@ -120,13 +139,14 @@ class VirtualConnection implements VirtualConnectionInterface
         if (empty($options['table'])) {
             $options['table'] = $table;
         }
+
         $query = $this->query();
         $query->setProxyOption($options);
         $query->useDynamic(true);
         $query->useProxy($proxy);
+
         return $query->from($table);
     }
-
 
     /**
      * Get a new query builder instance.
@@ -152,12 +172,12 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Run a select statement and return a single result.
      *
-     * @param string $query    query
-     * @param array  $bindings bindings
-     * @param bool   $useReadPdo use read PDO
+     * @param string $query query
+     * @param array $bindings bindings
+     * @param bool $useReadPdo use read PDO
      * @return mixed
      */
-    public function selectOne($query, $bindings = array(), $useReadPdo = true)
+    public function selectOne($query, $bindings = [], $useReadPdo = true)
     {
         return $this->connection->selectOne($query, $bindings, $useReadPdo);
     }
@@ -173,12 +193,12 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Run a select statement against the database.
      *
-     * @param string $query      query
-     * @param array  $bindings   bindings
-     * @param bool   $useReadPdo use read PDO
+     * @param string $query query
+     * @param array $bindings bindings
+     * @param bool $useReadPdo use read PDO
      * @return array
      */
-    public function select($query, $bindings = array(), $useReadPdo = true)
+    public function select($query, $bindings = [], $useReadPdo = true)
     {
         return $this->connection->select($query, $bindings, $useReadPdo);
     }
@@ -186,10 +206,10 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Run a select statement against the database and returns a generator.
      *
-     * @param string $query      query
-     * @param array  $bindings   bindings
-     * @param bool   $useReadPdo use read PDO
-     * @return \Generator
+     * @param string $query query
+     * @param array $bindings bindings
+     * @param bool $useReadPdo use read PDO
+     * @return Generator
      */
     public function cursor($query, $bindings = [], $useReadPdo = true)
     {
@@ -199,11 +219,11 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Run an insert statement against the database.
      *
-     * @param string $query    query
-     * @param array  $bindings bindings
+     * @param string $query query
+     * @param array $bindings bindings
      * @return bool
      */
-    public function insert($query, $bindings = array())
+    public function insert($query, $bindings = [])
     {
         return $this->connection->insert($query, $bindings);
     }
@@ -211,11 +231,11 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Run an update statement against the database.
      *
-     * @param string $query    query
-     * @param array  $bindings bindings
+     * @param string $query query
+     * @param array $bindings bindings
      * @return int
      */
-    public function update($query, $bindings = array())
+    public function update($query, $bindings = [])
     {
         return $this->connection->update($query, $bindings);
     }
@@ -223,11 +243,11 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Run a delete statement against the database.
      *
-     * @param string $query    query
-     * @param array  $bindings bindings
+     * @param string $query query
+     * @param array $bindings bindings
      * @return int
      */
-    public function delete($query, $bindings = array())
+    public function delete($query, $bindings = [])
     {
         return $this->connection->delete($query, $bindings);
     }
@@ -235,11 +255,11 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Execute an SQL statement and return the boolean result.
      *
-     * @param string $query    query
-     * @param array  $bindings bindings
+     * @param string $query query
+     * @param array $bindings bindings
      * @return bool
      */
-    public function statement($query, $bindings = array())
+    public function statement($query, $bindings = [])
     {
         return $this->connection->statement($query, $bindings);
     }
@@ -247,11 +267,11 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Run an SQL statement and get the number of rows affected.
      *
-     * @param string $query    query
-     * @param array  $bindings bindings
+     * @param string $query query
+     * @param array $bindings bindings
      * @return int
      */
-    public function affectingStatement($query, $bindings = array())
+    public function affectingStatement($query, $bindings = [])
     {
         return $this->connection->affectingStatement($query, $bindings);
     }
@@ -281,11 +301,11 @@ class VirtualConnection implements VirtualConnectionInterface
     /**
      * Execute a Closure within a transaction.
      *
-     * @param \Closure $callback callback
-     * @param int      $attempts number of attempts
+     * @param Closure $callback callback
+     * @param int $attempts number of attempts
      * @return mixed
      *
-     * @throws \Exception|\Throwable
+     * @throws Exception|Throwable
      */
     public function transaction(Closure $callback, $attempts = 1)
     {
@@ -294,8 +314,7 @@ class VirtualConnection implements VirtualConnectionInterface
         // Temporary (#30): remove in #38 once the bundled comment plugin runs its DDL
         // outside install/uninstall transactions. DDL cannot be rolled back.
         if (
-            PHP_VERSION_ID < 80000
-            || ! $connection instanceof MySqlConnection
+            ! $connection instanceof MySqlConnection
             || $connection->transactionLevel() !== 0
             || ! ((new ReflectionFunction($callback))->getClosureThis() instanceof CommentPlugin)
         ) {
@@ -376,7 +395,7 @@ class VirtualConnection implements VirtualConnectionInterface
      */
     public function getSchema($table)
     {
-        if (!isset(static::$schemas[$table])) {
+        if (! isset(static::$schemas[$table])) {
             $cache = static::getCache();
 
             if ($cache->has($table) === false) {
@@ -393,7 +412,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * set database table schema
      *
      * @param string $table table name
-     * @param bool   $force force
+     * @param bool $force force
      * @return bool
      */
     public function setSchemaCache($table, $force = false)
@@ -405,11 +424,13 @@ class VirtualConnection implements VirtualConnectionInterface
         }
 
         $schema = $this->connection->getSchemaBuilder()->getColumnListing($table);
+
         if (count($schema) === 0) {
             return false;
         }
 
         $cache->put($table, $schema, $this->seconds);
+
         return true;
     }
 
@@ -445,19 +466,6 @@ class VirtualConnection implements VirtualConnectionInterface
         $this->seconds = $seconds;
     }
 
-    /**
-     * 인터페이스에 정의되지 않은 기능을 수행 하기 위함.
-     * Illuminate\Database\Connection 의 method 실행.
-     *
-     * @param string $method     method name
-     * @param array  $parameters parameters
-     * @return mixed
-     */
-    public function __call($method, $parameters)
-    {
-        return call_user_func_array([$this->connection, $method], $parameters);
-    }
-
     private function commentTransaction(MySqlConnection $connection, Closure $callback, $attempts)
     {
         $result = null;
@@ -469,7 +477,7 @@ class VirtualConnection implements VirtualConnectionInterface
                 $callback,
                 &$result,
                 &$implicitCommit,
-                &$failure
+                &$failure,
             ) {
                 $implicitCommit = false;
                 $failure = null;

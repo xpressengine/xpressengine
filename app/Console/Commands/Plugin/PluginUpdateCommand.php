@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginUpdateCommand.php
  *
@@ -12,6 +13,8 @@
  * @link        http://www.xpressengine.com
  */
 namespace App\Console\Commands\Plugin;
+
+use Exception;
 
 /**
  * Class PluginUpdateCommand
@@ -44,7 +47,7 @@ class PluginUpdateCommand extends PluginCommand
      * Execute the console command.
      *
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle()
     {
@@ -52,10 +55,12 @@ class PluginUpdateCommand extends PluginCommand
 
         // 플러그인 정보 출력
         // 업데이트 플러그인 정보
-        $this->warn(PHP_EOL."Information of the plugin that should be updated:");
+        $this->warn(PHP_EOL.'Information of the plugin that should be updated:');
 
         foreach ($data as $info) {
-            $this->line('  '. $info['title'] .' - '. $info['name'].': '.$info['plugin']->getVersion().' -> '.$info['version'].PHP_EOL);
+            $this->line(
+                '  '.$info['title'].' - '.$info['name'].': '.$info['plugin']->getVersion().' -> '.$info['version'].PHP_EOL,
+            );
         }
 
         // 안내 멘트 출력
@@ -63,10 +68,10 @@ class PluginUpdateCommand extends PluginCommand
             // 위 플러그인의 새버전을 다운로드합니다.
             // 위 플러그인이 의존하는 다른 플러그인이 함께 다운로드 될 수 있으며, 수 분이 소요될수 있습니다.
             // 플러그인을 다운로드하시겠습니까?"
-                "The new version of above plugin will be downloaded. \r\n ".
-                "Dependent plugins can be installed together. \r\n ".
-                "It may take up to a few minutes. Do you want to download the plugin?"
-            ) === false
+            "The new version of above plugin will be downloaded. \r\n ".
+            "Dependent plugins can be installed together. \r\n ".
+            'It may take up to a few minutes. Do you want to download the plugin?',
+        ) === false
         ) {
             return;
         }
@@ -85,15 +90,15 @@ class PluginUpdateCommand extends PluginCommand
 
         if (count($updated) < 1) {
             $this->output->error(
-            // $name:$version 플러그인을 업데이트하지 못했습니다. 플러그인 간의 의존관계로 인해 업데이트가 불가능할 수도 있습니다.
-            // 플러그인 간의 의존성을 살펴보시기 바랍니다.
-                "Plugin update failed. It may have failed due to dependencies between plugins. ".
-                "Please check the plugin dependencies."
+                // $name:$version 플러그인을 업데이트하지 못했습니다. 플러그인 간의 의존관계로 인해 업데이트가 불가능할 수도 있습니다.
+                // 플러그인 간의 의존성을 살펴보시기 바랍니다.
+                'Plugin update failed. It may have failed due to dependencies between plugins. '.
+                'Please check the plugin dependencies.',
             );
         }
 
         foreach ($updated as $name => $version) {
-            $this->output->success("$name:$version plugin is updated");
+            $this->output->success("{$name}:{$version} plugin is updated");
         }
     }
 
@@ -102,7 +107,7 @@ class PluginUpdateCommand extends PluginCommand
      *
      * @param array $plugins plugins
      * @return array
-     * @throws \Exception
+     * @throws Exception
      */
     protected function getPluginData($plugins)
     {
@@ -112,14 +117,14 @@ class PluginUpdateCommand extends PluginCommand
             list($id, $version) = $this->parse($key);
 
             // 플러그인이 이미 설치돼 있는지 검사
-            if (!$plugin = $this->handler->getPlugin($id)) {
+            if (! $plugin = $this->handler->getPlugin($id)) {
                 // 설치되어 있지 않은 플러그인입니다.
-                throw new \Exception('Plugin not found');
+                throw new Exception('Plugin not found');
             }
 
             if (file_exists($plugin->getPath('vendor'))) {
                 // 개발모드의 플러그인입니다. 개발모드의 플러그인은 업데이트 할 수 없습니다.
-                throw new \Exception("The plugin is in develop mode. Can't update plugin in develop mode.");
+                throw new Exception("The plugin is in develop mode. Can't update plugin in develop mode.");
             }
 
             $data[] = array_merge($this->getPluginInfo($id, $version), ['plugin' => $plugin]);

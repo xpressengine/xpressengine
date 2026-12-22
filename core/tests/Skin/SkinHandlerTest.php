@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -9,23 +10,17 @@
 namespace Xpressengine\Tests\Skin;
 
 use Mockery;
+use ReflectionObject;
 use Xpressengine\Register\Container;
 use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Skin\SkinInstanceStore;
 
 class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 {
-
     /**
      * @var SkinHandler
      */
     protected $handler;
-
-    protected function tearDown(): void
-    {
-        \Mockery::close();
-        parent::tearDown();
-    }
 
     public function testGet()
     {
@@ -89,8 +84,14 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 
         /** @var Mockery\MockInterface $store */
         $store = $this->getStore();
-        $store->shouldReceive('getSelectedSkin')->withArgs([$key, 'desktop'])->andReturnNull();
-        $store->shouldReceive('getConfigs')->withArgs([$key, 'module/pluginA@real/skin/test'])->andReturn(['config']);
+        $store->shouldReceive('getSelectedSkin')->withArgs([
+            $key,
+            'desktop',
+        ])->andReturnNull();
+        $store->shouldReceive('getConfigs')->withArgs([
+            $key,
+            'module/pluginA@real/skin/test',
+        ])->andReturn(['config']);
         $this->handler->setStore($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/test');
@@ -105,10 +106,14 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 
         /** @var Mockery\MockInterface $store */
         $store = $this->getStore();
-        $store->shouldReceive('getSelectedSkin')->withArgs([$key, 'desktop'])->andReturn(
-            'module/pluginA@real/skin/test'
-        );
-        $store->shouldReceive('getConfigs')->withArgs([$key, 'module/pluginA@real/skin/test'])->andReturn(['config']);
+        $store->shouldReceive('getSelectedSkin')->withArgs([
+            $key,
+            'desktop',
+        ])->andReturn('module/pluginA@real/skin/test');
+        $store->shouldReceive('getConfigs')->withArgs([
+            $key,
+            'module/pluginA@real/skin/test',
+        ])->andReturn(['config']);
         $this->handler->setStore($store);
 
         $this->handler->setDefaultSkin($key, 'module/pluginA@real/skin/test');
@@ -119,7 +124,6 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 
     /**
      * testGetAssigndWhenSkinNotExists
-     *
      */
     public function testGetAssigndWhenSkinNotExists()
     {
@@ -128,8 +132,14 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 
         /** @var Mockery\MockInterface $store */
         $store = $this->getStore();
-        $store->shouldReceive('getSelectedSkin')->withArgs([$key, 'desktop'])->andReturnNull();
-        $store->shouldReceive('getConfigs')->withArgs([$key, 'noskin'])->andReturnNull();
+        $store->shouldReceive('getSelectedSkin')->withArgs([
+            $key,
+            'desktop',
+        ])->andReturnNull();
+        $store->shouldReceive('getConfigs')->withArgs([
+            $key,
+            'noskin',
+        ])->andReturnNull();
         $this->handler->setStore($store);
 
         $skinObj = $this->handler->getAssigned($key, null);
@@ -157,23 +167,44 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
         /** @var Mockery\MockInterface $store */
         $store = $this->getStore();
         $store->shouldReceive('setSelectedSkin')->withArgs(
-            [$key.SkinHandler::INSTANCE_DELIMITER.$instanceId, 'desktop', 'foo']
+            [
+                $key.SkinHandler::INSTANCE_DELIMITER.$instanceId,
+                'desktop',
+                'foo',
+            ],
         )->once()->andReturnNull();
 
         $this->handler->setStore($store);
 
-        $this->handler->assign([$key, $instanceId], $skin);
+        $this->handler->assign([
+            $key,
+            $instanceId,
+        ], $skin);
     }
-
 
     public function testMergeKey()
     {
         $d = SkinHandler::INSTANCE_DELIMITER;
         $this->assertEquals("a{$d}b", $this->handler->mergeKey('a', 'b'));
-        $this->assertEquals("a", $this->handler->mergeKey('a'));
-        $this->assertEquals("a{$d}b", $this->handler->mergeKey(['a', 'b']));
-        $this->assertEquals("a{$d}b{$d}c", $this->handler->mergeKey(['a', 'b'], 'c'));
-        $this->assertEquals("a{$d}c", $this->handler->mergeKey(['a', null], 'c'));
+        $this->assertEquals('a', $this->handler->mergeKey('a'));
+        $this->assertEquals("a{$d}b", $this->handler->mergeKey([
+            'a',
+            'b',
+        ]));
+        $this->assertEquals("a{$d}b{$d}c", $this->handler->mergeKey([
+            'a',
+            'b',
+        ], 'c'));
+        $this->assertEquals("a{$d}c", $this->handler->mergeKey([
+            'a',
+            null,
+        ], 'c'));
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 
     protected function setUp(): void
@@ -184,9 +215,9 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 
     protected function getPropertyValue($object, $property)
     {
-        $refl = new \ReflectionObject($object);
+        $refl = new ReflectionObject($object);
         $repoProp = $refl->getProperty($property);
-        $repoProp->setAccessible(true);
+
         return $repoProp->getValue($object);
     }
 
@@ -209,7 +240,9 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
             'module/pluginA@forum/settingsSkin/pluginA@red',
             'module/pluginA@forum/settingsSkin/pluginA@blue',
         ];
+
         $skins = [];
+
         foreach ($skinIds as $id) {
             $skinClass = $this->makeSkinMock($id);
             $skins[$id] = $skinClass;
@@ -218,23 +251,23 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
 
         $container->shouldReceive('get')->withArgs(['noskin/skin'])->andReturnNull();
         $container->shouldReceive('get')->withArgs(['module/pluginA@board/skin'])->andReturn(
-            array_splice($skins, 0, 2)
+            array_splice($skins, 0, 2),
         );
         $container->shouldReceive('get')->withArgs(['module/pluginA@board/settingsSkin'])->andReturnNull();
 
         $container->shouldReceive('get')->withArgs(['module/pluginA@real/settingsSkin/test'])->andReturn(
-            TestSkin::class
+            TestSkin::class,
         );
         $container->shouldReceive('get')->withArgs(['module/pluginA@real/settingsSkin'])->andReturn(
             [
                 'module/pluginA@real/settingsSkin/test' => TestSkin::class,
-            ]
+            ],
         );
         $container->shouldReceive('get')->withArgs(['module/pluginA@real/skin/test'])->andReturn(TestSkin::class);
         $container->shouldReceive('get')->withArgs(['module/pluginA@real/skin'])->andReturn(
             [
                 'module/pluginA@real/skin/test' => TestSkin::class,
-            ]
+            ],
         );
 
         return $container;
@@ -246,6 +279,7 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
     protected function getStore()
     {
         $store = Mockery::mock('Xpressengine\Skin\SkinInstanceStore');
+
         return $store;
     }
 
@@ -257,15 +291,20 @@ class SkinHandlerTest extends \PHPUnit\Framework\TestCase
      */
     protected function makeSkinMock($id)
     {
-        $postfix = str_replace(['/', '@'], '_', $id);
-        $mock = \Mockery::mock(
+        $postfix = str_replace([
+            '/',
+            '@',
+        ], '_', $id);
+
+        $mock = Mockery::mock(
             'alias:Skin_'.$postfix,
             'Xpressengine\Skin\AbstractSkin',
             [
                 'getId' => $id,
                 'getTitle' => 'skin for test',
-            ]
+            ],
         );
+
         return 'Skin_'.$postfix;
     }
 }

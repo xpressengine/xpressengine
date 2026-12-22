@@ -1,4 +1,5 @@
 <?php
+
 /**
  * WidgetBox Model
  *
@@ -17,6 +18,7 @@ namespace Xpressengine\Widget\Models;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Arr;
 use LogicException;
+use XeSite;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
 /**
@@ -49,72 +51,13 @@ class WidgetBox extends DynamicModel
         'title',
         'content',
         'options',
-        'site_key'
+        'site_key',
     ];
 
     /**
      * @var string
      */
     protected $keyType = 'string';
-
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), [
-            'content' => 'array',
-            'options' => 'array',
-        ]);
-    }
-
-    private function originalSiteKey()
-    {
-        if (!isset($this->original['id'], $this->original['site_key'])) {
-            throw new LogicException('WidgetBox requires both id and site_key.');
-        }
-
-        return $this->original['site_key'];
-    }
-
-    protected function setKeysForSelectQuery($query)
-    {
-        return parent::setKeysForSelectQuery($query)->where('site_key', $this->originalSiteKey());
-    }
-
-    private function siteKeyForWrite()
-    {
-        $siteKey = $this->originalSiteKey();
-        if (!isset($this->attributes['id'], $this->attributes['site_key']) || $this->isDirty(['id', 'site_key'])) {
-            throw new LogicException('WidgetBox identity cannot be changed.');
-        }
-
-        return $siteKey;
-    }
-
-    protected function setKeysForSaveQuery($query)
-    {
-        return parent::setKeysForSaveQuery($query)->where('site_key', $this->siteKeyForWrite());
-    }
-
-    protected function performDeleteOnModel()
-    {
-        // 삭제된 행이 없으면 이력과 권한도 그대로 둔다.
-        if ($this->setKeysForSaveQuery($this->newModelQuery())->delete() !== 1) {
-            throw (new ModelNotFoundException())->setModel(static::class, [$this->getKey()]);
-        }
-
-        $this->exists = false;
-    }
-
-    private function loadOriginalLayout()
-    {
-        // 부분 조회 후 처음 수정할 때만 이력과 레이아웃 변환에 필요한 원본을 읽는다.
-        $this->siteKeyForWrite();
-        if (!isset($this->original['content'], $this->original['options'])) {
-            $layout = $this->setKeysForSelectQuery($this->newModelQuery())
-                ->useWritePdo()->firstOrFail(['content', 'options'])->getAttributes();
-            $this->original += $layout;
-            $this->attributes += $layout;
-        }
-    }
 
     /**
      * get Support Container
@@ -156,10 +99,127 @@ class WidgetBox extends DynamicModel
             : $this->getRowsContent($content);
     }
 
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'content' => 'array',
+            'options' => 'array',
+        ]);
+    }
+
+    protected function setKeysForSelectQuery($query)
+    {
+        return parent::setKeysForSelectQuery($query)->where('site_key', $this->originalSiteKey());
+    }
+
+    protected function setKeysForSaveQuery($query)
+    {
+        return parent::setKeysForSaveQuery($query)->where('site_key', $this->siteKeyForWrite());
+    }
+
+    protected function performDeleteOnModel()
+    {
+        // 삭제된 행이 없으면 이력과 권한도 그대로 둔다.
+        if ($this->setKeysForSaveQuery($this->newModelQuery())->delete() !== 1) {
+            throw (new ModelNotFoundException)->setModel(static::class, [$this->getKey()]);
+        }
+
+        $this->exists = false;
+    }
+
+    /**
+     * @return void
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        self::creating(static function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
+            }
+        });
+
+        self::updating(static function (WidgetBox $model) {
+            $model->loadOriginalLayout();
+
+            $originalOptions = json_decode(
+                $model->getRawOriginal('options'),
+                JSON_OBJECT_AS_ARRAY,
+            );
+
+            $originSupportContainer = $originalOptions['presenter']::SUPPORT_CONTAINER;
+            $supportContainer = $model->getPresenter()::SUPPORT_CONTAINER;
+
+            if ($supportContainer && ! $originSupportContainer) {
+                $rows = $model->getAttributeValue('content');
+
+                if ($rows) {
+                    $model->setAttribute('content', [$rows]);
+                }
+            }
+
+            $model->setAttribute(
+                'options',
+                array_merge($model->getOptions(), [
+                    'supportContainer' => $supportContainer,
+                ]),
+            );
+
+            $content = $model->getContent();
+            $model->setAttribute('content', $content);
+        });
+
+        static::observe(WidgetBoxHistoryObserver::class);
+    }
+
+    private function originalSiteKey()
+    {
+        if (! isset($this->original['id'], $this->original['site_key'])) {
+            throw new LogicException('WidgetBox requires both id and site_key.');
+        }
+
+        return $this->original['site_key'];
+    }
+
+    private function siteKeyForWrite()
+    {
+        $siteKey = $this->originalSiteKey();
+
+        if (
+            ! isset($this->attributes['id'], $this->attributes['site_key'])
+            || $this->isDirty([
+                'id',
+                'site_key',
+            ])
+        ) {
+            throw new LogicException('WidgetBox identity cannot be changed.');
+        }
+
+        return $siteKey;
+    }
+
+    private function loadOriginalLayout()
+    {
+        // 부분 조회 후 처음 수정할 때만 이력과 레이아웃 변환에 필요한 원본을 읽는다.
+        $this->siteKeyForWrite();
+
+        if (! isset($this->original['content'], $this->original['options'])) {
+            $layout = $this->setKeysForSelectQuery($this->newModelQuery())
+                ->useWritePdo()->firstOrFail([
+                    'content',
+                    'options',
+                ])->getAttributes();
+
+            $this->original += $layout;
+            $this->attributes += $layout;
+        }
+    }
+
     /**
      * get containers content
      *
-     * @param  array  $containers
+     * @param array $containers
      * @return array
      */
     private function getContainersContent(array $containers)
@@ -167,10 +227,9 @@ class WidgetBox extends DynamicModel
         foreach ($containers as &$container) {
             $hasNotStringKeys = count(array_filter(array_keys($container), 'is_string')) === 0;
 
-            if ($hasNotStringKeys && !array_key_exists('rows', $container)) {
+            if ($hasNotStringKeys && ! array_key_exists('rows', $container)) {
                 $container = $this->getContainerData($container);
             }
-
 
             if (array_key_exists('rows', $container)) {
                 $container['rows'] = $this->getRowsContent($container['rows']);
@@ -183,7 +242,7 @@ class WidgetBox extends DynamicModel
     /**
      * make rows content
      *
-     * @param  array  $rows
+     * @param array $rows
      * @return array
      */
     private function getRowsContent(array $rows)
@@ -193,7 +252,7 @@ class WidgetBox extends DynamicModel
         foreach ($rows as &$row) {
             $hasNotStringKeys = count(array_filter(array_keys($row), 'is_string')) === 0;
 
-            if ($hasNotStringKeys && !array_key_exists('cols', $row)) {
+            if ($hasNotStringKeys && ! array_key_exists('cols', $row)) {
                 $row = $this->getRowData($row);
             }
         }
@@ -230,51 +289,7 @@ class WidgetBox extends DynamicModel
     }
 
     /**
-     * @return void
-     */
-    protected static function boot()
-    {
-        parent::boot();
-
-        self::creating(static function ($model) {
-            if (!isset($model->site_key)) {
-                $model->site_key = \XeSite::getCurrentSiteKey();
-            }
-        });
-
-        self::updating(static function (WidgetBox $model) {
-            $model->loadOriginalLayout();
-            $originalOptions = json_decode(
-                $model->getRawOriginal('options'),
-                JSON_OBJECT_AS_ARRAY
-            );
-
-            $originSupportContainer = $originalOptions['presenter']::SUPPORT_CONTAINER;
-            $supportContainer = $model->getPresenter()::SUPPORT_CONTAINER;
-
-            if ($supportContainer && !$originSupportContainer) {
-                $rows = $model->getAttributeValue('content');
-                if ($rows) {
-                    $model->setAttribute('content', [$rows]);
-                }
-            }
-
-            $model->setAttribute(
-                'options',
-                array_merge($model->getOptions(), [
-                    'supportContainer' => $supportContainer
-                ])
-            );
-
-            $content = $model->getContent();
-            $model->setAttribute('content', $content);
-        });
-
-        static::observe(WidgetBoxHistoryObserver::class);
-    }
-
-    /**
-     * @param  array  $content
+     * @param array $content
      * @return array
      */
     private function getContainersToRaws(array $content)

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * RequiredDF.php
  *
@@ -36,15 +37,15 @@ class RequiredDF
      * Handle an incoming request.
      *
      * @param \Illuminate\Http\Request $request request
-     * @param \Closure                 $next    to be called next
+     * @param Closure $next to be called next
      *
      * @return mixed
      */
     public function handle($request, Closure $next)
     {
-        if (Auth::check() &&
-            !Auth::user()->isAdmin() &&
-            !$request->routeIs(app('config')->get('xe.dynamicField.required.exceptRouteNames'))
+        if (Auth::check()
+            && ! Auth::user()->isAdmin()
+            && ! $request->routeIs(app('config')->get('xe.dynamicField.required.exceptRouteNames'))
         ) {
             $fields = XeDynamicField::gets('user');
 
@@ -58,6 +59,7 @@ class RequiredDF
                 return $field->getRules();
             })->collapse()->filter(function ($rules) {
                 $rules = array_map('\Illuminate\Support\Str::snake', explode('|', $rules));
+
                 return in_array('required', $rules);
             })->map(function () {
                 return 'required';

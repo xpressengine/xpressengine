@@ -1,4 +1,5 @@
 <?php
+
 /**
  * TrashServiceProvider.php
  *
@@ -16,10 +17,10 @@ namespace App\Providers;
 
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
-use Xpressengine\Interception\InterceptionHandler;
-use Xpressengine\Trash\TrashManager;
-use Xpressengine\Register\Container as RegisterContainer;
 use Xpressengine\Database\DatabaseHandler;
+use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Register\Container as RegisterContainer;
+use Xpressengine\Trash\TrashManager;
 
 /**
  * 휴지통 도메인 서비스를 컨테이너와 관리자 메뉴에 연결한다.
@@ -76,7 +77,7 @@ final class TrashServiceProvider extends ServiceProvider
 
         $this->app->alias(
             TrashManager::class,
-            'xe.trash'
+            'xe.trash',
         );
     }
 
@@ -86,14 +87,14 @@ final class TrashServiceProvider extends ServiceProvider
      * TrashManager는 전역 레지스트리와 데이터베이스 연결을 함께 사용하므로
      * Provider에서 생성 경계를 고정해 컨테이너가 항상 동일한 구성의 싱글톤을 제공하게 한다.
      *
-     * @param  Application  $app
+     * @param Application $app
      * @return TrashManager
      */
     private function createTrashManager(Application $app): TrashManager
     {
         $proxyClass = $app[InterceptionHandler::class]->proxy(
             TrashManager::class,
-            'Trash'
+            'Trash',
         );
 
         return new $proxyClass(
@@ -118,12 +119,12 @@ final class TrashServiceProvider extends ServiceProvider
                 $menu['contents']['submenu']['trash'] = [
                     'title' => xe_trans('xe::trash').' '.xe_trans('xe::manage'),
                     'description' => '',
-                    'link' => route('manage.trash.index')
+                    'link' => route('manage.trash.index'),
 
                 ];
 
                 return $menu;
-            }
+            },
         );
     }
 }

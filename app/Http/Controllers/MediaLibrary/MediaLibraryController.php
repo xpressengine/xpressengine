@@ -1,4 +1,5 @@
 <?php
+
 /**
  * MediaLibraryController.php
  *
@@ -15,10 +16,13 @@
 namespace App\Http\Controllers\MediaLibrary;
 
 use App\Http\Controllers\Controller;
+use Exception;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Xpressengine\Http\Request;
+use Throwable;
 use XeDB;
 use XePresenter;
+use XeStorage;
+use Xpressengine\Http\Request;
 use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
 use Xpressengine\MediaLibrary\Exceptions\UploadFileNotExistException;
 use Xpressengine\MediaLibrary\MediaLibraryHandler;
@@ -69,7 +73,7 @@ class MediaLibraryController extends Controller
      * @param Request $request request
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
-     * @throws \Exception
+     * @throws Exception
      */
     public function drop(Request $request)
     {
@@ -79,8 +83,8 @@ class MediaLibraryController extends Controller
     }
 
     /**
-     * @param Request $request  request
-     * @param string  $folderId target folder id
+     * @param Request $request request
+     * @param string $folderId target folder id
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
      */
@@ -96,7 +100,7 @@ class MediaLibraryController extends Controller
      * @param Request $request request
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
-     * @throws \Exception
+     * @throws Exception
      */
     public function createFolder(Request $request)
     {
@@ -106,11 +110,11 @@ class MediaLibraryController extends Controller
     }
 
     /**
-     * @param Request $request  request
-     * @param string  $folderId target folder id
+     * @param Request $request request
+     * @param string $folderId target folder id
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
-     * @throws \Exception
+     * @throws Exception
      */
     public function moveFolder(Request $request, $folderId)
     {
@@ -120,8 +124,8 @@ class MediaLibraryController extends Controller
     }
 
     /**
-     * @param Request $request  request
-     * @param string  $folderId target folder id
+     * @param Request $request request
+     * @param string $folderId target folder id
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
      */
@@ -129,14 +133,14 @@ class MediaLibraryController extends Controller
     {
         $this->handler->updateFolder($request, $folderId);
 
-        return \XePresenter::makeApi([
-            'message' => xe_trans('xe::folderRenameMessage')
+        return XePresenter::makeApi([
+            'message' => xe_trans('xe::folderRenameMessage'),
         ]);
     }
 
     /**
-     * @param Request $request            request
-     * @param string  $mediaLibraryFileId target file id
+     * @param Request $request request
+     * @param string $mediaLibraryFileId target file id
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
      */
@@ -148,8 +152,8 @@ class MediaLibraryController extends Controller
     }
 
     /**
-     * @param Request $request            request
-     * @param string  $mediaLibraryFileId target file id
+     * @param Request $request request
+     * @param string $mediaLibraryFileId target file id
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
      */
@@ -158,7 +162,7 @@ class MediaLibraryController extends Controller
         $this->handler->updateFile($request, $mediaLibraryFileId);
 
         return XePresenter::makeApi([
-            'message' => xe_trans('xe::fileInformationUpdateMessage')
+            'message' => xe_trans('xe::fileInformationUpdateMessage'),
         ]);
     }
 
@@ -166,7 +170,7 @@ class MediaLibraryController extends Controller
      * @param Request $request request
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
-     * @throws \Exception
+     * @throws Exception
      */
     public function moveFile(Request $request)
     {
@@ -179,26 +183,28 @@ class MediaLibraryController extends Controller
      * @param Request $request request
      *
      * @return mixed|\Xpressengine\Presenter\Presentable
-     * @throws \Exception
+     * @throws Exception
      */
     public function upload(Request $request)
     {
         if ($request->file('file') == null) {
-            throw new UploadFileNotExistException();
+            throw new UploadFileNotExistException;
         }
 
         XeDB::beginTransaction();
+
         try {
             $file = $this->handler->uploadMediaLibraryFile($request);
         } catch (InvalidFileException) {
             XeDB::rollback();
 
             throw new HttpException(400, xe_trans('xe::msgInvalidUploadedFile'));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             XeDB::rollback();
 
             throw $e;
         }
+
         XeDB::commit();
 
         return XePresenter::makeApi([$file]);
@@ -212,21 +218,24 @@ class MediaLibraryController extends Controller
     public function download($mediaLibraryFileId)
     {
         $mediaLibraryFile = $this->handler->getMediaLibraryFileItem($mediaLibraryFileId);
+
         if ($mediaLibraryFile == null || $mediaLibraryFile->file == null) {
             throw new NotFoundFileException;
         }
 
-        return \XeStorage::download($mediaLibraryFile->file);
+        return XeStorage::download($mediaLibraryFile->file);
     }
 
     public function modifyFile(Request $request, $originFileId)
     {
         $originalMediaLibraryFileItem = $this->handler->getMediaLibraryFileItem($originFileId);
+
         if ($request->file('file') == null) {
-            throw new UploadFileNotExistException();
+            throw new UploadFileNotExistException;
         }
 
         XeDB::beginTransaction();
+
         try {
             $newImageFile = $this->handler->uploadModifyFile($request, $originalMediaLibraryFileItem);
 
@@ -235,11 +244,12 @@ class MediaLibraryController extends Controller
             XeDB::rollback();
 
             throw new HttpException(400, xe_trans('xe::msgInvalidUploadedFile'));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             XeDB::rollback();
 
             throw $e;
         }
+
         XeDB::commit();
 
         return redirect()->back();

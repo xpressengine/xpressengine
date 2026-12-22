@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginInstallCommand.php
  *
@@ -12,6 +13,8 @@
  * @link        http://www.xpressengine.com
  */
 namespace App\Console\Commands\Plugin;
+
+use Exception;
 
 /**
  * Class PluginInstallCommand
@@ -47,7 +50,7 @@ class PluginInstallCommand extends PluginCommand
      * Execute the console command.
      *
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle()
     {
@@ -55,20 +58,21 @@ class PluginInstallCommand extends PluginCommand
 
         // 플러그인 정보 출력
         // 설치 플러그인 정보
-        $this->warn(PHP_EOL."Information of the plugin that should be installed:");
+        $this->warn(PHP_EOL.'Information of the plugin that should be installed:');
 
         foreach ($data as $info) {
-            $this->line('  '. $info['title'] .' - '. $info['name'].':'.$info['version'].PHP_EOL);
+            $this->line('  '.$info['title'].' - '.$info['name'].':'.$info['version'].PHP_EOL);
         }
+
         // 안내 멘트 출력
         if ($this->input->isInteractive() && $this->confirm(
             // 위 플러그인을 다운로드합니다.
             // 위 플러그인이 의존하는 다른 플러그인이 함께 다운로드 될 수 있으며, 수분이 소요될수 있습니다.
             // 플러그인을 다운로드 하시겠습니까?
-                "Above plugin will be downloaded. \r\n ".
-                "Dependent plugins can be downloaded together. \r\n ".
-                "It may take up to a few minutes. Do you want to download the plugin?"
-            ) === false
+            "Above plugin will be downloaded. \r\n ".
+            "Dependent plugins can be downloaded together. \r\n ".
+            'It may take up to a few minutes. Do you want to download the plugin?',
+        ) === false
         ) {
             return;
         }
@@ -87,16 +91,16 @@ class PluginInstallCommand extends PluginCommand
 
         if (count($installed) < 1) {
             $this->output->error(
-            // $name:$version 플러그인을 설치하지 못했습니다. 플러그인 간의 의존관계로 인해 설치가 불가능할 수도 있습니다.
-            // 플러그인 간의 의존성을 살펴보시기 바랍니다.
-                "Installation failed. Because of the dependencies between plugins, ".
-                "Installation may not be able to success. Please check the plugin's dependencies."
+                // $name:$version 플러그인을 설치하지 못했습니다. 플러그인 간의 의존관계로 인해 설치가 불가능할 수도 있습니다.
+                // 플러그인 간의 의존성을 살펴보시기 바랍니다.
+                'Installation failed. Because of the dependencies between plugins, '.
+                "Installation may not be able to success. Please check the plugin's dependencies.",
             );
         } else {
             $this->activate(array_pluck($data, 'id'));
 
             foreach ($installed as $name => $version) {
-                $this->output->success("$name:$version plugin is installed");
+                $this->output->success("{$name}:{$version} plugin is installed");
             }
         }
     }
@@ -106,7 +110,7 @@ class PluginInstallCommand extends PluginCommand
      *
      * @param array $plugins plugins
      * @return array
-     * @throws \Exception
+     * @throws Exception
      */
     protected function getPluginData($plugins)
     {
@@ -118,7 +122,7 @@ class PluginInstallCommand extends PluginCommand
             // 플러그인이 이미 설치돼 있는지 검사
             if ($this->handler->getPlugin($id) !== null) {
                 // 이미 설치되어 있는 플러그인입니다.
-                throw new \Exception('The plugin is already installed.');
+                throw new Exception('The plugin is already installed.');
             }
 
             $data[] = $this->getPluginInfo($id, $version);

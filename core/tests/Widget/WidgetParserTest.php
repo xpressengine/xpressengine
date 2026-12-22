@@ -1,4 +1,5 @@
 <?php
+
 /**
  * WidgetParserTest
  *
@@ -14,6 +15,7 @@
 
 namespace Xpressengine\Tests\Widget;
 
+use Exception;
 use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +37,7 @@ class WidgetParserTest extends TestCase
      * @var MockInterface
      */
     protected $handler;
+
     /**
      * @var WidgetParser
      */
@@ -62,7 +65,6 @@ class WidgetParserTest extends TestCase
         $testString = '';
         $resultString = $parser->parseXml($testString);
 
-
         $this->assertEquals($testString, $resultString);
     }
 
@@ -76,7 +78,7 @@ class WidgetParserTest extends TestCase
         $handler = $this->handler;
         $parser = $this->parser;
 
-        $handler->shouldReceive('create')->andThrow(new \Exception);
+        $handler->shouldReceive('create')->andThrow(new Exception);
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
         $resultString = $parser->parseXml($testString);
@@ -100,17 +102,16 @@ class WidgetParserTest extends TestCase
 
         $inputs = [
             '@attributes' => [
-                'id' => 'xpressengine@iconBar'
-            ]
+                'id' => 'xpressengine@iconBar',
+            ],
         ];
 
-        $handler->shouldReceive('render')->with('xpressengine@iconBar', $inputs)->andReturn("<p>widget</p>");
+        $handler->shouldReceive('render')->with('xpressengine@iconBar', $inputs)->andReturn('<p>widget</p>');
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
         $resultString = $parser->parseXml($testString);
 
-
-        $this->assertEquals("<p>widget</p>", $resultString);
+        $this->assertEquals('<p>widget</p>', $resultString);
     }
 
     /**
@@ -125,16 +126,17 @@ class WidgetParserTest extends TestCase
 
         $inputs = [
             '@attributes' => [
-                'id' => 'xpressengine@iconBar'
+                'id' => 'xpressengine@iconBar',
             ],
-            'title' => '최근 가입회원'
+            'title' => '최근 가입회원',
         ];
-        $handler->shouldReceive('render')->with('xpressengine@iconBar', $inputs)->andReturn("<p>widget</p>");
+
+        $handler->shouldReceive('render')->with('xpressengine@iconBar', $inputs)->andReturn('<p>widget</p>');
 
         $testString = '<xe-widget id="xpressengine@iconBar"><title>최근 가입회원</title></xe-widget>';
         $resultString = $parser->parseXml($testString);
 
-        $this->assertEquals("<p>widget</p>", $resultString);
+        $this->assertEquals('<p>widget</p>', $resultString);
     }
 
     /**

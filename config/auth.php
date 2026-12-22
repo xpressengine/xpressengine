@@ -1,4 +1,5 @@
 <?php
+
 /**
  * auth.php
  *
@@ -58,7 +59,7 @@ return [
         'safe' => [
             'driver' => 'session',
             'provider' => 'user_db',
-        ]
+        ],
     ],
 
     /*
@@ -113,17 +114,17 @@ return [
         ],
     ],
 
-    'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
+    'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10_800),
 
     'register' => [
-        'table'  => 'user_register_token',
-        'expire' => 10080,
+        'table' => 'user_register_token',
+        'expire' => 10_080,
     ],
 
     'admin' => [
         'session' => 'auth.admin',
         'expire' => 0,
         'password' => '',
-        'without_theme' => true
-    ]
+        'without_theme' => true,
+    ],
 ];

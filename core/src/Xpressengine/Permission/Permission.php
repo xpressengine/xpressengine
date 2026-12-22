@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is a registered information.
  *
@@ -63,6 +64,20 @@ class Permission extends Entity implements IteratorAggregate
     }
 
     /**
+     * Dynamically set attributes on the object.
+     *
+     * override. Fluent::__set call offsetGet
+     *
+     * @param string $key key
+     * @param mixed $value value
+     * @return void
+     */
+    public function __set($key, $value)
+    {
+        $this->attributes[$key] = $value;
+    }
+
+    /**
      * Add parent to ancestor
      *
      * @param Permission $parent parent instance
@@ -75,20 +90,6 @@ class Permission extends Entity implements IteratorAggregate
         } elseif ($this->parent !== null) {
             $this->parent->addParent($parent);
         }
-    }
-
-    /**
-     * Check parent of current at a given.
-     *
-     * @param Permission $parent parent instance
-     * @return bool
-     */
-    protected function isParent(Permission $parent)
-    {
-        $aLen = count(explode('.', $this->name));
-        $bLen = count(explode('.', $parent->name));
-
-        return $aLen - 1 == $bLen ?: false;
     }
 
     /**
@@ -127,7 +128,7 @@ class Permission extends Entity implements IteratorAggregate
      * Set the item at a given offset.
      *
      * @param mixed $offset array offset
-     * @param mixed $value  array value
+     * @param mixed $value array value
      * @return void
      */
     public function offsetSet($offset, $value): void
@@ -202,16 +203,16 @@ class Permission extends Entity implements IteratorAggregate
     }
 
     /**
-     * Dynamically set attributes on the object.
+     * Check parent of current at a given.
      *
-     * override. Fluent::__set call offsetGet
-     *
-     * @param string $key   key
-     * @param mixed  $value value
-     * @return void
+     * @param Permission $parent parent instance
+     * @return bool
      */
-    public function __set($key, $value)
+    protected function isParent(Permission $parent)
     {
-        $this->attributes[$key] = $value;
+        $aLen = count(explode('.', $this->name));
+        $bLen = count(explode('.', $parent->name));
+
+        return $aLen - 1 == $bLen ?: false;
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ThemeMakeCommand.php
  *
@@ -13,6 +14,8 @@
  */
 
 namespace App\Console\Commands\Plugin\Make;
+
+use Exception;
 
 /**
  * Class ThemeMakeCommand
@@ -61,7 +64,7 @@ class ThemeMakeCommand extends ComponentMakeCommand
      */
     protected function getDefaultPath()
     {
-        return 'Themes/' . studly_case($this->argument('name'));
+        return 'Themes/'.studly_case($this->argument('name'));
     }
 
     /**
@@ -71,15 +74,15 @@ class ThemeMakeCommand extends ComponentMakeCommand
      */
     protected function getClassName()
     {
-        return $this->option('class') ?: studly_case($this->argument('name')) . 'Theme';
+        return $this->option('class') ?: studly_case($this->argument('name')).'Theme';
     }
 
     protected function getComponentId()
     {
-        $id = 'theme/' . $this->getLocalId();
+        $id = 'theme/'.$this->getLocalId();
 
         if (app('xe.theme')->getTheme($id) !== null) {
-            throw new \Exception("Theme[$id] already exists.");
+            throw new Exception("Theme[{$id}] already exists.");
         }
 
         return $id;
@@ -90,7 +93,7 @@ class ThemeMakeCommand extends ComponentMakeCommand
      *
      * @param Fluent|array $attr attributes
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function makeUsable($attr)
     {
@@ -109,15 +112,26 @@ class ThemeMakeCommand extends ComponentMakeCommand
      *
      * @param Fluent|array $attr attributes
      * @return void
-     * @throws \Exception
+     * @throws Exception
      */
     protected function makeThemeClass($attr)
     {
         $plugin = $attr['plugin'];
         $path = $plugin->getPath($attr['path']);
 
-        $search = ['DummyNamespace', 'DummyClass', 'DummyPluginId', 'DummyThemeDirname'];
-        $replace = [$attr['namespace'], $attr['className'], $attr['plugin']->getId(), $attr['path']];
+        $search = [
+            'DummyNamespace',
+            'DummyClass',
+            'DummyPluginId',
+            'DummyThemeDirname',
+        ];
+
+        $replace = [
+            $attr['namespace'],
+            $attr['className'],
+            $attr['plugin']->getId(),
+            $attr['path'],
+        ];
 
         $this->buildFile($path.'/theme.stub', $search, $replace, $plugin->getPath($attr['file']));
     }

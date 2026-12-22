@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    XE Developers <developers@xpressengine.com>
  * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -14,7 +15,9 @@ use Xpressengine\Theme\AbstractTheme;
 class TestTheme extends AbstractTheme
 {
     protected static $id = 'theme/test@theme';
+
     protected static $supportDesktop = false;
+
     protected static $supportMobile = true;
 
     protected static $componentInfo = [

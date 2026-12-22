@@ -1,4 +1,5 @@
 <?php
+
 /**
  * TrashManager
  *
@@ -14,9 +15,9 @@
 
 namespace Xpressengine\Trash;
 
+use Closure;
 use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\Register\Container;
-use Closure;
 use Xpressengine\Trash\Exceptions\NotFoundRecycleBinException;
 
 /**
@@ -31,6 +32,7 @@ use Xpressengine\Trash\Exceptions\NotFoundRecycleBinException;
  */
 class TrashManager
 {
+    const REGISTER_KEY = 'trash';
 
     /**
      * @var Container
@@ -42,13 +44,11 @@ class TrashManager
      */
     protected $conn;
 
-    const REGISTER_KEY = 'trash';
-
     /**
      * create instance
      *
-     * @param Container                  $register container
-     * @param VirtualConnectionInterface $conn     database connection
+     * @param Container $register container
+     * @param VirtualConnectionInterface $conn database connection
      */
     public function __construct(Container $register, VirtualConnectionInterface $conn)
     {
@@ -88,6 +88,7 @@ class TrashManager
     public function get($name)
     {
         $names = $this->bins();
+
         if (empty($names[$name])) {
             throw new NotFoundRecycleBinException;
         }
@@ -103,6 +104,7 @@ class TrashManager
     public function bins()
     {
         $bins = [];
+
         foreach ($this->gets() as $bin) {
             $bins[$bin::name()] = $bin;
         }
@@ -113,8 +115,8 @@ class TrashManager
     /**
      * 휴지통 비우기
      *
-     * @param array   $bins     bin list
-     * @param Closure $callback call back
+     * @param array $bins bin list
+     * @param Closure|null $callback call back
      * @return void
      */
     public function clean($bins = [], ?Closure $callback = null)
@@ -124,8 +126,8 @@ class TrashManager
         }
 
         foreach ($bins as $bin) {
-            if (is_subclass_of($bin, '\Xpressengine\Trash\RecycleBinInterface') === false ||
-                is_subclass_of($bin, '\Xpressengine\Trash\RecycleBinInterface') === false) {
+            if (is_subclass_of($bin, '\Xpressengine\Trash\RecycleBinInterface') === false
+                || is_subclass_of($bin, '\Xpressengine\Trash\RecycleBinInterface') === false) {
                 throw new Exceptions\InvalidRecycleBinException;
             }
         }
@@ -133,6 +135,7 @@ class TrashManager
         /** @var RecycleBinInterface $bin */
         foreach ($bins as $bin) {
             $bin::clean();
+
             if ($callback != null) {
                 call_user_func_array($callback, []);
             }

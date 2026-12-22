@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginMigrateMakeCommand.php
  *
@@ -77,13 +78,9 @@ final class PluginMigrateMakeCommand extends Command
     {
         $pluginEntity = $this->resolvePlugin();
 
-        $pluginMigrationPath = $this->buildPluginMigrationPath(
-            $pluginEntity
-        );
+        $pluginMigrationPath = $this->buildPluginMigrationPath($pluginEntity);
 
-        $this->ensureMigrationDirectoryExists(
-            $pluginMigrationPath
-        );
+        $this->ensureMigrationDirectoryExists($pluginMigrationPath);
 
         return $this->call('make:migration', [
             'name' => $this->buildMigrationName(),
@@ -110,13 +107,11 @@ final class PluginMigrateMakeCommand extends Command
     private function resolvePlugin(): PluginEntity
     {
         $plugin = $this->pluginHandler->getPlugin(
-            $this->getPluginId()
+            $this->getPluginId(),
         );
 
         if (($plugin instanceof PluginEntity) === false) {
-            throw new RuntimeException(
-                'Plugin not found'
-            );
+            throw new RuntimeException('Plugin not found');
         }
 
         return $plugin;
@@ -173,17 +168,17 @@ final class PluginMigrateMakeCommand extends Command
      */
     private function ensureMigrationDirectoryExists(string $migrationPath): void
     {
-        if (!$this->filesystem->isDirectory($migrationPath)) {
+        if (! $this->filesystem->isDirectory($migrationPath)) {
             $this->filesystem->makeDirectory(
                 $migrationPath,
                 0777,
-                true
+                true,
             );
         }
 
-        if (!$this->filesystem->exists($migrationPath)) {
+        if (! $this->filesystem->exists($migrationPath)) {
             throw new RuntimeException(
-                'Cannot make directory ['.$migrationPath.']'
+                'Cannot make directory ['.$migrationPath.']',
             );
         }
     }

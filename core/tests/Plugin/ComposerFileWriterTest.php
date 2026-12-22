@@ -14,23 +14,10 @@ use Xpressengine\Plugin\PluginScanner;
 class ComposerFileWriterTest extends TestCase
 {
     private string $directory;
+
     private string $file;
+
     private PluginScanner $scanner;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->directory = sys_get_temp_dir().'/xe-composer-'.bin2hex(random_bytes(8));
-        mkdir($this->directory.'/plugins', 0700, true);
-        $this->file = $this->directory.'/composer.plugins.json';
-        $this->scanner = new PluginScanner(new MetaFileReader('composer.json'), $this->directory.'/plugins', $this->directory);
-    }
-
-    protected function tearDown(): void
-    {
-        (new Filesystem())->deleteDirectory($this->directory);
-        parent::tearDown();
-    }
 
     public function testCorruptSettingsAreReadOnlyOnUseAndCanBeRepaired(): void
     {
@@ -123,11 +110,17 @@ class ComposerFileWriterTest extends TestCase
         $writer->addRequire('vendor/d.e', '1.0')->removeRequire('vendor/d.e');
         $writer->setUpdateMode(['vendor/a.b']);
         $writer->write();
-        $this->assertSame(['vendor/a.b' => '2.0', 'vendor/c' => '>=3.0'], $writer->get('require'));
+        $this->assertSame([
+            'vendor/a.b' => '2.0',
+            'vendor/c' => '>=3.0',
+        ], $writer->get('require'));
 
         $writer->rollback();
         $writer->load();
-        $this->assertSame(['vendor/a.b' => '1.0', 'vendor/c' => '3.0'], $writer->get('require'));
+        $this->assertSame([
+            'vendor/a.b' => '1.0',
+            'vendor/c' => '3.0',
+        ], $writer->get('require'));
     }
 
     public function testMalformedReloadCannotBeOverwrittenByCommandRollback(): void
@@ -188,5 +181,25 @@ class ComposerFileWriterTest extends TestCase
             $this->assertSame(['vendor/a' => '1.0'], $writer->get('require'));
             $this->assertSame($original, file_get_contents($this->file.'.old'));
         }
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->directory = sys_get_temp_dir().'/xe-composer-'.bin2hex(random_bytes(8));
+        mkdir($this->directory.'/plugins', 0700, true);
+        $this->file = $this->directory.'/composer.plugins.json';
+
+        $this->scanner = new PluginScanner(
+            new MetaFileReader('composer.json'),
+            $this->directory.'/plugins',
+            $this->directory,
+        );
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem)->deleteDirectory($this->directory);
+        parent::tearDown();
     }
 }

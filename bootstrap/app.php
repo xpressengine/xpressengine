@@ -1,4 +1,5 @@
 <?php
+
 /**
  * app.php
  *
@@ -15,8 +16,8 @@ use Xpressengine\Http\Request;
 /*
  * Define Xpressengine Version
  */
-if (!defined("__XE_VERSION__")) {
-    define("__XE_VERSION__", "3.1.3");
+if (! defined('__XE_VERSION__')) {
+    define('__XE_VERSION__', '3.1.3');
 }
 
 // 콘솔 부트스트래퍼가 Illuminate\Http\Request::create()로 만드는 요청도 XE 요청이어야 한다.
@@ -27,7 +28,7 @@ Request::setFactory(static function (
     $cookies,
     $files,
     $server,
-    $content
+    $content,
 ) {
     return new Request(
         $query,
@@ -36,7 +37,7 @@ Request::setFactory(static function (
         $cookies,
         $files,
         $server,
-        $content
+        $content,
     );
 });
 
@@ -46,17 +47,17 @@ $app = new Application(dirname(__DIR__));
 
 $app->singleton(
     Illuminate\Contracts\Http\Kernel::class,
-    App\Http\Kernel::class
+    App\Http\Kernel::class,
 );
 
 $app->singleton(
     Illuminate\Contracts\Console\Kernel::class,
-    App\Console\Kernel::class
+    App\Console\Kernel::class,
 );
 
 $app->singleton(
     Illuminate\Contracts\Debug\ExceptionHandler::class,
-    App\Exceptions\Handler::class
+    App\Exceptions\Handler::class,
 );
 
 return $app;

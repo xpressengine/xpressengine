@@ -1,4 +1,5 @@
 <?php
+
 /**
  * PluginCommand.php
  *
@@ -14,8 +15,11 @@
 namespace App\Console\Commands\Plugin;
 
 use App\Console\Commands\ShouldOperation;
+use Exception;
+use RuntimeException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
 use Xpressengine\Foundation\Operations\PluginOperation;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Installer\XpressengineInstaller;
@@ -55,8 +59,8 @@ abstract class PluginCommand extends ShouldOperation
     /**
      * Constructor.
      *
-     * @param Operator       $operator Operator
-     * @param PluginHandler  $handler  PluginHandler
+     * @param Operator $operator Operator
+     * @param PluginHandler $handler PluginHandler
      * @param PluginProvider $provider PluginProvider
      */
     public function __construct(Operator $operator, PluginHandler $handler, PluginProvider $provider)
@@ -81,9 +85,9 @@ abstract class PluginCommand extends ShouldOperation
     /**
      * Initialize
      *
-     * @param PluginHandler       $handler             PluginHandler
-     * @param PluginProvider      $provider            PluginProvider
-     * @param ComposerFileWriter  $writer              ComposerFileWriter
+     * @param PluginHandler $handler PluginHandler
+     * @param PluginProvider $provider PluginProvider
+     * @param ComposerFileWriter $writer ComposerFileWriter
      * @param InterceptionHandler $interceptionHandler InterceptionHandler
      *
      * @deprecated since 3.0.1
@@ -92,7 +96,7 @@ abstract class PluginCommand extends ShouldOperation
         PluginHandler $handler,
         PluginProvider $provider,
         ComposerFileWriter $writer,
-        InterceptionHandler $interceptionHandler
+        InterceptionHandler $interceptionHandler,
     ) {
         //
     }
@@ -121,22 +125,11 @@ abstract class PluginCommand extends ShouldOperation
     {
     }
 
-    private function pluginOperation(): PluginOperation
-    {
-        $operation = $this->operator->getOperation();
-
-        if (!$operation instanceof PluginOperation || $this->operator->getType() !== static::OPERATION_TYPE) {
-            throw new \RuntimeException('The current operation is not the expected plugin operation.');
-        }
-
-        return $operation;
-    }
-
     /**
      * Write require to composer.plugins.json
      *
      * @param string $action keyword for action (install, update, uninstall)
-     * @param array  $data   data for plugins
+     * @param array $data data for plugins
      * @return void
      */
     protected function writeRequire($action, $data)
@@ -151,6 +144,7 @@ abstract class PluginCommand extends ShouldOperation
                 $operation->{$action}($info['name'], $info['version']);
             }
         }
+
         $this->operator->save();
     }
 
@@ -163,9 +157,9 @@ abstract class PluginCommand extends ShouldOperation
         $packages = array_column($data, 'name');
 
         $this->warn('Composer update command is running.. It may take up to a few minutes.');
-        $this->line(' composer update --with-dependencies ' . implode(' ', $packages));
+        $this->line(' composer update --with-dependencies '.implode(' ', $packages));
         $this->composerUpdate($packages);
-        $this->warn('Composer update command is finished.' . PHP_EOL);
+        $this->warn('Composer update command is finished.'.PHP_EOL);
     }
 
     /**
@@ -173,7 +167,7 @@ abstract class PluginCommand extends ShouldOperation
      *
      * @param array $packages specific package name. no need version
      * @return void
-     * @throws \Throwable
+     * @throws Throwable
      */
     protected function composerUpdate(array $packages)
     {
@@ -187,15 +181,15 @@ abstract class PluginCommand extends ShouldOperation
 
             $inputs = [
                 'command' => 'update',
-                "--with-dependencies" => true,
+                '--with-dependencies' => true,
                 '--working-dir' => base_path(),
-                'packages' => $packages
+                'packages' => $packages,
             ];
 
             if (0 !== $result = $this->runComposer($inputs, false, $this->output)) {
-                throw new \RuntimeException('Composer update failed..', $result);
+                throw new RuntimeException('Composer update failed..', $result);
             }
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->whileOwned(fn () => $this->rollbackRequire());
 
             throw $e;
@@ -205,7 +199,7 @@ abstract class PluginCommand extends ShouldOperation
         $this->composerSucceeded = true;
 
         if ($this->operator->getOperation() !== $operation) {
-            throw new \RuntimeException('The plugin operation changed during the Composer update.');
+            throw new RuntimeException('The plugin operation changed during the Composer update.');
         }
 
         $operation->setResult(XpressengineInstaller::$changed, XpressengineInstaller::$failed);
@@ -217,7 +211,7 @@ abstract class PluginCommand extends ShouldOperation
      *
      * @param string $path working directory
      * @return int
-     * @throws \Exception
+     * @throws Exception
      */
     protected function composerDump($path)
     {
@@ -278,7 +272,14 @@ abstract class PluginCommand extends ShouldOperation
      */
     protected function getChangedPlugins()
     {
-        return array_merge(['installed' => [], 'updated' => [], 'uninstalled' => []], $this->pluginOperation()->getChanged());
+        return array_merge(
+            [
+                'installed' => [],
+                'updated' => [],
+                'uninstalled' => [],
+            ],
+            $this->pluginOperation()->getChanged(),
+        );
     }
 
     /**
@@ -288,7 +289,14 @@ abstract class PluginCommand extends ShouldOperation
      */
     protected function getFailedPlugins()
     {
-        return array_merge(['install' => [], 'update' => [], 'uninstall' => []], $this->pluginOperation()->getFailed());
+        return array_merge(
+            [
+                'install' => [],
+                'update' => [],
+                'uninstall' => [],
+            ],
+            $this->pluginOperation()->getFailed(),
+        );
     }
 
     /**
@@ -303,7 +311,7 @@ abstract class PluginCommand extends ShouldOperation
             $this->warn('Added plugins:');
 
             foreach ($changed['installed'] as $p => $v) {
-                $this->line("  $p:$v");
+                $this->line("  {$p}:{$v}");
             }
         }
 
@@ -311,7 +319,7 @@ abstract class PluginCommand extends ShouldOperation
             $this->warn('Updated plugins:');
 
             foreach ($changed['updated'] as $p => $v) {
-                $this->line("  $p:$v");
+                $this->line("  {$p}:{$v}");
             }
         }
 
@@ -319,7 +327,7 @@ abstract class PluginCommand extends ShouldOperation
             $this->warn('Deleted plugins:');
 
             foreach ($changed['uninstalled'] as $p => $v) {
-                $this->line("  $p:$v");
+                $this->line("  {$p}:{$v}");
             }
         }
     }
@@ -342,7 +350,7 @@ abstract class PluginCommand extends ShouldOperation
             $this->warn('Install failed plugins:');
 
             foreach ($failed['install'] as $p => $c) {
-                $this->line("  $p: ".($codes[$c] ?? $c));
+                $this->line("  {$p}: ".($codes[$c] ?? $c));
             }
         }
 
@@ -350,7 +358,7 @@ abstract class PluginCommand extends ShouldOperation
             $this->warn('Update failed plugins:');
 
             foreach ($failed['update'] as $p => $c) {
-                $this->line("  $p: ".($codes[$c] ?? $c));
+                $this->line("  {$p}: ".($codes[$c] ?? $c));
             }
         }
 
@@ -358,7 +366,7 @@ abstract class PluginCommand extends ShouldOperation
             $this->warn('Uninstall failed plugins:');
 
             foreach ($failed['uninstall'] as $p => $c) {
-                $this->line("  $p: ".($codes[$c] ?? $c));
+                $this->line("  {$p}: ".($codes[$c] ?? $c));
             }
         }
     }
@@ -372,7 +380,10 @@ abstract class PluginCommand extends ShouldOperation
     protected function parse($string)
     {
         if (strpos($string, ':') === false) {
-            return [$string, null];
+            return [
+                $string,
+                null,
+            ];
         }
 
         return explode(':', $string, 2);
@@ -381,16 +392,16 @@ abstract class PluginCommand extends ShouldOperation
     /**
      * Get plugin information.
      *
-     * @param string      $id      plugin id
+     * @param string $id plugin id
      * @param string|null $version version
      * @return array
-     * @throws \Exception
+     * @throws Exception
      */
     protected function getPluginInfo($id, $version = null)
     {
-        if (!$info = $this->provider->find($id)) {
+        if (! $info = $this->provider->find($id)) {
             // 설치할 플러그인[$id]을 자료실에서 찾지 못했습니다.
-            throw new \Exception("Can not find the plugin(".$id.") that should be installed from the Market-place.");
+            throw new Exception('Can not find the plugin('.$id.') that should be installed from the Market-place.');
         }
 
         $title = $info->title;
@@ -401,11 +412,28 @@ abstract class PluginCommand extends ShouldOperation
 
             if ($releaseData === null) {
                 // 플러그인[$id]의 버전[$version]을 자료실에서 찾지 못했습니다.
-                throw new \Exception("Can not find version(".$version.") of the plugin(".$id.") that should be installed from the Market-place.");
+                throw new Exception(
+                    'Can not find version('.$version.') of the plugin('.$id.') that should be installed from the Market-place.',
+                );
             }
         }
+
         $version = $version ?: $info->latest_release->version;  // todo: 버전이 제공 되지 않았을땐 마지막 버전이 아니라 "*" 으로 ?
 
         return compact('id', 'name', 'version', 'title');
+    }
+
+    private function pluginOperation(): PluginOperation
+    {
+        $operation = $this->operator->getOperation();
+
+        if (
+            ! $operation instanceof PluginOperation
+            || $this->operator->getType() !== static::OPERATION_TYPE
+        ) {
+            throw new RuntimeException('The current operation is not the expected plugin operation.');
+        }
+
+        return $operation;
     }
 }

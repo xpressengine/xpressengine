@@ -1,9 +1,10 @@
 <?php
+
 namespace DummyNamespace;
 
+use App\Http\Controllers\Controller as BaseController;
 use XeFrontend;
 use XePresenter;
-use App\Http\Controllers\Controller as BaseController;
 
 class Controller extends BaseController
 {

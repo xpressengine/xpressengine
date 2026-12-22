@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Application.php
  *
@@ -14,6 +15,7 @@
 
 namespace Xpressengine\Foundation;
 
+use ErrorException;
 use Illuminate\Foundation\Application as BaseApplication;
 
 /**
@@ -76,20 +78,6 @@ class Application extends BaseApplication
     }
 
     /**
-     * Bind all of the application paths in the container.
-     *
-     * @return void
-     */
-    protected function bindPathsInContainer()
-    {
-        parent::bindPathsInContainer();
-
-        $this->instance('path.plugins', $this->pluginsPath());
-        $this->instance('path.privates', $this->privatesPath());
-        $this->instance('path.proxies', $this->proxiesPath());
-    }
-
-    /**
      * Keep storage-dependent XE paths in sync with Laravel's configuration bootstrap.
      */
     public function useStoragePath($path)
@@ -137,14 +125,15 @@ class Application extends BaseApplication
         }
 
         $path = $this->getInstalledPath();
-        if (!is_file($path) || !is_readable($path)) {
+
+        if (! is_file($path) || ! is_readable($path)) {
             return null;
         }
 
         // 확인 직후 파일이 교체되거나 사라지면 다음 조회에서 다시 읽는다.
         try {
             $version = file_get_contents($path);
-        } catch (\ErrorException) {
+        } catch (ErrorException) {
             return null;
         }
 
@@ -163,5 +152,19 @@ class Application extends BaseApplication
     public function getInstalledPath()
     {
         return $this->storagePath('app'.DIRECTORY_SEPARATOR.'installed');
+    }
+
+    /**
+     * Bind all of the application paths in the container.
+     *
+     * @return void
+     */
+    protected function bindPathsInContainer()
+    {
+        parent::bindPathsInContainer();
+
+        $this->instance('path.plugins', $this->pluginsPath());
+        $this->instance('path.privates', $this->privatesPath());
+        $this->instance('path.proxies', $this->proxiesPath());
     }
 }

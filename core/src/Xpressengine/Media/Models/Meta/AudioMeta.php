@@ -1,4 +1,5 @@
 <?php
+
 /**
  * This file is AudioMeta class
  *
@@ -13,6 +14,8 @@
  */
 
 namespace Xpressengine\Media\Models\Meta;
+
+use XeSite;
 
 /**
  * Class AudioMeta
@@ -38,7 +41,10 @@ class AudioMeta extends Meta
      *
      * @var array
      */
-    protected $guarded = ['id', 'file_id'];
+    protected $guarded = [
+        'id',
+        'file_id',
+    ];
 
     /**
      * The foreign key name for the model.
@@ -47,32 +53,32 @@ class AudioMeta extends Meta
      */
     protected $foreignKey = 'file_id';
 
-    protected function casts(): array
-    {
-        return array_merge(parent::casts(), ['audio' => 'array']);
-    }
-
     public static function boot()
     {
         parent::boot();
 
-        self::creating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::creating(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
-        self::updating(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::updating(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
-        self::saving(function($model){
-            if(!isset($model->site_key)){
-                $model->site_key = \XeSite::getCurrentSiteKey();
+        self::saving(function ($model) {
+            if (! isset($model->site_key)) {
+                $model->site_key = XeSite::getCurrentSiteKey();
             }
         });
 
+    }
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), ['audio' => 'array']);
     }
 }
