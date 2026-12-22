@@ -1,0 +1,52 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Routing\Events\RouteMatched;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+use Xpressengine\Http\Request;
+use Xpressengine\Routing\InstanceConfig;
+use Xpressengine\Site\Site;
+
+class MenuSelectionTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    public function testAbsoluteHomepageSelectionPreservesHostQueryAndSiteBoundaries(): void
+    {
+        $siteHandler = app('xe.site');
+        $previousSite = $siteHandler->getCurrentSite();
+        $siteKey = 'menu-selection';
+        $siteHandler->setCurrentSite(new Site(['site_key' => $siteKey]));
+        $instance = InstanceConfig::instance();
+        $rows = [
+            ['id' => 'abs-home', 'url' => 'https://example.test/?extra=1&section=good', 'site_key' => $siteKey],
+            ['id' => 'relative', 'url' => '/?section=good&extra=1', 'site_key' => $siteKey],
+            ['id' => 'external', 'url' => 'https://other.test/?section=good&extra=1', 'site_key' => $siteKey],
+            ['id' => 'querybad', 'url' => '/?section=bad&extra=1', 'site_key' => $siteKey],
+            ['id' => 'othersit', 'url' => '/?section=good&extra=1', 'site_key' => 'other-menu-site'],
+        ];
+        foreach ($rows as $row) {
+            DB::table('menu_item')->insert($row + [
+                'menu_id' => 'route-fixture', 'title' => 'Menu selection fixture',
+                'target' => '_self', 'type' => 'link',
+            ]);
+        }
+
+        try {
+            $request = Request::create('http://EXAMPLE.test/?section=good&extra=1');
+            $route = new Route(['GET'], '/', static fn () => '');
+            app('events')->dispatch(new RouteMatched($route, $request));
+            $selected = $instance->getSelectedInstanceIds();
+            sort($selected);
+
+            $this->assertSame(['abs-home', 'relative'], $selected);
+        } finally {
+            $instance->reset();
+            $siteHandler->setCurrentSite($previousSite);
+        }
+    }
+}

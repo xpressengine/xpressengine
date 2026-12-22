@@ -173,10 +173,12 @@ class LogHandler
      */
     public function log($data)
     {
-        //로드밸런서를 쓰는경우 리얼 클라이언트 아이피가 기록되도록 수정
-        if (isset($_SERVER["HTTP_X_FORWARDED_FOR"])) {
-            $data['ipaddress'] = $_SERVER["HTTP_X_FORWARDED_FOR"];
-        }
+        $request = request();
+        $data['ipaddress'] = $request->ip();
+        $data['data']['_security_context'] = [
+            'remote_addr' => $request->server('REMOTE_ADDR'),
+            'http_x_forwarded_for' => $request->header('X-Forwarded-For'),
+        ];
         return $this->repository->create($data);
     }
 
