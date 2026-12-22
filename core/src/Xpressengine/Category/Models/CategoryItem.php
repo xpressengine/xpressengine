@@ -21,7 +21,17 @@ use Xpressengine\Support\Tree\Node;
 /**
  * Class CategoryItem
  *
+ * Columns
+ * @property int $id
+ * @property int $category_id
+ * @property int|null $parent_id
  * @property string|null $word
+ * @property string $description
+ * @property int $ordering
+ * @property string|null $site_key
+ *
+ * Relations
+ * @property-read \Xpressengine\Category\Models\Category|null $category
  *
  * @category    Category
  * @package     Xpressengine\Category

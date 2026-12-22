@@ -19,12 +19,14 @@ use Xpressengine\Media\Models\Meta\ImageMeta;
 /**
  * image 객체
  *
- * @property int $id
- * @property string $fileId
- * @property string $type
- * @property string $code
+ * Columns
+ * @property string|null $type
+ * @property string|null $code
  * @property int $width
  * @property int $height
+ *
+ * Relations
+ * @property-read \Xpressengine\Media\Models\Meta\ImageMeta|null $meta
  *
  * @category    Media
  * @package     Xpressengine\Media

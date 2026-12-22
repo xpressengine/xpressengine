@@ -18,6 +18,11 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 /**
  * Abstract class Meta
  *
+ * Columns
+ * @property int $id
+ * @property string $file_id
+ * @property string|null $site_key
+ *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>

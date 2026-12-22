@@ -28,6 +28,42 @@ use Xpressengine\Support\PurifierModules\Html5;
 /**
  * Class Document
  *
+ * Columns
+ * @property string $id
+ * @property string $parent_id
+ * @property string $instance_id
+ * @property string $type
+ * @property string $user_type
+ * @property string $user_id
+ * @property string $writer
+ * @property string|null $email
+ * @property string $certify_key
+ * @property int $read_count
+ * @property int $comment_count
+ * @property int $assent_count
+ * @property int $dissent_count
+ * @property int $approved
+ * @property int $published
+ * @property int $status
+ * @property int $display
+ * @property int $format
+ * @property string $locale
+ * @property string $title
+ * @property string $content
+ * @property string $pure_content
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $published_at
+ * @property string|null $deleted_at
+ * @property string $head
+ * @property string $reply
+ * @property string $ipaddress
+ * @property string|null $site_key
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
+ * @property-read \Xpressengine\Site\Site|null $site
+ *
  * @category    Document
  * @package     Xpressengine\Document
  * @author      XE Developers <developers@xpressengine.com>

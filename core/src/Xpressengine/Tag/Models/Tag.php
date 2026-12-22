@@ -23,6 +23,7 @@ use Xpressengine\Tag\Models\Builders\TagBuilder;
 /**
  * 정규화된 태그 행과 태그 조회 scope를 함께 제공하는 도메인 모델이다.
  *
+ * Columns
  * @property int $id 태그 ID
  * @property string|null $instance_id 인스턴스 ID
  * @property string $word 태그 원문

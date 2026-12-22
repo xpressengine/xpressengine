@@ -21,10 +21,17 @@ use Xpressengine\Site\Site;
 /**
  * Class Menu
  *
+ * Columns
  * @property string $id
  * @property string $title
  * @property string $site_key
- * @property string $description
+ * @property string|null $description
+ * @property int $count
+ * @property int $ordering
+ *
+ * Relations
+ * @property-read \Xpressengine\Site\Site|null $site
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\Menu\Models\MenuItem> $items
  *
  * @category    Menu
  * @package     Xpressengine\Menu

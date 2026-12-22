@@ -20,6 +20,15 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 /**
  * Class UserTermAgree
  *
+ * Columns
+ * @property string $id
+ * @property string $user_id
+ * @property string $term_id
+ * @property string|null $site_key
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>

@@ -20,6 +20,20 @@ use Xpressengine\User\AccountInterface;
 /**
  * Class UserAccount
  *
+ * Columns
+ * @property string $id
+ * @property string $user_id
+ * @property string $account_id
+ * @property string|null $email
+ * @property string $provider
+ * @property string $token
+ * @property string $token_secret
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
+ *
  * @category    User
  * @package     Xpressengine\User
  * @author      XE Developers <developers@xpressengine.com>

@@ -350,6 +350,80 @@ final class PluginOperationTest extends PluginSandboxTestCase
         });
     }
 
+    public function test_plugin_updates_keep_dev_packages_out_of_production(): void
+    {
+        $command = new class($this->operator, $this->handler, app(PluginProvider::class)) extends PluginOperationCommand
+        {
+            protected $signature = 'test:plugin-composer {action} {version}';
+
+            public function handle(): void
+            {
+                $this->startPlugin(fn () => $this->updateComposerPackages($this->argument('action'), [
+                    ['name' => 'vendor/plugin', 'version' => $this->argument('version')],
+                ]));
+            }
+
+            protected function clearCache(bool $exceptProxy = false): int
+            {
+                return app('cache')->store('array')->flush() ? self::SUCCESS : self::FAILURE;
+            }
+
+            public function prepareComposer(): void
+            {
+                // 격리된 프로젝트에서는 플러그인 요구사항 파일을 루트 매니페스트로 사용한다.
+                copy($this->resolveComposerFileWriter()->getPath(), storage_path('composer.json'));
+            }
+
+            public function runComposer($inputs, $skipPlugin = false, $output = null): int
+            {
+                $inputs['--working-dir'] = storage_path();
+
+                return parent::runComposer($inputs, $skipPlugin, $output);
+            }
+        };
+        $command->setLaravel($this->app);
+        $tester = new CommandTester($command);
+
+        file_put_contents($this->writer->getPath(), json_encode([
+            'name' => 'xe/plugin-test',
+            'repositories' => [
+                ['packagist.org' => false],
+                ['type' => 'package', 'package' => [
+                    ['name' => 'vendor/plugin', 'version' => '1.0', 'type' => 'metapackage'],
+                    ['name' => 'vendor/plugin', 'version' => '2.0', 'type' => 'metapackage'],
+                    ['name' => 'vendor/dev-only', 'version' => '1.0', 'type' => 'metapackage'],
+                ]],
+            ],
+            'require-dev' => ['vendor/dev-only' => '1.0'],
+        ], JSON_THROW_ON_ERROR));
+
+        $command->prepareComposer();
+        $this->assertSame(0, $command->runComposer(['command' => 'install', '--no-dev' => true]));
+
+        foreach ([
+            ['production', 'install', '1.0'],
+            ['production', 'update', '2.0'],
+            ['production', 'uninstall', null],
+            ['local', 'install', '1.0'],
+            ['testing', 'update', '2.0'],
+        ] as [$environment, $action, $version]) {
+            $this->app['env'] = $environment;
+            $code = $tester->execute(['action' => $action, 'version' => $version ?? '*']);
+            $this->assertSame(0, $code, $tester->getDisplay());
+
+            $installed = json_decode(
+                file_get_contents(storage_path('vendor/composer/installed.json')),
+                true,
+                flags: JSON_THROW_ON_ERROR,
+            );
+            $versions = array_column($installed['packages'], 'version', 'name');
+
+            $this->assertSame($version, $versions['vendor/plugin'] ?? null);
+            $this->assertSame($environment !== 'production', isset($versions['vendor/dev-only']));
+            $this->assertSame($environment === 'production', str_contains($tester->getDisplay(), '--no-dev'));
+        }
+    }
+
     public function test_uninstall_requires_every_requested_package_to_be_removed(): void
     {
         $this->createPluginFixture('retained');

@@ -21,38 +21,43 @@ use Xpressengine\User\Models\User;
 /**
  * Revision
  *
- * @property string revision_id
- * @property string revision_no
- * @property string id
- * @property string parent_id
- * @property string instance_id
- * @property string type
- * @property string user_id
- * @property string writer
- * @property string email
- * @property string certify_key
- * @property int read_count
- * @property int comment_count
- * @property int assent_count
- * @property int dissent_count
- * @property int approved
- * @property int published
- * @property int status
- * @property int display
- * @property int format
- * @property string locale
- * @property string title
- * @property string content
- * @property string pure_content
- * @property string created_at
- * @property string published_at
- * @property string updated_at
- * @property string deleted_at
- * @property string head
- * @property string reply
- * @property string listOrder
- * @property string ipaddress
- * @property string user_type
+ * Columns
+ * @property string $id
+ * @property string $parent_id
+ * @property string $instance_id
+ * @property string $type
+ * @property string $user_type
+ * @property string $user_id
+ * @property string $writer
+ * @property string|null $email
+ * @property string $certify_key
+ * @property int $read_count
+ * @property int $comment_count
+ * @property int $assent_count
+ * @property int $dissent_count
+ * @property int $approved
+ * @property int $published
+ * @property int $status
+ * @property int $display
+ * @property int $format
+ * @property string $locale
+ * @property string $title
+ * @property string $content
+ * @property string $pure_content
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $published_at
+ * @property string|null $deleted_at
+ * @property string $head
+ * @property string $reply
+ * @property string $ipaddress
+ * @property string|null $site_key
+ * @property string $revision_id
+ * @property int $revision_no
+ * @property string|null $listOrder
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
  *
  * @category    Document
  * @package     Xpressengine\Document

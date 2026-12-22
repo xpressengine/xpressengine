@@ -18,6 +18,12 @@ use App\Facades\XeSite;
 /**
  * Class ImageMeta
  *
+ * Columns
+ * @property string|null $type
+ * @property string|null $code
+ * @property int $width
+ * @property int $height
+ *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>

@@ -24,6 +24,43 @@ use Xpressengine\Routing\InstanceRoute;
 /**
  * Class MenuItem
  *
+ * Columns
+ * @property string $id
+ * @property string $menu_id
+ * @property string|null $parent_id
+ * @property string $title
+ * @property string $url
+ * @property string|null $description
+ * @property string $target Defaults to '_self' via the accessor.
+ * @property string $type
+ * @property string|null $menu_image_id
+ * @property string|null $basic_image_id
+ * @property string|null $hover_image_id
+ * @property string|null $selected_image_id
+ * @property string|null $m_basic_image_id
+ * @property string|null $m_hover_image_id
+ * @property string|null $m_selected_image_id
+ * @property int $ordering
+ * @property int $activated
+ * @property string $options
+ * @property string|null $site_key
+ *
+ * Accessors
+ * @property-read string $link
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\Menu\Models\MenuItem> $children
+ * @property-read bool $selected
+ *
+ * Relations
+ * @property-read \Xpressengine\Media\Models\Image|null $basicImage
+ * @property-read \Xpressengine\Media\Models\Image|null $hoverImage
+ * @property-read \Xpressengine\Media\Models\Image|null $selectedImage
+ * @property-read \Xpressengine\Media\Models\Image|null $menuImage
+ * @property-read \Xpressengine\Media\Models\Image|null $mBasicImage
+ * @property-read \Xpressengine\Media\Models\Image|null $mHoverImage
+ * @property-read \Xpressengine\Media\Models\Image|null $mSelectedImage
+ * @property-read \Xpressengine\Menu\Models\Menu|null $menu
+ * @property-read \Xpressengine\Routing\InstanceRoute|null $route
+ *
  * @category    Menu
  * @package     Xpressengine\Menu
  * @author      XE Developers <developers@xpressengine.com>

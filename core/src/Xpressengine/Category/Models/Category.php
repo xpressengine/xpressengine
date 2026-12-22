@@ -20,6 +20,15 @@ use Xpressengine\Support\Tree\Aggregator;
 /**
  * Class Category
  *
+ * Columns
+ * @property int $id
+ * @property string $name
+ * @property int $count
+ * @property string|null $site_key
+ *
+ * Relations
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\Category\Models\CategoryItem> $items
+ *
  * @category    Category
  * @package     Xpressengine\Category
  * @author      XE Developers <developers@xpressengine.com>

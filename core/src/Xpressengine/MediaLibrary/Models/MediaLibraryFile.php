@@ -23,6 +23,26 @@ use Xpressengine\User\Models\User;
 /**
  * Class MediaLibraryFile
  *
+ * Columns
+ * @property string $id
+ * @property string $file_id
+ * @property string|null $origin_file_id
+ * @property string $folder_id
+ * @property string|null $user_id
+ * @property string $title
+ * @property string|null $ext
+ * @property string|null $caption
+ * @property string|null $alt_text
+ * @property string|null $description
+ * @property string|null $site_key
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * Relations
+ * @property-read \Xpressengine\User\Models\User|null $user
+ * @property-read \Xpressengine\Storage\Models\File|null $file
+ * @property-read \Xpressengine\Storage\Models\File|null $originFile
+ *
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary
  * @author      XE Developers <developers@xpressengine.com>

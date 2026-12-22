@@ -27,11 +27,17 @@ use Xpressengine\Site\Site;
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  *
+ * Columns
+ * @property int $id
  * @property string $url url
  * @property string $module module id
  * @property string $instance_id instance Id
  * @property string $menu_id menu id
  * @property string $site_key site key
+ *
+ * Relations
+ * @property-read \Xpressengine\Site\Site|null $site
+ * @property-read \Xpressengine\Menu\Models\MenuItem|null $menuItem
  */
 class InstanceRoute extends DynamicModel
 {

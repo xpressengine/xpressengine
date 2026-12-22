@@ -28,6 +28,15 @@ use Xpressengine\Widget\WidgetLayoutNormalizer;
 /**
  * Class WidgetBox
  *
+ * Columns
+ * @property string $id
+ * @property string $title
+ * @property array<int|string, mixed> $content
+ * @property array<string, mixed> $options
+ * @property string $site_key
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
  * @category    Widget
  * @package     Xpressengine\Widget
  * @author      XE Developers <developers@xpressengine.com>

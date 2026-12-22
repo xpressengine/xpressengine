@@ -18,6 +18,11 @@ use App\Facades\XeSite;
 /**
  * Class AudioMeta
  *
+ * Columns
+ * @property array $audio
+ * @property int $playtime
+ * @property int $bitrate
+ *
  * @category    Media
  * @package     Xpressengine\Media
  * @author      XE Developers <developers@xpressengine.com>

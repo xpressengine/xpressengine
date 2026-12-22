@@ -27,8 +27,13 @@ use Xpressengine\Widget\Models\Concerns\ResolvesWidgetPresenter;
  * WidgetBox content/options 이전 값을 복원 가능한 형태로 보관한다.
  * 조회 범위는 원본 WidgetBox id와 site_key 조합으로 제한한다.
  *
+ * Columns
+ * @property int $id
+ * @property string $widgetbox_id
+ * @property string $site_key
  * @property array<int|string, mixed> $content
  * @property array<string, mixed> $options
+ * @property \Illuminate\Support\Carbon|null $created_at
  *
  * @method static whereWidgetbox(WidgetBox $widgetBox)
  */

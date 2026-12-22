@@ -27,6 +27,29 @@ use Xpressengine\Storage\Support\UrlMaker;
 /**
  * Class File
  *
+ * Columns
+ * @property string $id
+ * @property string|null $origin_id
+ * @property string|null $user_id
+ * @property string $disk
+ * @property string $path
+ * @property string $filename
+ * @property string $clientname
+ * @property string $mime
+ * @property int $size
+ * @property int $use_count
+ * @property int $download_count
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $site_key
+ *
+ * Accessors
+ * @property-read string|null $url
+ * @property-read string|null $download_url
+ * @property-read string|null $thumbnail_url
+ * @property-read int|null $width
+ * @property-read int|null $height
+ *
  * @category    Storage
  * @package     Xpressengine\Storage\Models
  * @author      XE Developers <developers@xpressengine.com>

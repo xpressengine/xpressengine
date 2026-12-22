@@ -21,6 +21,22 @@ use Xpressengine\Support\Tree\Node;
 /**
  * Class MediaLibraryFolder
  *
+ * Columns
+ * @property string $id
+ * @property string|null $parent_id
+ * @property string $disk
+ * @property string $name
+ * @property int $ordering
+ * @property string|null $site_key
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * Accessors
+ * @property-read int|null $file_count
+ *
+ * Relations
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\MediaLibrary\Models\MediaLibraryFile> $files
+ *
  * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary
  * @author      XE Developers <developers@xpressengine.com>

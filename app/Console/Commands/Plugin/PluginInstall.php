@@ -67,9 +67,7 @@ final class PluginInstall extends PluginOperationCommand
         }
 
         $this->startPlugin(
-            callback: function () use ($pluginPackages) {
-                $this->installPluginPackages($pluginPackages);
-            },
+            callback: fn () => $this->updateComposerPackages('install', $pluginPackages),
             onError: function () {
                 $this->printFailedPlugins();
             },
@@ -169,27 +167,6 @@ final class PluginInstall extends PluginOperationCommand
             "Above plugin will be downloaded. \r\n ".
             "Dependent plugins can be downloaded together. \r\n ".
             'It may take up to a few minutes. Do you want to download the plugin?',
-        );
-    }
-
-    /**
-     * composer.plugins.json에 설치 작업을 기록하고 Composer update를 실행한다.
-     *
-     * @throws Throwable
-     */
-    private function installPluginPackages(array $pluginPackages): void
-    {
-        // Composer update 전에 설치 대상 패키지를 operator의 install 요구사항으로 기록한다.
-        $this->writeRequire(
-            'install',
-            $pluginPackages,
-        );
-
-        $packageNames = Arr::pluck($pluginPackages, 'name');
-
-        $this->components->task(
-            'Run composer update --with-dependencies '.implode(' ', $packageNames),
-            fn () => $this->composerUpdate($packageNames),
         );
     }
 

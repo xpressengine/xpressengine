@@ -23,6 +23,7 @@ use Xpressengine\Database\Eloquent\DynamicModel;
 /**
  * Class Node
  *
+ * Relations
  * @property Collection $ancestors
  * @property Collection $descendants
  *
