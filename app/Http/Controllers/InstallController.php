@@ -94,7 +94,7 @@ class InstallController extends Controller
                 break;
 
             case 'phpVersion':
-                $result = PHP_VERSION_ID >= 80_200;
+                $result = PHP_VERSION_ID >= 80_300;
 
                 break;
 
