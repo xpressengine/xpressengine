@@ -321,6 +321,10 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             }
             $localePath = $path.DIRECTORY_SEPARATOR.$entry;
 
+            if (is_link($localePath)) {
+                continue;
+            }
+
             if (is_file($localePath) && preg_match('#\.json$#i', $entry) === 1) {
                 $this->importLaravelJsonFile($langData, $localePath, $entry);
 
@@ -336,7 +340,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             foreach (scandir($localePath) ?: [] as $groupFile) {
                 $pathname = $localePath.DIRECTORY_SEPARATOR.$groupFile;
 
-                if (! is_file($pathname) || preg_match('#\.php$#i', $groupFile) !== 1) {
+                if (is_link($pathname) || ! is_file($pathname) || preg_match('#\.php$#i', $groupFile) !== 1) {
                     continue;
                 }
                 $groupData = require $pathname;

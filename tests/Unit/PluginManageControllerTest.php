@@ -8,6 +8,7 @@ namespace Tests\Unit;
 
 use App\Facades\XePresenter;
 use App\Http\Controllers\Plugin\PluginManageController;
+use App\Http\Requests\Plugin\UploadPluginRequest;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Translation\ArrayLoader;
+use Illuminate\Validation\Factory;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
@@ -23,7 +26,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Xpressengine\Foundation\Operator;
-use Xpressengine\Http\Request;
 use Xpressengine\Plugin\PluginHandler;
 use Xpressengine\Translation\Translator;
 
@@ -59,8 +61,10 @@ final class PluginManageControllerTest extends TestCase
         $plugins = Mockery::mock(PluginHandler::class);
         $plugins->shouldReceive('uploadPlugin')->once()->andThrow($error);
 
-        $request = Request::create('/settings/plugins/upload', 'POST');
+        $request = UploadPluginRequest::create('/settings/plugins/upload', 'POST');
         $request->files->set('plugin', UploadedFile::fake()->create('plugin.zip'));
+        $factory = new Factory(new \Illuminate\Translation\Translator(new ArrayLoader, 'en'));
+        $request->setValidator($factory->make($request->validationData(), $request->rules()));
 
         $operator = new Operator(sys_get_temp_dir().'/xe-operation-'.bin2hex(random_bytes(8)));
 

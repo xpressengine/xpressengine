@@ -273,11 +273,33 @@ final class PluginAuthorizationTest extends TestCase
             ->get('plugin')
             ->getPureAll();
 
-        foreach ([
-            'activate',
-            'deactivate',
-            'destroy',
-        ] as $action) {
+        $actions = ['deactivate', 'destroy'];
+        if ($actor === 'admin') {
+            $actions[] = 'activate';
+            $this->postJson(route('settings.plugins.manage.upload.store', [], false), [])
+                ->assertRedirect();
+            $this->postJson(route('settings.plugins.install', [], false), [])
+                ->assertStatus(422);
+        } else {
+            $this->mock(PluginProvider::class)->shouldNotReceive('findAll');
+            $this->getJson(route('settings.plugins.manage.upload', [], false))->assertStatus(401);
+            $this->postJson(route('settings.plugins.manage.upload.store', [], false), [
+                'plugin' => UploadedFile::fake()->create('plugin.zip'),
+            ])->assertStatus(401);
+
+            foreach (['install', 'manage.update', 'manage.activate.store'] as $action) {
+                $this->postJson(route('settings.plugins.'.$action, [], false), [
+                    'pluginId' => ['authorization-fixture'],
+                ])->assertStatus(401);
+            }
+            foreach (['activate', 'update', 'renew'] as $action) {
+                $this->putJson(route('settings.plugins.'.$action, ['pluginId' => 'authorization-fixture'], false))
+                    ->assertStatus(401);
+            }
+            $this->assertSame(['.', '..'], scandir($this->directory.'/privates'));
+        }
+
+        foreach ($actions as $action) {
             $name = $action === 'destroy'
                 ? 'settings.plugins.manage.destroy'
                 : 'settings.plugins.manage.'.$action.'.store';
@@ -294,12 +316,6 @@ final class PluginAuthorizationTest extends TestCase
             ])->assertStatus(422);
         }
 
-        // No uploaded archive means no extraction or background package operation.
-        $this->postJson(route(
-            'settings.plugins.manage.upload.store',
-            [],
-            false,
-        ), [])->assertRedirect();
 
         $this->assertSame(
             $configuration,
@@ -310,6 +326,19 @@ final class PluginAuthorizationTest extends TestCase
             'installed plugin files must not change',
             file_get_contents(plugins_path('sentinel.txt')),
         );
+    }
+
+    public function test_web_upload_can_be_disabled_for_super_admins_without_disabling_the_store(): void
+    {
+        $this->loginAs('admin');
+        config(['xe.plugin.web_upload_enabled' => false]);
+
+        $this->getJson(route('settings.plugins.manage.upload', [], false))->assertStatus(401);
+        $this->postJson(route('settings.plugins.manage.upload.store', [], false), [
+            'plugin' => UploadedFile::fake()->create('plugin.zip'),
+        ])->assertStatus(401);
+        $this->postJson(route('settings.plugins.install', [], false), [])->assertStatus(422);
+        $this->assertFileDoesNotExist($this->directory.'/operations.json');
     }
 
     public static function authorizedPermissions(): iterable

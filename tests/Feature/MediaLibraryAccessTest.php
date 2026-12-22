@@ -113,6 +113,23 @@ final class MediaLibraryAccessTest extends TestCase
         app(MediaLibraryFileRepository::class)->getItems([]);
     }
 
+    public function test_public_svg_is_downloaded_on_the_direct_file_route(): void
+    {
+        config(['filesystems.disks.media.visibility' => 'public']);
+        $file = $this->file()->file;
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg"><title>Example</title></svg>';
+        $file->update(['mime' => 'image/svg+xml', 'clientname' => 'example.svg']);
+        Storage::disk('media')->put($file->getPathname(), $svg);
+
+        $this->get(route('file.path', ['id' => $file->id]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/octet-stream')
+            ->assertHeader('Content-Disposition', 'attachment')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeaderContains('Content-Security-Policy', 'sandbox')
+            ->assertContent($svg);
+    }
+
     public function test_svg_previews_read_original_bytes_from_the_files_disk(): void
     {
         $this->actingAs($this->owner);

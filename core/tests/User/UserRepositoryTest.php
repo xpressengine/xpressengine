@@ -57,10 +57,8 @@ final class UserRepositoryTest extends TestCase
             'password_updated_at' => 'timestamp',
         ];
 
-        $user->shouldReceive('create')
-            ->once()
-            ->with($data2)
-            ->andReturnSelf();
+        $user->shouldReceive('fill')->once()->with($data2)->andReturnSelf();
+        $user->shouldReceive('save')->once()->andReturnTrue();
 
         $repo->shouldReceive('createModel')->andReturn($user);
 
@@ -79,10 +77,8 @@ final class UserRepositoryTest extends TestCase
 
         $user = $this->makeUser();
 
-        $user->shouldReceive('create')
-            ->once()
-            ->with($data)
-            ->andReturnSelf();
+        $user->shouldReceive('fill')->once()->with($data)->andReturnSelf();
+        $user->shouldReceive('save')->once()->andReturnTrue();
 
         $repo->shouldReceive('createModel')->andReturn($user);
 

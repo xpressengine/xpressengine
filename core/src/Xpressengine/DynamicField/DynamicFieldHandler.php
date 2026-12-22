@@ -140,12 +140,12 @@ class DynamicFieldHandler
 
     public function drop(ConfigEntity $config)
     {
-        $this->connection->beginTransaction();
-        $this->configHandler->remove($config);
-        $type = $this->registerHandler->getType($this, $config->get('typeId'));
-        $type->setConfig($config);
-        $type->dropData();
-        $this->connection->commit();
+        $this->connection->transaction(function () use ($config) {
+            $this->configHandler->remove($config);
+            $type = $this->registerHandler->getType($this, $config->get('typeId'));
+            $type->setConfig($config);
+            $type->dropData();
+        });
     }
 
     public function gets($group)

@@ -246,9 +246,11 @@ final class TranslatorTest extends TranslationTestCase
             $this->assertSame('Hello', $translator->get('package::group.welcome'));
             $this->assertSame('JSON', $translator->get('package::json.name'));
 
+            symlink($root.'/en/messages.php', $root.'/en/linked.php');
             $translator->importLaravel($root);
 
             $this->assertSame('Laravel PHP', $translator->get('laravel::messages.welcome'));
+            $this->assertTrue($translator->all('laravel::linked.welcome')->isEmpty());
             $this->assertSame('Laravel JSON', $translator->get('laravel::JSON label'));
         } finally {
             (new Filesystem)->deleteDirectory($root);

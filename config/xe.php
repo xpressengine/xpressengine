@@ -446,6 +446,7 @@ return [
     ],
 
     'plugin' => [
+        'web_upload_enabled' => env('XE_PLUGIN_WEB_UPLOAD_ENABLED', true),
         'api' => [
             'url' => 'https://store.xehub.io/api/1.3',
         ],

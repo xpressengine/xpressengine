@@ -15,6 +15,7 @@ namespace Tests\Feature;
 
 use App\Facades\XeConfig;
 use App\FieldTypes\Text;
+use Composer\Autoload\ClassLoader;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Database\MySqlConnection;
@@ -22,6 +23,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\TestCase;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
@@ -35,6 +38,16 @@ use Xpressengine\DynamicField\DynamicFieldHandler;
 use Xpressengine\DynamicField\RegisterHandler;
 use Xpressengine\Migrations\DynamicFieldMigration;
 use Xpressengine\Plugin\PluginRegister;
+use Xpressengine\Plugins\Importer\Handler as ImporterHandler;
+use Xpressengine\Plugins\Importer\Importers\UserImporter;
+use Xpressengine\Plugins\Importer\Logger;
+use Xpressengine\Plugins\Importer\PasswordManager;
+use Xpressengine\Plugins\Importer\Synchronizer;
+use Xpressengine\Plugins\Importer\XMLElement;
+use Xpressengine\Translation\Loaders\LangFileLoader;
+use Xpressengine\Translation\Loaders\LangURLLoader;
+use Xpressengine\Translation\TransCachedDatabase;
+use Xpressengine\Translation\Translator;
 
 /**
  * Class DynamicFieldDdlTest
@@ -217,6 +230,26 @@ final class DynamicFieldDdlTest extends TestCase
         $this->assertBothTablesUnchanged($before);
     }
 
+    public function test_failed_field_removal_keeps_the_board_transaction_open_for_rollback(): void
+    {
+        $this->handler->create($this->field('first'));
+        $this->db->getSchemaBuilder()->drop($this->type->getTableName());
+        $this->db->beginTransaction();
+        $this->db->table('caller_writes')->insert(['id' => 1]);
+
+        try {
+            $this->handler->drop($this->handler->getConfigHandler()->get('user', 'first'));
+            $this->fail('Removing data from a missing table must fail.');
+        } catch (QueryException $error) {
+            $this->assertSame('42S02', $error->getCode());
+        }
+
+        $this->assertSame(1, $this->db->transactionLevel());
+        $this->assertNotNull($this->handler->getConfigHandler()->get('user', 'first'));
+        $this->db->rollBack();
+        $this->assertSame(0, $this->db->table('caller_writes')->count());
+    }
+
     public function test_existing_shared_tables_and_revisions_survive_another_field(): void
     {
         $this->handler->create($this->field('first'));
@@ -307,6 +340,94 @@ final class DynamicFieldDdlTest extends TestCase
         }
     }
 
+    public static function importerTableStates(): array
+    {
+        return [
+            'new tables commit' => [true, null],
+            'new tables rollback' => [false, null],
+            'type only commit' => [true, true],
+            'type only rollback' => [false, true],
+            'revision only commit' => [true, false],
+            'revision only rollback' => [false, false],
+        ];
+    }
+
+    #[DataProvider('importerTableStates')]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_importer_first_field_honors_caller_transaction(bool $commit, ?bool $keepType): void
+    {
+        $source = getenv('XE_IMPORTER_PATH') ?: base_path('plugins/importer');
+        if (! is_file($source.'/src/Importers/DynamicFieldResolveTrait.php')) {
+            $this->markTestSkipped('Requires the real Importer plugin; set XE_IMPORTER_PATH to its checkout.');
+        }
+
+        // The plugin holds its handler and revision in static properties.
+        $loader = new ClassLoader;
+        $loader->addPsr4('Xpressengine\\Plugins\\Importer\\', $source.'/src');
+        $loader->register(true);
+        $importer = new UserImporter(app('xe.user'), app('xe.user.image'), new PasswordManager);
+        $importer->setRevision(1);
+        $importer::setHandler(new ImporterHandler(
+            new Synchronizer,
+            new Logger(sys_get_temp_dir().'/xe-ddl-unused.log'),
+        ));
+
+        $schema = $this->db->getSchemaBuilder();
+        $before = [];
+        if ($keepType !== null) {
+            $this->type->createTypeTable();
+            $before = $this->seedBothTables();
+            $missing = $keepType ? $this->type->getRevisionTableName() : $this->type->getTableName();
+            $schema->drop($missing);
+            unset($before[$missing]);
+        }
+        $schema->create('translation', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('namespace', 50);
+            $table->string('item', 100);
+            $table->string('locale', 6);
+            $table->text('value');
+            $table->boolean('multiline')->default(false);
+            $table->unique(['namespace', 'item', 'locale']);
+        });
+        $schema->create('importer_sync', function (Blueprint $table) {
+            $table->string('origin_id', 100)->primary();
+            $table->string('new_id', 36);
+            $table->text('data');
+            $table->timestamps();
+            $table->integer('revision')->default(1);
+        });
+        app()->instance('xe.dynamicField', $this->handler);
+        app()->instance('xe.translator', new Translator(
+            config('xe.lang'), app('xe.keygen'), new TransCachedDatabase($this->db),
+            new LangFileLoader(app('files')), new LangURLLoader,
+        ));
+        DB::setDefaultConnection('dynamic_field_test');
+        $values = [
+            'id' => 'source-first',
+            'name' => 'first',
+            'title' => 'Imported field',
+            'type' => Text::getId(),
+            'required' => 'false',
+        ];
+        $xml = '<user_field>';
+        foreach ($values as $key => $value) {
+            $xml .= '<'.$key.'>'.base64_encode($value).'</'.$key.'>';
+        }
+        $info = new XMLElement($xml.'</user_field>');
+        $method = new \ReflectionMethod($importer, 'importField');
+
+        $this->assertCallerOutcome(fn () => $method->invoke($importer, $info), $commit);
+        $this->assertSame($commit ? 1 : 0, $this->db->table('importer_sync')->count());
+        $this->assertSame($commit ? 1 : 0, $this->db->table('translation')->count());
+        $this->assertBothTablesUnchanged($before);
+        $method->invoke($importer, $info);
+        $this->assertSame(1, $this->db->table('importer_sync')->count());
+        $this->assertCount(1, $this->handler->gets('user'));
+        $this->assertBothTablesUnchanged($before);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -372,10 +493,9 @@ final class DynamicFieldDdlTest extends TestCase
             foreach ([$this->type->getTableName(), $this->type->getRevisionTableName(),
                 $failureType->getTableName(), $failureType->getRevisionTableName(),
                 'field_user_legacy', 'field_revision_user_legacy',
-                'config', 'caller_writes'] as $table) {
+                'config', 'caller_writes', 'translation', 'importer_sync'] as $table) {
                 $schema->dropIfExists($table);
             }
-
             DB::purge('dynamic_field_test');
         }
 

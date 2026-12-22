@@ -14,6 +14,7 @@
 namespace Xpressengine\Plugin;
 
 use Composer\Json\JsonFile;
+use Composer\Package\Loader\ValidatingArrayLoader;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory as ViewFactory;
@@ -538,28 +539,26 @@ class PluginHandler
             $composerJsonContents,
         );
 
-        if (isset($pluginInformation['name']) === false) {
-            throw new InvalidArgumentException(
-                message: 'Plugin name not exists',
-            );
+        $name = $pluginInformation['name'] ?? null;
+        $prefix = self::PLUGIN_VENDOR_NAME.'/';
+
+        if (($pluginInformation['type'] ?? null) !== self::PLUGIN_VENDOR_NAME
+            || ! is_string($name)
+            || ! str_starts_with($name, $prefix)
+            || ValidatingArrayLoader::hasPackageNamingError($name) !== null) {
+            throw new InvalidArgumentException('Invalid plugin package metadata.');
         }
 
-        $pluginNamePrefix = self::PLUGIN_VENDOR_NAME.'/';
-
-        if (! is_string($pluginInformation['name'])
-            || ! str_starts_with($pluginInformation['name'], $pluginNamePrefix)
-            || ! preg_match('/\A[a-z0-9][a-z0-9._-]*\z/i', substr($pluginInformation['name'], strlen($pluginNamePrefix)))) {
-            throw new InvalidArgumentException(
-                message: 'Plugin name is invalid',
-            );
-        }
-
-        return str_replace($pluginNamePrefix, '', $pluginInformation['name']);
+        return substr($name, strlen($prefix));
     }
 
     private function pluginDirectoryExists(string $pluginName): bool
     {
         foreach ([$this->getPrivatesDir(), $this->getPluginsDir()] as $directory) {
+            if (is_link(rtrim($directory, '/\\'))) {
+                throw new RuntimeException('Invalid plugin installation directory.');
+            }
+
             $pluginPath = $directory.DIRECTORY_SEPARATOR.$pluginName;
 
             if (is_link($pluginPath) || $this->filesystem()->exists($pluginPath)) {
@@ -605,23 +604,22 @@ class PluginHandler
 
     private function findPluginRoot(string $directory): string
     {
-        try {
-            $this->ensureRequiredFilesExist($directory);
+        while (! is_file($directory.'/'.PluginFiles::COMPOSER_FILE)
+            && ! is_file($directory.'/'.PluginFiles::ENTRY_FILE)) {
+            $entries = array_diff(scandir($directory), ['.', '..']);
+            if (count($entries) !== 1) {
+                throw new RuntimeException('Ambiguous plugin archive layout.');
+            }
 
-            return $directory;
-        } catch (RuntimeException) {
-            // 필수 파일이 없으면 하위 디렉터리가 하나일 때만 탐색을 이어간다.
+            $directory .= '/'.reset($entries);
+            if (is_link($directory) || ! is_dir($directory)) {
+                throw new RuntimeException('Invalid plugin archive layout.');
+            }
         }
 
-        $subdirectories = $this->filesystem()->directories($directory);
+        $this->ensureRequiredFilesExist($directory);
 
-        if (count($subdirectories) === 1) {
-            return $this->findPluginRoot($subdirectories[0]);
-        }
-
-        throw new RuntimeException(
-            'Unknown the plugin root',
-        );
+        return $directory;
     }
 
     private function removeBundledDependencies(string $pluginRoot): void
@@ -641,7 +639,7 @@ class PluginHandler
         foreach (PluginFiles::REQUIRED_FILES as $requireFile) {
             $requireFilePath = $targetDir.DIRECTORY_SEPARATOR.$requireFile;
 
-            if (! is_file($requireFilePath)) {
+            if (is_link($requireFilePath) || ! is_file($requireFilePath) || filesize($requireFilePath) === 0) {
                 throw new RuntimeException(
                     sprintf(
                         'Required file "%s" not found in "%s"',

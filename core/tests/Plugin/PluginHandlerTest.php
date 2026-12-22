@@ -18,6 +18,7 @@ use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\View\Factory as ViewFactory;
+use InvalidArgumentException;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
@@ -36,6 +37,69 @@ use ZipArchive;
 final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
     use MockeryPHPUnitIntegration;
+
+    public function test_upload_rejects_invalid_packages_and_linked_install_directories(): void
+    {
+        $previous = Container::getInstance();
+        $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
+        mkdir($directory, 0700);
+        $files = new Filesystem;
+
+        try {
+            $app = $this->makeApp();
+            $app->instance('config', new Repository);
+            $app->instance('files', $files);
+            $app->instance('path.privates', $directory.'/privates');
+            $app->instance('path.plugins', $directory.'/plugins');
+            $handler = $this->getHandler(app: $app);
+            $archive = $directory.'/upload.zip';
+            $valid = '{"name":"xpressengine-plugin/example","type":"xpressengine-plugin"}';
+            $entry = ['plugin.php' => '<?php'];
+            $package = $entry + ['composer.json' => $valid];
+
+            foreach ([
+                'missing type' => $entry + ['composer.json' => '{"name":"xpressengine-plugin/example"}'],
+                'wrong type' => $entry + ['composer.json' => '{"name":"xpressengine-plugin/example","type":"library"}'],
+                'invalid name' => $entry + ['composer.json' => str_replace('example', '../outside', $valid)],
+                'trailing dot' => $entry + ['composer.json' => str_replace('example', 'example.', $valid)],
+                'empty entry' => ['plugin.php' => ''] + $package,
+                'mixed roots' => [
+                    'composer.json' => $valid,
+                    'package/composer.json' => $valid,
+                    'package/plugin.php' => '<?php',
+                ],
+                'linked root' => $package,
+                'linked target' => $package,
+            ] as $case => $entries) {
+                $zip = new ZipArchive;
+                self::assertTrue($zip->open($archive, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+                foreach ($entries as $name => $contents) {
+                    $zip->addFromString($name, $contents);
+                }
+                self::assertTrue($zip->close());
+
+                if ($case === 'linked root') {
+                    mkdir($directory.'/outside');
+                    self::assertTrue(symlink($directory.'/outside', $directory.'/privates'));
+                } elseif ($case === 'linked target') {
+                    unlink($directory.'/privates');
+                    mkdir($directory.'/plugins');
+                    self::assertTrue(symlink($directory.'/missing', $directory.'/plugins/example'));
+                }
+
+                try {
+                    $handler->uploadPlugin(new UploadedFile($archive, 'plugin.zip', test: true));
+                    self::fail('Published invalid plugin: '.$case);
+                } catch (InvalidArgumentException|RuntimeException) {
+                    self::assertDirectoryDoesNotExist($directory.'/privates/example', $case);
+                    self::assertDirectoryDoesNotExist($directory.'/outside/example', $case);
+                }
+            }
+        } finally {
+            Container::setInstance($previous);
+            $files->deleteDirectory($directory);
+        }
+    }
 
     public function test_upload_installs_only_validated_root(): void
     {
@@ -61,7 +125,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             $zip->addEmptyDir('package');
             $zip->addFromString(
                 'package/composer.json',
-                '{"name":"xpressengine-plugin/example"}'
+                '{"name":"xpressengine-plugin/example","type":"xpressengine-plugin"}'
             );
             $zip->addFromString('package/plugin.php', '<?php');
             $zip->addFromString('package/vendor/example.txt', 'excluded');
@@ -99,6 +163,10 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
             foreach ([
                 '../outside.txt',
+                '/absolute.txt',
+                'C:/absolute.txt',
+                'nested\\..\\outside.txt',
+                'link',
                 '.htaccess',
                 'WEB.CONFIG',
                 'nested/.htaccess',
@@ -109,8 +177,11 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 self::assertTrue($zip->open($archive, ZipArchive::OVERWRITE));
 
                 $zip->addFromString('plugin.php', 'replacement');
-                $zip->addFromString('composer.json', '{"name":"xpressengine-plugin/other"}');
+                $zip->addFromString('composer.json', '{"name":"xpressengine-plugin/other","type":"xpressengine-plugin"}');
                 $zip->addFromString($blockedPath, 'unsafe');
+                if ($blockedPath === 'link') {
+                    self::assertTrue($zip->setExternalAttributesName('link', ZipArchive::OPSYS_UNIX, 0120777 << 16));
+                }
 
                 self::assertTrue($zip->close());
 

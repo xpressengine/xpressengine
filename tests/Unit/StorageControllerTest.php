@@ -38,6 +38,15 @@ final class StorageControllerTest extends TestCase
         yield 'owner' => ['private', 'owner', 'site', true];
         yield 'site mismatch' => ['private', 'owner', 'other', false];
         yield 'super' => ['private', 'super', 'site', true];
+        foreach ([
+            'image/svg+xml', 'image/svg', 'IMAGE/SVG+XML; charset=UTF-8',
+            'text/html', 'application/xhtml+xml', 'text/xml', 'application/xml',
+            'application/javascript', 'application/unknown+xml',
+        ] as $mime) {
+            yield $mime => ['public', null, 'site', true, $mime, true];
+        }
+        yield 'public image' => ['public', null, 'site', true, 'image/png'];
+        yield 'public video' => ['public', null, 'site', true, 'video/mp4'];
     }
 
     #[DataProvider('readers')]
@@ -45,7 +54,9 @@ final class StorageControllerTest extends TestCase
         string $disk,
         ?string $id,
         string $site,
-        bool $allowed
+        bool $allowed,
+        string $mime = 'text/plain',
+        bool $download = false
     ): void {
         $app = new Container;
         Container::setInstance($app);
@@ -73,7 +84,7 @@ final class StorageControllerTest extends TestCase
         $file = Mockery::mock(File::class);
         $file->shouldReceive('hasMacro')->andReturn(false);
         $file->shouldReceive('getAttribute')->andReturnUsing(fn ($key) => [
-            'disk' => $disk, 'site_key' => $site, 'user_id' => 'owner', 'mime' => 'text/plain',
+            'disk' => $disk, 'site_key' => $site, 'user_id' => 'owner', 'mime' => $mime,
         ][$key]);
         $file->shouldReceive('getPathname')->andReturn('report.txt');
 
@@ -101,6 +112,16 @@ final class StorageControllerTest extends TestCase
         $response = $controller->file('file');
 
         self::assertSame('data', $response->getContent());
+        self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        if ($download || $disk === 'private') {
+            self::assertSame('application/octet-stream', $response->headers->get('Content-Type'));
+            self::assertSame('attachment', $response->headers->get('Content-Disposition'));
+            self::assertSame('DENY', $response->headers->get('X-Frame-Options'));
+            self::assertStringContainsString('sandbox', $response->headers->get('Content-Security-Policy'));
+        } else {
+            self::assertSame($mime, $response->headers->get('Content-Type'));
+            self::assertFalse($response->headers->has('Content-Disposition'));
+        }
         self::assertSame(
             $disk === 'private',
             $response->headers->hasCacheControlDirective('no-store')

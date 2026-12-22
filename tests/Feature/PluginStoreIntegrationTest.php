@@ -244,6 +244,25 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $this->assertArrayNotHasKey('site_token', $query);
     }
 
+    public function test_invalid_store_identifiers_cannot_start_an_operation(): void
+    {
+        $this->app->instance(PluginHandler::class, $this->handler);
+        $this->app->instance(Operator::class, $this->operator);
+        $this->mock(PluginProvider::class)
+            ->shouldReceive('findAll')
+            ->once()
+            ->with(['store-package'])
+            ->andReturn([['plugin_id' => '../invalid']]);
+
+        $this->withoutMiddleware();
+        foreach (['first,second', 'store-package'] as $id) {
+            $this->postJson(route('settings.plugins.install', [], false), [
+                'pluginId' => [$id],
+            ])->assertStatus(422);
+            $this->assertNull($this->operator->getOperation());
+        }
+    }
+
     public function test_unknown_store_package_does_not_start_an_operation(): void
     {
         $this->app->instance(PluginHandler::class, $this->handler);

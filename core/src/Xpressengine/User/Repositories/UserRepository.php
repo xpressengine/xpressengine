@@ -47,9 +47,10 @@ class UserRepository implements UserRepositoryInterface
         if (array_has($data, 'password')) {
             $data['password_updated_at'] = $model->freshTimestamp();
         }
-        $user = $model->create($data);
+        $this->assignAccountFields($model, $data);
+        $model->fill($data)->save();
 
-        return $user;
+        return $model;
     }
 
     /**
@@ -74,9 +75,20 @@ class UserRepository implements UserRepositoryInterface
             $data['password_updated_at'] = $model->freshTimestamp();
         }
 
+        $this->assignAccountFields($user, $data);
         $user->update($data);
 
         return $user;
+    }
+
+    private function assignAccountFields(Model $user, array &$data): void
+    {
+        foreach (['rating', 'status'] as $field) {
+            if (isset($data[$field])) {
+                $user->setAttribute($field, $data[$field]);
+                unset($data[$field]);
+            }
+        }
     }
 
     /**

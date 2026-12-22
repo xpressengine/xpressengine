@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Auth;
+
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+
+final class ApproveEmailRequest extends FormRequest
+{
+    public function validationData(): array
+    {
+        return $this->query();
+    }
+
+    public function rules(): array
+    {
+        return [
+            'token' => [
+                'required',
+                'string',
+            ],
+            'code' => [
+                'required',
+                'string',
+            ],
+        ];
+    }
+
+    protected function failedValidation(Validator $validator): never
+    {
+        if ($validator->errors()->has('token')) {
+            abort(400, xe_trans('xe::msgTokenIsInvalid'));
+        }
+
+        abort(403, xe_trans('xe::invalidConfirmationCode'));
+    }
+}
