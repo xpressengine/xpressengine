@@ -191,7 +191,7 @@ class UserController extends Controller
         } catch (DisplayNameAlreadyExistsException $e) {
             $valid = false;
             $message = $e->getMessage();
-        } catch (InvalidDisplayNameException $e) {
+        } catch (InvalidDisplayNameException) {
             $valid = false;
             $message = xe_trans('xe::invalidDisplayName');
         } catch (ValidationException $exception) {
@@ -279,7 +279,7 @@ class UserController extends Controller
             return XePresenter::makeApi(
                 ['type' => 'success', 'message' => 'success', 'valid' => true]
             );
-        } catch (ValidationException $e) {
+        } catch (ValidationException) {
             return XePresenter::makeApi(
                 ['type' => 'success', 'message' => app('xe.password.validator')->getMessage(), 'valid' => false]
             );
@@ -322,7 +322,7 @@ class UserController extends Controller
         XeDB::beginTransaction();
         try {
             $this->users->update($request->user());
-        } catch (Exception $e) {
+        } catch (Exception) {
             XeDB::rollback();
         }
         XeDB::commit();

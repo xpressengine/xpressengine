@@ -85,7 +85,7 @@ class WidgetController extends Controller
         $code = $request->get('code');
         try {
             $code = json_dec($code, true);
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $code = null;
         }
 
@@ -117,7 +117,7 @@ class WidgetController extends Controller
         // widget form
         try {
             $inputs = json_dec($code, true);
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $inputs = $widgetParser->parseCode($code);
         }
 
@@ -156,7 +156,7 @@ class WidgetController extends Controller
 
         try {
             $inputs = json_dec($code, true);
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $inputs = $widgetParser->parseCode($code);
         }
 

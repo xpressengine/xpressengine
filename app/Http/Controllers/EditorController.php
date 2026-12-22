@@ -456,7 +456,7 @@ class EditorController extends Controller
 
         try {
             $result = XeStorage::delete($file);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $result = false;
         }
 

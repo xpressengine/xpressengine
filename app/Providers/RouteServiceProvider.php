@@ -26,9 +26,7 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * This namespace is applied to your controller routes.
-     *
-     * In addition, it is set as the URL generator's root namespace.
+     * 기존 action('Controller@method') 호출과 API 라우트의 기본 네임스페이스다.
      *
      * @var string
      */
@@ -67,9 +65,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function mapWebRoutes()
     {
-        Route::middleware('web')
-             ->namespace($this->namespace)
-             ->group(base_path('routes/web.php'));
+         Route::middleware('web')->group(base_path('routes/web.php'));
     }
 
     /**

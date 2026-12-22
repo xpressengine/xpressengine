@@ -1,7 +1,12 @@
 <?php
 namespace Xpressengine\Tests\Storage;
 
+use Illuminate\Container\Container;
+use Illuminate\Filesystem\FilesystemManager;
+use League\Flysystem\UnableToReadFile;
 use Mockery as m;
+use Xpressengine\Storage\Exceptions\FileDoesNotExistException;
+use Xpressengine\Storage\File;
 use Xpressengine\Storage\FilesystemHandler;
 
 class FilesystemHandlerTest extends \PHPUnit\Framework\TestCase
@@ -27,6 +32,44 @@ class FilesystemHandlerTest extends \PHPUnit\Framework\TestCase
         $filesystem->shouldReceive('disk')->once()->with('local')->andReturn($mockFilesystem);
 
         $this->assertEquals('content', $instance->read($mockFile));
+    }
+
+    /**
+     * @dataProvider localDisks
+     */
+    public function testLocalReadDistinguishesBytesFromFailure(bool $throw)
+    {
+        $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
+        $manager = new FilesystemManager(new Container());
+        $manager->set('local', $manager->createLocalDriver(compact('root', 'throw')));
+        $handler = new FilesystemHandler($manager);
+        $file = new File(['disk' => 'local', 'path' => 'attached', 'filename' => 'data']);
+
+        try {
+            foreach (['', '0', "\x00\xff\x01"] as $content) {
+                $this->assertTrue($handler->store($content, $file->getPathname(), 'local'));
+                $this->assertSame($content, $handler->read($file));
+            }
+
+            // 일반 파일을 디렉터리로 읽는 경우와 파일이 없는 경우를 구분해 확인한다.
+            foreach (['data/child', 'missing'] as $filename) {
+                $file->filename = $filename;
+
+                try {
+                    $handler->read($file);
+                    $this->fail('Expected a file read failure.');
+                } catch (FileDoesNotExistException $e) {
+                    $this->assertSame($throw, $e->getPrevious() instanceof UnableToReadFile);
+                }
+            }
+        } finally {
+            (new \Illuminate\Filesystem\Filesystem())->deleteDirectory($root);
+        }
+    }
+
+    public static function localDisks()
+    {
+        return [['throw' => false], ['throw' => true]];
     }
 
     public function testStore()
