@@ -16,7 +16,7 @@ class ClassPassTest extends \PHPUnit\Framework\TestCase
 
     const CODE = "namespace Xpressengine\\Interception\\Proxy;  class Proxy{ use ProxyTrait; }";
 
-    public function setup()
+    public function setUp(): void
     {
         $this->pass = new ClassPass();
     }
@@ -25,14 +25,14 @@ class ClassPassTest extends \PHPUnit\Framework\TestCase
     {
         $config = $this->getConfig("Dave\\Dave");
         $code = $this->pass->apply(static::CODE, $config);
-        $this->assertContains('Proxy_Dave_Dave extends Dave\\Dave', $code);
+        $this->assertStringContainsString('Proxy_Dave_Dave extends Dave\\Dave', $code);
     }
 
     public function testShouldRemoveLeadingBackslashesFromNamespace()
     {
         $config = $this->getConfig("\\Dave\\Dave");
         $code = $this->pass->apply(static::CODE, $config);
-        $this->assertContains('Proxy_Dave_Dave extends Dave\\Dave', $code);
+        $this->assertStringContainsString('Proxy_Dave_Dave extends Dave\\Dave', $code);
     }
 
     private function getConfig($string)

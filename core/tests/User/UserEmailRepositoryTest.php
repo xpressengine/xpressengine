@@ -15,7 +15,7 @@ use Xpressengine\User\Repositories\UserEmailRepository;
 class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
 {
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
@@ -88,10 +88,10 @@ class UserEmailRepositoryTest extends \PHPUnit\Framework\TestCase
     /**
      * testDeleteWhenEmailIsMainEmail
      *
-     * @expectedException \Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException
      */
     public function testDeleteWhenEmailIsMainEmail()
     {
+        $this->expectException(\Xpressengine\User\Exceptions\CannotDeleteMainEmailOfUserException::class);
         $user = $this->makeUser();
         $user->shouldReceive('hasMacro')->andReturn(false);
         $user->shouldReceive('getAttribute')->with('email')->once()->andReturn('foo@email.com');

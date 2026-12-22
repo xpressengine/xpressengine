@@ -13,7 +13,8 @@ use PHPUnit\Framework\TestCase;
 use Xpressengine\Document\ConfigHandler;
 
 /**
- * Class ProxyManagerTest
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  * @package Xpressengine\Tests\Document
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -22,12 +23,17 @@ use Xpressengine\Document\ConfigHandler;
  */
 class ConfigHandlerTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        m::mock('alias:XeSite')->shouldReceive('getCurrentSiteKey')->andReturn('site-a');
+    }
+
     /**
      * tear down
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -47,9 +53,9 @@ class ConfigHandlerTest extends TestCase
         $instanceConfig2 = m::mock('Xpressengine\Config\ConfigEntity');
 
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('get')->with(ConfigHandler::CONFIG_NAME)->andReturn($parentConfig);
+        $configManager->shouldReceive('get')->with(ConfigHandler::CONFIG_NAME, false, 'site-a')->andReturn($parentConfig);
         $configManager->shouldReceive('get')
-            ->with(sprintf('%s.instance1', ConfigHandler::CONFIG_NAME))->andReturn($instanceConfig1);
+            ->with(sprintf('%s.instance1', ConfigHandler::CONFIG_NAME), false, 'site-a')->andReturn($instanceConfig1);
         $configManager->shouldReceive('children')->with($parentConfig)->andReturn([
             $instanceConfig1, $instanceConfig2
         ]);
@@ -101,7 +107,7 @@ class ConfigHandlerTest extends TestCase
         )->andReturn($instanceConfig1);
         $configManager->shouldReceive('remove');
         $configManager->shouldReceive('get')
-            ->with(sprintf('%s.instance1', ConfigHandler::CONFIG_NAME))->andReturn($instanceConfig1);
+            ->with(sprintf('%s.instance1', ConfigHandler::CONFIG_NAME), false, 'site-a')->andReturn($instanceConfig1);
 
         /** @var \Xpressengine\Config\ConfigManager $configManager */
         $configHandler = new ConfigHandler($configManager);
@@ -122,16 +128,17 @@ class ConfigHandlerTest extends TestCase
     /**
      * test put exception
      *
-     * @expectedException \Xpressengine\Document\Exceptions\ConfigNotFoundException
      * @return void
      */
     public function testPutEmptyConfigException()
     {
+        $this->expectException(\Xpressengine\Document\Exceptions\ConfigNotFoundException::class);
         $instanceConfig1 = m::mock('Xpressengine\Config\ConfigEntity');
         $instanceConfig1->shouldReceive('get')->with('instanceId')->andReturn('instance1');
 
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('get')->andReturn(null);
+        $configManager->shouldReceive('get')->once()
+            ->with(ConfigHandler::CONFIG_NAME . '.instance1', false, 'site-a')->andReturn(null);
 
         /** @var \Xpressengine\Config\ConfigManager $configManager */
         $configHandler = new ConfigHandler($configManager);
@@ -143,17 +150,18 @@ class ConfigHandlerTest extends TestCase
     /**
      * test put exception
      *
-     * @expectedException \Xpressengine\Document\Exceptions\ConfigNotFoundException
      * @return void
      */
     public function testPutChangedInstanceIdException()
     {
+        $this->expectException(\Xpressengine\Document\Exceptions\ConfigNotFoundException::class);
         $instanceConfig1 = m::mock('Xpressengine\Config\ConfigEntity');
         $instanceConfig1->shouldReceive('get')->with('instanceId')->andReturn('instance1');
         $instanceConfig1->shouldReceive('diff')->andReturn(['instance1' => 'changed']);
 
         $configManager = m::mock('Xpressengine\Config\ConfigManager');
-        $configManager->shouldReceive('get')->andReturn(null);
+        $configManager->shouldReceive('get')->once()
+            ->with(ConfigHandler::CONFIG_NAME . '.instance1', false, 'site-a')->andReturn(null);
 
         /** @var \Xpressengine\Config\ConfigManager $configManager */
         $configHandler = new ConfigHandler($configManager);

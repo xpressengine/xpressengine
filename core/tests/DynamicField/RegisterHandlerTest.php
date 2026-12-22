@@ -40,7 +40,7 @@ class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -50,7 +50,7 @@ class RegisterHandlerTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $pluginRegister = m::mock('Xpressengine\Plugin\PluginRegister');
         $this->pluginRegister = $pluginRegister;

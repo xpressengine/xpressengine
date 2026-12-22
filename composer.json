@@ -32,6 +32,7 @@
     "laravel/framework": "^7.0",
     "laravel/helpers": "^1.5",
     "laravel/tinker": "^2.0",
+    "laravel/ui": "^2.0",
     "ramsey/uuid": "~3.0",
     "symfony/dom-crawler": "^5.0",
     "symfony/yaml": "^5.0",

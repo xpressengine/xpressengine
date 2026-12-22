@@ -32,7 +32,7 @@ class CounterTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -42,7 +42,7 @@ class CounterTest extends TestCase
      *
      * @reutrn void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $request = m::mock('\Xpressengine\Http\Request');
 
@@ -153,10 +153,10 @@ class CounterTest extends TestCase
     /**
      * counter 가 guest 에 대한 처리를 지원하지 않을 때
      *
-     * @expectedException \Xpressengine\Counter\Exceptions\GuestNotSupportException
      */
     public function testAddFailGuestNotAllowed()
     {
+        $this->expectException(\Xpressengine\Counter\Exceptions\GuestNotSupportException::class);
         $counter = $this->getCounter('test');
 
         $counterLogModel = $this->getCounterLogModel();
@@ -172,10 +172,10 @@ class CounterTest extends TestCase
     /**
      * counter 가 지원하지 않는 option 을 사하여 등록할 때
      *
-     * @expectedException \Xpressengine\Counter\Exceptions\InvalidOptionException
      */
     public function testCheckOptionWithNotSupportedOption()
     {
+        $this->expectException(\Xpressengine\Counter\Exceptions\InvalidOptionException::class);
         $counter = $this->getCounter('test');
 
         $targetId = 'targetId';
@@ -188,10 +188,10 @@ class CounterTest extends TestCase
     /**
      * counter options 를 잡고 있고, 지원하지 않는 option 을 사하여 등록할 때
      *
-     * @expectedException \Xpressengine\Counter\Exceptions\InvalidOptionException
      */
     public function testCheckOptionWithNotSupportedOption2()
     {
+        $this->expectException(\Xpressengine\Counter\Exceptions\InvalidOptionException::class);
         $counter = $this->getCounter('test', ['options1', 'option2']);
 
         $targetId = 'targetId';

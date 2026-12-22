@@ -6,7 +6,7 @@ use Xpressengine\Editor\Textarea;
 
 class AbstractEditorTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -65,7 +65,7 @@ class AbstractEditorTest extends \PHPUnit\Framework\TestCase
         $instance->expects($this->once())->method('getEditorScript')
             ->with(['content' => 'content body', 'var' => 'foo'])->willReturn('<script></script>');
 
-        $events->shouldReceive('fire')->once();
+        $events->shouldReceive('dispatch')->once()->with('xe.editor.render', $instance);
         $frontend->shouldReceive('js')->once()->andReturnSelf();
         $frontend->shouldReceive('load')->once();
 

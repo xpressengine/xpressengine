@@ -13,10 +13,9 @@ use Xpressengine\Interception\InterceptionHandler;
 class InterceptionTest /*extends \PHPUnit\Framework\TestCase*/
 {
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
-        parent::tearDown();
     }
 
     public function testInterceptionTest()

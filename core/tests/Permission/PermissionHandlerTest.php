@@ -15,7 +15,7 @@ use Xpressengine\Permission\Permission;
 
 class PermissionHandlerTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }

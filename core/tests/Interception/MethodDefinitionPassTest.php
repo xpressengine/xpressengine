@@ -27,10 +27,10 @@ class MethodDefinitionPassTest extends \PHPUnit\Framework\TestCase
 
         $code = $pass->apply($this->getTestCode(), $config);
 
-        $this->assertContains('public function funcA(array $a)', $code);
-        $this->assertContains('public function funcB(Closure $b)', $code);
-        $this->assertNotContains('funcC', $code);
-        $this->assertContains('use ProxyTrait', $code);
+        $this->assertStringContainsString('public function funcA(array $a)', $code);
+        $this->assertStringContainsString('public function funcB(Closure $b)', $code);
+        $this->assertStringNotContainsString('funcC', $code);
+        $this->assertStringContainsString('use ProxyTrait', $code);
     }
 
     protected function getProxyConfig()

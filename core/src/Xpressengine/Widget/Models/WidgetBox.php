@@ -187,11 +187,12 @@ class WidgetBox extends DynamicModel
         });
 
         self::updating(static function (WidgetBox $model) {
-            $original = $model->getOriginal();
-            $originSupportContainer = json_decode(
-                $original['options'],
+            $originalOptions = json_decode(
+                $model->getRawOriginal('options'),
                 JSON_OBJECT_AS_ARRAY
-            )['presenter']::SUPPORT_CONTAINER;
+            );
+
+            $originSupportContainer = $originalOptions['presenter']::SUPPORT_CONTAINER;
             $supportContainer = $model->getPresenter()::SUPPORT_CONTAINER;
 
             if ($supportContainer !== $originSupportContainer && $model->getAttributeValue('content')) {

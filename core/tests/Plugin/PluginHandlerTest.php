@@ -18,8 +18,17 @@ use Xpressengine\Plugin\PluginRegister;
 class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 {
 
-    protected function tearDown()
+    protected function setUp(): void
     {
+        parent::setUp();
+        $config = Mockery::mock(\Xpressengine\Config\ConfigManager::class);
+        $config->shouldReceive('getVal')->with('plugin.list', [])->andReturn([]);
+        PluginCollection::setConfig($config);
+    }
+
+    protected function tearDown(): void
+    {
+        PluginCollection::setConfig(null);
         Mockery::close();
         parent::tearDown();
     }
@@ -51,12 +60,12 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @expectedException \Xpressengine\Plugin\Exceptions\PluginNotFoundException
      *
      * @return void
      */
     public function testActivatePluginFailIfNoEntityFound()
     {
+        $this->expectException(\Xpressengine\Plugin\Exceptions\PluginNotFoundException::class);
         $pluginId = 'plugin_sample';
 
         $repo = $this->makeRepository();
@@ -68,12 +77,12 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @expectedException \Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException
      *
      * @return void
      */
     public function testActivatePluginFailIfEntityWasActivated()
     {
+        $this->expectException(\Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException::class);
         $pluginId = 'plugin_sample';
 
         $entity = $this->makeEntity();
@@ -129,12 +138,12 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @expectedException \Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException
      *
      * @return void
      */
     public function testDeactivatePluginFailIfEntityWasNotActivated()
     {
+        $this->expectException(\Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException::class);
         $pluginId = 'plugin_sample';
 
         $entity = $this->makeEntity();

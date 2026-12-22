@@ -35,7 +35,7 @@ class WidgetBoxHistoryObserver
         foreach (self::WRITTEN_FIELDS as $field) {
             $updatedValue = json_encode($widgetBox->getAttribute($field));
 
-            if ($widgetBox->getOriginal($field) !== $updatedValue) {
+            if ($widgetBox->getRawOriginal($field) !== $updatedValue) {
                 $isUpdated = true;
                 break;
             }
@@ -46,7 +46,7 @@ class WidgetBoxHistoryObserver
 
     private function getStoredData(WidgetBox $widgetBox)
     {
-        $writtenHistoryData = $widgetBox->getOriginal();
+        $writtenHistoryData = $widgetBox->getRawOriginal();
 
         $writtenHistoryData[WidgetBoxHistory::WIDGETBOX_ID] = Arr::get($writtenHistoryData, 'id');
         $writtenHistoryData[WidgetBoxHistory::CONTENT] = json_decode(Arr::get($writtenHistoryData, 'content'));

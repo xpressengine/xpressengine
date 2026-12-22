@@ -6,7 +6,7 @@ use Xpressengine\Editor\EditorHandler;
 
 class EditorHandlerTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }

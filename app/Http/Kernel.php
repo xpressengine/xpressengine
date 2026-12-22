@@ -15,6 +15,7 @@ namespace App\Http;
 use App\ModeCheckTrait;
 use App\ResetProvidersTrait;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Xpressengine\Http\Request;
 
 /**
  * Class Kernel
@@ -115,6 +116,20 @@ class Kernel extends HttpKernel
         'settings' => \Xpressengine\Settings\SettingsMiddleware::class,
         'access' => \Xpressengine\Routing\AccessMiddleware::class,
     ];
+
+    /**
+     * @param \Illuminate\Http\Request $request
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    public function handle($request)
+    {
+        // Laravel 7's createFromBase() bypasses the Symfony request factory.
+        if (!$request instanceof Request) {
+            $request = Request::createFromBase($request);
+        }
+
+        return parent::handle($request);
+    }
 
     /**
      * Bootstrap the application for artisan commands.

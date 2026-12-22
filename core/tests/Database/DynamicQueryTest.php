@@ -32,7 +32,7 @@ class DynamicQueryTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -42,7 +42,7 @@ class DynamicQueryTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
     }
 

@@ -40,7 +40,7 @@ class RouteCollectionTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -125,7 +125,7 @@ class RouteCollectionTest extends TestCase
      *
      * @return void
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         /**
          * @var Route           $route

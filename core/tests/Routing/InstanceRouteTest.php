@@ -8,7 +8,9 @@
 
 namespace Xpressengine\Tests\Routing;
 
+use Illuminate\Database\ConnectionResolverInterface;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Routing\InstanceRoute;
 
@@ -23,28 +25,36 @@ use Xpressengine\Routing\InstanceRoute;
  */
 class InstanceRouteTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
 
     /**
-     * testInstanceRoute
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      *
      * @return void
      */
     public function testInstanceRoute()
     {
-        $instanceRoute = new InstanceRoute(
-            [
-                'instanceId' => 'board',
-                'module' => 'module/xpressengine@board',
-                'url' => 'freeboard',
-                'menuId' => 'basic',
-                'site' => 'default'
-            ]
-        );
+        $resolver = m::mock(ConnectionResolverInterface::class);
+        $resolver->shouldReceive('connection->getSchemaBuilder->getColumnListing')
+            ->once()->with('instance_route')
+            ->andReturn(['id', 'url', 'module', 'instance_id', 'menu_id', 'site_key']);
+        InstanceRoute::setConnectionResolver($resolver);
+
+        $instanceRoute = new InstanceRoute([
+            'id' => 1,
+            'instance_id' => 'board',
+            'module' => 'module/xpressengine@board',
+            'url' => 'freeboard',
+            'menu_id' => 'basic',
+            'site_key' => 'default',
+        ]);
 
         $this->assertEquals('freeboard', $instanceRoute->url);
         $this->assertEquals('module/xpressengine@board', $instanceRoute->module);
-        $this->assertEquals('board', $instanceRoute->instanceId);
-        $this->assertEquals('basic', $instanceRoute->menuId);
-        $this->assertEquals('default', $instanceRoute->site);
+        $this->assertEquals('board', $instanceRoute->instance_id);
+        $this->assertEquals('basic', $instanceRoute->menu_id);
+        $this->assertEquals('default', $instanceRoute->site_key);
+        $this->assertArrayNotHasKey('id', $instanceRoute->getAttributes());
     }
 }

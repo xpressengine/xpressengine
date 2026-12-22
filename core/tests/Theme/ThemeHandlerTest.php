@@ -25,7 +25,7 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
      */
     protected $handler;
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();

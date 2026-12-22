@@ -14,14 +14,23 @@ use Xpressengine\Tag\TagHandler;
 
 class TagHandlerTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
 
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function testSet()
     {
+        m::mock('alias:XeDB')->shouldReceive('transaction')->once()->andReturnUsing(function ($callback) {
+            return $callback();
+        });
+
         list($repo, $decomposer) = $this->getMocks();
+        $taggableId = 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
 
         $instance = new TagHandler($repo, $decomposer);
 
@@ -37,14 +46,15 @@ class TagHandlerTest extends \PHPUnit\Framework\TestCase
         $mockTagExists2->shouldReceive('offsetExists')->andReturn(true);
         $mockTagExists2->shouldReceive('offsetGet')->with('word')->andReturn('cms');
 
-        $repo->shouldReceive('query')->andReturnSelf();
-        $repo->shouldReceive('where')->once()->with('instance_id', null)->andReturnSelf();
-        $repo->shouldReceive('whereIn')->once()->with('word', ['laravel', 'cms', 'xpressengine'])->andReturnSelf();
-        $repo->shouldReceive('get')->once()->andReturn(new Collection([$mockTagExists1, $mockTagExists2]));
+        $repo->shouldReceive('query')->once()->andReturnSelf();
+        $repo->shouldReceive('where')->once()->with('instance_id', '=', null)->andReturnSelf();
+        $repo->shouldReceive('whereRaw')->once()
+            ->with('BINARY `word` IN (?, ?, ?)', ['laravel', 'cms', 'xpressengine'])->andReturnSelf();
+        $repo->shouldReceive('get')->once()->andReturn(new Collection([$mockTagExists2, $mockTagExists1]));
 
 
         $decomposer->shouldReceive('execute')->once()->with('xpressengine')->andReturn('xpressengine');
-        $mockTagNew = m::mock('Xpressengine\Tag\Tag');
+        $mockTagNew = m::mock('Xpressengine\Tag\Tag')->shouldAllowMockingProtectedMethods();
         $mockTagNew->shouldReceive('getKey')->andReturn(5);
         $mockTagNew->shouldReceive('hasMacro')->andReturn(false);
         $mockTagNew->shouldReceive('getAttribute')->with('word')->andReturn('xpressengine');
@@ -55,10 +65,30 @@ class TagHandlerTest extends \PHPUnit\Framework\TestCase
             'instance_id' => null,
         ])->andReturn($mockTagNew);
 
-        $repo->shouldReceive('attach')->once()->with(
-            'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
-            [$mockTagExists1, $mockTagExists2, $mockTagNew]
-        );
+        $tags = [$mockTagExists1, $mockTagExists2, $mockTagNew];
+        $repo->shouldReceive('sync')->once()->with($taggableId, $tags)->passthru();
+
+        $connection = m::mock('Xpressengine\Database\VirtualConnection');
+        $repo->shouldReceive('createModel->getConnection')->once()->andReturn($connection);
+        foreach ($tags as $position => $tag) {
+            $tag->shouldReceive('getTaggableTable')->andReturn('taggables');
+            $relation = m::mock('Xpressengine\Database\DynamicQuery');
+            $connection->shouldReceive('table')->once()->with('taggables')->andReturn($relation);
+            $relation->shouldReceive('where')->once()->with('tag_id', $tag->getKey())->andReturnSelf();
+            $relation->shouldReceive('where')->once()->with('taggable_id', $taggableId)->andReturnSelf();
+            $relation->shouldReceive('exists')->once()->andReturn($tag !== $mockTagNew);
+            if ($tag !== $mockTagNew) {
+                $relation->shouldReceive('update')->once()->with(['position' => $position]);
+            }
+        }
+
+        $connection->shouldReceive('table')->once()->with('taggables')->andReturn($relation);
+        $relation->shouldReceive('insertOrIgnore')->once()->with(m::subset([
+            'tag_id' => 5,
+            'taggable_id' => $taggableId,
+            'position' => 2,
+        ]))->andReturn(1);
+        $mockTagNew->shouldReceive('increment')->once()->with('count');
 
         $mockTagOld1 = m::mock('Xpressengine\Tag\Tag');
         $mockTagOld1->shouldReceive('getKey')->andReturn(3);
@@ -66,28 +96,17 @@ class TagHandlerTest extends \PHPUnit\Framework\TestCase
         $mockTagOld2->shouldReceive('getKey')->andReturn(4);
 
 
-        $repo->shouldReceive('detach')->once()->with(
-            'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
-            m::on(function ($collection) {
-                $keys = [];
-                foreach ($collection as $i) {
-                    $keys[] = $i->getKey();
-                }
+        $repo->shouldReceive('detach')->once()->with($taggableId, m::on(function ($collection) {
+            return array_values($collection->modelKeys()) === [3, 4];
+        }));
 
-                return empty(array_diff([3, 4], $keys));
-            })
-        );
-
-        $repo->shouldReceive('fetchByTaggable')->once()->with('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')->andReturn(
+        $repo->shouldReceive('fetchByTaggable')->once()->with($taggableId)->andReturn(
             new Collection([$mockTagExists1, $mockTagExists2, $mockTagOld1, $mockTagOld2])
         );
 
-        $repo->shouldReceive('newCollection')->once()
-            ->with([$mockTagExists1, $mockTagExists2, $mockTagNew])
-            ->andReturn(new Collection([$mockTagExists1, $mockTagExists2, $mockTagNew]));
+        $repo->shouldReceive('newCollection')->once()->with($tags)->andReturn(new Collection($tags));
 
-
-        $collection = $instance->set('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', ['laravel', 'cms', 'xpressengine']);
+        $collection = $instance->set($taggableId, ['laravel', 'cms', 'xpressengine']);
 
         $keys = [];
         foreach ($collection as $item) {

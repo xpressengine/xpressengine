@@ -16,7 +16,7 @@ use Xpressengine\Plugin\PluginEntity;
 class PluginEntityTest extends \PHPUnit\Framework\TestCase
 {
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         Mockery::close();
         parent::tearDown();

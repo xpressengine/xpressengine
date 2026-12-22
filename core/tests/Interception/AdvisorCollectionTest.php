@@ -19,13 +19,13 @@ class AdvisorCollectionTest extends \PHPUnit\Framework\TestCase
      */
     protected $advisorCollection = null;
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
     }
 
-    protected function setUp()
+    protected function setUp(): void
     {
 
         $this->advisorCollection = new AdvisorCollection();
@@ -35,10 +35,10 @@ class AdvisorCollectionTest extends \PHPUnit\Framework\TestCase
 
     /**
      *
-     * @expectedException \Xpressengine\Interception\Exceptions\AdvisorNameAlreadyExistsException
      */
     public function testPutDuplicateAdvisorName()
     {
+        $this->expectException(\Xpressengine\Interception\Exceptions\AdvisorNameAlreadyExistsException::class);
         $advisor1 = new Advisor(
             'ad1', 'Xpressengine\Tests\Interception\Document@insertDocument', function ($target, $args) {
             return $target($args);

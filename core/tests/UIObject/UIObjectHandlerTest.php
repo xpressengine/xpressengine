@@ -13,7 +13,7 @@ use Xpressengine\UIObject\UIObjectHandler;
 
 class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
 {
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
@@ -71,10 +71,10 @@ class UIObjectHandlerTest extends \PHPUnit\Framework\TestCase
 
     /**
      * @depends testGetAll
-     * @expectedException \Xpressengine\UIObject\Exceptions\UIObjectNotFoundException
      */
     public function testCallNotExists(UIObjectHandler $handler)
     {
+        $this->expectException(\Xpressengine\UIObject\Exceptions\UIObjectNotFoundException::class);
         $instance = $handler->unknown([]);
     }
 

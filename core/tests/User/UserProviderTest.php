@@ -8,15 +8,17 @@
 
 namespace Xpressengine\Tests\User;
 
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\Eloquent\Collection;
 use Mockery as m;
+use Xpressengine\User\UserHandler;
 use Xpressengine\User\UserInterface;
 use Xpressengine\User\UserProvider;
 
 class UserProviderTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -96,7 +98,18 @@ class UserProviderTest extends \PHPUnit\Framework\TestCase
         $provider->dispatcher->shouldReceive('dispatch')->once();
         $query->shouldReceive('where')->once()->with('login_id', $credentials['email'])->andReturnSelf();
         $query->shouldReceive('first')->once()->andReturn($user);
-        $this->assertEquals($user, $provider->retrieveByCredentials($credentials));
+
+        $handler = m::mock(UserHandler::class);
+        $handler->shouldReceive('isUseLoginId')->once()->andReturn(true);
+        $container = new Container();
+        $container->instance('xe.user', $handler);
+        $previous = Container::getInstance();
+        Container::setInstance($container);
+        try {
+            $this->assertEquals($user, $provider->retrieveByCredentials($credentials));
+        } finally {
+            Container::setInstance($previous);
+        }
     }
 
     protected function getProvider($model = 'UserModel', $hasher = null, $dispatcher = null)

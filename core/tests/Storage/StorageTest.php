@@ -6,7 +6,7 @@ use Xpressengine\Storage\Storage;
 
 class StorageTest extends \PHPUnit\Framework\TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -28,6 +28,7 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         $uploaded->shouldReceive('isValid')->andReturn(true);
         $uploaded->shouldReceive('getClientOriginalName')->andReturn('foo.jpg');
         $uploaded->shouldReceive('getPathname')->andReturn(__DIR__ . '/sample.png');
+        $uploaded->shouldReceive('getClientMimeType')->andReturn('image/jpeg');
         $uploaded->shouldReceive('getMimeType')->andReturn('image/png');
         $uploaded->shouldReceive('getSize')->andReturn(123456);
         $uploaded->shouldReceive('getClientOriginalExtension')->andReturn('png');

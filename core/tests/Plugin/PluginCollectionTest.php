@@ -13,7 +13,7 @@ use Xpressengine\Plugin\PluginHandler as Plugin;
 
 class PluginCollectionTest extends \PHPUnit\Framework\TestCase
 {
-    protected function tearDown()
+    protected function tearDown(): void
     {
         \Mockery::close();
         parent::tearDown();
@@ -25,7 +25,15 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
         $configs->shouldReceive('getVal')->andReturn([]);
         PluginCollection::setConfig($configs);
 
-        $collection = new PluginCollection($this->getPluginInfos());
+        try {
+            $plugins = [];
+            foreach ($this->getPluginInfos() as $id => $info) {
+                $plugins[$id] = new PluginEntityStub($id, $info['path'], $info['class'], $info['metaData']);
+            }
+            $collection = new PluginCollection($plugins);
+        } finally {
+            PluginCollection::setConfig(null);
+        }
 
         $this->assertCount(2, $this->getPropertyValue($collection, 'plugins'));
 
@@ -33,7 +41,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
+     * @depends testInitializeWithRefresh
      */
     public function testFetch(PluginCollection $collection)
     {
@@ -54,7 +62,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
+     * @depends testInitializeWithRefresh
      */
     public function testHas(PluginCollection $collection)
     {
@@ -64,7 +72,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
+     * @depends testInitializeWithRefresh
      */
     public function testGet(PluginCollection $collection)
     {
@@ -75,7 +83,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
 
 
     /**
-     * @depends testConstruct
+     * @depends testInitializeWithRefresh
      */
     public function testGets(PluginCollection $collection)
     {
@@ -86,7 +94,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
+     * @depends testInitializeWithRefresh
      */
     public function testIterator(PluginCollection $collection)
     {
@@ -100,7 +108,7 @@ class PluginCollectionTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @depends testConstruct
+     * @depends testInitializeWithRefresh
      */
     public function testCount(PluginCollection $collection)
     {

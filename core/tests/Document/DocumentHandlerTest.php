@@ -15,6 +15,8 @@ use Xpressengine\Document\DocumentHandler;
 
 /**
  * Class DocumentHandler
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  * @package Xpressengine\Tests\Document
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
@@ -33,7 +35,7 @@ class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -43,8 +45,10 @@ class DocumentHandlerTest extends TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
+        m::mock('alias:XeSite')->shouldReceive('getCurrentSiteKey')->andReturn('site-a');
+
         $conn = m::mock('Xpressengine\Database\VirtualConnectionInterface');
         $conn->shouldReceive('beginTransaction');
         $conn->shouldReceive('commit');
@@ -175,7 +179,7 @@ class DocumentHandlerTest extends TestCase
         $configEntity->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
         $configEntity->shouldReceive('get')->with('group')->andReturn($group);
         $this->configHandler->shouldReceive('get')->andReturn(null);
-        $this->configHandler->shouldReceive('getOrDefault')->andReturn($configEntity);
+        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId, 'site-a')->andReturn($configEntity);
 
         $this->request->shouldReceive('ip')->andReturn('127.0.0.1');
 
@@ -236,7 +240,7 @@ class DocumentHandlerTest extends TestCase
         $configEntity->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
         $configEntity->shouldReceive('get')->with('group')->andReturn($group);
         $this->configHandler->shouldReceive('get')->andReturn(null);
-        $this->configHandler->shouldReceive('getOrDefault')->andReturn($configEntity);
+        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId, 'site-a')->andReturn($configEntity);
 
         $this->request->shouldReceive('ip')->andReturn('127.0.0.1');
 
@@ -314,7 +318,7 @@ class DocumentHandlerTest extends TestCase
         $configEntity->shouldReceive('get')->with('group')->andReturn($group);
 
         $this->configHandler->shouldReceive('get')->with($instanceId)->andReturn($configEntity);
-        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId)->andReturn($configEntity);
+        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId, 'site-a')->andReturn($configEntity);
 
         $originConfigEntity = $this->getConfigEntity();
         $originConfigEntity->shouldReceive('get')->with('revision')->andReturn($revision);
@@ -323,8 +327,8 @@ class DocumentHandlerTest extends TestCase
         $originConfigEntity->shouldReceive('get')->with('group')->andReturn($group);
 
         $this->configHandler->shouldReceive('get')->with($originInstanceId)->andReturn($originConfigEntity);
-        $this->configHandler->shouldReceive('getOrDefault')->with($originInstanceId)->andReturn($originConfigEntity);
-        $this->configHandler->shouldReceive('getOrDefault')->with(null)->andReturn($originConfigEntity);
+        $this->configHandler->shouldReceive('getOrDefault')->with($originInstanceId, 'site-a')->andReturn($originConfigEntity);
+        $this->configHandler->shouldReceive('getOrDefault')->with(null, 'site-a')->andReturn($originConfigEntity);
 
         $this->request->shouldReceive('ip')->andReturn('127.0.0.1');
 
@@ -392,7 +396,7 @@ class DocumentHandlerTest extends TestCase
         $configEntity->shouldReceive('get')->with('instanceId')->andReturn($instanceId);
 
         $this->configHandler->shouldReceive('get')->with($instanceId)->andReturn($configEntity);
-        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId)->andReturn($configEntity);
+        $this->configHandler->shouldReceive('getOrDefault')->with($instanceId, 'site-a')->andReturn($configEntity);
 
         $docModel = $this->getDocModel();
         $docModel->shouldReceive('hasMacro')->andReturn(false);
@@ -429,10 +433,10 @@ class DocumentHandlerTest extends TestCase
     /**
      * test get
      *
-     * @expectedException \Xpressengine\Document\Exceptions\DocumentNotFoundException
      */
     public function testGetFailDocumentNotFound()
     {
+        $this->expectException(\Xpressengine\Document\Exceptions\DocumentNotFoundException::class);
         $docId = 'document-id';
         $instanceId = 'instance-id';
 

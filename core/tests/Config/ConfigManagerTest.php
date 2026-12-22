@@ -14,7 +14,7 @@ use Xpressengine\Config\ConfigManager;
 
 class ConfigManagerTest extends TestCase
 {
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
@@ -33,7 +33,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->add('board', ['commentable' => false, 'downloadable' => true]);
+        $config = $instance->add('board', ['commentable' => false, 'downloadable' => true], 'default');
 
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
     }
@@ -49,7 +49,7 @@ class ConfigManagerTest extends TestCase
         $instance = new ConfigManager($repo);
 
         try {
-            $config = $instance->add('board.notice', ['commentable' => false, 'downloadable' => true]);
+            $config = $instance->add('board.notice', ['commentable' => false, 'downloadable' => true], 'default');
 
             $this->assertTrue(false);
         } catch (\Exception $e) {
@@ -65,7 +65,7 @@ class ConfigManagerTest extends TestCase
         $repo->shouldReceive('find')->once()->with('default', 'board.notice')->andReturnNull();
         $instance = new ConfigManager($repo);
 
-        $val = $instance->getVal('board.notice.listCount', 10);
+        $val = $instance->getVal('board.notice.listCount', 10, false, 'default');
 
         $this->assertEquals(10, $val);
     }
@@ -88,7 +88,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $val = $instance->getVal('board.notice.listCount');
+        $val = $instance->getVal('board.notice.listCount', null, false, 'default');
 
         $this->assertEquals(10, $val);
     }
@@ -111,7 +111,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $val = $instance->getPureVal('board.notice.listCount');
+        $val = $instance->getPureVal('board.notice.listCount', null, 'default');
 
         $this->assertEquals(0, $val);
     }
@@ -132,7 +132,7 @@ class ConfigManagerTest extends TestCase
         $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([$ancestor]);
 
         $instance = new ConfigManager($repo);
-        $config = $instance->get('board.notice');
+        $config = $instance->get('board.notice', false, 'default');
 
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
     }
@@ -148,7 +148,7 @@ class ConfigManagerTest extends TestCase
         $repo->shouldReceive('fetchAncestor')->with('default', 'board.notice')->andReturn([$ancestor]);
 
         $instance = new ConfigManager($repo);
-        $config = $instance->getOrNew('board.notice');
+        $config = $instance->getOrNew('board.notice', 'default');
 
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
         $this->assertEquals('board.notice', $config->name);
@@ -161,7 +161,7 @@ class ConfigManagerTest extends TestCase
         $instance = new ConfigManager($repo);
 
         try {
-            $instance->setVal('listCount', 20);
+            $instance->setVal('listCount', 20, false, null, 'default');
 
             $this->assertTrue(false);
         } catch (\Exception $e) {
@@ -183,7 +183,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $instance->setVal('board.notice.listCount', 20);
+        $instance->setVal('board.notice.listCount', 20, false, null, 'default');
     }
 
     public function testSetCreateNewConfigWhenNotExists()
@@ -201,7 +201,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $instance->setVal('board.manage', 'me');
+        $instance->setVal('board.manage', 'me', false, null, 'default');
     }
 
     public function testSetToDesc()
@@ -232,7 +232,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $instance->setVal('board.notice.listCount', 20, true);
+        $instance->setVal('board.notice.listCount', 20, true, null, 'default');
     }
 
     public function testSetsChangeValueAndReturns()
@@ -260,7 +260,10 @@ class ConfigManagerTest extends TestCase
 
         $config = $instance->set(
             'board.notice',
-            ['listCount' => 20, 'downloadable' => true, 'callable' => $func]
+            ['listCount' => 20, 'downloadable' => true, 'callable' => $func],
+            false,
+            null,
+            'default'
         );
 
         $this->assertEquals(20, $config->get('listCount'));
@@ -285,7 +288,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->set('board', ['listCount' => 20, 'downloadable' => true], true);
+        $config = $instance->set('board', ['listCount' => 20, 'downloadable' => true], true, null, 'default');
 
         $this->assertEquals(20, $config->get('listCount'));
         $this->assertEquals(true, $config->get('downloadable'));
@@ -300,7 +303,7 @@ class ConfigManagerTest extends TestCase
         $instance = new ConfigManager($repo);
 
         try {
-            $instance->put('board.notice', ['listCount' => 20, 'downloadable' => true]);
+            $instance->put('board.notice', ['listCount' => 20, 'downloadable' => true], false, null, 'default');
             $this->assertTrue(false);
         } catch (\Exception $e) {
             $this->assertInstanceOf('Xpressengine\Config\Exceptions\NotExistsException', $e);
@@ -325,7 +328,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $config = $instance->put('board.notice', ['listCount' => 20, 'downloadable' => true], true);
+        $config = $instance->put('board.notice', ['listCount' => 20, 'downloadable' => true], true, null, 'default');
 
         $this->assertEquals(20, $config->listCount);
         $this->assertEquals(true, $config->downloadable);
@@ -420,7 +423,7 @@ class ConfigManagerTest extends TestCase
 
         $instance = new ConfigManager($repo);
 
-        $instance->removeByName('board.notice');
+        $instance->removeByName('board.notice', 'default');
     }
 
     public function testChildrenReturnsAdjacencyConfigs()

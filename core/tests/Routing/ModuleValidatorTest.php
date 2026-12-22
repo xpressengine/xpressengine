@@ -33,7 +33,7 @@ class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function tearDown()
+    public function tearDown(): void
     {
         m::close();
     }
