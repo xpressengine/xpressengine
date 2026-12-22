@@ -15,6 +15,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Xpressengine\Http\Request;
 use Xpressengine\Site\Site;
 use Xpressengine\Site\SiteHandler;
@@ -41,16 +42,21 @@ class SiteServiceProvider extends ServiceProvider
     {
         SiteRepository::setModel(Site::class);
 
+        $sites = $this->app->make('xe.site');
+        $console = $this->app->runningInConsole();
         $site = null;
-        if ($this->app->runningInConsole() === false) {
+        if (! $console) {
             /** @var Request $request */
-            $request = $this->app['request'];
-            $host = $request->getHttpHost();
-            $host = $host.str_replace('/index.php','',$request->server('SCRIPT_NAME'));
-            $site = $this->app['xe.site']->findBy('host', $host);
+            $request = $this->app->make('request');
+            $site = $sites->findBy('host', $request->getHttpHost().$request->getBasePath());
         }
-        $site = $site ?: $this->app['xe.site']->findBy('site_key', 'default');
-        $this->app['xe.site']->setCurrentSite($site);
+
+        $site ??= $sites->findBy('site_key', 'default');
+        if ($site !== null) {
+            $sites->setCurrentSite($site);
+        } elseif (! $console) {
+            throw new NotFoundHttpException('Site not found.');
+        }
     }
 
     /**

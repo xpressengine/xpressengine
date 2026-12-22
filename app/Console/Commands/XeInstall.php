@@ -204,11 +204,18 @@ class XeInstall extends Command
             || isset($parts['user'])
             || isset($parts['query'])
             || isset($parts['fragment'])
+            || ($parts['port'] ?? null) === 0
         ) {
             return null;
         }
 
-        return $scheme.substr(rtrim($url, '/'), strlen($scheme));
+        // Match the host and installation path used by Request::getHttpHost() and getBasePath().
+        $host = strtolower($parts['host']);
+        if (isset($parts['port']) && $parts['port'] !== ($scheme === 'https' ? 443 : 80)) {
+            $host .= ':'.$parts['port'];
+        }
+
+        return $scheme.'://'.$host.rtrim($parts['path'] ?? '', '/');
     }
 
     /**
