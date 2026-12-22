@@ -45,6 +45,13 @@ use Xpressengine\Support\Migration;
  */
 final class MenuMigration extends Migration
 {
+    use Concerns\ManagesLookupIndexes;
+
+    private const array LOOKUP_INDEXES = [
+        'ancestor_depth_index' => ['ancestor', 'depth'],
+        'descendant_depth_index' => ['descendant', 'depth'],
+    ];
+
     private const string MENU_TABLE = 'menu';
 
     private const string MENU_ITEM_TABLE = 'menu_item';
@@ -116,11 +123,14 @@ final class MenuMigration extends Migration
     {
         return $this->hasMenuImageColumn()
             && $this->hasMenuOrderingColumn()
-            && Schema::hasColumn(self::MENU_ITEM_TABLE, column: self::SITE_KEY_COLUMN);
+            && Schema::hasColumn(self::MENU_ITEM_TABLE, column: self::SITE_KEY_COLUMN)
+            && $this->missingLookupIndexes(self::MENU_CLOSURE_TABLE) === [];
     }
 
     public function update(mixed $installedVersion = null): void
     {
+        $this->ensureLookupIndexes(self::MENU_CLOSURE_TABLE);
+
         if ($this->hasMenuImageColumn() === false) {
             $this->addMenuImageColumn();
         }
@@ -267,6 +277,7 @@ final class MenuMigration extends Migration
     private function createMenuClosure(): void
     {
         if (Schema::hasTable(self::MENU_CLOSURE_TABLE)) {
+            $this->ensureLookupIndexes(self::MENU_CLOSURE_TABLE);
             return;
         }
 
@@ -284,6 +295,7 @@ final class MenuMigration extends Migration
 
             $blueprint->integer('depth')
                 ->comment('depth');
+            self::addLookupIndexes($blueprint);
         });
     }
 

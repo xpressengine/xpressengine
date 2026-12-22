@@ -119,7 +119,10 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             Schema::create($name, static function (Blueprint $table) use ($name): void {
                 $table->string('id')->primary();
                 $table->string('saved');
-
+                if ($name === 'fileables') {
+                    $table->string('fileable_id', 36)->nullable();
+                    $table->timestamp('created_at')->nullable();
+                }
                 if ($name === 'category') {
                     $table->string('site_key')->nullable();
                 }

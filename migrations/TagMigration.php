@@ -31,6 +31,12 @@ use Xpressengine\Support\Migration;
  */
 final class TagMigration extends Migration
 {
+    use Concerns\ManagesLookupIndexes;
+
+    private const array LOOKUP_INDEXES = [
+        'taggable_index' => ['taggable_id'],
+    ];
+
     private const string TAGS_TABLE = 'tags';
 
     private const string TAGGABLES_TABLE = 'taggables';
@@ -51,13 +57,15 @@ final class TagMigration extends Migration
     public function checkUpdated($installedVersion = null): bool
     {
         return $this->hasSiteKeyColumn(self::TAGS_TABLE)
-            && $this->hasSiteKeyColumn(self::TAGGABLES_TABLE);
+            && $this->hasSiteKeyColumn(self::TAGGABLES_TABLE)
+            && $this->missingLookupIndexes(self::TAGGABLES_TABLE) === [];
     }
 
     public function update($installedVersion = null): void
     {
         $this->ensureSiteKeyColumn(self::TAGS_TABLE);
         $this->ensureSiteKeyColumn(self::TAGGABLES_TABLE);
+        $this->ensureLookupIndexes(self::TAGGABLES_TABLE);
     }
 
     private function createTags(): void
@@ -103,6 +111,7 @@ final class TagMigration extends Migration
     private function createTaggables(): void
     {
         if (Schema::hasTable(self::TAGGABLES_TABLE)) {
+            $this->ensureLookupIndexes(self::TAGGABLES_TABLE);
             return;
         }
 
@@ -138,6 +147,7 @@ final class TagMigration extends Migration
                     'tag_id',
                     'taggable_id',
                 ]);
+                self::addLookupIndexes($blueprint);
             },
         );
     }
