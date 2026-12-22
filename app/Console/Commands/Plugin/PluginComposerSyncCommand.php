@@ -1,32 +1,32 @@
 <?php
 /**
- * PluginComposerSync.php
+ * PluginComposerSyncCommand.php
  *
  * PHP version 7
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Team (developers) <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        http://www.xpressengine.com
  */
-namespace App\Console\Commands;
+namespace App\Console\Commands\Plugin;
 
 use Illuminate\Console\Command;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
 
 /**
- * Class PluginComposerSync
+ * Class PluginComposerSyncCommand
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Team (developers) <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        http://www.xpressengine.com
  */
-class PluginComposerSync extends Command
+class PluginComposerSyncCommand extends Command
 {
     /**
      * The console command name.
@@ -44,14 +44,6 @@ class PluginComposerSync extends Command
     protected $description = "Sync plugins' composer.json with real plugin list";
 
     /**
-     * Create a new controller creator command instance.
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
-    /**
      * Execute the console command.
      *
      * @param ComposerFileWriter $writer ComposerFileWriter
@@ -60,7 +52,8 @@ class PluginComposerSync extends Command
      */
     public function handle(ComposerFileWriter $writer)
     {
-        $writer->reset()->write();
+        $writer->load(true);
+        $writer->reset()->write(true);
 
         $this->output->success("The installation information of the plug-in was synchronized with the composer file(".$writer->getPath().").");
     }

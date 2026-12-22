@@ -5,14 +5,14 @@
  * PHP version 7
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Plugin;
 
 use Xpressengine\Foundation\Operations\PluginOperation;
 use Xpressengine\Plugin\Composer\ComposerFileWriter;
@@ -21,7 +21,7 @@ use Xpressengine\Plugin\Composer\ComposerFileWriter;
  * Trait PluginApplyRequireTrait
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
@@ -38,16 +38,21 @@ trait PluginApplyRequireTrait
     protected function applyRequire(PluginOperation $operation)
     {
         $writer = $this->getWriter();
+        // The singleton may have been used by an earlier Artisan operation.
+        $writer->load(true);
 
         $installs = $operation->getInstall();
+
         foreach ($installs as $name => $version) {
             $writer->addRequire($name, $version);
         }
         $updates = $operation->getUpdate();
+
         foreach ($updates as $name => $version) {
             $writer->addRequire($name, $version);
         }
         $uninstalls = $operation->getUninstall();
+
         foreach ($uninstalls as $name) {
             $writer->removeRequire($name);
         }

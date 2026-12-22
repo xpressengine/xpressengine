@@ -5,14 +5,15 @@
  * PHP version 7
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Team (developers) <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        http://www.xpressengine.com
  */
-namespace App\Console\Commands;
+namespace App\Console\Commands\Plugin;
 
+use App\Console\Commands\ShouldOperation;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Xpressengine\Foundation\Operator;
@@ -26,7 +27,7 @@ use Xpressengine\Plugin\PluginProvider;
  * Abstract Class PluginCommand
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin
  * @author      XE Team (developers) <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
@@ -35,6 +36,8 @@ use Xpressengine\Plugin\PluginProvider;
 abstract class PluginCommand extends ShouldOperation
 {
     use PluginApplyRequireTrait;
+
+    protected const OPERATION_TYPE = Operator::TYPE_PLUGIN;
 
     /**
      * @var PluginHandler
@@ -62,17 +65,13 @@ abstract class PluginCommand extends ShouldOperation
     }
 
     /**
-     * Run the console command.
-     *
-     * @param InputInterface  $input  input
-     * @param OutputInterface $output output
-     * @return int
+     * Refresh the plugin list inside the operation's error handling boundary.
      */
-    public function run(InputInterface $input, OutputInterface $output)
+    protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->handler->getAllPlugins(true);
+        parent::initialize($input, $output);
 
-        return parent::run($input, $output);
+        $this->handler->getAllPlugins(true);
     }
 
     /**
@@ -134,6 +133,20 @@ abstract class PluginCommand extends ShouldOperation
     }
 
     /**
+     * Apply the requested plugin changes in one Composer update.
+     */
+    protected function updatePackages(string $action, array $data)
+    {
+        $this->writeRequire($action, $data);
+        $packages = array_column($data, 'name');
+
+        $this->warn('Composer update command is running.. It may take up to a few minutes.');
+        $this->line(' composer update --with-dependencies ' . implode(' ', $packages));
+        $this->composerUpdate($packages);
+        $this->warn('Composer update command is finished.' . PHP_EOL);
+    }
+
+    /**
      * Execute composer update.
      *
      * @param array $packages specific package name. no need version
@@ -157,11 +170,9 @@ abstract class PluginCommand extends ShouldOperation
             if (0 !== $result = $this->runComposer($inputs, false, $this->output)) {
                 throw new \RuntimeException('Composer update failed..', $result);
             }
-        } catch (\Exception $e) {
-            $this->rollbackRequire();
-            throw $e;
         } catch (\Throwable $e) {
             $this->rollbackRequire();
+
             throw $e;
         }
 
@@ -195,6 +206,7 @@ abstract class PluginCommand extends ShouldOperation
     protected function activatePlugin($pluginId)
     {
         $this->handler->getAllPlugins(true);
+
         if ($this->handler->isActivated($pluginId) === false) {
             $this->handler->activatePlugin($pluginId);
         }
@@ -209,6 +221,7 @@ abstract class PluginCommand extends ShouldOperation
     protected function deactivatePlugin($pluginId)
     {
         $this->handler->getAllPlugins(true);
+
         if ($this->handler->isActivated($pluginId)) {
             $this->handler->deactivatePlugin($pluginId);
         }
@@ -256,6 +269,7 @@ abstract class PluginCommand extends ShouldOperation
     {
         if (count($changed['installed'])) {
             $this->warn('Added plugins:');
+
             foreach ($changed['installed'] as $p => $v) {
                 $this->line("  $p:$v");
             }
@@ -263,6 +277,7 @@ abstract class PluginCommand extends ShouldOperation
 
         if (count($changed['updated'])) {
             $this->warn('Updated plugins:');
+
             foreach ($changed['updated'] as $p => $v) {
                 $this->line("  $p:$v");
             }
@@ -270,6 +285,7 @@ abstract class PluginCommand extends ShouldOperation
 
         if (count($changed['uninstalled'])) {
             $this->warn('Deleted plugins:');
+
             foreach ($changed['uninstalled'] as $p => $v) {
                 $this->line("  $p:$v");
             }
@@ -289,8 +305,10 @@ abstract class PluginCommand extends ShouldOperation
             '401' => 'This is paid plugin. If you have already purchased this plugin, check the \'site_token\' field in your setting file(config/production/xe.php).',
             '403' => 'This is paid plugin. You need to buy it in the Market-place.',
         ];
+
         if (count($failed['install'])) {
             $this->warn('Install failed plugins:');
+
             foreach ($failed['install'] as $p => $c) {
                 $this->line("  $p: ".($codes[$c] ?? $c));
             }
@@ -298,17 +316,19 @@ abstract class PluginCommand extends ShouldOperation
 
         if (count($failed['update'])) {
             $this->warn('Update failed plugins:');
+
             foreach ($failed['update'] as $p => $c) {
                 $this->line("  $p: ".($codes[$c] ?? $c));
             }
         }
 
-        //if (count($failed['uninstall'])) {
-        //    $this->warn('Uninstall failed plugins:');
-        //    foreach ($failed['uninstall'] as $p => $c) {
-        //        $this->line("  $p: ".$codes[$c]);
-        //    }
-        //}
+        if (count($failed['uninstall'])) {
+            $this->warn('Uninstall failed plugins:');
+
+            foreach ($failed['uninstall'] as $p => $c) {
+                $this->line("  $p: ".($codes[$c] ?? $c));
+            }
+        }
     }
 
     /**
@@ -346,6 +366,7 @@ abstract class PluginCommand extends ShouldOperation
 
         if ($version) {
             $releaseData = $this->provider->findRelease($id, $version);
+
             if ($releaseData === null) {
                 // 플러그인[$id]의 버전[$version]을 자료실에서 찾지 못했습니다.
                 throw new \Exception("Can not find version(".$version.") of the plugin(".$id.") that should be installed from the Market-place.");

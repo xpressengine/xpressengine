@@ -5,16 +5,17 @@
  * PHP version 7
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin\Make
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Plugin\Make;
 
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Fluent;
 use ReflectionClass;
 use Symfony\Component\Console\Input\InputOption;
 use Xpressengine\Foundation\Operator;
@@ -26,7 +27,7 @@ use Xpressengine\Plugin\PluginProvider;
  * Abstract Class ComponentMakeCommand
  *
  * @category    Commands
- * @package     App\Console\Commands
+ * @package     App\Console\Commands\Plugin\Make
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
@@ -34,15 +35,23 @@ use Xpressengine\Plugin\PluginProvider;
  */
 abstract class ComponentMakeCommand extends MakeCommand
 {
+    protected const OPERATION_TYPE = null;
+
     /**
      * @var \stdClass|null
      */
     protected $originComposerData = null;
 
+    /** @var string */
+    private $originalManifest;
+
     /**
      * @var string
      */
     protected $componentType;
+
+    /** @var string */
+    protected $componentLabel;
 
     /**
      * Create a new component creator command instance.
@@ -56,8 +65,93 @@ abstract class ComponentMakeCommand extends MakeCommand
     {
         parent::__construct($files, $operator, $handler, $provider);
 
-        $this->addOption('--title', '', InputOption::VALUE_OPTIONAL, 'The title of component');
-        $this->addOption('--description', '', InputOption::VALUE_OPTIONAL, 'The description of component');
+        $this->addOption('title', null, InputOption::VALUE_OPTIONAL, 'The title of component');
+        $this->addOption('description', null, InputOption::VALUE_OPTIONAL, 'The description of component');
+    }
+
+    /**
+     * Generate the component and register its class with the owning plugin.
+     */
+    public function handle()
+    {
+        // Artisan can run this command repeatedly against different plugins.
+        $this->originComposerData = null;
+        $plugin = $this->getPlugin();
+        $path = $this->getPath($this->option('path'));
+        $namespace = $this->getNamespace($path);
+        $className = $this->getClassName();
+        $this->validateIdentifier($className);
+        $file = $this->getClassFile($path, $className);
+        $id = $this->getComponentId();
+        $title = $this->getTitleInput();
+        $description = $this->getDescriptionInput();
+        $attr = new Fluent(compact('plugin', 'path', 'namespace', 'className', 'file', 'id', 'title', 'description'));
+
+        if ($this->confirmInfo($attr) === false) {
+            return false;
+        }
+
+        $this->copyStubDirectory($plugin->getPath($path));
+
+        try {
+            $this->makeUsable($attr);
+            $this->info('Generate the ' . $this->componentLabel);
+            $class = $namespace . '\\' . $className;
+            $info = ['name' => $title, 'description' => $description];
+
+            if ($this->registerComponent($plugin, $id, $class, $file, $info) === false) {
+                throw new \RuntimeException('Writing to composer.json file was failed.');
+            }
+
+            $this->refresh($plugin);
+        } catch (\Throwable $e) {
+            $this->clean($path);
+
+            throw $e;
+        }
+
+        $this->info(ucfirst($this->componentLabel) . ' is created successfully.');
+    }
+
+    abstract protected function getClassName();
+
+    abstract protected function getComponentId();
+
+    abstract protected function makeUsable($attr);
+
+    /**
+     * Accept a bare name, a plugin-qualified name, or an ID prefixed with the component type.
+     */
+    protected function getLocalId()
+    {
+        $id = $this->option('id') ?: strtolower($this->getComponentName());
+        $prefix = $this->componentType . '/';
+
+        if (str_starts_with($id, $prefix)) {
+            $id = substr($id, strlen($prefix));
+        }
+
+        return str_contains($id, '@') ? $id : $this->getPlugin()->getId() . '@' . $id;
+    }
+
+    protected function confirmInfo($attr)
+    {
+        $this->info(sprintf(
+            "[New %s info]\n  plugin:\t %s\n  path:\t\t %s\n  class file:\t %s\n  class name:\t %s" .
+            "\n  id:\t\t %s\n  title:\t %s\n  description:\t %s",
+            $this->componentType,
+            $attr['plugin']->getId(),
+            $attr['path'],
+            $attr['file'],
+            $attr['namespace'] . '\\' . $attr['className'],
+            $attr['id'],
+            $attr['title'],
+            $attr['description']
+        ));
+
+        $confirm = $this->ask('Do you want to add ' . $this->componentLabel . '? [yes|no]');
+
+        return !$confirm || $confirm === 'yes';
     }
 
     /**
@@ -68,7 +162,7 @@ abstract class ComponentMakeCommand extends MakeCommand
      */
     protected function getPlugin()
     {
-        if(!$plugin = $this->handler->getPlugin($name = $this->getPluginName())) {
+        if (!$plugin = $this->handler->getPlugin($name = $this->getPluginName())) {
             throw new \Exception("Unable to find a plugin to locate the skin file. plugin[$name] is not found.");
         }
 
@@ -80,7 +174,10 @@ abstract class ComponentMakeCommand extends MakeCommand
      *
      * @return string
      */
-    abstract protected function getPluginName();
+    protected function getPluginName()
+    {
+        return $this->argument('plugin');
+    }
 
     /**
      * Get path to be create
@@ -94,12 +191,39 @@ abstract class ComponentMakeCommand extends MakeCommand
         if (!$path) {
             $path = $this->getDefaultPath();
 
-            $autoload = $this->getOriginComposerData('autoload');
-            $prefix = array_first((array)($autoload->{'psr-4'} ?? []));
-            $path = $prefix ? rtrim($prefix,'/') . '/' . $path : $path;
+            foreach ($this->autoloadDirectories() as $directory => $namespace) {
+                $path = $directory . $path;
+                break;
+            }
+        }
+
+        $path = rtrim(str_replace('\\', '/', $path), '/');
+
+        if (array_intersect(explode('/', $path), ['', '.', '..'])) {
+            throw new \InvalidArgumentException("Invalid component path [$path].");
         }
 
         return $path;
+    }
+
+    /**
+     * Composer accepts a directory or a list of directories for each PSR-4 prefix.
+     */
+    private function autoloadDirectories(): \Generator
+    {
+        $autoload = $this->getOriginComposerData('autoload');
+
+        foreach ($autoload->{'psr-4'} ?? [] as $namespace => $directories) {
+            foreach ((array) $directories as $directory) {
+                $directory = rtrim(str_replace('\\', '/', $directory), '/');
+
+                if (str_starts_with($directory, './')) {
+                    $directory = substr($directory, 2);
+                }
+
+                yield ($directory === '' || $directory === '.' ? '' : $directory . '/') => $namespace;
+            }
+        }
     }
 
     /**
@@ -120,8 +244,8 @@ abstract class ComponentMakeCommand extends MakeCommand
     protected function getOriginComposerData($key = null)
     {
         if (!$this->originComposerData) {
-            $composerStr = $this->files->get($this->getPlugin()->getPath('composer.json'));
-            $this->originComposerData = json_decode($composerStr);
+            $this->originalManifest = $this->files->get($this->getPlugin()->getPath('composer.json'));
+            $this->originComposerData = json_decode($this->originalManifest, false, 512, JSON_THROW_ON_ERROR);
         }
 
         return $key ? data_get($this->originComposerData, $key) : $this->originComposerData;
@@ -139,25 +263,28 @@ abstract class ComponentMakeCommand extends MakeCommand
     protected function getNamespace($path)
     {
         $namespace = null;
-        $autoload = $this->getOriginComposerData('autoload');
-        foreach ((array)($autoload->{'psr-4'} ?? []) as $ns => $head) {
-            if (starts_with($path, $head)) {
-                $namespace = $ns;
-                $path = substr($path, strlen($head));
-                break;
+        $prefixLength = -1;
+
+        foreach ($this->autoloadDirectories() as $directory => $prefix) {
+            if (strlen($directory) > $prefixLength && str_starts_with($path . '/', $directory)) {
+                $namespace = $prefix;
+                $prefixLength = strlen($directory);
             }
         }
 
-        if (!$namespace) {
-            $pluginClass = new ReflectionClass($this->getPlugin()->getClass());
-            $namespace = $pluginClass->getNamespaceName();
+        if ($namespace === null) {
+            $namespace = (new ReflectionClass($this->getPlugin()->getClass()))->getNamespaceName();
+        } else {
+            $path = substr($path, $prefixLength);
         }
 
-        $segments = array_map(function ($segment) {
-            return studly_case($segment);
-        }, explode('/', $path));
+        $segments = $path === '' ? [] : array_map('studly_case', explode('/', $path));
 
-        return rtrim($namespace, '\\') . '\\' . implode('\\', $segments);
+        foreach ($segments as $segment) {
+            $this->validateIdentifier($segment);
+        }
+
+        return trim(rtrim($namespace, '\\') . '\\' . implode('\\', $segments), '\\');
     }
 
     /**
@@ -171,7 +298,8 @@ abstract class ComponentMakeCommand extends MakeCommand
     protected function getClassFile($path, $className)
     {
         $path = $path."/$className.php";
-        if(file_exists($this->getPlugin()->getPath($path))) {
+
+        if (file_exists($this->getPlugin()->getPath($path))) {
             throw new \Exception("file[$path] already exists.");
         }
         return $path;
@@ -192,7 +320,10 @@ abstract class ComponentMakeCommand extends MakeCommand
      *
      * @return string
      */
-    abstract protected function getComponentName();
+    protected function getComponentName()
+    {
+        return $this->argument('name');
+    }
 
     /**
      * Get component description
@@ -202,7 +333,7 @@ abstract class ComponentMakeCommand extends MakeCommand
      */
     protected function getDescriptionInput()
     {
-        if(!$description = $this->option('description')) {
+        if (!$description = $this->option('description')) {
             $description = 'The '.$this->componentType.' supported by '.ucfirst($this->getPlugin()->getId()).' plugin.';
         }
         return $description;
@@ -232,9 +363,10 @@ abstract class ComponentMakeCommand extends MakeCommand
      */
     protected function registerComponent(PluginEntity $plugin, $id, $class, $file, $info = [])
     {
-        $data = unserialize(serialize($this->getOriginComposerData())); // clone
-        $component = data_get($data, 'extra.xpressengine.component');
-        if(isset($component->$id)) {
+        $data = $this->getOriginComposerData();
+        $component = (object) data_get($data, 'extra.xpressengine.component', []);
+
+        if (isset($component->$id)) {
             throw new \Exception(sprintf('component[%s] already exists.', $id));
         }
 
@@ -248,7 +380,7 @@ abstract class ComponentMakeCommand extends MakeCommand
             data_set($data, 'autoload.classmap', $classmap);
         }
 
-        return $this->files->put($plugin->getPath('composer.json'), json_format(json_encode($data)));
+        return $this->files->put($plugin->getPath('composer.json'), json_format(json_encode($data, JSON_THROW_ON_ERROR)));
     }
 
     /**
@@ -262,8 +394,15 @@ abstract class ComponentMakeCommand extends MakeCommand
     protected function existsAutoload($class, $file)
     {
         $autoload = $this->getOriginComposerData('autoload');
-        foreach ((array)($autoload->{'psr-4'} ?? []) as $ns => $head) {
-            if (starts_with($file, $head) && starts_with($class, $ns)) {
+
+        foreach ($this->autoloadDirectories() as $directory => $prefix) {
+            if (!str_starts_with($class, $prefix)) {
+                continue;
+            }
+
+            $relative = str_replace('\\', '/', substr($class, strlen($prefix)));
+
+            if ($file === $directory . $relative . '.php') {
                 return true;
             }
         }
@@ -301,14 +440,15 @@ abstract class ComponentMakeCommand extends MakeCommand
         $plugin = $this->getPlugin();
 
         // delete path
-        if(is_writable($plugin->getPath($path))) {
+        if (is_writable($plugin->getPath($path))) {
             $this->files->deleteDirectory($plugin->getPath($path));
         }
 
         // unregister component from composer.json
         $composerFile = $plugin->getPath('composer.json');
-        if($this->originComposerData !== null && is_writable($composerFile)) {
-            $this->files->put($composerFile, json_format(json_encode($this->originComposerData)));
+
+        if ($this->originComposerData !== null && is_writable($composerFile)) {
+            $this->files->put($composerFile, $this->originalManifest);
         }
     }
 }
