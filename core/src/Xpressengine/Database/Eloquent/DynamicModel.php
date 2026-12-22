@@ -37,6 +37,8 @@ use Xpressengine\Keygen\Keygen;
  */
 abstract class DynamicModel extends Model
 {
+    use Concerns\HasTranslations;
+
     /**
      * @var Keygen key generator
      */
