@@ -130,6 +130,10 @@ final class PluginScanner
 
         $pluginFilePath = $directory.'/'.PluginFiles::ENTRY_FILE;
 
+        if (!is_file($pluginFilePath) || !is_readable($pluginFilePath)) {
+            return null;
+        }
+
         try {
             // plugin.php에서 클래스 선언을 읽지 못하면 플러그인 후보로 보지 않는다.
             $className = $this->resolveClassName($pluginFilePath);

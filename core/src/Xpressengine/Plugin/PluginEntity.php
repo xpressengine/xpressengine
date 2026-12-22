@@ -14,6 +14,9 @@
 
 namespace Xpressengine\Plugin;
 
+use Composer\Autoload\ClassLoader;
+use Composer\Autoload\ClassMapGenerator;
+use Composer\InstalledVersions;
 use Composer\Util\Filesystem;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Jsonable;
@@ -148,21 +151,23 @@ class PluginEntity implements Arrayable, Jsonable
      */
     public function getObject()
     {
-        if (isset($this->object) && is_a($this->object, 'Xpressengine\Plugin\AbstractPlugin')) {
-            return $this->object;
-        } else {
-            $pluginFilePath = realpath($this->pluginFile);
-            if (file_exists($pluginFilePath) === false) {
-                throw new PluginFileNotFoundException(['path' => $this->pluginFile]);
-            }
-            require_once($pluginFilePath);
-
-            // reigster each plugin's autoload if autoload.php exist
-            $this->registerPluginAutoload();
-
-            $this->object = new $this->class();
+        if ($this->object instanceof AbstractPlugin) {
             return $this->object;
         }
+
+        $pluginFilePath = realpath($this->pluginFile);
+
+        if ($pluginFilePath === false || !is_file($pluginFilePath) || !is_readable($pluginFilePath)) {
+            throw new PluginFileNotFoundException(['path' => $this->pluginFile]);
+        }
+
+        // 진입 파일이 참조하는 부모 클래스와 트레이트도 자동 로딩한다.
+        $this->registerPluginAutoload();
+        require_once $pluginFilePath;
+
+        $this->object = new $this->class();
+
+        return $this->object;
     }
 
     /**
@@ -617,25 +622,20 @@ class PluginEntity implements Arrayable, Jsonable
     public function getComponentList($type = null)
     {
         $componentList = $this->getMetaData('extra.xpressengine.component');
-        if ($componentList === null) {
-            $componentList = [];
+
+        if (!is_array($componentList)) {
+            return [];
         }
 
         if ($type === null) {
             return $componentList;
-        } else {
-            $componentsFetched = [];
-            array_walk(
-                $componentList,
-                function ($info, $key) use (&$componentsFetched, $type) {
-                    $componentType = $this->getComponentType($key);
-                    if ($componentType === $type) {
-                        $componentsFetched[$key] = $info;
-                    }
-                }
-            );
-            return $componentsFetched;
         }
+
+        return array_filter(
+            $componentList,
+            static fn ($id) => static::getComponentType($id) === $type,
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     /**
@@ -753,20 +753,75 @@ class PluginEntity implements Arrayable, Jsonable
     }
 
     /**
-     * 플러그인이 composer autoload 파일을 가지고 있을 경우 autoload를 등록한다.
-     * autoload 파일을 각 플러그인 디렉토리 내에 vendor/autoload.php 파일이다.
-     *
-     * Deprecated 2019.01.21 getObject에서 사용했지만 PluginHandler로 옮기고 새로 생성한 hasAutoloadFile과 getAutoload를 사용함.
-     * 2019.03.20 설계상 이유로 1/21해당 코드를 다시 롤백함.
+     * 자체 로더가 없고 Composer가 관리하지 않는 플러그인만 별도로 등록한다.
      *
      * @return void
      */
     protected function registerPluginAutoload()
     {
-        $autoloadFile = dirname($this->pluginFile).'/vendor/autoload.php';
-        if (file_exists($autoloadFile)) {
-            require $autoloadFile;
+        if ($this->hasAutoload()) {
+            require_once $this->getAutoloadFile();
+            return;
         }
+
+        $autoload = $this->getMetaData('autoload');
+
+        if (empty($autoload['psr-4']) && empty($autoload['classmap'])) {
+            return;
+        }
+
+        static $registered = [];
+        $directory = realpath(dirname($this->pluginFile));
+
+        if (isset($registered[$directory])) {
+            return;
+        }
+
+        $name = $this->getName();
+
+        if ($name && method_exists(InstalledVersions::class, 'getInstallPath') && InstalledVersions::isInstalled($name)) {
+            $installed = InstalledVersions::getInstallPath($name);
+
+            if ($installed !== null && realpath($installed) === $directory) {
+                return;
+            }
+        }
+
+        $loader = new ClassLoader();
+
+        foreach ($autoload['psr-4'] ?? [] as $prefix => $paths) {
+            foreach ((array) $paths as $path) {
+                $resolved = $this->resolveAutoloadPath($directory, $path);
+
+                if ($resolved !== null && is_dir($resolved)) {
+                    $loader->addPsr4($prefix, $resolved);
+                }
+            }
+        }
+
+        foreach ($autoload['classmap'] ?? [] as $path) {
+            $resolved = $this->resolveAutoloadPath($directory, $path);
+
+            if ($resolved !== null) {
+                $loader->addClassMap(ClassMapGenerator::createMap($resolved));
+            }
+        }
+
+        if ($loader->getPrefixesPsr4() || $loader->getFallbackDirsPsr4() || $loader->getClassMap()) {
+            $loader->register(false);
+            $registered[$directory] = true;
+        }
+    }
+
+    private function resolveAutoloadPath(string $directory, string $path): ?string
+    {
+        $resolved = realpath($directory.'/'.$path);
+
+        if ($resolved === false || ($resolved !== $directory && !str_starts_with($resolved, $directory.DIRECTORY_SEPARATOR))) {
+            return null;
+        }
+
+        return $resolved;
     }
 
     /**
@@ -787,7 +842,7 @@ class PluginEntity implements Arrayable, Jsonable
      */
     public function hasAutoload()
     {
-        return file_exists($this->getAutoloadFile());
+        return is_file($this->getAutoloadFile());
     }
 
     /**

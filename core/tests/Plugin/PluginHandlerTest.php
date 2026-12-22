@@ -39,6 +39,18 @@ class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('\Xpressengine\Plugin\PluginHandler', $handler);
     }
 
+    public function testRefreshRemovesStalePluginsFromTheCurrentCollection()
+    {
+        $repo = $this->makeRepository();
+        $repo->shouldReceive('load')->once()->withNoArgs()->andReturn(['removed' => $this->makeEntity()]);
+        $repo->shouldReceive('load')->once()->with(true)->andReturn([]);
+        $handler = $this->getHandler($repo);
+
+        $this->assertNotNull($handler->getPlugin('removed'));
+        $handler->refreshPlugins();
+        $this->assertNull($handler->getPlugin('removed'));
+    }
+
     public function testIsActivated()
     {
         $pluginId = 'plugin_sample';
