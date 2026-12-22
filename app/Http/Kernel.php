@@ -71,12 +71,10 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\ShareLocalizeSession::class,
             // \Illuminate\Session\Middleware\AuthenticateSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            // \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-
             \App\Http\Middleware\HttpProtocol::class,
             \App\Http\Middleware\RequiredDF::class,
-            \App\Http\Middleware\ExceptAppendableVerifyCsrfToken::class,
+            \App\Http\Middleware\VerifyCsrfToken::class,
             \App\Http\Middleware\LangPreprocessor::class,
             \App\Http\Middleware\Purifying::class,
             \App\Http\Middleware\FreezeSEO::class,
@@ -93,9 +91,8 @@ class Kernel extends HttpKernel
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            // \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            \App\Http\Middleware\ExceptAppendableVerifyCsrfToken::class,
+            \App\Http\Middleware\VerifyCsrfToken::class,
         ]
     ];
 
