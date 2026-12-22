@@ -1,18 +1,12 @@
 @php
     /**
-     * @var string $latest
-     */
-    /**
      * @var string $installedVersion
      */
     /**
      * @var array<int, string> $updatables
      */
     /**
-     * @var string $updatable
-     */
-    /**
-     * @var bool $downloaded
+     * @var bool $localUpdateAvailable
      */
     /**
      * @var mixed $useCoreWebUpdate
@@ -38,7 +32,7 @@
         <form action="{{ route('settings.coreupdate.update') }}" method="POST">
             @csrf
             @method('put')
-            @if (version_compare(__XE_VERSION__, $latest) === 0)
+            @if ($updatables === [])
                 <p>
                     <strong>{{ xe_trans('xe::currentInstalledVersion') }}:
                         {{ $installedVersion }}</strong>
@@ -75,7 +69,7 @@
                                 <option value="{{ $updatable }}">{{ $updatable }}</option>
                             @endforeach
                         </select>
-                        @if ($downloaded = version_compare(__XE_VERSION__, $installedVersion) === 1)
+                        @if ($localUpdateAvailable)
                             <span>({{ xe_trans('xe::downloadedVersion') }} :
                                 {{ __XE_VERSION__ }})</span>
                         @endif
@@ -84,7 +78,7 @@
 
                 @yield('updateDescription')
 
-                @if ($downloaded)
+                @if ($localUpdateAvailable)
                     <div class="checkbox">
                         <label>
                             <input

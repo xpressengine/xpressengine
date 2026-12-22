@@ -96,6 +96,8 @@ final class UpdateController extends Controller
             'update.show',
             $core + [
                 'installedVersion' => $installedVersion,
+                'localUpdateAvailable' => $core['coreStatus'] !== 'conflict'
+                    && version_compare($installedVersion, __XE_VERSION__, '<'),
                 'plugins' => $plugins,
                 'available' => $available,
                 'operation' => $operation,
@@ -104,39 +106,35 @@ final class UpdateController extends Controller
         );
     }
 
-    /**
-     * Update core.
-     *
-     * @param  Operator  $operator  Operator instance
-     * @return RedirectResponse
-     * @throws GuzzleException
-     */
-    public function update(CoreUpdateRequest $request, Operator $operator, ReleaseProvider $releaseProvider)
+    public function update(CoreUpdateRequest $request, Operator $operator, ReleaseProvider $releaseProvider): RedirectResponse
     {
         $version = $request->version();
+        $usesLocalRelease = $version === __XE_VERSION__;
 
-        if (! in_array($version, $releaseProvider->coreVersions(), true)) {
-            return back()->with('alert', [
-                'type' => 'danger',
-                'message' => xe_trans('xe::unknownVersion', ['ver' => $version]),
-            ]);
-        }
+        if (! $usesLocalRelease) {
+            try {
+                $listed = ! $request->shouldSkipDownload()
+                    && version_compare($version, __XE_VERSION__, '>')
+                    && in_array($version, $releaseProvider->coreVersions(), true);
+            } catch (GuzzleException|RuntimeException) {
+                return back()->with('alert', [
+                    'type' => 'danger',
+                    'message' => xe_trans('xe::coreReleaseCheckFailed'),
+                ]);
+            }
 
-        $latestVersion = $releaseProvider->getLatestCoreVersion();
-
-        $skipDownload = version_compare(__XE_VERSION__, $latestVersion) === 0
-            || $request->shouldSkipDownload();
-
-        $skipComposer = $request->shouldSkipComposer();
-
-        if (! $skipDownload) {
-            $skipComposer = false;
+            if (! $listed) {
+                return back()->with('alert', [
+                    'type' => 'danger',
+                    'message' => xe_trans('xe::unknownVersion', ['ver' => $version]),
+                ]);
+            }
         }
 
         $this->runArtisanOperation($operator->setCoreMode(false), 'xe:update', [
             'version' => $version,
-            '--skip-download' => $skipDownload,
-            '--skip-composer' => $skipComposer,
+            '--skip-download' => $usesLocalRelease,
+            '--skip-composer' => $usesLocalRelease && $request->shouldSkipComposer(),
             '--no-interaction' => true,
         ]);
 
