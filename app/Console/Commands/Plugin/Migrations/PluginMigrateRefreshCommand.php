@@ -91,7 +91,7 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
     public function handle()
     {
         if ($this->confirmToProceed() === false) {
-            return;
+            return 1;
         }
 
         $database = $this->getDatabaseConnection();
@@ -99,69 +99,27 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
         $this->resolveMigrationPath();
         $step = $this->getStepOption();
 
-        if ($step > 0) {
-            $this->rollbackPluginMigrations($database, $step);
-        } else {
-            $this->resetPluginMigrations($database);
+        $options = [
+            'plugin' => $this->getPluginId(),
+            '--database' => $database,
+            '--force' => $this->getForceOption(),
+        ];
+
+        $status = $step > 0
+            ? $this->call('plugin:migrate:rollback', $options + ['--step' => $step])
+            : $this->call('plugin:migrate:reset', $options);
+
+        if ($status !== 0) {
+            return $status;
         }
 
-        $this->call('plugin:migrate', [
-            'plugin' => $this->getPluginId(),
-            '--database' => $database,
-            '--force' => $this->getForceOption(),
-        ]);
+        $status = $this->call('plugin:migrate', $options);
 
-        if ($this->needsSeeding() === true) {
-            $this->seedPluginDatabase($database);
+        if ($status !== 0 || ! $this->needsSeeding()) {
+            return $status;
         }
-    }
 
-    /**
-     * plugin:migrate:rollback 명령으로 지정 step만 되돌린다.
-     *
-     * @param  string|null  $database
-     * @param  int  $step
-     * @return void
-     */
-    private function rollbackPluginMigrations(?string $database, int $step): void
-    {
-        $this->call('plugin:migrate:rollback', [
-            'plugin' => $this->getPluginId(),
-            '--database' => $database,
-            '--step' => $step,
-            '--force' => $this->getForceOption(),
-        ]);
-    }
-
-    /**
-     * plugin:migrate:reset 명령으로 플러그인의 모든 마이그레이션을 되돌린다.
-     *
-     * @param  string|null  $database
-     * @return void
-     */
-    private function resetPluginMigrations(?string $database): void
-    {
-        $this->call('plugin:migrate:reset', [
-            'plugin' => $this->getPluginId(),
-            '--database' => $database,
-            '--force' => $this->getForceOption(),
-        ]);
-    }
-
-    /**
-     * plugin:seed 명령으로 플러그인 시더를 실행한다.
-     *
-     * @param  string|null  $database
-     * @return void
-     */
-    private function seedPluginDatabase(?string $database): void
-    {
-        $this->call('plugin:seed', [
-            'plugin' => $this->getPluginId(),
-            '--database' => $database,
-            '--class' => $this->getSeederClassName(),
-            '--force' => $this->getForceOption(),
-        ]);
+        return $this->call('plugin:seed', $options + ['--class' => $this->getSeederClassName()]);
     }
 
     /**
@@ -215,7 +173,7 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
     }
 
     /**
-     * 플러그인 마이그레이션 디렉터리의 상대 경로를 반환한다.
+     * 플러그인 마이그레이션 디렉터리의 절대 경로를 반환한다.
      *
      * @return string
      *
@@ -251,20 +209,14 @@ final class PluginMigrateRefreshCommand extends RefreshCommand
     }
 
     /**
-     * 플러그인 루트 경로에서 마이그레이션 디렉터리 상대 경로를 조립한다.
+     * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
      *
      * @param  PluginEntity  $plugin
      * @return string
      */
     private function buildPluginMigrationPath(PluginEntity $plugin): string
     {
-        $relativePluginPath = str_replace(
-            base_path().DIRECTORY_SEPARATOR,
-            '',
-            $plugin->getPath()
-        );
-
-        return $relativePluginPath.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
+        return $plugin->getPath().DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
     }
 
     /**

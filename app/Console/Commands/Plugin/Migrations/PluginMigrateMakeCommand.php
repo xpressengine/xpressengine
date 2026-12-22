@@ -85,9 +85,10 @@ final class PluginMigrateMakeCommand extends Command
             $pluginMigrationPath
         );
 
-        $this->call('make:migration', [
+        return $this->call('make:migration', [
             'name' => $this->buildMigrationName(),
             '--path' => $pluginMigrationPath,
+            '--realpath' => true,
             '--create' => $this->getCreateOption(),
             '--table' => $this->getTableOption(),
         ]);
@@ -158,17 +159,11 @@ final class PluginMigrateMakeCommand extends Command
     }
 
     /**
-     * 플러그인 루트 경로에서 마이그레이션 디렉터리 상대 경로를 조립한다.
+     * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
      */
     private function buildPluginMigrationPath(PluginEntity $pluginEntity): string
     {
-        $relativePluginPath = str_replace(
-            base_path().DIRECTORY_SEPARATOR,
-            '',
-            $pluginEntity->getPath()
-        );
-
-        return $relativePluginPath.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
+        return $pluginEntity->getPath().DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
     }
 
     /**

@@ -59,6 +59,9 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
      */
     protected $description = 'Rollback the plugin\'s last database migration';
 
+    /** @var PluginMigrator */
+    protected $migrator;
+
     /**
      * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
      *
@@ -92,26 +95,26 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
      * 선택한 플러그인의 실행된 마이그레이션 기록 중 지정 범위만 롤백한다.
      *
      * @throws RuntimeException 플러그인을 찾을 수 없거나 마이그레이션 디렉터리가 없을 때 발생한다.
-     *
-     * @noinspection PhpPossiblePolymorphicInvocationInspection
      */
     public function handle()
     {
         if ($this->confirmToProceed() === false) {
-            return;
+            return 1;
         }
 
-        $this->migrator->setConnection($this->getDatabaseConnection());
+        $this->migrator->usingConnection($this->getDatabaseConnection(), function () {
+            $this->migrator->setOutput($this->output)->rollbackForPlugin(
+                $this->getMigrationPaths(),
+                $this->getRollbackOptions(),
+                $this->getPluginMigrationNames(),
+            );
+        });
 
-        $this->migrator->setOutput($this->output)->rollbackForPlugin(
-            $this->getMigrationPaths(),
-            $this->getRollbackOptions(),
-            $this->getPluginMigrationNames()
-        );
+        return 0;
     }
 
     /**
-     * 플러그인 마이그레이션 디렉터리의 상대 경로를 반환한다.
+     * 플러그인 마이그레이션 디렉터리의 절대 경로를 반환한다.
      *
      * @return string
      *
@@ -219,20 +222,14 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
     }
 
     /**
-     * 플러그인 루트 경로에서 마이그레이션 디렉터리 상대 경로를 조립한다.
+     * 플러그인 루트 경로에서 마이그레이션 디렉터리 경로를 조립한다.
      *
      * @param  PluginEntity  $plugin
      * @return string
      */
     private function buildPluginMigrationPath(PluginEntity $plugin): string
     {
-        $relativePluginPath = str_replace(
-            base_path().DIRECTORY_SEPARATOR,
-            '',
-            $plugin->getPath()
-        );
-
-        return $relativePluginPath.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
+        return $plugin->getPath().DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
     }
 
     /**
