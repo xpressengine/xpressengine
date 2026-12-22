@@ -9,6 +9,8 @@
  * @link        https://laravel.com
  */
 
+namespace Database\Seeders;
+
 use Illuminate\Database\Seeder;
 
 /**
