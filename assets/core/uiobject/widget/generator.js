@@ -155,13 +155,13 @@
        * */
       generate: function (options, cb) {
         var $form = $(options.widgetForm)
-        var data = $form.serialize()
+        var serializedForm = $form.serialize()
 
         XE.ajax({
           url: $form.attr('action'),
           type: $form.attr('method'),
           cache: false,
-          data: data,
+          data: serializedForm,
           dataType: 'json',
           success: function (data) {
             $('.__xe_widget_code').val(data.code)

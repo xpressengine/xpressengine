@@ -180,7 +180,7 @@ $(function () {
         // 메시지 제거
         $this.closest('.xu-form-group').find('.xu-form-group__validation').remove()
 
-        var result = validatePassword(String($this.val()))
+        var passwordStatuses = validatePassword(String($this.val()))
 
         if ($this.is('[name=password_confirmation]')) {
           var confirmation =
@@ -197,7 +197,7 @@ $(function () {
           $('body').stop()
         } else {
           XE._.forEach(passwordRules, function (rule) {
-            XE.Griper.form.fn.message($this, rule.message, result[rule.type], false)
+            XE.Griper.form.fn.message($this, rule.message, passwordStatuses[rule.type], false)
             $('body').stop()
           })
         }
@@ -205,23 +205,23 @@ $(function () {
     )
   }
 
-  function validatePassword(val) {
-    var result = {
+  function validatePassword(password) {
+    var ruleStatuses = {
       confirmation: null
     }
 
     XE._.forEach(passwordRules, function (item) {
-      result[item.type] = val ? evaluator[item.type](val) : null
+      ruleStatuses[item.type] = password ? evaluator[item.type](password) : null
     })
 
-    return result
+    return ruleStatuses
   }
 
-  function checkDuplicate(column, fieldName, val) {
-    var data = {}
-    data[fieldName] = val
+  function checkDuplicate(column, fieldName, fieldValue) {
+    var requestData = {}
+    requestData[fieldName] = fieldValue
 
-    return window.XE.post('auth/register/check/' + column, data)
+    return window.XE.post('auth/register/check/' + column, requestData)
   }
 })
 

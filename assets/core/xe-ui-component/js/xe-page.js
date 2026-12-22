@@ -24,17 +24,17 @@
 
         var $this = $(this)
         var targetSelector = $this.data('target')
-        var data = $this.data('params')
+        var requestData = $this.data('params')
         var callback = $this.data('callback')
         var url = $this.data('url')
 
-        data = data ? (typeof data === 'object') ? data : JSON.parse(data) : {}
+        requestData = requestData ? (typeof requestData === 'object') ? requestData : JSON.parse(requestData) : {}
 
-        var objStack = callback ? callback.split('.') : []
-        var callbackFunc = (objStack.length > 0) ? window : ''
+        var callbackSegments = callback ? callback.split('.') : []
+        var callbackFunc = (callbackSegments.length > 0) ? window : ''
 
         var options = {
-          data: data
+          data: requestData
         }
 
         if (!url &&
@@ -47,9 +47,9 @@
           url = $this.attr('href')
         }
 
-        if (objStack.length > 0) {
-          for (var i = 0, max = objStack.length; i < max; i += 1) {
-            callbackFunc = callbackFunc[objStack[i]]
+        if (callbackSegments.length > 0) {
+          for (var i = 0, max = callbackSegments.length; i < max; i += 1) {
+            callbackFunc = callbackFunc[callbackSegments[i]]
           }
         }
 
@@ -60,17 +60,17 @@
         e.preventDefault()
 
         var $this = $(this)
-        var data = $this.data('data')
+        var requestData = $this.data('data')
         var callback = $this.data('callback')
         var url = $this.data('url')
 
-        data = data ? (typeof data === 'object') ? data : JSON.parse(data) : {}
+        requestData = requestData ? (typeof requestData === 'object') ? requestData : JSON.parse(requestData) : {}
 
-        var objStack = callback ? callback.split('.') : []
-        var callbackFunc = (objStack.length > 0) ? window : ''
+        var callbackSegments = callback ? callback.split('.') : []
+        var callbackFunc = (callbackSegments.length > 0) ? window : ''
 
         var options = {
-          data: data
+          data: requestData
         }
 
         if (!url &&
@@ -79,9 +79,9 @@
           url = $this.attr('href')
         }
 
-        if (objStack.length > 0) {
-          for (var i = 0, max = objStack.length; i < max; i += 1) {
-            callbackFunc = callbackFunc[objStack[i]]
+        if (callbackSegments.length > 0) {
+          for (var i = 0, max = callbackSegments.length; i < max; i += 1) {
+            callbackFunc = callbackFunc[callbackSegments[i]]
           }
         }
 
@@ -92,18 +92,18 @@
         e.preventDefault()
 
         var $this = $(this)
-        var data = $this.data('data')
+        var requestData = $this.data('data')
         var side = $this.data('side')
         var callback = $this.data('callback')
         var url = $this.data('url')
 
-        data = data ? (typeof data === 'object') ? data : JSON.parse(data) : {}
+        requestData = requestData ? (typeof requestData === 'object') ? requestData : JSON.parse(requestData) : {}
 
-        var objStack = callback ? callback.split('.') : []
-        var callbackFunc = (objStack.length > 0) ? window : ''
+        var callbackSegments = callback ? callback.split('.') : []
+        var callbackFunc = (callbackSegments.length > 0) ? window : ''
 
         var options = {
-          data: data,
+          data: requestData,
           side: side
         }
 
@@ -113,9 +113,9 @@
           url = $this.attr('href')
         }
 
-        if (objStack.length > 0) {
-          for (var i = 0, max = objStack.length; i < max; i += 1) {
-            callbackFunc = callbackFunc[objStack[i]]
+        if (callbackSegments.length > 0) {
+          for (var i = 0, max = callbackSegments.length; i < max; i += 1) {
+            callbackFunc = callbackFunc[callbackSegments[i]]
           }
         }
 
@@ -303,7 +303,7 @@
         }
       }
     })
-    XE.ajax(pageOptions)
+    return XE.ajax(pageOptions)
   }
 
   /**
@@ -338,7 +338,7 @@
     })
 
     if (_validation.isValidPage(options)) {
-      _page(options, callback)
+      return _page(options, callback)
     }
   }
   XE.page = page

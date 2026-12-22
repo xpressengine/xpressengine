@@ -114,6 +114,34 @@ class RenderingAssetsTest extends RenderingTestCase
         $this->assertGreaterThan(strpos($js, 'bootstrap.min.js'), strpos($js, 'bootstrap-toggle.min.js'));
     }
 
+    public function testPublicWrapperPreservesThemeViewport(): void
+    {
+        $this->app[FrontendHandler::class]->meta()->name('viewport')->content('width=720')->load();
+        $html = $this->app['view']->make('common.base', ['content' => ''])->render();
+        $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
+
+        $this->assertSame(1, $viewports->length);
+        $this->assertSame('width=720', $viewports->item(0)->getAttribute('content'));
+    }
+
+    public function testPublicWrapperPreservesCustomHeadViewport(): void
+    {
+        $this->app[FrontendHandler::class]->html()->content("<meta content='width=640' name='viewport'>")
+            ->location('head.append')->load();
+        $html = $this->app['view']->make('common.base', ['content' => ''])->render();
+        $viewports = (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]');
+
+        $this->assertSame(1, $viewports->length);
+        $this->assertSame('width=640', $viewports->item(0)->getAttribute('content'));
+    }
+
+    public function testSettingsWrapperDoesNotSupplyPublicViewport(): void
+    {
+        $html = $this->app['view']->make('common.base', ['content' => '', 'isSettingsPage' => true])->render();
+
+        $this->assertSame(0, (new DOMXPath($this->document($html)))->query('//head/meta[@name="viewport"]')->length);
+    }
+
     public static function wrappers(): array
     {
         return [
@@ -142,6 +170,12 @@ class RenderingAssetsTest extends RenderingTestCase
         $html = $this->app['view']->make($wrapper, ['content' => '<main>content</main>'])->render();
         $document = $this->document($html);
         $xpath = new DOMXPath($document);
+
+        $viewports = $xpath->query('//head/meta[@name="viewport"]');
+        $this->assertSame($wrapper === 'common.base' ? 1 : 0, $viewports->length);
+        if ($wrapper === 'common.base') {
+            $this->assertSame('width=device-width, initial-scale=1', $viewports->item(0)->getAttribute('content'));
+        }
 
         $this->assertSame('Explicit A&B', trim($document->getElementsByTagName('title')->item(0)->textContent));
         $this->assertSame(0, $xpath->query('//comment()')->length);

@@ -184,7 +184,7 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
         }
 
         // 배열 선언은 신규 form schema로 보고 UIObject form 생성에 위임한다.
-        if (filled(self::settingFormSchema())) {
+        if (filled(static::settingFormSchema())) {
             return $this->renderSettingForm($args);
         }
 
@@ -238,12 +238,13 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
             return;
         }
 
-        // settings form 기준으로 config를 한 번 정규화한다.
         try {
-            $settingsForm = $this->makeSettingsForm($config);
-            $this->config = $settingsForm->toNormalizeValues();
+            // 설정 화면이 없거나 Blade 뷰만 선언한 위젯은 원본 설정을 유지한다.
+            if (static::settingFormSchema() === null) {
+                return;
+            }
 
-            return;
+            $this->config = $this->makeSettingsForm($config)->toNormalizeValues();
         } catch (Throwable $error) {
             if (app()->bound(\Illuminate\Contracts\Debug\ExceptionHandler::class)) {
                 report($error);
@@ -304,7 +305,7 @@ abstract class AbstractWidget implements ComponentInterface, Renderable
      */
     protected function makeSettingsForm(array $data): Form
     {
-        $settingFormSchema = self::settingFormSchema();
+        $settingFormSchema = static::settingFormSchema();
 
         if ($settingFormSchema === null) {
             throw new RuntimeException(

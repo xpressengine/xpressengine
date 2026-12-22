@@ -81,7 +81,10 @@ class Editor extends App {
     }
 
     return new Promise(resolve => {
-      this.$$on('editor.define', (eventName, editor) => {
+      const listener = this.$$on('editor.define', (eventName, editor) => {
+        if (editor.name !== name) return
+
+        this.$$off(eventName, listener)
         resolve(editor)
       })
     })

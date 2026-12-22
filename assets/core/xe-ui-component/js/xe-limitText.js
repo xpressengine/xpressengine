@@ -9,7 +9,7 @@
     var position = options.position || 'outer'
     var _this = null
     var keyPress = false
-    var tmpValue = ''
+    var previousValue = ''
 
     return {
       init: function () {
@@ -58,7 +58,7 @@
           return false
         }
 
-        tmpValue = _this.$element.val()
+        previousValue = _this.$element.val()
         keyPress = true
 
         if (options.onKeydown && typeof options.onKeyup === 'function') {
@@ -75,12 +75,12 @@
             _this.countValue(value)
           }
         } else {
-          _this.$element.val(tmpValue)
-          _this.countValue(tmpValue)
+          _this.$element.val(previousValue)
+          _this.countValue(previousValue)
 
           if (options.onOverCount && typeof options.onOverCount === 'function') {
             options.onOverCount.call(element, {
-              currentValue: tmpValue,
+              currentValue: previousValue,
               updatedValue: value
             })
           }
@@ -114,9 +114,9 @@
         }
       },
 
-      getByteLength: function (s, b, i, c) {
-        for (b = i = 0; (c = s.charCodeAt(i++)); b += c >> 11 ? 2 : c >> 7 ? 2 : 1);
-        return b
+      getByteLength: function (text, byteLength, index, charCode) {
+        for (byteLength = index = 0; (charCode = text.charCodeAt(index++)); byteLength += charCode >> 11 ? 2 : charCode >> 7 ? 2 : 1);
+        return byteLength
       },
 
       bindTemplate: function (position) {

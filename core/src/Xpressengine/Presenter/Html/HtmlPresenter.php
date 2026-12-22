@@ -247,6 +247,7 @@ class HtmlPresenter implements Presentable
 
         $baseTheme = $viewFactory->make(
             $this->fullPageHtmlWrapper,
+            ['isSettingsPage' => $this->presenter->getIsSettings()],
         );
 
         $viewContent = $this->renderParsedWidgetContent(

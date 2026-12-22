@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "eaa0cb50f30371a2b522a0ee662389bc",
+    "content-hash": "7cf2d3e5bd5358c3504a8bfe774430e8",
     "packages": [
         {
             "name": "asika/agent",
@@ -13874,7 +13874,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.3 <8.7",
+        "php": ">=8.3 <8.6",
         "ext-bcmath": "*",
         "ext-curl": "*",
         "ext-fileinfo": "*",

@@ -250,8 +250,8 @@ $.widget('xe.userRegisterDynamicFiled', {
     XE.get('manage.dynamicField.getEditInfo', {
       group: this.group,
       id: id
-    }).then(function (res) {
-      var data = res.data
+    }).then(function (response) {
+      var fieldDetails = response.data
       var $form = that.$form.clone()
       that.$modal.xeModal('show').show()
       that.$modal.find('.modal-body').html($form)
@@ -259,10 +259,10 @@ $.widget('xe.userRegisterDynamicFiled', {
       that.$modal.find('form').data('isEdit', '1')
       that.$modal.find('form').attr('action', window.XE.route('manage.dynamicField.update'))
 
-      $form.find('[name="id"]').val(data.config.id).prop('readonly', true)
+      $form.find('[name="id"]').val(fieldDetails.config.id).prop('readonly', true)
       $form.find('[name="typeId"] option').each(function () {
         var $option = $(this)
-        if ($option.val() == data.config.typeId) {
+        if ($option.val() == fieldDetails.config.typeId) {
           $option.prop('selected', true)
         }
       })
@@ -271,21 +271,21 @@ $.widget('xe.userRegisterDynamicFiled', {
       $langBox.addClass('lang-editor-box')
 
       $langBox.each(function (idx, element) {
-        $(element).data('lang-key', data.config[$(element).data('name')])
+        $(element).data('lang-key', fieldDetails.config[$(element).data('name')])
         window.langEditorBoxRender($(element)) // FIXME
       })
 
       // @FIXME
-      $form.find('[name="use"]').val(that.checkBox(data.config.use) ? 'true' : 'false')
-      $form.find('[name="required"]').val(that.checkBox(data.config.required) ? 'true' : 'false')
-      $form.find('[name="sortable"]').val(that.checkBox(data.config.sortable) ? 'true' : 'false')
+      $form.find('[name="use"]').val(that.checkBox(fieldDetails.config.use) ? 'true' : 'false')
+      $form.find('[name="required"]').val(that.checkBox(fieldDetails.config.required) ? 'true' : 'false')
+      $form.find('[name="sortable"]').val(that.checkBox(fieldDetails.config.sortable) ? 'true' : 'false')
       $form
         .find('[name="searchable"]')
-        .val(that.checkBox(data.config.searchable) ? 'true' : 'false')
+        .val(that.checkBox(fieldDetails.config.searchable) ? 'true' : 'false')
 
-      $form.find('[data-name="use"]').prop('checked', that.checkBox(data.config.use))
-      $form.find('[data-name="required"]').prop('checked', that.checkBox(data.config.required))
-      $form.find('[data-name="searchable"]').prop('checked', that.checkBox(data.config.searchable))
+      $form.find('[data-name="use"]').prop('checked', that.checkBox(fieldDetails.config.use))
+      $form.find('[data-name="required"]').prop('checked', that.checkBox(fieldDetails.config.required))
+      $form.find('[data-name="searchable"]').prop('checked', that.checkBox(fieldDetails.config.searchable))
 
       that.getSkinOption($form)
     })
@@ -307,15 +307,15 @@ $.widget('xe.userRegisterDynamicFiled', {
     })
   },
   updateAttribute: function (id, typeId, skinId, config) {
-    var data = {
+    var fieldAttributes = {
       group: this.group,
       id: id,
       typeId: typeId,
       skinId: skinId
     }
-    XE._.assign(data, config)
+    XE._.assign(fieldAttributes, config)
 
-    XE.post('manage.dynamicField.update', data).then(function (res) {})
+    XE.post('manage.dynamicField.update', fieldAttributes).then(function (res) {})
   },
   store: function () {
     var $form = this.$modal.find('form')
@@ -327,13 +327,13 @@ $.widget('xe.userRegisterDynamicFiled', {
       return
     }
 
-    var params = $form.serialize()
+    var serializedForm = $form.serialize()
 
     window.XE.ajax({
       context: this.$modal.find('.modal-body')[0],
       type: 'post',
       dataType: 'json',
-      data: params,
+      data: serializedForm,
       url: $form.attr('action'),
       success: function (res) {
         var $row = $('[data-field-id=' + res.id + ']')
