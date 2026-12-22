@@ -37,24 +37,4 @@ class AccessDeniedHttpException extends HttpXpressengineException
      * @var int
      */
     protected $statusCode = Response::HTTP_UNAUTHORIZED;
-
-    /**
-     * getStatusCode
-     *
-     * @return int
-     */
-    public function getStatusCode()
-    {
-        return $this->statusCode;
-    }
-
-    /**
-     * getHeaders
-     *
-     * @return array
-     */
-    public function getHeaders()
-    {
-        return $this->headers;
-    }
 }

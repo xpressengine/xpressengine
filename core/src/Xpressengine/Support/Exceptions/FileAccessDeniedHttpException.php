@@ -14,6 +14,8 @@
 
 namespace Xpressengine\Support\Exceptions;
 
+use Symfony\Component\HttpFoundation\Response;
+
 /**
  * FileAccessDeniedHttpException
  *
@@ -34,5 +36,5 @@ class FileAccessDeniedHttpException extends HttpXpressengineException
     /**
      * @var int $statusCode exception http code
      */
-    protected $statusCode = 403;
+    protected $statusCode = Response::HTTP_FORBIDDEN;
 }

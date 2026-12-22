@@ -14,6 +14,8 @@
 
 namespace Xpressengine\Support\Exceptions;
 
+use Symfony\Component\HttpFoundation\Response;
+
 /**
  * InvalidArgumentHttpException
  *
@@ -29,25 +31,5 @@ class InvalidArgumentHttpException extends HttpXpressengineException
     /**
      * @var int status code
      */
-    protected $statusCode = 403;
-
-    /**
-     * getStatusCode
-     *
-     * @return int status code
-     */
-    public function getStatusCode()
-    {
-        return $this->statusCode;
-    }
-
-    /**
-     * getHeaders
-     *
-     * @return array
-     */
-    public function getHeaders()
-    {
-        return $this->headers;
-    }
+    protected $statusCode = Response::HTTP_FORBIDDEN;
 }

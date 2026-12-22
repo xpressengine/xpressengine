@@ -14,8 +14,8 @@
 
 namespace Xpressengine\Support\Exceptions;
 
-use Exception;
 use RuntimeException;
+use Throwable;
 
 /**
  * 이 Exception 클래스는 Xpressengine에서 범용적으로 사용되는 Exception이다.
@@ -41,15 +41,32 @@ class XpressengineException extends RuntimeException
      *
      * @param array     $args     message 변환시 사용될 변수 목록
      * @param int       $code     The Exception code.
-     * @param Exception $previous The previous exception used for the exception chaining. Since 5.3.0
+     * @param Throwable|null $previous The previous exception used for the exception chaining. Since 5.3.0
      */
-    public function __construct(array $args = [], $code = 0, Exception $previous = null)
+    public function __construct(array $args = [], $code = 0, Throwable $previous = null)
     {
         $this->args = $args;
 
-        $message = $this->makeMessage();
+        parent::__construct(
+            $this->interpolateMessage(),
+            $code,
+            $previous
+        );
+    }
 
-        parent::__construct($message, $code, $previous);
+    /**
+     * 기존 생성자 계약은 유지하면서, 커스텀 메시지를 주입한 새 인스턴스를 만든다.
+     * 하위 예외도 그대로 상속받아 사용할 수 있도록 late static binding을 사용한다.
+     *
+     * @return static
+     */
+    public static function withMessage(string $message, array $args = [], $code = 0, Throwable $previous = null)
+    {
+        $exception = new static($args, $code, $previous);
+        $exception->setMessage($message);
+        $exception->interpolateMessage();
+
+        return $exception;
     }
 
     /**
@@ -59,7 +76,7 @@ class XpressengineException extends RuntimeException
      *
      * @return void
      */
-    public function setMessage($message)
+    public function setMessage(string $message)
     {
         $this->message = $message;
     }
@@ -67,7 +84,7 @@ class XpressengineException extends RuntimeException
     /**
      * @return array
      */
-    public function getArgs()
+    public function getArgs(): array
     {
         return $this->args;
     }
@@ -77,12 +94,12 @@ class XpressengineException extends RuntimeException
      *
      * @return string 완성된 message
      */
-    protected function makeMessage()
+    protected function interpolateMessage()
     {
-        // sort key, longer key is first.
+        // 부분 치환이 먼저 일어나면 짧은 키가 긴 키를 깨뜨릴 수 있으므로 길이 기준으로 정렬한다.
         krsort($this->args);
 
-        // prepend ":" to each key
+        // 메시지 본문과 동일한 형식의 플레이스홀더로 맞추기 위해 각 키 앞에 ':'를 붙인다.
         $keys = array_map(
             function ($key) {
                 return ':'.$key;
@@ -90,7 +107,11 @@ class XpressengineException extends RuntimeException
             array_keys($this->args)
         );
 
-        $this->message = str_replace($keys, $this->args, $this->message);
+        $this->message = str_replace(
+            $keys,
+            $this->args,
+            $this->message
+        );
 
         return $this->message;
     }

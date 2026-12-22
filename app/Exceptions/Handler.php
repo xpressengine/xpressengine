@@ -11,23 +11,16 @@
  */
 namespace App\Exceptions;
 
-use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Auth\AuthenticationException;
-use Illuminate\Contracts\Support\Responsable;
-use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
-use Event;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Routing\Router;
-use Illuminate\Validation\ValidationException;
-use XePresenter;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Xpressengine\Plugin\Exceptions\PluginFileNotFoundException;
+use Throwable;
+use XePresenter;
 use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
 use Xpressengine\Support\Exceptions\HttpXpressengineException;
 
@@ -39,7 +32,7 @@ use Xpressengine\Support\Exceptions\HttpXpressengineException;
  * @license     https://opensource.org/licenses/MIT MIT
  * @link        https://laravel.com
  */
-class Handler extends ExceptionHandler
+final class Handler extends ExceptionHandler
 {
     /**
      * A list of the exception types that are not reported.
@@ -53,280 +46,76 @@ class Handler extends ExceptionHandler
     ];
 
     /**
-     * A list of the inputs that are never flashed for validation exceptions.
-     *
-     * @var array
-     */
-    protected $dontFlash = [
-        'password',
-        'password_confirmation',
-    ];
-
-    /**
-     * Report or log an exception.
-     *
-     * This is a great spot to send exceptions to Sentry, Bugsnag, etc.
-     *
-     * @param  \Exception  $exception
-     * @return void
-     * @throws Exception
-     */
-    public function report(Exception $exception)
-    {
-        parent::report($exception);
-    }
-
-    /**
-     * Render an exception into an HTTP response.
-     *
-     * @param  \Illuminate\Http\Request $request
-     * @param  \Exception               $e
-     * @return \Symfony\Component\HttpFoundation\Response
-     */
-    public function render($request, Exception $e)
-    {
-        if (method_exists($e, 'render') && $response = $e->render($request)) {
-            return Router::toResponse($request, $response);
-        } elseif ($e instanceof Responsable) {
-            return $e->toResponse($request);
-        }
-
-        Event::dispatch('exception.handler:prepare.before', [$e]);
-        $e = $this->prepareException($e);
-        Event::dispatch('exception.handler:prepare.after', [$e]);
-
-        if ($e instanceof HttpResponseException) {
-            return $e->getResponse();
-        } elseif ($e instanceof AuthenticationException) {
-            return $this->unauthenticated($request, $e);
-        } elseif ($e instanceof ValidationException) {
-            return $this->convertValidationExceptionToResponse($e, $request);
-        }
-
-        return $request->expectsJson()
-            ? $this->prepareJsonResponse($request, $e)
-            : $this->prepareResponse($request, $e);
-    }
-
-    /**
      * Prepare exception for rendering.
      *
-     * @param  \Exception  $e
-     * @return \Exception
+     * @param  Throwable  $e
+     * @return Throwable
      */
-    protected function prepareException(Exception $e)
+    protected function prepareException(Throwable $e)
     {
-        if ($e instanceof ModelNotFoundException) {
-            $e = new NotFoundHttpException('xe::pageNotFound', $e);
-//            $e = new NotFoundHttpException($e->getMessage(), $e);
-        } elseif ($e instanceof NotFoundHttpException) {
-            $e = new NotFoundHttpException('xe::pageNotFound', $e);
-        } elseif ($e instanceof AuthorizationException) {
+        $original = $e;
+        $e = parent::prepareException($e);
+
+        if ($original instanceof ModelNotFoundException || $original instanceof NotFoundHttpException) {
+            $e = new NotFoundHttpException('xe::pageNotFound', $original);
+        } elseif ($original instanceof AuthorizationException) {
             $e = new AccessDeniedHttpException();
-        } elseif ($e instanceof TokenMismatchException) {
-            $e = new HttpException(419, 'xe::tokenMismatch');
+        } elseif ($original instanceof TokenMismatchException) {
+            $e = new HttpException(419, 'xe::tokenMismatch', $original);
         }
 
-        return $this->convert($e);
+        return $this->normalizeException($e);
     }
 
     /**
      * exception filter for send xpressengine message
      *
-     * @param Exception $e
-     * @return HttpXpressengineException|Exception
+     * @param Throwable $e
+     * @return Throwable
      */
-    protected function convert(Exception $e)
+    private function normalizeException(Throwable $e)
     {
-        $converted = $e;
-
         if ($e instanceof HttpXpressengineException) {
-            $e->setMessage(xe_trans($e->getMessage(), $e->getArgs()));
-            $converted = $e;
-        } elseif ($e instanceof HttpException) {
-            /** @var HttpException $e */
-            $converted = new HttpXpressengineException([], $e->getStatusCode(), $e);
-            $message = xe_trans($e->getMessage());
-            if ('' === $message) {
-                $message = get_class($e);
-            }
-            $converted->setMessage($message);
-        } elseif ($e->getPrevious() && $this->isHttpException($e->getPrevious())) {
-            $converted = $this->convert($e->getPrevious());
+            $e->setMessage(
+                xe_trans($e->getMessage(), $e->getArgs())
+            );
+
+            return $e;
         }
 
-        return $converted;
-    }
+        if ($e instanceof HttpException) {
+            $message = xe_trans($e->getMessage());
 
-    /**
-     * Determine if the given exception is an HTTP exception.
-     *
-     * @param  \Exception  $e
-     * @return bool
-     */
-    protected function isHttpException(Exception $e)
-    {
-        return $e instanceof HttpException || $this->isHttpXpressengineException($e);
-    }
+            if ($message === '') {
+                $message = get_class($e);
+            }
 
-    /**
-     * Determine if the given exception is an HTTP exception.
-     *
-     * @param  \Exception  $e
-     * @return bool
-     */
-    protected function isHttpXpressengineException(Exception $e = null)
-    {
-        return $e !== null && $e instanceof HttpXpressengineException;
-    }
-
-    /**
-     * is fatal error
-     *
-     * @param Exception $e
-     * @return bool
-     */
-    protected function isFatalError(Exception $e)
-    {
-        return $e instanceof \Symfony\Component\Debug\Exception\FatalErrorException;
-    }
-
-    /**
-     * Prepare a response for the given exception.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Exception $e
-     * @return \Symfony\Component\HttpFoundation\Response
-     */
-    protected function prepareResponse($request, Exception $e)
-    {
-        if (!$this->isHttpException($e) && config('app.debug')) {
-            return $this->toIlluminateResponse(
-                $this->convertExceptionToResponse($e), $e
+            return HttpXpressengineException::withMessage(
+                $message,
+                [],
+                0,
+                $e,
+                $e->getHeaders(),
+                $e->getStatusCode()
             );
         }
 
-        if (!$this->isHttpException($e)) {
-            $e = new HttpXpressengineException([], 500, $e);
-            $e->setMessage(xe_trans('xe::systemError'));
+        if ($e->getPrevious() && $this->isHttpException($e->getPrevious())) {
+            return $this->normalizeException(
+                $e->getPrevious()
+            );
         }
 
-        return (new \Illuminate\Pipeline\Pipeline($this->container))
-            ->send($request)
-            ->through(!session()->isStarted() ? [
-                \App\Http\Middleware\EncryptCookies::class,
-                \Illuminate\Session\Middleware\StartSession::class,
-            ] : [])
-            ->then(function ($request) use ($e) {
-                return $this->toIlluminateResponse(
-                    $this->isFatalError($e) || !$this->withTheme() ?
-                        $this->renderWithoutXE($e) :
-                        $this->renderWithTheme($e, $request),
-                    $e
-                );
-            });
-    }
-
-    /**
-     * Render the given HttpXpressengineException.
-     *
-     * @param  HttpXpressengineException  $e
-     * @return \Symfony\Component\HttpFoundation\Response
-     */
-    protected function renderWithoutXE(HttpXpressengineException $e)
-    {
-        $status = $e->getStatusCode();
-        $path = $this->getPath();
-        if (view()->exists("{$path}.{$status}") === false) {
-            $status = 500;
-        }
-
-        return $this->getView($path, $status, $e);
-    }
-
-    /**
-     * Render the given HttpXpressengineException.
-     *
-     * @param  HttpXpressengineException $e
-     * @return \Symfony\Component\HttpFoundation\Response
-     */
-    protected function renderWithTheme(HttpXpressengineException $e, Request $request)
-    {
-        $status = $e->getStatusCode();
-
-        // return for api
-        if ($request->expectsJson()) {
-            $view = XePresenter::makeApi([
-                'message' => $e->getMessage(),
-            ]);
-            return response($view, $status);
-        }
-
-        $path = $this->getPath();
-        if (view()->exists("{$path}.{$status}") === false) {
-            $status = 500;
-        }
-
-        try {
-            if ($status == 503) {
-                // maintenance mode
-                $view = $this->getView($path, $status, $e);
-            } else {
-                $view = $this->getTheme($path, $status, $e);
-            }
-        } catch (Exception $renderError) {
-            $view = $this->getView($path, $status, $e);
-        }
-
-        $view->setStatusCode($e->getStatusCode());
-
-        return $view;
-    }
-
-    /**
-     * render with xe theme(use Presenter)
-     *
-     * @param $path
-     * @param $status
-     * @param HttpXpressengineException $e
-     * @return Response
-     */
-    protected function getTheme($path, $status, HttpXpressengineException $e)
-    {
-        XePresenter::setSkinTargetId(null);
-        $view = XePresenter::make("{$path}.{$status}", [
-            'exception' => $e,
-            'path' => $path,
-            'xe' => true,
-        ]);
-        return response($view);
-    }
-
-    /**
-     * render without xe
-     *
-     * @param $path
-     * @param $status
-     * @param Exception $e
-     * @return Response
-     */
-    protected function getView($path, $status, HttpXpressengineException $e)
-    {
-        $view = response()->view("{$path}.{$status}", [
-            'exception' => $e,
-            'path' => $path,
-            'xe' => false,
-        ], $status, $e->getHeaders());
-        return $view;
+        return $e;
     }
 
     /**
      * Convert the given exception to an array.
      *
-     * @param  \Exception  $e
+     * @param  Throwable  $e
      * @return array
      */
-    protected function convertExceptionToArray(Exception $e)
+    protected function convertExceptionToArray(Throwable $e)
     {
         $arr = parent::convertExceptionToArray($e);
 
@@ -338,11 +127,194 @@ class Handler extends ExceptionHandler
     }
 
     /**
+     * Prepare a response for the given exception.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  Throwable $e
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    protected function prepareResponse($request, Throwable $e)
+    {
+        if (!$this->isHttpException($e) && config('app.debug')) {
+            return $this->toIlluminateResponse(
+                $this->convertExceptionToResponse($e),
+                $e
+            );
+        }
+
+        if (!$this->isHttpException($e)) {
+            $e = HttpXpressengineException::withMessage(
+                xe_trans('xe::systemError'),
+                [],
+                0,
+                $e,
+                [],
+                500
+            );
+        }
+
+        return $this->runExceptionRenderingPipeline($request, $e);
+    }
+
+    /**
+     * 세션이 아직 시작되지 않았으면 쿠키와 세션 미들웨어를 선행해 오류 뷰가 정상 렌더링되도록 한다.
+     *
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    private function runExceptionRenderingPipeline(Request $request, HttpExceptionInterface $e)
+    {
+        // 테마 오류 뷰가 session/flash 상태를 기대하므로, 세션이 없으면 최소 미들웨어를 먼저 통과시킨다.
+        $middleware = !session()->isStarted()
+            ? [
+                \App\Http\Middleware\EncryptCookies::class,
+                \Illuminate\Session\Middleware\StartSession::class,
+            ]
+            : [];
+
+        return (new \Illuminate\Pipeline\Pipeline($this->container))
+            ->send($request)
+            ->through($middleware)
+            ->then(
+                function ($request) use ($e) {
+                    $response = $this->isFatalError($e) || !$this->withTheme()
+                        ? $this->renderWithoutTheme($e)
+                        : $this->renderWithTheme($e, $request);
+
+                    return $this->toIlluminateResponse(
+                        $response,
+                        $e
+                    );
+                }
+            );
+    }
+
+    /**
+     * is fatal error
+     *
+     * @param Throwable $e
+     * @return bool
+     */
+    private function isFatalError(Throwable $e): bool
+    {
+        return $e instanceof \Symfony\Component\ErrorHandler\Error\FatalError;
+    }
+
+    /**
+     * Render the given HttpExceptionInterface.
+     *
+     * @param  HttpExceptionInterface  $e
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    private function renderWithoutTheme(HttpExceptionInterface $e)
+    {
+        return $this->buildViewResponse($e);
+    }
+
+    /**
+     * Render the given HttpExceptionInterface.
+     *
+     * @param  HttpExceptionInterface $e
+     * @param  Request $request
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    private function renderWithTheme(HttpExceptionInterface $e, Request $request)
+    {
+        $status = $e->getStatusCode();
+
+        try {
+            // JSON 응답은 테마 렌더링을 우회해 API 계약을 유지한다.
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                ], $status);
+            }
+
+            if ($status == 503) {
+                // 503은 유지보수 화면을 우선 노출한다.
+                $view = $this->buildViewResponse($e);
+            } else {
+                $view = $this->buildThemeResponse($e);
+            }
+        } catch (Throwable $renderError) {
+            $view = $this->buildViewResponse($e);
+        }
+
+        $view->setStatusCode(
+            $e->getStatusCode()
+        );
+
+        return $view;
+    }
+
+    /**
+     * XE presenter를 사용해 테마가 적용된 오류 뷰를 구성한다.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    private function buildThemeResponse(HttpExceptionInterface $e)
+    {
+        $status = $e->getStatusCode();
+        $viewPath = $this->resolveErrorView($status);
+        $path = $this->errorViewPath();
+
+        XePresenter::setSkinTargetId(null);
+
+        $view = XePresenter::make($viewPath, [
+            'exception' => $e,
+            'path' => $path,
+            'xe' => true,
+        ]);
+
+        return response(
+            $view,
+            $status,
+            $e->getHeaders()
+        );
+    }
+
+    /**
+     * 테마를 적용하지 않는 기본 오류 뷰를 구성한다.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    private function buildViewResponse(HttpExceptionInterface $e)
+    {
+        $status = $e->getStatusCode();
+        $viewPath = $this->resolveErrorView($status);
+        $path = $this->errorViewPath();
+
+        return response()->view(
+            $viewPath,
+            [
+                'exception' => $e,
+                'path' => $path,
+                'xe' => false,
+            ],
+            $status,
+            $e->getHeaders()
+        );
+    }
+
+    /**
+     * 존재하지 않는 상태 코드는 500 오류 뷰로 되돌린다.
+     */
+    private function resolveErrorView(int $status): string
+    {
+        $path = $this->errorViewPath();
+
+        if (view()->exists("{$path}.{$status}") === false) {
+            $status = 500;
+        }
+
+        return "{$path}.{$status}";
+    }
+
+    /**
      * Get view path for errors
      *
      * @return string
      */
-    protected function getPath()
+    private function errorViewPath(): string
     {
         return config('view.error.path');
     }
@@ -352,7 +324,7 @@ class Handler extends ExceptionHandler
      *
      * @return bool
      */
-    protected function withTheme()
+    private function withTheme(): bool
     {
         return config('view.error.theme', true);
     }
