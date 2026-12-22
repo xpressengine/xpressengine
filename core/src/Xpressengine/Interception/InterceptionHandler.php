@@ -1,266 +1,286 @@
 <?php
+
 /**
- * Class InterceptionHandler. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class InterceptionHandler
  *
  * @category    Interception
  * @package     Xpressengine\Interception
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
+
 namespace Xpressengine\Interception;
 
-use Xpressengine\Interception\Proxy\Loader\Loader;
-use Xpressengine\Interception\Proxy\Pass\Pass;
+use Closure;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+use Xpressengine\Interception\Advisor\Advisor;
+use Xpressengine\Interception\Advisor\AdvisorRegistry;
+use Xpressengine\Interception\Exceptions\DuplicateAdvisorNameException;
+use Xpressengine\Interception\Exceptions\InvalidAdvisorNameException;
+use Xpressengine\Interception\Exceptions\InvalidClassNameException;
+use Xpressengine\Interception\Exceptions\InvalidMethodNameException;
+use Xpressengine\Interception\Exceptions\InvalidPointCutFormatException;
 use Xpressengine\Interception\Proxy\ProxyGenerator;
+use Xpressengine\Interception\Values\AdvisorName;
+use Xpressengine\Interception\Values\ClassName;
+use Xpressengine\Interception\Values\PointCut;
 
 /**
- * 이 라이브러리는 AOP(aspect-oriented programming)을 구현한 라이브러리이며 이 클래스는 프로그램 내에서
- * AOP를 관리하는 역할을 한다.
+ * Advisor 등록과 프록시 생성 진입점을 제공하는 Interception 서비스다.
+ *
+ * - 외부 입력을 값 객체와 내부 메타데이터 구조로 정규화한다.
+ * - advisor 저장소와 프록시 생성기를 하나의 런타임 진입점으로 묶는다.
+ * - 프록시 생성 실패 시 cleanup 후 재시도 경계를 이 클래스에서 관리한다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class InterceptionHandler
 {
+    /**
+     * @var array<string, string>
+     */
+    private array $proxyList = [];
 
     /**
-     * @var AdvisorCollection advisor 저장소. 이 클래스를 통해 등록되는 모든 advisor는 AdvisorCollection에 저장된다.
+     * advisor 저장소와 프록시 생성기를 하나의 런타임 서비스로 묶는다.
      */
-    protected $advisorCollection = null;
-
-    /**
-     * @var Loader
-     */
-    protected $loader;
-
-    /**
-     * @var Pass
-     */
-    protected $passes;
-
-    /**
-     * @var ProxyGenerator
-     */
-    protected $proxyGenerator;
-
-    /**
-     * proxy가 생성된 클래스 목록
-     * key는 target class name, value는 proxy class name을 저장한다.
-     *
-     * @var array
-     */
-    protected $proxyList = [];
-
-
-    /**
-     * constructor
-     *
-     * @param AdvisorCollection $advisorCollection advisor 저장소
-     * @param ProxyGenerator    $generator         프록시 생성기
-     */
-    public function __construct(AdvisorCollection $advisorCollection, ProxyGenerator $generator)
-    {
-        $this->advisorCollection = $advisorCollection;
-        $this->proxyGenerator = $generator;
+    public function __construct(
+        private readonly AdvisorRegistry $advisorRegistry,
+        private readonly ProxyGenerator $proxyGenerator,
+    ) {
     }
 
     /**
-     * @return AdvisorCollection
+     * 현재 advisor 저장소를 반환한다.
      */
-    public function getAdvisorCollection()
+    public function getAdvisorCollection(): AdvisorRegistry
     {
-        return $this->advisorCollection;
+        return $this->advisorRegistry;
     }
 
     /**
-     * advisor의 구성정보를 파라메터로 입력받아 advisorCollection에 추가한다.
-     * 이 함수를 직접 호출하는 대신 intercept() 헬퍼함수를 사용하십시오.
+     * PointCut과 우선순위 메타데이터를 정규화해 advisor를 등록한다.
      *
+     * @param PointCut|string|array<int, PointCut|string> $pointCut
+     * @param AdvisorName|string|array<string, string|array{
+     *     before?: string|list<string>,
+     *     after?: string|list<string>
+     * }> $advisorInfo
      *
-     * @param array|string $pointCut    advisor의 point cut을 지정한다. point cut은 [타겟클래스명]@[메소드명] 형태의 string 또는,
-     *                                  string array 형식을 가진다.
-     *                                  예: 'Document@insertDocument' 또는
-     *                                  ['Document@insertDocument', 'Document@updateDocument']
-     * @param array|string $advisorInfo advisor의 이름을 지정한다. 필요한 경우 before, after advisor의 이름을 지정하여 우선순위를 지정할
-     *                                  수 있다.
-     *                                  예: 'spamfilter.insertDocument' - advisor 이름으로 spamfilter.insertDocument를 지정
-     *                                  ['spamfilter.insertDocument' => 'mailing.insertDocument'] - before advisor로
-     *                                  mailing.insertDocument를 지정, mailing이 먼저 실행된 후, spamfilter가 실행된다.
-     * @param \Closure     $advice      advisor가 작동할 때 실행될 코드를 지정한다. Closure 형식으로 지정한다.
-     *                                  예:
-     *                                  function($target, $arg1, $arg2, $arg3) {
-     *                                  $target($arg1, $arg2, $arg3);
-     *                                  }
-     *
-     * @return Advisor 추가된 advisor
+     * @throws DuplicateAdvisorNameException
+     * @throws InvalidAdvisorNameException
+     * @throws InvalidClassNameException
+     * @throws InvalidMethodNameException
+     * @throws InvalidPointCutFormatException
      */
-    public function addAdvisor($pointCut, $advisorInfo, $advice)
-    {
-        $info = $this->resolveAdvisorInfo($advisorInfo);
+    public function addAdvisor(
+        PointCut|string|array $pointCut,
+        AdvisorName|string|array $advisorInfo,
+        Closure $advice,
+    ): Advisor {
+        $normalizedPointCuts = $this->normalizePointCuts($pointCut);
+        $resolvedAdvisorInfo = $this->resolveAdvisorInfo($advisorInfo);
 
-        $advisor = new Advisor($info['name'], $pointCut, $advice);
+        $advisor = new Advisor(
+            $resolvedAdvisorInfo['name'],
+            $normalizedPointCuts,
+            $advice,
+        );
 
-        $this->advisorCollection->put($advisor, ['before' => $info['before'], 'after' => $info['after']]);
+        $relation = [];
+
+        if ($resolvedAdvisorInfo['before'] !== null) {
+            $relation['before'] = $resolvedAdvisorInfo['before'];
+        }
+
+        if ($resolvedAdvisorInfo['after'] !== null) {
+            $relation['after'] = $resolvedAdvisorInfo['after'];
+        }
+
+        $this->advisorRegistry->put(
+            advisor: $advisor,
+            relation: $relation !== [] ? $relation : null,
+        );
 
         return $advisor;
     }
 
     /**
-     * addAdvisor 메소드를 통해 입력받은 advisorInfo에서 정보를 추출한다.
-     * 추출되는 정보는 advisor의 이름, advisor의 before, after 관계의 다른 advisor 목록이다.
-     *
-     * @param array $advisorInfo 정보를 추출할 배열
-     *
-     * @return array 추출된 정보
+     * 이름 기준으로 advisor를 제거한다.
      */
-    protected function resolveAdvisorInfo($advisorInfo)
+    public function removeAdvisorByName(AdvisorName|string $advisorName): void
     {
-        $before = null;
-        $after = null;
+        $name = $advisorName instanceof AdvisorName ? $advisorName->toString() : $advisorName;
 
-        if (is_array($advisorInfo)) {
-            $advisorName = array_keys($advisorInfo)[0];
-            $before = $this->resolveBeforeAdvisor($advisorInfo[$advisorName]);
-            $after = $this->resolveAfterAdvisor($advisorInfo[$advisorName]);
-        } else {
-            $advisorName = $advisorInfo;
-        }
-
-        $resolvedInfo = [];
-        $resolvedInfo['name'] = $advisorName;
-
-        $resolvedInfo['before'] = $before;
-        $resolvedInfo['after'] = $after;
-
-        return $resolvedInfo;
+        $this->advisorRegistry->removeByName($name);
     }
 
     /**
-     * advisorInfo에서 before advisor name을 추출한다.
-     *
-     * @param string|array $priority advisorInfo의 priority 영역
-     *
-     * @return string|array|null before advisor name 목록
+     * PointCut 기준으로 연결된 advisor를 모두 제거한다.
      */
-    private function resolveBeforeAdvisor($priority)
+    public function removeAdvisorByPointcut(PointCut|string $pointcut): void
     {
-        /*
-         * $priority = ['before'=>'a', 'after'=>'b']
-         * $priority = ['after'=>'b']
-         * $priority = ['before'=>['a'], 'after'=>'b']
-         * $priority = ['before'=>'a', 'after'=>'b']
-         * */
-        if (is_array($priority)) {
-            if (isset($priority['before'])) {
-                return $priority['before'];
-            } elseif (isset($priority['after'])) {
-                return null;
-            }
-        }
+        $pointCutStr = $pointcut instanceof PointCut ? $pointcut->toString() : $pointcut;
 
-        // 암묵적인 before 선언시
-        return $priority;
+        $this->advisorRegistry->removeByPointcut($pointCutStr);
     }
 
     /**
-     * advisorInfo에서 after advisor name을 추출한다.
+     * 대상 클래스용 프록시를 생성하고 필요하면 alias pointcut을 실제 클래스명에 연결한다.
      *
-     * @param string|array $priority advisorInfo의 priority 영역
+     * 첫 번째 생성이 실패하면 기존 프록시 파일을 정리한 뒤 한 번 더 재시도한다.
      *
-     * @return string|array|null after advisor name 목록
+     * @throws Throwable 두 번째 생성 시도까지 실패한 경우
      */
-    private function resolveAfterAdvisor($priority)
+    public function proxy(ClassName|string $targetClass, ?string $alias = null): string
     {
-        if (is_array($priority) && isset($priority['after'])) {
-            return $priority['after'];
-        }
-        return null;
-    }
-
-    /**
-     * 타겟 클래스의 프록시 클래스를 생성하여 로드하고, 생성된 프록시 클래스 이름을 반환한다.
-     * 만약 어떤 클래스에 interception을 적용하고 싶을 때 이 메소드를 사용하면 된다.
-     *
-     * ```
-     * $targetClassName = 'My\Namespace\PostManager';
-     * $proxyClass = XeInterception::proxy($targetClass, 'Post');
-     *
-     * $postManager = new $proxyClass();
-     * ```
-     * 두번째 파라메터를 사용하여 타겟클래스의 alias 이름을 등록할 수 있다. alias 이름을 지정하면,
-     * 타겟 클래스에 interception을 등록할 때, alias 이름을 사용할 수 있다.
-     *
-     * ```
-     * // Post alias를 사용
-     * intercept('Post@insert', 'spam_filter', function(){...});
-     * ```
-     *
-     * @param string      $targetClass 타겟 클래스
-     * @param string|null $alias       타겟 클래스의 별칭
-     *
-     * @return string
-     */
-    public function proxy($targetClass, $alias = null)
-    {
-        $targetClass = trim($targetClass);
+        $targetClassStr = $targetClass instanceof ClassName ? $targetClass->toString() : trim($targetClass);
 
         if ($alias !== null) {
-            $this->advisorCollection->setAlias($alias, $targetClass);
+            $this->advisorRegistry->setAlias($alias, $targetClassStr);
         }
 
-        // remove intercept files and retry once
         try {
-            $proxyClass = $this->proxyGenerator->generate($targetClass);
-        } catch (\Exception $e) {
-            try {
-                \Log::info('--->> intercept proxy exception auto fixed.');
-                $this->clearProxies();
-                $proxyClass = $this->proxyGenerator->generate($targetClass);
-            } catch (\Exception $e) {
-                throw $e;
-            }
+            // 현재 advisor/alias 상태를 기준으로 대상 클래스의 프록시를 먼저 생성한다.
+            $proxyClass = $this->proxyGenerator->generate(
+                $targetClassStr,
+            );
+        } catch (Throwable $throwable) {
+
+            Log::debug('Proxy generation failed. Retrying after cleanup.', [
+                'target_class' => $targetClassStr,
+                'exception_class' => $throwable::class,
+                'exception_message' => $throwable->getMessage(),
+            ]);
+
+            $this->clearProxies();
+
+            // 이전 생성 산출물을 정리한 뒤 동일한 대상 클래스로 프록시 생성을 한 번 더 시도한다.
+            $proxyClass = $this->proxyGenerator->generate(
+                $targetClassStr,
+            );
         }
 
-        $this->proxyList[$targetClass] = $proxyClass;
+        $this->proxyList[$targetClassStr] = $proxyClass;
 
         return $proxyClass;
     }
 
     /**
-     * 생성된 proxy class 리스트를 반환한다.
+     * 대상 클래스명과 프록시 클래스명 매핑을 반환한다.
      *
-     * @return array
+     * @return array<string, string>
      */
-    public function removeAdvisorByName(string $advisorName): void
-    {
-        $this->advisorCollection->removeByName($advisorName);
-    }
-
-    public function removeAdvisorByPointcut(string $pointcut): void
-    {
-        $this->advisorCollection->removeByPointcut($pointcut);
-    }
-
-    public function getProxyList()
+    public function getProxyList(): array
     {
         return $this->proxyList;
     }
 
     /**
-     * 기생성된 Proxy 파일을 모두 삭제한다.
-     *
-     * @return void
+     * 생성된 프록시 파일을 정리한다.
      */
-    public function clearProxies()
+    public function clearProxies(): void
     {
         $this->proxyGenerator->clear();
+    }
+
+    /**
+     * 문자열 또는 PointCut 입력을 값 객체 배열로 통일한다.
+     *
+     * @param PointCut|string|array<int, PointCut|string> $pointCut
+     * @return array<int, PointCut>
+     */
+    private function normalizePointCuts(PointCut|string|array $pointCut): array
+    {
+        $pointCuts = is_array($pointCut) ? $pointCut : [$pointCut];
+
+        return array_map(
+            static fn (PointCut|string $pc): PointCut => $pc instanceof PointCut ? $pc : PointCut::fromString($pc),
+            $pointCuts,
+        );
+    }
+
+    /**
+     * 문자열, 값 객체, 우선순위 배열 입력을 내부 advisor 메타데이터 구조로 정규화한다.
+     *
+     * @param AdvisorName|string|array<string, string|array{
+     *     before?: string|list<string>,
+     *     after?: string|list<string>
+     * }> $advisorInfo
+     * @return array{
+     *     name: AdvisorName|string,
+     *     before: string|list<string>|null,
+     *     after: string|list<string>|null
+     * }
+     */
+    private function resolveAdvisorInfo(AdvisorName|string|array $advisorInfo): array
+    {
+        if ($advisorInfo instanceof AdvisorName || is_string($advisorInfo)) {
+            return [
+                'name' => $advisorInfo,
+                'before' => null,
+                'after' => null,
+            ];
+        }
+
+        $advisorName = array_key_first($advisorInfo);
+
+        if (! is_string($advisorName) || $advisorName === '') {
+            throw new InvalidAdvisorNameException((string) $advisorName);
+        }
+
+        $priority = $advisorInfo[$advisorName];
+
+        $beforeAdvisor = $this->resolveBeforeAdvisor($priority);
+        $afterAdvisor = $this->resolveAfterAdvisor($priority);
+
+        return [
+            'name' => $advisorName,
+            'before' => $beforeAdvisor,
+            'after' => $afterAdvisor,
+        ];
+    }
+
+    /**
+     * @param string|array{
+     *     before?: string|list<string>,
+     *     after?: string|list<string>
+     * } $priority
+     * @return string|list<string>|null
+     */
+    private function resolveBeforeAdvisor(string|array $priority): string|array|null
+    {
+        if (is_array($priority)) {
+            return $priority['before'] ?? null;
+        }
+
+        return $priority;
+    }
+
+    /**
+     * @param string|array{
+     *     before?: string|list<string>,
+     *     after?: string|list<string>
+     * } $priority
+     * @return string|list<string>|null
+     */
+    private function resolveAfterAdvisor(string|array $priority): string|array|null
+    {
+        if (is_array($priority) && isset($priority['after'])) {
+            return $priority['after'];
+        }
+
+        return null;
     }
 }

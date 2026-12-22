@@ -1,16 +1,14 @@
 <?php
 
 /**
- * ConfigServiceProvider.php
- *
- * PHP version 7
+ * Class ConfigServiceProvider
  *
  * @category    Providers
  * @package     App\Providers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Providers;
@@ -31,29 +29,42 @@ use Xpressengine\Interception\InterceptionHandler;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class ConfigServiceProvider extends ServiceProvider
+final class ConfigServiceProvider extends ServiceProvider
 {
-    /**
-     * Register the service provider.
-     *
-     * @return void
-     */
-    public function register()
+    public function register(): void
     {
-        $this->app->singleton(ConfigManager::class, static function (Application $app): ConfigManager {
-            $repository = new DatabaseRepository($app[DatabaseHandler::class]->connection());
+        $this->registerConfigManager();
+    }
 
-            if ($app['config']->get('app.debug') !== true) {
-                $repository = new CacheDecorator($repository, $app['cache.store']);
-            }
-
-            $proxy = $app[InterceptionHandler::class]->proxy(ConfigManager::class, 'XeConfig');
-
-            return new $proxy($repository);
+    private function registerConfigManager(): void
+    {
+        $this->app->singleton(ConfigManager::class, function (Application $app): ConfigManager {
+            return $this->createConfigManager($app);
         });
 
         $this->app->alias(ConfigManager::class, 'xe.config');
+    }
+
+    private function createConfigManager(Application $app): ConfigManager
+    {
+        $proxyClass = $app->make(InterceptionHandler::class)->proxy(
+            targetClass: ConfigManager::class,
+            alias: 'XeConfig',
+        );
+
+        return new $proxyClass($this->createConfigRepository($app));
+    }
+
+    private function createConfigRepository(Application $app)
+    {
+        $configRepository = new DatabaseRepository($app->make(DatabaseHandler::class)->connection());
+
+        if ($app->make('config')->get('app.debug') === true) {
+            return $configRepository;
+        }
+
+        return new CacheDecorator($configRepository, $app->make('cache.store'));
     }
 }

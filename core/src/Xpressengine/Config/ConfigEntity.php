@@ -1,22 +1,20 @@
 <?php
 
 /**
- * Config object class
- *
- * PHP version 7
+ * Class ConfigEntity
  *
  * @category    Config
  * @package     Xpressengine\Config
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config;
 
 use ArrayIterator;
-use Closure;
+use Illuminate\Support\Arr;
 use IteratorAggregate;
 use Traversable;
 use Xpressengine\Config\Exceptions\NoParentException;
@@ -31,7 +29,7 @@ use Xpressengine\Support\Entity;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class ConfigEntity extends Entity implements IteratorAggregate
 {
@@ -125,7 +123,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
         $var = $this->getPure($name);
 
         if ($var !== null) {
-            return $var instanceof Closure ? $var($this) : $var;
+            return value($var, $this);
         } elseif ($this->parent !== null) {
             return $this->parent->get($name, $default);
         }
@@ -158,7 +156,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
         if ($this->vo->{$key} !== null) {
             $value = $this->vo->{$key};
 
-            if (empty($segments) || ! is_array($value)) {
+            if (blank($segments) || ! is_array($value)) {
                 return $value;
             }
 
@@ -284,7 +282,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      *
      * @return ArrayIterator
      */
-    public function getIterator(): Traversable
+    public function getIterator(): ArrayIterator
     {
         return new ArrayIterator($this->all());
     }
@@ -299,6 +297,24 @@ class ConfigEntity extends Entity implements IteratorAggregate
         $this->attributes['vars'] = json_encode($this->vo);
 
         return $this->attributes;
+    }
+
+    public function all($keys = null)
+    {
+        $parentAttributes = $this->parent !== null ? $this->parent->all() : [];
+        $attributes = array_merge($parentAttributes, $this->vo->getAttributes());
+
+        if (! $keys) {
+            return $attributes;
+        }
+
+        $results = [];
+
+        foreach (is_array($keys) ? $keys : func_get_args() as $key) {
+            Arr::set($results, $key, Arr::get($attributes, $key));
+        }
+
+        return $results;
     }
 
     /**

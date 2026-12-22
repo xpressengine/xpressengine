@@ -1,82 +1,131 @@
 <?php
 
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Trait ProxyTrait
  *
  * @category    Interception
- * @package     Xpressengine\Interception
+ * @package     Xpressengine\Interception\Proxy
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+/** @noinspection PhpMultipleClassDeclarationsInspection, PhpUndefinedClassInspection */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Interception\Proxy;
 
-use Xpressengine\Interception\AdvisorCollection;
-use Xpressengine\Interception\AdvisorList;
-use Xpressengine\Interception\ProxyInvocationHandler;
+use Closure;
+use Xpressengine\Interception\Advisor\AdvisorIterator;
+use Xpressengine\Interception\Advisor\AdvisorRegistry;
+use Xpressengine\Interception\AdvisorChainExecutor;
+use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Interception\Values\ClassName;
+use Xpressengine\Interception\Values\MethodName;
+use Xpressengine\Interception\Values\PointCut;
 
 /**
- * 이 Trait은 동적으로 생성된 프록시 클래스 사용한다.
- * Interception(AOP)의 처리를 위한 로직을 포함하고 있다.
+ * 생성된 프록시 클래스에 interception 진입 로직을 제공한다.
+ *
+ * - 원본 메서드 호출을 advisor 체인으로 우회시킨다.
+ * - PointCut 값 객체를 메서드 단위로 캐시해 반복 생성 비용을 줄인다.
+ * - readonly 프록시와 호환되도록 인스턴스 상태를 두지 않는다.
  *
  * @category    Interception
  * @package     Xpressengine\Interception
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 trait ProxyTrait
 {
     /**
-     * AdvisorCollection을 반환한다.
-     *
-     * @return AdvisorCollection
+     * 현재 애플리케이션의 advisor 저장소를 조회한다.
      */
-    private function _getAdvisorCollection()
+    private function _getAdvisorCollection(): AdvisorRegistry
     {
-        return app('xe.interception')->getAdvisorCollection();
+        return app(InterceptionHandler::class)->getAdvisorCollection();
     }
 
     /**
-     * 프록시 클래스의 Public 메소드가 호출되면 이 메소드를 호출한다.
-     * 이 메소드가 호출되면 interception 처리가 시작된다.
+     * 프록시 메서드 호출을 advisor 체인으로 위임한다.
      *
-     * @param string $method 호출된 method명
-     * @param array $arguments 호출된 method의 파라메터
-     * @param bool $isCallMagicMethod 호출된 method가 __call() 메소드인지의 여부
+     * 생성자는 원본 생성자를 즉시 호출하고, 나머지 메서드는 advisor 체인을 거친다.
      *
-     * @return mixed
+     * @param array<array-key, mixed> $arguments
      */
-    private function _proxyMethodCall($method, $arguments, $isCallMagicMethod = false)
+    private function _proxyMethodCall(string $method, array $arguments, bool $isCallMagicMethod = false): mixed
     {
-        // 생성자일 경우 바로 실행
         if ($method === '__construct') {
             parent::__construct(...$arguments);
 
-            return;
+            return null;
         }
 
-        /** @var AdvisorList $advisorList */
-        $advisorList = $this->_getAdvisorCollection()->getAdvisorList(parent::class.'@'.$method);
+        $advisorList = $this->resolveAdvisorList($method);
 
-        $invocationHandler = new ProxyInvocationHandler($this, $method, $advisorList);
+        if ($advisorList->getAll() === []) {
+            return $isCallMagicMethod
+                ? $this->_proxyTargetCall('__call', [$method, ...$arguments])
+                : $this->_proxyTargetCall($method, $arguments);
+        }
 
-        // 등록된 advisor들을 호출한다. advisor들이 실행되고 마지막으로 called method를 실행한다.
-        return $invocationHandler->callProxy(
-            $arguments,
-            // 등록된 advisor들이 모두 호출된 다음 마지막에 호출되어 target의 origin method를 실행하는 클로저
-            function (&...$args) use ($method, $isCallMagicMethod) {
-                if ($isCallMagicMethod) {
-                    return parent::__call($method, ...$args);
-                }
+        $methodInvoker = $this->createMethodInvoker($isCallMagicMethod);
 
-                return parent::{$method}(...$args);
-            },
-        );
+        return (new AdvisorChainExecutor($method, $advisorList))
+            ->callProxy($arguments, $methodInvoker);
+    }
+
+    /**
+     * 메서드별 PointCut 값 객체를 정적 캐시에 보관해 반복 생성 비용을 줄인다.
+     */
+    private function resolveAdvisorList(string $method): AdvisorIterator
+    {
+        /** @var array<string, PointCut> $pointCutCache */
+        static $pointCutCache = [];
+
+        $className = parent::class;
+        $cacheKey = $className.'@'.$method;
+
+        if (! isset($pointCutCache[$cacheKey])) {
+            $classNameVO = ClassName::fromString($className);
+            $methodNameVO = MethodName::fromString($method);
+            $pointCutCache[$cacheKey] = PointCut::from($classNameVO, $methodNameVO);
+        }
+
+        return $this
+            ->_getAdvisorCollection()
+            ->getAdvisorIterator($pointCutCache[$cacheKey]);
+    }
+
+    /**
+     * 일반 메서드와 `__call` 매직 메서드의 원본 호출 방식을 분기한다.
+     */
+    private function createMethodInvoker(bool $isCallMagicMethod): Closure
+    {
+        // A fixed parameter would consume a variadic argument with the same name.
+        return function (&...$args) use ($isCallMagicMethod) {
+            if ($isCallMagicMethod) {
+                return $this->_proxyTargetCall('__call', $args);
+            }
+
+            $method = $args[0];
+            unset($args[0]);
+
+            return $this->_proxyTargetCall($method, $args);
+        };
+    }
+
+    /**
+     * advisor 체인이 끝난 뒤 부모 클래스의 실제 메서드를 호출한다.
+     *
+     * @param array<array-key, mixed> $arguments
+     */
+    private function _proxyTargetCall(string $method, array $arguments): mixed
+    {
+        return parent::$method(...$arguments);
     }
 }

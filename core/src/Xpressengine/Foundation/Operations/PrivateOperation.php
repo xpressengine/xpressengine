@@ -1,16 +1,17 @@
 <?php
+
 /**
- * PrivateOperation.php
- *
- * PHP version 7
+ * Class PrivateOperation
  *
  * @category    Foundation
- * @package     Xpressengine\Foundation
+ * @package     Xpressengine\Foundation\Operations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Foundation\Operations;
 
@@ -22,9 +23,8 @@ namespace Xpressengine\Foundation\Operations;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class PrivateOperation extends PluginOperation
+final class PrivateOperation extends PluginOperation
 {
-
 }

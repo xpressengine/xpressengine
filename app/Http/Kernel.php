@@ -1,14 +1,20 @@
 <?php
 
 /**
- * Kernel.php
- *
- * PHP version 7
+ * Class Kernel
  *
  * @category    Http
  * @package     App\Http
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
  */
 
 namespace App\Http;
@@ -16,9 +22,17 @@ namespace App\Http;
 use App\Bootstrappers\LoadConfiguration;
 use App\Http\Middleware\TrustProxies;
 use App\ModeCheckTrait;
+use App\Providers\InstallServiceProvider;
 use App\ResetProvidersTrait;
+use Illuminate\Foundation\Bootstrap\BootProviders;
+use Illuminate\Foundation\Bootstrap\HandleExceptions;
+use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
+use Illuminate\Foundation\Bootstrap\RegisterFacades;
+use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Illuminate\Http\Request as HttpRequest;
 use LogicException;
+use Symfony\Component\HttpFoundation\Response;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Http\Request;
 
@@ -27,10 +41,12 @@ use Xpressengine\Http\Request;
  *
  * @category    Http
  * @package     App\Http
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
-class Kernel extends HttpKernel
+final class Kernel extends HttpKernel
 {
     use ModeCheckTrait;
     use ResetProvidersTrait;
@@ -41,89 +57,17 @@ class Kernel extends HttpKernel
      * @var array
      */
     protected $bootstrappers = [
-        \Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables::class,
+        LoadEnvironmentVariables::class,
         LoadConfiguration::class,
-        \Illuminate\Foundation\Bootstrap\HandleExceptions::class,
-        \Illuminate\Foundation\Bootstrap\RegisterFacades::class,
-        \Illuminate\Foundation\Bootstrap\RegisterProviders::class,
-        \Illuminate\Foundation\Bootstrap\BootProviders::class,
+        HandleExceptions::class,
+        RegisterFacades::class,
+        RegisterProviders::class,
+        BootProviders::class,
     ];
 
     /**
-     * The application's global HTTP middleware stack.
-     *
-     * This middleware is run during every request to your application.
-     *
-     * @var array
-     */
-    protected $middleware = [
-        \Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance::class,
-        \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
-        \App\Http\Middleware\TrimStrings::class,
-        \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
-    ];
-
-    /**
-     * The application's route middleware groups.
-     *
-     * @var array
-     */
-    protected $middlewareGroups = [
-        'web' => [
-            \App\Http\Middleware\EncryptCookies::class,
-            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-            \Illuminate\Session\Middleware\StartSession::class,
-            \App\Http\Middleware\ShareLocalizeSession::class,
-            // \Illuminate\Session\Middleware\AuthenticateSession::class,
-            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            \App\Http\Middleware\HttpProtocol::class,
-            \App\Http\Middleware\RequiredDF::class,
-            \App\Http\Middleware\VerifyCsrfToken::class,
-            \App\Http\Middleware\LangPreprocessor::class,
-            \App\Http\Middleware\Purifying::class,
-            \App\Http\Middleware\FreezeSEO::class,
-            \App\Http\Middleware\AsyncExpose::class,
-        ],
-
-        'api' => [
-            'throttle:60,1',
-            'bindings',
-        ],
-
-        'safe' => [
-            \App\Http\Middleware\EncryptCookies::class,
-            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-            \Illuminate\Session\Middleware\StartSession::class,
-            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            \App\Http\Middleware\VerifyCsrfToken::class,
-        ],
-    ];
-
-    /**
-     * The application's middleware aliases.
-     *
-     * This middleware may be assigned to group or used individually.
-     *
-     * @var array
-     */
-    protected $middlewareAliases = [
-        'auth' => \Illuminate\Auth\Middleware\Authenticate::class,
-        'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
-        'bindings' => \Illuminate\Routing\Middleware\SubstituteBindings::class,
-        'can' => \Illuminate\Auth\Middleware\Authorize::class,
-        'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
-        'throttle' => \App\Http\Middleware\XeThrottleRequests::class,
-        'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
-        'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'settings' => \Xpressengine\Settings\SettingsMiddleware::class,
-        'access' => \Xpressengine\Routing\AccessMiddleware::class,
-    ];
-
-    /**
-     * @param \Illuminate\Http\Request $request
-     * @return \Symfony\Component\HttpFoundation\Response
+     * @param HttpRequest $request
+     * @return Response
      */
     public function handle($request)
     {
@@ -140,24 +84,22 @@ class Kernel extends HttpKernel
      *
      * @return void
      */
-    public function bootstrap()
+    public function bootstrap(): void
     {
-        if (! $this->app instanceof Application) {
-            throw new LogicException('The HTTP kernel requires an Xpressengine application.');
-        }
+        $app = $this->xeApplication();
 
         // 전역 미들웨어보다 먼저 URL을 생성하는 서비스가 있다.
         $configureProxies = static function (Application $app) {
             $app->make(TrustProxies::class)->configure($app['request']);
         };
 
-        if ($this->app->hasBeenBootstrapped()) {
-            $configureProxies($this->app);
+        if ($app->hasBeenBootstrapped()) {
+            $configureProxies($app);
 
             return;
         }
 
-        $this->app->afterBootstrapping(LoadConfiguration::class, $configureProxies);
+        $app->afterBootstrapping(LoadConfiguration::class, $configureProxies);
 
         // 점검 중에는 설치 화면도 열지 않고, 설치 전에는 안전 모드를 열지 않는다.
         if ($this->isMaintenanceMode()) {
@@ -176,9 +118,9 @@ class Kernel extends HttpKernel
      *
      * @return bool
      */
-    protected function isInstalled()
+    private function isInstalled(): bool
     {
-        return file_exists($this->app->getInstalledPath());
+        return file_exists($this->xeApplication()->getInstalledPath());
     }
 
     /**
@@ -186,10 +128,10 @@ class Kernel extends HttpKernel
      *
      * @return void
      */
-    protected function resetForInstall()
+    private function resetForInstall(): void
     {
         $this->resetProviders([
-            \App\Providers\InstallServiceProvider::class,
+            InstallServiceProvider::class,
         ]);
     }
 
@@ -198,10 +140,10 @@ class Kernel extends HttpKernel
      *
      * @return bool
      */
-    protected function isMaintenanceMode()
+    private function isMaintenanceMode(): bool
     {
         // Laravel's maintenance driver is not bound until providers are registered.
-        return file_exists($this->app->storagePath('framework/down'));
+        return file_exists($this->xeApplication()->storagePath('framework/down'));
     }
 
     /**
@@ -209,8 +151,19 @@ class Kernel extends HttpKernel
      *
      * @return void
      */
-    protected function resetForMaintenanceMode()
+    private function resetForMaintenanceMode(): void
     {
         $this->resetProviders();
+    }
+
+    private function xeApplication(): Application
+    {
+        if (! $this->app instanceof Application) {
+            throw new LogicException(
+                message: 'XE Kernel requires an Xpressengine application instance.',
+            );
+        }
+
+        return $this->app;
     }
 }

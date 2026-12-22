@@ -1,17 +1,17 @@
 <?php
 
 /**
- * XpressengineException class.
- *
- * PHP version 7
+ * Class XpressengineException
  *
  * @category    Exceptions
  * @package     Xpressengine\Support\Exceptions
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Support\Exceptions;
 
@@ -27,14 +27,14 @@ use Throwable;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class XpressengineException extends RuntimeException
 {
     /**
      * @var array
      */
-    protected $args;
+    protected array $args;
 
     /**
      * 생성자에서는 message 대신 message에서 사용되는 변수 목록을 입력받는다.
@@ -44,12 +44,12 @@ class XpressengineException extends RuntimeException
      * @param int $code The Exception code.
      * @param Throwable|null $previous The previous exception used for the exception chaining. Since 5.3.0
      */
-    public function __construct(array $args = [], $code = 0, ?Throwable $previous = null)
+    public function __construct(array $args = [], int $code = 0, ?Throwable $previous = null)
     {
         $this->args = $args;
 
         parent::__construct(
-            $this->makeMessage(),
+            $this->interpolateMessage(),
             $code,
             $previous,
         );
@@ -64,12 +64,12 @@ class XpressengineException extends RuntimeException
     public static function withMessage(
         string $message,
         array $args = [],
-        $code = 0,
+        int $code = 0,
         ?Throwable $previous = null,
     ) {
         $exception = new static($args, $code, $previous);
         $exception->setMessage($message);
-        $exception->message = $exception->makeMessage();
+        $exception->interpolateMessage();
 
         return $exception;
     }
@@ -89,17 +89,9 @@ class XpressengineException extends RuntimeException
     /**
      * @return array
      */
-    public function getArgs()
+    public function getArgs(): array
     {
         return $this->args;
-    }
-
-    /**
-     * 하위 예외는 메시지를 직접 바꾸지 않고 완성된 문자열만 반환할 수도 있다.
-     */
-    protected function makeMessage()
-    {
-        return $this->interpolateMessage();
     }
 
     /**

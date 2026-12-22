@@ -12,28 +12,40 @@
     {
       "name": "XE Developers",
       "email": "developers@xpressengine.com",
-      "homepage": "http://xpressengine.io",
+      "homepage": "https://www.xpressengine.com/",
       "role": "Developer"
     }
   ],
   "license": "LGPL-3.0-or-later",
   "type": "project",
   "require": {
-    "php": "^8.3",
+    "php": ">=8.3 <8.7",
+    "ext-bcmath": "*",
+    "ext-curl": "*",
+    "ext-fileinfo": "*",
+    "ext-iconv": "*",
+    "ext-json": "*",
+    "ext-libxml": "*",
+    "ext-openssl": "*",
+    "ext-pdo": "*",
+    "ext-simplexml": "*",
+    "ext-zip": "*",
     "erusev/parsedown": "^1.7",
     "ezyang/htmlpurifier": "^4.19.1",
     "google/recaptcha": "^1.2",
     "guzzlehttp/guzzle": "^7.2",
     "intervention/image": "^3.11.10",
     "james-heinrich/getid3": "1.9.*",
-    "jenssegers/agent": "~2.6",
+    "asika/agent": "^2.7",
     "laravel/framework": "^13.0",
     "laravel/helpers": "^1.5",
     "laravel/tinker": "^3.0",
     "laravel/ui": "^4.0",
     "ramsey/uuid": "^4.2.2",
+    "spatie/laravel-html": "^3.13",
     "league/flysystem-aws-s3-v3": "^3.0",
     "mews/captcha": "^3.4",
+    "mobiledetect/mobiledetectlib": "^4.11",
     "symfony/dom-crawler": "^7.4.27",
     "symfony/http-client": "^7.4.27",
     "symfony/mailer": "^7.4.27",
@@ -41,17 +53,23 @@
     "symfony/postmark-mailer": "^6.2 || ^7.0",
     "symfony/polyfill-intl-normalizer": "^1.38",
     "symfony/yaml": "^6.2 || ^7.0",
-    "wikimedia/composer-merge-plugin": "1.3.1||^2.0",
+    "wikimedia/composer-merge-plugin": "^2.1",
     "xpressengine/installer": "~1.2",
-    "composer/composer": "^1.10.26||^2.0"
+    "composer/composer": "^2.11.4"
   },
   "require-dev": {
     "fakerphp/faker": "^1.9.1",
+    "friendsofphp/php-cs-fixer": "^3.95",
     "mockery/mockery": "^1.0",
     "fruitcake/laravel-debugbar": "^4.0",
+    "laravel/dusk": "^8.9",
     "nunomaduro/collision": "^8.1",
+    "php-ffmpeg/php-ffmpeg": "^1.5",
     "phpunit/phpunit": "^12.0",
     "spatie/laravel-ignition": "^2.0"
+  },
+  "suggest": {
+    "php-ffmpeg/php-ffmpeg": "Required when xe.media.videoExtensionDefault is ffmpeg."
   },
   "conflict": {
     "symfony/error-handler": "<7.4.27",
@@ -64,60 +82,6 @@
     {
       "type": "path",
       "url": "./privates/*"
-    },
-    {
-      "type": "package",
-      "canonical": false,
-      "package": {
-        "name": "xpressengine-plugin/board",
-        "version": "1.0.17",
-        "type": "xpressengine-plugin",
-        "license": "LGPL-3.0-or-later",
-        "dist": {
-          "type": "zip",
-          "url": "https://codeload.github.com/xpressengine/plugin-board/zip/1de53132442b25866c2faacec0d99457b19d48a9",
-          "shasum": "adea0f6de1e5a4d3eb3eb866da33bcba605a1d3c"
-        },
-        "require": {
-          "php": ">=7.1",
-          "xpressengine/xpressengine": "^3.0.2",
-          "xpressengine-plugin/ckeditor": "*",
-          "xpressengine-plugin/comment": "*"
-        },
-        "autoload": {
-          "psr-4": {
-            "Xpressengine\\Plugins\\Board\\": "src/",
-            "Xpressengine\\Plugins\\Board\\Components\\": "components/"
-          },
-          "files": [
-            "src/helpers.php"
-          ]
-        }
-      }
-    },
-    {
-      "type": "package",
-      "canonical": false,
-      "package": {
-        "name": "xpressengine-plugin/news_client",
-        "version": "1.0.5",
-        "type": "xpressengine-plugin",
-        "license": "LGPL-3.0-or-later",
-        "dist": {
-          "type": "zip",
-          "url": "https://store.xehub.io/download/xpressengine-plugin/news_client?version_normalized=1.0.5.0",
-          "shasum": "ce3b41352831171eaa19eaebcbcad0797b97139c"
-        },
-        "require": {
-          "xpressengine/xpressengine": "^3.0.2",
-          "guzzlehttp/guzzle": "^7.2"
-        },
-        "autoload": {
-          "psr-4": {
-            "Xpressengine\\Plugins\\NewsClient\\": "src/"
-          }
-        }
-      }
     },
     {
       "type": "composer",
@@ -163,8 +127,11 @@
     "command": [
       "Xpressengine\\Plugin\\Composer\\Composer::command"
     ],
-    "post-dependencies-solving": [
-      "Xpressengine\\Plugin\\Composer\\Composer::postDependenciesSolving"
+    "pre-install-cmd": [
+      "Xpressengine\\Plugin\\Composer\\Composer::preUpdateOrInstall"
+    ],
+    "pre-update-cmd": [
+      "Xpressengine\\Plugin\\Composer\\Composer::preUpdateOrInstall"
     ],
     "post-install-cmd": [
       "Xpressengine\\Plugin\\Composer\\Composer::postInstall"

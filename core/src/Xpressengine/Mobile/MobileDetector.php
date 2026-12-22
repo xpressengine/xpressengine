@@ -1,33 +1,60 @@
 <?php
 
+/**
+ * Class MobileDetector
+ *
+ * @category    Mobile
+ * @package     Xpressengine\Mobile
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
 namespace Xpressengine\Mobile;
 
-use Illuminate\Contracts\Cookie\QueueingFactory;
+use Detection\MobileDetect;
 use Illuminate\Http\Request;
-use Jenssegers\Agent\Agent;
+use Throwable;
 use Xpressengine\Device\Enums\DeviceMode;
+use Xpressengine\Mobile\Stores\MobileModeCookieStore;
 
+/**
+ * Class MobileDetector
+ *
+ * @category    Mobile
+ * @package     Xpressengine\Mobile
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 final class MobileDetector
 {
-    public function __construct(private readonly Agent $agent, private readonly QueueingFactory $cookies)
-    {
+    private const string MODE_QUERY_PARAMETER = '_m';
+
+    public function __construct(
+        private readonly MobileDetect $mobileDetect,
+        private readonly MobileModeCookieStore $cookieStore,
+    ) {
     }
 
     public function detect(Request $request, bool $forceUserAgent = false): bool
     {
         if ($forceUserAgent) {
-            $this->agent->setHttpHeaders($request->server->all());
-            $this->agent->setUserAgent($request->userAgent() ?? '');
-            return $this->agent->isMobile() || $this->agent->isTablet();
+            return $this->detectByUserAgent($request);
+        }
+        $isMobile = $this->resolveFromModeParameter($request);
+
+        if ($isMobile !== null) {
+            $this->cookieStore->queue($isMobile);
+
+            return $isMobile;
         }
 
-        $mode = $this->parseMode($request->input('_m'));
-        if ($mode !== null) {
-            $this->cookies->queue('mobile', $mode ? '1' : '0', 120);
-            return $mode;
-        }
-
-        return $this->parseMode($request->cookies->get('mobile')) ?? false;
+        return $this->cookieStore->resolve($request) ?? false;
     }
 
     public function detectDeviceMode(Request $request, bool $forceUserAgent = false): DeviceMode
@@ -35,7 +62,29 @@ final class MobileDetector
         return $this->detect($request, $forceUserAgent) ? DeviceMode::MOBILE : DeviceMode::DESKTOP;
     }
 
-    private function parseMode(mixed $value): ?bool
+    private function detectByUserAgent(Request $request): bool
+    {
+        try {
+            $this->syncDetectorState($request);
+
+            return $this->mobileDetect->isMobile() || $this->mobileDetect->isTablet();
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    private function syncDetectorState(Request $request): void
+    {
+        $this->mobileDetect->setHttpHeaders($request->server->all());
+        $this->mobileDetect->setUserAgent($request->userAgent() ?? '');
+    }
+
+    private function resolveFromModeParameter(Request $request): ?bool
+    {
+        return $this->parseModeValue($request->input(key: self::MODE_QUERY_PARAMETER));
+    }
+
+    private function parseModeValue(mixed $value): ?bool
     {
         if (! is_scalar($value)) {
             return null;

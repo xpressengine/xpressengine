@@ -1,10 +1,14 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ModelTestCase
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Database
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Database;
@@ -16,6 +20,16 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
+/**
+ * Class ModelTestCase
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Database
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 abstract class ModelTestCase extends TestCase
 {
     protected function setUp(): void

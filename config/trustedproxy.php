@@ -1,13 +1,21 @@
 <?php
 
+use Illuminate\Http\Request;
 /**
- * trustedproxy.php
- *
- * PHP version 7
+ * This file defines trustedproxy.php.
  *
  * @category    Config
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://github.com/fideloper/TrustedProxy
+ * @package     Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://github.com/fideloper/TrustedProxy
  */
 
 return [
@@ -57,8 +65,8 @@ return [
      *
      * @link https://symfony.com/doc/current/deployment/proxies.html
      */
-    'headers' => Illuminate\Http\Request::HEADER_X_FORWARDED_FOR
-        | Illuminate\Http\Request::HEADER_X_FORWARDED_HOST
-        | Illuminate\Http\Request::HEADER_X_FORWARDED_PORT
-        | Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO,
+    'headers' => Request::HEADER_X_FORWARDED_FOR
+        | Request::HEADER_X_FORWARDED_HOST
+        | Request::HEADER_X_FORWARDED_PORT
+        | Request::HEADER_X_FORWARDED_PROTO,
 ];

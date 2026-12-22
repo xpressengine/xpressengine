@@ -1,30 +1,49 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class CacheDecoratorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Config;
 
+use Illuminate\Contracts\Cache\Repository;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use Xpressengine\Config\ConfigEntity;
+use Xpressengine\Config\ConfigRepository;
 use Xpressengine\Config\Repositories\CacheDecorator;
+use Xpressengine\Config\Repositories\DatabaseRepository;
 
+/**
+ * Class CacheDecoratorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class CacheDecoratorTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
     public function testFind()
     {
         list($repo, $cache) = $this->getMocks();
 
+        /** @var CacheDecorator&MockObject $instance */
         $instance = $this->getMockBuilder(CacheDecorator::class)
             ->setConstructorArgs([
                 $repo,
@@ -34,6 +53,7 @@ class CacheDecoratorTest extends TestCase
 
         $mockItem1 = new stdClass;
         $mockItem1->name = 'foo';
+        /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
 
@@ -49,6 +69,7 @@ class CacheDecoratorTest extends TestCase
                 $mockItem3,
             ) {
                 $first = $calls->numberOfInvocations() === 1;
+
                 $this->assertSame('default', $siteKey);
                 $this->assertSame($first ? 'foo' : 'baz', $head);
 
@@ -59,16 +80,19 @@ class CacheDecoratorTest extends TestCase
             });
 
         $config = $instance->find('default', 'foo.bar');
+
         $this->assertInstanceOf('Xpressengine\Config\ConfigEntity', $config);
 
         $config = $instance->find('default', 'baz.qux');
+
         $this->assertNull($config);
     }
 
-    public function testFetchAncestor()
+    public function testFetchAncestor(): void
     {
         list($repo, $cache) = $this->getMocks();
 
+        /** @var CacheDecorator&MockObject $instance */
         $instance = $this->getMockBuilder(CacheDecorator::class)
             ->setConstructorArgs([
                 $repo,
@@ -78,6 +102,7 @@ class CacheDecoratorTest extends TestCase
 
         $mockItem1 = new stdClass;
         $mockItem1->name = 'foo';
+        /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
         $instance->expects($this->once())->method('getData')->with('default', 'foo')->willReturn([
@@ -86,13 +111,15 @@ class CacheDecoratorTest extends TestCase
         ]);
 
         $ancestor = $instance->fetchAncestor('default', 'foo.bar');
+
         $this->assertInstanceOf('stdClass', $ancestor[0]);
     }
 
-    public function testFetchDescendant()
+    public function testFetchDescendant(): void
     {
         list($repo, $cache) = $this->getMocks();
 
+        /** @var CacheDecorator&MockObject $instance */
         $instance = $this->getMockBuilder(CacheDecorator::class)
             ->setConstructorArgs([
                 $repo,
@@ -100,12 +127,16 @@ class CacheDecoratorTest extends TestCase
             ])
             ->onlyMethods(['getData'])->getMock();
 
+        /** @var ConfigEntity&MockInterface $mockItem1 */
         $mockItem1 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem1->name = 'foo';
+        /** @var ConfigEntity&MockInterface $mockItem2 */
         $mockItem2 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem2->name = 'foo.bar';
+        /** @var ConfigEntity&MockInterface $mockItem3 */
         $mockItem3 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem3->name = 'foo.bar.baz';
+        /** @var ConfigEntity&MockInterface $mockItem4 */
         $mockItem4 = m::mock('Xpressengine\Config\ConfigEntity');
         $mockItem4->name = 'foo.bar.qux';
         $instance->expects($this->exactly(2))->method('getData')->with('default', 'foo')->willReturn([
@@ -116,20 +147,24 @@ class CacheDecoratorTest extends TestCase
         ]);
 
         $descendant = $instance->fetchDescendant('default', 'foo.bar');
+
         $this->assertEquals(2, count($descendant));
 
         $descendant = $instance->fetchDescendant('default', 'foo');
+
         $this->assertEquals(3, count($descendant));
     }
 
-    public function testRolledBackConfigIsNotPublishedToCache()
+    public function testRolledBackConfigIsNotPublishedToCache(): void
     {
-        $repo = m::mock(\Xpressengine\Config\Repositories\DatabaseRepository::class);
+        /** @var DatabaseRepository&MockInterface $repo */
+        $repo = m::mock(DatabaseRepository::class);
+        /** @var Repository&MockInterface $cache */
         $cache = m::mock('Illuminate\Contracts\Cache\Repository');
         $cache->shouldReceive('get')->once()->with('config@default:document')->andReturn(null);
         $cache->shouldNotReceive('put');
         $repo->shouldReceive('inTransaction')->andReturn(true, false);
-        $pending = new \Xpressengine\Config\ConfigEntity(['name' => 'document.sandbox']);
+        $pending = new ConfigEntity(['name' => 'document.sandbox']);
         $repo->shouldReceive('find')->with('default', 'document.sandbox')->andReturn($pending);
         $repo->shouldReceive('find')->with('default', 'document')->andReturn(null);
         $instance = new CacheDecorator($repo, $cache);
@@ -138,6 +173,12 @@ class CacheDecoratorTest extends TestCase
         $this->assertNull($instance->find('default', 'document.sandbox'));
     }
 
+    /**
+     * @return array{
+     *     0: ConfigRepository&MockInterface,
+     *     1: Repository&MockInterface
+     * }
+     */
     private function getMocks()
     {
         return [

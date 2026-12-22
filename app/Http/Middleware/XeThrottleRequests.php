@@ -1,20 +1,4 @@
 <?php
-/**
- * XeThrottleRequests.php
- *
- * PHP version 7
- *
- * @category    Middleware
- * @package     App\Http\Middleware
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Middleware;
-
-use Illuminate\Routing\Middleware\ThrottleRequests;
 
 /**
  * Class XeThrottleRequests
@@ -24,16 +8,34 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Http\Middleware;
+
+use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use RuntimeException;
+use Xpressengine\User\Models\User;
+
+/**
+ * Class XeThrottleRequests
+ *
+ * @category    Middleware
+ * @package     App\Http\Middleware
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class XeThrottleRequests extends ThrottleRequests
 {
     /**
      * Resolve request signature.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @return string
-     * @throws \RuntimeException
+     * @throws RuntimeException
      */
     protected function resolveRequestSignature($request)
     {
@@ -42,7 +44,8 @@ class XeThrottleRequests extends ThrottleRequests
         // Set custom user resolver
         $request->setUserResolver(function () use ($userResolver) {
             $user = $userResolver();
-            if ($user instanceof \Xpressengine\User\Models\User) {
+
+            if ($user instanceof User) {
                 return $user;
             }
 

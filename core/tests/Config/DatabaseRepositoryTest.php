@@ -1,26 +1,42 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class DatabaseRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Config;
 
+use Illuminate\Database\Query\Builder;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\Repositories\DatabaseRepository;
+use Xpressengine\Database\VirtualConnectionInterface;
 
+/**
+ * Class DatabaseRepositoryTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Config
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class DatabaseRepositoryTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testFindReturnsConfig()
+    public function testFindReturnsConfig(): void
     {
         list($conn) = $this->getMocks();
 
@@ -41,7 +57,7 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $config->get('perPage'));
     }
 
-    public function testFetchAncestorReturnsConfigArray()
+    public function testFetchAncestorReturnsConfigArray(): void
     {
         list($conn) = $this->getMocks();
 
@@ -66,7 +82,7 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(5, $configs[0]->get('perPage'));
     }
 
-    public function testFetchDescendantReturnsConfigArray()
+    public function testFetchDescendantReturnsConfigArray(): void
     {
         list($conn) = $this->getMocks();
 
@@ -92,12 +108,13 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $configs[0]->get('perPage'));
     }
 
-    public function testSaveCallInsertWhenNotExists()
+    public function testSaveInsertsMissingConfig(): void
     {
         list($conn) = $this->getMocks();
 
         $instance = new DatabaseRepository($conn);
 
+        /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.instance1';
@@ -123,12 +140,13 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(10, $config->get('perPage'));
     }
 
-    public function testSaveCallUpdateWhenAlreadyExists()
+    public function testSaveUpdatesExistingConfig(): void
     {
         list($conn) = $this->getMocks();
 
         $instance = new DatabaseRepository($conn);
 
+        /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.instance1';
@@ -161,10 +179,11 @@ class DatabaseRepositoryTest extends TestCase
         $this->assertEquals(5, $config->get('perPage'));
     }
 
-    public function testClearLike()
+    public function testClearLike(): void
     {
         list($conn) = $this->getMocks();
 
+        /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.instance1';
@@ -185,6 +204,7 @@ class DatabaseRepositoryTest extends TestCase
     {
         list($conn) = $this->getMocks();
 
+        /** @var Builder&MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
 
         $conn->shouldReceive('table')->withAnyArgs()->andReturn($query);
@@ -209,9 +229,11 @@ class DatabaseRepositoryTest extends TestCase
     public function testFoster()
     {
         list($conn) = $this->getMocks();
+        /** @var Builder&MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
         $instance = new DatabaseRepository($conn);
 
+        /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.instance1';
@@ -244,9 +266,11 @@ class DatabaseRepositoryTest extends TestCase
     public function testAffiliate()
     {
         list($conn) = $this->getMocks();
+        /** @var Builder&MockInterface $query */
         $query = m::mock('Illuminate\Database\Query\Builder');
         $instance = new DatabaseRepository($conn);
 
+        /** @var ConfigEntity&MockInterface $mockConfig */
         $mockConfig = m::mock('Xpressengine\Config\ConfigEntity');
         $mockConfig->site_key = 'default';
         $mockConfig->name = 'board.instance1';
@@ -269,6 +293,11 @@ class DatabaseRepositoryTest extends TestCase
         $instance->affiliate($mockConfig, 'to');
     }
 
+    /**
+     * @return array{
+     *     VirtualConnectionInterface&MockInterface
+     * }
+     */
     private function getMocks()
     {
         return [

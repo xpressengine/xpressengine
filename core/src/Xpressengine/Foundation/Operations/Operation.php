@@ -1,335 +1,376 @@
 <?php
 
 /**
- * Operation.php
- *
- * PHP version 7
+ * Class Operation
  *
  * @category    Foundation
- * @package     Xpressengine\Foundation
+ * @package     Xpressengine\Foundation\Operations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Foundation\Operations;
 
 use Carbon\Carbon;
 
 /**
- * Abstract class Operation
+ * XE 작업 상태의 공통 전이와 시간 정보를 보관한다.
  *
  * @category    Foundation
  * @package     Xpressengine\Foundation
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class Operation
 {
-    const STATUS_READY = 'ready';
-
-    const STATUS_RUNNING = 'running';
-
-    const STATUS_SUCCEED = 'succeed';
-
-    const STATUS_FAILED = 'failed';
-
-    const STATUS_EXPIRED = 'expired';
+    /**
+     * 작업이 아직 실행 대기 중인 상태이다.
+     */
+    public const string STATUS_READY = 'ready';
 
     /**
-     * The operation data
-     *
-     * @var array
+     * 작업이 현재 실행 중인 상태이다.
      */
-    protected $data;
+    public const string STATUS_RUNNING = 'running';
 
     /**
-     * Operation constructor.
-     *
-     * @param array $data the operation data
+     * 작업이 성공적으로 완료된 상태이다.
      */
-    public function __construct(array $data)
+    public const string STATUS_SUCCEED = 'succeed';
+
+    /**
+     * 작업이 실패로 종료된 상태이다.
+     */
+    public const string STATUS_FAILED = 'failed';
+
+    /**
+     * 작업 제한 시간이 지나 만료된 상태이다.
+     */
+    public const string STATUS_EXPIRED = 'expired';
+
+    /**
+     * 작업 상태 데이터 배열로 Operation 인스턴스를 생성한다.
+     *
+     * @param array<string, mixed> $operationPayload 작업 상태 데이터
+     */
+    public function __construct(protected array $operationPayload)
     {
-        $this->data = $data;
     }
 
     /**
-     * Set the operation to ready.
+     * 작업 종료 시 발생한 예외 코드를 기록한다.
      *
      * @return $this
      */
-    public function ready()
+    public function errorCode(int $code): static
     {
-        $this->data['status'] = static::STATUS_READY;
+        $this->operationPayload['error_code'] = $code;
 
         return $this;
     }
 
     /**
-     * Determine if the operation is ready.
-     *
-     * @return bool
+     * 저장된 예외 코드를 반환한다.
      */
-    public function isReady()
+    public function getErrorCode(): ?int
+    {
+        $value = $this->operationPayload['error_code'] ?? null;
+
+        return is_int($value) ? $value : null;
+    }
+
+    /**
+     * 작업 종료 시 발생한 예외의 첫 줄 메시지를 기록한다.
+     *
+     * @return $this
+     */
+    public function errorMessage(?string $message): static
+    {
+        $this->operationPayload['error_message'] = $message;
+
+        return $this;
+    }
+
+    /**
+     * 저장된 예외 메시지를 반환한다.
+     */
+    public function getErrorMessage(): ?string
+    {
+        return $this->getStringField(
+            key: 'error_message',
+        );
+    }
+
+    /**
+     * 작업 상태를 실행 대기로 변경한다.
+     *
+     * @return $this
+     */
+    public function ready(): static
+    {
+        $this->operationPayload['status'] = static::STATUS_READY;
+
+        return $this;
+    }
+
+    /**
+     * 작업이 실행 대기 상태인지 확인한다.
+     */
+    public function isReady(): bool
     {
         return $this->getStatus() === static::STATUS_READY;
     }
 
     /**
-     * Set the operation to running.
+     * 작업 상태를 실행 중으로 변경한다.
      *
      * @return $this
      */
-    public function running()
+    public function running(): static
     {
-        $this->data['status'] = static::STATUS_RUNNING;
+        $this->operationPayload['status'] = static::STATUS_RUNNING;
 
         return $this;
     }
 
     /**
-     * Determine if the operation is running.
-     *
-     * @return bool
+     * 작업이 실행 중 상태인지 확인한다.
      */
-    public function isRunning()
+    public function isRunning(): bool
     {
         return $this->getStatus() === static::STATUS_RUNNING;
     }
 
     /**
-     * Set the operation to succeed.
+     * 작업 실행 시작 시각을 기록한다.
      *
      * @return $this
      */
-    public function succeed()
+    public function startedAt(?string $datetime): static
     {
-        $this->data['status'] = static::STATUS_SUCCEED;
+        $this->operationPayload['started_at'] = $datetime;
 
         return $this;
     }
 
     /**
-     * Determine if the operation is succeed.
+     * 작업 상태를 성공으로 변경한다.
      *
-     * @return bool
+     * @return $this
      */
-    public function isSucceed()
+    public function succeed(): static
+    {
+        $this->operationPayload['status'] = static::STATUS_SUCCEED;
+
+        return $this;
+    }
+
+    /**
+     * 작업이 성공 상태인지 확인한다.
+     *
+     * @noinspection PhpUnused
+     */
+    public function isSucceed(): bool
     {
         return $this->getStatus() === static::STATUS_SUCCEED;
     }
 
     /**
-     * Set the operation to failed.
+     * 작업 상태를 실패로 변경한다.
      *
      * @return $this
      */
-    public function failed()
+    public function failed(): static
     {
-        $this->data['status'] = static::STATUS_FAILED;
+        $this->operationPayload['status'] = static::STATUS_FAILED;
 
         return $this;
     }
 
     /**
-     * Determine if the operation is failed.
+     * 작업이 실패 상태인지 확인한다.
      *
-     * @return bool
+     * @noinspection PhpUnused
      */
-    public function isFailed()
+    public function isFailed(): bool
     {
         return $this->getStatus() === static::STATUS_FAILED;
     }
 
     /**
-     * Set the operation to expired.
+     * 작업 상태를 만료로 변경한다.
      *
      * @return $this
      */
-    public function expired()
+    public function expired(): static
     {
-        $this->data['status'] = static::STATUS_EXPIRED;
+        $this->operationPayload['status'] = static::STATUS_EXPIRED;
 
         return $this;
     }
 
     /**
-     * Determine if the operation is expired.
-     *
-     * @return bool
+     * 작업이 만료 상태인지 확인한다.
      */
-    public function isExpired()
+    public function isExpired(): bool
     {
         return $this->getStatus() === static::STATUS_EXPIRED;
     }
 
     /**
-     * Determine if expires time of the operation is past.
+     * 작업 만료 시각이 현재 시각보다 과거인지 확인한다.
      *
-     * @return bool
+     * expires_at이 명시되지 않은 경우 started_at + maxMinutes 기준으로 안전망을 적용한다.
+     * 둘 다 없으면 in_progress로 간주하여 만료 처리하지 않는다.
      */
-    public function timeover()
+    public function hasTimedOut(): bool
     {
-        $expiresAt = $this->data['expires_at'] ?? null;
+        $expiresAt = $this->getStringField(
+            key: 'expires_at',
+        );
+
         if ($expiresAt !== null && $expiresAt !== '') {
             return Carbon::parse($expiresAt)->isPast();
         }
 
-        $startedAt = $this->getStartedAt();
-        if ($startedAt === null || $startedAt === '') {
-            return false;
+        $startedAt = $this->getStringField(
+            key: 'started_at',
+        );
+
+        if ($startedAt !== null && $startedAt !== '') {
+            $maxMinutes = $this->resolveOperationMaxMinutes();
+
+            return Carbon::parse($startedAt)->addMinutes($maxMinutes)->isPast();
         }
-        $minutes = app()->bound('config') ? (int) config('xe.plugin.operation.max_minutes', 30) : 30;
 
-        return Carbon::parse($startedAt)->addMinutes($minutes > 0 ? $minutes : 30)->isPast();
-    }
-
-    public function errorCode(int $code): static
-    {
-        $this->data['error_code'] = $code;
-
-        return $this;
-    }
-
-    public function getErrorCode(): ?int
-    {
-        return $this->data['error_code'] ?? null;
-    }
-
-    public function hasErrorCode(): bool
-    {
-        return ($this->getErrorCode() ?? 0) !== 0;
-    }
-
-    public function errorMessage(?string $message): static
-    {
-        $this->data['error_message'] = $message;
-
-        return $this;
-    }
-
-    public function getErrorMessage(): ?string
-    {
-        return $this->data['error_message'] ?? null;
-    }
-
-    public function startedAt(?string $datetime): static
-    {
-        $this->data['started_at'] = $datetime;
-
-        return $this;
-    }
-
-    public function getStartedAt(): ?string
-    {
-        return $this->data['started_at'] ?? null;
+        return false;
     }
 
     /**
-     * Determine if the operation is in progress.
+     * 기존 동적 호출 호환성을 위해 hasTimedOut()으로 위임한다.
      *
-     * @return bool
+     * @noinspection PhpUnused
      */
-    public function isInProgress()
+    public function timeover(): bool
+    {
+        return $this->hasTimedOut();
+    }
+
+    /**
+     * 작업이 대기 또는 실행 중 상태인지 확인한다.
+     */
+    public function isInProgress(): bool
     {
         return $this->isReady() || $this->isRunning();
     }
 
     /**
-     * Set the log file path for the operation.
+     * 작업 로그 파일 경로를 설정한다.
      *
-     * @param string|null $path log file path
+     * @param string $path 로그 파일 경로
      * @return $this
      */
-    public function log($path)
+    public function log(string $path): static
     {
-        $this->data['log'] = $path;
+        $this->operationPayload['log'] = $path;
 
         return $this;
     }
 
     /**
-     * Get the log file path for the operation.
+     * 작업 로그 파일 경로를 반환한다.
      *
-     * @return string|null
+     * @noinspection PhpUnused
      */
-    public function getLogFile()
+    public function getLogFile(): ?string
     {
-        return $this->data['log'] ?? null;
+        return $this->getStringField(
+            key: 'log',
+        );
     }
 
     /**
-     * Set the expires time for the operation.
+     * 작업 만료 시각을 설정한다.
      *
-     * @param string|null $datetime expires time (datetime string format)
+     * @param string|null $datetime 만료 시각
      * @return $this
      */
-    public function expiresAt($datetime)
+    public function expiresAt(?string $datetime): static
     {
-        $this->data['expires_at'] = $datetime;
+        $this->operationPayload['expires_at'] = $datetime;
 
         return $this;
     }
 
     /**
-     * Set the completed time for the operation.
+     * 작업 완료 시각을 설정한다.
      *
-     * @param string|null $datetime completed time (datetime string format)
+     * @param string|null $datetime 완료 시각
      * @return $this
      */
-    public function completedAt($datetime)
+    public function completedAt(?string $datetime): static
     {
-        $this->data['completed_at'] = $datetime;
+        $this->operationPayload['completed_at'] = $datetime;
 
         return $this;
     }
 
     /**
-     * Get the completed time for the operation.
+     * 작업 완료 시각을 반환한다.
      *
-     * @return string|null
+     * @noinspection PhpUnused
      */
-    public function getCompletedAt()
+    public function getCompletedAt(): ?string
     {
-        return $this->data['completed_at'] ?? null;
+        return $this->getStringField(
+            key: 'completed_at',
+        );
     }
 
     /**
-     * Get the current status of the operation.
-     *
-     * @return string|null
+     * 현재 작업 상태를 반환한다.
      */
-    public function getStatus()
+    public function getStatus(): ?string
     {
-        return $this->data['status'] ?? null;
+        return $this->getStringField(
+            key: 'status',
+        );
     }
 
     /**
-     * Returns array type data for the operation.
+     * 작업 상태 데이터를 배열로 반환한다.
      *
-     * @return array
+     * @return array<string, mixed>
      */
+    public function toArray(): array
+    {
+        return $this->operationPayload;
+    }
+
     public function execution(array $process)
     {
-        $this->data['process'] = $process;
-        $this->data['started_at'] = Carbon::now()->toDateTimeString();
+        $this->operationPayload['process'] = $process;
+        $this->operationPayload['started_at'] = Carbon::now()->toDateTimeString();
 
         return $this;
     }
 
     public function lastError(?string $message)
     {
-        $this->data['last_error'] = $message;
+        $this->operationPayload['last_error'] = $message;
 
         return $this;
     }
 
     public function recoveredAt(string $datetime)
     {
-        $this->data['recovered_at'] = $datetime;
+        $this->operationPayload['recovered_at'] = $datetime;
 
         return $this;
     }
@@ -337,16 +378,42 @@ abstract class Operation
     public function resetExecution()
     {
         unset(
-            $this->data['process'], $this->data['started_at'], $this->data['recovered_at'],
-            $this->data['error_code'], $this->data['error_message'],
+            $this->operationPayload['process'],
+            $this->operationPayload['started_at'],
+            $this->operationPayload['recovered_at'],
+            $this->operationPayload['log'],
+            $this->operationPayload['error_code'],
+            $this->operationPayload['error_message'],
         );
-        $this->data['last_error'] = null;
+        $this->operationPayload['last_error'] = null;
 
         return $this;
     }
 
-    public function toArray()
+    protected function getStringField(string $key): ?string
     {
-        return $this->data;
+        $value = $this->operationPayload[$key] ?? null;
+
+        return is_string($value) ? $value : null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getArrayField(string $key): array
+    {
+        $value = $this->operationPayload[$key] ?? null;
+
+        return is_array($value) ? $value : [];
+    }
+
+    /**
+     * 작업 만료 안전망에 사용할 기본 작업 시간(분)을 반환한다.
+     */
+    private function resolveOperationMaxMinutes(): int
+    {
+        $configured = app()->bound('config') ? (int) config('xe.plugin.operation.max_minutes', 30) : 30;
+
+        return $configured > 0 ? $configured : 30;
     }
 }

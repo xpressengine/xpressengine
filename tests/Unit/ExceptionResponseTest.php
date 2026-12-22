@@ -1,11 +1,23 @@
 <?php
 
+/**
+ * Class ExceptionResponseTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Unit;
 
 use App\Exceptions\Handler;
 use Illuminate\Container\Container;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use PHPUnit\Framework\TestCase;
@@ -13,6 +25,16 @@ use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Xpressengine\Support\Exceptions\HttpXpressengineException;
 
+/**
+ * Class ExceptionResponseTest
+ *
+ * @category    Unit
+ * @package     Tests\Unit
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class ExceptionResponseTest extends TestCase
 {
     public function testEarlyJsonResponseKeepsHttpHeadersAndHidesServerErrors(): void
@@ -28,7 +50,7 @@ class ExceptionResponseTest extends TestCase
         $this->assertJsonStringEqualsJsonString('{"message":"Service Unavailable"}', $response->getContent());
     }
 
-    public function testPrepareEventsReceiveTheOriginalAndRenderedExceptionsInOrder(): void
+    public function testPrepareEventsReceiveOrderedOriginalAndRenderedExceptions(): void
     {
         $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));
@@ -49,6 +71,7 @@ class ExceptionResponseTest extends TestCase
 
         $error = new HttpException(503, 'private detail');
         $request = Request::create('/', 'GET', server: ['HTTP_ACCEPT' => 'application/json']);
+        /** @var JsonResponse $response */
         $response = $handler->render($request, $error);
 
         $this->assertInstanceOf(HttpXpressengineException::class, $response->exception);
@@ -65,7 +88,7 @@ class ExceptionResponseTest extends TestCase
         ], $seen);
     }
 
-    public function testFailingAndReentrantListenersCannotReplaceTheOriginalResponse(): void
+    public function testFailingOrReentrantListenersPreserveOriginalResponse(): void
     {
         $container = new Container;
         $container->instance('events', $events = new Dispatcher($container));
@@ -99,7 +122,7 @@ class ExceptionResponseTest extends TestCase
         $this->assertJsonStringEqualsJsonString('{"message":"Service Unavailable"}', $response->getContent());
     }
 
-    public function testHeadAlsoSuppressesAnExceptionSuppliedResponseOutsideTheRouter(): void
+    public function testHeadSuppressesExceptionResponseOutsideRouter(): void
     {
         $handler = new Handler(new Container);
         $error = new HttpResponseException(new Response('body', 405, ['Allow' => 'POST']));

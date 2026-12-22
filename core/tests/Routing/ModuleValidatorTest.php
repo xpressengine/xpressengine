@@ -1,47 +1,48 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ModuleValidatorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Routing;
 
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Routing\InstanceRoute;
 use Xpressengine\Routing\ModuleValidator;
+use Xpressengine\Routing\RouteRepository;
+use Xpressengine\Site\SiteHandler;
 
 /**
  * Class ModuleValidatorTest
  *
- * @package Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ *
+ * @link        https://www.xpressengine.com/
  */
 class ModuleValidatorTest extends TestCase
 {
-    /**
-     * tearDown
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
     /**
      * testHomeStaticRouteUri
      *
      * @return void
      */
-    public function testHomeStaticRouteUri()
+    public function test_home_static_route_uri()
     {
-        list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
+        [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
@@ -62,9 +63,9 @@ class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function testRootNotMatchUri()
+    public function test_root_not_match_uri()
     {
-        list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
+        [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
@@ -87,9 +88,9 @@ class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function testRootMatchUri()
+    public function test_root_match_uri()
     {
-        list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
+        [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
@@ -103,11 +104,9 @@ class ModuleValidatorTest extends TestCase
             'module' => 'module/xpressengine@board',
         ]);
 
-        $route->shouldReceive('setAction')->andReturn($route);
-
         $result = $moduleValidator->matches($route, $request);
 
-        $this->assertEquals(false, $result);
+        $this->assertTrue($result);
     }
 
     /**
@@ -115,9 +114,9 @@ class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function testAboutUsNotMatchUri()
+    public function test_about_us_not_match_uri()
     {
-        list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
+        [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
@@ -133,7 +132,6 @@ class ModuleValidatorTest extends TestCase
         $result = $moduleValidator->matches($route, $request);
 
         $this->assertEquals(true, $result);
-
     }
 
     /**
@@ -141,9 +139,9 @@ class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function testAboutUsNotMatchUriNoModuleAttr()
+    public function test_about_us_not_match_uri_no_module_attr()
     {
-        list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
+        [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
@@ -157,7 +155,6 @@ class ModuleValidatorTest extends TestCase
         $result = $moduleValidator->matches($route, $request);
 
         $this->assertEquals(true, $result);
-
     }
 
     /**
@@ -165,9 +162,9 @@ class ModuleValidatorTest extends TestCase
      *
      * @return void
      */
-    public function testBoardMatchUri()
+    public function test_board_match_uri()
     {
-        list($routeRepo, $siteHandler, $route, $request) = $this->getMocks();
+        [$routeRepo, $siteHandler, $route, $request] = $this->getMocks();
         $moduleValidator = new ModuleValidator;
         $moduleValidator->boot($routeRepo, $siteHandler);
 
@@ -190,9 +187,24 @@ class ModuleValidatorTest extends TestCase
 
     private function getMocks()
     {
+        /** @var SiteHandler&MockInterface $siteHandler */
+        $siteHandler = m::mock(SiteHandler::class);
+        $siteHandler->shouldReceive('getCurrentSiteKey')->andReturn('default');
+        $siteHandler->shouldReceive('getHomeInstanceId')->andReturn('home');
+
+        $homeRoute = new InstanceRoute;
+        $homeRoute->setRawAttributes([
+            'site_key' => 'default',
+            'module' => 'module/xpressengine@board',
+        ]);
+
+        /** @var RouteRepository&MockInterface $routeRepo */
+        $routeRepo = m::mock(RouteRepository::class);
+        $routeRepo->shouldReceive('findByInstanceId')->with('home')->andReturn($homeRoute);
+
         return [
-            m::mock('Xpressengine\Routing\RouteRepository'),
-            m::mock('Xpressengine\Site\SiteHandler'),
+            $routeRepo,
+            $siteHandler,
             m::mock('Illuminate\Routing\Route'),
             m::mock('Illuminate\Http\Request'),
         ];

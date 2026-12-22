@@ -1,16 +1,14 @@
 <?php
 
 /**
- * RouteCollection
+ * Class RouteCollection
  *
- * PHP version 7
- *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing;
@@ -25,8 +23,8 @@ use Illuminate\Routing\RouteCollection as LaravelRouteCollection;
  * @package     Xpressengine\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class RouteCollection extends LaravelRouteCollection
 {
@@ -144,12 +142,22 @@ class RouteCollection extends LaravelRouteCollection
         $this->settingsMenuList[] = $route;
     }
 
+    protected function getLookupName(array $action)
+    {
+        if (! isset($action['as'])) {
+            return null;
+        }
+
+        if (isset($action['module']) && ! str_starts_with($action['as'], $action['module'].'.')) {
+            return $action['module'].'.'.$action['as'];
+        }
+
+        return $action['as'];
+    }
+
     private function addNameLookup(array $action, Route $route): void
     {
-        if (isset($action['as'])) {
-            $name = isset($action['module']) && ! str_starts_with($action['as'], $action['module'].'.')
-                ? $action['module'].'.'.$action['as']
-                : $action['as'];
+        if (($name = $this->getLookupName($action)) !== null) {
             $this->nameList[$name] ??= $route;
         }
 

@@ -1,21 +1,38 @@
 <?php
 
 /**
- * RequestTest.php
- *
- * PHP version 7
+ * Class RequestTest
  *
  * @category    Tests
  * @package     Tests\Feature
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
+ */
+
 namespace Tests\Feature;
 
 use Illuminate\Contracts\Http\Kernel;
 use Tests\TestCase;
 use Xpressengine\Http\Request;
 
+/**
+ * Class RequestTest
+ *
+ * @category    Tests
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class RequestTest extends TestCase
 {
     public function testLaravelRequestPreservesInputAndMobilePreference()

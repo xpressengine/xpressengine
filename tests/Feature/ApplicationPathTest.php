@@ -1,14 +1,35 @@
 <?php
 
+/**
+ * Class ApplicationPathTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 use Xpressengine\Foundation\Application;
 
+/**
+ * Class ApplicationPathTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class ApplicationPathTest extends TestCase
 {
-    public function testChangingStorageDoesNotReuseAnotherInstallationsVersionOrProxies(): void
+    public function testStorageChangesIsolateInstallationVersionAndProxies(): void
     {
         /** @var Application $app */
         $app = $this->app;
@@ -18,11 +39,14 @@ class ApplicationPathTest extends TestCase
 
         try {
             $app->useStoragePath($directory);
+
             $this->assertNull($app->getInstalledVersion());
             file_put_contents($directory.'/app/installed', "3.1.3\n");
+
             $this->assertSame('3.1.3', $app->getInstalledVersion());
 
             $app->useStoragePath($directory.'/other');
+
             $this->assertNull($app->getInstalledVersion());
             $this->assertSame($directory.'/other/app/interception', app('path.proxies'));
         } finally {

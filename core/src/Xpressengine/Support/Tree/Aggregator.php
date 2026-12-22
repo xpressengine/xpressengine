@@ -1,19 +1,19 @@
 <?php
+
 /**
- * Aggregator
- *
- * PHP version 7
+ * Class Aggregator
  *
  * @category    Support
- * @package     Xpressengine\Support
+ * @package     Xpressengine\Support\Tree
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Support\Tree;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Xpressengine\Database\Eloquent\DynamicModel;
 
@@ -25,7 +25,7 @@ use Xpressengine\Database\Eloquent\DynamicModel;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class Aggregator extends DynamicModel
 {
@@ -41,7 +41,7 @@ abstract class Aggregator extends DynamicModel
     /**
      * Items relationship
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function items()
     {
@@ -55,7 +55,7 @@ abstract class Aggregator extends DynamicModel
      */
     public function getTree()
     {
-        if (!$this->tree) {
+        if (! $this->tree) {
             $this->tree = $this->makeTree($this->items);
         }
 

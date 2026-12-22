@@ -1,26 +1,28 @@
 <?php
+
 /**
- * DynamicModel
- *
- * PHP version 7
+ * Class DynamicModel
  *
  * @category    Database
- * @package     Xpressengine\Database
+ * @package     Xpressengine\Database\Eloquent
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Database\Eloquent;
 
 use Closure;
+use Illuminate\Database\ConnectionResolverInterface as Resolver;
+use Illuminate\Database\Eloquent\Builder as OriginBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use LogicException;
 use Xpressengine\Database\DynamicQuery;
-use Illuminate\Database\ConnectionResolverInterface as Resolver;
 use Xpressengine\Database\Exceptions\KeyGeneratorNotFoundException;
-use Illuminate\Database\Eloquent\Builder as OriginBuilder;
+use Xpressengine\Database\VirtualConnection;
+use Xpressengine\Database\VirtualConnectionInterface;
 use Xpressengine\Keygen\Keygen;
 
 /**
@@ -31,7 +33,7 @@ use Xpressengine\Keygen\Keygen;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class DynamicModel extends Model
 {
@@ -72,38 +74,57 @@ abstract class DynamicModel extends Model
     protected $dynamicAttributes = [];
 
     /**
+     * Handle dynamic method calls into the model.
+     *
+     * @param string $method method
+     * @param array $parameters parameters
+     * @return mixed
+     */
+    public function __call($method, $parameters)
+    {
+        if (static::hasMacro($method)) {
+            return $this->callMacro($method, $parameters);
+        }
+
+        return parent::__call($method, $parameters);
+    }
+
+    /**
+     * Dynamically retrieve attributes on the model.
+     *
+     * @param string $key key
+     * @return mixed
+     */
+    public function __get($key)
+    {
+        if (static::hasMacro($key)) {
+            return $this->getMacroValue($key);
+        }
+
+        return parent::__get($key);
+    }
+
+    /**
      * $args 로 넘어온 데이터와 $columns 를 비교해서 $args 값을 거른다.
      * 처리중인 $columns 와 같은 이름을 데이터만 리턴됨
      * 이 처리는 dynamic 을 통해 proxy 를 처리 할 경우에 대해서 동작됨
      *
-     * @param array $args    insert, update data
+     * @param array $args insert, update data
      * @param array $columns table columns
      * @return array
      */
     public function filter(array $args, array $columns = [])
     {
-        if (count($columns) === 0) {
+        if (blank($columns)) {
             $columns = $this->schema();
         }
-        $pure = [];
-        foreach ($args as $column => $value) {
-            // 컬럼 이름은 문자열만 가능.
-            if (is_string($column) && in_array($column, $columns)) {
-                $pure[$column] = $args[$column];
-            }
-        }
 
-        return $pure;
-    }
-
-    /**
-     * get table schema
-     *
-     * @return array
-     */
-    private function schema()
-    {
-        return $this->getConnection()->getSchema($this->getTable());
+        // 컬럼 이름은 문자열만 가능.
+        return array_filter(
+            $args,
+            static fn ($column) => is_string($column) && in_array($column, $columns),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /**
@@ -132,6 +153,7 @@ abstract class DynamicModel extends Model
         if (self::$keyGenerator === null) {
             throw new KeyGeneratorNotFoundException;
         }
+
         return self::$keyGenerator;
     }
 
@@ -197,45 +219,12 @@ abstract class DynamicModel extends Model
      * Create a new Eloquent query builder for the model.
      * Xpressengine\Database\Eloquent\Builder 울 사용하도록 변경
      *
-     * @param  DynamicQuery $query dynamic query builder
-     * @return \Xpressengine\Database\Eloquent\Builder|static
+     * @param DynamicQuery $query dynamic query builder
+     * @return Builder
      */
     public function newEloquentBuilder($query)
     {
         return new Builder($query);
-    }
-
-    /**
-     * Illuminate Model 의 newBaseQueryBuilder 변경
-     * VirtualConnection 을 통해 DynamicQuery 를 사용하도록 처리
-     *
-     * @return \Xpressengine\Database\DynamicQuery
-     */
-    protected function newBaseQueryBuilder()
-    {
-        /** @var \Xpressengine\Database\VirtualConnection $conn */
-        $conn = $this->getConnection();
-
-        $table = parent::getTable();
-
-        if ($this->dynamic === true) {
-            return $conn->dynamic($table, $this->getProxyOptions());
-        } else {
-            return $conn->table($table);
-        }
-    }
-
-    /**
-     * @param OriginBuilder $query   Illuminate database eloquent buildere
-     * @param array         $options options
-     * @return bool
-     */
-    protected function performInsert(OriginBuilder $query, array $options = [])
-    {
-        if ($this->incrementing !== true && is_null($this->{$this->getKeyName()}) === true) {
-            $this->{$this->getKeyName()} = $this->getKeyGen()->generate();
-        }
-        return parent::performInsert($query, $options);
     }
 
     /**
@@ -265,41 +254,42 @@ abstract class DynamicModel extends Model
             return parent::isDirty($attributes);
         }
 
-        return count($this->dynamicAttributes) > 0 ? true : parent::isDirty();
+        return filled($this->dynamicAttributes) || parent::isDirty();
     }
 
     /**
      * Register a custom macro.
      *
-     * @param string   $name  macro name
+     * @param string $name macro name
      * @param callable $macro callable
      * @return void
      */
     public static function macro($name, callable $macro)
     {
-        array_set(static::$macros, static::class . '.' . $name, $macro);
+        array_set(static::$macros, static::class.'.'.$name, $macro);
     }
 
     /**
      * Checks if macro is registered.
      *
      * @param string $name macro name
-     * @return bool
+     * @return callable|null
      */
     public static function hasMacro($name)
     {
-        return array_get(static::$macros, static::class . '.' . $name);
+        return array_get(static::$macros, static::class.'.'.$name);
     }
 
     /**
      * call macro
-     * @param string $name       macro name
-     * @param array  $parameters parameters
+     * @param string $name macro name
+     * @param array $parameters parameters
      * @return mixed
      */
     public function callMacro($name, $parameters = [])
     {
-        $macro = array_get(static::$macros, static::class . '.' . $name);
+        $macro = array_get(static::$macros, static::class.'.'.$name);
+
         if ($macro instanceof Closure) {
             return call_user_func_array($macro->bindTo($this, get_class($this)), $parameters);
         } else {
@@ -315,43 +305,68 @@ abstract class DynamicModel extends Model
      */
     public function getMacroValue($name)
     {
-        $result = $this->callMacro($name);
+        $macroValue = $this->callMacro($name);
 
-        if ($result instanceof Relation) {
-            $result = $this->relationLoaded($name) ? $this->relations[$name] : $result->getResults();
+        if ($macroValue instanceof Relation) {
+            $macroValue = $this->relationLoaded($name) ? $this->relations[$name] : $macroValue->getResults();
         }
 
-        return $result;
+        return $macroValue;
     }
 
     /**
-     * Handle dynamic method calls into the model.
+     * Illuminate Model 의 newBaseQueryBuilder 변경
+     * VirtualConnection 을 통해 DynamicQuery 를 사용하도록 처리
      *
-     * @param string $method     method
-     * @param array  $parameters parameters
-     * @return mixed
+     * @return DynamicQuery
      */
-    public function __call($method, $parameters)
+    protected function newBaseQueryBuilder()
     {
-        if (static::hasMacro($method)) {
-            return $this->callMacro($method, $parameters);
-        }
+        /** @var VirtualConnection $connection */
+        $connection = $this->dynamic === true ? $this->dynamicConnection() : $this->getConnection();
 
-        return parent::__call($method, $parameters);
+        $table = parent::getTable();
+
+        if ($this->dynamic === true) {
+            return $connection->dynamic($table, $this->getProxyOptions());
+        } else {
+            return $connection->table($table);
+        }
     }
 
     /**
-     * Dynamically retrieve attributes on the model.
-     *
-     * @param string $key key
-     * @return mixed
+     * @param OriginBuilder $query Eloquent query builder
+     * @return bool
      */
-    public function __get($key)
+    protected function performInsert(OriginBuilder $query)
     {
-        if (static::hasMacro($key)) {
-            return $this->getMacroValue($key);
+        if ($this->incrementing !== true && is_null($this->{$this->getKeyName()}) === true) {
+            $this->{$this->getKeyName()} = $this->getKeyGen()->generate();
         }
 
-        return parent::__get($key);
+        return parent::performInsert($query);
+    }
+
+    /**
+     * get table schema
+     *
+     * @return array
+     */
+    private function schema()
+    {
+        return $this->dynamicConnection()->getSchema($this->getTable());
+    }
+
+    private function dynamicConnection(): VirtualConnectionInterface
+    {
+        $connection = $this->getConnection();
+
+        if (! $connection instanceof VirtualConnectionInterface) {
+            throw new LogicException(
+                'DynamicModel requires a virtual database connection.',
+            );
+        }
+
+        return $connection;
     }
 }

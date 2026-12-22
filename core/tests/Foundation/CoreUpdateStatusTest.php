@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class CoreUpdateStatusTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Foundation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Foundation;
 
 use GuzzleHttp\Client;
@@ -14,29 +25,78 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Foundation\ReleaseProvider;
 
+/**
+ * Class CoreUpdateStatusTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Foundation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 class CoreUpdateStatusTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        define('__XE_VERSION__', '3.1.3');
-    }
-
     public static function releases(): array
     {
         return [
-            'index behind local files' => ['3.1.3', '3.1.2.zip', 'stale', '3.1.2', []],
-            'matching release' => ['3.1.3', '3.1.3.zip', 'latest', '3.1.3', []],
-            'only newer releases offered' => [
-                '3.1.3', "3.1.10.zip\n3.1.3.zip\n3.1.4-rc.1.zip", 'updatable', '3.1.10', ['3.1.4-rc.1', '3.1.10'],
+            'index behind local files' => [
+                '3.1.3',
+                '3.1.2.zip',
+                'stale',
+                '3.1.2',
+                [],
             ],
-            'downloaded update pending' => ['3.1.2', '3.1.3.zip', 'updatable', '3.1.3', []],
-            'installed ahead of files' => ['3.1.4', '3.1.5.zip', 'conflict', '3.1.5', []],
-            'missing installed version' => [null, '3.1.3.zip', 'conflict', '3.1.3', []],
-            'empty index' => ['3.1.3', " \r\n", 'unavailable', null, []],
-            'error page returned with HTTP 200' => ['3.1.3', '<html>Bad gateway</html>', 'unavailable', null, []],
+            'matching release' => [
+                '3.1.3',
+                '3.1.3.zip',
+                'latest',
+                '3.1.3',
+                [],
+            ],
+            'only newer releases offered' => [
+                '3.1.3', "3.1.10.zip\n3.1.3.zip\n3.1.4-rc.1.zip", 'updatable', '3.1.10', [
+                    '3.1.4-rc.1',
+                    '3.1.10',
+                ],
+            ],
+            'downloaded update pending' => [
+                '3.1.2',
+                '3.1.3.zip',
+                'updatable',
+                '3.1.3',
+                [],
+            ],
+            'installed ahead of files' => [
+                '3.1.4',
+                '3.1.5.zip',
+                'conflict',
+                '3.1.5',
+                [],
+            ],
+            'missing installed version' => [
+                null,
+                '3.1.3.zip',
+                'conflict',
+                '3.1.3',
+                [],
+            ],
+            'empty index' => [
+                '3.1.3',
+                " \r\n",
+                'unavailable',
+                null,
+                [],
+            ],
+            'error page returned with HTTP 200' => [
+                '3.1.3',
+                '<html>Bad gateway</html>',
+                'unavailable',
+                null,
+                [],
+            ],
         ];
     }
 
@@ -57,7 +117,7 @@ class CoreUpdateStatusTest extends TestCase
         ], $provider->getCoreUpdateStatus($installed));
     }
 
-    public function testNetworkFailureDoesNotConfirmLatestVersionOrSuggestTampering(): void
+    public function testNetworkFailureReturnsUnavailableStatus(): void
     {
         $provider = $this->provider(new ConnectException('Timeout', new Request('GET', 'https://example.test')));
 
@@ -68,7 +128,7 @@ class CoreUpdateStatusTest extends TestCase
         ], $provider->getCoreUpdateStatus('3.1.3'));
     }
 
-    public function testUnsuccessfulResponseIsNotAnUpdateEvenIfItContainsVersions(): void
+    public function testUnsuccessfulResponseRejectsListedUpdates(): void
     {
         $provider = $this->provider(new Response(206, [], '3.1.4.zip'));
 
@@ -82,19 +142,14 @@ class CoreUpdateStatusTest extends TestCase
         $this->assertSame('conflict', $provider->getCoreUpdateStatus('3.1.4')['coreStatus']);
     }
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        define('__XE_VERSION__', '3.1.3');
+    }
+
     private function provider(Response|ConnectException $response): ReleaseProvider
     {
-        return new class(new Client(['handler' => new MockHandler([$response])])) extends ReleaseProvider
-        {
-            public function __construct(private Client $client)
-            {
-                parent::__construct(new Filesystem);
-            }
-
-            protected function getHttpClient(): Client
-            {
-                return $this->client;
-            }
-        };
+        return new ReleaseProvider(new Filesystem, new Client(['handler' => new MockHandler([$response])]));
     }
 }

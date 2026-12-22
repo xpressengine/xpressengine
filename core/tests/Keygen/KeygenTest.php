@@ -1,59 +1,104 @@
 <?php
+
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class KeygenTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Keygen
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Keygen;
 
+use PHPUnit\Framework\TestCase;
+use Ramsey\Uuid\Rfc4122\FieldsInterface;
+use Ramsey\Uuid\Uuid;
+use Symfony\Component\Uid\Ulid;
+use Xpressengine\Keygen\Exceptions\UnsupportedGenerationModeException;
+use Xpressengine\Keygen\Exceptions\UnsupportedVersionException;
 use Xpressengine\Keygen\Keygen;
 
-class KeygenTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class KeygenTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Keygen
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class KeygenTest extends TestCase
 {
-    public function testGenerateReturnString()
+    public function testGenerateReturnsUuidString(): void
     {
-        $generator = $this->getGenerator();
+        $generator = new Keygen;
 
         $id = $generator->generate();
 
-        $this->assertTrue(is_string($id));
-        $this->assertEquals(36, strlen($id));
+        $this->assertTrue(Uuid::isValid($id));
+        /** @var FieldsInterface $fields */
+        $fields = Uuid::fromString($id)->getFields();
+
+        $this->assertSame(4, $fields->getVersion());
     }
 
-    public function testGenerateExceptWhenRequestUnknownVersion()
+    public function testGenerateRejectsUnknownMode(): void
     {
-        $generator = $this->getGenerator();
-        $generator->setMode('not-a-generator');
-        $this->expectException(\Xpressengine\Keygen\Exceptions\UnknownGeneratorVersionException::class);
+        $generator = Keygen::makeMode('not-a-generator');
+        $this->expectException(UnsupportedGenerationModeException::class);
         $generator->generate();
     }
 
-    public function testNewUuidVersionsAndSortableModesPreserveLegacyConstruction(): void
+    public function testGenerateSupportsNewUuidAndSortableModes(): void
     {
-        foreach ([6, 7] as $version) {
-            $generator = new Keygen(['version' => $version]);
-            $this->assertSame($version, \Ramsey\Uuid\Uuid::fromString($generator->generate())->getFields()->getVersion());
+        foreach ([
+            6,
+            7,
+        ] as $version) {
+            $generator = Keygen::makeVersion($version);
+            /** @var FieldsInterface $fields */
+            $fields = Uuid::fromString($generator->generate())->getFields();
+
+            $this->assertSame(
+                $version,
+                $fields->getVersion(),
+            );
         }
 
-        $generator = new Keygen;
-        $generator->setMode('orderedUuid');
-        $this->assertTrue(\Ramsey\Uuid\Uuid::isValid($generator->generate()));
-        $generator->setMode('ulid');
-        $this->assertTrue(\Symfony\Component\Uid\Ulid::isValid($generator->generate()));
+        $this->assertTrue(Uuid::isValid(Keygen::makeMode('orderedUuid')->generate()));
+
+        $this->assertTrue(Ulid::isValid(Keygen::makeMode('ulid')->generate()));
     }
 
-    private function getGenerator()
+    public function testNamespacedIdsUseTheConfiguredName(): void
     {
-        return new Keygen($this->getConfig());
+        $expected = Uuid::uuid5(Uuid::NAMESPACE_DNS, 'site-A')->toString();
+
+        $this->assertSame($expected, (new Keygen(version: 5, namespace: 'site-A'))->generate());
     }
 
-    private function getConfig()
+    public function testNumericStringsAreNotUuidVersions(): void
     {
-        return [
-            //'version' => 4,
-            //'namespace' => 'XE.dev'
-        ];
+        $this->expectException(UnsupportedGenerationModeException::class);
+        Keygen::makeMode('5')->generate();
+    }
+
+    public function testInvalidVersionIncludesTheRequestedNumber(): void
+    {
+        $generator = Keygen::makeVersion(0);
+
+        $this->expectException(UnsupportedVersionException::class);
+
+        try {
+            $generator->generate();
+        } catch (UnsupportedVersionException $exception) {
+            $this->assertSame(0, $exception->getArgs()['version']);
+
+            throw $exception;
+        }
     }
 }

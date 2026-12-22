@@ -1,20 +1,18 @@
 <?php
 
 /**
- *  This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class ComposerFileWriter
  *
  * @category    Plugin
- * @package     Xpressengine\Plugin
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @package     Xpressengine\Plugin\Composer
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
+
 namespace Xpressengine\Plugin\Composer;
 
-use Illuminate\Support\Arr;
 use JsonException;
 use RuntimeException;
 use UnexpectedValueException;
@@ -25,45 +23,41 @@ use Xpressengine\Plugin\PluginScanner;
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
-class ComposerFileWriter
+final class ComposerFileWriter
 {
+    private const string REQUIRE_SECTION = 'require';
+
+    private const string REPLACE_SECTION = 'replace';
+
+    private const string UPDATE_VERSION_OPERATOR = '>=';
+
     /**
      * @deprecated since 3.0.1, use \Xpressengine\Foundation\Operations\Operation
      */
-    const STATUS_READY = 'ready';
+    const string STATUS_READY = 'ready';
 
-    const STATUS_RUNNING = 'running';
+    const string STATUS_RUNNING = 'running';
 
-    const STATUS_SUCCESSED = 'successed';
+    const string STATUS_SUCCESSED = 'successed';
 
-    const STATUS_FAILED = 'failed';
+    const string STATUS_FAILED = 'failed';
 
-    const STATUS_EXPIRED = 'expired';
-
-    /**
-     * @var string
-     */
-    protected $path;
+    const string STATUS_EXPIRED = 'expired';
 
     /**
      * @var array
      */
-    protected $data;
+    private ?array $composerData = null;
 
     /**
      * @var array
      */
-    protected $original;
-
-    /**
-     * @var PluginScanner
-     */
-    private $scanner;
+    private ?array $originalComposerData = null;
 
     private bool $pendingRollback = false;
 
@@ -74,21 +68,21 @@ class ComposerFileWriter
     /**
      * ComposerFileWriter constructor.
      *
-     * @param string $path path of plugin composer file
-     * @param PluginScanner $scanner plugin scanner
+     * @param string $composerFilePath path of plugin composer file
+     * @param PluginScanner $pluginScanner plugin scanner
      */
-    public function __construct($path, PluginScanner $scanner)
-    {
-        $this->scanner = $scanner;
-        $this->path = $path;
+    public function __construct(
+        private readonly string $composerFilePath,
+        private readonly PluginScanner $pluginScanner,
+    ) {
     }
 
     /**
      * @return string
      */
-    public function getPath()
+    public function getPath(): string
     {
-        return $this->path;
+        return $this->composerFilePath;
     }
 
     /**
@@ -97,30 +91,22 @@ class ComposerFileWriter
      * @param bool $sync sync to original if given value is true
      * @return void
      */
-    public function load($sync = false)
+    public function load(bool $sync = false): void
     {
         // 새 작업의 설정을 읽지 못하면 이전 작업의 내용으로 덮어쓰지 않는다.
         if ($sync) {
             $this->pendingRollback = false;
         }
 
-        $data = [];
         $json = null;
-        clearstatcache(true, $this->path);
+        $composerMetadata = $this->readComposerData($json);
+        $this->composerData = $composerMetadata;
 
-        if (file_exists($this->path) || is_link($this->path)) {
-            $json = is_file($this->path) ? @file_get_contents($this->path) : false;
-
-            if ($json === false) {
-                throw new RuntimeException("Cannot read {$this->path}.");
-            }
-
-            $data = $this->decodeConfiguration($json);
-        }
-
-        $this->data = $data;
-
-        if ($sync || $this->original === null || $this->persisted !== $json) {
+        if (
+            $sync
+            || $this->originalComposerData === null
+            || $this->persisted !== $json
+        ) {
             $this->snapshot($json);
         }
 
@@ -130,9 +116,9 @@ class ComposerFileWriter
     /**
      * Sync the original data with the current.
      *
-     * @return $this
+     * @return self
      */
-    public function sync()
+    public function sync(): self
     {
         $this->ensureLoaded();
         $this->snapshot($this->encode());
@@ -145,7 +131,7 @@ class ComposerFileWriter
      *
      * @return void
      */
-    public function rollback()
+    public function rollback(): void
     {
         $this->ensureLoaded();
 
@@ -154,80 +140,49 @@ class ComposerFileWriter
             $this->pendingRollback = false;
         }
 
-        $this->data = $this->original;
-    }
-
-    /**
-     * generate plugin composer file
-     *
-     * @return void
-     *
-     * @deprecated since 3.0.1
-     */
-    public function makeFile()
-    {
-        $this->ensureLoaded();
-        $data = [];
-
-        $data['require'] = [];
-
-        $data['xpressengine-plugin'] = [
-            'operation' => [],
-        ];
-
-        $this->data = $data;
-        $this->write();
+        $this->composerData = $this->originalComposerData;
     }
 
     /**
      * 현재 설치된 플러그인들의 정보를 조회하여 반영한다.
      *
-     * @return $this
+     * @return self
      */
-    public function reset()
+    public function reset(): self
     {
         $this->ensureLoaded();
-        $requires = [];
-        $replace = [];
+        $requiredPackages = [];
+        $replacedPackages = [];
 
-        $dir = $this->scanner->getPluginDirectory();
+        $pluginDirectoryPath = $this->pluginScanner->getPluginDirectory();
 
-        foreach ($this->scanner->scanDirectory() as $plugin) {
-            $name = $plugin['metaData']['name'] ?? null;
-            $version = $plugin['metaData']['version'] ?? null;
+        foreach ($this->pluginScanner->scanDirectory() as $pluginMetadata) {
+            $packageName = $pluginMetadata['metaData']['name'] ?? null;
+            $packageVersion = $pluginMetadata['metaData']['version'] ?? null;
 
-            if (! is_string($name) || $name === '') {
-                throw new UnexpectedValueException("Invalid package name for {$plugin['id']}.");
+            if (! is_string($packageName) || $packageName === '') {
+                throw new UnexpectedValueException("Invalid package name for {$pluginMetadata['id']}.");
             }
 
-            if (is_dir($dir.'/'.$plugin['id'].'/vendor')) {
-                $replace[$name] = '*';
+            $pluginVendorPath = $pluginDirectoryPath.DIRECTORY_SEPARATOR.$pluginMetadata['id'].DIRECTORY_SEPARATOR.'vendor';
+
+            if (is_dir($pluginVendorPath)) {
+                $replacedPackages[$packageName] = '*';
 
                 continue;
             }
 
-            if (! is_string($version) || $version === '') {
-                throw new UnexpectedValueException("Invalid version for {$name}.");
+            if (! is_string($packageVersion) || $packageVersion === '') {
+                throw new UnexpectedValueException("Invalid version for {$packageName}.");
             }
 
-            $requires[$name] = $version;
+            $requiredPackages[$packageName] = $packageVersion;
         }
 
-        $this->data['require'] = $requires;
-        $this->data['replace'] = $replace;
+        $this->setRequiredPackages($requiredPackages);
+        $this->setReplacedPackages($replacedPackages);
         $this->setFixMode();
 
-        return $this;
-    }
-
-    /**
-     * 현재 실행중인 작업에 대한 정보를 초기화 한다.
-     *
-     * @return $this
-     * @deprecated since 3.0.1
-     */
-    public function cleanOperation()
-    {
         return $this;
     }
 
@@ -236,43 +191,61 @@ class ComposerFileWriter
      *
      * @return void
      */
-    public function setFixMode()
+    public function setFixMode(): void
     {
-        $this->setUpdateMode();
+        $normalizedRequirements = array_map(
+            $this->removeUpdateVersionOperator(...),
+            $this->getRequiredPackages(),
+        );
+
+        $this->setRequiredPackages(
+            $normalizedRequirements,
+        );
     }
 
     /**
      * setUpdateMode
      *
-     * @param array $fixedList the list of version fixed plugins
+     * @param array $fixedPackageNames the list of version fixed plugins
      *
      * @return void
      */
-    public function setUpdateMode($fixedList = [])
+    public function setUpdateMode(array $fixedPackageNames = []): void
     {
-        $this->ensureLoaded();
-        $requires = [];
+        $normalizedRequirements = [];
 
-        foreach ($this->data['require'] ?? [] as $package => $version) {
-            $fixed = empty($fixedList) || in_array($package, $fixedList, true);
-            $requires[$package] = ($fixed ? '' : '>=').str_replace('>=', '', $version);
+        // 고정 대상은 정확한 버전으로 유지하고, 나머지는 업데이트 허용 연산자를 붙인다.
+        foreach ($this->getRequiredPackages() as $packageName => $packageVersion) {
+            $fixedPackageVersion = $this->removeUpdateVersionOperator($packageVersion);
+
+            if ($this->shouldKeepFixedVersion($packageName, $fixedPackageNames)) {
+                $normalizedRequirements[$packageName] = $fixedPackageVersion;
+
+                continue;
+            }
+
+            $normalizedRequirements[$packageName] = $this->allowPackageVersionUpdate(
+                fixedPackageVersion: $fixedPackageVersion,
+            );
         }
 
-        $this->data['require'] = $requires;
+        $this->setRequiredPackages($normalizedRequirements);
     }
 
     /**
      * add plugin to require
      *
-     * @param string $name package name of plugin
-     * @param string $version version of plugin
+     * @param string $packageName package name of plugin
+     * @param string $packageVersion version of plugin
      *
-     * @return $this
+     * @return self
      */
-    public function addRequire($name, $version)
+    public function addRequire(string $packageName, string $packageVersion): self
     {
-        $this->ensureLoaded();
-        $this->data['require'][$name] = $version;
+        $requiredPackages = $this->getRequiredPackages();
+        $requiredPackages[$packageName] = $packageVersion;
+
+        $this->setRequiredPackages($requiredPackages);
 
         return $this;
     }
@@ -280,59 +253,17 @@ class ComposerFileWriter
     /**
      * remove plugin from require
      *
-     * @param string $name package name of plugin
+     * @param string $packageName package name of plugin
      *
-     * @return $this
+     * @return self
      */
-    public function removeRequire($name)
+    public function removeRequire(string $packageName): self
     {
-        $this->ensureLoaded();
-        unset($this->data['require'][$name]);
+        $requiredPackages = $this->getRequiredPackages();
+        unset($requiredPackages[$packageName]);
 
-        return $this;
-    }
+        $this->setRequiredPackages($requiredPackages);
 
-    /**
-     * register plugin to install list
-     *
-     * @param string $name package name of plugin
-     * @param string $version plugin version
-     * @param string $expiredTime deadline
-     *
-     * @return $this
-     * @deprecated since 3.0.1
-     */
-    public function install($name, $version, $expiredTime = null)
-    {
-        return $this;
-    }
-
-    /**
-     * register plugin to update list
-     *
-     * @param string $name package name of plugin
-     * @param string $version plugin version
-     * @param string $expiredTime deadline
-     *
-     * @return $this
-     * @deprecated since 3.0.1
-     */
-    public function update($name, $version, $expiredTime = null)
-    {
-        return $this;
-    }
-
-    /**
-     * register plugin to uninstall list
-     *
-     * @param string $name package name of plugin
-     * @param string $expiredTime deadline (deprecated since 3.0.1)
-     *
-     * @return $this
-     * @eprecated since 3.0.1
-     */
-    public function uninstall($name, $expiredTime = null)
-    {
         return $this;
     }
 
@@ -342,7 +273,7 @@ class ComposerFileWriter
      * @param bool $sync sync to original if given value is true
      * @return void
      */
-    public function write($sync = false)
+    public function write(bool $sync = false): void
     {
         $this->ensureLoaded();
         $json = $this->encode();
@@ -358,57 +289,45 @@ class ComposerFileWriter
     /**
      * retrieve data
      *
-     * @param string $key data field key
+     * @param string $dataKey data field key
      * @param mixed $default default data
      *
      * @return mixed
      */
-    public function get($key, $default = null)
+    public function get(string $dataKey, mixed $default = null): mixed
     {
         $this->ensureLoaded();
 
         // 패키지 이름의 점은 하위 키 구분자가 아니다.
-        if (
-            is_string($key)
-            && (
-                str_starts_with($key, 'require.')
-                || str_starts_with($key, 'replace.')
-            )
-        ) {
-            [$section, $name] = explode('.', $key, 2);
+        if (str_starts_with($dataKey, 'require.') || str_starts_with($dataKey, 'replace.')) {
+            [$section, $name] = explode('.', $dataKey, 2);
 
-            return $this->data[$section][$name] ?? $default;
+            return $this->composerData[$section][$name] ?? $default;
         }
 
-        return Arr::get($this->data, $key, $default);
+        return $this->arrayGet($this->composerData, $dataKey, $default);
     }
 
     /**
      * set data
      *
-     * @param string $key data field key
+     * @param string $dataKey data field key
      * @param mixed $value data value
      *
      * @return void
      */
-    public function set($key, $value)
+    public function set(string $dataKey, mixed $value): void
     {
         $this->ensureLoaded();
 
-        if (
-            is_string($key)
-            && (
-                str_starts_with($key, 'require.')
-                || str_starts_with($key, 'replace.')
-            )
-        ) {
-            [$section, $name] = explode('.', $key, 2);
-            $this->data[$section][$name] = $value;
+        if (str_starts_with($dataKey, 'require.') || str_starts_with($dataKey, 'replace.')) {
+            [$section, $name] = explode('.', $dataKey, 2);
+            $this->composerData[$section][$name] = $value;
 
             return;
         }
 
-        Arr::set($this->data, $key, $value);
+        $this->arraySet($this->composerData, $dataKey, $value);
     }
 
     /**
@@ -416,68 +335,61 @@ class ComposerFileWriter
      *
      * @return array
      */
-    public function all()
+    public function all(): array
     {
         $this->ensureLoaded();
 
-        return $this->data;
-    }
-
-    private function ensureLoaded(): void
-    {
-        if ($this->data === null) {
-            $this->load(true);
-        }
+        return $this->composerData;
     }
 
     private function snapshot(?string $json): void
     {
-        $this->original = $this->data;
+        $this->originalComposerData = $this->composerData;
         $this->originalJson = $json;
         $this->pendingRollback = false;
     }
 
     private function encode(): string
     {
-        $data = $this->data;
+        $composerMetadata = $this->composerData;
 
         foreach ([
             'require',
             'replace',
         ] as $key) {
-            if (($data[$key] ?? null) === []) {
-                $data[$key] = (object) [];
+            if (($composerMetadata[$key] ?? null) === []) {
+                $composerMetadata[$key] = (object) [];
             }
         }
 
         return json_encode(
-            (object) $data,
+            (object) $composerMetadata,
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
         );
     }
 
-    private function decodeConfiguration(string $json): array
+    private function decodeComposerData(string $json): array
     {
         try {
-            $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            $composerMetadata = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $e) {
-            throw new JsonException("Invalid Composer configuration in {$this->path}: ".$e->getMessage(), 0, $e);
+            throw new JsonException("Invalid Composer configuration in {$this->composerFilePath}: ".$e->getMessage(), 0, $e);
         }
 
-        if (! $this->isConfigurationMap($data)) {
-            throw new UnexpectedValueException("Invalid Composer configuration in {$this->path}.");
+        if (! $this->isConfigurationMap($composerMetadata)) {
+            throw new UnexpectedValueException("Invalid Composer configuration in {$this->composerFilePath}.");
         }
 
         foreach ([
             'require',
             'replace',
         ] as $key) {
-            if (array_key_exists($key, $data) && ! $this->isConfigurationMap($data[$key])) {
-                throw new UnexpectedValueException("Invalid {$key} in {$this->path}.");
+            if (array_key_exists($key, $composerMetadata) && ! $this->isConfigurationMap($composerMetadata[$key])) {
+                throw new UnexpectedValueException("Invalid {$key} in {$this->composerFilePath}.");
             }
         }
 
-        return $data;
+        return $composerMetadata;
     }
 
     private function isConfigurationMap(mixed $value): bool
@@ -491,20 +403,20 @@ class ComposerFileWriter
      */
     private function persist(?string $json): void
     {
-        clearstatcache(true, $this->path);
+        clearstatcache(true, $this->composerFilePath);
 
         if ($this->persisted === null) {
             $this->replaceFile($json);
         } else {
-            $file = is_file($this->path) ? @fopen($this->path, 'r+b') : false;
+            $file = is_file($this->composerFilePath) ? @fopen($this->composerFilePath, 'r+b') : false;
 
             if (! $file || ! @flock($file, LOCK_EX)) {
-                throw new RuntimeException("Cannot lock {$this->path}.");
+                throw new RuntimeException("Cannot lock {$this->composerFilePath}.");
             }
 
             try {
-                clearstatcache(true, $this->path);
-                $current = @stat($this->path);
+                clearstatcache(true, $this->composerFilePath);
+                $current = @stat($this->composerFilePath);
                 $locked = fstat($file);
 
                 if (
@@ -515,13 +427,14 @@ class ComposerFileWriter
                     || $locked['size'] !== strlen($this->persisted)
                     || stream_get_contents($file) !== $this->persisted
                 ) {
-                    throw new RuntimeException("Composer configuration changed: {$this->path}.");
+                    throw new RuntimeException("Composer configuration changed: {$this->composerFilePath}.");
                 }
 
+                // The writer path is application-configured; the locked inode and content were checked above.
                 if ($json !== null) {
                     $this->replaceFile($json);
-                } elseif (! @unlink($this->path)) {
-                    throw new RuntimeException("Cannot remove {$this->path}.");
+                } elseif (! @unlink($this->composerFilePath)) { // nosemgrep: php.lang.security.unlink-use.unlink-use
+                    throw new RuntimeException("Cannot remove {$this->composerFilePath}.");
                 }
             } finally {
                 fclose($file);
@@ -536,7 +449,7 @@ class ComposerFileWriter
      */
     private function replaceFile(string $json): void
     {
-        $path = is_link($this->path) ? realpath($this->path) : $this->path;
+        $path = is_link($this->composerFilePath) ? realpath($this->composerFilePath) : $this->composerFilePath;
 
         if (
             $path === false
@@ -548,29 +461,131 @@ class ComposerFileWriter
                 )
             )
         ) {
-            throw new RuntimeException("Cannot write {$this->path}.");
+            throw new RuntimeException("Cannot write {$this->composerFilePath}.");
         }
 
         $directory = realpath(dirname($path));
         $temporary = $directory === false ? false : @tempnam($directory, '.composer-');
 
         if ($temporary === false) {
-            throw new RuntimeException("Cannot create a temporary file for {$this->path}.");
+            throw new RuntimeException("Cannot create a temporary file for {$this->composerFilePath}.");
         }
 
         try {
             $mode = is_file($path) ? fileperms($path) & 0777 : 0666 & ~umask();
 
-            if (dirname($temporary) !== $directory
+            if (
+                dirname($temporary) !== $directory
                 || @file_put_contents($temporary, $json) !== strlen($json)
                 || ! @chmod($temporary, $mode)
-                || ! ($this->persisted === null ? @link($temporary, $path) : @rename($temporary, $path))) {
-                throw new RuntimeException("Cannot write {$this->path}.");
+                || ! ($this->persisted === null ? @link($temporary, $path) : @rename($temporary, $path))
+            ) {
+                throw new RuntimeException("Cannot write {$this->composerFilePath}.");
             }
         } finally {
             if (is_file($temporary)) {
-                @unlink($temporary);
+                // Only remove the temporary file created by tempnam() in this invocation.
+                @unlink($temporary); // nosemgrep: php.lang.security.unlink-use.unlink-use
             }
         }
+    }
+
+    private function getRequiredPackages(): array
+    {
+        $this->ensureLoaded();
+        $requiredPackages = $this->arrayGet($this->composerData, self::REQUIRE_SECTION, []);
+
+        return is_array($requiredPackages) ? $requiredPackages : [];
+    }
+
+    private function setRequiredPackages(array $requiredPackages): void
+    {
+        $this->arraySet($this->composerData, self::REQUIRE_SECTION, $requiredPackages);
+    }
+
+    private function setReplacedPackages(array $replacedPackages): void
+    {
+        $this->arraySet($this->composerData, self::REPLACE_SECTION, $replacedPackages);
+    }
+
+    private function removeUpdateVersionOperator(string $packageVersion): string
+    {
+        return str_replace(self::UPDATE_VERSION_OPERATOR, '', $packageVersion);
+    }
+
+    private function shouldKeepFixedVersion(string $packageName, array $fixedPackageNames): bool
+    {
+        return $fixedPackageNames === [] || in_array($packageName, $fixedPackageNames, strict: true);
+    }
+
+    private function allowPackageVersionUpdate(string $fixedPackageVersion): string
+    {
+        return self::UPDATE_VERSION_OPERATOR.$fixedPackageVersion;
+    }
+
+    private function arrayGet(array $data, string $key, mixed $default = null): mixed
+    {
+        if ($key === '') {
+            return $data;
+        }
+
+        $segments = explode('.', $key);
+        $current = $data;
+
+        foreach ($segments as $segment) {
+            if (! is_array($current) || ! array_key_exists($segment, $current)) {
+                return $default;
+            }
+
+            $current = $current[$segment];
+        }
+
+        return $current;
+    }
+
+    private function arraySet(array &$data, string $key, mixed $value): void
+    {
+        if ($key === '') {
+            return;
+        }
+
+        $segments = explode('.', $key);
+        $lastSegment = array_pop($segments);
+
+        $current = &$data;
+
+        foreach ($segments as $segment) {
+            if (! isset($current[$segment]) || ! is_array($current[$segment])) {
+                $current[$segment] = [];
+            }
+
+            $current = &$current[$segment];
+        }
+
+        $current[$lastSegment] = $value;
+    }
+
+    private function ensureLoaded(): void
+    {
+        if ($this->composerData === null) {
+            $this->load(true);
+        }
+    }
+
+    private function readComposerData(?string &$json = null): array
+    {
+        clearstatcache(true, $this->composerFilePath);
+
+        if (! file_exists($this->composerFilePath) && ! is_link($this->composerFilePath)) {
+            return [];
+        }
+        $contents = is_file($this->composerFilePath) ? @file_get_contents($this->composerFilePath) : false;
+
+        if ($contents === false) {
+            throw new RuntimeException("Cannot read {$this->composerFilePath}.");
+        }
+        $json = $contents;
+
+        return $this->decodeComposerData($contents);
     }
 }

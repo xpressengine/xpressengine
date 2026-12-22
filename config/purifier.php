@@ -1,14 +1,14 @@
 <?php
+
 /**
- * purifier.php
- *
- * PHP version 7
+ * This file defines purifier.php.
  *
  * @category    Config
+ * @package     Config
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 return [
@@ -22,7 +22,7 @@ return [
                 ',Text,Structure,Legacy,NonXMLCommonAttributes,XMLCommonAttributes,TargetBlank,Presentation',
             'AutoFormat.AutoParagraph' => false,
             'AutoFormat.RemoveEmpty' => true,
-            'HTML.TargetBlank' => true
-        ]
+            'HTML.TargetBlank' => true,
+        ],
     ],
 ];

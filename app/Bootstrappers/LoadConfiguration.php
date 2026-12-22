@@ -1,16 +1,14 @@
 <?php
 
 /**
- * LoadConfiguration.php
- *
- * PHP version 7
+ * Class LoadConfiguration
  *
  * @category    Bootstrappers
  * @package     App\Bootstrappers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Bootstrappers;
@@ -28,11 +26,13 @@ use Illuminate\Support\Str;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class LoadConfiguration extends BaseLoadConfiguration
 {
-    private const LEGACY_SMTP_OPTIONS = [
+    private const string DEFAULT_ENVIRONMENT = 'production';
+
+    private const array LEGACY_SMTP_OPTIONS = [
         'host',
         'port',
         'encryption',
@@ -43,7 +43,7 @@ class LoadConfiguration extends BaseLoadConfiguration
         'source_ip',
     ];
 
-    private const DISABLED_SMTP_ENCRYPTION = [
+    private const array DISABLED_SMTP_ENCRYPTION = [
         '',
         '0',
         'false',
@@ -58,7 +58,7 @@ class LoadConfiguration extends BaseLoadConfiguration
         $this->loadBaseFiles($app, $repository, $files);
 
         // 기본 app.php를 읽은 뒤 현재 환경의 설정만 병합한다.
-        $env = $repository->get('app.env', 'production');
+        $env = $repository->get('app.env', self::DEFAULT_ENVIRONMENT);
         $prefix = $env.'.';
         $filesByEnv = array_filter(
             $files,

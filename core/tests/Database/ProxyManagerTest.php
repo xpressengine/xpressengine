@@ -1,30 +1,45 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ProxyManagerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Database
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Database;
 
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Database\DynamicQuery;
+use Xpressengine\Database\Exceptions\NotExistsProxyException;
+use Xpressengine\Database\ProxyInterface;
 use Xpressengine\Database\ProxyManager;
+use Xpressengine\Database\VirtualConnectionInterface;
+use Xpressengine\Register\Container;
 
 /**
  * Class ProxyManagerTest
- * @package Xpressengine\Tests\Database
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Database
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class ProxyManagerTest extends TestCase
 {
+    use MockeryPHPUnitIntegration;
+
     /**
-     * @var \Xpressengine\Register\Container
+     * @var Container&MockInterface
      */
     protected $register;
 
@@ -36,7 +51,6 @@ class ProxyManagerTest extends TestCase
     public function tearDown(): void
     {
         ProxyManager::destruct();
-        m::close();
     }
 
     /**
@@ -46,6 +60,7 @@ class ProxyManagerTest extends TestCase
      */
     public function setUp(): void
     {
+        /** @var Container&MockInterface $register */
         $register = m::mock('Xpressengine\Register\Container');
         $register->shouldReceive('set');
 
@@ -57,15 +72,15 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testRegister()
+    public function testRegister(): void
     {
-        $register = $this->register;
+        $register = new Container;
         $proxyManager = ProxyManager::instance($register);
-
         $proxyInstance = $this->getProxyInstance();
 
-        $register->shouldReceive('push');
         $proxyManager->register($proxyInstance);
+
+        $this->assertSame([$proxyInstance], $proxyManager->gets());
     }
 
     /**
@@ -73,7 +88,7 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGets()
+    public function testGets(): void
     {
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
@@ -94,9 +109,9 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testGetProxy()
+    public function testGetProxy(): void
     {
-        $this->expectException(\Xpressengine\Database\Exceptions\NotExistsProxyException::class);
+        $this->expectException(NotExistsProxyException::class);
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
 
@@ -105,6 +120,7 @@ class ProxyManagerTest extends TestCase
         $register->shouldReceive('get')->with(ProxyManager::REGISTER_KEY, 'b')->andReturn(null);
 
         $result = $proxyManager->getProxy('a');
+
         $this->assertInstanceOf('Xpressengine\Database\ProxyInterface', $result);
 
         $proxyManager->getProxy('b');
@@ -115,11 +131,12 @@ class ProxyManagerTest extends TestCase
      *
      * @return void
      */
-    public function testProxyInterface()
+    public function testProxyInterface(): void
     {
         $register = $this->register;
         $proxyManager = ProxyManager::instance($register);
 
+        /** @var VirtualConnectionInterface&MockInterface $connector */
         $connector = m::mock('Xpressengine\Database\VirtualConnectionInterface');
 
         $proxyInstance = $this->getProxyInstance();
@@ -137,6 +154,7 @@ class ProxyManagerTest extends TestCase
         $proxyManager->update([], []);
         $proxyManager->delete([]);
 
+        /** @var DynamicQuery&MockInterface $query */
         $query = m::mock('Xpressengine\Database\DynamicQuery');
 
         $proxyInstance->shouldReceive('get')->andReturn($query);
@@ -151,7 +169,7 @@ class ProxyManagerTest extends TestCase
     }
 
     /**
-     * @return m\MockInterface|\Xpressengine\Database\ProxyInterface
+     * @return ProxyInterface&MockInterface
      */
     private function getProxyInstance()
     {

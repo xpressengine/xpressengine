@@ -175,6 +175,7 @@ return [
         /*
          * Application Service Providers...
          */
+        Asika\Agent\AgentServiceProvider::class,
         App\Providers\AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,
@@ -184,23 +185,24 @@ return [
         /*
          * Xpressengine Service Providers...
          */
-        App\Providers\MobileServiceProvider::class,
-        App\Providers\HttpServiceProvider::class,
-        App\Providers\InterceptionServiceProvider::class,
+        Xpressengine\Mobile\Providers\MobileServiceProvider::class,
+        Xpressengine\AppConfig\Providers\AppConfigServiceProvider::class,
+        Xpressengine\Http\Providers\HttpServiceProvider::class,
+        Xpressengine\Interception\Providers\InterceptionServiceProvider::class,
         App\Providers\PluginServiceProvider::class,
         App\Providers\UIObjectServiceProvider::class,
         App\Providers\ThemeServiceProvider::class,
         App\Providers\SkinServiceProvider::class,
         App\Providers\EditorServiceProvider::class,
         App\Providers\SettingsServiceProvider::class,
-        App\Providers\RegisterServiceProvider::class,
+        Xpressengine\Register\Providers\RegisterServiceProvider::class,
         App\Providers\RoutingServiceProvider::class,
         App\Providers\MenuServiceProvider::class,
         App\Providers\ConfigServiceProvider::class,
         App\Providers\DocumentServiceProvider::class,
         App\Providers\DatabaseServiceProvider::class,
         App\Providers\DynamicFieldServiceProvider::class,
-        App\Providers\KeygenServiceProvider::class,
+        Xpressengine\Keygen\Providers\KeygenBindServiceProvider::class,
         App\Providers\UserServiceProvider::class,
         App\Providers\StorageServiceProvider::class,
         App\Providers\MediaServiceProvider::class,
@@ -270,7 +272,7 @@ return [
         'Validator' => Illuminate\Support\Facades\Validator::class,
         'View' => Illuminate\Support\Facades\View::class,
 
-        'Agent' => Jenssegers\Agent\Facades\Agent::class,
+        'Agent' => Asika\Agent\Facades\Agent::class,
 
         'XeUser' => App\Facades\XeUser::class,
         'XePlugin' => App\Facades\XePlugin::class,

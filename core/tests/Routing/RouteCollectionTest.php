@@ -1,58 +1,50 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class RouteCollectionTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Routing;
 
+use App\Providers\RoutingServiceProvider;
+use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
+use Xpressengine\Foundation\Application;
 use Xpressengine\Routing\RouteCollection;
 
 /**
  * Class RouteCollectionTest
  *
- * @package Xpressengine\Tests\Routing
+ * @category    Tests
+ * @package     Xpressengine\Tests\Routing
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class RouteCollectionTest extends TestCase
 {
-    /**
-     * @var
-     */
-    protected $route;
-
-    /**
-     * @var
-     */
-    protected $routeCollection;
-
-    /**
-     * tearDown
-     *
-     * @return void
-     */
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
     /**
      * testRouteAddLookup
      *
      * @return void
      */
-    public function testRouteAddLookup()
+    public function testRouteAddLookup(): void
     {
         /**
          * @var RouteCollection $collection;
@@ -83,8 +75,6 @@ class RouteCollectionTest extends TestCase
 
         $this->assertEquals(1, sizeof($settingMenuRoutes));
         $this->assertEquals($route, $settingMenuRoutes[0]);
-
-        m::close();
     }
 
     /**
@@ -92,7 +82,7 @@ class RouteCollectionTest extends TestCase
      *
      * @return void
      */
-    public function testRouteAddLookupNoSource()
+    public function testRouteAddLookupNoSource(): void
     {
         /**
          * @var RouteCollection $collection;
@@ -117,8 +107,6 @@ class RouteCollectionTest extends TestCase
         $this->assertEquals('http://xe3.dev', $sourceRoute->getDomain());
         $this->assertEquals('/', $sourceRoute->uri());
         $this->assertEquals(['get'], $sourceRoute->methods());
-
-        m::close();
     }
 
     public function testFirstNameAndControllerSurviveLookupRefresh(): void
@@ -175,6 +163,37 @@ class RouteCollectionTest extends TestCase
         $this->assertSame($board, $routes->getByName('board.index'));
         $this->assertSame('/news/posts', $urls->route('board.index', ['news'], false));
         $this->assertSame('/about/pages', $urls->route('page.index', ['about'], false));
+    }
+
+    public function testInstanceRouteNamesMatchTheirModuleScopedLookups(): void
+    {
+        $previous = Container::getInstance();
+
+        try {
+            $app = new Application;
+            $events = $app->make('events');
+            $router = new class($events, $app) extends Router
+            {
+                protected static $macros = [];
+            };
+            $router->setRoutes($routes = new RouteCollection);
+            (new RoutingServiceProvider($app))->registerMacro($router);
+
+            foreach (['board', 'page'] as $module) {
+                $router->instance($module, static function (Router $router) {
+                    $router->get('/', ['as' => 'index', 'uses' => 'PostsController@index']);
+                    $router->get('preview', 'PostsController@preview')->name('preview');
+                });
+            }
+            $events->dispatch('booted.plugins');
+            $routes->refreshNameLookups();
+
+            $this->assertSame('board.index', $routes->getByName('board.index')->getName());
+            $this->assertTrue($routes->getByName('page.preview')->named('page.*'));
+            $this->assertNull($routes->getByName('index'));
+        } finally {
+            Container::setInstance($previous);
+        }
     }
 
     public function testDomainRoutesSurviveLookupRefreshAndSharedCache(): void

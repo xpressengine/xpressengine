@@ -1,236 +1,219 @@
 <?php
 
 /**
- * Container class. This file is part of the Xpressengine package.
- *
- * PHP version 7
+ * Class Container
  *
  * @category    Register
  * @package     Xpressengine\Register
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Register;
 
-use ReturnTypeWillChange;
+use Illuminate\Support\Arr;
+use Stringable;
+use Xpressengine\Register\Contracts\ContainerInterface;
 use Xpressengine\Register\Exceptions\ValueMustBeArrayException;
 
 /**
- * Class Container. 이 클래스는 Key Value의 저장소를 제공합니다.
+ * 점 표기 키를 지원하는 전역 레지스트리 저장소다.
  *
  * @category    Register
  * @package     Xpressengine\Register
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class Container implements RegisterInterface
+class Container implements ContainerInterface
 {
     /**
-     * Register 에서 array 를 처리하기 위한 class 이름
-     * 기본으로 Illuminate\Support\Arr 을 사용한다.
+     * 등록된 항목 저장소다.
      *
-     * @var \Illuminate\Support\Arr
+     * @var array<string, mixed>
      */
-    protected $arrClass;
+    private array $items = [];
 
     /**
-     * @var array registered items
+     * 주어진 키가 레지스트리에 존재하는지 확인한다.
      */
-    protected $items = [];
-
-    /**
-     * @param \Illuminate\Support\Arr $arrClass array class name
-     */
-    public function __construct($arrClass)
+    public function has(string $key): bool
     {
-        $this->arrClass = $arrClass;
+        return Arr::has($this->items, $key);
     }
 
     /**
-     * Determine if the given configuration value exists.
-     *
-     * @param string $key key
-     *
-     * @return bool
+     * 레지스트리에서 키에 대응하는 값을 조회한다.
      */
-    public function has($key)
+    public function get(string $key, mixed $default = null): mixed
     {
-        $class = $this->arrClass;
-
-        return $class::has($this->items, $key);
+        return Arr::get($this->items, $key, $default);
     }
 
     /**
-     * Get the specified configuration value.
-     *
-     * @param string $key key
-     * @param mixed $default default value
-     *
-     * @return mixed
+     * 단일 키 또는 키-값 집합을 레지스트리에 덮어쓴다.
      */
-    public function get($key, $default = null)
+    public function set(string|array $key, mixed $value = null): void
     {
-        $class = $this->arrClass;
-
-        return $class::get($this->items, $key, $default);
-    }
-
-    /**
-     * 주어진 key에 value를 지정한다. 이미 지정된 value가 있다면 덮어씌운다.
-     *
-     * @param array|string $key key
-     * @param mixed $value value for setting
-     *
-     * @return void
-     */
-    public function set($key, $value = null)
-    {
-        $class = $this->arrClass;
-
         if (is_array($key)) {
-            foreach ($key as $innerKey => $innerValue) {
-                $class::set($this->items, $innerKey, $innerValue);
-            }
-        } else {
-            $class::set($this->items, $key, $value);
+            $this->setMany($key);
+
+            return;
         }
+
+        Arr::set($this->items, $key, $value);
     }
 
     /**
-     * 주어진 key에 value를 추가한다.
-     * 만약 해당 key에 지정된 value가 이미 있을 경우, 아무 행동도 하지 않는다.
-     *
-     * @param array|string $key key
-     * @param mixed $value value for adding
-     *
-     * @return void
+     * 값이 아직 없을 때만 항목을 등록한다.
      */
-    public function add($key, $value)
+    public function add(string $key, mixed $value): void
     {
-        $class = $this->arrClass;
-        $this->items = $class::add($this->items, $key, $value);
+        $this->items = Arr::add($this->items, $key, $value);
     }
 
     /**
-     * 주어진 키에 해당하는 array의 제일 앞에 value를 추가한다.
-     * 만약 주어진 키에 해당하는 array가 없다면 array를 생성후 추가한다.
+     * 배열 값의 앞쪽에 새 항목을 추가한다.
      *
-     * @param string $key key
-     * @param mixed $value value for prepend
-     *
-     * @return void
+     * @throws ValueMustBeArrayException
      */
-    public function prepend($key, $value)
+    public function prepend(string $key, mixed $value): void
     {
-        $array = $this->get($key, []);
+        $items = $this->requireArrayValue($key);
+        array_unshift($items, $value);
 
-        if (! is_array($array)) {
-            throw new ValueMustBeArrayException;
-        }
-
-        array_unshift($array, $value);
-
-        $this->set($key, $array);
+        $this->set($key, $items);
     }
 
     /**
-     * 주어진 키에 해당하는 array의 제일 뒤에 value를 추가한다.
-     * 만약 주어진 키에 해당하는 array가 없다면 array를 생성후 추가한다.
+     * 배열 값의 뒤쪽에 새 항목을 추가하거나 식별자 키로 치환한다.
      *
-     * Push a value onto an array configuration value.
-     *
-     * @param string $key key
-     * @param mixed $id pushed data's id
-     * @param mixed $value pushed data's value
-     *
-     * @return void
+     * @throws ValueMustBeArrayException
      */
-    public function push($key, $id, $value = null)
+    public function push(string $key, mixed $id, mixed $value = null): void
     {
-        $array = $this->get($key, []);
-
-        if (! is_array($array)) {
-            throw new ValueMustBeArrayException;
-        }
+        $items = $this->requireArrayValue($key);
 
         if ($value === null) {
-            $value = $id;
-            $array[] = $value;
+            $items[] = $id;
         } else {
-            $array[$id] = $value;
+            $items[$id] = $value;
         }
 
-        $class = $this->arrClass;
-        $this->items = $class::set($this->items, $key, $array);
+        $this->set($key, $items);
     }
 
     /**
-     * 등록된 모든 아이템을 조회한다.
+     * 현재 등록된 전체 항목을 반환한다.
      *
-     * Get all of the configuration items for the application.
-     *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function all()
+    public function all(): array
     {
         return $this->items;
     }
 
     /**
-     * Determine if the given configuration option exists.
-     *
-     * @param string $key key
-     *
-     * @return bool
+     * ArrayAccess의 존재 여부 조회를 레지스트리 조회로 위임한다.
      */
-    #[ReturnTypeWillChange]
-    public function offsetExists($key)
+    public function offsetExists(mixed $offset): bool
     {
-        return $this->has($key);
+        $key = $this->normalizeOffsetKey($offset);
+
+        return $key !== null && $this->has($key);
     }
 
     /**
-     * Get a configuration option.
-     *
-     * @param string $key key
-     *
-     * @return mixed
+     * ArrayAccess의 값 조회를 레지스트리 조회로 위임한다.
      */
-    #[ReturnTypeWillChange]
-    public function offsetGet($key)
+    public function offsetGet(mixed $offset): mixed
     {
-        return $this->get($key);
+        $key = $this->normalizeOffsetKey($offset);
+
+        return $key === null ? null : $this->get($key);
     }
 
     /**
-     * Set a configuration option.
-     *
-     * @param string $key key
-     * @param mixed $value value for setting
-     *
-     * @return void
+     * ArrayAccess 쓰기를 레지스트리 설정으로 위임한다.
      */
-    #[ReturnTypeWillChange]
-    public function offsetSet($key, $value)
+    public function offsetSet(mixed $offset, mixed $value): void
     {
+        $key = $this->normalizeOffsetKey($offset);
+
+        if ($key === null) {
+            return;
+        }
+
         $this->set($key, $value);
     }
 
     /**
-     * Unset a configuration option.
-     *
-     * @param string $key key
-     *
-     * @return void
+     * ArrayAccess 삭제 요청은 null 할당으로 정규화한다.
      */
-    #[ReturnTypeWillChange]
-    public function offsetUnset($key)
+    public function offsetUnset(mixed $offset): void
     {
-        $this->set($key, null);
+        $key = $this->normalizeOffsetKey($offset);
+
+        if ($key === null) {
+            return;
+        }
+
+        $this->set($key);
+    }
+
+    /**
+     * 일괄 입력을 동일한 저장 규칙으로 순차 반영한다.
+     *
+     * @param array<string, mixed> $items
+     */
+    private function setMany(array $items): void
+    {
+        foreach ($items as $key => $value) {
+            Arr::set($this->items, $key, $value);
+        }
+    }
+
+    /**
+     * 배열 전용 조작 전에 현재 값을 검증하고 표준화한다.
+     *
+     * @return array<int|string, mixed>
+     *
+     * @throws ValueMustBeArrayException
+     */
+    private function requireArrayValue(string $key): array
+    {
+        $value = $this->get($key, []);
+
+        if (! is_array($value)) {
+            throw new ValueMustBeArrayException;
+        }
+
+        return $value;
+    }
+
+    /**
+     * ArrayAccess 입력 오프셋을 레지스트리 키 문자열로 정규화한다.
+     */
+    private function normalizeOffsetKey(mixed $offset): ?string
+    {
+        if (is_string($offset)) {
+            return $offset;
+        }
+
+        if (
+            is_int($offset)
+            || is_float($offset)
+            || is_bool($offset)
+            || $offset instanceof Stringable
+        ) {
+            return (string) $offset;
+        }
+
+        return null;
     }
 }

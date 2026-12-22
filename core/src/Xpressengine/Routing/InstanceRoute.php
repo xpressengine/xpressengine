@@ -1,15 +1,14 @@
 <?php
+
 /**
- * Instance Route
+ * Class InstanceRoute
  *
- * PHP version 7
- *
- * @category  Routing
- * @package   Xpressengine\Routing
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * @category    Routing
+ * @package     Xpressengine\Routing
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Routing;
@@ -26,13 +25,13 @@ use Xpressengine\Site\Site;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  *
- * @property string $url        url
- * @property string $module     module id
+ * @property string $url url
+ * @property string $module module id
  * @property string $instance_id instance Id
- * @property string $menu_id     menu id
- * @property string $site_key    site key
+ * @property string $menu_id menu id
+ * @property string $site_key site key
  */
 class InstanceRoute extends DynamicModel
 {
@@ -57,7 +56,6 @@ class InstanceRoute extends DynamicModel
      */
     protected $guarded = ['id'];
 
-
     /**
      * Aggregator relationship
      *
@@ -65,7 +63,7 @@ class InstanceRoute extends DynamicModel
      */
     public function MenuItem()
     {
-        return $this->belongsTo(MenuItem::class,'instance_id','id');
+        return $this->belongsTo(MenuItem::class, 'instance_id', 'id');
     }
 
     /**

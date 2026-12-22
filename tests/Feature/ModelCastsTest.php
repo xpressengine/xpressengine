@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Class ModelCastsTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +29,16 @@ use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Models\WidgetBoxHistory;
 use Xpressengine\Widget\Presenters\BootstrapPresenter;
 
+/**
+ * Class ModelCastsTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class ModelCastsTest extends TestCase
 {
     use DatabaseTransactions;
@@ -65,6 +86,7 @@ class ModelCastsTest extends TestCase
         ]);
 
         $item->id = Str::random(8);
+
         $this->assertRoundTrip($item, ['activated' => 0]);
 
         $term = new Term([
@@ -136,15 +158,17 @@ class ModelCastsTest extends TestCase
 
             $metadata->file_id = (string) Str::uuid();
             $saved = $this->assertRoundTrip($metadata, $fields);
+
             $this->assertIsInt($saved->id);
 
             $file = (new $media)->newFromBuilder($saved->getAttributes());
             $file->setVisible(array_keys($fields));
+
             $this->assertAttributes($file, $fields);
         }
     }
 
-    public function testWidgetHistoryKeepsSeparateSnapshotsForTheSameIdOnTwoSites(): void
+    public function testWidgetHistorySnapshotsStaySiteScoped(): void
     {
         $id = (string) Str::uuid();
 
@@ -181,11 +205,13 @@ class ModelCastsTest extends TestCase
             'second',
         ] as $site) {
             $box = WidgetBox::where('site_key', $site)->findOrFail($id);
+
             $this->assertAttributes($box, [
                 'content' => [],
                 'options' => $options + ['version' => $site],
             ]);
             $history = WidgetBoxHistory::whereWidgetbox($box)->sole();
+
             $this->assertIsInt($history->id);
             $this->assertAttributes($history, [
                 'content' => [
@@ -205,6 +231,7 @@ class ModelCastsTest extends TestCase
         $this->assertAttributes($model, $fields);
         $model->save();
         $saved = $model->fresh();
+
         $this->assertAttributes($saved, $fields);
 
         return $saved;

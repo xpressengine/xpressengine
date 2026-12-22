@@ -1,5 +1,15 @@
 <?php
 
+/**
+ * This file defines server.php.
+ *
+ * @category    Xpressengine
+ * @package     Xpressengine
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 $publicPath = getcwd();
 
 $requestPath = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
@@ -21,7 +31,14 @@ $isRestricted = str_contains($uri, '/.')
     || str_contains($uri, "\0")
     || str_ends_with($path, '.php');
 
-if (($isPublicAsset || $isPublicRootFile) && !$isRestricted && is_file($publicPath.$uri)) {
+if (
+    (
+        $isPublicAsset
+        || $isPublicRootFile
+    )
+    && ! $isRestricted
+    && is_file($publicPath.$uri)
+) {
     return false;
 }
 
@@ -30,6 +47,6 @@ $formattedDateTime = date('D M j H:i:s Y');
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 $remoteAddress = $_SERVER['REMOTE_ADDR'].':'.$_SERVER['REMOTE_PORT'];
 
-file_put_contents('php://stdout', "[$formattedDateTime] $remoteAddress [$requestMethod] URI: $uri\n");
+file_put_contents('php://stdout', "[{$formattedDateTime}] {$remoteAddress} [{$requestMethod}] URI: {$uri}\n");
 
 require_once $publicPath.'/index.php';

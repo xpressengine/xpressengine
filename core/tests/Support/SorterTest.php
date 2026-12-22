@@ -1,24 +1,40 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class SorterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Support;
 
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Support\InfiniteRecursionException;
 use Xpressengine\Support\Sorter;
 
-class SorterTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class SorterTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class SorterTest extends TestCase
 {
     /**
      * @var SorterStub
      */
     protected $sorter;
 
-    public function testSortSimple()
+    public function testSortSimple(): void
     {
         $this->sorter->add('2', Sorter::AFTER, '1');
         $this->sorter->add('3', Sorter::BEFORE, '1');
@@ -38,7 +54,7 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSortComplex()
+    public function testSortComplex(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::AFTER, '6');
@@ -79,7 +95,7 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSortOmittedKey()
+    public function testSortOmittedKey(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::AFTER, '6');
@@ -120,7 +136,7 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSortUsingArray()
+    public function testSortUsingArray(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add([
@@ -157,7 +173,7 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSortUsingComplexArray()
+    public function testSortUsingComplexArray(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add([
@@ -196,7 +212,7 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSortUsingArrayTarget()
+    public function testSortUsingArrayTarget(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::AFTER, [
@@ -241,19 +257,19 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSortRecursionException()
+    public function testSortRecursionException(): void
     {
-        $this->expectException(\Xpressengine\Support\InfiniteRecursionException::class);
+        $this->expectException(InfiniteRecursionException::class);
         // 2 6 4 3 5 1
         $this->sorter->add('2', Sorter::BEFORE, '1');
         $this->sorter->add('3', Sorter::BEFORE, '2');
         $this->sorter->add('1', Sorter::BEFORE, '3');
         $this->sorter->add('4', Sorter::BEFORE, '3');
 
-        $list = $this->sorter->sort();
+        $this->sorter->sort();
     }
 
-    public function testReSort()
+    public function testReSort(): void
     {
         $this->sorter->add('2', Sorter::AFTER, '1');
         $this->sorter->add('3', Sorter::BEFORE, '1');
@@ -285,7 +301,7 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSortWithKeyList()
+    public function testSortWithKeyList(): void
     {
         $this->sorter->add('2', Sorter::AFTER, '1');
         $this->sorter->add('3', Sorter::BEFORE, '1');
@@ -320,7 +336,7 @@ class SorterTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function testSortWithKeyListComplex()
+    public function testSortWithKeyListComplex(): void
     {
         // 2 6 4 3 5 1
         $this->sorter->add([
@@ -383,6 +399,16 @@ class SorterTest extends \PHPUnit\Framework\TestCase
     }
 }
 
+/**
+ * Class SorterStub
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Support
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class SorterStub extends Sorter
 {
     public $relations = [];

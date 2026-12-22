@@ -1,22 +1,20 @@
 <?php
 
 /**
- * This file is config management class
- *
- * PHP version 7
+ * Class ConfigManager
  *
  * @category    Config
  * @package     Xpressengine\Config
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Config;
 
+use App\Facades\XeSite;
 use Closure;
-use XeSite;
 use Xpressengine\Config\Exceptions\DuplicateException;
 use Xpressengine\Config\Exceptions\InvalidArgumentException;
 use Xpressengine\Config\Exceptions\NoParentException;
@@ -31,7 +29,7 @@ use Xpressengine\Config\Exceptions\ValidationException;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class ConfigManager
 {
@@ -63,8 +61,6 @@ class ConfigManager
      */
     protected $maxNameLength = 255;
 
-    public $site_key;
-
     /**
      * constructor
      *
@@ -82,6 +78,7 @@ class ConfigManager
      * @param array $collection entity value list
      * @param string $siteKey site key
      * @return ConfigEntity
+     *
      * @throws DuplicateException
      */
     public function add($group, array $collection, $siteKey = null)
@@ -124,7 +121,7 @@ class ConfigManager
     ) {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
-        list($group, $item) = $this->parseKey($key);
+        [$group, $item] = $this->parseKey($key);
 
         $config = $this->get($group, false, $siteKey);
 
@@ -160,7 +157,7 @@ class ConfigManager
      * @param string $group the name of target
      * @param bool $create if not exists, create new entity object
      * @param string $siteKey site key
-     * @return ConfigEntity
+     * @return ($create is true ? ConfigEntity : ConfigEntity|null)
      */
     public function get($group, $create = false, $siteKey = null)
     {
@@ -172,7 +169,7 @@ class ConfigManager
 
         if (in_array(explode('.', $group)[0], $defaultGroups)) {
             $siteKey = 'default';
-        } else if ($siteKey == null) {
+        } elseif ($siteKey == null) {
             $siteKey = XeSite::getCurrentSiteKey();
         }
 
@@ -211,7 +208,7 @@ class ConfigManager
      * @param mixed $value the value to be set
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
-     * @param string $siteKey site key
+     * @param null $siteKey site key
      * @return void
      */
     public function setVal(
@@ -223,11 +220,9 @@ class ConfigManager
     ) {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
-        list($group, $item) = $this->parseKey($key);
+        [$group, $item] = $this->parseKey($key);
 
-        $config = $this->get($group, false, $siteKey);
-
-        if ($config) {
+        if ($config = $this->get($group, false, $siteKey)) {
             $config = $this->share($config, $item, $value);
             $config = $this->build($this->repo->save($config));
         } else {
@@ -246,7 +241,7 @@ class ConfigManager
      * @param array $collection items and values to be set
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
-     * @param string $siteKey site key
+     * @param null $siteKey site key
      * @return ConfigEntity
      */
     public function set(
@@ -257,15 +252,11 @@ class ConfigManager
         $siteKey = null,
     ) {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        $this->site_key = $siteKey;
 
-        $config = $this->get($group, false, $siteKey);
-
-        if ($config) {
+        if ($config = $this->get($group, false, $siteKey)) {
             foreach ($collection as $item => $value) {
                 $config = $this->share($config, $item, $value);
             }
-
             $config = $this->build($this->repo->save($config));
         } else {
             $config = $this->add($group, $collection, $siteKey);
@@ -285,9 +276,8 @@ class ConfigManager
      * @param array $collection items and values to be set
      * @param bool $toDesc descendants modify if true
      * @param callable|null $filter filter function
-     * @param string $siteKey site key
+     * @param null $siteKey site key
      * @return ConfigEntity
-     * @throws NotExistsException
      */
     public function put(
         $group,
@@ -298,9 +288,7 @@ class ConfigManager
     ) {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
-        $config = $this->get($group, false, $siteKey);
-
-        if (! $config) {
+        if (! $config = $this->get($group, false, $siteKey)) {
             throw new NotExistsException(['name' => $group]);
         }
 
@@ -324,6 +312,7 @@ class ConfigManager
      *
      * @param ConfigEntity $config config entity instance
      * @return ConfigEntity
+     *
      * @throws NotExistsException
      */
     public function modify(ConfigEntity $config)
@@ -357,9 +346,7 @@ class ConfigManager
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
-        $config = $this->get($name, false, $siteKey);
-
-        if ($config) {
+        if ($config = $this->get($name, false, $siteKey)) {
             $this->remove($config);
         }
     }
@@ -392,6 +379,7 @@ class ConfigManager
      * @param ConfigEntity $config config object
      * @param string|null $to parent name
      * @return ConfigEntity
+     *
      * @throws InvalidArgumentException
      * @throws NoParentException
      */
@@ -413,8 +401,8 @@ class ConfigManager
             $this->repo->foster($config, $to);
         }
 
-        $arrName = explode('.', $config->name);
-        $key = array_pop($arrName);
+        $nameSegments = explode('.', $config->name);
+        $key = array_pop($nameSegments);
 
         if ($to !== null) {
             $key = $to.'.'.$key;
@@ -434,7 +422,9 @@ class ConfigManager
     protected function share(ConfigEntity $config, $item, $value)
     {
         if ($value instanceof Closure) {
-            $this->closures[(string) $config->site_key][(string) $config->name][$item] = $value;
+            $siteKey = (string) $config->site_key;
+            $groupName = (string) $config->name;
+            $this->closures[$siteKey][$groupName][$item] = $value;
         } else {
             $config->set($item, $value);
         }
@@ -461,11 +451,12 @@ class ConfigManager
      * @param ConfigEntity $config config instance
      * @return void
      */
-    protected function bindClosure(ConfigEntity $config)
+    protected function bindClosure(ConfigEntity &$config)
     {
-        $closures = $this->closures[(string) $config->site_key][(string) $config->name] ?? [];
+        $siteKey = (string) $config->site_key;
+        $groupName = (string) $config->name;
 
-        foreach ($closures as $item => $closure) {
+        foreach ($this->closures[$siteKey][$groupName] ?? [] as $item => $closure) {
             $config->set($item, $closure);
         }
     }
@@ -484,23 +475,23 @@ class ConfigManager
 
         /** @var ConfigEntity $descendant */
         foreach ($descendants as $descendant) {
-            if ($filter !== null && call_user_func($filter, $descendant) !== true) {
-                continue;
-            }
+            if ($filter === null || call_user_func($filter, $descendant) === true) {
+                if ($items === null) {
+                    $descendant->clear();
+                } else {
+                    foreach ($items as $item) {
+                        $value = $config->getPure($item);
 
-            if ($items === null) {
-                $descendant->clear();
-            } else {
-                foreach ($items as $item) {
-                    $value = $config->getPure($item);
+                        if ($value instanceof Closure) {
+                            continue;
+                        }
 
-                    if (! $value instanceof Closure) {
                         $descendant->set($item, $value);
                     }
                 }
-            }
 
-            $this->repo->save($descendant);
+                $this->repo->save($descendant);
+            }
         }
     }
 
@@ -509,13 +500,14 @@ class ConfigManager
      *
      * @param ConfigEntity $config config instance
      * @return void
+     *
      * @throws ValidationException
      */
     protected function validating(ConfigEntity $config)
     {
-        $len = strlen((string) $config->name);
+        $nameLength = strlen((string) $config->name);
 
-        if ($len < $this->minNameLength || $len > $this->maxNameLength) {
+        if ($nameLength < $this->minNameLength || $nameLength > $this->maxNameLength) {
             throw new ValidationException([
                 'message' => sprintf(
                     'The config group name must be between %d and %d.',
@@ -535,6 +527,7 @@ class ConfigManager
      *
      * @param string $key key string
      * @return array
+     *
      * @throws InvalidArgumentException
      */
     private function parseKey($key)

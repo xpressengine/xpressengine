@@ -1,16 +1,14 @@
 <?php
 
 /**
- * RoutingServiceProvider.php
- *
- * PHP version 7
+ * Class RoutingServiceProvider
  *
  * @category    Providers
  * @package     App\Providers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace App\Providers;
@@ -24,15 +22,18 @@ use Illuminate\Routing\Matching\SchemeValidator;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Xpressengine\Menu\MenuHandler;
 use Xpressengine\Routing\InstanceConfig;
 use Xpressengine\Routing\InstanceRoute;
 use Xpressengine\Routing\ModuleValidator;
-use Xpressengine\Routing\Repositories\CacheDecorator;
 use Xpressengine\Routing\Repositories\DatabaseRouteRepository;
 use Xpressengine\Routing\Repositories\MemoryDecorator;
 use Xpressengine\Routing\RouteCollection;
 use Xpressengine\Routing\RouteRepository;
 use Xpressengine\Routing\UriValidator;
+use Xpressengine\Site\SiteHandler;
+use Xpressengine\Theme\Stores\ThemeSelectionStore;
+use Xpressengine\Theme\ThemeHandler;
 
 /**
  * Class RoutingServiceProvider
@@ -42,7 +43,7 @@ use Xpressengine\Routing\UriValidator;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class RoutingServiceProvider extends ServiceProvider
 {
@@ -54,20 +55,20 @@ class RoutingServiceProvider extends ServiceProvider
     public function boot()
     {
         $validator = Route::getValidators()['module'];
-        $validator->boot($this->app['xe.router'], $this->app['xe.site']);
+        $validator->boot($this->app->make(RouteRepository::class), $this->app->make(SiteHandler::class));
 
-        $this->app['events']->listen(RouteMatched::class, function (RouteMatched $event) use ($validator) {
+        $this->app->make('events')->listen(RouteMatched::class, function (RouteMatched $event) use ($validator) {
             $module = $event->route->getAction('module');
             $instanceConfig = InstanceConfig::instance();
 
             if ($instanceConfig->getTheme() !== null) {
-                $this->app['xe.theme']->selectTheme(null);
+                $this->app->make(ThemeSelectionStore::class)->clear();
             }
 
             $instanceConfig->reset();
 
-            $siteKey = $this->app['xe.site']->getCurrentSiteKey();
-            $menu = $this->app['xe.menu'];
+            $siteKey = $this->app->make(SiteHandler::class)->getCurrentSiteKey();
+            $menu = $this->app->make(MenuHandler::class);
             $instanceRoute = $module === null ? null : $validator->getInstanceRoute($event->request);
 
             if ($instanceRoute !== null && $instanceRoute->module === $module) {
@@ -83,9 +84,9 @@ class RoutingServiceProvider extends ServiceProvider
                     $menuConfig = $menu->getMenuItemTheme($item);
                     $theme = $menuConfig?->get($event->request->isMobile() ? 'mobileTheme' : 'desktopTheme');
 
-                    if ($theme !== null && $theme !== '') {
+                    if (is_string($theme) && $theme !== '') {
                         $instanceConfig->setTheme($theme);
-                        $this->app['xe.theme']->selectTheme($theme);
+                        $this->app->make(ThemeHandler::class)->selectTheme($theme);
                     }
                 }
             }
@@ -113,13 +114,7 @@ class RoutingServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(RouteRepository::class, function ($app) {
-            $repo = new DatabaseRouteRepository($app['config'], InstanceRoute::class);
-
-            if ($app['config']['app.debug'] !== true) {
-                $repo = new CacheDecorator($repo, $app['cache.store']);
-            }
-
-            return new MemoryDecorator($repo);
+            return new MemoryDecorator(new DatabaseRouteRepository($app['config'], InstanceRoute::class));
         });
 
         $this->app->alias(RouteRepository::class, 'xe.router');
@@ -129,8 +124,9 @@ class RoutingServiceProvider extends ServiceProvider
          * boot 가 아닌 register 에서 처리
          */
         $this->setNewRouteValidator();
-        $this->registerMacro($this->app['router']);
-        $this->registerRouteCollection($this->app['router']);
+        $router = $this->app->make('router');
+        $this->registerMacro($router);
+        $this->registerRouteCollection($router);
     }
 
     /**
@@ -196,6 +192,7 @@ class RoutingServiceProvider extends ServiceProvider
                 $attributes = array_merge($attributes, $routeOptions);
             }
 
+            /** @var Router $this */
             $this->group($attributes, $callback);
         };
 
@@ -227,6 +224,7 @@ class RoutingServiceProvider extends ServiceProvider
                 $attributes = array_merge($attributes, $routeOptions);
             }
 
+            /** @var Router $this */
             $this->group($attributes, $callback);
         };
 
@@ -255,6 +253,7 @@ class RoutingServiceProvider extends ServiceProvider
 
             $attributes = [
                 'prefix' => $pattern,
+                'as' => $key.'.',
                 'module' => $key,
                 'middleware' => [
                     'web',
@@ -276,10 +275,9 @@ class RoutingServiceProvider extends ServiceProvider
                 }
             }
 
-            $router = $this;
-
-            app('events')->listen('booted.plugins', function () use ($router, $attributes, $callback) {
-                $router->group($attributes, $callback);
+            app('events')->listen('booted.plugins', function () use ($attributes, $callback) {
+                /** @var Router $this */
+                $this->group($attributes, $callback);
             });
         };
 
@@ -299,8 +297,10 @@ class RoutingServiceProvider extends ServiceProvider
 
         // HTTP에서 route:cache를 호출해도 캐시를 만드는 새 앱은 콘솔 커널로 부팅한다.
         if ($this->app->resolved(ConsoleKernel::class)) {
-            $this->app['events']->listen('booting.plugins', static function () use ($router) {
-                $router->getRoutes()->snapshotCacheableRoutes();
+            $this->app->make('events')->listen('booting.plugins', static function () use ($router) {
+                /** @var RouteCollection $routes */
+                $routes = $router->getRoutes();
+                $routes->snapshotCacheableRoutes();
             });
         }
     }

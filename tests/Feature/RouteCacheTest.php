@@ -1,10 +1,31 @@
 <?php
 
+/**
+ * Class RouteCacheTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Tests\Feature;
 
 use Illuminate\Routing\Route;
 use Tests\TestCase;
 
+/**
+ * Class RouteCacheTest
+ *
+ * @category    Feature
+ * @package     Tests\Feature
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class RouteCacheTest extends TestCase
 {
     public function createApplication()
@@ -24,7 +45,7 @@ class RouteCacheTest extends TestCase
         }
     }
 
-    public function testNonConsoleCacheOnlyCompilesRoutesRegisteredBeforePluginBoot(): void
+    public function testHttpCacheExcludesPostBootRoutes(): void
     {
         $this->assertFalse($this->app->runningInConsole());
         $routes = $this->app->make('router')->getRoutes();

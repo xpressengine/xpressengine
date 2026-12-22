@@ -1,16 +1,14 @@
 <?php
 
 /**
- * VirtualConnection
- *
- * PHP version 7
+ * Class VirtualConnection
  *
  * @category    Database
  * @package     Xpressengine\Database
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Database;
@@ -19,9 +17,11 @@ use Closure;
 use Exception;
 use Generator;
 use Illuminate\Contracts\Cache\Repository as CacheContract;
+use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DetectsLostConnections;
 use Illuminate\Database\MySqlConnection;
+use Illuminate\Database\Query\Expression;
 use ReflectionFunction;
 use Throwable;
 use Xpressengine\Plugins\Comment\Plugin as CommentPlugin;
@@ -34,14 +34,16 @@ use Xpressengine\Plugins\Comment\Plugin as CommentPlugin;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class VirtualConnection implements VirtualConnectionInterface
 {
     use DetectsLostConnections;
 
     /**
-     * @var ConnectionInterface
+     * Framework connections supply grammar/schema APIs; custom implementations remain supported.
+     *
+     * @var Connection|ConnectionInterface
      */
     protected $connection;
 
@@ -160,7 +162,7 @@ class VirtualConnection implements VirtualConnectionInterface
      * Get a new raw query expression.
      *
      * @param mixed $value value
-     * @return \Illuminate\Database\Query\Expression
+     * @return Expression
      */
     public function raw($value)
     {
@@ -197,8 +199,12 @@ class VirtualConnection implements VirtualConnectionInterface
      * @param array $fetchUsing PDO fetch arguments
      * @return array
      */
-    public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
-    {
+    public function select(
+        $query,
+        $bindings = [],
+        $useReadPdo = true,
+        array $fetchUsing = [],
+    ) {
         return $this->connection->select($query, $bindings, $useReadPdo, $fetchUsing);
     }
 
@@ -211,8 +217,12 @@ class VirtualConnection implements VirtualConnectionInterface
      * @param array $fetchUsing PDO fetch arguments
      * @return Generator
      */
-    public function cursor($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
-    {
+    public function cursor(
+        $query,
+        $bindings = [],
+        $useReadPdo = true,
+        array $fetchUsing = [],
+    ) {
         return $this->connection->cursor($query, $bindings, $useReadPdo, $fetchUsing);
     }
 
@@ -318,28 +328,28 @@ class VirtualConnection implements VirtualConnectionInterface
             || $connection->transactionLevel() !== 0
             || ! ((new ReflectionFunction($callback))->getClosureThis() instanceof CommentPlugin)
         ) {
-            return $connection->transaction($callback, $attempts);
+            return $connection->transaction(fn () => $callback($this), $attempts);
         }
 
-        return $connection->transaction(static function (MySqlConnection $db) use ($callback) {
-            $pdo = $db->getPdo();
-            $schema = $db->getSchemaBuilder();
-            $existed = $schema->hasTable('comment_target');
+        return $connection->transaction(function (MySqlConnection $mysqlConnection) use ($callback) {
+            $pdo = $mysqlConnection->getPdo();
+            $schema = $mysqlConnection->getSchemaBuilder();
+            $tableExisted = $schema->hasTable('comment_target');
 
-            $result = $callback($db);
+            $callbackResult = $callback($this);
 
             // MySQL ended the PDO transaction, not Laravel's transaction scope.
             // Restore it before Laravel commits: a failed commit now discards callbacks.
             if (
-                $db->transactionLevel() === 1
-                && $db->getRawPdo() === $pdo
+                $mysqlConnection->transactionLevel() === 1
+                && $mysqlConnection->getRawPdo() === $pdo
                 && ! $pdo->inTransaction()
-                && $schema->hasTable('comment_target') !== $existed
+                && $schema->hasTable('comment_target') !== $tableExisted
             ) {
                 $pdo->beginTransaction();
             }
 
-            return $result;
+            return $callbackResult;
         }, $attempts);
     }
 
@@ -444,7 +454,7 @@ class VirtualConnection implements VirtualConnectionInterface
 
         $schema = $this->connection->getSchemaBuilder()->getColumnListing($table);
 
-        if (count($schema) === 0) {
+        if (blank($schema)) {
             return false;
         }
 

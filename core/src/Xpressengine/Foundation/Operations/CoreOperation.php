@@ -1,52 +1,51 @@
 <?php
 
 /**
- * CoreOperation.php
- *
- * PHP version 7
+ * Class CoreOperation
  *
  * @category    Foundation
- * @package     Xpressengine\Foundation
+ * @package     Xpressengine\Foundation\Operations
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
+
+declare(strict_types=1);
 
 namespace Xpressengine\Foundation\Operations;
 
 /**
- * Class CoreOperation
+ * XE 코어 업데이트 작업의 대상 버전을 보관한다.
  *
  * @category    Foundation
  * @package     Xpressengine\Foundation
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class CoreOperation extends Operation
+final class CoreOperation extends Operation
 {
     /**
-     * Set the core version.
+     * 업데이트할 코어 버전을 설정한다.
      *
-     * @param string|null $ver version
-     * @return $this
+     * @return self
      */
-    public function version($ver)
+    public function version(string $version): self
     {
-        $this->data['version'] = $ver;
+        $this->operationPayload['version'] = $version;
 
         return $this;
     }
 
     /**
-     * Get the core version.
-     *
-     * @return string|null
+     * 업데이트할 코어 버전을 반환한다.
      */
-    public function getVersion()
+    public function getVersion(): ?string
     {
-        return $this->data['version'] ?? null;
+        return $this->getStringField(
+            key: 'version',
+        );
     }
 }

@@ -1,31 +1,83 @@
 <?php
 
+/**
+ * Class OperatorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Foundation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
 namespace Xpressengine\Tests\Foundation;
 
+use FilesystemIterator;
 use JsonException;
+use LogicException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use RuntimeException;
 use Xpressengine\Foundation\Operator;
 
+/**
+ * Class OperatorTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Foundation
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
 class OperatorTest extends TestCase
 {
     private $path;
 
-    public function testExpiredLiveProcessIsReadOnlyAndCannotBeRecovered(): void
+    public function testUnavailableOperationMethodsReturnNullWithoutChangingMode(): void
+    {
+        $operator = new Operator(operationFilePath: $this->path);
+        $operator->setPrivateMode(runFlagOrLogFile: 'logs/private.log', legacyRunFlag: false);
+
+        $this->assertNull($operator->getVersion());
+        $this->assertTrue($operator->isReady());
+        $this->assertSame('logs/private.log', $operator->getLogFile());
+    }
+
+    public function testUnlockWithoutAnOperationDoesNotClearTheLock(): void
+    {
+        file_put_contents($this->path, '{"lock":true}');
+        $operator = new Operator($this->path);
+
+        try {
+            $this->expectException(LogicException::class);
+            $operator->unlock();
+        } finally {
+            $this->assertTrue($operator->isLocked());
+            $this->assertSame('{"lock":true}', file_get_contents($this->path));
+        }
+    }
+
+    public function testExpiredLiveProcessRejectsRecoveryWithoutWrites(): void
     {
         $operator = new Operator($this->path);
         $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
         $lease = $operator->startProcess();
         $operator->lock();
         $original = file_get_contents($this->path);
+
         try {
             $status = (new Operator($this->path))->status();
+
             $this->assertSame('expired', $status['status']);
             $this->assertSame('running', $status['process']);
             $this->assertFalse($status['recoverable']);
             $this->assertSame($original, file_get_contents($this->path));
+
             try {
                 (new Operator($this->path))->recover($status['id']);
                 $this->fail('A live process was recovered.');
@@ -38,7 +90,7 @@ class OperatorTest extends TestCase
         }
     }
 
-    public function testReplacedProcessLeaseCannotBeMistakenForATerminatedWorker(): void
+    public function testReplacedLeaseLeavesProcessUnknown(): void
     {
         $operator = new Operator($this->path);
         $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
@@ -48,10 +100,13 @@ class OperatorTest extends TestCase
         $path = glob(dirname($this->path).'/.operation-*.lock')[0];
         rename($path, $path.'.held');
         file_put_contents($path, $operator->getId());
+
         try {
             $status = (new Operator($this->path))->status();
+
             $this->assertSame('unknown', $status['process']);
             $this->assertFalse($status['recoverable']);
+
             try {
                 (new Operator($this->path))->recover($operator->getId());
                 $this->fail('A replacement lease bypassed process ownership.');
@@ -64,7 +119,7 @@ class OperatorTest extends TestCase
         }
     }
 
-    public function testChildProcessRetainsTheWorkerLeaseUntilItExits(): void
+    public function testChildRetainsLeaseUntilExit(): void
     {
         if (! function_exists('proc_open') || PHP_OS_FAMILY === 'Windows') {
             $this->markTestSkipped('Requires POSIX child-process descriptor inheritance.');
@@ -74,25 +129,47 @@ class OperatorTest extends TestCase
         $lease = $operator->startProcess();
         $operator->lock();
         $child = proc_open(
-            [PHP_BINARY, '-r', 'echo "ready\\n"; fflush(STDOUT); fgets(STDIN);'],
-            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            [
+                PHP_BINARY,
+                '-r',
+                'echo "ready\\n"; fflush(STDOUT); fgets(STDIN);',
+            ],
+            [
+                0 => [
+                    'pipe',
+                    'r',
+                ],
+                1 => [
+                    'pipe',
+                    'w',
+                ],
+                2 => [
+                    'pipe',
+                    'w',
+                ],
+            ],
             $pipes,
         );
+
         try {
             $this->assertIsResource($child);
             stream_set_timeout($pipes[1], 3);
+
             $this->assertSame("ready\n", fgets($pipes[1]));
             fclose($lease);
             $lease = null;
             $status = (new Operator($this->path))->status();
+
             $this->assertSame('running', $status['process']);
             $this->assertFalse($status['recoverable']);
         } finally {
             if (is_resource($lease)) {
                 fclose($lease);
             }
+
             if (is_resource($child)) {
                 fwrite($pipes[0], "\n");
+
                 foreach ($pipes as $pipe) {
                     fclose($pipe);
                 }
@@ -102,7 +179,7 @@ class OperatorTest extends TestCase
         $this->assertSame('ended', (new Operator($this->path))->status()['process']);
     }
 
-    public function testRecoveryArchivesExactlyOnceAndPreservesTheOriginalLog(): void
+    public function testRecoveryArchivesOnceAndPreservesLog(): void
     {
         mkdir(dirname($this->path).'/logs');
         $log = "DB_PASSWORD=not-for-output\n<script>alert(1)</script>\n";
@@ -116,16 +193,20 @@ class OperatorTest extends TestCase
         $first = new Operator($this->path);
         $second = new Operator($this->path);
         $id = $first->status()['id'];
+
         $this->assertTrue($second->status()['recoverable']);
         $backup = $first->recover($id);
+
         $this->assertSame($original, file_get_contents($backup));
         $this->assertSame($log, file_get_contents(dirname($this->path).'/logs/current.log'));
         $status = $first->status();
+
         $this->assertSame('expired', $status['status']);
         $this->assertFalse($status['locked']);
         $this->assertTrue($status['recovered']);
         $this->assertNotNull($status['completed_at']);
         $saved = file_get_contents($this->path);
+
         try {
             $second->recover($id);
             $this->fail('A concurrent recovery ran twice.');
@@ -136,17 +217,19 @@ class OperatorTest extends TestCase
         }
     }
 
-    public function testRecoveryRejectsAnOwnerChangedSinceObservationAndUnknownLegacyProcess(): void
+    public function testRecoveryRejectsChangedOwnerAndUnknownProcess(): void
     {
         $operator = new Operator($this->path);
         $operator->setPluginMode()->expiresAt('2000-01-01 00:00:00');
         $operator->lock();
         $status = $operator->status();
+
         $this->assertSame('unknown', $status['process']);
         $this->assertFalse($status['recoverable']);
         $operator->unlock();
         $operator->setPrivateMode()->lock();
         $original = file_get_contents($this->path);
+
         try {
             (new Operator($this->path))->recover($status['id']);
             $this->fail('Recovery changed the replacement owner.');
@@ -156,11 +239,16 @@ class OperatorTest extends TestCase
         }
     }
 
-    public function testCorruptStateHasAnActionableReadOnlyDiagnostic(): void
+    public function testCorruptStateReportsDiagnosticsWithoutWrites(): void
     {
-        foreach (['{"lock":', '{"type":"core","operations":{"core":{"status":[]}}}', '{"operations":{"core":{"expires_at":"not-a-date"}}}'] as $json) {
+        foreach ([
+            '{"lock":',
+            '{"type":"core","operations":{"core":{"status":[]}}}',
+            '{"operations":{"core":{"expires_at":"not-a-date"}}}',
+        ] as $json) {
             file_put_contents($this->path, $json);
             $status = (new Operator($this->path))->status();
+
             $this->assertSame('unknown', $status['status']);
             $this->assertTrue($status['diagnostic']);
             $this->assertFalse($status['recoverable']);
@@ -171,7 +259,13 @@ class OperatorTest extends TestCase
 
     public function testBackupPermissionFailurePreservesStateAndLock(): void
     {
-        if (DIRECTORY_SEPARATOR === '\\' || (function_exists('posix_geteuid') && posix_geteuid() === 0)) {
+        if (
+            DIRECTORY_SEPARATOR === '\\'
+            || (
+                function_exists('posix_geteuid')
+                && posix_geteuid() === 0
+            )
+        ) {
             $this->markTestSkipped('Requires a non-root POSIX permission check.');
         }
         $operator = new Operator($this->path);
@@ -181,6 +275,7 @@ class OperatorTest extends TestCase
         fclose($lease);
         $original = file_get_contents($this->path);
         chmod(dirname($this->path), 0500);
+
         try {
             try {
                 (new Operator($this->path))->recover($operator->getId());
@@ -194,7 +289,7 @@ class OperatorTest extends TestCase
         }
     }
 
-    public function testLogsAreOwnerScopedMaskedAndNeverFollowOutsideSymlinks(): void
+    public function testLogReadsMaskSecretsAndEnforceOwnershipBoundaries(): void
     {
         mkdir(dirname($this->path).'/logs');
         $operator = new Operator($this->path);
@@ -205,15 +300,34 @@ class OperatorTest extends TestCase
             ."APP_KEY=secret-five\n--password secret-six\n{\"password\":\"escaped\\\"secret-seven\"}\n";
         file_put_contents(dirname($this->path).'/logs/current.log', $original);
         $read = $operator->readLog($operator->getId());
+
         $this->assertNull($read['error']);
         $this->assertStringContainsString('<img src=x onerror=alert(1)>', $read['text']);
-        foreach (['secret-one', 'secret-two', 'secret-three', 'secret-four', 'secret-five', 'secret-six', 'secret-seven'] as $secret) {
+
+        foreach ([
+            'secret-one',
+            'secret-two',
+            'secret-three',
+            'secret-four',
+            'secret-five',
+            'secret-six',
+            'secret-seven',
+        ] as $secret) {
             $this->assertStringNotContainsString($secret, $read['text']);
         }
         $this->assertSame($original, file_get_contents(dirname($this->path).'/logs/current.log'));
+
         $this->assertNotNull($operator->readLog(str_repeat('a', 32))['error']);
-        if (DIRECTORY_SEPARATOR !== '\\' && (! function_exists('posix_geteuid') || posix_geteuid() !== 0)) {
+
+        if (
+            DIRECTORY_SEPARATOR !== '\\'
+            && (
+                ! function_exists('posix_geteuid')
+                || posix_geteuid() !== 0
+            )
+        ) {
             chmod(dirname($this->path).'/logs/current.log', 0000);
+
             try {
                 $this->assertNotNull($operator->readLog()['error']);
             } finally {
@@ -222,10 +336,12 @@ class OperatorTest extends TestCase
         }
         $operator->log('logs/missing.log');
         $operator->save();
+
         $this->assertNotNull($operator->readLog()['error']);
         symlink($this->path, dirname($this->path).'/logs/outside.log');
         $operator->log('logs/outside.log');
         $operator->save();
+
         $this->assertNotNull($operator->readLog()['error']);
     }
 
@@ -243,11 +359,12 @@ class OperatorTest extends TestCase
         }
 
         file_put_contents($this->path, '{"type":"plugin","lock":true}');
+
         $this->assertTrue($operator->isLocked());
         $this->assertTrue($operator->isPlugin());
     }
 
-    public function testRecoveryExcludesWritersAndRejectsAnotherRunWithTheSameModeAndLog(): void
+    public function testRecoveryExcludesWritersAndRejectsReplacementOwners(): void
     {
         $first = new Operator($this->path);
         $first->setPrivateMode()->log('logs/same.log');
@@ -268,22 +385,24 @@ class OperatorTest extends TestCase
         $next->unlock();
         $next->setPrivateMode()->log('logs/same.log');
         $next->lock();
+
         $this->assertNotSame($id, $next->getId());
         $saved = file_get_contents($this->path);
 
         try {
             $first->assertOwner($id, fn () => $this->fail('The former owner entered recovery.'));
             $this->fail('The former owner retained access.');
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $this->assertSame($saved, file_get_contents($this->path));
         }
     }
 
-    public function testConcurrentFirstSaveCannotReplaceAnotherCommandsLock(): void
+    public function testConcurrentFirstSavePreservesExistingLock(): void
     {
         unlink($this->path);
         $first = new Operator($this->path);
         $second = new Operator($this->path);
+
         $this->assertNull($first->getOperation());
         $this->assertNull($second->getOperation());
         $this->assertFileDoesNotExist($this->path);
@@ -294,7 +413,7 @@ class OperatorTest extends TestCase
         try {
             $second->setPluginMode()->lock();
             $this->fail('A competing first save replaced the lock.');
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $this->assertFalse($second->isLocked());
             $this->assertSame($original, file_get_contents($this->path));
         }
@@ -303,12 +422,13 @@ class OperatorTest extends TestCase
         $second->load();
         $second->setPluginMode()->lock();
         $saved = new Operator($this->path);
+
         $this->assertTrue($saved->isPlugin());
         $this->assertTrue($saved->isLocked());
         $this->assertTrue($saved->getOperation(Operator::TYPE_CORE)->isFailed());
     }
 
-    public function testUnreadablePathPreservesTheLoadedOperationAndItsWriteSnapshot(): void
+    public function testUnreadablePathPreservesOperationAndWriteSnapshot(): void
     {
         $operator = new Operator($this->path);
         $operator->setPluginMode()->install('vendor/example', '1.0');
@@ -327,7 +447,7 @@ class OperatorTest extends TestCase
                 try {
                     $operator->$method();
                     $this->fail("Unexpected success: {$method}");
-                } catch (RuntimeException $e) {
+                } catch (RuntimeException) {
                     $this->assertTrue($operator->isLocked());
                     $this->assertTrue($operator->isRunning());
                     $this->assertNull($operator->getCompletedAt());
@@ -342,10 +462,11 @@ class OperatorTest extends TestCase
 
         $operator->succeed();
         $operator->unlock();
+
         $this->assertTrue((new Operator($this->path))->isSucceed());
     }
 
-    public function testMalformedReloadDoesNotClearOrReplaceThePreviousLock(): void
+    public function testMalformedReloadPreservesPreviousLock(): void
     {
         $operator = new Operator($this->path);
         $operator->setCoreMode()->lock();
@@ -354,7 +475,7 @@ class OperatorTest extends TestCase
         try {
             $operator->load();
             $this->fail('Incomplete operation JSON was accepted.');
-        } catch (JsonException $e) {
+        } catch (JsonException) {
             $this->assertTrue($operator->isCore());
             $this->assertTrue($operator->isLocked());
         }
@@ -362,14 +483,14 @@ class OperatorTest extends TestCase
         try {
             $operator->unlock();
             $this->fail('The failed reload advanced the write snapshot.');
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $this->assertSame('{"lock":', file_get_contents($this->path));
         }
     }
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testShortWriteLeavesThePreviousFileIntactAndCanBeRetried(): void
+    public function testShortWritePreservesFileAndAllowsRetry(): void
     {
         if (
             ! function_exists('posix_setrlimit')
@@ -386,12 +507,13 @@ class OperatorTest extends TestCase
 
         // 파일 크기 제한으로 실제 부분 쓰기를 유도한다.
         pcntl_signal(SIGXFSZ, SIG_IGN);
+
         $this->assertTrue(posix_setrlimit(POSIX_RLIMIT_FSIZE, 1_024, POSIX_RLIMIT_INFINITY));
 
         try {
             $operator->save();
             $this->fail('The short write was reported as successful.');
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $this->assertSame($original, file_get_contents($this->path));
             $this->assertTrue($operator->isLocked());
         } finally {
@@ -399,10 +521,11 @@ class OperatorTest extends TestCase
         }
 
         $operator->save();
+
         $this->assertSame($operator->getInstall(), (new Operator($this->path))->getInstall());
     }
 
-    public function testQueuedPluginDoesNotExposePreviousResultsOrOverwriteCoreHistory()
+    public function testQueuedPluginClearsResultsAndPreservesCoreHistory(): void
     {
         $core = [
             'status' => 'succeed',
@@ -429,6 +552,7 @@ class OperatorTest extends TestCase
         $operator = new Operator($this->path);
         $operator->setPluginMode(false)->save();
         $operator->load();
+
         $this->assertTrue($operator->isReady());
         $this->assertTrue($operator->isInProgress());
         $this->assertNull($operator->getLogFile());
@@ -439,6 +563,7 @@ class OperatorTest extends TestCase
         $operator->running()->log('logs/plugin.log')->install('new', '2.0');
         $operator->lock();
         $running = new Operator($this->path);
+
         $this->assertTrue($running->isRunning());
         $this->assertTrue($running->isLocked());
         $this->assertSame('logs/plugin.log', $running->getLogFile());
@@ -447,6 +572,7 @@ class OperatorTest extends TestCase
         $operator->succeed();
         $operator->unlock();
         $running->load();
+
         $this->assertTrue($running->isSucceed());
         $this->assertFalse($running->isLocked());
         $this->assertFalse($running->isInProgress());
@@ -454,12 +580,13 @@ class OperatorTest extends TestCase
         $this->assertSame($core, $running->getOperation(Operator::TYPE_CORE)->toArray());
     }
 
-    public function testUnfinishedAndExpiredOperationsAreReleasedWithDistinctResults()
+    public function testUnlockDistinguishesUnfinishedAndExpiredOperations(): void
     {
         $operator = new Operator($this->path);
         $operator->setPrivateMode()->lock();
         $operator->unlock();
         $operator->load();
+
         $this->assertTrue($operator->isPrivate());
         $this->assertTrue($operator->isFailed());
         $this->assertNotNull($operator->getCompletedAt());
@@ -468,18 +595,20 @@ class OperatorTest extends TestCase
         $operator->expiresAt('2000-01-01 00:00:00');
         $operator->unlock();
         $operator->load();
+
         $this->assertTrue($operator->isExpired());
         $this->assertFalse($operator->isLocked());
         $this->assertNotNull($operator->getCompletedAt());
     }
 
-    public function testExpiredCommandCannotReleaseTheRetriedCommandsLock(): void
+    public function testExpiredCommandCannotReleaseRetryLock(): void
     {
         $expired = new Operator($this->path);
         $expired->setCoreMode()->expiresAt('2000-01-01 00:00:00');
         $expired->lock();
 
         $retry = new Operator($this->path);
+
         $this->assertTrue($retry->timeover());
         $retry->unlock();
         $retry->setPrivateMode()->lock();
@@ -488,27 +617,30 @@ class OperatorTest extends TestCase
         try {
             $expired->unlock();
             $this->fail('The expired process released a newer lock.');
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $this->assertSame($original, file_get_contents($this->path));
             $expired->load();
+
             $this->assertTrue($expired->isLocked());
             $this->assertTrue($expired->isPrivate());
             $this->assertTrue($expired->getOperation(Operator::TYPE_CORE)->isExpired());
         }
     }
 
-    public function testStaleWriterCannotReplaceAnotherCommandsLock()
+    public function testStaleWriterCannotReplaceAnotherCommandsLock(): void
     {
         $first = new Operator($this->path);
         $second = new Operator($this->path);
+
         $this->assertFalse($second->isLocked());
         $first->setCoreMode()->lock();
 
         try {
             $second->setPluginMode()->lock();
             $this->fail('A competing command acquired the lock.');
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $second->load();
+
             $this->assertTrue($second->isCore());
             $this->assertTrue($second->isLocked());
         }
@@ -526,10 +658,11 @@ class OperatorTest extends TestCase
     protected function tearDown(): void
     {
         $directory = dirname($this->path);
-        $files = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::CHILD_FIRST,
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST,
         );
+
         foreach ($files as $file) {
             $file->isDir() && ! $file->isLink() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }

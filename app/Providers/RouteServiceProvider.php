@@ -1,19 +1,26 @@
 <?php
 
 /**
- * RouteServiceProvider.php
- *
- * PHP version 7
+ * Class RouteServiceProvider
  *
  * @category    Providers
  * @package     App\Providers
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
+
+/*
+ * Original attribution and license notices:
+ * @license https://opensource.org/licenses/MIT MIT
+ * @link https://laravel.com
+ */
+
 namespace App\Providers;
 
-use Blade;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Xpressengine\Routing\RouteCollection;
 
@@ -22,11 +29,17 @@ use Xpressengine\Routing\RouteCollection;
  *
  * @category    Providers
  * @package     App\Providers
- * @license     https://opensource.org/licenses/MIT MIT
- * @link        https://laravel.com
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class RouteServiceProvider extends ServiceProvider
 {
+    private const string WEB_ROUTES_PATH = 'routes/web.php';
+
+    private const string API_ROUTES_PATH = 'routes/api.php';
+
     /**
      * 기존 action('Controller@method') 호출과 API 라우트의 기본 네임스페이스다.
      *
@@ -39,7 +52,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         parent::boot();
 
@@ -51,7 +64,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function map()
+    public function map(): void
     {
         $this->mapApiRoutes();
 
@@ -66,7 +79,7 @@ class RouteServiceProvider extends ServiceProvider
         parent::loadCachedRoutes();
 
         $this->app->booted(function () {
-            $router = $this->app['router'];
+            $router = $this->app->make('router');
             $routes = new RouteCollection;
 
             foreach ($router->getRoutes() as $route) {
@@ -84,9 +97,9 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapWebRoutes()
+    protected function mapWebRoutes(): void
     {
-        Route::middleware('web')->group(base_path('routes/web.php'));
+        Route::middleware('web')->group(base_path(path: self::WEB_ROUTES_PATH));
     }
 
     /**
@@ -96,12 +109,12 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapApiRoutes()
+    protected function mapApiRoutes(): void
     {
         Route::prefix('api')
             ->middleware('api')
             ->namespace($this->namespace)
-            ->group(base_path('routes/api.php'));
+            ->group(base_path(path: self::API_ROUTES_PATH));
     }
 
     /**
@@ -109,7 +122,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function extendBlade()
+    protected function extendBlade(): void
     {
         Blade::directive(
             'expose_route',
