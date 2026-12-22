@@ -49,10 +49,12 @@ const mutations = {
   }
 }
 
-export const module = {
+const storeModule = {
   namespaced,
   state,
   getters,
   actions,
   mutations
 }
+
+export { storeModule as module }

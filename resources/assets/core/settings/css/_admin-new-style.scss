@@ -125,7 +125,6 @@
 // 테이블
 .table-scroll {
   overflow-x: auto;
-  min-height: 0.01%; // Workaround for IE9 bug (see https://github.com/twbs/bootstrap/issues/14837)
 }
 
 // 회원가입 세팅 테이블

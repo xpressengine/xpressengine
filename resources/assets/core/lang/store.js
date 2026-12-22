@@ -82,10 +82,12 @@ function findLocale(locale) {
   })
 }
 
-export const module = {
+const storeModule = {
   namespaced: true,
   state,
   getters,
   actions,
   mutations
 }
+
+export { storeModule as module }

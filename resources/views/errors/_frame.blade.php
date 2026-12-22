@@ -28,7 +28,6 @@
         <meta charset="utf-8">
         <title>{{ $exception->getStatusCode() }} - XpressEngine</title>
         <meta name="Generator" content="XpressEngine 3">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
         <link
                 href="{{ asset('/assets/core/common/css/xe-common.css') }}"

@@ -292,7 +292,6 @@ header .header-inner {
         border-right: 1px solid #b3c2fd;
         background-color: transparent;
         -webkit-transform: rotate(45deg);
-        -ms-transform: rotate(45deg);
         transform: rotate(45deg);
         content: "";
       }
@@ -517,7 +516,6 @@ h2.title-installer {
         background-color: #fff;
         border-radius: 1px;
         -webkit-transform: rotate(-45deg);
-        -ms-transform: rotate(-45deg);
         transform: rotate(-45deg);
         content: "";
       }
@@ -532,7 +530,6 @@ h2.title-installer {
         border-radius: 1px;
         margin: 0;
         -webkit-transform: rotate(45deg);
-        -ms-transform: rotate(45deg);
         transform: rotate(45deg);
         content: "";
       }

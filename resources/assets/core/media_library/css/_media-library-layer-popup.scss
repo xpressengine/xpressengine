@@ -770,11 +770,6 @@
         .media-library {
           .media-library-main {
             position: relative;
-
-            .media-library-content {
-              // 팝업에서 flex: 1 1 auto; 적용 시 IE10에서 다른 영역이 줄어드는 현상이 있어 팝업(스크롤 생기는 영역) 에서만 flex: 1 적용
-              flex: 1;
-            }
           }
 
           .media-library-aside {

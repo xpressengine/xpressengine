@@ -25,7 +25,9 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
 
     public function testRenderingPreservesOrderAndSecurityAttributes(): void
     {
-        (new CSSFile('first.css'))->prependTo('head')->nonce('a" unsafe="b')->load();
+        (new CSSFile('first.css'))->prependTo('head')
+            ->nonce('a" unsafe="b')
+            ->load();
         (new CSSFile('second.css'))->prependTo('head')
             ->integrity('sha256-value')
             ->crossorigin()
@@ -34,7 +36,10 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
 
         $this->assertLessThan(strpos($html, 'second.css'), strpos($html, 'first.css'));
         $this->assertStringContainsString('nonce="a&quot; unsafe=&quot;b"', $html);
-        $this->assertStringContainsString('integrity="sha256-value" crossorigin="anonymous"', $html);
+        $this->assertStringContainsString(
+            'integrity="sha256-value" crossorigin="anonymous"',
+            $html,
+        );
         $this->assertSame('', CSSFile::output());
     }
 
@@ -69,25 +74,9 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    public function test_target()
-    {
-        $this->cssFile->target('gt IE 10')->load();
-
-        $output = CSSFile::output();
-
-        $this->assertEquals(
-            '<!--[if gt IE 10]><!--><link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><!--[if gt IE 10]><!--><link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><!--[if gt IE 10]><!--><link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><!--[if gt IE 10]><!--><link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]-->',
-            trim($output),
-        );
-    }
-
     public function test_before()
     {
-        $this->cssFile->target('gt IE 10')->load();
+        $this->cssFile->load();
 
         $cssfile = new CSSFile('path/to/beforefile.css');
         $cssfile->before('path/to/file3.css')->load();
@@ -95,12 +84,11 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         $output = CSSFile::output();
 
         $this->assertEquals(
-            '<!--[if gt IE 10]><!--><link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><!--[if gt IE 10]><!--><link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><link href="path/to/beforefile.css" type="text/css" rel="stylesheet" media="all">
-<!--[if gt IE 10]><!--><link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><!--[if gt IE 10]><!--><link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]-->',
+            '<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/beforefile.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">',
             trim($output),
         );
     }
@@ -132,7 +120,7 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
 
     public function test_after()
     {
-        $this->cssFile->target('gt IE 10')->load();
+        $this->cssFile->load();
 
         $cssfile = new CSSFile('path/to/afterfile.css');
         $cssfile->after('path/to/file3.css')->load();
@@ -140,12 +128,11 @@ class CSSFileTest extends \PHPUnit\Framework\TestCase
         $output = CSSFile::output();
 
         $this->assertEquals(
-            '<!--[if gt IE 10]><!--><link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><!--[if gt IE 10]><!--><link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><!--[if gt IE 10]><!--><link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]--><link href="path/to/afterfile.css" type="text/css" rel="stylesheet" media="all">
-<!--[if gt IE 10]><!--><link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">
-<!--<![endif]-->',
+            '<link href="path/to/file1.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/file2.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/file3.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/afterfile.css" type="text/css" rel="stylesheet" media="all">
+<link href="path/to/file4.css" type="text/css" rel="stylesheet" media="all">',
             trim($output),
         );
     }

@@ -266,14 +266,7 @@
   }
 
   Modal.prototype.checkScrollbar = function () {
-    var fullWindowWidth = window.innerWidth
-    if (!fullWindowWidth) {
-      // workaround for missing window.innerWidth in IE8
-      var documentElementRect = document.documentElement.getBoundingClientRect()
-      fullWindowWidth = documentElementRect.right - Math.abs(documentElementRect.left)
-    }
-
-    this.bodyIsOverflowing = document.body.clientWidth < fullWindowWidth
+    this.bodyIsOverflowing = document.body.clientWidth < window.innerWidth
     this.scrollbarWidth = this.measureScrollbar()
   }
 
@@ -332,7 +325,7 @@
   $(document).on('click.xe.modal.data-api', '[data-toggle="xe-modal"]', function (e) {
     var $this = $(this)
     var href = $this.attr('href')
-    var $target = $($this.attr('data-target') || (href && href.replace(/.*(?=#[^\s]+$)/, ''))) // strip for ie7
+    var $target = $($this.attr('data-target') || (href && href.replace(/.*(?=#[^\s]+$)/, '')))
     var option = $target.data('xe.modal')
       ? 'toggle'
       : $.extend({ remote: !/#/.test(href) && href }, $target.data(), $this.data())
