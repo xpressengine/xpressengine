@@ -45,7 +45,7 @@ final class PresenterInterceptServiceProvider extends ServiceProvider
     private const array DEFAULT_CSS_ASSETS = [
         'assets/core/common/css/xe-common.css',
         'assets/core/xe-ui-component/xe-ui-component.css',
-        'https://cdn.jsdelivr.net/npm/xeicon@2.3/xeicon.min.css',
+        'https://cdn.jsdelivr.net/npm/@xpressengine/xeicon@latest/xeicon.min.css',
     ];
 
     /**
