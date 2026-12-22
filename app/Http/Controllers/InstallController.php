@@ -14,12 +14,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Artisan;
-use File;
-use Lang;
-use Symfony\Component\Yaml\Yaml;
+use App\Console\Commands\XeInstall;
 use Illuminate\Contracts\Cookie\QueueingFactory as JarContract;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Class InstallController
@@ -41,7 +44,10 @@ class InstallController extends Controller
      */
     public function index(Request $request)
     {
-        app()->setLocale($request->get('_l', app()->getLocale()));
+        $locale = $request->input('_l');
+        if (in_array($locale, ['ko', 'en'], true)) {
+            app()->setLocale($locale);
+        }
         Lang::getLoader()->addNamespace('xe', resource_path('views/install/lang'));
 
         return view('install.index');
@@ -77,7 +83,7 @@ class InstallController extends Controller
                 break;
 
             case "phpVersion" :
-                $result = PHP_VERSION_ID >= 80_100;
+                $result = PHP_VERSION_ID >= 80_200;
                 break;
 
             case 'pdo' :
@@ -124,80 +130,105 @@ class InstallController extends Controller
      *
      * @param Request     $request request
      * @param JarContract $cookie  cookie
-     * @return \Illuminate\Http\RedirectResponse|string
-     * @throws \Exception
+     * @return RedirectResponse|Response
      */
     public function install(Request $request, JarContract $cookie)
     {
-        if ($this->isInstalled() === true) {
-            throw new \Exception('Already installed');
+        if ($this->isInstalled()) {
+            return response('Already installed.', Response::HTTP_CONFLICT);
         }
 
-        $url = $this->getUrl($request->get('web_url', ''));
-        $validator = $this->getValidationFactory()->make(
-            array_merge($request->all(), ['web_url' => $url]),
-            [
-                'admin_email' => 'required|email',
-                'admin_password' => 'required|confirmed',
-                'admin_password_confirmation' => 'required',
-                'database_name' => 'required',
-                'database_password' => 'required',
-                'web_url' => 'url',
-            ]
-        );
+        $input = $request->all();
+        $url = $input['web_url'] ?? 'http://localhost';
+        $input['web_url'] = is_string($url) ? XeInstall::normalizeSiteUrl($url) : $url;
+
+        $validator = $this->getValidationFactory()->make($input, [
+            'admin_email' => 'bail|required|string|email',
+            'admin_password' => 'bail|required|string|confirmed',
+            'admin_password_confirmation' => 'required|string',
+            'admin_login_id' => 'nullable|string',
+            'admin_display_name' => 'nullable|string',
+            'database_driver' => 'nullable|string|in:mysql,cubrid',
+            'database_host' => 'nullable|string',
+            'database_port' => 'bail|nullable|integer|between:1,65535',
+            'database_name' => 'required|string',
+            'database_user_name' => 'nullable|string',
+            'database_password' => 'required|string',
+            'database_charset' => 'nullable|string|in:utf8,utf8mb4',
+            'database_prefix' => 'nullable|string',
+            'web_url' => 'required|string',
+            'web_timezone' => 'nullable|string|timezone',
+            'locale' => 'nullable|string|in:ko,en',
+        ]);
 
         if ($validator->fails()) {
-            return $this->back($validator->getMessageBag()->first());
+            return $this->back($validator->errors()->first(), Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $string = Yaml::dump([
+        $data = $validator->validated();
+        try {
+            $status = $this->runInstaller($data);
+        } catch (\RuntimeException | \InvalidArgumentException | ValidationException $error) {
+            // 설치 오류에 DB 접속 정보가 포함될 수 있어 예외 메시지는 노출하지 않는다.
+            app('log')->error('XE installation failed.', ['type' => $error::class, 'code' => $error->getCode()]);
+            $status = XeInstall::FAILURE;
+        }
+
+        if ($status !== XeInstall::SUCCESS || !$this->isInstalled()) {
+            return $this->back('Installation failed.', Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        if (isset($data['locale'])) {
+            $cookie->queue($cookie->forever('locale', $data['locale']));
+        }
+
+        return new RedirectResponse($request->root(), Response::HTTP_SEE_OTHER);
+    }
+
+    private function runInstaller(array $data): int
+    {
+        $config = Yaml::dump([
             'site' => [
-                'locale' => $request->get('locale') ?: 'ko',
-                'url' => $url !== '' ? $url : 'http://localhost',
-                'timezone' =>  $request->get('web_timezone') ?: 'Asia/Seoul',
+                'locale' => $data['locale'] ?? 'ko',
+                'url' => $data['web_url'],
+                'timezone' => $data['web_timezone'] ?? 'Asia/Seoul',
             ],
             'admin' => [
-                'email' => $request->get('admin_email'),
-                'login_id' => $request->get('admin_login_id') ?: 'admin',
-                'password' => $request->get('admin_password'),
-                'display_name' => $request->get('admin_display_name') ?: 'admin',
+                'email' => $data['admin_email'],
+                'login_id' => $data['admin_login_id'] ?? 'admin',
+                'password' => $data['admin_password'],
+                'display_name' => $data['admin_display_name'] ?? 'admin',
             ],
             'database' => [
-                'driver' => $request->get('database_driver') ?: 'mysql',
-                'host' => $request->get('database_host') ?: 'localhost',
-                'port' => $request->get('database_port') ?: '3306',
-                'dbname' => $request->get('database_name'),
-                'username' => $request->get('database_user_name') ?: 'root',
-                'password' => $request->get('database_password'),
-                'charset' => $request->get('database_charset') ?: 'utf8',
-                'prefix' => $request->get('database_prefix') ?: 'xe',
+                'driver' => $data['database_driver'] ?? 'mysql',
+                'host' => $data['database_host'] ?? 'localhost',
+                'port' => $data['database_port'] ?? '3306',
+                'dbname' => $data['database_name'],
+                'username' => $data['database_user_name'] ?? 'root',
+                'password' => $data['database_password'],
+                'charset' => $data['database_charset'] ?? 'utf8',
+                'prefix' => $data['database_prefix'] ?? 'xe',
             ],
         ]);
 
-        $configPath = tempnam(storage_path('app'), 'installConfig');
-
-        if ($configPath === false) {
+        // 설치 중 권한이 바뀌는 storage 밖에 두고, 스트림이 닫히면 삭제한다.
+        $file = tmpfile();
+        if ($file === false) {
             throw new \RuntimeException('Unable to create the installation configuration.');
         }
 
         try {
-            if (File::put($configPath, $string) === false) {
+            if (fwrite($file, $config) !== strlen($config) || !fflush($file)) {
                 throw new \RuntimeException('Unable to write the installation configuration.');
             }
 
-            Artisan::call('xe:install', [
-                '--config' => $configPath,
+            return Artisan::call('xe:install', [
+                '--config' => stream_get_meta_data($file)['uri'],
                 '--no-interaction' => true,
             ]);
         } finally {
-            File::delete($configPath);
+            fclose($file);
         }
-
-        if (!empty($request->get('locale'))) {
-            $cookie->queue($cookie->forever('locale', $request->get('locale')));
-        }
-
-        return redirect($request->root());
     }
 
     /**
@@ -210,32 +241,11 @@ class InstallController extends Controller
         return file_exists(app()->getInstalledPath());
     }
 
-    /**
-     * 설치시 세션 아이디가 고정되지 않아 input 이나 error 를 넘겨줄수 없어
-     * 스크립트로 메시지를 표시하고 페이지를 되돌림
-     *
-     * @param string|null $msg message
-     * @return string
-     */
-    private function back($msg = null)
+    // 설치 중 세션 키가 바뀌므로 입력값을 세션에 저장하지 않는다.
+    private function back(string $message, int $status): Response
     {
-        $alert = $msg ? 'alert("'.$msg.'");' : '';
-        return sprintf('<script>%s history.back();</script>', $alert);
-    }
+        $message = json_encode($message, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
 
-    /**
-     * 입력한 app 의 url 값에 프로토콜이 명시되지 않은 경우 http 로 지정
-     *
-     * @param string $url url with protocol
-     * @return string
-     */
-    private function getUrl($url)
-    {
-        $url = trim($url, '/');
-        if (!empty($url) && !preg_match('/^(http(s)?\:\/\/)/', $url)) {
-            $url = 'http://' . $url;
-        }
-
-        return $url;
+        return response("<script>alert({$message}); history.back();</script>", $status);
     }
 }

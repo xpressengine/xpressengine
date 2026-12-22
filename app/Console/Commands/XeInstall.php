@@ -28,7 +28,6 @@ use Symfony\Component\Yaml\Yaml;
 use Xpressengine\Support\Migration;
 use Xpressengine\User\UserHandler;
 use Illuminate\Support\Str;
-use Xpressengine\Cubrid\CubridConnection;
 
 /**
  * Class XeInstall
@@ -131,6 +130,12 @@ class XeInstall extends Command
      */
     public function handle()
     {
+        if (file_exists($this->laravel->getInstalledPath())) {
+            $this->error('Already installed.');
+
+            return self::FAILURE;
+        }
+
         // cache 가 활성화 되어있는 경우, 한번 읽은 파일은 한번의 요청처리 과정중
         // 해당 파일을 변경하더라도 새로 읽지 않고 cache 된 파일내용을 이용하게 됨
         // 설치 과정중 config 파일들이 생성된 후 오류 발생시 config 파일들이 남게 되고,
@@ -218,6 +223,27 @@ class XeInstall extends Command
         return $info;
     }
 
+    public static function normalizeSiteUrl(string $url): ?string
+    {
+        $url = trim($url);
+        if (!str_contains($url, '://')) {
+            $url = 'http://' . (str_starts_with($url, '//') ? substr($url, 2) : $url);
+        }
+
+        if (!filter_var($url, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        $scheme = strtolower($parts['scheme']);
+        if (!in_array($scheme, ['http', 'https'], true)
+            || isset($parts['user']) || isset($parts['query']) || isset($parts['fragment'])) {
+            return null;
+        }
+
+        return $scheme . substr(rtrim($url, '/'), strlen($scheme));
+    }
+
     /**
      * Validate a setting from either the YAML file or an interactive answer.
      */
@@ -232,11 +258,7 @@ class XeInstall extends Command
         }
 
         if ($key === 'site.url') {
-            $value = rtrim($value, '/');
-
-            if (!str_contains($value, '://')) {
-                $value = 'http://' . $value;
-            }
+            $value = self::normalizeSiteUrl($value);
         }
 
         $valid = match ($key) {
@@ -245,7 +267,7 @@ class XeInstall extends Command
                 'options' => ['min_range' => 1, 'max_range' => 65535],
             ]) !== false,
             'database.charset' => in_array($value, ['utf8', 'utf8mb4'], true),
-            'site.url' => preg_match('#^https?://#i', $value) && filter_var($value, FILTER_VALIDATE_URL),
+            'site.url' => $value !== null,
             'site.timezone' => in_array($value, timezone_identifiers_list(), true),
             'site.locale' => in_array($value, ['ko', 'en'], true),
             'admin.email' => app('validator')->make(['email' => $value], ['email' => 'required|email'])->passes(),
@@ -355,6 +377,7 @@ class XeInstall extends Command
 
         $this->stepAgreeCollectEnv();
 
+        $this->clearInstallationCache();
         $this->markInstalled();
     }
 
@@ -366,8 +389,8 @@ class XeInstall extends Command
      */
     protected function stepRequirement()
     {
-        if (PHP_VERSION_ID < 80_100) {
-            throw new \Exception('PHP version is not available');
+        if (PHP_VERSION_ID < 80_200) {
+            throw new \RuntimeException('PHP 8.2 or later is required.');
         }
 
         $extensions = ['PDO', 'pdo_mysql', 'curl', 'fileinfo', 'gd', 'mbstring', 'openssl', 'zip'];
@@ -384,8 +407,8 @@ class XeInstall extends Command
 
         $this->output->newLine();
 
-        if (array_search(false, $result) > -1) {
-            throw new \Exception('PHP extension is not ready! Please check php extensions. And retry install.');
+        if (in_array(false, $result, true)) {
+            throw new \RuntimeException('PHP extension is not ready! Please check php extensions. And retry install.');
         }
     }
 
@@ -842,19 +865,7 @@ class XeInstall extends Command
 
         $kernel = $app->make('Illuminate\Contracts\Console\Kernel');
 
-        // $app->resolving('db', function($db) {
-        //     $db->extend('cubrid', function ($config, $name) {
-        //         $config['name'] = $name;
-        //         return new CubridConnection($config);
-        //     });
-        //
-        // });
-
-        if ($withXE) {
-            $kernel->bootstrap(true);
-        } else {
-            $kernel->bootstrap();
-        }
+        $kernel->bootstrap($withXE);
 
         return $app;
     }
@@ -1086,14 +1097,39 @@ class XeInstall extends Command
         }
     }
 
-    /**
-     * Mark installed.
-     *
-     * @return void
-     */
-    private function markInstalled()
+    private function clearInstallationCache(): void
     {
-        $markFile = $path = app()->getInstalledPath();
-        file_put_contents($markFile, __XE_VERSION__);
+        // 설치 중에는 디버그 모드라 저장소가 캐시를 갱신하지 않는다.
+        $db = app('db');
+        $cache = app('cache.store');
+        $keys = ['route@all' => true];
+
+        foreach (['config' => 'config', 'permissions' => 'permission'] as $table => $prefix) {
+            foreach ($db->table($table)->get(['site_key', 'name']) as $row) {
+                $head = explode('.', $row->name, 2)[0];
+                $keys["{$prefix}@{$row->site_key}:{$head}"] = true;
+            }
+        }
+
+        foreach ($db->table('site')->pluck('site_key') as $siteKey) {
+            $keys["route@{$siteKey}"] = true;
+        }
+
+        foreach ($db->table('instance_route')->get(['site_key', 'url', 'instance_id', 'module']) as $route) {
+            $keys["route@{$route->site_key}_{$route->url}"] = true;
+            $keys["route@{$route->instance_id}"] = true;
+            $keys["route@{$route->module}"] = true;
+        }
+
+        foreach ($keys as $key => $_) {
+            if (!$cache->forget($key) && $cache->has($key)) {
+                throw new \RuntimeException('Unable to clear the installation cache.');
+            }
+        }
+    }
+
+    private function markInstalled(): void
+    {
+        app('files')->replace(app()->getInstalledPath(), __XE_VERSION__, 0644);
     }
 }
