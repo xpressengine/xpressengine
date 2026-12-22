@@ -151,7 +151,7 @@ class DefaultSkin extends AbstractSkin
             return null;
         }
 
-        return xe_trans(CategoryItem::find($args[$key])->word);
+        return CategoryItem::find($args[$key])->word;
     }
 
     /**

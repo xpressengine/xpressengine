@@ -38,6 +38,8 @@ use Xpressengine\Support\Tree\Aggregator;
  */
 class Category extends Aggregator
 {
+    protected array $translatable = ['name'];
+
     /**
      * The table associated with the model.
      *

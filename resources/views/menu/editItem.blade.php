@@ -133,6 +133,9 @@
                                     {!! uio('langText', [
                                         'id' => 'item-title',
                                         'langKey' => $item->title_lang_key,
+                                        'lines' => $item->title_lang_key === null && $item->title !== null
+                                            ? [['locale' => xe_trans()->getLocales()[0], 'value' => $item->title]]
+                                            : null,
                                         'name' => 'itemTitle',
                                         'aria-describedby' => 'basic-addon2',
                                     ]) !!}
@@ -145,6 +148,9 @@
                                 {!! uio('langTextArea', [
                                     'id' => 'item-description',
                                     'langKey' => $item->description_lang_key,
+                                    'lines' => $item->description_lang_key === null && $item->description !== null
+                                        ? [['locale' => xe_trans()->getLocales()[0], 'value' => $item->description]]
+                                        : null,
                                     'name' => 'itemDescription',
                                     'aria-describedby' => 'basic-addon2',
                                 ]) !!}

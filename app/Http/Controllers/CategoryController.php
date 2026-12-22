@@ -252,7 +252,7 @@ final class CategoryController extends Controller
         }
 
         foreach ($children as $child) {
-            $child->setAttribute('readableWord', xe_trans($child->word));
+            $child->setAttribute('readableWord', $child->word);
         }
 
         return XePresenter::makeApi(

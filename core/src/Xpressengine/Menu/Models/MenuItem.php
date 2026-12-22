@@ -18,7 +18,6 @@ use Closure;
 use ReflectionClass;
 use Xpressengine\Category\Models\CategoryItem;
 use Xpressengine\Media\Models\Image;
-use Xpressengine\Menu\Models\Concerns\MenuItemLocalizeTrait;
 use Xpressengine\Routing\InstanceRoute;
 
 /**
@@ -70,7 +69,7 @@ use Xpressengine\Routing\InstanceRoute;
  */
 class MenuItem extends CategoryItem
 {
-    use MenuItemLocalizeTrait;
+    protected array $translatable = ['title', 'description'];
 
     protected static $linkResolver = null;
 

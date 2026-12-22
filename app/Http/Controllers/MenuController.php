@@ -70,8 +70,6 @@ final class MenuController extends Controller
         $homeMenuId = XeSite::getHomeInstanceId();
         $menuMaxDepth = config('xe.menu.maxDepth');
 
-        $transKey = [];
-
         foreach ($menus as $menu) {
             $menu->setVisible([
                 'id',
@@ -81,7 +79,6 @@ final class MenuController extends Controller
             ]);
 
             foreach ($menu->items as $item) {
-                $transKey[] = $item->title;
                 $item->setVisible([
                     'id',
                     'menu_id',
@@ -102,9 +99,6 @@ final class MenuController extends Controller
             'xe::goLink',
             'xe::setHome',
         ]);
-
-        // 메뉴 타이틀 user 다국어
-        XeFrontend::translation($transKey);
 
         return XePresenter::make(
             'menu.index',

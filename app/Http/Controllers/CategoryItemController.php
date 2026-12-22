@@ -55,8 +55,8 @@ final class CategoryItemController extends Controller
         }
 
         foreach ($children as $child) {
-            $child->readableWord = xe_trans($child->word);
-            $child->readableDescription = xe_trans($child->description);
+            $child->readableWord = $child->word;
+            $child->readableDescription = $child->description;
         }
 
         return XePresenter::makeApi($children->toArray());

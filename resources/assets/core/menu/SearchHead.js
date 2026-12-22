@@ -163,7 +163,7 @@ var SearchHead = (function (XE, $) {
           _searchData.push({
             id: item.id,
             menu_id: item.menu_id,
-            title: XE.Lang.trans(item.title)
+            title: item.title || ''
           })
 
           _this.makeSearchData(item.items)
@@ -194,7 +194,9 @@ var SearchHead = (function (XE, $) {
           list += '<ul>'
 
           $.each(suggestion, function (idx, obj) {
-            var title = obj.title.split(value).join('<em>' + value + '</em>')
+            var title = obj.title.split(value).map(function (part) {
+              return $('<span>').text(part).html()
+            }).join('<em>' + $('<span>').text(value).html() + '</em>')
             var url = _createMenuUrl + '/' + obj.menu_id + '/items/' + obj.id
 
             list += '<li data-id="' + obj.id + '"><a href="' + url + '">' + title + '</a></li>'

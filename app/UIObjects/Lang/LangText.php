@@ -116,6 +116,8 @@ final class LangText extends AbstractUIObject
 
     private ?string $directInputs;
 
+    private ?string $lines;
+
     private ?int $maxlength;
 
     /**
@@ -128,6 +130,7 @@ final class LangText extends AbstractUIObject
         private readonly Translator $translator,
     ) {
         parent::__construct($args);
+        $this->lines = isset($args['lines']) ? json_encode($args['lines'], JSON_THROW_ON_ERROR) : null;
         $this->directInputs = isset($args['directInputs'])
             ? json_encode($args['directInputs'], JSON_THROW_ON_ERROR)
             : null;
@@ -266,6 +269,7 @@ final class LangText extends AbstractUIObject
                 'class' => 'lang-editor-box',
                 'data-name' => $this->name,
                 'data-lang-key' => $this->langKey,
+                'data-lines' => $this->lines,
                 'data-request-url' => $escapedRequestUrl,
                 'data-placeholder' => $this->placeholder,
                 'data-required' => $this->required,

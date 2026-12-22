@@ -2,7 +2,7 @@
  * @namespace Category
  * @type {object}
  */
-var Category = (function (XE, $, Tree) {
+window.Category = (function (XE, $, Tree) {
   /**
    * @private
    */
@@ -159,8 +159,6 @@ var Category = (function (XE, $, Tree) {
         if (!$this.data('open')) {
           var formData = {
             title: XE.Lang.trans('xe::edit'), // 편집
-            wordLangKey: item.word,
-            descriptionLangKey: item.description,
             removeButton: true,
             removeAllButton: true,
             saveButton: true,
@@ -170,7 +168,15 @@ var Category = (function (XE, $, Tree) {
 
           $content.find('.__xe_content_body').html(_this.getFormTemplate(formData))
           $content.find('.lang-editor-box').each(function () {
-            renderLanguageEditor($(this))
+            var $editor = $(this)
+            var field = $editor.data('name')
+            var key = item[field + '_lang_key']
+            if (key) {
+              $editor.data('lang-key', key)
+            } else if (item[field] != null) {
+              $editor.data('lines', [{ locale: _config.defaultLocale, value: item[field] }])
+            }
+            renderLanguageEditor($editor)
           })
 
           $this.data({ open: true })
@@ -253,8 +259,6 @@ var Category = (function (XE, $, Tree) {
      * @memberof Category
      * @param {object} obj
      * <pre>
-     *   -wordLangKey
-     *   -descriptionLangKey
      *   -title
      *   -type
      *   -id
@@ -263,13 +267,6 @@ var Category = (function (XE, $, Tree) {
      * @return {string}
      */
     getFormTemplate: function (obj) {
-      var wordKeyProp = obj.hasOwnProperty('wordLangKey')
-        ? 'data-lang-key="' + obj.wordLangKey + '"'
-        : ''
-      var descriptionKeyProp = obj.hasOwnProperty('descriptionLangKey')
-        ? 'data-lang-key="' + obj.descriptionLangKey + '"'
-        : ''
-
       var template = ''
 
       template += '<form>'
@@ -282,16 +279,12 @@ var Category = (function (XE, $, Tree) {
       template += '<div class="form-group">'
       template += '<label>' + XE.Lang.trans('xe::word') + '</label>'
       template +=
-        '<div class="lang-editor-box" data-name="word" data-autocomplete="false" data-placeholder="카테고리명을 입력하세요." ' +
-        wordKeyProp +
-        '></div>'
+        '<div class="lang-editor-box" data-name="word" data-autocomplete="false" data-placeholder="카테고리명을 입력하세요."></div>'
       template += '</div>'
       template += '<div class="form-group">'
       template += '<label>' + XE.Lang.trans('xe::description') + '</label>'
       template +=
-        '<div class="lang-editor-box" data-name="description" data-autocomplete="false" data-multiline="true" ' +
-        descriptionKeyProp +
-        '></div>'
+        '<div class="lang-editor-box" data-name="description" data-autocomplete="false" data-multiline="true"></div>'
       template += '</div>'
       template += '</div>'
       template += '</form>'
@@ -330,15 +323,15 @@ var Category = (function (XE, $, Tree) {
       template += '</div>'
       template += '</div>'
 
-      if (obj.hasOwnProperty('type')) {
+      if (Object.prototype.hasOwnProperty.call(obj, 'type')) {
         template += '<input type="hidden" name="type" value="' + obj.type + '">'
       }
 
-      if (obj.hasOwnProperty('id')) {
+      if (Object.prototype.hasOwnProperty.call(obj, 'id')) {
         template += '<input type="hidden" name="id" value="' + obj.id + '">'
       }
 
-      if (obj.hasOwnProperty('parentId') && obj.parentId) {
+      if (Object.prototype.hasOwnProperty.call(obj, 'parentId') && obj.parentId) {
         template += '<input type="hidden" name="parent_id" value="' + obj.parentId + '">'
       }
 
@@ -385,7 +378,7 @@ var Category = (function (XE, $, Tree) {
       return [
         '<div class="item-info">',
         '<i class="xi-angle-right __xe_btn_toggle_children" style="cursor: pointer;"></i>',
-        '<strong class="__xe_word">' + item.readableWord + '</strong>',
+        '<strong class="__xe_word">' + $('<span>').text(item.readableWord).html() + '</strong>',
         '</div>',
         '<div class="edit-btn-area __xe_toggle-btns">',
         '<button class="btn btnEditCategory"><i class="xi-pen"></i></button>',
@@ -420,7 +413,7 @@ var Category = (function (XE, $, Tree) {
 
           switch (item.type) {
             case 'add':
-              var $container = item.hasOwnProperty('parent_id')
+              var $container = Object.prototype.hasOwnProperty.call(item, 'parent_id')
                 ? $('#item_' + item.parent_id)
                 : $('.__category_body > .item-container')
 
@@ -512,8 +505,6 @@ var Category = (function (XE, $, Tree) {
           }
 
           if (nodes.length > 0) {
-            var filterNodes = {}
-
             $parent.find('.item').remove()
 
             $parent.append(
@@ -556,7 +547,7 @@ var Category = (function (XE, $, Tree) {
         type: 'post',
         data: movePayload,
         dataType: 'html',
-        success: function (response) {
+        success: function () {
           Tree.setPrevent(false)
 
           if ($('#item_' + movePayload.parent_id).length > 0) {
