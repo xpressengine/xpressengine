@@ -1,10 +1,14 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ThumbnailerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Media;
@@ -13,6 +17,7 @@ use Exception;
 use Intervention\Image\ImageManager;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
 use Xpressengine\Media\Commands\CropCommand;
 use Xpressengine\Media\Commands\FitCommand;
 use Xpressengine\Media\Commands\HeightenCommand;
@@ -21,10 +26,19 @@ use Xpressengine\Media\Commands\WidenCommand;
 use Xpressengine\Media\Coordinators\Dimension;
 use Xpressengine\Media\Thumbnailer;
 
-class ThumbnailerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class ThumbnailerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class ThumbnailerTest extends TestCase
 {
-
-    public function testGenerateThrownExceptionWhenCommandNotSets()
+    public function testGenerateRejectsMissingCommand(): void
     {
         $instance = new Thumbnailer;
 
@@ -48,10 +62,26 @@ class ThumbnailerTest extends \PHPUnit\Framework\TestCase
         $resize->setDimension(new Dimension(200, 100));
 
         foreach ([
-            [new FitCommand, 60, 40],
-            [new CropCommand, 60, 40],
-            [new WidenCommand, 60, 30],
-            [new HeightenCommand, 80, 40],
+            [
+                new FitCommand,
+                60,
+                40,
+            ],
+            [
+                new CropCommand,
+                60,
+                40,
+            ],
+            [
+                new WidenCommand,
+                60,
+                30,
+            ],
+            [
+                new HeightenCommand,
+                80,
+                40,
+            ],
         ] as [$command, $width, $height]) {
             $command->setDimension(new Dimension(60, 40));
             $output = (new Thumbnailer)->setOrigin($source)
@@ -60,7 +90,16 @@ class ThumbnailerTest extends \PHPUnit\Framework\TestCase
                 ->generate();
 
             $info = getimagesizefromstring($output);
-            $this->assertSame([$width, $height, 'image/png'], [$info[0], $info[1], $info['mime']]);
+
+            $this->assertSame([
+                $width,
+                $height,
+                'image/png',
+            ], [
+                $info[0],
+                $info[1],
+                $info['mime'],
+            ]);
         }
     }
 }

@@ -1,16 +1,14 @@
 <?php
 
 /**
- * This file is Audio model class
- *
- * PHP version 7
+ * Class Audio
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Models
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Models;
@@ -20,18 +18,18 @@ use Xpressengine\Media\Models\Meta\AudioMeta;
 /**
  * audio 객체
  *
- * @category    Media
- * @package     Xpressengine\Media
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- *
  * @property int $id
  * @property string $fileId
  * @property array $audio
  * @property int $playtime
  * @property int $bitrate
+ *
+ * @category    Media
+ * @package     Xpressengine\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class Audio extends Media
 {

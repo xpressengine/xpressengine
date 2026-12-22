@@ -1,31 +1,55 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class ImageHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Media;
 
 use Exception;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use stdClass;
+use Xpressengine\Media\Commands\CommandInterface;
+use Xpressengine\Media\Coordinators\Dimension;
 use Xpressengine\Media\Handlers\ImageHandler;
+use Xpressengine\Media\Models\Image;
+use Xpressengine\Media\Models\Media;
+use Xpressengine\Media\Repositories\ImageRepository;
+use Xpressengine\Media\Thumbnailer;
+use Xpressengine\Storage\Models\File;
+use Xpressengine\Storage\Storage;
 
-class ImageHandlerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class ImageHandlerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class ImageHandlerTest extends TestCase
 {
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    use MockeryPHPUnitIntegration;
 
-    public function testGetPictureThrownExceptionWhenNotImage()
+    public function testGetPictureRejectsNonImage(): void
     {
         list($repo, $storage) = $this->getMocks();
         $instance = new ImageHandler($repo, $storage);
 
+        /** @var Media&MockInterface $mockMedia */
         $mockMedia = m::mock('Xpressengine\Media\Models\Media');
 
         try {
@@ -37,11 +61,12 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testGetPicture()
+    public function testGetPicture(): void
     {
         list($repo, $storage) = $this->getMocks();
         $instance = new ImageHandler($repo, $storage);
 
+        /** @var Image&MockInterface $mockImage */
         $mockImage = m::mock('Xpressengine\Media\Models\Image');
         $mockImage->shouldReceive('getContent')->andReturn('content');
 
@@ -52,30 +77,35 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
     {
         list($repo, $storage) = $this->getMocks();
 
+        /** @var ImageHandler&MockInterface $instance */
         $instance = m::mock(ImageHandler::class, [
             $repo,
             $storage,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
         $imageContent = 'some image content';
 
+        /** @var CommandInterface&MockInterface $mockCommand */
         $mockCommand = m::mock('Xpressengine\Media\Commands\CommandInterface');
         $mockCommand->shouldReceive('getName')->andReturn('letter');
 
+        /** @var Dimension&MockInterface $mockDimension */
         $mockDimension = m::mock('Xpressengine\Media\Coordinators\Dimension');
         $mockDimension->shouldReceive('getWidth')->andReturn(100);
         $mockDimension->shouldReceive('getHeight')->andReturn(100);
         $mockCommand->shouldReceive('getDimension')->andReturn($mockDimension);
 
+        /** @var Thumbnailer&MockInterface $thumbnailer */
         $thumbnailer = m::mock('Xpressengine\Media\Thumbnailer');
         $instance->shouldReceive('makeThumbnailer')->andReturn($thumbnailer);
         $thumbnailer->shouldReceive('setOrigin')->once()->with($imageContent)->andReturnSelf();
         $thumbnailer->shouldReceive('addCommand')->once()->with($mockCommand)->andReturnSelf();
         $thumbnailer->shouldReceive('generate')->once()->andReturn('content string');
 
-        $mockThumbFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockThumbFile */
+        $mockThumbFile = m::mock(File::class);
 
         $storage->shouldReceive('create')->once()->with(
             'content string',
@@ -89,6 +119,7 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
             [],
         )->andReturn($mockThumbFile);
 
+        /** @var Image&MockInterface $mockThumbImg */
         $mockThumbImg = m::mock('Xpressengine\Media\Models\Image');
 
         $instance->shouldReceive('makeModel')->once()->with($mockThumbFile)->andReturn($mockThumbImg);
@@ -100,18 +131,20 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->createThumbnails($imageContent, $mockCommand);
     }
 
-    public function testMakeThrownExceptionWhenGivenFileIsNotAvailable()
+    public function testMakeRejectsUnsupportedFile(): void
     {
         list($repo, $storage) = $this->getMocks();
 
+        /** @var ImageHandler&MockInterface $instance */
         $instance = m::mock(ImageHandler::class, [
             $repo,
             $storage,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
         $mockFile->shouldReceive('getAttribute')->with('mime')->once()->andReturn('text/plain');
 
@@ -126,22 +159,25 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testMake()
+    public function testMake(): void
     {
         list($repo, $storage) = $this->getMocks();
 
+        /** @var ImageHandler&MockInterface $instance */
         $instance = m::mock(ImageHandler::class, [
             $repo,
             $storage,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $mockFile->shouldReceive('hasMacro')->andReturn(false);
         $mockFile->shouldReceive('getAttribute')->once()->with('mime')->andReturn('image/jpeg');
         $instance->shouldReceive('isAvailable')->with('image/jpeg')->andReturn(true);
 
+        /** @var Image&MockInterface $mockImage */
         $mockImage = m::mock('Xpressengine\Media\Models\Image');
 
         $instance->shouldReceive('makeModel')->with($mockFile)->andReturn($mockImage);
@@ -150,19 +186,22 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
         $instance->make($mockFile);
     }
 
-    public function testSetMetaData()
+    public function testSetMetaData(): void
     {
         list($repo, $storage) = $this->getMocks();
 
+        /** @var ImageHandler&MockInterface $instance */
         $instance = m::mock(ImageHandler::class, [
             $repo,
             $storage,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
+        /** @var Image&MockInterface $mockImage */
         $mockImage = m::mock('Xpressengine\Media\Models\Image');
 
+        /** @var stdClass&MockInterface $mockMeta */
         $mockMeta = m::mock('stdClass');
         $mockMeta->shouldReceive('create')->once()->with([
             'width' => 200,
@@ -193,6 +232,12 @@ class ImageHandlerTest extends \PHPUnit\Framework\TestCase
         return $rfm->invokeArgs($object, $arguments);
     }
 
+    /**
+     * @return array{
+     *     0: ImageRepository&MockInterface,
+     *     1: Storage&MockInterface
+     * }
+     */
     private function getMocks()
     {
         return [

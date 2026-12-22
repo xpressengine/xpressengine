@@ -1,22 +1,21 @@
 <?php
+
 /**
- * This file is abstract media handler
- *
- * PHP version 7
+ * Class AbstractHandler
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Handlers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Handlers;
 
 use Xpressengine\Media\Models\Media;
 use Xpressengine\Media\Repositories\MediaRepository;
-use Xpressengine\Storage\File;
+use Xpressengine\Storage\Models\File;
 
 /**
  * Abstract class AbstractHandler
@@ -26,7 +25,7 @@ use Xpressengine\Storage\File;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 abstract class AbstractHandler implements MediaHandler
 {
@@ -45,6 +44,21 @@ abstract class AbstractHandler implements MediaHandler
     public function __construct(MediaRepository $repo)
     {
         $this->repo = $repo;
+    }
+
+    /**
+     * __call
+     *
+     * @param string $name method name
+     * @param array $arguments arguments
+     * @return mixed
+     */
+    public function __call($name, $arguments)
+    {
+        return call_user_func_array([
+            $this->repo,
+            $name,
+        ], $arguments);
     }
 
     /**
@@ -81,17 +95,5 @@ abstract class AbstractHandler implements MediaHandler
         $class = $this->repo->getModel();
 
         return $class::make($file);
-    }
-
-    /**
-     * __call
-     *
-     * @param string $name      method name
-     * @param array  $arguments arguments
-     * @return mixed
-     */
-    public function __call($name, $arguments)
-    {
-        return call_user_func_array([$this->repo, $name], $arguments);
     }
 }

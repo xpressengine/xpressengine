@@ -1,27 +1,27 @@
 <?php
+
 /**
- * This file is video handler
- *
- * PHP version 7
+ * Class VideoHandler
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Handlers
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Handlers;
 
-use Xpressengine\Media\Exceptions\WrongInstanceException;
+use getID3;
 use Xpressengine\Media\Exceptions\NotAvailableException;
+use Xpressengine\Media\Exceptions\WrongInstanceException;
 use Xpressengine\Media\Extensions\ExtensionInterface;
 use Xpressengine\Media\Models\Media;
 use Xpressengine\Media\Models\Video;
 use Xpressengine\Media\Repositories\VideoRepository;
-use Xpressengine\Storage\TempFileCreator;
-use Xpressengine\Storage\File;
+use Xpressengine\Storage\Factories\TempFileFactory;
+use Xpressengine\Storage\Models\File;
 
 /**
  * Class VideoHandler
@@ -31,21 +31,21 @@ use Xpressengine\Storage\File;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class VideoHandler extends AbstractHandler
 {
     /**
      * Media reader instance
      *
-     * @var \getID3
+     * @var getID3
      */
     protected $reader;
 
     /**
-     * TempFileCreator instance
+     * TempFileFactory instance
      *
-     * @var TempFileCreator
+     * @var TempFileFactory
      */
     protected $temp;
 
@@ -66,18 +66,18 @@ class VideoHandler extends AbstractHandler
     /**
      * Constructor
      *
-     * @param VideoRepository    $repo       VideoRepository instance
-     * @param \getID3            $reader     Media reader instance
-     * @param TempFileCreator    $temp       TempFileCreator instance
-     * @param ExtensionInterface $extension  Extension instance
-     * @param int                $fromSecond time second for snapshot
+     * @param VideoRepository $repo VideoRepository instance
+     * @param getID3 $reader Media reader instance
+     * @param TempFileFactory $temp TempFileFactory instance
+     * @param ExtensionInterface $extension Extension instance
+     * @param int $fromSecond time second for snapshot
      */
     public function __construct(
         VideoRepository $repo,
-        \getID3 $reader,
-        TempFileCreator $temp,
+        getID3 $reader,
+        TempFileFactory $temp,
         ExtensionInterface $extension,
-        $fromSecond = 10
+        $fromSecond = 10,
     ) {
         parent::__construct($repo);
 
@@ -96,8 +96,8 @@ class VideoHandler extends AbstractHandler
      */
     public function getPicture(Media $media)
     {
-        if (!$media instanceof Video) {
-            throw new WrongInstanceException();
+        if (! $media instanceof Video) {
+            throw new WrongInstanceException;
         }
 
         $snapshot = $this->extension->getSnapshot($media->getContent(), $this->fromSecond);
@@ -109,17 +109,18 @@ class VideoHandler extends AbstractHandler
      * media 객체로 반환
      *
      * @param File $file file instance
-     * @return Video
+     * @return Media
      * @throws NotAvailableException
      */
     public function make(File $file)
     {
         if ($this->isAvailable($file->mime) !== true) {
-            throw new NotAvailableException();
+            throw new NotAvailableException;
         }
 
         $video = $this->makeModel($file);
-        if (!$video->meta) {
+
+        if (! $video->meta) {
             list($audioData, $videoData, $playtime, $bitrate) = $this->extractInformation($video);
 
             $meta = $video->meta()->create([
@@ -143,33 +144,38 @@ class VideoHandler extends AbstractHandler
      */
     protected function extractInformation(Video $video)
     {
-        $tmpFile = $this->temp->create($video->getContent());
+        $temporaryVideoFile = $this->temp->create($video->getContent());
 
-        $info = $this->reader->analyze($tmpFile->getPathname());
+        $analysisResult = $this->reader->analyze($temporaryVideoFile->getPathname());
 
-        $tmpFile->destroy();
+        $temporaryVideoFile->destroy();
 
-        if (! array_key_exists('video', $info)) {
-            $info['video'] = [];
+        if (! array_key_exists('video', $analysisResult)) {
+            $analysisResult['video'] = [];
         }
 
-        if (! array_key_exists('audio', $info)) {
-            $info['audio'] = [];
+        if (! array_key_exists('audio', $analysisResult)) {
+            $analysisResult['audio'] = [];
         }
 
-        if (isset($info['audio']['streams'])) {
-            unset($info['audio']['streams']);
+        if (isset($analysisResult['audio']['streams'])) {
+            unset($analysisResult['audio']['streams']);
         }
 
-        if (isset($info['playtime_seconds']) == false) {
-            $info['playtime_seconds'] = 60;
+        if (isset($analysisResult['playtime_seconds']) == false) {
+            $analysisResult['playtime_seconds'] = 60;
         }
 
-        if (isset($info['bitrate']) == false) {
-            $info['bitrate'] = 128000;
+        if (isset($analysisResult['bitrate']) == false) {
+            $analysisResult['bitrate'] = 128_000;
         }
 
-        return [$info['audio'], $info['video'], $info['playtime_seconds'], $info['bitrate']];
+        return [
+            $analysisResult['audio'],
+            $analysisResult['video'],
+            $analysisResult['playtime_seconds'],
+            $analysisResult['bitrate'],
+        ];
     }
 
     /**

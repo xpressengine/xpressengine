@@ -1,137 +1,217 @@
 <?php
 
 /**
- * MediaLibraryController.php
- *
- * PHP version 7
- *
- * @category    MediaLibrary
- * @package     Xpressengine\MediaLibrary
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Http\Controllers\MediaLibrary;
-
-use App\Http\Controllers\Controller;
-use Exception;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use Throwable;
-use XeDB;
-use XePresenter;
-use XeStorage;
-use Xpressengine\Http\Request;
-use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
-use Xpressengine\MediaLibrary\Exceptions\UploadFileNotExistException;
-use Xpressengine\MediaLibrary\MediaLibraryHandler;
-use Xpressengine\Storage\Exceptions\InvalidFileException;
-
-/**
  * Class MediaLibraryController
  *
  * @category    MediaLibrary
+ * @package     App\Http\Controllers\MediaLibrary
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\MediaLibrary;
+
+use App\Facades\XeDB;
+use App\Facades\XePresenter;
+use App\Http\Controllers\Controller;
+use Exception;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
+use Xpressengine\Http\Request;
+use Xpressengine\MediaLibrary\Consts\MediaLibraryIndexMode;
+use Xpressengine\MediaLibrary\Exceptions\NotFoundFileException;
+use Xpressengine\MediaLibrary\MediaLibraryHandler;
+use Xpressengine\MediaLibrary\Models\Builders\MediaLibraryFileBuilder;
+use Xpressengine\MediaLibrary\Models\MediaLibraryFolder;
+use Xpressengine\MediaLibrary\Rules\MediaLibraryFileUploadRule;
+use Xpressengine\Presenter\Presentable;
+use Xpressengine\Storage\Rules\StorageFileUploadRule;
+use Xpressengine\Storage\Storage;
+use Xpressengine\User\Models\User;
+
+/**
+ * 미디어 라이브러리의 폴더/파일 조회와 변경 요청을 조율한다.
+ *
+ * @category    MediaLibrary
  * @package     Xpressengine\MediaLibrary
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
-class MediaLibraryController extends Controller
+final class MediaLibraryController extends Controller
 {
-    /** @var MediaLibraryHandler $handler */
-    protected $handler;
-
-    /**
-     * MediaLibraryController constructor.
-     */
-    public function __construct()
+    public function __construct(private readonly MediaLibraryHandler $mediaLibraryHandler)
     {
-        $this->handler = app('xe.media_library.handler');
     }
 
     /**
-     * @param Request $request request
-     *
-     * @return mixed|\Xpressengine\Presenter\Presentable
+     * 현재 요청자가 접근 가능한 폴더 경로, 폴더 목록, 파일 목록을 반환한다.
      */
-    public function index(Request $request)
+    public function index(Request $request): Presentable
     {
-        $returnValue = [];
+        $this->validate($request, [
+            'folder_id' => 'sometimes|nullable|string',
+            'index_mode' => 'sometimes|integer',
+            'keyword' => 'sometimes|nullable|string',
+            'target' => ['sometimes', 'nullable', 'string', Rule::in(MediaLibraryFileBuilder::SEARCHABLE_COLUMNS)],
+        ]);
 
-        $targetFolderItem = $this->handler->getFolderItem($request->get('folder_id', ''));
+        $currentUser = $this->resolveCurrentUser(
+            $request,
+        );
 
-        $returnValue['path'] = $this->handler->getFolderPath($targetFolderItem);
-        $returnValue['folder'] = $this->handler->getFolderList($targetFolderItem, $request);
-        $returnValue['file'] = $this->handler->getMediaLibraryFileList($targetFolderItem, $request);
+        $folderId = (string) $request->query(key: 'folder_id', default: '');
+        $currentFolder = $this->resolveCurrentFolder($folderId, $currentUser);
 
-        return XePresenter::makeApi($returnValue);
+        $indexMode = (int) $request->input(
+            key: 'index_mode',
+            default: MediaLibraryIndexMode::USER,
+        );
+
+        $keyword = (string) $request->input(
+            key: 'keyword',
+            default: '',
+        );
+
+        // 검색 중에는 현재 폴더 기준 대신 키워드와 조회 모드 기준으로 폴더 목록을 구성한다.
+        $folderList = $this->resolveFolderList(
+            $currentFolder,
+            $currentUser,
+            $indexMode,
+            $keyword,
+        );
+
+        $folderPath = $this->mediaLibraryHandler->getFolderPath($currentFolder);
+
+        $fileList = $this->mediaLibraryHandler->getMediaLibraryFileList(
+            $currentFolder,
+            $request->all(),
+            $currentUser,
+        );
+
+        return XePresenter::makeApi([
+            'path' => $folderPath,
+            'folder' => $folderList,
+            'file' => $fileList,
+        ]);
     }
 
     /**
-     * @param Request $request request
+     * 관리자 요청에서 선택한 폴더/파일 항목을 삭제한다.
      *
-     * @return mixed|\Xpressengine\Presenter\Presentable
      * @throws Exception
      */
-    public function drop(Request $request)
+    public function drop(Request $request): Presentable
     {
-        $this->handler->dropItems($request);
+        $this->validate($request, [
+            'target_ids' => 'required',
+        ]);
 
-        return XePresenter::makeApi([]);
+        $this->assertAdminUser($this->resolveCurrentUser($request));
+
+        $this->mediaLibraryHandler->dropItems(
+            (array) $request->input('target_ids', []),
+        );
+
+        return XePresenter::makeApi();
     }
 
     /**
-     * @param Request $request request
-     * @param string $folderId target folder id
+     * 관리자 요청에서 단일 폴더 정보를 하위 파일 수와 함께 반환한다.
      *
-     * @return mixed|\Xpressengine\Presenter\Presentable
+     * @noinspection PhpUnused
      */
-    public function getFolder(Request $request, $folderId)
+    public function getFolder(Request $request, string $folderId): Presentable
     {
-        $folderItem = $this->handler->getFolderItem($folderId);
-        $folderItem->setAttribute('file_count', $this->handler->getChildHasFileCount($folderItem));
+        $this->assertAdminUser($this->resolveCurrentUser($request));
 
-        return XePresenter::makeApi([$folderItem]);
+        $folder = $this->mediaLibraryHandler->getFolderItem($folderId);
+        $descendantFileCount = $this->mediaLibraryHandler->getChildHasFileCount($folder);
+
+        $folder->setAttribute(
+            'file_count',
+            $descendantFileCount,
+        );
+
+        return XePresenter::makeApi([$folder]);
     }
 
     /**
-     * @param Request $request request
+     * 관리자 요청에서 새 폴더를 생성하고 생성 결과를 반환한다.
      *
-     * @return mixed|\Xpressengine\Presenter\Presentable
+     * @noinspection PhpUnused
+     *
      * @throws Exception
      */
-    public function createFolder(Request $request)
+    public function createFolder(Request $request): Presentable
     {
-        $folderItem = $this->handler->createFolder($request);
+        $this->validate($request, [
+            'parent_id' => 'sometimes|nullable|string',
+            'name' => 'required|string',
+        ]);
 
-        return XePresenter::makeApi([$folderItem]);
+        $this->assertAdminUser($this->resolveCurrentUser($request));
+
+        $parentId = (string) $request->input('parent_id', '');
+        $name = (string) $request->input('name');
+
+        $createdFolder = $this->mediaLibraryHandler->createFolder(
+            $parentId,
+            $name,
+        );
+
+        return XePresenter::makeApi([$createdFolder]);
     }
 
     /**
-     * @param Request $request request
-     * @param string $folderId target folder id
+     * 관리자 요청에서 폴더를 새 부모 아래로 이동하고 새 부모 정보를 반환한다.
      *
-     * @return mixed|\Xpressengine\Presenter\Presentable
      * @throws Exception
+     *
+     * @noinspection PhpUnused
      */
-    public function moveFolder(Request $request, $folderId)
+    public function moveFolder(Request $request, string $folderId): Presentable
     {
-        $newParentFolderItem = $this->handler->moveFolder($request, $folderId);
+        $this->validate($request, [
+            'parent_id' => 'required|string',
+        ]);
 
-        return XePresenter::makeApi([$newParentFolderItem]);
+        $this->assertAdminUser($this->resolveCurrentUser($request));
+
+        $destinationParentFolder = $this->mediaLibraryHandler->moveFolder(
+            $folderId,
+            (string) $request->input('parent_id'),
+        );
+
+        return XePresenter::makeApi([
+            $destinationParentFolder,
+        ]);
     }
 
     /**
-     * @param Request $request request
-     * @param string $folderId target folder id
+     * 관리자 요청에서 폴더 메타데이터를 수정한다.
      *
-     * @return mixed|\Xpressengine\Presenter\Presentable
+     * @noinspection PhpUnused
      */
-    public function updateFolder(Request $request, $folderId)
+    public function updateFolder(Request $request, string $folderId): Presentable
     {
-        $this->handler->updateFolder($request, $folderId);
+        $this->assertAdminUser($this->resolveCurrentUser($request));
+
+        $this->mediaLibraryHandler->updateFolder(
+            $folderId,
+            $request->except('_token'),
+        );
 
         return XePresenter::makeApi([
             'message' => xe_trans('xe::folderRenameMessage'),
@@ -139,27 +219,51 @@ class MediaLibraryController extends Controller
     }
 
     /**
-     * @param Request $request request
-     * @param string $mediaLibraryFileId target file id
-     *
-     * @return mixed|\Xpressengine\Presenter\Presentable
+     * 현재 요청자가 접근 가능한 단일 파일 정보를 반환한다.
      */
-    public function getFile(Request $request, $mediaLibraryFileId)
+    public function getFile(Request $request, string $mediaLibraryFileId): Presentable
     {
-        $fileItem = $this->handler->getMediaLibraryFileItem($mediaLibraryFileId);
+        $currentUser = $this->resolveCurrentUser(
+            $request,
+        );
 
-        return XePresenter::makeApi([$fileItem]);
+        $mediaLibraryFile = $this->mediaLibraryHandler->getMediaLibraryFileItem(
+            $mediaLibraryFileId,
+            $currentUser,
+        );
+
+        return XePresenter::makeApi([$mediaLibraryFile]);
     }
 
     /**
-     * @param Request $request request
-     * @param string $mediaLibraryFileId target file id
+     * 현재 요청자가 접근 가능한 파일의 메타데이터를 수정한다.
      *
-     * @return mixed|\Xpressengine\Presenter\Presentable
+     * @noinspection PhpUnused
      */
-    public function updateFile(Request $request, $mediaLibraryFileId)
+    public function updateFile(Request $request, string $mediaLibraryFileId): Presentable
     {
-        $this->handler->updateFile($request, $mediaLibraryFileId);
+        $this->validate($request, [
+            'title' => 'required|string',
+            'caption' => 'sometimes|nullable|string',
+            'alt_text' => 'sometimes|nullable|string',
+            'description' => 'sometimes|nullable|string',
+        ]);
+
+        $currentUser = $this->resolveCurrentUser(
+            $request,
+        );
+
+        // 파일 메타데이터 수정은 허용된 표시 필드만 handler로 전달한다.
+        $this->mediaLibraryHandler->updateFile(
+            $mediaLibraryFileId,
+            $request->only([
+                'title',
+                'caption',
+                'alt_text',
+                'description',
+            ]),
+            $currentUser,
+        );
 
         return XePresenter::makeApi([
             'message' => xe_trans('xe::fileInformationUpdateMessage'),
@@ -167,91 +271,258 @@ class MediaLibraryController extends Controller
     }
 
     /**
-     * @param Request $request request
+     * 관리자 요청에서 선택한 파일을 다른 폴더로 이동한다.
      *
-     * @return mixed|\Xpressengine\Presenter\Presentable
+     * @noinspection PhpUnused
+     *
      * @throws Exception
      */
-    public function moveFile(Request $request)
+    public function moveFile(Request $request): Presentable
     {
-        $this->handler->moveMediaLibraryFile($request);
+        $this->assertAdminUser($this->resolveCurrentUser($request));
 
-        return XePresenter::makeApi([]);
+        $folderId = (string) $request->input(
+            'folder_id',
+            '',
+        );
+
+        $fileIds = (array) $request->input(
+            'file_id',
+            $request->input('file_ids', []),
+        );
+
+        // 선택된 파일들은 관리자 요청의 대상 폴더로 일괄 이동한다.
+        $this->mediaLibraryHandler->moveMediaLibraryFile(
+            $folderId,
+            $fileIds,
+        );
+
+        return XePresenter::makeApi();
     }
 
     /**
-     * @param Request $request request
+     * 업로드 요청을 검증하고 현재 사용자 기준의 미디어 라이브러리 파일을 생성한다.
      *
-     * @return mixed|\Xpressengine\Presenter\Presentable
-     * @throws Exception
+     * @throws Throwable
      */
-    public function upload(Request $request)
+    public function upload(Request $request): Presentable
     {
-        if ($request->file('file') == null) {
-            throw new UploadFileNotExistException;
-        }
+        // Storage 공통 업로드 검증을 먼저 통과한 뒤 미디어 라이브러리 전용 정책을 적용한다.
+        $this->validate($request, [
+            'file' => [
+                'required',
+                'file',
+                StorageFileUploadRule::make(),
+                MediaLibraryFileUploadRule::make(),
+            ],
+        ]);
 
-        XeDB::beginTransaction();
+        $currentUser = $this->resolveCurrentUser(
+            $request,
+        );
 
-        try {
-            $file = $this->handler->uploadMediaLibraryFile($request);
-        } catch (InvalidFileException) {
-            XeDB::rollback();
+        $uploadFile = $this->resolveUploadedFile($request);
 
-            throw new HttpException(400, xe_trans('xe::msgInvalidUploadedFile'));
-        } catch (Throwable $e) {
-            XeDB::rollback();
+        $uploadAttributes = $this->resolveUploadAttributes(
+            $request,
+            $currentUser,
+        );
 
-            throw $e;
-        }
+        $mediaLibraryFile = $this->mediaLibraryHandler->uploadMediaLibraryFile(
+            $uploadFile,
+            $uploadAttributes,
+            $currentUser,
+        );
 
-        XeDB::commit();
-
-        return XePresenter::makeApi([$file]);
+        return XePresenter::makeApi([
+            $mediaLibraryFile,
+        ]);
     }
 
     /**
-     * @param string $mediaLibraryFileId fileId
-     *
-     * @return mixed|\Symfony\Component\HttpFoundation\BinaryFileResponse
+     * 현재 요청자가 접근 가능한 미디어 라이브러리 파일을 다운로드 응답으로 반환한다.
      */
-    public function download($mediaLibraryFileId)
+    public function download(Request $request, string $mediaLibraryFileId, Storage $storage): BinaryFileResponse
     {
-        $mediaLibraryFile = $this->handler->getMediaLibraryFileItem($mediaLibraryFileId);
+        $currentUser = $this->resolveCurrentUser(
+            $request,
+        );
 
-        if ($mediaLibraryFile == null || $mediaLibraryFile->file == null) {
+        $mediaLibraryFile = $this->mediaLibraryHandler->getMediaLibraryFileItem(
+            $mediaLibraryFileId,
+            $currentUser,
+        );
+
+        if ($mediaLibraryFile->file === null) {
             throw new NotFoundFileException;
         }
 
-        return XeStorage::download($mediaLibraryFile->file);
+        return $storage->download(
+            $mediaLibraryFile->file,
+        );
     }
 
-    public function modifyFile(Request $request, $originFileId)
+    /**
+     * 현재 요청자가 접근 가능한 기존 미디어 파일을 새 업로드 파일로 교체한다.
+     *
+     * @throws Throwable
+     *
+     * @noinspection PhpUnused
+     */
+    public function modifyFile(Request $request, string $originFileId): RedirectResponse
     {
-        $originalMediaLibraryFileItem = $this->handler->getFileForUpdate($originFileId);
+        // Storage 공통 업로드 검증을 먼저 통과한 뒤 미디어 라이브러리 전용 정책을 적용한다.
+        $this->validate($request, [
+            'file' => [
+                'required',
+                'file',
+                StorageFileUploadRule::make(),
+                MediaLibraryFileUploadRule::make(),
+            ],
+        ]);
 
-        if ($request->file('file') == null) {
-            throw new UploadFileNotExistException;
-        }
+        $currentUser = $this->resolveCurrentUser(
+            $request,
+        );
 
-        XeDB::beginTransaction();
+        // 교체 대상 파일은 현재 요청자가 접근 가능한 미디어 라이브러리 항목으로 먼저 확정한다.
+        $originalMediaLibraryFile = $this->mediaLibraryHandler->getMediaLibraryFileItem(
+            $originFileId,
+            $currentUser,
+        );
 
-        try {
-            $newImageFile = $this->handler->uploadModifyFile($request, $originalMediaLibraryFileItem);
+        // 새 파일 저장과 기존 이미지 연결 교체는 한 작업으로 성공하거나 함께 롤백되어야 한다.
+        XeDB::transaction(
+            function () use ($request, $originalMediaLibraryFile): void {
+                $uploadFile = $this->resolveUploadedFile($request);
 
-            $this->handler->swapImageFile($originalMediaLibraryFileItem, $newImageFile);
-        } catch (InvalidFileException) {
-            XeDB::rollback();
+                $replacementImageFile = $this->mediaLibraryHandler->uploadModifyFile(
+                    $uploadFile,
+                    $originalMediaLibraryFile,
+                );
 
-            throw new HttpException(400, xe_trans('xe::msgInvalidUploadedFile'));
-        } catch (Throwable $e) {
-            XeDB::rollback();
-
-            throw $e;
-        }
-
-        XeDB::commit();
+                $this->mediaLibraryHandler->swapImageFile(
+                    $originalMediaLibraryFile,
+                    $replacementImageFile,
+                );
+            },
+        );
 
         return redirect()->back();
+    }
+
+    private function resolveCurrentFolder(string $folderId, User $currentUser): MediaLibraryFolder
+    {
+        if (! $currentUser->isAdmin()) {
+            return $this->mediaLibraryHandler->getFolderItem('');
+        }
+
+        return $this->mediaLibraryHandler->getFolderItem($folderId);
+    }
+
+    private function assertAdminUser(User $currentUser): void
+    {
+        if ($currentUser->isAdmin()) {
+            return;
+        }
+
+        throw new HttpException(
+            statusCode: HttpFoundationResponse::HTTP_FORBIDDEN,
+            message: xe_trans('xe::msgNotPermitted'),
+        );
+    }
+
+    /**
+     * 현재 사용자와 조회 모드에 맞는 폴더 목록을 반환한다.
+     *
+     * 일반 사용자가 관리자 조회 모드를 요청하지 않은 경우 폴더 목록을 노출하지 않는다.
+     */
+    private function resolveFolderList(
+        MediaLibraryFolder $currentFolder,
+        User $currentUser,
+        int $indexMode,
+        string $keyword,
+    ): array|EloquentCollection {
+        // 일반 사용자 기본 조회에서는 폴더 트리를 숨기고 파일 목록만 노출한다.
+        if (! $currentUser->isAdmin() && ! MediaLibraryIndexMode::isAdmin($indexMode)) {
+            return [];
+        }
+
+        return $this->mediaLibraryHandler->getFolderList(
+            $currentFolder,
+            $currentUser,
+            $indexMode,
+            $keyword,
+        );
+    }
+
+    /**
+     * 요청의 file 입력을 Symfony 업로드 파일로 확정한다.
+     *
+     * @throws HttpException 업로드 파일 입력이 유효하지 않은 경우
+     */
+    private function resolveUploadedFile(Request $request): UploadedFile
+    {
+        $uploadFile = $request->file('file');
+
+        if ($uploadFile instanceof UploadedFile) {
+            return $uploadFile;
+        }
+
+        throw new HttpException(
+            statusCode: HttpFoundationResponse::HTTP_BAD_REQUEST,
+            message: xe_trans('xe::msgInvalidUploadedFile'),
+        );
+    }
+
+    /**
+     * 현재 요청 사용자를 미디어 라이브러리 도메인이 기대하는 User 모델로 해석한다.
+     */
+    private function resolveCurrentUser(Request $request): User
+    {
+        $currentUser = $request->user();
+
+        if ($currentUser instanceof User) {
+            return $currentUser;
+        }
+
+        throw new HttpException(
+            statusCode: HttpFoundationResponse::HTTP_UNAUTHORIZED,
+            message: xe_trans('xe::msgNotPermitted'),
+        );
+    }
+
+    /**
+     * 일반 사용자 업로드는 instance 맥락만 허용하고, 임의 folder_id 지정은 관리자에게만 연다.
+     *
+     * @return array{
+     *     instance_id?: string,
+     *     folder_id?: string
+     * }
+     */
+    private function resolveUploadAttributes(Request $request, User $currentUser): array
+    {
+        $uploadAttributes = [];
+
+        // 에디터에서 전달한 instance_id로 인스턴스 전용 폴더를 찾는다.
+        $instanceId = (string) $request->input(
+            key: 'instance_id',
+            default: '',
+        );
+
+        if ($instanceId !== '') {
+            $uploadAttributes['instance_id'] = $instanceId;
+        }
+
+        // 일반 사용자는 임의 folder_id로 업로드 위치를 바꾸지 못하게 하고, 관리자만 명시 폴더 업로드를 허용한다.
+        if ($currentUser->isAdmin()) {
+            $folderId = (string) $request->input('folder_id', '');
+
+            if ($folderId !== '') {
+                $uploadAttributes['folder_id'] = $folderId;
+            }
+        }
+
+        return $uploadAttributes;
     }
 }

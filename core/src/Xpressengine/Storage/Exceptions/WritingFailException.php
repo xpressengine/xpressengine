@@ -1,29 +1,27 @@
 <?php
+
 /**
- * This file is a exception to file store fail
- *
- * PHP version 7
+ * Class WritingFailException
  *
  * @category    Storage
- * @package     Xpressengine\Storage
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @package     Xpressengine\Storage\Exceptions
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
+
 namespace Xpressengine\Storage\Exceptions;
 
-use Xpressengine\Storage\StorageException;
-
 /**
- * Class StoreFailException
+ * Class WritingFailException
  *
  * @category    Storage
  * @package     Xpressengine\Storage
- * @author      XE Team (developers) <developers@xpressengine.com>
+ * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        http://www.xpressengine.com
+ * @link        https://www.xpressengine.com/
  */
 class WritingFailException extends StorageException
 {

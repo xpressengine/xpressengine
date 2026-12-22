@@ -1,28 +1,47 @@
 <?php
 
 /**
- * @author    XE Developers <developers@xpressengine.com>
- * @copyright 2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license   http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link      https://xpressengine.io
+ * Class MediaManagerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Tests\Media;
 
 use Exception;
 use Mockery as m;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
+use Xpressengine\Media\CommandFactory;
+use Xpressengine\Media\Commands\AbstractCommand;
 use Xpressengine\Media\Coordinators\Dimension;
 use Xpressengine\Media\MediaManager;
+use Xpressengine\Media\Models\Image;
 use Xpressengine\Media\Models\Media;
+use Xpressengine\Storage\Models\File;
+use Xpressengine\Storage\Storage;
 
-class MediaManagerTest extends \PHPUnit\Framework\TestCase
+/**
+ * Class MediaManagerTest
+ *
+ * @category    Tests
+ * @package     Xpressengine\Tests\Media
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
+ */
+class MediaManagerTest extends TestCase
 {
-    private $handler;
+    use MockeryPHPUnitIntegration;
 
-    public function tearDown(): void
-    {
-        m::close();
-    }
+    private $handler;
 
     public function setUp(): void
     {
@@ -31,7 +50,7 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         $this->handler = m::mock('Xpressengine\Media\Handlers\AbstractHandler');
     }
 
-    public function testGetHandlerThrownExceptionWhenGivenUnknownType()
+    public function testGetHandlerRejectsUnknownType(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
         $instance = new MediaManager($storage, $factory, $config);
@@ -46,7 +65,7 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testGetHandler()
+    public function testGetHandler(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
         $instance = new MediaManager($storage, $factory, $config);
@@ -54,24 +73,26 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
 
         $handler = $instance->getHandler(Media::TYPE_IMAGE);
 
-        $this->assertInstanceOf('Xpressengine\Media\Handlers\AbstractHandler', $handler);
+        $this->assertSame($this->handler, $handler);
     }
 
-    public function testGetHandlerByFileThrownExceptionWhenGivenFileTypeIsUnknown()
+    public function testGetHandlerByFileRejectsUnknownType(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
+        /** @var MediaManager&MockInterface $instance */
         $instance = m::mock(MediaManager::class, [
             $storage,
             $factory,
             $config,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
         $this->beforeSetUp($instance);
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $instance->shouldReceive('getFileType')->once()->with($mockFile)->andReturnNull();
 
         try {
@@ -83,34 +104,37 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         }
     }
 
-    public function testGetHandlerByFile()
+    public function testGetHandlerByFile(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
+        /** @var MediaManager&MockInterface $instance */
         $instance = m::mock(MediaManager::class, [
             $storage,
             $factory,
             $config,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
         $this->beforeSetUp($instance);
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $instance->shouldReceive('getFileType')->once()->with($mockFile)->andReturn(Media::TYPE_IMAGE);
         $instance->shouldReceive('getHandler')->once()->with(Media::TYPE_IMAGE);
 
         $instance->getHandlerByFile($mockFile);
     }
 
-    public function testGetFileType()
+    public function testGetFileType(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
         $instance = new MediaManager($storage, $factory, $config);
         $this->beforeSetUp($instance);
 
-        $mockFile1 = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile1 */
+        $mockFile1 = m::mock(File::class);
         $mockFile1->shouldReceive('hasMacro')->andReturn(false);
         $mockFile1->shouldReceive('getAttribute')->once()->with('mime')->andReturn('image/jpeg');
 
@@ -118,7 +142,8 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(Media::TYPE_IMAGE, $instance->getFileType($mockFile1));
 
-        $mockFile2 = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile2 */
+        $mockFile2 = m::mock(File::class);
         $mockFile2->shouldReceive('hasMacro')->andReturn(false);
         $mockFile2->shouldReceive('getAttribute')->once()->with('mime')->andReturn('text/plain');
 
@@ -127,34 +152,37 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         $this->assertNull($instance->getFileType($mockFile2));
     }
 
-    public function testMake()
+    public function testMake(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
+        /** @var MediaManager&MockInterface $instance */
         $instance = m::mock(MediaManager::class, [
             $storage,
             $factory,
             $config,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
         $this->beforeSetUp($instance);
 
-        $mockFile = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile */
+        $mockFile = m::mock(File::class);
         $instance->shouldReceive('getHandlerByFile')->once()->with($mockFile)->andReturn($this->handler);
         $this->handler->shouldReceive('make')->once()->with($mockFile);
 
         $instance->make($mockFile);
     }
 
-    public function testIs()
+    public function testIs(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
         $instance = new MediaManager($storage, $factory, $config);
         $this->beforeSetUp($instance);
 
-        $mockFile1 = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile1 */
+        $mockFile1 = m::mock(File::class);
         $mockFile1->shouldReceive('hasMacro')->andReturn(false);
         $mockFile1->shouldReceive('getAttribute')->once()->with('mime')->andReturn('image/jpeg');
 
@@ -162,7 +190,8 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
 
         $this->assertTrue($instance->is($mockFile1));
 
-        $mockFile2 = m::mock('Xpressengine\Storage\File');
+        /** @var File&MockInterface $mockFile2 */
+        $mockFile2 = m::mock(File::class);
         $mockFile2->shouldReceive('hasMacro')->andReturn(false);
         $mockFile2->shouldReceive('getAttribute')->once()->with('mime')->andReturn('text/plain');
 
@@ -171,20 +200,22 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($instance->is($mockFile2));
     }
 
-    public function testCreateThumbnailsReturnsEmptyArrayWhenMediaHasNotPicture()
+    public function testCreateThumbnailsReturnsEmptyWithoutPicture(): void
     {
         list($storage, $factory, $config) = $this->getMocks();
 
+        /** @var MediaManager&MockInterface $instance */
         $instance = m::mock(MediaManager::class, [
             $storage,
             $factory,
             $config,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
         $this->beforeSetUp($instance);
 
+        /** @var Media&MockInterface $mockMedia */
         $mockMedia = m::mock('Xpressengine\Media\Models\Media');
         $instance->shouldReceive('getHandlerByMedia')->once()->with($mockMedia)->andReturn($this->handler);
 
@@ -197,26 +228,30 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
     {
         list($storage, $factory, $config) = $this->getMocks();
 
+        /** @var MediaManager&MockInterface $instance */
         $instance = m::mock(MediaManager::class, [
             $storage,
             $factory,
             $config,
-        ])
-            ->shouldAllowMockingProtectedMethods()
+        ]);
+        $instance->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
         $this->beforeSetUp($instance);
 
         $originId = 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
 
+        /** @var Media&MockInterface $mockMedia */
         $mockMedia = m::mock('Xpressengine\Media\Models\Media');
         $mockMedia->shouldReceive('getOriginKey')->andReturn($originId);
 
         $instance->shouldReceive('getHandlerByMedia')->once()->with($mockMedia)->andReturn($this->handler);
 
+        /** @var Image&MockInterface $mockImage */
         $mockImage = m::mock('Xpressengine\Media\Models\Image');
         $this->handler->shouldReceive('getPicture')->once()->with($mockMedia)->andReturn($mockImage);
 
+        /** @var AbstractCommand&MockInterface $mockCommand */
         $mockCommand = m::mock('Xpressengine\Media\Commands\AbstractCommand');
 
         $mockCommand->shouldReceive('setDimension')->once()->with(m::on(function ($object) {
@@ -244,6 +279,21 @@ class MediaManagerTest extends \PHPUnit\Framework\TestCase
         $manager->extend(Media::TYPE_IMAGE, $this->handler);
     }
 
+    /**
+     * @return array{
+     *     0: Storage&MockInterface,
+     *     1: CommandFactory&MockInterface,
+     *     2: array{
+     *         disk: string,
+     *         path: string,
+     *         type: string,
+     *         dimensions: array<string, array{
+     *             width: int,
+     *             height: int
+     *         }>
+     *     }
+     * }
+     */
     private function getMocks()
     {
         return [

@@ -1,15 +1,14 @@
 <?php
+
 /**
- * This file is fit command
- *
- * PHP version 7
+ * Class FitCommand
  *
  * @category    Media
- * @package     Xpressengine\Media
+ * @package     Xpressengine\Media\Commands
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 
 namespace Xpressengine\Media\Commands;
@@ -22,7 +21,7 @@ namespace Xpressengine\Media\Commands;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
  */
 class FitCommand extends AbstractCommand implements CommandInterface
 {
@@ -66,11 +65,17 @@ class FitCommand extends AbstractCommand implements CommandInterface
         if ($width > $this->getOriginDimension()->getWidth()) {
             $width = $this->getOriginDimension()->getWidth();
         }
+
         if ($height > $this->getOriginDimension()->getHeight()) {
             $height = $this->getOriginDimension()->getHeight();
         }
 
-        return [$width, $height, null, $this->position];
+        return [
+            $width,
+            $height,
+            null,
+            $this->position,
+        ];
     }
 
     /**

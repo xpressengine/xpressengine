@@ -1,37 +1,4 @@
 <?php
-/**
- * MediaServiceProvider.php
- *
- * PHP version 7
- *
- * @category    Providers
- * @package     App\Providers
- * @author      XE Developers <developers@xpressengine.com>
- * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
- * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
- */
-
-namespace App\Providers;
-
-use FFMpeg\FFMpeg;
-use Illuminate\Support\ServiceProvider;
-use Xpressengine\Media\CommandFactory;
-use Xpressengine\Media\Extensions\DummyExtension;
-use Xpressengine\Media\Extensions\FFMpegExtension;
-use Xpressengine\Media\Handlers\AudioHandler;
-use Xpressengine\Media\Handlers\ImageHandler;
-use Xpressengine\Media\Handlers\VideoHandler;
-use Xpressengine\Media\MediaManager;
-use Intervention\Image\ImageManager;
-use Xpressengine\Media\Models\Audio;
-use Xpressengine\Media\Models\Image;
-use Xpressengine\Media\Models\Media;
-use Xpressengine\Media\Models\Video;
-use Xpressengine\Media\Repositories\AudioRepository;
-use Xpressengine\Media\Repositories\ImageRepository;
-use Xpressengine\Media\Repositories\VideoRepository;
-use Xpressengine\Media\Thumbnailer;
 
 /**
  * Class MediaServiceProvider
@@ -41,7 +8,44 @@ use Xpressengine\Media\Thumbnailer;
  * @author      XE Developers <developers@xpressengine.com>
  * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
- * @link        https://xpressengine.io
+ * @link        https://www.xpressengine.com/
+ */
+
+namespace App\Providers;
+
+use FFMpeg\FFMpeg;
+use getID3;
+use Illuminate\Support\ServiceProvider;
+use Intervention\Image\ImageManager;
+use InvalidArgumentException;
+use Xpressengine\Interception\InterceptionHandler;
+use Xpressengine\Media\CommandFactory;
+use Xpressengine\Media\Extensions\DummyExtension;
+use Xpressengine\Media\Extensions\FFMpegExtension;
+use Xpressengine\Media\Handlers\AudioHandler;
+use Xpressengine\Media\Handlers\ImageHandler;
+use Xpressengine\Media\Handlers\VideoHandler;
+use Xpressengine\Media\MediaManager;
+use Xpressengine\Media\Models\Audio;
+use Xpressengine\Media\Models\Image;
+use Xpressengine\Media\Models\Media;
+use Xpressengine\Media\Models\Video;
+use Xpressengine\Media\Repositories\AudioRepository;
+use Xpressengine\Media\Repositories\ImageRepository;
+use Xpressengine\Media\Repositories\VideoRepository;
+use Xpressengine\Media\Thumbnailer;
+use Xpressengine\Storage\Factories\TempFileFactory;
+use Xpressengine\Storage\Storage;
+
+/**
+ * Class MediaServiceProvider
+ *
+ * @category    Providers
+ * @package     App\Providers
+ * @author      XE Developers <developers@xpressengine.com>
+ * @copyright   2020 Copyright XEHub Corp. <https://www.xehub.io>
+ * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
+ * @link        https://www.xpressengine.com/
  */
 class MediaServiceProvider extends ServiceProvider
 {
@@ -70,31 +74,32 @@ class MediaServiceProvider extends ServiceProvider
     {
         $this->app->singleton(MediaManager::class, function ($app) {
             $config = $app['config']['xe.media'];
-            $proxyClass = $app['xe.interception']->proxy(MediaManager::class, 'XeMedia');
-            $mediaManager = new $proxyClass($app['xe.storage'], new CommandFactory(), $config['thumbnail']);
+            $proxyClass = $app[InterceptionHandler::class]->proxy(MediaManager::class, 'XeMedia');
+            $mediaManager = new $proxyClass($app[Storage::class], new CommandFactory, $config['thumbnail']);
 
-            $mediaManager->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository(), $app['xe.storage']));
+            $mediaManager->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository, $app[Storage::class]));
 
             $extensionName = isset($config['videoExtensionDefault']) ? $config['videoExtensionDefault'] : 'dummy';
-            $method = 'create' . ucfirst($extensionName) . 'Extension';
+            $method = 'create'.ucfirst($extensionName).'Extension';
+
             if (method_exists($this, $method) !== true) {
-                throw new \InvalidArgumentException(
-                    sprintf('Unknown extension [%s]', $config['videoExtensionDefault'])
+                throw new InvalidArgumentException(
+                    sprintf('Unknown extension [%s]', $config['videoExtensionDefault']),
                 );
             }
             $extension = $this->{$method}($config);
             $mediaManager->extend(Media::TYPE_VIDEO, new VideoHandler(
-                new VideoRepository(),
-                new \getID3(),
-                $app['xe.storage.temp'],
+                new VideoRepository,
+                new getID3,
+                $app[TempFileFactory::class],
                 $extension,
-                isset($config['videoSnapshotFromSec']) ?: null
+                isset($config['videoSnapshotFromSec']) ?: null,
             ));
 
             $mediaManager->extend(Media::TYPE_AUDIO, new AudioHandler(
-                new AudioRepository(),
-                new \getID3(),
-                $app['xe.storage.temp']
+                new AudioRepository,
+                new getID3,
+                $app[TempFileFactory::class],
             ));
 
             return $mediaManager;
@@ -110,7 +115,7 @@ class MediaServiceProvider extends ServiceProvider
      */
     private function createDummyExtension($config)
     {
-        return new DummyExtension();
+        return new DummyExtension;
     }
 
     /**
@@ -121,7 +126,10 @@ class MediaServiceProvider extends ServiceProvider
      */
     private function createFfmpegExtension($config)
     {
-        return new FFMpegExtension(FFMpeg::create($config['videoExtensions']['ffmpeg']), $this->app['xe.storage.temp']);
+        return new FFMpegExtension(
+            FFMpeg::create($config['videoExtensions']['ffmpeg']),
+            $this->app->make(TempFileFactory::class),
+        );
     }
 
     /**
@@ -132,18 +140,20 @@ class MediaServiceProvider extends ServiceProvider
     private function hooks()
     {
         intercept('XeStorage@delete', 'media.delete', function ($target, $file) {
+            return $file->getConnection()->transaction(function () use ($target, $file) {
+                /** @var MediaManager $manager */
+                $manager = $this->app->make(MediaManager::class);
 
-            /** @var MediaManager $manager */
-            $manager = $this->app['xe.media'];
-            if ($manager->is($file)) {
-                if (!$file instanceof Media) {
-                    $file = $manager->cast($file);
+                if ($manager->is($file)) {
+                    if (! $file instanceof Media) {
+                        $file = $manager->cast($file);
+                    }
+
+                    $manager->metaDelete($file);
                 }
 
-                $manager->metaDelete($file);
-            }
-
-            return $target($file);
+                return $target($file);
+            });
         });
     }
 }
