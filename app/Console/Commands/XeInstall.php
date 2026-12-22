@@ -480,6 +480,7 @@ class XeInstall extends Command
      *
      * @return void
      * @throws Exception
+     * @throws \Throwable
      */
     protected function installFramework()
     {
@@ -578,6 +579,23 @@ class XeInstall extends Command
             return $info;
         }
 
+        $info = $this->readInstallSettings($path, $info);
+
+        if (! $this->noInteraction) {
+            return $info;
+        }
+
+        foreach ($info as $section => $settings) {
+            foreach ($settings as $key => $value) {
+                $info[$section][$key] = $this->validateSetting("{$section}.{$key}", $value);
+            }
+        }
+
+        return $info;
+    }
+
+    private function readInstallSettings($path, array $info): array
+    {
         if (! is_string($path) || ! is_file($path) || ! is_readable($path)) {
             throw new InvalidArgumentException('Provide a readable installation file with --config.');
         }
@@ -599,26 +617,13 @@ class XeInstall extends Command
             }
 
             foreach ($settings as $key => $value) {
-                if (
-                    ! array_key_exists($key, $info[$section])
-                    || (
-                        $value !== null
-                        && ! is_string($value)
-                        && ! is_int($value)
-                    )
-                ) {
+                $validValue = $value === null || is_string($value) || is_int($value);
+
+                if (! array_key_exists($key, $info[$section]) || ! $validValue) {
                     throw new InvalidArgumentException("Invalid setting in --config: {$section}.{$key}");
                 }
 
                 $info[$section][$key] = $value;
-            }
-        }
-
-        if ($this->noInteraction) {
-            foreach ($info as $section => $settings) {
-                foreach ($settings as $key => $value) {
-                    $info[$section][$key] = $this->validateSetting("{$section}.{$key}", $value);
-                }
             }
         }
 
@@ -819,7 +824,7 @@ class XeInstall extends Command
      */
     private function configFileGenerate($key, array $data)
     {
-        $dir = config_path().'/'.env('APP_ENV', 'production');
+        $dir = config_path().'/'.config('app.env', 'production');
         $this->makeDir($dir);
 
         $data = $this->encodeArr2Str($data);
@@ -1055,6 +1060,8 @@ class XeInstall extends Command
      * Install base plugins.
      *
      * @return void
+     *
+     * @throws \Throwable
      */
     private function installBasePlugins()
     {

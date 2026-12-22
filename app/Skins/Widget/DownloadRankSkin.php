@@ -48,7 +48,7 @@ class DownloadRankSkin extends GenericSkin
     /**
      * @var string
      */
-    protected static $path = 'widget.widgets.downloadRank';
+    protected static $path = 'widget.widgets.download-rank';
 
     /**
      * @var string

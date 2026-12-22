@@ -1,4 +1,4 @@
-@if(isset($_alert))
+@isset($_alert)
     <script type="text/javascript">
         $(function() {
             XE.toast('{{ $_alert['type'] }}', '{{ $_alert['message'] }}');
@@ -10,9 +10,9 @@
             XE.toast('{{ $_errors['type'] }}', '{{xe_trans('xe::wrongInput')}} <ul>@foreach ($_errors->all() as $error) <li>{{ $error }}</li>@endforeach</ul>');
         });
     </script>
-@endif
+@endisset
 
-@if($alert = Session::get('alert') && isset($alert['statusCode']))
+@if ($alert = Session::get('alert') && isset($alert['statusCode']))
     <script type="text/javascript">
         $(function() {
             XE.toastByStatus('{{ $alert['statusCode'] }}', '{{ $alert['message'] }}');
@@ -31,4 +31,3 @@
         });
     </script>
 @endif
-

@@ -34,7 +34,7 @@ class FormScriptEditor extends AbstractUIObject
      * @var string
      */
     protected static $id = 'uiobject/xpressengine@formScriptEditor';
-    protected $view = 'uiobjects.form.formScriptEditor';
+    protected $view = 'uiobjects.form.form-script-editor';
 
     /**
      * Get the evaluated contents of the object.

@@ -41,7 +41,7 @@ class FormImage extends AbstractUIObject
      *
      * @var string
      */
-    protected $view = 'uiobjects.form.formImage';
+    protected $view = 'uiobjects.form.form-image';
 
     /**
      * Get the evaluated contents of the object.

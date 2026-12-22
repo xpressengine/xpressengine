@@ -48,7 +48,7 @@ class ContentInfoSkin extends GenericSkin
     /**
      * @var string
      */
-    protected static $path = 'widget.widgets.contentInfo';
+    protected static $path = 'widget.widgets.content-info';
 
     /**
      * @var string

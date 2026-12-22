@@ -1,7 +1,10 @@
 @if (count($fields) > 0)
-    @foreach($fields as $field)
+    @php
+        $fieldInput = request()->all();
+    @endphp
+    @foreach ($fields as $field)
         <div class="control-group xu-form-group xu-form-group--large">
-            {!! $field->getSkin()->create(request()->all()) !!}
+            {!! $field->getSkin()->create($fieldInput) !!}
         </div>
     @endforeach
 @endif

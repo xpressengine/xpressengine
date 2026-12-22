@@ -88,6 +88,6 @@ class Textarea extends AbstractType
      */
     public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamicField/textarea/createType', ['config' => $config])->render();
+        return View::make('dynamic-field.textarea.create-type', ['config' => $config])->render();
     }
 }

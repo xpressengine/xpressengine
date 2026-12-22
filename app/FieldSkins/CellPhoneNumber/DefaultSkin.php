@@ -57,6 +57,6 @@ class DefaultSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamicField/cellPhoneNumber/default';
+        return 'dynamic-field/cell-phone-number/default';
     }
 }

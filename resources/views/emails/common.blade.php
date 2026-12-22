@@ -52,7 +52,7 @@
     <tbody style="padding:0; margin:0; border:0;">
         <tr style="padding:0; margin:0; border:0;">
             <td style="padding:0; margin:0; border:0;">
-                <table style="padding:0; margin:0; border:0; max-width:536px; width:100%; margin:0 auto; border-spacing:0; border-collapse:collapse; table-layout:fixed;">
+                <table style="padding:0; margin:0 auto; border:0; max-width:536px; width:100%; border-spacing:0; border-collapse:collapse; table-layout:fixed;">
                     <tbody style="padding:0; margin:0; border:0;">
                         <tr style="padding:0;margin:0;border:0;">
                             <td style="padding:20px 0 10px 0;margin:0;border:0;width:100%;height:1px;">

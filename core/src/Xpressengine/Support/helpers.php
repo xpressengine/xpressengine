@@ -893,7 +893,7 @@ if (! function_exists('config_file_generate')) {
      */
     function config_file_generate($key, array $data)
     {
-        $dir = config_path().'/'.env('APP_ENV', 'production');
+        $dir = config_path().'/'.config('app.env', 'production');
         $filesystem = app('files');
 
         if (! $filesystem->isDirectory($dir)) {

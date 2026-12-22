@@ -37,7 +37,7 @@ class MediaLibrarySettingsController extends Controller
      */
     public function index(Request $request)
     {
-        return \XePresenter::make('mediaLibrary.settings.index');
+        return \XePresenter::make('media-library.settings.index');
     }
 
     /**
@@ -79,6 +79,6 @@ class MediaLibrarySettingsController extends Controller
             'assets/vendor/jqueryui/jquery-ui.min.css'
         ])->load();
 
-        return \XePresenter::make('mediaLibrary.contents');
+        return \XePresenter::make('media-library.contents');
     }
 }

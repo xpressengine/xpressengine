@@ -1,6 +1,6 @@
 @section('page_title')
     <h2>{{ xe_trans('xe::installedTheme') }}</h2>
-@stop
+@endsection
 
 @section('page_description')
     <small>{{ xe_trans('xe::installedThemeDescription') }}</small>
@@ -9,19 +9,37 @@
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <form method="get" action="{{ route('settings.theme.installed') }}">
-            <input type="hidden" name="status" value="{{\Request::get('status')}}">
+            <input
+                type="hidden"
+                name="status"
+                value="{{ \Request::get('status') }}"
+            >
 
             <div class="col-sm-12">
                 <div class="admin-tab-info">
                     <ul class="admin-tab-info-list __status_list">
-                        <li @if (Request::get('status', null) === null) class="on" @endif>
-                            <a href="#" class="admin-tab-info-list__link" data-type="sale_type">{{xe_trans('xe::all')}} </a>
+                        <li @class(['on' => Request::get('status', null) === null])>
+                            <a
+                                href="#"
+                                class="admin-tab-info-list__link"
+                                data-type="sale_type"
+                            >{{ xe_trans('xe::all') }} </a>
                         </li>
-                        <li @if (Request::get('status') === 'activated') class="on" @endif>
-                            <a href="#" class="admin-tab-info-list__link" data-type="sale_type" data-value="activated">{{ xe_trans('xe::active') }} </a>
+                        <li @class(['on' => Request::get('status') === 'activated'])>
+                            <a
+                                href="#"
+                                class="admin-tab-info-list__link"
+                                data-type="sale_type"
+                                data-value="activated"
+                            >{{ xe_trans('xe::active') }} </a>
                         </li>
-                        <li @if (Request::get('status') === 'deactivated') class="on" @endif>
-                            <a href="#" class="admin-tab-info-list__link" data-type="sale_type" data-value="deactivated">{{xe_trans('xe::deactive')}} </a>
+                        <li @class(['on' => Request::get('status') === 'deactivated'])>
+                            <a
+                                href="#"
+                                class="admin-tab-info-list__link"
+                                data-type="sale_type"
+                                data-value="deactivated"
+                            >{{ xe_trans('xe::deactive') }} </a>
                         </li>
                     </ul>
                 </div>
@@ -31,21 +49,39 @@
                         <div class="panel-heading">
                             <div class="pull-left">
                                 <div class="btn-group">
-                                    <button class="btn btn-default __xe_check_all" type="button">{{ xe_trans('xe::selectAll') }}</button>
+                                    <button class="btn btn-default __xe_check_all"
+                                        type="button">{{ xe_trans('xe::selectAll') }}</button>
                                 </div>
                                 <div class="btn-group __xe_controll_btn">
-                                    <a href="{{ route('settings.plugins.manage.activate') }}" class="btn btn-default on __xe_activate_plugin"><span>{{ xe_trans('xe::activate') }}</span></a>
-                                    <a href="{{ route('settings.plugins.manage.deactivate') }}" class="btn btn-default on __xe_deactivate_plugin"><span>{{ xe_trans('xe::deactivate') }}</span></a>
-                                    <a href="{{ route('settings.plugins.manage.delete') }}" class="btn btn-default on __xe_remove_plugin"><span>{{ xe_trans('xe::delete') }}</span></a>
+                                    <a href="{{ route('settings.plugins.manage.activate') }}"
+                                        class="btn btn-default on __xe_activate_plugin"
+                                    ><span>{{ xe_trans('xe::activate') }}</span></a>
+                                    <a href="{{ route('settings.plugins.manage.deactivate') }}"
+                                        class="btn btn-default on __xe_deactivate_plugin"
+                                    ><span>{{ xe_trans('xe::deactivate') }}</span></a>
+                                    <a href="{{ route('settings.plugins.manage.delete') }}"
+                                        class="btn btn-default on __xe_remove_plugin"
+                                    ><span>{{ xe_trans('xe::delete') }}</span></a>
                                 </div>
                             </div>
 
                             <div class="pull-right text-align--right">
                                 <div class="input-group search-group">
                                     <div class="search-input-group">
-                                        <input type="text" class="form-control" placeholder="{{xe_trans('xe::enterKeyword')}}" name="query" value="{{ \Request::get('query') }}">
-                                        <a class="btn-link" href="{{ request()->fullUrlWithQuery(['query' => null]) }}" style="right: 11px; height: 26px">
-                                            <i class="xi-close"></i><span class="sr-only">{{xe_trans('xe::search')}}</span>
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                            name="query"
+                                            value="{{ \Request::get('query') }}"
+                                        >
+                                        <a
+                                            class="btn-link"
+                                            href="{{ request()->fullUrlWithQuery(['query' => null]) }}"
+                                            style="right: 11px; height: 26px"
+                                        >
+                                            <i class="xi-close"></i>
+                                            <span class="sr-only">{{ xe_trans('xe::search') }}</span>
                                         </a>
                                     </div>
                                 </div>
@@ -64,8 +100,12 @@
     </div>
 </div>
 
-<form action="{{ route('settings.plugins.install') }}" method="POST" id="xe-install-plugin">
-    {{ csrf_field() }}
+<form
+    action="{{ route('settings.plugins.install') }}"
+    method="POST"
+    id="xe-install-plugin"
+>
+    @csrf
     <input type="hidden" name="pluginId[]">
 </form>
 

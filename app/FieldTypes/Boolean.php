@@ -86,6 +86,6 @@ class Boolean extends AbstractType
      */
     public function getSettingsView(?ConfigEntity $config = null)
     {
-        return View::make('dynamicField/boolean/createType', ['config' => $config])->render();
+        return View::make('dynamic-field.boolean.create-type', ['config' => $config])->render();
     }
 }

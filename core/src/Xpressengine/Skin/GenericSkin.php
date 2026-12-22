@@ -92,7 +92,7 @@ abstract class GenericSkin extends AbstractSkin
             return $this->$method($view);
         }
 
-        if (View::exists(self::view($view)) === false &&
+        if (View::exists(static::view($view)) === false &&
             (static::$defaultSkin && static::class !== get_class(static::$defaultSkin))
         ) {
             return static::$defaultSkin->setView($view)->render();

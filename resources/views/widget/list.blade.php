@@ -1,39 +1,30 @@
-{{ XeFrontend::js('assets/core/common/widgetSetup.js')->load() }}
-<div class="row">
-<form name="__xe_widgetListForm" id="__xe_widgetList" method="get">
-    <div class="col-md-12">
-        <input type="hidden" name="targetId" id="targetId" value="{{$targetId}}">
-        <div class="form-group">
-            <label for="">{{ xe_trans('xe::selectWidget') }}</label>
-            <p class="desc-text">{{ xe_trans('xe::selectWidgetDescription') }}</p>
-            <select id="widget" name="widget" class="form-control">
-                @foreach ($widgets as $id => $widget)
-                    <option value="{{ $id }}" >
-                        {{ $widget::getComponentInfo('name') }} - {{ $widget::getComponentInfo('description') }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <?php /*
-        <a class="btn btn-default" href="/manage/module/pluginA@board/dynamicField/freeboard">list</a>
-    */?>
-        <button type="button" class="btn btn-primary __xe_btn_getSetup">{{xe_trans('xe::next')}}</button>
+@php
+    XeFrontend::js([
+        'assets/core/xe-ui-component/js/xe-page.js',
+        'assets/core/uiobject/widget/generator.js',
+    ])->load();
+    $options = ['' => xe_trans('xe::selectWidget')];
+    foreach ($widgets as $id => $widgetClass) {
+        $options[$id] = $widgetClass::getComponentInfo('name') . ' - ' . $widgetClass::getComponentInfo('description');
+    }
+@endphp
+<div class="widget-generator" id="__xe_widgetList" data-target-id="{{ $targetId }}">
+    <p class="desc-text">{{ xe_trans('xe::selectWidgetDescription') }}</p>
+    <div class="widget-inputs" data-url="{{ route('settings.widget.setup') }}">
+        @include('widget.setup', ['widgets' => $options])
     </div>
-</form>
+    <button type="button" class="btn btn-primary __xe_generate_code" disabled>코드생성</button>
 </div>
 <script>
-    var XeWidgetSetup;
-    $(function() {
-        function setContentToTarget(response) {
-            $('#{{$targetId}}').val(response);
-        }
-
-        XeWidgetSetup = new XeWidgetSetup;
-        XeWidgetSetup.init(
-                "__xe_widgetList"
-                ,"{{ route('manage.widget.setup') }}"
-                ,"{{ route('manage.widget.generate') }}"
-                ,setContentToTarget
-                );
+    $(function () {
+        const $list = $('#__xe_widgetList');
+        const button = $list.find('.__xe_generate_code')[0];
+        const form = $list.find('.widget-form')[0];
+        new MutationObserver(() => {
+            button.disabled = !form.querySelector('#widgetForm');
+        }).observe(form, { childList: true });
+        $list.widgetGenerator({}, function (data) {
+            document.getElementById($list[0].dataset.targetId).value = data.code;
+        });
     });
 </script>

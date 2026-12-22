@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{app('xe.translator')->getLocale()}}">
+<html lang="{{ app('xe.translator')->getLocale() }}">
+
 <head>
     <!-- CUSTOM TAGS -->
     {!! XeFrontend::output('html', 'head.prepend') !!}
@@ -22,7 +23,7 @@
 
     <!-- JS at head.prepend -->
     <script>
-        var xeBaseURL = '{{ url('/') }}'; // @DEPRECATED
+        window.xeBaseURL = '{{ url('/') }}'; // @DEPRECATED
     </script>
     {!! XeFrontend::output('js', 'head.prepend') !!}
 
@@ -69,21 +70,22 @@
 
 <body class="{!! XeFrontend::output('bodyClass') !!}">
 
-<!-- JS at body.prepend -->
-{!! XeFrontend::output('js', 'body.prepend') !!}
+    <!-- JS at body.prepend -->
+    {!! XeFrontend::output('js', 'body.prepend') !!}
 
-<!-- CUSTOM TAGS -->
-{!! XeFrontend::output('html', 'body.prepend') !!}
+    <!-- CUSTOM TAGS -->
+    {!! XeFrontend::output('html', 'body.prepend') !!}
 
-{!! $content !!}
+    {!! $content !!}
 
-<!-- JS at body.append -->
-{!! XeFrontend::output('js', 'body.append') !!}
+    <!-- JS at body.append -->
+    {!! XeFrontend::output('js', 'body.append') !!}
 
-<!-- CUSTOM TAGS -->
-{!! XeFrontend::output('html', 'body.append') !!}
+    <!-- CUSTOM TAGS -->
+    {!! XeFrontend::output('html', 'body.append') !!}
 
-@include(app('config')['xe.HtmlWrapper.alert'])
+    @include(app('config')['xe.HtmlWrapper.alert'])
 
 </body>
+
 </html>

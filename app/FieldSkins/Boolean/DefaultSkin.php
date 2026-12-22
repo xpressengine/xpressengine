@@ -47,7 +47,7 @@ class DefaultSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamicField/boolean/default';
+        return 'dynamic-field/boolean/default';
     }
 
     /**

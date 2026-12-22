@@ -104,7 +104,7 @@ class Category extends AbstractType
 
         XeFrontend::rule('dynamicFieldSection', $this->getSettingsRules());
 
-        return View::make('dynamicField/category/createType', [
+        return View::make('dynamic-field.category.create-type', [
             'config' => $config,
             'category' => $category,
         ])->render();

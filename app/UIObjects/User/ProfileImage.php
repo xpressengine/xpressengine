@@ -41,7 +41,7 @@ class ProfileImage extends FormImage
      *
      * @var string
      */
-    protected $view = 'uiobjects.user.profileImage';
+    protected $view = 'uiobjects.user.profile-image';
 
     /**
      * Load assets.

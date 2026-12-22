@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ReleaseProvider.php
  *
@@ -14,7 +15,10 @@
 
 namespace Xpressengine\Foundation;
 
+use Exception;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Filesystem\Filesystem;
+use RuntimeException;
 
 /**
  * Class ReleaseProvider
@@ -28,6 +32,8 @@ use Illuminate\Filesystem\Filesystem;
  */
 class ReleaseProvider
 {
+    private const VERSION_PATTERN = '/^\d+(?:\.\d+)+(?:[-+._][a-z0-9][a-z0-9.+_-]*)?$/iD';
+
     /**
      * Filesystem instance
      *
@@ -56,33 +62,63 @@ class ReleaseProvider
      * Get latest version.
      *
      * @return string
-     * @throws \Exception
+     * @throws Exception
      */
     public function getLatestCoreVersion()
     {
         $versions = $this->coreVersions();
 
-        // 이전 릴리스만 있으면 관리 화면에서 버전 충돌을 표시할 수 있어야 한다.
         return $versions === [] ? __XE_VERSION__ : $versions[array_key_last($versions)];
+    }
+
+    /**
+     * Unlike the CLI fallback, an empty release index cannot confirm the latest version.
+     *
+     * @return array{coreStatus: string, latest: ?string, updatables: list<string>}
+     */
+    public function getCoreUpdateStatus(?string $installedVersion): array
+    {
+        try {
+            $latest = $this->coreVersions() === [] ? null : $this->getLatestCoreVersion();
+        } catch (GuzzleException | RuntimeException) {
+            $latest = null;
+        }
+
+        $coreStatus = match (true) {
+            ! preg_match(self::VERSION_PATTERN, $installedVersion ?? ''),
+            version_compare($installedVersion, __XE_VERSION__, '>') => 'conflict',
+            $latest === null => 'unavailable',
+            version_compare($latest, __XE_VERSION__, '<') => 'stale',
+            version_compare($latest, __XE_VERSION__, '>'),
+            version_compare($installedVersion, __XE_VERSION__, '<') => 'updatable',
+            default => 'latest',
+        };
+
+        $updatables = $coreStatus === 'updatable' ? $this->getUpdatableVersions() : [];
+
+        return compact('coreStatus', 'latest', 'updatables');
     }
 
     /**
      * Get released core versions.
      *
      * @return array
-     * @throws \GuzzleHttp\Exception\GuzzleException|\Exception
+     * @throws \GuzzleHttp\Exception\GuzzleException|Exception
      */
     public function coreVersions()
     {
         if ($this->coreVersions === null) {
             $response = $this->getHttpClient()->request(
                 'GET',
-                'http://start.xpressengine.io/download/versions.txt',
-                ['connect_timeout' => 5, 'timeout' => 15]
+                'https://start.xpressengine.io/download/versions.txt',
+                [
+                    'connect_timeout' => 5,
+                    'timeout' => 15,
+                ],
             );
 
             if ($response->getStatusCode() !== 200) {
-                throw new \Exception('fail to get released information');
+                throw new RuntimeException('fail to get released information');
             }
 
             $versions = [];
@@ -90,7 +126,7 @@ class ReleaseProvider
             foreach (preg_split('/\r\n?|\n/', $response->getBody()->getContents()) as $line) {
                 $version = basename(trim($line), '.zip');
 
-                if ($version !== '') {
+                if (preg_match(self::VERSION_PATTERN, $version)) {
                     $versions[$version] = $version;
                 }
             }
@@ -131,20 +167,31 @@ class ReleaseProvider
      */
     public function download($ver, $dir)
     {
-        if (!$this->filesystem->isDirectory($dir)) {
+        if (! $this->filesystem->isDirectory($dir)) {
             $this->filesystem->makeDirectory($dir, 0755, true);
         }
 
         $file = $this->getFileName($ver);
         $filepath = $dir.'/'.$file;
+
         $response = $this->getHttpClient()->request(
             'GET',
-            'http://start.xpressengine.io/download/'.$file,
-            ['sink' => $filepath, 'connect_timeout' => 5, 'timeout' => 300]
+            'https://start.xpressengine.io/download/'.$file,
+            [
+                'http_errors' => false,
+                'sink' => $filepath,
+                'connect_timeout' => 5,
+                'timeout' => 300,
+            ],
         );
 
         if ($response->getStatusCode() !== 200) {
-            throw new \Exception("fail to download zip file [$file]");
+            $this->filesystem->delete($filepath);
+
+            throw new Exception(
+                "Release archive [{$file}] unavailable (HTTP {$response->getStatusCode()}). "
+                .'Deploy the verified target release locally before running xe:update --skip-download.',
+            );
         }
 
         return $filepath;
@@ -158,7 +205,7 @@ class ReleaseProvider
      */
     protected function getFileName($ver)
     {
-        return 'changed.'. $ver . '.zip';
+        return 'changed.'.$ver.'.zip';
     }
 
     /**
@@ -168,6 +215,6 @@ class ReleaseProvider
      */
     protected function getHttpClient()
     {
-        return new \GuzzleHttp\Client();
+        return new \GuzzleHttp\Client;
     }
 }

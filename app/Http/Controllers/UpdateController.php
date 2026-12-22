@@ -16,6 +16,7 @@
 namespace App\Http\Controllers;
 
 use Exception;
+use GuzzleHttp\Exception\GuzzleException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use XePresenter;
 use Xpressengine\Foundation\Operator;
@@ -46,7 +47,6 @@ class UpdateController extends Controller
      * @param PluginHandler $handler PluginHandler
      * @param PluginProvider $provider PluginProvider
      * @return \Xpressengine\Presenter\Presentable
-     * @throws \GuzzleHttp\Exception\GuzzleException
      */
     public function show(
         Operator $operator,
@@ -59,18 +59,23 @@ class UpdateController extends Controller
         }
 
         $installedVersion = app()->getInstalledVersion();
-        $latest = $releaseProvider->getLatestCoreVersion();
-        $updatables = $releaseProvider->getUpdatableVersions();
+        $core = $releaseProvider->getCoreUpdateStatus($installedVersion);
         $useCoreWebUpdate = config('xe.settings.use_core_web_update');
 
         $collection = $handler->getAllPlugins(true);
         $fetched = $collection->fetchByInstallType('fetched');
 
-        $provider->sync($fetched);
-
-        $plugins = array_where($fetched, function ($plugin) {
-            return $plugin->hasUpdate();
-        });
+        try {
+            if ($fetched) {
+                $provider->sync($fetched);
+            }
+            $plugins = array_where($fetched, function ($plugin) {
+                return $plugin->hasUpdate();
+            });
+        } catch (GuzzleException) {
+            // A store outage must not hide the core status.
+            $plugins = null;
+        }
 
         $available = ini_get('allow_url_fopen') ? true : false;
 
@@ -78,10 +83,8 @@ class UpdateController extends Controller
 
         return XePresenter::make(
             'update.show',
-            compact(
+            $core + compact(
                 'installedVersion',
-                'latest',
-                'updatables',
                 'plugins',
                 'available',
                 'operation',

@@ -91,7 +91,7 @@ class ToggleMenuController extends Controller
 
         }
 
-        return api_render('toggleMenu.get', ['items' => $items]);
+        return api_render('toggle-menu.get', ['items' => $items]);
     }
 
     /**

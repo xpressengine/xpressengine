@@ -61,6 +61,18 @@ class PluginSettingsSkin extends GenericSkin
      */
     protected static $viewDir = '';
 
+    public static function view($view)
+    {
+        $path = parent::view($view);
+
+        return match ($path) {
+            'plugin.skins.default.common.detail_popup' => 'plugin.skins.default.common.detail-popup',
+            'plugin.skins.default.common.installed_item' => 'plugin.skins.default.common.installed-item',
+            'plugin.skins.default.common.upload_popup' => 'plugin.skins.default.common.upload-popup',
+            default => $path,
+        };
+    }
+
     /**
      * Get the evaluated contents of the object.
      *

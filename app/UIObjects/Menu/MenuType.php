@@ -51,7 +51,7 @@ class MenuType extends AbstractUIObject
 
         $content = $menuType->{$action}($param);
 
-        $this->template = view('uiobjects/menu/menuType', compact('content'))->render();
+        $this->template = view('uiobjects.menu.menu-type', compact('content'))->render();
         $this->template = $content;
         return parent::render();
     }

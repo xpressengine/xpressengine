@@ -1,7 +1,17 @@
+@use('Illuminate\Support\Arr')
+
+@php
+    $pluginId = $plugin->getId();
+@endphp
+
 <li class="list-group-item off">
     <div class="list-group-item-checkbox">
         <label class="xe-label">
-            <input type="checkbox" name="plugin[{{ $plugin->getId() }}][update]" value="1">
+            <input
+                type="checkbox"
+                name="plugin[{{ $pluginId }}][update]"
+                value="1"
+            >
             <span class="xe-input-helper"></span>
             <span class="xe-label-text xe-sr-only">체크박스</span>
         </label>
@@ -13,23 +23,23 @@
             <dd>Version {{ $plugin->getVersion() }}</dd>
             <dt class="sr-only">{{ xe_trans('xe::author') }}</dt>
             <dd>By
-                @if($authors = $plugin->getAuthors())
-                    <a href="{{ array_get(reset($authors),'homepage', array_get(reset($authors),'email')) }}">
-                        {{ reset($authors)['name'] }}
+                @if ($author = Arr::first($plugin->getAuthors()))
+                    <a href="{{ Arr::get($author, 'homepage', Arr::get($author, 'email')) }}">
+                        {{ $author['name'] }}
                     </a>
                 @endif
             </dd>
             <dt class="sr-only">{{ xe_trans('xe::installPath') }}</dt>
-            <dd>plugins/{{ $plugin->getId() }}</dd>
+            <dd>plugins/{{ $pluginId }}</dd>
         </dl>
         <p class="ellipsis">{{ $plugin->getDescription() }}</p>
 
         <hr>
         <p>
             {{ xe_trans('xe::updateVersion') }}:
-            <select name="plugin[{{ $plugin->getId() }}][version]">
-                @foreach(array_reverse($plugin->getVersions()) as $release)
-                    <option value="{{$release->version}}">ver.{{ $release->version }}</option>
+            <select name="plugin[{{ $pluginId }}][version]">
+                @foreach (array_reverse($plugin->getVersions()) as $release)
+                    <option value="{{ $release->version }}">ver.{{ $release->version }}</option>
                 @endforeach
             </select>
         </p>

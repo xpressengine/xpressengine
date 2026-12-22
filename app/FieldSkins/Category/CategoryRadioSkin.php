@@ -50,7 +50,7 @@ class CategoryRadioSkin extends AbstractSkin
      */
     public function getPath()
     {
-        return 'dynamicField/category/radio';
+        return 'dynamic-field/category/radio';
     }
 
     /**

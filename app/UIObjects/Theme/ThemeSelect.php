@@ -41,7 +41,7 @@ class ThemeSelect extends AbstractUIObject
      *
      * @var string
      */
-    protected $view = 'uiobjects.theme.themeSelect';
+    protected $view = 'uiobjects.theme.theme-select';
 
     /**
      * Get the evaluated contents of the object.

@@ -3212,6 +3212,22 @@ return [
         'ko' => '임의로 버전정보가 변경된 경우 정상적으로 동작하지 않을 수 있습니다.',
         'en' => 'If the version is changed randomly, it may not work normally.',
     ],
+    'coreReleaseCheck' => [
+        'ko' => '코어 업데이트 확인',
+        'en' => 'Core update check',
+    ],
+    'coreReleaseIndexBehind' => [
+        'ko' => '배포 목록의 최신 버전(:version)이 다운로드된 버전보다 낮습니다. 목록 갱신이 늦어질 수 있으니 나중에 다시 확인해 주세요.',
+        'en' => 'The latest listed release (:version) is older than the downloaded version. The release list may be out of date. Please check again later.',
+    ],
+    'coreReleaseCheckFailed' => [
+        'ko' => '코어 배포 목록을 확인할 수 없습니다. 나중에 다시 시도해 주세요.',
+        'en' => 'Could not check the core release list. Please try again later.',
+    ],
+    'pluginReleaseCheckFailed' => [
+        'ko' => '플러그인 업데이트를 확인할 수 없습니다. 나중에 다시 시도해 주세요.',
+        'en' => 'Could not check for plugin updates. Please try again later.',
+    ],
     'latestVersionOfCoreInstalled' => [
         'ko' => '현재 최신버전의 XE가 설치되어 있습니다.',
         'en' => 'You have a latest version of XE installed.',
