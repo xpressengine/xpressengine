@@ -35,8 +35,6 @@ use Illuminate\Translation\Translator;
 use Illuminate\Validation\Factory;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\ViewServiceProvider;
-use Mews\Captcha\Captcha as ImageCaptcha;
-use Mews\Captcha\CaptchaServiceProvider as ImageCaptchaServiceProvider;
 use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
@@ -88,23 +86,6 @@ class CaptchaSettingsControllerTest extends TestCase
 
     private $previousAliasLoader;
 
-    public function testLocalDriverUsesSessionUntilImageIsRefreshedViaApi(): void
-    {
-        $this->app->make('config')->set('captcha.apis.local', ['config' => 'flat', 'input' => 'solution']);
-        $request = Request::create('/', 'POST', ['solution' => 'typed', 'key' => '']);
-        $this->app->instance('request', $request);
-        /** @var ImageCaptcha&MockInterface $images */
-        $images = m::mock(ImageCaptcha::class);
-        $images->shouldReceive('check')->once()->with('typed')->andReturn(false);
-        $images->shouldReceive('check_api')->once()->with('typed', 'refreshed-key', 'flat')->andReturn(true);
-        $this->app->instance('captcha', $images);
-
-        self::assertFalse(Captcha::verify('local'));
-        $request->merge(['key' => 'refreshed-key']);
-
-        self::assertTrue(Captcha::verify('local'));
-    }
-
     public function testUnknownDriverErrorIncludesRuntimeExtensions(): void
     {
         $manager = $this->app->make(CaptchaManager::class);
@@ -112,22 +93,6 @@ class CaptchaSettingsControllerTest extends TestCase
         $this->expectException(InvalidDriverException::class);
         $this->expectExceptionMessage('site_challenge');
         $manager->setDefaultDriver('unknown');
-    }
-
-    public function testLocalRoutesAcceptImagePresetsButNotApplicationConfiguration(): void
-    {
-        $this->app->register(CaptchaRuntimeServiceProvider::class);
-        $this->app->register(ImageCaptchaServiceProvider::class);
-        $this->app->boot();
-        $routes = $this->app->make('router')->getRoutes();
-
-        foreach (['/captcha/', '/captcha/api/'] as $prefix) {
-            $route = $routes->match(Request::create($prefix.'flat'));
-
-            self::assertSame('flat', $route->parameter('config'));
-            self::assertFalse($route->matches(Request::create($prefix.'xe')));
-            self::assertFalse($route->matches(Request::create($prefix.'xe.apis.google')));
-        }
     }
 
     public function testRegistrationRendersConfiguredChallengeWithoutEscapingMarkup(): void
@@ -149,7 +114,7 @@ class CaptchaSettingsControllerTest extends TestCase
         self::assertStringNotContainsString('private', $html);
     }
 
-    public function testLocalSettingsAreAppliedAtBootAndPreserveOtherCredentials(): void
+    public function testRemovedDriverIsIgnoredAtBootWithoutLosingCredentials(): void
     {
         $store = $this->app->make(CaptchaPersistedConfigStore::class);
         $store->persistCaptchaConfig([
@@ -167,17 +132,9 @@ class CaptchaSettingsControllerTest extends TestCase
         self::assertSame(['secretKey' => 'stored'], $store->loadDriverConfigs()['google']);
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
-        self::assertSame('local', $this->settings->driverNames()[0]);
+        self::assertNotContains('local', $this->settings->driverNames());
+        self::assertArrayNotHasKey('local', $this->settings->config()['apis']);
         self::assertTrue($this->settings->configuredSecrets()['google']['secretKey']);
-        self::assertSame(['config' => 'flat', 'input' => 'captcha'], $this->settings->config()['apis']['local']);
-
-        (new CaptchaSettingsController)->update(Request::create('/settings/captcha', 'POST', [
-            'driver' => 'local',
-            'apis' => ['local' => ['config' => 'inverse', 'input' => 'solution']],
-        ]), $this->settings);
-
-        self::assertSame(['config' => 'inverse', 'input' => 'solution'], $store->loadDriverConfigs()['local']);
-        self::assertSame('stored', $store->loadDriverConfigs()['google']['secretKey']);
     }
 
     public function testInactiveDriverSecretsStayOffTheFormAndSurviveOtherUpdates(): void
@@ -361,9 +318,7 @@ class CaptchaSettingsControllerTest extends TestCase
             ['unregistered' => ['secret' => 'injected']],
             ['custom' => ['unconfigured' => 'injected']],
             ['custom' => ['apiSecret' => ['injected']]],
-            ['local' => ['config' => 'unknown-preset']],
-            ['local' => ['config' => 'xe']],
-            ['local' => ['input' => 'key']],
+            ['local' => ['config' => 'default']],
         ] as $apis) {
             try {
                 (new CaptchaSettingsController)->update(Request::create(
@@ -412,7 +367,6 @@ class CaptchaSettingsControllerTest extends TestCase
                     'clientId' => null,
                     'clientSecret' => null,
                 ],
-                'local' => ['config' => 'default', 'input' => 'captcha'],
             ]],
         ]));
         $this->app->instance('files', new Filesystem);

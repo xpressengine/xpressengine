@@ -22,9 +22,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 use Xpressengine\AppConfig\Stores\DebugConfigStore;
-use Xpressengine\Captcha\Contracts\LocalCaptchaVerifier;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
-use Xpressengine\Captcha\Drivers\LocalCaptcha;
 use Xpressengine\Captcha\Drivers\NaverCaptcha;
 use Xpressengine\Captcha\Exceptions\InvalidDriverException;
 use Xpressengine\Captcha\Exceptions\MissingConfigurationException;
@@ -54,24 +52,6 @@ class CaptchaManager extends Manager
             $secretKey,
             $this->container->make('request'),
             $this->container->make(FrontendHandler::class),
-        );
-    }
-
-    public function createLocalDriver(): LocalCaptcha
-    {
-        $localConfig = $this->resolveDriverConfig('local');
-        $configName = $localConfig['config'] ?? 'default';
-        $inputName = $localConfig['input'] ?? 'captcha';
-        $localCaptchaVerifier = $this->container->bound(LocalCaptchaVerifier::class)
-            ? $this->container->make(LocalCaptchaVerifier::class)
-            : null;
-
-        return new LocalCaptcha(
-            $this->container->make('request'),
-            $this->container->make(Factory::class),
-            $configName,
-            $inputName,
-            $localCaptchaVerifier,
         );
     }
 

@@ -31,7 +31,6 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mime\Email;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
-use Xpressengine\Captcha\Drivers\LocalCaptcha;
 use Xpressengine\Captcha\Drivers\NaverCaptcha;
 use Xpressengine\Http\Request;
 use Xpressengine\Presenter\Html\FrontendHandler;
@@ -264,46 +263,6 @@ class ServiceIntegrationTest extends TestCase
                 self::$app[Storage::class]->delete($file);
             }
             unlink($path);
-        }
-    }
-
-    public function testLocalImageCaptchaAcceptsOnceAndRejectsWrongAnswers(): void
-    {
-        $config = self::$app['config']->get('captcha.default');
-        self::$app['config']->set('captcha.default', array_replace($config, [
-            'characters' => ['A'],
-            'length' => 3,
-            'width' => 120,
-            'height' => 36,
-        ]));
-
-        try {
-            $challenge = self::$app['captcha']->create('default', true);
-            $image = base64_decode(substr($challenge['img'], strpos($challenge['img'], ',') + 1), true);
-
-            self::assertStringStartsWith('data:image/jpeg;base64,', $challenge['img']);
-            self::assertNotFalse($image);
-            $size = getimagesizefromstring($image);
-            self::assertSame('image/jpeg', $size['mime']);
-            self::assertSame([120, 36], [$size[0], $size[1]]);
-            $request = Request::create('http://captcha.example.test/', 'POST', [
-                'captcha' => 'aaa',
-                'key' => $challenge['key'],
-            ]);
-            $driver = new LocalCaptcha($request, self::$app['view']);
-
-            self::assertTrue($driver->available());
-            self::assertTrue($driver->verify());
-            self::assertFalse($driver->verify());
-
-            $challenge = self::$app['captcha']->create('default', true);
-            $request->merge(['captcha' => 'wrong', 'key' => $challenge['key']]);
-
-            self::assertFalse($driver->verify());
-            $request->merge(['captcha' => 'aaa']);
-            self::assertFalse($driver->verify());
-        } finally {
-            self::$app['config']->set('captcha.default', $config);
         }
     }
 

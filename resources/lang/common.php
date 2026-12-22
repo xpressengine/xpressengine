@@ -288,26 +288,6 @@ return [
         'ko' => 'Naver CAPTCHA Client Secret',
         'en' => 'Naver CAPTCHA client secret',
     ],
-    'captchaLocalDescription' => [
-        'ko' => '로컬 이미지 CAPTCHA에 사용할 mews/captcha 프리셋과 입력 필드 이름을 지정하세요.',
-        'en' => 'Choose the mews/captcha preset and input field name for local image CAPTCHA.',
-    ],
-    'captchaLocalConfig' => [
-        'ko' => '로컬 프리셋 이름',
-        'en' => 'Local preset name',
-    ],
-    'captchaLocalInput' => [
-        'ko' => '입력 필드 이름',
-        'en' => 'Input field name',
-    ],
-    'captchaLocalConfigPlaceholder' => [
-        'ko' => '예: default',
-        'en' => 'e.g. default',
-    ],
-    'captchaLocalInputPlaceholder' => [
-        'ko' => '예: captcha',
-        'en' => 'e.g. captcha',
-    ],
     'captchaSecretDescription' => [
         'ko' => 'Secret 값은 다시 표시하지 않습니다. 비워 두면 기존 설정을 유지합니다.',
         'en' => 'Secret values are not displayed again. Leave blank to keep the existing setting.',

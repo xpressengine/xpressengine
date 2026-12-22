@@ -15,14 +15,9 @@ return [
     // Keep verification enabled unless explicitly disabled for a test environment.
     'disable' => env('CAPTCHA_DISABLE', false),
 
-    'driver' => env('CAPTCHA_IMAGE_DRIVER', 'gd'),
     'xe' => [
-        'driver' => env('XE_CAPTCHA_DRIVER', env('CAPTCHA_DEFAULT_DRIVER', 'local')),
+        'driver' => env('XE_CAPTCHA_DRIVER', env('CAPTCHA_DEFAULT_DRIVER', 'google')),
         'apis' => [
-            'local' => [
-                'config' => env('XE_CAPTCHA_LOCAL_CONFIG', 'default'),
-                'input' => env('XE_CAPTCHA_LOCAL_INPUT', 'captcha'),
-            ],
             'google' => [
                 'siteKey' => env('XE_CAPTCHA_GOOGLE_SITE_KEY', env('CAPTCHA_APIS_GOOGLE_SITEKEY')),
                 'secretKey' => env('XE_CAPTCHA_GOOGLE_SECRET_KEY', env('CAPTCHA_APIS_GOOGLE_SECRET')),

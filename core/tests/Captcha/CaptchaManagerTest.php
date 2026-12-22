@@ -80,11 +80,11 @@ class CaptchaManagerTest extends TestCase
             $store = new CaptchaRuntimeConfigStore($config);
 
             self::assertNull($store->defaultDriverName());
-            $store->setDefaultDriverName('local');
-            $store->mergeDriverConfigs(['local' => ['input' => 'challenge'], 'broken' => 1, 0 => []]);
+            $store->setDefaultDriverName('google');
+            $store->mergeDriverConfigs(['google' => ['siteKey' => 'public'], 'broken' => 1, 0 => []]);
             $saved = $store->load();
 
-            self::assertSame(['driver' => 'local', 'apis' => ['local' => ['input' => 'challenge']]], $saved);
+            self::assertSame(['driver' => 'google', 'apis' => ['google' => ['siteKey' => 'public']]], $saved);
             self::assertSame($saved['driver'], $config->get($key.'.driver'));
             self::assertSame($saved['apis'], $config->get($key.'.apis'));
 
@@ -94,40 +94,15 @@ class CaptchaManagerTest extends TestCase
         }
     }
 
-    public function testNestedXeSettingsDoNotOverwriteTheImageDriver(): void
-    {
-        $app = $this->getContainer();
-        $config = $app->make('config');
-        $config->set('captcha.driver', 'gd');
-        $config->set('captcha.xe', [
-            'driver' => 'local',
-            'apis' => ['local' => ['config' => 'mini']],
-        ]);
-
-        $manager = new CaptchaManager($app);
-        $store = new CaptchaRuntimeConfigStore($config);
-
-        $this->assertSame('local', $manager->getDefaultDriver());
-        $this->assertSame(['config' => 'mini'], $store->resolveDriverConfig('local'));
-        $manager->setDefaultDriver('naver');
-        $store->mergeDriverConfigs(['naver' => ['clientId' => 'xe-client']]);
-
-        $this->assertSame('naver', $config->get('captcha.xe.driver'));
-        $this->assertSame('xe-client', $config->get('captcha.xe.apis.naver.clientId'));
-        $this->assertSame('gd', $config->get('captcha.driver'));
-        $this->assertArrayNotHasKey('naver', $config->get('captcha.apis'));
-    }
-
     public function testBuiltinDriversExcludeManagerFactory(): void
     {
         $instance = new CaptchaManager($this->getContainer());
 
         $this->assertSame([
             'google',
-            'local',
             'naver',
         ], $instance->supportedDriverNames());
-        $this->assertTrue($instance->supportsDriver('local'));
+        $this->assertFalse($instance->supportsDriver('local'));
         $this->assertFalse($instance->supportsDriver(''));
     }
 

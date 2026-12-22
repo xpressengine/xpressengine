@@ -121,7 +121,7 @@
                                     </small>
                                 @endif
                             </h3>
-                            <p>{{ xe_trans($driver === 'local' ? 'xe::captchaLocalDescription' : 'xe::captchaSecretDescription') }}
+                            <p>{{ xe_trans('xe::captchaSecretDescription') }}
                             </p>
                         </div>
                         <div class="pull-right">

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "91055468918eb1514c8180dc22add65f",
+    "content-hash": "eaa0cb50f30371a2b522a0ee662389bc",
     "packages": [
         {
             "name": "asika/agent",
@@ -3697,79 +3697,6 @@
                 "source": "https://github.com/Masterminds/html5-php/tree/2.13.0"
             },
             "time": "2026-12-08T21:56:46+00:00"
-        },
-        {
-            "name": "mews/captcha",
-            "version": "3.5.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/mewebstudio/captcha.git",
-                "reference": "7154a930e88bdb7b02630b14105c5b7b3ecc7fb4"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/mewebstudio/captcha/zipball/7154a930e88bdb7b02630b14105c5b7b3ecc7fb4",
-                "reference": "7154a930e88bdb7b02630b14105c5b7b3ecc7fb4",
-                "shasum": ""
-            },
-            "require": {
-                "ext-gd": "*",
-                "illuminate/config": "~5|^6|^7|^8|^9|^10|^11|^12|^13.0",
-                "illuminate/filesystem": "~5|^6|^7|^8|^9|^10|^11|^12|^13.0",
-                "illuminate/hashing": "~5|^6|^7|^8|^9|^10|^11|^12|^13.0",
-                "illuminate/session": "~5|^6|^7|^8|^9|^10|^11|^12|^13.0",
-                "illuminate/support": "~5|^6|^7|^8|^9|^10|^11|^12|^13.0",
-                "intervention/image": "^3.7|^4.0",
-                "php": "^7.2|^8.1|^8.2|^8.3"
-            },
-            "require-dev": {
-                "mockery/mockery": "^1.0",
-                "phpunit/phpunit": "^8.5|^9.5.10|^10.5|^11"
-            },
-            "type": "package",
-            "extra": {
-                "laravel": {
-                    "aliases": {
-                        "Captcha": "Mews\\Captcha\\Facades\\Captcha"
-                    },
-                    "providers": [
-                        "Mews\\Captcha\\CaptchaServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "files": [
-                    "src/helpers.php"
-                ],
-                "psr-4": {
-                    "Mews\\Captcha\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Muharrem ERİN",
-                    "email": "me@mewebstudio.com",
-                    "homepage": "https://github.com/mewebstudio",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Laravel 5/6/7/8/9/10/11/12 Captcha Package",
-            "homepage": "https://github.com/mewebstudio/captcha",
-            "keywords": [
-                "captcha",
-                "laravel12 Captcha",
-                "laravel12 Security",
-                "laravel5 Security"
-            ],
-            "support": {
-                "issues": "https://github.com/mewebstudio/captcha/issues",
-                "source": "https://github.com/mewebstudio/captcha/tree/3.5.1"
-            },
-            "time": "2026-08-28T22:05:37+00:00"
         },
         {
             "name": "mobiledetect/mobiledetectlib",
