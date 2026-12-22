@@ -74,13 +74,7 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
             ->shouldAllowMockingProtectedMethods()
             ->makePartial();
 
-        $mockMeta = m::mock('stdClass');
-        $mockMeta->width = 200;
-        $mockMeta->height = 100;
-        $mockImage = m::mock('Xpressengine\Media\Models\Image');
-        $mockImage->shouldReceive('url')->once()->andReturn('/path/to/item/image');
-        $mockImage->shouldReceive('hasMacro')->andReturn(false);
-        $mockImage->shouldReceive('getAttribute')->with('meta')->andReturn($mockMeta);
+        $mockImage = $this->createImage('item', 200, 100);
 
         $mockItem = m::mock('Xpressengine\Seo\SeoUsable');
         $mockItem->shouldReceive('getUrl')->andReturn('http://someurl.com/path/name');
@@ -101,11 +95,10 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
         $translator->shouldReceive('trans')->once()->with('site name')->andReturn('site name');
 
         $instanceConfig = m::mock('Xpressengine\Config\ConfigEntity');
-        $menuItem = m::mock('Xpressengine\Menu\Models\MenuItem');
+        $menuItem = new \Xpressengine\Menu\Models\MenuItem;
+        $menuItem->setRelation('menuImage', $this->createImage('menu', 120, 60));
         $presenter->shouldReceive('getInstanceConfig')->once()->andReturn($instanceConfig);
         $instanceConfig->shouldReceive('getMenuItem')->once()->andReturn($menuItem);
-        $menuItem->shouldReceive('hasMacro')->andReturn(false);
-        $menuItem->shouldReceive('getAttribute')->with('menuImage')->andReturn('/path/to/menu/image');
 
         $setting->shouldReceive('getSiteImage')->once()->andReturn('/path/to/site/image');
 
@@ -145,12 +138,74 @@ class SeoHandlerTest extends \PHPUnit\Framework\TestCase
 
         $frontend->shouldReceive('output')->with('title')->andReturn('site title');
         $frontend->shouldReceive('title');
+        $instanceConfig = m::mock('Xpressengine\Config\ConfigEntity');
+        $presenter->shouldReceive('getInstanceConfig')->once()->andReturn($instanceConfig);
+        $instanceConfig->shouldReceive('getMenuItem')->once()->andReturnNull();
 
         $title = $this->invokeMethod($instance, 'makeTitle', [$mockItem]);
-        $this->assertEquals('item title - main title', $title);
+        $this->assertEquals('item title | main title', $title);
 
         $title = $this->invokeMethod($instance, 'makeTitle');
         $this->assertEquals('main title - sub title', $title);
+    }
+
+    public function testArticleBrowserTitleIncludesMenuAndDeduplicatesParts()
+    {
+        foreach ([
+            ['Post', 'Board', 'Site', 'Post - Board | Site'],
+            ['Board', 'Board', 'Board', 'Board'],
+        ] as [$postTitle, $menuTitle, $siteTitle, $expected]) {
+            list($importers, $setting, $translator, $frontend, $presenter) = $this->getMocks();
+            $instance = new SeoHandler($importers, $setting, $translator, $frontend, $presenter);
+            $item = m::mock('Xpressengine\Seo\SeoUsable');
+            $item->shouldReceive('getTitle')->once()->andReturn($postTitle);
+            $setting->shouldReceive('get')->with('mainTitle')->andReturn($siteTitle);
+            $translator->shouldReceive('trans')->with($siteTitle)->andReturn($siteTitle);
+            $frontend->shouldReceive('output')->with('title')->andReturn($siteTitle);
+            $frontend->shouldReceive('title')->once()->with($expected);
+            $config = m::mock('Xpressengine\Config\ConfigEntity');
+            $menu = new \Xpressengine\Menu\Models\MenuItem(['title' => $menuTitle]);
+            $presenter->shouldReceive('getInstanceConfig')->andReturn($config);
+            $config->shouldReceive('getMenuItem')->andReturn($menu);
+
+            $this->assertSame($expected, $this->invokeMethod($instance, 'makeTitle', [$item]));
+        }
+    }
+
+    public function testMenuTitleOnlyFillsAnOtherwiseEmptyWebsiteTitle()
+    {
+        list($importers, $setting, $translator, $frontend, $presenter) = $this->getMocks();
+        $instance = new SeoHandler($importers, $setting, $translator, $frontend, $presenter);
+        $setting->shouldReceive('get')->with('mainTitle')->andReturn('');
+        $setting->shouldReceive('get')->with('subTitle')->andReturn('');
+        $frontend->shouldReceive('output')->with('title')->andReturn('');
+        $frontend->shouldReceive('title')->once()->with('Board');
+        $translator->shouldReceive('trans')->with('Board')->andReturn('Board');
+        $config = m::mock('Xpressengine\Config\ConfigEntity');
+        $menu = new \Xpressengine\Menu\Models\MenuItem(['title' => 'Board']);
+        $presenter->shouldReceive('getInstanceConfig')->andReturn($config);
+        $config->shouldReceive('getMenuItem')->andReturn($menu);
+
+        $this->assertSame('Board', $this->invokeMethod($instance, 'makeTitle'));
+    }
+
+    private function createImage(string $path, int $width, int $height): \Xpressengine\Media\Models\Image
+    {
+        // Keep File's static URL collaborator isolated from the application's models.
+        $image = new class extends \Xpressengine\Media\Models\Image {
+            protected static $urls;
+        };
+        $image->forceFill(['disk' => 'local', 'path' => $path, 'filename' => 'image']);
+        $meta = new \Xpressengine\Media\Models\Meta\ImageMeta;
+        $meta->setRawAttributes(['width' => $width, 'height' => $height]);
+        $image->setRelation('meta', $meta);
+        $urls = m::mock(\Xpressengine\Storage\UrlMaker::class);
+        $urls->shouldReceive('url')->andReturnUsing(
+            static fn ($file) => '/path/to/'.$file->getPathname(),
+        );
+        $image::setUrlMaker($urls);
+
+        return $image;
     }
 
     private function invokeMethod(&$object, $methodName, array $parameters = [])

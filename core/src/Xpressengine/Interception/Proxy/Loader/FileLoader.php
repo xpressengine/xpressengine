@@ -66,8 +66,8 @@ class FileLoader implements Loader
      */
     public function getProxyPath($proxyName)
     {
-        // 운영 모드에서도 이전 인수 전달 방식으로 생성한 파일은 재사용하지 않는다.
-        return $this->path.'/'.$proxyName.'.v2.php';
+        // Protected methods and readonly targets require a new generated-code cache version.
+        return $this->path.'/'.$proxyName.'.v3.php';
     }
 
     /**
@@ -80,7 +80,7 @@ class FileLoader implements Loader
     public function hasProxyFile($proxyName)
     {
 
-        return file_exists($this->getProxyPath($proxyName));
+        return $this->isSafeProxyPath($this->getProxyPath($proxyName), true);
     }
 
     /**
@@ -94,6 +94,11 @@ class FileLoader implements Loader
     public function existProxyFile(ProxyConfig $config)
     {
         if ($this->hasProxyFile($config->getProxyName()) === false) {
+            return false;
+        }
+
+        if (! $this->hasPermissions($this->path, 0700)
+            || ! $this->hasPermissions($this->getProxyPath($config->getProxyName()), 0600)) {
             return false;
         }
 
@@ -122,14 +127,22 @@ class FileLoader implements Loader
      */
     public function load(Definition $definition)
     {
-        if (class_exists($definition->getClassName(), false)) {
-            return;
-        }
-
         $path = $this->getProxyPath($definition->getClassName());
 
-        if (! is_dir($this->path) && ! @mkdir($this->path, 0777, true) && ! is_dir($this->path)) {
+        if (! is_dir($this->path) && ! @mkdir($this->path, 0700, true) && ! is_dir($this->path)) {
             throw new RuntimeException("Cannot create proxy directory: {$this->path}");
+        }
+
+        if (! $this->isSafeProxyPath($path, false)) {
+            throw new RuntimeException("Unsafe proxy path: {$path}");
+        }
+        $this->ensurePermissions($this->path, 0700);
+
+        if (class_exists($definition->getClassName(), false)) {
+            if (is_file($path)) {
+                $this->ensurePermissions($path, 0600);
+            }
+            return;
         }
 
         // 같은 디렉터리에서 완성한 파일만 공개한다. clear()도 작성 중인 숨김 파일은 건드리지 않는다.
@@ -137,7 +150,11 @@ class FileLoader implements Loader
         $code = $definition->getCode();
 
         try {
-            if (file_put_contents($temporary, $code) !== strlen($code) || ! rename($temporary, $path)) {
+            if (file_put_contents($temporary, $code, LOCK_EX) !== strlen($code)) {
+                throw new RuntimeException("Cannot write proxy: {$path}");
+            }
+            $this->ensurePermissions($temporary, 0600);
+            if (! rename($temporary, $path)) {
                 throw new RuntimeException("Cannot publish proxy: {$path}");
             }
         } finally {
@@ -146,7 +163,7 @@ class FileLoader implements Loader
             }
         }
 
-        require_once $path;
+        $this->loadProxyFile($definition->getClassName());
     }
 
     /**
@@ -154,10 +171,52 @@ class FileLoader implements Loader
      *
      * @return void
      */
+    public function loadProxyFile(string $proxyName): void
+    {
+        $path = $this->getProxyPath($proxyName);
+        if (! $this->isSafeProxyPath($path, true)) {
+            throw new RuntimeException("Unsafe proxy path: {$path}");
+        }
+        $this->ensurePermissions($this->path, 0700);
+        $this->ensurePermissions($path, 0600);
+
+        require_once $path;
+    }
+
+    private function isSafeProxyPath(string $path, bool $mustExist): bool
+    {
+        if (is_link($this->path) || is_link($path) || ! is_dir($this->path)) {
+            return false;
+        }
+        $directory = realpath($this->path);
+        if ($directory === false || realpath(dirname($path)) !== $directory) {
+            return false;
+        }
+
+        return file_exists($path) ? is_file($path) : ! $mustExist;
+    }
+
+    private function hasPermissions(string $path, int $mode): bool
+    {
+        clearstatcache(true, $path);
+
+        return DIRECTORY_SEPARATOR === '\\' || (@fileperms($path) & 0777) === $mode;
+    }
+
+    private function ensurePermissions(string $path, int $mode): void
+    {
+        if (! $this->hasPermissions($path, $mode) && ! @chmod($path, $mode)) {
+            throw new RuntimeException("Cannot secure proxy path: {$path}");
+        }
+    }
+
     public function clear()
     {
-        if (! file_exists($this->path)) {
+        if (! is_dir($this->path)) {
             return;
+        }
+        if (is_link($this->path)) {
+            throw new RuntimeException("Unsafe proxy directory: {$this->path}");
         }
 
         $files = scandir($this->path);

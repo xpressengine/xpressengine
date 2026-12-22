@@ -42,16 +42,24 @@ class UIObjectHandler
      */
     protected $aliases;
 
+    protected $events;
+
     /**
      * 생성자
      *
      * @param PluginRegister $register register
      * @param array          $aliases  uiobject의 id 대신 사용될 alias와 id의 매칭테이블
      */
-    public function __construct(PluginRegister $register, $aliases = [])
+    public function __construct(PluginRegister $register, $aliases = [], ?\Illuminate\Contracts\Events\Dispatcher $events = null)
     {
         $this->register = $register;
         $this->aliases = $aliases;
+        $this->events = $events;
+    }
+
+    public function getAliases(): array
+    {
+        return $this->aliases;
     }
 
     /**
@@ -65,6 +73,9 @@ class UIObjectHandler
     public function setAlias($alias, $id)
     {
         $this->aliases[$alias] = $id;
+        if ($this->events !== null) {
+            $this->events->dispatch(new Events\UIObjectAliasRegistered($alias, $id));
+        }
     }
 
     /**
@@ -109,7 +120,7 @@ class UIObjectHandler
      */
     public function __call($alias, $params)
     {
-        $args = $params[0];
+        $args = $params[0] ?? [];
 
         return $this->create($alias, $args);
     }

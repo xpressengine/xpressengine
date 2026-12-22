@@ -54,15 +54,27 @@ class MimeFilter
      */
     public function isValid(UploadedFile $uploaded, $type = null)
     {
-        $type = $type ?: $this->getDefaultFilter();
+        $extension = strtolower($uploaded->getClientOriginalExtension());
+        $mime = strtolower((string) $uploaded->getMimeType());
+        if ($extension === '') {
+            $extension = strtolower($uploaded->guessExtension() ?? '');
+        }
 
+        // PHP/PHAR uploads must not become executable under public storage paths,
+        // even when MIME checking is disabled or the content has a misleading suffix.
+        if (preg_match('/^(?:php\d*|phtml|phtm?|phar|phps)$/', $extension)
+            || preg_match('~^(?:application/(?:x-httpd-php(?:-source|\d*)|x-php|x-phar)|text/x-php)(?:;|$)~', $mime)) {
+            return false;
+        }
+
+        $type = strtolower($type ?: $this->getDefaultFilter());
         if ($type === 'none') {
             return true;
         }
 
-        $method = strtolower($type).'Filter';
-        if (method_exists($this, $method)) {
-            return $this->$method(strtolower($uploaded->getClientOriginalExtension()), $uploaded->getMimeType());
+        $method = $type.'Filter';
+        if (in_array($type, ['white', 'black'], true)) {
+            return $this->$method($extension, $mime);
         }
 
         throw new InvalidArgumentException("Filter [$type] not supported.");
@@ -77,10 +89,18 @@ class MimeFilter
      */
     protected function whiteFilter($extension, $mimeType)
     {
-        $map = array_merge($this->getMap('white'), $this->getMap('black'));
-        $mimes = $map[$extension] ?? [];
+        $map = $this->getMap('white');
+        if ($extension === '') {
+            foreach ($map as $mimes) {
+                if (in_array($mimeType, (array) $mimes, true)) {
+                    return true;
+                }
+            }
 
-        return in_array($mimeType, (array)$mimes);
+            return false;
+        }
+
+        return in_array($mimeType, (array) ($map[$extension] ?? []), true);
     }
 
     /**
@@ -97,7 +117,8 @@ class MimeFilter
             return true;
         }
 
-        return in_array($mimeType, (array)$mimes);
+        // The legacy "black" map validates listed pairs; it is not a denylist.
+        return in_array($mimeType, (array) $mimes, true);
     }
 
     /**

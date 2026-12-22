@@ -193,6 +193,67 @@ class ThemeHandlerTest extends \PHPUnit\Framework\TestCase
         $this->getHandler(null, $config)->setThemeConfig('theme/pluginA@blue', 'mainmenu', 'config');
     }
 
+    public function testExplicitNullThemeValueAndLegacyArrayPayload(): void
+    {
+        $config = $this->getConfig();
+        $stored = [];
+        $config->shouldReceive('setVal')->once()->with('theme.settings.theme/pluginA@blue.mainmenu', null)
+            ->andReturnUsing(function ($key, $value) use (&$stored) {
+                $stored[$key] = $value;
+            });
+        $config->shouldReceive('set')->once()->with('theme.settings.theme/pluginA@blue', ['title' => '한글'])
+            ->andReturnUsing(function ($key, $value) use (&$stored) {
+                $stored[$key] = $value;
+            });
+        $handler = $this->getHandler(null, $config);
+        $handler->setThemeConfig('theme/pluginA@blue', 'mainmenu', null);
+        $handler->setThemeConfig('theme/pluginA@blue', ['title' => '한글'], null);
+        $this->assertSame([
+            'theme.settings.theme/pluginA@blue.mainmenu' => null,
+            'theme.settings.theme/pluginA@blue' => ['title' => '한글'],
+        ], $stored);
+    }
+
+    public function testConfigLookupAcceptsPublicIdsAndListingDoesNotCreateDefaults(): void
+    {
+        $config = $this->getConfig();
+        $config->shouldReceive('get')->with('theme.settings.theme/pluginA@blue')->once()->andReturn(null);
+        $config->shouldReceive('get')->with('theme.settings.theme/pluginA@blue', true)->once()->andReturn(null);
+        $config->shouldNotReceive('set');
+        $handler = $this->getHandler(null, $config);
+        $this->assertFalse($handler->hasThemeConfig('theme/pluginA@blue'));
+        $this->assertSame([], $handler->getThemeConfigList('theme/pluginA@blue'));
+    }
+
+    public function testThemeInstancesDoNotShareConfigurationAndSavesRefreshSelection(): void
+    {
+        $component = new class extends \Xpressengine\Theme\AbstractTheme {
+            public function render() { return $this->config->get('label'); }
+        };
+        $register = Mockery::mock(PluginRegister::class);
+        $register->shouldReceive('get')->with('theme/test@theme')->andReturn($component::class);
+        $config = $this->getConfig();
+        $firstConfig = new ConfigEntity(['name' => 'theme.settings.theme/test@theme.0', 'vars' => '{"label":"first"}']);
+        $config->shouldReceive('get')->with('theme.settings.theme/test@theme.0', true)->andReturnUsing(function () use (&$firstConfig) {
+            return $firstConfig;
+        });
+        $config->shouldReceive('get')->with('theme.settings.theme/test@theme.1', true)
+            ->andReturn(new ConfigEntity(['name' => 'theme.settings.theme/test@theme.1', 'vars' => '{"label":"second"}']));
+        $config->shouldReceive('set')->with('theme.settings.theme/test@theme.0', ['label' => 'updated'])
+            ->andReturnUsing(function () use (&$firstConfig) {
+                $firstConfig = new ConfigEntity(['name' => 'theme.settings.theme/test@theme.0', 'vars' => '{"label":"updated"}']);
+            });
+        $handler = new ThemeHandler($register, $config, $this->getViewFactory(), 'blank');
+        $first = $handler->getTheme('theme/test@theme.0');
+        $second = $handler->getTheme('theme/test@theme.1');
+        $this->assertSame('first', $first->render());
+        $this->assertSame('second', $second->render());
+        $handler->selectTheme('theme/test@theme.0');
+        $this->assertSame('first', $handler->getSelectedTheme()->render());
+        $handler->setThemeConfig('theme/test@theme.0', ['label' => 'updated']);
+        $this->assertSame('updated', $handler->getSelectedTheme()->render());
+    }
+
     public function testGetAllThemeSupportingMobile()
     {
         $config = $this->getConfig();

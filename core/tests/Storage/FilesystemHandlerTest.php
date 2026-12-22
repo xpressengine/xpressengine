@@ -57,6 +57,12 @@ class FilesystemHandlerTest extends \PHPUnit\Framework\TestCase
             ] as $content) {
                 $this->assertTrue($handler->store($content, $file->getPathname(), 'local'));
                 $this->assertSame($content, $handler->read($file));
+                $stream = $handler->readStream($file);
+                try {
+                    $this->assertSame($content, stream_get_contents($stream));
+                } finally {
+                    fclose($stream);
+                }
             }
 
             // 일반 파일을 디렉터리로 읽는 경우와 파일이 없는 경우를 구분해 확인한다.
@@ -66,11 +72,13 @@ class FilesystemHandlerTest extends \PHPUnit\Framework\TestCase
             ] as $filename) {
                 $file->filename = $filename;
 
-                try {
-                    $handler->read($file);
-                    $this->fail('Expected a file read failure.');
-                } catch (FileDoesNotExistException $e) {
-                    $this->assertSame($throw, $e->getPrevious() instanceof UnableToReadFile);
+                foreach (['read', 'readStream'] as $method) {
+                    try {
+                        $handler->$method($file);
+                        $this->fail('Expected a file read failure.');
+                    } catch (FileDoesNotExistException $e) {
+                        $this->assertSame($throw, $e->getPrevious() instanceof UnableToReadFile);
+                    }
                 }
             }
         } finally {

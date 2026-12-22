@@ -40,6 +40,8 @@ class ClassPassTest extends \PHPUnit\Framework\TestCase
     private function getConfig($string)
     {
         $m = Mockery::mock('\Xpressengine\Interception\Proxy\ProxyConfig');
+        $m->shouldReceive('getReflectionClass')->andReturn(new \ReflectionClass(\stdClass::class));
+
 
         $m->shouldReceive('getTargetName')->andReturnUsing(
             function () use ($string) {

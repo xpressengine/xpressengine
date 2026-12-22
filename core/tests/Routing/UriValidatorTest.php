@@ -66,9 +66,9 @@ class UriValidatorTest extends TestCase
         $route = $this->route;
 
         $request = $this->request;
-        $request->shouldReceive('path')->andReturn('/');
-        $request->shouldReceive('segment')->with(1)->andReturn(null);
+        $request->shouldReceive('is')->with('/')->andReturn(true);
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
+        $route->shouldReceive('getPrefix')->andReturn('{instanceGroup}');
 
         $uriValidator = $this->uriValidator;
 
@@ -94,8 +94,8 @@ class UriValidatorTest extends TestCase
         $route->shouldReceive('getRegex')->andReturn('#^/home$#s');
 
         $request = $this->request;
+        $request->shouldReceive('is')->with('/')->andReturn(false);
         $request->shouldReceive('decodedPath')->andReturn('home');
-        $request->shouldReceive('segment')->with(1)->andReturn('home');
         $route->shouldReceive('uri')->andReturn('{instanceGroup}');
 
         $uriValidator = $this->uriValidator;
@@ -110,6 +110,16 @@ class UriValidatorTest extends TestCase
      *
      * @return void
      */
+    public function testHomeDoesNotMatchInstanceSubroutes(): void
+    {
+        $request = Request::create('/');
+        foreach (['{instanceGroup}/create', '{instanceGroup}/search', '{instanceGroup}/{id?}'] as $uri) {
+            $route = new Route('GET', substr($uri, strlen('{instanceGroup}/')), static fn () => null);
+            $route->prefix('{instanceGroup}');
+            $this->assertFalse((bool) $this->uriValidator->matches($route, $request));
+        }
+    }
+
     protected function setUp(): void
     {
         /**

@@ -116,6 +116,19 @@ class SettingTest extends \PHPUnit\Framework\TestCase
         $this->assertInstanceOf('Xpressengine\Media\Models\Image', $image);
     }
 
+    public function testNonImageAttachmentIsNotUsedAsSiteImage()
+    {
+        list($cfg, $storage, $media, $keygen) = $this->getMocks();
+        $instance = m::mock(Setting::class, [$cfg, $storage, $media, $keygen])
+            ->makePartial();
+        $instance->shouldReceive('get')->with('uuid')->andReturn('site-image');
+        $file = m::mock('Xpressengine\Storage\File');
+        $storage->shouldReceive('fetchByFileable')->with('site-image')->andReturn([$file]);
+        $media->shouldReceive('make')->with($file)->andReturn(m::mock('Xpressengine\Media\Models\Audio'));
+
+        $this->assertNull($instance->getSiteImage());
+    }
+
     public function testSetSiteImage()
     {
         list($cfg, $storage, $media, $keygen) = $this->getMocks();

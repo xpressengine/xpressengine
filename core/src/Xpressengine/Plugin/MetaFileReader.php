@@ -67,6 +67,18 @@ class MetaFileReader
      *
      * @return string
      */
+    public function readContents(string $directory, ?string $fileName = null): ?string
+    {
+        $path = $directory.'/'.($fileName ?? $this->fileName);
+        if (! is_file($path) || ! is_readable($path)) {
+            return null;
+        }
+
+        $contents = $this->getFileContents($path);
+
+        return $contents === false ? null : $contents;
+    }
+
     protected function getFileContents($path)
     {
         return file_get_contents($path);

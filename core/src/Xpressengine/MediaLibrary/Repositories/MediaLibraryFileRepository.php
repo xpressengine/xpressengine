@@ -65,7 +65,7 @@ class MediaLibraryFileRepository
      */
     public function getItems($attributes)
     {
-        $query = $this->query()->whereHas('file', function ($query) {
+        $query = $this->query()->with(['file', 'user'])->whereHas('file', function ($query) {
             $query->where('files.site_key', \XeSite::getCurrentSiteKey());
         });
 
@@ -286,17 +286,17 @@ class MediaLibraryFileRepository
         }
 
         if (isset($attributes['keyword']) === true) {
-            $keyword = $attributes['keyword'];
+            $keyword = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $attributes['keyword']).'%';
 
             if (! in_array($attributes['target'] ?? null, ['title', 'caption', 'alt_text', 'description'], true)) {
                 $query = $query->where(function ($query) use ($keyword) {
-                    $query->where('title', 'like', '%'.$keyword.'%')
-                        ->orWhere('caption', 'like', '%'.$keyword.'%')
-                        ->orWhere('alt_text', 'like', '%'.$keyword.'%')
-                        ->orWhere('description', 'like', '%'.$keyword.'%');
+                    $query->whereRaw("title LIKE ? ESCAPE '!'", [$keyword])
+                        ->orWhereRaw("caption LIKE ? ESCAPE '!'", [$keyword])
+                        ->orWhereRaw("alt_text LIKE ? ESCAPE '!'", [$keyword])
+                        ->orWhereRaw("description LIKE ? ESCAPE '!'", [$keyword]);
                 });
             } else {
-                $query = $query->where('media_library_files.'.$attributes['target'], 'like', '%'.$keyword.'%');
+                $query = $query->whereRaw("media_library_files.".$attributes['target']." LIKE ? ESCAPE '!'", [$keyword]);
             }
         }
 
@@ -356,6 +356,9 @@ class MediaLibraryFileRepository
                     ->orderBy('display_name', 'asc');
 
                 break;
+
+            default:
+                $query = $query->orderBy('updated_at', 'desc');
         }
 
         return $query;
@@ -375,7 +378,8 @@ class MediaLibraryFileRepository
             $perPageCount = $attributes['per_page'];
         }
 
-        $items = $query->paginate($perPageCount, ['*'], 'file_page')->appends(array_forget($attributes, 'file_page'));
+        $perPageCount = max(1, min(100, (int) $perPageCount));
+        $items = $query->paginate($perPageCount, ['*'], 'file_page')->appends(array_except($attributes, ['file_page']));
 
         return $items;
     }

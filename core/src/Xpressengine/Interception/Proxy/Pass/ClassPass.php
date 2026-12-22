@@ -40,7 +40,8 @@ class ClassPass implements Pass
     {
         $code = str_replace(
             'class Proxy',
-            'class '.$config->getProxyName().' extends '.$config->getTargetName(),
+            ($config->getReflectionClass()->isReadOnly() ? 'readonly ' : '')
+                .'class '.$config->getProxyName().' extends '.$config->getTargetName(),
             $code
         );
 

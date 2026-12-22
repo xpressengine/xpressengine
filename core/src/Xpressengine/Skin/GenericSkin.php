@@ -79,26 +79,33 @@ abstract class GenericSkin extends AbstractSkin
      */
     public function render()
     {
-        $view = $this->view;
-        $method = ucwords(str_replace(['-', '_', '.'], ' ', $view));
-        $method = lcfirst(str_replace(' ', '', $method));
+        return $this->renderWithEvents(function () {
+            $view = $this->view;
+            if (!$view && $this->file) {
+                return $this->renderBlade();
+            }
+            if ($view === null || $view === '') {
+                throw new \BadMethodCallException('Skin view is not defined.');
+            }
+            $method = ucwords(str_replace(['-', '_', '.'], ' ', $view));
+            $method = lcfirst(str_replace(' ', '', $method));
 
-        // for php7
-        if ($method === 'list') {
-            $method = 'listView';
-        }
+            // Preserve the legacy listView and view-argument plugin contracts.
+            if ($method === 'list') {
+                $method = 'listView';
+            }
+            if ($this->isViewMethod($method)) {
+                return $this->invokeViewMethod($method, $view, true);
+            }
 
-        if (method_exists($this, $method)) {
-            return $this->$method($view);
-        }
+            if (View::exists(static::view($view)) === false &&
+                (static::$defaultSkin && static::class !== get_class(static::$defaultSkin))
+            ) {
+                return static::$defaultSkin->setView($view)->render();
+            }
 
-        if (View::exists(static::view($view)) === false &&
-            (static::$defaultSkin && static::class !== get_class(static::$defaultSkin))
-        ) {
-            return static::$defaultSkin->setView($view)->render();
-        }
-
-        return $this->renderBlade($view);
+            return $this->renderBlade($view);
+        });
     }
 
     /**
@@ -134,7 +141,15 @@ abstract class GenericSkin extends AbstractSkin
      */
     public function setFile($file)
     {
+        $normalized = str_replace('\\', '/', $file);
+        if (str_contains($file, "\0") || str_contains($normalized, '://')
+            || in_array('..', explode('/', $normalized), true)
+            || !str_ends_with(strtolower($normalized), '.php')) {
+            throw new \InvalidArgumentException('Skin file must be a PHP template path without traversal or stream wrappers.');
+        }
+
         $this->file = $file;
+        $this->view = null;
         return $this;
     }
 

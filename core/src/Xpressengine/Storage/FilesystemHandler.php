@@ -76,6 +76,25 @@ class FilesystemHandler
     }
 
     /**
+     * @return resource
+     * @throws FileDoesNotExistException
+     */
+    public function readStream(File $file)
+    {
+        try {
+            $stream = $this->getDisk($file->disk)->readStream($file->getPathname());
+        } catch (UnableToReadFile $error) {
+            throw new FileDoesNotExistException([], 0, $error);
+        }
+
+        if (! is_resource($stream)) {
+            throw new FileDoesNotExistException;
+        }
+
+        return $stream;
+    }
+
+    /**
      * file content to disk storage
      *
      * @param string $content file content

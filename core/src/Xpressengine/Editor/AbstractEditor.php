@@ -457,19 +457,16 @@ abstract class AbstractEditor implements ComponentInterface
     protected function getDynamicOption()
     {
         $data = array_except($this->config->all(), 'tools');
-        $data['fontFamily'] = isset($data['fontFamily']) ? array_map(function ($v) {
+        $data['fontFamily'] = isset($data['fontFamily']) && is_string($data['fontFamily']) ? array_map(function ($v) {
             return trim($v);
         }, explode(',', $data['fontFamily'])) : [];
-        $data['extensions'] = isset($data['extensions']) ? array_map(function ($v) {
-            return trim($v);
-        }, explode(',', $data['extensions'])) : [];
-        $data['extensions'] = array_search('*', $data['extensions']) !== false ? ['*'] : $data['extensions'];
+        $data['extensions'] = $this->extensions();
         $instance = new Instance($this->editors->getPermKey($this->instanceId));
         $data['perms'] = [
             'html' => $this->gate->allows('html', $instance),
             'tool' => $this->gate->allows('tool', $instance),
             'upload' => $this->gate->allows('upload', $instance),
-            'medialibrary' => auth()->user()->isAdmin()
+            'medialibrary' => auth()->user()?->isAdmin() ?? false
         ];
         if (!$data['perms']['upload']) {
             $data['uploadActive'] = false;
@@ -479,14 +476,58 @@ abstract class AbstractEditor implements ComponentInterface
         $data['files'] = $this->files;
 
         if ($this->isPrivileged()) {
-            $data['fileMaxSize'] = min(
-                $this->getMegaSize(ini_get('upload_max_filesize')),
-                $this->getMegaSize(ini_get('post_max_size'))
-            );
-            $data['attachMaxSize'] = $this->config->get('attachMaxSize');
+            $data['fileMaxSize'] = $this->inheritedLimit('fileMaxSize');
+            $data['attachMaxSize'] = $this->inheritedLimit('attachMaxSize');
         }
 
         return $data;
+    }
+
+    public function uploadedFileMaxSize(): float
+    {
+        return $this->inheritedLimit('fileMaxSize') ?? 0.0;
+    }
+
+    public function isOverUploadedFileMaxSize(int $fileSize): bool
+    {
+        $limit = $this->uploadedFileMaxSize();
+
+        return $limit > 0 && $fileSize >= $limit * 1024 * 1024;
+    }
+
+    public function extensions(): array
+    {
+        $configured = $this->config->get('extensions', '');
+        if (!is_string($configured) && !is_array($configured)) {
+            return [];
+        }
+        $extensions = array_values(array_filter(
+            array_map(static fn($extension) => strtolower(trim($extension)), is_array($configured) ? $configured : explode(',', $configured)),
+            static fn($extension) => $extension !== ''
+        ));
+
+        return in_array('*', $extensions, true) ? ['*'] : $extensions;
+    }
+
+    public function isAllowedFileExtension(string $extension): bool
+    {
+        $extensions = $this->extensions();
+
+        return in_array('*', $extensions, true) || in_array(strtolower($extension), $extensions, true);
+    }
+
+    private function inheritedLimit(string $key): ?float
+    {
+        $config = $this->config;
+        while ($config instanceof \Xpressengine\Config\ConfigEntity) {
+            $value = $config->getPure($key);
+            if (is_numeric($value) && (float) $value > 0) {
+                return (float) $value;
+            }
+            $config = $config->getParent();
+        }
+
+        return null;
     }
 
     /**
@@ -666,8 +707,8 @@ abstract class AbstractEditor implements ComponentInterface
         <script>
             jQuery(function($) {
                 XE.app("Editor").then(function (Editor) {
-                    Editor.getEditor(\'%s\').then(function(editor) {
-                        editor.create(\'%s\', %s, %s, %s);
+                    Editor.getEditor(%s).then(function(editor) {
+                        editor.create(%s, %s, %s, %s);
                     })
                 })
             });
@@ -675,12 +716,17 @@ abstract class AbstractEditor implements ComponentInterface
 
         return sprintf(
             $editorScript,
-            $this->getName(),
-            $this->getArguments()['contentDomId'],
-            json_encode($options),
-            json_encode($this->getCustomOptions()),
-            json_encode($this->getTools())
+            $this->encodeScriptValue($this->getName()),
+            $this->encodeScriptValue($this->getArguments()['contentDomId']),
+            $this->encodeScriptValue($options),
+            $this->encodeScriptValue($this->getCustomOptions()),
+            $this->encodeScriptValue($this->getTools())
         );
+    }
+
+    private function encodeScriptValue($value): string
+    {
+        return json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
     }
 
     /**

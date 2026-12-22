@@ -112,9 +112,9 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(
             '<!--[if gt IE 10]><!-->;<script src="path/to/file1.js"></script>
 <![endif]--><!--[if gt IE 10]><!-->;<script src="path/to/file2.js"></script>
-<![endif]--><!--[if gt IE 10]><!-->;<script src="path/to/file3.js"></script>
 <![endif]--><script src="path/to/afterfile.js"></script>
-<!--[if gt IE 10]><!-->;<script src="path/to/file4.js"></script>
+<!--[if gt IE 10]><!-->;<script src="path/to/file3.js"></script>
+<![endif]--><!--[if gt IE 10]><!-->;<script src="path/to/file4.js"></script>
 <![endif]-->',
             trim($output),
         );
@@ -137,8 +137,8 @@ class JSFileTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(
             '<script src="path/to/file1.js"></script>
-<script src="path/to/target.js"></script>
 <script src="path/to/file3.js"></script>
+<script src="path/to/target.js"></script>
 <script src="path/to/file2.js"></script>
 <script src="path/to/file4.js"></script>',
             trim($output),

@@ -147,7 +147,9 @@ class RouteCollection extends LaravelRouteCollection
     private function addNameLookup(array $action, Route $route): void
     {
         if (isset($action['as'])) {
-            $name = isset($action['module']) ? $action['module'].'.'.$action['as'] : $action['as'];
+            $name = isset($action['module']) && ! str_starts_with($action['as'], $action['module'].'.')
+                ? $action['module'].'.'.$action['as']
+                : $action['as'];
             $this->nameList[$name] ??= $route;
         }
 

@@ -20,7 +20,6 @@ use Exception;
 use Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Storage;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -503,36 +502,11 @@ class MediaLibraryHandler
     {
         $uploadFile = $request->file('file');
 
-        $mediaLibraryConfig = config('xe.media.mediaLibrary');
-
-        // file size check
-        if (
-            $mediaLibraryConfig['max_size'] != null
-            && $mediaLibraryConfig['max_size'] != ''
-            && $mediaLibraryConfig['max_size'] * 1_024 * 1_024 < $uploadFile->getSize()
-        ) {
+        $failure = app(\Xpressengine\MediaLibrary\Actions\ValidateUploadAction::class)->validate($uploadFile);
+        if ($failure !== null) {
             throw new HttpException(
-                Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
-                xe_trans('xe::msgMaxFileSize', [
-                    'fileMaxSize' => $mediaLibraryConfig['max_size'],
-                    'uploadFileName' => $uploadFile->getClientOriginalName(),
-                ]),
-            );
-        }
-
-        // file extension check
-        $disallowExtensions = array_map(function ($v) {
-            return trim($v);
-        }, explode(',', $mediaLibraryConfig['disallow_extensions']));
-
-        if (array_search('*', $disallowExtensions) === true
-            || in_array(strtolower($uploadFile->getClientOriginalExtension()), $disallowExtensions)) {
-            throw new HttpException(
-                Response::HTTP_NOT_ACCEPTABLE,
-                xe_trans('xe::msgImpossibleUploadingFiles', [
-                    'extensions' => $mediaLibraryConfig['disallow_extensions'],
-                    'uploadFileName' => $uploadFile->getClientOriginalName(),
-                ]),
+                $failure['statusCode'],
+                xe_trans($failure['messageKey'], $failure['parameters']),
             );
         }
 
@@ -549,36 +523,11 @@ class MediaLibraryHandler
         $force = false,
     ) {
 
-        $mediaLibraryConfig = config('xe.media.mediaLibrary');
-
-        // file size check
-        if (
-            $mediaLibraryConfig['max_size'] != null
-            && $mediaLibraryConfig['max_size'] != ''
-            && $mediaLibraryConfig['max_size'] * 1_024 * 1_024 < $uploadFile->getSize()
-        ) {
+        $failure = app(\Xpressengine\MediaLibrary\Actions\ValidateUploadAction::class)->validate($uploadFile);
+        if ($failure !== null) {
             throw new HttpException(
-                Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
-                xe_trans('xe::msgMaxFileSize', [
-                    'fileMaxSize' => $mediaLibraryConfig['max_size'],
-                    'uploadFileName' => $uploadFile->getClientOriginalName(),
-                ]),
-            );
-        }
-
-        // file extension check
-        $disallowExtensions = array_map(function ($v) {
-            return trim($v);
-        }, explode(',', $mediaLibraryConfig['disallow_extensions']));
-
-        if (array_search('*', $disallowExtensions) === true
-            || in_array(strtolower($uploadFile->getClientOriginalExtension()), $disallowExtensions)) {
-            throw new HttpException(
-                Response::HTTP_NOT_ACCEPTABLE,
-                xe_trans('xe::msgImpossibleUploadingFiles', [
-                    'extensions' => $mediaLibraryConfig['disallow_extensions'],
-                    'uploadFileName' => $uploadFile->getClientOriginalName(),
-                ]),
+                $failure['statusCode'],
+                xe_trans($failure['messageKey'], $failure['parameters']),
             );
         }
 
@@ -788,8 +737,8 @@ class MediaLibraryHandler
             'file_id' => $file->id,
             'folder_id' => $folderItem->id,
             'user_id' => $user->getId(),
-            'title' => $uploadFile->getClientOriginalName(),
-            'ext' => $uploadFile->getClientOriginalExtension(),
+            'title' => $file->clientname,
+            'ext' => $uploadFile->getClientOriginalExtension() ?: pathinfo($file->clientname, PATHINFO_EXTENSION),
         ];
 
         $mediaLibraryFileItem = $this->files->storeItem($fileAttribute);

@@ -26,13 +26,16 @@ class ContainerPresenter extends XEUIPresenter
      */
     public function render(): string
     {
-        $content = '';
+        return $this->renderWithEvents(function () {
+            $content = '';
+            foreach ($this->data as $container) {
+                if (is_array($container)) {
+                    $content .= $this->getContainer($container);
+                }
+            }
 
-        foreach ($this->data as $container) {
-            $content .= $this->getContainer($container);
-        }
-
-        return $this->getContainerWrapper($content);
+            return $this->getContainerWrapper($content);
+        });
     }
 
     /**
@@ -46,9 +49,13 @@ class ContainerPresenter extends XEUIPresenter
         $content = '';
 
         $rows = Arr::get($data, 'rows', $data);
-        $options = Arr::get($data, 'options', []);
+        $rows = is_array($rows) ? $rows : [];
+        $options = $this->arrayOption($data, 'options');
 
         foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
             if ($this->isColumn($row)) {
                 $row = array($row);
             }
@@ -64,6 +71,9 @@ class ContainerPresenter extends XEUIPresenter
             $container->addClass(Arr::get($options, 'fluid') ? 'xe-container-fluid' : 'xe-container');
         }
 
-        return $container->append($content)->render();
+        $container->append($content);
+        $this->dispatchPresenterEvent(new \Xpressengine\Widget\Events\Presenter\ContainerContentElementCreated(static::class, $container, $options));
+
+        return $container->render();
     }
 }

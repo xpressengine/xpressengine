@@ -47,6 +47,16 @@ class GoogleRecaptchaTest extends TestCase
         $this->assertTrue($result);
     }
 
+    public function testArrayResponseIsRejectedWithoutContactingGoogle()
+    {
+        list($siteKey, $secret, $request, $frontend) = $this->getMocks();
+        $request->shouldReceive('get')->with('g-recaptcha-response')->andReturn(['not-a-token']);
+        $instance = $this->createInstance($siteKey, $secret, $request, $frontend);
+
+        $this->assertFalse($instance->verify());
+        $this->assertSame([], $instance->errors());
+    }
+
     private static function setCaptcha()
     {
         static::$captcha = m::mock('ReCaptcha\ReCaptcha');

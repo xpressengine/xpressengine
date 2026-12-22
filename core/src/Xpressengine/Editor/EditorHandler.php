@@ -403,6 +403,7 @@ class EditorHandler
             }
 
             $file->setRelation('thumbnails', $thumbnails);
+            $file->makeVisible('url');
             $data[] = $file;
         }
 

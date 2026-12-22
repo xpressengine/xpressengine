@@ -354,6 +354,54 @@ namespace Xpressengine\Tests\User {
             $handler->validateForCreate($data);
         }
 
+        public function testEmailLoginRejectsAnAddressAlreadyUsedAsLoginId()
+        {
+            $translator = new \Illuminate\Translation\Translator(new \Illuminate\Translation\ArrayLoader, 'en');
+            $validator = new \Illuminate\Validation\Factory($translator);
+            $presence = Mockery::mock(\Illuminate\Validation\PresenceVerifierInterface::class);
+            $presence->shouldReceive('getCount')->andReturnUsing(
+                static fn ($table, $column) => $table === 'user' && $column === 'login_id' ? 1 : 0,
+            );
+            $validator->setPresenceVerifier($presence);
+            $handler = $this->getHandlerMock(validator: $validator);
+            $handler->shouldReceive('isUseLoginId')->andReturn(false);
+            $handler->shouldNotReceive('validateLoginId');
+
+            try {
+                $handler->validateForCreate([
+                    'email' => 'name+tag@example.com',
+                    'login_id' => 'name+tag@example.com',
+                    'status' => User::STATUS_ACTIVATED,
+                    'rating' => Rating::USER,
+                    'display_name' => 'member',
+                ]);
+                $this->fail('An existing login identity must not be reused.');
+            } catch (\Illuminate\Validation\ValidationException $error) {
+                $this->assertArrayHasKey('email', $error->errors());
+            }
+        }
+
+        public function testEmailLoginAllowsAnAddressThatIsNotALoginIdToken()
+        {
+            $translator = new \Illuminate\Translation\Translator(new \Illuminate\Translation\ArrayLoader, 'en');
+            $validator = new \Illuminate\Validation\Factory($translator);
+            $presence = Mockery::mock(\Illuminate\Validation\PresenceVerifierInterface::class);
+            $presence->shouldReceive('getCount')->andReturn(0);
+            $validator->setPresenceVerifier($presence);
+            $handler = $this->getHandlerMock(validator: $validator);
+            $handler->shouldReceive('isUseLoginId')->andReturn(false);
+            $handler->shouldReceive('isUseDisplayName')->andReturn(false);
+            $handler->shouldNotReceive('validateLoginId');
+
+            $this->assertTrue($handler->validateForCreate([
+                'email' => 'name+tag@example.com',
+                'login_id' => 'name+tag@example.com',
+                'status' => User::STATUS_ACTIVATED,
+                'rating' => Rating::USER,
+                'display_name' => 'member',
+            ]));
+        }
+
         public function testCallMagicMethod()
         {
             $handler = $this->getHandler();

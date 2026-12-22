@@ -167,8 +167,14 @@ class ReleaseProvider
      */
     public function download($ver, $dir)
     {
+        if (! is_string($ver) || preg_match(self::VERSION_PATTERN, $ver) !== 1) {
+            throw new RuntimeException('Invalid release version.');
+        }
+
         if (! $this->filesystem->isDirectory($dir)) {
-            $this->filesystem->makeDirectory($dir, 0755, true);
+            if (! $this->filesystem->makeDirectory($dir, 0755, true) && ! $this->filesystem->isDirectory($dir)) {
+                throw new RuntimeException("Cannot create release download directory [{$dir}].");
+            }
         }
 
         $file = $this->getFileName($ver);

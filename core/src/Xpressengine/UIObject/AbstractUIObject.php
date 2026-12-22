@@ -30,7 +30,7 @@ use Xpressengine\Plugin\ComponentTrait;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-abstract class AbstractUIObject implements Renderable, ComponentInterface
+abstract class AbstractUIObject implements Renderable, ComponentInterface, \Illuminate\Contracts\Support\Htmlable
 {
     use ComponentTrait;
 
@@ -74,6 +74,11 @@ abstract class AbstractUIObject implements Renderable, ComponentInterface
     public function render()
     {
         return new HtmlString($this->template);
+    }
+
+    public function toHtml()
+    {
+        return (string) $this->render();
     }
 
     /**

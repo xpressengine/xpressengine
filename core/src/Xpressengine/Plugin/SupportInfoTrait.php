@@ -34,6 +34,8 @@ trait SupportInfoTrait
      */
     protected static $info = [];
 
+    private static $cachedInfo = [];
+
     /**
      * desktop 버전 지원 여부를 조사한다.
      *
@@ -76,19 +78,24 @@ trait SupportInfoTrait
      */
     public static function info($key = null, $default = null)
     {
-        if (! array_key_exists(static::class, static::$info)) {
-            try {
-                static::$info[static::class] = include(base_path(static::getPath().'/'.'info.php'));
-            } catch (\ErrorException $exception) {
+        if (! empty(static::$info)) {
+            return $key !== null ? Arr::get(static::$info, $key, $default) : static::$info;
+        }
+
+        if (! array_key_exists(static::class, self::$cachedInfo)) {
+            $path = base_path(static::getPath().'/info.php');
+            if (! is_file($path) || ! is_readable($path)) {
                 return $default;
             }
+            self::$cachedInfo[static::class] = include $path;
         }
 
-        if ($info = Arr::get(static::$info, static::class)) {
-            return $key !== null ? array_get($info, $key, $default) : $info;
+        $info = self::$cachedInfo[static::class];
+        if (! is_array($info)) {
+            return $default;
         }
 
-        return null;
+        return $key !== null ? Arr::get($info, $key, $default) : $info;
     }
 
     /**
@@ -98,13 +105,35 @@ trait SupportInfoTrait
      * @param array $data
      * @return void
      */
+    protected static function settingDeclaration(): mixed
+    {
+        return static::info('setting');
+    }
+
+    protected static function settingViewDeclaration(): ?string
+    {
+        $setting = static::settingDeclaration();
+
+        return is_string($setting) ? $setting : null;
+    }
+
+    protected static function settingFormSchema(): ?array
+    {
+        $setting = static::settingDeclaration();
+
+        return is_array($setting) ? $setting : null;
+    }
+
     public static function convertInfoMediaLibraryImage(array &$info, array $data)
     {
         foreach ($info as $name => &$field) {
+            if (! is_array($field)) {
+                continue;
+            }
             $type = Support\Arr::get($field, '_type');
             $fileIds = Support\Arr::get($data, $name);
 
-            if (Support\Str::camel($type) !== 'medialibraryImage' || empty($fileIds)) {
+            if (! is_string($type) || Support\Str::camel($type) !== 'medialibraryImage' || empty($fileIds)) {
                 continue;
             }
 
@@ -153,7 +182,7 @@ trait SupportInfoTrait
         static::convertInfoMediaLibraryImage($info, $data);
 
         foreach ($info as $name => $field) {
-            if (array_has($data, $name) && array_key_exists('files', $field) && count($field['files']) > 0) {
+            if (is_array($field) && array_has($data, $name) && ! empty($field['files'])) {
                 $files = $field['files'];
 
                 $data[$name] = count($files) == 1

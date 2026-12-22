@@ -128,6 +128,93 @@ class StorageTest extends \PHPUnit\Framework\TestCase
         }
     }
 
+    public function testExtensionlessUploadUsesInferredExtensionForBothNames()
+    {
+        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
+        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+        $uploaded = new \Symfony\Component\HttpFoundation\File\UploadedFile(
+            __DIR__.'/sample.png', 'clipboard', 'image/png', null, true,
+        );
+        $filter->shouldReceive('isValid')->once()->with($uploaded)->andReturn(true);
+        $keygen->shouldReceive('generate')->once()->andReturn('extensionless-id');
+        $user = m::mock('Xpressengine\User\Models\Guest');
+        $user->shouldReceive('getId')->andReturnNull();
+        $auth->shouldReceive('user')->andReturn($user);
+        $handler->shouldReceive('store')->once()->andReturn(true);
+        $expected = new \Xpressengine\Storage\File;
+        $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
+            return $attributes['clientname'] === 'clipboard.png'
+                && str_ends_with($attributes['filename'], '.png');
+        }), 'extensionless-id')->andReturn($expected);
+
+        $this->assertSame($expected, $instance->upload($uploaded, 'attached', disk: 'local'));
+    }
+
+    public function testUninferrableUploadDoesNotAppendATrailingDot()
+    {
+        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
+        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+        $uploaded = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
+        $uploaded->shouldReceive('isValid')->andReturn(true);
+        $uploaded->shouldReceive('getClientOriginalName')->andReturn('clipboard');
+        $uploaded->shouldReceive('getClientOriginalExtension')->andReturn('');
+        $uploaded->shouldReceive('getExtension')->andReturn('');
+        $uploaded->shouldReceive('guessExtension')->andReturnNull();
+        $uploaded->shouldReceive('getPathname')->andReturn(__DIR__.'/sample.png');
+        $uploaded->shouldReceive('getMimeType')->andReturn('application/x-unknown');
+        $uploaded->shouldReceive('getSize')->andReturn(10);
+        $filter->shouldReceive('isValid')->once()->andReturn(true);
+        $keygen->shouldReceive('generate')->once()->andReturn('no-extension-id');
+        $user = m::mock('Xpressengine\User\Models\Guest');
+        $user->shouldReceive('getId')->andReturnNull();
+        $auth->shouldReceive('user')->andReturn($user);
+        $handler->shouldReceive('store')->once()->andReturn(true);
+        $expected = new \Xpressengine\Storage\File;
+        $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
+            return $attributes['clientname'] === 'clipboard'
+                && ! str_ends_with($attributes['filename'], '.');
+        }), 'no-extension-id')->andReturn($expected);
+
+        $this->assertSame($expected, $instance->upload($uploaded, 'attached', disk: 'local'));
+    }
+
+    public function testCreateRejectsAPathInTheFilenameBeforeWriting()
+    {
+        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
+        $keygen->shouldNotReceive('generate');
+        $handler->shouldNotReceive('store');
+        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $instance->create('bytes', 'public', '../other.php');
+    }
+
+    public function testStreamDownloadSendsBytesAndClosesTheSource()
+    {
+        list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();
+        $instance = new Storage($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter);
+        $file = new \Xpressengine\Storage\File;
+        $repo->shouldReceive('increment')->once()->with($file, 'download_count')->andReturn(1);
+        $handler->shouldReceive('exists')->once()->with($file)->andReturn(true);
+        $stream = fopen('php://temp', 'w+b');
+        fwrite($stream, "first\0last");
+        rewind($stream);
+        $handler->shouldReceive('readStream')->once()->with($file)->andReturn($stream);
+        $response->shouldReceive('streamDownload')->once()
+            ->with(m::type('Closure'), 'safe name.png')
+            ->andReturnUsing(fn ($callback) => new \Symfony\Component\HttpFoundation\StreamedResponse($callback));
+
+        $download = $instance->streamDownload($file, "safe,name.png\r\n");
+        ob_start();
+        try {
+            $download->sendContent();
+            $this->assertSame("first\0last", ob_get_contents());
+        } finally {
+            ob_end_clean();
+        }
+        $this->assertFalse(is_resource($stream));
+    }
+
     public function testCreate()
     {
         list($repo, $handler, $auth, $keygen, $distributor, $temps, $response, $filter) = $this->getMocks();

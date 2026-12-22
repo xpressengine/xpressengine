@@ -139,10 +139,13 @@ class Operator
             if (! is_array($operation)) {
                 throw new UnexpectedValueException('Invalid operation data.');
             }
-            foreach (['status', 'log', 'expires_at', 'completed_at', 'started_at', 'last_error', 'recovered_at'] as $key) {
+            foreach (['status', 'log', 'expires_at', 'completed_at', 'started_at', 'last_error', 'recovered_at', 'error_message'] as $key) {
                 if (isset($operation[$key]) && ! is_string($operation[$key])) {
                     throw new UnexpectedValueException('Invalid operation field: '.$key);
                 }
+            }
+            if (isset($operation['error_code']) && ! is_int($operation['error_code'])) {
+                throw new UnexpectedValueException('Invalid operation error code.');
             }
             if (isset($operation['process']) && ! is_array($operation['process'])) {
                 throw new UnexpectedValueException('Invalid operation process data.');
@@ -537,6 +540,7 @@ class Operator
                 'expired' => false, 'process' => 'unknown', 'pid' => null, 'host' => null, 'elapsed_seconds' => null,
                 'started_at' => null, 'completed_at' => null, 'log_path' => null,
                 'last_error' => self::maskLog($e->getMessage()),
+                'error_code' => null, 'error_message' => null,
                 'recoverable' => false,
                 'recovery_reason' => 'State is unreadable or corrupt. Preserve it and check storage permissions; recovery is refused.',
                 'diagnostic' => true, 'recovered' => false,
@@ -579,6 +583,9 @@ class Operator
             'started_at' => $data['started_at'] ?? null,
             'completed_at' => $data['completed_at'] ?? null,
             'last_error' => isset($data['last_error']) ? self::maskLog($data['last_error']) : null,
+            'error_code' => $operation?->getErrorCode(),
+            'error_message' => $operation?->getErrorMessage() !== null
+                ? self::maskLog($operation->getErrorMessage()) : null,
             'log_path' => $data['log'] ?? null,
             'recoverable' => $reason === null, 'recovery_reason' => $reason,
             'diagnostic' => false, 'recovered' => isset($data['recovered_at']),

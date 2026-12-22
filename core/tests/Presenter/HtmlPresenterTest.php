@@ -38,6 +38,9 @@ class HtmlPresenterTest extends TestCase
      */
     protected $widgetParser;
 
+    private $previousContainer;
+    private $events;
+
     /**
      * tear down
      *
@@ -45,7 +48,9 @@ class HtmlPresenterTest extends TestCase
      */
     public function tearDown(): void
     {
+        \Illuminate\Container\Container::setInstance($this->previousContainer);
         m::close();
+        parent::tearDown();
     }
 
     /**
@@ -55,6 +60,12 @@ class HtmlPresenterTest extends TestCase
      */
     public function setUp(): void
     {
+        parent::setUp();
+        $this->previousContainer = \Illuminate\Container\Container::getInstance();
+        $container = new \Illuminate\Container\Container;
+        $this->events = new \Illuminate\Events\Dispatcher($container);
+        $container->instance('events', $this->events);
+        \Illuminate\Container\Container::setInstance($container);
         $presenter = m::mock('Xpressengine\Presenter\Presenter');
         $seo = m::mock('Xpressengine\Seo\SeoHandler');
         $widgetParser = m::mock('Xpressengine\Widget\WidgetParser');
@@ -148,6 +159,18 @@ class HtmlPresenterTest extends TestCase
         $presenter->shouldReceive('isWidgetParsing')->andReturn(true);
         $widgetParser->shouldReceive('parseXml');
 
+        $events = [];
+        $this->events->listen(\Xpressengine\Presenter\Events\HtmlRenderingBefore::class, function ($event) use (&$events) {
+            $events[] = [$event::class, $event->view, $event->skinTargetId];
+        });
+        $this->events->listen(\Xpressengine\Presenter\Events\HtmlRenderingAfter::class, function ($event) use (&$events) {
+            $events[] = [$event::class, $event->view, $event->skinTargetId];
+        });
+
         $renderer->render();
+        $this->assertSame([
+            [\Xpressengine\Presenter\Events\HtmlRenderingBefore::class, 'id', 'skinTargetId'],
+            [\Xpressengine\Presenter\Events\HtmlRenderingAfter::class, 'id', 'skinTargetId'],
+        ], $events);
     }
 }

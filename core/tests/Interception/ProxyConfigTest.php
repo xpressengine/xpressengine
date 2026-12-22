@@ -26,11 +26,11 @@ class ProxyConfigTest extends \PHPUnit\Framework\TestCase
         $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
         $methods = $config->getTargetMethods();
 
-        $this->assertCount(2, $methods);
-        $funA = array_shift($methods);
-
-        $this->assertInstanceOf(ReflectionMethod::class, $funA);
-        $this->assertEquals('funcA', $funA->getName());
+        $methods = array_column($methods, null, 'name');
+        $this->assertArrayHasKey('funcA', $methods);
+        $this->assertArrayHasKey('funC', $methods);
+        $this->assertTrue($methods['funcA']->isPublic());
+        $this->assertTrue($methods['funC']->isProtected());
     }
 
     public function testGetTargetName()

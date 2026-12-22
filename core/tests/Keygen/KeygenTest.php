@@ -25,14 +25,23 @@ class KeygenTest extends \PHPUnit\Framework\TestCase
     public function testGenerateExceptWhenRequestUnknownVersion()
     {
         $generator = $this->getGenerator();
-        $generator->setMode(6);
+        $generator->setMode('not-a-generator');
+        $this->expectException(\Xpressengine\Keygen\Exceptions\UnknownGeneratorVersionException::class);
+        $generator->generate();
+    }
 
-        try {
-            $generator->generate();
-            $this->assertTrue(false);
-        } catch (\Exception $e) {
-            $this->assertInstanceOf('Xpressengine\Keygen\Exceptions\UnknownGeneratorVersionException', $e);
+    public function testNewUuidVersionsAndSortableModesPreserveLegacyConstruction(): void
+    {
+        foreach ([6, 7] as $version) {
+            $generator = new Keygen(['version' => $version]);
+            $this->assertSame($version, \Ramsey\Uuid\Uuid::fromString($generator->generate())->getFields()->getVersion());
         }
+
+        $generator = new Keygen;
+        $generator->setMode('orderedUuid');
+        $this->assertTrue(\Ramsey\Uuid\Uuid::isValid($generator->generate()));
+        $generator->setMode('ulid');
+        $this->assertTrue(\Symfony\Component\Uid\Ulid::isValid($generator->generate()));
     }
 
     private function getGenerator()

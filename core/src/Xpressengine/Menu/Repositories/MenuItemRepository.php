@@ -84,6 +84,14 @@ class MenuItemRepository
     }
 
     /**
+     * Share request-local invalidation with the menu repository.
+     */
+    protected function cache()
+    {
+        return app('cache')->store('array');
+    }
+
+    /**
      * Create menu item
      *
      * @param array $attributes attributes
@@ -170,10 +178,9 @@ class MenuItemRepository
                     $menuItemHost = Arr::get($parsedMenuItemUrl, 'host', '');
                     $menuItemUrlPath = Arr::get($parsedMenuItemUrl, 'path', '');
 
-                    // Skip external URLs (different domain direct link)
-                    if ($menuItemHost !== '' && $currentHost !== $menuItemHost) {
+                    if ($menuItemHost !== '' && strcasecmp($currentHost, $menuItemHost) !== 0) {
                         $menuItemUrlPath = null;
-                    } else if ($menuItemUrlPath !== '' && $menuItemUrlPath[0] === '/') {
+                    } elseif ($menuItemUrlPath !== '' && $menuItemUrlPath[0] === '/') {
                         $menuItemUrlPath = str_replace_first('/', '', $menuItemUrlPath);
                     }
 
@@ -188,9 +195,7 @@ class MenuItemRepository
                     if ($menuItem->url_path === null) {
                         return false;
                     }
-
                     $arrayDiff = array_diff_assoc($menuItem->url_queries, $urlQueries);
-
                     return $urlPath === $menuItem->url_path && empty($arrayDiff) === true;
                 });
 
@@ -199,9 +204,7 @@ class MenuItemRepository
                     if ($menuItem->url_path === null) {
                         return false;
                     }
-
                     $arrayDiff = array_diff_assoc($urlQueries, $menuItem->url_queries);
-
                     return $urlPath === $menuItem->url_path && empty($arrayDiff) === true;
                 }
             );

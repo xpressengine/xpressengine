@@ -39,7 +39,7 @@ class CaptchaPart extends RegisterFormPart
      */
     public function render()
     {
-        return $this->service('xe.uiobject')->create('captcha')->render();
+        return new \Illuminate\Support\HtmlString($this->service('xe.uiobject')->create('captcha')->render());
     }
 
     /**

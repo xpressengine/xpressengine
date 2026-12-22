@@ -253,15 +253,15 @@ class TagRepository
         $query = $this->query()
             ->rightJoin($model->getTaggableTable(), $model->getTaggableTable().'.tag_id', '=', $model->getTable().'.id')
             ->select([$model->getTable().'.*', new Expression('count(*) as cnt')])
-            ->groupBy($model->getTable().'.word')
+            ->groupBy($model->getTable().'.id')
             ->orderBy('cnt', 'desc')
             ->orderBy('id', 'desc')
             ->take($take);
 
         if ($until !== null) {
-            $query->whereBetween($this->getTaggableTable().'.created_at', [$since, $until]);
+            $query->whereBetween($model->getTaggableTable().'.created_at', [$since, $until]);
         } else {
-            $query->where($this->getTaggableTable().'.created_at', '>', $since);
+            $query->where($model->getTaggableTable().'.created_at', '>', $since);
         }
 
         if ($instanceId !== null) {
@@ -296,8 +296,9 @@ class TagRepository
      */
     public function fetchSimilar($decomposed, $take = 15, $instanceId = null)
     {
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $decomposed);
         $query = $this->query()
-            ->where('decomposed', 'like', $decomposed.'%')
+            ->whereRaw("decomposed LIKE ? ESCAPE '!'", [$escaped.'%'])
             ->orderBy('count', 'desc')
             ->take($take);
 

@@ -121,11 +121,18 @@ class NaverCaptcha implements CaptchaInterface
      */
     public function verify()
     {
+        $input = $this->request->get($this->getInputName());
+        $key = $this->request->get('key');
+        if (! is_scalar($input) || (string) $input === ''
+            || ! is_scalar($key) || (string) $key === '') {
+            return false;
+        }
+
         $client = $this->createClient();
         $uri = 'nkey?' . http_build_query([
                 'code' => 1,
-                'value' => $this->request->get($this->getInputName()),
-                'key' => $this->request->get('key')
+                'value' => (string) $input,
+                'key' => (string) $key
             ]);
         try {
             $response = $client->request('get', $uri, [
@@ -134,14 +141,20 @@ class NaverCaptcha implements CaptchaInterface
                     'X-Naver-Client-Secret' => $this->clientSecret
                 ],
             ]);
-            $content = json_dec($response->getBody()->getContents(), true);
+            $content = json_decode($response->getBody()->getContents(), true);
         } catch (\GuzzleHttp\Exception\RequestException $e) {
             $response = $e->getResponse();
-            $content = json_dec($response->getBody()->getContents(), true);
-            $this->errors[array_get($content, 'errorCode')] = array_get($content, 'errorMessage');
+            $content = $response === null ? null : json_decode($response->getBody()->getContents(), true);
+            $this->errors[(string) ($content['errorCode'] ?? 'request_failed')] = $content['errorMessage'] ?? $e->getMessage();
+
+            return false;
         }
 
-        $result = array_get($content, 'result');
+        if (! is_array($content)) {
+            return false;
+        }
+
+        $result = $content['result'] ?? null;
 
         return $result === true;
     }
@@ -203,7 +216,9 @@ class NaverCaptcha implements CaptchaInterface
             ]
         ]);
 
-        if (!$key = array_get(json_dec($response->getBody()->getContents(), true), 'key')) {
+        $content = json_decode($response->getBody()->getContents(), true);
+        $key = is_array($content) ? ($content['key'] ?? null) : null;
+        if (! is_string($key) || $key === '') {
             throw new WrongResponseException;
         }
 
@@ -229,7 +244,7 @@ class NaverCaptcha implements CaptchaInterface
      */
     public function getImgSrc($key)
     {
-        return $this->urlPrefix . 'ncaptcha.bin?key=' . $key;
+        return $this->urlPrefix . 'ncaptcha.bin?key=' . rawurlencode($key);
     }
 
     /**

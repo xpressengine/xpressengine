@@ -30,10 +30,10 @@ namespace Xpressengine\Tests\Frontend {
             $tags = $this->getTagList();
             $frontend = new FrontendHandler($tags);
 
-            $refl = new \ReflectionObject($frontend);
-            $reflTags = $refl->getProperty('tags');
-
-            $this->assertEquals($tags, $reflTags->getValue($frontend));
+            $this->assertSame(
+                '<script src="path/to/custom.js"></script>',
+                $frontend->js('path/to/custom.js')->render()
+            );
 
             return $frontend;
         }
@@ -42,14 +42,12 @@ namespace Xpressengine\Tests\Frontend {
         {
             $frontend = new FrontendHandler;
 
-            $tags = $this->getTagList();
-
             $frontend->addTag('js', '\Xpressengine\Tests\Frontend\TagStub');
 
-            $refl = new \ReflectionObject($frontend);
-            $reflTags = $refl->getProperty('tags');
-
-            $this->assertEquals($tags, $reflTags->getValue($frontend));
+            $this->assertSame(
+                '<script src="path/to/custom.js"></script>',
+                $frontend->js('path/to/custom.js')->render()
+            );
         }
 
         public function testAddTagWithArray()
@@ -60,10 +58,10 @@ namespace Xpressengine\Tests\Frontend {
 
             $frontend->addTag($tags);
 
-            $refl = new \ReflectionObject($frontend);
-            $reflTags = $refl->getProperty('tags');
-
-            $this->assertEquals($tags, $reflTags->getValue($frontend));
+            $this->assertSame(
+                '<script src="path/to/custom.js"></script>',
+                $frontend->js('path/to/custom.js')->render()
+            );
 
         }
 
@@ -119,6 +117,11 @@ namespace Xpressengine\Tests\Frontend {
         {
 
             $this->file = $file;
+        }
+
+        public function render(): string
+        {
+            return '<script src="'.htmlspecialchars($this->file, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"></script>';
         }
 
         public static function output()

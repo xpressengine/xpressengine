@@ -56,6 +56,8 @@ class AdvisorCollection
      */
     protected $sorted = [];
 
+    private array $advisorRelations = [];
+
     public Sorter $sorter;
 
     /**
@@ -92,6 +94,8 @@ class AdvisorCollection
         }
 
         $this->advisorArr[$name] = $advisor;
+        $this->advisorRelations[$name] = $relation;
+        $this->sorted = [];
 
         foreach ($pointCutStrList as $pointCutStr) {
             list($class, $method) = explode('@', trim($pointCutStr, '\\'));
@@ -105,7 +109,11 @@ class AdvisorCollection
             $box->advisorArr[] = $name;
         }
 
-        // add relation
+        $this->registerRelation($name, $relation);
+    }
+
+    private function registerRelation($name, $relation): void
+    {
         $added = false;
 
         if (isset($relation['before']) && $relation['before'] !== null) {
@@ -154,6 +162,7 @@ class AdvisorCollection
     public function setAlias($alias, $class)
     {
         $this->aliases[$alias] = $class;
+        $this->sorted = [];
 
         if (isset($this->advisorMap->$alias)) {
             foreach ($this->advisorMap->$alias as $method => $value) {
@@ -172,6 +181,36 @@ class AdvisorCollection
      *
      * @return array
      */
+    public function removeByName(string $name): void
+    {
+        if (! isset($this->advisorArr[$name])) {
+            return;
+        }
+        unset($this->advisorArr[$name], $this->advisorRelations[$name]);
+        foreach ($this->advisorMap as $methods) {
+            foreach ($methods as $box) {
+                $box->advisorArr = array_values(array_filter(
+                    $box->advisorArr,
+                    static fn ($registered) => $registered !== $name,
+                ));
+            }
+        }
+        $this->sorted = [];
+        $this->sorter = new Sorter;
+        foreach ($this->advisorRelations as $registered => $relation) {
+            $this->registerRelation($registered, $relation);
+        }
+    }
+
+    public function removeByPointcut(string $pointcut): void
+    {
+        [$class, $method] = explode('@', ltrim($pointcut, '\\'), 2);
+        $class = $this->aliases[$class] ?? $class;
+        foreach ($this->getPointCutBox($class, $method)->advisorArr as $name) {
+            $this->removeByName($name);
+        }
+    }
+
     public function getAliasList()
     {
         return $this->aliases;

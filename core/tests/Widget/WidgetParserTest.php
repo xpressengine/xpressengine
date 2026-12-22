@@ -157,6 +157,62 @@ class WidgetParserTest extends TestCase
         $this->assertEquals('', $resultString);
     }
 
+    public function testRejectsDeclarationsMalformedXmlAndForeignRoots(): void
+    {
+        foreach ([
+            '<!DOCTYPE xe-widget [<!ENTITY text "injected">]><xe-widget id="demo">&text;</xe-widget>',
+            '<xe-widget id="demo">',
+            '<foreign id="demo"/>',
+        ] as $code) {
+            $this->assertSame([], $this->parser->parseCode($code));
+        }
+    }
+
+    public function testPreservesZeroAndNormalizesLocaleList(): void
+    {
+        $this->assertSame([
+            '@attributes' => ['id' => 'demo', 'locale' => ['en', 'ko']],
+            'count' => '0',
+        ], $this->parser->parseCode('<xe-widget id="demo" locale="en,ko"><count>0</count></xe-widget>'));
+    }
+
+    public function testSupportsHtmlableRenderResultsAndZero(): void
+    {
+        $this->handler->shouldReceive('render')->with('demo', ['@attributes' => ['id' => 'demo']])
+            ->andReturn(new \Illuminate\Support\HtmlString('<strong>widget</strong>'), '0');
+        $code = '<xe-widget id="demo"></xe-widget>';
+        $this->assertSame('<strong>widget</strong>', $this->parser->parseXml($code));
+        $this->assertSame('0', $this->parser->parseXml($code));
+    }
+
+    public function testXmlSerializerRoundTripsHtmlUnicodeAndUnsafeNames(): void
+    {
+        $handler = (new \ReflectionClass(\Xpressengine\Widget\WidgetHandler::class))->newInstanceWithoutConstructor();
+        $payload = '<p title="한글">Café & tea</p>';
+        $code = $handler->generateXml('xe-widget', [
+            '@id' => 'demo',
+            'content' => $payload,
+            'count' => 0,
+            'bad><script' => 'text',
+        ]);
+        $this->assertStringNotContainsString('<script', $code);
+        $this->assertSame([
+            '@attributes' => ['id' => 'demo'],
+            'content' => $payload,
+            'count' => '0',
+            'item' => 'text',
+        ], $this->parser->parseCode($code));
+    }
+
+    public function testWidgetReplacementCountIsBoundedAndLargeHtmlWidgetsRemainSupported(): void
+    {
+        $this->handler->shouldReceive('render')->times(100)->andReturn('x');
+        $code = '<xe-widget id="demo"></xe-widget>';
+        $this->assertSame(str_repeat('x', 100), $this->parser->parseXml(str_repeat($code, 101)));
+        $html = str_repeat('한글', 12000);
+        $this->assertSame($html, $this->parser->parseCode('<xe-widget id="demo"><content>'.$html.'</content></xe-widget>')['content']);
+    }
+
     /**
      * setUp
      *

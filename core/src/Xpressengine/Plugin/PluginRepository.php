@@ -116,6 +116,12 @@ class PluginRepository
         if ($data === null) {
             $this->build();
             $data = $this->files->getRequire($this->manifestPath);
+        } else {
+            $refreshed = $this->scanner->refreshManifest($data);
+            if ($refreshed !== $data) {
+                $this->write($refreshed);
+            }
+            $data = $refreshed;
         }
 
         $manifest = [];
@@ -134,18 +140,7 @@ class PluginRepository
      */
     protected function build()
     {
-        $data = $this->scanner->scanDirectory();
-        $manifest = [];
-
-        foreach ($data as $id => $info) {
-            $manifest[$id] = [
-                'class' => $info['class'],
-                'path' => $info['path'],
-                'metaData' => $info['metaData'],
-            ];
-        }
-
-        $this->write($manifest);
+        $this->write($this->scanner->refreshManifest([]));
     }
 
     /**

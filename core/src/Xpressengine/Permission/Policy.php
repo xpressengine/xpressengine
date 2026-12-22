@@ -87,13 +87,22 @@ abstract class Policy
             return false;
         }
 
-        $grants = $permission[$action] ?: [];
+        $grants = $permission[$action];
+        if (!is_array($grants) || $grants === []) {
+            return false;
+        }
 
         // 제외대상 정보를 추출하면서 전체 정보에서 제외대상 정보를 제거함
         $excepts = $this->extractExcepts($grants);
 
         // 제외대상 회원 우선 처리
         if ($this->isExcepted($user, $excepts) === true) {
+            return false;
+        }
+
+        $exceptGroups = $grants[Grant::EXCEPT_GROUP_TYPE] ?? [];
+        unset($grants[Grant::EXCEPT_GROUP_TYPE]);
+        if ($this->groupInspect($user, $exceptGroups)) {
             return false;
         }
 
@@ -167,10 +176,13 @@ abstract class Policy
      */
     protected function groupInspect(UserInterface $user, $criterion)
     {
-        $groups = $user->getGroups();
+        if (empty($criterion)) {
+            return false;
+        }
 
-        foreach ($groups as $group) {
-            if (in_array($group->id, $criterion)) {
+        foreach ($user->getGroups() ?? [] as $group) {
+            $id = is_object($group) ? ($group->id ?? null) : (is_array($group) ? ($group['id'] ?? null) : $group);
+            if ($id !== null && $id !== '' && in_array($id, (array) $criterion)) {
                 return true;
             }
         }

@@ -48,6 +48,7 @@ class FrontendHandler
      */
     public function __construct($tags = [])
     {
+        $tags += ['variable' => Tags\JSVariable::class];
         foreach ($tags as $class) {
             $class::init();
         }

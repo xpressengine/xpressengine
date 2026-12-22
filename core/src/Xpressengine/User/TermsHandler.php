@@ -80,6 +80,24 @@ class TermsHandler
     }
 
     /**
+     * Persist the complete ordered list without grouping enabled terms first.
+     *
+     * @param iterable<Term> $terms
+     * @param array $enabledIds
+     * @return void
+     */
+    public function arrange(iterable $terms, array $enabledIds)
+    {
+        $order = 0;
+        foreach ($terms as $term) {
+            $this->repo->update($term, [
+                'is_enabled' => in_array($term->id, $enabledIds, true),
+                'order' => $order++,
+            ]);
+        }
+    }
+
+    /**
      * Dynamically call the repository instance
      *
      * @param string $name      method name

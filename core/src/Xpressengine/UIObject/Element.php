@@ -97,8 +97,16 @@ class Element
      *
      * @return $this
      */
-    public function attr(string $key, string $value, bool $append = false)
+    public function attr(string $key, string|bool|null $value, bool $append = false)
     {
+        if ($value === false || $value === null) {
+            return $this->removeAttr($key);
+        }
+        if ($value === true) {
+            $this->attributes[$key] = true;
+            return $this;
+        }
+
         if ($append) {
             $this->resolveAttribute($key);
 
@@ -222,10 +230,18 @@ class Element
         $attrs = [];
 
         foreach ($this->attributes as $key => $value) {
+            if ($value === false || $value === null) {
+                continue;
+            }
+            if ($value === true) {
+                $attrs[] = $key;
+                continue;
+            }
             if (is_array($value)) {
                 $value = implode(' ', $value);
             }
 
+            $value = htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $attrs[] = "{$key}=\"{$value}\"";
         }
 

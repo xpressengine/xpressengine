@@ -150,6 +150,43 @@ class AbstractEditorTest extends \PHPUnit\Framework\TestCase
         );
     }
 
+    public function testUploadLimitsInheritPositiveParentValuesAndExtensionsIgnoreCase(): void
+    {
+        $parent = new \Xpressengine\Config\ConfigEntity([
+            'name' => 'editor',
+            'vars' => '{"fileMaxSize":4,"attachMaxSize":20}',
+        ]);
+        $child = new \Xpressengine\Config\ConfigEntity([
+            'name' => 'editor.board',
+            'vars' => '{"fileMaxSize":0,"attachMaxSize":"invalid","extensions":" JPG, png, "}',
+        ]);
+        $child->setParent($parent);
+        $editor = new Dummy(...$this->getMocks());
+        $editor->setConfig($child);
+
+        $this->assertSame(4.0, $editor->uploadedFileMaxSize());
+        $this->assertFalse($editor->isOverUploadedFileMaxSize(4 * 1024 * 1024 - 1));
+        $this->assertTrue($editor->isOverUploadedFileMaxSize(4 * 1024 * 1024));
+        $this->assertTrue($editor->isAllowedFileExtension('JPG'));
+        $this->assertFalse($editor->isAllowedFileExtension('php'));
+        $this->assertSame(['jpg', 'png'], $editor->extensions());
+    }
+
+    public function testEditorInitializationKeepsScriptPayloadInsideTheScriptElement(): void
+    {
+        $editor = new Dummy(...$this->getMocks());
+        $editor->setConfig(new \Xpressengine\Config\ConfigEntity([
+            'name' => 'editor.board',
+            'vars' => '{"tools":[]}',
+        ]));
+        $editor->setArguments(['contentDomId' => '\'</script><script>alert(1)</script>']);
+        $script = $this->invokedMethod($editor, 'getEditorScript', [['content' => '</script><img src=x>']]);
+
+        $this->assertSame(1, substr_count($script, '</script>'));
+        $this->assertStringNotContainsString('<img', $script);
+        $this->assertStringContainsString('\\u003C', $script);
+    }
+
     private function compileContent($content, $htmlable)
     {
         $args = $this->getMocks();

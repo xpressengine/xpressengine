@@ -33,6 +33,7 @@ class JSFile
     use TargetTrait;
     use EmptyStringTrait;
     use ParameterTrait;
+    use HasHtmlComment;
 
     /**
      * JSFile list
@@ -78,6 +79,9 @@ class JSFile
 
             $item = $list[$name] ?? new static([]);
 
+            if ($item->hasHtmlComment) {
+                $output .= $item->buildComment($name).PHP_EOL;
+            }
             $output .= $item->render($name, $minified);
         }
 

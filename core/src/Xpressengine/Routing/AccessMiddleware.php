@@ -79,12 +79,12 @@ class AccessMiddleware
     protected function checkPermission()
     {
         $menuItem = $this->getMenuItem();
-        $user = Auth::user();
-        $rating = $user->getRating();
-
         if (! $menuItem?->activated) {
             throw new NotFoundHttpException;
         }
+
+        $user = Auth::user();
+        $rating = $user?->getRating();
 
         if (($rating !== 'super' && $this->gate->denies('access', $menuItem)) === true) {
             throw new AccessDeniedHttpException;

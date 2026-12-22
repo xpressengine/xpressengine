@@ -51,8 +51,11 @@ trait PermissionSupport
         $arguments = [];
 
         foreach ($abilities as $ability) {
+            $grant = $permission[$ability];
+            $grant = is_array($grant) ? $grant : [];
+            $grant += [Grant::EXCEPT_GROUP_TYPE => []];
             $argument = [
-                'grant' => $permission[$ability],
+                'grant' => $grant,
                 'title' => $ability,
                 'groups' => $groups,
             ];
@@ -155,10 +158,18 @@ trait PermissionSupport
 
         return [
             Grant::RATING_TYPE => $request->get($ability.'Rating'),
-            Grant::GROUP_TYPE => array_filter(explode(',', $request->get($ability.'Group', ''))),
-            Grant::USER_TYPE => array_filter(explode(',', $request->get($ability.'User', ''))),
-            Grant::EXCEPT_TYPE => array_filter(explode(',', $request->get($ability.'Except', ''))),
-            Grant::VGROUP_TYPE => $request->get($ability.'VGroup', []),
+            Grant::GROUP_TYPE => $this->grantIdentifiers($request->get($ability.'Group', '')),
+            Grant::USER_TYPE => $this->grantIdentifiers($request->get($ability.'User', '')),
+            Grant::EXCEPT_TYPE => $this->grantIdentifiers($request->get($ability.'Except', '')),
+            Grant::EXCEPT_GROUP_TYPE => $this->grantIdentifiers($request->get($ability.'ExceptGroup', '')),
+            Grant::VGROUP_TYPE => $this->grantIdentifiers($request->get($ability.'VGroup', [])),
         ];
+    }
+
+    private function grantIdentifiers($value): array
+    {
+        $values = is_string($value) ? explode(',', $value) : (is_array($value) ? $value : []);
+
+        return array_values(array_filter($values, static fn($id) => (is_string($id) || is_int($id)) && $id !== ''));
     }
 }

@@ -129,6 +129,50 @@ class TranslatorTest extends TranslationTestCase
         $this->assertEquals('A temp message~!', $this->t->trans('message'));
     }
 
+    public function testEmptyAndZeroTranslationsAreNotMistakenForMissingLines()
+    {
+        $translator = $this->createTranslator(
+            ['locales' => ['en', 'ko'], 'localeTexts' => []],
+            ['edge.php' => [
+                'empty' => ['en' => '', 'ko' => 'fallback'],
+                'zero' => ['en' => '0', 'ko' => 'fallback'],
+            ]],
+        );
+        $translator->putFromLangDataSource('edge', 'edge.php');
+
+        $this->assertSame('', $translator->get('edge::empty'));
+        $this->assertSame('0', $translator->get('edge::zero'));
+        $this->assertSame(['en' => '', 'ko' => 'fallback'], $translator->all('edge::empty')->all());
+        $this->assertSame('missing', $translator->get('edge::missing', ['name' => 'member']));
+    }
+
+    public function testXeAndLaravelImportsReadPhpAndJsonWithoutDroppingEither()
+    {
+        $root = sys_get_temp_dir().'/xe-language-import-'.bin2hex(random_bytes(8));
+        mkdir($root.'/en', 0777, true);
+        file_put_contents($root.'/group.php', "<?php return ['welcome' => ['en' => 'Hello']];");
+        file_put_contents($root.'/en.json', '{"json":{"name":"JSON"},"JSON label":"Laravel JSON"}');
+        file_put_contents($root.'/en/messages.php', "<?php return ['welcome' => 'Laravel PHP'];");
+        $translator = new \Xpressengine\Translation\Translator(
+            ['locales' => ['en'], 'localeTexts' => []],
+            $this->getKeyGen(),
+            $this->getRepo(),
+            new \Xpressengine\Translation\Loaders\LangFileLoader(new \Illuminate\Filesystem\Filesystem),
+            $this->getLoader(),
+        );
+
+        try {
+            $translator->import('package', $root);
+            $this->assertSame('Hello', $translator->get('package::group.welcome'));
+            $this->assertSame('JSON', $translator->get('package::json.name'));
+            $translator->importLaravel($root);
+            $this->assertSame('Laravel PHP', $translator->get('laravel::messages.welcome'));
+            $this->assertSame('Laravel JSON', $translator->get('laravel::JSON label'));
+        } finally {
+            (new \Illuminate\Filesystem\Filesystem)->deleteDirectory($root);
+        }
+    }
+
     protected function tearDown(): void
     {
         m::close();
@@ -207,7 +251,7 @@ class TranslatorTest extends TranslationTestCase
         $this->t->putFromLangDataSource('test', 'source_2.php', 'file');
         $this->assertEquals('Hi, :name!', $this->t->trans('test::welcome'));
 
-        $this->t->putFromLangDataSource('test', 'source_3.php', 'unknown');
+        $this->t->putFromLangDataSource('test', 'source_3.php', true);
         $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
     }
 }

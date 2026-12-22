@@ -39,7 +39,7 @@ class PluginAutoloadTest extends TestCase
 
         unlink($this->entry);
         $cached = new PluginRepository(new Filesystem, $this->scanner, $manifest);
-        $this->assertArrayHasKey('example', $cached->load());
+        $this->assertSame([], $cached->load());
         $this->assertSame([], $repository->load(true));
         $this->assertSame([], (new PluginRepository(new Filesystem, $this->scanner, $manifest))->load());
     }
@@ -60,7 +60,7 @@ class PluginAutoloadTest extends TestCase
 
             unlink($this->entry);
             $reader = new PluginRepository(new Filesystem, $this->scanner, $manifest);
-            $this->assertArrayHasKey('example', $reader->load());
+            $this->assertSame([], $reader->load());
         }
     }
 
@@ -87,8 +87,7 @@ class PluginAutoloadTest extends TestCase
         try {
             (new PluginRepository($files, $this->scanner, $manifest))->load(true);
         } finally {
-            $other = new PluginRepository(new Filesystem, $this->scanner, $manifest);
-            $this->assertArrayHasKey('example', $other->load());
+            $this->assertArrayHasKey('example', (new Filesystem)->getRequire($manifest));
         }
     }
 
@@ -177,6 +176,50 @@ PHP,
         (new PluginEntity('example', $this->entry, 'XeVendorEntry', []))->getObject();
         (new PluginEntity('example', $this->entry, 'XeVendorEntry', []))->getObject();
         $this->assertSame('x', file_get_contents($root.'/vendor/loaded'));
+    }
+
+    public function testCachedManifestTracksChangedMetadataAndEntryWithoutForcedRefresh(): void
+    {
+        file_put_contents($this->entry, '<?php class BeforeRefresh {}');
+        $metadata = dirname($this->entry).'/composer.json';
+        file_put_contents($metadata, '{"name":"vendor/example","version":"1.0"}');
+        $path = $this->directory.'/plugins.php';
+        $repository = new PluginRepository(new Filesystem, $this->scanner, $path);
+        $this->assertSame('1.0', $repository->load()['example']->getVersion());
+
+        file_put_contents($metadata, '{"name":"vendor/example","version":"2.0"}');
+        file_put_contents($this->entry, '<?php class AfterRefresh {}');
+        $plugin = (new PluginRepository(new Filesystem, $this->scanner, $path))->load()['example'];
+        $this->assertSame('2.0', $plugin->getVersion());
+        $this->assertSame('AfterRefresh', $plugin->getClass());
+    }
+
+    public function testComposerFilesAreDeduplicatedAcrossPluginCopies(): void
+    {
+        $package = 'vendor/xe-copy-'.bin2hex(random_bytes(8));
+        $identifier = md5($package.':helpers.php');
+        $marker = $this->directory.'/autoloaded';
+        try {
+            foreach (['first', 'second'] as $id) {
+                $directory = $this->directory.'/'.$id;
+                mkdir($directory);
+                file_put_contents($directory.'/plugin.php', '<?php');
+                file_put_contents($directory.'/helpers.php', '<?php file_put_contents('.var_export($marker, true).', "x", FILE_APPEND);');
+                $entity = new class($id, $directory.'/plugin.php', 'UnusedClass', [
+                    'name' => $package,
+                    'autoload' => ['files' => ['helpers.php']],
+                ]) extends PluginEntity {
+                    public function loadAutoload(): void
+                    {
+                        $this->registerPluginAutoload();
+                    }
+                };
+                $entity->loadAutoload();
+            }
+            $this->assertSame('x', file_get_contents($marker));
+        } finally {
+            unset($GLOBALS['__composer_autoload_files'][$identifier]);
+        }
     }
 
     protected function setUp(): void

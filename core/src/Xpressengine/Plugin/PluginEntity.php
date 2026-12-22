@@ -858,7 +858,7 @@ class PluginEntity implements Arrayable, Jsonable
 
         $autoload = $this->getMetaData('autoload');
 
-        if (empty($autoload['psr-4']) && empty($autoload['classmap'])) {
+        if (empty($autoload['psr-4']) && empty($autoload['classmap']) && empty($autoload['files'])) {
             return;
         }
 
@@ -866,6 +866,10 @@ class PluginEntity implements Arrayable, Jsonable
         $directory = realpath(dirname($this->pluginFile));
 
         if (isset($registered[$directory]) || $this->isComposerInstallPath($directory)) {
+            return;
+        }
+
+        if ($directory === false) {
             return;
         }
 
@@ -877,7 +881,26 @@ class PluginEntity implements Arrayable, Jsonable
             || $loader->getClassMap()
         ) {
             $loader->register(false);
-            $registered[$directory] = true;
+        }
+
+        $registered[$directory] = true;
+        $package = $this->getName();
+        foreach ((array) ($autoload['files'] ?? []) as $path) {
+            if (! is_string($path)) {
+                continue;
+            }
+            $identifier = is_string($package) ? md5(strtolower($package).':'.$path) : null;
+            if ($identifier !== null && ! empty($GLOBALS['__composer_autoload_files'][$identifier])) {
+                continue;
+            }
+            $file = $this->resolveAutoloadPath($directory, $path);
+            if ($file === null || ! is_file($file)) {
+                continue;
+            }
+            if ($identifier !== null) {
+                $GLOBALS['__composer_autoload_files'][$identifier] = true;
+            }
+            require_once $file;
         }
     }
 

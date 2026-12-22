@@ -83,6 +83,41 @@ class PluginScanner
      * @return array
      * @throws PluginNotFoundException 플러그인 디렉토리에서 지정한 아이디를 찾지 못한 경우
      */
+    public function refreshManifest(array $cachedManifest): array
+    {
+        $manifest = [];
+        foreach (glob($this->pluginDirectory.'/*', GLOB_ONLYDIR) ?: [] as $directory) {
+            $id = basename($directory);
+            $entry = $directory.'/'.PluginFiles::ENTRY_FILE;
+            if (str_starts_with($id, '_') || ! is_file($entry) || ! is_readable($entry)) {
+                continue;
+            }
+
+            $fingerprint = hash('sha256', serialize([
+                str_replace($this->basePath, '', $entry),
+                hash_file('sha256', $entry),
+                $this->metaFileReader->readContents($directory),
+            ]));
+            $cached = $cachedManifest[$id] ?? null;
+            if (is_array($cached) && ($cached['fingerprint'] ?? null) === $fingerprint) {
+                $manifest[$id] = $cached;
+                continue;
+            }
+
+            $info = $this->buildPluginInfo($directory);
+            if ($info !== null) {
+                $manifest[$id] = [
+                    'class' => $info['class'],
+                    'path' => $info['path'],
+                    'metaData' => $info['metaData'],
+                    'fingerprint' => $fingerprint,
+                ];
+            }
+        }
+
+        return $manifest;
+    }
+
     public function scanDirectory(?string $pluginId = null)
     {
         // scan plugin directory

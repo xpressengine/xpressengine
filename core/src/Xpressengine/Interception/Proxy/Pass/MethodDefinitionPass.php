@@ -52,7 +52,7 @@ class MethodDefinitionPass implements Pass
 
             $name = $method->getName();
 
-            $methodDef = '    public';
+            $methodDef = $method->isProtected() ? '    protected' : '    public';
             $methodDef .= ' function ';
             $methodDef .= $method->returnsReference() ? ' & ' : '';
             $methodDef .= $name;

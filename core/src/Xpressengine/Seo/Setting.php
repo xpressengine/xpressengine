@@ -170,12 +170,15 @@ class Setting
      */
     public function getSiteImage()
     {
-        if (!$this->image && $this->get('uuid')) {
-            $files = $this->storage->fetchByFileable($this->get('uuid'));
+        if (!$this->image && ($uuid = $this->get('uuid'))) {
+            $files = $this->storage->fetchByFileable($uuid);
 
             if (count($files) > 0) {
                 $file = $files instanceof Collection ? $files->first() : current($files);
-                $this->image = $this->media->make($file);
+                $media = $this->media->make($file);
+                if ($media instanceof Image) {
+                    $this->image = $media;
+                }
             }
         }
 

@@ -36,6 +36,8 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
  */
 class Request extends \Illuminate\Http\Request
 {
+    use Concerns\ValidatesRequests;
+
     /**
      * 현재 요청이 mobile 페이지의 요청인지 판단하는 resolver
      * 이 클래스는 이 resolver를 사용하여 mobile 페이지 요청인지 판단한다.
@@ -101,8 +103,7 @@ class Request extends \Illuminate\Http\Request
      */
     public function getMobileResolver()
     {
-        return $this->mobileResolver ?: function () {
-        };
+        return $this->mobileResolver ?: static fn () => false;
     }
 
     /**
@@ -123,7 +124,9 @@ class Request extends \Illuminate\Http\Request
      */
     public function isManageRequest()
     {
-        return $this->segment(1) == $this->config->get('xe.routing.settingsPrefix');
+        $prefix = $this->config?->get('xe.routing.settingsPrefix');
+
+        return is_string($prefix) && $prefix !== '' && $this->segment(1) === $prefix;
     }
 
     /**
@@ -148,6 +151,10 @@ class Request extends \Illuminate\Http\Request
      */
     public function originAll()
     {
+        if ($this->originInputSource === null) {
+            $this->originInputSource = new ParameterBag($this->all());
+        }
+
         return $this->originInputSource->all();
     }
 
@@ -212,7 +219,9 @@ class Request extends \Illuminate\Http\Request
 
         if ($this->enabledLocaleSegment()) {
             $locale = $this->getLocale();
-            $path = trim(Str::startsWith($path, $locale) ? substr($path, strlen($locale)) : $path, '/');
+            if ($locale !== '' && ($path === $locale || Str::startsWith($path, $locale.'/'))) {
+                $path = trim(substr($path, strlen($locale)), '/');
+            }
         }
 
         return $path;

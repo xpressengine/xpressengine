@@ -56,7 +56,7 @@ class DynamicFieldPart extends RegisterFormPart
      */
     protected function data()
     {
-        $useDynamicFields = app('xe.config')->getVal('user.register.dynamic_fields');
+        $useDynamicFields = app('xe.config')->getVal('user.register.dynamic_fields') ?? [];
 
         $fields = Collection::make($this->getFields())->filter(function ($field) {
             return $field->isEnabled();

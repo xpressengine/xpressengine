@@ -163,6 +163,10 @@ class HtmlPresenter implements Presentable
      */
     public function render()
     {
+        $id = $this->presenter->getId();
+        $skinTargetId = $this->presenter->getSkinTargetId();
+        event(new \Xpressengine\Presenter\Events\HtmlRenderingBefore($id, $skinTargetId));
+
         $this->setData();
         $this->seo->import($this->data);
         $viewFactory = $this->presenter->getViewFactory();
@@ -173,7 +177,7 @@ class HtmlPresenter implements Presentable
             $viewContent = $this->presenter->isWidgetParsing() ?
                 $this->parser->parseXml($skinView) :
                 $skinView;
-            return $viewContent;
+            return $this->dispatchAfterAndReturn($viewContent, $id, $skinTargetId);
         }
 
         // return popup type, without theme
@@ -184,7 +188,7 @@ class HtmlPresenter implements Presentable
                 $skinView;
             $baseTheme->content = $viewContent;
 
-            return $baseTheme->render();
+            return $this->dispatchAfterAndReturn($baseTheme->render(), $id, $skinTargetId);
         }
 
         $baseTheme = $viewFactory->make(self::$commonHtmlWrapper);
@@ -193,7 +197,14 @@ class HtmlPresenter implements Presentable
             $this->renderTheme($skinView)->render();
         $baseTheme->content = $viewContent;
 
-        return $baseTheme->render();
+        return $this->dispatchAfterAndReturn($baseTheme->render(), $id, $skinTargetId);
+    }
+
+    private function dispatchAfterAndReturn($content, $id, $skinTargetId)
+    {
+        event(new \Xpressengine\Presenter\Events\HtmlRenderingAfter($id, $skinTargetId));
+
+        return $content;
     }
 
     /**

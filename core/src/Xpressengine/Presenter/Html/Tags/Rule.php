@@ -110,19 +110,23 @@ class Rule
 
         $rules = validator([], $rules)->getRules();
 
-        array_walk($rules, function (&$rule, $key) {
-            foreach ($rule as &$item) {
-                list($method, $parameter) = ValidationRuleParser::parse($item);
-                $method = snake_case($method);
-                if (count($parameter)) {
-                    $parameter = implode(',', $parameter);
-                    $item = implode(':', compact('method', 'parameter'));
-                } else {
-                    $item = $method;
+        foreach ($rules as $field => $fieldRules) {
+            $tokens = [];
+            foreach ($fieldRules as $rule) {
+                // Executable rules are enforced by the server, never serialized to JS.
+                if (!is_string($rule)) {
+                    continue;
                 }
+                list($method, $parameter) = ValidationRuleParser::parse($rule);
+                $method = snake_case($method);
+                $tokens[] = $parameter ? $method.':'.implode(',', $parameter) : $method;
             }
-            $rule = implode('|', $rule);
-        });
+            if ($tokens === []) {
+                unset($rules[$field]);
+            } else {
+                $rules[$field] = implode('|', $tokens);
+            }
+        }
 
         $this->ruleName = $ruleName;
         $this->rules = $rules;

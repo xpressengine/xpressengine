@@ -37,7 +37,11 @@ class Grant extends Fluent
 
     const EXCEPT_TYPE = 'except';
 
+    const EXCEPT_GROUP_TYPE = 'exceptGroup';
+
     const VGROUP_TYPE = 'vgroup';
+
+    const MODE = 'mode';
 
     /**
      * Set grant information
@@ -149,6 +153,10 @@ class Grant extends Fluent
      */
     protected function isAllowType($type)
     {
+        if ($type === static::EXCEPT_GROUP_TYPE) {
+            return true;
+        }
+
         $constName = __CLASS__ . '::' . strtoupper($type) . '_TYPE';
 
         return defined($constName);

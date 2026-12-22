@@ -68,9 +68,7 @@ class TagHandler
     {
         return XeDB::transaction(
             function () use ($taggableId, $words, $instanceId) {
-                $words = array_values(
-                    array_unique($words)
-                );
+                $words = (new \Xpressengine\Tag\Support\TagWordNormalizer)->normalize($words);
 
                 $tagQuery = $this->repo->query()->where('instance_id', '=', $instanceId);
 
@@ -171,7 +169,7 @@ class TagHandler
     {
         $tags = $this->similar($string, $take, $instanceId);
 
-        return array_unique($tags->pluck('word')->all());
+        return array_values(array_unique($tags->pluck('word')->all()));
     }
 
     /**

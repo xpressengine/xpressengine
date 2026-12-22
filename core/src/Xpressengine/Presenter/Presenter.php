@@ -266,6 +266,14 @@ class Presenter
     }
 
     /**
+     * Clear the skin target without leaving settings mode.
+     */
+    public function resetSkinTargetId(): void
+    {
+        $this->skinTargetId = null;
+    }
+
+    /**
      * set settings skin class name
      *
      * @param string $skinTargetId skin class name

@@ -33,24 +33,13 @@ use Xpressengine\Interception\ProxyInvocationHandler;
 trait ProxyTrait
 {
     /**
-     * Advisor 저장소
-     *
-     * @var AdvisorCollection
-     */
-    private $advisorCollection;
-
-    /**
      * AdvisorCollection을 반환한다.
      *
      * @return AdvisorCollection
      */
     private function _getAdvisorCollection()
     {
-        if ($this->advisorCollection === null) {
-            $this->advisorCollection = app('xe.interception')->getAdvisorCollection();
-        }
-
-        return $this->advisorCollection;
+        return app('xe.interception')->getAdvisorCollection();
     }
 
     /**

@@ -1076,10 +1076,14 @@ class PluginHandler
             );
         }
 
-        $this->assertSafeArchiveEntries($zip, $uploadFile->getClientOriginalName());
-
-        $zip->extractTo($path);
-        $zip->close();
+        try {
+            $this->assertSafeArchiveEntries($zip, $uploadFile->getClientOriginalName());
+            if (! $zip->extractTo($path)) {
+                throw new RuntimeException('Failed to extract plugin ZIP archive.');
+            }
+        } finally {
+            $zip->close();
+        }
     }
 
     /**
@@ -1096,8 +1100,6 @@ class PluginHandler
             $entryName = $zipArchive->getNameIndex($index);
 
             if ($entryName === false || $this->hasUnsafeArchiveEntry($entryName)) {
-                $zipArchive->close();
-
                 throw new RuntimeException(sprintf('Unsafe zip entry detected in archive [%s]', $archiveName));
             }
         }

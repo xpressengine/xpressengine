@@ -112,7 +112,7 @@ class PendingEmailRepository implements PendingEmailRepositoryInterface
      */
     public function findByConfirmationCode($userId, $code)
     {
-        $email = $this->query()->where('user_id', $userId)->where('confirmation_code', $code)->first();
+        $email = $this->query()->where('user_id', $userId)->where('confirmation_code', $code)->orderBy('created_at', 'desc')->first();
         return $email;
     }
 }
