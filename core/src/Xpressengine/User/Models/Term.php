@@ -67,21 +67,19 @@ class Term extends DynamicModel
     ];
 
     /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'is_enabled' => 'bool',
-        'is_require' => 'bool'
-    ];
-
-    /**
      * The "type" of the auto-incrementing ID.
      *
      * @var string
      */
     protected $keyType = 'string';
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'is_enabled' => 'bool',
+            'is_require' => 'bool',
+        ]);
+    }
 
     /**
      * get is term require

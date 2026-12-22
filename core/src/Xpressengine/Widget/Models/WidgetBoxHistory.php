@@ -57,13 +57,13 @@ class WidgetBoxHistory extends DynamicModel
         self::OPTIONS
     ];
 
-    /**
-     * @var string[]
-     */
-    protected $casts = [
-        self::CONTENT => 'array',
-        self::OPTIONS => 'array'
-    ];
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            self::CONTENT => 'array',
+            self::OPTIONS => 'array',
+        ]);
+    }
 
     /**
      * @return array|\ArrayAccess|mixed

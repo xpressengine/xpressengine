@@ -41,19 +41,16 @@ class AudioMeta extends Meta
     protected $guarded = ['id', 'file_id'];
 
     /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = ['audio' => 'array'];
-
-    /**
      * The foreign key name for the model.
      *
      * @var string
      */
     protected $foreignKey = 'file_id';
 
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), ['audio' => 'array']);
+    }
 
     public static function boot()
     {

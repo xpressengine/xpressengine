@@ -8,9 +8,13 @@
 
 namespace Xpressengine\Tests\Database;
 
+use Illuminate\Database\MultipleColumnsSelectedException;
+use Illuminate\Database\SQLiteConnection;
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Database\DynamicQuery;
+use Xpressengine\Database\ProxyManager;
+use Xpressengine\Database\VirtualConnection;
 
 /**
  * Class DynamicQueryTest
@@ -80,6 +84,76 @@ class DynamicQueryTest extends TestCase
         $dynamicQuery->useDynamic(true);
         $dynamicQuery->useProxy($proxy);
         return $dynamicQuery->from('table');
+    }
+
+    public function testPaginateHonorsPageAndOptionalTotalForPlainAndDynamicQueries(): void
+    {
+        $db = new SQLiteConnection(new \PDO('sqlite::memory:'));
+        $db->statement('create table posts (id integer primary key, visible integer)');
+        $db->statement('insert into posts values (1, 0), (2, 1), (3, 1), (4, 1)');
+        $db->enableQueryLog();
+
+        $proxy = m::mock(ProxyManager::class);
+        $proxy->shouldReceive('set');
+        $proxy->shouldReceive('get')->andReturnUsing(function (DynamicQuery $query) {
+            $query->join('posts as visible_posts', 'posts.id', '=', 'visible_posts.id')
+                ->where('visible_posts.visible', 1);
+        });
+        $connection = new VirtualConnection($db, $proxy);
+
+        foreach (['table' => [4, 2], 'dynamic' => [3, 3]] as $method => [$rowCount, $secondId]) {
+            $calls = 0;
+            $count = function () use (&$calls) {
+                ++$calls;
+
+                return 13;
+            };
+
+            foreach ([
+                [[], $rowCount, 2],
+                [[9], 9, 1],
+                [[$count], 13, 1],
+                [[0], 0, 0],
+            ] as [$arguments, $expectedTotal, $queryCount]) {
+                $query = $connection->{$method}('posts')->orderBy('posts.id');
+                $db->flushQueryLog();
+                $page = $query->paginate(1, ['posts.id'], 'posts_page', 2, ...$arguments);
+
+                $this->assertSame('posts_page', $page->getPageName());
+                $this->assertSame(2, $page->currentPage());
+                $this->assertSame($expectedTotal, $page->total());
+                $this->assertSame($expectedTotal === 0 ? [] : [$secondId], $page->pluck('id')->all());
+                $this->assertCount($queryCount, $db->getQueryLog());
+            }
+
+            $this->assertSame(1, $calls);
+
+            $db->flushQueryLog();
+            $simple = $connection->{$method}('posts')->orderBy('posts.id')
+                ->simplePaginate(1, ['posts.id'], 'posts_page', 2);
+            $this->assertSame([$secondId], $simple->pluck('id')->all());
+            $this->assertCount(1, $db->getQueryLog());
+        }
+    }
+
+    public function testScalarUsesBindingsAndSelectedConnectionAndPreservesEmptyValues(): void
+    {
+        $write = new \PDO('sqlite::memory:');
+        $read = new \PDO('sqlite::memory:');
+        $write->exec('create table posts (id integer); insert into posts values (5)');
+        $read->exec('create table posts (id integer); insert into posts values (0)');
+        $db = new SQLiteConnection($write);
+        $db->setReadPdo($read);
+        $connection = new VirtualConnection($db, m::mock(ProxyManager::class));
+
+        $sql = 'select id from posts where id >= ?';
+        $this->assertSame(0, $connection->scalar($sql, [0]));
+        $this->assertSame(5, $connection->scalar($sql, [0], false));
+        $this->assertNull($connection->scalar($sql, [1]));
+        $this->assertNull($connection->scalar('select null'));
+
+        $this->expectException(MultipleColumnsSelectedException::class);
+        $connection->scalar('select 1 as first, 2 as second');
     }
 
     /**
@@ -169,7 +243,6 @@ class DynamicQueryTest extends TestCase
         $this->assertEquals(true, $query->delete($params));
         $this->assertEquals([['id'=>1]], $query->get()->all());
         $this->assertEquals(['id'=>1], $query->first());
-        //$this->assertEquals([], $query->paginate(10));    // 쉽지않음
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $query->where([]));
     }
 
@@ -223,7 +296,6 @@ class DynamicQueryTest extends TestCase
         $this->assertEquals(true, $query->delete($params));
         $this->assertEquals([['id'=>1]], $query->get()->all());
         $this->assertEquals(['id'=>1], $query->first());
-        //$this->assertEquals([], $query->paginate(10));    // 쉽지않음
         $this->assertInstanceOf('Xpressengine\Database\DynamicQuery', $query->where([]));
     }
 

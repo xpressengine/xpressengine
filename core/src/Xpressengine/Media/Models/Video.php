@@ -36,16 +36,6 @@ use Xpressengine\Media\Models\Meta\VideoMeta;
 class Video extends Media
 {
     /**
-     * The attributes that should be casted to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'audio' => 'array',
-        'video' => 'array',
-    ];
-
-    /**
      * Available mime type
      *
      * @var array
@@ -55,6 +45,14 @@ class Video extends Media
         'video/3gpp', 'video/quicktime', 'video/x-msvideo', 'video/x-ms-wmv',
         'video/ogg', 'video/webm'
     ];
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'audio' => 'array',
+            'video' => 'array',
+        ]);
+    }
 
     /**
      * Returns meta data model for current model

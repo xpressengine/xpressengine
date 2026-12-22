@@ -50,15 +50,18 @@ class WidgetBox extends DynamicModel
         'site_key'
     ];
 
-    protected $casts = [
-        'content' => 'array',
-        'options' => 'array'
-    ];
-
     /**
      * @var string
      */
     protected $keyType = 'string';
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'content' => 'array',
+            'options' => 'array',
+        ]);
+    }
 
     // 같은 ID를 쓰는 다른 사이트의 위젯을 다시 불러오거나 변경하지 않는다.
     protected function setKeysForSelectQuery($query)

@@ -62,14 +62,6 @@ class Log extends DynamicModel
     protected $keyType = 'string';
 
     /**
-     * @var string[]
-     */
-    protected $casts = [
-        'parameters' => 'array',
-        'data' => 'array'
-    ];
-
-    /**
      * @var array
      */
     protected $appends = [];
@@ -90,6 +82,14 @@ class Log extends DynamicModel
         'created_at',
         'site_key'
     ];
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'parameters' => 'array',
+            'data' => 'array',
+        ]);
+    }
 
     /**
      * set log detail info resolver

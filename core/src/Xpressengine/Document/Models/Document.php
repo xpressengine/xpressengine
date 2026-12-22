@@ -83,13 +83,6 @@ class Document extends DynamicModel
         'list_order', 'ipaddress', 'user_type', 'certify_key', 'email', 'site_key'
     ];
 
-    protected $casts = [
-        'status' => 'int',
-        'approved' => 'int',
-        'published' => 'int',
-        'display' => 'int',
-        'format' => 'int',
-    ];
 
     protected $hidden = ['email', 'certify_key', 'ipaddress'];
 
@@ -179,6 +172,17 @@ class Document extends DynamicModel
      * @var string
      */
     protected $keyType = 'string';
+
+    protected function casts(): array
+    {
+        return array_merge(parent::casts(), [
+            'status' => 'int',
+            'approved' => 'int',
+            'published' => 'int',
+            'display' => 'int',
+            'format' => 'int',
+        ]);
+    }
 
     /**
      * division 테이블로 변경
