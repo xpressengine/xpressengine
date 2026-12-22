@@ -29,6 +29,7 @@ use Xpressengine\Translation\Translator;
  * @method static array getLocales() 사용 가능한 로케일 목록 반환
  * @method static void setLocales(array $locales) 로케일 목록 설정
  * @method static string getLocale() 현재 선택된 로케일 반환
+ * @method static string getDefaultLocale() 기본 로케일 반환
  * @method static void setLocale(string $locale) 현재 로케일 설정
  * @method static void setLocaleTexts(array $texts) 로케일 표시 텍스트 등록
  * @method static string getLocaleText(string|null $locale = null) 로케일 표시 텍스트 반환
