@@ -1,4 +1,3 @@
-// import '@babel/polyfill'
 import App from 'xe/app'
 import Axios from 'axios'
 // import Qs from 'qs'

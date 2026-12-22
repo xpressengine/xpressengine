@@ -8,7 +8,7 @@ const instances = new Map()
 
 /**
 * @class
-* @property {Vuex.Store} $$config vuex store
+* @property {Object} $$config XE configuration store
 * @property {XE} [$$xe] App.boot 실행 후 생성됨
 * @borrows EventEmitter#$$emit
 * @borrows EventEmitter#$$on
