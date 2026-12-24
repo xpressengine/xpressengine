@@ -60,7 +60,6 @@ final class DefaultSkin extends AbstractSkin
     }
 
     /**
-     *
      * @return string
      */
     public function search(array $args)

@@ -1,24 +1,22 @@
 @php
     /**
      * @var string $_active
-     * @var string $instanceId
+     * @var string|null $instanceId
      */
+    $routePrefix = $instanceId === null ? 'settings.editor.global.' : 'settings.editor.setting.';
+    $tabs = [
+        'detail' => 'xe::detailSettings',
+        'perm' => 'xe::permission',
+        'tool' => 'xe::addTools',
+    ];
 @endphp
 
 <ul class="nav nav-tabs">
-    <li @class(['active' => $_active == 'detail'])>
-        <a href="{{ route('settings.editor.setting.detail', $instanceId) }}">
-            {{ xe_trans('xe::detailSettings') }}
-        </a>
-    </li>
-    <li @class(['active' => $_active == 'perm'])>
-        <a href="{{ route('settings.editor.setting.perm', $instanceId) }}">
-            {{ xe_trans('xe::permission') }}
-        </a>
-    </li>
-    <li @class(['active' => $_active == 'tool'])>
-        <a href="{{ route('settings.editor.setting.tool', $instanceId) }}">
-            {{ xe_trans('xe::addTools') }}
-        </a>
-    </li>
+    @foreach ($tabs as $tab => $label)
+        <li @class(['active' => $_active === $tab])>
+            <a href="{{ route($routePrefix.$tab, $instanceId ?? []) }}">
+                {{ xe_trans($label) }}
+            </a>
+        </li>
+    @endforeach
 </ul>

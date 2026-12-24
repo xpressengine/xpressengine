@@ -1,1 +1,1 @@
-
+@include('dynamicField._skinDescription')

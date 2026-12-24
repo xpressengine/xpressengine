@@ -153,7 +153,7 @@ final class CategoryRadioSkin extends AbstractSkin
     }
 
     /**
-     * 확장필드에 지정된 Category를 가져옴
+     * 확장필드에 지정된 카테고리의 항목을 선택 옵션으로 변환한다.
      *
      * @return array
      */

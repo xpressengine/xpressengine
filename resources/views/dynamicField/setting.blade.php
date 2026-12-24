@@ -191,35 +191,7 @@
                 />
             </div>
         </div>
-        <div class="step">
-            <div class="form-group">
-                <label for="">
-                    {{ xe_trans('xe::label') }}
-                </label>
-                <small>
-                    {{ xe_trans('xe::dynamicFieldLabelDescription') }}
-                </small>
-                <div
-                        class="dynamic-lang-editor-box"
-                        data-name="label"
-                        data-lang-key=""
-                        data-valid-name="Label"
-                ></div>
-            </div>
-            <div class="form-group">
-                <label for="">
-                    {{ xe_trans('xe::dynamicFieldLabelDetailTitle') }}
-                </label>
-                <small>
-                    {{ xe_trans('xe::dynamicFieldLabelDetailDescription') }}
-                </small>
-                <div
-                        class="dynamic-lang-editor-box"
-                        data-name="placeholder"
-                        data-lang-key=""
-                        data-valid-name="placeholder"
-                ></div>
-            </div>
+        @include('dynamicField._labels')
             <div class="form-group">
                 <input
                         type="hidden"
@@ -247,48 +219,7 @@
                         value="false"
                 />
 
-                <div class="checkbox mg-reset mg-bottom">
-                    <label>
-                        <input
-                                type="checkbox"
-                                class="__xe_checkbox-config"
-                                data-name="use"
-                                checked="checked"
-                        />
-                        {{ xe_trans('xe::use') }}
-                    </label>
-                    <small>
-                        {{ xe_trans('xe::dynamicFieldUseDescription') }}
-                    </small>
-                </div>
-                <div class="checkbox mg-reset mg-bottom">
-                    <label>
-                        <input
-                                type="checkbox"
-                                class="__xe_checkbox-config"
-                                data-name="required"
-                                checked="checked"
-                        />
-                        {{ xe_trans('xe::inputRequired') }}
-                    </label>
-                    <small>
-                        {{ xe_trans('xe::dynamicFieldRequiredDescription') }}
-                    </small>
-                </div>
-                <div class="checkbox mg-reset mg-bottom">
-                    <label>
-                        <input
-                                type="checkbox"
-                                class="__xe_checkbox-config"
-                                data-name="searchable"
-                                checked="checked"
-                        />
-                        {{ xe_trans('xe::searchable') }}
-                    </label>
-                    <small>
-                        {{ xe_trans('xe::dynamicFieldSearchableDescription') }}
-                    </small>
-                </div>
+                @include('dynamicField._options')
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
