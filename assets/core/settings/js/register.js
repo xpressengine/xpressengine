@@ -89,7 +89,7 @@ $(function () {
   // end:display_name
 })
 
-$.widget('xe.userRegisterDynamicFiled', {
+$.widget('xe.userRegisterDynamicField', {
   // default options
   options: {
     group: null,

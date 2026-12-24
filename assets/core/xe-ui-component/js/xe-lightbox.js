@@ -102,7 +102,7 @@
         selectorType = 'ancestor'
       }
 
-      // These statements kept seperate in case elements have data-gallery on both
+      // These statements kept separate in case elements have data-gallery on both
       // $items and ancestor. Ancestor will always win because of above statments.
       if (galleryName && selectorType == 'item') {
         $items = $('[data-gallery=' + galleryName + ']')

@@ -270,7 +270,7 @@ class XE {
           Progress.start(typeof options.container === 'undefined' ? 'body' : options.container)
           return Promise.resolve()
         })
-        this.Request.$$on('sucess', (eventName, options) => {
+        this.Request.$$on('success', (eventName, options) => {
           Progress.done(typeof options.container === 'undefined' ? 'body' : options.container)
           return Promise.resolve()
         })

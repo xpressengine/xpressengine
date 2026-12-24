@@ -34,9 +34,9 @@ trait ComponentTrait
     private static $id = [];
 
     /**
-     * Component Informations,
+     * Component information.
      * 만약 이 trait을 사용한 클래스를 상속한 클래스가 componentInfo를 지정하지 않았다면,
-     * 그 클래스의 infomation은 이 trait에서 가지고 있는 componentInfo에 저장된다.
+     * 그 클래스의 정보는 이 trait의 componentInfo에 저장된다.
      *
      * @var array
      */

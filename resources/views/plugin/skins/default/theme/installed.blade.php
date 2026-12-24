@@ -82,7 +82,7 @@
                                     data-type="sale_type"
                                     data-value="deactivated"
                             >
-                                {{ xe_trans('xe::deactive') }}
+                                {{ xe_trans('xe::inactive') }}
                             </a>
                         </li>
                     </ul>
@@ -101,7 +101,7 @@
                                         {{ xe_trans('xe::selectAll') }}
                                     </button>
                                 </div>
-                                <div class="btn-group __xe_controll_btn">
+                                <div class="btn-group __xe_control_btn">
                                     <button
                                             type="button"
                                             data-url="{{ route('settings.plugins.manage.activate') }}"

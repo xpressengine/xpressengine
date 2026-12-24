@@ -1648,7 +1648,7 @@ return [
     ],
     'privateInfoAndOptionSettings' => [
         'ko' => '개인정보 및 옵션 관리',
-        'en' => 'Private Informations & Options',
+        'en' => 'Private Information & Options',
     ],
     'privateInfoAndOptionSettingsDescription' => [
         'ko' => '개인정보를 관리할 수 있습니다. 이메일 주소, 닉네임, 외부로그인 등을 설정하여 계정에 저장할 데이터를 관리하고 개인정보를 보호할 수 있습니다.',
@@ -1795,9 +1795,9 @@ return [
         'ko' => ':time에 변경됨',
         'en' => 'changed at :time',
     ],
-    'passwordNotRegisterd' => [
+    'passwordNotRegistered' => [
         'ko' => '아직 비밀번호가 지정되지 않았습니다. 비밀번호를 지정하시면 이메일 주소와 비밀번호를 사용하여 로그인할 수 있습니다.',
-        'en' => 'Password not registerd. If register password, you can sign in with email and password.',
+        'en' => 'No password has been set. Set a password to sign in with your email address and password.',
     ],
     'deleteAccount' => [
         'ko' => '계정 삭제',
@@ -2248,7 +2248,7 @@ return [
         'en' => 'Email has been successfully sent.',
     ],
     'checkSentEmail' => [
-        'ko' => '이메일 발송 확인을 확인해주시기 바랍니다.',
+        'ko' => '받은 이메일을 확인해 주세요.',
         'en' => 'Please check your email.',
     ],
     'checkFindPasswordEmailDescription' => [
@@ -3765,9 +3765,9 @@ return [
         'ko' => '활성',
         'en' => 'Active',
     ],
-    'deactive' => [
+    'inactive' => [
         'ko' => '비활성',
-        'en' => 'Deactive',
+        'en' => 'Inactive',
     ],
     'registerSettings' => [
         'ko' => '가입 설정',

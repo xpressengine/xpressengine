@@ -378,12 +378,12 @@
     border-color: #d9534f;
   }
 
-  .plugin-detail .second-info .btn-plugin-active .text-deactive,
+  .plugin-detail .second-info .btn-plugin-active .text-inactive,
   .plugin-detail .second-info .btn-plugin-active.active .text-install {
     display: none;
   }
 
-  .plugin-detail .second-info .btn-plugin-active.active .text-deactive {
+  .plugin-detail .second-info .btn-plugin-active.active .text-inactive {
     display: block;
   }
 

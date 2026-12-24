@@ -99,7 +99,7 @@ class Request extends App {
       this.axiosInstance.interceptors.response.use(
         response => {
           const responseEntity = new ResponseEntity(response)
-          this.$$emit('sucess', responseEntity)
+          this.$$emit('success', responseEntity)
 
           if (responseEntity.exposed) {
             this.$$emit('exposed', responseEntity.exposed)

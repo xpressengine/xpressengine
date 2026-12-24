@@ -231,13 +231,13 @@
       return _cols
     },
     getHeader: function () {
-      var lables = ''
+      var labels = ''
       $.each(this.grid, function (m, s) {
-        lables += this.getLabel(m, s)
+        labels += this.getLabel(m, s)
       }.bind(this))
       return [
         '<div class="wb-col-header">',
-        lables,
+        labels,
         '<div class="pull-right">',
         '<button type="button" class="btn btn-col-remove"><i class="glyphicon glyphicon-remove"></i></button>',
         '</div>',

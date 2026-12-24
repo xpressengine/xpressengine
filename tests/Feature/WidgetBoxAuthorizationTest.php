@@ -323,6 +323,6 @@ final class WidgetBoxAuthorizationTest extends TestCase
         $html = (string) uio('xpressengine@widgetbox', ['id' => $id]);
 
         $this->assertStringContainsString('public-widget-layout', $html);
-        $this->assertStringNotContainsString('class="widget-controll__btn"', $html);
+        $this->assertStringNotContainsString('class="widget-control__btn"', $html);
     }
 }

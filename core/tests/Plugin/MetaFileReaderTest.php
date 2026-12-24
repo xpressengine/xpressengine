@@ -112,7 +112,7 @@ final class MetaFileReaderTest extends \PHPUnit\Framework\TestCase
   ],
   "require": {
     "xe3/ncenter": "*",
-    "vender/package": "x.x.x"
+    "vendor/package": "x.x.x"
   }
 }
 JSON);

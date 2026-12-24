@@ -294,7 +294,7 @@ final class InstanceManagerTest extends TestCase
     }
 
     /**
-     * get connnection
+     * Get the connection.
      *
      * @return Connection&MockInterface
      */

@@ -88,7 +88,7 @@ class TermsRepository
     }
 
     /**
-     * Return enabled and requrie terms item
+     * Return enabled, required terms.
      *
      * @return Collection
      */

@@ -14,7 +14,7 @@
 namespace Xpressengine\Plugin;
 
 use Xpressengine\Plugin\Constants\PluginFiles;
-use Xpressengine\Plugin\Exceptions\InvaildPluginFileFormatException;
+use Xpressengine\Plugin\Exceptions\InvalidPluginFileFormatException;
 use Xpressengine\Plugin\Exceptions\PluginNotFoundException;
 
 final class PluginScanner
@@ -140,7 +140,7 @@ final class PluginScanner
 
         try {
             $className = $this->parseClassName($entryPath, $entrySource);
-        } catch (InvaildPluginFileFormatException) {
+        } catch (InvalidPluginFileFormatException) {
             return null;
         }
 
@@ -227,7 +227,7 @@ final class PluginScanner
         }
 
         if ($class === '') {
-            throw new InvaildPluginFileFormatException([
+            throw new InvalidPluginFileFormatException([
                 'path' => $entryPath,
             ]);
         }

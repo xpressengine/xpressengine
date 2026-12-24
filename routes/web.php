@@ -389,7 +389,7 @@ Route::group(
             'uses' => UserController::class.'@show',
         ]);
 
-        // settings secton
+        // Settings section
         Route::group(
             ['prefix' => 'settings'],
             function () {

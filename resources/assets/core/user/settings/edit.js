@@ -23,7 +23,7 @@ var EmailBox = (function (XE, $) {
       _this.delete(email)
     })
 
-    _$wrapper.on('click', '.btnDeleteEmailCancle', function (e) {
+    _$wrapper.on('click', '.btnDeleteEmailCancel', function (e) {
       e.preventDefault()
 
       var $this = $(this)
@@ -59,7 +59,7 @@ var EmailBox = (function (XE, $) {
           emailActionsMarkup +=
             '<a href="#" class="btn btn-sm btn-link btnDeleteEmailConfirm" style="display: none;">삭제확인</a>'
           emailActionsMarkup +=
-            '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancle" style="display: none;">취소</a>'
+            '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancel" style="display: none;">취소</a>'
           emailActionsMarkup += '</span>'
 
           $li.append(emailActionsMarkup)
@@ -157,7 +157,7 @@ var EmailBox = (function (XE, $) {
             emailListMarkup +=
               '<a href="#" class="btn btn-sm btn-link btnDeleteEmailConfirm" style="display: none;">삭제확인</a>'
             emailListMarkup +=
-              '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancle" style="display: none;">취소</a>'
+              '<a href="#" class="btn btn-sm btn-link btnDeleteEmailCancel" style="display: none;">취소</a>'
             emailListMarkup += '</span>'
           }
 

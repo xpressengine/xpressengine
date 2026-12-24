@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Class InvaildPluginFileFormatException
+ * Class InvalidPluginFileFormatException
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin\Exceptions
@@ -16,7 +16,7 @@ namespace Xpressengine\Plugin\Exceptions;
 use Xpressengine\Plugin\PluginException;
 
 /**
- * InvaildPluginFileFormatException Class
+ * InvalidPluginFileFormatException Class
  *
  * @category    Plugin
  * @package     Xpressengine\Plugin
@@ -25,7 +25,7 @@ use Xpressengine\Plugin\PluginException;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class InvaildPluginFileFormatException extends PluginException
+class InvalidPluginFileFormatException extends PluginException
 {
     protected $message = 'Plugin file(:path) format is invalid.';
 }

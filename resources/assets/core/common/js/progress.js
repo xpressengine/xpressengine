@@ -149,7 +149,7 @@ function attachInstance ($context) {
  **/
 function XeProgress () {
   this.settings = {
-    type: 'default', // defautl, cover, nospin
+    type: 'default', // default, cover, nospin
     minimum: 0.08,
     easing: 'ease',
     positionUsing: '',

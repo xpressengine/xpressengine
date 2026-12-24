@@ -227,27 +227,27 @@ $(function () {
 
 // 약관
 $(function ($) {
-  $('.__xe-register-aggrements').each(function () {
+  $('.__xe-register-agreements').each(function () {
     var $container = $(this)
-    var $all = $container.find('.__xe-register-aggrement-all')
+    var $all = $container.find('.__xe-register-agreement-all')
     var $items = $container.find(
-      '.__xe-register-aggrement--require,.__xe-register-aggrement--optional'
+      '.__xe-register-agreement--require,.__xe-register-agreement--optional'
     )
 
     function syncAll() {
       $all.prop('checked', $items.length > 0 && !$items.is(':not(:checked)'))
     }
 
-    $container.on('chnaged.register-aggrement', syncAll)
-    $container.on('all.register-aggrement', function () {
+    $container.on('changed.register-agreement', syncAll)
+    $container.on('all.register-agreement', function () {
       $items.prop('checked', $all.is(':checked'))
     })
 
     $all.on('change', function () {
-      $container.trigger('all.register-aggrement')
+      $container.trigger('all.register-agreement')
     })
     $items.on('change', function () {
-      $container.trigger('chnaged.register-aggrement')
+      $container.trigger('changed.register-agreement')
     })
 
     syncAll()

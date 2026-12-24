@@ -44,7 +44,7 @@ final class CounterTest extends TestCase
     /**
      * set up
      *
-     * @reutrn void
+     * @return void
      */
     public function setUp(): void
     {

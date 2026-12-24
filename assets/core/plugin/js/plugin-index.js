@@ -47,9 +47,9 @@ window.jQuery(function ($) {
       reset: function () {
         var $checked = $('.__xe_checkbox:checked')
         if ($checked.length) {
-          $('.__xe_controll_btn .btn').prop('disabled', false)
+          $('.__xe_control_btn .btn').prop('disabled', false)
         } else {
-          $('.__xe_controll_btn .btn').prop('disabled', true)
+          $('.__xe_control_btn .btn').prop('disabled', true)
         }
       },
       checkAll: function (e) {

@@ -188,6 +188,6 @@ export function openWindow(url, name = null, options = {}) {
 
     return windowObjectReference[name]
   } else {
-    return windowObjectReference[name].foucs()
+    return windowObjectReference[name].focus()
   }
 }

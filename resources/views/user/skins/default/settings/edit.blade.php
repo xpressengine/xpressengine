@@ -305,7 +305,7 @@
                                     '"</span>',
                             ]) !!}.
                         @else
-                            {{ xe_trans('xe::passwordNotRegisterd') }}
+                            {{ xe_trans('xe::passwordNotRegistered') }}
                         @endif
                     </em>
                 </div>
