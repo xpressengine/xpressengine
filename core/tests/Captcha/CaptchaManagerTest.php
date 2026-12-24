@@ -16,8 +16,8 @@ namespace Xpressengine\Tests\Captcha;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Captcha\CaptchaManager;
@@ -53,6 +53,7 @@ final class CaptchaManagerTest extends TestCase
             FrontendHandler::class,
             m::mock('Xpressengine\Presenter\Html\FrontendHandler'),
         );
+
         $instance = new CaptchaManager($app);
 
         $driver = $instance->createGoogleDriver();
@@ -75,9 +76,10 @@ final class CaptchaManagerTest extends TestCase
     public function test_runtime_config_updates_target_only_the_active_namespace(): void
     {
         foreach (['captcha', 'captcha.xe'] as $key) {
-            $config = new Repository;
+            $config = new Repository();
             $config->set('captcha.driver', 'gd');
             $config->set($key.'.apis', []);
+
             $store = new CaptchaRuntimeConfigStore($config);
 
             self::assertNull($store->defaultDriverName());
@@ -90,6 +92,7 @@ final class CaptchaManagerTest extends TestCase
                 'broken' => 1,
                 0 => [],
             ]);
+
             $saved = $store->load();
 
             self::assertSame([
@@ -176,8 +179,9 @@ final class CaptchaManagerTest extends TestCase
         $configs->shouldReceive('getOrNew')
             ->with('captcha')
             ->andReturn($entity);
+
         $app->instance(ConfigManager::class, $configs);
-        $app->instance('request', new Request);
+        $app->instance('request', new Request());
 
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);
@@ -196,7 +200,7 @@ final class CaptchaManagerTest extends TestCase
 
     private function getContainer()
     {
-        $app = new Container;
+        $app = new Container();
         $app->instance('config', new Repository([
             'captcha' => [
                 'driver' => 'google',

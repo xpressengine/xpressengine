@@ -57,7 +57,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $command = new class(
             $this->operator,
             $this->handler,
-            app(PluginProvider::class)
+            app(PluginProvider::class),
         ) extends PluginOperationCommand
         {
             protected $signature = 'test:plugin-recovery';
@@ -178,7 +178,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             public function runArtisan(
                 string $command,
                 array $parameters = [],
-                ?callable $callback = null
+                ?callable $callback = null,
             ): void {
                 $this->parameters = $parameters;
                 $this->callback = $callback;
@@ -348,7 +348,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
             );
             $this->assertSame(
                 $command->nextConfig,
-                file_get_contents($this->writer->getPath())
+                file_get_contents($this->writer->getPath()),
             );
             $this->assertFileExists(storage_path('privates/takeover/plugin.php'));
         });
@@ -572,7 +572,7 @@ final class PluginOperationTest extends PluginSandboxTestCase
         $command = new class(
             $this->operator,
             $this->handler,
-            app(PluginProvider::class)
+            app(PluginProvider::class),
         ) extends PluginOperationCommand
         {
             protected $signature = 'test:plugin-operation {action}';

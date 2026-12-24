@@ -192,4 +192,5 @@
         display(current);
         refresh();
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

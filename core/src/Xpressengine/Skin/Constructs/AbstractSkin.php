@@ -65,7 +65,7 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
 
     public function __construct(
         protected mixed $config = null,
-        protected readonly SkinMethodResolver $renderMethodResolver = new SkinMethodResolver,
+        protected readonly SkinMethodResolver $renderMethodResolver = new SkinMethodResolver(),
     ) {
         $this->init();
     }
@@ -287,7 +287,10 @@ abstract class AbstractSkin implements ComponentInterface, Renderable
 
         if (! $renderer instanceof Closure) {
             throw new BadMethodCallException(
-                sprintf('Skin view [%s] does not resolve to an invokable render method.', trim((string) $this->view)),
+                sprintf(
+                    'Skin view [%s] does not resolve to an invokable render method.',
+                    trim((string) $this->view)
+                ),
             );
         }
 

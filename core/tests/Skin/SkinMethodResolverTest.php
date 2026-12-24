@@ -27,8 +27,8 @@ final class SkinMethodResolverTest extends TestCase
 {
     public function test_legacy_view_id_resolves_protected_renderer(): void
     {
-        $resolver = new SkinMethodResolver;
-        $skin = new TestResolverSkin;
+        $resolver = new SkinMethodResolver();
+        $skin = new TestResolverSkin();
 
         $render = $resolver->resolve(
             skin: $skin,
@@ -45,8 +45,8 @@ final class SkinMethodResolverTest extends TestCase
         $this->expectException(BadMethodCallException::class);
         $this->expectExceptionMessage('contains unsupported characters');
 
-        (new SkinMethodResolver)->resolve(
-            skin: new TestResolverSkin,
+        (new SkinMethodResolver())->resolve(
+            skin: new TestResolverSkin(),
             view: 'board<script>',
             except: [],
         );
@@ -54,8 +54,8 @@ final class SkinMethodResolverTest extends TestCase
 
     public function test_pass_optional_view_argument(): void
     {
-        $resolver = new SkinMethodResolver;
-        $skin = new TestResolverSkin;
+        $resolver = new SkinMethodResolver();
+        $skin = new TestResolverSkin();
 
         $render = $resolver->resolve(
             skin: $skin,
@@ -70,10 +70,10 @@ final class SkinMethodResolverTest extends TestCase
 
     public function test_pass_required_view_argument(): void
     {
-        $resolver = new SkinMethodResolver;
+        $resolver = new SkinMethodResolver();
 
         $render = $resolver->resolve(
-            skin: new TestRequiredViewResolverSkin,
+            skin: new TestRequiredViewResolverSkin(),
             view: 'edit',
             except: [],
             withView: true,
@@ -85,8 +85,8 @@ final class SkinMethodResolverTest extends TestCase
 
     public function test_rejects_view_argument_with_non_string_type(): void
     {
-        $render = (new SkinMethodResolver)->resolve(
-            skin: new TestNonStringViewResolverSkin,
+        $render = (new SkinMethodResolver())->resolve(
+            skin: new TestNonStringViewResolverSkin(),
             view: 'edit',
             except: [],
             withView: true,
@@ -97,7 +97,7 @@ final class SkinMethodResolverTest extends TestCase
 
     public function test_union_keeps_view_and_lazy_renderable(): void
     {
-        $skin = new class implements Renderable, Htmlable
+        $skin = new class() implements Renderable, Htmlable
         {
             private string $view;
 
@@ -119,7 +119,7 @@ final class SkinMethodResolverTest extends TestCase
             }
         };
 
-        $render = (new SkinMethodResolver)->resolve($skin, 'details', [], true);
+        $render = (new SkinMethodResolver())->resolve($skin, 'details', [], true);
         $result = $render();
 
         self::assertSame($skin, $result);
@@ -131,7 +131,7 @@ final class SkinMethodResolverTest extends TestCase
         $methods = array_map(
             static fn (ReflectionMethod $method): string => $method->getName(),
             (new ReflectionClass(SkinMethodResolver::class))->getMethods(
-                ReflectionMethod::IS_PUBLIC
+                ReflectionMethod::IS_PUBLIC,
             ),
         );
 

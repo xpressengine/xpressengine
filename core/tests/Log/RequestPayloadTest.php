@@ -38,7 +38,7 @@ final class RequestPayloadTest extends TestCase
     #[DataProvider('proxyContexts')]
     public function test_persistence_separates_trusted_ip_and_raw_network_context(
         array $proxies,
-        string $expectedIp
+        string $expectedIp,
     ): void {
         $previousContainer = ApplicationContainer::getInstance();
         $previousProxies = Request::getTrustedProxies();
@@ -53,11 +53,11 @@ final class RequestPayloadTest extends TestCase
             'HTTP_X_FORWARDED_FOR' => '198.51.100.20',
         ]);
 
-        $container = new ApplicationContainer;
+        $container = new ApplicationContainer();
         $container->instance('request', $request);
         ApplicationContainer::setInstance($container);
 
-        $action = new WriteLogAction(new LogStore);
+        $action = new WriteLogAction(new LogStore());
 
         try {
             $payload = $this->capture($request);
@@ -132,7 +132,7 @@ final class RequestPayloadTest extends TestCase
     public function test_masked_query_parameters_are_not_retained_in_the_url(): void
     {
         $request = Request::create(
-            'https://example.test/settings?form[access_token]=private&tab=account'
+            'https://example.test/settings?form[access_token]=private&tab=account',
         );
         $payload = $this->capture($request);
 
@@ -171,12 +171,12 @@ final class RequestPayloadTest extends TestCase
      */
     private function capture(Request $request): array
     {
-        $logger = new UserLogger(new WriteLogAction(new LogStore));
+        $logger = new UserLogger(new WriteLogAction(new LogStore()));
 
         return (new ReflectionMethod(AbstractRequestLogger::class, 'preparePayload'))->invoke(
             $logger,
             $request,
-            'Audit'
+            'Audit',
         );
     }
 }

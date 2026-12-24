@@ -50,8 +50,8 @@ final class UpdateController extends Controller
     /**
      * Show core status.
      *
-     * @param  PluginHandler  $handler  PluginHandler
-     * @param  PluginProvider  $provider  PluginProvider
+     * @param PluginHandler $handler PluginHandler
+     * @param PluginProvider $provider PluginProvider
      */
     public function show(
         Operator $operator,
@@ -106,8 +106,11 @@ final class UpdateController extends Controller
         );
     }
 
-    public function update(CoreUpdateRequest $request, Operator $operator, ReleaseProvider $releaseProvider): RedirectResponse
-    {
+    public function update(
+        CoreUpdateRequest $request,
+        Operator $operator,
+        ReleaseProvider $releaseProvider
+    ): RedirectResponse {
         $version = $request->version();
         $usesLocalRelease = $version === __XE_VERSION__;
 
@@ -150,7 +153,7 @@ final class UpdateController extends Controller
     /**
      * Show current status of operation.
      *
-     * @param  Operator  $operator  Operator instance
+     * @param Operator $operator Operator instance
      * @return Presentable|RedirectResponse
      *
      * @noinspection PhpUnused
@@ -246,7 +249,7 @@ final class UpdateController extends Controller
                 'log_truncated' => $log['truncated'],
                 'retry_url' => $retry,
                 'retry_reason' => $retryReason,
-            ]
+            ],
         );
     }
 
@@ -269,7 +272,11 @@ final class UpdateController extends Controller
         $operation = $operator->getOperation();
         $target = $operation->getVersion();
 
-        if ($target !== __XE_VERSION__ || version_compare(__XE_VERSION__, app(Application::class)->getInstalledVersion(), '<=')) {
+        if ($target !== __XE_VERSION__ || version_compare(
+            __XE_VERSION__,
+            app(Application::class)->getInstalledVersion(),
+            '<='
+        )) {
             return null;
         }
 

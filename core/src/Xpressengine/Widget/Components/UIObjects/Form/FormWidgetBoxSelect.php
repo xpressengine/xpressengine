@@ -100,7 +100,7 @@ final class FormWidgetBoxSelect extends FormSelect
      */
     private function filterWidgetBoxCollection(EloquentCollection $widgetBoxes): EloquentCollection
     {
-        $filteredWidgetBoxes = new EloquentCollection;
+        $filteredWidgetBoxes = new EloquentCollection();
         $site = trim((string) XeSite::getCurrentSiteKey());
 
         foreach ($widgetBoxes as $widgetBox) {

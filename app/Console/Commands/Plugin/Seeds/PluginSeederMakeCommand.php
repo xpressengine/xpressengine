@@ -37,8 +37,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 {
     private const int SEED_DIRECTORY_MODE = 0755;
 
-
-
     /**
      * 명령 인자로 받은 플러그인 식별자를 실제 플러그인 메타데이터로 해석한다.
      *
@@ -129,7 +127,11 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
             strlen($this->rootNamespace()),
         ) : $name;
 
-        return $seedPath.DIRECTORY_SEPARATOR.str_replace('\\', DIRECTORY_SEPARATOR, $relativeName).'.php';
+        return $seedPath.DIRECTORY_SEPARATOR.str_replace(
+            '\\',
+            DIRECTORY_SEPARATOR,
+            $relativeName
+        ).'.php';
     }
 
     /**
@@ -142,7 +144,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
-     *
      *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */
@@ -167,7 +168,6 @@ final class PluginSeederMakeCommand extends SeederMakeCommand
 
     /**
      * 플러그인 seed 디렉터리가 없으면 생성하고 최종 존재 여부를 검증한다.
-     *
      *
      * @throws RuntimeException seed 디렉터리를 생성할 수 없을 때 발생한다.
      */

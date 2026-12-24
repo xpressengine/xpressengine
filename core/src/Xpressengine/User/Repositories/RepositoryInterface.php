@@ -32,7 +32,6 @@ interface RepositoryInterface
     /**
      * update
      *
-     *
      * @return Model
      */
     public function update(Model $item, array $data = []);

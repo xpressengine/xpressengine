@@ -3,62 +3,24 @@
 
     /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
-     */
-    /**
      * @var array<string, mixed> $unresolvedComponents
-     */
-    /**
      * @var string $cId
-     */
-    /**
      * @var mixed $info
-     */
-    /**
      * @var array<string, string> $componentTypes
-     */
-    /**
      * @var string $type
-     */
-    /**
      * @var string $typeText
-     */
-    /**
      * @var string $key
-     */
-    /**
      * @var array<string, mixed> $component
-     */
-    /**
      * @var class-string|null $class
-     */
-    /**
      * @var array<string, string> $color
-     */
-    /**
      * @var array<string, mixed>|null $author
-     */
-    /**
      * @var array<int, array<string, mixed>> $authors
-     */
-    /**
      * @var mixed $email
-     */
-    /**
      * @var mixed $homepage
-     */
-    /**
      * @var mixed $source
-     */
-    /**
      * @var array<int, string> $screenshots
-     */
-    /**
      * @var string $screenshot
-     */
-    /**
      * @var string $readme
-     */
-    /**
      * @var string $changelog
      */
 @endphp
@@ -69,7 +31,7 @@
                 class="xi-arrow-left"></i>{{ xe_trans('xe::pluginDetails') }}</a></h2>
 @endsection
 
-<!--어드민 컨텐츠 영역 col-sm-"n" n:1~12에 따라 그리드 사용가능-->
+{{-- 어드민 컨텐츠 영역 col-sm-"n" n:1~12에 따라 그리드 사용가능 --}}
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <div class="col-sm-12">
@@ -81,7 +43,8 @@
                         style="margin-top:10px;"
                 >
                     <p><i class="xi-info-o txt_red"></i>
-                        {{ xe_trans('xe::componentNotRegisteredProperly') }}</p>
+                        {{ xe_trans('xe::componentNotRegisteredProperly') }}
+                    </p>
                     <ul class="list-unstyled">
                         @foreach ($unresolvedComponents as $cId => $info)
                             {{ $cId }}
@@ -119,7 +82,9 @@
                                 @if ($author = $plugin->getAuthor())
 
                                     {{-- author name --}}
-                                    <dt class="sr-only">{{ xe_trans('xe::author') }}</dt>
+                                    <dt class="sr-only">
+                                        {{ xe_trans('xe::author') }}
+                                    </dt>
                                     <dd>
                                         <i class="xi-user"></i>
                                         @if ($email = Arr::get($author, 'email'))
@@ -133,7 +98,9 @@
 
                                     {{-- author homepage --}}
                                     @if ($homepage = Arr::get($author, 'homepage'))
-                                        <dt class="sr-only">{{ xe_trans('xe::author') }}</dt>
+                                        <dt class="sr-only">
+                                            {{ xe_trans('xe::author') }}
+                                        </dt>
                                         <dd>
                                             <i class="xi-paperclip"></i>
                                             <a href="{{ $homepage }}">
@@ -146,7 +113,9 @@
 
                                 {{-- author source --}}
                                 @if ($source = $plugin->getSupport('source'))
-                                    <dt class="sr-only">Source</dt>
+                                    <dt class="sr-only">
+                                        Source
+                                    </dt>
                                     <a href="{{ $source }}"
                                         target="_blank">
                                         {{ $source }}
@@ -176,11 +145,11 @@
 
                             @if ($plugin->needUpdateInstall())
                                 <form
-                                    method="POST"
-                                    action="{{ route('settings.plugins.update', [$plugin->getId()]) }}"
-                                    accept-charset="UTF-8"
-                                    role="form"
-                                    style="display: inline;"
+                                        method="POST"
+                                        action="{{ route('settings.plugins.update', [$plugin->getId()]) }}"
+                                        accept-charset="UTF-8"
+                                        role="form"
+                                        style="display: inline;"
                                 >
                                     @csrf
                                     @method('PUT')
@@ -193,7 +162,7 @@
 
                             @if ($plugin->getSettingsURI())
                                 <a href="{{ $plugin->getSettingsURI() }}"
-                                    class="xe-btn xe-btn-default blue v2"
+                                        class="xe-btn xe-btn-default blue v2"
                                 >
                                     {{ xe_trans('xe::settings') }}
                                 </a>
@@ -219,9 +188,9 @@
                     <ul class="nav nav-pills nav-justified" role="tablist">
                         <li class="active">
                             <a
-                                href="#details"
-                                data-toggle="tab"
-                                role="tab"
+                                    href="#details"
+                                    data-toggle="tab"
+                                    role="tab"
                             >
                                 Details
                             </a>
@@ -276,7 +245,9 @@
                                             <tr>
                                                 <th scope="row">{{ xe_trans('xe::version') }}
                                                 </th>
-                                                <td>{{ $plugin->getVersion() }}</td>
+                                                <td>
+                                                    {{ $plugin->getVersion() }}
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <th scope="row">{{ xe_trans('xe::author') }}
@@ -297,7 +268,8 @@
                                             {{-- </tr> --}}
                                             {{-- <tr> --}}
                                             <th scope="row">
-                                                {{ xe_trans('xe::supportingComponents') }}</th>
+                                                {{ xe_trans('xe::supportingComponents') }}
+                                            </th>
                                             <td>
                                                 @foreach ($componentTypes as $type => $typeText)
                                                     @foreach ($plugin->getComponentList($type) as $key => $component)
@@ -305,7 +277,9 @@
                                                                 class="label label-{{ $color[$type] }}"
                                                                 title="{{ $component['name'] }}"
                                                                 data-toggle="tooltip"
-                                                        >{{ $typeText }}</span>
+                                                        >
+                                                            {{ $typeText }}
+                                                        </span>
                                                     @endforeach
                                                 @endforeach
                                             </td>
@@ -337,15 +311,15 @@
                                                 </div>
                                             @endforeach
                                         </div>
-                                        <!-- Add Pagination -->
+                                        {{-- Add Pagination --}}
                                         <div class="swiper-pagination swiper-pagination-white">
                                         </div>
-                                        <!-- Add Arrows -->
+                                        {{-- Add Arrows --}}
                                         <div class="swiper-button-next swiper-button-white"
-                                            style="opacity:0"
+                                                style="opacity:0"
                                         ></div>
                                         <div class="swiper-button-prev swiper-button-white"
-                                            style="opacity:0"
+                                                style="opacity:0"
                                         ></div>
                                     </div>
                                 @else
@@ -361,9 +335,15 @@
                                     <table class="table">
                                         <thead>
                                             <tr>
-                                                <th>{{ xe_trans('xe::name') }}</th>
-                                                <th>{{ xe_trans('xe::type') }}</th>
-                                                <th>{{ xe_trans('xe::description') }}</th>
+                                                <th>
+                                                    {{ xe_trans('xe::name') }}
+                                                </th>
+                                                <th>
+                                                    {{ xe_trans('xe::type') }}
+                                                </th>
+                                                <th>
+                                                    {{ xe_trans('xe::description') }}
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -377,7 +357,7 @@
                                                                         {{ $class::getComponentInfo('name') }}
                                                                         @if ($class::getSettingsUri() !== null)
                                                                             <a href="{{ $class::getSettingsUri() }}"
-                                                                                class="btn_plugin_cog"
+                                                                                    class="btn_plugin_cog"
                                                                             ><i
                                                                                     class="xi-cog"></i></a>
                                                                         @endif
@@ -447,4 +427,4 @@
         </div>
     </div>
 </div>
-<!--//어드민 컨텐츠 영역 -->
+{{-- //어드민 컨텐츠 영역 --}}

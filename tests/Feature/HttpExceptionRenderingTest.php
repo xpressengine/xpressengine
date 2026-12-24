@@ -70,7 +70,7 @@ final class HttpExceptionRenderingTest extends TestCase
     public function test_debug_details_require_strict_mode_outside_maintenance(
         bool|string $debug,
         int $status,
-        bool $hasTrace
+        bool $hasTrace,
     ): void
     {
         config([
@@ -158,7 +158,7 @@ final class HttpExceptionRenderingTest extends TestCase
     #[DataProvider('previousPages')]
     public function test_back_navigation_compares_paths_not_queries(
         ?string $previous,
-        bool $goHome
+        bool $goHome,
     ): void {
         config([
             'app.debug' => false,
@@ -172,7 +172,7 @@ final class HttpExceptionRenderingTest extends TestCase
         $origin = rtrim(config('app.url'), '/');
         $referer = $previous !== null && str_starts_with(
             $previous,
-            '/'
+            '/',
         ) ? $origin.$previous : $previous;
         $headers = $referer === null ? [] : ['Referer' => $referer];
         $response = $this->get($origin.'/common-error-back?attempt=2', $headers);

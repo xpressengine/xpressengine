@@ -30,11 +30,11 @@ use Xpressengine\Captcha\UIObjects\Captcha;
  */
 final class CaptchaPart extends RegisterFormPart
 {
-    const string ID = 'captcha';
+    public const string ID = 'captcha';
 
-    const string NAME = 'CAPTCHA';
+    public const string NAME = 'CAPTCHA';
 
-    const string DESCRIPTION = 'xe::descCaptcha';
+    public const string DESCRIPTION = 'xe::descCaptcha';
 
     public function render()
     {
@@ -51,6 +51,7 @@ final class CaptchaPart extends RegisterFormPart
         if (! self::isAvailable()) {
             return [];
         }
+
         $this->traitValidate($this->request, [
             '__logic' => [CaptchaVerificationRule::make()],
         ]);

@@ -74,7 +74,11 @@ final readonly class PointCut implements Stringable
                 MethodName::fromString($methodNameStr),
             );
         } catch (Throwable $throwable) {
-            throw new InvalidPointCutFormatException($pointCutString, (int) $throwable->getCode(), previous: $throwable);
+            throw new InvalidPointCutFormatException(
+                $pointCutString,
+                (int) $throwable->getCode(),
+                previous: $throwable
+            );
         }
     }
 

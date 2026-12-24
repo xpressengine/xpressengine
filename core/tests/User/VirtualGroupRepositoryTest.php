@@ -89,7 +89,7 @@ final class VirtualGroupRepositoryTest extends TestCase
         $this->assertSame([
             'facebook',
             'naver',
-            'github'
+            'github',
         ], array_keys($groups));
         $this->assertSame(
             ['facebook', 'naver', 'github'],

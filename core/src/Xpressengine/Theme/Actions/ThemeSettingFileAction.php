@@ -76,8 +76,11 @@ final readonly class ThemeSettingFileAction
         $this->fileStorage->unBindAll($this->validateConfigId($themeConfigId), remove: true);
     }
 
-    private function storeUploadedThemeSettingFile(ConfigEntity $themeConfigEntity, string $themeSettingKey, UploadedFile $uploadedFile): array
-    {
+    private function storeUploadedThemeSettingFile(
+        ConfigEntity $themeConfigEntity,
+        string $themeSettingKey,
+        UploadedFile $uploadedFile
+    ): array {
         $id = $this->validateConfigId($themeConfigEntity->get(self::CONFIG_ID_KEY));
         $this->removeThemeSettingFileBinding($themeConfigEntity, $themeSettingKey);
         $file = $this->fileStorage->upload(
@@ -112,6 +115,7 @@ final readonly class ThemeSettingFileAction
         ) {
             return;
         }
+
         $file = $this->fileRepository->fetchIn([(string) $fileId])->first();
 
         if ($file !== null) {

@@ -26,10 +26,11 @@ final class MethodDefinitionPassTest extends TestCase
     public function test_generated_overrides_respect_parameter_types_and_visibility(): void
     {
         $generator = new ProxyGenerator(
-            new EvalLoader,
-            [new ClassPipe, new MethodDefinitionPipe]
+            new EvalLoader(),
+            [new ClassPipe(), new MethodDefinitionPipe()],
         );
         $class = $generator->generate(MethodPipeTarget::class);
+
         $method = new ReflectionMethod($class, 'apply');
 
         $this->assertSame($class, $method->getDeclaringClass()->getName());
@@ -44,7 +45,7 @@ final class MethodDefinitionPassTest extends TestCase
         $this->assertTrue((new ReflectionMethod($class, 'resolve'))->isProtected());
         $this->assertSame(
             MethodPipeTarget::class,
-            (new ReflectionMethod($class, 'locked'))->getDeclaringClass()->getName()
+            (new ReflectionMethod($class, 'locked'))->getDeclaringClass()->getName(),
         );
         $this->assertFalse(method_exists($class, 'hidden'));
     }

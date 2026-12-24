@@ -38,8 +38,6 @@ use Xpressengine\Plugin\PluginEntity;
 #[Description('Deactivate a plugin of XpressEngine')]
 final class PluginDeactivate extends PluginOperationCommand
 {
-
-
     /**
      * 지정한 플러그인 목록을 비활성화한다.
      *

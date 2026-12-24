@@ -117,7 +117,7 @@ final class ReleaseProviderTest extends TestCase
         } finally {
             $this->assertFileDoesNotExist($dir.'/changed.3.1.4.zip');
 
-            (new Filesystem)->deleteDirectory($dir);
+            (new Filesystem())->deleteDirectory($dir);
         }
     }
 
@@ -134,10 +134,10 @@ final class ReleaseProviderTest extends TestCase
             self::assertSame([
                 '.',
                 '..',
-                'changed.3.1.4.zip'
+                'changed.3.1.4.zip',
             ], scandir($directory));
         } finally {
-            (new Filesystem)->deleteDirectory($directory);
+            (new Filesystem())->deleteDirectory($directory);
         }
     }
 
@@ -162,10 +162,10 @@ final class ReleaseProviderTest extends TestCase
             self::assertSame([
                 '.',
                 '..',
-                'changed.3.1.4.zip'
+                'changed.3.1.4.zip',
             ], scandir($directory));
         } finally {
-            (new Filesystem)->deleteDirectory($directory);
+            (new Filesystem())->deleteDirectory($directory);
         }
     }
 
@@ -175,7 +175,7 @@ final class ReleaseProviderTest extends TestCase
 
         define('__XE_VERSION__', '3.1.3');
 
-        Container::getInstance()->instance('config', new Repository);
+        Container::getInstance()->instance('config', new Repository());
     }
 
     private function provider(string $versions, int $status = 200): ReleaseProvider
@@ -186,6 +186,6 @@ final class ReleaseProviderTest extends TestCase
             $versions,
         )])]);
 
-        return new ReleaseProvider(new Filesystem, $client);
+        return new ReleaseProvider(new Filesystem(), $client);
     }
 }

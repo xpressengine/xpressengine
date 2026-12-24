@@ -145,6 +145,7 @@ class DocumentHandler
         if ($instanceId === null || $instanceId == '') {
             return false;
         }
+
         $config = $this->getConfig($instanceId);
 
         if ($config === null) {
@@ -154,6 +155,7 @@ class DocumentHandler
         if ($config->get('revision') !== true) {
             return false;
         }
+
         $revisionNo = 0;
         $lastRevision = $this->newRevisionModel()->where('id', $doc->id)->max('revision_no');
 
@@ -180,6 +182,7 @@ class DocumentHandler
         if ($instanceId === null || $instanceId == '') {
             return false;
         }
+
         $config = $this->getConfig($instanceId);
 
         if ($config === null) {
@@ -189,6 +192,7 @@ class DocumentHandler
         if ($config->get('division') !== true) {
             return false;
         }
+
         $table = $this->pivotDivisionTable($doc, $config);
         $connection = $doc->getConnection();
         $divisionAttributes = $doc->filter($doc->getAttributes(), $connection->getSchema($table));
@@ -212,7 +216,10 @@ class DocumentHandler
 
                 if ($doc->getTable() === $origin) {
                     $doc->setTable(Document::TABLE_NAME);
-                    $dirty = $doc->filter($doc->getDirty(), $connection->getSchema(Document::TABLE_NAME));
+                    $dirty = $doc->filter(
+                        $doc->getDirty(),
+                        $connection->getSchema(Document::TABLE_NAME)
+                    );
                     $connection->table(Document::TABLE_NAME)->where('id', $doc->id)->update($dirty);
                 }
                 $connection->table($origin)->delete($doc->id);
@@ -222,6 +229,7 @@ class DocumentHandler
         if ($instanceId === null || $instanceId == '') {
             return false;
         }
+
         $config = $this->getConfig($instanceId);
 
         if ($config === null) {
@@ -256,6 +264,7 @@ class DocumentHandler
         if ($instanceId === null || $instanceId == '') {
             return false;
         }
+
         $config = $this->getConfig($instanceId);
 
         if ($config === null) {
@@ -265,6 +274,7 @@ class DocumentHandler
         if ($config->get('division') !== true) {
             return false;
         }
+
         $query = $this->newModel()->getQuery();
         $query->from($this->pivotDivisionTable($doc, $config));
         $query->delete($doc->id);
@@ -299,7 +309,7 @@ class DocumentHandler
         $document = $model->where('id', '=', $id)->first();
 
         if ($document == null) {
-            throw new DocumentNotFoundException;
+            throw new DocumentNotFoundException();
         }
 
         return $document;

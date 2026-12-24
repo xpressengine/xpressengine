@@ -28,12 +28,12 @@ class Sorter
     /**
      * 두 key간의 순서를 지정할 때 사용한다. `A < B`일 경우, B가 먼저 실행되고 A가 실행됨을 나타낸다.
      */
-    const string BEFORE = '<';
+    public const string BEFORE = '<';
 
     /**
      * 두 key간의 순서를 지정할 때 사용한다. `A > B`일 경우, A가 먼저 실행되고 B가 실행됨을 나타낸다.
      */
-    const string AFTER = '>';
+    public const string AFTER = '>';
 
     /**
      * @var array 추가된 key의 before key를 저장하는 배열이다. 아래와 같은 형식으로 저장된다.
@@ -147,7 +147,7 @@ class Sorter
                         array_push($tails, $tail);
 
                         if (++$infiniteCount > $count) {
-                            throw new InfiniteRecursionException;
+                            throw new InfiniteRecursionException();
                         }
 
                         continue;

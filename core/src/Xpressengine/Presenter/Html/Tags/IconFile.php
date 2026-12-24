@@ -82,7 +82,6 @@ final class IconFile
         $this->attr('type', 'image/x-icon');
     }
 
-
     /**
      * 로드된 icon 파일들을 <link> 태그 문자열로 출력한다.
      *

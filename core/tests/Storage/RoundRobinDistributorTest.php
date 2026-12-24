@@ -14,8 +14,8 @@
 namespace Xpressengine\Tests\Storage;
 
 use Illuminate\Config\Repository as ConfigRepository;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Xpressengine\Storage\Distributors\RoundRobinDistributor;
 use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Stores\FilesystemConfigStore;
@@ -62,7 +62,7 @@ final class RoundRobinDistributorTest extends \PHPUnit\Framework\TestCase
 
         $file = m::mock('Symfony\Component\HttpFoundation\File\UploadedFile');
 
-        $lastStoredFile = new File;
+        $lastStoredFile = new File();
         $lastStoredFile->disk = 's3';
 
         $fileRepository->shouldReceive('latestStoredFile')

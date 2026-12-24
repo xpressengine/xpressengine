@@ -43,7 +43,7 @@ final class UserModelTest extends TestCase
         self::assertInstanceOf(CarbonInterface::class, $user->password_updated_at);
         self::assertSame(
             '2026-05-17 12:34:56',
-            $user->password_updated_at->format('Y-m-d H:i:s')
+            $user->password_updated_at->format('Y-m-d H:i:s'),
         );
         self::assertInstanceOf(CarbonInterface::class, $user->login_at);
         self::assertSame('2026-05-17 13:45:01', $user->login_at->format('Y-m-d H:i:s'));

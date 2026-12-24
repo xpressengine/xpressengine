@@ -27,13 +27,13 @@ final class ProxyGeneratorTest extends TestCase
     public function test_generate_with_eval_loader(): void
     {
         $generator = new ProxyGenerator(
-            new EvalLoader,
-            [new ClassPipe, new MethodDefinitionPipe]
+            new EvalLoader(),
+            [new ClassPipe(), new MethodDefinitionPipe()],
         );
         $class = $generator->generate(EvalTarget::class);
 
         $this->assertSame('Proxy_Xpressengine_Tests_Interception_EvalTarget', $class);
-        $this->assertInstanceOf(EvalTarget::class, new $class);
+        $this->assertInstanceOf(EvalTarget::class, new $class());
     }
 
     public function test_file_cache_skips_old_signatures_and_clears_generated_files(): void
@@ -43,7 +43,7 @@ final class ProxyGeneratorTest extends TestCase
 
         try {
             $loader = new FileLoader($directory);
-            $generator = new ProxyGenerator($loader, [new ClassPipe, new MethodDefinitionPipe]);
+            $generator = new ProxyGenerator($loader, [new ClassPipe(), new MethodDefinitionPipe()]);
             $config = new ProxyConfig(FileTarget::class);
             $legacy = $directory.'/'.$config->getProxyName().'.v6.php';
             file_put_contents($legacy, '<?php throw new LogicException("Stale proxy");');
@@ -52,7 +52,7 @@ final class ProxyGeneratorTest extends TestCase
 
             $class = $generator->generate(FileTarget::class);
 
-            $this->assertInstanceOf(FileTarget::class, new $class);
+            $this->assertInstanceOf(FileTarget::class, new $class());
             $this->assertTrue($loader->isProxyFileValid($config));
             $this->assertSame($class, $generator->generate(FileTarget::class));
 
@@ -61,7 +61,7 @@ final class ProxyGeneratorTest extends TestCase
             $this->assertFalse($loader->hasProxyFile($class));
             $this->assertFileDoesNotExist($legacy);
         } finally {
-            (new Filesystem)->deleteDirectory($directory);
+            (new Filesystem())->deleteDirectory($directory);
         }
     }
 }

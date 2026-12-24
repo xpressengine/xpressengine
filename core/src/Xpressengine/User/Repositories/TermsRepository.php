@@ -39,7 +39,10 @@ class TermsRepository
      */
     public function all()
     {
-        return $this->query()->where('site_key', XeSite::getCurrentSiteKey())->orderBy('order')->orderBy('id')->get();
+        return $this->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey()
+        )->orderBy('order')->orderBy('id')->get();
     }
 
     /**

@@ -47,19 +47,22 @@ class SettingsServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton('xe.settings', function ($app) {
-            $handler = $app[InterceptionHandler::class]->proxy(
-                SettingsHandler::class,
-                'XeSettings',
-            );
+        $this->app->singleton(
+            'xe.settings',
+            function ($app) {
+                $handler = $app[InterceptionHandler::class]->proxy(
+                    SettingsHandler::class,
+                    'XeSettings',
+                );
 
-            return new $handler(
-                $app[Container::class],
-                $app['router'],
-                $app[ConfigManager::class],
-                $app['Illuminate\Contracts\Auth\Access\Gate'],
-            );
-        });
+                return new $handler(
+                    $app[Container::class],
+                    $app['router'],
+                    $app[ConfigManager::class],
+                    $app['Illuminate\Contracts\Auth\Access\Gate'],
+                );
+            }
+        );
         $this->app->alias('xe.settings', SettingsHandler::class);
     }
 

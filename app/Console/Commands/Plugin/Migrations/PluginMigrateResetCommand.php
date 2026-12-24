@@ -126,7 +126,6 @@ final class PluginMigrateResetCommand extends ResetCommand
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
      *
-     *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */
     private function resolvePlugin(): PluginEntity

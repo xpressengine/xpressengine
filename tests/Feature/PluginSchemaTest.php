@@ -35,7 +35,7 @@ final class PluginSchemaTest extends PluginSandboxTestCase
 {
     public function test_plugin_migration_only_loads_an_explicit_schema(): void
     {
-        $files = new Filesystem;
+        $files = new Filesystem();
         $directory = storage_path('database');
         /** @var Application $app */
         $app = $this->app;
@@ -78,7 +78,7 @@ final class PluginSchemaTest extends PluginSandboxTestCase
 
             $this->assertSame(
                 0,
-                Artisan::call('plugin:migrate', $options + ['--pretend' => true])
+                Artisan::call('plugin:migrate', $options + ['--pretend' => true]),
             );
             $this->assertFalse($db->getSchemaBuilder()->hasTable('migrations'));
 

@@ -54,9 +54,12 @@ final class TrashServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(TrashManager::class, function ($app) {
-            return $this->createTrashManager($app);
-        });
+        $this->app->singleton(
+            TrashManager::class,
+            function ($app) {
+                return $this->createTrashManager($app);
+            }
+        );
 
         $this->app->alias(
             TrashManager::class,

@@ -37,8 +37,11 @@ final readonly class ToggleMenuFactory
      * @throws WrongInstanceException
      * @throws BindingResolutionException
      */
-    public function make(string $componentClass, ?string $instanceId = null, string|int|null $identifier = null): AbstractToggleMenu
-    {
+    public function make(
+        string $componentClass,
+        ?string $instanceId = null,
+        string|int|null $identifier = null
+    ): AbstractToggleMenu {
         $this->assertToggleMenuClass($componentClass);
 
         /** @var AbstractToggleMenu $toggleMenu */

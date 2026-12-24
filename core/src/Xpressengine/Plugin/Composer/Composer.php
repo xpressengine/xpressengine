@@ -91,6 +91,7 @@ final class Composer
     public static function command(CommandEvent $commandEvent): void
     {
         $command = $commandEvent->getCommandName();
+
         if (self::shouldSeedDefaultPluginRequirements($command)) {
             $pluginComposerFileWriter = self::resolvePluginComposerFileWriter();
 
@@ -111,7 +112,10 @@ final class Composer
     public static function preUpdateOrInstall(Event $event): void
     {
         if (self::$pluginRepositoryToken !== null) {
-            $event->getIO()->setAuthentication(self::$pluginRepositoryHost, self::$pluginRepositoryToken);
+            $event->getIO()->setAuthentication(
+                self::$pluginRepositoryHost,
+                self::$pluginRepositoryToken
+            );
         }
     }
 
@@ -138,16 +142,20 @@ final class Composer
         self::clearBootstrapCaches();
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     private static function defaultPluginRequirements(string $command): array
     {
         $requirements = self::DEFAULT_PLUGIN_REQUIREMENTS;
+
         if ($command !== 'install') {
             return $requirements;
         }
 
         // The merge plugin resolves newly added requirements again during the first install.
         $lock = new JsonFile(Factory::getLockFile(Factory::getComposerFile()));
+
         if ($lock->exists()) {
             foreach ($lock->read()['packages'] as $package) {
                 if (isset($requirements[$package['name']])) {
@@ -220,14 +228,20 @@ final class Composer
                 continue;
             }
 
-            if (! $packages->findPackagesWithReplacersAndProviders($name, $requirement->getConstraint())) {
+            if (! $packages->findPackagesWithReplacersAndProviders(
+                $name,
+                $requirement->getConstraint()
+            )) {
                 $missing[] = $name.' ('.$requirement->getPrettyConstraint().')';
             }
         }
 
         if ($missing !== []) {
             throw new RuntimeException(
-                'Composer merge failed: the lock file does not satisfy '.implode(', ', $missing).'. '.
+                'Composer merge failed: the lock file does not satisfy '.implode(
+                    ', ',
+                    $missing
+                ).'. '.
                 'Check storage/app/composer.plugins.json, composer.user.json and the package sources in privates/.',
             );
         }
@@ -252,8 +266,10 @@ final class Composer
         );
     }
 
-    private static function assertInitialPluginInstallationSucceeded(array $beforeResetData, array $afterResetData): void
-    {
+    private static function assertInitialPluginInstallationSucceeded(
+        array $beforeResetData,
+        array $afterResetData
+    ): void {
         if (file_exists(self::INSTALLED_MARKER_FILE_PATH)) {
             return;
         }
@@ -300,7 +316,7 @@ final class Composer
             $application = Application::getInstance();
         } else {
             $application = new Application(getcwd());
-            (new LoadEnvironmentVariables)->bootstrap($application);
+            (new LoadEnvironmentVariables())->bootstrap($application);
         }
 
         $routeCachePath = $application->getCachedRoutesPath();
@@ -342,8 +358,10 @@ final class Composer
         }
     }
 
-    private static function writePluginComposerFile(ComposerFileWriter $pluginComposerFileWriter, bool $sync = false): void
-    {
+    private static function writePluginComposerFile(
+        ComposerFileWriter $pluginComposerFileWriter,
+        bool $sync = false
+    ): void {
         try {
             $pluginComposerFileWriter->write($sync);
         } catch (JsonException $exception) {

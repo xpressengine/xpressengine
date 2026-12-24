@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Trash;
 
-use Mockery as M;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as M;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Database\VirtualConnectionInterface;

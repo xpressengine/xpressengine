@@ -102,7 +102,11 @@ final class ThemeComponentServiceProvider extends ServiceProvider
         // blank theme는 AbstractTheme 계약을 만족하는 component class만 허용한다.
         if (
             ! is_string($blankThemeComponentClass)
-            || ! is_subclass_of($blankThemeComponentClass, class: AbstractTheme::class, allow_string: true)
+            || ! is_subclass_of(
+                $blankThemeComponentClass,
+                class: AbstractTheme::class,
+                allow_string: true
+            )
         ) {
             throw ThemeInvalidException::componentClass($blankThemeComponentClass);
         }

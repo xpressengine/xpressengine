@@ -93,7 +93,7 @@ final readonly class MethodDefinitionPipe implements ProxyPipe
         $lastBracePosition = strrpos($classCode, '}');
 
         if ($lastBracePosition === false) {
-            throw new InvalidClassCodeException;
+            throw new InvalidClassCodeException();
         }
 
         return substr($classCode, 0, $lastBracePosition)."\n".$methodDefinition."\n}\n";
@@ -193,7 +193,10 @@ final readonly class MethodDefinitionPipe implements ProxyPipe
 
         if ($reflectionType instanceof ReflectionIntersectionType) {
             return implode('&', array_map(
-                fn (ReflectionType $reflectionType): string => $this->formatReflectionType($reflectionType, $context),
+                fn (ReflectionType $reflectionType): string => $this->formatReflectionType(
+                    $reflectionType,
+                    $context
+                ),
                 $reflectionType->getTypes(),
             ));
         }
@@ -296,7 +299,10 @@ final readonly class MethodDefinitionPipe implements ProxyPipe
 
         if ($reflectionMethod->returnsReference()) {
             return [
-                '$result = '.self::PROXY_METHOD_CALL.sprintf('(__FUNCTION__, %s);', $formattedString),
+                '$result = '.self::PROXY_METHOD_CALL.sprintf(
+                    '(__FUNCTION__, %s);',
+                    $formattedString
+                ),
                 'return $result;',
             ];
         }
@@ -345,7 +351,12 @@ final readonly class MethodDefinitionPipe implements ProxyPipe
     private function generateCallMethodBodyParts(ReflectionMethod $reflectionMethod): array
     {
         [$method, $arguments] = $reflectionMethod->getParameters();
-        $call = sprintf('%s($%s, [$%s], true);', self::PROXY_METHOD_CALL, $method->getName(), $arguments->getName());
+        $call = sprintf(
+            '%s($%s, [$%s], true);',
+            self::PROXY_METHOD_CALL,
+            $method->getName(),
+            $arguments->getName()
+        );
 
         return [$this->hasReturn($reflectionMethod) ? 'return '.$call : $call];
     }

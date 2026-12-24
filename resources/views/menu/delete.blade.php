@@ -14,9 +14,9 @@
         @method('delete')
 
         <input
-                type="hidden"
-                name="menuId"
-                value="{{ $menu->id }}"
+            type="hidden"
+            name="menuId"
+            value="{{ $menu->id }}"
         />
 
         <div class="col-sm-12">

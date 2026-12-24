@@ -81,7 +81,10 @@ final class DynamicFieldMigration extends Migration
         $configHandler = $dynamicFieldHandler->getConfigHandler();
         $configManager = app(ConfigManager::class);
 
-        foreach ($this->listFieldConfigs($configManager, $configHandler->getDefault()) as $fieldConfig) {
+        foreach ($this->listFieldConfigs(
+            $configManager,
+            $configHandler->getDefault()
+        ) as $fieldConfig) {
             if ($fieldConfig->get(self::MIGRATION_FLAG, false) === false) {
                 return true;
             }
@@ -104,7 +107,10 @@ final class DynamicFieldMigration extends Migration
         $configHandler = $dynamicFieldHandler->getConfigHandler();
         $configManager = app(ConfigManager::class);
 
-        foreach ($this->listFieldConfigs($configManager, $configHandler->getDefault()) as $fieldConfig) {
+        foreach ($this->listFieldConfigs(
+            $configManager,
+            $configHandler->getDefault()
+        ) as $fieldConfig) {
             $type = $dynamicFieldHandler->getType(
                 $fieldConfig->get('group'),
                 $fieldConfig->get('id'),

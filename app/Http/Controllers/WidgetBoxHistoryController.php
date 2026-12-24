@@ -47,15 +47,18 @@ final class WidgetBoxHistoryController extends Controller
         $widgetbox = $widgetBoxHandler->find($widgetboxId);
 
         if ($widgetbox === null) {
-            throw new NotFoundWidgetBoxException;
+            throw new NotFoundWidgetBoxException();
         }
 
         if (Gate::denies('update', $widgetbox)) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         /** @var Collection $histories */
-        $histories = WidgetBoxHistory::whereWidgetbox($widgetbox)->orderBy(WidgetBoxField::ID, 'desc')->get();
+        $histories = WidgetBoxHistory::whereWidgetbox($widgetbox)->orderBy(
+            WidgetBoxField::ID,
+            'desc'
+        )->get();
 
         // 목록 응답은 비교/선택에 필요한 메타 정보만 노출하고, 원본 payload는 상세 조회에서만 반환한다.
         $histories->each(function (WidgetBoxHistory $history) {
@@ -85,7 +88,7 @@ final class WidgetBoxHistoryController extends Controller
         $widgetBoxHistory = WidgetBoxHistory::findOrFail($historyId);
 
         if ($widgetBoxHistory === null) {
-            throw new NotFoundWidgetBoxHistoryException;
+            throw new NotFoundWidgetBoxHistoryException();
         }
 
         $this->assertSiteScope(
@@ -95,7 +98,7 @@ final class WidgetBoxHistoryController extends Controller
         $widgetBoxId = $widgetBoxHistory->getWidgetBoxId();
 
         if (! is_string($widgetBoxId) && ! is_int($widgetBoxId)) {
-            throw new NotFoundWidgetBoxHistoryException;
+            throw new NotFoundWidgetBoxHistoryException();
         }
 
         $widgetBox = $widgetBoxHandler->find(
@@ -103,11 +106,11 @@ final class WidgetBoxHistoryController extends Controller
         );
 
         if ($widgetBox === null) {
-            throw new NotFoundWidgetBoxHistoryException;
+            throw new NotFoundWidgetBoxHistoryException();
         }
 
         if (Gate::denies(WidgetBoxPolicy::UPDATE, $widgetBox)) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         return XePresenter::makeApi([
@@ -136,7 +139,7 @@ final class WidgetBoxHistoryController extends Controller
             || $currentSiteKey === null
             || $historySiteKey !== $currentSiteKey
         ) {
-            throw new NotFoundWidgetBoxHistoryException;
+            throw new NotFoundWidgetBoxHistoryException();
         }
     }
 

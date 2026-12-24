@@ -43,8 +43,6 @@ final class PluginPrivateUpdateCommand extends PluginOperationCommand
 
     protected const bool CHECK_PLUGIN_REPOSITORY = true;
 
-
-
     public function __construct(
         Operator $operator,
         PluginHandler $pluginHandler,
@@ -74,10 +72,13 @@ final class PluginPrivateUpdateCommand extends PluginOperationCommand
                 $deactivated = true;
             }
 
-            $this->components->task('Unlink private plugin', function () use ($path, &$unlinked) {
-                $this->whileOperationIsOwned(fn () => $this->unlinkPrivatePlugin($path));
-                $unlinked = true;
-            });
+            $this->components->task(
+                'Unlink private plugin',
+                function () use ($path, &$unlinked) {
+                    $this->whileOperationIsOwned(fn () => $this->unlinkPrivatePlugin($path));
+                    $unlinked = true;
+                }
+            );
 
             $this->installPrivatePluginPackage($name);
         }, function () use ($name, $path, &$deactivated, &$unlinked) {

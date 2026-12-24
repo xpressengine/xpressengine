@@ -89,8 +89,11 @@ final readonly class ThemeInstanceStore
     /**
      * theme instance id와 설정 key path를 합친 value key에 단일 값을 저장한다.
      */
-    public function persistThemeInstanceValue(string $themeInstanceId, string|array $themeInstanceKeyPath, mixed $themeInstanceValue): void
-    {
+    public function persistThemeInstanceValue(
+        string $themeInstanceId,
+        string|array $themeInstanceKeyPath,
+        mixed $themeInstanceValue
+    ): void {
         $themeInstanceValueKey = ThemeInstanceName::valueKey(
             $themeInstanceId,
             $themeInstanceKeyPath,

@@ -286,8 +286,13 @@ class Presenter
      * @param array<string, mixed> $data
      * @param array<string, mixed> $mergeData
      */
-    public function make(?string $id, array $data = [], array $mergeData = [], bool $html = true, bool $api = false): Presentable
-    {
+    public function make(
+        ?string $id,
+        array $data = [],
+        array $mergeData = [],
+        bool $html = true,
+        bool $api = false
+    ): Presentable {
         $this->setUse($html, $api);
 
         $this->viewData = array_merge($data, $mergeData);

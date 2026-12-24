@@ -168,7 +168,10 @@ abstract class AbstractRequestLogger implements LoggerInterface
 
         $query = $request->query();
 
-        if ($query !== [] && (isset($query['_token']) || $this->maskParameters($query, $keys) !== $query)) {
+        if ($query !== [] && (isset($query['_token']) || $this->maskParameters(
+            $query,
+            $keys
+        ) !== $query)) {
             $payload['url'] = $request->url();
         }
 

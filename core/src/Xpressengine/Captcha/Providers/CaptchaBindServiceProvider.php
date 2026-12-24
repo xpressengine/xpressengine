@@ -66,12 +66,15 @@ final class CaptchaBindServiceProvider extends ServiceProvider implements Deferr
     private function registerInterceptors(): void
     {
         foreach ($this->interceptMap as $targetClass => $proxyKey) {
-            $this->app->singleton($targetClass, static function (Application $application) use ($targetClass, $proxyKey) {
-                $interceptionHandler = $application->make(InterceptionHandler::class);
-                $proxyClass = $interceptionHandler->proxy($targetClass, $proxyKey);
+            $this->app->singleton(
+                $targetClass,
+                static function (Application $application) use ($targetClass, $proxyKey) {
+                    $interceptionHandler = $application->make(InterceptionHandler::class);
+                    $proxyClass = $interceptionHandler->proxy($targetClass, $proxyKey);
 
-                return $application->make($proxyClass);
-            });
+                    return $application->make($proxyClass);
+                }
+            );
         }
     }
 

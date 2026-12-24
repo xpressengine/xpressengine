@@ -50,7 +50,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $provider->shouldReceive('search')->once()->with(['collection' => 'extension'], 1, 6)
             ->andReturn($this->pluginStoreListing(1));
 
-        $admin = new User;
+        $admin = new User();
         $admin->id = 'plugin-installer-admin';
         $admin->rating = Rating::SUPER;
         $admin->display_name = 'Installer admin';
@@ -102,6 +102,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $this->assertInstanceOf(SensitiveParameterValue::class, $actualFilters['site_token']);
         $this->assertSame('legacy-store-token', $actualFilters['site_token']->getValue());
         unset($actualFilters['site_token']);
+
         $this->assertSame($filters, $actualFilters);
 
         $this->assertStringContainsString('name="q"', $response->json('result'));
@@ -236,6 +237,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $this->assertInstanceOf(SensitiveParameterValue::class, $filters['site_token']);
         $this->assertSame('server-store-token', $filters['site_token']->getValue());
         unset($filters['site_token']);
+
         $this->assertSame([
             'query' => 'calendar',
             'collection' => 'extension',
@@ -246,7 +248,7 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
 
         parse_str(
             parse_url($response->json('extensions.next_page_url'), PHP_URL_QUERY),
-            $query
+            $query,
         );
 
         $this->assertSame('5', $query['order_key']);
@@ -266,10 +268,12 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
             ->andReturn([['plugin_id' => '../invalid']]);
 
         $this->withoutMiddleware();
+
         foreach (['first,second', 'store-package'] as $id) {
             $this->postJson(route('settings.plugins.install', [], false), [
                 'pluginId' => [$id],
             ])->assertStatus(422);
+
             $this->assertNull($this->operator->getOperation());
         }
     }

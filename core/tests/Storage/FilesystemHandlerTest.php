@@ -18,8 +18,8 @@ use Illuminate\Contracts\Filesystem\Filesystem as FilesystemContract;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemManager;
 use League\Flysystem\UnableToReadFile;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
@@ -77,7 +77,7 @@ final class FilesystemHandlerTest extends TestCase
     public function test_local_read_distinguishes_bytes_from_failure(bool $throw): void
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
-        $manager = new FilesystemManager(new Container);
+        $manager = new FilesystemManager(new Container());
         $manager->set('local', $manager->createLocalDriver([
             'root' => $root,
             'throw' => $throw,
@@ -126,13 +126,13 @@ final class FilesystemHandlerTest extends TestCase
                     } catch (FileDoesNotExistException $e) {
                         $this->assertSame(
                             $throw,
-                            $e->getPrevious() instanceof UnableToReadFile
+                            $e->getPrevious() instanceof UnableToReadFile,
                         );
                     }
                 }
             }
         } finally {
-            (new Filesystem)->deleteDirectory($root);
+            (new Filesystem())->deleteDirectory($root);
         }
     }
 
@@ -152,7 +152,7 @@ final class FilesystemHandlerTest extends TestCase
     public function test_only_new_public_upload_directories_permit_traversal(): void
     {
         $root = sys_get_temp_dir().'/xe-storage-'.bin2hex(random_bytes(8));
-        $manager = new FilesystemManager(new Container);
+        $manager = new FilesystemManager(new Container());
         $previous = Container::getInstance();
         $app = new \Illuminate\Foundation\Application($root);
         $app->useStoragePath($root);
@@ -219,7 +219,7 @@ final class FilesystemHandlerTest extends TestCase
             $this->assertTrue($handler->store(
                 'content',
                 'public\\..\\private\\cd\\file',
-                'local'
+                'local',
             ));
             $this->assertSame(0700, fileperms($root.'/private/ab') & 0777);
             $this->assertSame(0700, fileperms($root.'/private/cd') & 0777);
@@ -238,7 +238,7 @@ final class FilesystemHandlerTest extends TestCase
 
             Container::setInstance($previous);
 
-            (new Filesystem)->deleteDirectory(dirname($root));
+            (new Filesystem())->deleteDirectory(dirname($root));
         }
     }
 

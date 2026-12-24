@@ -69,18 +69,18 @@ final class PluginAutoloadTest extends TestCase
         );
 
         $manifest = $this->directory.'/plugins.php';
-        $repository = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+        $repository = new PluginRepository(new Filesystem(), $this->scanner, $manifest);
 
         $this->assertSame('1.0', $repository->load()['example']->getVersion());
 
         unlink($this->entry);
 
-        $cached = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+        $cached = new PluginRepository(new Filesystem(), $this->scanner, $manifest);
 
         $this->assertSame([], $cached->load());
         $this->assertSame([], $repository->load(true));
         $this->assertSame([], (new PluginRepository(
-            new Filesystem,
+            new Filesystem(),
             $this->scanner,
             $manifest,
         ))->load());
@@ -112,7 +112,7 @@ final class PluginAutoloadTest extends TestCase
         ]));
 
         $path = $this->directory.'/plugins.php';
-        $repository = new PluginRepository(new Filesystem, $this->scanner, $path);
+        $repository = new PluginRepository(new Filesystem(), $this->scanner, $path);
 
         $this->assertArrayHasKey(
             'widget/example',
@@ -131,13 +131,13 @@ final class PluginAutoloadTest extends TestCase
         });
 
         try {
-            $cached = new PluginRepository(new Filesystem, $this->scanner, $path);
+            $cached = new PluginRepository(new Filesystem(), $this->scanner, $path);
 
             foreach ([
                 $cached->load(),
                 $repository->load(true),
                 (new PluginRepository(
-                    new Filesystem,
+                    new Filesystem(),
                     $this->scanner,
                     $path,
                 ))->load(),
@@ -152,12 +152,12 @@ final class PluginAutoloadTest extends TestCase
 
         $this->assertFileDoesNotExist($marker);
 
-        $this->assertSame([], (new Filesystem)->getRequire($path)['example']['metaData']);
+        $this->assertSame([], (new Filesystem())->getRequire($path)['example']['metaData']);
 
         unlink($this->entry);
 
         $this->assertSame([], (new PluginRepository(
-            new Filesystem,
+            new Filesystem(),
             $this->scanner,
             $path,
         ))->load());
@@ -180,13 +180,13 @@ final class PluginAutoloadTest extends TestCase
             file_put_contents($this->entry, '<?php class RecoveredPlugin {}');
             file_put_contents($manifest, $incomplete);
 
-            $repository = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+            $repository = new PluginRepository(new Filesystem(), $this->scanner, $manifest);
 
             $this->assertArrayHasKey('example', $repository->load());
 
             unlink($this->entry);
 
-            $reader = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+            $reader = new PluginRepository(new Filesystem(), $this->scanner, $manifest);
 
             $this->assertSame([], $reader->load());
         }
@@ -202,13 +202,13 @@ final class PluginAutoloadTest extends TestCase
             '{"name":"vendor/example","version":"1.0"}',
         );
 
-        $reader = new PluginRepository(new Filesystem, $this->scanner, $manifest);
+        $reader = new PluginRepository(new Filesystem(), $this->scanner, $manifest);
 
         $this->assertArrayHasKey('example', $reader->load());
 
         unlink($this->entry);
 
-        $files = new class extends Filesystem
+        $files = new class() extends Filesystem
         {
             public function put($path, $contents, $lock = false)
             {
@@ -222,7 +222,7 @@ final class PluginAutoloadTest extends TestCase
         try {
             (new PluginRepository($files, $this->scanner, $manifest))->load(true);
         } finally {
-            $this->assertArrayHasKey('example', (new Filesystem)->getRequire($manifest));
+            $this->assertArrayHasKey('example', (new Filesystem())->getRequire($manifest));
         }
     }
 
@@ -281,7 +281,7 @@ final class PluginAutoloadTest extends TestCase
                 'example',
                 $this->entry,
                 'XeLoaderTest\\Entry',
-                $metadata
+                $metadata,
             );
             $object = $entity->getObject();
 
@@ -354,7 +354,7 @@ PHP,
         file_put_contents($metadata, '{"name":"vendor/example","version":"1.0"}');
 
         $path = $this->directory.'/plugins.php';
-        $repository = new PluginRepository(new Filesystem, $this->scanner, $path);
+        $repository = new PluginRepository(new Filesystem(), $this->scanner, $path);
 
         $this->assertSame('1.0', $repository->load()['example']->getVersion());
 
@@ -362,9 +362,9 @@ PHP,
         file_put_contents($this->entry, '<?php class AfterRefresh {}');
 
         $plugin = (new PluginRepository(
-            new Filesystem,
+            new Filesystem(),
             $this->scanner,
-            $path
+            $path,
         ))->load()['example'];
 
         $this->assertSame('2.0', $plugin->getVersion());

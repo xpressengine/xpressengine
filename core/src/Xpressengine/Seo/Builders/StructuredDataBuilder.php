@@ -87,7 +87,6 @@ final readonly class StructuredDataBuilder
         ];
     }
 
-
     /**
      * name 필드 생성 정책.
      *

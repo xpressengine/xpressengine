@@ -33,7 +33,5 @@ use Illuminate\Console\Attributes\Signature;
 #[Description('List registered XpressEngine module components')]
 final class ModuleListCommand extends TypedComponentListCommand
 {
-
-
     protected string $componentType = 'module';
 }

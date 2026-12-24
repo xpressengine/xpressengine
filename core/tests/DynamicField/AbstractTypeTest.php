@@ -22,8 +22,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Database\SQLiteConnection;
 use Illuminate\Support\Fluent;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
@@ -459,7 +459,7 @@ final class AbstractTypeTest extends TestCase
             'field_id' => 'instance_id',
             'target_id' => 'id',
             'group' => 'group',
-            'id' => 'value'
+            'id' => 'value',
         ], $inserted);
     }
 
@@ -612,7 +612,7 @@ final class AbstractTypeTest extends TestCase
         $this->assertSame([
             'target_id' => 'id',
             'group' => 'group',
-            'field_id' => 'id'
+            'field_id' => 'id',
         ], $deletedWhere);
     }
 
@@ -722,7 +722,7 @@ final class AbstractTypeTest extends TestCase
         $type = new Text($this->handler);
         $this->registerHandler->shouldReceive('getType')->andReturn($type);
 
-        $config = new ConfigEntity;
+        $config = new ConfigEntity();
 
         foreach ([
             'id' => 'nickname',
@@ -741,7 +741,7 @@ final class AbstractTypeTest extends TestCase
 
         $db->statement('create table users (id integer primary key)');
         $db->statement(
-            'create table '.$type->getTableName().' (field_id text, target_id integer, text text)'
+            'create table '.$type->getTableName().' (field_id text, target_id integer, text text)',
         );
         $db->table('users')->insert(['id' => 1]);
         $db->table($type->getTableName())->insert([
@@ -889,7 +889,7 @@ final class AbstractTypeTest extends TestCase
             'field_id' => 'instance_id',
             'revision_id' => 'revisionId',
             'revision_no' => 'revisionNo',
-            'id' => 'value'
+            'id' => 'value',
         ], $inserted);
     }
 

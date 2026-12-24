@@ -57,6 +57,7 @@ final class MediaLibraryFile extends DynamicModel
 {
     /** @use HasBuilder<MediaLibraryFileBuilder> */
     use HasBuilder;
+
     private const string TABLE = 'media_library_files';
 
     public $incrementing = false;

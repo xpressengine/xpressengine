@@ -46,6 +46,7 @@ final class MobileDetector
         if ($forceUserAgent) {
             return $this->detectByUserAgent($request);
         }
+
         $isMobile = $this->resolveFromModeParameter($request);
 
         if ($isMobile !== null) {

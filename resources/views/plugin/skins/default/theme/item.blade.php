@@ -1,12 +1,7 @@
 @php
     /**
      * @var object $theme
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginHandler $pluginHandler
-     */
-
-    /**
      * @var \Xpressengine\Plugin\PluginEntity|null $themeEntity
      */
     $themeEntity = $pluginHandler->getPlugin(data_get($theme, 'plugin_id'));
@@ -27,23 +22,28 @@
      */
     $isActivated = $isInstalled && $themeEntity->isActivated();
 @endphp
+
 <li @if ($isActivated) class="active" @endif>
     <a
             href="{{ route('settings.plugins.detail', ['pluginId' => data_get($theme, 'plugin_id')]) }}"
             data-toggle="xe-page-modal"
             aria-label="{{ $theme->title }} {{ xe_trans('xe::pluginDetails') }}"
     >
-        <span class="blind">카드 이미지</span>
+        <span class="blind">
+            카드 이미지
+        </span>
         <div class="list-card__image">
             <div class="list-card__image-content" style="background-image: url({{ $theme->icon }})">
             </div>
             @if ($isPurchased)
                 <span class="list-card__badge list-card__badge--purchased"
-                    title="{{ xe_trans('xe::purchased') }}"
+                        title="{{ xe_trans('xe::purchased') }}"
                 ><i class="xi-check"></i> {{ xe_trans('xe::purchased') }}</span>
             @elseif (!$isFree)
                 <span
-                    class="list-card__badge list-card__badge--paid">{{ xe_trans('xe::charge') }}</span>
+                    class="list-card__badge list-card__badge--paid">
+                    {{ xe_trans('xe::charge') }}
+                </span>
             @endif
         </div>
         <div class="list-card__search-icon">
@@ -56,28 +56,36 @@
                 </p>
                 @if ($theme->price > 0)
                     <span
-                        class="list-card-info__price">{{ '₩ ' . number_format($theme->price) }}</span>
+                        class="list-card-info__price">
+                        {{ '₩ ' . number_format($theme->price) }}
+                    </span>
                 @endif
             </div>
             <div class="list-card-info__sub-text-box">
-                <span class="list-card-info__sub-text">{{ $theme->author }}</span>
+                <span class="list-card-info__sub-text">
+                    {{ $theme->author }}
+                </span>
                 <span
-                    class="list-card-info__sub-text">{{ $theme->category_titles[0] ?? '' }}</span>
+                    class="list-card-info__sub-text">
+                    {{ $theme->category_titles[0] ?? '' }}
+                </span>
             </div>
         </div>
     </a>
     <div class="list-card-footer">
         <div class="list-card-download" title="{{ xe_trans('xe::downloads') }}">
             <i class="xi-download"></i>
-            <span class="list-card-download__text">{{ number_format($theme->downloadeds) }}</span>
+            <span class="list-card-download__text">
+                {{ number_format($theme->downloadeds) }}
+            </span>
         </div>
         <div class="list-card-button-box">
             @if ($isInstalled)
                 @if ($isActivated)
                     <a
-                        href="{{ route('settings.plugins.manage.deactivate') }}"
-                        class="xu-button xu-button--default admin-button--disabled __xe_deactivate_plugin"
-                        data-plugin-id="{{ $themeEntity->getId() }}"
+                            href="{{ route('settings.plugins.manage.deactivate') }}"
+                            class="xu-button xu-button--default admin-button--disabled __xe_deactivate_plugin"
+                            data-plugin-id="{{ $themeEntity->getId() }}"
                     >
                         {{ xe_trans('xe::deactivation') }}
                     </a>

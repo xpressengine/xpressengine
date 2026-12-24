@@ -56,15 +56,23 @@ final class AuthLogger extends AbstractRequestLogger
             Dispatcher::class,
         );
 
-        $dispatcher->listen([Login::class, Logout::class], function (Login|Logout $event): void {
-            // Login은 Guard::setUser()보다 먼저 발생한다. 요청에서 사용자를 다시 읽으면 Authenticated가 중복된다.
-            $actor = $event->user;
-            if (! $actor instanceof UserInterface || ! $actor->isManager()) {
-                return;
-            }
+        $dispatcher->listen(
+            [Login::class, Logout::class],
+            function (Login|Logout $event): void {
+                // Login은 Guard::setUser()보다 먼저 발생한다. 요청에서 사용자를 다시 읽으면 Authenticated가 중복된다.
+                $actor = $event->user;
 
-            $this->persistRequestLog(request(), $event instanceof Login ? '로그인' : '로그아웃', $actor);
-        });
+                if (! $actor instanceof UserInterface || ! $actor->isManager()) {
+                    return;
+                }
+
+                $this->persistRequestLog(
+                    request(),
+                    $event instanceof Login ? '로그인' : '로그아웃',
+                    $actor
+                );
+            }
+        );
     }
 
     /**

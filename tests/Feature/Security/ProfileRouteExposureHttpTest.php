@@ -104,7 +104,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         $sites->shouldReceive('getCurrentSiteKey')->andReturn('default');
         $sites->shouldReceive('getHomeInstanceId')->andReturnNull();
         $sites->shouldReceive('getSiteConfig')
-            ->andReturn(new ConfigEntity);
+            ->andReturn(new ConfigEntity());
 
         $items = Mockery::mock();
         $items->shouldReceive('fetchByUrl')->andReturn(collect());
@@ -226,7 +226,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         VerifyCsrfToken::setExcept('@*');
 
         // Admin login writes the audit log before the profile request is dispatched.
-        (new SettingsMigration)->install();
+        (new SettingsMigration())->install();
         $admin = $this->app[UserRepositoryInterface::class]->find(self::ADMIN_USER_ID);
         $this->app['auth']->login($admin);
 
@@ -277,7 +277,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
     {
         $pdo = new PDO('sqlite:'.$this->databasePath);
         $statement = $pdo->prepare(
-            'SELECT id, display_name, introduction FROM user WHERE id = :id'
+            'SELECT id, display_name, introduction FROM user WHERE id = :id',
         );
         $statement->execute(['id' => $userId]);
 
@@ -321,12 +321,12 @@ final class ProfileRouteExposureHttpTest extends TestCase
         $pdo->exec(
             'CREATE TABLE config ('
             .'site_key TEXT NOT NULL, name TEXT NOT NULL, vars TEXT NOT NULL DEFAULT "", '
-            .'PRIMARY KEY (site_key, name))'
+            .'PRIMARY KEY (site_key, name))',
         );
         $pdo->exec(
             'CREATE TABLE site ('
             .'site_key TEXT NOT NULL PRIMARY KEY, host TEXT NOT NULL, created_at TEXT NULL, '
-            .'updated_at TEXT NULL)'
+            .'updated_at TEXT NULL)',
         );
         $pdo->exec(
             'CREATE TABLE user ('
@@ -335,11 +335,11 @@ final class ProfileRouteExposureHttpTest extends TestCase
             .'rating TEXT NOT NULL DEFAULT "user", status TEXT NOT NULL, '
             .'introduction TEXT NULL, profile_image_id TEXT NULL, remember_token TEXT NULL, '
             .'login_at TEXT NULL, created_at TEXT NULL, updated_at TEXT NULL, '
-            .'password_updated_at TEXT NULL)'
+            .'password_updated_at TEXT NULL)',
         );
 
         $configInsert = $pdo->prepare(
-            'INSERT INTO config (site_key, name, vars) VALUES (:site_key, :name, :vars)'
+            'INSERT INTO config (site_key, name, vars) VALUES (:site_key, :name, :vars)',
         );
 
         foreach ([
@@ -388,7 +388,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
         }
 
         $pdo->prepare(
-            'INSERT INTO site (site_key, host, created_at, updated_at) VALUES (:site_key, :host, NULL, NULL)'
+            'INSERT INTO site (site_key, host, created_at, updated_at) VALUES (:site_key, :host, NULL, NULL)',
         )
             ->execute([
                 'site_key' => 'default',
@@ -400,7 +400,7 @@ final class ProfileRouteExposureHttpTest extends TestCase
             .'id, display_name, email, login_id, password, rating, status, introduction, '
             .'profile_image_id, remember_token, login_at, created_at, updated_at, '
             .'password_updated_at) VALUES (:id, :display_name, NULL, :login_id, NULL, '
-            .':rating, :status, :introduction, NULL, NULL, NULL, NULL, NULL, NULL)'
+            .':rating, :status, :introduction, NULL, NULL, NULL, NULL, NULL, NULL)',
         );
 
         $userInsert->execute([

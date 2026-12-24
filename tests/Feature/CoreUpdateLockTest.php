@@ -84,7 +84,7 @@ final class CoreUpdateLockTest extends TestCase
             $this->assertStringContainsString('xe:operation:status', $tester->getDisplay());
             $this->assertTrue($operator->isLocked());
 
-            $reset = new OperationResetCommand;
+            $reset = new OperationResetCommand();
             $reset->setLaravel($app);
             $recovery = new CommandTester($reset);
 

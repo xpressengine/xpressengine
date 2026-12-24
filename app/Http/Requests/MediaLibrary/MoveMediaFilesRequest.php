@@ -10,10 +10,12 @@ final class MoveMediaFilesRequest extends MediaAdminRequest
 {
     public function folderId(): string
     {
-        return (string)$this->validated('folder_id');
+        return (string) $this->validated('folder_id');
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function fileIds(): array
     {
         return $this->validated('file_ids');
@@ -23,7 +25,10 @@ final class MoveMediaFilesRequest extends MediaAdminRequest
     {
         return [
             'folder_id' => $this->input('folder_id'),
-            'file_ids' => Arr::flatten(Arr::wrap($this->input('file_id', $this->input('file_ids')))),
+            'file_ids' => Arr::flatten(Arr::wrap($this->input(
+                'file_id',
+                $this->input('file_ids')
+            ))),
         ];
     }
 

@@ -155,7 +155,7 @@ final class CoreUpdateStatusTest extends TestCase
     private function provider(Response|ConnectException $response): ReleaseProvider
     {
         return new ReleaseProvider(
-            new Filesystem,
+            new Filesystem(),
             new Client(['handler' => new MockHandler([$response])]),
         );
     }

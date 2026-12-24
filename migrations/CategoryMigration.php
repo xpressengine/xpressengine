@@ -64,26 +64,29 @@ final class CategoryMigration extends Migration
             return;
         }
 
-        Schema::create(self::CATEGORY_TABLE, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::CATEGORY_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->increments('id')
-                ->comment('ID');
+                $blueprint->increments('id')
+                    ->comment('ID');
 
-            $blueprint->string('name', 100)
-                ->comment('category name');
+                $blueprint->string('name', 100)
+                    ->comment('category name');
 
-            $blueprint->integer('count')
-                ->default(0)
-                ->comment('The count of category item');
+                $blueprint->integer('count')
+                    ->default(0)
+                    ->comment('The count of category item');
 
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('site key. for multi web site support.');
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->index('site_key');
-        });
+                $blueprint->index('site_key');
+            }
+        );
     }
 
     private function createCategoryItems(): void
@@ -92,38 +95,41 @@ final class CategoryMigration extends Migration
             return;
         }
 
-        Schema::create(self::CATEGORY_ITEM_TABLE, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::CATEGORY_ITEM_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->increments('id')
-                ->comment('ID');
+                $blueprint->increments('id')
+                    ->comment('ID');
 
-            $blueprint->integer('category_id')
-                ->comment('category ID.');
+                $blueprint->integer('category_id')
+                    ->comment('category ID.');
 
-            $blueprint->integer('parent_id')
-                ->nullable()
-                ->comment('parent ID. parent category item ID.');
+                $blueprint->integer('parent_id')
+                    ->nullable()
+                    ->comment('parent ID. parent category item ID.');
 
-            $blueprint->string('word', 250)
-                ->comment('string of category item. It can be code of translation information.');
+                $blueprint->string('word', 250)
+                    ->comment('string of category item. It can be code of translation information.');
 
-            $blueprint->text('description')
-                ->comment('description of category item. It can be code of translation information.');
+                $blueprint->text('description')
+                    ->comment('description of category item. It can be code of translation information.');
 
-            $blueprint->integer('ordering')
-                ->default(0)
-                ->comment('ordering number of category item sort.');
+                $blueprint->integer('ordering')
+                    ->default(0)
+                    ->comment('ordering number of category item sort.');
 
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('site key. for multi web site support.');
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->index('site_key');
-            $blueprint->index('category_id');
-            $blueprint->index('parent_id');
-        });
+                $blueprint->index('site_key');
+                $blueprint->index('category_id');
+                $blueprint->index('parent_id');
+            }
+        );
     }
 
     private function createCategoryClosure(): void
@@ -132,34 +138,37 @@ final class CategoryMigration extends Migration
             return;
         }
 
-        Schema::create(self::CATEGORY_CLOSURE_TABLE, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::CATEGORY_CLOSURE_TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->bigIncrements('id')
-                ->comment('ID');
+                $blueprint->bigIncrements('id')
+                    ->comment('ID');
 
-            $blueprint->bigInteger('ancestor')
-                ->comment('parent category item ID');
+                $blueprint->bigInteger('ancestor')
+                    ->comment('parent category item ID');
 
-            $blueprint->bigInteger('descendant')
-                ->comment('child category item ID');
+                $blueprint->bigInteger('descendant')
+                    ->comment('child category item ID');
 
-            $blueprint->tinyInteger('depth')
-                ->comment('depth');
+                $blueprint->tinyInteger('depth')
+                    ->comment('depth');
 
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('site key. for multi web site support.');
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->index('site_key');
-            $blueprint->unique([
-                'ancestor',
-                'descendant',
-            ]);
-            $blueprint->index('ancestor');
-            $blueprint->index('descendant');
-        });
+                $blueprint->index('site_key');
+                $blueprint->unique([
+                    'ancestor',
+                    'descendant',
+                ]);
+                $blueprint->index('ancestor');
+                $blueprint->index('descendant');
+            }
+        );
     }
 
     private function ensureSiteKeyColumn(string $tableName): void
@@ -168,13 +177,16 @@ final class CategoryMigration extends Migration
             return;
         }
 
-        Schema::table($tableName, function (Blueprint $blueprint): void {
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('site key. for multi web site support.');
+        Schema::table(
+            $tableName,
+            function (Blueprint $blueprint): void {
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->index('site_key');
-        });
+                $blueprint->index('site_key');
+            }
+        );
     }
 }

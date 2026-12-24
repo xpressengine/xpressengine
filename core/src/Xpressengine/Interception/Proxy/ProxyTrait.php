@@ -60,7 +60,8 @@ trait ProxyTrait
      */
     private function _proxyMethodCall(
         string $method,
-        #[SensitiveParameter] array $arguments,
+        #[SensitiveParameter]
+        array $arguments,
         bool $isCallMagicMethod = false,
     ): mixed {
         if ($method === '__construct') {
@@ -128,8 +129,10 @@ trait ProxyTrait
      *
      * @param array<array-key, mixed> $arguments
      */
-    private function _proxyTargetCall(string $method, #[SensitiveParameter] array $arguments): mixed
-    {
+    private function _proxyTargetCall(
+        string $method,
+        #[SensitiveParameter] array $arguments
+    ): mixed {
         return parent::$method(...$arguments);
     }
 }

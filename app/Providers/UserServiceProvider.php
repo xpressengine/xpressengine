@@ -186,7 +186,10 @@ class UserServiceProvider extends ServiceProvider
         $length = mb_strlen($value);
         $minimum = strlen($value) === $length ? 3 : 2;
 
-        return $length >= $minimum && preg_match('/^[\pL\pM\pN][. \pL\pM\pN_-]*[\pL\pM\pN]$/u', $value);
+        return $length >= $minimum && preg_match(
+            '/^[\pL\pM\pN][. \pL\pM\pN_-]*[\pL\pM\pN]$/u',
+            $value
+        );
     }
 
     public static function validLoginId($value): bool
@@ -223,20 +226,23 @@ class UserServiceProvider extends ServiceProvider
     protected function registerTokenRepository()
     {
         // register register-token repository
-        $this->app->singleton(RegisterTokenRepository::class, function ($app) {
-            $connection = $app[DatabaseHandler::class]->connection();
+        $this->app->singleton(
+            RegisterTokenRepository::class,
+            function ($app) {
+                $connection = $app[DatabaseHandler::class]->connection();
 
-            // The database token repository is an implementation of the token repository
-            // interface, and is responsible for the actual storing of auth tokens and
-            // their e-mail addresses. We will inject this table and hash key to it.
-            $table = $app['config']['auth.register.table'];
+                // The database token repository is an implementation of the token repository
+                // interface, and is responsible for the actual storing of auth tokens and
+                // their e-mail addresses. We will inject this table and hash key to it.
+                $table = $app['config']['auth.register.table'];
 
-            $keygen = $app[Keygen::class];
+                $keygen = $app[Keygen::class];
 
-            $expire = $app['config']->get('auth.register.expire', 10_080);
+                $expire = $app['config']->get('auth.register.expire', 10_080);
 
-            return new RegisterTokenRepository($connection, $keygen, $table, $expire);
-        });
+                return new RegisterTokenRepository($connection, $keygen, $table, $expire);
+            }
+        );
 
         $this->app->alias(RegisterTokenRepository::class, 'xe.user.register.tokens');
     }
@@ -303,16 +309,19 @@ class UserServiceProvider extends ServiceProvider
      */
     protected function registerVirtualGroupRepository()
     {
-        $this->app->singleton(VirtualGroupRepositoryInterface::class, function ($app) {
-            $vGroups = $app['config']->get('xe.group.virtualGroup.all');
-            $getter = $app['config']->get('xe.group.virtualGroup.getByUser');
+        $this->app->singleton(
+            VirtualGroupRepositoryInterface::class,
+            function ($app) {
+                $vGroups = $app['config']->get('xe.group.virtualGroup.all');
+                $getter = $app['config']->get('xe.group.virtualGroup.getByUser');
 
-            return new VirtualGroupRepository(
-                $app[UserRepositoryInterface::class],
-                $vGroups === null ? [] : $vGroups(),
-                $getter === null ? static fn () => [] : Closure::fromCallable($getter),
-            );
-        });
+                return new VirtualGroupRepository(
+                    $app[UserRepositoryInterface::class],
+                    $vGroups === null ? [] : $vGroups(),
+                    $getter === null ? static fn () => [] : Closure::fromCallable($getter),
+                );
+            }
+        );
 
         $this->app->alias(VirtualGroupRepositoryInterface::class, 'xe.user.virtualGroups');
     }
@@ -425,24 +434,27 @@ class UserServiceProvider extends ServiceProvider
      */
     private function registerHandler()
     {
-        $this->app->singleton(UserHandler::class, function ($app) {
-            $proxyClass = $app[InterceptionHandler::class]->proxy(UserHandler::class, 'XeUser');
+        $this->app->singleton(
+            UserHandler::class,
+            function ($app) {
+                $proxyClass = $app[InterceptionHandler::class]->proxy(UserHandler::class, 'XeUser');
 
-            $userHandler = new $proxyClass(
-                $app[UserRepositoryInterface::class],
-                $app[UserAccountRepositoryInterface::class],
-                $app[UserGroupRepositoryInterface::class],
-                $app[UserEmailRepositoryInterface::class],
-                $app[PendingEmailRepositoryInterface::class],
-                $app[UserImageHandler::class],
-                $app['hash'],
-                $app['validator'],
-                $app[ConfigManager::class],
-                $app['events'],
-            );
+                $userHandler = new $proxyClass(
+                    $app[UserRepositoryInterface::class],
+                    $app[UserAccountRepositoryInterface::class],
+                    $app[UserGroupRepositoryInterface::class],
+                    $app[UserEmailRepositoryInterface::class],
+                    $app[PendingEmailRepositoryInterface::class],
+                    $app[UserImageHandler::class],
+                    $app['hash'],
+                    $app['validator'],
+                    $app[ConfigManager::class],
+                    $app['events'],
+                );
 
-            return $userHandler;
-        });
+                return $userHandler;
+            }
+        );
 
         $this->app->alias(UserHandler::class, 'xe.user');
     }
@@ -454,9 +466,12 @@ class UserServiceProvider extends ServiceProvider
      */
     private function registerTerms()
     {
-        $this->app->singleton(TermsHandler::class, function ($app) {
-            return new TermsHandler($app[TermsRepository::class]);
-        });
+        $this->app->singleton(
+            TermsHandler::class,
+            function ($app) {
+                return new TermsHandler($app[TermsRepository::class]);
+            }
+        );
 
         $this->app->alias(TermsHandler::class, 'xe.terms');
     }
@@ -468,9 +483,12 @@ class UserServiceProvider extends ServiceProvider
      */
     private function registerPasswordValidator()
     {
-        $this->app->singleton('xe.password.validator', function ($app) {
-            return new PasswordValidator($app);
-        });
+        $this->app->singleton(
+            'xe.password.validator',
+            function ($app) {
+                return new PasswordValidator($app);
+            }
+        );
         $this->app->alias('xe.password.validator', PasswordValidator::class);
     }
 

@@ -38,7 +38,7 @@ final class SettingsControllerTest extends TestCase
     #[DataProvider('siteTitleInputs')]
     public function test_site_title_updates_only_when_provided(
         array $inputs,
-        ?string $expectedTitle
+        ?string $expectedTitle,
     ): void {
         $siteHandler = new class(new ArrayObject([
             'site_title' => 'DAPass',
@@ -64,7 +64,7 @@ final class SettingsControllerTest extends TestCase
             }
         };
 
-        $container = new Container;
+        $container = new Container();
         $container->instance(SiteHandler::class, $siteHandler);
 
         $previousContainer = Container::getInstance();
@@ -73,7 +73,7 @@ final class SettingsControllerTest extends TestCase
 
         try {
             $method = new ReflectionMethod(SettingsController::class, 'updateDefaultSetting');
-            $method->invoke(new SettingsController, $inputs);
+            $method->invoke(new SettingsController(), $inputs);
         } finally {
             Container::setInstance($previousContainer);
         }

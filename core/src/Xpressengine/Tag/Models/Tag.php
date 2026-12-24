@@ -76,7 +76,7 @@ class Tag extends DynamicModel
      */
     public static function taggablesQuery(): Builder
     {
-        $model = new self;
+        $model = new self();
         $taggablesTable = $model->getTaggablesTable();
 
         return $model->getConnection()->table(

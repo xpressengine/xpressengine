@@ -16,8 +16,8 @@ namespace Xpressengine\Tests\Storage;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -53,7 +53,7 @@ final class MimeFilterTest extends TestCase
 
             self::$blocked = (require dirname(
                 __DIR__,
-                3
+                3,
             ).'/config/filesystems.php')['mimes']['blocked'];
         } finally {
             Container::setInstance($previous);
@@ -92,7 +92,7 @@ final class MimeFilterTest extends TestCase
 
     public function test_configured_blocks_apply_even_without_mime_consistency_checks(): void
     {
-        $config = new Repository;
+        $config = new Repository();
         $policy = new MimeFilter(new FilesystemConfigStore($config));
         $file = m::mock(UploadedFile::class);
         $file->shouldReceive('getMimeType')->andReturn('text/plain');
@@ -123,7 +123,7 @@ final class MimeFilterTest extends TestCase
 
     public function test_custom_blocks_extend_defaults_in_every_mode(): void
     {
-        $config = new Repository;
+        $config = new Repository();
         $config->set('filesystems.mimes', [
             'blocked' => [
                 'PHP*' => 'application/custom',
@@ -154,7 +154,7 @@ final class MimeFilterTest extends TestCase
 
     public function test_invalid_blocks_reject_uploads_and_log_without_exposing_values(): void
     {
-        $config = new Repository;
+        $config = new Repository();
         $config->set('filesystems.mimes.white', ['txt' => 'text/plain']);
 
         $logger = m::mock(LoggerInterface::class);
@@ -187,7 +187,7 @@ final class MimeFilterTest extends TestCase
 
     public function test_filename_policy_checks_all_extensions_and_reserved_names(): void
     {
-        $config = new Repository;
+        $config = new Repository();
         $config->set('filesystems.mimes.blocked', ['custom' => 'application/custom']);
         $filter = new MimeFilter(new FilesystemConfigStore($config));
 
@@ -207,6 +207,7 @@ final class MimeFilterTest extends TestCase
         }
 
         self::assertTrue($filter->blocksFilename('photo', 'application/custom'));
+
         self::assertFalse($filter->blocksFilename('보고서.2026.12.pdf'));
         self::assertFalse($filter->blocksFilename('backup.tar.gz'));
     }
@@ -237,7 +238,7 @@ final class MimeFilterTest extends TestCase
         ];
 
         $policy = new MimeFilter(
-            new FilesystemConfigStore(new Repository(['filesystems' => $settings]))
+            new FilesystemConfigStore(new Repository(['filesystems' => $settings])),
         );
         /** @var UploadedFile&MockInterface $file */
         $file = m::mock(UploadedFile::class);

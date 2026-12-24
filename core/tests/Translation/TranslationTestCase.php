@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Translation;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Database\VirtualConnectionInterface;
@@ -61,12 +61,12 @@ class TranslationTestCase extends TestCase
 
     protected function getKeyGen()
     {
-        return new Keygen;
+        return new Keygen();
     }
 
     protected function getLangData($data)
     {
-        $langData = new LangData;
+        $langData = new LangData();
         $langData->setData($data);
 
         return $langData;
@@ -82,7 +82,7 @@ class TranslationTestCase extends TestCase
 
     protected function getRepo()
     {
-        return new RepositoryMock;
+        return new RepositoryMock();
     }
 
     /**

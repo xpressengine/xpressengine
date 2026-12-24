@@ -98,7 +98,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         array $columns,
     ): void {
         DB::connection()->setTablePrefix($prefix);
-        $migration = new $migrationClass;
+        $migration = new $migrationClass();
 
         $migration->install();
 
@@ -107,7 +107,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
 
         Schema::table(
             $table,
-            static fn(Blueprint $blueprint) => $blueprint->dropIndex($indexName),
+            static fn (Blueprint $blueprint) => $blueprint->dropIndex($indexName),
         );
 
         self::assertFalse($migration->checkUpdated());
@@ -122,7 +122,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
 
     public function test_widgetbox_accepts_a_longer_history_index_without_changing_the_primary_key(): void
     {
-        $migration = new WidgetboxMigration;
+        $migration = new WidgetboxMigration();
         $migration->install();
 
         Schema::table('widgetbox_history', static function (Blueprint $table): void {
@@ -140,7 +140,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
 
     public function test_menu_preserves_equivalent_custom_index(): void
     {
-        $menu = new MenuMigration;
+        $menu = new MenuMigration();
         $menu->install();
 
         Schema::table('menu_closure', static function (Blueprint $table): void {
@@ -166,7 +166,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
             'session.table' => 'custom_sessions',
         ]);
 
-        $sessions = new SessionMigration;
+        $sessions = new SessionMigration();
 
         $sessions->install();
 
@@ -174,7 +174,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
 
         Schema::create(
             'custom_sessions',
-            static fn(Blueprint $table) => $table->integer('last_activity'),
+            static fn (Blueprint $table) => $table->integer('last_activity'),
         );
 
         config(['session.driver' => 'file']);
@@ -183,6 +183,7 @@ final class TableIndexMigrationTest extends CoreMigrationTestCase
         self::assertFalse(Schema::hasIndex('custom_sessions', ['last_activity']));
 
         config(['session.driver' => 'database']);
+
         self::assertFalse($sessions->checkUpdated());
         $sessions->update();
 

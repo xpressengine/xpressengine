@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Database;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Database\DynamicQuery;
@@ -68,7 +68,7 @@ final class ProxyManagerTest extends TestCase
      */
     public function test_register(): void
     {
-        $register = new Container;
+        $register = new Container();
         $proxyManager = ProxyManager::instance($register);
 
         $proxyInstance = $this->getProxyInstance();
@@ -160,11 +160,11 @@ final class ProxyManagerTest extends TestCase
 
         $this->assertInstanceOf(
             'Xpressengine\Database\DynamicQuery',
-            $proxyManager->get($query)
+            $proxyManager->get($query),
         );
         $this->assertInstanceOf(
             'Xpressengine\Database\DynamicQuery',
-            $proxyManager->first($query)
+            $proxyManager->first($query),
         );
         $this->assertInstanceOf(
             'Xpressengine\Database\DynamicQuery',

@@ -70,7 +70,10 @@ final readonly class SkinEntityFactory
         foreach ($skinClassesById as $skinId => $skinClass) {
             $skinConfig = $skinConfigsById[$skinId] ?? null;
 
-            $entities[$skinId] = $this->make($skinClass, is_array($skinConfig) ? $skinConfig : null);
+            $entities[$skinId] = $this->make(
+                $skinClass,
+                is_array($skinConfig) ? $skinConfig : null
+            );
         }
 
         return $entities;

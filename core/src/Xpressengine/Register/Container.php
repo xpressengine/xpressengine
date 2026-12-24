@@ -190,7 +190,7 @@ class Container implements ContainerInterface
         $value = $this->get($key, []);
 
         if (! is_array($value)) {
-            throw new ValueMustBeArrayException;
+            throw new ValueMustBeArrayException();
         }
 
         return $value;

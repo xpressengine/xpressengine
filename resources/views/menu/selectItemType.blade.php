@@ -3,8 +3,6 @@
 
     /**
      * @var string $menuId
-     */
-    /**
      * @var mixed $parent
      */
 
@@ -24,9 +22,9 @@
 @section('menuContent')
     <form action="{{ route('settings.menu.create.item', [$menuId]) }}" method="get">
         <input
-                type="hidden"
-                name="parent"
-                value="{{ $parent }}"
+            type="hidden"
+            name="parent"
+            value="{{ $parent }}"
         />
         <div class="col-sm-12">
             <div class="panel-group">

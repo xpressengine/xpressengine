@@ -52,14 +52,14 @@ final class PluginAuthorizationTest extends TestCase
     #[DataProvider('untrustedPermissions')]
     public function test_untrusted_plugin_mutations_leave_files_and_state_untouched(
         string $state,
-        bool $member
+        bool $member,
     ): void {
         $permissions = app(PermissionHandler::class);
         $grant = match ($state) {
-            'empty' => new Grant,
-            'undefined' => (new Grant)->set('visible', Grant::RATING_TYPE, Rating::GUEST),
+            'empty' => new Grant(),
+            'undefined' => (new Grant())->set('visible', Grant::RATING_TYPE, Rating::GUEST),
             'explicit-empty' => new Grant(['access' => []]),
-            'except' => (new Grant)->set('access', [
+            'except' => (new Grant())->set('access', [
                 'rating' => Rating::GUEST,
                 'except' => ['member'],
             ]),
@@ -71,7 +71,7 @@ final class PluginAuthorizationTest extends TestCase
         } elseif ($state === 'other-site') {
             $permissions->register(
                 'settings.plugin',
-                (new Grant)->set(
+                (new Grant())->set(
                     'access',
                     Grant::RATING_TYPE,
                     Rating::USER,
@@ -246,25 +246,25 @@ final class PluginAuthorizationTest extends TestCase
     #[DataProvider('authorizedPermissions')]
     public function test_admins_and_delegates_reach_mutation_validation(
         string $state,
-        string $actor
+        string $actor,
     ): void {
         $permissions = app(PermissionHandler::class);
 
         if ($state === 'empty') {
-            $permissions->register('settings.plugin', new Grant);
+            $permissions->register('settings.plugin', new Grant());
         } elseif ($state === 'allow') {
-            $permissions->register('settings.plugin', (new Grant)->set(
+            $permissions->register('settings.plugin', (new Grant())->set(
                 'access',
                 Grant::USER_TYPE,
                 ['member'],
             ));
         } elseif ($state === 'inherit') {
-            $permissions->register('settings', (new Grant)->set(
+            $permissions->register('settings', (new Grant())->set(
                 'access',
                 Grant::USER_TYPE,
                 ['member'],
             ));
-            $permissions->register('settings.plugin', new Grant);
+            $permissions->register('settings.plugin', new Grant());
         }
 
         $this->loginAs($actor);
@@ -274,6 +274,7 @@ final class PluginAuthorizationTest extends TestCase
             ->getPureAll();
 
         $actions = ['deactivate', 'destroy'];
+
         if ($actor === 'admin') {
             $actions[] = 'activate';
             $this->postJson(route('settings.plugins.manage.upload.store', [], false), [])
@@ -293,6 +294,7 @@ final class PluginAuthorizationTest extends TestCase
                     'pluginId' => ['authorization-fixture'],
                 ])->assertStatus(401);
             }
+
             foreach (['activate', 'update', 'renew'] as $action) {
                 $this->putJson(route('settings.plugins.'.$action, ['pluginId' => 'authorization-fixture'], false))
                     ->assertStatus(401);
@@ -319,7 +321,7 @@ final class PluginAuthorizationTest extends TestCase
 
         $this->assertSame(
             $configuration,
-            app(ConfigManager::class)->get('plugin')->getPureAll()
+            app(ConfigManager::class)->get('plugin')->getPureAll(),
         );
         $this->assertFileDoesNotExist($this->directory.'/operations.json');
         $this->assertSame(
@@ -403,12 +405,12 @@ final class PluginAuthorizationTest extends TestCase
             new Operator($this->directory.'/operations.json')
         );
 
-        app(PermissionHandler::class)->register('settings', new Grant);
+        app(PermissionHandler::class)->register('settings', new Grant());
         app(PermissionHandler::class)->destroy('settings.plugin');
 
         file_put_contents(
             plugins_path('sentinel.txt'),
-            'installed plugin files must not change'
+            'installed plugin files must not change',
         );
     }
 
@@ -423,7 +425,7 @@ final class PluginAuthorizationTest extends TestCase
 
     private function loginAs(string $actor): void
     {
-        $user = new User;
+        $user = new User();
         $user->id = $actor;
         $user->rating = $actor === 'admin' ? Rating::SUPER : Rating::USER;
         $this->actingAs($user);

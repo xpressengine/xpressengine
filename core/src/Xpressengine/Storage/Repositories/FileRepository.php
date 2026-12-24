@@ -54,15 +54,19 @@ class FileRepository
         return $file;
     }
 
-    public function fetchIn(array $ids, array $columns = ['*']): Collection
-    {
+    public function fetchIn(
+        array $ids,
+        array $columns = ['*']
+    ): Collection {
         return $this->fileCollection(
             $this->fileQuery()->whereKey($ids)->get($columns),
         );
     }
 
-    public function fetchByFileable(string $fileableId, array $columns = ['*']): Collection
-    {
+    public function fetchByFileable(
+        string $fileableId,
+        array $columns = ['*']
+    ): Collection {
         return $this->fileCollection(
             $this->fileQuery()->whereFileableAttached($fileableId, $columns)->get(),
         );
@@ -112,8 +116,10 @@ class FileRepository
         return $countByMime;
     }
 
-    public function find($id, $columns = ['*']): ?File
-    {
+    public function find(
+        $id,
+        $columns = ['*']
+    ): ?File {
         $file = $this->query()->find($id, $columns);
 
         if ($file === null) {
@@ -167,7 +173,7 @@ class FileRepository
     {
         $class = $this->getModel();
 
-        return new $class;
+        return new $class();
     }
 
     public function query(): Builder

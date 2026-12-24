@@ -81,7 +81,7 @@ final class LogStore
      */
     public function createModel(): Log
     {
-        return new Log;
+        return new Log();
     }
 
     /**

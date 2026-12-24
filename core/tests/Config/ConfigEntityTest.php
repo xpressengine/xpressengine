@@ -84,7 +84,7 @@ final class ConfigEntityTest extends TestCase
         $this->assertTrue($parent['enabled']);
         $this->assertArrayNotHasKey(
             'title',
-            json_decode($child->getAttributes()['vars'], true)
+            json_decode($child->getAttributes()['vars'], true),
         );
     }
 

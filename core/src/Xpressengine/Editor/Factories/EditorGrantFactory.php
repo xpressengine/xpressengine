@@ -48,7 +48,7 @@ final class EditorGrantFactory
         ];
 
         // EditorPolicy의 gate ability 정의와 기본 권한 항목을 1:1로 맞춘다.
-        $grant = new Grant;
+        $grant = new Grant();
         $grant->set(EditorPolicy::HTML, $data);
         $grant->set(EditorPolicy::TOOL, $data);
         $grant->set(EditorPolicy::UPLOAD, $data);

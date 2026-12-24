@@ -219,7 +219,7 @@ class SkinHandler
             return $settingsSkinEntity;
         }
 
-        throw new SkinNotFoundException;
+        throw new SkinNotFoundException();
     }
 
     /**
@@ -227,8 +227,11 @@ class SkinHandler
      *
      * @param string|string[] $target
      */
-    public function assign(array|string $target, SkinEntity $skinEntity, string $mode = SkinInstanceStore::SKIN_MODE_DESKTOP): void
-    {
+    public function assign(
+        array|string $target,
+        SkinEntity $skinEntity,
+        string $mode = SkinInstanceStore::SKIN_MODE_DESKTOP
+    ): void {
         $storeKey = SkinTarget::buildStoreKey(
             $target,
         );
@@ -333,8 +336,11 @@ class SkinHandler
      *
      * @throws BindingResolutionException
      */
-    public function buildAssignedSkinEntity(array|string $target, ?string $deviceMode = null, ?string $instanceId = null): SkinEntity
-    {
+    public function buildAssignedSkinEntity(
+        array|string $target,
+        ?string $deviceMode = null,
+        ?string $instanceId = null
+    ): SkinEntity {
         $assignedTarget = $this->buildAssignedSkinTarget(
             $target,
             $instanceId,
@@ -366,8 +372,11 @@ class SkinHandler
      *
      * @noinspection PhpUnused
      */
-    public function buildAssignedSkinEntityByDevices(array|string $target, array $deviceModes, ?string $instanceId = null): array
-    {
+    public function buildAssignedSkinEntityByDevices(
+        array|string $target,
+        array $deviceModes,
+        ?string $instanceId = null
+    ): array {
         $skinsByMode = [];
 
         foreach ($deviceModes as $deviceMode) {
@@ -426,7 +435,7 @@ class SkinHandler
             return $firstSettingsSkin;
         }
 
-        throw new SkinNotFoundException;
+        throw new SkinNotFoundException();
     }
 
     /**

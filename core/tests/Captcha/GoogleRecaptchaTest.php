@@ -14,8 +14,8 @@
 namespace Xpressengine\Tests\Captcha;
 
 use Illuminate\Http\Request;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -104,7 +104,7 @@ final class GoogleRecaptchaTest extends TestCase
         /** @var FrontendHandler&MockInterface $frontend */
         $frontend = m::mock(FrontendHandler::class);
         $frontend->shouldReceive('js->appendTo->load');
-        $driver = new GoogleRecaptcha('bad" onload="value', 'secret', new Request, $frontend);
+        $driver = new GoogleRecaptcha('bad" onload="value', 'secret', new Request(), $frontend);
 
         self::assertStringContainsString(
             'data-sitekey="bad&quot; onload=&quot;value"',
@@ -125,7 +125,7 @@ final class GoogleRecaptchaTest extends TestCase
                 '/',
                 $method,
                 server: $server + ['CONTENT_TYPE' => 'application/json'],
-                content: json_encode($input, JSON_THROW_ON_ERROR)
+                content: json_encode($input, JSON_THROW_ON_ERROR),
             )
             : Request::create(
                 '/',

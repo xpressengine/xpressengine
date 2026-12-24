@@ -55,7 +55,9 @@ use Xpressengine\User\UserHandler;
  */
 final class UserController extends Controller
 {
-    public function __construct(private readonly UserHandler $handler) {}
+    public function __construct(private readonly UserHandler $handler)
+    {
+    }
 
     /**
      * Show user list
@@ -228,7 +230,7 @@ final class UserController extends Controller
     /**
      * Show user editing page.
      *
-     * @param  string  $id  identifier
+     * @param string $id identifier
      * @return Presentable
      * @throws InvalidArgumentHttpException
      */
@@ -250,7 +252,7 @@ final class UserController extends Controller
         $user = $userBuilder->find($id);
 
         if ($user === null) {
-            $e = new InvalidArgumentHttpException;
+            $e = new InvalidArgumentHttpException();
             $e->setMessage(xe_trans('xe::userNotFound'));
 
             throw $e;
@@ -274,7 +276,10 @@ final class UserController extends Controller
             }
         }
 
-        $groupList = $this->handler->groups()->query()->where('site_key', XeSite::getCurrentSiteKey())->get();
+        $groupList = $this->handler->groups()->query()->where(
+            'site_key',
+            XeSite::getCurrentSiteKey()
+        )->get();
         $groups = $this->getGroupInfo($groupList);
 
         foreach ($user->groups as $group) {
@@ -417,7 +422,7 @@ final class UserController extends Controller
         $pendingEmail = $this->handler->pendingEmails()->find($request->pendingEmailId());
 
         if ($pendingEmail === null) {
-            $e = new InvalidArgumentHttpException;
+            $e = new InvalidArgumentHttpException();
             $e->setMessage(xe_trans('xe::EmailNotExistOrAlreadyConfirmed'));
 
             throw $e;
@@ -457,7 +462,7 @@ final class UserController extends Controller
         $mail = $this->handler->emails()->findByAddress($address);
 
         if ($mail === null) {
-            throw new EmailNotFoundException;
+            throw new EmailNotFoundException();
         }
 
         XeDB::beginTransaction();
@@ -488,7 +493,14 @@ final class UserController extends Controller
 
         $userIds = explode(',', $userIds);
 
-        $users = $this->handler->users()->whereIn('id', $userIds)->where('rating', '<>', Rating::SUPER)->get();
+        $users = $this->handler->users()->whereIn(
+            'id',
+            $userIds
+        )->where(
+            'rating',
+            '<>',
+            Rating::SUPER
+        )->get();
 
         return api_render('user.settings.user.delete', ['users' => $users]);
     }
@@ -523,7 +535,7 @@ final class UserController extends Controller
     /**
      * Search user.
      *
-     * @param  string|null  $keyword  keyword
+     * @param string|null $keyword keyword
      * @return Presentable
      * @throws InvalidArgumentException
      */
@@ -576,7 +588,7 @@ final class UserController extends Controller
     /**
      * Get group information
      *
-     * @param  iterable<UserGroup>  $groupList  groups
+     * @param iterable<UserGroup> $groupList groups
      * @return array
      */
     protected function getGroupInfo($groupList)

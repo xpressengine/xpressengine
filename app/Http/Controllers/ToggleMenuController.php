@@ -77,7 +77,10 @@ final class ToggleMenuController extends Controller
             $request->identifier(),
         );
 
-        return api_render('toggleMenu.get', ['items' => $this->serializeToggleMenuItems($toggleMenuItems)]);
+        return api_render(
+            'toggleMenu.get',
+            ['items' => $this->serializeToggleMenuItems($toggleMenuItems)]
+        );
     }
 
     /**
@@ -85,8 +88,10 @@ final class ToggleMenuController extends Controller
      *
      * 상속 모드와 명시 활성화 목록을 분기해 현재 범위 설정을 갱신하고, 완료 후에는 지정된 URL 또는 기본 메뉴 설정 화면으로 이동한다.
      */
-    public function postSetting(ToggleMenuSettingRequest $request, ToggleMenuConfigStore $toggleMenuConfigStore): RedirectResponse
-    {
+    public function postSetting(
+        ToggleMenuSettingRequest $request,
+        ToggleMenuConfigStore $toggleMenuConfigStore
+    ): RedirectResponse {
         $targetType = $request->targetType();
         $instanceId = $request->instanceId();
         $activatedItemKeys = $request->activatedItemKeys();

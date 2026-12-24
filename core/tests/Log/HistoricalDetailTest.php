@@ -43,7 +43,7 @@ final class HistoricalDetailTest extends TestCase
         $previousFacade = Facade::getFacadeApplication();
 
         try {
-            $app = new Application;
+            $app = new Application();
 
             Facade::setFacadeApplication($app);
             Facade::clearResolvedInstances();

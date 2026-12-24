@@ -19,6 +19,7 @@ use App\Exceptions\Handler;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\TestCase;
+use ReflectionException;
 use ReflectionMethod;
 
 /**
@@ -81,11 +82,11 @@ final class HandlerTest extends TestCase
      *     useHomeLabel: bool
      * }
      *
-     * @throws \ReflectionException
+     * @throws ReflectionException
      */
     private function resolveErrorBackNavigation(Request $request): array
     {
-        $handler = new Handler(new Container);
+        $handler = new Handler(new Container());
         $method = new ReflectionMethod($handler, 'resolveErrorBackNavigation');
 
         /** @var array{url: string, useHomeLabel: bool} $result */

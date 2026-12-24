@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Xpressengine\Doctor\Diagnostics;
 
+use ErrorException;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
 use Throwable;
@@ -66,7 +67,7 @@ final readonly class Doctor
     }
 
     /**
-     * @throws \ErrorException When Laravel converts a filesystem warning during inspection.
+     * @throws ErrorException When Laravel converts a filesystem warning during inspection.
      */
     public function inspect(
         bool $checkDatabase = true,
@@ -169,7 +170,12 @@ final readonly class Doctor
         $detail = match (true) {
             $state['recovered'] => 'Operation already recovered.',
             $state['type'] === null && ! $state['locked'] => 'No operation recorded.',
-            default => sprintf('%s: %s (process: %s).', $state['type'] ?? 'Operation', $state['status'], $state['process']),
+            default => sprintf(
+                '%s: %s (process: %s).',
+                $state['type'] ?? 'Operation',
+                $state['status'],
+                $state['process']
+            ),
         };
 
         $needsAttention = ! $state['recovered'] && (
@@ -179,6 +185,7 @@ final readonly class Doctor
         );
 
         $recommendation = null;
+
         if ($needsAttention) {
             $recommendation = "php artisan xe:operation:status\nphp artisan xe:operation:log\n"
                 .($state['recoverable']
@@ -201,7 +208,11 @@ final readonly class Doctor
             return new DoctorCheck(
                 name: 'PHP version',
                 status: DoctorStatus::Ok,
-                detail: sprintf('PHP %s satisfies XE minimum %s.', PHP_VERSION, self::MINIMUM_PHP_VERSION),
+                detail: sprintf(
+                    'PHP %s satisfies XE minimum %s.',
+                    PHP_VERSION,
+                    self::MINIMUM_PHP_VERSION
+                ),
                 context: [
                     'version' => PHP_VERSION,
                     'minimum' => self::MINIMUM_PHP_VERSION,
@@ -212,7 +223,11 @@ final readonly class Doctor
         return new DoctorCheck(
             name: 'PHP version',
             status: DoctorStatus::Error,
-            detail: sprintf('PHP %s is lower than XE minimum %s.', PHP_VERSION, self::MINIMUM_PHP_VERSION),
+            detail: sprintf(
+                'PHP %s is lower than XE minimum %s.',
+                PHP_VERSION,
+                self::MINIMUM_PHP_VERSION
+            ),
             recommendation: sprintf('Run XE with PHP %s or newer.', self::MINIMUM_PHP_VERSION),
             context: [
                 'version' => PHP_VERSION,
@@ -275,6 +290,7 @@ final readonly class Doctor
                 detail: 'GD image format support was skipped because the gd extension is missing.',
             );
         }
+
         $types = imagetypes();
         $missing = [];
 
@@ -313,7 +329,13 @@ final readonly class Doctor
         $paths = [
             'storage' => $this->application->storagePath(),
             'bootstrap/cache' => $this->application->bootstrapPath('cache'),
-            sprintf('config/%s', $environment) => $this->application->basePath(sprintf('config/%s', $environment)),
+            sprintf(
+                'config/%s',
+                $environment
+            ) => $this->application->basePath(sprintf(
+                'config/%s',
+                $environment
+            )),
         ];
         $checks = [];
 
@@ -328,7 +350,10 @@ final readonly class Doctor
                 name: sprintf('Writable path: %s', $name),
                 status: $writable ? DoctorStatus::Ok : DoctorStatus::Error,
                 detail: $path.($creatableConfig ? ' can be created.' : ($writable ? ' is writable.' : ' is not writable or does not exist.')),
-                recommendation: $writable ? null : sprintf('Create %s and grant write permission to the web/CLI user.', $path),
+                recommendation: $writable ? null : sprintf(
+                    'Create %s and grant write permission to the web/CLI user.',
+                    $path
+                ),
             );
         }
 
@@ -388,6 +413,7 @@ final readonly class Doctor
                 context: ['path' => $path],
             );
         }
+
         $version = trim((string) $this->filesystem->get($path));
 
         if ($version === '') {
@@ -430,6 +456,7 @@ final readonly class Doctor
                 context: ['path' => $path],
             );
         }
+
         $minimumBytes = self::MINIMUM_FREE_DISK_SPACE_BYTES;
 
         if ($freeBytes >= $minimumBytes) {
@@ -475,6 +502,7 @@ final readonly class Doctor
                 detail: 'External connectivity check was skipped because the curl extension is missing.',
             );
         }
+
         $curlHandle = curl_init($endpointUrl);
 
         if ($curlHandle === false) {
@@ -489,6 +517,7 @@ final readonly class Doctor
                 context: ['url' => $endpointUrl],
             );
         }
+
         curl_setopt_array($curlHandle, [
             CURLOPT_NOBODY => true,
             CURLOPT_RETURNTRANSFER => true,
@@ -529,7 +558,13 @@ final readonly class Doctor
             detail: sprintf(
                 'HTTPS request to %s failed%s.',
                 $endpointUrl,
-                $curlErrorMessage !== '' ? sprintf(': %s', $curlErrorMessage) : sprintf(' with status %d', $httpStatusCode),
+                $curlErrorMessage !== '' ? sprintf(
+                    ': %s',
+                    $curlErrorMessage
+                ) : sprintf(
+                    ' with status %d',
+                    $httpStatusCode
+                ),
             ),
             recommendation: 'Check hosting firewall rules, outbound HTTPS access, DNS resolution, and repository availability.',
             context: [
@@ -589,6 +624,7 @@ final readonly class Doctor
                     context: ['connection' => $connection],
                 );
             }
+
             $engineRows = $database->select('SHOW ENGINES');
         } catch (Throwable $throwable) {
             return new DoctorCheck(
@@ -609,6 +645,7 @@ final readonly class Doctor
             if ($engineName !== 'INNODB') {
                 continue;
             }
+
             $support = strtoupper((string) ($engineRow->Support ?? $engineRow->support ?? ''));
 
             if (in_array($support, [

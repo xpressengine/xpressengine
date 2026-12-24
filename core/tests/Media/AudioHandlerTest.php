@@ -16,8 +16,8 @@ namespace Xpressengine\Tests\Media;
 use Exception;
 use getID3;
 use Illuminate\Filesystem\Filesystem;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -190,7 +190,7 @@ final class AudioHandlerTest extends TestCase
         return [
             m::mock('Xpressengine\Media\Repositories\AudioRepository'),
             m::mock('getID3'),
-            new TempFileFactory(new CreateTempFileAction(new Filesystem)),
+            new TempFileFactory(new CreateTempFileAction(new Filesystem())),
         ];
     }
 }

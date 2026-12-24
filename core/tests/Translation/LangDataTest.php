@@ -72,7 +72,7 @@ final class LangDataTest extends TestCase
 
         $retrievedData = [];
 
-        $langData = new LangData;
+        $langData = new LangData();
         $langData->setData($data);
 
         $langData->each(function ($item, $locale, $value) use (&$retrievedData) {

@@ -31,7 +31,7 @@ final class TreeTest extends TestCase
 {
     public function test_missing_and_removed_offsets_return_null(): void
     {
-        $tree = new Tree;
+        $tree = new Tree();
         $menu = new SettingsMenu(['id' => 'settings']);
 
         $this->assertFalse(isset($tree['settings']));

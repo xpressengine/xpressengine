@@ -40,7 +40,9 @@
                                             @checked($term->isRequire() === true)
                                     />
                                     <span class="xu-label-checkradio__helper"></span>
-                                    <span class="xu-label-checkradio__text">필수 약관</span>
+                                    <span class="xu-label-checkradio__text">
+                                        필수 약관
+                                    </span>
                                 </label>
                                 <label class="xu-label-checkradio">
                                     <input
@@ -50,7 +52,9 @@
                                             @checked($term->isRequire() === false)
                                     />
                                     <span class="xu-label-checkradio__helper"></span>
-                                    <span class="xu-label-checkradio__text">선택 약관</span>
+                                    <span class="xu-label-checkradio__text">
+                                        선택 약관
+                                    </span>
                                 </label>
                             </div>
                             <div class="form-group">

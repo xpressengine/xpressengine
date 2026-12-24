@@ -1,12 +1,12 @@
 @php
     use Xpressengine\User\UserHandler;
+    use App\Facades\XeFrontend;
 
     /**
      * @var array<string, mixed> $config
      */
-    use App\Facades\XeFrontend;
-
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
+
     /**
      * @var string $loginLabel
      */
@@ -16,7 +16,7 @@
             : xe_trans('xe::email');
 @endphp
 
-<!-- 로그인 폼  -->
+{{-- 로그인 폼  --}}
 <div class="user">
     <h2 class="user__title">
         {{ xe_trans('xe::doLogin') }}
@@ -25,47 +25,51 @@
     <form action="{{ route('login') }}" method="post">
         @csrf
         <fieldset>
-            <legend>{{ xe_trans('xe::doLogin') }}</legend>
+            <legend>
+                {{ xe_trans('xe::doLogin') }}
+            </legend>
             <div class="user-login">
                 <div class="xu-form-group xu-form-group--large">
                     <input
-                            type="text"
-                            name="email"
-                            aria-label="{{ $loginLabel }}"
-                            autocomplete="username"
-                            class="xu-form-group__control"
-                            placeholder="{{ $loginLabel }}"
+                        type="text"
+                        name="email"
+                        aria-label="{{ $loginLabel }}"
+                        autocomplete="username"
+                        class="xu-form-group__control"
+                        placeholder="{{ $loginLabel }}"
                     />
                 </div>
                 <div class="xu-form-group xu-form-group--large">
                     <input
-                            type="password"
-                            name="password"
-                            aria-label="{{ xe_trans('xe::password') }}"
-                            autocomplete="current-password"
-                            class="xu-form-group__control"
-                            id="password"
-                            placeholder="{{ xe_trans('xe::password') }}"
+                        type="password"
+                        name="password"
+                        aria-label="{{ xe_trans('xe::password') }}"
+                        autocomplete="current-password"
+                        class="xu-form-group__control"
+                        id="password"
+                        placeholder="{{ xe_trans('xe::password') }}"
                     />
                 </div>
                 <div class="float-clear">
                     <label class="xu-label-checkradio xu-label-checkradio--small">
                         <input
-                                type="checkbox"
-                                class="__xe_keep_login"
-                                name="remember"
+                            type="checkbox"
+                            class="__xe_keep_login"
+                            name="remember"
                         />
                         <span class="xu-label-checkradio__helper"></span>
                         <span
-                            class="xu-label-checkradio__text">{{ xe_trans('xe::keepLogin') }}</span>
+                            class="xu-label-checkradio__text">
+                            {{ xe_trans('xe::keepLogin') }}
+                        </span>
                     </label>
                     <a href="{{ route('auth.reset') }}"
-                        class="user-login-link user-login-link--right"
+                            class="user-login-link user-login-link--right"
                     >
                         {{ xe_trans('xe::forgotPassword') }}
                     </a>
                 </div>
-                <!--[D] 체크 시 하단메시지 노출-->
+                {{-- [D] 체크 시 하단메시지 노출 --}}
                 <p
                         class="auth-noti"
                         id="__xe_infoRemember"
@@ -80,21 +84,24 @@
                 @endif
 
                 <button type="submit"
-                    class="xu-button xu-button--primary xu-button--block xu-button--large user-login__button"
+                        class="xu-button xu-button--primary xu-button--block xu-button--large user-login__button"
                 >
-                    <span class="xu-button__text">{{ xe_trans('xe::login') }}</span>
+                    <span class="xu-button__text">
+                        {{ xe_trans('xe::login') }}
+                    </span>
                 </button>
             </div>
         </fieldset>
     </form>
 
     <p class="auth-user__text">{{ xe_trans('xe::signUpSite') }} <a
-            href="{{ route('auth.register') }}"
+                href="{{ route('auth.register') }}"
         >{{ xe_trans('xe::signUp') }}</a></p>
 </div>
-<!-- //로그인 폼  -->
+{{-- //로그인 폼  --}}
 
-{{-- blade-formatter-disable --}}@php
+{{-- blade-formatter-disable --}}
+@php
     XeFrontend::html('user.keep_login')->content(
         "<script>
     $(function($) {
@@ -108,4 +115,5 @@
     });
 </script>",
     )->load();
-@endphp{{-- blade-formatter-enable --}}
+@endphp
+{{-- blade-formatter-enable --}}

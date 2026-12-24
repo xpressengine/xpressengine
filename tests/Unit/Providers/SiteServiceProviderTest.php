@@ -48,7 +48,7 @@ final class SiteServiceProviderTest extends TestCase
         string $scriptName,
         array $lookups,
     ): void {
-        $site = new Site;
+        $site = new Site();
         $repository = $this->createMock(SiteRepository::class);
         $actualLookups = [];
 
@@ -140,7 +140,7 @@ final class SiteServiceProviderTest extends TestCase
     private function httpApplication(
         SiteHandler $handler,
         string $url,
-        string $scriptName
+        string $scriptName,
     ): Application {
         $app = $this->getMockBuilder(Application::class)
             ->setConstructorArgs([dirname(__DIR__, 3)])

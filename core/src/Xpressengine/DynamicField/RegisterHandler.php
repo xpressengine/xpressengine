@@ -29,9 +29,9 @@ use Xpressengine\Plugin\PluginRegister;
  */
 class RegisterHandler
 {
-    const string FIELD_TYPE = 'fieldType';
+    public const string FIELD_TYPE = 'fieldType';
 
-    const string FIELD_SKIN = 'fieldSkin';
+    public const string FIELD_SKIN = 'fieldSkin';
 
     /**
      * @var PluginRegister

@@ -18,8 +18,8 @@ use Illuminate\Container\Container as Application;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\HtmlString;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Plugin\PluginRegister;
@@ -74,7 +74,7 @@ final class WidgetParserTest extends TestCase
     public function test_parse_xml_hides_reported_errors_from_guests(): void
     {
         $parser = $this->parser;
-        $exception = new Exception;
+        $exception = new Exception();
         $this->widget->shouldReceive('render')
             ->twice()
             ->andThrow($exception);
@@ -85,7 +85,7 @@ final class WidgetParserTest extends TestCase
 
         $this->view->shouldNotReceive('make');
 
-        $guest = new Guest;
+        $guest = new Guest();
 
         $testString = '<xe-widget id="xpressengine@iconBar"></xe-widget>';
         $resultString = $parser->parseXml($testString, $guest);
@@ -176,7 +176,7 @@ final class WidgetParserTest extends TestCase
             ],
             'count' => '0',
         ], $this->parser->parseCode(
-            '<xe-widget id="demo" locale="en,ko"><count>0</count></xe-widget>'
+            '<xe-widget id="demo" locale="en,ko"><count>0</count></xe-widget>',
         ));
     }
 
@@ -194,7 +194,7 @@ final class WidgetParserTest extends TestCase
     public function test_xml_serializer_round_trips_html_unicode_and_unsafe_names(): void
     {
         $payload = '<p title="한글">Café & tea</p>';
-        $code = (new WidgetXmlSerializer)->serialize('xe-widget', [
+        $code = (new WidgetXmlSerializer())->serialize('xe-widget', [
             '@id' => 'demo',
             'content' => $payload,
             'count' => 0,
@@ -220,7 +220,7 @@ final class WidgetParserTest extends TestCase
 
         $this->assertSame(
             str_repeat('x', 100),
-            $this->parser->parseXml(str_repeat($code, 101))
+            $this->parser->parseXml(str_repeat($code, 101)),
         );
 
         $html = str_repeat('한글', 12_000);
@@ -264,7 +264,7 @@ final class WidgetParserTest extends TestCase
 
         $this->reporter = m::mock(ExceptionHandler::class);
         $this->view = m::mock(Factory::class);
-        $app = new Application;
+        $app = new Application();
         $app->bind($this->widget::class, function ($app, array $parameters) {
             $this->widget->setting($parameters['config']);
 
@@ -277,7 +277,7 @@ final class WidgetParserTest extends TestCase
                 $app,
             )),
             new WidgetErrorResponseAction($this->reporter, $this
-                ->view, new WidgetErrorDisplayRatingStore(new Container)),
+                ->view, new WidgetErrorDisplayRatingStore(new Container())),
         );
     }
 }

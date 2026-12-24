@@ -56,7 +56,7 @@ final class BoardTrend extends AbstractWidget
         $user = app('auth')->user();
 
         if (! $user instanceof UserInterface || ! $user->isAdmin()) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         return $this->renderSkin(['viewData' => $this->buildViewData()]);
@@ -96,10 +96,14 @@ final class BoardTrend extends AbstractWidget
         ) {
             return collect();
         }
+
         $site = (string) app(SiteHandler::class)->getCurrentSiteKey();
         $base = Board::query()->where('site_key', $site)->where('type', BoardModule::getId());
         $instances = (clone $base)->distinct()->pluck('instance_id')->filter(
-            static fn ($id): bool => is_string($id) && $id !== '' && Gate::allows('access', new Instance($id, $site)),
+            static fn ($id): bool => is_string($id) && $id !== '' && Gate::allows(
+                'access',
+                new Instance($id, $site)
+            ),
         )->all();
 
         return $base->whereIn('instance_id', $instances)->visible()
@@ -111,6 +115,7 @@ final class BoardTrend extends AbstractWidget
         if ($posts->isEmpty()) {
             return [];
         }
+
         $site = (string) app(SiteHandler::class)->getCurrentSiteKey();
         $counter = XeCounter::make(app('request'), 'read');
         $logs = $counter->newModel()->newQuery()->where('site_key', $site)

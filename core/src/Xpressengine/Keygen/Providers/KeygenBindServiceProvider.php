@@ -81,7 +81,7 @@ final class KeygenBindServiceProvider extends ServiceProvider implements Deferra
                 $keyGenConfig = $application->make(Repository::class)->get('xe.uid', []);
 
                 if (! is_array($keyGenConfig) || blank($keyGenConfig)) {
-                    return new Keygen;
+                    return new Keygen();
                 }
 
                 return new Keygen(

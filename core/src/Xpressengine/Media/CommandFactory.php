@@ -40,7 +40,7 @@ class CommandFactory
         if (class_exists('\\Xpressengine\\Media\\Commands\\'.ucfirst($type).'Command')) {
             $class = '\\Xpressengine\\Media\\Commands\\'.ucfirst($type).'Command';
 
-            return new $class;
+            return new $class();
         }
 
         throw new UnknownCommandException(['name' => $type]);

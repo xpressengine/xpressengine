@@ -23,7 +23,6 @@ use App\Http\Requests\Auth\ConfirmEmailRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use Exception;
 use Illuminate\Auth\AuthManager;
-use Xpressengine\User\Guard;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\RedirectResponse;
@@ -43,6 +42,7 @@ use Xpressengine\Theme\ThemeHandler;
 use Xpressengine\User\EmailBroker;
 use Xpressengine\User\Exceptions\InvalidConfirmationCodeException;
 use Xpressengine\User\Exceptions\PendingEmailNotExistsException;
+use Xpressengine\User\Guard;
 use Xpressengine\User\Models\User;
 use Xpressengine\User\TermsHandler;
 use Xpressengine\User\UserHandler;
@@ -107,7 +107,7 @@ final class AuthController extends Controller
     /**
      * Show terms
      *
-     * @param  string  $id  term id
+     * @param string $id term id
      * @return Presentable
      * @throws BindingResolutionException
      */
@@ -137,7 +137,7 @@ final class AuthController extends Controller
 
         if ($email === null) {
             // todo: change exception to http exception
-            throw new PendingEmailNotExistsException;
+            throw new PendingEmailNotExistsException();
         }
 
         XeDB::beginTransaction();
@@ -248,7 +248,6 @@ final class AuthController extends Controller
     /**
      * 관리자 승인 대기 상태인 회원이 로그인 했을 떄 처리
      *
-     *
      * @return RedirectResponse|Redirector|Presentable
      * @throws InvalidPresenterException
      * @throws NotFoundFormatException
@@ -271,7 +270,6 @@ final class AuthController extends Controller
 
     /**
      * 이메일 인증 대기 상태인 회원이 로그인 했을 떄 처리
-     *
      *
      * @return RedirectResponse|Redirector|Presentable
      * @throws InvalidPresenterException

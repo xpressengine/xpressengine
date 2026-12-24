@@ -27,7 +27,6 @@ use XeLang;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\Skin\SkinHandler;
 use Xpressengine\Widget\Consts\WidgetAttribute;
-
 use Xpressengine\Widget\HttpSections\WidgetSection;
 use Xpressengine\Widget\WidgetHandler;
 use Xpressengine\Widget\WidgetParser;

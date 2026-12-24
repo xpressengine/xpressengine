@@ -253,7 +253,7 @@ final class ReleaseArchiveTest extends TestCase
     #[DataProvider('conflictingPaths')]
     public function test_conflicting_entries_cannot_partially_extract(
         string $first,
-        string $second
+        string $second,
     ): void {
         $file = $this->archive([
             $first => 'first',
@@ -315,6 +315,7 @@ final class ReleaseArchiveTest extends TestCase
         }
 
         self::assertTrue(is_link($target));
+
         self::assertSame('original', file_get_contents($outside));
     }
 
@@ -343,7 +344,7 @@ final class ReleaseArchiveTest extends TestCase
         file_put_contents($destination.'/existing.txt', 'original');
 
         $file = $this->archive(['existing.txt' => 'changed']);
-        $zip = new ZipArchive;
+        $zip = new ZipArchive();
 
         self::assertTrue($zip->open($file));
         self::assertTrue($zip->setCompressionIndex(0, ZipArchive::CM_STORE));
@@ -364,10 +365,11 @@ final class ReleaseArchiveTest extends TestCase
         }
 
         self::assertSame('original', file_get_contents($destination.'/existing.txt'));
+
         self::assertSame([
             '.',
             '..',
-            'existing.txt'
+            'existing.txt',
         ], scandir($destination));
         self::assertFileDoesNotExist($file);
     }
@@ -425,7 +427,7 @@ final class ReleaseArchiveTest extends TestCase
             'link' => 'first.txt',
         ]);
 
-        $zip = new ZipArchive;
+        $zip = new ZipArchive();
 
         self::assertTrue($zip->open($file));
         self::assertTrue($zip->setExternalAttributesName(
@@ -452,8 +454,8 @@ final class ReleaseArchiveTest extends TestCase
         parent::setUp();
 
         $this->previousContainer = Container::getInstance();
-        $container = new Container;
-        $container->instance('config', new Repository);
+        $container = new Container();
+        $container->instance('config', new Repository());
         Container::setInstance($container);
 
         $this->directory = sys_get_temp_dir().'/xe-release-archive-'.bin2hex(random_bytes(8));
@@ -473,7 +475,7 @@ final class ReleaseArchiveTest extends TestCase
     private function archive(array $entries): string
     {
         $path = $this->directory.'/release.zip';
-        $zip = new ZipArchive;
+        $zip = new ZipArchive();
 
         $this->assertTrue($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
 
@@ -491,7 +493,7 @@ final class ReleaseArchiveTest extends TestCase
         $reflection = new ReflectionClass(XeUpdateCommand::class);
         $command = $reflection->newInstanceWithoutConstructor();
         $reflection->getProperty('filesystem')
-            ->setValue($command, new Filesystem);
+            ->setValue($command, new Filesystem());
 
         (new ReflectionMethod(
             XeUpdateCommand::class,

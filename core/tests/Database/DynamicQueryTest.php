@@ -20,8 +20,8 @@ use Illuminate\Database\Query\Processors\Processor;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Database\SQLiteConnection;
 use LogicException;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -224,7 +224,7 @@ final class DynamicQueryTest extends TestCase
         $proxy->shouldReceive('set');
         $proxy->shouldReceive('delete')->andReturnUsing(function (array $wheres) use ($db, $field) {
             $db->table('fields')
-                ->where($field->getWhere($wheres, new ConfigEntity))
+                ->where($field->getWhere($wheres, new ConfigEntity()))
                 ->delete();
         });
 
@@ -364,7 +364,7 @@ final class DynamicQueryTest extends TestCase
 
         $this->assertInstanceOf(
             'Xpressengine\Database\ProxyManager',
-            $query->getProxyManager()
+            $query->getProxyManager(),
         );
     }
 

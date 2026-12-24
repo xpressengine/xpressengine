@@ -3,18 +3,15 @@
 
     /**
      * @var \Illuminate\Support\Fluent $token
-     */
-    /**
      * @var mixed $code
      */
 @endphp
 
-
 <input
-        type="hidden"
-        name="register_token"
-        data-register-email="{{ $token->email }}"
-        value="{{ $token->id }}"
+    type="hidden"
+    name="register_token"
+    data-register-email="{{ $token->email }}"
+    value="{{ $token->id }}"
 />
 <h4>
     {{ xe_trans('xe::inputEmailConfirmCode') }}
@@ -28,31 +25,35 @@
             {{ xe_trans('xe::confirmCode') }}
         </label>
         <input
-                type="text"
-                id="code"
-                class="xe-form-control"
-                placeholder="{{ xe_trans('xe::confirmCode') }}"
-                name="code"
-                autocomplete="one-time-code"
-                value="{{ $code ?? '' }}"
+            type="text"
+            id="code"
+            class="xe-form-control"
+            placeholder="{{ xe_trans('xe::confirmCode') }}"
+            name="code"
+            autocomplete="one-time-code"
+            value="{{ $code ?? '' }}"
         />
     </div>
 </div>
 <hr>
 
-{{-- blade-formatter-disable --}}@php
+{{-- blade-formatter-disable --}}
+@php
     XeFrontend::html('email.setter')->content(<<<'HTML'
 <script>
-    jQuery(function () {
-        for (const token of document.querySelectorAll('input[name="register_token"][data-register-email]')) {
-            const email = token.form?.querySelector('input[name="email"]');
-            if (email) {
-                email.readOnly = true;
-                email.value = token.dataset.registerEmail;
-            }
-        }
-    });
+jQuery(function () {
+  for (const token of document.querySelectorAll(
+    'input[name="register_token"][data-register-email]'
+  )) {
+    const email = token.form?.querySelector('input[name="email"]');
+    if (email) {
+      email.readOnly = true;
+      email.value = token.dataset.registerEmail;
+    }
+  }
+});
 </script>
 HTML
     )->load();
-@endphp{{-- blade-formatter-enable --}}
+@endphp
+{{-- blade-formatter-enable --}}

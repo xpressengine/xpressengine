@@ -221,7 +221,7 @@ final class MediaLibraryAccessTest extends TestCase
 
         app(PermissionHandler::class)->register(
             'media_library.'.$file->id,
-            (new Grant)->set(
+            (new Grant())->set(
                 'view',
                 Grant::USER_TYPE,
                 [$reader->id],
@@ -335,7 +335,7 @@ final class MediaLibraryAccessTest extends TestCase
         app(ConfigManager::class)->set('comment.'.$instanceId, ['instanceId' => $instanceId]);
         app(PermissionHandler::class)->register(
             app(EditorHandler::class)->getPermKey($instanceId),
-            (new Grant)->set('upload', Grant::USER_TYPE, [$this->owner->id]),
+            (new Grant())->set('upload', Grant::USER_TYPE, [$this->owner->id]),
         );
 
         $this->actingAs($this->owner)->postJson(route('media_library.upload'), [
@@ -373,6 +373,7 @@ final class MediaLibraryAccessTest extends TestCase
 
         $this->actingAs($this->user())->getJson($download)->assertNotFound();
         $this->deleteJson($drop, $selection)->assertForbidden();
+
         $this->assertSame($contents, $disk->get($path));
 
         $this->actingAs($this->user(Rating::SUPER))->deleteJson($drop, $selection)
@@ -461,7 +462,7 @@ final class MediaLibraryAccessTest extends TestCase
             app(FetchFilesAction::class)->getFileForUpdate(
                 $other->id,
                 $admin,
-            )->id
+            )->id,
         );
 
         foreach ([
@@ -524,6 +525,7 @@ final class MediaLibraryAccessTest extends TestCase
     public function test_foreign_destination_is_rejected_before_writing_an_upload(): void
     {
         $this->actingAs($this->user(Rating::SUPER));
+
         try {
             $this->withoutExceptionHandling()->postJson(route('media_library.upload'), [
                 'folder_id' => $this->folder('other'),
@@ -550,7 +552,7 @@ final class MediaLibraryAccessTest extends TestCase
 
     private function user(string $rating = Rating::USER): User
     {
-        $user = new User;
+        $user = new User();
         $user->id = (string) Str::uuid();
         $user->rating = $rating;
 
@@ -576,7 +578,7 @@ final class MediaLibraryAccessTest extends TestCase
     private function file(
         ?User $owner = null,
         ?string $site = null,
-        ?string $folder = null
+        ?string $folder = null,
     ): MediaLibraryFile {
         $site ??= $this->site;
         $owner ??= $this->owner;

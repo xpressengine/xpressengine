@@ -36,8 +36,6 @@ use Xpressengine\Plugin\PluginHandler;
 #[Description('List installed XpressEngine plugins')]
 final class PluginListCommand extends Command
 {
-
-
     public function __construct(
         private readonly PluginHandler $pluginHandler,
     ) {

@@ -233,7 +233,7 @@ class UserHandler
 
         if (isset($data['user_agree_terms'])) {
             foreach ($data['user_agree_terms'] as $termId) {
-                $newTermAgree = new UserTermAgree;
+                $newTermAgree = new UserTermAgree();
                 $newTermAgree->fill([
                     'user_id' => $user->id,
                     'term_id' => $termId,
@@ -264,7 +264,10 @@ class UserHandler
                 $this->imageHandler->removeUserProfileImage($user);
                 $userData['profile_image_id'] = null;
             } else {
-                $userData['profile_image_id'] = $this->imageHandler->updateUserProfileImage($user, $profileFile);
+                $userData['profile_image_id'] = $this->imageHandler->updateUserProfileImage(
+                    $user,
+                    $profileFile
+                );
             }
         }
         $groups = array_get($userData, 'group_id');
@@ -290,8 +293,9 @@ class UserHandler
         $ratings = array_pluck($users, 'rating');
 
         if (in_array(Rating::SUPER, $ratings)) {
-            throw new CannotDeleteUserHavingSuperRatingException;
+            throw new CannotDeleteUserHavingSuperRatingException();
         }
+
         $this->emails()->deleteByUserIds($userIds);
         $this->pendingEmails()->deleteByUserIds($userIds);
         $this->accounts()->deleteByUserIds($userIds);
@@ -306,12 +310,13 @@ class UserHandler
     public function validateForCreate(#[\SensitiveParameter] array $data)
     {
         if (! isset($data['status'], $data['rating'], $data['display_name'])) {
-            throw new InvalidArgumentException;
+            throw new InvalidArgumentException();
         }
 
         if (! isset($data['email']) && ! isset($data['account'])) {
-            throw new InvalidArgumentException;
+            throw new InvalidArgumentException();
         }
+
         $emailIsLoginId = isset($data['email']) && $this->isUseLoginId() === false;
 
         if ($emailIsLoginId) {
@@ -332,14 +337,14 @@ class UserHandler
             $account = $data['account'];
 
             if (! isset($account['account_id'], $account['provider'], $account['token'])) {
-                throw new InvalidAccountInfoException;
+                throw new InvalidAccountInfoException();
             }
 
             if ($this->accounts()->where(array_only($account, [
                 'account_id',
                 'provider',
             ]))->first() !== null) {
-                throw new AccountAlreadyExistsException;
+                throw new AccountAlreadyExistsException();
             }
         }
 
@@ -534,7 +539,11 @@ class UserHandler
         if (! isset($data['introduction'])) {
             return;
         }
-        $this->validator->make(['introduction' => $data['introduction']], ['introduction' => 'string'])->validate();
+
+        $this->validator->make(
+            ['introduction' => $data['introduction']],
+            ['introduction' => 'string']
+        )->validate();
 
         if (str_contains($data['introduction'], '<')) {
             $data['introduction'] = app('purifier')->purify($data['introduction']);
@@ -547,7 +556,13 @@ class UserHandler
             $address = null;
         }
         $rules = [
-            'email', 'required', Rule::unique('user', 'email'), Rule::unique('user_account', 'email'),
+            'email', 'required', Rule::unique(
+                'user',
+                'email'
+            ), Rule::unique(
+                'user_account',
+                'email'
+            ),
         ];
 
         if ($usedAsLoginId) {

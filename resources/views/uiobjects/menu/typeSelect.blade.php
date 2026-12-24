@@ -1,26 +1,16 @@
 @php
+    use Illuminate\Support\Arr;
+
     /**
      * @var array<array-key, array<string, mixed>|string> $types
-     */
-    /**
      * @var string $selectedTypeId
-     */
-    /**
      * @var array-key $id
-     */
-    /**
      * @var array<string, mixed>|string $menuType
-     */
-    /**
      * @var string $typeId
-     */
-    /**
      * @var bool $isSelected
      */
 
-    use Illuminate\Support\Arr;
 @endphp
-
 
 <div class="xe-container xe-menu-type-list">
     <div class="row">
@@ -29,6 +19,7 @@
                 $typeId = short_module_id($menuType['id']);
                 $isSelected = short_module_id($selectedTypeId) === $typeId;
             @endphp
+
             <div class="xe-col-6 xe-col-sm-6 xe-col-md-6 xe-col-lg-6">
                 <div @class(['card', 'card--active' => $isSelected])>
                     <input
@@ -39,8 +30,9 @@
                             @checked($isSelected)
                     />
                     <div class="card-header">
-                        <div class="card-img-top"
-                            style="background-image: url('{{ Arr::first($menuType['screenshot']) ?? '/assets/core/common/img/default_image_196x140.jpg' }}')"
+                        <div
+                                class="card-img-top"
+                                style="background-image: url('{{ Arr::first($menuType['screenshot']) ?? '/assets/core/common/img/default_image_196x140.jpg' }}')"
                         ></div>
                     </div>
                     <div class="card-body">
@@ -57,7 +49,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
 $(function () {
     const $card = $('.xe-menu-type-list .card')
     const $radio = $('.xe-menu-type-list input[type=radio]')
@@ -68,4 +61,5 @@ $(function () {
         $(this).find('input[type=radio]').prop('checked', true)
     });
 });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

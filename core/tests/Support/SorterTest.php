@@ -395,7 +395,7 @@ final class SorterTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->sorter = new SorterStub;
+        $this->sorter = new SorterStub();
 
         parent::setUp();
     }

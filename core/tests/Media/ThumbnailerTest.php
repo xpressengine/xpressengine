@@ -40,7 +40,7 @@ final class ThumbnailerTest extends TestCase
 {
     public function test_generate_rejects_missing_command(): void
     {
-        $instance = new Thumbnailer;
+        $instance = new Thumbnailer();
 
         try {
             $instance->generate();
@@ -49,7 +49,7 @@ final class ThumbnailerTest extends TestCase
         } catch (Exception $e) {
             $this->assertInstanceOf(
                 'Xpressengine\Media\Exceptions\PropertyNotSetException',
-                $e
+                $e,
             );
         }
     }
@@ -62,34 +62,34 @@ final class ThumbnailerTest extends TestCase
         Thumbnailer::setManager(ImageManager::gd());
 
         $source = file_get_contents(__DIR__.'/sample.png');
-        $resize = new StretchCommand;
+        $resize = new StretchCommand();
         $resize->setDimension(new Dimension(200, 100));
 
         foreach ([
             [
-                new FitCommand,
+                new FitCommand(),
                 60,
                 40,
             ],
             [
-                new CropCommand,
+                new CropCommand(),
                 60,
                 40,
             ],
             [
-                new WidenCommand,
+                new WidenCommand(),
                 60,
                 30,
             ],
             [
-                new HeightenCommand,
+                new HeightenCommand(),
                 80,
                 40,
             ],
         ] as [$command, $width, $height]) {
             $command->setDimension(new Dimension(60, 40));
 
-            $output = (new Thumbnailer)->setOrigin($source)
+            $output = (new Thumbnailer())->setOrigin($source)
                 ->addCommand($resize)
                 ->addCommand($command)
                 ->generate();

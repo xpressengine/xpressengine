@@ -557,102 +557,105 @@ Route::get('terms/{id}', [
 Route::settings(
     'user',
     function () {
-        Route::group(['middleware' => ['admin']], function () {
-            // index
-            Route::get(
-                '/',
-                [
-                    'as' => 'settings.user.index',
-                    'uses' => SettingsUserController::class.'@index',
-                    'settings_menu' => 'user.list',
-                    'permission' => 'user.list',
-                ],
-            );
+        Route::group(
+            ['middleware' => ['admin']],
+            function () {
+                // index
+                Route::get(
+                    '/',
+                    [
+                        'as' => 'settings.user.index',
+                        'uses' => SettingsUserController::class.'@index',
+                        'settings_menu' => 'user.list',
+                        'permission' => 'user.list',
+                    ],
+                );
 
-            // create
-            Route::get(
-                'create',
-                [
-                    'as' => 'settings.user.create',
-                    'uses' => SettingsUserController::class.'@create',
-                    'settings_menu' => 'user.create',
-                ],
-            );
+                // create
+                Route::get(
+                    'create',
+                    [
+                        'as' => 'settings.user.create',
+                        'uses' => SettingsUserController::class.'@create',
+                        'settings_menu' => 'user.create',
+                    ],
+                );
 
-            Route::post(
-                '/',
-                [
-                    'as' => 'settings.user.store',
-                    'uses' => SettingsUserController::class.'@store',
-                ],
-            );
+                Route::post(
+                    '/',
+                    [
+                        'as' => 'settings.user.store',
+                        'uses' => SettingsUserController::class.'@store',
+                    ],
+                );
 
-            // mail action at edit
-            Route::get(
-                'mail/list',
-                [
-                    'as' => 'settings.user.mail.list',
-                    'uses' => SettingsUserController::class.'@getMailList',
-                ],
-            );
-            Route::post(
-                'mail/add',
-                [
-                    'as' => 'settings.user.mail.add',
-                    'uses' => SettingsUserController::class.'@postAddMail',
-                ],
-            );
-            Route::post(
-                'mail/delete',
-                [
-                    'as' => 'settings.user.mail.delete',
-                    'uses' => SettingsUserController::class.'@postDeleteMail',
-                ],
-            );
-            Route::post(
-                'mail/confirm',
-                [
-                    'as' => 'settings.user.mail.confirm',
-                    'uses' => SettingsUserController::class.'@postConfirmMail',
-                ],
-            );
+                // mail action at edit
+                Route::get(
+                    'mail/list',
+                    [
+                        'as' => 'settings.user.mail.list',
+                        'uses' => SettingsUserController::class.'@getMailList',
+                    ],
+                );
+                Route::post(
+                    'mail/add',
+                    [
+                        'as' => 'settings.user.mail.add',
+                        'uses' => SettingsUserController::class.'@postAddMail',
+                    ],
+                );
+                Route::post(
+                    'mail/delete',
+                    [
+                        'as' => 'settings.user.mail.delete',
+                        'uses' => SettingsUserController::class.'@postDeleteMail',
+                    ],
+                );
+                Route::post(
+                    'mail/confirm',
+                    [
+                        'as' => 'settings.user.mail.confirm',
+                        'uses' => SettingsUserController::class.'@postConfirmMail',
+                    ],
+                );
 
-            // page to delete users
-            Route::get(
-                'delete',
-                [
-                    'as' => 'settings.user.delete',
-                    'uses' => SettingsUserController::class.'@deletePage',
-                ],
-            );
+                // page to delete users
+                Route::get(
+                    'delete',
+                    [
+                        'as' => 'settings.user.delete',
+                        'uses' => SettingsUserController::class.'@deletePage',
+                    ],
+                );
 
-            // delete users
-            Route::delete(
-                '/',
-                [
-                    'as' => 'settings.user.destroy',
-                    'uses' => SettingsUserController::class.'@destroy',
-                ],
-            );
-            Route::get(
-                '{id}/edit',
-                [
-                    'as' => 'settings.user.edit',
-                    'uses' => SettingsUserController::class.'@edit',
-                    'settings_menu' => 'user.edit',
-                    'permission' => 'user.edit',
+                // delete users
+                Route::delete(
+                    '/',
+                    [
+                        'as' => 'settings.user.destroy',
+                        'uses' => SettingsUserController::class.'@destroy',
+                    ],
+                );
+                Route::get(
+                    '{id}/edit',
+                    [
+                        'as' => 'settings.user.edit',
+                        'uses' => SettingsUserController::class.'@edit',
+                        'settings_menu' => 'user.edit',
+                        'permission' => 'user.edit',
 
-                ],
-            );
-            // update user
-            Route::put(
-                '{id}',
-                [
-                    'as' => 'settings.user.update',
-                    'uses' => SettingsUserController::class.'@update',
-                ],
-            );
-        });
+                    ],
+                );
+                // update user
+                Route::put(
+                    '{id}',
+                    [
+                        'as' => 'settings.user.update',
+                        'uses' => SettingsUserController::class.'@update',
+                    ],
+                );
+            }
+        );
 
         // setting
         Route::group(
@@ -1050,36 +1053,39 @@ Route::settings(
             ],
         );
 
-        Route::group(['prefix' => 'config'], function () {
-            Route::get(
-                '/',
-                [
-                    'as' => 'settings.theme.config',
-                    'uses' => ThemeSettingsController::class.'@editConfig',
-                ],
-            );
-            Route::put(
-                '/',
-                [
-                    'as' => 'settings.theme.config.update',
-                    'uses' => ThemeSettingsController::class.'@updateConfig',
-                ],
-            );
-            Route::delete(
-                '/',
-                [
-                    'as' => 'settings.theme.config.destroy',
-                    'uses' => ThemeSettingsController::class.'@deleteConfig',
-                ],
-            );
-            Route::post(
-                '/',
-                [
-                    'as' => 'settings.theme.config.store',
-                    'uses' => ThemeSettingsController::class.'@createConfig',
-                ],
-            );
-        });
+        Route::group(
+            ['prefix' => 'config'],
+            function () {
+                Route::get(
+                    '/',
+                    [
+                        'as' => 'settings.theme.config',
+                        'uses' => ThemeSettingsController::class.'@editConfig',
+                    ],
+                );
+                Route::put(
+                    '/',
+                    [
+                        'as' => 'settings.theme.config.update',
+                        'uses' => ThemeSettingsController::class.'@updateConfig',
+                    ],
+                );
+                Route::delete(
+                    '/',
+                    [
+                        'as' => 'settings.theme.config.destroy',
+                        'uses' => ThemeSettingsController::class.'@deleteConfig',
+                    ],
+                );
+                Route::post(
+                    '/',
+                    [
+                        'as' => 'settings.theme.config.store',
+                        'uses' => ThemeSettingsController::class.'@createConfig',
+                    ],
+                );
+            }
+        );
 
         Route::get(
             'set_preview',
@@ -1404,51 +1410,57 @@ Route::group([
         'uses' => MediaLibraryController::class.'@drop',
     ]);
 
-    Route::group(['prefix' => 'folder'], function () {
-        Route::get('/{folder_id}', [
-            'as' => 'media_library.get_folder',
-            'uses' => MediaLibraryController::class.'@getFolder',
-        ]);
-        Route::post('/', [
-            'as' => 'media_library.store_folder',
-            'uses' => MediaLibraryController::class.'@createFolder',
-        ]);
-        Route::put('/{folder_id}', [
-            'as' => 'media_library.update_folder',
-            'uses' => MediaLibraryController::class.'@updateFolder',
-        ]);
-        Route::post('/{folder_id}/move', [
-            'as' => 'media_library.move_folder',
-            'uses' => MediaLibraryController::class.'@moveFolder',
-        ]);
-    });
+    Route::group(
+        ['prefix' => 'folder'],
+        function () {
+            Route::get('/{folder_id}', [
+                'as' => 'media_library.get_folder',
+                'uses' => MediaLibraryController::class.'@getFolder',
+            ]);
+            Route::post('/', [
+                'as' => 'media_library.store_folder',
+                'uses' => MediaLibraryController::class.'@createFolder',
+            ]);
+            Route::put('/{folder_id}', [
+                'as' => 'media_library.update_folder',
+                'uses' => MediaLibraryController::class.'@updateFolder',
+            ]);
+            Route::post('/{folder_id}/move', [
+                'as' => 'media_library.move_folder',
+                'uses' => MediaLibraryController::class.'@moveFolder',
+            ]);
+        }
+    );
 
-    Route::group(['prefix' => 'file'], function () {
-        Route::get('/{mediaLibraryFileId}', [
-            'as' => 'media_library.get_file',
-            'uses' => MediaLibraryController::class.'@getFile',
-        ]);
-        Route::put('/{mediaLibraryFileId}', [
-            'as' => 'media_library.update_file',
-            'uses' => MediaLibraryController::class.'@updateFile',
-        ]);
-        Route::post('/{mediaLibraryFileId}/modify', [
-            'as' => 'media_library.modify_file',
-            'uses' => MediaLibraryController::class.'@modifyFile',
-        ]);
-        Route::post('/', [
-            'as' => 'media_library.upload',
-            'uses' => MediaLibraryController::class.'@upload',
-        ]);
-        Route::post('/move', [
-            'as' => 'media_library.move_file',
-            'uses' => MediaLibraryController::class.'@moveFile',
-        ]);
-        Route::get('/{mediaLibraryFileId?}/download', [
-            'as' => 'media_library.download_file',
-            'uses' => MediaLibraryController::class.'@download',
-        ]);
-    });
+    Route::group(
+        ['prefix' => 'file'],
+        function () {
+            Route::get('/{mediaLibraryFileId}', [
+                'as' => 'media_library.get_file',
+                'uses' => MediaLibraryController::class.'@getFile',
+            ]);
+            Route::put('/{mediaLibraryFileId}', [
+                'as' => 'media_library.update_file',
+                'uses' => MediaLibraryController::class.'@updateFile',
+            ]);
+            Route::post('/{mediaLibraryFileId}/modify', [
+                'as' => 'media_library.modify_file',
+                'uses' => MediaLibraryController::class.'@modifyFile',
+            ]);
+            Route::post('/', [
+                'as' => 'media_library.upload',
+                'uses' => MediaLibraryController::class.'@upload',
+            ]);
+            Route::post('/move', [
+                'as' => 'media_library.move_file',
+                'uses' => MediaLibraryController::class.'@moveFile',
+            ]);
+            Route::get('/{mediaLibraryFileId?}/download', [
+                'as' => 'media_library.download_file',
+                'uses' => MediaLibraryController::class.'@download',
+            ]);
+        }
+    );
 });
 
 Route::settings('dynamicField', function () {
@@ -1704,59 +1716,62 @@ Route::settings('editor', function () {
         );
     });
 
-    Route::group(['prefix' => 'setting'], function () {
-        Route::post(
-            '{instanceId}',
-            [
-                'as' => 'settings.editor.setting',
-                'uses' => EditorController::class.'@setting',
-            ],
-        );
-        Route::get(
-            '{instanceId}/detail',
-            [
-                'as' => 'settings.editor.setting.detail',
-                'uses' => EditorController::class.'@getDetailSetting',
-            ],
-        );
-        Route::post(
-            '{instanceId}/detail',
-            [
-                'as' => 'settings.editor.setting.detail.update',
-                'uses' => EditorController::class.'@postDetailSetting',
-            ],
-        );
+    Route::group(
+        ['prefix' => 'setting'],
+        function () {
+            Route::post(
+                '{instanceId}',
+                [
+                    'as' => 'settings.editor.setting',
+                    'uses' => EditorController::class.'@setting',
+                ],
+            );
+            Route::get(
+                '{instanceId}/detail',
+                [
+                    'as' => 'settings.editor.setting.detail',
+                    'uses' => EditorController::class.'@getDetailSetting',
+                ],
+            );
+            Route::post(
+                '{instanceId}/detail',
+                [
+                    'as' => 'settings.editor.setting.detail.update',
+                    'uses' => EditorController::class.'@postDetailSetting',
+                ],
+            );
 
-        Route::get(
-            '{instanceId}/perm',
-            [
-                'as' => 'settings.editor.setting.perm',
-                'uses' => EditorController::class.'@getPermSetting',
-            ],
-        );
-        Route::post(
-            '{instanceId}/perm',
-            [
-                'as' => 'settings.editor.setting.perm.update',
-                'uses' => EditorController::class.'@postPermSetting',
-            ],
-        );
+            Route::get(
+                '{instanceId}/perm',
+                [
+                    'as' => 'settings.editor.setting.perm',
+                    'uses' => EditorController::class.'@getPermSetting',
+                ],
+            );
+            Route::post(
+                '{instanceId}/perm',
+                [
+                    'as' => 'settings.editor.setting.perm.update',
+                    'uses' => EditorController::class.'@postPermSetting',
+                ],
+            );
 
-        Route::get(
-            '{instanceId}/tool',
-            [
-                'as' => 'settings.editor.setting.tool',
-                'uses' => EditorController::class.'@getToolSetting',
-            ],
-        );
-        Route::post(
-            '{instanceId}/tool',
-            [
-                'as' => 'settings.editor.setting.tool.update',
-                'uses' => EditorController::class.'@postToolSetting',
-            ],
-        );
-    });
+            Route::get(
+                '{instanceId}/tool',
+                [
+                    'as' => 'settings.editor.setting.tool',
+                    'uses' => EditorController::class.'@getToolSetting',
+                ],
+            );
+            Route::post(
+                '{instanceId}/tool',
+                [
+                    'as' => 'settings.editor.setting.tool.update',
+                    'uses' => EditorController::class.'@postToolSetting',
+                ],
+            );
+        }
+    );
 });
 
 Route::group(['prefix' => 'editor'], function () {

@@ -490,9 +490,13 @@ abstract class AbstractEditor implements ComponentInterface
 
         foreach ($args['contentDomOptions'] as $name => $value) {
             // Spatie treats false as a present boolean attribute and emits names verbatim.
-            if ($value === false || $value === null || ! preg_match('/^[a-z_:][a-z0-9_.:-]*$/iD', (string) $name)) {
+            if ($value === false || $value === null || ! preg_match(
+                '/^[a-z_:][a-z0-9_.:-]*$/iD',
+                (string) $name
+            )) {
                 continue;
             }
+
             $attributes[$name] = is_array($value) ? implode(' ', $value) : $value;
         }
 
@@ -559,7 +563,11 @@ abstract class AbstractEditor implements ComponentInterface
 
     protected function mention($content)
     {
-        $mentions = $this->collectNodeData($content, selector: '.'.$this->getMentionClassName(), attributes: 'data-id');
+        $mentions = $this->collectNodeData(
+            $content,
+            selector: '.'.$this->getMentionClassName(),
+            attributes: 'data-id'
+        );
 
         foreach ($mentions as $mention) {
             $name = ltrim((string) $mention['text'], characters: '@');

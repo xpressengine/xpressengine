@@ -33,7 +33,7 @@ final class ExternalSecretTraceTest extends TestCase
 
     public function test_recaptcha_constructor_keeps_the_public_key_and_request_visible(): void
     {
-        $request = new Request;
+        $request = new Request();
         $secret = 'trace-recaptcha-'.bin2hex(random_bytes(8));
         $arguments = ['public-site-key', $secret, $request, null];
 
@@ -43,6 +43,7 @@ final class ExternalSecretTraceTest extends TestCase
             self::fail('Expected the missing frontend handler to be rejected.');
         } catch (TypeError $error) {
             $args = $error->getTrace()[0]['args'];
+
             self::assertSame('public-site-key', $args[0]);
             self::assertInstanceOf(SensitiveParameterValue::class, $args[1]);
             self::assertSame($secret, $args[1]->getValue());
@@ -60,6 +61,7 @@ final class ExternalSecretTraceTest extends TestCase
             self::fail('Expected a non-string repository token to be rejected.');
         } catch (TypeError $error) {
             $argument = $error->getTrace()[0]['args'][0];
+
             self::assertInstanceOf(SensitiveParameterValue::class, $argument);
             self::assertSame($token, $argument->getValue());
         }
@@ -84,9 +86,11 @@ final class ExternalSecretTraceTest extends TestCase
             self::fail('Expected the store URL to fail.');
         } catch (RuntimeException $error) {
             $args = array_column($error->getTrace(), 'args', 'function');
+
             self::assertSame('calendar', $args['search'][0]['query']);
             self::assertSame(2, $args['search'][1]);
             self::assertSame('calendar', $args['request'][1]['q']);
+
             foreach ([$args['search'][0], $args['request'][1]] as $filters) {
                 self::assertInstanceOf(SensitiveParameterValue::class, $filters['site_token']);
                 self::assertSame($token, $filters['site_token']->getValue());
@@ -103,7 +107,9 @@ final class ExternalSecretTraceTest extends TestCase
             self::fail('Expected the store URL to fail.');
         } catch (RuntimeException $error) {
             $args = array_column($error->getTrace(), 'args', 'function');
+
             self::assertSame('plugins/purchased', $args['request'][0]);
+
             foreach ([$args['purchased'][0], $args['request'][1]['site_token']] as $argument) {
                 self::assertInstanceOf(SensitiveParameterValue::class, $argument);
                 self::assertSame($token, $argument->getValue());
@@ -115,9 +121,9 @@ final class ExternalSecretTraceTest extends TestCase
     {
         $input = new ArrayInput([]);
         $input->setInteractive(false);
-        $command = new XeInstallCommand(new Filesystem);
+        $command = new XeInstallCommand(new Filesystem());
         $command->setInput($input);
-        $command->setOutput(new OutputStyle($input, new BufferedOutput));
+        $command->setOutput(new OutputStyle($input, new BufferedOutput()));
         $ask = (new ReflectionMethod($command, 'askDatabasePassword'))->getClosure($command);
         $password = 'trace-database-'.bin2hex(random_bytes(8));
 
@@ -126,8 +132,10 @@ final class ExternalSecretTraceTest extends TestCase
             self::fail('Expected the noninteractive prompt to stop.');
         } catch (MissingInputException $error) {
             $args = array_column($error->getTrace(), 'args', 'function');
+
             self::assertSame('database password', $args['secretDefault'][0]);
             self::assertFalse($args['secretDefault'][1]);
+
             foreach ([$args['askDatabasePassword'][0], $args['secretDefault'][2]] as $argument) {
                 self::assertInstanceOf(SensitiveParameterValue::class, $argument);
                 self::assertSame($password, $argument->getValue());

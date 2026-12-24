@@ -10,7 +10,7 @@ final class CreateMediaFolderRequest extends FormRequest
 {
     public function parentId(): string
     {
-        return (string)$this->validated('parent_id', '');
+        return (string) $this->validated('parent_id', '');
     }
 
     public function folderName(): string

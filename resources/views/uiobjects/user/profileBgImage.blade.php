@@ -1,18 +1,18 @@
 @php
+    use Illuminate\Support\Arr;
+
     /**
      * @var array<string, mixed> $args
-     */
-    /**
      * @var int $seq
      */
 
-    use Illuminate\Support\Arr;
 @endphp
-
 
 <div class="__xe_imagebox_{{ $seq }}">
     <div class="__xe_inputBtn fileinput-button btn_file __xe_imgUploadBox" style="display: none;">
-        <strong>{{ xe_trans('xe::update') }}</strong>
+        <strong>
+            {{ xe_trans('xe::update') }}
+        </strong>
         <input
                 class="__xe_file_{{ $seq }}"
                 type="file"
@@ -21,7 +21,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     jQuery(function ($) {
         const $box = $('.__xe_imagebox_{{ $seq }}');
         const $preview = $('<div role="alert">').appendTo($box);
@@ -55,4 +56,5 @@
             }
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

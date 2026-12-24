@@ -3,54 +3,39 @@
 
     /**
      * @var \Xpressengine\Config\ConfigEntity $siteConfig
-     */
-    /**
      * @var \Xpressengine\Seo\SeoSetting $seoSetting
-     */
-    /**
      * @var \Xpressengine\Config\ConfigEntity $userConfig
-     */
-    /**
      * @var \Xpressengine\Config\ConfigEntity $registerConfig
-     */
-    /**
      * @var \Xpressengine\Config\ConfigEntity $pluginConfig
-     */
-    /**
      * @var \Xpressengine\Site\Site $currentSite
-     */
-    /**
      * @var \Xpressengine\Captcha\CaptchaManager $captchaManager
-     */
-    /**
      * @var bool $smtpRegistered
-     */
-    /**
+     *
      * @var array{
      *     mainTitle: string,
      *     subTitle: string,
      *     description: string
      * } $langs
-     */
-    /**
+     *
      * @var string $message
      */
 @endphp
+
 <div class="panel-group">
     <input
-            type="hidden"
-            id="defaultSettingMainTitle"
-            value="{{ $langs['mainTitle'] }}"
+        type="hidden"
+        id="defaultSettingMainTitle"
+        value="{{ $langs['mainTitle'] }}"
     />
     <input
-            type="hidden"
-            id="defaultSettingSubTitle"
-            value="{{ $langs['subTitle'] }}"
+        type="hidden"
+        id="defaultSettingSubTitle"
+        value="{{ $langs['subTitle'] }}"
     />
     <input
-            type="hidden"
-            id="defaultSettingDescription"
-            value="{{ $langs['description'] }}"
+        type="hidden"
+        id="defaultSettingDescription"
+        value="{{ $langs['description'] }}"
     />
 
     <form
@@ -62,9 +47,9 @@
     >
         <div class="panel">
             <input
-                    type="hidden"
-                    name="_token"
-                    value="{{ csrf_token() }}"
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token() }}"
             />
             <div class="panel-heading">
                 <div class="pull-left">
@@ -150,8 +135,9 @@
                             </small>
                             <div class="basic-setting-preview-favicon">
                                 <div class="basic-setting-preview-favicon__background-image"></div>
-                                <div class="basic-setting-preview-favicon__image basic-setting-preview-favicon__image--thumbnail __basic-setting-preview-favicon__image--thumbnail"
-                                    style="background-image: url( {{ app(SiteHandler::class)->getSiteConfig()->get('favicon.path') }} )"
+                                <div
+                                        class="basic-setting-preview-favicon__image basic-setting-preview-favicon__image--thumbnail __basic-setting-preview-favicon__image--thumbnail"
+                                        style="background-image: url( {{ app(SiteHandler::class)->getSiteConfig()->get('favicon.path') }} )"
                                 ></div>
                             </div>
                         </div>
@@ -243,7 +229,9 @@
                         <div class="col-sm-6">
                             <div class="basic-setting-preview">
                                 <span
-                                    class="basic-setting-preview__title">{{ xe_trans('xe::siteSettingSEOPreview') }}</span>
+                                    class="basic-setting-preview__title">
+                                    {{ xe_trans('xe::siteSettingSEOPreview') }}
+                                </span>
                                 <div
                                     class="basic-setting-preview-inner basic-setting-preview-google-inner">
                                     <div class="basic-setting-preview-google">
@@ -265,11 +253,14 @@
                         <div class="col-sm-6 basic-setting-preview-box">
                             <div class="basic-setting-preview">
                                 <span
-                                    class="basic-setting-preview__title">{{ xe_trans('xe::siteSettingSNSPreview') }}</span>
+                                    class="basic-setting-preview__title">
+                                    {{ xe_trans('xe::siteSettingSNSPreview') }}
+                                </span>
                                 <div class="basic-setting-preview-inner">
                                     <div class="basic-setting-preview-facebook">
-                                        <p class="basic-setting-preview-facebook__alert-text __basic-setting-preview-facebook__alert-text"
-                                            style="display: none"
+                                        <p
+                                                class="basic-setting-preview-facebook__alert-text __basic-setting-preview-facebook__alert-text"
+                                                style="display: none"
                                         >
                                             {{ xe_trans('xe::siteSettingBrowserNotSupport') }}
                                         </p>
@@ -337,10 +328,10 @@
                                     {{ xe_trans('xe::siteSettingWebmasterEmailAddressDescription') }}
                                 </small>
                                 <input
-                                        type="email"
-                                        name="webmasterEmail"
-                                        class="form-control"
-                                        value="{{ $userConfig->get('webmasterEmail') }}"
+                                    type="email"
+                                    name="webmasterEmail"
+                                    class="form-control"
+                                    value="{{ $userConfig->get('webmasterEmail') }}"
                                 />
                             </div>
                         </div>
@@ -370,10 +361,10 @@
                                     {{ xe_trans('xe::siteSettingInputTokenDescription') }}
                                 </small>
                                 <input
-                                        type="text"
-                                        class="form-control"
-                                        name="site_token"
-                                        value="{{ $pluginConfig->get('site_token') }}"
+                                    type="text"
+                                    class="form-control"
+                                    name="site_token"
+                                    value="{{ $pluginConfig->get('site_token') }}"
                                 />
                             </div>
                         </div>

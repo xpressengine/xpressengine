@@ -107,7 +107,13 @@ final class PasswordController extends Controller
         $email = $credentials['email'];
 
         return match ($resetLinkStatus) {
-            PasswordBroker::RESET_LINK_SENT => redirect()->back()->with('status', $resetLinkStatus)->with('email', $email),
+            PasswordBroker::RESET_LINK_SENT => redirect()->back()->with(
+                'status',
+                $resetLinkStatus
+            )->with(
+                'email',
+                $email
+            ),
             PasswordBroker::INVALID_USER => redirect()->back()->with('alert', [
                 'type' => 'danger',
                 'message' => xe_trans('xe::emailNotRegisteredOrPendingRegistration'),
@@ -134,7 +140,7 @@ final class PasswordController extends Controller
         $email = $request->query('email');
 
         if (is_null($token)) {
-            throw new NotFoundHttpException;
+            throw new NotFoundHttpException();
         }
 
         return XePresenter::make('password', [

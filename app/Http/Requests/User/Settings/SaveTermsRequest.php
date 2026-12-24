@@ -35,6 +35,7 @@ final class SaveTermsRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $id = $this->route('id');
+
         if ($id !== null && ! ($this->term = app(TermsHandler::class)->find($id))) {
             throw new HttpException(422, "undefined [#{$id}]");
         }

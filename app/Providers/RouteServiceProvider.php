@@ -70,7 +70,7 @@ class RouteServiceProvider extends ServiceProvider
 
         $this->app->booted(function () {
             $router = $this->app->make('router');
-            $routes = new RouteCollection;
+            $routes = new RouteCollection();
 
             foreach ($router->getRoutes() as $route) {
                 $routes->add($route);

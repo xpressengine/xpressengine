@@ -86,7 +86,7 @@ final class ComposerProcessTest extends TestCase
 
             file_put_contents(
                 $dir.'/composer.json',
-                json_encode($manifest, JSON_THROW_ON_ERROR)
+                json_encode($manifest, JSON_THROW_ON_ERROR),
             );
             file_put_contents($dir.'/expected-token-hash', hash('sha256', $token));
             file_put_contents($dir.'/Probe.php', <<<'PHP'
@@ -109,7 +109,7 @@ PHP);
                 'update',
                 'install',
             ] as $command) {
-                $output = new BufferedOutput;
+                $output = new BufferedOutput();
                 $code = $runner->runComposer([
                     'command' => $command,
                     '--working-dir' => $dir,
@@ -137,7 +137,7 @@ PHP);
         } finally {
             $this->app->instance(ConfigManager::class, $manager);
 
-            (new Filesystem)->deleteDirectory($dir);
+            (new Filesystem())->deleteDirectory($dir);
         }
     }
 
@@ -150,7 +150,7 @@ PHP);
         $dir = sys_get_temp_dir().'/xe-merge-'.bin2hex(random_bytes(8));
         mkdir($dir.'/storage/app', 0700, true);
 
-        $output = new BufferedOutput;
+        $output = new BufferedOutput();
         $plugin = 'wikimedia/composer-merge-plugin';
         $settings = 'storage/app/composer.plugins.json';
         $root = [
@@ -213,7 +213,7 @@ PHP);
             $this->assertSame($lock, file_get_contents($dir.'/composer.lock'));
             $this->assertSame($request, file_get_contents($dir.'/'.$settings));
         } finally {
-            (new Filesystem)->deleteDirectory($dir);
+            (new Filesystem())->deleteDirectory($dir);
         }
     }
 
@@ -242,7 +242,7 @@ PHP);
             '--working-dir' => $dir,
         ];
 
-        $output = new BufferedOutput;
+        $output = new BufferedOutput();
 
         $manifest = [
             'name' => 'xe/isolated-update',
@@ -276,7 +276,7 @@ class ComposerProcessProbe
 PHP);
             file_put_contents($dir.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
 
-            $failedOutput = new BufferedOutput;
+            $failedOutput = new BufferedOutput();
 
             $this->assertSame(2, $runner->runComposer($inputs, true, $failedOutput));
             $this->assertStringContainsString('xe/missing-package', $failedOutput->fetch());
@@ -300,7 +300,7 @@ PHP);
             $this->assertFalse($skip);
             $this->assertFileExists($dir.'/composer.lock');
 
-            $showOutput = new BufferedOutput;
+            $showOutput = new BufferedOutput();
 
             $this->assertSame(0, $runner->runComposer([
                 'command' => 'show',
@@ -316,7 +316,7 @@ PHP);
             $this->assertSame($manifest['name'], $package['name']);
             $this->assertSame($before, $environment());
         } finally {
-            (new Filesystem)->deleteDirectory($dir);
+            (new Filesystem())->deleteDirectory($dir);
         }
     }
 }

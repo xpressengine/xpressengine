@@ -1234,7 +1234,7 @@ class ThemeMigration extends Migration
     {
         $fileId = (string) $imageInfo['id'];
 
-        return (new Html)->img((string) $imageInfo['path'], (string) $imageInfo['filename'])
+        return (new Html())->img((string) $imageInfo['path'], (string) $imageInfo['filename'])
             ->class('__xe_image')
             ->attribute('data-id', $fileId)
             ->attribute('xe-file-id', $fileId)
@@ -1243,7 +1243,7 @@ class ThemeMigration extends Migration
 
     private function settingsLink(string $routeName, string $label): string
     {
-        return (new Html)->a(route(name: $routeName, absolute: false), $label)
+        return (new Html())->a(route(name: $routeName, absolute: false), $label)
             ->attribute('target', '_blank')
             ->toHtml();
     }

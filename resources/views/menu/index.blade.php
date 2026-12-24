@@ -3,8 +3,6 @@
 
     /**
      * @var string|null $home
-     */
-    /**
      * @var array<string, \Xpressengine\Menu\Models\Menu> $menus
      */
 

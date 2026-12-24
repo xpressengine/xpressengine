@@ -1,11 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Menu\Models\Menu $menu
-     */
-    /**
      * @var array<string, mixed> $access
-     */
-    /**
      * @var array<string, mixed> $visible
      */
 @endphp

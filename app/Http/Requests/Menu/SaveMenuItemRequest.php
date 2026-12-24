@@ -82,12 +82,17 @@ final class SaveMenuItemRequest extends XeFormRequest
         ];
     }
 
-    /** @return string[] */
+    /**
+     * @return string[]
+     */
     public static function pendingItemImageIds(Request $request): array
     {
         $ids = $request->session()->get(self::PENDING_ITEM_IMAGES_SESSION_KEY, []);
 
-        return is_array($ids) ? array_values(array_map('strval', array_filter($ids, 'is_scalar'))) : [];
+        return is_array($ids) ? array_values(array_map(
+            'strval',
+            array_filter($ids, 'is_scalar')
+        )) : [];
     }
 
     public function forgetPendingItemImages(): void
@@ -127,7 +132,7 @@ final class SaveMenuItemRequest extends XeFormRequest
                         'mimes:gif,jpg,jpeg,png',
                         'max:'.self::ITEM_IMAGE_MAX_KILOBYTES,
                         StorageFileUploadRule::make(),
-                    ]
+                    ],
                 ],
                 [],
                 [$name => $this->itemImageLabel($name)],
@@ -148,7 +153,7 @@ final class SaveMenuItemRequest extends XeFormRequest
             }
 
             // 검증 실패 후에도 미리보기가 남도록 old input을 만드는 원본 요청에도 id를 넣는다.
-            $id = (string)$file->getKey();
+            $id = (string) $file->getKey();
             $pending[] = $id;
             $this->merge([$name => $id]);
             $this->originalRequest->merge([$name => $id]);

@@ -80,20 +80,29 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
     {
         // Neither an indexed container nor a service capturing one is shared
         // between resolutions in potentially different authentication/site contexts.
-        $this->app->bind(SpotlightContainer::class, static function (Application $application): SpotlightContainer {
-            $container = new SpotlightContainer($application->make(LoggerInterface::class));
+        $this->app->bind(
+            SpotlightContainer::class,
+            static function (Application $application): SpotlightContainer {
+                $container = new SpotlightContainer($application->make(LoggerInterface::class));
 
-            foreach (self::IMPORTERS as $key => $class) {
-                $container->addImporter($key, $application->make($class));
+                foreach (self::IMPORTERS as $key => $class) {
+                    $container->addImporter($key, $application->make($class));
+                }
+
+                if (class_exists(BoardModule::class)) {
+                    $container->addImporter(
+                        BoardModuleImporter::KEY,
+                        $application->make(BoardModuleImporter::class)
+                    );
+                    $container->addImporter(
+                        BoardCommentImporter::KEY,
+                        $application->make(BoardCommentImporter::class)
+                    );
+                }
+
+                return $container;
             }
-
-            if (class_exists(BoardModule::class)) {
-                $container->addImporter(BoardModuleImporter::KEY, $application->make(BoardModuleImporter::class));
-                $container->addImporter(BoardCommentImporter::KEY, $application->make(BoardCommentImporter::class));
-            }
-
-            return $container;
-        });
+        );
     }
 
     private function registerSpotlightService(): void
@@ -111,6 +120,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
         if (! $guard->check()) {
             return null;
         }
+
         $user = $guard->user();
 
         return $user instanceof UserInterface && in_array($user->getRating(), [
@@ -126,8 +136,12 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
             if ($this->authenticatedAdministrator($application) === null) {
                 return;
             }
+
             $siteKey = $application->make(SiteHandler::class)->getCurrentSiteKey();
-            $menus = $application->make(MenuHandler::class)->menus()->fetchBySiteKey($siteKey, 'items');
+            $menus = $application->make(MenuHandler::class)->menus()->fetchBySiteKey(
+                $siteKey,
+                'items'
+            );
 
             if (! is_iterable($menus)) {
                 return;
@@ -141,6 +155,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
                 ) {
                     continue;
                 }
+
                 $container->add($menu, MenuImporter::KEY);
                 $items = $menu->getAttribute('items');
 
@@ -156,6 +171,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
                     ) {
                         continue;
                     }
+
                     $container->add($item, MenuItemImporter::KEY);
 
                     if (
@@ -164,6 +180,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
                     ) {
                         continue;
                     }
+
                     $container->add($item, BoardModuleImporter::KEY);
 
                     $key = $item->getKey();
@@ -173,7 +190,11 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
                     }
 
                     $configManager ??= $application->make(ConfigManager::class);
-                    $boardConfig = $configManager->get(sprintf('%s.%s', BoardModule::getId(), (string) $key));
+                    $boardConfig = $configManager->get(sprintf(
+                        '%s.%s',
+                        BoardModule::getId(),
+                        (string) $key
+                    ));
 
                     if ($boardConfig?->get('comment', false)) {
                         $container->add($item, BoardCommentImporter::KEY);
@@ -191,6 +212,7 @@ final class SpotlightServiceProvider extends ServiceProvider implements Deferrab
             if ($user === null) {
                 return;
             }
+
             $isSuper = $user->getRating() === Rating::SUPER;
 
             foreach ($application->make(SettingsHandler::class)->getSettingsMenus($isSuper) as $menu) {

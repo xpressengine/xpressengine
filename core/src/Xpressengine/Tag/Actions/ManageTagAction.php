@@ -45,8 +45,11 @@ readonly class ManageTagAction
      *
      * @throws Throwable 트랜잭션 안에서 태그 생성 또는 동기화가 실패하면 전달한다.
      */
-    public function set(string|int $taggableId, array $normalizedWords = [], ?string $instanceId = null): EloquentCollection
-    {
+    public function set(
+        string|int $taggableId,
+        array $normalizedWords = [],
+        ?string $instanceId = null
+    ): EloquentCollection {
         $normalizedWords = $this->tagWordNormalizer->normalize($normalizedWords);
 
         return $this->fetchTagsAction->query()->getModel()->getConnection()->transaction(
@@ -81,7 +84,7 @@ readonly class ManageTagAction
     private function resolveByWords(array $words, ?string $instanceId = null): EloquentCollection
     {
         if ($words === []) {
-            return new EloquentCollection;
+            return new EloquentCollection();
         }
 
         $resolvedTags = $this->fetchTagsAction->fetchByWords(

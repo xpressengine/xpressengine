@@ -125,7 +125,7 @@ final class ThemeController extends Controller
                 file_put_contents($themeCacheFilePath, $content);
             }
         } catch (Exception) {
-            throw new FileAccessDeniedHttpException;
+            throw new FileAccessDeniedHttpException();
         }
 
         return redirect()->back()->with('alert', [

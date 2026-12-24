@@ -58,7 +58,6 @@ trait EloquentRepositoryTrait
     /**
      * update
      *
-     *
      * @return Model
      */
     public function update(Model $item, array $data = [])
@@ -70,7 +69,6 @@ trait EloquentRepositoryTrait
 
     /**
      * delete
-     *
      *
      * @return bool|null
      * @throws Exception
@@ -134,7 +132,7 @@ trait EloquentRepositoryTrait
     {
         $class = $this->getModel();
 
-        return new $class;
+        return new $class();
     }
 
     /**

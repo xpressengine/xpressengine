@@ -24,8 +24,8 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Cookie\CookieJar;
 use Illuminate\Support\Facades\Facade;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -61,12 +61,12 @@ final class SkinProvidersTest extends TestCase
     public function test_bind_provider_registers_skin_handler_alias(): void
     {
         $app = new Application(dirname(__DIR__, 3));
-        $interception = new FakeInterception;
+        $interception = new FakeInterception();
 
         $app->instance('xe.interception', $interception);
         $app->instance(
             SkinComponentStore::class,
-            new SkinComponentStore(new PluginRegister(new RegisterContainer)),
+            new SkinComponentStore(new PluginRegister(new RegisterContainer())),
         );
         $app->instance(SkinEntityFactory::class, new SkinEntityFactory(new SkinFactory($app)));
 
@@ -91,7 +91,7 @@ final class SkinProvidersTest extends TestCase
             ->andReturn([]);
         $app->instance(ConfigRepository::class, $configRepository);
         $app->instance(ConfigManager::class, m::mock(ConfigManager::class));
-        $app->instance('xe.register', new RegisterContainer);
+        $app->instance('xe.register', new RegisterContainer());
 
         /** @var AuthFactory&MockInterface $auth */
         $auth = m::mock(AuthFactory::class);
@@ -102,8 +102,8 @@ final class SkinProvidersTest extends TestCase
         $app->instance(
             MobileDetector::class,
             new MobileDetector(
-                new MobileDetect,
-                new MobileModeCookieStore(new CookieJar),
+                new MobileDetect(),
+                new MobileModeCookieStore(new CookieJar()),
             ),
         );
 
@@ -144,7 +144,7 @@ final class SkinProvidersTest extends TestCase
     public function test_skin_error_services_are_singletons(): void
     {
         $app = new Application(dirname(__DIR__, 3));
-        $register = new RegisterContainer;
+        $register = new RegisterContainer();
 
         /** @var ConfigRepository&MockInterface $configRepository */
         $configRepository = m::mock(ConfigRepository::class);
@@ -199,7 +199,7 @@ final class SkinProvidersTest extends TestCase
     public function test_component_provider_registers_skin_select(): void
     {
         $app = new Application(dirname(__DIR__, 3));
-        $pluginRegister = new PluginRegister(new RegisterContainer);
+        $pluginRegister = new PluginRegister(new RegisterContainer());
 
         $app->instance(PluginRegister::class, $pluginRegister);
         $provider = new SkinComponentServiceProvider($app);
@@ -207,7 +207,7 @@ final class SkinProvidersTest extends TestCase
 
         $method = new ReflectionMethod(
             SkinComponentServiceProvider::class,
-            'registerComponents'
+            'registerComponents',
         );
 
         $method->invoke($provider, $pluginRegister);

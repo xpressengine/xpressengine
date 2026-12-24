@@ -28,11 +28,11 @@ use Xpressengine\User\UserHandler;
  */
 class DefaultPart extends RegisterFormPart
 {
-    const string ID = 'default-info';
+    public const string ID = 'default-info';
 
-    const string NAME = 'xe::defaultInfo';
+    public const string NAME = 'xe::defaultInfo';
 
-    const string DESCRIPTION = 'xe::descDefaultInfo';
+    public const string DESCRIPTION = 'xe::descDefaultInfo';
 
     /**
      * Indicates if the form part is implicit

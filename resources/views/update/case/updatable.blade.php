@@ -1,17 +1,9 @@
 @php
     /**
      * @var string $installedVersion
-     */
-    /**
      * @var array<int, string> $updatables
-     */
-    /**
      * @var bool $localUpdateAvailable
-     */
-    /**
      * @var mixed $useCoreWebUpdate
-     */
-    /**
      * @var \Xpressengine\Foundation\Operations\CoreOperation $operation
      */
 @endphp
@@ -37,7 +29,9 @@
                     <strong>{{ xe_trans('xe::currentInstalledVersion') }}:
                         {{ $installedVersion }}</strong>
                     <br>
-                    <strong>{{ xe_trans('xe::downloadedVersion') }}: {{ __XE_VERSION__ }}</strong>
+                    <strong>
+                        {{ xe_trans('xe::downloadedVersion') }}: {{ __XE_VERSION__ }}
+                    </strong>
                 </p>
 
 
@@ -46,9 +40,9 @@
                 <div class="checkbox">
                     <label>
                         <input
-                                type="checkbox"
-                                name="skip-composer"
-                                value="Y"
+                            type="checkbox"
+                            name="skip-composer"
+                            value="Y"
                         />
                         <code>composer update</code> {{ xe_trans('xe::doNotRun') }}
 
@@ -66,7 +60,9 @@
                         {{ xe_trans('xe::updateVersion') }} :
                         <select name="version">
                             @foreach (array_reverse($updatables) as $updatable)
-                                <option value="{{ $updatable }}">{{ $updatable }}</option>
+                                <option value="{{ $updatable }}">
+                                    {{ $updatable }}
+                                </option>
                             @endforeach
                         </select>
                         @if ($localUpdateAvailable)
@@ -82,9 +78,9 @@
                     <div class="checkbox">
                         <label>
                             <input
-                                    type="checkbox"
-                                    name="skip-download"
-                                    value="Y"
+                                type="checkbox"
+                                name="skip-download"
+                                value="Y"
                             />
                             {{ xe_trans('xe::download') }} {{ xe_trans('xe::doNotRun') }}
 
@@ -99,9 +95,9 @@
                     >
                         <label>
                             <input
-                                    type="checkbox"
-                                    name="skip-composer"
-                                    value="Y"
+                                type="checkbox"
+                                name="skip-composer"
+                                value="Y"
                             />
                             <code>composer update</code> {{ xe_trans('xe::doNotRun') }}
 
@@ -110,7 +106,8 @@
                             </small>
                         </label>
                     </div>
-                    {{-- blade-formatter-disable --}}<script>
+                    {{-- blade-formatter-disable --}}
+                    <script>
                       jQuery(function($) {
                         $('input[name="skip-download"]').on('change', function () {
                           if ($(this).is(':checked')) {
@@ -122,7 +119,8 @@
                           }
                         }).triggerHandler('change');
                       });
-                    </script>{{-- blade-formatter-enable --}}
+                    </script>
+                    {{-- blade-formatter-enable --}}
                 @endif
             @endif
 
@@ -143,9 +141,9 @@
                 <div class="checkbox">
                     <label>
                         <input
-                                type="checkbox"
-                                name="use_core_web_update"
-                                value="Y"
+                            type="checkbox"
+                            name="use_core_web_update"
+                            value="Y"
                         />
                         <code>force run</code>
                         <small>
@@ -160,7 +158,8 @@
                 >
                     {{ xe_trans('xe::updateNow') }}
                 </button>
-                {{-- blade-formatter-disable --}}<script>
+                {{-- blade-formatter-disable --}}
+                <script>
                     jQuery(function($) {
                         $('input[name="use_core_web_update"]').on('change', function () {
                             if ($(this).is(':checked')) {
@@ -172,7 +171,8 @@
                             }
                         });
                     });
-                </script>{{-- blade-formatter-enable --}}
+                </script>
+                {{-- blade-formatter-enable --}}
             @endif
         </form>
         @if ($operation->isFailed() || $operation->isExpired())
@@ -180,10 +180,14 @@
             <p>
                 {{ xe_trans('xe::recentOperation') }}:
                 @if ($operation->isFailed())
-                    <span class="label label-danger">{{ xe_trans('xe::fail') }}</span>
+                    <span class="label label-danger">
+                        {{ xe_trans('xe::fail') }}
+                    </span>
                 @else
                     <span
-                        class="label label-danger">{{ xe_trans('xe::fail') }}({{ xe_trans('xe::timeoutExceeded') }})</span>
+                        class="label label-danger">
+                        {{ xe_trans('xe::fail') }}({{ xe_trans('xe::timeoutExceeded') }})
+                    </span>
                 @endif
                 {{ $operation->getCompletedAt() }}
                 <a class="xe-btn btn-link btn-sm"

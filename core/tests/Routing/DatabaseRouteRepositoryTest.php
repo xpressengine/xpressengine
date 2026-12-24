@@ -15,8 +15,8 @@ namespace Xpressengine\Tests\Routing;
 
 use Exception;
 use Illuminate\Contracts\Config\Repository;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use ReflectionClass;
 use Xpressengine\Routing\InstanceRoute;
@@ -257,7 +257,7 @@ final class DatabaseRouteRepositoryTest extends \PHPUnit\Framework\TestCase
         $result = $this->invokedMethod($instance, 'validateUrl', [
             'default',
             'board',
-            true
+            true,
         ]);
 
         $this->assertTrue($result);

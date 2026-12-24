@@ -1,37 +1,23 @@
 @php
     use Xpressengine\Config\ConfigManager;
+    use Xpressengine\User\UserHandler;
+    use App\Facades\XeFrontend;
 
     /**
      * @var \Xpressengine\User\Models\User $user
-     */
-    /**
      * @var array<array-key, array<string, mixed>> $status
-     */
-    /**
      * @var array<array-key, array<string, mixed>> $ratings
-     */
-    /**
      * @var array<array-key, array<string, mixed>> $groups
-     */
-    /**
      * @var array<string, \Xpressengine\DynamicField\AbstractType> $fieldTypes
-     */
-    /**
      * @var \Xpressengine\DynamicField\AbstractType $fieldType
-     */
-    /**
      * @var \Xpressengine\User\Models\UserAccount $account
-     */
-    /**
+     *
      * @var array{
      *     width: int,
      *     height: int
      * } $profileImgSize
      */
-    use Xpressengine\User\UserHandler;
-    use App\Facades\XeFrontend;
 @endphp
-
 
 <div class="container-fluid container-fluid--part">
     <div class="row">
@@ -190,7 +176,7 @@
                         <div class="panel-footer">
                             <div class="pull-right">
                                 <a href="{{ route('settings.user.index') }}"
-                                    class="btn btn-default btn-lg"
+                                        class="btn btn-default btn-lg"
                                 >
                                     {{ xe_trans('xe::cancel') }}
                                 </a>

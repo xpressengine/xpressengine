@@ -37,7 +37,7 @@ abstract class DynamicFieldRequest extends FormRequest
             array_merge(
                 $type->getSettingsRules(),
                 $skin->getSettingsRules(),
-            )
+            ),
         )->validate();
     }
 

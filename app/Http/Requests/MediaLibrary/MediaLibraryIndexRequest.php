@@ -13,17 +13,17 @@ final class MediaLibraryIndexRequest extends FormRequest
 {
     public function folderId(): string
     {
-        return (string)$this->query('folder_id', '');
+        return (string) $this->query('folder_id', '');
     }
 
     public function indexMode(): int
     {
-        return (int)$this->validated('index_mode', MediaLibraryIndexMode::USER);
+        return (int) $this->validated('index_mode', MediaLibraryIndexMode::USER);
     }
 
     public function keyword(): string
     {
-        return (string)$this->validated('keyword', '');
+        return (string) $this->validated('keyword', '');
     }
 
     public function rules(): array

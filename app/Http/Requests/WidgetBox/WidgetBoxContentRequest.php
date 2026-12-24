@@ -37,7 +37,7 @@ final class WidgetBoxContentRequest extends XeFormRequest
 
     protected function failedAuthorization(): never
     {
-        throw new AccessDeniedHttpException;
+        throw new AccessDeniedHttpException();
     }
 
     public function rules(): array

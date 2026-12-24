@@ -53,15 +53,18 @@ final class AuthEventTest extends TestCase
         $this->observeAuthEvents();
 
         $this->post(route('login.store'), $credentials)->assertRedirect();
+
         $this->assertAuthenticatedAs($user);
         $this->assertEvents(self::LOGIN_EVENTS, $user);
         $this->get(route('logout'))->assertRedirect('/');
+
         $this->assertGuest();
         $this->assertEvents([Logout::class], $user);
 
         $logs = Log::query()->where('type', 'auth')->where('user_id', $user->id)->get();
 
         self::assertCount($audited ? 2 : 0, $logs);
+
         if ($audited) {
             self::assertEqualsCanonicalizing(['로그인', '로그아웃'], $logs->pluck('summary')->all());
             self::assertSame('[REDACTED]', $logs->firstWhere('summary', '로그인')->parameters['password']);
@@ -106,23 +109,30 @@ final class AuthEventTest extends TestCase
         $this->assertGuest();
         $this->assertEvents([Attempting::class, Failed::class], $user);
         $this->post(route('login.store'), $credentials)->assertRedirect();
+
         $this->assertAuthenticatedAs($user);
         $this->assertEvents(self::LOGIN_EVENTS, $user);
         $this->get(route('logout'))->assertRedirect('/');
+
         $this->assertEvents([Logout::class], $user);
 
         $this->post(route('auth.reset.store'), ['email' => $email])
             ->assertSessionHas('status', PasswordBroker::RESET_LINK_SENT);
+
         $this->assertEvents([PasswordResetLinkSent::class], $user);
+
         $message = $transport->messages()->sole()->getOriginalMessage();
 
         self::assertInstanceOf(Email::class, $message);
         self::assertSame($email, $message->getTo()[0]->getAddress());
         self::assertSame(1, preg_match('~href="([^"]*[?&]token=[^"]+)"~', $message->getHtmlBody(), $match));
+
         $link = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5);
         $this->get($link)->assertOk();
+
         $this->assertEvents([], $user);
         parse_str(parse_url($link, PHP_URL_QUERY), $query);
+
         self::assertSame($email, $query['email']);
 
         $password = 'Next!89Secure';
@@ -134,6 +144,7 @@ final class AuthEventTest extends TestCase
         ];
         $this->post(route('auth.password.update'), $reset)
             ->assertSessionHas('status', PasswordBroker::PASSWORD_RESET);
+
         $this->assertGuest();
         $this->assertEvents([UserPasswordResettingEvent::class, PasswordReset::class], $user);
         self::assertTrue(Hash::check($password, $user->fresh()->password));
@@ -143,6 +154,7 @@ final class AuthEventTest extends TestCase
         $this->assertEvents([UserPasswordResettingEvent::class], $user);
         $this->post(route('login.store'), $credentials)
             ->assertSessionHas('alert.type', 'danger');
+
         $this->assertGuest();
         $this->assertEvents([Attempting::class, Failed::class], $user);
         $this->post(route('login.store'), [
@@ -150,6 +162,7 @@ final class AuthEventTest extends TestCase
             'password' => $password,
         ])
             ->assertRedirect();
+
         $this->assertAuthenticatedAs($user);
         $this->assertEvents(self::LOGIN_EVENTS, $user);
     }
@@ -167,16 +180,20 @@ final class AuthEventTest extends TestCase
     private function assertEvents(array $expected, User $user): void
     {
         self::assertSame($expected, array_map(get_class(...), $this->events));
+
         foreach ($this->events as $event) {
             if (property_exists($event, 'guard')) {
                 self::assertSame('web', $event->guard);
             }
+
             if ($event instanceof Attempting || $event instanceof Login) {
                 self::assertFalse($event->remember);
             }
+
             if ($event instanceof Attempting || $event instanceof Failed || $event instanceof UserPasswordResettingEvent) {
                 self::assertSame($user->email, $event->credentials['email']);
             }
+
             if (property_exists($event, 'user') && ! ($event instanceof Failed && $event->user === null)) {
                 self::assertInstanceOf(User::class, $event->user);
                 self::assertSame($user->id, $event->user->getAuthIdentifier());

@@ -15,8 +15,8 @@ namespace Xpressengine\Tests\Storage;
 
 use Illuminate\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Routing\UrlGenerator;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Stores\FilesystemConfigStore;

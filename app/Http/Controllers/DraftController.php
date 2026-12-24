@@ -70,7 +70,11 @@ final class DraftController extends Controller
     public function store(DraftContentRequest $request)
     {
         if (! Auth::guest()) {
-            $draft = XeDraft::set($request->draftKey(), $request->representative(), $request->body());
+            $draft = XeDraft::set(
+                $request->draftKey(),
+                $request->representative(),
+                $request->body()
+            );
 
             return XePresenter::makeApi(['draftId' => $draft?->value('id')]);
         }
@@ -81,7 +85,7 @@ final class DraftController extends Controller
     /**
      * Update a draft data.
      *
-     * @param  string  $draftId  identifier
+     * @param string $draftId identifier
      * @return Presentable
      */
     public function update(UpdateDraftRequest $request, $draftId)
@@ -93,7 +97,7 @@ final class DraftController extends Controller
         $draft = XeDraft::put(
             $draftId,
             $request->representative(),
-            $request->body()
+            $request->body(),
         );
 
         return XePresenter::makeApi(['draftId' => $draft?->value('id')]);
@@ -102,7 +106,7 @@ final class DraftController extends Controller
     /**
      * Delete a draft data.
      *
-     * @param  string  $draftId  identifier
+     * @param string $draftId identifier
      * @return Presentable
      */
     public function destroy($draftId)

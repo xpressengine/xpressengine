@@ -1,23 +1,16 @@
 @php
     use Illuminate\Support\Js;
-
-    /**
-     * @var \Xpressengine\Theme\ThemeEntity $theme
-     */
-    /**
-     * @var \Xpressengine\Config\ConfigEntity|null $config
-     */
-    /**
-     * @var string $themeSettingHtml
-     */
-
     use Xpressengine\Theme\Values\ThemeInstanceName;
 
     /**
+     * @var \Xpressengine\Theme\ThemeEntity $theme
+     * @var \Xpressengine\Config\ConfigEntity|null $config
+     * @var string $themeSettingHtml
      * @var bool $isDefaultThemeConfig
      */
     $isDefaultThemeConfig = ThemeInstanceName::isDefault((string) request()->query('theme'));
 @endphp
+
 @section('page_title')
     <h2>
         {{ $theme->getTitle() }} - {{ $config->get('_configTitle', xe_trans('xe::default')) }}
@@ -55,9 +48,9 @@
                         <div class="panel-body">
                             {{-- {{ uio('formSelect', ['label'=>xe_trans('xe::msgSelectThemeInstance'), 'id'=> '__xe_selectConfig', 'name'=>'_configId', 'options'=> $configList, 'selected'=>request()->query('theme')]) }} --}}
                             <input
-                                    type="hidden"
-                                    name="_configId"
-                                    value="{{ request()->query('theme') }}"
+                                type="hidden"
+                                name="_configId"
+                                value="{{ request()->query('theme') }}"
                             />
                             {{ uio('formText', ['name' => '_configTitle', 'value' => $config->get('_configTitle', xe_trans('xe::default')), 'label' => xe_trans('xe::changeThemeInstanceName')]) }}
                         </div>
@@ -146,9 +139,9 @@
                 </div>
                 <div class="modal-body">
                     <input
-                            type="hidden"
-                            name="theme"
-                            value="{{ $theme->getId() }}"
+                        type="hidden"
+                        name="theme"
+                        value="{{ $theme->getId() }}"
                     />
                     @csrf
                     {{ uio('formText', ['label' => xe_trans('xe::themeInstanceName'), 'name' => 'title']) }}
@@ -167,12 +160,13 @@
                         {{ xe_trans('xe::add') }}
                     </button>
                 </div>
-            </div><!-- /.modal-content -->
+            </div>{{-- /.modal-content --}}
         </form>
-    </div><!-- /.modal-dialog -->
-</div><!-- /.modal -->
+    </div>{{-- /.modal-dialog --}}
+</div>{{-- /.modal --}}
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     jQuery(function($) {
         $('.__xe_btn-delete').on('click', function (){
             if(confirm({{ Js::from((string) (xe_trans('xe::confirmThemeDelete'))) }})) {
@@ -182,4 +176,5 @@
             return false;
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

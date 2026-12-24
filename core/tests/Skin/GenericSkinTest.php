@@ -25,9 +25,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Xpressengine\Skin\Constructs\AbstractSkin;
+use Xpressengine\Skin\Constructs\GenericSkin;
 use Xpressengine\Skin\Events\SkinRenderingAfter;
 use Xpressengine\Skin\Events\SkinRenderingBefore;
-use Xpressengine\Skin\Constructs\GenericSkin;
 use Xpressengine\Skin\Renderers\SkinMethodResolver;
 
 /**
@@ -61,7 +61,7 @@ final class GenericSkinTest extends TestCase
     #[DataProvider('unsafeFiles')]
     public function test_rejects_unsafe_template_paths(string $path): void
     {
-        $skin = new class extends GenericSkin
+        $skin = new class() extends GenericSkin
         {
         };
 
@@ -75,7 +75,7 @@ final class GenericSkinTest extends TestCase
         $previous = Container::getInstance();
 
         try {
-            $container = new Container;
+            $container = new Container();
             Container::setInstance($container);
 
             /** @var Factory&MockInterface $factory */
@@ -89,7 +89,7 @@ final class GenericSkinTest extends TestCase
             $container->instance('view', $factory);
             $container->instance(Factory::class, $factory);
 
-            $skin = new class extends GenericSkin
+            $skin = new class() extends GenericSkin
             {
             };
 
@@ -107,7 +107,7 @@ final class GenericSkinTest extends TestCase
         $previous = Container::getInstance();
 
         try {
-            $container = new Container;
+            $container = new Container();
             $events = new Dispatcher($container);
             $container->instance('events', $events);
             Container::setInstance($container);
@@ -120,7 +120,7 @@ final class GenericSkinTest extends TestCase
                 $seen[] = $event::class;
             });
 
-            $skin = new class extends GenericSkin
+            $skin = new class() extends GenericSkin
             {
                 protected function customView($legacyName, stdClass $service)
                 {
@@ -142,12 +142,12 @@ final class GenericSkinTest extends TestCase
 
     public function test_resolver_binds_named_view_and_rejects_invalid_parameters(): void
     {
-        $skin = new class extends GenericSkin
+        $skin = new class() extends GenericSkin
         {
             protected function details(
                 stdClass $service,
                 string $view,
-                string $suffix = '!'
+                string $suffix = '!',
             ): string {
                 return $view.$suffix;
             }
@@ -159,7 +159,7 @@ final class GenericSkinTest extends TestCase
         };
 
         $this->assertSame('details!', $skin->setView('details')->render());
-        $this->assertNull((new SkinMethodResolver)->resolve($skin, 'page', [], true));
+        $this->assertNull((new SkinMethodResolver())->resolve($skin, 'page', [], true));
     }
 
     public function test_framework_mutators_cannot_be_dispatched_as_skin_views(): void

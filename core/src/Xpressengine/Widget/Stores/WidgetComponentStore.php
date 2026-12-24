@@ -108,7 +108,11 @@ final readonly class WidgetComponentStore
     private function normalizeComponentId(string $componentId): string
     {
         $normalizedComponentId = ltrim(trim($componentId), '\\/');
-        $collapsedComponentId = preg_replace('/\/+/', '/', $normalizedComponentId) ?? $normalizedComponentId;
+        $collapsedComponentId = preg_replace(
+            '/\/+/',
+            '/',
+            $normalizedComponentId
+        ) ?? $normalizedComponentId;
 
         return rtrim($collapsedComponentId, '/');
     }

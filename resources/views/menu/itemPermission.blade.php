@@ -1,14 +1,8 @@
 @php
     /**
      * @var \Xpressengine\Menu\Models\Menu $menu
-     */
-    /**
      * @var \Xpressengine\Menu\Models\MenuItem $item
-     */
-    /**
      * @var array<string, mixed> $access
-     */
-    /**
      * @var array<string, mixed> $visible
      */
 @endphp
@@ -26,7 +20,7 @@
 @extends('menu.layout')
 @section('menuContent')
     <form action="{{ route('settings.menu.update.permission.item', [$menu->id, $item->id]) }}"
-        method="post"
+            method="post"
     >
         @csrf
         @method('put')

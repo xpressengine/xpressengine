@@ -14,8 +14,8 @@
 namespace Xpressengine\Tests\DynamicField;
 
 use Illuminate\View\Factory;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;

@@ -64,7 +64,7 @@ final class PluginGeneratorTest extends TestCase
     #[DataProvider('scaffoldNames')]
     public function test_scaffold_dispatch_validates_identifiers(
         string $command,
-        bool $plugin
+        bool $plugin,
     ): void {
         $manifest = $this->files->get($this->root.'/composer.json');
         $storage = $this->app->storagePath();
@@ -119,35 +119,40 @@ final class PluginGeneratorTest extends TestCase
             [
                 'plugin:make:plugin',
                 true,
-            ], [
+            ],
+            [
                 'make:plugin',
                 true,
             ],
             [
                 'plugin:make:theme',
                 false,
-            ], [
+            ],
+            [
                 'make:theme',
                 false,
             ],
             [
                 'plugin:make:skin',
                 false,
-            ], [
+            ],
+            [
                 'make:skin',
                 false,
             ],
             [
                 'plugin:make:field',
                 false,
-            ], [
+            ],
+            [
                 'make:field',
                 false,
             ],
             [
                 'plugin:make:field-skin',
                 false,
-            ], [
+            ],
+            [
                 'make:fieldSkin',
                 false,
             ],
@@ -175,8 +180,7 @@ final class PluginGeneratorTest extends TestCase
             new Operator($this->root.'/storage/operations.json'),
             $handler,
             Mockery::mock(PluginProvider::class),
-        ) extends ThemeMake
-        {
+        ) extends ThemeMake {
             public bool $failRefresh = false;
 
             protected function getThemeId(): string
@@ -198,6 +202,7 @@ final class PluginGeneratorTest extends TestCase
                 return 0;
             }
         };
+
         $command->failRefresh = $fail;
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
@@ -228,6 +233,7 @@ final class PluginGeneratorTest extends TestCase
                 $class,
                 $metadata['extra']['xpressengine']['component']['theme/fixture@regression']['class'],
             );
+
             $this->assertTrue(class_exists($class));
             $this->assertFileExists($directory.'/views/theme.blade.php');
         }
@@ -247,8 +253,8 @@ final class PluginGeneratorTest extends TestCase
             $this->root.'/class.stub',
             '<?php namespace DummyNamespace; class DummyClass {}',
         );
-        $command = new class($this->files, $this->context) extends PluginGeneratorMakeCommand
-        {
+
+        $command = new class($this->files, $this->context) extends PluginGeneratorMakeCommand {
             protected $signature = 'plugin:make:fixture {name}';
 
             protected function getStub(): string
@@ -256,6 +262,7 @@ final class PluginGeneratorTest extends TestCase
                 return $this->resolvePluginEntity()->getPath('class.stub');
             }
         };
+
         $command->setLaravel($this->app);
         $tester = new CommandTester($command);
 
@@ -263,6 +270,7 @@ final class PluginGeneratorTest extends TestCase
             'plugin' => 'fixture',
             'name' => 'Nested/Example',
         ]));
+
         $this->assertTrue(class_exists($this->namespace.'Nested\\Example'));
     }
 
@@ -295,11 +303,36 @@ final class PluginGeneratorTest extends TestCase
     public static function classGenerators(): array
     {
         return array_combine(
-            $kinds = ['cast', 'channel', 'class', 'command', 'component', 'controller', 'enum', 'event',
-                'exception', 'factory', 'interface', 'job', 'job-middleware', 'listener', 'mail',
-                'middleware', 'model', 'notification', 'observer', 'policy', 'provider', 'request',
-                'resource', 'rule', 'scope', 'test', 'trait'],
-            array_map(static fn (string $kind): array => [$kind], $kinds),
+            $kinds = [
+                'cast',
+                'channel',
+                'class',
+                'command',
+                'component',
+                'controller',
+                'enum',
+                'event',
+                'exception',
+                'factory',
+                'interface',
+                'job',
+                'job-middleware',
+                'listener',
+                'mail',
+                'middleware',
+                'model',
+                'notification',
+                'observer',
+                'policy',
+                'provider',
+                'request',
+                'resource',
+                'rule',
+                'scope',
+                'test',
+                'trait'
+            ],
+            array_map(static fn(string $kind): array => [$kind], $kinds),
         );
     }
 
@@ -307,7 +340,7 @@ final class PluginGeneratorTest extends TestCase
     public function test_matching_tests_stay_in_the_plugin(
         string $kind,
         string $directory,
-        string $flag
+        string $flag,
     ): void {
         $basePath = $this->app->basePath();
         $host = $this->root.'/host';
@@ -333,10 +366,10 @@ final class PluginGeneratorTest extends TestCase
 
             if ($flag !== '--pest') {
                 $class = $this->namespace.'Feature\\'.str_replace(
-                    '/',
-                    '\\',
-                    $directory,
-                ).'\\Nested\\ExampleTest';
+                        '/',
+                        '\\',
+                        $directory,
+                    ).'\\Nested\\ExampleTest';
 
                 $this->assertTrue(is_subclass_of($class, FrameworkTestCase::class));
             } else {
@@ -353,7 +386,7 @@ final class PluginGeneratorTest extends TestCase
 
             $this->assertStringNotContainsString(
                 'existing plugin test',
-                $this->files->get($path)
+                $this->files->get($path),
             );
             $this->assertCount(1, $this->files->allFiles($host.'/tests'));
             $this->assertSame('host test', $this->files->get($host.'/tests/sentinel.php'));
@@ -366,15 +399,19 @@ final class PluginGeneratorTest extends TestCase
     {
         $cases = [];
 
-        foreach ([
-            'model' => 'Models',
-            'controller' => 'Http/Controllers',
-        ] as $kind => $directory) {
-            foreach ([
-                '--test',
-                '--pest',
-                '--phpunit',
-            ] as $flag) {
+        foreach (
+            [
+                'model' => 'Models',
+                'controller' => 'Http/Controllers',
+            ] as $kind => $directory
+        ) {
+            foreach (
+                [
+                    '--test',
+                    '--pest',
+                    '--phpunit',
+                ] as $flag
+            ) {
                 $cases[] = [
                     $kind,
                     $directory,
@@ -390,7 +427,7 @@ final class PluginGeneratorTest extends TestCase
     public function test_generated_mail_consumers_render_plugin_views(
         string $kind,
         string $option,
-        string $directory
+        string $directory,
     ): void {
         $hostViews = $this->root.'/host/views';
         $this->files->makeDirectory($hostViews.'/mail', 0700, true);
@@ -413,8 +450,8 @@ final class PluginGeneratorTest extends TestCase
 
         $this->app['view']->addNamespace('fixture', $this->root.'/views');
         $class = $this->namespace.$directory.'\\Notice';
-        $consumer = new $class;
-        $message = $kind === 'notification' ? $consumer->toMail(new stdClass) : $consumer;
+        $consumer = new $class();
+        $message = $kind === 'notification' ? $consumer->toMail(new stdClass()) : $consumer;
 
         $rendered = $message->render();
 
@@ -440,7 +477,7 @@ final class PluginGeneratorTest extends TestCase
 
         $this->artisan(
             'plugin:make:'.$kind,
-            $arguments + ['--force' => true]
+            $arguments + ['--force' => true],
         )->assertExitCode(0);
 
         $this->assertSame(
@@ -495,7 +532,7 @@ final class PluginGeneratorTest extends TestCase
             'other',
             $otherRoot.'/plugin.php',
             $otherNamespace.'Plugin',
-            []
+            [],
         );
         /** @var PluginHandler&MockInterface $handler */
         $handler = Mockery::mock(PluginHandler::class);
@@ -531,8 +568,8 @@ final class PluginGeneratorTest extends TestCase
         $first = $this->namespace.'Mail\\Notice';
         $second = $otherNamespace.'Mail\\Notice';
 
-        $this->assertSame('fixture message', (new $first)->render());
-        $this->assertSame('other message', (new $second)->render());
+        $this->assertSame('fixture message', (new $first())->render());
+        $this->assertSame('other message', (new $second())->render());
     }
 
     public function test_mail_views_reject_symlinks_outside_plugin(): void
@@ -555,7 +592,7 @@ final class PluginGeneratorTest extends TestCase
             } catch (RuntimeException $exception) {
                 $this->assertStringContainsString(
                     'escapes the plugin',
-                    $exception->getMessage()
+                    $exception->getMessage(),
                 );
             }
 
@@ -626,7 +663,7 @@ final class PluginGeneratorTest extends TestCase
 
         $this->app['view']->addNamespace('fixture', $this->root.'/views');
         $component = $this->namespace.'View\\Components\\StatusCard';
-        $view = (new $component)->render();
+        $view = (new $component())->render();
 
         $this->assertSame('fixture::components.status-card', $view->name());
         $this->assertStringContainsString('<div>', $view->render());
@@ -635,7 +672,7 @@ final class PluginGeneratorTest extends TestCase
     #[DataProvider('tableGenerators')]
     public function test_generated_table_migrations_execute_on_sqlite(
         string $kind,
-        string $table
+        string $table,
     ): void {
         $this->artisan('plugin:make:'.$kind, ['plugin' => 'fixture'])
             ->assertExitCode(0);
@@ -681,20 +718,24 @@ final class PluginGeneratorTest extends TestCase
             [
                 'cache-table',
                 'cache',
-            ], [
+            ],
+            [
                 'queue-table',
                 'jobs',
-            ], [
+            ],
+            [
                 'queue-failed-table',
                 'failed_jobs',
             ],
             [
                 'queue-batches-table',
                 'job_batches',
-            ], [
+            ],
+            [
                 'notifications-table',
                 'notifications',
-            ], [
+            ],
+            [
                 'session-table',
                 'sessions',
             ],
@@ -789,7 +830,7 @@ final class PluginGeneratorTest extends TestCase
             $this->assertStringContainsString($path, $exception->getMessage());
             $this->assertSame($previous, $database->getDefaultConnection());
             $this->assertFalse(
-                $database->connection($connection)->getSchemaBuilder()->hasTable('migrations')
+                $database->connection($connection)->getSchemaBuilder()->hasTable('migrations'),
             );
         } finally {
             $database->purge($connection);
@@ -820,7 +861,7 @@ final class PluginGeneratorTest extends TestCase
             'other',
             $otherRoot.'/plugin.php',
             $otherNamespace.'Plugin',
-            []
+            [],
         );
         /** @var PluginHandler&MockInterface $handler */
         $handler = Mockery::mock(PluginHandler::class);
@@ -894,7 +935,7 @@ final class PluginGeneratorTest extends TestCase
     {
         parent::setUp();
 
-        $this->files = new Filesystem;
+        $this->files = new Filesystem();
         $this->root = sys_get_temp_dir().'/xe-generator-'.bin2hex(random_bytes(8));
         $this->namespace = 'Acme\\Generator'.(++self::$sequence).'\\';
 
@@ -952,11 +993,14 @@ final class PluginGeneratorTest extends TestCase
     private function writePluginEntry(string $root, string $namespace): void
     {
         $namespace = rtrim($namespace, '\\');
-        $this->files->put($root.'/plugin.php', "<?php\nnamespace {$namespace};\n".
+        $this->files->put(
+            $root.'/plugin.php',
+            "<?php\nnamespace {$namespace};\n".
             "class Plugin extends \\Xpressengine\\Plugin\\AbstractPlugin\n{\n".
             "    public function boot() {}\n".
             "    public static function path(\$path = '')\n    {\n".
-            "        return __DIR__.(\$path === '' ? '' : DIRECTORY_SEPARATOR.\$path);\n    }\n}\n");
+            "        return __DIR__.(\$path === '' ? '' : DIRECTORY_SEPARATOR.\$path);\n    }\n}\n"
+        );
     }
 
     private function writeComposer(string|array $path): void

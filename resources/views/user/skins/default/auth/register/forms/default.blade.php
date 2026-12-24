@@ -77,7 +77,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function () {
         $('.__xe-toggle-password').on('click', function () {
             const $self = $(this)
@@ -91,4 +92,5 @@
             }
         })
     })
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

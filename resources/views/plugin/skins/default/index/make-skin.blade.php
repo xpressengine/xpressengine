@@ -1,20 +1,10 @@
 @php
     /**
      * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
-     */
-    /**
      * @var array<string, class-string> $targets
-     */
-    /**
      * @var string $key
-     */
-    /**
      * @var class-string $class
-     */
-    /**
      * @var mixed $name
      */
 @endphp
@@ -27,7 +17,9 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
+        >
+            <i class="xi-close"></i>
+        </button>
         <strong class="xe-modal-title">{{ xe_trans('xe::skin') }}
             {{ xe_trans('xe::create') }}</strong>
     </div>
@@ -66,7 +58,9 @@
                 <select name="target" class="form-control">
                     <option value="__direct">{{ xe_trans('xe::directInput') }}</option>
                     @foreach ($targets as $key => $class)
-                        {{-- blade-formatter-disable --}}<option value="{{ $key }}">{{ $key }}{{ ($name = $class::getComponentInfo('name')) ? '['.$name.']' : '' }}</option>{{-- blade-formatter-enable --}}
+                        {{-- blade-formatter-disable --}}
+                        <option value="{{ $key }}">{{ $key }}{{ ($name = $class::getComponentInfo('name')) ? '['.$name.']' : '' }}</option>
+                        {{-- blade-formatter-enable --}}
                     @endforeach
                 </select>
                 <input
@@ -144,7 +138,8 @@
     </div>
 </form>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
   jQuery(function ($) {
     $('.__xe_opt-btn').off('click.xeOptions').on('click.xeOptions', function () {
         const expanded = this.getAttribute('aria-expanded') !== 'true';
@@ -160,4 +155,5 @@
         }
     });
   });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

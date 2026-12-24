@@ -38,8 +38,6 @@ use Xpressengine\Plugin\PluginEntity;
 #[Description('Activate a plugin of XpressEngine')]
 final class PluginActivate extends PluginOperationCommand
 {
-
-
     /**
      * 지정한 플러그인 목록을 활성화한다.
      *

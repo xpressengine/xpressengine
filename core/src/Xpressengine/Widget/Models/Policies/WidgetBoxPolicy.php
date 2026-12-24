@@ -74,11 +74,13 @@ final class WidgetBoxPolicy
         ) {
             return false;
         }
+
         $id = $widgetBox->getKey();
 
         if (! is_string($id) && ! is_int($id)) {
             return false;
         }
+
         $permission = $this->permissionStore->findPermission((string) $id, $siteKey);
 
         return $permission !== null && Gate::forUser($user)->allows($ability, $permission);

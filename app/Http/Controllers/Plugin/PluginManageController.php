@@ -142,7 +142,10 @@ final class PluginManageController extends Controller
         $plugin = $handler->getPlugin($pluginId);
 
         if ($plugin === null) {
-            throw new HttpException(Response::HTTP_NOT_FOUND, xe_trans('xe::pluginNotFound', ['plugin' => $pluginId]));
+            throw new HttpException(
+                Response::HTTP_NOT_FOUND,
+                xe_trans('xe::pluginNotFound', ['plugin' => $pluginId])
+            );
         }
 
         $componentTypes = $this->getComponentTypes();
@@ -430,7 +433,11 @@ final class PluginManageController extends Controller
             ]);
         }
 
-        $this->runArtisanOperation($this->operator->setPrivateMode(false), 'private:update', ['name' => $pluginId]);
+        $this->runArtisanOperation(
+            $this->operator->setPrivateMode(false),
+            'private:update',
+            ['name' => $pluginId]
+        );
 
         return redirect()->route('settings.operation.index')
             ->with('alert', [
@@ -445,7 +452,10 @@ final class PluginManageController extends Controller
      */
     public function getUpload(Request $request)
     {
-        return api_render('common.upload_popup', ['typeName' => xe_trans('xe::'.$request->query('type'))]);
+        return api_render(
+            'common.upload_popup',
+            ['typeName' => xe_trans('xe::'.$request->query('type'))]
+        );
     }
 
     /**
@@ -513,7 +523,11 @@ final class PluginManageController extends Controller
             $parameters['--title'] = $title;
         }
 
-        $this->runArtisanOperation($this->operator->setPrivateMode(false), 'plugin:make:plugin', $parameters);
+        $this->runArtisanOperation(
+            $this->operator->setPrivateMode(false),
+            'plugin:make:plugin',
+            $parameters
+        );
 
         return redirect()->route('settings.operation.index')
             ->with('alert', [

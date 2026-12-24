@@ -14,8 +14,8 @@
 namespace Xpressengine\Tests\Media;
 
 use Exception;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;

@@ -9,7 +9,6 @@ use App\Facades\XeLang;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Container\Container;
-
 use Illuminate\Database\QueryException;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
@@ -53,6 +52,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
         $this->catalog()->sync();
         $this->translator->save('catalog_test::product.title', 'ko', '운영자 상품 이름');
         $this->translator->save('catalog_test::product.description', 'en', '');
+
         self::assertSame('Product', $this->translator->get('catalog_test::product.title', [], 'en'));
         $this->writeCatalog([
             'product.title' => ['ko' => '새 상품명', 'en' => 'New product'],
@@ -76,6 +76,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
         $this->catalog()->sync();
         $this->translator->save('catalog_test::product.title', 'ko', '운영자 상품 이름');
         $this->translator->save('catalog_test::merchant.extra', 'en', 'Merchant text');
+
         self::assertSame('Product', $this->translator->get('catalog_test::product.title', [], 'en'));
         $this->db->table('translation')->where('namespace', self::NAMESPACE)
             ->where('item', 'product.title')->where('locale', 'en')->delete();
@@ -117,15 +118,19 @@ final class TranslationCatalogTest extends DatabaseTestCase
             'product.description' => ['en' => 'Description', 'ko' => '설명'],
             'product.title' => ['en' => 'Product', 'ko' => '상품'],
         ]);
+
         self::assertTrue($this->catalog()->isCurrent());
         $this->cache->forever('translator', 'untouched');
         $this->db->enableQueryLog();
         $this->db->flushQueryLog();
+
         self::assertTrue($this->catalog()->isCurrent());
         $this->catalog()->sync();
+
         self::assertSame('untouched', $this->cache->get('translator'));
 
         $writes = array_filter($this->db->getQueryLog(), static fn (array $query): bool => preg_match('/^\s*(insert|update|delete)\b/i', $query['query']) === 1);
+
         self::assertSame([], array_values($writes));
     }
 
@@ -134,7 +139,9 @@ final class TranslationCatalogTest extends DatabaseTestCase
     {
         $this->writeCatalog(['product.title' => ['ko' => '상품', 'en' => 'Product']]);
         $this->catalog()->sync();
+
         self::assertSame('Product', $this->translator->get('catalog_test::product.title', [], 'en'));
+
         $state = $this->app->make(ConfigManager::class)->get('catalog_test-translation', siteKey: 'default')->all();
         $this->writeCatalog(['product.title' => ['ko' => '새 상품', 'en' => 'New product']]);
         $this->db->statement("CREATE TRIGGER reject_catalog_snapshot BEFORE UPDATE ON config WHEN NEW.name = 'catalog_test-translation' BEGIN SELECT RAISE(ABORT, 'catalog state failure'); END");
@@ -149,10 +156,12 @@ final class TranslationCatalogTest extends DatabaseTestCase
         }
 
         self::assertSame('Product', $this->stored('product.title', 'en'));
+
         self::assertSame('Product', $this->translator->get('catalog_test::product.title', [], 'en'));
         self::assertSame($state, $this->app->make(ConfigManager::class)->get('catalog_test-translation', siteKey: 'default')->all());
         self::assertFalse($this->catalog()->isCurrent());
         $this->catalog()->sync();
+
         self::assertTrue($this->catalog()->isCurrent());
         self::assertSame('New product', $this->translator->get('catalog_test::product.title', [], 'en'));
     }
@@ -164,12 +173,14 @@ final class TranslationCatalogTest extends DatabaseTestCase
     {
         $this->writeCatalog(['product.title' => ['ko' => '상품', 'en' => 'Product']]);
         $this->catalog()->sync();
+
         self::assertSame('Product', $this->translator->get('catalog_test::product.title', [], 'en'));
         $this->writeCatalog(['product.title' => ['ko' => '새 상품', 'en' => 'New product']]);
 
         try {
             $this->db->transaction(function () use ($commit): void {
                 $this->catalog()->sync();
+
                 self::assertSame('Product', $this->translator->get('catalog_test::product.title', [], 'en'));
 
                 if (! $commit) {
@@ -181,6 +192,7 @@ final class TranslationCatalogTest extends DatabaseTestCase
         }
 
         $expected = $commit ? 'New product' : 'Product';
+
         self::assertSame($expected, $this->stored('product.title', 'en'));
         self::assertSame($expected, $this->translator->get('catalog_test::product.title', [], 'en'));
         self::assertSame($commit, $this->catalog()->isCurrent());
@@ -228,11 +240,13 @@ final class TranslationCatalogTest extends DatabaseTestCase
         $this->writeCatalog(['post.write' => ['ko' => '글쓰기'], 'removed' => ['ko' => '기존']]);
         $previous = ['post.write' => ['ko' => '글 작성']];
         $this->catalog()->previousDefaults($previous)->sync();
+
         self::assertSame('글쓰기', $this->stored('post.write', 'ko'));
 
         $this->translator->save('catalog_test::post.write', 'ko', '글 작성');
         $this->writeCatalog(['post.write' => ['ko' => '새 글']]);
         $this->catalog()->previousDefaults($previous)->sync();
+
         self::assertSame('글 작성', $this->stored('post.write', 'ko'));
         self::assertSame('기존', $this->stored('removed', 'ko'));
         self::assertTrue($this->catalog()->previousDefaults($previous)->isCurrent());
@@ -243,19 +257,22 @@ final class TranslationCatalogTest extends DatabaseTestCase
     {
         $this->writeCatalog(['post.write' => ['ko' => '작성']]);
         $this->writeCatalog(['post.read' => ['en' => 'Read']], 'other.php');
+
         try {
             $application = new Application(dirname($this->directory, 3));
             foreach (['path.plugins', ConfigManager::class, DatabaseHandler::class] as $key) {
                 $application->instance($key, $this->app->make($key));
             }
-            $command = new ImportTranslationsCommand($this->translator, new Filesystem);
+            $command = new ImportTranslationsCommand($this->translator, new Filesystem());
             $command->setLaravel($application);
             $tester = new CommandTester($command);
+
             self::assertSame(0, $tester->execute(['name' => self::NAMESPACE, '--sync' => true]));
         } finally {
             Container::setInstance($this->app);
         }
         self::assertSame('작성', $this->stored('post.write', 'ko'));
+
         self::assertSame('Read', $this->stored('post.read', 'en'));
         self::assertTrue($this->catalog()->isCurrent());
     }
@@ -269,10 +286,12 @@ final class TranslationCatalogTest extends DatabaseTestCase
         copy($this->directory.'/messages.php', $path.'/messages.php');
         copy($this->directory.'/messages.php', $path.'/partial/messages.php');
         $catalog = XeLang::catalog(self::NAMESPACE, $path);
+
         self::assertFalse($catalog->isCurrent());
         self::assertSame(0, $this->db->table('config')->count());
         self::assertSame(0, $this->db->table('translation')->count());
         $catalog->sync();
+
         self::assertSame('新規', $this->stored('single', 'ja'));
 
         $this->expectException(LogicException::class);
@@ -302,19 +321,19 @@ final class TranslationCatalogTest extends DatabaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        (new ConfigMigration)->install();
-        (new TranslationMigration)->install();
+        (new ConfigMigration())->install();
+        (new TranslationMigration())->install();
         $connection = $this->app->make(DatabaseHandler::class)->connection();
-        $this->cache = new Repository(new ArrayStore);
+        $this->cache = new Repository(new ArrayStore());
         $this->app->instance(ConfigManager::class, new ConfigManager(
             new CacheDecorator(new DatabaseRepository($connection), $this->cache),
         ));
         $this->translator = new Translator(
             ['locales' => ['ko', 'en'], 'localeTexts' => []],
-            new Keygen,
+            new Keygen(),
             new TransCache($this->cache, new TransCachedDatabase($connection)),
-            new LangFileLoader(new Filesystem),
-            new LangURLLoader,
+            new LangFileLoader(new Filesystem()),
+            new LangURLLoader(),
         );
         $this->app->instance(Translator::class, $this->translator);
         $root = realpath(sys_get_temp_dir()).'/translation-catalog-'.bin2hex(random_bytes(8));

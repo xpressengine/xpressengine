@@ -11,11 +11,11 @@
 
 <div class="xe-dropup">
     <button
-            class="xe-btn"
-            type="button"
-            id="dropdownMenu1"
-            data-toggle="xe-dropdown"
-            aria-expanded="true"
+        class="xe-btn"
+        type="button"
+        id="dropdownMenu1"
+        data-toggle="xe-dropdown"
+        aria-expanded="true"
     >
         <i class="south {{ XeLang::getLocale() }} flag"
             data-locale="{{ XeLang::getLocale() }}"></i>{{ XeLang::getLocaleText(XeLang::getLocale()) }}</button>
@@ -32,7 +32,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script type="text/javascript">
+{{-- blade-formatter-disable --}}
+<script type="text/javascript">
     (function (XE, $) {
         $('[data-locale]').each(function () {
             const code = XE.Lang.getLangCode($(this).data('locale')),
@@ -42,4 +43,5 @@
             $(this).addClass(keyword);
         });
     })(XE, jQuery);
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

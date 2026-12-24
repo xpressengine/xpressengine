@@ -124,6 +124,7 @@ final class TranslationImportTest extends TestCase
         $translator->shouldReceive('putFromLangDataSource')
             ->once()
             ->with('fixture', $this->root.'/'.$source, false);
+
         foreach (['plugins/fixture/langs/notes.txt', 'plugins/fixture/langs/../plugin.php'] as $path) {
             $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
                 'name' => 'fixture', '--path' => $path,
@@ -155,6 +156,7 @@ final class TranslationImportTest extends TestCase
 
         $this->files->put($this->root.'/outside.php', '<?php return [];');
         symlink($this->root.'/outside.php', $this->root.'/plugins/fixture/langs/link.php');
+
         $this->assertSame(Command::FAILURE, $this->tester($translator)->execute([
             'name' => 'fixture', '--sync' => true,
         ]));
@@ -164,7 +166,7 @@ final class TranslationImportTest extends TestCase
     {
         parent::setUp();
 
-        $this->files = new Filesystem;
+        $this->files = new Filesystem();
         $this->root = sys_get_temp_dir().'/xe-translation-import-'.bin2hex(random_bytes(8));
         $this->files->makeDirectory($this->root.'/plugins/fixture/langs', 0700, true);
 

@@ -41,8 +41,6 @@ final class CacheSchemaCommand extends Command
 {
     use UsesDoctorPreflight;
 
-
-
     /**
      * schema cache 명령에 필요한 협력자를 주입한다.
      */

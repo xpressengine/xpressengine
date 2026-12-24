@@ -20,10 +20,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use function is_string;
 use Xpressengine\Category\Exceptions\UnableMoveToSelfException;
-
 use Xpressengine\Category\Models\Category;
 use Xpressengine\Category\Models\CategoryItem;
 use Xpressengine\Category\Repositories\CategoryItemRepository;
+
 use Xpressengine\Category\Repositories\CategoryRepository;
 use Xpressengine\Support\Tree\NodePositionTrait;
 
@@ -190,7 +190,10 @@ class CategoryHandler
         // 내용 수정시 부모 키 변경은 허용하지 않음
         // 부모 키가 변경되는 경우는 반드시 moveTo, setOrder 를
         // 통해 처리되야 함
-        return $this->items->update($item, array_merge($data, [$parentIdName => $item->getOriginal($parentIdName)]));
+        return $this->items->update(
+            $item,
+            array_merge($data, [$parentIdName => $item->getOriginal($parentIdName)])
+        );
     }
 
     /**
@@ -235,7 +238,7 @@ class CategoryHandler
 
         if ($parent !== null) {
             if ($item->getKey() === $parent->getKey()) {
-                throw new UnableMoveToSelfException;
+                throw new UnableMoveToSelfException();
             }
 
             if ($oldParent !== null && $oldParent->getKey() == $parent->getKey()) {

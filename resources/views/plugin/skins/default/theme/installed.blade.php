@@ -4,14 +4,8 @@
 
     /**
      * @var array<string, \Xpressengine\Plugin\PluginEntity> $themes
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $item
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginHandler $handler
-     */
-    /**
      * @var array<string, array<string, mixed>> $unresolvedComponents
      */
 @endphp
@@ -37,9 +31,9 @@
                 aria-label="{{ xe_trans('xe::installedTheme') }}"
         >
             <input
-                    type="hidden"
-                    name="status"
-                    value="{{ GlobalRequest::query('status') }}"
+                type="hidden"
+                name="status"
+                value="{{ GlobalRequest::query('status') }}"
             />
 
             <div class="col-sm-12">
@@ -124,12 +118,12 @@
                                 <div class="input-group search-group">
                                     <div class="search-input-group">
                                         <input
-                                                type="text"
-                                                class="form-control"
-                                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                                name="query"
-                                                value="{{ GlobalRequest::query('query') }}"
-                                                aria-label="{{ xe_trans('xe::search') }}"
+                                            type="text"
+                                            class="form-control"
+                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                            name="query"
+                                            value="{{ GlobalRequest::query('query') }}"
+                                            aria-label="{{ xe_trans('xe::search') }}"
                                         />
                                         @if (GlobalRequest::query('query'))
                                             <a
@@ -148,7 +142,9 @@
                                                 type="submit"
                                                 class="btn btn-default"
                                                 aria-label="{{ xe_trans('xe::search') }}"
-                                        ><i class="xi-search"></i></button>
+                                        >
+                                            <i class="xi-search"></i>
+                                        </button>
                                     </span>
                                 </div>
                             </div>
@@ -175,7 +171,8 @@
     <input type="hidden" name="pluginId[]">
 </form>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function(){
         $(document).on('click', '.plugin-install', function() {
             $("#xe-install-plugin").find('[name="pluginId[]"]').val($(this).data('target'));
@@ -188,4 +185,5 @@
             $(this).closest('form').submit()
         })
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

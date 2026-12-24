@@ -122,7 +122,7 @@ readonly class PermissionHandler
      */
     public function newItem(): Permission
     {
-        return new Permission;
+        return new Permission();
     }
 
     /**
@@ -145,7 +145,10 @@ readonly class PermissionHandler
                 if ($sepPos !== false) {
                     $parentName = Str::substr($name, 0, $sepPos);
 
-                    if (! $this->permissionRepository->findByName($siteKey, $parentName) instanceof Permission) {
+                    if (! $this->permissionRepository->findByName(
+                        $siteKey,
+                        $parentName
+                    ) instanceof Permission) {
                         $this->register($parentName, $grant, $siteKey);
                     }
                 }

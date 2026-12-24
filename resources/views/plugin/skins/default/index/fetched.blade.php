@@ -1,28 +1,16 @@
 @php
     use App\Facades\XePlugin;
+    use Illuminate\Support\Facades\Request;
 
     /**
      * @var iterable<\Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
-     */
-    /**
      * @var array<string, string> $componentTypes
-     */
-    /**
      * @var string $type
-     */
-    /**
      * @var string $typeText
-     */
-    /**
      * @var string $name
-     */
-    /**
      * @var mixed $value
      */
-    use Illuminate\Support\Facades\Request;
 @endphp
 
 
@@ -39,9 +27,11 @@
 @endsection
 
 @include($_skin::view('index.tab'))
-{{-- blade-formatter-disable --}}<style>
+{{-- blade-formatter-disable --}}
+<style>
     .panel>.list-group.list-plugin li {overflow: unset;}
-</style>{{-- blade-formatter-enable --}}
+</style>
+{{-- blade-formatter-enable --}}
 <div class="row">
     <div class="col-sm-12">
         <div class="panel-group" id="accordion">
@@ -53,7 +43,7 @@
                     <div class="pull-right">
                         <div class="search-btn-group">
                             <a href="{{ route('settings.plugins.install') }}"
-                                class="xe-btn xe-btn-install"
+                                    class="xe-btn xe-btn-install"
                             ><i class="xi-plus"></i> {{ xe_trans('xe::installNewPlugin') }}</a>
                         </div>
                         <div class="input-group search-group">
@@ -91,10 +81,10 @@
 
                                 <div class="input-group-btn">
                                     <button
-                                        type="button"
-                                        class="btn btn-default dropdown-toggle"
-                                        data-toggle="dropdown"
-                                        aria-expanded="false"
+                                            type="button"
+                                            class="btn btn-default dropdown-toggle"
+                                            data-toggle="dropdown"
+                                            aria-expanded="false"
                                     >
                                         {{ Request::query('component') ? $componentTypes[Request::query('component')] : xe_trans('xe::supportingComponents') }}
                                         <span class="caret"></span>
@@ -132,7 +122,9 @@
                                     />
                                     <button class="btn-link">
                                         <i class="xi-search"></i>
-                                        <span class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                        <span class="sr-only">
+                                            {{ xe_trans('xe::search') }}
+                                        </span>
                                     </button>
                                 </div>
                             </form>
@@ -148,19 +140,18 @@
                         </div>
                         <div class="btn-group __xe_controll_btn">
                             <a href="{{ route('settings.plugins.manage.activate') }}"
-                                class="btn btn-default on __xe_activate_plugin"
+                                    class="btn btn-default on __xe_activate_plugin"
                             ><span>{{ xe_trans('xe::activate') }}</span></a>
 
                             <a href="{{ route('settings.plugins.manage.deactivate') }}"
-                                class="btn btn-default on __xe_deactivate_plugin"
+                                    class="btn btn-default on __xe_deactivate_plugin"
                             ><span>{{ xe_trans('xe::deactivate') }}</span></a>
 
                             <a href="{{ route('settings.plugins.manage.delete') }}"
-                                class="btn btn-default on __xe_remove_plugin"
+                                    class="btn btn-default on __xe_remove_plugin"
                             ><span>{{ xe_trans('xe::delete') }}</span></a>
                         </div>
                     </div>
-
 
                 </div>
 

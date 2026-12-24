@@ -36,17 +36,17 @@ class ModuleValidator implements ValidatorInterface
     /**
      * this is not instance route
      */
-    const bool THIS_IS_NOT_INSTANCE_ROUTE = true;
+    public const bool THIS_IS_NOT_INSTANCE_ROUTE = true;
 
     /**
      * route not match
      */
-    const bool NOT_MATCH_INSTANCE_ROUTE_SOURCE = false;
+    public const bool NOT_MATCH_INSTANCE_ROUTE_SOURCE = false;
 
     /**
      * route match
      */
-    const bool INSTANCE_ROUTE_MATCHED = true;
+    public const bool INSTANCE_ROUTE_MATCHED = true;
 
     /**
      * @var RouteRepository

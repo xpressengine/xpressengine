@@ -1,28 +1,18 @@
 @php
     /**
      * @var string $widget
-     */
-    /**
      * @var mixed $title
-     */
-    /**
      * @var mixed $activate
-     */
-    /**
+     *
      * @var array<string, string|array{
      *     text: string,
      *     value: string,
      *     checked: bool,
      *     selected: bool
      * }> $localeSelectOptions
-     */
-    /**
+     *
      * @var mixed $widgetForm
-     */
-    /**
      * @var \Xpressengine\Skin\SkinEntity|null $skin
-     */
-    /**
      * @var mixed $skinForm
      */
 @endphp
@@ -37,9 +27,9 @@
         method="post"
 >
     <input
-            type="hidden"
-            name="@id"
-            value="{{ $widget }}"
+        type="hidden"
+        name="@id"
+        value="{{ $widget }}"
     />
 
     {{ uio('formText', ['name' => '@title', 'value' => $title ?? '', 'label' => xe_trans('xe::widgetTitle'), 'class' => '__xe_widget-title']) }}
@@ -71,9 +61,9 @@
 
     @isset($skin)
         <input
-                type="hidden"
-                name="@skin-id"
-                value="{{ $skin->getId() }}"
+            type="hidden"
+            name="@skin-id"
+            value="{{ $skin->getId() }}"
         />
     @endisset
     @isset($skinForm)

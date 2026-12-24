@@ -39,8 +39,6 @@ use Throwable;
 #[Description('Install new plugin of XpressEngine')]
 final class PluginInstall extends PluginOperationCommand
 {
-
-
     /**
      * 지정한 마켓 플러그인을 설치한다.
      *

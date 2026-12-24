@@ -38,6 +38,7 @@ final class NormalizeFileTitlesAction
         if (! class_exists(Normalizer::class)) {
             throw new RuntimeException(message: 'A Normalizer implementation from ext-intl or symfony/polyfill-intl-normalizer is required to normalize media library file titles.');
         }
+
         $scannedCount = 0;
         $updatedCount = 0;
 
@@ -51,11 +52,13 @@ final class NormalizeFileTitlesAction
                     if (Normalizer::isNormalized($originalTitle, Normalizer::FORM_C)) {
                         continue;
                     }
+
                     $normalizedTitle = Normalizer::normalize($originalTitle, Normalizer::FORM_C);
 
                     if ($normalizedTitle === false || $normalizedTitle === $originalTitle) {
                         continue;
                     }
+
                     $updatedCount++;
 
                     if ($dryRun) {

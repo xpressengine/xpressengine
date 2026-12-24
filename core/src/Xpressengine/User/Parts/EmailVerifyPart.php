@@ -36,11 +36,11 @@ use Xpressengine\User\UserHandler;
  */
 class EmailVerifyPart extends RegisterFormPart
 {
-    const string ID = 'email';
+    public const string ID = 'email';
 
-    const string NAME = 'xe::emailConfirmationCode';
+    public const string NAME = 'xe::emailConfirmationCode';
 
-    const string DESCRIPTION = 'xe::descEmailConfirmationCode';
+    public const string DESCRIPTION = 'xe::descEmailConfirmationCode';
 
     /**
      * Indicates if the form part is implicit
@@ -132,7 +132,10 @@ class EmailVerifyPart extends RegisterFormPart
     protected function data()
     {
         if (! $token = $this->getToken($this->request->query('token'))) {
-            throw new HttpException(400, $this->service(Translator::class)->trans('xe::msgTokenIsInvalid'));
+            throw new HttpException(
+                400,
+                $this->service(Translator::class)->trans('xe::msgTokenIsInvalid')
+            );
         }
 
         $code = $this->request->query('code');

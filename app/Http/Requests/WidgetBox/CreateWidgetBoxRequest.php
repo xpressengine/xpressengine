@@ -22,7 +22,7 @@ final class CreateWidgetBoxRequest extends FormRequest
 
     protected function failedAuthorization(): never
     {
-        throw new AccessDeniedHttpException;
+        throw new AccessDeniedHttpException();
     }
 
     public function validationData(): array

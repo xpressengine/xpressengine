@@ -99,7 +99,7 @@ class UserEmail extends DynamicModel implements EmailInterface
      */
     public function getConfirmationCode()
     {
-        throw new AlreadyConfirmedEmailException;
+        throw new AlreadyConfirmedEmailException();
     }
 
     /**

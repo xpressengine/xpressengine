@@ -95,7 +95,6 @@ final class Meta
      */
     private string $alias;
 
-
     /**
      * Meta 인스턴스를 생성한다.
      *
@@ -106,7 +105,6 @@ final class Meta
     {
         $this->alias = $alias ?? (string) self::$aliasSeq++;
     }
-
 
     /**
      * 등록된 meta 태그들을 HTML 문자열로 렌더링한다.
@@ -149,7 +147,6 @@ final class Meta
         self::$unloaded = [];
         self::$aliasSeq = 1;
     }
-
 
     /**
      * meta 태그의 name 속성을 설정한다.
@@ -202,7 +199,6 @@ final class Meta
         return $this;
     }
 
-
     /**
      * 현재 meta 정의를 전역 meta 목록에 등록한다.
      *
@@ -238,5 +234,4 @@ final class Meta
     {
         self::$unloaded[] = $this->alias;
     }
-
 }

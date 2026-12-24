@@ -160,33 +160,36 @@ final class MenuMigration extends Migration
             return;
         }
 
-        Schema::create(self::MENU_TABLE, static function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::MENU_TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('id', 8)
-                ->comment('ID');
+                $blueprint->string('id', 8)
+                    ->comment('ID');
 
-            $blueprint->string('title')
-                ->comment('menu title');
+                $blueprint->string('title')
+                    ->comment('menu title');
 
-            $blueprint->string(self::SITE_KEY_COLUMN)
-                ->default(self::DEFAULT_SITE_KEY)
-                ->comment('site key. for multi web site support.');
+                $blueprint->string(self::SITE_KEY_COLUMN)
+                    ->default(self::DEFAULT_SITE_KEY)
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->text('description')
-                ->nullable()
-                ->comment('description');
+                $blueprint->text('description')
+                    ->nullable()
+                    ->comment('description');
 
-            $blueprint->integer('count')
-                ->default(0)
-                ->comment('number of menu item');
+                $blueprint->integer('count')
+                    ->default(0)
+                    ->comment('number of menu item');
 
-            $blueprint->integer(self::MENU_ORDERING_COLUMN)
-                ->default(0)
-                ->comment('ordering number for menu sort.');
+                $blueprint->integer(self::MENU_ORDERING_COLUMN)
+                    ->default(0)
+                    ->comment('ordering number for menu sort.');
 
-            $blueprint->primary('id');
-        });
+                $blueprint->primary('id');
+            }
+        );
     }
 
     private function createMenuItems(): void
@@ -195,108 +198,115 @@ final class MenuMigration extends Migration
             return;
         }
 
-        Schema::create(self::MENU_ITEM_TABLE, static function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::MENU_ITEM_TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('id', 8)
-                ->comment('ID');
+                $blueprint->string('id', 8)
+                    ->comment('ID');
 
-            $blueprint->string('menu_id')
-                ->comment('menu ID');
+                $blueprint->string('menu_id')
+                    ->comment('menu ID');
 
-            $blueprint->string('parent_id')
-                ->nullable()
-                ->comment('parent ID. parent menu item ID.');
+                $blueprint->string('parent_id')
+                    ->nullable()
+                    ->comment('parent ID. parent menu item ID.');
 
-            $blueprint->string('title')
-                ->comment('menu title. It can be code of translation information.');
+                $blueprint->string('title')
+                    ->comment('menu title. It can be code of translation information.');
 
-            $blueprint->string('url')
-                ->comment('URL');
+                $blueprint->string('url')
+                    ->comment('URL');
 
-            $blueprint->text('description')
-                ->nullable()
-                ->comment('menu description. It can be code of translation information.');
+                $blueprint->text('description')
+                    ->nullable()
+                    ->comment('menu description. It can be code of translation information.');
 
-            $blueprint->string('target')
-                ->comment('HTML <a> tag target attribute value');
+                $blueprint->string('target')
+                    ->comment('HTML <a> tag target attribute value');
 
-            $blueprint->string('type')
-                ->comment('Module Type. Module ID of registered this menu item.');
+                $blueprint->string('type')
+                    ->comment('Module Type. Module ID of registered this menu item.');
 
-            $blueprint->string(self::MENU_IMAGE_ID_COLUMN, 36)
-                ->nullable()
-                ->comment('menu item image');
+                $blueprint->string(self::MENU_IMAGE_ID_COLUMN, 36)
+                    ->nullable()
+                    ->comment('menu item image');
 
-            $blueprint->string('basic_image_id', 36)
-                ->nullable()
-                ->comment('image menu item setting');
+                $blueprint->string('basic_image_id', 36)
+                    ->nullable()
+                    ->comment('image menu item setting');
 
-            $blueprint->string('hover_image_id', 36)
-                ->nullable()
-                ->comment('image menu item setting');
+                $blueprint->string('hover_image_id', 36)
+                    ->nullable()
+                    ->comment('image menu item setting');
 
-            $blueprint->string('selected_image_id', 36)
-                ->nullable()
-                ->comment('image menu item setting');
+                $blueprint->string('selected_image_id', 36)
+                    ->nullable()
+                    ->comment('image menu item setting');
 
-            $blueprint->string('m_basic_image_id', 36)
-                ->nullable()
-                ->comment('image menu item setting');
+                $blueprint->string('m_basic_image_id', 36)
+                    ->nullable()
+                    ->comment('image menu item setting');
 
-            $blueprint->string('m_hover_image_id', 36)
-                ->nullable()
-                ->comment('image menu item setting');
+                $blueprint->string('m_hover_image_id', 36)
+                    ->nullable()
+                    ->comment('image menu item setting');
 
-            $blueprint->string('m_selected_image_id', 36)
-                ->nullable()
-                ->comment('image menu item setting');
+                $blueprint->string('m_selected_image_id', 36)
+                    ->nullable()
+                    ->comment('image menu item setting');
 
-            $blueprint->integer(self::MENU_ORDERING_COLUMN)
-                ->default(0)
-                ->comment('ordering number for menu item sort.');
+                $blueprint->integer(self::MENU_ORDERING_COLUMN)
+                    ->default(0)
+                    ->comment('ordering number for menu item sort.');
 
-            $blueprint->boolean('activated')
-                ->default(true)
-                ->comment('value of menu item activating');
+                $blueprint->boolean('activated')
+                    ->default(true)
+                    ->comment('value of menu item activating');
 
-            $blueprint->string('options')
-                ->default('')
-                ->comment('options');
+                $blueprint->string('options')
+                    ->default('')
+                    ->comment('options');
 
-            $blueprint->string(self::SITE_KEY_COLUMN, 50)
-                ->nullable()
-                ->default(self::DEFAULT_SITE_KEY)
-                ->comment('site key. for multi web site support.');
+                $blueprint->string(self::SITE_KEY_COLUMN, 50)
+                    ->nullable()
+                    ->default(self::DEFAULT_SITE_KEY)
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->index(self::SITE_KEY_COLUMN);
-            $blueprint->primary('id');
-        });
+                $blueprint->index(self::SITE_KEY_COLUMN);
+                $blueprint->primary('id');
+            }
+        );
     }
 
     private function createMenuClosure(): void
     {
         if (Schema::hasTable(self::MENU_CLOSURE_TABLE)) {
             $this->ensureLookupIndexes(self::MENU_CLOSURE_TABLE);
+
             return;
         }
 
-        Schema::create(self::MENU_CLOSURE_TABLE, static function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::MENU_CLOSURE_TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->increments('id')
-                ->comment('ID');
+                $blueprint->increments('id')
+                    ->comment('ID');
 
-            $blueprint->string('ancestor')
-                ->comment('parent menu item ID');
+                $blueprint->string('ancestor')
+                    ->comment('parent menu item ID');
 
-            $blueprint->string('descendant')
-                ->comment('child menu item ID');
+                $blueprint->string('descendant')
+                    ->comment('child menu item ID');
 
-            $blueprint->integer('depth')
-                ->comment('depth');
-            self::addLookupIndexes($blueprint);
-        });
+                $blueprint->integer('depth')
+                    ->comment('depth');
+                self::addLookupIndexes($blueprint);
+            }
+        );
     }
 
     private function storeDefaultConfigs(string $siteKey): void
@@ -456,7 +466,7 @@ final class MenuMigration extends Migration
 
         app(PermissionHandler::class)->register(
             $menuHandler->permKeyString($menuItem),
-            new Grant,
+            new Grant(),
         );
 
         $this->applySiteDefaults(
@@ -634,7 +644,7 @@ final class MenuMigration extends Migration
         foreach ($items as $item) {
             app(PermissionHandler::class)->register(
                 $menuHandler->permKeyString($item),
-                new Grant,
+                new Grant(),
             );
         }
     }

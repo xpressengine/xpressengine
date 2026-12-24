@@ -37,7 +37,7 @@ final class ThemeEntityCacheStore
 
     public function __construct(
         private readonly string $cacheDirectory,
-        private readonly Filesystem $filesystem = new Filesystem,
+        private readonly Filesystem $filesystem = new Filesystem(),
     ) {
     }
 

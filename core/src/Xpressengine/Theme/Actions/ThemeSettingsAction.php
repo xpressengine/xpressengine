@@ -57,7 +57,11 @@ final readonly class ThemeSettingsAction
         $id = $this->themeInstanceStore->resolveNextThemeInstanceId($componentId);
 
         try {
-            $this->themeInstanceStore->persistThemeInstanceValue($id, self::CONFIG_TITLE_KEY, $title);
+            $this->themeInstanceStore->persistThemeInstanceValue(
+                $id,
+                self::CONFIG_TITLE_KEY,
+                $title
+            );
         } finally {
             $this->invalidate();
         }

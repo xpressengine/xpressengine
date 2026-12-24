@@ -89,7 +89,7 @@ final class ComponentListTest extends TestCase
 
     public function test_component_aliases_do_not_duplicate_groups(): void
     {
-        $register = new Container;
+        $register = new Container();
         $reader = new ComponentRegistryReader($register);
 
         $this->assertTrue($reader->supportsType('fieldType'));
@@ -123,7 +123,7 @@ final class ComponentListTest extends TestCase
 
         $this->assertSame(
             $rows,
-            json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR)
+            json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR),
         );
 
         $this->assertSame(0, Artisan::call('component:list', [

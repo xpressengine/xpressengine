@@ -78,7 +78,6 @@ final class SystemInfo extends AbstractWidget
     /**
      * 현재 서버와 애플리케이션 상태 정보를 기본 스킨으로 렌더링한다.
      *
-     *
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */

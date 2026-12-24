@@ -37,7 +37,7 @@ final class RedirectHelperTest extends TestCase
             [],
             [],
             [],
-            ['HTTP_ACCEPT' => 'application/json']
+            ['HTTP_ACCEPT' => 'application/json'],
         );
         $session = $this->app->make('session.store');
 

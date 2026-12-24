@@ -1,13 +1,11 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     num: string
      * } $key
-     */
-    /**
+     *
      * @var array{
      *     num: mixed
      * } $data
@@ -18,7 +16,9 @@
     <label
             class="xu-form-group__label __xe_df __xe_df_number __xe_df_number_{{ $config->get('id') }}"
     >
-        <span>{{ xe_trans($config->get('label')) }}</span>
+        <span>
+            {{ xe_trans($config->get('label')) }}
+        </span>
 
         @if (!$config->get('use', false))
             @include('dynamicField.userActivateLink')

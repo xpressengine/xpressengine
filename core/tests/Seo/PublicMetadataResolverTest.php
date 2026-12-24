@@ -171,7 +171,7 @@ final class PublicMetadataResolverTest extends TestCase
     public function test_legacy_browser_titles_stay_separate_from_metadata(): void
     {
         $previous = Container::getInstance();
-        $app = new Container;
+        $app = new Container();
         $app->instance('config', new Repository([
             'xe' => [
                 'php85_preserve_legacy_titles' => true,
@@ -182,7 +182,7 @@ final class PublicMetadataResolverTest extends TestCase
         try {
             $siteHandler = $this->createStub(SiteHandler::class);
             $siteHandler->method('getSiteConfig')
-                ->willReturn(new ConfigEntity);
+                ->willReturn(new ConfigEntity());
 
             $presenter = $this->createStub(Presenter::class);
             $instance = $this->createStub(InstanceConfig::class);

@@ -51,8 +51,10 @@ final class CaptchaSettingsController extends Controller
     /**
      * CAPTCHA 설정 요청을 검증한 뒤 저장 서비스에 위임한다.
      */
-    public function update(UpdateCaptchaSettingsRequest $request, CaptchaSettingsService $captchaSettingsService): RedirectResponse
-    {
+    public function update(
+        UpdateCaptchaSettingsRequest $request,
+        CaptchaSettingsService $captchaSettingsService
+    ): RedirectResponse {
         $captchaSettingsService->save($request->validated());
 
         return redirect()->back()->with('alert', [

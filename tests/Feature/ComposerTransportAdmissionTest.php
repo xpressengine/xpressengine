@@ -14,9 +14,9 @@
 namespace App\Console\Commands\Operation\Concerns;
 
 use function config_file_generate as Globalconfig_file_generate;
+
 use function extension_loaded as Globalextension_loaded;
 use function ini_get as Globalini_get;
-
 use Tests\Feature\ComposerTransportAdmissionTest;
 
 function extension_loaded($extension)
@@ -124,7 +124,7 @@ final class ComposerTransportAdmissionTest extends TestCase
     public function test_composer_preflight_accepts_either_transport(
         bool $curl,
         string $streams,
-        bool $available
+        bool $available,
     ): void {
         self::$transport = [
             'curl' => $curl,
@@ -132,7 +132,7 @@ final class ComposerTransportAdmissionTest extends TestCase
         ];
 
         $root = sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8));
-        $files = new Filesystem;
+        $files = new Filesystem();
 
         foreach ([
             'storage/app',
@@ -160,7 +160,7 @@ final class ComposerTransportAdmissionTest extends TestCase
         $this->app->useStoragePath($root.'/storage');
         $this->app->useConfigPath($root.'/config');
 
-        $runner = new class extends Command
+        $runner = new class() extends Command
         {
             use RunsComposer;
 
@@ -188,7 +188,7 @@ final class ComposerTransportAdmissionTest extends TestCase
                 $this->assertSame(Command::SUCCESS, $tester->execute([]));
                 $this->assertTrue(
                     $available,
-                    'Preflight admitted Composer without a transport.'
+                    'Preflight admitted Composer without a transport.',
                 );
             } catch (Exception $exception) {
                 $this->assertFalse($available, $exception->getMessage());
@@ -230,7 +230,7 @@ final class ComposerTransportAdmissionTest extends TestCase
     public function test_both_real_presentations_report_transport_availability(
         bool $curl,
         string $streams,
-        bool $available
+        bool $available,
     ): void
     {
         define('__XE_VERSION__', '3.1.3');
@@ -319,18 +319,18 @@ final class ComposerTransportAdmissionTest extends TestCase
             )->andReturn($presentable);
         }
 
-        $controller = new PluginInstallController;
+        $controller = new PluginInstallController();
 
         $this->assertSame($presentable, $controller->index($provider, $handler));
 
         $operator = new Operator(
-            sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8)).'.json'
+            sys_get_temp_dir().'/xe-transport-'.bin2hex(random_bytes(8)).'.json',
         );
-        $release = new ReleaseProvider(new Filesystem, new Client([
+        $release = new ReleaseProvider(new Filesystem(), new Client([
             'handler' => new MockHandler([new Response(200, [], '3.0.0.zip')]),
         ]));
 
-        $this->assertSame($presentable, (new UpdateController)->show(
+        $this->assertSame($presentable, (new UpdateController())->show(
             $operator,
             $release,
             $handler,
@@ -378,7 +378,7 @@ final class ComposerTransportAdmissionTest extends TestCase
             class_alias(XePresenter::class, 'XePresenter');
         }
 
-        $routes = new RouteCollection;
+        $routes = new RouteCollection();
         $routes->add((new Route(
             'GET',
             '/plugins/install',
@@ -386,7 +386,7 @@ final class ComposerTransportAdmissionTest extends TestCase
         ))->name('settings.plugins.install.items'));
         $this->app->instance(
             'url',
-            new UrlGenerator($routes, Request::create('http://localhost'))
+            new UrlGenerator($routes, Request::create('http://localhost')),
         );
     }
 

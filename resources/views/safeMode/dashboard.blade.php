@@ -1,11 +1,7 @@
 @php
     /**
      * @var array<int, string> $activatedPluginList
-     */
-    /**
      * @var array<int, string> $deactivatedPluginList
-     */
-    /**
      * @var string $pluginId
      */
 @endphp
@@ -39,18 +35,22 @@
             rel="stylesheet"
             media="all"
     >
-    {{-- blade-formatter-disable --}}<style>
+    {{-- blade-formatter-disable --}}
+    <style>
             .container {padding-top:10px;}
             input, button {margin: 10px 0;}
             section {border:1px solid #444;}
             label {margin: 5px 30px 5px 10px;}
             small {margin: 5px 20px; display:block;}
-        </style>{{-- blade-formatter-enable --}}
-    {{-- blade-formatter-disable --}}<style>
+        </style>
+        {{-- blade-formatter-enable --}}
+    {{-- blade-formatter-disable --}}
+    <style>
 
             .description {margin: 30px 0;}
 
-        </style>{{-- blade-formatter-enable --}}
+        </style>
+        {{-- blade-formatter-enable --}}
     <script src="{{ asset('/assets/vendor/jquery/jquery.min.js') }}" type="text/javascript"></script>
 </head>
 
@@ -66,7 +66,9 @@
             <h1>
                 XE3 안전 모드
             </h1>
-            <span>아래 작업을 수행할 수 있습니다.</span>
+            <span>
+                아래 작업을 수행할 수 있습니다.
+            </span>
         </div>
 
         <section>
@@ -107,9 +109,13 @@
                     플러그인 끄기
                 </label>
                 <select name="plugin_id">
-                    <option value="">선택</option>
+                    <option value="">
+                        선택
+                    </option>
                     @foreach ($activatedPluginList as $pluginId)
-                        <option value="{{ $pluginId }}">{{ $pluginId }}</option>
+                        <option value="{{ $pluginId }}">
+                            {{ $pluginId }}
+                        </option>
                     @endforeach
                 </select>
                 <button type="submit" class="btn btn-danger">
@@ -130,9 +136,13 @@
                     플러그인 켜기
                 </label>
                 <select name="plugin_id">
-                    <option value="">선택</option>
+                    <option value="">
+                        선택
+                    </option>
                     @foreach ($deactivatedPluginList as $pluginId)
-                        <option value="{{ $pluginId }}">{{ $pluginId }}</option>
+                        <option value="{{ $pluginId }}">
+                            {{ $pluginId }}
+                        </option>
                     @endforeach
                 </select>
                 <button type="submit" class="btn btn-primary">

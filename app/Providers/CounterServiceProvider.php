@@ -34,11 +34,14 @@ final class CounterServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(CounterFactory::class, function ($app) {
-            $interceptionHandler = $app[InterceptionHandler::class];
+        $this->app->singleton(
+            CounterFactory::class,
+            function ($app) {
+                $interceptionHandler = $app[InterceptionHandler::class];
 
-            return new CounterFactory($interceptionHandler);
-        });
+                return new CounterFactory($interceptionHandler);
+            }
+        );
 
         $this->app->alias(CounterFactory::class, 'xe.counter');
     }

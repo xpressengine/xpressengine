@@ -38,6 +38,7 @@ final class MediaLibraryRuntimeConfigStore
         if ($config === null) {
             return;
         }
+
         $file = $config->get('file');
         $file = is_array($file) ? $file : [];
         $dimensions = $file['dimensions'] ?? [];

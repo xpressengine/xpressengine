@@ -34,10 +34,10 @@
                                         <label>Small ({{ xe_trans('xe::thumbnail') }})
                                             {{ xe_trans('xe::width') }}</label>
                                         <input
-                                                type="text"
-                                                name="dimensions_s_width"
-                                                class="form-control"
-                                                value="{{ config('xe.media.thumbnail.dimensions')['S']['width'] }}"
+                                            type="text"
+                                            name="dimensions_s_width"
+                                            class="form-control"
+                                            value="{{ config('xe.media.thumbnail.dimensions')['S']['width'] }}"
                                         />
                                     </div>
                                 </div>
@@ -48,10 +48,10 @@
                                         <label>Small ({{ xe_trans('xe::thumbnail') }})
                                             {{ xe_trans('xe::height') }}</label>
                                         <input
-                                                type="text"
-                                                name="dimensions_s_height"
-                                                class="form-control"
-                                                value="{{ config('xe.media.thumbnail.dimensions')['S']['height'] }}"
+                                            type="text"
+                                            name="dimensions_s_height"
+                                            class="form-control"
+                                            value="{{ config('xe.media.thumbnail.dimensions')['S']['height'] }}"
                                         />
                                     </div>
                                 </div>
@@ -65,10 +65,10 @@
                                         <label>Medium {{ xe_trans('xe::max') }}
                                             {{ xe_trans('xe::width') }}</label>
                                         <input
-                                                type="text"
-                                                name="dimensions_m_width"
-                                                class="form-control"
-                                                value="{{ config('xe.media.thumbnail.dimensions')['M']['width'] }}"
+                                            type="text"
+                                            name="dimensions_m_width"
+                                            class="form-control"
+                                            value="{{ config('xe.media.thumbnail.dimensions')['M']['width'] }}"
                                         />
                                     </div>
                                 </div>
@@ -79,10 +79,10 @@
                                         <label>Medium {{ xe_trans('xe::max') }}
                                             {{ xe_trans('xe::height') }}</label>
                                         <input
-                                                type="text"
-                                                name="dimensions_m_height"
-                                                class="form-control"
-                                                value="{{ config('xe.media.thumbnail.dimensions')['M']['height'] }}"
+                                            type="text"
+                                            name="dimensions_m_height"
+                                            class="form-control"
+                                            value="{{ config('xe.media.thumbnail.dimensions')['M']['height'] }}"
                                         />
                                     </div>
                                 </div>
@@ -96,10 +96,10 @@
                                         <label>Large {{ xe_trans('xe::max') }}
                                             {{ xe_trans('xe::width') }}</label>
                                         <input
-                                                type="text"
-                                                name="dimensions_l_width"
-                                                class="form-control"
-                                                value="{{ config('xe.media.thumbnail.dimensions')['L']['width'] }}"
+                                            type="text"
+                                            name="dimensions_l_width"
+                                            class="form-control"
+                                            value="{{ config('xe.media.thumbnail.dimensions')['L']['width'] }}"
                                         />
                                     </div>
                                 </div>
@@ -110,10 +110,10 @@
                                         <label>Large {{ xe_trans('xe::max') }}
                                             {{ xe_trans('xe::height') }}</label>
                                         <input
-                                                type="text"
-                                                name="dimensions_l_height"
-                                                class="form-control"
-                                                value="{{ config('xe.media.thumbnail.dimensions')['L']['height'] }}"
+                                            type="text"
+                                            name="dimensions_l_height"
+                                            class="form-control"
+                                            value="{{ config('xe.media.thumbnail.dimensions')['L']['height'] }}"
                                         />
                                     </div>
                                 </div>
@@ -128,10 +128,10 @@
                                             {{ xe_trans('xe::maxSizeImageWidth') }}
                                         </label>
                                         <input
-                                                type="text"
-                                                name="dimensions_max_width"
-                                                class="form-control"
-                                                value="{{ config('xe.media.thumbnail.dimensions')['MAX']['width'] }}"
+                                            type="text"
+                                            name="dimensions_max_width"
+                                            class="form-control"
+                                            value="{{ config('xe.media.thumbnail.dimensions')['MAX']['width'] }}"
                                         />
                                     </div>
                                 </div>
@@ -143,10 +143,10 @@
                                             {{ xe_trans('xe::maxSizeImageHeight') }}
                                         </label>
                                         <input
-                                                type="text"
-                                                name="dimensions_max_height"
-                                                class="form-control"
-                                                value="{{ config('xe.media.thumbnail.dimensions')['MAX']['height'] }}"
+                                            type="text"
+                                            name="dimensions_max_height"
+                                            class="form-control"
+                                            value="{{ config('xe.media.thumbnail.dimensions')['MAX']['height'] }}"
                                         />
                                     </div>
                                 </div>
@@ -174,10 +174,10 @@
                                             {{ xe_trans('xe::uploadMaxSize') }}(MB)
                                         </label>
                                         <input
-                                                type="text"
-                                                name="max_size"
-                                                class="form-control"
-                                                value="{{ config('xe.media.mediaLibrary.max_size') }}"
+                                            type="text"
+                                            name="max_size"
+                                            class="form-control"
+                                            value="{{ config('xe.media.mediaLibrary.max_size') }}"
                                         />
                                     </div>
                                 </div>
@@ -194,10 +194,10 @@
 
                                             <small>{{ xe_trans('xe::restrictFileDescription') }}</small></label>
                                         <input
-                                                type="text"
-                                                name="disallow_extensions"
-                                                class="form-control"
-                                                value="{{ config('xe.media.mediaLibrary.disallow_extensions') }}"
+                                            type="text"
+                                            name="disallow_extensions"
+                                            class="form-control"
+                                            value="{{ config('xe.media.mediaLibrary.disallow_extensions') }}"
                                         />
                                     </div>
                                 </div>

@@ -232,7 +232,7 @@ class PasswordValidator
      */
     protected function getAlphaRequired()
     {
-        return new class
+        return new class()
         {
             /**
              * Handle validate.
@@ -258,7 +258,7 @@ class PasswordValidator
      */
     protected function getNumericRequired()
     {
-        return new class
+        return new class()
         {
             /**
              * Handle validate.
@@ -284,7 +284,7 @@ class PasswordValidator
      */
     protected function getSpecialCharRequired()
     {
-        return new class
+        return new class()
         {
             /**
              * Handle validate.

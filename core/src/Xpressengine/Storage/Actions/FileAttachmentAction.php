@@ -54,6 +54,7 @@ final readonly class FileAttachmentAction
         if ($remove === true && $file->use_count - 1 < 1) {
             return $file;
         }
+
         $this->fileRepository->decrement($file, 'use_count');
 
         return null;

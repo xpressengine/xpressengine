@@ -79,13 +79,13 @@ final class SiteSelectionTest extends TestCase
     public function test_installed_host_selects_matching_site(
         string $input,
         string $url,
-        string $path
+        string $path,
     ): void {
         DB::table('site')->where('site_key', 'default')->delete();
 
         config(['app.url' => XeInstallCommand::normalizeSiteUrl($input)]);
 
-        (new SiteMigration)->installed();
+        (new SiteMigration())->installed();
 
         DB::table('site')
             ->where('site_key', 'default')

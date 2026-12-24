@@ -113,7 +113,7 @@ final class RequestValidationTest extends TestCase
 
         $request->setValidationFactory(
             new ValidationFactory(
-                new Translator(new ArrayLoader, 'en'),
+                new Translator(new ArrayLoader(), 'en'),
             ),
         );
 

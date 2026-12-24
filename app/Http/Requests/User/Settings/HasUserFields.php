@@ -12,6 +12,7 @@ trait HasUserFields
     private function userFieldRules(UserHandler $handler): array
     {
         $rules = [];
+
         if (app(ConfigManager::class)->getVal('user.register.use_display_name') === true) {
             $rules['display_name'] = [
                 'required',

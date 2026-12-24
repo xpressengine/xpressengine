@@ -1,24 +1,14 @@
 @php
-    /**
-     * @var \Xpressengine\Widget\Models\WidgetBox $widgetbox
-     */
-    /**
-     * @var array<string, mixed>|null $permission
-     */
-    /**
-     * @var array<int, class-string<\Xpressengine\Widget\Presenters\Contracts\PresenterInterface>> $presenters
-     */
-    /**
-     * @var class-string<\Xpressengine\Widget\Presenters\Contracts\PresenterInterface> $presenter
-     */
-    /**
-     * @var array<string, mixed> $widgetBoxOptions
-     */
-
     use Illuminate\Support\Js;
-
     use App\Facades\XeFrontend;
 
+    /**
+     * @var \Xpressengine\Widget\Models\WidgetBox $widgetbox
+     * @var array<string, mixed>|null $permission
+     * @var array<int, class-string<\Xpressengine\Widget\Presenters\Contracts\PresenterInterface>> $presenters
+     * @var class-string<\Xpressengine\Widget\Presenters\Contracts\PresenterInterface> $presenter
+     * @var array<string, mixed> $widgetBoxOptions
+     */
     XeFrontend::js('/assets/core/widgetbox/js/widgetbox.js')->appendTo('head')->load();
 
     XeFrontend::js('assets/vendor/bootstrap/js/bootstrap.min.js')->load();
@@ -76,12 +66,13 @@
                     class="xe-btn xe-btn-primary"
                     id="btn-save"
                     data-url="{{ route('widgetbox.update', ['id' => $widgetbox->id]) }}"
-            ><i class="xi-check"></i>{{ xe_trans('xe::save') }}</button>
+            >
+                <i class="xi-check"></i>{{ xe_trans('xe::save') }}
+            </button>
         </div>
     </header>
     <div class="widget-wrap__content">
         <div class="widget-snb widget-snb--inspector">
-
             <div class="widget-snb__header">
                 <h1 class="widget-snb__header-title">
                     <span class="widget-snb__header-icon">
@@ -92,7 +83,9 @@
                                 title=""
                         ></i>
                     </span>
-                    <span class="widget-snb__header-label">Inspector</span>
+                    <span class="widget-snb__header-label">
+                        Inspector
+                    </span>
                 </h1>
             </div>
             <div class="widget-snb__content">
@@ -115,8 +108,10 @@
                         <select class="xe-form-control" id="presenter">
                             @foreach ($presenters as $presenter)
                                 <option value="{{ $presenter }}"
-                                    data-cols="{{ $presenter::COLS }}"
-                                >{{ $presenter::NAME }}</option>
+                                        data-cols="{{ $presenter::COLS }}"
+                                >
+                                    {{ $presenter::NAME }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -142,7 +137,7 @@
                     </div>
                     <div class="xe-btn-group xe-btn-group-justified mode-btns">
                         <div class="xe-btn-group">
-                            <!--[D] 활성화 시 .xe-btn-primary 추가-->
+                            {{-- [D] 활성화 시 .xe-btn-primary 추가 --}}
                             <button class="xe-btn xe-btn-sm xe-btn-primary" data-mode="md">
                                 <i class="xi-desktop"></i>Desktop
                             </button>
@@ -183,15 +178,33 @@
                         <div class="form-inline">
                             <div class="form-group" id="col-controls">
                                 <select data-type="mode" class="form-control">
-                                    <option value="xs">mobile</option>
-                                    <option value="sm">tablet</option>
-                                    <option value="md" selected>desktop</option>
-                                    <option value="lg">large screen</option>
+                                    <option value="xs">
+                                        mobile
+                                    </option>
+                                    <option value="sm">
+                                        tablet
+                                    </option>
+                                    <option
+                                            value="md"
+                                            selected
+                                    >
+                                        desktop
+                                    </option>
+                                    <option value="lg">
+                                        large screen
+                                    </option>
                                 </select>
                                 <select data-type="span" class="form-control"></select>
                                 <select data-type="container" class="form-control">
-                                    <option value="true" selected>container fluid</option>
-                                    <option value="false">container</option>
+                                    <option
+                                            value="true"
+                                            selected
+                                    >
+                                        container fluid
+                                    </option>
+                                    <option value="false">
+                                        container
+                                    </option>
                                 </select>
                                 <div class="btn-group">
                                     <button
@@ -230,7 +243,7 @@
                             title="{{ xe_trans('xe::descWidgetManagement') }}"
                         ></i></h3>
                     <button class="xe-btn xe-btn-primary xe-btn-sm xe-btn-block btn-widget-add"
-                        id="btn-add-widget"
+                            id="btn-add-widget"
                     >
                         <i class="xi-layout-o"></i>{{ xe_trans('xe::addWidget') }}
                     </button>
@@ -249,15 +262,17 @@
                                 title=""
                         ></i>
                     </span>
-                    <span class="widget-snb__header-label">{{ xe_trans('xe::editArea') }}</span>
+                    <span class="widget-snb__header-label">
+                        {{ xe_trans('xe::editArea') }}
+                    </span>
                 </h1>
             </div>
             <div class="widget-snb__content">
                 <div class="widget-container">
                     <div class="widget-content">
-                        <!-- editor area -->
+                        {{-- editor area --}}
                         <div class="editor xe-container-fluid"></div>
-                        <!-- editor area -->
+                        {{-- editor area --}}
                     </div>
                 </div>
             </div>
@@ -268,7 +283,9 @@
                     <span class="widget-snb__header-icon">
                         <i class="xi-mobile"></i>
                     </span>
-                    <span class="widget-snb__header-label">Device Preview</span>
+                    <span class="widget-snb__header-label">
+                        Device Preview
+                    </span>
                 </h1>
             </div>
             <div class="widget-snb__content">
@@ -276,13 +293,13 @@
                     style="position: absolute; z-index:10; width: 375px; height: 812px; top:50%; margin-top: -406px; left:50%; margin-left: -191px; right:0; bottom:0; pointer-events: none; background: url('/assets/core/widgetbox/img/iphone-frame.png') center / contain no-repeat;">
                 </div>
                 <iframe id="preview"
-                    style="width: 375px; height: 812px; padding: 100px 24px 77px 24px; box-sizing: border-box; border:none; outline: none;"
+                        style="width: 375px; height: 812px; padding: 100px 24px 77px 24px; box-sizing: border-box; border:none; outline: none;"
                 ></iframe>
             </div>
         </div>
     </div>
-    <!--widget layer  -->
-    <!--[D] .open 추가 시 layer 펼침 -->
+    {{-- widget layer  --}}
+    {{-- [D] .open 추가 시 layer 펼침 --}}
     <div class="widget-layer">
         {{ uio('widget', ['id' => 'widgetGen', 'show_code' => false]) }}
 
@@ -304,9 +321,8 @@
             </button>
         </div>
     </div>
-    <!--// widget layer  -->
+    {{-- // widget layer  --}}
 </div>
-
 @if ($permission !== null)
     <div class="modal permission-modal fade" id="permission-modal">
         <div class="modal-dialog modal-lg">
@@ -359,22 +375,25 @@
 
 <div class="dimd"></div>
 
-{{-- blade-formatter-disable --}}@php
+{{-- blade-formatter-disable --}}
+@php
     $widgetBoxOptions = Js::from([
         'widgetboxId' => (string) $widgetbox->id,
         'loadUrl' => route('widgetbox.code', ['id' => $widgetbox->id]),
     ]);
     XeFrontend::html('widgetbox')->content("
 <script>
-    WidgetBox.init({$widgetBoxOptions});
-    document.getElementById('btn-reset').addEventListener('click', function () {
-        window.location.reload();
-    });
+WidgetBox.init({$widgetBoxOptions});
+document.getElementById('btn-reset').addEventListener('click', function () {
+  window.location.reload();
+});
 </script>")->load();
-@endphp{{-- blade-formatter-enable --}}
+@endphp
+{{-- blade-formatter-enable --}}
 
 @if ($permission !== null)
-    {{-- blade-formatter-disable --}}@php
+    {{-- blade-formatter-disable --}}
+    @php
         XeFrontend::html('widgetbox.permission')->content("<script>
         /**
          * @param { {
@@ -386,5 +405,6 @@
             $('#permission-modal').modal('hide');
         };
     </script>")->load();
-    @endphp{{-- blade-formatter-enable --}}
+    @endphp
+    {{-- blade-formatter-enable --}}
 @endif

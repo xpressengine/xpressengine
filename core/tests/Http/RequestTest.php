@@ -38,7 +38,7 @@ final class RequestTest extends TestCase
 {
     public function test_locale_prefix_must_be_a_complete_segment(): void
     {
-        $request = new class extends Request
+        $request = new class() extends Request
         {
             public function getLocale(): string
             {
@@ -64,12 +64,12 @@ final class RequestTest extends TestCase
     public function test_validation_preserves_original_input_and_named_error_bag(): void
     {
         $original = Container::getInstance();
-        $container = new Container;
+        $container = new Container();
         $container->instance(
             ValidationFactory::class,
             new Factory(
                 new Translator(
-                    new ArrayLoader,
+                    new ArrayLoader(),
                     'en',
                 ),
                 $container,
@@ -94,7 +94,7 @@ final class RequestTest extends TestCase
 
             $this->assertSame(
                 ['quantity' => '12'],
-                $request->validate(['quantity' => 'integer'])
+                $request->validate(['quantity' => 'integer']),
             );
 
             try {

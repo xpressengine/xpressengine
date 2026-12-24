@@ -51,6 +51,7 @@ final class MediaLibraryFolder extends Node
 {
     /** @use HasBuilder<MediaLibraryFolderBuilder> */
     use HasBuilder;
+
     private const string TABLE = 'media_library_folders';
 
     private const string CLOSURE_TABLE = 'media_library_folder_closure';

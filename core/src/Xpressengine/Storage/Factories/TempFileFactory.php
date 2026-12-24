@@ -61,7 +61,7 @@ final class TempFileFactory
             if ($file !== null) {
                 $file->destroy();
             } else {
-                (new Filesystem)->delete($pathname);
+                (new Filesystem())->delete($pathname);
             }
         }
         $this->createdFiles = [];

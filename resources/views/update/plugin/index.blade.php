@@ -1,8 +1,6 @@
 @php
     /**
      * @var array<array-key, \Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
      */
 @endphp
@@ -36,9 +34,9 @@
     </div>
 @else
     <form
-        id="__xe_form-update-plugins"
-        action="{{ route('settings.plugins.manage.update') }}"
-        method="post"
+            id="__xe_form-update-plugins"
+            action="{{ route('settings.plugins.manage.update') }}"
+            method="post"
     >
         @csrf
         <div class="panel">
@@ -57,7 +55,9 @@
                 <label class="xe-label">
                     <input type="checkbox" class="__xe_chk-all">
                     <span class="xe-input-helper"></span>
-                    <span class="xe-label-text">{{ xe_trans('xe::selectAll') }}</span>
+                    <span class="xe-label-text">
+                        {{ xe_trans('xe::selectAll') }}
+                    </span>
                 </label>
             </div>
 
@@ -69,7 +69,8 @@
         </div>
     </form>
 
-    {{-- blade-formatter-disable --}}<script>
+    {{-- blade-formatter-disable --}}
+    <script>
     jQuery(function ($) {
       $('.__xe_chk-all', '#__xe_form-update-plugins').on('change', function () {
         const $items = $('input[type=checkbox]', $(this).closest('form')).not(this);
@@ -87,5 +88,6 @@
         }
       });
     })
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}
 @endif

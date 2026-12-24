@@ -3,11 +3,7 @@
 
     /**
      * @var \Xpressengine\Menu\Models\Menu $menu
-     */
-    /**
      * @var \Xpressengine\Menu\Models\MenuItem $item
-     */
-    /**
      * @var \Xpressengine\Menu\AbstractModule $menuType
      */
 @endphp
@@ -17,7 +13,7 @@
 @extends('menu.layout')
 @section('menuContent')
     <form action="{{ route('settings.menu.delete.item', [$menu->getKey(), $item->getKey()]) }}"
-        method="post"
+            method="post"
     >
         @csrf
         @method('delete')
@@ -28,7 +24,9 @@
                     <div class="panel-heading">
                         <div class="pull-left">
                             <h3 class="panel-title">
-                                {{ xe_trans('xe::deleteItem') }}<small>{{ xe_trans('xe::deleteItemConfirm', ['title' => $item->title]) }}</small>
+                                {{ xe_trans('xe::deleteItem') }}<small>
+                                    {{ xe_trans('xe::deleteItemConfirm', ['title' => $item->title]) }}
+                                </small>
                             </h3>
                         </div>
                     </div>

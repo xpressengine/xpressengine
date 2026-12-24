@@ -35,8 +35,6 @@ use Illuminate\Console\Command;
 #[Description('List registered XpressEngine components')]
 final class ComponentListCommand extends Command
 {
-
-
     public function __construct(
         private readonly ComponentRegistryReader $componentReader,
     ) {

@@ -863,9 +863,12 @@ final class UserMigration extends Migration
     {
         foreach (Schema::getIndexes(self::USER_TABLE) as $index) {
             if ($index['unique'] && $index['columns'] === ['display_name']) {
-                Schema::table(self::USER_TABLE, static function (Blueprint $blueprint) use ($index): void {
-                    $blueprint->dropUnique($index['name']);
-                });
+                Schema::table(
+                    self::USER_TABLE,
+                    static function (Blueprint $blueprint) use ($index): void {
+                        $blueprint->dropUnique($index['name']);
+                    }
+                );
             }
         }
     }
@@ -877,9 +880,12 @@ final class UserMigration extends Migration
 
     private function addLoginIdColumn(): void
     {
-        Schema::table(self::USER_TABLE, static function (Blueprint $blueprint): void {
-            $blueprint->string(self::LOGIN_ID_COLUMN)->nullable()->after('email');
-        });
+        Schema::table(
+            self::USER_TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->string(self::LOGIN_ID_COLUMN)->nullable()->after('email');
+            }
+        );
     }
 
     private function rebuildLoginIds(): void
@@ -912,7 +918,10 @@ final class UserMigration extends Migration
             $candidate = mb_substr($base, 0, 255);
             $suffix = 0;
 
-            while (DB::table(self::USER_TABLE)->where(self::LOGIN_ID_COLUMN, $candidate)->exists()) {
+            while (DB::table(self::USER_TABLE)->where(
+                self::LOGIN_ID_COLUMN,
+                $candidate
+            )->exists()) {
                 $number = (string) ++$suffix;
                 $candidate = mb_substr($base, 0, 255 - strlen($number)).$number;
             }
@@ -941,11 +950,15 @@ final class UserMigration extends Migration
             if ($index === 0) {
                 continue;
             }
+
             $suffix = $index;
             do {
                 $number = (string) $suffix++;
                 $candidate = mb_substr($baseLoginId, 0, 255 - strlen($number)).$number;
-            } while (DB::table(self::USER_TABLE)->where(self::LOGIN_ID_COLUMN, $candidate)->exists());
+            } while (DB::table(self::USER_TABLE)->where(
+                self::LOGIN_ID_COLUMN,
+                $candidate
+            )->exists());
             DB::table(self::USER_TABLE)->where('id', $id)->update([
                 self::LOGIN_ID_COLUMN => $candidate,
             ]);
@@ -954,10 +967,13 @@ final class UserMigration extends Migration
 
     private function addLoginIdUniqueIndex(): void
     {
-        Schema::table(self::USER_TABLE, static function (Blueprint $blueprint): void {
-            $blueprint->string(self::LOGIN_ID_COLUMN)->nullable(false)->change();
-            $blueprint->unique(self::LOGIN_ID_COLUMN);
-        });
+        Schema::table(
+            self::USER_TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->string(self::LOGIN_ID_COLUMN)->nullable(false)->change();
+                $blueprint->unique(self::LOGIN_ID_COLUMN);
+            }
+        );
     }
 
     private function hasSiteKeyColumns(): bool

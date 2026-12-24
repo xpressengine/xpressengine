@@ -28,14 +28,12 @@ interface GroupInterface
     /**
      * add User to this group
      *
-     *
      * @return static
      */
     public function addUser(UserInterface $user);
 
     /**
      * except User
-     *
      *
      * @return static
      */

@@ -41,8 +41,6 @@ use Xpressengine\Translation\Translator;
 #[Description('Translation data import to database')]
 final class ImportTranslationsCommand extends Command
 {
-
-
     /**
      * 번역 import 명령에 필요한 협력자를 주입한다.
      */
@@ -70,14 +68,22 @@ final class ImportTranslationsCommand extends Command
         $force = $this->shouldForceImport();
 
         if ($this->option('sync')) {
-            if ($force || $this->option('path') !== null || in_array($targetName, ['xe', 'user'], true)) {
+            if ($force || $this->option('path') !== null || in_array(
+                $targetName,
+                ['xe', 'user'],
+                true
+            )) {
                 $this->components->error('Use --sync with a plugin name only, without --force or --path.');
 
                 return self::FAILURE;
             }
 
             $directory = $this->resolveImportPath($targetName);
-            if ($directory === false || $this->resolveTranslationFiles($targetName, null) === null) {
+
+            if ($directory === false || $this->resolveTranslationFiles(
+                $targetName,
+                null
+            ) === null) {
                 $this->components->error('Invalid plugin catalog path.');
 
                 return self::FAILURE;
@@ -100,7 +106,7 @@ final class ImportTranslationsCommand extends Command
 
         $this->components->task(
             description: 'Import translation files',
-            task: fn() => $this->importTranslationFiles(
+            task: fn () => $this->importTranslationFiles(
                 targetName: $targetName,
                 translationFiles: $translationFiles,
                 force: $force,
@@ -111,7 +117,7 @@ final class ImportTranslationsCommand extends Command
         if ($targetName === 'xe') {
             $this->components->task(
                 description: 'Import Laravel translations',
-                task: fn() => $this->importLaravelTranslationsIfCore(
+                task: fn () => $this->importLaravelTranslationsIfCore(
                     $targetName,
                     $force,
                 ),
@@ -127,11 +133,18 @@ final class ImportTranslationsCommand extends Command
 
     protected function resolveImportPath($name, $path = null)
     {
-        if (! preg_match('/\A[a-z0-9][a-z0-9._-]*\z/i', $name) || str_contains((string)$path, "\0")) {
+        if (! preg_match(
+            '/\A[a-z0-9][a-z0-9._-]*\z/i',
+            $name
+        ) || str_contains(
+            (string) $path,
+            "\0"
+        )) {
             return false;
         }
 
         $root = realpath($name === 'xe' ? base_path() : base_path('plugins'));
+
         if ($root === false) {
             return false;
         }
@@ -148,7 +161,10 @@ final class ImportTranslationsCommand extends Command
             return false;
         }
 
-        if (! is_dir($realPath) && (! is_file($realPath) || strtolower(pathinfo($realPath, PATHINFO_EXTENSION)) !== 'php')) {
+        if (! is_dir($realPath) && (! is_file($realPath) || strtolower(pathinfo(
+            $realPath,
+            PATHINFO_EXTENSION
+        )) !== 'php')) {
             return false;
         }
 
@@ -174,7 +190,7 @@ final class ImportTranslationsCommand extends Command
      */
     private function resolveTargetNameInput(): string
     {
-        return (string)$this->argument('name');
+        return (string) $this->argument('name');
     }
 
     /**
@@ -188,7 +204,7 @@ final class ImportTranslationsCommand extends Command
             return null;
         }
 
-        return (string)$sourcePath;
+        return (string) $sourcePath;
     }
 
     /**
@@ -196,7 +212,7 @@ final class ImportTranslationsCommand extends Command
      */
     private function shouldForceImport(): bool
     {
-        return (bool)$this->option('force');
+        return (bool) $this->option('force');
     }
 
     /**

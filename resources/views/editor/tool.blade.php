@@ -3,20 +3,15 @@
 
     /**
      * @var string $instanceId
-     */
-    /**
      * @var bool $inherit
-     */
-    /**
+     *
      * @var array<string, array{
      *     class: class-string<\Xpressengine\Editor\AbstractTool>,
      *     activated: bool
      * }> $items
-     */
-    /**
+     *
      * @var string $id
-     */
-    /**
+     *
      * @var array{
      *     class: class-string<\Xpressengine\Editor\AbstractTool>,
      *     activated: bool
@@ -133,7 +128,8 @@
 
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function () {
         $(".item-setting").sortable({
             handle: '.handler',
@@ -150,4 +146,5 @@
             $(this).triggerHandler('click');
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

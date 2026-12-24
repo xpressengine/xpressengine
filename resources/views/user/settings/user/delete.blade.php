@@ -1,8 +1,6 @@
 @php
     /**
      * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User> $users
-     */
-    /**
      * @var \Xpressengine\User\Models\User $user
      */
 @endphp
@@ -17,7 +15,9 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
+        >
+            <i class="xi-close"></i>
+        </button>
         <strong class="xe-modal-title">{{ xe_trans('xe::user') }}
             {{ xe_trans('xe::delete') }}</strong>
     </div>
@@ -32,9 +32,9 @@
                 <li>
                     {{ $user->getDisplayName() }}({{ $user->email }})
                     <input
-                            type="hidden"
-                            name="userId[]"
-                            value="{{ $user->id }}"
+                        type="hidden"
+                        name="userId[]"
+                        value="{{ $user->id }}"
                     />
                 </li>
             @endforeach

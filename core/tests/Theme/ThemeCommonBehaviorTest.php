@@ -34,9 +34,9 @@ use Xpressengine\Register\Container as RegisterContainer;
 use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Repositories\FileRepository;
 use Xpressengine\Storage\Storage;
-use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\Actions\ThemeErrorResponseAction;
 use Xpressengine\Theme\Actions\ThemeSettingFileAction;
+use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\Stores\ThemeConfigStore;
 use Xpressengine\Theme\Stores\ThemeErrorDisplayRatingStore;
 use Xpressengine\Theme\ThemeEntity;
@@ -64,10 +64,10 @@ final class ThemeCommonBehaviorTest extends TestCase
     {
         $previous = Container::getInstance();
 
-        Container::setInstance(new Container);
+        Container::setInstance(new Container());
 
         try {
-            $dependency = new stdClass;
+            $dependency = new stdClass();
             app()->instance(stdClass::class, $dependency);
 
             $factory = new ThemeEntityFactory(new ThemeFactory(app()));
@@ -86,7 +86,7 @@ final class ThemeCommonBehaviorTest extends TestCase
     {
         $previous = Container::getInstance();
 
-        Container::setInstance(new Container);
+        Container::setInstance(new Container());
 
         try {
             $config = new ConfigEntity([
@@ -116,7 +116,7 @@ final class ThemeCommonBehaviorTest extends TestCase
     {
         $previous = Container::getInstance();
         $previousFacade = Facade::getFacadeApplication();
-        $container = new Container;
+        $container = new Container();
         Container::setInstance($container);
         Facade::setFacadeApplication($container);
 
@@ -142,7 +142,7 @@ final class ThemeCommonBehaviorTest extends TestCase
             DebugConfigStore::class,
             new DebugConfigStore($container->make('config')),
         );
-        $container->instance(RegisterContainer::class, new RegisterContainer);
+        $container->instance(RegisterContainer::class, new RegisterContainer());
 
         /** @var UserInterface&MockInterface $user */
         $user = Mockery::mock(UserInterface::class);
@@ -182,7 +182,7 @@ final class ThemeCommonBehaviorTest extends TestCase
             /** @var ThemeHandler&MockInterface $handler */
             $handler = Mockery::mock(ThemeHandler::class);
             $handler->shouldReceive('resolveAssignedTheme')
-                ->andReturn(new ThemeEntity(new BrokenThemeFixture));
+                ->andReturn(new ThemeEntity(new BrokenThemeFixture()));
 
             $ratings = new ThemeErrorDisplayRatingStore(
                 $container->make(RegisterContainer::class),
@@ -226,13 +226,13 @@ final class ThemeCommonBehaviorTest extends TestCase
     {
         $previous = Container::getInstance();
 
-        Container::setInstance(new Container);
+        Container::setInstance(new Container());
 
         /** @var Storage&MockInterface $storage */
         $storage = Mockery::mock(Storage::class);
         /** @var FileRepository&MockInterface $repository */
         $repository = Mockery::mock(FileRepository::class);
-        $file = new File;
+        $file = new File();
 
         $repository->shouldReceive('fetchIn')
             ->once()
@@ -248,7 +248,7 @@ final class ThemeCommonBehaviorTest extends TestCase
 
         try {
             $files = new ThemeSettingFileAction(
-                new ThemeConfigStore(new Repository),
+                new ThemeConfigStore(new Repository()),
                 $repository,
                 $storage,
                 Mockery::mock(MediaManager::class),
@@ -266,7 +266,7 @@ final class ThemeCommonBehaviorTest extends TestCase
 
             $this->assertSame(
                 ['image' => null],
-                $files->resolveFileReferences($config, ['image' => '__delete_file__'])
+                $files->resolveFileReferences($config, ['image' => '__delete_file__']),
             );
 
             $files->deleteThemeConfigFileBindings($config->get('_configId'));

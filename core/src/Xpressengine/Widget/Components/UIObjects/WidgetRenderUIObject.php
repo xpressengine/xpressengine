@@ -268,6 +268,6 @@ final class WidgetRenderUIObject extends AbstractUIObject
             return $user;
         }
 
-        return new Guest;
+        return new Guest();
     }
 }

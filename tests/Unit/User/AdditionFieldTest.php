@@ -34,7 +34,9 @@ final class AdditionFieldTest extends TestCase
     use MockeryPHPUnitIntegration;
 
     private UserController $controller;
+
     private UserHandler $handler;
+
     private User $user;
 
     protected function setUp(): void
@@ -46,7 +48,7 @@ final class AdditionFieldTest extends TestCase
 
         $app->instance(
             Factory::class,
-            new \Illuminate\Validation\Factory(new Translator(new ArrayLoader, 'en'))
+            new \Illuminate\Validation\Factory(new Translator(new ArrayLoader(), 'en')),
         );
 
         $fields = Mockery::mock(DynamicFieldHandler::class);
@@ -112,7 +114,7 @@ final class AdditionFieldTest extends TestCase
         string $field,
         bool $member,
         array $input,
-        int $status
+        int $status,
     ): void {
         $request = UpdateAdditionFieldRequest::create('/'.$field, 'PUT', $input);
         $request->setUserResolver(fn () => $member ? $this->user : null);

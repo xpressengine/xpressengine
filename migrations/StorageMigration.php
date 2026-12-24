@@ -145,6 +145,7 @@ final class StorageMigration extends Migration
     {
         if (Schema::hasTable(self::FILEABLES_TABLE)) {
             $this->ensureLookupIndexes(self::FILEABLES_TABLE);
+
             return;
         }
 

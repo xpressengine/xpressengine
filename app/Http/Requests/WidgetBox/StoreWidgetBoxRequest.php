@@ -17,7 +17,7 @@ final class StoreWidgetBoxRequest extends FormRequest
 
     protected function failedAuthorization(): never
     {
-        throw new AccessDeniedHttpException;
+        throw new AccessDeniedHttpException();
     }
 
     public function rules(): array

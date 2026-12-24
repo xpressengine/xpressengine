@@ -46,6 +46,9 @@ abstract class Meta extends DynamicModel
      */
     public function getForeignKey()
     {
-        return property_exists($this, 'foreignKey') ? $this->{'foreignKey'} : parent::getForeignKey();
+        return property_exists(
+            $this,
+            'foreignKey'
+        ) ? $this->{'foreignKey'} : parent::getForeignKey();
     }
 }

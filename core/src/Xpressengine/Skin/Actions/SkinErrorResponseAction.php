@@ -60,7 +60,10 @@ final readonly class SkinErrorResponseAction
         }
 
         try {
-            return $this->viewFactory->make('skin.error', ['message' => $throwable->getMessage()])->render();
+            return $this->viewFactory->make(
+                'skin.error',
+                ['message' => $throwable->getMessage()]
+            )->render();
         } catch (Throwable) {
             return '';
         }

@@ -134,6 +134,7 @@ final readonly class SkinSettingFileAction
         ) {
             return;
         }
+
         $file = $this->fileRepository->fetchIn([(string) $id])->first();
 
         if ($file instanceof File) {
@@ -146,6 +147,7 @@ final readonly class SkinSettingFileAction
         if (! is_scalar($configId) && $configId !== null) {
             throw new InvalidArgumentException('Skin config id must be a scalar value.');
         }
+
         $id = trim((string) ($configId ?? ''));
 
         if (

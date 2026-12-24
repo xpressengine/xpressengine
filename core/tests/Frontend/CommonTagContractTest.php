@@ -64,18 +64,18 @@ final class CommonTagContractTest extends TestCase
             ->integrity('sha256-example')
             ->crossorigin();
 
-        (new Preload)->href('/font.woff?a=1&b=2')
+        (new Preload())->href('/font.woff?a=1&b=2')
             ->nonce('n" onload="unsafe')
             ->integrity('sha256-font')
             ->load();
-        (new Meta)->name('description')
+        (new Meta())->name('description')
             ->content('A&B "quoted" <unsafe>')
             ->load();
 
-        $document = new DOMDocument;
+        $document = new DOMDocument();
         $document->loadHTML(
             $css->render('/style.css?next="unsafe"&a=1').$js
-                ->render('/script.js?next="unsafe"&a=1').Preload::output().Meta::output()
+                ->render('/script.js?next="unsafe"&a=1').Preload::output().Meta::output(),
         );
         $script = $document->getElementsByTagName('script')->item(0);
 
@@ -125,7 +125,7 @@ final class CommonTagContractTest extends TestCase
             'params' => [],
         ]));
 
-        $frontend = new FrontendHandler;
+        $frontend = new FrontendHandler();
         $frontend->addTag('route', Route::class);
 
         $this->assertSame([], Route::getRoutes());
@@ -180,7 +180,7 @@ final class CommonTagContractTest extends TestCase
         $previousKeys = $property->getValue();
 
         try {
-            $app = new Container;
+            $app = new Container();
             Container::setInstance($app);
             Facade::clearResolvedInstances();
             Facade::setFacadeApplication($app);

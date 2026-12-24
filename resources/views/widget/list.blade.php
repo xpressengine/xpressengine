@@ -1,8 +1,8 @@
 @php
+    use App\Facades\XeFrontend;
+
     /**
      * @var array<string, class-string<\Xpressengine\Widget\Constructs\AbstractWidget>> $widgets
-     */
-    /**
      * @var string $targetId
      */
     /**
@@ -14,8 +14,6 @@
     /**
      * @var class-string<\Xpressengine\Widget\Constructs\AbstractWidget> $widgetClass
      */
-
-    use App\Facades\XeFrontend;
 
     XeFrontend::js([
         'assets/core/xe-ui-component/js/xe-page.js',
@@ -29,6 +27,7 @@
             $widgetClass::getComponentInfo('description');
     }
 @endphp
+
 <div
         class="widget-generator"
         id="__xe_widgetList"

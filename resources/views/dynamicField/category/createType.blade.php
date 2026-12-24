@@ -17,9 +17,9 @@
 
 <div class="form-group __xe_df_category">
     <input
-            type="hidden"
-            name="category_id"
-            value="{{ $config != null ? $config->get('category_id') : '' }}"
+        type="hidden"
+        name="category_id"
+        value="{{ $config != null ? $config->get('category_id') : '' }}"
     />
     @if ($config == null)
         <button type="button"
@@ -28,7 +28,7 @@
         </button>
     @else
         <a href="{{ route('manage.category.show', ['id' => $config->get('category_id')]) }}"
-            target="_blank"
+                target="_blank"
         >
             {{ xe_trans('xe::categoryManagement') }}
         </a>

@@ -3,31 +3,23 @@
 
     /**
      * @var \Xpressengine\Theme\ThemeEntity $theme
-     */
-    /**
      * @var array<string, \Xpressengine\Theme\ThemeEntity> $themes
-     */
-    /**
      * @var \Xpressengine\Theme\ThemeEntity $editableTheme
-     */
-    /**
+     *
      * @var array<string, array{
      *     path: string,
      *     ext: string,
      *     hasCache: bool
      * }> $files
-     */
-    /**
+     *
      * @var string $name
-     */
-    /**
+     *
      * @var array{
      *     path: string,
      *     ext: string,
      *     hasCache: bool
      * } $file
-     */
-    /**
+     *
      * @var array{
      *     fileName: string,
      *     path: string|false,
@@ -52,9 +44,11 @@
         'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.51.0/theme/dracula.min.css',
     ])->load();
 @endphp
+
 @section('page_title')
     <h2>
-        {{ xe_trans('xe::themeEditor') }}</h2>
+        {{ xe_trans('xe::themeEditor') }}
+    </h2>
 @endsection
 
 @section('page_description')
@@ -69,7 +63,9 @@
             <div class="panel admin-tab">
                 <div class="panel-heading clearfix">
                     <div class="pull-left">
-                        <strong class="panel-title">{{ $theme->getTitle() }}</strong>
+                        <strong class="panel-title">
+                            {{ $theme->getTitle() }}
+                        </strong>
                     </div>
 
                     <div class="pull-right">
@@ -83,7 +79,9 @@
                                         data-toggle="dropdown"
                                         aria-expanded="false"
                                 >
-                                    <span class="selected-type">{{ $theme->getTitle() }}</span>
+                                    <span class="selected-type">
+                                        {{ $theme->getTitle() }}
+                                    </span>
                                     <span class="caret"></span>
                                 </button>
                                 <ul class="dropdown-menu" role="menu">
@@ -139,10 +137,10 @@
                 </h5>
                 @if ($editFile['hasCache'])
                     <button
-                        type="button"
-                        class="pull-right btn btn-sm btn-primary"
-                        data-toggle="modal"
-                        data-target="#resetModal"
+                            type="button"
+                            class="pull-right btn btn-sm btn-primary"
+                            data-toggle="modal"
+                            data-target="#resetModal"
                     >
                         {{ xe_trans('xe::resetToOrigin') }}
                     </button>
@@ -156,14 +154,14 @@
             >
                 @csrf
                 <input
-                        type="hidden"
-                        name="theme"
-                        value="{{ $theme->getId() }}"
+                    type="hidden"
+                    name="theme"
+                    value="{{ $theme->getId() }}"
                 />
                 <input
-                        type="hidden"
-                        name="file"
-                        value="{{ $editFile['fileName'] }}"
+                    type="hidden"
+                    name="file"
+                    value="{{ $editFile['fileName'] }}"
                 />
 
                 @php
@@ -172,6 +170,7 @@
                      */
                     $oldContent = old('content', $editFile['content']);
                 @endphp
+
                 <textarea
                     id="code"
                     class="form-control"
@@ -262,14 +261,14 @@
                     >
                         @csrf
                         <input
-                                type="hidden"
-                                name="theme"
-                                value="{{ $theme->getId() }}"
+                            type="hidden"
+                            name="theme"
+                            value="{{ $theme->getId() }}"
                         />
                         <input
-                                type="hidden"
-                                name="file"
-                                value="{{ $editFile['fileName'] }}"
+                            type="hidden"
+                            name="file"
+                            value="{{ $editFile['fileName'] }}"
                         />
                         <div class="modal-header">
                             <button
@@ -279,7 +278,8 @@
                                     aria-label="Close"
                             ><span aria-hidden="true">&times;</span></button>
                             <h4 class="modal-title" id="myModalLabel">
-                                {{ xe_trans('xe::revertContents') }}</h4>
+                                {{ xe_trans('xe::revertContents') }}
+                            </h4>
                         </div>
                         <div class="modal-body">
                             {{ xe_trans('xe::confirmRevertContents') }}
@@ -319,7 +319,8 @@
     }
 @endphp
 
-{{-- blade-formatter-disable --}}@php
+{{-- blade-formatter-disable --}}
+@php
     XeFrontend::html('theme.insert-widget')->content(
         "
     <script>
@@ -350,10 +351,13 @@
     </script>
     ",
     )->load();
-@endphp{{-- blade-formatter-enable --}}
+@endphp
+{{-- blade-formatter-enable --}}
 
-{{-- blade-formatter-disable --}}<style>
+{{-- blade-formatter-disable --}}
+<style>
 .CodeMirror {
     height: auto;
 }
-</style>{{-- blade-formatter-enable --}}
+</style>
+{{-- blade-formatter-enable --}}

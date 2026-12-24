@@ -59,7 +59,7 @@ final class CategoryController extends Controller
     /**
      * Show category.
      *
-     * @param  string  $id  identifier
+     * @param string $id identifier
      * @return Presentable
      * @throws InvalidArgumentHttpException
      */
@@ -68,7 +68,7 @@ final class CategoryController extends Controller
         $category = XeCategory::cates()->find($id);
 
         if ($category === null) {
-            throw new InvalidArgumentHttpException;
+            throw new InvalidArgumentHttpException();
         }
 
         return XePresenter::make('category.show', [
@@ -79,7 +79,7 @@ final class CategoryController extends Controller
     /**
      * Store an item in the category.
      *
-     * @param  string  $id  identifier
+     * @param string $id identifier
      * @return Presentable
      * @throws Throwable If the transaction fails.
      */
@@ -134,7 +134,7 @@ final class CategoryController extends Controller
         $item = XeCategory::items()->find($request->itemId());
 
         if (! $item || $item->category->id !== Caster::cast($id)) {
-            throw new InvalidArgumentHttpException;
+            throw new InvalidArgumentHttpException();
         }
 
         $attributes = $request->validated() + $request->all();
@@ -146,7 +146,7 @@ final class CategoryController extends Controller
 
         $multiLang = XeLang::getPreprocessorValues(
             $attributes,
-            session()->get('locale')
+            session()->get('locale'),
         );
 
         $item->setAttribute(
@@ -160,8 +160,8 @@ final class CategoryController extends Controller
     /**
      * Delete an item from the category.
      *
-     * @param  string  $id  identifier
-     * @param  bool  $force  하위카테고리 삭제 유무(true=>하위카테고리까지 삭제)
+     * @param string $id identifier
+     * @param bool $force 하위카테고리 삭제 유무(true=>하위카테고리까지 삭제)
      *
      * @return Presentable
      *
@@ -174,7 +174,7 @@ final class CategoryController extends Controller
         $item = XeCategory::items()->find($request->itemId());
 
         if (! $item || $item->category->id !== Caster::cast($id)) {
-            throw new InvalidArgumentHttpException;
+            throw new InvalidArgumentHttpException();
         }
 
         DB::beginTransaction();
@@ -205,7 +205,7 @@ final class CategoryController extends Controller
         );
 
         if (! $item || $item->category->id !== Caster::cast($id)) {
-            throw new InvalidArgumentHttpException;
+            throw new InvalidArgumentHttpException();
         }
 
         $parent = XeCategory::items()->find(
@@ -245,7 +245,7 @@ final class CategoryController extends Controller
             $item = XeCategory::items()->find($itemId);
 
             if (! $item || $item->category->id !== Caster::cast($id)) {
-                throw new InvalidArgumentHttpException;
+                throw new InvalidArgumentHttpException();
             }
 
             $children = $item->getChildren();

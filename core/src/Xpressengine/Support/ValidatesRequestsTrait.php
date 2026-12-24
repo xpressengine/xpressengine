@@ -58,7 +58,12 @@ trait ValidatesRequestsTrait
             $transAttributes[$key] = xe_trans($this->validateTranslationNamespace.'::'.camel_case($key));
         }
 
-        return $this->originValidate($request, $rules, $messages, array_merge($transAttributes, $customAttributes));
+        return $this->originValidate(
+            $request,
+            $rules,
+            $messages,
+            array_merge($transAttributes, $customAttributes)
+        );
     }
 
     /**

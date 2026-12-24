@@ -33,8 +33,8 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
     {
         DB::table('user_terms')->update(['is_enabled' => false]);
 
-        $required = (string)Str::uuid();
-        $optional = (string)Str::uuid();
+        $required = (string) Str::uuid();
+        $optional = (string) Str::uuid();
 
         DB::table('user_terms')->insert([
             ['id' => $required, 'title' => 'Required', 'is_enabled' => true, 'is_require' => true],
@@ -76,7 +76,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
     {
         app(ConfigManager::class)->setVal('user.register.joinable', true);
 
-        $terms = [(string)Str::uuid()];
+        $terms = [(string) Str::uuid()];
 
         $this->withSession(['user_agree_terms' => $terms])->postJson(route('auth.register.store'), [
             'email' => 'invalid',
@@ -165,6 +165,7 @@ final class RegistrationRequestTest extends ApplicationUserTestCase
         ]));
 
         $response->assertStatus($matches ? 200 : 403);
+
         self::assertSame($matches ? User::STATUS_ACTIVATED : User::STATUS_PENDING_EMAIL, $user->fresh()->status);
         self::assertSame(! $matches, $tokens->exists($token->id));
     }

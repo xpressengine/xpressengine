@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Permission;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Xpressengine\Permission\Grant;
 use Xpressengine\Permission\Permission;
 use Xpressengine\Permission\Repositories\DatabaseRepository;

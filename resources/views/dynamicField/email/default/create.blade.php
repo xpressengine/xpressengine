@@ -1,8 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     email: string
      * } $key

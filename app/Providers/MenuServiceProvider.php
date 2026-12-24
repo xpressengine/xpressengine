@@ -118,19 +118,22 @@ class MenuServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(MenuHandler::class, function ($app) {
-            $generator = new IdentifierGenerator($app[Keygen::class]);
+        $this->app->singleton(
+            MenuHandler::class,
+            function ($app) {
+                $generator = new IdentifierGenerator($app[Keygen::class]);
 
-            $proxyHandler = $app[InterceptionHandler::class]->proxy(MenuHandler::class);
+                $proxyHandler = $app[InterceptionHandler::class]->proxy(MenuHandler::class);
 
-            return new $proxyHandler(
-                new MenuRepository($generator),
-                new MenuItemRepository($generator, $app['events']),
-                $app[ConfigManager::class],
-                new ModuleHandler($app[PluginRegister::class]),
-                $app[RouteRepository::class],
-            );
-        });
+                return new $proxyHandler(
+                    new MenuRepository($generator),
+                    new MenuItemRepository($generator, $app['events']),
+                    $app[ConfigManager::class],
+                    new ModuleHandler($app[PluginRegister::class]),
+                    $app[RouteRepository::class],
+                );
+            }
+        );
         $this->app->alias(MenuHandler::class, 'xe.menu');
     }
 }

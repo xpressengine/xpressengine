@@ -1,6 +1,7 @@
 @php
     use Illuminate\Support\Js;
 @endphp
+
 @section('page_title')
     <h2>
         {{ xe_trans('xe::mediaLibrary') }}
@@ -23,7 +24,8 @@
 
 <div id="media-library"></div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function () {
         XE.app('MediaLibrary', function (appMediaLibrary) {
             appMediaLibrary.config = {
@@ -39,4 +41,5 @@
             });
         })
     })
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

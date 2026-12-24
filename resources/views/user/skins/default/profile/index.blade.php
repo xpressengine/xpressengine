@@ -1,33 +1,27 @@
 @php
     /**
      * @var \Xpressengine\User\Models\User $user
-     */
-    /**
+     *
      * @var array{
      *     modify: bool,
      *     manage: bool
      * } $grant
-     */
-    /**
+     *
      * @var \Xpressengine\UIObject\AbstractUIObject $profileImageHtml
-     */
-    /**
      * @var \Xpressengine\User\Models\UserGroup $group
-     */
-    /**
      * @var \Xpressengine\Widget\Models\WidgetBox|null $widgetbox
      */
 @endphp
 
 <div class="profile-page __xe_profilePage" style="padding-top: 100px;">
     <div class="xe-container">
-        <!-- content area -->
+        {{-- content area --}}
         <div class="profile-wrap">
             <h1 class="xe-sr-only">
                 {{ xe_trans('xe::profile') }}
             </h1>
 
-            <!--기본프로필 -->
+            {{-- 기본프로필 --}}
             <div class="profile xe-profile __xe_profileBox">
                 @if ($grant['modify'])
                     <form
@@ -40,8 +34,10 @@
                         @csrf
                 @endif
                 <dl>
-                    <dt class="xe-sr-only">{{ xe_trans('xe::profileImage') }}</dt>
-                    <!--[D] 모바일 대응을 위해 실제 이미지 사이즈 240*240-->
+                    <dt class="xe-sr-only">
+                        {{ xe_trans('xe::profileImage') }}
+                    </dt>
+                    {{-- [D] 모바일 대응을 위해 실제 이미지 사이즈 240*240 --}}
                     <dd class="profile-img">
 
                         @if ($grant['modify'])
@@ -67,7 +63,9 @@
                         ></dd>
 
                     @if ($grant['manage'])
-                        <dt class="xe-sr-only">{{ xe_trans('xe::group') }}</dt>
+                        <dt class="xe-sr-only">
+                            {{ xe_trans('xe::group') }}
+                        </dt>
                         <dd class="text-gray">
                             @foreach ($user->groups as $group)
                                 {{ $group->name }}
@@ -85,12 +83,12 @@
                         </p>
                         @if ($grant['modify'])
                             <input
-                                    class="__xe_introInput"
-                                    style="display: none;"
-                                    type="text"
-                                    name="introduction"
-                                    placeholder="{{ xe_trans('xe::enterIntroduction') }}"
-                                    value="{{ $user->introduction }}"
+                                class="__xe_introInput"
+                                style="display: none;"
+                                type="text"
+                                name="introduction"
+                                placeholder="{{ xe_trans('xe::enterIntroduction') }}"
+                                value="{{ $user->introduction }}"
                             />
                         @endif
                     </dd>
@@ -126,7 +124,7 @@
                 @endif
 
             </div>
-            <!--//기본프로필 -->
+            {{-- //기본프로필 --}}
             @if ($widgetbox)
                 <div class="card-wrap">
                     <div class="xe-container">
@@ -136,6 +134,6 @@
             @endif
 
         </div>
-        <!-- //content area -->
+        {{-- //content area --}}
     </div>
 </div>

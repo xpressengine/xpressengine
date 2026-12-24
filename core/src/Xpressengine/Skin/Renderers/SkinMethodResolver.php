@@ -126,7 +126,11 @@ final class SkinMethodResolver
             return false;
         }
 
-        return $type === null || ($type instanceof ReflectionNamedType && in_array($type->getName(), ['string', 'mixed'], true));
+        return $type === null || ($type instanceof ReflectionNamedType && in_array(
+            $type->getName(),
+            ['string', 'mixed'],
+            true
+        ));
     }
 
     private function call(object $skin, ReflectionMethod $reflection, string $view, bool $withView): Renderable|string

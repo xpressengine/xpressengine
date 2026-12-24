@@ -84,9 +84,15 @@ final class UIObjectBindServiceProvider extends ServiceProvider implements Defer
      */
     private function registerStores(): void
     {
-        $this->app->singleton(UIObjectAliasStore::class, static function (Application $app): UIObjectAliasStore {
-            return new UIObjectAliasStore((array) $app->make('config')->get('xe.uiobject.aliases', []));
-        });
+        $this->app->singleton(
+            UIObjectAliasStore::class,
+            static function (Application $app): UIObjectAliasStore {
+                return new UIObjectAliasStore((array) $app->make('config')->get(
+                    'xe.uiobject.aliases',
+                    []
+                ));
+            }
+        );
         $this->app->singleton(UIObjectComponentStore::class);
         $this->app->singleton(UIObjectFactory::class);
 

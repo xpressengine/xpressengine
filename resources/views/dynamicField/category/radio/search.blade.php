@@ -3,8 +3,7 @@
 
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     item_id: mixed,
      *     items: list<array{
@@ -14,7 +13,6 @@
      * } $data
      */
 @endphp
-
 
 <div class="xe-form-group xe-dynamicField">
     @foreach ($data['items'] as $item)
@@ -26,6 +24,7 @@
              * } $item
              */
         @endphp
+
         <label class="xe-label">
             <input
                     type="radio"
@@ -34,7 +33,9 @@
                     @checked(Request::input($config->get('id') . '_item_id') == $item['value'])
             />
             <span class="xe-input-helper"></span>
-            <span class="xe-label-text">{{ xe_trans($item['text']) }}</span>
+            <span class="xe-label-text">
+                {{ xe_trans($item['text']) }}
+            </span>
         </label>
     @endforeach
 </div>

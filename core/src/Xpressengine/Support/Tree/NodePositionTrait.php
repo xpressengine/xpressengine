@@ -89,7 +89,10 @@ trait NodePositionTrait
 
         $bindings = $select->getBindings();
 
-        $insertQuery = sprintf("insert into %s (`{$ancestor}`, `{$descendant}`, `{$depth}`) ", $prefix.$table)
+        $insertQuery = sprintf(
+            "insert into %s (`{$ancestor}`, `{$descendant}`, `{$depth}`) ",
+            $prefix.$table
+        )
             .$select->toSql();
 
         return $connection->insert($insertQuery, $bindings);

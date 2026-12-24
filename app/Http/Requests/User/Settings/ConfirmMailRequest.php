@@ -27,7 +27,7 @@ final class ConfirmMailRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): never
     {
-        $exception = new InvalidArgumentHttpException;
+        $exception = new InvalidArgumentHttpException();
         $exception->setMessage(xe_trans('xe::EmailNotExistOrAlreadyConfirmed'));
 
         throw $exception;

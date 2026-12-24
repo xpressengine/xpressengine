@@ -1,28 +1,16 @@
 @php
     use App\Facades\XePlugin;
+    use Illuminate\Support\Facades\Request;
 
     /**
      * @var iterable<\Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
-     */
-    /**
      * @var array<string, string> $componentTypes
-     */
-    /**
      * @var string $type
-     */
-    /**
      * @var string $typeText
-     */
-    /**
      * @var string $name
-     */
-    /**
      * @var mixed $value
      */
-    use Illuminate\Support\Facades\Request;
 @endphp
 
 
@@ -84,10 +72,10 @@
 
                                 <div class="input-group-btn">
                                     <button
-                                        type="button"
-                                        class="btn btn-default dropdown-toggle"
-                                        data-toggle="dropdown"
-                                        aria-expanded="false"
+                                            type="button"
+                                            class="btn btn-default dropdown-toggle"
+                                            data-toggle="dropdown"
+                                            aria-expanded="false"
                                     >
                                         {{ Request::query('component') ? $componentTypes[Request::query('component')] : xe_trans('xe::supportingComponents') }}
                                         <span class="caret"></span>
@@ -111,21 +99,23 @@
                                 <div class="search-input-group">
                                     @foreach (Request::except(['query']) as $name => $value)
                                         <input
-                                                type="hidden"
-                                                name="{{ $name }}"
-                                                value="{{ $value }}"
+                                            type="hidden"
+                                            name="{{ $name }}"
+                                            value="{{ $value }}"
                                         />
                                     @endforeach
                                     <input
-                                            type="text"
-                                            class="form-control"
-                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                            name="query"
-                                            value="{{ Request::query('query') }}"
+                                        type="text"
+                                        class="form-control"
+                                        placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                        name="query"
+                                        value="{{ Request::query('query') }}"
                                     />
                                     <button class="btn-link">
                                         <i class="xi-search"></i>
-                                        <span class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                        <span class="sr-only">
+                                            {{ xe_trans('xe::search') }}
+                                        </span>
                                     </button>
                                 </div>
                             </form>
@@ -141,15 +131,15 @@
                         </div>
                         <div class="btn-group __xe_controll_btn">
                             <a href="{{ route('settings.plugins.manage.activate') }}"
-                                class="btn btn-default on __xe_activate_plugin"
+                                    class="btn btn-default on __xe_activate_plugin"
                             ><span>{{ xe_trans('xe::activate') }}</span></a>
 
                             <a href="{{ route('settings.plugins.manage.deactivate') }}"
-                                class="btn btn-default on __xe_deactivate_plugin"
+                                    class="btn btn-default on __xe_deactivate_plugin"
                             ><span>{{ xe_trans('xe::deactivate') }}</span></a>
 
                             <a href="{{ route('settings.plugins.manage.delete') }}"
-                                class="btn btn-default on __xe_remove_plugin"
+                                    class="btn btn-default on __xe_remove_plugin"
                             ><span>{{ xe_trans('xe::delete') }}</span></a>
                         </div>
                     </div>

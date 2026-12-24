@@ -1,21 +1,10 @@
 @php
     /**
      * @var string|null $icon
-     */
-    /**
      * @var string|null $action
-     */
-    /**
      * @var string|null $actionLabel
-     */
-    /**
      * @var string|null $message
-     */
-    /**
      * @var string|null $variant
-     */
-
-    /**
      * @var string $emptyIcon
      */
     $emptyIcon = isset($icon) ? $icon : 'xi-info-o';
@@ -33,6 +22,7 @@
      */
     $emptyMessage = isset($message) ? $message : '';
 @endphp
+
 <div class="section-data-empty {{ isset($variant) ? 'section-data-empty--' . $variant : '' }}">
     <div class="section-data-empty__image">
         <i class="{{ $emptyIcon }}"></i>
@@ -42,7 +32,7 @@
     </p>
     @if ($emptyAction !== null && $emptyActionLabel !== null)
         <a href="{{ $emptyAction }}"
-            class="xu-button xu-button--primary admin-button--active section-data-empty__action"
+                class="xu-button xu-button--primary admin-button--active section-data-empty__action"
         >
             {{ $emptyActionLabel }}
         </a>

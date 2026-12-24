@@ -35,9 +35,9 @@ use Xpressengine\Support\Archive\ZipExtractionPolicy;
 
 class PluginHandler
 {
-    const string STATUS_ACTIVATED = 'activated';
+    public const string STATUS_ACTIVATED = 'activated';
 
-    const string STATUS_DEACTIVATED = 'deactivated';
+    public const string STATUS_DEACTIVATED = 'deactivated';
 
     private const string CONFIG_KEY = 'plugin.list';
 
@@ -116,7 +116,7 @@ class PluginHandler
         }
 
         if ($entity->getStatus() === static::STATUS_ACTIVATED) {
-            throw new PluginAlreadyActivatedException;
+            throw new PluginAlreadyActivatedException();
         }
 
         $installedVersion = $entity->getInstalledVersion();
@@ -145,7 +145,7 @@ class PluginHandler
         $pluginEntity = $this->getPlugin($pluginId);
 
         if ($pluginEntity->getStatus() !== static::STATUS_ACTIVATED) {
-            throw new PluginAlreadyDeactivatedException;
+            throw new PluginAlreadyDeactivatedException();
         }
 
         $activatedPlugins = $this->getActivatedPlugins();
@@ -154,7 +154,7 @@ class PluginHandler
             $dependencies = $this->getDependencies($activatedPlugin);
 
             if (in_array($pluginId, $dependencies)) {
-                throw new PluginDependencyException;
+                throw new PluginDependencyException();
             }
         }
 
@@ -165,7 +165,7 @@ class PluginHandler
         try {
             $pluginObject->deactivate($installedVersion);
         } catch (Exception) {
-            throw new PluginDeactivationFailedException;
+            throw new PluginDeactivationFailedException();
         }
 
         $pluginEntity->setStatus(static::STATUS_DEACTIVATED);
@@ -239,7 +239,7 @@ class PluginHandler
         $entity = $this->getPlugin($pluginId);
 
         if ($entity->getStatus() === static::STATUS_ACTIVATED) {
-            throw new CannotDeleteActivatedPluginException;
+            throw new CannotDeleteActivatedPluginException();
         }
 
         $this->registerPlugin($entity);
@@ -607,11 +607,13 @@ class PluginHandler
         while (! is_file($directory.'/'.PluginFiles::COMPOSER_FILE)
             && ! is_file($directory.'/'.PluginFiles::ENTRY_FILE)) {
             $entries = array_diff(scandir($directory), ['.', '..']);
+
             if (count($entries) !== 1) {
                 throw new RuntimeException('Ambiguous plugin archive layout.');
             }
 
             $directory .= '/'.reset($entries);
+
             if (is_link($directory) || ! is_dir($directory)) {
                 throw new RuntimeException('Invalid plugin archive layout.');
             }
@@ -657,6 +659,7 @@ class PluginHandler
 
         // 같은 파일시스템에서 복사를 마친 뒤 디렉터리 이름을 바꿔 설치를 완료한다.
         $staging = $this->getPrivatesDir().'/.xe-plugin-'.bin2hex(random_bytes(16));
+
         if (! mkdir($staging, 0700)) {
             throw new RuntimeException('Failed to stage plugin.');
         }

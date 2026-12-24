@@ -56,15 +56,15 @@ final class RegisterRequest extends XeFormRequest
         $order = array_flip($config->get('forms', []));
 
         $active = collect($parts)->filter(
-            fn($part, $key) => isset($order[$key]) || $part::isImplicit(),
+            fn ($part, $key) => isset($order[$key]) || $part::isImplicit(),
         );
 
         if (! $this->isMethod('POST')) {
-            $active = $active->sortBy(fn($part, $key) => $order[$key] ?? 0);
+            $active = $active->sortBy(fn ($part, $key) => $order[$key] ?? 0);
         }
 
         // 가입 폼 확장 모듈은 Laravel FormRequest 대신 원본 XE 요청을 받는다.
-        return $active->map(fn($part) => new $part($this->originalRequest));
+        return $active->map(fn ($part) => new $part($this->originalRequest));
     }
 
     protected function passedValidation(): void

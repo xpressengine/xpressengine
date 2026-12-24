@@ -104,7 +104,10 @@ final class DynamicFieldController extends Controller
         // fieldType 에 따른 Skin 리스트
         $skins = [];
 
-        foreach ($registerHandler->getSkinsByType($dynamicField, $request->query('typeId')) as $skin) {
+        foreach ($registerHandler->getSkinsByType(
+            $dynamicField,
+            $request->query('typeId')
+        ) as $skin) {
             $skins[$skin->getId()] = $skin->name();
         }
 

@@ -17,8 +17,12 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
-        <strong class="xe-modal-title">{{ xe_trans('xe::createWidgetBox') }}</strong>
+        >
+            <i class="xi-close"></i>
+        </button>
+        <strong class="xe-modal-title">
+            {{ xe_trans('xe::createWidgetBox') }}
+        </strong>
     </div>
     <div class="xe-modal-body">
         {{ uio('form', [

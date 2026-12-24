@@ -28,11 +28,11 @@ use Xpressengine\Translation\Translator;
  */
 class UserRegisterHandler
 {
-    const string TERM_AGREE_PRE = 'pre';
+    public const string TERM_AGREE_PRE = 'pre';
 
-    const string TERM_AGREE_WITH = 'with';
+    public const string TERM_AGREE_WITH = 'with';
 
-    const string TERM_AGREE_NOT = 'not';
+    public const string TERM_AGREE_NOT = 'not';
 
     protected $config;
 

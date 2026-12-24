@@ -39,15 +39,19 @@ class LangFileLoader implements LoaderInterface
 
     public function load($source)
     {
-        if (strtolower(pathinfo($source, PATHINFO_EXTENSION)) !== 'php' || ! $this->files->isFile($source)) {
+        if (strtolower(pathinfo(
+            $source,
+            PATHINFO_EXTENSION
+        )) !== 'php' || ! $this->files->isFile($source)) {
             throw new InvalidArgumentException('Invalid language file.');
         }
+
         $data = $this->files->getRequire($source);
 
         if (! is_array($data)) {
             throw new UnexpectedValueException('Language file must return an array.');
         }
-        $langData = new LangData;
+        $langData = new LangData();
         $langData->setData($data);
 
         return $langData;

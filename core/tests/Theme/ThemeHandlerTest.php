@@ -31,11 +31,11 @@ use Xpressengine\Mobile\MobileDetector;
 use Xpressengine\Mobile\Stores\MobileModeCookieStore;
 use Xpressengine\Plugin\PluginRegister;
 use Xpressengine\Register\Container as RegisterContainer;
-use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\Actions\RenderSettingThemeAction;
 use Xpressengine\Theme\Actions\ResolveAssignedThemeAction;
 use Xpressengine\Theme\Actions\ResolveThemeAction;
 use Xpressengine\Theme\Actions\ThemeErrorResponseAction;
+use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\Stores\SiteThemeConfigStore;
 use Xpressengine\Theme\Stores\ThemeComponentStore;
 use Xpressengine\Theme\Stores\ThemeEntityCacheStore;
@@ -153,7 +153,7 @@ final class ThemeHandlerTest extends TestCase
 
         $this->assertInstanceOf(
             '\Xpressengine\Theme\ThemeEntity',
-            $handler->getSelectedTheme()
+            $handler->getSelectedTheme(),
         );
         $this->assertEquals('theme/xpressengine@blank', $handler->getSelectedTheme()->getId());
     }
@@ -232,7 +232,7 @@ final class ThemeHandlerTest extends TestCase
     public function test_plain_laravel_request_defaults_to_desktop(): void
     {
         $previous = Container::getInstance();
-        $container = new Container;
+        $container = new Container();
         $container->instance('request', \Illuminate\Http\Request::create('/'));
         Container::setInstance($container);
 
@@ -394,7 +394,7 @@ final class ThemeHandlerTest extends TestCase
 
     public function test_isolated_configuration_saves_refresh_selection(): void
     {
-        $component = new class extends AbstractTheme
+        $component = new class() extends AbstractTheme
         {
             public function render()
             {
@@ -474,17 +474,17 @@ final class ThemeHandlerTest extends TestCase
         $site = new SiteThemeConfigStore($config);
         $cache = new ThemeEntityCacheStore(sys_get_temp_dir());
         $selection = new ThemeSelectionStore($blankTheme);
-        $factory = new ThemeEntityFactory(new ThemeFactory(new Container));
+        $factory = new ThemeEntityFactory(new ThemeFactory(new Container()));
         $resolve = new ResolveThemeAction($components, $instances, $cache, $factory);
         $mobile = new MobileDetector(
-            new MobileDetect,
-            new MobileModeCookieStore(Mockery::mock(QueueingFactory::class))
+            new MobileDetect(),
+            new MobileModeCookieStore(Mockery::mock(QueueingFactory::class)),
         );
 
         $errors = new ThemeErrorResponseAction(
             Mockery::mock(ExceptionHandler::class),
             $view,
-            new ThemeErrorDisplayRatingStore(new RegisterContainer),
+            new ThemeErrorDisplayRatingStore(new RegisterContainer()),
         );
 
         return new ThemeHandler(

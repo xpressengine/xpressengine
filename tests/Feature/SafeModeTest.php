@@ -70,11 +70,11 @@ final class SafeModeTest extends TestCase
             ->assertViewIs('safeMode.dashboard')
             ->assertViewHas(
                 'activatedPluginList',
-                static fn (array $plugins): bool => array_values($plugins) === ['enabled-a', 'enabled-z']
+                static fn (array $plugins): bool => array_values($plugins) === ['enabled-a', 'enabled-z'],
             )
             ->assertViewHas(
                 'deactivatedPluginList',
-                static fn (array $plugins): bool => array_values($plugins) === ['disabled-a', 'disabled-z']
+                static fn (array $plugins): bool => array_values($plugins) === ['disabled-a', 'disabled-z'],
             )
             ->assertSee('value="enabled-a"', false)
             ->assertSee('value="enabled-z"', false)

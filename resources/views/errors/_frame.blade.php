@@ -1,14 +1,12 @@
 @php
+    use App\Facades\XeFrontend;
+
     /**
      * @var bool $xe
-     */
-    /**
      * @var \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception
      */
 
-    use App\Facades\XeFrontend;
 @endphp
-
 
 @if ($xe === true)
     @php

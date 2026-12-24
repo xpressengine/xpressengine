@@ -62,7 +62,7 @@ final class UIObjectBladeTest extends TestCase
         $resolved = new ReflectionProperty(Facade::class, 'resolvedInstance');
         $previousResolved = $resolved->getValue();
         $directory = sys_get_temp_dir().'/xe-uio-'.bin2hex(random_bytes(8));
-        $files = new Filesystem;
+        $files = new Filesystem();
         $files->makeDirectory($directory, 0755, true);
 
         try {
@@ -92,21 +92,21 @@ final class UIObjectBladeTest extends TestCase
                 $aliases,
                 $components,
                 new UIObjectFactory($aliases, $components, $app),
-                $events
+                $events,
             );
             $app->instance(UIObjectHandler::class, $handler);
 
-            $bridge = new UIObjectBladeBridge;
+            $bridge = new UIObjectBladeBridge();
             $bridge->registerAlias('formButton');
             $events->subscribe($bridge);
 
             $html = Blade::render(
-                '<x-uio-form-button required :disabled="false" name="go">Hello <b>XE</b></x-uio-form-button>'
+                '<x-uio-form-button required :disabled="false" name="go">Hello <b>XE</b></x-uio-form-button>',
             );
 
             $this->assertSame(
                 '<button required name="go">Hello <b>XE</b></button>',
-                trim($html)
+                trim($html),
             );
             $this->assertSame(
                 '<button name="go"><b>raw</b></button>',

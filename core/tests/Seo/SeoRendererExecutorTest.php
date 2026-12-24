@@ -15,8 +15,8 @@ declare(strict_types=1);
 
 namespace Xpressengine\Tests\Seo;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Seo\Renderers\Contracts\Renderer;
@@ -43,7 +43,7 @@ final class SeoRendererExecutorTest extends TestCase
             ->once()
             ->with($seoMetadata);
 
-        $executor = new SeoRendererExecutor;
+        $executor = new SeoRendererExecutor();
         $executor->add($firstRenderer);
         $executor->add($secondRenderer);
 

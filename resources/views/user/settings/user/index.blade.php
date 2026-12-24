@@ -1,52 +1,27 @@
 @php
     use Illuminate\Support\Js;
-
-    /**
-     * @var \Illuminate\Pagination\LengthAwarePaginator<int, \Xpressengine\User\Models\User> $users
-     */
-    /**
-     * @var int $allUserCount
-     */
-    /**
-     * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserGroup> $groups
-     */
-    /**
-     * @var int $key
-     */
-    /**
-     * @var \Xpressengine\User\Models\UserGroup $group
-     */
-    /**
-     * @var array<array-key, array<string, mixed>> $ratings
-     */
-    /**
-     * @var array<string, mixed> $rating
-     */
-    /**
-     * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
-     * @var string $name
-     */
-    /**
-     * @var mixed $value
-     */
-    /**
-     * @var \Xpressengine\User\Models\User $user
-     */
-    /**
-     * @var \Xpressengine\User\Models\UserAccount $account
-     */
-    /**
-     * @var \Illuminate\Contracts\Support\Htmlable $pagination
-     */
-
     use Xpressengine\User\Rating;
     use Xpressengine\User\UserHandler;
     use App\Facades\XeFrontend;
     use Illuminate\Support\Facades\Request;
     use Illuminate\Support\Arr;
     use Xpressengine\User\Models\User;
+
+    /**
+     * @var \Illuminate\Pagination\LengthAwarePaginator<int, \Xpressengine\User\Models\User> $users
+     * @var int $allUserCount
+     * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserGroup> $groups
+     * @var int $key
+     * @var \Xpressengine\User\Models\UserGroup $group
+     * @var array<array-key, array<string, mixed>> $ratings
+     * @var array<string, mixed> $rating
+     * @var \Xpressengine\Config\ConfigEntity $config
+     * @var string $name
+     * @var mixed $value
+     * @var \Xpressengine\User\Models\User $user
+     * @var \Xpressengine\User\Models\UserAccount $account
+     * @var \Illuminate\Contracts\Support\Htmlable $pagination
+     */
 
     XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
 
@@ -89,7 +64,9 @@
                             </button>
                             <ul class="dropdown-menu" role="menu">
                                 <li>
-                                    <strong>{{ xe_trans('xe::approve') }}/{{ xe_trans('xe::deny') }}</strong>
+                                    <strong>
+                                        {{ xe_trans('xe::approve') }}/{{ xe_trans('xe::deny') }}
+                                    </strong>
                                 </li>
                                 <li @class(['active' => !Request::query('status')])>
                                     <a
@@ -97,9 +74,11 @@
                                         {{ xe_trans('xe::all') }}
                                     </a>
                                 </li>
-                                <li @class([
-                                    'active' => Request::query('status') === User::STATUS_ACTIVATED,
-                                ])>
+                                <li
+                                    @class([
+                                        'active' => Request::query('status') === User::STATUS_ACTIVATED,
+                                    ])
+                                >
                                     <a
                                         href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_ACTIVATED])) }}">
                                         {{ xe_trans('xe::permitted') }}
@@ -111,17 +90,21 @@
                                         {{ xe_trans('xe::rejected') }}
                                     </a>
                                 </li>
-                                <li @class([
-                                    'active' => Request::query('status') === User::STATUS_PENDING_ADMIN,
-                                ])>
+                                <li
+                                    @class([
+                                        'active' => Request::query('status') === User::STATUS_PENDING_ADMIN,
+                                    ])
+                                >
                                     <a
                                         href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_PENDING_ADMIN])) }}">
                                         {{ xe_trans('xe::pending_admin') }}
                                     </a>
                                 </li>
-                                <li @class([
-                                    'active' => Request::query('status') === User::STATUS_PENDING_EMAIL,
-                                ])>
+                                <li
+                                    @class([
+                                        'active' => Request::query('status') === User::STATUS_PENDING_EMAIL,
+                                    ])
+                                >
                                     <a
                                         href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_PENDING_EMAIL])) }}">
                                         {{ xe_trans('xe::pending_email') }}
@@ -131,7 +114,9 @@
                                 <li class="divider"></li>
 
                                 <li>
-                                    <strong>{{ xe_trans('xe::group') }}</strong>
+                                    <strong>
+                                        {{ xe_trans('xe::group') }}
+                                    </strong>
                                 </li>
                                 <li @class(['active' => !Request::query('group')])>
                                     <a
@@ -149,7 +134,9 @@
                                 @endforeach
 
                                 <li>
-                                    <strong>{{ xe_trans('xe::userRating') }}</strong>
+                                    <strong>
+                                        {{ xe_trans('xe::userRating') }}
+                                    </strong>
                                 </li>
                                 <li @class(['active' => !Request::query('rating')])>
                                     <a
@@ -177,12 +164,12 @@
                     <div class="pull-right">
                         <div class="input-group search-group">
                             <form
-                                method="GET"
-                                action="{{ route('settings.user.index') }}"
-                                accept-charset="UTF-8"
-                                role="form"
-                                id="_search-form"
-                                class="form-inline"
+                                    method="GET"
+                                    action="{{ route('settings.user.index') }}"
+                                    accept-charset="UTF-8"
+                                    role="form"
+                                    id="_search-form"
+                                    class="form-inline"
                             >
                                 <div class="form-group">
                                     <div class="input-group-btn">
@@ -237,12 +224,12 @@
                                     </div>
                                     <div class="search-input-group">
                                         <input
-                                                type="text"
-                                                name="keyword"
-                                                class="form-control"
-                                                aria-label="Text input with dropdown button"
-                                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                                value="{{ Request::query('keyword') }}"
+                                            type="text"
+                                            name="keyword"
+                                            class="form-control"
+                                            aria-label="Text input with dropdown button"
+                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                            value="{{ Request::query('keyword') }}"
                                         />
                                         <button type="submit" class="btn-link">
                                             <i class="xi-search"></i>
@@ -265,27 +252,27 @@
                                             placeholder="{{ xe_trans('xe::enterStartDate') }}"
                                         >
                                         <input
-                                                type="text"
-                                                id="endDatePicker"
-                                                name="endDate"
-                                                class="form-control"
-                                                value="{{ Request::query('endDate') }}"
-                                                placeholder="{{ xe_trans('xe::enterEndDate') }}"
+                                            type="text"
+                                            id="endDatePicker"
+                                            name="endDate"
+                                            class="form-control"
+                                            value="{{ Request::query('endDate') }}"
+                                            placeholder="{{ xe_trans('xe::enterEndDate') }}"
                                         />
                                     </div>
                                 </div>
                                 @foreach (Request::except(['keyfield', 'keyword', 'page', 'startDate', 'endDate']) as $name => $value)
                                     <input
-                                            type="hidden"
-                                            name="{{ $name }}"
-                                            value="{{ $value }}"
+                                        type="hidden"
+                                        name="{{ $name }}"
+                                        value="{{ $value }}"
                                     />
                                 @endforeach
                                 <input
-                                        type="hidden"
-                                        class="__xe_keyfield"
-                                        name="keyfield"
-                                        value="{{ Request::query('keyfield') }}"
+                                    type="hidden"
+                                    class="__xe_keyfield"
+                                    name="keyfield"
+                                    value="{{ Request::query('keyfield') }}"
                                 />
                             </form>
                         </div>
@@ -420,7 +407,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script type="text/javascript">
+{{-- blade-formatter-disable --}}
+<script type="text/javascript">
     $(function () {
         $("#startDatePicker").datepicker({
             dateFormat: "yy-mm-dd",
@@ -531,4 +519,5 @@
             }
         }
     })().init();
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

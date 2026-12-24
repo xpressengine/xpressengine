@@ -38,6 +38,7 @@ final class StorageControllerTest extends TestCase
         yield 'owner' => ['private', 'owner', 'site', true];
         yield 'site mismatch' => ['private', 'owner', 'other', false];
         yield 'super' => ['private', 'super', 'site', true];
+
         foreach ([
             'image/svg+xml', 'image/svg', 'IMAGE/SVG+XML; charset=UTF-8',
             'text/html', 'application/xhtml+xml', 'text/xml', 'application/xml',
@@ -56,9 +57,9 @@ final class StorageControllerTest extends TestCase
         string $site,
         bool $allowed,
         string $mime = 'text/plain',
-        bool $download = false
+        bool $download = false,
     ): void {
-        $app = new Application;
+        $app = new Application();
         Facade::setFacadeApplication($app);
 
         $app->instance(
@@ -66,7 +67,7 @@ final class StorageControllerTest extends TestCase
             Mockery::mock()
                 ->shouldReceive('getCurrentSiteKey')
                 ->andReturn('site')
-                ->getMock()
+                ->getMock(),
         );
         $app->instance(FilesystemConfigStore::class, new FilesystemConfigStore(new Repository([
             'filesystems' => ['disks' => [$disk => ['visibility' => $disk]]],
@@ -112,6 +113,7 @@ final class StorageControllerTest extends TestCase
 
         self::assertSame('data', $response->getContent());
         self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+
         if ($download || $disk === 'private') {
             self::assertSame('application/octet-stream', $response->headers->get('Content-Type'));
             self::assertSame('attachment', $response->headers->get('Content-Disposition'));
@@ -123,7 +125,7 @@ final class StorageControllerTest extends TestCase
         }
         self::assertSame(
             $disk === 'private',
-            $response->headers->hasCacheControlDirective('no-store')
+            $response->headers->hasCacheControlDirective('no-store'),
         );
     }
 }

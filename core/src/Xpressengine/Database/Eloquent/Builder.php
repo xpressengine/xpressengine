@@ -46,7 +46,9 @@ class Builder extends OriginBuilder
         return $this->query->getProxyManager();
     }
 
-    /** 관리자 검색은 표시 언어와 관계없이 등록된 번역문 전체를 대상으로 한다. */
+    /**
+     * 관리자 검색은 표시 언어와 관계없이 등록된 번역문 전체를 대상으로 한다.
+     */
     public function whereAnyTranslationLike(string $column, string $pattern): static
     {
         $qualified = $this->translationColumn($column);
@@ -74,10 +76,15 @@ class Builder extends OriginBuilder
     }
 
     /**
-     * @param  list<string>  $locales  In display priority order.
+     * @param list<string> $locales In display priority order.
      */
-    public function whereTranslated(string $column, string $operator, string $value, array $locales, string $boolean = 'and'): static
-    {
+    public function whereTranslated(
+        string $column,
+        string $operator,
+        string $value,
+        array $locales,
+        string $boolean = 'and'
+    ): static {
         $this->query->where(
             $this->translatedValue($column, $locales),
             $operator,
@@ -89,7 +96,7 @@ class Builder extends OriginBuilder
     }
 
     /**
-     * @param  list<string>  $locales  In display priority order.
+     * @param list<string> $locales In display priority order.
      */
     public function orderByTranslated(string $column, array $locales, string $direction = 'asc'): static
     {
@@ -102,7 +109,7 @@ class Builder extends OriginBuilder
     }
 
     /**
-     * @param  list<string>  $locales
+     * @param list<string> $locales
      */
     private function translatedValue(string $column, array $locales): QueryBuilder
     {

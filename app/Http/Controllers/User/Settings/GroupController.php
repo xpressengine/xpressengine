@@ -13,6 +13,7 @@
 
 namespace App\Http\Controllers\User\Settings;
 
+use function app;
 use App\Facades\XeDB;
 use App\Facades\XePresenter;
 use App\Http\Controllers\Controller;
@@ -32,9 +33,8 @@ use Xpressengine\Presenter\Exceptions\InvalidPresenterException;
 use Xpressengine\Presenter\Exceptions\NotFoundFormatException;
 use Xpressengine\Presenter\Presentable;
 use Xpressengine\User\Repositories\UserGroupRepository;
-use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
 
-use function app;
+use Xpressengine\User\Repositories\UserGroupRepositoryInterface;
 
 /**
  * Class GroupController

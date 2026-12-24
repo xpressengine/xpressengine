@@ -1,36 +1,22 @@
 @php
+    use Illuminate\Support\Js;
+    use Xpressengine\User\Models\Guest;
+
     /**
      * @var array{
      *     list: \Illuminate\Support\Collection<int, \Xpressengine\Plugins\Board\Models\Board>,
      *     trends: array<string, list<int|float>>,
      *     dates: list<string>
      * } $viewData
-     */
-    /**
+     *
      * @var string $widgetUuid
-     */
-    /**
      * @var string $defaultProfileImage
-     */
-    /**
      * @var \Xpressengine\Plugins\Board\Models\Board $item
-     */
-    /**
      * @var string $profileImage
-     */
-    /**
      * @var string $writerName
-     */
-    /**
      * @var \Xpressengine\Config\ConfigEntity $boardConfig
-     */
-    /**
      * @var string $url
      */
-
-    use Illuminate\Support\Js;
-
-    use Xpressengine\User\Models\Guest;
 
     $widgetUuid = uniqid('widget_');
     $defaultProfileImage = (new Guest())->getProfileImage();
@@ -49,7 +35,7 @@
             </div>
             <div>
                 <a href="{{ url(config('xe.routing.settingsPrefix') . '/module/board@board/docs') }}"
-                    class="btn btn-default"
+                        class="btn btn-default"
                 >
                     더보기
                 </a>
@@ -66,10 +52,18 @@
                 <table class="xe-board-trend-table">
                     <thead>
                         <tr>
-                            <th class="xe-col-profile">프로필</th>
-                            <th>글제목</th>
-                            <th class="xe-col-views">조회수</th>
-                            <th class="xe-col-date">작성일</th>
+                            <th class="xe-col-profile">
+                                프로필
+                            </th>
+                            <th>
+                                글제목
+                            </th>
+                            <th class="xe-col-views">
+                                조회수
+                            </th>
+                            <th class="xe-col-date">
+                                작성일
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
@@ -82,6 +76,7 @@
                                 $boardConfig = app('xe.board.config')->get($item->instance_id);
                                 $url = app('xe.board.url')->getShow($item, [], $boardConfig);
                             @endphp
+
                             <tr>
                                 <td class="xe-col-profile">
                                     <img
@@ -103,7 +98,7 @@
                                 <td class="xe-col-views">
                                     <div class="xe-chart-wrapper">
                                         <div id="trend-chart-{{ $widgetUuid }}-{{ $item->id }}"
-                                            class="xe-chart-dom"
+                                                class="xe-chart-dom"
                                         ></div>
                                     </div>
                                 </td>
@@ -120,7 +115,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     jQuery(function() {
         var trends = {{ Js::from($viewData['trends']) }};
         var widgetUuid = {{ Js::from($widgetUuid) }};
@@ -173,7 +169,8 @@
             myChart.setOption(option);
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}
 
 {{ XeFrontend::html('board_trend_widget_style')->content(
         '

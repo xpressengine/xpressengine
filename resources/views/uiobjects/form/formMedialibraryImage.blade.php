@@ -1,25 +1,19 @@
 @php
+    use Illuminate\Support\Js;
+
     /**
      * @var array<string, mixed> $args
-     */
-    /**
      * @var int $seq
-     */
-    /**
      * @var bool $browser
-     */
-    /**
+     *
      * @var array<int, array{
      *     file_id: string,
      *     mime: string,
      *     preview: string
      * }> $files
-     */
-    /**
+     *
      * @var array<string, mixed> $options
      */
-
-    use Illuminate\Support\Js;
 
     $browser = (bool) ($args['browser'] ?? false);
     $files = is_array($args['files'] ?? null) ? $args['files'] : [];
@@ -44,27 +38,31 @@
             <div class="xeuio-ml__add-item">
                 <label class="xeuio-ml__button xeuio-ml__add">
                     <input
-                        id="__xeuio-file-{{ $seq }}"
-                        type="file"
-                        class="xe-hidden"
-                        name="file"
-                        multiple
+                            id="__xeuio-file-{{ $seq }}"
+                            type="file"
+                            class="xe-hidden"
+                            name="file"
+                            multiple
                         @if (filled($args['fileLabel'] ?? null)) aria-label="{{ $args['fileLabel'] }}" @endif
                     />
                     <i class="xi-plus"></i>
-                    <span class="xeuio-ml__label">추가</span>
+                    <span class="xeuio-ml__label">
+                        추가
+                    </span>
                 </label>
             </div>
         @endif
         @if (!$browser)
             <div class="xeuio-ml__add-item">
                 <button
-                    type="button"
-                    class="xeuio-ml__button xeuio-ml__add"
+                        type="button"
+                        class="xeuio-ml__button xeuio-ml__add"
                     @if (filled($args['fileLabel'] ?? null)) aria-label="{{ $args['fileLabel'] }}" @endif
                 >
                     <i class="xi-plus"></i>
-                    <span class="xeuio-ml__label">추가</span>
+                    <span class="xeuio-ml__label">
+                        추가
+                    </span>
                 </button>
             </div>
         @endif
@@ -72,7 +70,8 @@
     </section>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function () {
         var $element = $('#__xeuio-{{ $seq }}');
 
@@ -83,4 +82,5 @@
         @endif
         $element.uioMedialibraryImage(options);
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

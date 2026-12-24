@@ -73,7 +73,6 @@ final class TwitterCardRenderer extends BaseRenderer
         parent::exec(SeoMetadata::fromArray($normalizedData));
     }
 
-
     /**
      * Twitter Card 렌더링을 위한 데이터 정규화.
      *

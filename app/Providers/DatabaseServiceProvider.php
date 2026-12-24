@@ -54,9 +54,12 @@ final class DatabaseServiceProvider extends ServiceProvider
 
         $this->registerDatabaseProxyManager();
         $this->registerDatabaseHandler();
-        $this->app->bind(VirtualConnectionInterface::class, function ($app): VirtualConnectionInterface {
-            return $app[DatabaseHandler::class]->connection();
-        });
+        $this->app->bind(
+            VirtualConnectionInterface::class,
+            function ($app): VirtualConnectionInterface {
+                return $app[DatabaseHandler::class]->connection();
+            }
+        );
     }
 
     public function boot(): void
@@ -68,18 +71,24 @@ final class DatabaseServiceProvider extends ServiceProvider
 
     private function registerDatabaseProxyManager(): void
     {
-        $this->app->singleton(ProxyManager::class, function (Application $app): ProxyManager {
-            return ProxyManager::instance($app->make(Container::class));
-        });
+        $this->app->singleton(
+            ProxyManager::class,
+            function (Application $app): ProxyManager {
+                return ProxyManager::instance($app->make(Container::class));
+            }
+        );
 
         $this->app->alias(ProxyManager::class, 'xe.db.proxy');
     }
 
     private function registerDatabaseHandler(): void
     {
-        $this->app->singleton(DatabaseHandler::class, function (Application $app): DatabaseHandler {
-            return $this->createDatabaseHandler($app);
-        });
+        $this->app->singleton(
+            DatabaseHandler::class,
+            function (Application $app): DatabaseHandler {
+                return $this->createDatabaseHandler($app);
+            }
+        );
 
         $this->app->alias(DatabaseHandler::class, 'xe.db');
     }

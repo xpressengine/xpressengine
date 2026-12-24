@@ -63,7 +63,7 @@ final class OperationalCommandTest extends TestCase
     #[DataProvider('operationalCommands')]
     public function test_database_preflight_failure_aborts_before_mutation(
         string $name,
-        string $operation
+        string $operation,
     ): void {
         $this->setDatabaseHealth(false);
         $cache = $this->app['cache']->store('array');
@@ -108,7 +108,7 @@ final class OperationalCommandTest extends TestCase
 
                 $command = new ConvertCharsetCommand(
                     XeDB::getFacadeRoot(),
-                    $this->app['config']
+                    $this->app['config'],
                 );
 
                 break;
@@ -123,7 +123,7 @@ final class OperationalCommandTest extends TestCase
                 // Invalid metadata must not be processed before the database preflight passes.
                 $this->bindComposerWriter($composerPath, '{"name":"fixture/current"}');
 
-                $command = new PluginComposerSync;
+                $command = new PluginComposerSync();
 
                 break;
             default:
@@ -135,11 +135,11 @@ final class OperationalCommandTest extends TestCase
         $this->assertSame(Command::FAILURE, $tester->execute($arguments));
         $this->assertStringContainsString(
             'installed database is offline',
-            $tester->getDisplay()
+            $tester->getDisplay(),
         );
         $this->assertStringContainsString(
             $operation.' preflight failed.',
-            $tester->getDisplay()
+            $tester->getDisplay(),
         );
         $this->assertSame('preserved', $cache->get('operational-sentinel'));
         $this->assertSame([], $events);
@@ -160,7 +160,7 @@ final class OperationalCommandTest extends TestCase
     #[DataProvider('quotedIdentifiers')]
     public function test_charset_conversion_quotes_identifiers_and_binds_database(
         string $database,
-        string $table
+        string $table,
     ): void {
         $this->setDatabaseHealth(true);
 
@@ -206,7 +206,7 @@ final class OperationalCommandTest extends TestCase
     #[DataProvider('invalidEncodings')]
     public function test_invalid_encodings_are_rejected_before_database_access(
         string $charset,
-        string $collation
+        string $collation,
     ): void {
         $manager = Mockery::mock(DatabaseManager::class);
         $manager->shouldNotReceive('connection');
@@ -280,7 +280,7 @@ final class OperationalCommandTest extends TestCase
 
         $this->bindComposerWriter($path, '{"name":"fixture/current","version":"2.0.0"}');
 
-        $this->assertSame(Command::SUCCESS, $this->tester(new PluginComposerSync)->execute([]));
+        $this->assertSame(Command::SUCCESS, $this->tester(new PluginComposerSync())->execute([]));
         $this->assertSame(
             ['fixture/current' => '2.0.0'],
             json_decode($this->files->get($path), true)['require'],
@@ -346,7 +346,7 @@ final class OperationalCommandTest extends TestCase
         $this->assertSame([], $cleared);
         $this->assertStringNotContainsString(
             'Cache cleared successfully',
-            $tester->getDisplay()
+            $tester->getDisplay(),
         );
     }
 
@@ -404,7 +404,7 @@ final class OperationalCommandTest extends TestCase
     public function test_legacy_seconds_override_source_minutes(
         ?int $seconds,
         int $minutes,
-        int $expected
+        int $expected,
     ): void {
         config([
             'xe.plugin.operation.time_limit' => $seconds,
@@ -454,7 +454,7 @@ final class OperationalCommandTest extends TestCase
     {
         parent::setUp();
 
-        $this->files = new Filesystem;
+        $this->files = new Filesystem();
         $this->root = sys_get_temp_dir().'/xe-command-'.bin2hex(random_bytes(8));
         $this->files->makeDirectory($this->root, 0700, true);
     }
@@ -480,7 +480,7 @@ final class OperationalCommandTest extends TestCase
         );
         $this->app->instance(
             ComposerFileWriter::class,
-            new ComposerFileWriter($path, $scanner)
+            new ComposerFileWriter($path, $scanner),
         );
     }
 

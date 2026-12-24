@@ -3,14 +3,11 @@
 
     /**
      * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\UserGroup> $groups
-     */
-    /**
      * @var \Xpressengine\User\Models\UserGroup $group
-     */
-    /**
      * @var mixed $joinGroup
      */
 @endphp
+
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <div class="col-sm-12">
@@ -28,7 +25,9 @@
                                 <a href="{{ route('manage.group.create') }}"
                                     class="btn btn-primary">
                                     <i class="xi-plus"></i>
-                                    <span>{{ xe_trans('xe::addNewGroup') }}</span>
+                                    <span>
+                                        {{ xe_trans('xe::addNewGroup') }}
+                                    </span>
                                 </a>
                             </div>
                         </div>
@@ -50,11 +49,21 @@
                                         <th scope="col"><input type="checkbox"
                                                 id="__xe_check-all"
                                             ></th>
-                                        <th scope="col">{{ xe_trans('xe::groupName') }}</th>
-                                        <th scope="col">{{ xe_trans('xe::description') }}</th>
-                                        <th scope="col">{{ xe_trans('xe::defaultGroup') }}</th>
-                                        <th scope="col">{{ xe_trans('xe::groupUserCount') }}</th>
-                                        <th scope="col">{{ xe_trans('xe::management') }}</th>
+                                        <th scope="col">
+                                            {{ xe_trans('xe::groupName') }}
+                                        </th>
+                                        <th scope="col">
+                                            {{ xe_trans('xe::description') }}
+                                        </th>
+                                        <th scope="col">
+                                            {{ xe_trans('xe::defaultGroup') }}
+                                        </th>
+                                        <th scope="col">
+                                            {{ xe_trans('xe::groupUserCount') }}
+                                        </th>
+                                        <th scope="col">
+                                            {{ xe_trans('xe::management') }}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -67,8 +76,12 @@
                                                     value="{{ $group->id }}"
                                                     class="__xe_checkbox"
                                                 /></td>
-                                            <td>{{ $group->name }}</td>
-                                            <td>{{ $group->description }}</td>
+                                            <td>
+                                                {{ $group->name }}
+                                            </td>
+                                            <td>
+                                                {{ $group->description }}
+                                            </td>
                                             <td><input
                                                     class="__xe_check_join_group"
                                                     name="join_group"
@@ -76,7 +89,9 @@
                                                     value="{{ $group->id }}"
                                                     @checked($joinGroup === $group->id)
                                                 ></td>
-                                            <td>{{ $group->count }}</td>
+                                            <td>
+                                                {{ $group->count }}
+                                            </td>
                                             <td><a href="{{ route('manage.group.edit', ['id' => $group->id]) }}"
                                                     class="btn btn-default"
                                                 >{{ xe_trans('xe::management') }}</a></td>
@@ -92,7 +107,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script type="text/javascript">
+{{-- blade-formatter-disable --}}
+<script type="text/javascript">
     $(function () {
 
         $('.__xe_check_join_group').on('change', function () {
@@ -142,4 +158,5 @@
             $f.submit();
         });
     })
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

@@ -1,17 +1,11 @@
 @php
+    use Illuminate\Support\Js;
+
     /**
      * @var array<string, mixed> $args
-     */
-    /**
      * @var int $seq
-     */
-    /**
      * @var mixed $label
-     */
-    /**
      * @var mixed $description
-     */
-    /**
      * @var mixed $inputName
      */
     /**
@@ -19,33 +13,15 @@
      */
     /**
      * @var bool $hasExistingImage
-     */
-    /**
      * @var string|null $hiddenFileId
-     */
-    /**
      * @var bool $isAjaxEnabled
-     */
-    /**
      * @var bool $keepsValue
-     */
-    /**
      * @var string|null $uploadUrl
-     */
-    /**
      * @var string $deleteFileMarker
-     */
-    /**
      * @var int $previewWidth
-     */
-    /**
      * @var int $previewHeight
-     */
-    /**
      * @var int $maxFileSize
      */
-
-    use Illuminate\Support\Js;
 
     $label = $args['label'] ?? null;
     $description = $args['description'] ?? null;
@@ -77,9 +53,9 @@
     <div class="__xe_image_values_{{ $seq }}">
         @if (($isAjaxEnabled || $keepsValue) && $hiddenFileId !== null && $hiddenFileId !== '')
             <input
-                    type="hidden"
-                    name="{{ $inputName }}"
-                    value="{{ $hiddenFileId }}"
+                type="hidden"
+                name="{{ $inputName }}"
+                value="{{ $hiddenFileId }}"
             />
         @endif
     </div>
@@ -94,7 +70,9 @@
                 <img src="{{ asset($imagePath) }}" alt="" />
             @else
                 <i class="xi-file-image-o xeuio-file__preview-icon" aria-hidden="true"></i>
-                <span class="sr-only">{{ xe_trans('xe::attachFile') }}</span>
+                <span class="sr-only">
+                    {{ xe_trans('xe::attachFile') }}
+                </span>
             @endif
         </label>
 
@@ -102,7 +80,9 @@
             <div class="xeuio-file__actions">
                 <label class="xeuio-file__button xeuio-file__button--primary">
                     <i class="xi-cloud-upload-o" aria-hidden="true"></i>
-                    <span>{{ $hasExistingImage ? xe_trans('xe::changeFile') : xe_trans('xe::attachFile') }}</span>
+                    <span>
+                        {{ $hasExistingImage ? xe_trans('xe::changeFile') : xe_trans('xe::attachFile') }}
+                    </span>
                     <input
                         id="__xe_image_input_{{ $seq }}"
                         class="__xe_file_{{ $seq }}"
@@ -117,12 +97,14 @@
                             class="xeuio-file__button xeuio-file__button--default __xe_delete_button_{{ $seq }}"
                     >
                         <input
-                                type="checkbox"
-                                class="__xe_delete_file_{{ $seq }}"
-                                value="{{ $deleteFileMarker }}"
+                            type="checkbox"
+                            class="__xe_delete_file_{{ $seq }}"
+                            value="{{ $deleteFileMarker }}"
                         />
                         <i class="xi-trash-o" aria-hidden="true"></i>
-                        <span>{{ xe_trans('xe::delete') }}</span>
+                        <span>
+                            {{ xe_trans('xe::delete') }}
+                        </span>
                     </label>
                 @endif
             </div>
@@ -134,7 +116,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     "use strict";
     jQuery(function ($) {
         var fileInput = $('.__xe_imagebox_{{ $seq }}');
@@ -293,4 +276,5 @@
             syncHiddenInput();
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

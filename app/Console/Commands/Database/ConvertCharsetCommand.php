@@ -43,8 +43,6 @@ final class ConvertCharsetCommand extends Command
 {
     use UsesDoctorPreflight;
 
-
-
     /**
      * 문자셋 변환 명령에 필요한 Laravel/XE 협력자를 주입한다.
      */

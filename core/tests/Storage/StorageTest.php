@@ -707,7 +707,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
         $handler->shouldReceive('store')->once()->andReturn(true);
 
-        $expected = new File;
+        $expected = new File();
 
         $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
             return $attributes['clientname'] === 'clipboard'
@@ -781,7 +781,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         $repo->shouldReceive('create')->once()->with(m::on(function ($attributes) {
             return $attributes['mime'] === 'image/png'
                 && $attributes['clientname'] === 'imported.png';
-        }), 'made-key')->andReturn(new File);
+        }), 'made-key')->andReturn(new File());
 
         $instance->upload(
             $upload,
@@ -814,7 +814,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
         $temps = new \Xpressengine\Storage\Factories\TempFileFactory(
             new \Xpressengine\Storage\Actions\CreateTempFileAction(
-                new Filesystem,
+                new Filesystem(),
             ),
         );
 
@@ -910,7 +910,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $filter,
         );
 
-        $file = new File;
+        $file = new File();
 
         $repo->shouldReceive('increment')
             ->once()
@@ -954,7 +954,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
     public function test_registration_failure_removes_only_new_files()
     {
         $root = sys_get_temp_dir().'/xe-register-'.bin2hex(random_bytes(8));
-        $manager = new FilesystemManager(new Container);
+        $manager = new FilesystemManager(new Container());
 
         $disk = $manager->createLocalDriver([
             'root' => $root,
@@ -1001,7 +1001,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
             $keygen,
             $distributor,
             new \Xpressengine\Storage\Factories\TempFileFactory(
-                new \Xpressengine\Storage\Actions\CreateTempFileAction(new Filesystem)
+                new \Xpressengine\Storage\Actions\CreateTempFileAction(new Filesystem())
             ),
             $response,
             $filter,
@@ -1070,7 +1070,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
 
             $this->assertCount(3, $disk->allFiles());
         } finally {
-            (new Filesystem)->deleteDirectory($root);
+            (new Filesystem())->deleteDirectory($root);
         }
     }
 
@@ -1079,11 +1079,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase
         return [
             m::mock('Xpressengine\Storage\Repositories\FileRepository'),
             m::mock('Xpressengine\Storage\FilesystemHandler'),
-            new StorageTestKeygen,
+            new StorageTestKeygen(),
             m::mock('Xpressengine\Storage\Distributors\Constructs\Distributor'),
             new \Xpressengine\Storage\Factories\TempFileFactory(
                 new \Xpressengine\Storage\Actions\CreateTempFileAction(
-                    new \Illuminate\Filesystem\Filesystem,
+                    new \Illuminate\Filesystem\Filesystem(),
                 ),
             ),
             m::mock('Illuminate\Contracts\Routing\ResponseFactory'),

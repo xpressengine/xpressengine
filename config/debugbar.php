@@ -62,8 +62,14 @@ return [
         'driver' => env('DEBUGBAR_STORAGE_DRIVER', 'file'), // redis, file, pdo, socket, custom
         'path' => env('DEBUGBAR_STORAGE_PATH', storage_path('debugbar')), // For file driver
         'connection' => env('DEBUGBAR_STORAGE_CONNECTION'), // Leave null for default connection (Redis/PDO)
-        'provider' => env('DEBUGBAR_STORAGE_PROVIDER', ''), // Instance of StorageInterface for custom driver
-        'hostname' => env('DEBUGBAR_STORAGE_HOSTNAME', '127.0.0.1'), // Hostname to use with the "socket" driver
+        'provider' => env(
+            'DEBUGBAR_STORAGE_PROVIDER',
+            ''
+        ), // Instance of StorageInterface for custom driver
+        'hostname' => env(
+            'DEBUGBAR_STORAGE_HOSTNAME',
+            '127.0.0.1'
+        ), // Hostname to use with the "socket" driver
         'port' => env('DEBUGBAR_STORAGE_PORT', 2_304), // Port to use with the "socket" driver
     ],
 
@@ -201,18 +207,30 @@ return [
             'DEBUGBAR_COLLECTORS_LOG',
             true,
         ),              // Logs from Monolog (merged in messages if enabled)
-        'db' => env('DEBUGBAR_COLLECTORS_DB', true),               // Show database (PDO) queries and bindings
+        'db' => env(
+            'DEBUGBAR_COLLECTORS_DB',
+            true
+        ),               // Show database (PDO) queries and bindings
         'views' => env('DEBUGBAR_COLLECTORS_VIEWS', true),            // Views with their data
         'route' => env('DEBUGBAR_COLLECTORS_ROUTE', false),           // Current route information
-        'auth' => env('DEBUGBAR_COLLECTORS_AUTH', false),            // Display Laravel authentication status
+        'auth' => env(
+            'DEBUGBAR_COLLECTORS_AUTH',
+            false
+        ),            // Display Laravel authentication status
         'gate' => env(
             'DEBUGBAR_COLLECTORS_GATE',
             false,
         ),            // XE Guest 모델은 Laravel GateCollector의 getKey 호출과 호환되지 않음
         'session' => env('DEBUGBAR_COLLECTORS_SESSION', false),         // Display session data
-        'symfony_request' => env('DEBUGBAR_COLLECTORS_SYMFONY_REQUEST', true),  // Only one can be enabled..
+        'symfony_request' => env(
+            'DEBUGBAR_COLLECTORS_SYMFONY_REQUEST',
+            true
+        ),  // Only one can be enabled..
         'mail' => env('DEBUGBAR_COLLECTORS_MAIL', true),             // Catch mail messages
-        'laravel' => env('DEBUGBAR_COLLECTORS_LARAVEL', true),          // Laravel version and environment
+        'laravel' => env(
+            'DEBUGBAR_COLLECTORS_LARAVEL',
+            true
+        ),          // Laravel version and environment
         'events' => env('DEBUGBAR_COLLECTORS_EVENTS', false),          // All events fired
         'default_request' => env(
             'DEBUGBAR_COLLECTORS_DEFAULT_REQUEST',
@@ -223,9 +241,15 @@ return [
         'config' => env('DEBUGBAR_COLLECTORS_CONFIG', false),          // Display config settings
         'cache' => env('DEBUGBAR_COLLECTORS_CACHE', false),           // Display cache events
         'models' => env('DEBUGBAR_COLLECTORS_MODELS', true),           // Display models
-        'livewire' => env('DEBUGBAR_COLLECTORS_LIVEWIRE', true),         // Display Livewire (when available)
+        'livewire' => env(
+            'DEBUGBAR_COLLECTORS_LIVEWIRE',
+            true
+        ),         // Display Livewire (when available)
         'jobs' => env('DEBUGBAR_COLLECTORS_JOBS', false),            // Display dispatched jobs
-        'pennant' => env('DEBUGBAR_COLLECTORS_PENNANT', false),         // Display Pennant feature flags
+        'pennant' => env(
+            'DEBUGBAR_COLLECTORS_PENNANT',
+            false
+        ),         // Display Pennant feature flags
     ],
 
     /*
@@ -263,20 +287,29 @@ return [
                 'DEBUGBAR_OPTIONS_MEMORY_WITH_BASELINE',
                 false,
             ), // Set boot memory usage as memory peak baseline
-            'precision' => (int) env('DEBUGBAR_OPTIONS_MEMORY_PRECISION', 0),       // Memory rounding precision
+            'precision' => (int) env(
+                'DEBUGBAR_OPTIONS_MEMORY_PRECISION',
+                0
+            ),       // Memory rounding precision
         ],
         'auth' => [
             'show_name' => env(
                 'DEBUGBAR_OPTIONS_AUTH_SHOW_NAME',
                 true,
             ),     // Also show the users name/email in the debugbar
-            'show_guards' => env('DEBUGBAR_OPTIONS_AUTH_SHOW_GUARDS', true), // Show the guards that are used
+            'show_guards' => env(
+                'DEBUGBAR_OPTIONS_AUTH_SHOW_GUARDS',
+                true
+            ), // Show the guards that are used
         ],
         'gate' => [
             'trace' => false,      // Trace the origin of the Gate checks
         ],
         'db' => [
-            'with_params' => env('DEBUGBAR_OPTIONS_WITH_PARAMS', true),   // Render SQL with the parameters substituted
+            'with_params' => env(
+                'DEBUGBAR_OPTIONS_WITH_PARAMS',
+                true
+            ),   // Render SQL with the parameters substituted
             'exclude_paths' => [       // Paths to exclude entirely from the collector
                 // 'vendor/laravel/framework/src/Illuminate/Session', // Exclude sessions queries
             ],
@@ -285,7 +318,10 @@ return [
                 true,
             ),   // Use a backtrace to find the origin of the query in your files.
             'backtrace_exclude_paths' => [],   // Paths to exclude from backtrace. (in addition to defaults)
-            'timeline' => env('DEBUGBAR_OPTIONS_DB_TIMELINE', false),  // Add the queries to the timeline
+            'timeline' => env(
+                'DEBUGBAR_OPTIONS_DB_TIMELINE',
+                false
+            ),  // Add the queries to the timeline
             'duration_background' => env(
                 'DEBUGBAR_OPTIONS_DB_DURATION_BACKGROUND',
                 true,
@@ -294,8 +330,14 @@ return [
                 'enabled' => env('DEBUGBAR_OPTIONS_DB_EXPLAIN_ENABLED', false),
                 'types' => ['SELECT'],
             ],
-            'hints' => env('DEBUGBAR_OPTIONS_DB_HINTS', false),          // Show hints for common mistakes
-            'show_copy' => env('DEBUGBAR_OPTIONS_DB_SHOW_COPY', true),       // Show copy button next to the query,
+            'hints' => env(
+                'DEBUGBAR_OPTIONS_DB_HINTS',
+                false
+            ),          // Show hints for common mistakes
+            'show_copy' => env(
+                'DEBUGBAR_OPTIONS_DB_SHOW_COPY',
+                true
+            ),       // Show copy button next to the query,
             'only_slow_queries' => env(
                 'DEBUGBAR_OPTIONS_DB_ONLY_SLOW_QUERIES',
                 true,
@@ -304,7 +346,10 @@ return [
                 'DEBUGBAR_OPTIONS_DB_SLOW_THRESHOLD',
                 false,
             ), // Max query execution time (ms). Exceeding queries will be highlighted
-            'memory_usage' => env('DEBUGBAR_OPTIONS_DB_MEMORY_USAGE', false),   // Show queries memory usage
+            'memory_usage' => env(
+                'DEBUGBAR_OPTIONS_DB_MEMORY_USAGE',
+                false
+            ),   // Show queries memory usage
             'soft_limit' => (int) env(
                 'DEBUGBAR_OPTIONS_DB_SOFT_LIMIT',
                 100,
@@ -332,7 +377,10 @@ return [
                 'DEBUGBAR_OPTIONS_VIEWS_GROUP',
                 50,
             ),                    // Group duplicate views. Pass value to auto-group, or true/false to force
-            'inertia_pages' => env('DEBUGBAR_OPTIONS_VIEWS_INERTIA_PAGES', 'js/Pages'),  // Path for Inertia views
+            'inertia_pages' => env(
+                'DEBUGBAR_OPTIONS_VIEWS_INERTIA_PAGES',
+                'js/Pages'
+            ),  // Path for Inertia views
             'exclude_paths' => [    // Add the paths which you don't want to appear in the views
                 'vendor/filament',   // Exclude Filament components by default
             ],

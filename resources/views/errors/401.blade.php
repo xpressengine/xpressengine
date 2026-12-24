@@ -1,19 +1,14 @@
 @php
+    use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
+    use Illuminate\Support\Facades\Auth;
+
     /**
      * @var string $path
-     */
-    /**
      * @var \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception
-     */
-    /**
      * @var string $errorBackUrl
-     */
-    /**
      * @var string $errorBackLabelKey
      */
 
-    use Xpressengine\Support\Exceptions\AccessDeniedHttpException;
-    use Illuminate\Support\Facades\Auth;
 @endphp
 
 
@@ -54,7 +49,9 @@
             <a href="{{ route('auth.reset') }}">
                 {{ xe_trans('xe::findPassword') }}
             </a>
-            <span class="bar">|</span>
+            <span class="bar">
+                |
+            </span>
             <a href="{{ route('auth.register') }}"><span>{{ xe_trans('xe::signUp') }}</span></a>
         @endauth
     </div>

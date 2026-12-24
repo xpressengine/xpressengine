@@ -1,11 +1,10 @@
 @php
     use Illuminate\Support\Js;
+    use App\Facades\XeFrontend;
 
     /**
      * @var \Xpressengine\Category\Models\Category $category
      */
-
-    use App\Facades\XeFrontend;
 
     XeFrontend::css([
         '/assets/core/lang/langEditorBox.css',
@@ -54,7 +53,8 @@
 <div id="__xe_category-tree-container" class="panel board-category">
 </div>
 
-{{-- blade-formatter-disable --}}<script type="text/javascript">
+{{-- blade-formatter-disable --}}
+<script type="text/javascript">
     $(function () {
         Category.init({
             defaultLocale: {{ Js::from(xe_trans()->getLocales()[0]) }},
@@ -66,4 +66,5 @@
             move: {{ Js::from((string) (route('manage.category.edit.item.move', ['id' => $category->id]))) }}
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

@@ -31,7 +31,7 @@ final class ContainerTest extends TestCase
 {
     public function test_bulk_keys_and_nested_updates_share_the_same_items(): void
     {
-        $container = new Container;
+        $container = new Container();
         $container->set([
             'plugins.board' => 'board',
             'plugins.comment' => 'comment',
@@ -46,7 +46,7 @@ final class ContainerTest extends TestCase
 
     public function test_push_groups_named_entries_under_the_same_key()
     {
-        $container = new Container;
+        $container = new Container();
 
         $container->push('module/board/skin', 'blue', 'My\\Class\\Blue');
         $container->push('module/board/skin', 'white', 'My\\Class\\White');
@@ -74,7 +74,7 @@ final class ContainerTest extends TestCase
 
     public function test_prepend(): void
     {
-        $container = new Container;
+        $container = new Container();
 
         $container->prepend('a/b', 'B');
 
@@ -98,7 +98,7 @@ final class ContainerTest extends TestCase
 
     public function test_set_registry_entry(): void
     {
-        $container = new Container;
+        $container = new Container();
 
         $container->set('a/b', 'B');
 
@@ -115,7 +115,7 @@ final class ContainerTest extends TestCase
 
     public function test_add_registry_entry(): void
     {
-        $container = new Container;
+        $container = new Container();
 
         $container->add('a/b', 'B');
 
@@ -132,7 +132,7 @@ final class ContainerTest extends TestCase
 
     public function test_push_only_value()
     {
-        $container = new Container;
+        $container = new Container();
 
         $container->push('module/board/skin', 'My\\Class\\Blue');
         $container->push('module/board/skin', 'My\\Class\\White');
@@ -154,7 +154,7 @@ final class ContainerTest extends TestCase
 
     public function test_list_registry_entries(): void
     {
-        $container = new Container;
+        $container = new Container();
         $container->add('a', 'b');
 
         $this->assertEquals(['a' => 'b'], $container->all());

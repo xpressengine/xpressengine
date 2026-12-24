@@ -90,8 +90,12 @@ trait PermissionSupport
      * @param array<int, string>|string $abilities 저장할 권한 액션 목록
      * @param string|null $siteKey 현재 사이트가 기본값인 사이트 키
      */
-    public function permissionRegister(Request $request, string $key, array|string $abilities, ?string $siteKey = null): Permission
-    {
+    public function permissionRegister(
+        Request $request,
+        string $key,
+        array|string $abilities,
+        ?string $siteKey = null
+    ): Permission {
         $siteKey ??= XeSite::getCurrentSiteKey();
 
         $grant = $this->makeGrant(
@@ -110,8 +114,12 @@ trait PermissionSupport
      * @param array<int, string>|string $abilities 저장할 권한 액션 목록
      * @param string|null $siteKey 현재 사이트가 기본값인 사이트 키
      */
-    public function permissionRegisterArray(array $inputs, string $key, array|string $abilities, ?string $siteKey = null): Permission
-    {
+    public function permissionRegisterArray(
+        array $inputs,
+        string $key,
+        array|string $abilities,
+        ?string $siteKey = null
+    ): Permission {
         $siteKey ??= XeSite::getCurrentSiteKey();
 
         $grant = $this->makeGrant(
@@ -134,7 +142,7 @@ trait PermissionSupport
     public function permissionRegisterGrant(string $key, ?Grant $grant = null, ?string $siteKey = null): Permission
     {
         $siteKey ??= XeSite::getCurrentSiteKey();
-        $grant = $grant instanceof Grant ? $grant : new Grant;
+        $grant = $grant instanceof Grant ? $grant : new Grant();
 
         return XePermission::register($key, $grant, $siteKey);
     }
@@ -173,7 +181,7 @@ trait PermissionSupport
      */
     protected function makeGrant(array $inputs, array|string $abilities): Grant
     {
-        $grant = new Grant;
+        $grant = new Grant();
 
         foreach (Arr::wrap($abilities) as $ability) {
             $grantData = $this->makeGrantData($inputs, $ability);

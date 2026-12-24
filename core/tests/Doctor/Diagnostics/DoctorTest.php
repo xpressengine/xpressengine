@@ -39,7 +39,7 @@ final class DoctorTest extends TestCase
     {
         $previous = Container::getInstance();
         $root = sys_get_temp_dir().'/xe-doctor-'.bin2hex(random_bytes(8));
-        $files = new Filesystem;
+        $files = new Filesystem();
 
         foreach ([
             'storage/app',
@@ -101,7 +101,7 @@ final class DoctorTest extends TestCase
             $checks = array_column(
                 $doctor->inspect(checkDatabase: false)->checks(),
                 null,
-                'name'
+                'name',
             );
 
             $this->assertTrue($checks['Writable path: config/production']->failed());

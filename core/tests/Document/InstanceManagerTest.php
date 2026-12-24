@@ -15,8 +15,8 @@ namespace Xpressengine\Tests\Document;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Builder;
-use Mockery as M;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as M;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -100,7 +100,7 @@ final class InstanceManagerTest extends TestCase
 
     public function test_config_failure_drops_new_division_and_allows_retry(): void
     {
-        $config = new ConfigEntity;
+        $config = new ConfigEntity();
         $config->set('instanceId', 'retry');
         $config->set('division', true);
 
@@ -139,7 +139,7 @@ final class InstanceManagerTest extends TestCase
 
     public function test_publish_failure_drops_only_new_division()
     {
-        $config = new ConfigEntity;
+        $config = new ConfigEntity();
         $config->set('instanceId', 'race');
         $config->set('division', true);
 
@@ -181,7 +181,7 @@ final class InstanceManagerTest extends TestCase
 
     public function test_remove_without_instance_preserves_global_documents(): void
     {
-        $config = new ConfigEntity;
+        $config = new ConfigEntity();
         $config->set('division', true);
 
         $this->configHandler->shouldReceive('remove')->once();

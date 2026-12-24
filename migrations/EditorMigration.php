@@ -92,7 +92,7 @@ final class EditorMigration extends Migration
             Grant::VGROUP_TYPE => [],
         ];
 
-        $grant = new Grant;
+        $grant = new Grant();
         $grant->set('html', $defaultRules);
         $grant->set('tool', $defaultRules);
         $grant->set('upload', $defaultRules);

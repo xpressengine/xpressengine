@@ -1,8 +1,6 @@
 @php
     /**
      * @var iterable<\Xpressengine\Menu\Models\MenuItem>|null $menuTree
-     */
-    /**
      * @var class-string<\Xpressengine\Skin\Constructs\GenericSkin> $_skin
      */
 @endphp

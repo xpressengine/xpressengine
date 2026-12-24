@@ -49,8 +49,6 @@ use Xpressengine\Foundation\Operator;
 #[Description('Diagnose XpressEngine installation and runtime requirements')]
 final class XeDoctorCommand extends Command
 {
-
-
     /**
      * Doctor 진단 규칙 구현을 커맨드 입출력 경계에 주입한다.
      */

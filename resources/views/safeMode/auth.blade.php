@@ -21,11 +21,13 @@
             rel="stylesheet"
             media="all"
     >
-    {{-- blade-formatter-disable --}}<style>
+    {{-- blade-formatter-disable --}}
+    <style>
             .container {padding-top:100px;}
             .description {margin: 30px 0;}
             input, button {margin: 10px 0;}
-        </style>{{-- blade-formatter-enable --}}
+        </style>
+        {{-- blade-formatter-enable --}}
 </head>
 
 <body>
@@ -50,20 +52,21 @@
                      */
                     $oldEmail = old('email');
                 @endphp
+
                 <input
-                        type="text"
-                        name="email"
-                        class="form-control"
-                        aria-label="이메일"
-                        autocomplete="username"
-                        value="{{ is_string($oldEmail) ? $oldEmail : '' }}"
+                    type="text"
+                    name="email"
+                    class="form-control"
+                    aria-label="이메일"
+                    autocomplete="username"
+                    value="{{ is_string($oldEmail) ? $oldEmail : '' }}"
                 />
                 <input
-                        type="password"
-                        name="password"
-                        class="form-control"
-                        aria-label="비밀번호"
-                        autocomplete="current-password"
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    aria-label="비밀번호"
+                    autocomplete="current-password"
                 />
 
                 <button type="submit" class="btn btn-lg btn-primary btn-block">

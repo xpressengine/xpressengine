@@ -2,11 +2,10 @@
 @php
     /**
      * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
      */
 @endphp
+
 <form
         action="{{ route('settings.plugins.manage.delete') }}"
         method="post"
@@ -20,12 +19,12 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
+        >
+            <i class="xi-close"></i>
+        </button>
         <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
             {{ xe_trans('xe::delete') }}</strong>
     </div>
-
-
 
     <div class="xe-modal-body">
         <div class="xe-lypop-plugin">

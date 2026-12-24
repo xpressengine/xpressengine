@@ -36,8 +36,8 @@ use Illuminate\Translation\Translator;
 use Illuminate\Validation\Factory;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\ViewServiceProvider;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Captcha\CaptchaManager;
@@ -124,7 +124,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         self::assertStringContainsString(
             '<div class="g-recaptcha" data-sitekey="public">',
-            $html
+            $html,
         );
         self::assertStringNotContainsString('private', $html);
     }
@@ -206,7 +206,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         $frontend->shouldReceive('js->appendTo->load');
         $this->app->instance(FrontendHandler::class, $frontend);
 
-        (new CaptchaSettingsController)->update($this->settingsRequest([
+        (new CaptchaSettingsController())->update($this->settingsRequest([
             'driver' => 'google',
             'apis' => [
                 'google' => [
@@ -250,7 +250,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
-        $controller = new CaptchaSettingsController;
+        $controller = new CaptchaSettingsController();
         $controller->update($this->settingsRequest([
             'driver' => 'google',
             'apis' => [
@@ -276,7 +276,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertArrayNotHasKey('secret', $configs->getVal('captcha.apis')['google']);
         self::assertSame(
             'rotated-google',
-            $configs->getVal('captcha.apis')['google']['secretKey']
+            $configs->getVal('captcha.apis')['google']['secretKey'],
         );
         self::assertTrue((new CaptchaManager($this->app))->available('google'));
     }
@@ -313,17 +313,17 @@ final class CaptchaSettingsControllerTest extends TestCase
         );
         (new CaptchaRuntimeServiceProvider($this->app))->boot();
 
-        $controller = new CaptchaSettingsController;
+        $controller = new CaptchaSettingsController();
         $html = $controller->edit($this->settings)->render();
 
         self::assertStringContainsString('name="apis[custom][account]"', $html);
         self::assertStringContainsString('value="stored-account"', $html);
 
-        $document = new DOMDocument;
+        $document = new DOMDocument();
         $document->loadHTML($html);
         /** @var DOMNodeList<DOMElement> $secretFields */
         $secretFields = (new DOMXPath($document))->query(
-            '//input[@name="apis[custom][apiSecret]"]'
+            '//input[@name="apis[custom][apiSecret]"]',
         );
 
         self::assertSame(1, $secretFields->length);
@@ -366,7 +366,7 @@ final class CaptchaSettingsControllerTest extends TestCase
 
         self::assertSame(
             'rotated-secret',
-            $configs->getVal('captcha.apis')['custom']['apiSecret']
+            $configs->getVal('captcha.apis')['custom']['apiSecret'],
         );
         self::assertStringNotContainsString(
             'rotated-secret',
@@ -416,7 +416,7 @@ final class CaptchaSettingsControllerTest extends TestCase
             ],
         ] as $apis) {
             try {
-                (new CaptchaSettingsController)->update($this->settingsRequest([
+                (new CaptchaSettingsController())->update($this->settingsRequest([
                     'driver' => 'custom',
                     'apis' => $apis,
                 ]), $this->settings);
@@ -475,9 +475,9 @@ final class CaptchaSettingsControllerTest extends TestCase
                 ],
             ],
         ]));
-        $this->app->instance('files', new Filesystem);
+        $this->app->instance('files', new Filesystem());
 
-        $translator = new Translator(new ArrayLoader, 'en');
+        $translator = new Translator(new ArrayLoader(), 'en');
         $this->app->instance(TranslationTranslator::class, $translator);
         $this->app->instance('validator', new Factory($translator, $this->app));
         $this->app->alias('validator', ValidationFactory::class);
@@ -506,7 +506,7 @@ final class CaptchaSettingsControllerTest extends TestCase
         $repository->shouldReceive('find')
             ->andReturnUsing(
                 fn ($siteKey, $name) => isset($this->stored[$siteKey][$name]) ? new ConfigEntity($this
-                    ->stored[$siteKey][$name]) : null
+                    ->stored[$siteKey][$name]) : null,
             );
         $repository->shouldReceive('fetchAncestor')->andReturn([]);
         $repository->shouldReceive('save')->andReturnUsing(function (ConfigEntity $entity) {

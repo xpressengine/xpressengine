@@ -54,12 +54,18 @@ class EventListener
      */
     public function subscribe(Dispatcher $dispatcher)
     {
-        $dispatcher->listen('xe.menu.menuitem.created', function ($item) {
-            $this->menuItemCreated($item);
-        });
-        $dispatcher->listen('xe.menu.menuitem.deleted', function ($item) {
-            $this->menuItemDeleted($item);
-        });
+        $dispatcher->listen(
+            'xe.menu.menuitem.created',
+            function ($item) {
+                $this->menuItemCreated($item);
+            }
+        );
+        $dispatcher->listen(
+            'xe.menu.menuitem.deleted',
+            function ($item) {
+                $this->menuItemDeleted($item);
+            }
+        );
     }
 
     /**

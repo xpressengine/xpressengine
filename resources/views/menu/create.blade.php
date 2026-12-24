@@ -33,9 +33,9 @@
         @endphp
 
         <input
-                type="hidden"
-                name="siteKey"
-                value="{{ $siteKey }}"
+            type="hidden"
+            name="siteKey"
+            value="{{ $siteKey }}"
         />
         <div class="col-sm-12">
             <div class="panel-group">
@@ -60,11 +60,11 @@
                             </label>
 
                             <input
-                                    type="text"
-                                    class="form-control"
-                                    name="menuTitle"
-                                    value="{{ is_string($oldTitle) ? $oldTitle : '' }}"
-                                    placeholder="{{ xe_trans('xe::menuTitlePlaceHolder') }}"
+                                type="text"
+                                class="form-control"
+                                name="menuTitle"
+                                value="{{ is_string($oldTitle) ? $oldTitle : '' }}"
+                                placeholder="{{ xe_trans('xe::menuTitlePlaceHolder') }}"
                             />
                         </div>
                         <div class="form-group">
@@ -98,7 +98,9 @@
                             >
                                 <i class="xi-angle-down"></i>
                                 <i class="xi-angle-up"></i>
-                                <span class="sr-only">{{ xe_trans('xe::fold') }}</span>
+                                <span class="sr-only">
+                                    {{ xe_trans('xe::fold') }}
+                                </span>
                             </a>
                         </div>
                     </div>
@@ -112,7 +114,7 @@
                     <div class="panel-footer">
                         <div class="pull-right">
                             <a href="{{ route('settings.menu.index') }}"
-                               class="btn btn-default btn-lg">
+                                class="btn btn-default btn-lg">
                                 {{ xe_trans('xe::cancel') }}
                             </a>
 

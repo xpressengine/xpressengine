@@ -1,8 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     num: string
      * } $key
@@ -13,7 +12,9 @@
     <label
             class="xu-form-group__label __xe_df __xe_df_number __xe_df_number_{{ $config->get('id') }}"
     >
-        <span>{{ xe_trans($config->get('label')) }}</span>
+        <span>
+            {{ xe_trans($config->get('label')) }}
+        </span>
 
         @if (!$config->get('use', false))
             @include('dynamicField.userActivateLink')
@@ -32,6 +33,7 @@
          */
         $oldNumber = old($key['num']);
     @endphp
+
     <input
             type="text"
             name="{{ $key['num'] }}"

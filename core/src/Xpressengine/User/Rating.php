@@ -31,22 +31,22 @@ class Rating
     /**
      * Guest 회원 등급
      */
-    const string GUEST = 'guest';
+    public const string GUEST = 'guest';
 
     /**
      * 일반 회원 등급
      */
-    const string USER = 'user';
+    public const string USER = 'user';
 
     /**
      * 관리자 회원등급
      */
-    const string MANAGER = 'manager';
+    public const string MANAGER = 'manager';
 
     /**
      * 최고 관리자 회원등급
      */
-    const string SUPER = 'super';
+    public const string SUPER = 'super';
 
     /**
      * 회원등급 목록

@@ -18,8 +18,8 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\Eloquent\Builder;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\User\Events\UserRetrievedEvent;
@@ -143,7 +143,7 @@ final class UserProviderTest extends TestCase
         $handler = m::mock(UserHandler::class);
         $handler->shouldReceive('isUseLoginId')->once()->andReturn(true);
 
-        $container = new Container;
+        $container = new Container();
         $container->instance(UserHandler::class, $handler);
 
         $previous = Container::getInstance();

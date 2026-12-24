@@ -71,7 +71,7 @@ final class WidgetBoxController extends Controller
         $widgetbox = $handler->find($id);
 
         if ($widgetbox) {
-            throw new IDAlreadyExistsException;
+            throw new IDAlreadyExistsException();
         }
 
         $frontend->css('assets/vendor/bootstrap/css/bootstrap.min.css')->loadAsync();
@@ -95,7 +95,7 @@ final class WidgetBoxController extends Controller
         $widgetbox = $handler->find($inputs[WidgetBoxField::ID]);
 
         if ($widgetbox) {
-            throw new IDAlreadyExistsException;
+            throw new IDAlreadyExistsException();
         }
 
         $handler->create($inputs);
@@ -122,7 +122,10 @@ final class WidgetBoxController extends Controller
         return XePresenter::make('widgetbox.edit', [
             'widgetbox' => $widgetbox,
             'permission' => Gate::allows(WidgetBoxPolicy::MANAGE_PERMISSIONS, $widgetbox) ?
-                array_merge($this->getPermArguments('widgetbox.'.$id, ['edit'])['edit'], ['mode' => null]) :
+                array_merge(
+                    $this->getPermArguments('widgetbox.'.$id, ['edit'])['edit'],
+                    ['mode' => null]
+                ) :
                 null,
             'presenters' => $handler->getPresenters(),
         ]);
@@ -233,7 +236,11 @@ final class WidgetBoxController extends Controller
     public function storePermission(WidgetBoxPermissionRequest $request, WidgetBoxHandler $handler, $id)
     {
         $box = $this->authorizedWidgetBox($handler, $id, WidgetBoxPolicy::MANAGE_PERMISSIONS);
-        $this->permissionRegisterArray($request->validated(), 'widgetbox.'.$box->getKey(), WidgetBoxPermissionRequest::ABILITIES);
+        $this->permissionRegisterArray(
+            $request->validated(),
+            'widgetbox.'.$box->getKey(),
+            WidgetBoxPermissionRequest::ABILITIES
+        );
 
         return XePresenter::makeApi([
             'type' => 'success',
@@ -246,10 +253,10 @@ final class WidgetBoxController extends Controller
         string $id,
         string $ability = WidgetBoxPolicy::EDIT,
     ): WidgetBox {
-        $box = $handler->find($id) ?? throw new NotFoundWidgetBoxException;
+        $box = $handler->find($id) ?? throw new NotFoundWidgetBoxException();
 
         if (Gate::denies($ability, $box)) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         return $box;
@@ -258,13 +265,13 @@ final class WidgetBoxController extends Controller
     private function resolvePresenterClass(WidgetBoxHandler $handler, mixed $presenterClass): string
     {
         if (! is_string($presenterClass)) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         $presenterClass = ltrim(trim($presenterClass), '\\');
 
         if (! in_array($presenterClass, $handler->getPresenters(), true)) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         return $presenterClass;

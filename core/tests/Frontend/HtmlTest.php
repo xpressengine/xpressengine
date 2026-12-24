@@ -86,15 +86,15 @@ final class HtmlTest extends TestCase
 
     public function test_multiple_prepend_to(): void
     {
-        $html = new Html;
+        $html = new Html();
         $html->content('<span>1</span>');
         $html->prependTo('head')->load();
 
-        $html = new Html;
+        $html = new Html();
         $html->content('<span>2</span>');
         $html->prependTo('head')->load();
 
-        $html = new Html;
+        $html = new Html();
         $html->content('<span>3</span>');
         $html->prependTo('head')->load();
 
@@ -118,7 +118,7 @@ final class HtmlTest extends TestCase
     {
         Html::init();
 
-        $this->html = new Html;
+        $this->html = new Html();
 
         parent::setUp();
     }

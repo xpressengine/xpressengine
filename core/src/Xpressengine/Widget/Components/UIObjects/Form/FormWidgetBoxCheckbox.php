@@ -98,7 +98,7 @@ final class FormWidgetBoxCheckbox extends FormCheckbox
      */
     private function filterWidgetBoxCollection(EloquentCollection $widgetBoxes): EloquentCollection
     {
-        $filteredWidgetBoxes = new EloquentCollection;
+        $filteredWidgetBoxes = new EloquentCollection();
         $site = trim((string) XeSite::getCurrentSiteKey());
 
         foreach ($widgetBoxes as $widgetBox) {

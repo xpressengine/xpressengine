@@ -287,6 +287,7 @@ class User extends DynamicModel implements UserInterface, AuthenticatableContrac
         if ($value === null || $value === '0000-00-00 00:00:00') {
             return null;
         }
+
         $at = $this->asDateTime($value);
 
         if ($at->timestamp <= 0) {

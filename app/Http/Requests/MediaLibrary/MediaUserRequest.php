@@ -15,6 +15,7 @@ class MediaUserRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
+
         if (! $user instanceof User) {
             throw new HttpException(401, xe_trans('xe::msgNotPermitted'));
         }

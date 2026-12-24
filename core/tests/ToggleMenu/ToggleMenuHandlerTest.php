@@ -15,8 +15,8 @@ namespace Xpressengine\Tests\ToggleMenu;
 
 use Exception;
 use Illuminate\Contracts\Container\Container;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
@@ -46,12 +46,12 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $handler = new ToggleMenuHandler($config, $components, $factory);
 
         $manager->shouldReceive('put')->once()->with('toggleMenu@target.0', [])
-            ->andReturn(new \Xpressengine\Config\ConfigEntity);
+            ->andReturn(new \Xpressengine\Config\ConfigEntity());
 
         $config->clearInstanceScopedActivation('target', '0');
 
         $manager->shouldReceive('getOrNew')->once()->with('toggleMenu@target.0')
-            ->andReturn(new \Xpressengine\Config\ConfigEntity);
+            ->andReturn(new \Xpressengine\Config\ConfigEntity());
 
         self::assertTrue($handler->inheritsActivationFromParent('target', '0'));
     }
@@ -66,7 +66,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         ] = $this->getMocks();
 
         $handler = new ToggleMenuHandler($config, $components, $factory);
-        $stored = new \Xpressengine\Config\ConfigEntity;
+        $stored = new \Xpressengine\Config\ConfigEntity();
 
         $manager->shouldReceive('put')->once()->with('toggleMenu@target', [
             'activate' => ['2', 'first', '0'],
@@ -96,7 +96,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             $factory,
             $container,
             $configManager,
-            $pluginRegister
+            $pluginRegister,
         ] = $this->getMocks();
 
         $instance = new ToggleMenuHandler($configStore, $store, $factory);
@@ -124,7 +124,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $container->shouldReceive('make')
             ->times(2)
             ->with(ItemClass::class)
-            ->andReturn(new ItemClass);
+            ->andReturn(new ItemClass());
 
         $items = $instance->getItems('someType', 'someInstance');
 
@@ -139,7 +139,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
             $factory,
             $container,
             $configManager,
-            $pluginRegister
+            $pluginRegister,
         ] = $this->getMocks();
 
         $instance = new ToggleMenuHandler($configStore, $store, $factory);
@@ -167,7 +167,7 @@ final class ToggleMenuHandlerTest extends \PHPUnit\Framework\TestCase
         $container->shouldReceive('make')
             ->once()
             ->with(ItemClass::class)
-            ->andReturn(new ItemClass);
+            ->andReturn(new ItemClass());
 
         try {
             $instance->getItems('someType', 'someInstance');

@@ -100,7 +100,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             ]);
         }
 
-        $migration = new UserMigration;
+        $migration = new UserMigration();
         $migration->update();
         $usersAfterFirstUpdate = $this->rows(['user']);
 
@@ -109,7 +109,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         $this->assertSame($usersAfterFirstUpdate, $this->rows(['user']));
         $this->assertSame(
             'foo1',
-            DB::table('user')->where('id', 'reserved')->value('login_id')
+            DB::table('user')->where('id', 'reserved')->value('login_id'),
         );
         $this->assertSame(
             'managed-by-owner',
@@ -118,7 +118,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         $this->assertSame('foo', DB::table('user')->where('id', 'first')->value('login_id'));
         $this->assertNotSame(
             'foo',
-            DB::table('user')->where('id', 'second')->value('login_id')
+            DB::table('user')->where('id', 'second')->value('login_id'),
         );
         $this->assertLoginIdentifiersAreUsable();
         $this->assertTrue($migration->checkUpdated());
@@ -144,7 +144,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             ]);
         }
 
-        $migration = new UserMigration;
+        $migration = new UserMigration();
         $migration->update();
 
         $before = $this->rows(['user']);
@@ -176,7 +176,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     #[DataProvider('partialTerms')]
     public function test_term_repair_keeps_optional_terms_and_descriptions(
         string $engine,
-        bool $hasRequirement
+        bool $hasRequirement,
     ): void
     {
         $this->useEngine($engine);
@@ -193,7 +193,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         ]
             + ($hasRequirement ? ['is_require' => null] : ['description' => 'Legacy description']));
 
-        $migration = new UserMigration;
+        $migration = new UserMigration();
 
         $migration->update();
 
@@ -204,7 +204,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         $this->assertSame($before, $this->rows(['user_terms']));
         $this->assertSame(
             $hasRequirement ? 0 : 1,
-            (int) DB::table('user_terms')->where('id', 'owned')->value('is_require')
+            (int) DB::table('user_terms')->where('id', 'owned')->value('is_require'),
         );
         $this->assertSame(
             1,
@@ -239,7 +239,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
             'login_id' => 'owner-login',
         ]);
 
-        (new UserMigration)->update();
+        (new UserMigration())->update();
 
         DB::table('user')->insert([
             'id' => 'new-user',
@@ -257,7 +257,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         );
         $this->assertSame(
             2,
-            DB::table('user')->where('display_name', 'Shared nickname')->count()
+            DB::table('user')->where('display_name', 'Shared nickname')->count(),
         );
     }
 
@@ -267,7 +267,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
         $this->useEngine($engine);
         $this->app['config']->set('app.url', 'https://[::1]:8443/subdirectory');
 
-        $migration = new SiteMigration;
+        $migration = new SiteMigration();
         $migration->install();
         $migration->installed(false);
 
@@ -298,7 +298,7 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
     #[DataProvider('partialTimestamps')]
     public function test_partial_site_timestamp_repair_preserves_existing_values(
         string $engine,
-        string $existing
+        string $existing,
     ): void {
         $this->useEngine($engine);
 
@@ -312,10 +312,10 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
                 'site_key' => 'default',
                 'host' => 'owned.example',
                 $existing => '2000-01-01 00:00:00',
-            ]
+            ],
         );
 
-        $migration = new SiteMigration;
+        $migration = new SiteMigration();
         $migration->update();
 
         $before = $this->rows(['site']);
@@ -331,14 +331,14 @@ final class AccountSiteMigrationTest extends CoreMigrationTestCase
 
     private function legacyUsers(bool $loginColumn, bool $requirement, bool $description): void
     {
-        (new ConfigMigration)->install();
-        (new UserMigration)->installed();
+        (new ConfigMigration())->install();
+        (new UserMigration())->installed();
 
         $manager = new ConfigManager(
             new CacheDecorator(
                 new ConfigRepository($this->connection),
-                new CacheRepository(new ArrayStore),
-            )
+                new CacheRepository(new ArrayStore()),
+            ),
         );
         $this->app->instance(ConfigManager::class, $manager);
 

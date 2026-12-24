@@ -21,10 +21,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use ReflectionMethod;
+use Tests\Support\RenderingTestCase;
 use Xpressengine\Presenter\Html\FrontendHandler;
 use Xpressengine\Presenter\Html\Tags\CSSFile;
 use Xpressengine\Presenter\Providers\PresenterInterceptServiceProvider;
-use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -33,7 +33,7 @@ final class RenderingAssetsTest extends RenderingTestCase
     public function test_plugin_assets_load_after_their_real_ui_dependencies(): void
     {
         $frontend = $this->app[FrontendHandler::class];
-        $skin = new class extends PluginSettingsSkin
+        $skin = new class() extends PluginSettingsSkin
         {
             protected function renderBlade($view = null)
             {
@@ -61,7 +61,7 @@ final class RenderingAssetsTest extends RenderingTestCase
 
         $this->assertGreaterThan(
             strpos($css, 'admin.css'),
-            strpos($css, 'idangerous.swiper.css')
+            strpos($css, 'idangerous.swiper.css'),
         );
     }
 
@@ -159,7 +159,7 @@ final class RenderingAssetsTest extends RenderingTestCase
     public function test_public_wrapper_preserves_custom_head_viewport(): void
     {
         $this->app[FrontendHandler::class]->html('custom-viewport')->content(
-            "<meta content='width=640' name='viewport'>"
+            "<meta content='width=640' name='viewport'>",
         )
             ->location('head.append')->load();
         $html = $this->app['view']->make('common.base', ['content' => ''])
@@ -233,6 +233,7 @@ final class RenderingAssetsTest extends RenderingTestCase
             'Explicit A&B',
             trim($document->getElementsByTagName('title')->item(0)->textContent),
         );
+
         $this->assertSame(0, $xpath->query('//comment()')->length);
         $this->assertSame(2, $xpath->query('//head/link[@rel="stylesheet"]')->length);
         $this->assertSame(2, $xpath->query('//body/link[@rel="stylesheet"]')->length);

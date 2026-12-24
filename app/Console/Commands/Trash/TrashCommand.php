@@ -33,8 +33,6 @@ use Xpressengine\Trash\TrashManager;
 #[Description('Get summary about the recycle bin.')]
 final class TrashCommand extends Command
 {
-
-
     /**
      * 휴지통 요약 조회 명령에 필요한 의존성을 초기화한다.
      */

@@ -55,7 +55,10 @@ class RoutingServiceProvider extends ServiceProvider
     public function boot()
     {
         $validator = Route::getValidators()['module'];
-        $validator->boot($this->app->make(RouteRepository::class), $this->app->make(SiteHandler::class));
+        $validator->boot(
+            $this->app->make(RouteRepository::class),
+            $this->app->make(SiteHandler::class)
+        );
 
         $this->app->make('events')->listen(RouteMatched::class, function (RouteMatched $event) use ($validator) {
             $module = $event->route->getAction('module');
@@ -97,7 +100,11 @@ class RoutingServiceProvider extends ServiceProvider
             if ($selectedMenuItems->isNotEmpty() === true) {
                 $selectedMenuItemIds = $selectedMenuItems->pluck('id')->toArray();
 
-                if (in_array($instanceConfig->getInstanceId(), $selectedMenuItemIds, true) === false) {
+                if (in_array(
+                    $instanceConfig->getInstanceId(),
+                    $selectedMenuItemIds,
+                    true
+                ) === false) {
                     $instanceConfig->removeSelectedInstanceId($instanceConfig->getInstanceId());
                 }
 
@@ -113,9 +120,15 @@ class RoutingServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(RouteRepository::class, function ($app) {
-            return new MemoryDecorator(new DatabaseRouteRepository($app['config'], InstanceRoute::class));
-        });
+        $this->app->singleton(
+            RouteRepository::class,
+            function ($app) {
+                return new MemoryDecorator(new DatabaseRouteRepository(
+                    $app['config'],
+                    InstanceRoute::class
+                ));
+            }
+        );
 
         $this->app->alias(RouteRepository::class, 'xe.router');
 
@@ -140,11 +153,11 @@ class RoutingServiceProvider extends ServiceProvider
     public function setNewRouteValidator()
     {
         Route::$validators = [
-            'method' => new MethodValidator,
-            'scheme' => new SchemeValidator,
-            'host' => new HostValidator,
-            'uri' => new UriValidator,
-            'module' => new ModuleValidator,
+            'method' => new MethodValidator(),
+            'scheme' => new SchemeValidator(),
+            'host' => new HostValidator(),
+            'uri' => new UriValidator(),
+            'module' => new ModuleValidator(),
         ];
     }
 
@@ -293,7 +306,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerRouteCollection(Router $router)
     {
-        $router->setRoutes(new RouteCollection);
+        $router->setRoutes(new RouteCollection());
 
         // HTTP에서 route:cache를 호출해도 캐시를 만드는 새 앱은 콘솔 커널로 부팅한다.
         if ($this->app->resolved(ConsoleKernel::class)) {

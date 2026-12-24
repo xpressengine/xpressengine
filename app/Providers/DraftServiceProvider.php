@@ -39,19 +39,22 @@ final class DraftServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(DraftHandler::class, function (Application $app): DraftHandler {
-            $proxyClass = $app->make(InterceptionHandler::class)->proxy(
-                targetClass: DraftHandler::class,
-                alias: 'XeDraft',
-            );
+        $this->app->singleton(
+            DraftHandler::class,
+            function (Application $app): DraftHandler {
+                $proxyClass = $app->make(InterceptionHandler::class)->proxy(
+                    targetClass: DraftHandler::class,
+                    alias: 'XeDraft',
+                );
 
-            $draftRepository = new DraftRepository(
-                $app->make(DatabaseHandler::class)->connection(),
-                $app->make(Keygen::class),
-            );
+                $draftRepository = new DraftRepository(
+                    $app->make(DatabaseHandler::class)->connection(),
+                    $app->make(Keygen::class),
+                );
 
-            return new $proxyClass($draftRepository, $app->make(AuthManager::class));
-        });
+                return new $proxyClass($draftRepository, $app->make(AuthManager::class));
+            }
+        );
 
         $this->app->alias(DraftHandler::class, 'xe.draft');
     }

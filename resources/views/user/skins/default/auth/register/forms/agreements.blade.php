@@ -3,8 +3,6 @@
 
     /**
      * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\Term> $terms
-     */
-    /**
      * @var \Xpressengine\User\Models\Term $term
      */
 
@@ -32,12 +30,14 @@
     >
         <label class="xu-label-checkradio">
             <input
-                    type="checkbox"
-                    name="agree"
+                type="checkbox"
+                name="agree"
                     class="__xe-register-aggrement-all"
             />
             <span class="xu-label-checkradio__helper"></span>
-            <span class="xu-label-checkradio__text">{{ xe_trans('xe::msgAgreeAllTerms') }}</span>
+            <span class="xu-label-checkradio__text">
+                {{ xe_trans('xe::msgAgreeAllTerms') }}
+            </span>
         </label>
         <ul class="terms-list xu-form-group">
             @foreach ($terms as $term)
@@ -51,14 +51,15 @@
                      */
                     $title = xe_trans($term->title);
                 @endphp
+
                 <li>
                     <label class="xu-label-checkradio">
                         <input
-                            type="checkbox"
-                            name="user_agree_terms[]"
-                            value="{{ $term->id }}"
+                                type="checkbox"
+                                name="user_agree_terms[]"
+                                value="{{ $term->id }}"
                             class="__xe-register-aggrement--{{ $required ? 'require' : 'optional' }}"
-                            @checked(in_array((string) $term->id, $agreedTerms, true))
+                                @checked(in_array((string) $term->id, $agreedTerms, true))
                             @if ($required) data-valid="required" required @endif
                         >
                         <span class="xu-label-checkradio__helper"></span>
@@ -81,21 +82,24 @@
             @endforeach
         </ul>
     </div>
-    {{-- blade-formatter-disable --}}@php
+    {{-- blade-formatter-disable --}}
+    @php
         XeFrontend::html('auth.register.terms')->content("
 <script>
-    $(function($) {
-        $('.__xe_terms').on('click', function (e) {
-            e.preventDefault();
+$(function ($) {
+  $('.__xe_terms').on('click', function (e) {
+    e.preventDefault();
 
-            XE.pageModal($(this).attr('href'));
-        });
-    });
+    XE.pageModal($(this).attr('href'));
+  });
+});
 </script>
 ")->load();
-    @endphp{{-- blade-formatter-enable --}}
+    @endphp
+    {{-- blade-formatter-enable --}}
 
-    {{-- blade-formatter-disable --}}<style>
+    {{-- blade-formatter-disable --}}
+    <style>
         .terms-box.__xe-register-aggrements .xu-label-checkradio input[type="checkbox"] {
             opacity: 0;
             width: 16px;
@@ -109,5 +113,6 @@
             outline: 2px solid #345bd9;
             outline-offset: 2px;
         }
-    </style>{{-- blade-formatter-enable --}}
+    </style>
+    {{-- blade-formatter-enable --}}
 @endif

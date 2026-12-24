@@ -1,14 +1,11 @@
 @php
     use Illuminate\Support\Js;
+    use App\Facades\XeFrontend;
 
     /**
      * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\Term> $terms
-     */
-    /**
      * @var \Xpressengine\User\Models\Term $item
      */
-
-    use App\Facades\XeFrontend;
 
     XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')->appendTo('head')->load();
 
@@ -37,19 +34,21 @@
                     />
                     <div class="panel">
                         <a href="{{ route('settings.user.setting.terms.create') }}"
-                            class="btn btn-primary"
+                                class="btn btn-primary"
                         >
                             <i class="xi-plus"></i>
-                            <span>{{ xe_trans('xe::add') }}</span>
+                            <span>
+                                {{ xe_trans('xe::add') }}
+                            </span>
                         </a>
 
                         <ul class="list-group item-setting">
                             @foreach ($terms as $item)
                                 <li class="list-group-item">
                                     <input
-                                            type="hidden"
-                                            name="orders[]"
-                                            value="{{ $item->id }}"
+                                        type="hidden"
+                                        name="orders[]"
+                                        value="{{ $item->id }}"
                                     />
                                     <button type="button" class="btn handler"><i
                                             class="xi-drag-vertical"
@@ -67,9 +66,9 @@
                                     </em>
                                     <div class="xe-btn-toggle pull-right">
                                         <button
-                                            type="button"
-                                            class="xe-btn xe-btn-sm __clipboard-copy"
-                                            data-clipboard-text="{{ route('terms', $item->id) }}"
+                                                type="button"
+                                                class="xe-btn xe-btn-sm __clipboard-copy"
+                                                data-clipboard-text="{{ route('terms', $item->id) }}"
                                         >
                                             주소 복사
                                         </button>
@@ -82,7 +81,9 @@
                                             미리보기
                                         </a>
                                         <label>
-                                            <span class="sr-only">toggle</span>
+                                            <span class="sr-only">
+                                                toggle
+                                            </span>
                                             <input
                                                     type="checkbox"
                                                     name="enable[]"
@@ -118,8 +119,8 @@
     </div>
 </div>
 
-
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function() {
         $(".item-setting").sortable({
             handle: '.handler',
@@ -147,4 +148,5 @@
 
         window.clipboard = new window.ClipboardJS('.__clipboard-copy');
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

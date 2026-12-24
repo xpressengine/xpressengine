@@ -75,9 +75,12 @@ class ImageRepository extends MediaRepository
         $query = $this->query()->derives($media);
 
         if ($type !== null) {
-            $query->whereHas('meta', function ($query) use ($type) {
-                $query->where('type', $type);
-            });
+            $query->whereHas(
+                'meta',
+                function ($query) use ($type) {
+                    $query->where('type', $type);
+                }
+            );
         }
 
         return $query->get();

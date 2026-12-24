@@ -135,7 +135,9 @@ class TransCachedDatabase implements Repository
         $this->conn->afterCommit($callback);
     }
 
-    /** @param array<string, string|null> $values */
+    /**
+     * @param array<string, string|null> $values
+     */
     public function writeUserLines(string $item, array $values, bool $multiline): void
     {
         if (! $this->inTransaction()) {
@@ -144,9 +146,11 @@ class TransCachedDatabase implements Repository
 
         $rows = [];
         $removed = [];
+
         foreach ($values as $locale => $value) {
             if ($value === null) {
                 $removed[] = $locale;
+
                 continue;
             }
 
@@ -163,9 +167,12 @@ class TransCachedDatabase implements Repository
             $this->conn->table('translation')->where('namespace', 'user')
                 ->where('item', $item)->whereIn('locale', $removed)->delete();
         }
+
         if ($rows !== []) {
             $this->conn->table('translation')->upsert(
-                $rows, ['namespace', 'item', 'locale'], ['value', 'multiline'],
+                $rows,
+                ['namespace', 'item', 'locale'],
+                ['value', 'multiline'],
             );
         }
     }

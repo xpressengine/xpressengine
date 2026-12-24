@@ -1,35 +1,4 @@
 @php
-    /**
-     * @var \Illuminate\Contracts\Support\Renderable|string $content
-     */
-    /**
-     * @var string $baseUrl
-     */
-    /**
-     * @var string $assetsUrl
-     */
-    /**
-     * @var \Xpressengine\User\UserInterface|null $currentUser
-     */
-    /**
-     * @var string $currentUserId
-     */
-    /**
-     * @var string $userRating
-     */
-    /**
-     * @var bool $isSettingsUser
-     */
-    /**
-     * @var array<string, mixed> $xeConfig
-     */
-    /**
-     * @var mixed $locale
-     */
-    /**
-     * @var string $__browserTitle
-     */
-
     use Xpressengine\Config\ConfigManager;
     use Xpressengine\Translation\Translator;
     use Illuminate\Support\Facades\Request;
@@ -38,6 +7,19 @@
     use Xpressengine\Presenter\Html\Constants\OutputLocation as Location;
     use Xpressengine\User\Rating;
     use Illuminate\Support\Js;
+
+    /**
+     * @var \Illuminate\Contracts\Support\Renderable|string $content
+     * @var string $baseUrl
+     * @var string $assetsUrl
+     * @var \Xpressengine\User\UserInterface|null $currentUser
+     * @var string $currentUserId
+     * @var string $userRating
+     * @var bool $isSettingsUser
+     * @var array<string, mixed> $xeConfig
+     * @var mixed $locale
+     * @var string $__browserTitle
+     */
 
     $baseUrl = url('/');
     $assetsUrl = request()->root();
@@ -91,7 +73,8 @@
     {!! XeFrontend::output('js', Location::HEAD_PREPEND) !!}
 
     {{-- XE SETUP --}}
-    {{-- blade-formatter-disable --}}<script>
+    {{-- blade-formatter-disable --}}
+    <script>
         if (window.XE) {
             XE.setup({
                 baseURL: {{ Js::from($baseUrl) }},
@@ -123,7 +106,8 @@
                 }
             });
         }
-    </script>{{-- blade-formatter-enable --}}
+    </script>
+    {{-- blade-formatter-enable --}}
 
     {{-- JS: head.append --}}
     {!! XeFrontend::output('js', Location::HEAD_APPEND) !!}

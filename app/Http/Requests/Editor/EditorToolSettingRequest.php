@@ -10,7 +10,7 @@ final class EditorToolSettingRequest extends FormRequest
 {
     public function inheritsTools(): bool
     {
-        return (bool)$this->validated('inherit');
+        return (bool) $this->validated('inherit');
     }
 
     public function tools(): array

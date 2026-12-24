@@ -58,7 +58,7 @@ final class GenericThemeTest extends TestCase
         try {
             Html::init();
 
-            $container = new Container;
+            $container = new Container();
             Container::setInstance($container);
 
             $container->instance(Translator::class, new class {
@@ -84,7 +84,7 @@ final class GenericThemeTest extends TestCase
             $handler->shouldReceive('getViewFactory')->andReturn($factory);
             $container->instance(ThemeHandler::class, $handler);
 
-            $theme = new class extends GenericTheme
+            $theme = new class() extends GenericTheme
             {
                 public static function view(string $view): string
                 {

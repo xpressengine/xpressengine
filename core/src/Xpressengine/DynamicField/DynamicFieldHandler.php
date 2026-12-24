@@ -39,7 +39,7 @@ use Xpressengine\Plugin\PluginRegister;
  */
 class DynamicFieldHandler
 {
-    const string CONFIG_NAME = 'DynamicField';
+    public const string CONFIG_NAME = 'DynamicField';
 
     protected $register;
 
@@ -116,7 +116,7 @@ class DynamicFieldHandler
         }
 
         if ($this->configHandler->get($group, $id) !== null) {
-            throw new Exceptions\AlreadyExistException;
+            throw new Exceptions\AlreadyExistException();
         }
 
         if ($column === null) {
@@ -209,6 +209,7 @@ class DynamicFieldHandler
         if ($config == null) {
             return null;
         }
+
         $type = $this->registerHandler->getType($this, $config->get('typeId'));
         $type->setConfig($config);
 

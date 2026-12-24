@@ -16,8 +16,12 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
-        <strong class="xe-modal-title">{{ $typeName }} {{ xe_trans('xe::upload') }}</strong>
+        >
+            <i class="xi-close"></i>
+        </button>
+        <strong class="xe-modal-title">
+            {{ $typeName }} {{ xe_trans('xe::upload') }}
+        </strong>
     </div>
     <div class="xe-modal-body">
         <input type="file" name="plugin">

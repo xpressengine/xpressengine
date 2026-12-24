@@ -46,7 +46,11 @@ final class TagBuilder extends Builder
 
     public function byInstance(string $instanceId): self
     {
-        return $this->where(column: $this->getModel()->getTable().'.instance_id', operator: '=', value: $instanceId);
+        return $this->where(
+            column: $this->getModel()->getTable().'.instance_id',
+            operator: '=',
+            value: $instanceId
+        );
     }
 
     public function joinedTaggables(string $type = 'inner'): self

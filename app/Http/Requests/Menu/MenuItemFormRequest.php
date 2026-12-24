@@ -20,6 +20,7 @@ class MenuItemFormRequest extends FormRequest
 
         foreach (SaveMenuItemRequest::ITEM_IMAGE_NAMES as $name) {
             $fileId = $this->old($name);
+
             if (is_string($fileId) && in_array($fileId, $pendingFileIds, true)) {
                 $images[$name] = $fileId;
             }

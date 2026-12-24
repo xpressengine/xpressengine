@@ -215,7 +215,7 @@ class EmailBroker
     public function confirmEmail(EmailInterface $email, #[\SensitiveParameter] $code)
     {
         if ($this->validateConfirmCode($email, $code) === false) {
-            throw new InvalidConfirmationCodeException;
+            throw new InvalidConfirmationCodeException();
         }
 
         $info = [
@@ -240,7 +240,7 @@ class EmailBroker
     public function approvalEmail(EmailInterface $email, #[\SensitiveParameter] $code)
     {
         if ($this->validateConfirmCode($email, $code) === false) {
-            throw new InvalidConfirmationCodeException;
+            throw new InvalidConfirmationCodeException();
         }
 
         $this->handler->deleteEmail($email);

@@ -369,8 +369,10 @@ class DynamicQuery extends Builder
      * @return mixed|static
      */
     #[Override]
-    public function find($id, $columns = ['*'])
-    {
+    public function find(
+        $id,
+        $columns = ['*']
+    ) {
         if ($this->dynamic === false) {
             return parent::find($id, $columns);
         }

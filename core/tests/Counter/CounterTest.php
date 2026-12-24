@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Counter;
 
-use Mockery as M;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as M;
 use Mockery\Mock;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
@@ -322,7 +322,7 @@ final class CounterTest extends TestCase
         $this->assertSame([
             $userScope,
             $guestScope,
-            $guestScope
+            $guestScope,
         ], $deletions);
     }
 
@@ -396,7 +396,7 @@ final class CounterTest extends TestCase
         $counter = M::mock(Counter::class, [
             $this->request,
             $name,
-            $options
+            $options,
         ]);
         $counter->shouldAllowMockingProtectedMethods()->makePartial();
 

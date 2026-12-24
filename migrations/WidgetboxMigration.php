@@ -141,18 +141,21 @@ class WidgetboxMigration extends Migration
 
     private function createHistoryTable(): void
     {
-        Schema::create('widgetbox_history', function (Blueprint $table) {
-            $table->engine = 'InnoDB';
+        Schema::create(
+            'widgetbox_history',
+            function (Blueprint $table) {
+                $table->engine = 'InnoDB';
 
-            $table->unsignedBigInteger('id', true)->comment('ID');
-            $table->string('widgetbox_id', 100)->comment('widget Box ID');
-            $this->addSiteKeyColumn($table);
-            $table->text('content')->comment('written content');
-            $table->text('options')->comment('written options');
-            $table->timestamp('created_at')->nullable()->comment('created_at');
+                $table->unsignedBigInteger('id', true)->comment('ID');
+                $table->string('widgetbox_id', 100)->comment('widget Box ID');
+                $this->addSiteKeyColumn($table);
+                $table->text('content')->comment('written content');
+                $table->text('options')->comment('written options');
+                $table->timestamp('created_at')->nullable()->comment('created_at');
 
-            self::addLookupIndexes($table);
-        });
+                self::addLookupIndexes($table);
+            }
+        );
     }
 
     private function ensureWidgetboxTable(): void
@@ -164,23 +167,26 @@ class WidgetboxMigration extends Migration
 
     private function createWidgetboxBaseTable()
     {
-        Schema::create('widgetbox', function (Blueprint $table) {
-            $table->engine = 'InnoDB';
+        Schema::create(
+            'widgetbox',
+            function (Blueprint $table) {
+                $table->engine = 'InnoDB';
 
-            $table->string('id', 100)->comment('ID');
-            $table->string('title', 200)->comment('widget box title');
-            $table->text('content')->comment('widget information. HTML string');
-            $table->text('options')->comment('options');
-            $this->addSiteKeyColumn($table);
-            $table->timestamp('created_at')->nullable()->comment('created date');
-            $table->timestamp('updated_at')->nullable()->comment('updated date');
+                $table->string('id', 100)->comment('ID');
+                $table->string('title', 200)->comment('widget box title');
+                $table->text('content')->comment('widget information. HTML string');
+                $table->text('options')->comment('options');
+                $this->addSiteKeyColumn($table);
+                $table->timestamp('created_at')->nullable()->comment('created date');
+                $table->timestamp('updated_at')->nullable()->comment('updated date');
 
-            $table->index('site_key');
-            $table->primary([
-                'site_key',
-                'id',
-            ]);
-        });
+                $table->index('site_key');
+                $table->primary([
+                    'site_key',
+                    'id',
+                ]);
+            }
+        );
     }
 
     private function ensureHistoryTable(): void
@@ -192,7 +198,10 @@ class WidgetboxMigration extends Migration
 
     private function addSiteKeyColumn(Blueprint $table)
     {
-        return $table->string('site_key', 50)->default('default')->comment('site key. for multi web site support.');
+        return $table->string(
+            'site_key',
+            50
+        )->default('default')->comment('site key. for multi web site support.');
     }
 
     private function registerPermissionIfMissing(string $siteKey): void
@@ -200,7 +209,7 @@ class WidgetboxMigration extends Migration
         $permissionHandler = app(PermissionHandler::class);
 
         if ($permissionHandler->get('widgetbox', $siteKey) === null) {
-            $permissionHandler->register('widgetbox', new Grant, $siteKey);
+            $permissionHandler->register('widgetbox', new Grant(), $siteKey);
         }
     }
 
@@ -310,10 +319,12 @@ class WidgetboxMigration extends Migration
         };
 
         $board = $column('boardTrend', '게시물');
+
         if (app()->bound(PluginRegister::class)) {
             $components = app(PluginRegister::class);
             $news = 'widget/news_client@news';
             $skin = $news.'/skin/news_client@default';
+
             if ($components->get($news) && $components->get($skin)) {
                 $board['widgets'][] = [
                     '@attributes' => [
@@ -332,7 +343,11 @@ class WidgetboxMigration extends Migration
 
         return [
             [
-                'cols' => [$column('welcomeMessage', '엑스프레스엔진 환영 메시지', '12')],
+                'cols' => [$column(
+                    'welcomeMessage',
+                    '엑스프레스엔진 환영 메시지',
+                    '12'
+                )],
                 'options' => [],
             ],
             [
@@ -355,15 +370,21 @@ class WidgetboxMigration extends Migration
             $nullable = $this->siteKeyNullable($name);
 
             if ($nullable === null) {
-                Schema::table($name, function (Blueprint $table) {
-                    $this->addSiteKeyColumn($table);
-                });
+                Schema::table(
+                    $name,
+                    function (Blueprint $table) {
+                        $this->addSiteKeyColumn($table);
+                    }
+                );
             } elseif ($nullable) {
                 Schema::getConnection()->table($name)->whereNull('site_key')->update(['site_key' => 'default']);
 
-                Schema::table($name, function (Blueprint $table) {
-                    $this->addSiteKeyColumn($table)->nullable(false)->change();
-                });
+                Schema::table(
+                    $name,
+                    function (Blueprint $table) {
+                        $this->addSiteKeyColumn($table)->nullable(false)->change();
+                    }
+                );
             }
         }
     }

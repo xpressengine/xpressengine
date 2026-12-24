@@ -32,6 +32,7 @@ final class RegistrationAuthorizationTest extends ApplicationUserTestCase
 
         $email = Str::random(16).'@example.org';
         $parts = UserHandler::getRegisterParts();
+
         if ($extended) {
             UserHandler::addRegisterPart(RegistrationProfilePart::class);
         }

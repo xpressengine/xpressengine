@@ -132,7 +132,9 @@ class TransCache implements Repository
         $this->repo->afterCommit(fn () => $this->build());
     }
 
-    /** @param array<string, string|null> $values */
+    /**
+     * @param array<string, string|null> $values
+     */
     public function writeUserLines(string $item, array $values, bool $multiline): void
     {
         $this->repo->writeUserLines($item, $values, $multiline);
@@ -144,6 +146,7 @@ class TransCache implements Repository
         $this->pendingUsers[$item] = true;
         $this->repo->afterCommit(function () use ($item, $values) {
             unset($this->pendingUsers[$item]);
+
             foreach ($values as $locale => $value) {
                 $this->add('user', $item, $locale, $value);
             }

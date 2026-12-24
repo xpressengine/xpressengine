@@ -35,7 +35,7 @@ final class KeygenTest extends TestCase
 {
     public function test_generate_returns_uuid_string(): void
     {
-        $generator = new Keygen;
+        $generator = new Keygen();
 
         $id = $generator->generate();
 

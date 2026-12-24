@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Draft;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Draft\DraftRepository;
 use Xpressengine\Keygen\Keygen;

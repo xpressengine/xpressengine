@@ -1,20 +1,13 @@
 @php
     use Illuminate\Support\Js;
+    use App\Facades\XeFrontend;
 
     /**
      * @var string $group
-     */
-    /**
      * @var string|null $databaseName
-     */
-    /**
      * @var bool $revision
-     */
-    /**
      * @var list<\Xpressengine\DynamicField\AbstractType> $fieldTypes
      */
-
-    use App\Facades\XeFrontend;
 
     XeFrontend::js('/assets/core/common/js/dynamicField.js')->appendTo('body')->load();
 @endphp
@@ -32,23 +25,45 @@
     </div>
 
     <table class="table">
-        <caption>{{ xe_trans('xe::dynamicFieldManager') }}</caption>
+        <caption>
+            {{ xe_trans('xe::dynamicFieldManager') }}
+        </caption>
         <thead>
             <tr>
-                <th>#</th>
-                <th>{{ xe_trans('xe::id') }}</th>
-                <th>{{ xe_trans('xe::label') }}</th>
-                <th>{{ xe_trans('xe::type') }}</th>
-                <th>{{ xe_trans('xe::skin') }}</th>
-                <th>삭제방지</th>
-                <th>{{ xe_trans('xe::use') }}</th>
-                <th>{{ xe_trans('xe::config') }}</th>
-                <th>{{ xe_trans('xe::delete') }}</th>
+                <th>
+                    #
+                </th>
+                <th>
+                    {{ xe_trans('xe::id') }}
+                </th>
+                <th>
+                    {{ xe_trans('xe::label') }}
+                </th>
+                <th>
+                    {{ xe_trans('xe::type') }}
+                </th>
+                <th>
+                    {{ xe_trans('xe::skin') }}
+                </th>
+                <th>
+                    삭제방지
+                </th>
+                <th>
+                    {{ xe_trans('xe::use') }}
+                </th>
+                <th>
+                    {{ xe_trans('xe::config') }}
+                </th>
+                <th>
+                    {{ xe_trans('xe::delete') }}
+                </th>
             </tr>
         </thead>
         <tbody class="__xe_tbody">
             <tr class="__xe_row __dynamic-field-row" style="display:none">
-                <td>#</td>
+                <td>
+                    #
+                </td>
                 <td class="__xe_column_id"></td>
                 <td class="__xe_column_label"></td>
                 <td class="__xe_column_typeName"></td>
@@ -71,10 +86,10 @@
         </tbody>
     </table>
 
-    <!-- Modal -->
+    {{-- Modal --}}
     <div class="xe-modal __xe_df_modal" role="dialog">
         <div class="modal-dialog">
-            <!-- Modal content-->
+            {{-- Modal content --}}
             <div class="modal-content">
                 <div class="modal-header">
                     <button
@@ -89,7 +104,7 @@
                     </h4>
                 </div>
                 <div class="modal-body">
-                    <p><!-- form --></p>
+                    <p>{{-- form --}}</p>
                 </div>
                 <div class="xe-modal-footer">
                     <button
@@ -116,15 +131,15 @@
             data-rule="dynamicFieldSection"
     >
         <input
-                type="hidden"
-                name="group"
-                value="{{ $group }}"
+            type="hidden"
+            name="group"
+            value="{{ $group }}"
         />
         @if ($revision === true)
             <input
-                    type="hidden"
-                    name="revision"
-                    value="true"
+                type="hidden"
+                name="revision"
+                value="true"
             />
         @endif
         <div class="step">
@@ -133,14 +148,18 @@
                     {{ xe_trans('xe::type') }}
                 </label>
                 <select name="typeId" class="form-control __xe_type_id">
-                    <option value="">{{ xe_trans('xe::select') }}</option>
+                    <option value="">
+                        {{ xe_trans('xe::select') }}
+                    </option>
                     @foreach ($fieldTypes as $fieldType)
                         @php
                             /**
                              * @var \Xpressengine\DynamicField\AbstractType $fieldType
                              */
                         @endphp
-                        {{-- blade-formatter-disable --}}<option value="{{ $fieldType::getId() }}">{{ $fieldType->name() }}</option>{{-- blade-formatter-enable --}}
+                        {{-- blade-formatter-disable --}}
+                        <option value="{{ $fieldType::getId() }}">{{ $fieldType->name() }}</option>
+                        {{-- blade-formatter-enable --}}
                     @endforeach
                 </select>
             </div>
@@ -152,9 +171,9 @@
                     {{ xe_trans('xe::dynamicFieldIdDescription') }}
                 </small>
                 <input
-                        type="text"
-                        name="id"
-                        class="form-control"
+                    type="text"
+                    name="id"
+                    class="form-control"
                 />
             </div>
         </div>
@@ -189,38 +208,38 @@
             </div>
             <div class="form-group">
                 <input
-                        type="hidden"
-                        name="use"
-                        value="true"
+                    type="hidden"
+                    name="use"
+                    value="true"
                 />
                 <input
-                        type="hidden"
-                        name="required"
-                        value="true"
+                    type="hidden"
+                    name="required"
+                    value="true"
                 />
                 <input
-                        type="hidden"
-                        name="sortable"
-                        value="true"
+                    type="hidden"
+                    name="sortable"
+                    value="true"
                 />
                 <input
-                        type="hidden"
-                        name="searchable"
-                        value="true"
+                    type="hidden"
+                    name="searchable"
+                    value="true"
                 />
                 <input
-                        type="hidden"
-                        name="protect"
-                        value="false"
+                    type="hidden"
+                    name="protect"
+                    value="false"
                 />
 
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
-                                type="checkbox"
-                                class="__xe_checkbox-config"
-                                data-name="use"
-                                checked="checked"
+                            type="checkbox"
+                            class="__xe_checkbox-config"
+                            data-name="use"
+                            checked="checked"
                         />
                         {{ xe_trans('xe::use') }}
                     </label>
@@ -231,10 +250,10 @@
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
-                                type="checkbox"
-                                class="__xe_checkbox-config"
-                                data-name="required"
-                                checked="checked"
+                            type="checkbox"
+                            class="__xe_checkbox-config"
+                            data-name="required"
+                            checked="checked"
                         />
                         {{ xe_trans('xe::inputRequired') }}
                     </label>
@@ -245,10 +264,10 @@
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
-                                type="checkbox"
-                                class="__xe_checkbox-config"
-                                data-name="searchable"
-                                checked="checked"
+                            type="checkbox"
+                            class="__xe_checkbox-config"
+                            data-name="searchable"
+                            checked="checked"
                         />
                         {{ xe_trans('xe::searchable') }}
                     </label>
@@ -259,9 +278,9 @@
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
-                                type="checkbox"
-                                class="__xe_checkbox-config"
-                                data-name="protect"
+                            type="checkbox"
+                            class="__xe_checkbox-config"
+                            data-name="protect"
                         />
                         삭제방지
                     </label>
@@ -279,7 +298,9 @@
                         class="form-control __xe_skin_id"
                         disabled="disabled"
                 >
-                    <option value="">Select Type for getting skin options</option>
+                    <option value="">
+                        Select Type for getting skin options
+                    </option>
                 </select>
             </div>
         </div>
@@ -295,7 +316,8 @@
 @expose_route('manage.dynamicField.getSkinOption')
 @expose_route('manage.dynamicField.getAdditionalConfigure')
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     window.dynamicFieldData = {
         group: {{ Js::from((string) ($group)) }},
         databaseName: {{ Js::from((string) ($databaseName)) }}
@@ -321,4 +343,5 @@
             return true;
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

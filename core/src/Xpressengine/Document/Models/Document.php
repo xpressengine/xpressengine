@@ -73,51 +73,51 @@ use Xpressengine\Support\PurifierModules\Html5;
  */
 class Document extends DynamicModel
 {
-    const string TABLE_NAME = 'documents';
+    public const string TABLE_NAME = 'documents';
 
-    const int STATUS_TRASH = 0;
+    public const int STATUS_TRASH = 0;
 
-    const int STATUS_TEMP = 10;
+    public const int STATUS_TEMP = 10;
 
-    const int STATUS_PRIVATE = 20;
+    public const int STATUS_PRIVATE = 20;
 
-    const int STATUS_PUBLIC = 30;
+    public const int STATUS_PUBLIC = 30;
 
-    const int STATUS_NOTICE = 50;
+    public const int STATUS_NOTICE = 50;
 
-    const int STATUS_TRASH_NOTICE = 55;
+    public const int STATUS_TRASH_NOTICE = 55;
 
-    const int APPROVED_REJECTED = 0;
+    public const int APPROVED_REJECTED = 0;
 
-    const int APPROVED_WAITING = 10;
+    public const int APPROVED_WAITING = 10;
 
-    const int APPROVED_APPROVED = 30;
+    public const int APPROVED_APPROVED = 30;
 
-    const int PUBLISHED_REJECTED = 0;
+    public const int PUBLISHED_REJECTED = 0;
 
-    const int PUBLISHED_WAITING = 10;
+    public const int PUBLISHED_WAITING = 10;
 
-    const int PUBLISHED_RESERVED = 20;
+    public const int PUBLISHED_RESERVED = 20;
 
-    const int PUBLISHED_PUBLISHED = 30;
+    public const int PUBLISHED_PUBLISHED = 30;
 
-    const int DISPLAY_HIDDEN = 0;
+    public const int DISPLAY_HIDDEN = 0;
 
-    const int DISPLAY_SECRET = 10;
+    public const int DISPLAY_SECRET = 10;
 
-    const int DISPLAY_VISIBLE = 20;
+    public const int DISPLAY_VISIBLE = 20;
 
-    const int FORMAT_NONE = 0;
+    public const int FORMAT_NONE = 0;
 
-    const int FORMAT_HTML = 10;
+    public const int FORMAT_HTML = 10;
 
-    const string USER_TYPE_GUEST = 'guest';
+    public const string USER_TYPE_GUEST = 'guest';
 
-    const string USER_TYPE_ANONYMITY = 'anonymity';
+    public const string USER_TYPE_ANONYMITY = 'anonymity';
 
-    const string USER_TYPE_NORMAL = 'normal';
+    public const string USER_TYPE_NORMAL = 'normal';
 
-    const string USER_TYPE_USER = 'user';
+    public const string USER_TYPE_USER = 'user';
 
     public $table = self::TABLE_NAME;
 
@@ -178,7 +178,13 @@ class Document extends DynamicModel
     {
         $model = parent::setAttribute($key, $value);
 
-        if (array_key_exists($key, $this->dynamicAttributes) && array_key_exists($key, $this->attributes)) {
+        if (array_key_exists(
+            $key,
+            $this->dynamicAttributes
+        ) && array_key_exists(
+            $key,
+            $this->attributes
+        )) {
             $this->dynamicAttributes[$key] = $this->attributes[$key];
         }
 
@@ -188,7 +194,7 @@ class Document extends DynamicModel
     public static function division($instanceId, $site_key = null)
     {
         $site_key = $site_key == null ? XeSite::getCurrentSiteKey() : $site_key;
-        $instance = new static;
+        $instance = new static();
         $instance->setDivision($instanceId, $site_key);
 
         return $instance;
@@ -275,7 +281,7 @@ class Document extends DynamicModel
 
     public function getPureContent($content)
     {
-        $purifier = new Purifier;
+        $purifier = new Purifier();
         $purifier->allowModule(EditorContentHtmlModule::class);
         $purifier->allowModule(Html5::class);
         $content = $purifier->purify($content);
@@ -304,8 +310,9 @@ class Document extends DynamicModel
             $parent = static::find($this->parent_id);
 
             if ($parent === null) {
-                throw new ParentDocumentNotFoundException;
+                throw new ParentDocumentNotFoundException();
             }
+
             $this->setAttribute('reply', $this->getReplyChar($parent));
             $this->setAttribute('head', $parent->head);
         }
@@ -337,6 +344,7 @@ class Document extends DynamicModel
                 'to' => 'Approved',
             ]);
         }
+
         $this->setAttribute('approved', $approved);
     }
 
@@ -350,6 +358,7 @@ class Document extends DynamicModel
                 'to' => 'Display',
             ]);
         }
+
         $this->setAttribute('display', $display);
     }
 
@@ -363,6 +372,7 @@ class Document extends DynamicModel
                 'to' => 'Status',
             ]);
         }
+
         $this->setAttribute('status', $status);
     }
 
@@ -376,6 +386,7 @@ class Document extends DynamicModel
                 'to' => 'Published',
             ]);
         }
+
         $this->setAttribute('published', $published);
     }
 
@@ -505,7 +516,10 @@ class Document extends DynamicModel
     protected function getReplyChar(Document $parent)
     {
         $lastReply = self::where('head', $parent->head)
-            ->where('reply', 'like', $parent->reply.str_repeat('_', self::$replyCharLen))->max('reply');
+            ->where('reply', 'like', $parent->reply.str_repeat(
+                '_',
+                self::$replyCharLen
+            ))->max('reply');
         $lastChar = null;
 
         if ($lastReply !== null) {
@@ -526,10 +540,15 @@ class Document extends DynamicModel
 
         if ($prevChars[strlen($prevChars) - 1] == end($std)) {
             if (strlen($prevChars) < 2) {
-                throw new ReplyLimitationException;
+                throw new ReplyLimitationException();
             }
+
             reset($std);
-            $new = $this->makeReplyChar(substr($prevChars, 0, strlen($prevChars) - 1)).current($std);
+            $new = $this->makeReplyChar(substr(
+                $prevChars,
+                0,
+                strlen($prevChars) - 1
+            )).current($std);
         } else {
             $key = array_search($prevChars[strlen($prevChars) - 1], $std);
             $new = substr($prevChars, 0, strlen($prevChars) - 1).$std[$key + 1];

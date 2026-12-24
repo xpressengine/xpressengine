@@ -11,7 +11,9 @@ use LogicException;
 /** @implements CastsAttributes<string|null, never> */
 final readonly class TranslationKeyCast implements CastsAttributes
 {
-    public function __construct(private string $field) {}
+    public function __construct(private string $field)
+    {
+    }
 
     public function get(Model $model, string $key, mixed $value, array $attributes): ?string
     {

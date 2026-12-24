@@ -1,8 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     text: string
      * } $key
@@ -25,13 +24,13 @@
     @endif
     <div class="xu-form-group__box">
         <input
-            type="email"
-            name="{{ $key['text'] }}"
-            class="xe-form-control xu-form-group__control __xe_df __xe_df_text __xe_df_text_{{ $config->get('id') }}"
-            value=""
-            data-valid-name="{{ xe_trans($config->get('label')) }}"
+                type="email"
+                name="{{ $key['text'] }}"
+                class="xe-form-control xu-form-group__control __xe_df __xe_df_text __xe_df_text_{{ $config->get('id') }}"
+                value=""
+                data-valid-name="{{ xe_trans($config->get('label')) }}"
             @if (xe_trans($config->get('placeholder', '')) != '') placeholder="{{ xe_trans($config->get('placeholder')) }}" @else placeholder="ex) example@email.com" @endif
-            @disabled(!$config->get('use', false))
+                @disabled(!$config->get('use', false))
         />
     </div>
 </div>

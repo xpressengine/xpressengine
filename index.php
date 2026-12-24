@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Http\Kernel;
 use Xpressengine\Http\Request;
+
 /**
  * Laravel - A PHP Framework For Web Artisans
  *

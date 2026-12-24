@@ -323,6 +323,7 @@ final class Form extends LegacyAbstractUIObject
                 if (! is_array($arg['fields'])) {
                     continue;
                 }
+
                 $sectionGlobals = $globals;
                 $sectionGlobals[self::FIELD_SECTION_KEY] = Arr::get($arg, 'section');
                 $this->collectSectionFields($arg['fields'], $values, $sectionGlobals);
@@ -763,8 +764,11 @@ final class Form extends LegacyAbstractUIObject
     /**
      * fieldset 스타일에 맞는 섹션 wrapper element를 만든다.
      */
-    private function buildFieldsetSectionWrapper(HtmlElement $section, ?string $sectionName, string $classname): HtmlElement
-    {
+    private function buildFieldsetSectionWrapper(
+        HtmlElement $section,
+        ?string $sectionName,
+        string $classname
+    ): HtmlElement {
         $children = [$section];
 
         if ($sectionName) {
@@ -785,8 +789,11 @@ final class Form extends LegacyAbstractUIObject
     /**
      * panel 스타일에 맞는 섹션 wrapper element를 만든다.
      */
-    private function buildPanelSectionWrapper(HtmlElement $section, ?string $sectionName, string $classname): HtmlElement
-    {
+    private function buildPanelSectionWrapper(
+        HtmlElement $section,
+        ?string $sectionName,
+        string $classname
+    ): HtmlElement {
         $children = [
             $this->htmlElement(
                 tag: 'div',

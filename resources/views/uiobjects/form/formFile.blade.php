@@ -1,23 +1,13 @@
 @php
+    use Illuminate\Support\Js;
+
     /**
      * @var array<string, mixed> $args
-     */
-    /**
      * @var int $seq
-     */
-    /**
      * @var mixed $label
-     */
-    /**
      * @var mixed $description
-     */
-    /**
      * @var mixed $inputName
-     */
-    /**
      * @var string $inputBaseName
-     */
-    /**
      * @var bool $hasExistingFile
      */
     /**
@@ -25,36 +15,16 @@
      */
     /**
      * @var string|null $previewUrl
-     */
-    /**
      * @var int $previewWidth
-     */
-    /**
      * @var int $previewHeight
-     */
-    /**
      * @var string|null $accept
-     */
-    /**
      * @var array<array-key, string> $hiddenFileIds
-     */
-    /**
      * @var string $fileId
-     */
-    /**
      * @var bool $isAjaxEnabled
-     */
-    /**
      * @var bool $allowsMultipleFiles
-     */
-    /**
      * @var string $deleteFileMarker
-     */
-    /**
      * @var array<string, mixed> $uploadOptions
      */
-
-    use Illuminate\Support\Js;
 
     $label = $args['label'] ?? null;
     $description = $args['description'] ?? null;
@@ -90,9 +60,9 @@
             @foreach ($hiddenFileIds as $fileId)
                 @if ($fileId !== '')
                     <input
-                            type="hidden"
-                            name="{{ $inputBaseName }}{{ $allowsMultipleFiles ? '[]' : '' }}"
-                            value="{{ $fileId }}"
+                        type="hidden"
+                        name="{{ $inputBaseName }}{{ $allowsMultipleFiles ? '[]' : '' }}"
+                        value="{{ $fileId }}"
                     />
                 @endif
             @endforeach
@@ -135,9 +105,9 @@
                             class="xeuio-file__button xeuio-file__button--default __xe_delete_button_{{ $seq }}"
                     >
                         <input
-                                type="checkbox"
-                                class="__xe_delete_file_{{ $seq }}"
-                                value="{{ $deleteFileMarker }}"
+                            type="checkbox"
+                            class="__xe_delete_file_{{ $seq }}"
+                            value="{{ $deleteFileMarker }}"
                         />
                         <i class="xi-trash-o" aria-hidden="true"></i>
                         <span>{{ xe_trans('xe::delete') }}</span>
@@ -153,7 +123,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     jQuery(function ($) {
         var fileInput = $('.__xe_filebox_{{ $seq }}');
         if (fileInput.data('xeFileReady')) return;
@@ -326,4 +297,5 @@
             syncHiddenInputs();
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

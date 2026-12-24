@@ -53,7 +53,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
 
         $this->assertStringContainsString(
             'default.min.css',
-            CSSFile::output('head.append', true)
+            CSSFile::output('head.append', true),
         );
         $this->assertStringNotContainsString('early.css', CSSFile::output());
         $this->assertStringNotContainsString('late.css', CSSFile::output());
@@ -175,7 +175,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(
             '<link href="path/to/file1.min.css" type="text/css" rel="stylesheet" media="all">',
-            trim($output)
+            trim($output),
         );
     }
 
@@ -188,7 +188,7 @@ final class CSSFileTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(
             '<link href="path/to/file1.css" type="text/abc" rel="stylesheet" media="all">',
-            trim($output)
+            trim($output),
         );
     }
 

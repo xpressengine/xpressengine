@@ -6,11 +6,9 @@
      *     class: class-string<\Xpressengine\Editor\AbstractTool>,
      *     activated: bool
      * }> $items
-     */
-    /**
+     *
      * @var string $id
-     */
-    /**
+     *
      * @var array{
      *     class: class-string<\Xpressengine\Editor\AbstractTool>,
      *     activated: bool
@@ -44,7 +42,6 @@
                 <form method="post" action="{{ route('settings.editor.global.tool') }}">
                     @csrf
                     <div class="panel-body">
-
                         <div class="panel">
                             <ul class="list-group item-setting">
                                 @foreach ($items as $id => $item)
@@ -110,11 +107,13 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function () {
         $(".item-setting").sortable({
             handle: '.handler',
             cancel: ''
         }).disableSelection();
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

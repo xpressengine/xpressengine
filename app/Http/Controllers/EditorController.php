@@ -169,7 +169,11 @@ final class EditorController extends Controller
             $instanceId,
         );
 
-        $this->permissionRegisterArray($request->validated(), $editorPermissionKey, EditorPermissionRequest::ABILITIES);
+        $this->permissionRegisterArray(
+            $request->validated(),
+            $editorPermissionKey,
+            EditorPermissionRequest::ABILITIES
+        );
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -305,7 +309,11 @@ final class EditorController extends Controller
     {
         $editorPermissionKey = $this->editorHandler->getPermKey();
 
-        $this->permissionRegisterArray($request->validated(), $editorPermissionKey, EditorPermissionRequest::ABILITIES);
+        $this->permissionRegisterArray(
+            $request->validated(),
+            $editorPermissionKey,
+            EditorPermissionRequest::ABILITIES
+        );
 
         return redirect()->back()->with('alert', [
             'type' => 'success',
@@ -395,12 +403,12 @@ final class EditorController extends Controller
         $editorPermissionInstance = new PermissionInstance($permissionKey);
 
         if (Gate::denies('download', $editorPermissionInstance)) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         // 썸네일 소스 응답은 미디어로 판별되는 첨부 파일에 대해서만 허용한다.
         if ($this->mediaManager->is($resolvedEditorFile) !== true) {
-            throw new NotFoundHttpException;
+            throw new NotFoundHttpException();
         }
 
         // 모바일 요청에는 더 작은 썸네일을, 그 외에는 기본 큰 썸네일을 내려 렌더링 비용을 줄인다.
@@ -431,7 +439,7 @@ final class EditorController extends Controller
         $editorPermissionInstance = new PermissionInstance($permissionKey);
 
         if (Gate::denies('download', $editorPermissionInstance)) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         return $this->storage->download(
@@ -453,7 +461,7 @@ final class EditorController extends Controller
 
         // 첨부 파일 삭제는 업로더 본인이나 관리자에게만 허용한다.
         if ($resolvedEditorFile->user_id !== $currentUser->getId() && ! $currentUser->isAdmin()) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         try {
@@ -566,7 +574,7 @@ final class EditorController extends Controller
         $fileModel = $this->storage->find($fileId);
 
         if ($fileModel === null) {
-            throw new NotFoundHttpException;
+            throw new NotFoundHttpException();
         }
 
         return $fileModel;

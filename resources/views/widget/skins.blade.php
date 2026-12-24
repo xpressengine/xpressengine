@@ -1,26 +1,12 @@
 @php
     /**
      * @var array<string, \Xpressengine\Skin\SkinEntity> $skins
-     */
-    /**
      * @var \Xpressengine\Skin\SkinEntity|null $skin
-     */
-    /**
      * @var string $widget
-     */
-    /**
      * @var mixed $code
-     */
-    /**
      * @var string $id
-     */
-    /**
      * @var \Xpressengine\Skin\SkinEntity $entity
-     */
-    /**
      * @var mixed $screenshot
-     */
-    /**
      * @var string|null $selectedSkinId
      */
 @endphp
@@ -44,16 +30,19 @@
         @php
             $selectedSkinId = isset($skin) ? $skin->getId() : null;
         @endphp
+
         <select
                 class="form-control __xe_select_widgetskin"
                 id="selectWidget"
                 name="widget_skin"
         >
-            <option value="select-skin">{{ xe_trans('xe::choose') }}</option>
+            <option value="select-skin">
+                {{ xe_trans('xe::choose') }}
+            </option>
             @foreach ($skins as $id => $entity)
                 <option
-                    @selected($selectedSkinId === $id)
-                    value="{{ $id }}"
+                        @selected($selectedSkinId === $id)
+                        value="{{ $id }}"
                     data-url="{{ route('settings.widget.form', ['widget' => $widget, 'skin' => $id, 'code' => $code]) }}"
                 >{{ $entity->getTitle() }}</option>
             @endforeach

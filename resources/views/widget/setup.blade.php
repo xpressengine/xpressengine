@@ -1,17 +1,9 @@
 @php
     /**
      * @var array<string, mixed> $widgets
-     */
-    /**
      * @var string|null $widget
-     */
-    /**
      * @var mixed $code
-     */
-    /**
      * @var array<string, \Xpressengine\Skin\SkinEntity> $skins
-     */
-    /**
      * @var mixed $widgetForm
      */
 @endphp
@@ -30,8 +22,8 @@
 {{-- select skin --}}
 
 <div
-    class="widget-skins"
-    data-url="{{ route('settings.widget.skin') }}"
+        class="widget-skins"
+        data-url="{{ route('settings.widget.skin') }}"
     @if (isset($code)) data-code="{{ json_enc($code) }}" @endif
 >
     @isset($skins)
@@ -46,7 +38,8 @@
     @endisset
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
 $(function () {
     const _$selectWidget = $('.__xe_select_widget');
 
@@ -65,4 +58,5 @@ $(function () {
         }
     }
 })
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

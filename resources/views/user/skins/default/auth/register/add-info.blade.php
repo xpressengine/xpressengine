@@ -1,11 +1,7 @@
 @php
     /**
      * @var \Illuminate\Support\Collection<array-key, \Xpressengine\DynamicField\AbstractType> $fields
-     */
-    /**
      * @var \Xpressengine\DynamicField\AbstractType $field
-     */
-    /**
      * @var array<string, mixed> $userData
      */
 @endphp
@@ -27,7 +23,9 @@
             </h4>
 
             @foreach ($fields as $field)
-                <div class="control-group">{!! $field->getSkin()->edit($userData) !!}</div>
+                <div class="control-group">
+                    {!! $field->getSkin()->edit($userData) !!}
+                </div>
             @endforeach
 
             <button type="submit"

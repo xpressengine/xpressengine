@@ -1,14 +1,8 @@
 @php
     /**
      * @var string $filter
-     */
-    /**
      * @var string|null $site_error
-     */
-    /**
      * @var \Illuminate\Pagination\LengthAwarePaginator<int, object> $plugins
-     */
-    /**
      * @var object $plugin
      */
 @endphp
@@ -18,7 +12,9 @@
         <div class="panel admin-tab">
             <button class="admin-tab-left" style="display:none">
                 <i class="xi-angle-left"></i>
-                <span class="xe-sr-only">처음으로 이동</span>
+                <span class="xe-sr-only">
+                    처음으로 이동
+                </span>
             </button>
             <ul class="admin-tab-list __xe-tab-list">
                 <li @class(['on' => $filter === 'extension', 'extension'])>
@@ -51,7 +47,9 @@
             </ul>
             <button class="admin-tab-right">
                 <i class="xi-angle-right"></i>
-                <span class="xe-sr-only">끝으로 이동</span>
+                <span class="xe-sr-only">
+                    끝으로 이동
+                </span>
             </button>
             <div class="admin-tab-search desktop">
                 <div class="input-group search-group">
@@ -68,7 +66,9 @@
                                     data-toggle="dropdown"
                                     aria-expanded="false"
                             >
-                                <span class="selected-type">키워드</span>
+                                <span class="selected-type">
+                                    키워드
+                                </span>
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu" role="menu">
@@ -85,15 +85,17 @@
                         </div>
                         <div class="search-input-group">
                             <input
-                                    type="text"
-                                    class="form-control"
-                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                    name="q"
-                                    value=""
+                                type="text"
+                                class="form-control"
+                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                name="q"
+                                value=""
                             />
                             <button class="btn-link">
                                 <i class="xi-close"></i>
-                                <span class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                <span class="sr-only">
+                                    {{ xe_trans('xe::search') }}
+                                </span>
                             </button>
                         </div>
                     </form>
@@ -142,7 +144,9 @@
                                         data-toggle="dropdown"
                                         aria-expanded="false"
                                 >
-                                    <span class="selected-type">키워드</span>
+                                    <span class="selected-type">
+                                        키워드
+                                    </span>
                                     <span class="caret"></span>
                                 </button>
                                 <ul class="dropdown-menu" role="menu">
@@ -159,15 +163,17 @@
                             </div>
                             <div class="search-input-group">
                                 <input
-                                        type="text"
-                                        class="form-control"
-                                        placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                        name="q"
-                                        value=""
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                    name="q"
+                                    value=""
                                 />
                                 <button class="btn-link">
                                     <i class="xi-close"></i>
-                                    <span class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                    <span class="sr-only">
+                                        {{ xe_trans('xe::search') }}
+                                    </span>
                                 </button>
                             </div>
                         </form>

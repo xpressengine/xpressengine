@@ -119,7 +119,12 @@ class PluginRepository
         $plugins = [];
 
         foreach ($manifest as $id => $item) {
-            $plugins[$id] = $this->createEntity($id, $item['path'], $item['class'], $item['metaData'] ?? []);
+            $plugins[$id] = $this->createEntity(
+                $id,
+                $item['path'],
+                $item['class'],
+                $item['metaData'] ?? []
+            );
         }
 
         $this->manifest = $plugins;

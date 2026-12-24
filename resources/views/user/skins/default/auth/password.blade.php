@@ -1,14 +1,11 @@
 @php
     use App\Facades\XeFrontend;
+    use Illuminate\Support\Facades\Session;
 
     /**
      * @var mixed $email
-     */
-    /**
      * @var string $token
      */
-    use Illuminate\Support\Facades\Session;
-
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
 
     XeFrontend::js('assets/core/user/user_register.js')->load();
@@ -22,8 +19,8 @@
 
 <div class="user user--reset-password">
     @if (Session::get('status') !== 'passwords.reset')
-        <!-- 비밀번호 찾기 3step -->
-        <!-- 비밀번호 변경 -->
+        {{-- 비밀번호 찾기 3step --}}
+        {{-- 비밀번호 변경 --}}
         <h2 class="user__title">
             {{ xe_trans('xe::changePassword') }}
         </h2>
@@ -43,6 +40,7 @@
                  */
                 $resetEmail = $email ?? old('email');
             @endphp
+
             <input
                     type="hidden"
                     name="token"
@@ -108,7 +106,7 @@
             </button>
         </form>
     @else
-        <!-- 비밀번호 찾기 4step-->
+        {{-- 비밀번호 찾기 4step --}}
         <h2 class="user__title">
             {{ xe_trans('xe::passwordChangeComplete') }}
         </h2>

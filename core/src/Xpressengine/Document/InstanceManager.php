@@ -73,6 +73,7 @@ class InstanceManager
         if ($config->get('division') === false) {
             return Document::TABLE_NAME;
         }
+
         $instanceId = $config->get('instanceId');
 
         if ($instanceId === null || $instanceId === '') {
@@ -94,6 +95,7 @@ class InstanceManager
         if ($config->get('division') !== true) {
             return;
         }
+
         $snapshot = clone $config;
         $drop = function () use ($snapshot) {
             try {
@@ -117,7 +119,7 @@ class InstanceManager
         $table = $this->getDivisionTableName($config);
 
         if ($table === Document::TABLE_NAME || $this->connection->getSchemaBuilder()->hasTable($table)) {
-            throw new DivisionTableAlreadyExistsException;
+            throw new DivisionTableAlreadyExistsException();
         }
         SchemaOperation::run($this->connection, static function ($schema) use ($table) {
             SchemaOperation::create($schema, $table, [
@@ -143,6 +145,7 @@ class InstanceManager
         if ($level === 0) {
             return;
         }
+
         $snapshot = clone $config;
         $cleanup = function () use (&$snapshot) {
             if ($snapshot !== null) {
@@ -155,6 +158,7 @@ class InstanceManager
         if ($level <= 1) {
             return;
         }
+
         $name = $this->connection->getName();
 
         foreach (app('db.transactions')->getPendingTransactions() as $transaction) {

@@ -14,8 +14,8 @@
 namespace Xpressengine\Tests\Presenter;
 
 use Illuminate\Contracts\Support\Arrayable;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Presenter\Json\JsonPresenter;
 use Xpressengine\Presenter\Presenter;
@@ -89,7 +89,7 @@ final class JsonPresenterTest extends TestCase
                     ],
                     'owner' => (object) ['id' => 5],
                 ],
-                new class implements Arrayable
+                new class() implements Arrayable
                 {
                     public function toArray(): array
                     {

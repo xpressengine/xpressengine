@@ -36,7 +36,7 @@ abstract class ModelTestCase extends TestCase
     {
         parent::setUp();
 
-        $database = new Manager;
+        $database = new Manager();
         $database->addConnection([
             'driver' => 'sqlite',
             'database' => ':memory:',

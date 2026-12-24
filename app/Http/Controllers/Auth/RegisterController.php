@@ -191,8 +191,10 @@ final class RegisterController extends Controller
         ]);
     }
 
-    public function postApproveEmail(ApproveEmailRequest $request, RegisterTokenRepository $tokenRepository): Presentable
-    {
+    public function postApproveEmail(
+        ApproveEmailRequest $request,
+        RegisterTokenRepository $tokenRepository
+    ): Presentable {
         $tokenId = $request->token();
 
         if (! $token = $tokenRepository->find($tokenId)) {
@@ -220,7 +222,11 @@ final class RegisterController extends Controller
         } catch (InvalidConfirmationCodeException $e) {
             XeDB::rollback();
 
-            throw new HttpException(Response::HTTP_FORBIDDEN, xe_trans('xe::invalidConfirmationCode'), $e);
+            throw new HttpException(
+                Response::HTTP_FORBIDDEN,
+                xe_trans('xe::invalidConfirmationCode'),
+                $e
+            );
         } catch (Exception $e) {
             XeDB::rollback();
 
@@ -270,7 +276,10 @@ final class RegisterController extends Controller
 
         return XePresenter::makeApi([
             'type' => 'success',
-            'message' => xe_trans($error ?? 'xe::usableDisplayName', ['displayName' => xe_trans($caption)]),
+            'message' => xe_trans(
+                $error ?? 'xe::usableDisplayName',
+                ['displayName' => xe_trans($caption)]
+            ),
             'displayName' => trim($request->displayName()),
             'valid' => $error === null,
         ]);
@@ -325,7 +334,7 @@ final class RegisterController extends Controller
     /**
      * 회원가입 인증 메일 발송
      *
-     * @param  UserInterface  $user  userItem
+     * @param UserInterface $user userItem
      *
      * @return void
      */

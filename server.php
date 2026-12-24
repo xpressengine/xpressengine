@@ -18,6 +18,7 @@ $uri = rawurldecode($requestPath);
 // XE uses the project root instead of Laravel's public/ directory.
 $path = strtolower($uri);
 $isUpload = str_starts_with($path, '/storage/app/public/');
+
 if ($isUpload && preg_match('~(?:/\.|\.(?:php[0-9]*|phps|pht|phtml?|phar)(?:[./]|$))~', $path)) {
     http_response_code(404);
 

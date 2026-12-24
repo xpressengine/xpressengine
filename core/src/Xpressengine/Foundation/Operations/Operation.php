@@ -412,7 +412,10 @@ abstract class Operation
      */
     private function resolveOperationMaxMinutes(): int
     {
-        $configured = app()->bound('config') ? (int) config('xe.plugin.operation.max_minutes', 30) : 30;
+        $configured = app()->bound('config') ? (int) config(
+            'xe.plugin.operation.max_minutes',
+            30
+        ) : 30;
 
         return $configured > 0 ? $configured : 30;
     }

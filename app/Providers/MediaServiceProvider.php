@@ -115,7 +115,7 @@ class MediaServiceProvider extends ServiceProvider
      */
     private function createDummyExtension($config)
     {
-        return new DummyExtension;
+        return new DummyExtension();
     }
 
     /**

@@ -123,7 +123,11 @@ final class PluginInstallController extends Controller
 
                 $site_error =
                     xe_trans('xe::needSiteTokenToViewListOfPurchased', [
-                        'link' => sprintf('<a href="%s">%s</a>', $link, xe_trans('xe::moveToSetting')),
+                        'link' => sprintf(
+                            '<a href="%s">%s</a>',
+                            $link,
+                            xe_trans('xe::moveToSetting')
+                        ),
                     ]);
 
                 return api_render('install.items', [
@@ -197,7 +201,10 @@ final class PluginInstallController extends Controller
             return $packages->items ?? $packages;
         } catch (GuzzleException) {
             // A transport error can include the site token in its query string.
-            throw new HttpException(Response::HTTP_SERVICE_UNAVAILABLE, xe_trans('xe::failToLoadStorePlugins'));
+            throw new HttpException(
+                Response::HTTP_SERVICE_UNAVAILABLE,
+                xe_trans('xe::failToLoadStorePlugins')
+            );
         }
     }
 
@@ -207,7 +214,10 @@ final class PluginInstallController extends Controller
             || ! is_numeric($packages->total ?? null)
             || ! is_numeric($packages->per_page ?? null) || $packages->per_page < 1
             || ! is_numeric($packages->current_page ?? null) || $packages->current_page < 1) {
-            throw new HttpException(Response::HTTP_SERVICE_UNAVAILABLE, xe_trans('xe::failToLoadStorePlugins'));
+            throw new HttpException(
+                Response::HTTP_SERVICE_UNAVAILABLE,
+                xe_trans('xe::failToLoadStorePlugins')
+            );
         }
 
         return (new LengthAwarePaginator(

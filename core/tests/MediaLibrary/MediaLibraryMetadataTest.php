@@ -16,8 +16,8 @@ namespace Xpressengine\Tests\MediaLibrary;
 use App\Facades\XeSite;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -60,9 +60,9 @@ final class MediaLibraryMetadataTest extends ModelTestCase
             }
         });
 
-        (new MediaLibraryMigration)->init();
+        (new MediaLibraryMigration())->init();
 
-        $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
+        $root = (new MediaLibraryFolderRepository())->getRootFolderItem();
 
         $this->assertSame('root', $root->id);
         $this->assertNull($root->parent_id);
@@ -70,9 +70,9 @@ final class MediaLibraryMetadataTest extends ModelTestCase
 
         $root->update(['parent_id' => '']);
 
-        (new MediaLibraryMigration)->init();
+        (new MediaLibraryMigration())->init();
 
-        $this->assertSame('root', (new MediaLibraryFolderRepository)->getRootFolderItem()->id);
+        $this->assertSame('root', (new MediaLibraryFolderRepository())->getRootFolderItem()->id);
         $this->assertSame(1, MediaLibraryFolder::query()->count());
     }
 
@@ -88,7 +88,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
     #[DataProvider('searchTransports')]
     public function test_folder_search_matches_literal_special_characters(
         string $method,
-        bool $json
+        bool $json,
     ): void {
         $names = [
             'percent' => 'literal%name',
@@ -118,7 +118,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
             'site_key' => 'foreign',
         ]);
 
-        $repository = new MediaLibraryFolderRepository;
+        $repository = new MediaLibraryFolderRepository();
 
         foreach ([
             '%' => 'percent',
@@ -133,7 +133,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
                     '/',
                     $method,
                     server: ['CONTENT_TYPE' => 'application/json'],
-                    content: json_encode($input, JSON_THROW_ON_ERROR)
+                    content: json_encode($input, JSON_THROW_ON_ERROR),
                 )
                 : Request::create('/', $method, $input);
 
@@ -162,7 +162,7 @@ final class MediaLibraryMetadataTest extends ModelTestCase
 
         $entry = MediaLibraryFile::find('entry');
         $entry->setRelation('file', new File(['clientname' => 'original.png']));
-        (new MediaLibraryFileRepository)->update($entry, ['title' => '0']);
+        (new MediaLibraryFileRepository())->update($entry, ['title' => '0']);
 
         $this->assertSame('0', $entry->title);
         $this->assertSame('0', $entry->fresh()->title);
@@ -192,6 +192,6 @@ final class MediaLibraryMetadataTest extends ModelTestCase
         $site->shouldReceive('getCurrentSiteKey')->andReturn('default');
         XeSite::swap($site);
 
-        (new MediaLibraryMigration)->install();
+        (new MediaLibraryMigration())->install();
     }
 }

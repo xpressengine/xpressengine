@@ -14,8 +14,8 @@
 namespace Xpressengine\Tests\Document;
 
 use App\Facades\XeSite;
-use Mockery as M;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as M;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;

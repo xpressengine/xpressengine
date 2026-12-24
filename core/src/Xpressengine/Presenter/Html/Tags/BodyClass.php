@@ -68,7 +68,6 @@ final class BodyClass
         $this->load();
     }
 
-
     /**
      * 등록된 body class 목록을
      * 공백으로 구분된 문자열로 반환한다.
@@ -94,7 +93,6 @@ final class BodyClass
     {
         self::$classes = $classes;
     }
-
 
     /**
      * 현재 body class 를 unload 처리한다.

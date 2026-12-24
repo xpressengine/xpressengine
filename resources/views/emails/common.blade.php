@@ -1,11 +1,12 @@
 @php
+    use Xpressengine\Site\SiteHandler;
+
     /**
      * @var \Illuminate\Contracts\Support\Htmlable|string|null $content
      */
 
-    use Xpressengine\Site\SiteHandler;
 @endphp
-<!-- 공통 환경 구성 -->
+{{-- 공통 환경 구성 --}}
 <table
         style="padding:0; margin:0; border:0; width:100%; border-spacing: 0; border-collapse:collapse; table-layout:fixed; color:#333; font-family:-apple system, BlinkMacSystemFont, 'San Francisco', 'Roboto', 'Segoe UI',  'Avenir LT Std', 'Noto Sans KR', 'Malgun Gothic', '맑은 고딕', 'Nanum Gothic', Dotum, 돋움, 'Helvetica Neue', sans-serif; font-size:15px; line-height:1.6em; letter-spacing:-.01em; word-break:break-all;"
 >
@@ -16,7 +17,7 @@
                     <tbody>
                         <tr>
                             <td>
-                                <!-- 이메일 레이아웃 -->
+                                {{-- 이메일 레이아웃 --}}
                                 <table style="padding:0; margin:0 auto; border:0; max-width:536px; width:100%; background:#fff; border-spacing:0; border-collapse:collapse; table-layout:fixed;">
                                     <tbody style="padding:0; margin:0; border:0;">
                                         <tr style="padding:0; margin:0; border:0;">
@@ -56,7 +57,7 @@
 </tbody>
 </table>
 
-<!-- 푸터 -->
+{{-- 푸터 --}}
 <table
         style="padding:0; border:0; width:100%; border-spacing: 0; border-collapse:collapse; table-layout:fixed; color:#4a4a4a; font-family:'Malgun Gothic', sans-serif;"
 >

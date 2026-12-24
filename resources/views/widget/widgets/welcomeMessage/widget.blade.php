@@ -6,7 +6,9 @@
         {{-- Headline --}}
         <h2 class="xe-welcome-title">
             <i class="xi-xpressengine xe-welcome-icon"></i>
-            <span>엑스프레스엔진 처음이신가요?</span>
+            <span>
+                엑스프레스엔진 처음이신가요?
+            </span>
         </h2>
         <p class="xe-welcome-desc">
             공식 교육자료와 기술지원 리소스를 통해 더 스마트하고 차별화된 환경을 경험해 보세요.

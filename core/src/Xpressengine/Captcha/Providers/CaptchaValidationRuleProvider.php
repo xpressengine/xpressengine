@@ -35,20 +35,23 @@ final class CaptchaValidationRuleProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->callAfterResolving('validator', function (ValidationFactory $validator): void {
-            $validator->extendImplicit(self::RULE_NAME, function (string $attribute, mixed $value, array $parameters): bool {
-                $valid = true;
-                CaptchaVerificationRule::make($this->resolveDriverName($parameters))->validate(
-                    $attribute,
-                    $value,
-                    function () use (&$valid): void {
-                        $valid = false;
-                    },
-                );
+        $this->callAfterResolving(
+            'validator',
+            function (ValidationFactory $validator): void {
+                $validator->extendImplicit(self::RULE_NAME, function (string $attribute, mixed $value, array $parameters): bool {
+                    $valid = true;
+                    CaptchaVerificationRule::make($this->resolveDriverName($parameters))->validate(
+                        $attribute,
+                        $value,
+                        function () use (&$valid): void {
+                            $valid = false;
+                        },
+                    );
 
-                return $valid;
-            }, xe_trans('xe::msgFailToPassCAPTCHA'));
-        });
+                    return $valid;
+                }, xe_trans('xe::msgFailToPassCAPTCHA'));
+            }
+        );
     }
 
     private function resolveDriverName(array $parameters): ?string

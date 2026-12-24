@@ -42,8 +42,16 @@ class CaptchaManager extends Manager
     public function createGoogleDriver(): GoogleRecaptcha
     {
         $googleConfig = $this->resolveDriverConfig('google');
-        $siteKey = $this->resolveRequiredConfigString(config: $googleConfig, key: 'siteKey', driverName: 'google');
-        $secretKey = $this->resolveRequiredConfigString(config: $googleConfig, key: 'secretKey', driverName: 'google');
+        $siteKey = $this->resolveRequiredConfigString(
+            config: $googleConfig,
+            key: 'siteKey',
+            driverName: 'google'
+        );
+        $secretKey = $this->resolveRequiredConfigString(
+            config: $googleConfig,
+            key: 'secretKey',
+            driverName: 'google'
+        );
 
         return new GoogleRecaptcha(
             $siteKey,
@@ -58,7 +66,7 @@ class CaptchaManager extends Manager
         $name = $this->configStore()->defaultDriverName();
 
         if ($name === null) {
-            throw new MissingConfigurationException;
+            throw new MissingConfigurationException();
         }
 
         return $name;
@@ -127,7 +135,8 @@ class CaptchaManager extends Manager
     }
 
     private function resolveRequiredConfigString(
-        #[SensitiveParameter] array $config,
+        #[SensitiveParameter]
+        array $config,
         string $key,
         string $driverName,
     ): string {
@@ -145,7 +154,11 @@ class CaptchaManager extends Manager
         try {
             $driver = $this->driver($driverName);
         } catch (InvalidArgumentException $exception) {
-            throw new InvalidDriverException($driverName, $exception->getCode(), previous: $exception);
+            throw new InvalidDriverException(
+                $driverName,
+                $exception->getCode(),
+                previous: $exception
+            );
         }
 
         return $driver;

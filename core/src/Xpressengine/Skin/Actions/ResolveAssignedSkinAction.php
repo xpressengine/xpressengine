@@ -97,7 +97,7 @@ final readonly class ResolveAssignedSkinAction
 
         // 여기까지도 확정되지 않으면 선택 가능한 skin 자체가 없는 상태다.
         if (! is_string($skinComponentId)) {
-            throw new SkinNotFoundException;
+            throw new SkinNotFoundException();
         }
 
         return $skinComponentId;
@@ -106,8 +106,11 @@ final readonly class ResolveAssignedSkinAction
     /**
      * 인스턴스 우선, target 전역 차순으로 선택된 skin id를 읽는다.
      */
-    private function resolveSelectedSkinComponentId(string $storeKey, string $primaryTarget, string $mode): string|array|null
-    {
+    private function resolveSelectedSkinComponentId(
+        string $storeKey,
+        string $primaryTarget,
+        string $mode
+    ): string|array|null {
         $skinComponentId = $this->skinInstanceStore->getSelectedSkin($storeKey, $mode);
 
         if ($skinComponentId === null) {
@@ -136,8 +139,11 @@ final readonly class ResolveAssignedSkinAction
      *
      * @throws BindingResolutionException
      */
-    private function buildAssignedSkinEntity(string $storeKey, string $primaryTarget, string $skinComponentId): SkinEntity
-    {
+    private function buildAssignedSkinEntity(
+        string $storeKey,
+        string $primaryTarget,
+        string $skinComponentId
+    ): SkinEntity {
         $storedSkinConfig = $this->skinInstanceStore->getConfigs(
             $storeKey,
             $skinComponentId,
@@ -171,7 +177,11 @@ final readonly class ResolveAssignedSkinAction
     {
         $skinClass = $this->skinComponentStore->findSkinClass($skinId);
 
-        return is_string($skinClass) && is_subclass_of($skinClass, class: AbstractSkin::class, allow_string: true);
+        return is_string($skinClass) && is_subclass_of(
+            $skinClass,
+            class: AbstractSkin::class,
+            allow_string: true
+        );
     }
 
     /**
@@ -200,7 +210,7 @@ final readonly class ResolveAssignedSkinAction
         $skinClass = $this->skinComponentStore->findSkinClass($skinId);
 
         if ($skinClass === null) {
-            throw new SkinNotFoundException;
+            throw new SkinNotFoundException();
         }
 
         return $this->skinEntityFactory->make($skinClass, $config);
@@ -216,7 +226,7 @@ final readonly class ResolveAssignedSkinAction
         $skinClass = $this->skinComponentStore->findSkinClass($skinId);
 
         if ($skinClass === null) {
-            throw new SkinNotFoundException;
+            throw new SkinNotFoundException();
         }
 
         return $this->skinFactory->make($skinClass);

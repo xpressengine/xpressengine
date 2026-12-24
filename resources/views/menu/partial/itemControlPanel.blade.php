@@ -1,11 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Menu\Models\MenuItem $item
-     */
-    /**
      * @var \Xpressengine\Menu\Models\Menu $menu
-     */
-    /**
      * @var \Xpressengine\Menu\AbstractModule|null $menuType
      */
 @endphp
@@ -15,13 +11,13 @@
 </a>
 <div class="btn-group" role="group">
     <a href="{{ route('settings.menu.select.types', [$menu->id, 'parent' => $item->id]) }}"
-        class="btn btn-default"
+            class="btn btn-default"
     >
         {{ xe_trans('xe::addItem') }}
     </a>
 
     <a href="{{ route('settings.menu.edit.permission.item', [$menu->id, $item->id]) }}"
-        class="btn btn-default"
+            class="btn btn-default"
     >
         {{ xe_trans('xe::permissionSettings') }}
     </a>
@@ -34,7 +30,7 @@
     @endif
 </div>
 <a href="{{ route('settings.menu.permit.item', [$menu->id, $item->id]) }}"
-    class="btn btn-default btn-danger"
+        class="btn btn-default btn-danger"
 >
     {{ xe_trans('xe::deleteItem') }}
 </a>

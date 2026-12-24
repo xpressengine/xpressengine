@@ -39,15 +39,15 @@ final class ComposerFileWriter
     /**
      * @deprecated since 3.0.1, use \Xpressengine\Foundation\Operations\Operation
      */
-    const string STATUS_READY = 'ready';
+    public const string STATUS_READY = 'ready';
 
-    const string STATUS_RUNNING = 'running';
+    public const string STATUS_RUNNING = 'running';
 
-    const string STATUS_SUCCESSED = 'successed';
+    public const string STATUS_SUCCESSED = 'successed';
 
-    const string STATUS_FAILED = 'failed';
+    public const string STATUS_FAILED = 'failed';
 
-    const string STATUS_EXPIRED = 'expired';
+    public const string STATUS_EXPIRED = 'expired';
 
     /**
      * @var array
@@ -348,7 +348,11 @@ final class ComposerFileWriter
         try {
             $composerMetadata = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $e) {
-            throw new JsonException("Invalid Composer configuration in {$this->composerFilePath}: ".$e->getMessage(), 0, $e);
+            throw new JsonException(
+                "Invalid Composer configuration in {$this->composerFilePath}: ".$e->getMessage(),
+                0,
+                $e
+            );
         }
 
         if (! $this->isConfigurationMap($composerMetadata)) {
@@ -359,7 +363,10 @@ final class ComposerFileWriter
             'require',
             'replace',
         ] as $key) {
-            if (array_key_exists($key, $composerMetadata) && ! $this->isConfigurationMap($composerMetadata[$key])) {
+            if (array_key_exists(
+                $key,
+                $composerMetadata
+            ) && ! $this->isConfigurationMap($composerMetadata[$key])) {
                 throw new UnexpectedValueException("Invalid {$key} in {$this->composerFilePath}.");
             }
         }
@@ -383,7 +390,10 @@ final class ComposerFileWriter
         if ($this->persisted === null) {
             $this->replaceFile($json);
         } else {
-            $file = is_file($this->composerFilePath) ? @fopen($this->composerFilePath, 'r+b') : false;
+            $file = is_file($this->composerFilePath) ? @fopen(
+                $this->composerFilePath,
+                'r+b'
+            ) : false;
 
             if (! $file || ! @flock($file, LOCK_EX)) {
                 throw new RuntimeException("Cannot lock {$this->composerFilePath}.");
@@ -490,7 +500,11 @@ final class ComposerFileWriter
 
     private function shouldKeepFixedVersion(string $packageName, array $fixedPackageNames): bool
     {
-        return $fixedPackageNames === [] || in_array($packageName, $fixedPackageNames, strict: true);
+        return $fixedPackageNames === [] || in_array(
+            $packageName,
+            $fixedPackageNames,
+            strict: true
+        );
     }
 
     private function allowPackageVersionUpdate(string $fixedPackageVersion): string
@@ -554,11 +568,13 @@ final class ComposerFileWriter
         if (! file_exists($this->composerFilePath) && ! is_link($this->composerFilePath)) {
             return [];
         }
+
         $contents = is_file($this->composerFilePath) ? @file_get_contents($this->composerFilePath) : false;
 
         if ($contents === false) {
             throw new RuntimeException("Cannot read {$this->composerFilePath}.");
         }
+
         $json = $contents;
 
         return $this->decodeComposerData($contents);

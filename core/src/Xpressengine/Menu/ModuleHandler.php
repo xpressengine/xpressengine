@@ -105,7 +105,7 @@ class ModuleHandler
         $moduleName = $this->register->get($moduleId);
 
         if ($moduleName === null) {
-            throw new NotFoundModuleException;
+            throw new NotFoundModuleException();
         }
 
         return app()->make($moduleName);

@@ -95,7 +95,10 @@ final class XeUpdateCommand extends ShouldOperationCommand
             throw new RuntimeException('Cannot update without a recorded installed version.');
         }
 
-        $this->components->twoColumnDetail('Version information', "{$installedVersion} -> {$updateVersion}");
+        $this->components->twoColumnDetail(
+            'Version information',
+            "{$installedVersion} -> {$updateVersion}"
+        );
 
         if (version_compare($installedVersion, $updateVersion, operator: '>=')) {
             throw new RuntimeException("Version [{$updateVersion}] is already installed.");
@@ -107,14 +110,19 @@ final class XeUpdateCommand extends ShouldOperationCommand
             return self::FAILURE;
         }
 
-        $this->executeUpdateOperation(updateVersion: $updateVersion, installedVersion: $installedVersion);
+        $this->executeUpdateOperation(
+            updateVersion: $updateVersion,
+            installedVersion: $installedVersion
+        );
 
         $this->components->info("Update the Xpressengine to ver.{$updateVersion}.");
 
         return self::SUCCESS;
     }
 
-    /** @param list<string> $preservedPaths Entries to leave untouched at this level. */
+    /**
+     * @param list<string> $preservedPaths Entries to leave untouched at this level.
+     */
     private function copyReleaseDirectory(string $source, string $destination, array $preservedPaths = []): bool
     {
         if (! $this->filesystem->isDirectory($source)) {
@@ -177,7 +185,10 @@ final class XeUpdateCommand extends ShouldOperationCommand
         $cacheClearExitCode = $this->call('cache:clear');
 
         if ($cacheClearExitCode !== self::SUCCESS) {
-            throw new RuntimeException(message: 'Failed to clear cache before migration.', code: $cacheClearExitCode);
+            throw new RuntimeException(
+                message: 'Failed to clear cache before migration.',
+                code: $cacheClearExitCode
+            );
         }
     }
 
@@ -313,11 +324,16 @@ final class XeUpdateCommand extends ShouldOperationCommand
     private function runComposerCommandOrFail(array $inputs, bool $skipPlugin, string $failureMessage): void
     {
         $this->checkTimeLimit();
-        $composerExitCode = $this->runComposer(inputs: $inputs, skipPlugin: $skipPlugin, output: $this->output);
+        $composerExitCode = $this->runComposer(
+            inputs: $inputs,
+            skipPlugin: $skipPlugin,
+            output: $this->output
+        );
 
         if ($composerExitCode !== self::SUCCESS) {
             throw new RuntimeException($failureMessage, $composerExitCode);
         }
+
         $this->checkTimeLimit();
     }
 
@@ -341,7 +357,10 @@ final class XeUpdateCommand extends ShouldOperationCommand
             $source = base_path($cloneSource);
             $target = $destination.'/'.$cloneSource;
 
-            $this->components->task("Clone {$cloneSource}", fn () => $this->copyProjectCloneSourceOrFail($source, $target));
+            $this->components->task("Clone {$cloneSource}", fn () => $this->copyProjectCloneSourceOrFail(
+                $source,
+                $target
+            ));
         }
     }
 
@@ -377,10 +396,16 @@ final class XeUpdateCommand extends ShouldOperationCommand
             }
 
             $this->checkTimeLimit();
-            $this->components->task("Download and extract release v{$updatableVersion}", function () use ($updatableVersion, $updatesPath, $destination): void {
-                $releaseFilePath = $this->releaseProvider->download($updatableVersion, $updatesPath);
-                $this->extractReleaseArchiveOrFail($releaseFilePath, $destination);
-            });
+            $this->components->task(
+                "Download and extract release v{$updatableVersion}",
+                function () use ($updatableVersion, $updatesPath, $destination): void {
+                    $releaseFilePath = $this->releaseProvider->download(
+                        $updatableVersion,
+                        $updatesPath
+                    );
+                    $this->extractReleaseArchiveOrFail($releaseFilePath, $destination);
+                }
+            );
         }
     }
 
@@ -441,6 +466,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
         if (! $this->filesystem->deleteDirectory($oldVendor) || $this->filesystem->isDirectory($oldVendor)) {
             throw new RuntimeException("Failed to remove old vendor directory [{$oldVendor}].");
         }
+
         $this->output->writeln('done');
 
         $this->ensureVendorBinaryPermissions();
@@ -453,7 +479,7 @@ final class XeUpdateCommand extends ShouldOperationCommand
             $migrationName = lcfirst(str_replace('Migration', '', $basename));
 
             $class = '\\Xpressengine\\Migrations\\'.$basename;
-            $migration = new $class;
+            $migration = new $class();
             /** @var Migration $migration */
             $this->output->write(" updating {$migrationName}.. ");
 
@@ -486,7 +512,11 @@ final class XeUpdateCommand extends ShouldOperationCommand
         // 이후 복사/병합 단계가 조용히 실패하지 않도록 디렉터리 생성 실패를 즉시 중단한다.
         if (
             ! $this->filesystem->isDirectory($directoryPath)
-            && ! $this->filesystem->makeDirectory($directoryPath, mode: self::DIRECTORY_PERMISSION, recursive: true)
+            && ! $this->filesystem->makeDirectory(
+                $directoryPath,
+                mode: self::DIRECTORY_PERMISSION,
+                recursive: true
+            )
         ) {
             throw new RuntimeException(
                 "Failed to create directory [{$directoryPath}].",

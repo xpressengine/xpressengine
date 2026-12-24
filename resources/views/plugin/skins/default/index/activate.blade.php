@@ -2,11 +2,10 @@
 @php
     /**
      * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
      */
 @endphp
+
 <form
         action="{{ route('settings.plugins.manage.activate') }}"
         method="post"
@@ -19,7 +18,9 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
+        >
+            <i class="xi-close"></i>
+        </button>
         <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
             {{ xe_trans('xe::activate') }}</strong>
     </div>

@@ -107,8 +107,11 @@ final class MediaLibraryHandler
         );
     }
 
-    public function getMediaLibraryFileList(MediaLibraryFolder $folderItem, array $requestAttributes, User $currentUser): LengthAwarePaginator
-    {
+    public function getMediaLibraryFileList(
+        MediaLibraryFolder $folderItem,
+        array $requestAttributes,
+        User $currentUser
+    ): LengthAwarePaginator {
         return $this->fetchFilesAction->getMediaLibraryFileList(
             $folderItem,
             $requestAttributes,

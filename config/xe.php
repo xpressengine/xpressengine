@@ -2,6 +2,7 @@
 
 use Xpressengine\Support\Archive\ZipExtractionPolicy;
 use Xpressengine\Theme\Components\Themes\BlankTheme;
+
 /**
  * This file defines xe.php.
  *

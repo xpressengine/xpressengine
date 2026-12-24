@@ -33,8 +33,6 @@ use Xpressengine\Trash\TrashManager;
 #[Description('Clean up the recycle bin.')]
 final class TrashCleanCommand extends Command
 {
-
-
     /**
      * 휴지통 비우기 명령에 필요한 의존성을 초기화한다.
      */

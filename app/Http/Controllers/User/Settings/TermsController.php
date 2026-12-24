@@ -38,7 +38,9 @@ use Xpressengine\User\TermsHandler;
  */
 final class TermsController extends Controller
 {
-    public function __construct(private readonly TermsHandler $handler) {}
+    public function __construct(private readonly TermsHandler $handler)
+    {
+    }
 
     /**
      * Show list for registered terms.

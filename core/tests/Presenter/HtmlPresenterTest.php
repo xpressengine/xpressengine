@@ -21,8 +21,8 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Http\Request;
 use Illuminate\View\Factory as ViewFactory;
 use Illuminate\View\View;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ThemeRenderer;
@@ -91,7 +91,7 @@ final class HtmlPresenterTest extends TestCase
         parent::setUp();
 
         $this->previousContainer = Container::getInstance();
-        $container = new Container;
+        $container = new Container();
         $this->events = new Dispatcher($container);
         $container->instance('events', $this->events);
         Container::setInstance($container);
@@ -100,7 +100,7 @@ final class HtmlPresenterTest extends TestCase
         $presenter = m::mock('Xpressengine\Presenter\Presenter');
         /** @var SeoHandler&MockInterface $seo */
         $seo = m::mock('Xpressengine\Seo\SeoHandler');
-        $widget = new class extends AbstractWidget
+        $widget = new class() extends AbstractWidget
         {
             public static array $ratingWhiteList = [Rating::MANAGER];
 

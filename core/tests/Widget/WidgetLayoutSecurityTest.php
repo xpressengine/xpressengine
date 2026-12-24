@@ -241,7 +241,7 @@ final class WidgetLayoutSecurityTest extends TestCase
     public function test_lifecycle_exposes_rendered_elements_in_order(): void
     {
         $previous = Facade::getFacadeApplication();
-        $container = new Container;
+        $container = new Container();
         $events = new Dispatcher($container);
         $container->instance('events', $events);
 
@@ -299,13 +299,13 @@ final class WidgetLayoutSecurityTest extends TestCase
     {
         $generator = new ReflectionProperty(AbstractWidgetLayoutPresenter::class, 'generator');
         $previous = $generator->getValue();
-        $app = new Container;
+        $app = new Container();
         $app->instance(ContainerContract::class, $app);
         $app->instance(PluginRegister::class, Mockery::mock(PluginRegister::class));
         $app->instance(ExceptionHandler::class, Mockery::mock(ExceptionHandler::class));
         $app->instance(Factory::class, Mockery::mock(Factory::class));
         $parser = $app->make(WidgetParser::class);
-        $serializer = new WidgetXmlSerializer;
+        $serializer = new WidgetXmlSerializer();
         $presenter = new WidgetRenderingPresenter([]);
 
         try {

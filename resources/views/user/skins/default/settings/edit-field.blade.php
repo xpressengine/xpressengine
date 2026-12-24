@@ -1,11 +1,7 @@
 @php
     /**
      * @var string $id
-     */
-    /**
      * @var \Xpressengine\DynamicField\AbstractType $fieldType
-     */
-    /**
      * @var \Xpressengine\User\Models\User $user
      */
 @endphp

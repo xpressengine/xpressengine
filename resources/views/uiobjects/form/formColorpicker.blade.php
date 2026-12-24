@@ -1,19 +1,14 @@
 @php
+    use Illuminate\Support\Js;
+    use Illuminate\Support\Arr;
+
     /**
      * @var array<string, mixed> $args
-     */
-    /**
      * @var mixed $label
-     */
-    /**
      * @var string $selector
      */
 
-    use Illuminate\Support\Js;
-
-    use Illuminate\Support\Arr;
 @endphp
-
 
 <div class="form-group">
     @if ($label = Arr::get($args, 'label'))
@@ -26,7 +21,9 @@
             data-format="alias"
             class="input-group colorpicker-component"
     >
-        <span class="input-group-addon"><i></i></span>
+        <span class="input-group-addon">
+            <i></i>
+        </span>
         <input
                 type="text"
                 id="{{ Arr::get($args, 'id') }}"
@@ -58,7 +55,8 @@
     }
 </style>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     jQuery(function ($) {
         $('[data-selector]').filter(function () {
             return $(this).attr('data-selector') === {{ Js::from((string) $selector) }};
@@ -90,4 +88,5 @@
             }
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

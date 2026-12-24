@@ -60,7 +60,10 @@ final class RouteListCommand extends BaseRouteListCommand
         }
 
         return $routes->map(static function (array $route) {
-            $uri = $route['domain'] ? $route['domain'].'/'.ltrim($route['uri'], '/') : $route['uri'];
+            $uri = $route['domain'] ? $route['domain'].'/'.ltrim(
+                $route['uri'],
+                '/'
+            ) : $route['uri'];
 
             return OutputFormatter::escape($route['method'].' '.$uri.' '.$route['action']);
         })->all();

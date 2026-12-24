@@ -1,4 +1,7 @@
 @php
+    use Xpressengine\ToggleMenu\Enums\ToggleMenuActionType;
+    use App\Facades\XeFrontend;
+
     /**
      * @var array<int, array{
      *     text: string,
@@ -7,8 +10,7 @@
      *     script: string|null,
      *     icon: string|null
      * }> $items
-     */
-    /**
+     *
      * @var array{
      *     text: string,
      *     type: string,
@@ -18,10 +20,7 @@
      * } $item
      */
 
-    use Xpressengine\ToggleMenu\Enums\ToggleMenuActionType;
-    use App\Facades\XeFrontend;
 @endphp
-
 
 @foreach ($items as $item)
     @if ($item['script'] != null)
@@ -56,6 +55,8 @@
             {{-- blade-formatter-enable --}}
         </li>
     @elseif($item['type'] === ToggleMenuActionType::Raw->value)
-        <li>{!! $item['action'] !!}</li>
+        <li>
+            {!! $item['action'] !!}
+        </li>
     @endif
 @endforeach

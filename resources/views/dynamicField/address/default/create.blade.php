@@ -3,16 +3,13 @@
 
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     postcode: string,
      *     address1: string,
      *     address2: string
      * } $key
-     */
-
-    /**
+     *
      * @var mixed $fieldId
      */
     $fieldId = $config->get('id');
@@ -28,7 +25,9 @@
 
 <div class="xe-form-group xe-dynamicField xe-df-address" data-field-id="{{ $fieldId }}">
     <label class="xu-form-group__label __xe_df __xe_df_address __xe_df_address_{{ $fieldId }}">
-        <span>{{ xe_trans($config->get('label')) }}</span>
+        <span>
+            {{ xe_trans($config->get('label')) }}
+        </span>
 
         @if ($fieldDisabled)
             @include('dynamicField.userActivateLink')
@@ -54,6 +53,7 @@
          */
         $oldAddress2 = old($key['address2']);
     @endphp
+
     <div class="xe-df-address__row xe-df-address__row--postcode">
         <input
                 type="text"
@@ -87,7 +87,9 @@
                 data-xe-postcode="close"
                 data-field-id="{{ $fieldId }}"
                 aria-label="{{ xe_trans('xe::fold') }}"
-        ><i class="xi-close" aria-hidden="true"></i></button>
+        >
+            <i class="xi-close" aria-hidden="true"></i>
+        </button>
     </div>
     <div class="xe-df-address__row">
         <input

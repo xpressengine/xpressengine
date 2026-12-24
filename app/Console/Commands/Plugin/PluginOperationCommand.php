@@ -139,7 +139,13 @@ abstract class PluginOperationCommand extends ShouldOperationCommand
             }
 
             $this->components->task(
-                'Run composer update '.implode(' ', array_keys($options)).' '.implode(' ', $packages),
+                'Run composer update '.implode(
+                    ' ',
+                    array_keys($options)
+                ).' '.implode(
+                    ' ',
+                    $packages
+                ),
                 function () use ($options, $packages) {
                     $composerExitCode = $this->runComposer([
                         'command' => 'update',

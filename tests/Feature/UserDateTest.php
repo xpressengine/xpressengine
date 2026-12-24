@@ -93,7 +93,7 @@ final class UserDateTest extends TestCase
     public function test_legacy_zero_dates_are_not_recorded_events(): void
     {
         // 엄격 모드에서도 기존 DB의 0 날짜를 그대로 읽는다.
-        $user = (new User)->newFromBuilder([
+        $user = (new User())->newFromBuilder([
             'login_at' => '0000-00-00 00:00:00',
             'password_updated_at' => '0000-00-00 00:00:00',
         ]);

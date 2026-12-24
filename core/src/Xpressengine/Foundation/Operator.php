@@ -71,7 +71,7 @@ final class Operator
     /**
      * Dynamically call the current operation instance.
      *
-     * @param  string  $name  method
+     * @param string $name method
      * @return mixed
      */
     public function __call(string $name, array $arguments)
@@ -86,8 +86,7 @@ final class Operator
     /**
      * Load the raw data
      *
-     *
-     * @throws \JsonException
+     * @throws JsonException
      */
     public function load(): void
     {
@@ -102,7 +101,7 @@ final class Operator
     /**
      * Set a operation for the core.
      *
-     * @param  bool  $run  set status to running
+     * @param bool $run set status to running
      */
     public function setCoreMode(bool $run = true): self
     {
@@ -191,7 +190,7 @@ final class Operator
     {
         $this->ensureLoaded();
 
-        return (bool)($this->operationFilePayload['lock'] ?? false);
+        return (bool) ($this->operationFilePayload['lock'] ?? false);
     }
 
     public function getId(): ?string
@@ -348,11 +347,13 @@ final class Operator
             if (! @chmod($this->processPath($id), 0600)) {
                 throw new RuntimeException('Cannot secure the operation process lease.');
             }
+
             $stat = fstat($file);
 
             if ($stat === false) {
                 throw new RuntimeException('Cannot identify the operation process lease.');
             }
+
             $this->getOperation()->execution([
                 'id' => $id,
                 'pid' => getmypid(),
@@ -474,6 +475,7 @@ final class Operator
             if ($id !== null && $id !== $this->getId()) {
                 throw new RuntimeException('The operation changed. Refresh its status before reading the log.');
             }
+
             return $this->readLogTail($this->resolveLogPath($storagePath));
         } catch (Throwable $e) {
             return [
@@ -488,7 +490,7 @@ final class Operator
     {
         $operation = $this->getOperation();
         $operationSnapshot = $operation?->toArray() ?? [];
-        $expired = (bool)$operation?->timeover() || (bool)$operation?->isExpired();
+        $expired = (bool) $operation?->timeover() || (bool) $operation?->isExpired();
         $process ??= $this->processStatus();
         $status = $operation?->getStatus() ?? 'unknown';
 
@@ -503,9 +505,9 @@ final class Operator
         }
 
         if ($expired && in_array($status, [
-                'ready',
-                'running',
-            ], true)) {
+            'ready',
+            'running',
+        ], true)) {
             $status = 'expired';
         } elseif ($status === 'running' && $process !== 'running') {
             $status = 'unknown';
@@ -523,7 +525,10 @@ final class Operator
             'pid' => $operationSnapshot['process']['pid'] ?? null,
             'host' => $operationSnapshot['process']['host'] ?? null,
             'elapsed_seconds' => isset($operationSnapshot['started_at'])
-                ? max(0, (int)Carbon::parse($operationSnapshot['started_at'])->diffInSeconds(Carbon::now(), false)) : null,
+                ? max(
+                    0,
+                    (int) Carbon::parse($operationSnapshot['started_at'])->diffInSeconds(Carbon::now(), false)
+                ) : null,
             'started_at' => $operationSnapshot['started_at'] ?? null,
             'completed_at' => $operationSnapshot['completed_at'] ?? null,
             'last_error' => isset($operationSnapshot['last_error']) ? LogMasker::mask($operationSnapshot['last_error']) : null,
@@ -546,6 +551,7 @@ final class Operator
         if ($archive === false) {
             throw new RuntimeException('Cannot create the recovery backup. State was not changed.');
         }
+
         $archived = false;
 
         try {
@@ -557,6 +563,7 @@ final class Operator
             ) {
                 throw new RuntimeException('Cannot write the recovery backup. State was not changed.');
             }
+
             $archived = true;
         } finally {
             fclose($archive);
@@ -602,6 +609,7 @@ final class Operator
             if ($truncated && fseek($file, -262_144, SEEK_END) !== 0) {
                 throw new RuntimeException('Cannot read the operation log.');
             }
+
             $text = stream_get_contents($file);
 
             if ($text === false) {
@@ -669,6 +677,7 @@ final class Operator
             if (! $this->matchesProcessLease($file, $id)) {
                 return 'unknown';
             }
+
             $locked = @flock($file, LOCK_EX | LOCK_NB, $wouldBlock);
 
             if (! $locked) {
@@ -677,14 +686,17 @@ final class Operator
 
             // POSIX exec inherits the worker lease. Do not infer child termination
             // on platforms where that descriptor inheritance is not guaranteed.
-            return PHP_OS_FAMILY !== 'Windows' && $this->matchesProcessLease($file, $id) ? 'ended' : 'unknown';
+            return PHP_OS_FAMILY !== 'Windows' && $this->matchesProcessLease(
+                $file,
+                $id
+            ) ? 'ended' : 'unknown';
         } finally {
             fclose($file);
         }
     }
 
     /**
-     * @param  resource  $file
+     * @param resource $file
      */
     private function matchesProcessLease($file, string $id): bool
     {
@@ -837,7 +849,7 @@ final class Operator
     /**
      * Keep the lock until the caller closes the file.
      *
-     * @param  resource  $file
+     * @param resource $file
      */
     private function readLocked($file, int $lock): string
     {
@@ -1016,21 +1028,21 @@ final class Operator
     private function getCoreOperation(): CoreOperation
     {
         return $this->cachedOperationsByType[self::TYPE_CORE] ??= new CoreOperation(
-            $this->operationFilePayload['operations'][self::TYPE_CORE] ?? []
+            $this->operationFilePayload['operations'][self::TYPE_CORE] ?? [],
         );
     }
 
     private function getPluginOperation(): PluginOperation
     {
         return $this->cachedOperationsByType[self::TYPE_PLUGIN] ??= new PluginOperation(
-            $this->operationFilePayload['operations'][self::TYPE_PLUGIN] ?? []
+            $this->operationFilePayload['operations'][self::TYPE_PLUGIN] ?? [],
         );
     }
 
     private function getPrivateOperation(): PrivateOperation
     {
         return $this->cachedOperationsByType[self::TYPE_PRIVATE] ??= new PrivateOperation(
-            $this->operationFilePayload['operations'][self::TYPE_PRIVATE] ?? []
+            $this->operationFilePayload['operations'][self::TYPE_PRIVATE] ?? [],
         );
     }
 }

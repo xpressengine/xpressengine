@@ -15,8 +15,8 @@ declare(strict_types=1);
 
 namespace Xpressengine\Tests\Permission;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Permission\Permission;
@@ -65,11 +65,11 @@ final class MemoryDecoratorTest extends TestCase
 
         $this->assertSame(
             [$permission],
-            $decorator->fetchDescendant('default', 'board.notice')
+            $decorator->fetchDescendant('default', 'board.notice'),
         );
         $this->assertSame(
             [$permission],
-            $decorator->fetchDescendant('default', 'board.notice')
+            $decorator->fetchDescendant('default', 'board.notice'),
         );
     }
 

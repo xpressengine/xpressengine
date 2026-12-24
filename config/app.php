@@ -132,6 +132,7 @@ use Xpressengine\Theme\Providers\ThemeServiceProvider;
 use Xpressengine\ToggleMenu\Providers\ToggleMenuServiceProvider;
 use Xpressengine\UIObject\Providers\UIObjectServiceProvider;
 use Xpressengine\Widget\Providers\WidgetServiceProvider;
+
 /**
  * This file defines app.php.
  *

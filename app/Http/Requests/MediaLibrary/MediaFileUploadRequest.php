@@ -29,12 +29,12 @@ final class MediaFileUploadRequest extends FormRequest
 
     public function instanceId(): string
     {
-        return (string)$this->input('instance_id', '');
+        return (string) $this->input('instance_id', '');
     }
 
     public function folderId(): string
     {
-        return (string)$this->input('folder_id', '');
+        return (string) $this->input('folder_id', '');
     }
 
     public function rules(): array

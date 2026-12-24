@@ -23,7 +23,7 @@ final class LeaveRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): never
     {
-        $exception = new InvalidArgumentException;
+        $exception = new InvalidArgumentException();
         $exception->setMessage(xe_trans('xe::AgreementIsRequired'));
 
         throw $exception;

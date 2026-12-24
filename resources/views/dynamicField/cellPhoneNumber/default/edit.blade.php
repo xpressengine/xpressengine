@@ -1,13 +1,11 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     cell_phone_number: string
      * } $key
-     */
-    /**
+     *
      * @var array{
      *     cell_phone_number: mixed
      * } $data
@@ -32,12 +30,12 @@
     @endif
 
     <input
-        type="text"
-        name="{{ $key['cell_phone_number'] }}"
-        class="xe-form-control xu-form-group__control __xe_df __xe_df_cell_phone_number __xe_df_cell_phone_number_{{ $config->get('id') }}"
-        value="{{ $data['cell_phone_number'] }}"
-        data-valid-name="{{ xe_trans($config->get('label')) }}"
+            type="text"
+            name="{{ $key['cell_phone_number'] }}"
+            class="xe-form-control xu-form-group__control __xe_df __xe_df_cell_phone_number __xe_df_cell_phone_number_{{ $config->get('id') }}"
+            value="{{ $data['cell_phone_number'] }}"
+            data-valid-name="{{ xe_trans($config->get('label')) }}"
         @if ($config->get('placeholder', '') != '') placeholder="{{ xe_trans($config->get('placeholder')) }}" @endif
-        @disabled(!$config->get('use', false))
+            @disabled(!$config->get('use', false))
     />
 </div>

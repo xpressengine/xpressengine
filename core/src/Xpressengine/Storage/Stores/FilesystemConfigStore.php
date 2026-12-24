@@ -91,6 +91,7 @@ final readonly class FilesystemConfigStore
     public function isPublicPath(string $disk, string $path): bool
     {
         $config = $this->disk($disk);
+
         if (isset($config['visibility'])) {
             return $config['visibility'] === 'public';
         }
@@ -110,6 +111,7 @@ final readonly class FilesystemConfigStore
     public function mimeMap(string $type): array
     {
         $mimes = $this->filesystems()['mimes'] ?? [];
+
         if ($type === 'blocked') {
             return $this->resolveUploadBlocklist(is_array($mimes) ? $mimes : []);
         }
@@ -128,6 +130,7 @@ final readonly class FilesystemConfigStore
     private function resolveUploadBlocklist(array $mimes): array
     {
         $defaults = StorageMimeFilterType::DEFAULT_BLOCKED;
+
         if (! array_key_exists('blocked', $mimes)
             && (is_array($mimes[StorageMimeFilterType::LISTED_CHECK] ?? null)
                 || is_array($mimes[StorageMimeFilterType::ALLOWLIST] ?? null))) {
@@ -135,6 +138,7 @@ final readonly class FilesystemConfigStore
         }
 
         $configured = $mimes['blocked'] ?? null;
+
         if ($configured === $defaults) {
             return $defaults;
         }
@@ -144,24 +148,28 @@ final readonly class FilesystemConfigStore
         }
 
         $blocklist = $defaults;
+
         foreach ($configured as $extension => $mimeTypes) {
             if (! $this->isValidExtensionPattern($extension)) {
                 return $this->rejectInvalidBlocklist();
             }
 
             $mimeTypes = is_string($mimeTypes) ? [$mimeTypes] : $mimeTypes;
+
             if (! is_array($mimeTypes) || ! array_is_list($mimeTypes) || $mimeTypes === []) {
                 return $this->rejectInvalidBlocklist();
             }
 
             $extension = strtolower($extension);
             $mergedTypes = (array) ($blocklist[$extension] ?? []);
+
             foreach ($mimeTypes as $mimeType) {
                 if (! $this->isValidMimePattern($mimeType)) {
                     return $this->rejectInvalidBlocklist();
                 }
 
                 $mimeType = strtolower($mimeType);
+
                 if (! in_array($mimeType, $mergedTypes, true)) {
                     $mergedTypes[] = $mimeType;
                 }
@@ -202,6 +210,7 @@ final readonly class FilesystemConfigStore
     private function rejectInvalidBlocklist(): array
     {
         $message = 'Invalid filesystems.mimes.blocked configuration; upload denied.';
+
         if ($this->logger !== null) {
             $this->logger->error($message);
         } else {

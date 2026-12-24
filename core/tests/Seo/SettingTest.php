@@ -16,8 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Tests\Seo;
 
 use Illuminate\Database\Eloquent\Collection;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
@@ -40,7 +40,7 @@ final class SettingTest extends TestCase
             $configManager,
             $storage,
             $fileRepository,
-            $mediaManager
+            $mediaManager,
         ] = $this->getMocks();
 
         $instance = new SeoSetting(
@@ -48,7 +48,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen,
+            new Keygen(),
         );
 
         $configManager->shouldReceive('get')
@@ -76,7 +76,7 @@ final class SettingTest extends TestCase
             $configManager,
             $storage,
             $fileRepository,
-            $mediaManager
+            $mediaManager,
         ] = $this->getMocks();
 
         $instance = new SeoSetting(
@@ -84,7 +84,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen,
+            new Keygen(),
         );
 
         $configManager->shouldReceive('get')
@@ -101,7 +101,7 @@ final class SettingTest extends TestCase
             $configManager,
             $storage,
             $fileRepository,
-            $mediaManager
+            $mediaManager,
         ] = $this->getMocks();
 
         $instance = new SeoSetting(
@@ -109,7 +109,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen,
+            new Keygen(),
         );
 
         /** @var ConfigEntity&MockInterface $configEntity */
@@ -142,7 +142,7 @@ final class SettingTest extends TestCase
             $configManager,
             $storage,
             $fileRepository,
-            $mediaManager
+            $mediaManager,
         ] = $this->getMocks();
 
         $instance = new SeoSetting(
@@ -150,7 +150,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen,
+            new Keygen(),
         );
 
         /** @var ConfigEntity&MockInterface $configEntity */
@@ -176,7 +176,7 @@ final class SettingTest extends TestCase
             $configManager,
             $storage,
             $fileRepository,
-            $mediaManager
+            $mediaManager,
         ] = $this->getMocks();
 
         $instance = new SeoSetting(
@@ -184,7 +184,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen,
+            new Keygen(),
         );
 
         /** @var File&MockInterface $file */
@@ -224,7 +224,7 @@ final class SettingTest extends TestCase
             $configManager,
             $storage,
             $fileRepository,
-            $mediaManager
+            $mediaManager,
         ] = $this->getMocks();
 
         $instance = new SeoSetting(
@@ -232,7 +232,7 @@ final class SettingTest extends TestCase
             $storage,
             $fileRepository,
             $mediaManager,
-            new Keygen,
+            new Keygen(),
         );
 
         /** @var Image&MockInterface $image */

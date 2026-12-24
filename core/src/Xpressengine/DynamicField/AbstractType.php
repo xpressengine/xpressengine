@@ -139,15 +139,20 @@ abstract class AbstractType implements ComponentInterface
                 if ($schema->hasTable($name)) {
                     continue;
                 }
-                SchemaOperation::create($schema, $name, function ($schema, $pending) use ($revision) {
-                    $schema->create(
-                        $pending,
-                        fn (Blueprint $table) => $this->defineTypeTable(
-                            $table,
-                            (bool) $revision,
-                        ),
-                    );
-                });
+
+                SchemaOperation::create(
+                    $schema,
+                    $name,
+                    function ($schema, $pending) use ($revision) {
+                        $schema->create(
+                            $pending,
+                            fn (Blueprint $table) => $this->defineTypeTable(
+                                $table,
+                                (bool) $revision,
+                            ),
+                        );
+                    }
+                );
             }
         });
     }
@@ -192,8 +197,9 @@ abstract class AbstractType implements ComponentInterface
         $config = $this->config;
 
         if (isset($args[$config->get('joinColumnName')]) === false) {
-            throw new Exceptions\RequiredJoinColumnException;
+            throw new Exceptions\RequiredJoinColumnException();
         }
+
         $insertValues = [];
         $insertValues['field_id'] = $config->get('id');
         $insertValues['target_id'] = $args[$config->get('joinColumnName')];
@@ -254,7 +260,10 @@ abstract class AbstractType implements ComponentInterface
     public function update(array $args, array $wheres)
     {
         $config = $this->config;
-        $type = $this->handler->getRegisterHandler()->getType($this->handler, $config->get('typeId'));
+        $type = $this->handler->getRegisterHandler()->getType(
+            $this->handler,
+            $config->get('typeId')
+        );
         $where = $this->getWhere($wheres, $config);
 
         if (isset($where['target_id']) === false) {
@@ -302,12 +311,16 @@ abstract class AbstractType implements ComponentInterface
     public function delete(array $wheres)
     {
         $config = $this->config;
-        $type = $this->handler->getRegisterHandler()->getType($this->handler, $config->get('typeId'));
+        $type = $this->handler->getRegisterHandler()->getType(
+            $this->handler,
+            $config->get('typeId')
+        );
         $where = $this->getWhere($wheres, $config);
 
         if (isset($where['target_id']) === false) {
-            throw new Exceptions\RequiredDynamicFieldException;
+            throw new Exceptions\RequiredDynamicFieldException();
         }
+
         $this->handler->getRegisterHandler()->fireEvent(sprintf(
             'dynamicField.%s.%s.before_delete',
             $config->get('group'),
@@ -356,19 +369,29 @@ abstract class AbstractType implements ComponentInterface
         if ($config->get('use') === false) {
             return $query;
         }
+
         $baseTable = $query->from;
-        $type = $this->handler->getRegisterHandler()->getType($this->handler, $config->get('typeId'));
+        $type = $this->handler->getRegisterHandler()->getType(
+            $this->handler,
+            $config->get('typeId')
+        );
         $tablePrefix = $this->handler->connection()->getTablePrefix();
         $createTableName = $type->getTableName();
 
         if ($query->hasDynamicTable($config->get('group').'_'.$config->get('id')) === true) {
             return $query;
         }
+
         $rawString = sprintf('%s.*', $tablePrefix.$baseTable);
 
         foreach ($type->getColumns() as $column) {
             $key = $config->get('id').'_'.$column->name;
-            $rawString .= sprintf(', %s.%s as %s', $tablePrefix.$config->get('id'), $column->name, $key);
+            $rawString .= sprintf(
+                ', %s.%s as %s',
+                $tablePrefix.$config->get('id'),
+                $column->name,
+                $key
+            );
         }
         $query->leftJoin(
             sprintf('%s as %s', $createTableName, $config->get('id')),
@@ -433,8 +456,9 @@ abstract class AbstractType implements ComponentInterface
     public function insertRevision(array $args)
     {
         if (isset($args['id']) === false) {
-            throw new Exceptions\RequiredDynamicFieldException;
+            throw new Exceptions\RequiredDynamicFieldException();
         }
+
         $insertValues = [];
         $insertValues['target_id'] = $args['id'];
         $insertValues['group'] = $this->config->get('group');
@@ -461,22 +485,32 @@ abstract class AbstractType implements ComponentInterface
         if ($query->hasDynamicTable($config->get('group').'_'.$config->get('id')) == true) {
             return $query;
         }
-        $query->leftJoin($table, function (JoinClause $join) use ($tableName, $table, $config) {
-            $join->on(
-                sprintf(
-                    '%s.%s',
-                    $tableName,
-                    $config->get('joinColumnName'),
-                ),
-                '=',
-                sprintf(
-                    '%s.target_id',
-                    $table,
-                ),
-            )
-                ->on(sprintf('%s.revision_id', $tableName), '=', sprintf('%s.revision_id', $table))
-                ->on(sprintf('%s.group', $table), '=', $config->get('group'));
-        });
+
+        $query->leftJoin(
+            $table,
+            function (JoinClause $join) use ($tableName, $table, $config) {
+                $join->on(
+                    sprintf(
+                        '%s.%s',
+                        $tableName,
+                        $config->get('joinColumnName'),
+                    ),
+                    '=',
+                    sprintf(
+                        '%s.target_id',
+                        $table,
+                    ),
+                )
+                    ->on(sprintf(
+                        '%s.revision_id',
+                        $tableName
+                    ), '=', sprintf(
+                        '%s.revision_id',
+                        $table
+                    ))
+                    ->on(sprintf('%s.group', $table), '=', $config->get('group'));
+            }
+        );
         $query->setDynamicTable($config->get('group').'_'.$config->get('id'));
 
         return $query;
@@ -536,12 +570,12 @@ abstract class AbstractType implements ComponentInterface
         $tableName = $this->handler->getConfigHandler()->getTableName($this->config);
 
         if ($schema->hasTable($tableName) === false) {
-            throw new Exceptions\NotExistRevisionTableException;
+            throw new Exceptions\NotExistRevisionTableException();
         }
 
         foreach ($self->getColumns() as $column) {
             if ($schema->hasColumn($tableName, $column->name) === true) {
-                throw new Exceptions\AlreadyExistColumnException;
+                throw new Exceptions\AlreadyExistColumnException();
             }
         }
         $this->handler->connection()->getSchemaBuilder()->table($tableName, function (Blueprint $table) use ($self) {
@@ -559,12 +593,12 @@ abstract class AbstractType implements ComponentInterface
             $tableName = $this->handler->getConfigHandler()->getRevisionTableName($this->config);
 
             if ($schema->hasTable($tableName) === false) {
-                throw new Exceptions\NotExistRevisionTableException;
+                throw new Exceptions\NotExistRevisionTableException();
             }
 
             foreach ($self->getColumns() as $column) {
                 if ($schema->hasColumn($tableName, $column->name) === true) {
-                    throw new Exceptions\AlreadyExistColumnException;
+                    throw new Exceptions\AlreadyExistColumnException();
                 }
             }
             $this->handler->connection()->getSchemaBuilder()->table($tableName, function (Blueprint $table) use ($self) {
@@ -581,15 +615,17 @@ abstract class AbstractType implements ComponentInterface
         $tableName = $this->handler->getConfigHandler()->getTableName($this->config);
 
         if ($schema->hasTable($tableName) === false) {
-            throw new Exceptions\NotExistTableException;
+            throw new Exceptions\NotExistTableException();
         }
+
         $schema->drop($tableName);
         $tableName = $this->handler->getConfigHandler()->getRevisionTableName($this->config);
 
         if ($this->config->get('revision') == true) {
             if ($schema->hasTable($tableName) === false) {
-                throw new Exceptions\NotExistRevisionTableException;
+                throw new Exceptions\NotExistRevisionTableException();
             }
+
             $schema->drop($tableName);
         }
     }
@@ -601,12 +637,12 @@ abstract class AbstractType implements ComponentInterface
         $tableName = $this->handler->getConfigHandler()->getTableName($this->config);
 
         if ($schema->hasTable($tableName) === false) {
-            throw new Exceptions\NotExistRevisionTableException;
+            throw new Exceptions\NotExistRevisionTableException();
         }
 
         foreach ($this->getColumns() as $column) {
             if ($schema->hasColumn($tableName, $column->name) === true) {
-                throw new Exceptions\AlreadyExistColumnException;
+                throw new Exceptions\AlreadyExistColumnException();
             }
         }
         $this->handler->connection()->getSchemaBuilder()->table($tableName, function (Blueprint $table) use ($self) {
@@ -619,12 +655,12 @@ abstract class AbstractType implements ComponentInterface
             $tableName = $this->handler->getConfigHandler()->getRevisionTableName($this->config);
 
             if ($schema->hasTable($tableName) === false) {
-                throw new Exceptions\NotExistRevisionTableException;
+                throw new Exceptions\NotExistRevisionTableException();
             }
 
             foreach ($self->getColumns() as $column) {
                 if ($schema->hasColumn($tableName, $column->name) === true) {
-                    throw new Exceptions\AlreadyExistColumnException;
+                    throw new Exceptions\AlreadyExistColumnException();
                 }
             }
             $this->handler->connection()->getSchemaBuilder()->table($tableName, function (Blueprint $table) use ($self) {

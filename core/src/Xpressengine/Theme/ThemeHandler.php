@@ -130,6 +130,7 @@ class ThemeHandler
         if ($id === null) {
             return null;
         }
+
         $entity = $this->themeSelectionStore->selectedTheme();
 
         if (! $entity instanceof ThemeEntity) {
@@ -194,7 +195,10 @@ class ThemeHandler
     public function setThemeInstancePayload(string $themeInstanceId, array $themeInstancePayload): void
     {
         try {
-            $this->themeInstanceStore->persistThemeInstance($themeInstanceId, $themeInstancePayload);
+            $this->themeInstanceStore->persistThemeInstance(
+                $themeInstanceId,
+                $themeInstancePayload
+            );
         } finally {
             $this->clearThemeCache();
         }
@@ -205,8 +209,11 @@ class ThemeHandler
         $this->setThemeInstanceValueByKey($themeInstanceId, $configPath, $configValue);
     }
 
-    public function setThemeInstanceValueByKey(string $themeInstanceId, string|array $themeInstanceKeyPath, mixed $themeInstanceValue): void
-    {
+    public function setThemeInstanceValueByKey(
+        string $themeInstanceId,
+        string|array $themeInstanceKeyPath,
+        mixed $themeInstanceValue
+    ): void {
         try {
             $this->themeInstanceStore->persistThemeInstanceValue(
                 $themeInstanceId,

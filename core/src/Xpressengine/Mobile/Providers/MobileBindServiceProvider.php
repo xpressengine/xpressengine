@@ -89,6 +89,7 @@ final class MobileBindServiceProvider extends ServiceProvider
         if (! $this->app->bound('request')) {
             return;
         }
+
         $request = $this->app->make(abstract: 'request');
 
         if ($request instanceof HttpRequest) {

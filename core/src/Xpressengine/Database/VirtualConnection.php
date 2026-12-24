@@ -152,7 +152,11 @@ class VirtualConnection implements VirtualConnectionInterface
      */
     public function query()
     {
-        return new DynamicQuery($this, $this->connection->getQueryGrammar(), $this->connection->getPostProcessor());
+        return new DynamicQuery(
+            $this,
+            $this->connection->getQueryGrammar(),
+            $this->connection->getPostProcessor()
+        );
     }
 
     /**

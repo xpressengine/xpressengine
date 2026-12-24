@@ -13,8 +13,9 @@ trait ResolvesAdditionField
     private function additionField(string $field): AbstractType
     {
         $type = app(DynamicFieldHandler::class)->get('user', $field);
+
         if ($type === null || ! $type->isEnabled() || $type->getConfig()->get('id') !== $field) {
-            throw new NotFoundHttpException;
+            throw new NotFoundHttpException();
         }
 
         return $type;

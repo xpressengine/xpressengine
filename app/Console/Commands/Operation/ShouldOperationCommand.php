@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use JsonException;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -73,7 +74,7 @@ abstract class ShouldOperationCommand extends Command
     /**
      * ShouldOperationCommand constructor.
      *
-     * @param  Operator  $operator  Operator instance
+     * @param Operator $operator Operator instance
      */
     public function __construct(Operator $operator)
     {
@@ -82,13 +83,17 @@ abstract class ShouldOperationCommand extends Command
         $this->operator = $operator;
 
         if (static::OPERATION_TYPE !== null) {
-            $this->addOption('operation-id', null, InputOption::VALUE_REQUIRED, 'Queued operation ID');
+            $this->addOption(
+                'operation-id',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Queued operation ID'
+            );
         }
     }
 
     /**
      * Run the console command.
-     *
      *
      * @throws \Random\RandomException
      */
@@ -139,7 +144,7 @@ abstract class ShouldOperationCommand extends Command
             }
         } catch (Throwable $exception) {
             $output->writeln($exception->getMessage(), OutputInterface::OUTPUT_RAW);
-            $exceptionCode = (int)$exception->getCode();
+            $exceptionCode = (int) $exception->getCode();
             $exitCode = $exceptionCode > 0 && $exceptionCode <= 255 ? $exceptionCode : self::FAILURE;
         } finally {
             if ($this->coreUpdateLock !== null) {
@@ -162,14 +167,14 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Start the operation
      *
-     * @param  string  $mode  operation mode
-     * @param  callable|null  $onError  callback for error
+     * @param string $mode operation mode
+     * @param callable|null $onError callback for error
      * @throws Throwable
      */
     protected function start(string $mode, callable $callback, ?callable $onError = null): void
     {
         $timeLimit = $this->getTimeLimit();
-        $previousTimeLimit = (int)ini_get('max_execution_time');
+        $previousTimeLimit = (int) ini_get('max_execution_time');
 
         if (
             $this->operator->getType() === $mode
@@ -185,7 +190,7 @@ abstract class ShouldOperationCommand extends Command
 
         if ($timeLimit > 0) {
             $this->operator->expiresAt(
-                Carbon::now()->addSeconds($timeLimit)->toDateTimeString()
+                Carbon::now()->addSeconds($timeLimit)->toDateTimeString(),
             );
         }
 
@@ -230,7 +235,7 @@ abstract class ShouldOperationCommand extends Command
             $this->setSucceed();
         } catch (Throwable $exception) {
             $this->whileOperationIsOwned(
-                fn() => $this->errorHandle($exception, $onError),
+                fn () => $this->errorHandle($exception, $onError),
             );
         } finally {
             try {
@@ -263,14 +268,14 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Handle error for the operation.
      *
-     * @param  Throwable  $e  exception
-     * @param  callable|null  $callback  callback
+     * @param Throwable $e exception
+     * @param callable|null $callback callback
      * @throws Throwable
      */
     protected function errorHandle(Throwable $e, ?callable $callback = null): void
     {
         $message = LogMasker::mask($e->getMessage());
-        $this->operator->getOperation()->errorCode((int)$e->getCode() ?: 1);
+        $this->operator->getOperation()->errorCode((int) $e->getCode() ?: 1);
         $this->operator->getOperation()->errorMessage(trim(explode("\n", $message, 2)[0]));
         $this->operator->lastError($message);
 
@@ -279,7 +284,7 @@ abstract class ShouldOperationCommand extends Command
         } else {
             // Unlock persists the failure after the state lock is released.
             $this->operator->failed();
-            $this->operator->errorCode((int)$e->getCode() ?: 1);
+            $this->operator->errorCode((int) $e->getCode() ?: 1);
         }
 
         if (is_callable($callback) === true) {
@@ -292,7 +297,7 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Start the core operation
      *
-     * @param  callable|null  $onError  callback for error
+     * @param callable|null $onError callback for error
      * @throws Throwable
      */
     protected function startCore(callable $callback, ?callable $onError = null): void
@@ -303,7 +308,7 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Start the plugin operation
      *
-     * @param  callable|null  $onError  callback for error
+     * @param callable|null $onError callback for error
      * @throws Throwable
      */
     protected function startPlugin(callable $callback, ?callable $onError = null): void
@@ -314,7 +319,7 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Start the private plugin operation
      *
-     * @param  callable|null  $onError  callback for error
+     * @param callable|null $onError callback for error
      * @throws Throwable
      */
     protected function startPrivate(callable $callback, ?callable $onError = null): void
@@ -325,7 +330,7 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Run cache clear.
      *
-     * @param  bool  $exceptProxy  except proxy when clears the cache
+     * @param bool $exceptProxy except proxy when clears the cache
      * @throws Exception
      */
     protected function clearCache(bool $exceptProxy = false): int
@@ -345,8 +350,8 @@ abstract class ShouldOperationCommand extends Command
         $seconds = config('xe.plugin.operation.time_limit');
 
         return $seconds === null
-            ? max(0, (int)config('xe.plugin.operation.max_minutes', 0)) * 60
-            : max(0, (int)$seconds);
+            ? max(0, (int) config('xe.plugin.operation.max_minutes', 0)) * 60
+            : max(0, (int) $seconds);
     }
 
     /**
@@ -360,8 +365,8 @@ abstract class ShouldOperationCommand extends Command
     /**
      * Write result.
      *
-     * @param  int  $result  result code
-     * @param  string|null  $errorMessage
+     * @param int $result result code
+     * @param string|null $errorMessage
      */
     protected function writeResult(int $result, ?string $errorMessage = null): void
     {
@@ -404,7 +409,7 @@ abstract class ShouldOperationCommand extends Command
     }
 
     /**
-     * @throws \JsonException
+     * @throws JsonException
      */
     private function prepareQueuedOperation(InputInterface $input): ?string
     {
@@ -441,7 +446,7 @@ abstract class ShouldOperationCommand extends Command
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     private function clearCacheBeforeOperation(): void
     {

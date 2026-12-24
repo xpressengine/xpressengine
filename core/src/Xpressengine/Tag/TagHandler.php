@@ -141,8 +141,12 @@ readonly class TagHandler
     /**
      * 기간 기반 인기 태그 조회를 읽기 store로 전달한다.
      */
-    public function fetchPopularPeriod(mixed $since, mixed $until = null, ?string $instanceId = null, int $take = 15): EloquentCollection
-    {
+    public function fetchPopularPeriod(
+        mixed $since,
+        mixed $until = null,
+        ?string $instanceId = null,
+        int $take = 15
+    ): EloquentCollection {
         return $this->fetchTagsAction->fetchPopularPeriod(
             since: $since,
             until: $until,

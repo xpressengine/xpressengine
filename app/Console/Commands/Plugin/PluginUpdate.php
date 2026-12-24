@@ -39,8 +39,6 @@ use Xpressengine\Plugin\PluginEntity;
 #[Description('Update a plugin of XpressEngine')]
 final class PluginUpdate extends PluginOperationCommand
 {
-
-
     /**
      * 지정한 마켓 플러그인을 갱신한다.
      *

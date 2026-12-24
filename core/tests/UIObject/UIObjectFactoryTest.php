@@ -104,12 +104,12 @@ final class UIObjectFactoryTest extends TestCase
      */
     private function factory(
         ?PluginRegister $pluginRegister = null,
-        array $aliases = []
+        array $aliases = [],
     ): UIObjectFactory {
         return new UIObjectFactory(
             new UIObjectAliasStore($aliases),
             new UIObjectComponentStore($pluginRegister ?? $this->pluginRegister()),
-            new Container,
+            new Container(),
         );
     }
 

@@ -33,7 +33,5 @@ use Illuminate\Console\Attributes\Signature;
 #[Description('List registered XpressEngine theme components')]
 final class ThemeListCommand extends TypedComponentListCommand
 {
-
-
     protected string $componentType = 'theme';
 }

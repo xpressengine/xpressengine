@@ -52,7 +52,7 @@ final readonly class WidgetBoxAction
         $siteKey = $this->resolveSiteKey($siteKey);
         $id = $this->resolveWidgetBoxIdForCreate($data, $siteKey);
         $payload = $this->buildCreatePayload($data, $siteKey, $id);
-        $model = new WidgetBox;
+        $model = new WidgetBox();
 
         return $model->getConnection()->transaction(function () use ($model, $payload, $id, $siteKey): WidgetBox {
             $model->fill($payload);
@@ -60,6 +60,7 @@ final readonly class WidgetBoxAction
             if (! $model->save()) {
                 throw new RuntimeException('WidgetBox creation failed.');
             }
+
             $this->permissionStore->registerDefaultEditPermission($id, $siteKey);
 
             return $model;
@@ -98,6 +99,7 @@ final readonly class WidgetBoxAction
                 WidgetBoxField::SITE_KEY => $site,
             ]);
         }
+
         $model->getConnection()->transaction(function () use ($model, $id, $site): void {
             if ($model->delete() === true) {
                 $this->permissionStore->destroyEditPermission($id, $site);
@@ -153,11 +155,12 @@ final readonly class WidgetBoxAction
             ]);
         }
 
-        $id = $this->normalizeWidgetBoxId($rawWidgetBoxId) ?? throw new InvalidIDException;
+        $id = $this->normalizeWidgetBoxId($rawWidgetBoxId) ?? throw new InvalidIDException();
 
         if (str_contains($id, '.')) {
-            throw new InvalidIDException;
+            throw new InvalidIDException();
         }
+
         $this->assertWidgetBoxIdIsAvailable($id, $siteKey);
 
         return $id;
@@ -166,7 +169,7 @@ final readonly class WidgetBoxAction
     private function assertWidgetBoxIdIsAvailable(string $id, string $siteKey): void
     {
         if ($this->newWidgetBoxQuery()->where(WidgetBoxField::SITE_KEY, $siteKey)->whereKey($id)->exists()) {
-            throw new IDAlreadyExistsException;
+            throw new IDAlreadyExistsException();
         }
     }
 
@@ -254,6 +257,7 @@ final readonly class WidgetBoxAction
         if (! is_string($presenter)) {
             return null;
         }
+
         $presenter = ltrim(trim($presenter), '\\');
 
         if (! is_a($presenter, PresenterInterface::class, allow_string: true)) {
@@ -273,7 +277,11 @@ final readonly class WidgetBoxAction
             return null;
         }
 
-        return filter_var($normalized, filter: FILTER_VALIDATE_BOOLEAN, options: FILTER_NULL_ON_FAILURE);
+        return filter_var(
+            $normalized,
+            filter: FILTER_VALIDATE_BOOLEAN,
+            options: FILTER_NULL_ON_FAILURE
+        );
     }
 
     private function applySupportContainerOption(array &$options, ?bool $value): void

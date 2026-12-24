@@ -15,11 +15,8 @@ namespace App\Http\Controllers\Plugin;
 
 use App\Facades\XeFrontend;
 use App\Facades\XePresenter;
-
 use App\Facades\XeTheme;
-
 use App\Http\Controllers\Controller;
-
 use App\Http\Requests\Plugin\CreateThemeSettingRequest;
 use App\Http\Requests\Plugin\EditThemeFileRequest;
 use App\Http\Requests\Plugin\InstalledListingRequest;
@@ -29,7 +26,6 @@ use App\Http\Requests\Plugin\ThemeRequest;
 use App\Http\Requests\Plugin\UpdateSiteThemeRequest;
 use App\Http\Requests\Plugin\UpdateThemeFileRequest;
 use Exception;
-
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -158,8 +154,10 @@ final class ThemeSettingsController extends Controller
      * @return RedirectResponse
      * @throws ThemeNotSupportedException
      */
-    public function createConfig(CreateThemeSettingRequest $request, ThemeSettingsActionService $themeSettingsActionService)
-    {
+    public function createConfig(
+        CreateThemeSettingRequest $request,
+        ThemeSettingsActionService $themeSettingsActionService
+    ) {
 
         $themeComponentId = $request->themeComponentId();
 
@@ -381,7 +379,7 @@ final class ThemeSettingsController extends Controller
                 file_put_contents($cachePath, $content);
             }
         } catch (Exception) {
-            throw new FileAccessDeniedHttpException;
+            throw new FileAccessDeniedHttpException();
         }
 
         return redirect()->back()->with('alert', [

@@ -40,8 +40,6 @@ final class PluginComposerSync extends Command
 {
     use UsesDoctorPreflight;
 
-
-
     /**
      * 실제 플러그인 목록을 기준으로 composer.plugins.json 파일을 재작성한다.
      *

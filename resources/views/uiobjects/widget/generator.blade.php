@@ -1,13 +1,13 @@
 @php
+    use Illuminate\Support\Js;
+
     /**
      * @var string $id
-     */
-    /**
      * @var bool $show_code
      */
 
-    use Illuminate\Support\Js;
 @endphp
+
 <div class="widget-generator" id="{{ $id }}">
     <div class="widget-inputs" data-url="{{ route('settings.widget.setup') }}">
         @include('widget.setup')

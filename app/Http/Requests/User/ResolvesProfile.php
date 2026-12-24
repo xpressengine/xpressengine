@@ -23,7 +23,7 @@ trait ResolvesProfile
         }
 
         if ($user === null) {
-            $e = new UserNotFoundException;
+            $e = new UserNotFoundException();
 
             throw new HttpException(404, xe_trans('xe::userNotFound'), $e);
         }
@@ -50,7 +50,10 @@ trait ResolvesProfile
 
         return [
             'modify' => $isAdmin || $logged->getId() === $user->getId(),
-            'manage' => $isAdmin || ($logged->isManager() && $logged->can('access', new Instance('settings.user.edit'))),
+            'manage' => $isAdmin || ($logged->isManager() && $logged->can(
+                'access',
+                new Instance('settings.user.edit')
+            )),
         ];
     }
 }

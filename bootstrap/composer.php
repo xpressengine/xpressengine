@@ -36,7 +36,7 @@ require __DIR__.'/app.php';
 Composer::setPackagistToken($job['token']);
 $input = new ArrayInput($job['inputs']);
 $input->setInteractive(false);
-$composer = new ComposerApplication;
+$composer = new ComposerApplication();
 $composer->setAutoExit(false);
 $code = $composer->run($input, new StreamOutput(STDERR, $job['verbosity']));
 

@@ -110,7 +110,12 @@ class LoadConfiguration extends BaseLoadConfiguration
                 continue;
             }
 
-            $frameworkDefaults = $this->loadConfigurationFile($repository, $key, $path, $frameworkDefaults);
+            $frameworkDefaults = $this->loadConfigurationFile(
+                $repository,
+                $key,
+                $path,
+                $frameworkDefaults
+            );
         }
     }
 

@@ -29,8 +29,6 @@ use Xpressengine\Plugin\PluginHandler;
 #[Description('Create a plugin database migration')]
 final class PluginMigrateMakeCommand extends Command
 {
-
-
     public function __construct(
         private readonly PluginHandler $pluginHandler,
         private readonly Filesystem $filesystem,
@@ -47,7 +45,10 @@ final class PluginMigrateMakeCommand extends Command
             throw new RuntimeException('Plugin not found');
         }
 
-        $path = PluginMigrationPaths::withinPlugin($plugin, $plugin->getPath(PluginMigrationPaths::DATABASE));
+        $path = PluginMigrationPaths::withinPlugin(
+            $plugin,
+            $plugin->getPath(PluginMigrationPaths::DATABASE)
+        );
         PluginMigrationPaths::ensureDirectory($this->filesystem, $path);
 
         return $this->call('make:migration', [

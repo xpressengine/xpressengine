@@ -82,7 +82,7 @@ final class InterceptionHandlerTest extends TestCase
 
         $empty = new AdvisorChainExecutor(
             'read',
-            $registry->getAdvisorIterator('Document@read')
+            $registry->getAdvisorIterator('Document@read'),
         );
 
         $this->assertSame('read:7', $empty->callProxy([7], $origin));
@@ -119,8 +119,8 @@ final class InterceptionHandlerTest extends TestCase
         parent::setUp();
 
         $this->handler = new InterceptionHandler(
-            new AdvisorRegistry,
-            new ProxyGenerator(new EvalLoader, [new ClassPipe, new MethodDefinitionPipe]),
+            new AdvisorRegistry(),
+            new ProxyGenerator(new EvalLoader(), [new ClassPipe(), new MethodDefinitionPipe()]),
         );
     }
 }

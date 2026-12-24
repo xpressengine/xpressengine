@@ -36,10 +36,11 @@ final class OperationStatusCommand extends Command
     {
         $status = $operator->status();
 
-        $this->table([
-            'Field',
-            'Value',
-        ],
+        $this->table(
+            [
+                'Field',
+                'Value',
+            ],
             collect($status)->only([
                 'id',
                 'type',
@@ -56,7 +57,7 @@ final class OperationStatusCommand extends Command
                 'log_path',
                 'recoverable',
                 'recovery_reason',
-            ])->map(fn($value, $key) => [
+            ])->map(fn ($value, $key) => [
                 $key,
                 is_bool($value) ? ($value ? 'yes' : 'no') : ($value ?? '-'),
             ])->values()->all());

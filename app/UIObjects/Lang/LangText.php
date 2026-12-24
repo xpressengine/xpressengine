@@ -130,7 +130,10 @@ final class LangText extends AbstractUIObject
         private readonly Translator $translator,
     ) {
         parent::__construct($args);
-        $this->lines = isset($args['lines']) ? json_encode($args['lines'], JSON_THROW_ON_ERROR) : null;
+        $this->lines = isset($args['lines']) ? json_encode(
+            $args['lines'],
+            JSON_THROW_ON_ERROR
+        ) : null;
         $this->directInputs = isset($args['directInputs'])
             ? json_encode($args['directInputs'], JSON_THROW_ON_ERROR)
             : null;

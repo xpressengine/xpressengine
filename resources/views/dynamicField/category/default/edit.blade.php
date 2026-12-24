@@ -1,8 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     item_id: mixed,
      *     items: list<array{
@@ -10,9 +9,7 @@
      *         text: string|null
      *     }>
      * } $data
-     */
-
-    /**
+     *
      * @var bool $fieldDisabled
      */
     $fieldDisabled = !$config->get('use', false);
@@ -42,10 +39,12 @@
             @disabled($fieldDisabled)
     >
         <option
-            value=""
-            @selected(empty($data['item_id']))
-            @disabled($fieldDisabled)
-        >{{ xe_trans($config->get('label')) }}</option>
+                value=""
+                @selected(empty($data['item_id']))
+                @disabled($fieldDisabled)
+        >
+            {{ xe_trans($config->get('label')) }}
+        </option>
 
         @foreach ($data['items'] as $item)
             @php
@@ -56,11 +55,14 @@
                  * } $item
                  */
             @endphp
+
             <option
-                value="{{ $item['value'] }}"
-                @selected($data['item_id'] == $item['value'])
-                @disabled($fieldDisabled)
-            >{{ xe_trans($item['text']) }}</option>
+                    value="{{ $item['value'] }}"
+                    @selected($data['item_id'] == $item['value'])
+                    @disabled($fieldDisabled)
+            >
+                {{ xe_trans($item['text']) }}
+            </option>
         @endforeach
     </select>
 </div>

@@ -1,8 +1,6 @@
 @php
     /**
      * @var iterable<\Xpressengine\DynamicField\AbstractType> $dynamicFields
-     */
-    /**
      * @var \Xpressengine\DynamicField\AbstractType $dynamicField
      */
 @endphp
@@ -14,19 +12,27 @@
 @expose_route('manage.dynamicField.getSkinOption')
 @expose_route('manage.dynamicField.getAdditionalConfigure')
 
-<!-- 사용자 정의 항목 -->
+{{-- 사용자 정의 항목 --}}
 <div style="margin-top: 26px;" id="__xe_container_DF_setting_user">
-    <!-- 드래그 리스트 항목 -->
+    {{-- 드래그 리스트 항목 --}}
     <ul class="sort-list sort-list--custom-item sort-list sort-list--custom-item-header">
         <li>
-            <div class="sort-list__header-title">{{ xe_trans('xe::customItems') }}</div>
-            <div class="sort-list__header-text">{{ xe_trans('xe::use') }}</div>
-            <div class="sort-list__header-text">{{ xe_trans('xe::require') }}</div>
-            <div class="sort-list__header-text">삭제방지</div>
+            <div class="sort-list__header-title">
+                {{ xe_trans('xe::customItems') }}
+            </div>
+            <div class="sort-list__header-text">
+                {{ xe_trans('xe::use') }}
+            </div>
+            <div class="sort-list__header-text">
+                {{ xe_trans('xe::require') }}
+            </div>
+            <div class="sort-list__header-text">
+                삭제방지
+            </div>
         </li>
     </ul>
 
-    <!-- 드래그 리스트 -->
+    {{-- 드래그 리스트 --}}
     <ul class="sort-list sort-list--custom-item __udfield-items">
         @foreach ($dynamicFields as $dynamicField)
             <li
@@ -37,7 +43,7 @@
             >
                 <div class="sort-list__handler">
                     <button type="button"
-                        class="xu-button xu-button--subtle-link xu-button--icon __handler"
+                            class="xu-button xu-button--subtle-link xu-button--icon __handler"
                     >
                         <span class="xu-button__icon">
                             <i class="xi-drag-vertical"></i>
@@ -48,7 +54,7 @@
                 </p>
                 <div class="sort-list__button">
                     <button type="button"
-                        class="xu-button xu-button--subtle xu-button--icon __udfield-btn-edit"
+                            class="xu-button xu-button--subtle xu-button--icon __udfield-btn-edit"
                     >
                         <span class="xu-button__icon">
                             <i class="xi-pen"></i>
@@ -57,7 +63,7 @@
                 </div>
                 <div class="sort-list__button">
                     <button type="button"
-                        class="xu-button xu-button--subtle xu-button--icon __udfield-btn-delete"
+                            class="xu-button xu-button--subtle xu-button--icon __udfield-btn-delete"
                     >
                         <span class="xu-button__icon">
                             <i class="xi-trash"></i>

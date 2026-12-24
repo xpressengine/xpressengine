@@ -1,13 +1,11 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     text: string
      * } $key
-     */
-    /**
+     *
      * @var array{
      *     text: mixed
      * } $data

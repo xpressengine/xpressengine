@@ -1,14 +1,12 @@
 @php
+    use Illuminate\Support\Arr;
+
     /**
      * @var array<string, mixed> $args
-     */
-    /**
      * @var int $seq
      */
 
-    use Illuminate\Support\Arr;
 @endphp
-
 
 <div class="__xe_imagebox_{{ $seq }}">
     <div class="__xe_file_preview_{{ $seq }}">
@@ -21,14 +19,15 @@
     </div>
     <div class="__xe_inputBtn fileinput-button btn-file __xe_imgUploadBox" style="display: none;">
         <input
-                class="__xe_file_{{ $seq }}"
-                type="file"
-                name="{{ Arr::get($args, 'name', 'imagebox') }}"
+            class="__xe_file_{{ $seq }}"
+            type="file"
+            name="{{ Arr::get($args, 'name', 'imagebox') }}"
         />
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     jQuery(function ($) {
         const $box = $('.__xe_imagebox_{{ $seq }}');
         const $preview = $box.find('.__xe_file_preview_{{ $seq }}');
@@ -61,4 +60,5 @@
             }
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

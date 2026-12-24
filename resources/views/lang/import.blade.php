@@ -1,8 +1,6 @@
 @php
     /**
      * @var \Xpressengine\Plugin\PluginCollection $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
      */
 @endphp
@@ -15,7 +13,9 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
+        >
+            <i class="xi-close"></i>
+        </button>
         <strong class="xe-modal-title">{{ xe_trans('xe::multiLang') }}
             {{ xe_trans('xe::import') }}</strong>
     </div>
@@ -31,9 +31,13 @@
                     {{ xe_trans('xe::target') }}
                 </label>
                 <select name="name" class="form-control">
-                    <option value="xe">XE Core</option>
+                    <option value="xe">
+                        XE Core
+                    </option>
                     @foreach ($plugins as $plugin)
-                        <option value="{{ $plugin->getId() }}">{{ $plugin->getTitle() }}</option>
+                        <option value="{{ $plugin->getId() }}">
+                            {{ $plugin->getTitle() }}
+                        </option>
                     @endforeach
                 </select>
                 <p class="help-block"></p>
@@ -53,7 +57,10 @@
                         type="button"
                         class="btn btn-link __xe_opt-btn"
                         aria-expanded="false"
-                ><i class="xi-angle-right-min"></i> {{ xe_trans('xe::option') }}</button>
+                >
+                    <i class="xi-angle-right-min"></i>
+                    {{ xe_trans('xe::option') }}
+                </button>
             </p>
             <div class="xe-lypop-plugin-check version __xe_opt-box" style="display: none;">
 
@@ -62,13 +69,14 @@
                         {{ xe_trans('xe::path') }}
                     </label>
                     <input
-                            type="text"
-                            class="form-control"
-                            name="path"
-                            placeholder="ex) path/to/dir"
+                        type="text"
+                        class="form-control"
+                        name="path"
+                        placeholder="ex) path/to/dir"
                     />
                     <p class="help-block">
-                        {{ xe_trans('xe::enterPathFromRootWhenFileInSpecificPath') }}</p>
+                        {{ xe_trans('xe::enterPathFromRootWhenFileInSpecificPath') }}
+                    </p>
                 </div>
 
             </div>
@@ -89,7 +97,8 @@
     </div>
 </form>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
   jQuery(function ($) {
     $('.__xe_opt-btn').off('click.xeOptions').on('click.xeOptions', function () {
         const expanded = this.getAttribute('aria-expanded') !== 'true';
@@ -98,4 +107,5 @@
         $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
     });
   });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

@@ -88,6 +88,7 @@ final class MediaLibraryFileRepository
         if ($file === null) {
             return;
         }
+
         $isSvg = in_array($file->mime, [
             'image/svg',
             'image/svg+xml',
@@ -278,6 +279,7 @@ final class MediaLibraryFileRepository
                 null,
             ];
         }
+
         $url = 'data:image/svg+xml;base64,'.base64_encode($svg);
 
         return [
@@ -324,7 +326,7 @@ final class MediaLibraryFileRepository
 
     private function createModel(): MediaLibraryFile
     {
-        return new MediaLibraryFile;
+        return new MediaLibraryFile();
     }
 
     private function newQuery(): MediaLibraryFileBuilder

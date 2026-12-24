@@ -33,7 +33,5 @@ use Illuminate\Console\Attributes\Signature;
 #[Description('List registered XpressEngine dynamic field skin components')]
 final class FieldSkinListCommand extends TypedComponentListCommand
 {
-
-
     protected string $componentType = 'fieldSkin';
 }

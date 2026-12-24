@@ -1,20 +1,10 @@
 @php
     /**
      * @var string $instanceId
-     */
-    /**
      * @var \Xpressengine\Editor\AbstractEditor $selected
-     */
-    /**
      * @var array<string, class-string<\Xpressengine\Editor\AbstractEditor>> $editors
-     */
-    /**
      * @var string $id
-     */
-    /**
      * @var class-string<\Xpressengine\Editor\AbstractEditor> $class
-     */
-    /**
      * @var string|null $link
      */
 @endphp
@@ -29,18 +19,20 @@
         <div class="pull-right">
             <a href="{{ route('settings.editor.setting.detail', $instanceId) }}" class="btn btn-link">
                 <i class="xi-cog"></i>
-                <span class="hidden-xs">{{ xe_trans('xe::setup') }}</span>
+                <span class="hidden-xs">
+                    {{ xe_trans('xe::setup') }}
+                </span>
             </a>
         </div>
         <div class="input-group">
             <input
-                    type="text"
-                    class="form-control"
-                    aria-label="Editor"
-                    readonly="readonly"
-                    value="{{ $selected ? $selected->getComponentInfo('name') : '' }}"
+                type="text"
+                class="form-control"
+                aria-label="Editor"
+                readonly="readonly"
+                value="{{ $selected ? $selected->getComponentInfo('name') : '' }}"
             />
-            <!--[D] 상세 설정 등 투명 링크는 .input-group-link 클래스 추가  -->
+            {{-- [D] 상세 설정 등 투명 링크는 .input-group-link 클래스 추가  --}}
             <span class="input-group-btn input-group-link">
                 @if ($selected && ($link = $selected->getInstanceSettingURI($instanceId)))
                     <a href="{{ $link }}"
@@ -58,7 +50,7 @@
             </span>
         </div>
     </div>
-    <!--[D] 변경 버튼 클릭 시 display: none/block 처리 -->
+    {{-- [D] 변경 버튼 클릭 시 display: none/block 처리 --}}
     <div class="panel-body __xe_edit_body" style="display: none;">
         <form method="post" action="{{ route('settings.editor.setting', $instanceId) }}">
             @csrf
@@ -68,7 +60,9 @@
                 </label>
                 <select class="form-control" name="editorId">
                     @foreach ($editors as $id => $class)
-                        {{-- blade-formatter-disable --}}<option value="{{ $id }}" @selected($selected && $id === $selected->getId())>{{ $class::getComponentInfo('name') }}</option>{{-- blade-formatter-enable --}}
+                        {{-- blade-formatter-disable --}}
+                        <option value="{{ $id }}" @selected($selected && $id === $selected->getId())>{{ $class::getComponentInfo('name') }}</option>
+                        {{-- blade-formatter-enable --}}
                     @endforeach
                 </select>
             </div>
@@ -89,7 +83,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script type="text/javascript">
+{{-- blade-formatter-disable --}}
+<script type="text/javascript">
     $(function () {
         $('.__xe_btn_edit', '#__xe_section_editor').on('click', function () {
             $('.__xe_edit_body', '#__xe_section_editor').show();
@@ -98,4 +93,5 @@
             $('.__xe_edit_body', '#__xe_section_editor').hide();
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

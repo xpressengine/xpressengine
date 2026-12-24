@@ -94,7 +94,10 @@ final readonly class ValidateUploadAction
 
     private function isDisallowedExtension(UploadedFile $uploadFile, mixed $blockedExtensions): bool
     {
-        $disallowExtensionList = array_map('trim', explode(',', strtolower((string) $blockedExtensions)));
+        $disallowExtensionList = array_map(
+            'trim',
+            explode(',', strtolower((string) $blockedExtensions))
+        );
 
         if (in_array('*', $disallowExtensionList, true)) {
             return true;
@@ -102,7 +105,11 @@ final readonly class ValidateUploadAction
 
         $uploadedExtension = strtolower($uploadFile->getClientOriginalExtension());
 
-        return $uploadedExtension !== '' && in_array($uploadedExtension, $disallowExtensionList, true);
+        return $uploadedExtension !== '' && in_array(
+            $uploadedExtension,
+            $disallowExtensionList,
+            true
+        );
     }
 
     private function makeSafeUploadFileName(UploadedFile $uploadFile): string

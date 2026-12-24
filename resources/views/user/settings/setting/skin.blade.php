@@ -1,11 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Skin\HttpSections\SkinSection $authSkinSection
-     */
-    /**
      * @var \Xpressengine\Skin\HttpSections\SkinSection $settingsSkinSection
-     */
-    /**
      * @var \Xpressengine\Skin\HttpSections\SkinSection $profileSkinSection
      */
 @endphp
@@ -30,7 +26,9 @@
                             >
                                 <i class="xi-angle-down"></i>
                                 <i class="xi-angle-up"></i>
-                                <span class="sr-only">{{ xe_trans('fold') }}</span>
+                                <span class="sr-only">
+                                    {{ xe_trans('fold') }}
+                                </span>
                             </a>
                         </div>
                     </div>
@@ -55,7 +53,9 @@
                             >
                                 <i class="xi-angle-down"></i>
                                 <i class="xi-angle-up"></i>
-                                <span class="sr-only">{{ xe_trans('fold') }}</span>
+                                <span class="sr-only">
+                                    {{ xe_trans('fold') }}
+                                </span>
                             </a>
                         </div>
                     </div>
@@ -80,7 +80,9 @@
                             >
                                 <i class="xi-angle-down"></i>
                                 <i class="xi-angle-up"></i>
-                                <span class="sr-only">{{ xe_trans('fold') }}</span>
+                                <span class="sr-only">
+                                    {{ xe_trans('fold') }}
+                                </span>
                             </a>
                         </div>
                     </div>

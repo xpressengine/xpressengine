@@ -221,7 +221,7 @@ final class OperationRecoveryTest extends TestCase
             Rating::MANAGER,
         ] as $rating) {
             if ($rating !== null) {
-                $user = new User;
+                $user = new User();
                 $user->id = 'operation-member';
                 $user->rating = $rating;
                 $this->actingAs($user);
@@ -414,7 +414,7 @@ final class OperationRecoveryTest extends TestCase
             $indexResponses,
         ));
 
-        $this->app->instance(ReleaseProvider::class, new ReleaseProvider(new Filesystem, new Client([
+        $this->app->instance(ReleaseProvider::class, new ReleaseProvider(new Filesystem(), new Client([
             'handler' => $handler,
         ])));
 
@@ -449,6 +449,7 @@ final class OperationRecoveryTest extends TestCase
         }
 
         $response->assertRedirect(route('settings.operation.index'));
+
         $this->assertSame(['xe:update', [
             'version' => $target,
             '--skip-download' => $target === __XE_VERSION__,
@@ -515,7 +516,7 @@ final class OperationRecoveryTest extends TestCase
 
     private function admin(): void
     {
-        $user = new User;
+        $user = new User();
         $user->id = 'operation-admin';
         $user->rating = Rating::SUPER;
         $this->actingAs($user);
@@ -545,7 +546,7 @@ final class OperationRecoveryTest extends TestCase
 
     private function command(string $class): CommandTester
     {
-        $command = new $class;
+        $command = new $class();
         $command->setLaravel($this->app);
 
         return new CommandTester($command);

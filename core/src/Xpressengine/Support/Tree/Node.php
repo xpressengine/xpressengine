@@ -288,7 +288,10 @@ abstract class Node extends DynamicModel implements NodeInterface
      */
     public function scopeRoots(Builder $query)
     {
-        return $query->whereNull($this->getParentIdName())->orderBy($this->getOrderKeyName(), 'asc');
+        return $query->whereNull($this->getParentIdName())->orderBy(
+            $this->getOrderKeyName(),
+            'asc'
+        );
     }
 
     /**
@@ -300,7 +303,10 @@ abstract class Node extends DynamicModel implements NodeInterface
      */
     public function scopeProgenitors(Builder $query, $aggregator)
     {
-        return $this->scopeRoots($query)->where($this->getAggregatorKeyName(), $aggregator->getKey());
+        return $this->scopeRoots($query)->where(
+            $this->getAggregatorKeyName(),
+            $aggregator->getKey()
+        );
     }
 
     /**
@@ -360,7 +366,7 @@ abstract class Node extends DynamicModel implements NodeInterface
     protected function children()
     {
         if (! $this->children) {
-            $this->children = new Collection;
+            $this->children = new Collection();
         }
 
         return $this->children;

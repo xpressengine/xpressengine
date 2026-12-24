@@ -10,8 +10,12 @@
             class="btn-close"
             data-dismiss="xe-modal"
             aria-label="Close"
-    ><i class="xi-close"></i></button>
-    <strong class="xe-modal-title">{{ xe_trans($term->title) }}</strong>
+    >
+        <i class="xi-close"></i>
+    </button>
+    <strong class="xe-modal-title">
+        {{ xe_trans($term->title) }}
+    </strong>
 </div>
 <div class="xe-modal-body">
     <p>

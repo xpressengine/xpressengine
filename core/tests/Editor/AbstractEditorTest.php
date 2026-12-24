@@ -55,7 +55,7 @@ final class AbstractEditorTest extends TestCase
             $skins,
             $events,
             $frontend,
-            $instanceId
+            $instanceId,
         ] = $this->getMocks();
 
         $instance = $this->getMockBuilder(Dummy::class)
@@ -100,7 +100,7 @@ final class AbstractEditorTest extends TestCase
             $skins,
             $events,
             $frontend,
-            $instanceId
+            $instanceId,
         ] = $this->getMocks(editors: $editors);
 
         $instance = $this->getMockBuilder(Dummy::class)
@@ -145,7 +145,7 @@ final class AbstractEditorTest extends TestCase
             $skins,
             ,
             $frontend,
-            $instanceId
+            $instanceId,
         ] = $this->getMocks(events: $events);
 
         $instance = $this->getMockBuilder(Dummy::class)
@@ -218,7 +218,7 @@ final class AbstractEditorTest extends TestCase
             $skins,
             $events,
             $frontend,
-            $instanceId
+            $instanceId,
         ] = $this->getMocks();
 
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
@@ -235,11 +235,11 @@ final class AbstractEditorTest extends TestCase
             $skins,
             $events,
             $frontend,
-            $instanceId
+            $instanceId,
         ] = $this->getMocks();
 
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
-        $configEntity = new ConfigEntity;
+        $configEntity = new ConfigEntity();
         $configEntity->set('fileMaxSize', '2');
         $configEntity->set('extensions', 'JPG, png');
         $dummy->setConfig($configEntity);
@@ -266,7 +266,7 @@ final class AbstractEditorTest extends TestCase
             $skins,
             $events,
             $frontend,
-            $instanceId
+            $instanceId,
         ] = $this->getMocks();
 
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
@@ -301,11 +301,11 @@ final class AbstractEditorTest extends TestCase
             $skins,
             $events,
             $frontend,
-            $instanceId
+            $instanceId,
         ] = $this->getMocks();
 
         $dummy = new Dummy($editors, $urls, $gate, $skins, $events, $frontend, $instanceId);
-        $configEntity = new ConfigEntity;
+        $configEntity = new ConfigEntity();
         $configEntity->set('fileMaxSize', 1);
         $configEntity->set('extensions', '*');
         $dummy->setConfig($configEntity);
@@ -315,13 +315,13 @@ final class AbstractEditorTest extends TestCase
         $uploadedFile->method('getClientOriginalExtension')
             ->willReturn('php');
 
-        $container = new Container;
+        $container = new Container();
         $container->instance(Translator::class, $this->createStub(Translator::class));
         Container::setInstance($container);
 
         $editorFileUploadRule = EditorFileUploadRule::make($dummy);
         $validator = (new Factory(
-            new IlluminateTranslator(new ArrayLoader, 'en'),
+            new IlluminateTranslator(new ArrayLoader(), 'en'),
         ))->make(
             ['file' => $uploadedFile],
             [
@@ -339,7 +339,7 @@ final class AbstractEditorTest extends TestCase
             ->willReturn(null);
 
         $extensionlessValidator = (new Factory(
-            new IlluminateTranslator(new ArrayLoader, 'en'),
+            new IlluminateTranslator(new ArrayLoader(), 'en'),
         ))->make(
             ['file' => $extensionlessUploadedFile],
             [
@@ -454,7 +454,7 @@ final class AbstractEditorTest extends TestCase
     private function invokedMethod(
         MockObject|Dummy $object,
         string $methodName,
-        array $arguments = []
+        array $arguments = [],
     ): mixed {
         $reflectionClass = new ReflectionClass($object);
         $reflectionMethod = $reflectionClass->getMethod($methodName);
@@ -471,7 +471,7 @@ final class AbstractEditorTest extends TestCase
     private function setStaticProperty(
         string $className,
         string $propertyName,
-        mixed $value
+        mixed $value,
     ): void {
         $reflectionProperty = new ReflectionProperty($className, $propertyName);
         $reflectionProperty->setValue(null, $value);

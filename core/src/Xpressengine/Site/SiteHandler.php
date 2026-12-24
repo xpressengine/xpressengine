@@ -84,7 +84,6 @@ class SiteHandler
     /**
      * setCurrentSite
      *
-     *
      * @return void
      */
     public function setCurrentSite(Site $site)

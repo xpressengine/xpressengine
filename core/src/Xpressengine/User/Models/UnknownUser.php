@@ -151,7 +151,6 @@ class UnknownUser implements UserInterface
     /**
      * 회원이 소유한 계정 중에 주어진 provider를 가진 계정을 반환한다.
      *
-     *
      * @return null
      */
     public function getAccountByProvider(string $provider)
@@ -194,7 +193,6 @@ class UnknownUser implements UserInterface
     /**
      * leave groups
      *
-     *
      * @return void
      */
     public function leaveGroups(array $groups)
@@ -209,7 +207,7 @@ class UnknownUser implements UserInterface
      */
     public function getAgreedTerms()
     {
-        return new Collection;
+        return new Collection();
     }
 
     /**
@@ -219,6 +217,6 @@ class UnknownUser implements UserInterface
      */
     private function throwNotSupportedException()
     {
-        throw new UnsupportedOperationForGuestOrUnknownException;
+        throw new UnsupportedOperationForGuestOrUnknownException();
     }
 }

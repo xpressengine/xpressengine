@@ -126,7 +126,7 @@ final class SafeModeController extends Controller
     /**
      * Clear cache.
      *
-     * @param  CacheManager  $cache  CacheManager instance
+     * @param CacheManager $cache CacheManager instance
      * @return RedirectResponse
      * @throws RouteNotFoundException
      */

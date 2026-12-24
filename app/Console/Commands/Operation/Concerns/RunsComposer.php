@@ -44,7 +44,6 @@ trait RunsComposer
     /**
      * Check the PHP settings and writable paths required by Composer.
      *
-     *
      * @throws Exception
      */
     protected function prepareComposer(): void
@@ -90,7 +89,7 @@ trait RunsComposer
         bool $skipPlugin = false,
         OutputInterface|string|null $output = null,
     ): int {
-        $php = (new PhpExecutableFinder)->find(includeArgs: false);
+        $php = (new PhpExecutableFinder())->find(includeArgs: false);
 
         if (! $php || ! function_exists('proc_open')) {
             throw new RuntimeException('Composer requires PHP CLI and proc_open.');
@@ -222,7 +221,13 @@ trait RunsComposer
         $root = base_path().DIRECTORY_SEPARATOR;
 
         foreach ($this->composerWritablePaths() as $writablePath) {
-            $label = str_starts_with($writablePath, $root) ? substr($writablePath, strlen($root)) : $writablePath;
+            $label = str_starts_with(
+                $writablePath,
+                $root
+            ) ? substr(
+                $writablePath,
+                strlen($root)
+            ) : $writablePath;
             $this->components->task(
                 "Check writable {$label}",
                 fn () => $this->assertComposerPathWritable($writablePath),

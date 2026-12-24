@@ -105,8 +105,9 @@ final class FetchFoldersAction
         ?string $keyword = '',
     ): EloquentCollection {
         if (! $user->isAdmin() || ! MediaLibraryIndexMode::isAdmin($indexMode)) {
-            return new EloquentCollection;
+            return new EloquentCollection();
         }
+
         $this->assertSite($folderItem);
 
         if (blank($keyword)) {
@@ -117,7 +118,10 @@ final class FetchFoldersAction
 
         foreach ($folderList as $childFolderItem) {
             $this->assertSite($childFolderItem);
-            $childFolderItem->setAttribute('file_count', $this->getChildHasFileCount($childFolderItem));
+            $childFolderItem->setAttribute(
+                'file_count',
+                $this->getChildHasFileCount($childFolderItem)
+            );
         }
 
         return $folderList;
@@ -129,8 +133,9 @@ final class FetchFoldersAction
         $user = Auth::authenticate();
 
         if (! $user->isAdmin()) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
+
         $this->assertSite($parentFolderItem);
         $count = MediaLibraryFile::query()->whereCurrentSite()->where(
             'folder_id',
@@ -168,10 +173,15 @@ final class FetchFoldersAction
         }
     }
 
-    private function findOrCreateInstanceFolderItem(MediaLibraryFolder $rootFolderItem, string $folderTitle): MediaLibraryFolder
-    {
+    private function findOrCreateInstanceFolderItem(
+        MediaLibraryFolder $rootFolderItem,
+        string $folderTitle
+    ): MediaLibraryFolder {
         $this->assertSite($rootFolderItem);
-        $childFolderItem = $this->folderRepository->findChildByName((string) $rootFolderItem->getKey(), $folderTitle);
+        $childFolderItem = $this->folderRepository->findChildByName(
+            (string) $rootFolderItem->getKey(),
+            $folderTitle
+        );
 
         if ($childFolderItem instanceof MediaLibraryFolder) {
             return $childFolderItem;
@@ -180,8 +190,10 @@ final class FetchFoldersAction
         return $this->storeInstanceFolderItem($rootFolderItem, $folderTitle);
     }
 
-    private function storeInstanceFolderItem(MediaLibraryFolder $parentFolderItem, string $folderTitle): MediaLibraryFolder
-    {
+    private function storeInstanceFolderItem(
+        MediaLibraryFolder $parentFolderItem,
+        string $folderTitle
+    ): MediaLibraryFolder {
         $folderItem = $this->folderRepository->storeItem([
             'parent_id' => $parentFolderItem->getKey(),
             'disk' => $parentFolderItem->getAttribute('disk'),

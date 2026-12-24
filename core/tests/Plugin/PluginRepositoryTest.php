@@ -44,7 +44,7 @@ final class PluginRepositoryTest extends TestCase
 
     #[DataProvider('metadataTimestampOffsets')]
     public function test_metadata_changes_refresh_theme_without_timestamp_bump(
-        int $offset
+        int $offset,
     ): void
     {
         $timestamp = 1_700_000_000;
@@ -163,7 +163,7 @@ final class PluginRepositoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->files = new Filesystem;
+        $this->files = new Filesystem();
         $this->root = sys_get_temp_dir().'/xe-plugin-manifest-'.bin2hex(random_bytes(8));
         $pluginDirectory = $this->root.'/plugins';
         $this->pluginPath = $pluginDirectory.'/shop';

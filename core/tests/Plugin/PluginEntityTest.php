@@ -46,7 +46,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(
             '\Xpressengine\Tests\Plugin\Sample\PluginSample',
-            $entity->getClass()
+            $entity->getClass(),
         );
     }
 
@@ -71,7 +71,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
 
     public function test_composer_autoload_files_run_once_across_plugin_copies(): void
     {
-        $files = new Filesystem;
+        $files = new Filesystem();
         $suffix = bin2hex(random_bytes(8));
         $root = sys_get_temp_dir().'/xe-plugin-autoload-'.$suffix;
         $package = 'example/plugin-'.$suffix;
@@ -100,7 +100,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
                     $record = pathinfo($file, PATHINFO_FILENAME).':'.$copy."\n";
                     $loader = '<?php file_put_contents(__DIR__."/../loads", '.var_export(
                         $record,
-                        true
+                        true,
                     ).', FILE_APPEND);';
                     $files->put($directory.'/'.$file, $loader);
                 }
@@ -128,7 +128,7 @@ final class PluginEntityTest extends \PHPUnit\Framework\TestCase
         } finally {
             unset(
                 $GLOBALS['__composer_autoload_files'][$loadedId],
-                $GLOBALS['__composer_autoload_files'][$fallbackId]
+                $GLOBALS['__composer_autoload_files'][$fallbackId],
             );
 
             $files->deleteDirectory($root);

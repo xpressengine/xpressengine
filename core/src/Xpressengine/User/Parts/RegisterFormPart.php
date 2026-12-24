@@ -35,11 +35,11 @@ abstract class RegisterFormPart
         ValidatesRequestsTrait::validate as traitValidate;
     }
 
-    const string ID = '';
+    public const string ID = '';
 
-    const string NAME = '';
+    public const string NAME = '';
 
-    const string DESCRIPTION = '';
+    public const string DESCRIPTION = '';
 
     protected $request;
 
@@ -66,6 +66,7 @@ abstract class RegisterFormPart
             if (! $file = $this->getDefaultFile()) {
                 throw $e;
             }
+
             $content = $this->getSkin()->setFile($file)->setData($this->data())->render();
         }
 

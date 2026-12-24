@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\DynamicField;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Config\ConfigEntity;
@@ -219,7 +219,7 @@ final class ConfigHandlerTest extends TestCase
         $this->assertEquals('prefix_group_id', $handler->getTableName($config));
         $this->assertEquals(
             'prefix_revision_group_id',
-            $handler->getRevisionTableName($config)
+            $handler->getRevisionTableName($config),
         );
         $this->assertTrue($handler->isTableMethodCreate($config));
     }

@@ -23,17 +23,17 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Tests\Support\RenderingTestCase;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Plugin\PluginRegister;
-use Xpressengine\Skin\Constructs\AbstractSkin;
 use Xpressengine\Skin\Actions\RenderSkinAction;
+use Xpressengine\Skin\Constructs\AbstractSkin;
 use Xpressengine\Skin\Providers\SkinBindServiceProvider;
 use Xpressengine\Skin\Stores\SkinInstanceStore;
 use Xpressengine\UIObject\AbstractUIObject;
 use Xpressengine\UIObject\Stores\UIObjectErrorDisplayRatingStore;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
-use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -67,7 +67,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
     public function test_skin_and_missing_uio_respect_debug_rating_privacy(
         bool $debug,
         string $rating,
-        bool $visible
+        bool $visible,
     ): void {
         $this->app['config']->set('app.debug', $debug);
 
@@ -91,7 +91,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
             ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
 
-        $prototype = new class extends AbstractSkin
+        $prototype = new class() extends AbstractSkin
         {
             protected function broken()
             {
@@ -156,7 +156,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
     public function test_ui_object_errors_stay_private_outside_authorized_debug(
         bool $debug,
         string $rating,
-        bool $visible
+        bool $visible,
     ): void
     {
         $this->app['config']->set('app.debug', $debug);
@@ -181,7 +181,7 @@ final class RenderingPrivacyTest extends RenderingTestCase
             ->with(Mockery::type(Error::class));
         $this->app->instance(ExceptionHandler::class, $handler);
 
-        $object = new class extends AbstractUIObject
+        $object = new class() extends AbstractUIObject
         {
             public function render()
             {

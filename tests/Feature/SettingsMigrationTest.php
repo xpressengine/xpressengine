@@ -46,12 +46,12 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        $migration = new ConfigMigration;
+        $migration = new ConfigMigration();
         $migration->install();
 
         $manager = new ConfigManager(new CacheDecorator(
             new ConfigRepository($this->connection),
-            new CacheRepository(new ArrayStore),
+            new CacheRepository(new ArrayStore()),
         ));
         $this->app->instance(ConfigManager::class, $manager);
 
@@ -129,6 +129,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
             'unrelated.google',
             siteKey: 'tenant',
         )['secret']);
+
         $this->assertTrue($migration->checkUpdated());
 
         $before = $this->rows(['config']);
@@ -143,12 +144,12 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        $migration = new ConfigMigration;
+        $migration = new ConfigMigration();
         $migration->install();
 
         $manager = new ConfigManager(new CacheDecorator(
             new ConfigRepository($this->connection),
-            new CacheRepository(new ArrayStore),
+            new CacheRepository(new ArrayStore()),
         ));
         $this->app->instance(ConfigManager::class, $manager);
 
@@ -186,20 +187,20 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        (new ConfigMigration)->install();
-        (new PermissionMigration)->install();
+        (new ConfigMigration())->install();
+        (new PermissionMigration())->install();
 
         $migrations = [
-            new CounterMigration,
-            new DocumentMigration,
-            new DynamicFieldMigration,
-            new PluginMigration,
-            new SettingsMigration,
-            new SkinMigration,
-            new MenuMigration,
-            new ThemeMigration,
-            new UserMigration,
-            new MediaLibraryMigration,
+            new CounterMigration(),
+            new DocumentMigration(),
+            new DynamicFieldMigration(),
+            new PluginMigration(),
+            new SettingsMigration(),
+            new SkinMigration(),
+            new MenuMigration(),
+            new ThemeMigration(),
+            new UserMigration(),
+            new MediaLibraryMigration(),
         ];
 
         foreach (['default', 'tenant'] as $site) {
@@ -233,6 +234,7 @@ final class SettingsMigrationTest extends CoreMigrationTestCase
         $themeCount = DB::table('config')
             ->where('name', 'theme.settings.theme/together@together')
             ->count();
+
         $this->assertSame(1, $themeCount);
 
         $plugin = $this->siteConfig('tenant', 'plugin');

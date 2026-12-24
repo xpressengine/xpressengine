@@ -37,7 +37,9 @@
                             >
                                 <i class="xi-angle-down"></i>
                                 <i class="xi-angle-up"></i>
-                                <span class="sr-only">{{ xe_trans('xe::fold') }}</span>
+                                <span class="sr-only">
+                                    {{ xe_trans('xe::fold') }}
+                                </span>
                             </a>
                         </div>
                     </div>

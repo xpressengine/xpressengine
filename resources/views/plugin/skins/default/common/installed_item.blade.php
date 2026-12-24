@@ -3,21 +3,10 @@
 
     /**
      * @var \Xpressengine\Plugin\PluginEntity $item
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginHandler $handler
-     */
-    /**
      * @var array<string, array<string, mixed>> $unresolvedComponents
-     */
-    /**
      * @var string $cId
-     */
-    /**
      * @var mixed $info
-     */
-
-    /**
      * @var string $pluginId
      */
     $pluginId = $item->getId();
@@ -27,25 +16,36 @@
      */
     $first = Arr::first($item->getAuthors() ?? []);
 @endphp
+
 <li class="list-group-item @if (!$item->isActivated()) off @endif ">
     <div class="list-group-item-checkbox">
         <label class="xe-label">
             <input
-                    type="checkbox"
-                    value="{{ $pluginId }}"
-                    class="__xe_checkbox"
+                type="checkbox"
+                value="{{ $pluginId }}"
+                class="__xe_checkbox"
             />
             <span class="xe-input-helper"></span>
-            <span class="xe-label-text xe-sr-only">체크박스</span>
+            <span class="xe-label-text xe-sr-only">
+                체크박스
+            </span>
         </label>
     </div>
 
     <div class="left-group">
-        <span class="plugin-title">{{ $item->getTitle() }}</span>
+        <span class="plugin-title">
+            {{ $item->getTitle() }}
+        </span>
         <dl>
-            <dt class="sr-only">version</dt>
-            <dd>Version {{ $item->getVersion() }}</dd>
-            <dt class="sr-only">{{ xe_trans('xe::author') }}</dt>
+            <dt class="sr-only">
+                version
+            </dt>
+            <dd>
+                Version {{ $item->getVersion() }}
+            </dd>
+            <dt class="sr-only">
+                {{ xe_trans('xe::author') }}
+            </dt>
             <dd>By
                 @if ($first)
                     <a
@@ -57,9 +57,15 @@
                     </a>
                 @endif
             </dd>
-            <dt class="sr-only">{{ xe_trans('xe::installPath') }}</dt>
-            <dd>plugins/{{ $pluginId }}</dd>
-            <dt class="sr-only">{{ xe_trans('xe::pluginDetails') }}</dt>
+            <dt class="sr-only">
+                {{ xe_trans('xe::installPath') }}
+            </dt>
+            <dd>
+                plugins/{{ $pluginId }}
+            </dd>
+            <dt class="sr-only">
+                {{ xe_trans('xe::pluginDetails') }}
+            </dt>
             <dd>
                 <a
                     href="{{ route('settings.plugins.show', array_merge([$pluginId], request()->all())) }}">
@@ -74,12 +80,13 @@
         @if (array_has($unresolvedComponents, $pluginId))
             <hr>
             <div
-                class="alert alert-warning"
-                role="alert"
-                style="margin-top:10px;"
+                    class="alert alert-warning"
+                    role="alert"
+                    style="margin-top:10px;"
             >
                 <p><i class="xi-info-o txt_red"></i>
-                    {{ xe_trans('xe::componentNotRegisteredProperly') }}</p>
+                    {{ xe_trans('xe::componentNotRegisteredProperly') }}
+                </p>
                 <ul class="list-unstyled">
                     @foreach (array_get($unresolvedComponents, $pluginId) as $cId => $info)
                         {{ $cId }}
@@ -153,8 +160,10 @@
                 data-url="{{ route('settings.plugins.manage.activate') }}"
                 class="xe-btn xe-btn-positive-outline __xe_activate_plugin"
                 data-plugin-id="{{ $pluginId }}"
-                @if (array_key_exists($pluginId, $handler->getErrors())) disabled @endif
-            >{{ xe_trans('xe::activation') }}</button>
+                @if (array_key_exists($pluginId, $handler->
+                getErrors())) disabled @endif
+            >{{ xe_trans('xe::activation') }}
+            </button>
 
             <button
                     type="button"

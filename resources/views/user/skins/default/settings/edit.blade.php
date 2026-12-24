@@ -1,29 +1,17 @@
 @php
     use Xpressengine\Config\ConfigManager;
+    use Xpressengine\User\UserHandler;
+    use App\Facades\XeFrontend;
 
     /**
      * @var \Xpressengine\User\Models\User $user
-     */
-    /**
      * @var \Xpressengine\User\Models\UserEmail $mail
-     */
-    /**
      * @var \Xpressengine\User\EmailInterface $pending
-     */
-    /**
      * @var \Xpressengine\User\PasswordValidator $passwordValidator
-     */
-    /**
      * @var array<string, \Xpressengine\DynamicField\AbstractType> $fieldTypes
-     */
-    /**
      * @var string $id
-     */
-    /**
      * @var \Xpressengine\DynamicField\AbstractType $fieldType
      */
-    use Xpressengine\User\UserHandler;
-    use App\Facades\XeFrontend;
 @endphp
 
 
@@ -47,10 +35,10 @@
     </h2>
     <div class="__xe_setting __xe_settingEmail" data-origin-email="{{ $user->email }}">
         <div class="setting-group">
-            <!--[D] a 링크 클릭 시 뒤에 오는 setting-detail block 처리,같은 카드 내 block처리된 부분도 none 처리   -->
+            {{-- [D] a 링크 클릭 시 뒤에 오는 setting-detail block 처리,같은 카드 내 block처리된 부분도 none 처리   --}}
             <a href="#" class="__xe_editBtn">
                 <div class="setting-left">
-                    <!--[D] 변경내용 저장 후 변경 값으로 저장  -->
+                    {{-- [D] 변경내용 저장 후 변경 값으로 저장  --}}
                     <p>{{ xe_trans('xe::emailAddress') }}</p><em
                         class="text-gray">{{ $user->email }}</em>
                 </div>
@@ -61,7 +49,9 @@
                 <p>
                     {{ xe_trans('xe::account') }} {{ xe_trans('xe::email') }}
                 </p>
-                <em class="text-gray2">{{ xe_trans('xe::canSetupEmails') }}</em>
+                <em class="text-gray2">
+                    {{ xe_trans('xe::canSetupEmails') }}
+                </em>
 
                 <div class="__xe_mailList">
                     @foreach ($user->emails as $mail)
@@ -76,19 +66,25 @@
                                         @checked($user->email === $mail->address)
                                 />
                                 <span class="xe-input-helper"></span>
-                                <!--[D] 체크 시 inpt_chk에  on 클래스 추가-->
-                                <span class="xe-label-text">{{ $mail->address }}</span>
+                                {{-- [D] 체크 시 inpt_chk에  on 클래스 추가 --}}
+                                <span class="xe-label-text">
+                                    {{ $mail->address }}
+                                </span>
                             </label>
                             @if ($user->email !== $mail->address)
-                                <span class="dot"> · </span>
+                                <span class="dot">
+                                    ·
+                                </span>
                                 <button
                                     class="xe-btn xe-btn-link __xe_wantDeleteBtn">
                                     {{ xe_trans('xe::delete') }}
                                 </button>
                                 <span class="__xe_confirmDelete" style="display: none">
-                                    <span>{{ xe_trans('xe::confirmDelete') }}</span>
+                                    <span>
+                                        {{ xe_trans('xe::confirmDelete') }}
+                                    </span>
                                     <button class="xe-btn xe-btn-link __xe_deleteConfirmBtn"
-                                        data-email="{{ $mail->address }}"
+                                            data-email="{{ $mail->address }}"
                                     >
                                         {{ xe_trans('xe::confirm') }}
                                     </button>
@@ -117,25 +113,27 @@
                             <input type="text" class="__xe_confirmCodeInput xe-form-control">
                             <span class="xe-input-group-btn">
                                 <button class="__xe_confirmCodeBtn xe-btn xe-btn-secondary"
-                                    type="button"
+                                        type="button"
                                 >
                                     {{ xe_trans('xe::confirmation') }}
                                 </button>
                             </span>
                         </div>
                         <button class="btn xe-btn xe-btn-link __xe_resendConfirmBtn"
-                            data-email="{{ $pending->address }}"
+                                data-email="{{ $pending->address }}"
                         >
                             {{ xe_trans('xe::resendEmail') }}
                         </button>
 
                         <button class="btn xe-btn xe-btn-link __xe_deletePendingBtn"
-                            data-email="{{ $pending->address }}"
+                                data-email="{{ $pending->address }}"
                         >
                             {{ xe_trans('xe::delete') }}
                         </button>
                     </div>
-                    <em class="text-message">&nbsp;</em>
+                    <em class="text-message">
+                        &nbsp;
+                    </em>
                 </div>
             @else
                 <div class="setting-detail-content __xe_addEmailBox">
@@ -151,7 +149,9 @@
                             {{ xe_trans('xe::add') }}
                         </button>
                     </div>
-                    <em class="text-message __xe_message">&nbsp;</em>
+                    <em class="text-message __xe_message">
+                        &nbsp;
+                    </em>
                 </div>
             @endif
 
@@ -176,7 +176,12 @@
                     <p>
                         {{ xe_trans('xe::id') }}
                     </p>
-                    <em class="text-gray2" style="margin-bottom: 0;">{{ $user->login_id }}</em>
+                    <em
+                            class="text-gray2"
+                            style="margin-bottom: 0;"
+                    >
+                        {{ $user->login_id }}
+                    </em>
                 </div>
             </div>
         </div>
@@ -193,17 +198,20 @@
              */
             $oldName = old('name', $displayName);
         @endphp
+
         <div
-            class="__xe_setting __xe_settingDisplayName"
-            data-origin-name="{{ $displayName }}"
-            data-init-name="{{ is_string($oldName) ? $oldName : $displayName }}"
+                class="__xe_setting __xe_settingDisplayName"
+                data-origin-name="{{ $displayName }}"
+                data-init-name="{{ is_string($oldName) ? $oldName : $displayName }}"
         >
             <div class="setting-group">
                 <a href="#" class="__xe_editBtn">
                     <div class="setting-left">
                         <p>{{ xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')) }}
                         </p>
-                        <em class="__xe_displayName text-gray">{{ $user->getDisplayName() }}</em>
+                        <em class="__xe_displayName text-gray">
+                            {{ $user->getDisplayName() }}
+                        </em>
                     </div>
                 </a>
             </div>
@@ -269,7 +277,9 @@
                 <p>
                     {{ xe_trans('xe::changePassword') }}
                 </p>
-                <em class="text-gray2">{{ $passwordValidator->getMessage() }}</em>
+                <em class="text-gray2">
+                    {{ $passwordValidator->getMessage() }}
+                </em>
                 @if ($user->password)
                     <div class="password-content __xe_currentPassword">
                         <p class="txt_pw">
@@ -281,7 +291,9 @@
                             name="current_password"
                             autocomplete="current-password"
                         >
-                        <em class="text-message">&nbsp;</em>
+                        <em class="text-message">
+                            &nbsp;
+                        </em>
                     </div>
                 @endif
                 <div class="password-content xu-form-group __xe_newPassword">
@@ -289,22 +301,24 @@
                         {{ xe_trans('xe::newPassword') }}
                     </p>
                     <input
-                            type="password"
-                            class="xe-form-control"
-                            name="password"
-                            autocomplete="new-password"
+                        type="password"
+                        class="xe-form-control"
+                        name="password"
+                        autocomplete="new-password"
                     />
-                    <em class="text-message">&nbsp;</em>
+                    <em class="text-message">
+                        &nbsp;
+                    </em>
                 </div>
                 <div class="password-content xu-form-group __xe_passwordConfirm">
                     <p class="txt_pw">
                         {{ xe_trans('xe::newPasswordConfirm') }}
                     </p>
                     <input
-                            type="password"
-                            class="xe-form-control"
-                            name="password_confirmation"
-                            autocomplete="new-password"
+                        type="password"
+                        class="xe-form-control"
+                        name="password_confirmation"
+                        autocomplete="new-password"
                     />
                     <p class="text-message">
                         &nbsp;
@@ -360,7 +374,9 @@
                     <p>
                         {{ xe_trans('xe::confirmNeedAccountDeletion') }}
                     </p>
-                    <em class="text-gray">{{ xe_trans('xe::warningAboutAccountDeletion') }}</em>
+                    <em class="text-gray">
+                        {{ xe_trans('xe::warningAboutAccountDeletion') }}
+                    </em>
                 </div>
                 <div class="setting-right">
                     <button
@@ -372,9 +388,9 @@
         </div>
         <div class="setting-detail" style="display: none;">
             <form
-                method="post"
-                class="__xe_form"
-                action="{{ route('user.settings.leave') }}"
+                    method="post"
+                    class="__xe_form"
+                    action="{{ route('user.settings.leave') }}"
             >
                 @csrf
                 <div class="setting-detail-content">
@@ -382,9 +398,13 @@
                         {{ xe_trans('xe::accountDeleteCaution') }}
                     </p>
                     <em
-                        class="text-gray">{{ xe_trans('xe::accountDeleteCautionDescription') }}</em>
+                        class="text-gray">
+                        {{ xe_trans('xe::accountDeleteCautionDescription') }}
+                    </em>
                     <ul class="acount-list">
-                        <li>{{ xe_trans('xe::accountDeleteCaution1') }}</li>
+                        <li>
+                            {{ xe_trans('xe::accountDeleteCaution1') }}
+                        </li>
                     </ul>
                     <label class="xe-label">
                         <input
@@ -395,8 +415,12 @@
                         >
                         <span class="xe-input-helper"></span>
                         <span
-                            class="xe-label-text">{{ xe_trans('xe::agreeAccountDeleteCaution') }}</span>
-                        <em class="text-message __xe_message">&nbsp;</em>
+                            class="xe-label-text">
+                            {{ xe_trans('xe::agreeAccountDeleteCaution') }}
+                        </span>
+                        <em class="text-message __xe_message">
+                            &nbsp;
+                        </em>
                     </label>
                 </div>
                 <div class="xe-btn-group-all">
@@ -415,7 +439,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function($) {
 
         /**
@@ -452,4 +477,5 @@
             window.closeSetting({field: id, showUrl: url});
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

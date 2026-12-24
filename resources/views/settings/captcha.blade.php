@@ -6,26 +6,16 @@
      *     driver: string,
      *     apis: array<string, array<string, mixed>>
      * } $config
-     */
-    /**
+     *
      * @var array<int, string> $drivers
-     */
-    /**
      * @var array<string, array<string, bool>> $secretConfigured
-     */
-    /**
      * @var string $driver
-     */
-    /**
      * @var array<string, mixed> $driverConfig
-     */
-    /**
      * @var string $fieldName
-     */
-    /**
      * @var mixed $value
      */
 @endphp
+
 @section('page_title')
     <h2>
         {{ xe_trans('xe::captchaSettings') }}
@@ -72,9 +62,11 @@
                                 class="form-control"
                         >
                             @foreach ($drivers as $driver)
-                                {{-- blade-formatter-disable --}}<option value="{{ $driver }}" @selected($config['driver'] === $driver)>
+                                {{-- blade-formatter-disable --}}
+                                <option value="{{ $driver }}" @selected($config['driver'] === $driver)>
                                     {{ ucfirst($driver) }}
-                                </option>{{-- blade-formatter-enable --}}
+                                </option>
+                                {{-- blade-formatter-enable --}}
                             @endforeach
                         </select>
                     </div>
@@ -132,7 +124,9 @@
                                     class="btn-link panel-toggle"
                             >
                                 <i class="xi-angle-down"></i><i class="xi-angle-up"></i>
-                                <span class="sr-only">{{ xe_trans('xe::fold') }}</span>
+                                <span class="sr-only">
+                                    {{ xe_trans('xe::fold') }}
+                                </span>
                             </a>
                         </div>
                     </div>
@@ -201,12 +195,12 @@
                                                 {{ $fieldLabel }}
                                             </label>
                                             <input
-                                                id="{{ $inputId }}"
-                                                type="{{ $inputType }}"
-                                                class="form-control"
-                                                name="apis[{{ $driver }}][{{ $fieldName }}]"
-                                                value="{{ $isSecretField ? '' : $value }}"
-                                                placeholder="{{ $inputPlaceholder }}"
+                                                    id="{{ $inputId }}"
+                                                    type="{{ $inputType }}"
+                                                    class="form-control"
+                                                    name="apis[{{ $driver }}][{{ $fieldName }}]"
+                                                    value="{{ $isSecretField ? '' : $value }}"
+                                                    placeholder="{{ $inputPlaceholder }}"
                                                 {!! $inputAutocompleteAttribute !!}
                                             >
                                         </div>

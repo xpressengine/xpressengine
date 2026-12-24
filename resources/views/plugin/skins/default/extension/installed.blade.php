@@ -4,23 +4,11 @@
 
     /**
      * @var array<string, \Xpressengine\Plugin\PluginEntity> $extensions
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $item
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginHandler $handler
-     */
-    /**
      * @var array<string, array<string, mixed>> $unresolvedComponents
-     */
-    /**
      * @var array<string, string> $componentTypes
-     */
-    /**
      * @var string $key
-     */
-    /**
      * @var string $component
      */
 @endphp
@@ -45,14 +33,14 @@
             aria-label="{{ xe_trans('xe::installedExtension') }}"
     >
         <input
-                type="hidden"
-                name="status"
-                value="{{ GlobalRequest::query('status') }}"
+            type="hidden"
+            name="status"
+            value="{{ GlobalRequest::query('status') }}"
         />
         <input
-                type="hidden"
-                name="component"
-                value="{{ GlobalRequest::query('component') }}"
+            type="hidden"
+            name="component"
+            value="{{ GlobalRequest::query('component') }}"
         />
 
         <div class="col-sm-12">
@@ -115,37 +103,43 @@
                                         data-url="{{ route('settings.plugins.manage.activate') }}"
                                         class="btn btn-default on __xe_activate_plugin"
                                         disabled
-                                ><span>{{ xe_trans('xe::activate') }}</span></button>
+                                >
+                                    <span>{{ xe_trans('xe::activate') }}</span>
+                                </button>
 
                                 <button
                                         type="button"
                                         data-url="{{ route('settings.plugins.manage.deactivate') }}"
                                         class="btn btn-default on __xe_deactivate_plugin"
                                         disabled
-                                ><span>{{ xe_trans('xe::deactivate') }}</span></button>
+                                >
+                                    <span>{{ xe_trans('xe::deactivate') }}</span>
+                                </button>
 
                                 <button
                                         type="button"
                                         data-url="{{ route('settings.plugins.manage.delete') }}"
                                         class="btn btn-default on __xe_remove_plugin"
                                         disabled
-                                ><span>{{ xe_trans('xe::delete') }}</span></button>
+                                >
+                                    <span>{{ xe_trans('xe::delete') }}</span>
+                                </button>
                             </div>
                         </div>
                         <div class="pull-right text-align--right">
                             <div class="search-btn-group">
                                 <a href="{{ route('settings.plugins.manage.make.plugin') }}"
-                                    class="xe-btn xe-btn-primary __xe_make_plugin"
+                                        class="xe-btn xe-btn-primary __xe_make_plugin"
                                 ><i class="xi-puzzle"></i> {{ xe_trans('xe::plugin') }}
                                     {{ xe_trans('xe::create') }}</a>
 
                                 <a href="{{ route('settings.plugins.manage.make.theme') }}"
-                                    class="xe-btn __xe_make_theme"
+                                        class="xe-btn __xe_make_theme"
                                 ><i class="xi-layout-snb-o"></i> {{ xe_trans('xe::theme') }}
                                     {{ xe_trans('xe::create') }}</a>
 
                                 <a href="{{ route('settings.plugins.manage.make.skin') }}"
-                                    class="xe-btn __xe_make_skin"
+                                        class="xe-btn __xe_make_skin"
                                 ><i class="xi-paper-o"></i> {{ xe_trans('xe::skin') }}
                                     {{ xe_trans('xe::create') }}</a>
                             </div>
@@ -209,7 +203,9 @@
                                             type="submit"
                                             class="btn btn-default"
                                             aria-label="{{ xe_trans('xe::search') }}"
-                                    ><i class="xi-search"></i></button>
+                                    >
+                                        <i class="xi-search"></i>
+                                    </button>
                                 </span>
                             </div>
                         </div>
@@ -242,7 +238,8 @@
     <input type="hidden" name="pluginId[]">
 </form>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function(){
         $(document).on('click', '.plugin-install', function(){
             $("#xe-install-plugin").find('[name="pluginId[]"]').val($(this).data('target'));
@@ -262,4 +259,5 @@
             $(this).closest('form').submit()
         })
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

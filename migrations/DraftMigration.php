@@ -44,33 +44,36 @@ final class DraftMigration extends Migration
             return;
         }
 
-        Schema::create(self::TABLE, static function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::TABLE,
+            static function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('id', 36)
-                ->comment('임시글 고유 ID');
+                $blueprint->string('id', 36)
+                    ->comment('임시글 고유 ID');
 
-            $blueprint->string('user_id', 36)
-                ->comment('작성자 사용자 ID');
+                $blueprint->string('user_id', 36)
+                    ->comment('작성자 사용자 ID');
 
-            $blueprint->string('key')
-                ->comment('임시 저장 키 (예: 콘텐츠 또는 인스턴스 식별자)');
+                $blueprint->string('key')
+                    ->comment('임시 저장 키 (예: 콘텐츠 또는 인스턴스 식별자)');
 
-            $blueprint->text('val')
-                ->comment('임시 저장된 본문 내용');
+                $blueprint->text('val')
+                    ->comment('임시 저장된 본문 내용');
 
-            $blueprint->mediumText('etc')
-                ->comment('기타 부가 메타 정보');
+                $blueprint->mediumText('etc')
+                    ->comment('기타 부가 메타 정보');
 
-            $blueprint->boolean('is_auto')
-                ->default(false)
-                ->comment('자동 저장 여부 (0: 수동, 1: 자동 저장)');
+                $blueprint->boolean('is_auto')
+                    ->default(false)
+                    ->comment('자동 저장 여부 (0: 수동, 1: 자동 저장)');
 
-            $blueprint->timestamp('created_at')
-                ->nullable()
-                ->comment('임시 저장 생성일시');
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('임시 저장 생성일시');
 
-            $blueprint->primary('id');
-        });
+                $blueprint->primary('id');
+            }
+        );
     }
 }

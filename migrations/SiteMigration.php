@@ -131,7 +131,10 @@ final class SiteMigration extends Migration
         Schema::table(
             table: self::SITE_TABLE,
             callback: function (Blueprint $blueprint): void {
-                $this->addTimestampColumns($blueprint, Schema::getConnection()->getDriverName() !== 'sqlite');
+                $this->addTimestampColumns(
+                    $blueprint,
+                    Schema::getConnection()->getDriverName() !== 'sqlite'
+                );
             },
         );
     }

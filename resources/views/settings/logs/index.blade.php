@@ -1,42 +1,21 @@
 @php
     use Xpressengine\User\Models\UnknownUser;
-
-    /**
-     * @var array<string, class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface>> $loggers
-     */
-    /**
-     * @var \Illuminate\Pagination\LengthAwarePaginator<int, \Xpressengine\Log\Models\Log> $logs
-     */
-    /**
-     * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User> $admins
-     */
-    /**
-     * @var class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface>|null $logger
-     */
-    /**
-     * @var class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface> $selectedLogger
-     */
-    /**
-     * @var \Xpressengine\User\Models\User $admin
-     */
-    /**
-     * @var \Xpressengine\User\Models\User $selectedAdmin
-     */
-    /**
-     * @var \Xpressengine\Log\Models\Log $log
-     */
-    /**
-     * @var string $name
-     */
-    /**
-     * @var mixed $value
-     */
-    /**
-     * @var \Illuminate\Contracts\Support\Htmlable $pagination
-     */
     use App\Facades\XeFrontend;
     use Illuminate\Support\Arr;
 
+    /**
+     * @var array<string, class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface>> $loggers
+     * @var \Illuminate\Pagination\LengthAwarePaginator<int, \Xpressengine\Log\Models\Log> $logs
+     * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User> $admins
+     * @var class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface>|null $logger
+     * @var class-string<\Xpressengine\Log\Loggers\Concerns\LoggerInterface> $selectedLogger
+     * @var \Xpressengine\User\Models\User $admin
+     * @var \Xpressengine\User\Models\User $selectedAdmin
+     * @var \Xpressengine\Log\Models\Log $log
+     * @var string $name
+     * @var mixed $value
+     * @var \Illuminate\Contracts\Support\Htmlable $pagination
+     */
     XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
 @endphp
 
@@ -64,9 +43,11 @@
                                         </a>
                                     </li>
                                     @foreach ($loggers as $logger)
-                                        <li @class([
-                                            'active' => request()->query('type') === $logger::getLoggerId(),
-                                        ])>
+                                        <li
+                                            @class([
+                                                'active' => request()->query('type') === $logger::getLoggerId(),
+                                            ])
+                                        >
                                             <a
                                                 href="{{ route('settings.setting.log.index', array_merge(request()->all(), ['type' => $logger::getLoggerId()])) }}">
                                                 {{ $logger::getLoggerTitle() }}
@@ -79,10 +60,10 @@
                                 </ul>
                             @show
                             <button
-                                type="button"
-                                class="btn btn-default dropdown-toggle"
-                                data-toggle="dropdown"
-                                aria-expanded="false"
+                                    type="button"
+                                    class="btn btn-default dropdown-toggle"
+                                    data-toggle="dropdown"
+                                    aria-expanded="false"
                             >
                                 {{ isset($selectedLogger) ? $selectedLogger::getLoggerTitle() : xe_trans('xe::types') }}
                                 <span class="caret"></span>
@@ -112,10 +93,10 @@
                                 </ul>
                             @show
                             <button
-                                type="button"
-                                class="btn btn-default dropdown-toggle"
-                                data-toggle="dropdown"
-                                aria-expanded="false"
+                                    type="button"
+                                    class="btn btn-default dropdown-toggle"
+                                    data-toggle="dropdown"
+                                    aria-expanded="false"
                             >
                                 {{ isset($selectedAdmin) ? $selectedAdmin->getDisplayName() : xe_trans('xe::userRatingManager') }}
                                 <span class="caret"></span>
@@ -133,9 +114,9 @@
                             >
                                 @foreach (request()->all() as $name => $value)
                                     <input
-                                            type="hidden"
-                                            name="{{ $name }}"
-                                            value="{{ $value }}"
+                                        type="hidden"
+                                        name="{{ $name }}"
+                                        value="{{ $value }}"
                                     />
                                 @endforeach
                                 <button type="submit"
@@ -162,7 +143,9 @@
                                             class="btn btn-default dropdown-toggle"
                                             data-toggle="dropdown"
                                             aria-expanded="false"
-                                    ><i class="xi-calendar-check"></i></button>
+                                    >
+                                        <i class="xi-calendar-check"></i>
+                                    </button>
                                 </div>
 
                                 <div class="search-input-group">
@@ -236,12 +219,12 @@
                                 </div>
                                 <div class="search-input-group">
                                     <input
-                                            type="text"
-                                            name="keyword"
-                                            class="form-control"
-                                            aria-label="Text input with dropdown button"
-                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                            value="{{ request()->query('keyword') }}"
+                                        type="text"
+                                        name="keyword"
+                                        class="form-control"
+                                        aria-label="Text input with dropdown button"
+                                        placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                        value="{{ request()->query('keyword') }}"
                                     />
                                     <button type="submit" class="btn-link">
                                         <i class="xi-search"></i>
@@ -250,16 +233,16 @@
                                 </div>
                                 @foreach (request()->except(['keyfield', 'keyword', 'page', 'startDate', 'endDate']) as $name => $value)
                                     <input
-                                            type="hidden"
-                                            name="{{ $name }}"
-                                            value="{{ $value }}"
+                                        type="hidden"
+                                        name="{{ $name }}"
+                                        value="{{ $value }}"
                                     />
                                 @endforeach
                                 <input
-                                        type="hidden"
-                                        class="__xe_keyfield"
-                                        name="keyfield"
-                                        value="{{ request()->query('keyfield') }}"
+                                    type="hidden"
+                                    class="__xe_keyfield"
+                                    name="keyfield"
+                                    value="{{ request()->query('keyfield') }}"
                                 />
                             </form>
                         </div>
@@ -333,7 +316,8 @@
 </div>
 
 
-{{-- blade-formatter-disable --}}<script type="text/javascript">
+{{-- blade-formatter-disable --}}
+<script type="text/javascript">
 
     window.LogList = (function() {
         let self;
@@ -380,4 +364,5 @@
             }
         }
     })().init();
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

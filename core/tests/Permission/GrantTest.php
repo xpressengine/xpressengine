@@ -22,7 +22,7 @@ final class GrantTest extends TestCase
 {
     public function test_legacy_set_preserves_empty_options(): void
     {
-        $grant = new Grant;
+        $grant = new Grant();
 
         $grant->set('access', Grant::GROUP_TYPE, []);
 
@@ -33,7 +33,7 @@ final class GrantTest extends TestCase
 
     public function test_set_with_two_arguments_still_sets_whole_action_value(): void
     {
-        $grant = new Grant;
+        $grant = new Grant();
 
         $grant->set('access', Grant::RATING_TYPE);
 
@@ -54,7 +54,7 @@ final class GrantTest extends TestCase
 
     public function test_except_with_two_arguments_adds_legacy_except_payload(): void
     {
-        $grant = new Grant;
+        $grant = new Grant();
 
         $result = $grant->except('edit', [1]);
 

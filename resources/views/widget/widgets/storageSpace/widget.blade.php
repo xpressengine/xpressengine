@@ -1,4 +1,6 @@
 @php
+    use Illuminate\Support\Js;
+
     /**
      * @var array<string, array{
      *     bytes: array<string, int|float>,
@@ -8,25 +10,19 @@
      *         count: int|float
      *     }
      * }> $list
-     */
-    /**
+     *
      * @var int|float $siteTotalBytes
-     */
-    /**
+     *
      * @var array{
      *     total: int|float,
      *     free: int|float,
      *     used: int|float,
      *     percentage: int|float
      * } $systemDisk
-     */
-    /**
+     *
      * @var string $widgetUuid
-     */
-    /**
      * @var string $disk
-     */
-    /**
+     *
      * @var array{
      *     bytes: array<string, int|float>,
      *     count: array<string, int|float>,
@@ -35,18 +31,14 @@
      *         count: int|float
      *     }
      * } $value
-     */
-    /**
+     *
      * @var string $mime
-     */
-    /**
      * @var int|float $size
      */
 
-    use Illuminate\Support\Js;
-
     $widgetUuid = uniqid('storage_');
 @endphp
+
 @if (sizeof($list) == 0)
     <div class="panel xe-storage-panel xe-storage-empty">
         <div class="panel-heading xe-storage-heading">
@@ -74,7 +66,7 @@
                     </div>
                     <div>
                         <a href="{{ route('settings.mediaLibrary.contents') }}"
-                            class="btn btn-default"
+                                class="btn btn-default"
                         >
                             더보기
                         </a>
@@ -84,7 +76,7 @@
 
             <div class="panel-body xe-storage-body">
                 <div id="storage-chart-{{ $widgetUuid }}-{{ $disk }}"
-                    class="xe-storage-chart-container"
+                        class="xe-storage-chart-container"
                 ></div>
             </div>
 
@@ -95,34 +87,50 @@
                     </h4>
                     <div class="xe-storage-stats-row">
                         <div class="xe-storage-stat-col">
-                            <span class="xe-storage-stat-label">웹사이트 사용량</span>
+                            <span class="xe-storage-stat-label">
+                                웹사이트 사용량
+                            </span>
                             <strong
-                                class="xe-storage-stat-value xe-val-site">{{ bytes($siteTotalBytes) }}</strong>
+                                class="xe-storage-stat-value xe-val-site">
+                                {{ bytes($siteTotalBytes) }}
+                            </strong>
                         </div>
                         <div class="xe-storage-stat-col">
-                            <span class="xe-storage-stat-label">전체 사용 중</span>
+                            <span class="xe-storage-stat-label">
+                                전체 사용 중
+                            </span>
                             <strong
-                                class="xe-storage-stat-value xe-val-used">{{ bytes($systemDisk['used']) }}</strong>
+                                class="xe-storage-stat-value xe-val-used">
+                                {{ bytes($systemDisk['used']) }}
+                            </strong>
                         </div>
                         <div class="xe-storage-stat-col">
-                            <span class="xe-storage-stat-label">여유 용량</span>
+                            <span class="xe-storage-stat-label">
+                                여유 용량
+                            </span>
                             <strong
-                                class="xe-storage-stat-value xe-val-free">{{ bytes($systemDisk['free']) }}</strong>
+                                class="xe-storage-stat-value xe-val-free">
+                                {{ bytes($systemDisk['free']) }}
+                            </strong>
                         </div>
                         <div class="xe-storage-stat-col">
-                            <span class="xe-storage-stat-label">사용률</span>
+                            <span class="xe-storage-stat-label">
+                                사용률
+                            </span>
                             <strong
-                                class="xe-storage-stat-value xe-val-percentage">{{ sprintf('%.2f', $systemDisk['percentage']) }}%</strong>
+                                class="xe-storage-stat-value xe-val-percentage">
+                                {{ sprintf('%.2f', $systemDisk['percentage']) }}%
+                            </strong>
                         </div>
 
                     </div>
                     <div class="progress xe-storage-progress-wrapper">
                         <div
-                            class="progress-bar xe-storage-progress-bar"
-                            role="progressbar"
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                            style="width: {{ $systemDisk['percentage'] }}%;"
+                                class="progress-bar xe-storage-progress-bar"
+                                role="progressbar"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                style="width: {{ $systemDisk['percentage'] }}%;"
                         >
                         </div>
                     </div>
@@ -133,7 +141,8 @@
 @endif
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     jQuery(function() {
         function formatBytes(bytes, decimals) {
             if (typeof decimals === 'undefined') decimals = 2;
@@ -248,7 +257,8 @@
             })();
         @endforeach
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}
 
 {{ XeFrontend::html('storage_space_widget_style')->content(
         '

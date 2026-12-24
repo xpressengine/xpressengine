@@ -68,7 +68,8 @@ final class LocalizedValidationIntegrationTest extends TestCase
 
         $this->assertSame([], $make([])->validated());
         $this->assertSame(['translations' => ['en' => ['title' => null]]], TranslationRules::normalize(
-            $make(['title' => ['en' => null]])->validated(), ['title'],
+            $make(['title' => ['en' => null]])->validated(),
+            ['title'],
         ));
         $this->assertTrue($make(['title' => ''])->fails());
         $this->assertTrue($make(['title' => 'user::foreign'])->fails());
@@ -86,16 +87,19 @@ final class LocalizedValidationIntegrationTest extends TestCase
             "$prefix/locale/en" => '',
         ]);
         $validate = static fn () => app('validator')->make(['title' => '제목'], ['title' => 'langRequired']);
+
         $this->assertTrue($validate()->fails());
         request()->merge(["$prefix/locale/en" => 'Title']);
         $this->assertTrue($validate()->passes());
 
         $connection = app('db')->connection();
         $connection->enableQueryLog();
+
         try {
             $data = ['title' => ['ko' => '제목', 'en' => null]];
             $rules = TranslationRules::make(['title' => ['required', 'string']], $data);
             $validated = app('validator')->make($data, $rules)->validated();
+
             $this->assertSame([
                 'title' => '제목',
                 'translations' => ['en' => ['title' => null]],
@@ -119,7 +123,7 @@ final class LocalizedValidationIntegrationTest extends TestCase
         $this->assertTrue($validator->fails());
         $this->assertSame(
             'A menu title is required.',
-            $validator->errors()->first('itemTitle')
+            $validator->errors()->first('itemTitle'),
         );
     }
 

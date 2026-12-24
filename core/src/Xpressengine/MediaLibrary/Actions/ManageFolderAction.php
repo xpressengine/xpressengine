@@ -84,8 +84,9 @@ final class ManageFolderAction
                 XeSite::getCurrentSiteKey(),
             )->orWhereNull('site_key');
         })->exists()) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
+
         XeDB::transaction(function () use ($folder, $parent, $destination): void {
             $this->unlinkHierarchy($folder, $parent);
             $this->linkHierarchy($folder, $destination);
@@ -138,7 +139,7 @@ final class ManageFolderAction
         $guard = app('auth')->guard();
 
         if (! $guard->authenticate()->isAdmin()) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
     }
 
@@ -157,7 +158,10 @@ final class ManageFolderAction
 
     private function nextOrdering(MediaLibraryFolder $parent): int
     {
-        return (MediaLibraryFolder::query()->whereCurrentSite()->where('parent_id', $parent->getKey())->max('ordering') ?? -1) + 1;
+        return (MediaLibraryFolder::query()->whereCurrentSite()->where(
+            'parent_id',
+            $parent->getKey()
+        )->max('ordering') ?? -1) + 1;
     }
 
     private function targetIds($ids): array
@@ -178,6 +182,7 @@ final class ManageFolderAction
         if (isset($folders[$folder->getKey()])) {
             return;
         }
+
         $this->requireMutableFolder($folder);
         $parent = $this->fetchFoldersAction->getFolderItem($folder->parent_id);
 
@@ -186,7 +191,10 @@ final class ManageFolderAction
         }
 
         foreach ($folder->files()->get() as $item) {
-            $file = $this->fetchFilesAction->getFileForUpdate((string) $item->getKey(), Auth::authenticate());
+            $file = $this->fetchFilesAction->getFileForUpdate(
+                (string) $item->getKey(),
+                Auth::authenticate()
+            );
             $files[$file->getKey()] = $file;
         }
         $folders[$folder->getKey()] = [

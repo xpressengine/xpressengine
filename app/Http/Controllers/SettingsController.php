@@ -14,11 +14,8 @@
 namespace App\Http\Controllers;
 
 use App\Facades\XeMedia;
-
 use App\Facades\XeSEO;
-
 use App\Facades\XeSite;
-
 use App\Facades\XeStorage;
 use App\Http\Requests\Auth\AdminAuthRequest;
 use App\Http\Requests\Auth\ShowAdminAuthRequest;
@@ -141,8 +138,11 @@ final class SettingsController extends Controller
      * @return RedirectResponse
      * @throws PermissionException
      */
-    public function updatePermission(PermissionHandler $permissionHandler, UpdatePermissionRequest $request, $permissionId)
-    {
+    public function updatePermission(
+        PermissionHandler $permissionHandler,
+        UpdatePermissionRequest $request,
+        $permissionId
+    ) {
         $permissionHandler->register(
             $permissionId,
             $this->createAccessGrant($request->validated()),
@@ -227,7 +227,10 @@ final class SettingsController extends Controller
                 if ($log->getUser() instanceof UnknownUser) {
                     fwrite($file, sprintf('%s', $log->getUser()->getDisplayName())."\t");
                 } else {
-                    fwrite($file, sprintf('%s(%s)', $log->getUser()->getDisplayName(), $log->getUser()->email)."\t");
+                    fwrite(
+                        $file,
+                        sprintf('%s(%s)', $log->getUser()->getDisplayName(), $log->getUser()->email)."\t"
+                    );
                 }
 
                 fwrite($file, $log->summary."\t");
@@ -468,7 +471,7 @@ final class SettingsController extends Controller
         }
 
         if ($useCaptcha === 'true' && ! $captchaManager->available()) {
-            throw new MissingConfigurationException;
+            throw new MissingConfigurationException();
         }
 
         $registerConfig = app('xe.config')->get('user.register');
@@ -537,7 +540,7 @@ final class SettingsController extends Controller
      */
     protected function createAccessGrant(array $inputs)
     {
-        $grant = new Grant;
+        $grant = new Grant();
 
         $rating = array_get($inputs, 'accessRating', Rating::SUPER);
         $group = $this->innerParamParsing($inputs['accessGroup'] ?? '');

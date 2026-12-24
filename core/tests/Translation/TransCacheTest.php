@@ -30,9 +30,9 @@ use Xpressengine\Keygen\Keygen;
 use Xpressengine\Translation\LangData;
 use Xpressengine\Translation\Loaders\LangFileLoader;
 use Xpressengine\Translation\Loaders\LangURLLoader;
-use Xpressengine\Translation\Translator;
 use Xpressengine\Translation\TransCache;
 use Xpressengine\Translation\TransCachedDatabase;
+use Xpressengine\Translation\Translator;
 
 /**
  * Class TransCacheTest
@@ -55,7 +55,7 @@ final class TransCacheTest extends TestCase
 
     public function test_rebuild_does_not_republish_stale_writes_at_destruction(): void
     {
-        $store = new Repository(new ArrayStore);
+        $store = new Repository(new ArrayStore());
         $cache = new TransCache($store, $this->repository);
         $cache->putLine('catalog', 'title', 'en', 'Old title');
 
@@ -63,7 +63,7 @@ final class TransCacheTest extends TestCase
             ->where('namespace', 'catalog')
             ->update(['value' => 'New title']);
 
-        $data = new LangData;
+        $data = new LangData();
         $data->setData([]);
 
         $cache->putLangData('catalog', $data);
@@ -79,11 +79,11 @@ final class TransCacheTest extends TestCase
 
     public function test_writes_after_a_rebuild_remain_visible_in_the_next_request(): void
     {
-        $store = new Repository(new ArrayStore);
+        $store = new Repository(new ArrayStore());
         $cache = new TransCache($store, $this->repository);
         $cache->putLine('catalog', 'title', 'en', 'Old title');
 
-        $data = new LangData;
+        $data = new LangData();
         $data->setData([]);
         $cache->putLangData('catalog', $data);
 
@@ -102,7 +102,7 @@ final class TransCacheTest extends TestCase
     {
         $previous = Container::getInstance();
         $container = new Container();
-        $cache = new TransCache(new Repository(new ArrayStore), $this->repository);
+        $cache = new TransCache(new Repository(new ArrayStore()), $this->repository);
         $translator = new Translator(
             ['locales' => ['ko', 'en'], 'localeTexts' => []],
             new Keygen, $cache, new LangFileLoader(new \Illuminate\Filesystem\Filesystem), new LangURLLoader,
@@ -111,7 +111,7 @@ final class TransCacheTest extends TestCase
         Container::setInstance($container);
 
         try {
-            $product = new class extends DynamicModel
+            $product = new class() extends DynamicModel
             {
                 protected array $translatable = ['title'];
             };
@@ -123,19 +123,23 @@ final class TransCacheTest extends TestCase
             ]));
             $product->syncOriginal();
             $key = $product->title_lang_key;
+
             self::assertStringStartsWith('user::', $key);
             self::assertSame('Camera', $product->title);
             self::assertSame('카메라', $product->trans('title', 'ko'));
 
             $this->database->beginTransaction();
             $product->saveTranslations(['translations' => ['en' => ['title' => 'Draft']]]);
+
             self::assertSame('Draft', $product->title);
             $this->database->rollBack();
+
             self::assertSame('Camera', $product->title);
 
             $this->database->transaction(fn () => $product->saveTranslations([
                 'translations' => ['en' => ['title' => null]],
             ]));
+
             self::assertSame($key, $product->title_lang_key);
             self::assertSame(['ko' => '카메라'], $product->transAll('title'));
             self::assertSame('카메라', $product->title);
@@ -160,12 +164,12 @@ final class TransCacheTest extends TestCase
                 .'item TEXT, '
                 .'locale TEXT, '
                 .'value TEXT, '
-                .'multiline INTEGER, UNIQUE(namespace, item, locale))'
+                .'multiline INTEGER, UNIQUE(namespace, item, locale))',
             );
 
         /** @var VirtualConnectionInterface&MockInterface $connection */
         $connection = Mockery::mock(VirtualConnectionInterface::class);
-        $this->database->setTransactionManager(new DatabaseTransactionsManager);
+        $this->database->setTransactionManager(new DatabaseTransactionsManager());
         $connection->shouldReceive('transactionLevel')->andReturnUsing($this->database->transactionLevel(...));
         $connection->shouldReceive('afterCommit')->andReturnUsing($this->database->afterCommit(...));
         $connection->shouldReceive('table')

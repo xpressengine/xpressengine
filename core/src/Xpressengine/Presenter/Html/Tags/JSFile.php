@@ -82,7 +82,6 @@ final class JSFile
      */
     protected array $files = [];
 
-
     /**
      * 생성자.
      *
@@ -97,7 +96,6 @@ final class JSFile
             $this->files[] = $this->asset($file);
         }
     }
-
 
     /**
      * static 상태(fileList, unloaded, sorted)를 초기 상태로 되돌린다.
@@ -290,7 +288,6 @@ final class JSFile
     /**
      * <script> 태그에 nomodule 속성을 설정한다.
      *
-     *
      * @noinspection PhpUnused
      */
     public function nomodule(): self
@@ -313,7 +310,6 @@ final class JSFile
     /**
      * <script> 태그에 crossorigin 속성을 설정한다.
      *
-     *
      * @noinspection PhpUnused
      */
     public function crossorigin(string $value = 'anonymous'): self
@@ -332,7 +328,6 @@ final class JSFile
 
         return $this;
     }
-
 
     /**
      * <script> HTML 태그를 생성한다.
@@ -375,7 +370,6 @@ final class JSFile
     {
         return [OutputLocation::BODY_APPEND];
     }
-
 
     /**
      * 주어진 location 에 현재 파일들을 등록한다.

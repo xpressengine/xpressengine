@@ -37,7 +37,6 @@ class UserEmailRepository implements UserEmailRepositoryInterface
     /**
      * create
      *
-     *
      * @return EmailInterface
      */
     public function create(UserInterface $user, array $data)
@@ -60,7 +59,7 @@ class UserEmailRepository implements UserEmailRepositoryInterface
         $user = $email->user;
 
         if ($user->email === $email->getAddress()) {
-            throw new CannotDeleteMainEmailOfUserException;
+            throw new CannotDeleteMainEmailOfUserException();
         }
 
         return $email->delete();

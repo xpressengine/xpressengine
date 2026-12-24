@@ -29,8 +29,10 @@ trait HasTranslations
 
         $casts = [];
         $appends = [];
+
         foreach ($this->translatable as $field) {
             $key = $field.self::LANG_KEY_SUFFIX;
+
             if (isset($casts[$field]) || isset($casts[$key])) {
                 throw new LogicException("Conflicting translation attribute [{$field}].");
             }
@@ -59,6 +61,7 @@ trait HasTranslations
 
         if (str_contains($column, '.')) {
             $prefix = $this->getTable().'.';
+
             if (! str_starts_with($column, $prefix)) {
                 return false;
             }
@@ -74,10 +77,13 @@ trait HasTranslations
         return TranslationCast::resolve($this->translationSource($field), $locale);
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     public function transAll(string $field): array
     {
         $value = $this->translationSource($field);
+
         if ($value === null || $value === '') {
             return [];
         }
@@ -106,6 +112,7 @@ trait HasTranslations
             }
 
             $value = $inputs[$field];
+
             if ($this->exists && TranslationKeyCast::isKey($value) && $value === $this->getRawOriginal($field)) {
                 continue;
             }
@@ -114,6 +121,7 @@ trait HasTranslations
         }
 
         $translations = $inputs['translations'] ?? [];
+
         if (! is_array($translations)) {
             throw new InvalidArgumentException('Expected language-specific fields.');
         }
@@ -133,11 +141,15 @@ trait HasTranslations
         foreach ($fields as $field => $values) {
             $original = $this->exists ? $this->getRawOriginal($field) : null;
             $key = TranslationKeyCast::isKey($original) ? $original : null;
+
             if ($key === null && $original !== null && $original !== '') {
                 $values += [$default => $original];
             }
 
-            $this->setAttribute($field, $translator->saveUserLines($key, $values, in_array($field, $multiline, true)));
+            $this->setAttribute(
+                $field,
+                $translator->saveUserLines($key, $values, in_array($field, $multiline, true))
+            );
         }
     }
 
@@ -145,12 +157,14 @@ trait HasTranslations
     protected function getArrayableAppends(): array
     {
         $appends = parent::getArrayableAppends();
+
         if ($this->translatable === [] || $appends === []) {
             return $appends;
         }
 
         // 숨김 처리하거나 조회하지 않은 필드의 번역 키도 제외한다.
         $visible = $this->getArrayableAttributes();
+
         foreach ($this->translatable as $field) {
             if (! array_key_exists($field, $visible)) {
                 unset($appends[$field.self::LANG_KEY_SUFFIX]);

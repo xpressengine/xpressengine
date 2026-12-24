@@ -1,8 +1,6 @@
 @php
     /**
      * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
      */
 @endphp
@@ -19,7 +17,9 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
+        >
+            <i class="xi-close"></i>
+        </button>
         <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
             {{ xe_trans('xe::deactivate') }}</strong>
     </div>

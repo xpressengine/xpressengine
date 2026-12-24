@@ -42,7 +42,6 @@ final class Title
         self::$title = $title;
     }
 
-
     /**
      * 현재 설정된 title 원문을 반환한다.
      *

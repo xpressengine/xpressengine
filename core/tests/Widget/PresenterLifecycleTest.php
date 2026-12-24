@@ -79,7 +79,7 @@ final class PresenterLifecycleTest extends TestCase
         self::assertStringContainsString('data-id="widget.one"', $html);
         self::assertStringContainsString(
             'data-title="&lt;strong&gt;title&lt;/strong&gt;"',
-            $html
+            $html,
         );
         self::assertStringContainsString('data-body="<em>body</em>"', $html);
         self::assertStringNotContainsString('widget.two', $html);
@@ -172,7 +172,7 @@ final class PresenterLifecycleTest extends TestCase
     {
         parent::setUp();
 
-        $container = new Container;
+        $container = new Container();
         $events = new Dispatcher($container);
 
         $container->instance('app', $container);

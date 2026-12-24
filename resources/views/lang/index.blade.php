@@ -1,32 +1,18 @@
 @php
     use Illuminate\Support\Js;
+    use App\Facades\XeFrontend;
 
     /**
      * @var mixed $selected_namespace
-     */
-    /**
      * @var mixed $selected_keyword
-     */
-    /**
      * @var array<int, string|null> $namespaces
-     */
-    /**
      * @var string|null $namespace
-     */
-    /**
      * @var array<int, object> $searchList
-     */
-    /**
      * @var object $search
-     */
-    /**
      * @var \Illuminate\Pagination\LengthAwarePaginator $pagination
      */
 
-    use App\Facades\XeFrontend;
-
     XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
-
     XeFrontend::js('assets/core/xe-ui-component/js/xe-modal.js')->load();
 @endphp
 
@@ -62,17 +48,17 @@
                             <div class="input-group search-group">
                                 <form>
                                     <input
-                                            type="hidden"
-                                            name="namespace"
-                                            value="{{ $selected_namespace ?: '' }}"
+                                        type="hidden"
+                                        name="namespace"
+                                        value="{{ $selected_namespace ?: '' }}"
                                     />
                                     {{-- <div id="namespace" data-namespace="{{ $selected_namespace ?: '' }}"> --}}
                                     <div class="input-group-btn" id="__xe_namespace">
                                         <button
-                                                type="button"
-                                                class="btn btn-default dropdown-toggle"
-                                                data-toggle="dropdown"
-                                                aria-expanded="false"
+                                            type="button"
+                                            class="btn btn-default dropdown-toggle"
+                                            data-toggle="dropdown"
+                                            aria-expanded="false"
                                         >{{ $selected_namespace ?: xe_trans('xe::all') }} <span
                                                 class="caret"
                                             ></span></button>
@@ -85,7 +71,7 @@
                                             @foreach ($namespaces as $namespace)
                                                 <li>
                                                     <a href="#"
-                                                        data-namespace="{{ $namespace }}"
+                                                            data-namespace="{{ $namespace }}"
                                                     >
                                                         {{ $namespace }}
                                                     </a>
@@ -95,12 +81,12 @@
                                     </div>
                                     <div class="search-input-group">
                                         <input
-                                                type="text"
-                                                class="form-control"
-                                                name="keyword"
-                                                aria-label="Text input with dropdown button"
-                                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                                value="{{ $selected_keyword }}"
+                                            type="text"
+                                            class="form-control"
+                                            name="keyword"
+                                            aria-label="Text input with dropdown button"
+                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                            value="{{ $selected_keyword }}"
                                         />
                                         <button
                                                 class="btn-link"
@@ -127,6 +113,7 @@
                                     ($search->namespace ? $search->namespace . '::' : '') .
                                     $search->item;
                             @endphp
+
                             <form>
                                 <div class="form-group">
                                     <label for="item-title">
@@ -140,9 +127,9 @@
                                     ])
                                     <div class="input-group clearfix">
                                         <button
-                                            type="button"
-                                            class="btn btn-primary pull-right save"
-                                            data-line-id="{{ $search->id }}"
+                                                type="button"
+                                                class="btn btn-primary pull-right save"
+                                                data-line-id="{{ $search->id }}"
                                         >
                                             {{ xe_trans('xe::save') }}
                                         </button>
@@ -171,7 +158,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     window.jQuery(function ($) {
         // @FIXME 네가 왜 여기서 나와
         $('button.save').on('click', function () {
@@ -201,4 +189,5 @@
         return false
       });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

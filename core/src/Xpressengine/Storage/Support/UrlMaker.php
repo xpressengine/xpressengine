@@ -59,16 +59,19 @@ final class UrlMaker
     private function publicDiskUrl(File $file): ?string
     {
         $disk = $file->disk;
+
         if ($disk === null || $disk === '') {
             return null;
         }
 
         $url = $this->filesystemConfigStore->disk($disk)['url'] ?? null;
+
         if (! $url) {
             return null;
         }
 
         $path = $file->getPathname();
+
         if (! $this->filesystemConfigStore->isPublicPath($disk, $path)) {
             return null;
         }

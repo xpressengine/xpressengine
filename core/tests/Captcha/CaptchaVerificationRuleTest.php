@@ -24,8 +24,8 @@ use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
 use Illuminate\Validation\Factory;
 use Illuminate\Validation\ValidationException;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Captcha\CaptchaManager;
 use Xpressengine\Captcha\Providers\CaptchaValidationRuleProvider;
@@ -148,7 +148,7 @@ final class CaptchaVerificationRuleTest extends TestCase
 
         $this->previous = Container::getInstance();
         $this->previousFacadeApp = Facade::getFacadeApplication();
-        $this->app = new Container;
+        $this->app = new Container();
         Container::setInstance($this->app);
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->app);
@@ -163,7 +163,7 @@ final class CaptchaVerificationRuleTest extends TestCase
         );
         $this->app->alias('config', ConfigRepository::class);
 
-        $translator = new Translator(new ArrayLoader, 'en');
+        $translator = new Translator(new ArrayLoader(), 'en');
         $this->app->instance(TranslationTranslator::class, $translator);
         $this->app->instance('validator', new Factory($translator, $this->app));
         $this->app->alias('validator', ValidationFactory::class);

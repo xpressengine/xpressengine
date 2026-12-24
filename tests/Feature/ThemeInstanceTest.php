@@ -58,10 +58,10 @@ final class ThemeInstanceTest extends TestCase
         $siteKey = 'first-theme-'.Str::uuid();
 
         app(SiteHandler::class)->setCurrentSite(
-            new Site(['site_key' => $siteKey])
+            new Site(['site_key' => $siteKey]),
         );
 
-        (new ThemeMigration)->installed($siteKey);
+        (new ThemeMigration())->installed($siteKey);
 
         app(PluginRegister::class)->add(FirstThemeFixture::class);
 
@@ -148,7 +148,7 @@ final class ThemeInstanceTest extends TestCase
         $this->actingAs(User::firstOrFail());
 
         $instance = 'theme/test@files.0';
-        $config = new ConfigEntity;
+        $config = new ConfigEntity();
         $config->set('_configId', $instance);
 
         $payload = app(ThemeSettingFileAction::class)->resolveFileReferences($config, [
@@ -199,7 +199,7 @@ final class ThemeInstanceTest extends TestCase
         $siteKey = 'theme-'.Str::uuid();
         app(SiteHandler::class)->setCurrentSite(new Site(['site_key' => $siteKey]));
 
-        (new ThemeMigration)->installed($siteKey);
+        (new ThemeMigration())->installed($siteKey);
 
         $handler = app(ThemeHandler::class);
         $selector = new ThemeSelectUIObject(
@@ -232,19 +232,19 @@ final class ThemeInstanceTest extends TestCase
                 {
                     return true;
                 }
-            }
+            },
         );
 
         $plain = new ThemeEntity(
             new class extends PlainThemeFixture {
                 protected static $id = 'theme/test@plain';
-            }
+            },
         );
 
         $blank = new ThemeEntity(
             new class extends PlainThemeFixture {
                 protected static $id = 'theme/test@blank';
-            }
+            },
         );
 
         /** @var ThemeHandler&MockInterface $handler */
@@ -274,7 +274,7 @@ final class ThemeInstanceTest extends TestCase
     {
         $html = view(
             'theme.error',
-            ['message' => '<script>alert(\"private\")</script>']
+            ['message' => '<script>alert(\"private\")</script>'],
         )->render();
 
         $this->assertStringNotContainsString('<script>', $html);

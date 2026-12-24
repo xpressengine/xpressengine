@@ -64,19 +64,20 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
         ]);
 
         $beforeConflict = $this->rows(['widgetbox']);
-        $migration = new WidgetboxMigration;
+        $migration = new WidgetboxMigration();
 
         try {
             $migration->update();
 
             $this->fail(
-                'Conflicting normalized keys must be reported before changing any schema or row.'
+                'Conflicting normalized keys must be reported before changing any schema or row.',
             );
         } catch (RuntimeException $error) {
             $this->assertStringContainsString('Duplicate widgetbox', $error->getMessage());
         }
 
         $this->assertSame($beforeConflict, $this->rows(['widgetbox']));
+
         $this->assertFalse(Schema::hasTable('widgetbox_history'));
 
         DB::table('widgetbox')
@@ -105,23 +106,23 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        (new PermissionMigration)->install();
+        (new PermissionMigration())->install();
 
-        $migration = new WidgetboxMigration;
+        $migration = new WidgetboxMigration();
         $migration->install();
 
         $permission = new PermissionHandler(
-            new PermissionRepository($this->connection)
+            new PermissionRepository($this->connection),
         );
 
         $handler = new WidgetBoxHandler(
             new WidgetBoxAction(
                 new WidgetBoxPermissionStore(
                     $permission,
-                    new WidgetBoxGrantFactory,
-                )
+                    new WidgetBoxGrantFactory(),
+                ),
             ),
-            new WidgetBoxPresenterStore(new Registry),
+            new WidgetBoxPresenterStore(new Registry()),
         );
 
         $this->app->instance(PermissionHandler::class, $permission);
@@ -178,7 +179,7 @@ final class WidgetboxMigrationTest extends CoreMigrationTestCase
 
         $permission->register(
             'widgetbox.dashboard',
-            (new Grant)->set(
+            (new Grant())->set(
                 'edit',
                 Grant::USER_TYPE,
                 ['owner'],

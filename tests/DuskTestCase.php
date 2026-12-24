@@ -63,7 +63,7 @@ abstract class DuskTestCase extends BaseTestCase
 
         if (! $manifest || ! is_file($manifest)) {
             throw new RuntimeException(
-                'Set XE_BROWSER_TEST_CONFIG to an owned disposable browser installation manifest.'
+                'Set XE_BROWSER_TEST_CONFIG to an owned disposable browser installation manifest.',
             );
         }
 
@@ -82,7 +82,7 @@ abstract class DuskTestCase extends BaseTestCase
             || ! in_array($settings['database_host'], ['127.0.0.1', '::1'], true)
         ) {
             throw new RuntimeException(
-                'Refusing browser installation outside an owned loopback test site.'
+                'Refusing browser installation outside an owned loopback test site.',
             );
         }
 
@@ -101,7 +101,7 @@ abstract class DuskTestCase extends BaseTestCase
             if (! static::$chromeProcess->waitUntil(
                 static fn (string $_type, string $output): bool => str_contains(
                     $output,
-                    'ChromeDriver was started successfully'
+                    'ChromeDriver was started successfully',
                 ),
             )) {
                 throw new RuntimeException('ChromeDriver did not become ready.');
@@ -119,7 +119,7 @@ abstract class DuskTestCase extends BaseTestCase
      */
     protected function driver(): RemoteWebDriver
     {
-        $options = (new ChromeOptions)->addArguments([
+        $options = (new ChromeOptions())->addArguments([
             '--no-sandbox',
             '--disable-gpu',
             '--headless=new',

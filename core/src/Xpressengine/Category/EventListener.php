@@ -55,12 +55,19 @@ class EventListener
      */
     public function subscribe(Dispatcher $dispatcher)
     {
-        $dispatcher->listen('xe.category.categoryitem.created', function ($item) {
-            $this->categoryItemCreated($item);
-        });
-        $dispatcher->listen('xe.category.categoryitem.deleted', function ($item) {
-            $this->categoryItemDeleted($item);
-        });
+        $dispatcher->listen(
+            'xe.category.categoryitem.created',
+            function ($item) {
+                $this->categoryItemCreated($item);
+            }
+        );
+
+        $dispatcher->listen(
+            'xe.category.categoryitem.deleted',
+            function ($item) {
+                $this->categoryItemDeleted($item);
+            }
+        );
     }
 
     /**

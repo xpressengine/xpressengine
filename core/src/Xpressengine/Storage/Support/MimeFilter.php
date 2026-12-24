@@ -56,6 +56,7 @@ final readonly class MimeFilter
         if ($this->isBlocked($extension, $mime)) {
             return false;
         }
+
         $filterType = $this->resolveFilterType(filterType: $filterType ?: $this->getDefaultFilter());
 
         if ($filterType === StorageMimeFilterType::NONE) {
@@ -64,7 +65,10 @@ final readonly class MimeFilter
 
         return match ($filterType) {
             StorageMimeFilterType::ALLOWLIST => $this->passesAllowlistFilter($extension, $mime),
-            StorageMimeFilterType::LISTED_CHECK => $this->passesListedCheckFilter($extension, $mime),
+            StorageMimeFilterType::LISTED_CHECK => $this->passesListedCheckFilter(
+                $extension,
+                $mime
+            ),
             default => throw new InvalidArgumentException("Filter [{$filterType}] not supported."),
         };
     }
@@ -114,10 +118,12 @@ final readonly class MimeFilter
         // Check each extension without treating ordinary dotted names as invalid.
         $parts = explode('.', strtolower($filename));
         $mime = strtolower($mime);
+
         for ($index = count($parts) - 1; $index > 0; --$index) {
             if ($this->isBlocked(rtrim($parts[$index]), $mime)) {
                 return true;
             }
+
             $mime = '';
         }
 
@@ -127,11 +133,13 @@ final readonly class MimeFilter
     private function isBlocked(string $extension, string $mime): bool
     {
         $blocklist = $this->mimeMap('blocked');
+
         if ($blocklist === [] || isset($blocklist[$extension])) {
             return true;
         }
 
         $separator = strpos($mime, ';');
+
         if ($separator !== false) {
             $mime = rtrim(substr($mime, 0, $separator));
         }

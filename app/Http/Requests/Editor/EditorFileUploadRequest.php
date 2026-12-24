@@ -27,7 +27,7 @@ final class EditorFileUploadRequest extends FormRequest
     public function authorize(EditorHandler $editorHandler): bool
     {
         if ($this->file('file') === null && $this->file('image') === null) {
-            throw new InvalidArgumentException;
+            throw new InvalidArgumentException();
         }
 
         $instanceId = $this->route('instanceId');
@@ -39,7 +39,7 @@ final class EditorFileUploadRequest extends FormRequest
 
     protected function failedAuthorization(): never
     {
-        throw new AccessDeniedHttpException;
+        throw new AccessDeniedHttpException();
     }
 
     public function validationData(): array

@@ -15,8 +15,8 @@ namespace Xpressengine\Tests\Config;
 
 use Exception;
 use Illuminate\Validation\Validator;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -247,7 +247,7 @@ final class ConfigManagerTest extends TestCase
         } catch (Exception $e) {
             $this->assertInstanceOf(
                 'Xpressengine\Config\Exceptions\InvalidArgumentException',
-                $e
+                $e,
             );
         }
     }
@@ -874,7 +874,7 @@ final class ConfigManagerTest extends TestCase
         } catch (Exception $e) {
             $this->assertInstanceOf(
                 'Xpressengine\Config\Exceptions\InvalidArgumentException',
-                $e
+                $e,
             );
         }
     }

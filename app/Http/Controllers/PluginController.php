@@ -57,7 +57,7 @@ final class PluginController extends Controller
             },
             [
                 'only' => ['install'],
-            ]
+            ],
         );
     }
 
@@ -91,7 +91,10 @@ final class PluginController extends Controller
         }
 
         foreach ($pluginIds as $pluginId) {
-            if (! is_string($pluginId) || ! preg_match(InstallPluginRequest::PLUGIN_ID_PATTERN, $pluginId)) {
+            if (! is_string($pluginId) || ! preg_match(
+                InstallPluginRequest::PLUGIN_ID_PATTERN,
+                $pluginId
+            )) {
                 throw new HttpException(
                     statusCode: 422,
                     message: xe_trans('xe::notFoundPluginFromMarket'),

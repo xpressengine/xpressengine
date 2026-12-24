@@ -15,8 +15,8 @@ namespace Xpressengine\Tests\MediaLibrary;
 
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -64,7 +64,7 @@ final class UploadPolicyTest extends TestCase
 
             self::assertSame(
                 406,
-                app(ValidateUploadAction::class)->validate($file)['statusCode']
+                app(ValidateUploadAction::class)->validate($file)['statusCode'],
             );
 
             $noExtension = new UploadedFile(
@@ -93,7 +93,7 @@ final class UploadPolicyTest extends TestCase
 
             self::assertSame(
                 406,
-                app(ValidateUploadAction::class)->validate($file)['statusCode']
+                app(ValidateUploadAction::class)->validate($file)['statusCode'],
             );
         });
         $this->withConfig([
@@ -108,7 +108,7 @@ final class UploadPolicyTest extends TestCase
 
             self::assertSame(
                 413,
-                app(ValidateUploadAction::class)->validate($file)['statusCode']
+                app(ValidateUploadAction::class)->validate($file)['statusCode'],
             );
         });
     }
@@ -116,7 +116,7 @@ final class UploadPolicyTest extends TestCase
     private function withConfig(array $config, callable $run): void
     {
         $previous = Container::getInstance();
-        $app = new Container;
+        $app = new Container();
         $app->instance('config', new Repository([
             'xe' => [
                 'media' => [

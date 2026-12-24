@@ -33,11 +33,11 @@ use Xpressengine\DynamicField\RegisterHandler;
  */
 class DynamicFieldSection extends Section
 {
-    const string CACHE_SESSION_NAME = 'DF_CACHE';
+    public const string CACHE_SESSION_NAME = 'DF_CACHE';
 
-    const string STEP_SESSION_NAME = 'DF_STEP';
+    public const string STEP_SESSION_NAME = 'DF_STEP';
 
-    const string UPDATE_FLAG_SESSION_NAME = 'DF_UPDATE_FLAG';
+    public const string UPDATE_FLAG_SESSION_NAME = 'DF_UPDATE_FLAG';
 
     /**
      * @var string

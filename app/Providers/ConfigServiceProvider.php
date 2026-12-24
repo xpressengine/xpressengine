@@ -40,9 +40,12 @@ final class ConfigServiceProvider extends ServiceProvider
 
     private function registerConfigManager(): void
     {
-        $this->app->singleton(ConfigManager::class, function (Application $app): ConfigManager {
-            return $this->createConfigManager($app);
-        });
+        $this->app->singleton(
+            ConfigManager::class,
+            function (Application $app): ConfigManager {
+                return $this->createConfigManager($app);
+            }
+        );
 
         $this->app->alias(ConfigManager::class, 'xe.config');
     }

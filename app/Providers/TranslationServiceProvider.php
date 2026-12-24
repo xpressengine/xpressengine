@@ -65,6 +65,7 @@ class TranslationServiceProvider extends ServiceProvider
             if (is_array($value)) {
                 return is_string($value[$locale] ?? null) && filled($value[$locale]);
             }
+
             $requestFields = $this->app->make('request')->all();
             $protocol = 'xe_lang_preprocessor://';
             $preprocessorPrefix = null;
@@ -82,6 +83,7 @@ class TranslationServiceProvider extends ServiceProvider
             if ($preprocessorPrefix === null) {
                 return is_string($value) && filled($value);
             }
+
             $localizedFieldName = $preprocessorPrefix.'/locale/'.$locale;
             $validator = null;
 
@@ -104,7 +106,11 @@ class TranslationServiceProvider extends ServiceProvider
             'LangRequired',
             function ($message, $attribute, $rule, $parameters, $validator) {
                 $displayableAttribute = $validator->getDisplayableAttribute($attribute);
-                $defaultMessage = str_replace(':attribute', $displayableAttribute, self::LANG_REQUIRED_DEFAULT_MESSAGE);
+                $defaultMessage = str_replace(
+                    ':attribute',
+                    $displayableAttribute,
+                    self::LANG_REQUIRED_DEFAULT_MESSAGE
+                );
 
                 if ($message !== $defaultMessage && $message !== self::LANG_REQUIRED_DEFAULT_MESSAGE) {
                     return $message;
@@ -136,7 +142,13 @@ class TranslationServiceProvider extends ServiceProvider
 
         $this->app->resolving('validator', function ($instance, $app) {
             $instance->resolver(function ($translator, $data, $rules, $messages, $customAttributes) use ($app) {
-                return new Validator($app[Translator::class], $data, $rules, $messages, $customAttributes);
+                return new Validator(
+                    $app[Translator::class],
+                    $data,
+                    $rules,
+                    $messages,
+                    $customAttributes
+                );
             });
         });
     }

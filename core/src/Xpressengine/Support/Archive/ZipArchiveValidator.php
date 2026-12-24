@@ -11,7 +11,9 @@ use ZipArchive;
 
 final class ZipArchiveValidator
 {
-    /** 파일을 쓰기 전에 모든 항목과 대상 디렉터리의 경로 충돌을 확인한다. */
+    /**
+     * 파일을 쓰기 전에 모든 항목과 대상 디렉터리의 경로 충돌을 확인한다.
+     */
     public static function isSafe(
         ZipArchive $archive,
         string $destination,
@@ -19,7 +21,10 @@ final class ZipArchiveValidator
     ): bool {
         $maxEntries = config('xe.zip.max_entries', ZipExtractionPolicy::MAX_ENTRIES);
         $maxFileBytes = config('xe.zip.max_file_bytes', ZipExtractionPolicy::MAX_FILE_BYTES);
-        $remainingTotalBytes = config('xe.zip.max_total_bytes', ZipExtractionPolicy::MAX_TOTAL_BYTES);
+        $remainingTotalBytes = config(
+            'xe.zip.max_total_bytes',
+            ZipExtractionPolicy::MAX_TOTAL_BYTES
+        );
         $maxCompressionRatio = config('xe.zip.max_ratio', ZipExtractionPolicy::MAX_RATIO);
 
         foreach ([

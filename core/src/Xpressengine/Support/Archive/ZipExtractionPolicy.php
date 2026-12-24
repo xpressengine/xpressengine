@@ -40,7 +40,9 @@ enum ZipExtractionPolicy
         return $limit;
     }
 
-    /** 디렉터리 이름도 검사해 금지된 경로 아래의 파일까지 차단한다. */
+    /**
+     * 디렉터리 이름도 검사해 금지된 경로 아래의 파일까지 차단한다.
+     */
     public function allowsSegment(string $segment, bool $isRootFile): bool
     {
         return match (strtolower($segment)) {

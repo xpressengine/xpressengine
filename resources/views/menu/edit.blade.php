@@ -1,8 +1,6 @@
 @php
     /**
      * @var \Xpressengine\Menu\Models\Menu $menu
-     */
-    /**
      * @var \Xpressengine\Config\ConfigEntity $config
      */
 @endphp
@@ -80,11 +78,11 @@
                                 </label>
 
                                 <input
-                                        type="text"
-                                        class="form-control"
-                                        name="menuTitle"
-                                        value="{{ $menu->title }}"
-                                        placeholder="{{ xe_trans('xe::menuTitlePlaceHolder') }}"
+                                    type="text"
+                                    class="form-control"
+                                    name="menuTitle"
+                                    value="{{ $menu->title }}"
+                                    placeholder="{{ xe_trans('xe::menuTitlePlaceHolder') }}"
                                 />
                             </div>
 

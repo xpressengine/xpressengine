@@ -116,8 +116,6 @@ final class XeInstallCommand extends Command
     /** @var Application */
     protected $laravel;
 
-
-
     /**
      * The plugins for activate after install.
      *
@@ -517,9 +515,15 @@ final class XeInstallCommand extends Command
      * @param string $default default answer
      * @return string
      */
-    private function secretDefault($question, $fallback = true, #[SensitiveParameter] $default = null)
-    {
-        if (filled($default) && $this->prompt(new ConfirmationQuestion("Keep current {$question}?", true))) {
+    private function secretDefault(
+        $question,
+        $fallback = true,
+        #[SensitiveParameter] $default = null
+    ) {
+        if (filled($default) && $this->prompt(new ConfirmationQuestion(
+            "Keep current {$question}?",
+            true
+        ))) {
             return $default;
         }
 
@@ -638,15 +642,20 @@ final class XeInstallCommand extends Command
 
         foreach ($installationSettings as $section => $settings) {
             foreach ($settings as $key => $value) {
-                $installationSettings[$section][$key] = $this->validateSetting("{$section}.{$key}", $value);
+                $installationSettings[$section][$key] = $this->validateSetting(
+                    "{$section}.{$key}",
+                    $value
+                );
             }
         }
 
         return $installationSettings;
     }
 
-    private function readInstallSettings($path, #[SensitiveParameter] array $installationSettings): array
-    {
+    private function readInstallSettings(
+        $path,
+        #[SensitiveParameter] array $installationSettings
+    ): array {
         if (
             ! is_string($path)
             || ! is_file($path)
@@ -692,8 +701,10 @@ final class XeInstallCommand extends Command
     /**
      * Validate a setting from either the YAML file or an interactive answer.
      */
-    private function validateSetting($key, #[SensitiveParameter] $value)
-    {
+    private function validateSetting(
+        $key,
+        #[SensitiveParameter] $value
+    ) {
         if ($key === 'database.password') {
             return (string) $value;
         }
@@ -733,7 +744,10 @@ final class XeInstallCommand extends Command
     private function askSetting($key, $question)
     {
         $default = data_get($this->defaultInfos, $key);
-        $answer = $this->askValidation($question, $default, fn ($value) => $this->validateSetting($key, $value));
+        $answer = $this->askValidation($question, $default, fn ($value) => $this->validateSetting(
+            $key,
+            $value
+        ));
         data_set($this->defaultInfos, $key, $answer);
     }
 
@@ -782,7 +796,11 @@ final class XeInstallCommand extends Command
         $driver = $this->prompt(new ChoiceQuestion(
             'Database driver',
             self::DATABASE_DRIVERS,
-            $this->resolveChoiceDefault($currentDriver, self::DATABASE_DRIVERS, self::DATABASE_DRIVER_MYSQL),
+            $this->resolveChoiceDefault(
+                $currentDriver,
+                self::DATABASE_DRIVERS,
+                self::DATABASE_DRIVER_MYSQL
+            ),
         ));
 
         if ($driver !== $currentDriver) {
@@ -796,7 +814,11 @@ final class XeInstallCommand extends Command
         $selectedCharset = $this->prompt(new ChoiceQuestion(
             'Character set',
             [...self::DATABASE_CHARSETS, 'custom'],
-            $this->resolveChoiceDefault($this->defaultInfos['database']['charset'], self::DATABASE_CHARSETS, 'custom'),
+            $this->resolveChoiceDefault(
+                $this->defaultInfos['database']['charset'],
+                self::DATABASE_CHARSETS,
+                'custom'
+            ),
         ));
 
         if ($selectedCharset === 'custom') {
@@ -938,8 +960,10 @@ final class XeInstallCommand extends Command
      * @param string $key key name
      * @param array $data data
      */
-    private function writeConfigFile(string $key, #[SensitiveParameter] array $configData): void
-    {
+    private function writeConfigFile(
+        string $key,
+        #[SensitiveParameter] array $configData
+    ): void {
         $configDirectory = $this->resolveConfigDirectory();
         $configFilePath = "{$configDirectory}/{$key}.php";
         $this->ensureDirectoryExists($configDirectory);
@@ -955,7 +979,11 @@ final class XeInstallCommand extends Command
      */
     private function ensureDirectoryExists(string $directory): void
     {
-        if (! $this->filesystem->isDirectory($directory) && ! $this->filesystem->makeDirectory($directory, 0755, true)) {
+        if (! $this->filesystem->isDirectory($directory) && ! $this->filesystem->makeDirectory(
+            $directory,
+            0755,
+            true
+        )) {
             throw new RuntimeException("Failed to create directory [{$directory}].");
         }
     }
@@ -965,8 +993,10 @@ final class XeInstallCommand extends Command
      *
      * @param array $arr array
      */
-    private function encodeConfigArray(#[SensitiveParameter] array $configItems, int $depth = 0): string
-    {
+    private function encodeConfigArray(
+        #[SensitiveParameter] array $configItems,
+        int $depth = 0
+    ): string {
         $encodedConfig = '';
 
         foreach ($configItems as $key => $value) {
@@ -976,8 +1006,11 @@ final class XeInstallCommand extends Command
         return $encodedConfig;
     }
 
-    private function formatConfigArrayItem(string|int $key, #[SensitiveParameter] mixed $value, int $depth): string
-    {
+    private function formatConfigArrayItem(
+        string|int $key,
+        #[SensitiveParameter] mixed $value,
+        int $depth
+    ): string {
         $indent = str_repeat(' ', ($depth + 1) * 4);
         $formattedKey = var_export($key, true);
 
@@ -1135,7 +1168,7 @@ final class XeInstallCommand extends Command
 
         foreach ($files as $file) {
             $class = '\\Xpressengine\\Migrations\\'.$file->getBasename('.php');
-            $this->migrations[] = $migration = new $class;
+            $this->migrations[] = $migration = new $class();
             /** @var Migration $migration */
             $migration->install();
         }
@@ -1436,8 +1469,10 @@ final class XeInstallCommand extends Command
         return implode(PHP_EOL, $lines).PHP_EOL;
     }
 
-    private function writeFileOrFail(string $configFilePath, #[SensitiveParameter] string $contents): void
-    {
+    private function writeFileOrFail(
+        string $configFilePath,
+        #[SensitiveParameter] string $contents
+    ): void {
         if (file_put_contents($configFilePath, $contents) !== strlen($contents)) {
             throw new RuntimeException("Failed to write config file [{$configFilePath}].");
         }

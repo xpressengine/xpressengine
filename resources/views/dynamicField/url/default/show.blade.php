@@ -1,8 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     url: mixed
      * } $data
@@ -21,7 +20,9 @@
         >
     @endif
 
-    <span class="__xe_df __xe_df_url __xe_df_url_{{ $config->get('id') }}">{{ $data['url'] }}</span>
+    <span class="__xe_df __xe_df_url __xe_df_url_{{ $config->get('id') }}">
+        {{ $data['url'] }}
+    </span>
 
     @if ($config->get('skinHrefActivate') === 'on')
         </a>

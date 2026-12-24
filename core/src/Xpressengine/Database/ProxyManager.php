@@ -32,7 +32,7 @@ use Xpressengine\Register\Container;
  */
 class ProxyManager
 {
-    const string REGISTER_KEY = 'DATABASE_PROXY';
+    public const string REGISTER_KEY = 'DATABASE_PROXY';
 
     /**
      * @var VirtualConnectionInterface
@@ -132,7 +132,7 @@ class ProxyManager
         $proxy = $this->container->get(self::REGISTER_KEY, $name);
 
         if ($proxy == null) {
-            throw new NotExistsProxyException;
+            throw new NotExistsProxyException();
         }
 
         return $proxy;

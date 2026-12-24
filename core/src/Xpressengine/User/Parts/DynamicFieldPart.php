@@ -30,11 +30,11 @@ use Xpressengine\DynamicField\DynamicFieldHandler;
  */
 class DynamicFieldPart extends RegisterFormPart
 {
-    const string ID = 'dynamic-fields';
+    public const string ID = 'dynamic-fields';
 
-    const string NAME = 'xe::customItems';
+    public const string NAME = 'xe::customItems';
 
-    const string DESCRIPTION = 'xe::descCustomItems';
+    public const string DESCRIPTION = 'xe::descCustomItems';
 
     /**
      * Indicates if the form part is implicit

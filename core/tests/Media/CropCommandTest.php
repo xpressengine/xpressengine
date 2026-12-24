@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Media;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Media\Commands\CropCommand;
@@ -37,21 +37,21 @@ final class CropCommandTest extends TestCase
 
     public function test_get_name(): void
     {
-        $instance = new CropCommand;
+        $instance = new CropCommand();
 
         $this->assertEquals('crop', $instance->getName());
     }
 
     public function test_get_method(): void
     {
-        $instance = new CropCommand;
+        $instance = new CropCommand();
 
         $this->assertEquals('crop', $instance->getMethod());
     }
 
     public function test_get_exec_args(): void
     {
-        $instance = new CropCommand;
+        $instance = new CropCommand();
 
         /** @var Dimension&MockInterface $dimension */
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');

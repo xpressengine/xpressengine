@@ -41,7 +41,8 @@ final class GoogleRecaptcha implements CaptchaDriver
 
     public function __construct(
         private readonly string $siteKey,
-        #[SensitiveParameter] private readonly string $secret,
+        #[SensitiveParameter]
+        private readonly string $secret,
         private readonly Request $request,
         private readonly FrontendHandler $frontendHandler,
         private ?ReCaptcha $reCaptcha = null,

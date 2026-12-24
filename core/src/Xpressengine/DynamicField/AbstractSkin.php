@@ -129,6 +129,7 @@ abstract class AbstractSkin implements ComponentInterface
         if ($this->config->get('searchable') !== true) {
             return '';
         }
+
         list($fieldValues, $key) = $this->filter($args);
         $viewFactory = $this->handler->getViewFactory();
 
@@ -155,6 +156,7 @@ abstract class AbstractSkin implements ComponentInterface
         if (blank($data)) {
             return null;
         }
+
         $output = implode($this->glue, $data);
 
         if (blank($output)) {
@@ -185,7 +187,10 @@ abstract class AbstractSkin implements ComponentInterface
 
     protected function getType()
     {
-        return $this->handler->getRegisterHandler()->getType($this->handler, $this->config->get('typeId'));
+        return $this->handler->getRegisterHandler()->getType(
+            $this->handler,
+            $this->config->get('typeId')
+        );
     }
 
     protected function filter(array $args)

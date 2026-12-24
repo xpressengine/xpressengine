@@ -30,13 +30,13 @@ use Xpressengine\Database\VirtualConnectionInterface;
  */
 class ConfigHandler
 {
-    const string CONFIG_NAME = 'dynamicField';
+    public const string CONFIG_NAME = 'dynamicField';
 
-    const bool CREATE_TABLE_METHOD = false;
+    public const bool CREATE_TABLE_METHOD = false;
 
-    const bool ALTER_TABLE_METHOD = true;
+    public const bool ALTER_TABLE_METHOD = true;
 
-    const string DEFAULT_JOIN_COLUMN_NAME = 'id';
+    public const string DEFAULT_JOIN_COLUMN_NAME = 'id';
 
     protected $tablePrefix = 'field';
 
@@ -78,14 +78,24 @@ class ConfigHandler
             if ($this->parent($group, $siteKey) === null) {
                 $this->setParent($group, $siteKey);
             }
-            $this->configManager->add($this->getConfigName($config), $config->getPureAll(), $siteKey);
+            $this->configManager->add(
+                $this->getConfigName($config),
+                $config->getPureAll(),
+                $siteKey
+            );
         });
     }
 
     public function put(ConfigEntity $config, $siteKey = null)
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
-        $this->configManager->put($this->getConfigName($config), $config->getPureAll(), false, null, $siteKey);
+        $this->configManager->put(
+            $this->getConfigName($config),
+            $config->getPureAll(),
+            false,
+            null,
+            $siteKey
+        );
     }
 
     public function remove(ConfigEntity $config)
@@ -97,7 +107,11 @@ class ConfigHandler
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
-        return $this->configManager->get(sprintf('%s.%s.%s', self::CONFIG_NAME, $group, $id), false, $siteKey);
+        return $this->configManager->get(
+            sprintf('%s.%s.%s', self::CONFIG_NAME, $group, $id),
+            false,
+            $siteKey
+        );
     }
 
     public function gets($group, $siteKey = null)
@@ -116,7 +130,11 @@ class ConfigHandler
     {
         $siteKey = $siteKey == null ? XeSite::getCurrentSiteKey() : $siteKey;
 
-        return $this->configManager->get(sprintf('%s.%s', self::CONFIG_NAME, $group), false, $siteKey);
+        return $this->configManager->get(
+            sprintf('%s.%s', self::CONFIG_NAME, $group),
+            false,
+            $siteKey
+        );
     }
 
     public function setParent($group, $siteKey = null)
@@ -135,7 +153,12 @@ class ConfigHandler
         if ($config->get('id') === null) {
             return sprintf('%s.%s', self::CONFIG_NAME, $config->get('group'));
         } else {
-            return sprintf('%s.%s.%s', self::CONFIG_NAME, $config->get('group'), $config->get('id'));
+            return sprintf(
+                '%s.%s.%s',
+                self::CONFIG_NAME,
+                $config->get('group'),
+                $config->get('id')
+            );
         }
     }
 
@@ -146,7 +169,12 @@ class ConfigHandler
 
     public function getRevisionTableName(ConfigEntity $config)
     {
-        return sprintf('%s_revision_%s_%s', $this->tablePrefix, $config->get('group'), $config->get('id'));
+        return sprintf(
+            '%s_revision_%s_%s',
+            $this->tablePrefix,
+            $config->get('group'),
+            $config->get('id')
+        );
     }
 
     public function isTableMethodCreate(ConfigEntity $config)

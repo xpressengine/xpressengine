@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use ReflectionMethod;
 use Symfony\Component\Process\Process;
+use Tests\Support\RenderingTestCase;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Editor\Components\Textarea;
 use Xpressengine\Editor\EditorHandler;
@@ -64,7 +65,6 @@ use Xpressengine\UIObject\Stores\UIObjectAliasStore;
 use Xpressengine\UIObject\Stores\UIObjectComponentStore;
 use Xpressengine\UIObject\UIObjectFactory;
 use Xpressengine\UIObject\UIObjectHandler;
-use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -83,7 +83,7 @@ final class FormRenderingTest extends RenderingTestCase
                 'title' => 'x" onfocus="unsafe',
             ]))->render();
 
-            $document = new DOMDocument;
+            $document = new DOMDocument();
             $document->loadHTML($html);
             $input = $document->getElementsByTagName('input')->item(0);
 
@@ -109,7 +109,7 @@ final class FormRenderingTest extends RenderingTestCase
         ]);
 
         $components = new UIObjectComponentStore($register);
-        $scope = new Container;
+        $scope = new Container();
         $handler = new UIObjectHandler(
             $aliases,
             $components,
@@ -132,7 +132,7 @@ final class FormRenderingTest extends RenderingTestCase
             ],
         ]);
 
-        $document = new DOMDocument;
+        $document = new DOMDocument();
         $document->loadHTML((string) $form->render());
         /** @var DOMElement $input */
         $input = (new DOMXPath($document))->query('//input[@name="secret"]')
@@ -321,7 +321,7 @@ final class FormRenderingTest extends RenderingTestCase
             ->with(FormEditor::getId())
             ->andReturn(FormText::class);
 
-        $aliases = new UIObjectAliasStore;
+        $aliases = new UIObjectAliasStore();
         $components = new UIObjectComponentStore($register);
 
         $this->app->instance(UIObjectHandler::class, new UIObjectHandler(
@@ -355,7 +355,7 @@ final class FormRenderingTest extends RenderingTestCase
 
             parse_str(
                 urlencode($input->getAttribute('name')).'='.urlencode(
-                    $input->getAttribute('value')
+                    $input->getAttribute('value'),
                 ),
                 $submitted,
             );
@@ -481,7 +481,7 @@ final class FormRenderingTest extends RenderingTestCase
             $native->getElementsByTagName('input')->item(0)->getAttribute('name'),
         );
         $this->assertTrue(
-            $native->getElementsByTagName('input')->item(0)->hasAttribute('multiple')
+            $native->getElementsByTagName('input')->item(0)->hasAttribute('multiple'),
         );
     }
 
@@ -502,18 +502,18 @@ final class FormRenderingTest extends RenderingTestCase
     #[DataProvider('attachmentDevices')]
     public function test_attachment_thumbnail_urls_do_not_dirty_models(
         bool $mobile,
-        string $expected
+        string $expected,
     ): void {
-        $original = new Image;
+        $original = new Image();
         $original->setRawAttributes([
             'id' => 'original',
             'mime' => 'image/png',
         ], true);
         $original->setRelation('meta', null);
 
-        $small = new Image;
+        $small = new Image();
         $small->setRawAttributes(['id' => 'small'], true);
-        $smallMeta = new class extends Model
+        $smallMeta = new class() extends Model
         {
         };
         $smallMeta->setRawAttributes([
@@ -522,9 +522,9 @@ final class FormRenderingTest extends RenderingTestCase
         ]);
         $small->setRelation('meta', $smallMeta);
 
-        $medium = new Image;
+        $medium = new Image();
         $medium->setRawAttributes(['id' => 'medium'], true);
-        $mediumMeta = new class extends Model
+        $mediumMeta = new class() extends Model
         {
         };
         $mediumMeta->setRawAttributes([
@@ -533,7 +533,7 @@ final class FormRenderingTest extends RenderingTestCase
         ]);
         $medium->setRelation('meta', $mediumMeta);
 
-        $ordinary = new File;
+        $ordinary = new File();
         $ordinary->setRawAttributes([
             'id' => 'ordinary',
             'mime' => 'text/plain',

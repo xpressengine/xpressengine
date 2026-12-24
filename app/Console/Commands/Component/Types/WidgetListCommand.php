@@ -33,7 +33,5 @@ use Illuminate\Console\Attributes\Signature;
 #[Description('List registered XpressEngine widget components')]
 final class WidgetListCommand extends TypedComponentListCommand
 {
-
-
     protected string $componentType = 'widget';
 }

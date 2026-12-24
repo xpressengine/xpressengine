@@ -16,8 +16,8 @@ namespace Xpressengine\Tests\Mobile;
 use Detection\MobileDetect;
 use Illuminate\Contracts\Cookie\QueueingFactory;
 use Illuminate\Http\Request;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Device\Enums\DeviceMode;
@@ -45,7 +45,7 @@ final class MobileDetectorTest extends TestCase
         $cookies->shouldReceive('queue')
             ->once()
             ->with('mobile', '0', 120);
-        $detector = new MobileDetector(new MobileDetect, new MobileModeCookieStore($cookies));
+        $detector = new MobileDetector(new MobileDetect(), new MobileModeCookieStore($cookies));
         $request = Request::create(
             '/',
             'GET',
@@ -61,7 +61,7 @@ final class MobileDetectorTest extends TestCase
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldNotReceive('queue');
-        $detector = new MobileDetector(new MobileDetect, new MobileModeCookieStore($cookies));
+        $detector = new MobileDetector(new MobileDetect(), new MobileModeCookieStore($cookies));
 
         self::assertTrue($detector->detect(Request::create(
             '/',
@@ -79,7 +79,7 @@ final class MobileDetectorTest extends TestCase
         /** @var QueueingFactory&MockInterface $cookies */
         $cookies = m::mock(QueueingFactory::class);
         $cookies->shouldNotReceive('queue');
-        $detector = new MobileDetector(new MobileDetect, new MobileModeCookieStore($cookies));
+        $detector = new MobileDetector(new MobileDetect(), new MobileModeCookieStore($cookies));
         $mobile = Request::create('/', 'GET', ['_m' => '0']);
         $mobile->headers->set(
             'User-Agent',

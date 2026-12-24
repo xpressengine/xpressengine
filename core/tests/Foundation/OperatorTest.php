@@ -363,7 +363,7 @@ final class OperatorTest extends TestCase
 
         $this->assertSame(
             $original,
-            file_get_contents(dirname($this->path).'/logs/current.log')
+            file_get_contents(dirname($this->path).'/logs/current.log'),
         );
 
         $this->assertNotNull($operator->readLog(str_repeat('a', 32))['error']);

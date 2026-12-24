@@ -1,8 +1,6 @@
 @php
     /**
      * @var string $instanceId
-     */
-    /**
      * @var array<string, array<string, mixed>> $permArgs
      */
 @endphp
@@ -52,7 +50,6 @@
                             {!! uio('permission', $permArgs['tool']) !!}
                         </div>
                     </div>
-
 
                     <div class="panel">
                         <div class="panel-heading">

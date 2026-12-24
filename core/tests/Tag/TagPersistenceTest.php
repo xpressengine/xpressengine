@@ -181,7 +181,7 @@ final class TagPersistenceTest extends TestCase
             $this->handler->fetchByWords([
                 'Laravel',
                 "missing'word",
-            ], 'A')->modelKeys()
+            ], 'A')->modelKeys(),
         );
         self::assertEqualsCanonicalizing([
             1,
@@ -249,13 +249,13 @@ final class TagPersistenceTest extends TestCase
                 yield $tags[2];
                 yield $tags[1];
                 yield $tags[0];
-            })()
+            })(),
         );
 
         self::assertSame([
             2,
             3,
-            1
+            1,
         ], $this->handler->fetchByTaggable('target')->modelKeys());
         self::assertSame(
             [1, 1, 1],
@@ -281,7 +281,7 @@ final class TagPersistenceTest extends TestCase
             ->unprepared(
                 "CREATE TRIGGER reject_second_tag BEFORE INSERT ON taggables "
                 ."WHEN NEW.tag_id = 2 "
-                ."BEGIN SELECT RAISE(ABORT, 'reject second tag'); END"
+                ."BEGIN SELECT RAISE(ABORT, 'reject second tag'); END",
             );
 
         try {
@@ -306,7 +306,7 @@ final class TagPersistenceTest extends TestCase
 
     public function test_final_consonant_tag_matches_a_jamo_autocomplete_prefix(): void
     {
-        $decomposer = new SimpleDecomposer;
+        $decomposer = new SimpleDecomposer();
 
         $this->database->table('tags')->insert([
             [
@@ -327,7 +327,7 @@ final class TagPersistenceTest extends TestCase
         $this->previousContainer = Container::getInstance();
         $this->previousFacadeApplication = Facade::getFacadeApplication();
 
-        $app = new Container;
+        $app = new Container();
         Container::setInstance($app);
         Facade::setFacadeApplication($app);
         Facade::clearResolvedInstances();
@@ -355,7 +355,7 @@ final class TagPersistenceTest extends TestCase
                 ."decomposed TEXT, "
                 ."count INTEGER DEFAULT 0, "
                 ."instance_id TEXT, "
-                ."site_key TEXT DEFAULT 'default')"
+                ."site_key TEXT DEFAULT 'default')",
             );
 
         $this->database
@@ -383,12 +383,12 @@ final class TagPersistenceTest extends TestCase
         };
 
         $sync = new SyncTaggablesAction($this->fetch);
-        $decomposer = new SimpleDecomposer;
-        $normalizer = new TagWordNormalizer;
+        $decomposer = new SimpleDecomposer();
+        $normalizer = new TagWordNormalizer();
         $this->handler = new TagHandler(
             new ManageTagAction($this->fetch, $sync, $decomposer, $normalizer),
             $this->fetch,
-            new FetchTaggablesAction,
+            new FetchTaggablesAction(),
             $sync,
             $decomposer,
             $normalizer,

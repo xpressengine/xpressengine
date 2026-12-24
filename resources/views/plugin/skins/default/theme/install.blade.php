@@ -4,30 +4,18 @@
 
     /**
      * @var \Illuminate\Pagination\LengthAwarePaginator<int, object> $themes
-     */
-    /**
      * @var object $theme
-     */
-    /**
      * @var int $idx
-     */
-    /**
      * @var array<array-key, mixed> $themeCategories
-     */
-    /**
      * @var mixed $category
-     */
-    /**
+     *
      * @var array<int, array{
      *     name: string,
      *     order: string,
      *     order_type: string
      * }> $orderTypes
-     */
-    /**
+     *
      * @var \stdClass $storeThemeCounts
-     */
-    /**
      * @var string|null $storeError
      */
 @endphp
@@ -54,7 +42,7 @@
             >
                 <p><i class="xi-warning-triangle-o"></i> {{ $storeError }}</p>
                 <a href="{{ route('settings.theme.install') }}"
-                    class="xu-button xu-button--default admin-button--active"
+                        class="xu-button xu-button--default admin-button--active"
                 >
                     {{ xe_trans('xe::retry') }}
                 </a>
@@ -69,32 +57,32 @@
                 aria-label="{{ xe_trans('xe::search') }}"
         >
             <input
-                    type="hidden"
-                    value="{{ Request::query('sale_type', 'free') }}"
-                    name="sale_type"
+                type="hidden"
+                value="{{ Request::query('sale_type', 'free') }}"
+                name="sale_type"
             />
             <input
-                    type="hidden"
-                    value="{{ Request::query('category', '') }}"
-                    name="category"
+                type="hidden"
+                value="{{ Request::query('category', '') }}"
+                name="category"
             />
             <input
-                    type="hidden"
-                    value="{{ Request::query('order_key', '') }}"
-                    name="order_key"
+                type="hidden"
+                value="{{ Request::query('order_key', '') }}"
+                name="order_key"
             />
             <input
-                    type="hidden"
-                    value="{{ Request::query('target', '') }}"
-                    name="target"
+                type="hidden"
+                value="{{ Request::query('target', '') }}"
+                name="target"
             />
 
             <div class="admin-tab-info">
                 <ul class="admin-tab-info-list" role="tablist">
                     <li
                         class="free @if (Request::query('sale_type', 'free') == 'free') on @endif"
-                        role="tab"
-                        aria-selected="{{ Request::query('sale_type', 'free') == 'free' ? 'true' : 'false' }}"
+                            role="tab"
+                            aria-selected="{{ Request::query('sale_type', 'free') == 'free' ? 'true' : 'false' }}"
                     >
                         <a
                                 href="#"
@@ -106,8 +94,8 @@
                     </li>
                     <li
                         class="charge @if (Request::query('sale_type') == 'charge') on @endif"
-                        role="tab"
-                        aria-selected="{{ Request::query('sale_type') == 'charge' ? 'true' : 'false' }}"
+                            role="tab"
+                            aria-selected="{{ Request::query('sale_type') == 'charge' ? 'true' : 'false' }}"
                     >
                         <a
                                 href="#"
@@ -119,14 +107,14 @@
                     </li>
                     <li
                         class="my_site @if (Request::query('sale_type') == 'my_site') on @endif"
-                        role="tab"
-                        aria-selected="{{ Request::query('sale_type') == 'my_site' ? 'true' : 'false' }}"
+                            role="tab"
+                            aria-selected="{{ Request::query('sale_type') == 'my_site' ? 'true' : 'false' }}"
                     >
                         <a
-                                href="#"
-                                class="__plugin-install-link admin-tab-info-list__link"
-                                data-type="sale_type"
-                                data-value="{{ 'my_site' }}"
+                            href="#"
+                            class="__plugin-install-link admin-tab-info-list__link"
+                            data-type="sale_type"
+                            data-value="{{ 'my_site' }}"
                         >{{ xe_trans('xe::purchased') }} {{ xe_trans('xe::theme') }} <span
                                 class="admin-tab-info-list__count"
                             >{{ $storeThemeCounts->mySite ?? 0 }}</span></a>
@@ -317,11 +305,7 @@
             @php
                 /**
                  * @var bool $hasActiveFilter
-                 */
-                /**
                  * @var string $message
-                 */
-                /**
                  * @var string $icon
                  */
                 $hasActiveFilter =
@@ -354,7 +338,8 @@
     <input type="hidden" name="pluginId[]">
 </form>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function(){
         $(document).on('click','.plugin-install',function(e){
             e.preventDefault();
@@ -379,4 +364,5 @@
             $('.plugin-install-form').submit();
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

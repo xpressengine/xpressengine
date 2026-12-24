@@ -14,9 +14,9 @@
 namespace Tests\Feature;
 
 use function Illuminate\Support\defer;
-
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
+
 use Tests\TestCase;
 
 /**
@@ -82,7 +82,7 @@ final class CommonHttpMiddlewareTest extends TestCase
     public function test_deferred_callbacks_follow_the_actual_http_response(
         int $status,
         bool $always,
-        array $expected
+        array $expected,
     ): void {
         $executed = [];
         Route::get('/common-deferred', function () use (&$executed, $status, $always) {

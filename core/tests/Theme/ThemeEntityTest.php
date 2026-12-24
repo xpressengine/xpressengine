@@ -30,7 +30,7 @@ final class ThemeEntityTest extends TestCase
 {
     public function test_getters(): void
     {
-        $entity = new ThemeEntity(new TestTheme);
+        $entity = new ThemeEntity(new TestTheme());
 
         $this->assertEquals('Test Theme', $entity->getTitle());
         $this->assertEquals('blur~~ blur~~', $entity->getDescription());
@@ -41,7 +41,7 @@ final class ThemeEntityTest extends TestCase
 
     public function test_supports(): void
     {
-        $entity = new ThemeEntity(new TestTheme);
+        $entity = new ThemeEntity(new TestTheme());
 
         $this->assertFalse($entity->supportsDeviceMode('desktop'));
         $this->assertTrue($entity->supportsDeviceMode('mobile'));
@@ -51,7 +51,7 @@ final class ThemeEntityTest extends TestCase
 
     public function test_get_theme(): void
     {
-        $component = new TestTheme;
+        $component = new TestTheme();
         $entity = new ThemeEntity($component);
 
         $this->assertSame($component, $entity->getTheme());
@@ -59,7 +59,7 @@ final class ThemeEntityTest extends TestCase
 
     public function test_to_array(): void
     {
-        $entity = new ThemeEntity(new TestTheme);
+        $entity = new ThemeEntity(new TestTheme());
 
         $this->assertEquals(
             [

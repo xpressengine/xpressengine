@@ -33,6 +33,7 @@ final class SessionMigration extends Migration
     {
         $table = config('session.table', 'sessions');
         $schema = $this->sessionSchema($table);
+
         if ($schema !== null) {
             $this->ensureLookupIndexes($table, $schema);
         }
@@ -46,6 +47,9 @@ final class SessionMigration extends Migration
 
         $schema = DB::connection(config('session.connection'))->getSchemaBuilder();
 
-        return $schema->hasTable($table) && $schema->hasColumn($table, 'last_activity') ? $schema : null;
+        return $schema->hasTable($table) && $schema->hasColumn(
+            $table,
+            'last_activity'
+        ) ? $schema : null;
     }
 }

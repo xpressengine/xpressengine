@@ -14,8 +14,8 @@
 namespace Xpressengine\Tests\Draft;
 
 use Illuminate\Auth\AuthManager;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Draft\DraftEntity;

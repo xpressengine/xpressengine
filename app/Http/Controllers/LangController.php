@@ -160,6 +160,7 @@ final class LangController extends Controller
     public function import(ImportLanguageRequest $request)
     {
         $name = $request->sourceName();
+
         if ($name !== 'xe' && ! XePlugin::getPlugin($name)) {
             abort(403, 'Invalid path.');
         }
@@ -200,28 +201,43 @@ final class LangController extends Controller
         $query->orderBy('item', 'asc');
         $query->orderBy('id', 'desc');
 
-        $query->when(Arr::get($conditions, 'namespace'), function ($query, $namespace) {
-            $query->where('namespace', $namespace);
-        });
+        $query->when(
+            Arr::get($conditions, 'namespace'),
+            function ($query, $namespace) {
+                $query->where('namespace', $namespace);
+            }
+        );
 
-        $query->when(Arr::get($conditions, 'keyword'), function ($query, $keyword) {
-            $query->where(function ($query) use ($keyword) {
-                return $query->where('item', $keyword)
-                    ->orWhere('value', 'LIKE', '%'.$keyword.'%');
-            });
-        });
+        $query->when(
+            Arr::get($conditions, 'keyword'),
+            function ($query, $keyword) {
+                $query->where(function ($query) use ($keyword) {
+                    return $query->where('item', $keyword)
+                        ->orWhere('value', 'LIKE', '%'.$keyword.'%');
+                });
+            }
+        );
 
-        $query->when(Arr::get($conditions, 'item'), function ($query, $item) {
-            $query->where('item', $item);
-        });
+        $query->when(
+            Arr::get($conditions, 'item'),
+            function ($query, $item) {
+                $query->where('item', $item);
+            }
+        );
 
-        $query->when(Arr::get($conditions, 'locale'), function ($query, $locale) {
-            $query->where('locale', $locale);
-        });
+        $query->when(
+            Arr::get($conditions, 'locale'),
+            function ($query, $locale) {
+                $query->where('locale', $locale);
+            }
+        );
 
-        $query->when(Arr::get($conditions, 'value'), function ($query, $value) {
-            $query->where('value', 'LIKE', '%'.$value.'%');
-        });
+        $query->when(
+            Arr::get($conditions, 'value'),
+            function ($query, $value) {
+                $query->where('value', 'LIKE', '%'.$value.'%');
+            }
+        );
 
         return $query;
     }

@@ -49,14 +49,20 @@ final class CategoryServiceProvider extends ServiceProvider
 
     private function registerCategoryHandler(): void
     {
-        $this->app->singleton(CategoryHandler::class, function (Application $app): CategoryHandler {
-            $proxyClass = $app->make(InterceptionHandler::class)->proxy(
-                targetClass: CategoryHandler::class,
-                alias: 'XeCategory',
-            );
+        $this->app->singleton(
+            CategoryHandler::class,
+            function (Application $app): CategoryHandler {
+                $proxyClass = $app->make(InterceptionHandler::class)->proxy(
+                    targetClass: CategoryHandler::class,
+                    alias: 'XeCategory',
+                );
 
-            return new $proxyClass($app->make(CategoryRepository::class), $app->make(CategoryItemRepository::class));
-        });
+                return new $proxyClass(
+                    $app->make(CategoryRepository::class),
+                    $app->make(CategoryItemRepository::class)
+                );
+            }
+        );
 
         $this->app->alias(CategoryHandler::class, 'xe.category');
     }

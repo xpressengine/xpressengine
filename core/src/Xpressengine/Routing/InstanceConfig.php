@@ -192,7 +192,10 @@ class InstanceConfig extends Singleton
     public function addSelectedInstanceId($selectedInstanceId)
     {
         $selectedInstanceId = is_array($selectedInstanceId) ? $selectedInstanceId : [$selectedInstanceId];
-        $this->selectedInstanceIds = array_unique(array_merge($this->selectedInstanceIds, $selectedInstanceId));
+        $this->selectedInstanceIds = array_unique(array_merge(
+            $this->selectedInstanceIds,
+            $selectedInstanceId
+        ));
     }
 
     /**

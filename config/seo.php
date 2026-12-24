@@ -7,6 +7,7 @@ use Xpressengine\Seo\Renderers\StructuredDataRenderer;
 use Xpressengine\Seo\Renderers\TwitterCardRenderer;
 use Xpressengine\Seo\Resolvers\PublicMetadataResolver;
 use Xpressengine\Seo\Resolvers\SettingsMetadataResolver;
+
 /**
  * This file defines seo.php.
  *

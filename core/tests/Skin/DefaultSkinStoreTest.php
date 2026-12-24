@@ -30,7 +30,7 @@ final class DefaultSkinStoreTest extends TestCase
 
     public function test_set_skin()
     {
-        $store = new DefaultSkinStore;
+        $store = new DefaultSkinStore();
 
         $store->setSkin('module/a', 'module/a/skin/default');
 
@@ -49,7 +49,7 @@ final class DefaultSkinStoreTest extends TestCase
 
     public function test_set_settings_skin()
     {
-        $store = new DefaultSkinStore;
+        $store = new DefaultSkinStore();
 
         $store->setSettingsSkin('module/a', 'module/a/settingsSkin/default');
 

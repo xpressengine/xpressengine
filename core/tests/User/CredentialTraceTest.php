@@ -21,6 +21,7 @@ final class CredentialTraceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         ini_set('zend.exception_ignore_args', '0');
     }
 
@@ -40,6 +41,7 @@ final class CredentialTraceTest extends TestCase
             self::fail('Expected an unknown password rule to fail.');
         } catch (InvalidArgumentException $exception) {
             $trace = $exception->getTrace();
+
             self::assertSame('doRequiresRule', $trace[0]['function']);
             self::assertSame('Unknown', $trace[0]['args'][0]);
             self::assertInstanceOf(SensitiveParameterValue::class, $trace[0]['args'][1]);
@@ -68,6 +70,7 @@ final class CredentialTraceTest extends TestCase
         } catch (RuntimeException $exception) {
             $trace = $exception->getTrace();
             $frames = array_column($trace, 'args', 'function');
+
             self::assertInstanceOf(SensitiveParameterValue::class, $frames['attemptAdminAuth'][0]);
             self::assertTrue($frames['checkAdminAuth'][0]);
             $this->assertSecretAbsent($trace, $password);

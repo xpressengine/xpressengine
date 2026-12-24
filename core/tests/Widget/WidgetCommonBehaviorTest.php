@@ -52,11 +52,11 @@ use Xpressengine\UIObject\UIObjectFactory;
 use Xpressengine\UIObject\UIObjectHandler;
 use Xpressengine\User\Rating;
 use Xpressengine\User\UserInterface;
-use Xpressengine\Widget\Constructs\AbstractWidget;
 use Xpressengine\Widget\Components\UIObjects\Form\FormWidgetBoxCheckbox;
 use Xpressengine\Widget\Components\UIObjects\Form\FormWidgetBoxRadio;
 use Xpressengine\Widget\Components\UIObjects\Form\FormWidgetBoxSelect;
 use Xpressengine\Widget\Components\UIObjects\WidgetRenderUIObject as WidgetRender;
+use Xpressengine\Widget\Constructs\AbstractWidget;
 use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
 use Xpressengine\Widget\Models\WidgetBox;
 use Xpressengine\Widget\Models\WidgetBoxHistory;
@@ -91,7 +91,7 @@ final class WidgetCommonBehaviorTest extends TestCase
     #[PreserveGlobalState(false)]
     public function test_locale_lists_reach_the_real_widget_filter(): void
     {
-        $widget = new class extends AbstractWidget
+        $widget = new class() extends AbstractWidget
         {
             protected function init()
             {
@@ -151,7 +151,7 @@ final class WidgetCommonBehaviorTest extends TestCase
                     'ko',
                     'ko',
                     0,
-                    new stdClass,
+                    new stdClass(),
                 ],
             ];
 
@@ -216,7 +216,7 @@ final class WidgetCommonBehaviorTest extends TestCase
                 ],
             ],
         ]));
-        app()->instance(RegisterContainer::class, new RegisterContainer);
+        app()->instance(RegisterContainer::class, new RegisterContainer());
 
         /** @var PluginRegister&MockInterface $registry */
         $registry = Mockery::mock(PluginRegister::class);
@@ -261,7 +261,7 @@ final class WidgetCommonBehaviorTest extends TestCase
 
         $ratings = new WidgetErrorDisplayRatingStore(
             app(RegisterContainer::class),
-            config('xe.widget.error.display_ratings')
+            config('xe.widget.error.display_ratings'),
         );
         app()->instance(WidgetErrorDisplayRatingStore::class, $ratings);
 
@@ -280,7 +280,7 @@ final class WidgetCommonBehaviorTest extends TestCase
 
     public function test_constructors_receive_configuration_and_injected_dependencies(): void
     {
-        $dependency = new stdClass;
+        $dependency = new stdClass();
         app()->instance(stdClass::class, $dependency);
 
         /** @var PluginRegister&MockInterface $register */
@@ -452,7 +452,7 @@ final class WidgetCommonBehaviorTest extends TestCase
             }
         };
 
-        $theme = new class extends GenericTheme
+        $theme = new class() extends GenericTheme
         {
             protected static $info = [
                 'setting' => [
@@ -522,7 +522,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         app()->instance(
             \Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class,
             Mockery::mock(
-                \Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class
+                \Xpressengine\Permission\Repositories\Concerns\PermissionRepository::class,
             ),
         );
 
@@ -556,7 +556,7 @@ final class WidgetCommonBehaviorTest extends TestCase
 
         $empty = (string) (new FormWidgetBoxSelect($handler, [
             'name' => 'box',
-            'widgetBoxes' => new Collection,
+            'widgetBoxes' => new Collection(),
         ]))->render();
 
         $this->assertStringContainsString(' disabled', $empty);
@@ -612,7 +612,7 @@ final class WidgetCommonBehaviorTest extends TestCase
         $this->assertSame('', $data['skinName']);
         $this->assertSame('activate', $data['@attributes']['activate']);
 
-        $custom = new class implements PresenterInterface
+        $custom = new class() implements PresenterInterface
         {
             public function render(): string
             {
@@ -642,7 +642,7 @@ final class WidgetCommonBehaviorTest extends TestCase
             'resolvedInstance',
         ))->getValue();
 
-        Container::setInstance(new Container);
+        Container::setInstance(new Container());
 
         app()->instance(ContainerContract::class, app());
 

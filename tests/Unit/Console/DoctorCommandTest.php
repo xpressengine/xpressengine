@@ -45,7 +45,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame(
             Command::SUCCESS,
             $process->getExitCode(),
-            $process->getErrorOutput()
+            $process->getErrorOutput(),
         );
 
         $report = json_decode(
@@ -79,7 +79,7 @@ final class DoctorCommandTest extends TestCase
         $this->assertSame(
             Command::FAILURE,
             $process->getExitCode(),
-            $process->getErrorOutput()
+            $process->getErrorOutput(),
         );
 
         $report = json_decode(
@@ -229,6 +229,7 @@ final class DoctorCommandTest extends TestCase
         $process = $this->runPhp('artisan', 'xe:doctor', '--no-database', '--json');
 
         $this->assertSame($exitCode, $process->getExitCode(), $process->getErrorOutput());
+
         $report = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
 
         return array_column($report['checks'], null, 'name')['Operation'];

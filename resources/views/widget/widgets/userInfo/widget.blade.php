@@ -1,4 +1,6 @@
 @php
+    use Illuminate\Support\Js;
+
     /**
      * @var array{
      *     dates: list<string>,
@@ -6,21 +8,15 @@
      *     totalNewUsers: int,
      *     latestUsers: \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\User>
      * } $viewData
-     */
-    /**
+     *
      * @var string $widgetUuid
-     */
-    /**
      * @var \Xpressengine\User\Models\User $user
-     */
-    /**
      * @var string $editUrl
      */
 
-    use Illuminate\Support\Js;
-
     $widgetUuid = uniqid('users_');
 @endphp
+
 <div class="panel xe-userinfo-panel">
     <div class="panel-heading xe-userinfo-heading">
         <div class="xe-userinfo-header-wrapper">
@@ -57,25 +53,33 @@
                 <table class="xe-userinfo-table">
                     <thead>
                         <tr>
-                            <th class="xe-col-profile">프로필</th>
-                            <th>이름</th>
-                            <th>이메일 주소</th>
-                            <th class="xe-col-date">가입일</th>
+                        <th class="xe-col-profile">
+                            프로필
+                        </th>
+                        <th>
+                            이름
+                        </th>
+                        <th>
+                            이메일 주소
+                        </th>
+                        <th class="xe-col-date">
+                            가입일
+                        </th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($viewData['latestUsers'] as $user)
                             @php
-                                $editUrl = route('settings.user.edit', ['id' => $user->id]);
-                            @endphp
+                            $editUrl = route('settings.user.edit', ['id' => $user->id]);
+                        @endphp
                             <tr>
                                 <td>
                                     <a href="{{ $editUrl }}" class="xe-userinfo-profile-link">
                                         <img
-                                                src="{{ $user->getProfileImage() }}"
-                                                alt="profile"
-                                                class="xe-userinfo-profile-img"
-                                        />
+                                            src="{{ $user->getProfileImage() }}"
+                                            alt="profile"
+                                            class="xe-userinfo-profile-img"
+                                    />
                                     </a>
                                 </td>
                                 <td class="xe-col-name">
@@ -101,7 +105,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     jQuery(function() {
         var chartDom = document.getElementById({{ Js::from('new-users-chart-' . $widgetUuid) }});
         var myChart = echarts.init(chartDom);
@@ -237,7 +242,8 @@
             myChart.resize();
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}
 
 {{ XeFrontend::html('user_info_widget_style')->content(
         '

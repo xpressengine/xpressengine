@@ -32,7 +32,7 @@ use Xpressengine\Document\Exceptions\ConfigNotFoundException;
  */
 class ConfigHandler
 {
-    const string CONFIG_NAME = 'document';
+    public const string CONFIG_NAME = 'document';
 
     protected $configManager;
 
@@ -65,7 +65,11 @@ class ConfigHandler
         if ($instanceId === null) {
             return $this->configManager->get(self::CONFIG_NAME, false, $site_key);
         } else {
-            return $this->configManager->get(sprintf('%s.%s', self::CONFIG_NAME, $instanceId), false, $site_key);
+            return $this->configManager->get(
+                sprintf('%s.%s', self::CONFIG_NAME, $instanceId),
+                false,
+                $site_key
+            );
         }
     }
 
@@ -100,7 +104,7 @@ class ConfigHandler
             }
             $config[$name] = $value;
         }
-        $configEntity = new ConfigEntity;
+        $configEntity = new ConfigEntity();
 
         foreach ($config as $name => $value) {
             $configEntity->set($name, $value);
@@ -126,6 +130,7 @@ class ConfigHandler
         if ($this->get($config->get('instanceId')) === null) {
             throw new ConfigNotFoundException(['instanceId' => $config->get('instanceId')]);
         }
+
         $this->configManager->put(
             sprintf(
                 '%s.%s',

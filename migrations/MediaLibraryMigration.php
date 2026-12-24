@@ -112,57 +112,60 @@ final class MediaLibraryMigration extends Migration
             return;
         }
 
-        Schema::create($tableName, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            $tableName,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('id', 36)
-                ->comment('미디어 파일 고유 ID');
+                $blueprint->string('id', 36)
+                    ->comment('미디어 파일 고유 ID');
 
-            $blueprint->string('file_id', 36)
-                ->comment('연결된 시스템 파일 ID');
+                $blueprint->string('file_id', 36)
+                    ->comment('연결된 시스템 파일 ID');
 
-            $blueprint->string('origin_file_id', 36)
-                ->nullable()
-                ->comment('원본 파일 ID (리사이즈 또는 파생 파일의 경우)');
+                $blueprint->string('origin_file_id', 36)
+                    ->nullable()
+                    ->comment('원본 파일 ID (리사이즈 또는 파생 파일의 경우)');
 
-            $blueprint->string('folder_id', 36)
-                ->comment('미디어 라이브러리 폴더 ID');
+                $blueprint->string('folder_id', 36)
+                    ->comment('미디어 라이브러리 폴더 ID');
 
-            $blueprint->string('user_id', 36)
-                ->nullable()
-                ->comment('업로드한 사용자 ID');
+                $blueprint->string('user_id', 36)
+                    ->nullable()
+                    ->comment('업로드한 사용자 ID');
 
-            $blueprint->string('title')
-                ->nullable()
-                ->comment('파일 제목');
+                $blueprint->string('title')
+                    ->nullable()
+                    ->comment('파일 제목');
 
-            $blueprint->string('ext')
-                ->nullable()
-                ->comment('파일 확장자');
+                $blueprint->string('ext')
+                    ->nullable()
+                    ->comment('파일 확장자');
 
-            $blueprint->string('caption')
-                ->nullable()
-                ->comment('파일 캡션');
+                $blueprint->string('caption')
+                    ->nullable()
+                    ->comment('파일 캡션');
 
-            $blueprint->string('alt_text')
-                ->nullable()
-                ->comment('대체 텍스트');
+                $blueprint->string('alt_text')
+                    ->nullable()
+                    ->comment('대체 텍스트');
 
-            $blueprint->text('description')
-                ->nullable()
-                ->comment('파일 설명');
+                $blueprint->text('description')
+                    ->nullable()
+                    ->comment('파일 설명');
 
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('멀티사이트 지원을 위한 사이트 키');
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('멀티사이트 지원을 위한 사이트 키');
 
-            $blueprint->timestamps();
+                $blueprint->timestamps();
 
-            $blueprint->primary('id');
-            $blueprint->index('site_key');
-            $blueprint->index('folder_id');
-        });
+                $blueprint->primary('id');
+                $blueprint->index('site_key');
+                $blueprint->index('folder_id');
+            }
+        );
     }
 
     private function migrateFileTable(): void
@@ -171,26 +174,29 @@ final class MediaLibraryMigration extends Migration
             $this->createMediaFileTable();
         }
 
-        Schema::table($this->fileTableName, function (Blueprint $blueprint): void {
-            $columns = Schema::getColumns($this->fileTableName);
+        Schema::table(
+            $this->fileTableName,
+            function (Blueprint $blueprint): void {
+                $columns = Schema::getColumns($this->fileTableName);
 
-            if (! $this->hasColumn($columns, 'site_key')) {
-                $blueprint->string('site_key', 50)
-                    ->nullable()
-                    ->default('default')
-                    ->comment('멀티사이트 지원을 위한 사이트 키');
+                if (! $this->hasColumn($columns, 'site_key')) {
+                    $blueprint->string('site_key', 50)
+                        ->nullable()
+                        ->default('default')
+                        ->comment('멀티사이트 지원을 위한 사이트 키');
 
-                $blueprint->index('site_key');
+                    $blueprint->index('site_key');
+                }
+
+                if (! $this->hasColumn($columns, 'origin_file_id')) {
+                    $blueprint->string('origin_file_id', 36)
+                        ->nullable()
+                        ->comment('원본 파일 ID (리사이즈 또는 파생 파일의 경우)')
+                        ->after('file_id');
+
+                }
             }
-
-            if (! $this->hasColumn($columns, 'origin_file_id')) {
-                $blueprint->string('origin_file_id', 36)
-                    ->nullable()
-                    ->comment('원본 파일 ID (리사이즈 또는 파생 파일의 경우)')
-                    ->after('file_id');
-
-            }
-        });
+        );
     }
 
     private function createMediaFolderTable(): void
@@ -201,35 +207,38 @@ final class MediaLibraryMigration extends Migration
             return;
         }
 
-        Schema::create($tableName, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            $tableName,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('id', 36)
-                ->primary()
-                ->comment('폴더 고유 ID');
+                $blueprint->string('id', 36)
+                    ->primary()
+                    ->comment('폴더 고유 ID');
 
-            $blueprint->string('parent_id', 36)
-                ->nullable()
-                ->comment('상위 폴더 ID');
+                $blueprint->string('parent_id', 36)
+                    ->nullable()
+                    ->comment('상위 폴더 ID');
 
-            $blueprint->string('disk')
-                ->comment('저장소 구분 이름');
+                $blueprint->string('disk')
+                    ->comment('저장소 구분 이름');
 
-            $blueprint->string('name')
-                ->comment('폴더 이름');
+                $blueprint->string('name')
+                    ->comment('폴더 이름');
 
-            $blueprint->integer('ordering')
-                ->comment('정렬 순서');
+                $blueprint->integer('ordering')
+                    ->comment('정렬 순서');
 
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('멀티사이트 지원을 위한 사이트 키');
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('멀티사이트 지원을 위한 사이트 키');
 
-            $blueprint->timestamps();
+                $blueprint->timestamps();
 
-            $blueprint->index('site_key');
-        });
+                $blueprint->index('site_key');
+            }
+        );
     }
 
     private function migrateFolderTable(): void
@@ -238,25 +247,28 @@ final class MediaLibraryMigration extends Migration
             $this->createMediaFolderTable();
         }
 
-        Schema::table($this->folderTableName, function (Blueprint $blueprint): void {
-            $columns = Schema::getColumns($this->folderTableName);
+        Schema::table(
+            $this->folderTableName,
+            function (Blueprint $blueprint): void {
+                $columns = Schema::getColumns($this->folderTableName);
 
-            if (! $this->isColumnNullable($this->folderTableName, 'parent_id')) {
-                $blueprint->string('parent_id', 36)
-                    ->nullable()
-                    ->comment('상위 폴더 ID')
-                    ->change();
+                if (! $this->isColumnNullable($this->folderTableName, 'parent_id')) {
+                    $blueprint->string('parent_id', 36)
+                        ->nullable()
+                        ->comment('상위 폴더 ID')
+                        ->change();
+                }
+
+                if (! $this->hasColumn($columns, 'site_key')) {
+                    $blueprint->string('site_key', 50)
+                        ->nullable()
+                        ->default('default')
+                        ->comment('멀티사이트 지원을 위한 사이트 키');
+
+                    $blueprint->index('site_key');
+                }
             }
-
-            if (! $this->hasColumn($columns, 'site_key')) {
-                $blueprint->string('site_key', 50)
-                    ->nullable()
-                    ->default('default')
-                    ->comment('멀티사이트 지원을 위한 사이트 키');
-
-                $blueprint->index('site_key');
-            }
-        });
+        );
     }
 
     private function createMediaClosureTable(): void
@@ -267,24 +279,27 @@ final class MediaLibraryMigration extends Migration
             return;
         }
 
-        Schema::create($tableName, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            $tableName,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->increments('id')
-                ->comment('고유 ID');
+                $blueprint->increments('id')
+                    ->comment('고유 ID');
 
-            $blueprint->string('ancestor', 36)
-                ->comment('상위 폴더 ID (조상 폴더)');
+                $blueprint->string('ancestor', 36)
+                    ->comment('상위 폴더 ID (조상 폴더)');
 
-            $blueprint->string('descendant', 36)
-                ->comment('하위 폴더 ID (자손 폴더)');
+                $blueprint->string('descendant', 36)
+                    ->comment('하위 폴더 ID (자손 폴더)');
 
-            $blueprint->integer('depth')
-                ->comment('계층 깊이');
+                $blueprint->integer('depth')
+                    ->comment('계층 깊이');
 
-            $blueprint->index('ancestor');
-            $blueprint->index('descendant');
-        });
+                $blueprint->index('ancestor');
+                $blueprint->index('descendant');
+            }
+        );
     }
 
     private function migrateClosureTable(): void
@@ -392,10 +407,14 @@ final class MediaLibraryMigration extends Migration
     {
         $connection = $file->getConnection();
         $connection->transaction(function () use ($connection, $mediaLibraryId, $file): void {
-            $storedFile = $connection->table($file->getTable())->where($file->getKeyName(), $file->getKey());
+            $storedFile = $connection->table($file->getTable())->where(
+                $file->getKeyName(),
+                $file->getKey()
+            );
             $useCount = (int) $storedFile->lockForUpdate()->value('use_count');
 
             $attachments = app(FileAttachmentAction::class);
+
             if (! $attachments->isAttached($mediaLibraryId, $file)) {
                 $attachments->attach($mediaLibraryId, $file);
             } elseif ($useCount === 0) {

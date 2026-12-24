@@ -39,6 +39,6 @@ final class EditorFileRequest extends XeFormRequest
 
     protected function failedValidation(Validator $validator): never
     {
-        throw new NotFoundHttpException;
+        throw new NotFoundHttpException();
     }
 }

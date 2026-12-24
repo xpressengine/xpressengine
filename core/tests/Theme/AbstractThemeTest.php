@@ -38,21 +38,21 @@ final class AbstractThemeTest extends TestCase
 {
     public function test_get_title(): void
     {
-        $theme = new TestTheme;
+        $theme = new TestTheme();
 
         $this->assertEquals('Test Theme', $theme->getTitle());
     }
 
     public function test_get_screenshot(): void
     {
-        $theme = new TestTheme;
+        $theme = new TestTheme();
 
         $this->assertEquals('screenshot', $theme->getScreenshot());
     }
 
     public function test_get_edit_files(): void
     {
-        $theme = new TestTheme;
+        $theme = new TestTheme();
 
         $this->assertEquals(['foo'], $theme->getEditFiles());
     }

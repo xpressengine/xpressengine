@@ -60,7 +60,7 @@ final class ProxyTraceFilterTest extends TestCase
             ],
         ]);
 
-        (new ProxyTraceFilter)->filter($exception);
+        (new ProxyTraceFilter())->filter($exception);
 
         self::assertSame([
             [

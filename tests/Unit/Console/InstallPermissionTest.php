@@ -45,18 +45,18 @@ final class InstallPermissionTest extends TestCase
         int $expected,
     ): void {
         $root = sys_get_temp_dir().'/xe-install-permission-'.bin2hex(random_bytes(8));
-        $files = new Filesystem;
+        $files = new Filesystem();
         $files->makeDirectory($root.'/'.$directory.'/nested', 0700, true);
 
         $previous = Container::getInstance();
         $app = new Application($root);
-        $app->instance('config', new Repository);
+        $app->instance('config', new Repository());
 
         $command = new XeInstallCommand($files);
         $command->setLaravel($app);
 
         $input = new ArrayInput([]);
-        $output = new BufferedOutput;
+        $output = new BufferedOutput();
         $stream = fopen('php://memory', 'r+');
         $inputs = $answer === 'invalid' ? [
             '888', '999', '1755', '07777', 'abc', '755 --reference=/tmp',
@@ -96,7 +96,7 @@ final class InstallPermissionTest extends TestCase
 
     public function test_install_config_round_trips_quoted_keys_and_nested_scalars(): void
     {
-        $command = new XeInstallCommand(new Filesystem);
+        $command = new XeInstallCommand(new Filesystem());
         $settings = [
             "quoted'key" => [
                 0 => "line one\nline two",

@@ -86,7 +86,6 @@ final class Html
      */
     private string|Closure|Renderable|null $content = null;
 
-
     /**
      * Html 인스턴스를 생성한다.
      *
@@ -96,7 +95,6 @@ final class Html
     {
         $this->alias = $alias ?? (string) self::$aliasSeq++;
     }
-
 
     /**
      * 주어진 location 에 등록된 HTML 블록들을 디버깅용 주석과 함께 렌더링한다.
@@ -200,7 +198,6 @@ final class Html
         );
     }
 
-
     /**
      * HTML 콘텐츠를 문자열로 렌더링한다.
      *
@@ -220,7 +217,6 @@ final class Html
 
         return $this->content.PHP_EOL;
     }
-
 
     /**
      * SortTrait 에서 사용하는 key resolver.

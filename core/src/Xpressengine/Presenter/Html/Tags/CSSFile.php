@@ -80,7 +80,6 @@ final class CSSFile
      */
     protected array $files = [];
 
-
     /**
      * 생성자.
      *
@@ -99,7 +98,6 @@ final class CSSFile
             ->attr('rel', 'stylesheet')
             ->attr('media', 'all');
     }
-
 
     /**
      * static 상태(fileList, unloaded, sorted)를 초기 상태로 되돌린다.
@@ -282,7 +280,6 @@ final class CSSFile
     /**
      * <link> 태그에 crossorigin 속성을 설정한다.
      *
-     *
      * @noinspection PhpUnused
      */
     public function crossorigin(string $value = 'anonymous'): self
@@ -301,7 +298,6 @@ final class CSSFile
 
         return $this;
     }
-
 
     /**
      * <link> HTML 태그를 생성한다.
@@ -346,7 +342,6 @@ final class CSSFile
             OutputLocation::HEAD_APPEND,
         ];
     }
-
 
     /**
      * 주어진 location 에 현재 파일들을 등록한다.

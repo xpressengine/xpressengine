@@ -46,7 +46,11 @@ final class MediaLibraryFileBuilder extends Builder
 
     public function whereTitleFilled(): self
     {
-        return $this->whereNotNull('media_library_files.title')->where('media_library_files.title', '<>', '');
+        return $this->whereNotNull('media_library_files.title')->where(
+            'media_library_files.title',
+            '<>',
+            ''
+        );
     }
 
     public function whereSiteKey(string $siteKey): self
@@ -65,12 +69,19 @@ final class MediaLibraryFileBuilder extends Builder
         $user = Auth::authenticate();
 
         if (! $user->isAdmin() || (int) ($attributes['index_mode'] ?? 0) !== MediaLibraryIndexMode::ADMIN) {
-            $this->where('media_library_files.user_id', '=', $user->isAdmin() ? $currentUserId : $user->getId());
+            $this->where(
+                'media_library_files.user_id',
+                '=',
+                $user->isAdmin() ? $currentUserId : $user->getId()
+            );
         }
         $site = $this->currentSiteKey();
-        $this->whereHas('file', function (Builder $query) use ($site): void {
-            $query->where('files.site_key', '=', $site);
-        });
+        $this->whereHas(
+            'file',
+            function (Builder $query) use ($site): void {
+                $query->where('files.site_key', '=', $site);
+            }
+        );
 
         if (isset($attributes['folder_id'])) {
             $this->where('media_library_files.folder_id', '=', $attributes['folder_id']);
@@ -109,13 +120,16 @@ final class MediaLibraryFileBuilder extends Builder
         }
 
         if (isset($attributes['mime']) && is_array($attributes['mime'])) {
-            $this->whereHas('file', function (Builder $query) use ($attributes): void {
-                $query->where(function (Builder $query) use ($attributes): void {
-                    foreach ($attributes['mime'] as $mime) {
-                        $query->orWhere('files.mime', 'like', (string) $mime);
-                    }
-                });
-            });
+            $this->whereHas(
+                'file',
+                function (Builder $query) use ($attributes): void {
+                    $query->where(function (Builder $query) use ($attributes): void {
+                        foreach ($attributes['mime'] as $mime) {
+                            $query->orWhere('files.mime', 'like', (string) $mime);
+                        }
+                    });
+                }
+            );
         }
 
         return $this;
@@ -126,8 +140,14 @@ final class MediaLibraryFileBuilder extends Builder
         $resolvedOrderType = $orderType !== null ? (int) $orderType : MediaLibraryFileOrderType::UPDATED_DESC;
 
         return match ($resolvedOrderType) {
-            MediaLibraryFileOrderType::CREATED_DESC => $this->orderBy('media_library_files.created_at', 'desc'),
-            MediaLibraryFileOrderType::TITLE_ASC => $this->orderBy('media_library_files.title', 'asc'),
+            MediaLibraryFileOrderType::CREATED_DESC => $this->orderBy(
+                'media_library_files.created_at',
+                'desc'
+            ),
+            MediaLibraryFileOrderType::TITLE_ASC => $this->orderBy(
+                'media_library_files.title',
+                'asc'
+            ),
             MediaLibraryFileOrderType::FILE_SIZE_DESC => $this->select('media_library_files.*')->with('file')
                 ->join('files', 'files.id', '=', 'media_library_files.file_id')->orderBy('files.size', 'desc'),
             MediaLibraryFileOrderType::USER_NAME_ASC => $this->select('media_library_files.*')->with('user')
@@ -196,7 +216,10 @@ final class MediaLibraryFileBuilder extends Builder
             return;
         }
 
-        throw new InvalidArgumentException(sprintf('Unsupported media library search target [%s].', $column));
+        throw new InvalidArgumentException(sprintf(
+            'Unsupported media library search target [%s].',
+            $column
+        ));
     }
 
     private function currentSiteKey(): string

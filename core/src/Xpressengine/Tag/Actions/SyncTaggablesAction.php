@@ -138,6 +138,7 @@ readonly class SyncTaggablesAction
             if ((string) $tag->getAttribute('site_key') !== $siteKey) {
                 throw new InvalidArgumentException('Cannot modify tags from another site.');
             }
+
             $ids[$tag->getKey()] = $tag->getKey();
         }
 
@@ -258,7 +259,11 @@ readonly class SyncTaggablesAction
 
         $tag->decrement('count', $deleted);
 
-        if ($tag->count <= 0 && ! $this->pivotQuery($tag)->where('tag_id', '=', $tag->getKey())->exists()) {
+        if ($tag->count <= 0 && ! $this->pivotQuery($tag)->where(
+            'tag_id',
+            '=',
+            $tag->getKey()
+        )->exists()) {
             $tag->delete();
         }
     }

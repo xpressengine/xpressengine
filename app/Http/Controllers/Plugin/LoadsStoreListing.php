@@ -84,13 +84,17 @@ trait LoadsStoreListing
             ) {
                 throw new UnexpectedValueException('Invalid store listing.');
             }
+
             $paginator = new LengthAwarePaginator(
                 $items->data,
                 (int) $total,
                 (int) $perPage,
                 (int) $currentPage,
             );
-            $counts = (object) array_replace((array) $counts, (array) ($listingResponse->counts ?? []));
+            $counts = (object) array_replace(
+                (array) $counts,
+                (array) ($listingResponse->counts ?? [])
+            );
         } catch (GuzzleException|HttpException|UnexpectedValueException) {
             // Never expose transport credentials or remote bodies.
             $storeError = xe_trans('xe::failToLoadStorePlugins');
@@ -112,7 +116,15 @@ trait LoadsStoreListing
         }
 
         $paginator->setPath(route("settings.{$collection}.install"));
-        $paginator->appends($request->only('query', 'authors', 'tags', 'category', 'sale_type', 'order_key', 'target'));
+        $paginator->appends($request->only(
+            'query',
+            'authors',
+            'tags',
+            'category',
+            'sale_type',
+            'order_key',
+            'target'
+        ));
 
         return [
             'paginator' => $paginator,

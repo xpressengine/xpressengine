@@ -165,7 +165,7 @@ final class MediaLibraryFolderRepository
 
     private function createModel(): MediaLibraryFolder
     {
-        return new MediaLibraryFolder;
+        return new MediaLibraryFolder();
     }
 
     private function newQuery(): MediaLibraryFolderBuilder

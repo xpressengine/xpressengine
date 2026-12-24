@@ -13,7 +13,7 @@ final class StoreUserRequest extends FormRequest
 
     public function rules(UserHandler $handler): array
     {
-        return  [
+        return [
             'email' => [
                 'email',
                 'required',

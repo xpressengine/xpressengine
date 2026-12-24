@@ -41,8 +41,6 @@ use Xpressengine\Plugin\PluginEntity;
 #[Description('Create plugin\'s new migration file')]
 final class PluginMigrationMakeCommand extends Command
 {
-
-
     public function __construct(
         private readonly PluginMakeContext $pluginMakeContext,
     ) {
@@ -81,6 +79,9 @@ final class PluginMigrationMakeCommand extends Command
             return $this->pluginMakeContext->migrationPath($plugin);
         }
 
-        return PluginMigrationPaths::withinPlugin($plugin, $this->option('realpath') ? $path : base_path($path));
+        return PluginMigrationPaths::withinPlugin(
+            $plugin,
+            $this->option('realpath') ? $path : base_path($path)
+        );
     }
 }

@@ -112,6 +112,7 @@ final class TagMigration extends Migration
     {
         if (Schema::hasTable(self::TAGGABLES_TABLE)) {
             $this->ensureLookupIndexes(self::TAGGABLES_TABLE);
+
             return;
         }
 

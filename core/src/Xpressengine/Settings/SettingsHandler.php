@@ -43,7 +43,7 @@ class SettingsHandler
     /**
      * @var string basic settings prefix name
      */
-    const string SETTING_CONFIG_NAME = 'settings';
+    public const string SETTING_CONFIG_NAME = 'settings';
 
     /**
      * @var Tree settings menu list
@@ -123,7 +123,7 @@ class SettingsHandler
             // resolve id
             if (! isset($permission['id'])) {
                 if (! is_string($id)) {
-                    throw new PermissionIDNotFoundException;
+                    throw new PermissionIDNotFoundException();
                 } else {
                     $permission['id'] = $id;
                 }
@@ -225,7 +225,10 @@ class SettingsHandler
                     // todo: implementing
                     $instance = new Instance('settings.'.$permissionId);
 
-                    $perm = app(PermissionHandler::class)->get($instance->getName(), $instance->getSiteKey());
+                    $perm = app(PermissionHandler::class)->get(
+                        $instance->getName(),
+                        $instance->getSiteKey()
+                    );
 
                     if ($perm === null) {
                         $visible = false;
@@ -303,7 +306,7 @@ class SettingsHandler
         foreach ($menus as $id => $menuInfo) {
             if (! isset($menuInfo['id'])) {
                 if (! is_string($id)) {
-                    throw new Exception;
+                    throw new Exception();
                 } else {
                     $menuInfo['id'] = $id;
                 }

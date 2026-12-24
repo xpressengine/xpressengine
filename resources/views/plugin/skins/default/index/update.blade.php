@@ -1,14 +1,8 @@
 @php
     /**
      * @var iterable<\Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
-     */
-    /**
      * @var bool $available
-     */
-    /**
      * @var object $release
      */
 @endphp
@@ -26,7 +20,9 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
+        >
+            <i class="xi-close"></i>
+        </button>
         <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
             {{ xe_trans('xe::updates') }}</strong>
     </div>
@@ -58,15 +54,21 @@
                             <div class="xe-label-text">
                                 <span>{{ $plugin->getTitle() }}</span><b>({{ $plugin->getId() }})</b>
                                 <dl>
-                                    <dt class="xe-sr-only">현재 버전</dt>
+                                    <dt class="xe-sr-only">
+                                        현재 버전
+                                    </dt>
                                     <dd>ver.{{ $plugin->getVersion() }} <i
                                             class="xi-long-arrow-right"
                                         ></i></dd>
-                                    <dt class="xe-sr-only">다음 버전</dt>
+                                    <dt class="xe-sr-only">
+                                        다음 버전
+                                    </dt>
                                     <dd>
                                         <select name="plugin[{{ $plugin->getId() }}][version]">
                                             @foreach (array_reverse($plugin->getVersions()) as $release)
-                                                {{-- blade-formatter-disable --}}<option value="{{$release->version}}">ver.{{ $release->version }}</option>{{-- blade-formatter-enable --}}
+                                                {{-- blade-formatter-disable --}}
+                                                <option value="{{$release->version}}">ver.{{ $release->version }}</option>
+                                                {{-- blade-formatter-enable --}}
                                             @endforeach
                                         </select>
                                     </dd>

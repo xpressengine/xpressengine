@@ -126,8 +126,11 @@ final readonly class EditorToolPayload
      * 예) $attributes='class="editor"', $selectorAttribute='selector', $selectorValue='tool-1'
      *   => ' class="editor" selector=tool-1'
      */
-    private static function buildAttributeSource(string $attributes, string $selectorValue, string $selectorAttribute): string
-    {
+    private static function buildAttributeSource(
+        string $attributes,
+        string $selectorValue,
+        string $selectorAttribute
+    ): string {
         return ' '.$attributes.' '.$selectorAttribute.'='.$selectorValue;
     }
 }

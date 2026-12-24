@@ -47,11 +47,15 @@ final readonly class FetchFilesAction
     ) {
     }
 
-    public function getMediaLibraryFileList(MediaLibraryFolder $folderItem, array $requestAttributes, User $currentUser): LengthAwarePaginator
-    {
+    public function getMediaLibraryFileList(
+        MediaLibraryFolder $folderItem,
+        array $requestAttributes,
+        User $currentUser
+    ): LengthAwarePaginator {
         if ($folderItem->site_key !== XeSite::getCurrentSiteKey()) {
             throw new NotFoundFolderException(statusCode: 404);
         }
+
         $hasSearchCriteria = false;
 
         foreach ([

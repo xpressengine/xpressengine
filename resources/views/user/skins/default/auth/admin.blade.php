@@ -16,24 +16,26 @@
         <form action="{{ route('auth.admin') }}" method="post">
             @csrf
             <input
-                    type="hidden"
-                    name="redirectUrl"
-                    value="{{ $redirectUrl ?? '' }}"
-            />
+                type="hidden"
+                name="redirectUrl"
+                value="{{ $redirectUrl ?? '' }}"
+        />
             <fieldset>
-                <legend>{{ xe_trans('xe::authenticate') }}</legend>
+                <legend>
+                    {{ xe_trans('xe::authenticate') }}
+                </legend>
                 <div class="auth-group">
                     <label for="pwd" class="xe-sr-only">
                         {{ xe_trans('xe::password') }}
                     </label>
                     <input
-                            name="password"
-                            type="password"
-                            autocomplete="current-password"
-                            id="pwd"
-                            class="xe-form-control"
-                            placeholder="{{ xe_trans('xe::password') }}"
-                    />
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        id="pwd"
+                        class="xe-form-control"
+                        placeholder="{{ xe_trans('xe::password') }}"
+                />
                 </div>
                 <button type="submit"
                     class="xe-btn xe-btn-primary xe-btn-block">
@@ -42,4 +44,4 @@
             </fieldset>
         </form>
     </div>
-    <!-- //로그인 폼  -->
+    {{-- //로그인 폼  --}}

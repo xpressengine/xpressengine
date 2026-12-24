@@ -20,7 +20,7 @@ final class SimpleDecomposerTest extends TestCase
 {
     public function test_execute(): void
     {
-        $instance = new SimpleDecomposer;
+        $instance = new SimpleDecomposer();
 
         $this->assertEquals('ㄱㅏㄴㅏㄷㅏ', $instance->execute('가나다'));
         $this->assertEquals('ㄱㅏabㄴㅏcㄷㅏde', $instance->execute('가ab나c다de'));

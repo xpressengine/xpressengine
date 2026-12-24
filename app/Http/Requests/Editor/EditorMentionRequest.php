@@ -10,7 +10,7 @@ final class EditorMentionRequest extends FormRequest
 {
     public function keyword(): string
     {
-        return (string)$this->validated('string');
+        return (string) $this->validated('string');
     }
 
     public function rules(): array

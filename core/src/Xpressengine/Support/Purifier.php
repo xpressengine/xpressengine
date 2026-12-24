@@ -206,7 +206,7 @@ class Purifier
         $htmlDef = $this->config->getHTMLDefinition(true);
 
         foreach ($this->modules as $module) {
-            $htmlDef->manager->addModule(new $module);
+            $htmlDef->manager->addModule(new $module());
         }
 
         $this->finalize();
@@ -300,6 +300,7 @@ class Purifier
                 if (strtolower($matches[1]) !== $type) {
                     return $matches[0];
                 }
+
                 $nonce ??= bin2hex(random_bytes(16));
                 $token = '__XE_'.strtoupper($type).'_BLOCK_'.$nonce.'_'.count($blocks).'__';
                 $blocks[$token] = $matches[0];

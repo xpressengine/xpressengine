@@ -44,7 +44,7 @@ final class TagSearchTest extends TestCase
     {
         $connection = new SQLiteConnection(new PDO('sqlite::memory:'));
         $connection->statement(
-            'CREATE TABLE tags (id INTEGER PRIMARY KEY, word TEXT, decomposed TEXT, count INTEGER, instance_id TEXT)'
+            'CREATE TABLE tags (id INTEGER PRIMARY KEY, word TEXT, decomposed TEXT, count INTEGER, instance_id TEXT)',
         );
         $connection->table('tags')->insert([
             [
@@ -78,7 +78,7 @@ final class TagSearchTest extends TestCase
             public function query(): TagBuilder
             {
                 return (new TagBuilder($this->connection->table('tags')))
-                    ->setModel(new TagSearchTestTag);
+                    ->setModel(new TagSearchTestTag());
             }
         };
 
@@ -90,12 +90,12 @@ final class TagSearchTest extends TestCase
             )->pluck('word')->all());
 
             $sync = new SyncTaggablesAction($fetch);
-            $decomposer = new SimpleDecomposer;
-            $normalizer = new TagWordNormalizer;
+            $decomposer = new SimpleDecomposer();
+            $normalizer = new TagWordNormalizer();
             $handler = new TagHandler(
                 new ManageTagAction($fetch, $sync, $decomposer, $normalizer),
                 $fetch,
-                new FetchTaggablesAction,
+                new FetchTaggablesAction(),
                 $sync,
                 $decomposer,
                 $normalizer,

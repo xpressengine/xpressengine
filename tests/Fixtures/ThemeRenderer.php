@@ -31,14 +31,13 @@ final class ThemeRenderer
         ThemeHandler $handler,
         ?Guard $guard = null,
         ?ThemeErrorResponseAction $errors = null
-    ): RenderThemeAction
-    {
+    ): RenderThemeAction {
         return new RenderThemeAction(
             $handler,
             $errors ?? new ThemeErrorResponseAction(
                 Mockery::mock(ExceptionHandler::class),
                 Mockery::mock(Factory::class),
-                new ThemeErrorDisplayRatingStore(new RegisterContainer),
+                new ThemeErrorDisplayRatingStore(new RegisterContainer()),
             ),
             $guard ?? Mockery::mock(Guard::class),
         );

@@ -58,7 +58,7 @@ final class UserInfo extends AbstractWidget
         $user = auth()->guard()->user();
 
         if (! $user instanceof UserInterface || ! $user->isAdmin()) {
-            throw new AccessDeniedHttpException;
+            throw new AccessDeniedHttpException();
         }
 
         return $this->renderSkin(['viewData' => $this->buildViewData()]);
@@ -112,6 +112,7 @@ final class UserInfo extends AbstractWidget
             if (! $createdAt instanceof CarbonInterface) {
                 continue;
             }
+
             $dateStr = $createdAt->format('Y-m-d');
 
             if (isset($counts[$dateStr])) {

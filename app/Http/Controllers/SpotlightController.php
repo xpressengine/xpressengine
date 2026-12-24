@@ -35,7 +35,9 @@ use Xpressengine\Spotlight\Services\SpotlightService;
  */
 final class SpotlightController extends Controller
 {
-    public function __construct(private readonly SpotlightService $spotlightService) {}
+    public function __construct(private readonly SpotlightService $spotlightService)
+    {
+    }
 
     /**
      * 키워드/링크 필터 조건으로 Spotlight 목록을 조회한다.

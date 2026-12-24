@@ -114,7 +114,7 @@ class DraftHandler
             return null;
         }
 
-        $draft = new DraftEntity;
+        $draft = new DraftEntity();
         $draft->fill([
             'user_id' => $this->auth->user()->getId(),
             'key' => $key,

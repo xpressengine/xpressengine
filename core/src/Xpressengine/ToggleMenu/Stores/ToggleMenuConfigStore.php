@@ -96,8 +96,11 @@ final readonly class ToggleMenuConfigStore
      *
      * @param array<int, string> $itemKeys
      */
-    public function persistActivatedItemKeys(string $targetType, ?string $instanceId = null, array $itemKeys = []): ConfigEntity
-    {
+    public function persistActivatedItemKeys(
+        string $targetType,
+        ?string $instanceId = null,
+        array $itemKeys = []
+    ): ConfigEntity {
         $toggleConfigKey = $this->resolveScopedConfigKey(
             $targetType,
             $instanceId,

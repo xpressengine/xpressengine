@@ -97,7 +97,7 @@ abstract class CoreMigrationTestCase extends TestCase
     {
         parent::setUp();
 
-        $this->app = new Application;
+        $this->app = new Application();
 
         $this->app->instance('config', new Configuration([
             'app' => [
@@ -113,7 +113,7 @@ abstract class CoreMigrationTestCase extends TestCase
         ]);
 
         $manager = $this->capsule->getDatabaseManager();
-        $this->database = new DatabaseHandler($manager, ProxyManager::instance(new Registry));
+        $this->database = new DatabaseHandler($manager, ProxyManager::instance(new Registry()));
         $this->connection = $this->database->connection();
 
         $this->app->instance('db', $manager);
@@ -151,7 +151,7 @@ abstract class CoreMigrationTestCase extends TestCase
             ->andReturnUsing(fn () => $this->siteKey);
         $this->app->instance(SiteHandler::class, $site);
 
-        DynamicModel::setKeyGen(new Keygen);
+        DynamicModel::setKeyGen(new Keygen());
     }
 
     protected function tearDown(): void
@@ -199,7 +199,7 @@ abstract class CoreMigrationTestCase extends TestCase
         foreach ($tables as $table) {
             $rows[$table] = DB::table($table)
                 ->get()
-                ->map(static fn ($row) => (array)$row)
+                ->map(static fn ($row) => (array) $row)
                 ->all();
 
             usort($rows[$table], static fn ($a, $b) => strcmp(json_encode($a), json_encode($b)));
@@ -218,7 +218,7 @@ abstract class CoreMigrationTestCase extends TestCase
 
         if (! $manifest) {
             $this->markTestSkipped(
-                'MariaDB/MySQL coverage requires the owned XE_LOCAL_INTEGRATION_CONFIG installation.'
+                'MariaDB/MySQL coverage requires the owned XE_LOCAL_INTEGRATION_CONFIG installation.',
             );
         }
 
@@ -243,7 +243,7 @@ abstract class CoreMigrationTestCase extends TestCase
             || empty($env['DB_DATABASE'])
         ) {
             throw new RuntimeException(
-                'Disposable migrations require an explicit loopback MySQL/MariaDB connection.'
+                'Disposable migrations require an explicit loopback MySQL/MariaDB connection.',
             );
         }
 

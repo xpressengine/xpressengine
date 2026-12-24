@@ -70,8 +70,14 @@ final class ManageFileAction
 
     public function updateFile($mediaLibraryFileId, array $attributes, User $currentUser): void
     {
-        $file = $this->fetchFilesAction->getFileForUpdate((string) $mediaLibraryFileId, $currentUser);
-        $this->fileRepository->update($file, Arr::only($attributes, self::UPDATABLE_FILE_ATTRIBUTES));
+        $file = $this->fetchFilesAction->getFileForUpdate(
+            (string) $mediaLibraryFileId,
+            $currentUser
+        );
+        $this->fileRepository->update(
+            $file,
+            Arr::only($attributes, self::UPDATABLE_FILE_ATTRIBUTES)
+        );
     }
 
     public function uploadModifyFile(UploadedFile $uploadFile, MediaLibraryFile $mediaLibraryFile): File
@@ -143,7 +149,11 @@ final class ManageFileAction
     public function uploadMediaLibraryFile(UploadedFile $uploadFile, array $attributes, User $user): MediaLibraryFile
     {
         return XeDB::transaction(
-            fn (): MediaLibraryFile => $this->storeMediaLibraryFile($uploadFile, $attributes, $user),
+            fn (): MediaLibraryFile => $this->storeMediaLibraryFile(
+                $uploadFile,
+                $attributes,
+                $user
+            ),
         );
     }
 
@@ -176,10 +186,16 @@ final class ManageFileAction
         if ($instanceId = Arr::get($args, 'instance_id')) {
             if (
                 ! is_string($instanceId)
-                || Gate::denies('upload', new Instance(app(EditorHandler::class)->getPermKey($instanceId)))
-                || ! app(EditorHandler::class)->get($instanceId)->getConfig()->get('uploadActive', true)
+                || Gate::denies(
+                    'upload',
+                    new Instance(app(EditorHandler::class)->getPermKey($instanceId))
+                )
+                || ! app(EditorHandler::class)->get($instanceId)->getConfig()->get(
+                    'uploadActive',
+                    true
+                )
             ) {
-                throw new AccessDeniedHttpException;
+                throw new AccessDeniedHttpException();
             }
 
             return $this->fetchFoldersAction->getInstanceFolderItem($instanceId);

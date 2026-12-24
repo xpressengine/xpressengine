@@ -170,7 +170,6 @@ class SkinMake extends ComponentScaffoldCommand
     /**
      * Skin ID를 target/skin/plugin@id 형식으로 정규화하고 중복 생성을 막는다.
      *
-     *
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      * @throws Exception
@@ -278,7 +277,6 @@ class SkinMake extends ComponentScaffoldCommand
 
     /**
      * Skin 생성에 필요한 경로, 클래스, 메타데이터 입력을 한 번에 해석한다.
-     *
      *
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

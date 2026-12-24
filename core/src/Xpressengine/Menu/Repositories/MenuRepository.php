@@ -36,7 +36,7 @@ class MenuRepository
      *
      * @var int
      */
-    const int DUPLICATE_RETRY_CNT = 2;
+    public const int DUPLICATE_RETRY_CNT = 2;
 
     /**
      * IdentifierGenerator instance

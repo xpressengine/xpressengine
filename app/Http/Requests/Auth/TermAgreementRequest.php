@@ -17,6 +17,7 @@ final class TermAgreementRequest extends FormRequest
                 'accepted',
             ],
         ];
+
         foreach ($terms->fetchEnabled() as $term) {
             $rules[$term->id] = [
                 $term->isRequire() ? 'bail' : 'sometimes',

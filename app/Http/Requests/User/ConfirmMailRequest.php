@@ -29,10 +29,10 @@ final class ConfirmMailRequest extends FormRequest
     protected function failedValidation(Validator $validator): never
     {
         if ($this->user()->getPendingEmail() === null) {
-            throw new PendingEmailNotExistsException;
+            throw new PendingEmailNotExistsException();
         }
 
-        $exception = new InvalidArgumentHttpException;
+        $exception = new InvalidArgumentHttpException();
         $exception->setMessage(
             xe_trans('xe::invalidConfirmationCodeCheckAndRetry'),
         );

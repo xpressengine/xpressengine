@@ -1,14 +1,8 @@
 @php
     /**
      * @var string $path
-     */
-    /**
      * @var \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception
-     */
-    /**
      * @var string $errorBackUrl
-     */
-    /**
      * @var string $errorBackLabelKey
      */
 @endphp

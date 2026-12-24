@@ -58,7 +58,7 @@ final class TranslatableAttributesTest extends TestCase
 
     private function products(): Builder
     {
-        $model = new class extends DynamicModel
+        $model = new class() extends DynamicModel
         {
             protected $table = 'products';
 

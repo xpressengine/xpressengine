@@ -97,7 +97,7 @@ class VideoHandler extends AbstractHandler
     public function getPicture(Media $media)
     {
         if (! $media instanceof Video) {
-            throw new WrongInstanceException;
+            throw new WrongInstanceException();
         }
 
         $snapshot = $this->extension->getSnapshot($media->getContent(), $this->fromSecond);
@@ -115,7 +115,7 @@ class VideoHandler extends AbstractHandler
     public function make(File $file)
     {
         if ($this->isAvailable($file->mime) !== true) {
-            throw new NotAvailableException;
+            throw new NotAvailableException();
         }
 
         $video = $this->makeModel($file);

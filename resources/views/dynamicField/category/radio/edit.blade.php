@@ -1,8 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     item_id: mixed,
      *     items: list<array{
@@ -37,6 +36,7 @@
              * } $item
              */
         @endphp
+
         <label class="xe-label">
             <input
                     type="radio"
@@ -47,7 +47,9 @@
             />
 
             <span class="xe-input-helper"></span>
-            <span class="xe-label-text">{{ xe_trans($item['text']) }}</span>
+            <span class="xe-label-text">
+                {{ xe_trans($item['text']) }}
+            </span>
         </label>
     @endforeach
 </div>

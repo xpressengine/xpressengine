@@ -53,6 +53,7 @@ final class DocumentServiceProvider extends ServiceProvider
             if ($instanceId === null || $instanceId == '') {
                 return;
             }
+
             XeDocument::addDivision($model);
         });
 
@@ -62,6 +63,7 @@ final class DocumentServiceProvider extends ServiceProvider
             if ($instanceId === null || $instanceId == '') {
                 return;
             }
+
             XeDocument::putDivision($model);
         });
 
@@ -71,6 +73,7 @@ final class DocumentServiceProvider extends ServiceProvider
             if ($instanceId === null || $instanceId == '') {
                 return;
             }
+
             XeDocument::removeDivision($model);
         });
     }
@@ -87,30 +90,45 @@ final class DocumentServiceProvider extends ServiceProvider
         // set reply code length config to Document model
         Document::setReplyCharLen($app->make('config')->get('xe.documentReplyCodeLen'));
 
-        $app->singleton('xe.document.config', function ($app) {
-            return new ConfigHandler($app[ConfigManager::class]);
-        });
+        $app->singleton(
+            'xe.document.config',
+            function ($app) {
+                return new ConfigHandler($app[ConfigManager::class]);
+            }
+        );
         $app->alias('xe.document.config', ConfigHandler::class);
-        $app->singleton('xe.document.instance', function ($app) {
-            $instanceManagerClass = $app[InterceptionHandler::class]->proxy(InstanceManager::class, 'DocumentInstanceManager');
+        $app->singleton(
+            'xe.document.instance',
+            function ($app) {
+                $instanceManagerClass = $app[InterceptionHandler::class]->proxy(
+                    InstanceManager::class,
+                    'DocumentInstanceManager'
+                );
 
-            return new $instanceManagerClass(
-                $app[DatabaseHandler::class]->connection(),
-                $app[ConfigHandler::class],
-            );
-        });
+                return new $instanceManagerClass(
+                    $app[DatabaseHandler::class]->connection(),
+                    $app[ConfigHandler::class],
+                );
+            }
+        );
         $app->alias('xe.document.instance', InstanceManager::class);
-        $app->singleton(DocumentHandler::class, function ($app) {
-            $documentHandlerClass = $app[InterceptionHandler::class]->proxy(DocumentHandler::class, 'Document');
-            $document = new $documentHandlerClass(
-                $app[DatabaseHandler::class]->connection(),
-                $app[ConfigHandler::class],
-                $app[InstanceManager::class],
-                $app['request'],
-            );
+        $app->singleton(
+            DocumentHandler::class,
+            function ($app) {
+                $documentHandlerClass = $app[InterceptionHandler::class]->proxy(
+                    DocumentHandler::class,
+                    'Document'
+                );
+                $document = new $documentHandlerClass(
+                    $app[DatabaseHandler::class]->connection(),
+                    $app[ConfigHandler::class],
+                    $app[InstanceManager::class],
+                    $app['request'],
+                );
 
-            return $document;
-        });
+                return $document;
+            }
+        );
         $app->alias(DocumentHandler::class, 'xe.document');
     }
 }

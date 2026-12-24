@@ -40,7 +40,9 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\ViewServiceProvider;
 use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
+use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Xpressengine\AppConfig\Providers\AppConfigBindServiceProvider;
 use Xpressengine\Config\ConfigManager;
@@ -70,8 +72,6 @@ use Xpressengine\Translation\Translator;
 use Xpressengine\UIObject\AbstractUIObject;
 use Xpressengine\UIObject\Providers\UIObjectBindServiceProvider;
 use Xpressengine\User\Models\Guest;
-use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
-use PHPUnit\Framework\TestCase;
 
 abstract class RenderingTestCase extends TestCase
 {
@@ -158,11 +158,12 @@ abstract class RenderingTestCase extends TestCase
         }
 
         $this->directory = sys_get_temp_dir().'/xe-rendering-'.bin2hex(random_bytes(8));
-        (new Filesystem)->makeDirectory($this->directory, 0755, true);
+        (new Filesystem())->makeDirectory($this->directory, 0755, true);
 
         $root = dirname(__DIR__, 2);
 
-        $this->app = new class($root) extends Application {
+        $this->app = new class($root) extends Application
+        {
             public function runningInConsole()
             {
                 return false;
@@ -189,15 +190,15 @@ abstract class RenderingTestCase extends TestCase
                 ],
             ],
         ]));
-        $this->app->instance('xe.register', new RegisterContainer);
+        $this->app->instance('xe.register', new RegisterContainer());
         $this->app->register(AppConfigBindServiceProvider::class);
-        $this->app->instance('files', new Filesystem);
+        $this->app->instance('files', new Filesystem());
         $this->app->register(ViewServiceProvider::class);
 
         $request = Request::create('http://render.test/');
         $this->app->instance('request', $request);
 
-        $this->routes = new RouteCollection;
+        $this->routes = new RouteCollection();
         $this->app->instance('url', new UrlGenerator($this->routes, $request));
 
         $session = new Store('rendering-test', new ArraySessionHandler(120));
@@ -231,7 +232,7 @@ abstract class RenderingTestCase extends TestCase
                 {
                     return $key;
                 }
-            }
+            },
         );
         $this->app->instance(
             ConfigManager::class,
@@ -240,13 +241,13 @@ abstract class RenderingTestCase extends TestCase
                 {
                     return '';
                 }
-            }
+            },
         );
 
         /** @var Guard&MockInterface $guard */
         $guard = Mockery::mock(Guard::class);
         $guard->shouldReceive('check')->andReturn(false);
-        $guard->shouldReceive('user')->andReturn(new Guest);
+        $guard->shouldReceive('user')->andReturn(new Guest());
 
         /** @var AuthFactory&MockInterface $auth */
         $auth = Mockery::mock(AuthFactory::class);
@@ -279,7 +280,7 @@ abstract class RenderingTestCase extends TestCase
 
         $interception = Mockery::mock();
         $interception->shouldReceive('proxy')
-            ->andReturnUsing(static fn($class) => $class);
+            ->andReturnUsing(static fn ($class) => $class);
         $this->app->instance(InterceptionHandler::class, $interception);
         $this->app->alias(InterceptionHandler::class, 'xe.interception');
         $this->app->register(PresenterServiceProvider::class);
@@ -311,7 +312,7 @@ abstract class RenderingTestCase extends TestCase
         $this->app->instance(PluginRegister::class, $register);
         $this->app->register(UIObjectBindServiceProvider::class);
 
-        $this->file = new File;
+        $this->file = new File();
 
         $this->file->setRawAttributes([
             'id' => 'file-one',
@@ -321,7 +322,8 @@ abstract class RenderingTestCase extends TestCase
 
         $this->app->instance(
             Storage::class,
-            new readonly class($this->file) {
+            new readonly class($this->file)
+            {
                 public function __construct(
                     private File $file,
                 ) {
@@ -331,7 +333,7 @@ abstract class RenderingTestCase extends TestCase
                 {
                     return $id === $this->file->getKey() ? $this->file : null;
                 }
-            }
+            },
         );
 
         $this->app->instance(
@@ -359,7 +361,7 @@ abstract class RenderingTestCase extends TestCase
 
                     return $image;
                 }
-            }
+            },
         );
 
         /** @var UrlGeneratorContract&MockInterface $urls */
@@ -373,7 +375,7 @@ abstract class RenderingTestCase extends TestCase
 
     protected function tearDown(): void
     {
-        (new Filesystem)->deleteDirectory($this->directory);
+        (new Filesystem())->deleteDirectory($this->directory);
 
         if ($this->previousUrls !== null) {
             File::setUrlMaker($this->previousUrls);
@@ -403,7 +405,7 @@ abstract class RenderingTestCase extends TestCase
         $previous = libxml_use_internal_errors(true);
 
         try {
-            $document = new DOMDocument;
+            $document = new DOMDocument();
             $document->loadHTML($html);
 
             return $document;

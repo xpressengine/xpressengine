@@ -22,7 +22,7 @@ final class TagWordNormalizerTest extends TestCase
 {
     public function test_normalize_splits_trims_and_deduplicates_words(): void
     {
-        $normalizer = new TagWordNormalizer;
+        $normalizer = new TagWordNormalizer();
 
         $result = $normalizer->normalize([
             ' laravel, php ',

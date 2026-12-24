@@ -33,7 +33,5 @@ use Illuminate\Console\Attributes\Signature;
 #[Description('List registered XpressEngine editor components')]
 final class EditorListCommand extends TypedComponentListCommand
 {
-
-
     protected string $componentType = 'editor';
 }

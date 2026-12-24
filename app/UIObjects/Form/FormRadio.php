@@ -245,7 +245,10 @@ class FormRadio extends AbstractUIObject
         ]);
 
         if ($this->description !== null) {
-            $descriptionElement = $this->removeHtmlElementClass($descriptionElement, class: 'hidden')->html(
+            $descriptionElement = $this->removeHtmlElementClass(
+                $descriptionElement,
+                class: 'hidden'
+            )->html(
                 (string) $this->description,
             );
         }

@@ -21,6 +21,7 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Tests\Fixtures\ThemeRenderer;
+use Tests\Support\RenderingTestCase;
 use Xpressengine\Interception\Advisor\AdvisorRegistry;
 use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
@@ -40,7 +41,6 @@ use Xpressengine\Theme\Constructs\AbstractTheme;
 use Xpressengine\Theme\ThemeEntity;
 use Xpressengine\Theme\ThemeHandler;
 use Xpressengine\Widget\WidgetParser;
-use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -49,15 +49,15 @@ final class PresenterRenderingTest extends RenderingTestCase
     public function test_presenter_preserves_generated_controller_title(): void
     {
         $generator = new ProxyGenerator(
-            new EvalLoader,
+            new EvalLoader(),
             [
-                new ClassPipe,
-                new MethodDefinitionPipe,
+                new ClassPipe(),
+                new MethodDefinitionPipe(),
             ],
         );
 
         $interception = new InterceptionHandler(
-            new AdvisorRegistry,
+            new AdvisorRegistry(),
             $generator,
         );
         $this->app->instance(InterceptionHandler::class, $interception);
@@ -136,14 +136,14 @@ final class PresenterRenderingTest extends RenderingTestCase
 
         file_put_contents(
             $this->directory.'/views/index.blade.php',
-            '<main>{{ $title }}</main>'
+            '<main>{{ $title }}</main>',
         );
 
         $this->app['view']->addNamespace($namespace, $this->directory);
         require $this->directory.'/Controller.php';
 
         $controller = $namespace.'\\Controller';
-        $html = (new $controller)->index()->render();
+        $html = (new $controller())->index()->render();
         $document = $this->document($html);
 
         $this->assertSame(
@@ -162,7 +162,7 @@ final class PresenterRenderingTest extends RenderingTestCase
 
         $this->app['view']->getFinder()->prependLocation($this->directory);
 
-        $theme = new ThemeEntity(new class extends AbstractTheme
+        $theme = new ThemeEntity(new class() extends AbstractTheme
         {
             public function render()
             {
@@ -224,7 +224,7 @@ final class PresenterRenderingTest extends RenderingTestCase
             [],
             [],
             [],
-            ['HTTP_ACCEPT' => 'application/xml']
+            ['HTTP_ACCEPT' => 'application/xml'],
         );
         $presenter = new Presenter(
             $this->app['view'],

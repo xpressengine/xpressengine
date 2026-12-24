@@ -26,12 +26,12 @@ final class FetchTagsActionTest extends TestCase
 {
     public function test_tag_collection_preserves_eloquent_collection_contract(): void
     {
-        $tag = new Tag;
-        $otherModel = new class extends Model
+        $tag = new Tag();
+        $otherModel = new class() extends Model
         {
         };
 
-        $action = new FetchTagsAction;
+        $action = new FetchTagsAction();
 
         $tagCollectionMethod = new ReflectionMethod(FetchTagsAction::class, 'tagCollection');
 
@@ -48,11 +48,11 @@ final class FetchTagsActionTest extends TestCase
 
     public function test_like_prefix_escapes_wildcards_and_escape_char(): void
     {
-        $action = new FetchTagsAction;
+        $action = new FetchTagsAction();
 
         $escapeLikePrefixMethod = new ReflectionMethod(
             FetchTagsAction::class,
-            'escapeLikePrefix'
+            'escapeLikePrefix',
         );
 
         $result = $escapeLikePrefixMethod->invoke(

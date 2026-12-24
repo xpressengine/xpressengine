@@ -22,7 +22,9 @@
                     class="xu-button xu-button--primary xu-button--large"
                     style="width: 150px"
             >
-                <span class="xu-button__text">{{ xe_trans('xe::goToHome') }}</span>
+                <span class="xu-button__text">
+                    {{ xe_trans('xe::goToHome') }}
+                </span>
             </a>
         </div>
     </div>

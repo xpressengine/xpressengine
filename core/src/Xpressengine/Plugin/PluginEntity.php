@@ -587,7 +587,7 @@ final class PluginEntity implements Arrayable, Jsonable
 
     private function createPluginLoader(string $directory, $autoload): ClassLoader
     {
-        $loader = new ClassLoader;
+        $loader = new ClassLoader();
         $this->registerPluginPsr4Autoload($loader, $autoload['psr-4'] ?? [], $directory);
         $this->registerPluginClassMapAutoload($loader, $autoload['classmap'] ?? [], $directory);
 
@@ -614,8 +614,11 @@ final class PluginEntity implements Arrayable, Jsonable
         return $resolved;
     }
 
-    private function registerPluginPsr4Autoload(object $composerLoader, mixed $psr4AutoloadConfig, string $pluginDirectoryPath): void
-    {
+    private function registerPluginPsr4Autoload(
+        object $composerLoader,
+        mixed $psr4AutoloadConfig,
+        string $pluginDirectoryPath
+    ): void {
         if (! is_array($psr4AutoloadConfig)) {
             return;
         }
@@ -634,8 +637,11 @@ final class PluginEntity implements Arrayable, Jsonable
         }
     }
 
-    private function registerPluginClassMapAutoload(object $composerLoader, mixed $classMapAutoloadConfig, string $pluginDirectoryPath): void
-    {
+    private function registerPluginClassMapAutoload(
+        object $composerLoader,
+        mixed $classMapAutoloadConfig,
+        string $pluginDirectoryPath
+    ): void {
         $pluginAutoloadPaths = $this->resolvePluginAutoloadPaths(
             $classMapAutoloadConfig,
             $pluginDirectoryPath,

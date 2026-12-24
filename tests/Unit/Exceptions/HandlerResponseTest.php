@@ -89,7 +89,7 @@ final class HandlerResponseTest extends TestCase
 
         $route = app('router')->getRoutes()->match($request);
         $request->setRouteResolver(static fn () => $route);
-        $request->setUserResolver(static fn () => new Guest);
+        $request->setUserResolver(static fn () => new Guest());
         app()->instance('request', $request);
         app('url')->setRequest($request);
 
@@ -118,19 +118,19 @@ final class HandlerResponseTest extends TestCase
         );
 
         $request->setUserResolver(
-            static fn (): stdClass => new stdClass,
+            static fn (): stdClass => new stdClass(),
         );
 
         $response = app(Handler::class)->render(
             $request,
-            new AccessDeniedHttpException,
+            new AccessDeniedHttpException(),
         );
 
         self::assertSame(401, $response->getStatusCode());
 
         self::assertStringContainsString(
             'login-header error-401',
-            (string)$response->getContent(),
+            (string) $response->getContent(),
         );
     }
 
@@ -150,7 +150,7 @@ final class HandlerResponseTest extends TestCase
 
         self::assertSame(500, $response->getStatusCode());
 
-        $content = (string)$response->getContent();
+        $content = (string) $response->getContent();
 
         self::assertStringContainsString('HttpXpressengineException', $content);
         self::assertStringContainsString($message, $content);
@@ -174,10 +174,10 @@ final class HandlerResponseTest extends TestCase
 
         self::assertStringContainsString(
             'application/json',
-            (string)$response->headers->get('Content-Type'),
+            (string) $response->headers->get('Content-Type'),
         );
 
-        self::assertJson((string)$response->getContent());
+        self::assertJson((string) $response->getContent());
     }
 
     public function test_debug_http_404_renders_exception_details(): void
@@ -189,12 +189,12 @@ final class HandlerResponseTest extends TestCase
                 uri: '/missing',
                 method: 'GET',
             ),
-            new NotFoundHttpException,
+            new NotFoundHttpException(),
         );
 
         self::assertSame(404, $response->getStatusCode());
 
-        $content = (string)$response->getContent();
+        $content = (string) $response->getContent();
 
         self::assertStringContainsString('HttpXpressengineException', $content);
         self::assertStringContainsString(__FUNCTION__, $content);
@@ -214,7 +214,7 @@ final class HandlerResponseTest extends TestCase
 
         self::assertSame(500, $response->getStatusCode());
 
-        $content = (string)$response->getContent();
+        $content = (string) $response->getContent();
 
         self::assertStringContainsString('login-header error-500', $content);
         self::assertStringNotContainsString(__FUNCTION__, $content);
@@ -229,13 +229,13 @@ final class HandlerResponseTest extends TestCase
                 uri: '/maintenance',
                 method: 'GET',
             ),
-            new ServiceUnavailableHttpException,
+            new ServiceUnavailableHttpException(),
         );
 
         self::assertSame(503, $response->getStatusCode());
         self::assertStringContainsString(
             'login-header error-503',
-            (string)$response->getContent(),
+            (string) $response->getContent(),
         );
     }
 

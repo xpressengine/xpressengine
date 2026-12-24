@@ -95,7 +95,10 @@ final class CacheDecorator implements PermissionRepository
     public function getByNames(?string $siteKey, array $permissionNames): Collection
     {
         $cachedPermissions = collect($permissionNames)->map(
-            fn (string $permissionName): ?Permission => $this->findByName($siteKey, $permissionName),
+            fn (string $permissionName): ?Permission => $this->findByName(
+                $siteKey,
+                $permissionName
+            ),
         )->filter(
             static fn (?Permission $permission): bool => $permission instanceof Permission,
         );
@@ -159,7 +162,10 @@ final class CacheDecorator implements PermissionRepository
 
         return Arr::where(
             $permissionSet,
-            static fn (Permission $permission): bool => Str::startsWith($permissionName, $permission->name.'.') && $permissionName !== $permission->name,
+            static fn (Permission $permission): bool => Str::startsWith(
+                $permissionName,
+                $permission->name.'.'
+            ) && $permissionName !== $permission->name,
         );
     }
 
@@ -181,7 +187,10 @@ final class CacheDecorator implements PermissionRepository
 
         return Arr::where(
             $permissionSet,
-            static fn (Permission $permission): bool => Str::startsWith($permission->name, $permissionName.'.') && $permissionName !== $permission->name,
+            static fn (Permission $permission): bool => Str::startsWith(
+                $permission->name,
+                $permissionName.'.'
+            ) && $permissionName !== $permission->name,
         );
     }
 

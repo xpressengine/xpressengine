@@ -278,15 +278,18 @@ final class MediaLibraryController extends Controller
     /**
      * 현재 요청자가 접근 가능한 미디어 라이브러리 파일을 다운로드 응답으로 반환한다.
      */
-    public function download(MediaUserRequest $request, string $mediaLibraryFileId, Storage $storage): BinaryFileResponse
-    {
+    public function download(
+        MediaUserRequest $request,
+        string $mediaLibraryFileId,
+        Storage $storage
+    ): BinaryFileResponse {
         $mediaLibraryFile = $this->mediaLibraryHandler->getMediaLibraryFileItem(
             $mediaLibraryFileId,
             $request->currentUser,
         );
 
         if ($mediaLibraryFile->file === null) {
-            throw new NotFoundFileException;
+            throw new NotFoundFileException();
         }
 
         return $storage->download(

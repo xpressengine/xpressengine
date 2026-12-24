@@ -13,7 +13,9 @@ final class ZipArchiveExtractor
 {
     private const int STREAM_CHUNK_BYTES = 65_536;
 
-    /** 실패 시 호출자가 작업 디렉터리 전체를 폐기해야 한다. */
+    /**
+     * 실패 시 호출자가 작업 디렉터리 전체를 폐기해야 한다.
+     */
     public static function extract(
         string $archivePath,
         string $destination,
@@ -37,7 +39,7 @@ final class ZipArchiveExtractor
             throw new RuntimeException('ZIP archive size limit exceeded.');
         }
 
-        $archive = new ZipArchive;
+        $archive = new ZipArchive();
 
         if ($archive->open($archivePath, ZipArchive::RDONLY) !== true) {
             throw new RuntimeException('Failed to open zip file.');
@@ -87,7 +89,9 @@ final class ZipArchiveExtractor
         }
     }
 
-    /** 크기와 CRC 검증이 끝난 임시 파일로만 대상 파일을 교체한다. */
+    /**
+     * 크기와 CRC 검증이 끝난 임시 파일로만 대상 파일을 교체한다.
+     */
     private static function extractFileAtomically(
         ZipArchive $archive,
         int $index,

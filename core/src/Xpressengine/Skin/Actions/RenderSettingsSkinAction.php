@@ -94,7 +94,7 @@ final readonly class RenderSettingsSkinAction
     {
         $guardUser = $this->guard->user();
 
-        return $guardUser instanceof UserInterface ? $guardUser : new Guest;
+        return $guardUser instanceof UserInterface ? $guardUser : new Guest();
     }
 
     /**
@@ -125,7 +125,7 @@ final readonly class RenderSettingsSkinAction
         $skinClass = $this->skinComponentStore->findSkinClass($skinId);
 
         if ($skinClass === null) {
-            throw new SkinNotFoundException;
+            throw new SkinNotFoundException();
         }
 
         return $this->skinEntityFactory->make($skinClass, $skinConfig);

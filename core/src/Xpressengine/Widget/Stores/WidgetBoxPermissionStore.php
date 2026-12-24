@@ -45,7 +45,10 @@ final readonly class WidgetBoxPermissionStore
         $name = $this->permissionName($widgetBoxId);
         $siteKey = $this->resolveSiteKey($siteKey);
 
-        return $name === null || $siteKey === null ? null : $this->permissionHandler->get($name, $siteKey);
+        return $name === null || $siteKey === null ? null : $this->permissionHandler->get(
+            $name,
+            $siteKey
+        );
     }
 
     public function registerDefaultEditPermission(string $widgetBoxId, ?string $siteKey = null): void

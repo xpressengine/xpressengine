@@ -25,7 +25,7 @@ final class PermissionUIObjectTest extends TestCase
     {
         $uiObject = new PermissionUIObject(
             new FrontendHandler([]),
-            new Container,
+            new Container(),
             [],
         );
 

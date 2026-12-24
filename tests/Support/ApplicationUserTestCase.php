@@ -26,7 +26,7 @@ abstract class ApplicationUserTestCase extends TestCase
 
     protected function user(string $rating = Rating::USER): User
     {
-        $id = (string)Str::uuid();
+        $id = (string) Str::uuid();
 
         DB::table('user')->insert([
             'id' => $id,

@@ -61,7 +61,6 @@ final class Translation
      */
     private static array $keys = [];
 
-
     /**
      * Translation 인스턴스를 생성하고
      * 하나 이상의 번역 key 를 수집 대상에 등록한다.
@@ -74,7 +73,6 @@ final class Translation
             ? $this->addKey($keys)
             : $this->addKeys($keys);
     }
-
 
     /**
      * static 상태를 초기화한다.
@@ -129,7 +127,6 @@ final class Translation
     {
         return self::buildTerms();
     }
-
 
     /**
      * 활성화된 locale 목록을 프론트엔드 전달용 구조로 변환한다.
@@ -202,7 +199,6 @@ final class Translation
 
         return $terms;
     }
-
 
     /**
      * 단일 번역 key 를 수집 목록에 추가한다.

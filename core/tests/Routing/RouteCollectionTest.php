@@ -19,8 +19,8 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Routing\RouteCollection;
@@ -57,7 +57,7 @@ final class RouteCollectionTest extends TestCase
             'settings_menu' => 'setting_1',
         ]);
 
-        $collection = new RouteCollection;
+        $collection = new RouteCollection();
 
         $collection->add($route);
 
@@ -88,7 +88,7 @@ final class RouteCollectionTest extends TestCase
             'controller' => 'UserController@index',
         ]);
 
-        $collection = new RouteCollection;
+        $collection = new RouteCollection();
 
         $collection->add($route);
 
@@ -101,7 +101,7 @@ final class RouteCollectionTest extends TestCase
 
     public function test_first_name_and_controller_survive_lookup_refresh(): void
     {
-        $routes = new RouteCollection;
+        $routes = new RouteCollection();
 
         $first = $routes->add(new Route('GET', 'users', [
             'as' => 'users',
@@ -127,7 +127,7 @@ final class RouteCollectionTest extends TestCase
 
     public function test_module_names_stay_scoped_across_refresh_and_fluent_naming(): void
     {
-        $routes = new RouteCollection;
+        $routes = new RouteCollection();
         $urls = new UrlGenerator($routes, Request::create('https://xe.test'));
 
         $board = $routes->add(new Route('GET', '{instanceGroup1}/posts', [
@@ -161,13 +161,13 @@ final class RouteCollectionTest extends TestCase
         $previous = Container::getInstance();
 
         try {
-            $app = new Application;
+            $app = new Application();
             $events = $app->make('events');
             $router = new class($events, $app) extends Router
             {
                 protected static $macros = [];
             };
-            $router->setRoutes($routes = new RouteCollection);
+            $router->setRoutes($routes = new RouteCollection());
             (new RoutingServiceProvider($app))->registerMacro($router);
 
             foreach (['board', 'page'] as $module) {
@@ -195,7 +195,7 @@ final class RouteCollectionTest extends TestCase
 
     public function test_domain_routes_survive_lookup_refresh_and_shared_cache(): void
     {
-        $routes = new RouteCollection;
+        $routes = new RouteCollection();
         $fallback = $routes->add(new Route('GET', 'settings', [
             'as' => 'settings',
             'uses' => 'DashboardController@index',
@@ -217,7 +217,7 @@ final class RouteCollectionTest extends TestCase
         );
         $this->assertSame(
             $fallback,
-            $routes->match(Request::create('https://xe.test/settings'))
+            $routes->match(Request::create('https://xe.test/settings')),
         );
         $this->assertSame($admin, $routes->getByName('admin.dashboard'));
         $this->assertSame($admin, $routes->getByModule('admin'));
@@ -230,7 +230,7 @@ final class RouteCollectionTest extends TestCase
 
     public function test_shared_cache_excludes_site_specific_plugin_routes(): void
     {
-        $routes = new RouteCollection;
+        $routes = new RouteCollection();
         $routes->add(new Route('GET', 'settings', [
             'as' => 'settings',
             'uses' => 'DashboardController@index',

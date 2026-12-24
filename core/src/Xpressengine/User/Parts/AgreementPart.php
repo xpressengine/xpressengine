@@ -34,11 +34,11 @@ use Xpressengine\User\UserRegisterHandler;
  */
 class AgreementPart extends RegisterFormPart
 {
-    const string ID = 'agreements';
+    public const string ID = 'agreements';
 
-    const string NAME = 'xe::acceptTerms';
+    public const string NAME = 'xe::acceptTerms';
 
-    const string DESCRIPTION = 'xe::descAcceptTerms';
+    public const string DESCRIPTION = 'xe::descAcceptTerms';
 
     private $enabled;
 
@@ -136,7 +136,11 @@ class AgreementPart extends RegisterFormPart
             }
         }
 
-        $this->traitValidate($this->request, $rules, ['*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')]);
+        $this->traitValidate(
+            $this->request,
+            $rules,
+            ['*.accepted' => xe_trans('xe::pleaseAcceptRequireTerms')]
+        );
     }
 
     /**

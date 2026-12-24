@@ -78,6 +78,7 @@ trait ParameterTrait
         if ($path === null) {
             return null;
         }
+
         $time = @filemtime($path);
 
         return $time === false ? null : $time;
@@ -94,11 +95,13 @@ trait ParameterTrait
         ) {
             return null;
         }
+
         $root = realpath(public_path());
 
         if ($root === false) {
             return null;
         }
+
         $boundary = rtrim($root, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
         $candidate = realpath(public_path(ltrim($parts['path'], '/\\')));
 

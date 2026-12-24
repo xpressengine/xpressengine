@@ -70,12 +70,12 @@ final class VerifyCsrfTokenTest extends TestCase
         $request = Request::create(
             '/csrf-test/protected',
             'POST',
-            ['_token' => 'session-token']
+            ['_token' => 'session-token'],
         );
         $request->setLaravelSession($session);
 
         $previous = Container::getInstance();
-        $container = new Container;
+        $container = new Container();
         $container->instance('config', new Repository([
             'session' => [
                 'lifetime' => 60,

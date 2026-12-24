@@ -45,8 +45,10 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
     #[TestWith([CustomBuilderProduct::class, true])]
     #[TestWith([FeaturedProduct::class, false])]
     #[TestWith([FeaturedProduct::class, true])]
-    public function test_dynamic_fields_and_translation_queries_keep_existing_filters(string $class, bool $dynamic): void
-    {
+    public function test_dynamic_fields_and_translation_queries_keep_existing_filters(
+        string $class,
+        bool $dynamic
+    ): void {
         $this->db->statement('create table products (id integer, title text, seller integer)');
         $this->db->statement('create table translation (namespace text, item text, locale text, value text)');
         $this->db->table('products')->insert([
@@ -59,9 +61,10 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
             'namespace' => 'user', 'item' => 'a', 'locale' => 'ko', 'value' => 'Zoom Camera',
         ]);
 
-        $model = new $class;
+        $model = new $class();
         $model->setProxyOptions(['group' => 'products'])->setDynamic($dynamic);
         $query = $model->newQuery();
+
         self::assertInstanceOf(DynamicQuery::class, $query->getQuery());
         self::assertInstanceOf(VirtualConnection::class, $query->getConnection());
         self::assertSame($dynamic ? $query->getConnection()->getProxyManager() : null, $query->getProxyManager());
@@ -70,6 +73,7 @@ final class DynamicModelBuilderTest extends DatabaseTestCase
             ->whereTranslated('title', 'like', '%Camera%', ['en', 'ko'])
             ->orderByTranslated('title', ['en', 'ko'])
             ->get(['id'])->modelKeys();
+
         self::assertSame([2, 1], $ids);
     }
 

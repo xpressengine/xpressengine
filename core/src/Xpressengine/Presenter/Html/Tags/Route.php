@@ -64,7 +64,6 @@ final class Route implements Arrayable, JsonSerializable
      */
     private array $params = [];
 
-
     /**
      * 라우트 payload를 정규화하고 static 저장소에 등록한다.
      *
@@ -91,7 +90,6 @@ final class Route implements Arrayable, JsonSerializable
 
         self::$routes[$this->routeName] = $this;
     }
-
 
     /**
      * 요청 단위 static 라우트 저장소를 초기화한다.

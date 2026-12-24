@@ -180,7 +180,7 @@ final class LegacyConfigurationTest extends TestCase
     #[DataProvider('routeExceptions')]
     public function test_required_fields_exempt_only_configured_route_forms(
         array $names,
-        array $expected
+        array $expected,
     ): void {
         $config = $this->loadOverrides('xe', [
             'dynamicField' => [

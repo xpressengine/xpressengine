@@ -33,7 +33,5 @@ use Illuminate\Console\Attributes\Signature;
 #[Description('List registered XpressEngine dynamic field type components')]
 final class FieldTypeListCommand extends TypedComponentListCommand
 {
-
-
     protected string $componentType = 'fieldType';
 }

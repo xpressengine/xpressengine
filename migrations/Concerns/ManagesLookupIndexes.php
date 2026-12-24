@@ -46,7 +46,7 @@ trait ManagesLookupIndexes
         if ($missing !== []) {
             $schema->table(
                 $table,
-                static fn(Blueprint $blueprint) => self::addLookupIndexes($blueprint, $missing),
+                static fn (Blueprint $blueprint) => self::addLookupIndexes($blueprint, $missing),
             );
         }
     }

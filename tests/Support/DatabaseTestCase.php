@@ -62,8 +62,8 @@ abstract class DatabaseTestCase extends TestCase
         parent::setUp();
 
         $container = Container::getInstance();
-        $this->app = new Application;
-        $this->app->instance('config', new Config);
+        $this->app = new Application();
+        $this->app->instance('config', new Config());
 
         $capsule = new Capsule($this->app);
 
@@ -74,7 +74,7 @@ abstract class DatabaseTestCase extends TestCase
 
         $manager = $capsule->getDatabaseManager();
         $this->db = $manager->connection();
-        $transactions = new DatabaseTransactionsManager;
+        $transactions = new DatabaseTransactionsManager();
         $dispatcher = new Dispatcher($this->app);
 
         $this->db->setTransactionManager($transactions);
@@ -83,7 +83,7 @@ abstract class DatabaseTestCase extends TestCase
         $this->app->instance('db.transactions', $transactions);
         $this->app->instance('events', $dispatcher);
 
-        $xeDatabase = new DatabaseHandler($manager, ProxyManager::instance(new XeRegister));
+        $xeDatabase = new DatabaseHandler($manager, ProxyManager::instance(new XeRegister()));
 
         $this->app->instance('db', $manager);
         $this->app->instance('db.schema', $this->db->getSchemaBuilder());
@@ -178,7 +178,7 @@ abstract class DatabaseTestModelState extends DynamicModel
         ];
 
         static::clearBootedModels();
-        static::setKeyGen(new Keygen);
+        static::setKeyGen(new Keygen());
         static::setEventDispatcher($dispatcher);
 
         return static function () use ($previous): void {
@@ -188,7 +188,7 @@ abstract class DatabaseTestModelState extends DynamicModel
                 static::$booted,
                 static::$bootedCallbacks,
                 static::$globalScopes,
-                $dispatcher
+                $dispatcher,
             ] = $previous;
 
             if ($dispatcher === null) {
@@ -216,7 +216,7 @@ abstract class DatabaseTestCacheState extends VirtualConnection
     {
         $previous = static::getCache();
 
-        static::setCache(new Repository(new ArrayStore));
+        static::setCache(new Repository(new ArrayStore()));
 
         return static function () use ($previous): void {
             static::$cache = $previous;

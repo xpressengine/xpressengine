@@ -21,7 +21,7 @@ final class ImportLanguageRequest extends FormRequest
 
     public function shouldForce(): bool
     {
-        return (bool)$this->input('force');
+        return (bool) $this->input('force');
     }
 
     public function authorize(): bool

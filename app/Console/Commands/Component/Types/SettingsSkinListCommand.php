@@ -33,7 +33,5 @@ use Illuminate\Console\Attributes\Signature;
 #[Description('List registered XpressEngine settings skin components')]
 final class SettingsSkinListCommand extends TypedComponentListCommand
 {
-
-
     protected string $componentType = 'settingsSkin';
 }

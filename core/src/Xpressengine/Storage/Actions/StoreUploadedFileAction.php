@@ -52,8 +52,9 @@ final readonly class StoreUploadedFileAction
         $uploadedContent = file_get_contents($uploadedFile->getPathname());
 
         if ($uploadedContent === false) {
-            throw new WritingFailException;
+            throw new WritingFailException();
         }
+
         $pendingFile = PendingStorageFile::make(
             content: $uploadedContent,
             filename: $resolvedFilename,
@@ -62,7 +63,12 @@ final readonly class StoreUploadedFileAction
             size: (int) $uploadedFile->getSize(),
         );
 
-        return $this->persistFileAction->persist($pendingFile, $storagePlacement, $uploadedFile, $user);
+        return $this->persistFileAction->persist(
+            $pendingFile,
+            $storagePlacement,
+            $uploadedFile,
+            $user
+        );
     }
 
     private function resolveStoredFilename(UploadedFile $uploadedFile, ?string $storedFilename = null): string

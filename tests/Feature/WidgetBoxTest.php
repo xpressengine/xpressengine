@@ -225,7 +225,7 @@ final class WidgetBoxTest extends TestCase
 
     public function test_optional_news_requires_both_widget_and_skin_in_the_registry(): void
     {
-        $registry = new RegisterContainer;
+        $registry = new RegisterContainer();
         $this->app->instance(PluginRegister::class, new PluginRegister($registry));
 
         $registry->set('widget/news_client@news', 'NewsWidget');
@@ -234,7 +234,7 @@ final class WidgetBoxTest extends TestCase
 
         $this->assertSame(
             ['widget/xpressengine@boardTrend'],
-            array_column(array_column($widgets, '@attributes'), 'id')
+            array_column(array_column($widgets, '@attributes'), 'id'),
         );
 
         $registry->set('widget/news_client@news/skin/news_client@default', 'NewsSkin');
@@ -250,7 +250,7 @@ final class WidgetBoxTest extends TestCase
 
     public function test_missing_template_does_not_copy_another_sites_dashboard(): void
     {
-        $user = new User;
+        $user = new User();
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
 
@@ -276,7 +276,7 @@ final class WidgetBoxTest extends TestCase
 
     public function test_missing_defaults_preserve_grants_and_avoid_dashboard_recopy(): void
     {
-        $user = new User;
+        $user = new User();
         $user->id = (string) Str::uuid();
         $this->actingAs($user);
 
@@ -284,14 +284,14 @@ final class WidgetBoxTest extends TestCase
         app(SiteHandler::class)->setCurrentSite($site);
 
         $permission = app(PermissionHandler::class);
-        $permission->register('widgetbox', new Grant);
-        $permission->register('widgetbox.dashboard', (new Grant)->set(
+        $permission->register('widgetbox', new Grant());
+        $permission->register('widgetbox.dashboard', (new Grant())->set(
             'edit',
             Grant::USER_TYPE,
             ['custom'],
         ));
 
-        $migration = new WidgetboxMigration;
+        $migration = new WidgetboxMigration();
         $migration->init($site->site_key);
 
         $handler = app(WidgetBoxHandler::class);
@@ -319,7 +319,7 @@ final class WidgetBoxTest extends TestCase
         $this->assertSame($content, $handler->find($id)->content);
         $this->assertSame(
             [$user->id],
-            $permission->get('widgetbox.'.$id)->pure('edit')['user']
+            $permission->get('widgetbox.'.$id)->pure('edit')['user'],
         );
 
         $handler->update($id, ['content' => []]);

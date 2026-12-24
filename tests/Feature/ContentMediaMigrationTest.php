@@ -43,13 +43,13 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         $this->useEngine($engine);
 
         $migrations = [
-            new ConfigMigration,
-            new CategoryMigration,
-            new StorageMigration,
-            new MediaMigration,
-            new WidgetboxMigration,
-            new SiteMigration,
-            new SettingsMigration,
+            new ConfigMigration(),
+            new CategoryMigration(),
+            new StorageMigration(),
+            new MediaMigration(),
+            new WidgetboxMigration(),
+            new SiteMigration(),
+            new SettingsMigration(),
         ];
 
         foreach ($migrations as $migration) {
@@ -122,10 +122,12 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             Schema::create($name, static function (Blueprint $table) use ($name): void {
                 $table->string('id')->primary();
                 $table->string('saved');
+
                 if ($name === 'fileables') {
                     $table->string('fileable_id', 36)->nullable();
                     $table->timestamp('created_at')->nullable();
                 }
+
                 if ($name === 'category') {
                     $table->string('site_key')->nullable();
                 }
@@ -137,7 +139,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
                 + ($name === 'category' ? ['site_key' => 'tenant'] : []));
         }
 
-        foreach ([new CategoryMigration, new StorageMigration] as $migration) {
+        foreach ([new CategoryMigration(), new StorageMigration()] as $migration) {
             $migration->update();
             $migration->update();
 
@@ -163,8 +165,8 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
     {
         $this->useEngine($engine);
 
-        (new ConfigMigration)->install();
-        (new StorageMigration)->install();
+        (new ConfigMigration())->install();
+        (new StorageMigration())->install();
 
         $this->storeFile('stored', 1);
 
@@ -197,11 +199,11 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             'title' => 'Owned caption',
         ]);
 
-        $migration = new MediaLibraryMigration;
+        $migration = new MediaLibraryMigration();
 
         $migration->update();
 
-        $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
+        $root = (new MediaLibraryFolderRepository())->getRootFolderItem();
 
         $this->assertNull($root->parent_id);
         $this->assertSame([$root->id], $root->ancestors(false)->get()->modelKeys());
@@ -212,7 +214,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
                 'media_library_files',
                 'media_library_folder_closure',
                 'config',
-            ]
+            ],
         );
 
         $migration->update();
@@ -227,7 +229,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
             7,
             (int) DB::table('media_library_folders')->where(
                 'id',
-                'owned-folder'
+                'owned-folder',
             )->value('ordering'),
         );
         $this->assertTrue($migration->checkUpdated());
@@ -274,7 +276,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         $before = $this->rows([
             'files',
             'fileables',
-            'media_library_files'
+            'media_library_files',
         ]);
 
         $migration->update();
@@ -338,7 +340,7 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
 
         $this->assertSame(
             0,
-            (int) DB::table('files')->where('id', 'retry')->value('use_count')
+            (int) DB::table('files')->where('id', 'retry')->value('use_count'),
         );
         $this->assertSame(
             'retry',
@@ -355,21 +357,21 @@ final class ContentMediaMigrationTest extends CoreMigrationTestCase
         $this->assertTrue($storage->isAttached('retry-entry', File::find('retry')));
         $this->assertSame(
             1,
-            (int) DB::table('files')->where('id', 'retry')->value('use_count')
+            (int) DB::table('files')->where('id', 'retry')->value('use_count'),
         );
     }
 
     private function mediaLibraryWithStorage(): array
     {
-        (new ConfigMigration)->install();
-        (new StorageMigration)->install();
+        (new ConfigMigration())->install();
+        (new StorageMigration())->install();
 
-        $migration = new MediaLibraryMigration;
+        $migration = new MediaLibraryMigration();
         $migration->install();
         $migration->installed();
         $migration->init();
 
-        $root = (new MediaLibraryFolderRepository)->getRootFolderItem();
+        $root = (new MediaLibraryFolderRepository())->getRootFolderItem();
         $storage = $this->app->make(FileAttachmentAction::class);
 
         return [$migration, $storage, $root];

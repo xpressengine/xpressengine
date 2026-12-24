@@ -82,7 +82,10 @@ final class ProfileController extends Controller
 
         XeDB::transaction(function () use ($user, $validatedProfile) {
             if ($profileFile = $validatedProfile['profile_img_file'] ?? null) {
-                $user->profile_image_id = app(UserImageHandler::class)->updateUserProfileImage($user, $profileFile);
+                $user->profile_image_id = app(UserImageHandler::class)->updateUserProfileImage(
+                    $user,
+                    $profileFile
+                );
             }
             unset($validatedProfile['profile_img_file']);
             $this->handler->update($user, $validatedProfile);

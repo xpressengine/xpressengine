@@ -79,20 +79,26 @@ final class DynamicFieldServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton('xe.dynamicField', function ($app) {
+        $this->app->singleton(
+            'xe.dynamicField',
+            function ($app) {
 
-            /** @var VirtualConnectionInterface $connection */
-            $connection = $app[DatabaseHandler::class]->connection();
-            $proxyClass = $app[InterceptionHandler::class]->proxy(DynamicFieldHandler::class, 'DynamicField');
+                /** @var VirtualConnectionInterface $connection */
+                $connection = $app[DatabaseHandler::class]->connection();
+                $proxyClass = $app[InterceptionHandler::class]->proxy(
+                    DynamicFieldHandler::class,
+                    'DynamicField'
+                );
 
-            return new $proxyClass(
-                $connection,
-                new ConfigHandler($connection, $app[ConfigManager::class]),
-                new RegisterHandler($app[PluginRegister::class], $app['events']),
-                $app['view'],
-                $app[PluginRegister::class],
-            );
-        });
+                return new $proxyClass(
+                    $connection,
+                    new ConfigHandler($connection, $app[ConfigManager::class]),
+                    new RegisterHandler($app[PluginRegister::class], $app['events']),
+                    $app['view'],
+                    $app[PluginRegister::class],
+                );
+            }
+        );
         $this->app->alias('xe.dynamicField', DynamicFieldHandler::class);
     }
 

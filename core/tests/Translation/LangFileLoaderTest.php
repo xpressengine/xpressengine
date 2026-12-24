@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Translation;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Translation\LangData;
 use Xpressengine\Translation\Loaders\LangFileLoader;
@@ -50,7 +50,7 @@ final class LangFileLoaderTest extends TestCase
             ]);
 
         $loader = new LangFileLoader($fileSystem);
-        $expected = new LangData;
+        $expected = new LangData();
         $expected->setLine('xe', 'en', 'cms');
 
         $this->assertEquals($expected, $loader->load('groupKey.php'));

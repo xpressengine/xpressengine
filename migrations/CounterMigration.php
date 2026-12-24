@@ -61,50 +61,53 @@ final class CounterMigration extends Migration
             return;
         }
 
-        Schema::create(self::TABLE, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->bigIncrements('id')
-                ->comment('ID');
+                $blueprint->bigIncrements('id')
+                    ->comment('ID');
 
-            $blueprint->string('counter_name', 36)
-                ->comment('counter name');
+                $blueprint->string('counter_name', 36)
+                    ->comment('counter name');
 
-            $blueprint->string('counter_option', 36)
-                ->comment('counter option');
+                $blueprint->string('counter_option', 36)
+                    ->comment('counter option');
 
-            $blueprint->string('target_id', 36)
-                ->comment('target ID');
+                $blueprint->string('target_id', 36)
+                    ->comment('target ID');
 
-            $blueprint->string('user_id', 36)
-                ->comment('user ID');
+                $blueprint->string('user_id', 36)
+                    ->comment('user ID');
 
-            $blueprint->integer('point')
-                ->default(1)
-                ->comment('point');
+                $blueprint->integer('point')
+                    ->default(1)
+                    ->comment('point');
 
-            $blueprint->string('ipaddress', 16)
-                ->comment('IP address');
+                $blueprint->string('ipaddress', 16)
+                    ->comment('IP address');
 
-            $blueprint->timestamp('created_at')
-                ->nullable()
-                ->comment('created date');
+                $blueprint->timestamp('created_at')
+                    ->nullable()
+                    ->comment('created date');
 
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('site key. for multi web site support.');
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->index('site_key');
-            $blueprint->index([
-                'target_id',
-                'user_id',
-            ]);
-            $blueprint->index([
-                'target_id',
-                'counter_name',
-            ]);
-        });
+                $blueprint->index('site_key');
+                $blueprint->index([
+                    'target_id',
+                    'user_id',
+                ]);
+                $blueprint->index([
+                    'target_id',
+                    'counter_name',
+                ]);
+            }
+        );
     }
 
     private function storeCounterConfig(string $siteKey): void
@@ -122,13 +125,16 @@ final class CounterMigration extends Migration
             return;
         }
 
-        Schema::table(self::TABLE, function (Blueprint $blueprint): void {
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('site key. for multi web site support.');
+        Schema::table(
+            self::TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->index('site_key');
-        });
+                $blueprint->index('site_key');
+            }
+        );
     }
 }

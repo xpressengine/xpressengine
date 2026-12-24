@@ -40,8 +40,11 @@ final readonly class ValidateUploadAction
     ) {
     }
 
-    public function validate(UploadedFile $uploadedFile, bool $forceUpload = false, ?string $mimeFilterType = null): ?array
-    {
+    public function validate(
+        UploadedFile $uploadedFile,
+        bool $forceUpload = false,
+        ?string $mimeFilterType = null
+    ): ?array {
         return ($forceUpload ? null : $this->validateUploadedFileState($uploadedFile))
             ?? $this->validateOriginalFilename($uploadedFile)
             ?? $this->validateMimeType($uploadedFile, $mimeFilterType);
@@ -65,7 +68,10 @@ final readonly class ValidateUploadAction
             return null;
         }
 
-        return $this->validationFailure(uploadedFile: $uploadedFile, detail: self::INVALID_MIME_TYPE_MESSAGE);
+        return $this->validationFailure(
+            uploadedFile: $uploadedFile,
+            detail: self::INVALID_MIME_TYPE_MESSAGE
+        );
     }
 
     public function validateOriginalFilename(UploadedFile $uploadedFile): ?array
@@ -76,7 +82,10 @@ final readonly class ValidateUploadAction
             return null;
         }
 
-        return $this->validationFailure(uploadedFile: $uploadedFile, detail: self::INVALID_ORIGINAL_NAME_MESSAGE);
+        return $this->validationFailure(
+            uploadedFile: $uploadedFile,
+            detail: self::INVALID_ORIGINAL_NAME_MESSAGE
+        );
     }
 
     public function assertStorable(string $filename, string $mime): void

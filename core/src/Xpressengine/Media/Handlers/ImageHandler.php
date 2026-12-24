@@ -65,7 +65,7 @@ class ImageHandler extends AbstractHandler
     public function getPicture(Media $media)
     {
         if (! $media instanceof Image) {
-            throw new WrongInstanceException;
+            throw new WrongInstanceException();
         }
 
         return $media->getContent();
@@ -139,7 +139,7 @@ class ImageHandler extends AbstractHandler
     public function make(File $file)
     {
         if ($this->isAvailable($file->mime) !== true) {
-            throw new NotAvailableException;
+            throw new NotAvailableException();
         }
 
         $image = $this->makeModel($file);
@@ -187,6 +187,6 @@ class ImageHandler extends AbstractHandler
      */
     protected function makeThumbnailer()
     {
-        return new Thumbnailer;
+        return new Thumbnailer();
     }
 }

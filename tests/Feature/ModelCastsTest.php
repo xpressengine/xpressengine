@@ -237,7 +237,7 @@ final class ModelCastsTest extends TestCase
 
         $this->assertIsInt($saved->id);
 
-        $file = (new $media)->newFromBuilder($saved->getAttributes());
+        $file = (new $media())->newFromBuilder($saved->getAttributes());
         $file->setVisible(array_keys($fields));
 
         $this->assertAttributes($file, $fields);

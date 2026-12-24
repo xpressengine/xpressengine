@@ -1,6 +1,7 @@
 <?php
 
 use Xpressengine\User\Models\User;
+
 /**
  * This file defines auth.php.
  *

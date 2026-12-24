@@ -1,8 +1,6 @@
 @php
     /**
      * @var string $_active
-     */
-    /**
      * @var string $instanceId
      */
 @endphp

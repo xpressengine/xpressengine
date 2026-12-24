@@ -3,8 +3,6 @@
 @php
     /**
      * @var string $token
-     */
-    /**
      * @var \Illuminate\Contracts\Auth\CanResetPassword $user
      */
 @endphp

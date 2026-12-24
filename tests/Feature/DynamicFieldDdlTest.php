@@ -205,7 +205,7 @@ final class DynamicFieldDdlTest extends TestCase
 
         $this->assertSame(
             1,
-            $this->db->table('config')->where('name', 'dynamicField')->count()
+            $this->db->table('config')->where('name', 'dynamicField')->count(),
         );
         $this->assertNull($this->handler->getConfigHandler()->get('user', 'first'));
         $this->assertNull($this->handler->getConfigHandler()->parent('user'));
@@ -242,6 +242,7 @@ final class DynamicFieldDdlTest extends TestCase
         }
 
         $this->assertSame(1, $this->db->transactionLevel());
+
         $this->assertNotNull($this->handler->getConfigHandler()->get('user', 'first'));
         $this->db->rollBack();
 
@@ -301,7 +302,7 @@ final class DynamicFieldDdlTest extends TestCase
 
             $this->app->instance(DynamicFieldHandler::class, $this->handler);
 
-            $migration = new DynamicFieldMigration;
+            $migration = new DynamicFieldMigration();
             $migration->update();
             $migration->update();
 
@@ -464,7 +465,7 @@ final class DynamicFieldDdlTest extends TestCase
 
         $manager = new ConfigManager(new CacheDecorator(
             new DatabaseRepository($this->db),
-            new Repository(new ArrayStore),
+            new Repository(new ArrayStore()),
         ));
         $manager->add('dynamicField', []);
         $this->configManager = $manager;
@@ -534,13 +535,13 @@ final class DynamicFieldDdlTest extends TestCase
         );
         $this->assertTrue($this->db->getSchemaBuilder()->hasTable($this->type->getTableName()));
         $this->assertTrue(
-            $this->db->getSchemaBuilder()->hasTable($this->type->getRevisionTableName())
+            $this->db->getSchemaBuilder()->hasTable($this->type->getRevisionTableName()),
         );
     }
 
     private function field(
         string $id,
-        string $type = 'fieldType/xpressengine@Text'
+        string $type = 'fieldType/xpressengine@Text',
     ): ConfigEntity {
         $config = $this->handler->getConfigHandler()->getDefault();
 

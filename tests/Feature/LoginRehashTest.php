@@ -67,7 +67,7 @@ final class LoginRehashTest extends TestCase
         $this->assertTrue(Hash::check($this->credentials['password'], $user->password));
         $this->assertSame(
             '2024-03-14 09:26:53',
-            $user->password_updated_at->toDateTimeString()
+            $user->password_updated_at->toDateTimeString(),
         );
         $this->assertSame(1, $this->loginCount());
 
@@ -147,6 +147,7 @@ final class LoginRehashTest extends TestCase
             [UserPasswordResettingEvent::class, PasswordReset::class, Login::class, Authenticated::class],
             function ($event) use (&$events, $password): void {
                 $events[] = $event::class;
+
                 if ($event instanceof PasswordReset) {
                     $this->assertSame($this->id, $event->user->getAuthIdentifier());
                     $this->assertTrue(Hash::check($password, User::findOrFail($this->id)->password));
@@ -161,6 +162,7 @@ final class LoginRehashTest extends TestCase
             );
 
         $expected = [UserPasswordResettingEvent::class, PasswordReset::class];
+
         if ($autoLogin) {
             $expected[] = Login::class;
             $expected[] = Authenticated::class;
@@ -173,12 +175,14 @@ final class LoginRehashTest extends TestCase
         $this->assertFalse(Hash::check($this->credentials['password'], $saved->password));
         $this->assertFalse(Hash::needsRehash($saved->password));
         $this->assertTrue($saved->password_updated_at->greaterThan($user->password_updated_at));
+
         if ($autoLogin) {
             $this->assertAuthenticatedAs($saved);
         } else {
             $this->assertGuest();
         }
         $this->assertSame($autoLogin ? 1 : 0, $this->loginCount());
+
         $this->assertDatabaseMissing('user_password_resets', ['email' => $email]);
 
         $this->assertSame(PasswordBroker::INVALID_TOKEN, Password::broker()->reset($credentials, function () {

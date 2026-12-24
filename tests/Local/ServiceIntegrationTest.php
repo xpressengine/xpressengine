@@ -62,7 +62,7 @@ final class ServiceIntegrationTest extends TestCase
 
         if (! $path || ! is_file($path)) {
             throw new RuntimeException(
-                'Set XE_LOCAL_INTEGRATION_CONFIG to an owned disposable installation manifest.'
+                'Set XE_LOCAL_INTEGRATION_CONFIG to an owned disposable installation manifest.',
             );
         }
 
@@ -86,7 +86,7 @@ final class ServiceIntegrationTest extends TestCase
         ] as $key) {
             if (parse_url(self::$settings[$key], PHP_URL_HOST) !== '127.0.0.1') {
                 throw new RuntimeException(
-                    'Local integration endpoints must use literal loopback addresses.'
+                    'Local integration endpoints must use literal loopback addresses.',
                 );
             }
         }
@@ -163,7 +163,7 @@ final class ServiceIntegrationTest extends TestCase
                 ->attachData(
                     $attachment,
                     'payload.bin',
-                    ['mime' => 'application/octet-stream']
+                    ['mime' => 'application/octet-stream'],
                 );
         });
 
@@ -204,7 +204,7 @@ final class ServiceIntegrationTest extends TestCase
         self::assertSame('127.0.0.1', $transport->getStream()->getHost());
         self::assertSame(self::$settings['smtp_port'], $transport->getStream()->getPort());
 
-        $message = (new Email)
+        $message = (new Email())
             ->from('local-sender@example.test')
             ->to('local-recipient@example.test')
             ->subject('Must not be delivered')
@@ -274,6 +274,7 @@ final class ServiceIntegrationTest extends TestCase
         }
 
         self::assertFalse($filesystem->exists($file));
+
         $this->expectException(FileDoesNotExistException::class);
 
         $filesystem->read($file);
@@ -338,7 +339,7 @@ final class ServiceIntegrationTest extends TestCase
     #[DataProvider('googleResponses')]
     public function test_google_protocol_response_and_hostname_validation(
         string $token,
-        bool $expected
+        bool $expected,
     ): void {
         $request = Request::create(
             'http://captcha.example.test/',

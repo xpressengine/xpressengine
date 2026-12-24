@@ -15,8 +15,8 @@ namespace Xpressengine\Tests\Routing;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Routing\UriValidator;
 
@@ -124,7 +124,7 @@ final class UriValidatorTest extends TestCase
         $route = m::mock('Illuminate\Routing\Route');
         $request = m::mock('Illuminate\Http\Request');
 
-        $uriValidator = new UriValidator;
+        $uriValidator = new UriValidator();
         $this->uriValidator = $uriValidator;
 
         $this->route = $route;

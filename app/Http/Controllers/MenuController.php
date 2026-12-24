@@ -300,7 +300,11 @@ final class MenuController extends Controller
         try {
             $menu = XeMenu::menus()->find($menuId);
 
-            $this->permissionRegisterArray($request->validated(), $menu->getKey(), MenuPermissionRequest::ABILITIES);
+            $this->permissionRegisterArray(
+                $request->validated(),
+                $menu->getKey(),
+                MenuPermissionRequest::ABILITIES
+            );
         } catch (Exception $e) {
             XeDB::rollback();
             $request->flash();
@@ -384,6 +388,7 @@ final class MenuController extends Controller
             'theme_desktop',
             'theme_mobile',
         ]);
+
         if (! $request->inheritsParentTheme()) {
             $desktopTheme = $request->desktopTheme();
             $mobileTheme = $request->mobileTheme();
@@ -446,16 +451,36 @@ final class MenuController extends Controller
 
             // link image 등록
             XeMenu::updateItem($item, [
-                $this->getItemImageKeyName('menuImage') => $this->registerItemImage($request, $item, 'menuImage'),
-                $this->getItemImageKeyName('basicImage') => $this->registerItemImage($request, $item, 'basicImage'),
-                $this->getItemImageKeyName('hoverImage') => $this->registerItemImage($request, $item, 'hoverImage'),
+                $this->getItemImageKeyName('menuImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'menuImage'
+                ),
+                $this->getItemImageKeyName('basicImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'basicImage'
+                ),
+                $this->getItemImageKeyName('hoverImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'hoverImage'
+                ),
                 $this->getItemImageKeyName('selectedImage') => $this->registerItemImage(
                     $request,
                     $item,
                     'selectedImage',
                 ),
-                $this->getItemImageKeyName('mBasicImage') => $this->registerItemImage($request, $item, 'mBasicImage'),
-                $this->getItemImageKeyName('mHoverImage') => $this->registerItemImage($request, $item, 'mHoverImage'),
+                $this->getItemImageKeyName('mBasicImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'mBasicImage'
+                ),
+                $this->getItemImageKeyName('mHoverImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'mHoverImage'
+                ),
                 $this->getItemImageKeyName('mSelectedImage') => $this->registerItemImage(
                     $request,
                     $item,
@@ -614,16 +639,36 @@ final class MenuController extends Controller
                 'target' => $itemInput['itemTarget'],
                 'ordering' => $itemInput['itemOrdering'],
                 'activated' => array_get($itemInput, 'itemActivated', '0'),
-                $this->getItemImageKeyName('menuImage') => $this->registerItemImage($request, $item, 'menuImage'),
-                $this->getItemImageKeyName('basicImage') => $this->registerItemImage($request, $item, 'basicImage'),
-                $this->getItemImageKeyName('hoverImage') => $this->registerItemImage($request, $item, 'hoverImage'),
+                $this->getItemImageKeyName('menuImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'menuImage'
+                ),
+                $this->getItemImageKeyName('basicImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'basicImage'
+                ),
+                $this->getItemImageKeyName('hoverImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'hoverImage'
+                ),
                 $this->getItemImageKeyName('selectedImage') => $this->registerItemImage(
                     $request,
                     $item,
                     'selectedImage',
                 ),
-                $this->getItemImageKeyName('mBasicImage') => $this->registerItemImage($request, $item, 'mBasicImage'),
-                $this->getItemImageKeyName('mHoverImage') => $this->registerItemImage($request, $item, 'mHoverImage'),
+                $this->getItemImageKeyName('mBasicImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'mBasicImage'
+                ),
+                $this->getItemImageKeyName('mHoverImage') => $this->registerItemImage(
+                    $request,
+                    $item,
+                    'mHoverImage'
+                ),
                 $this->getItemImageKeyName('mSelectedImage') => $this->registerItemImage(
                     $request,
                     $item,
@@ -881,7 +926,7 @@ final class MenuController extends Controller
         $item = XeMenu::items()->query()->where('activated', true)->find($itemId);
 
         if ($item === null) {
-            throw (new ModelNotFoundException)->setModel(MenuItem::class);
+            throw (new ModelNotFoundException())->setModel(MenuItem::class);
         }
 
         XeSite::setHomeInstanceId($itemId);
@@ -931,6 +976,7 @@ final class MenuController extends Controller
     protected function registerItemImage(SaveMenuItemRequest $request, MenuItem $item, $name)
     {
         $columnKeyName = $this->getItemImageKeyName($name);
+
         if ($pendingFile = $this->pullPendingItemImage($request, $name)) {
             $image = XeMedia::make($pendingFile);
             XeStorage::bind($item->getKey(), $image);
@@ -961,7 +1007,11 @@ final class MenuController extends Controller
     {
         $fileId = $request->itemImageInput($name);
 
-        if (! is_string($fileId) || ! in_array($fileId, SaveMenuItemRequest::pendingItemImageIds($request), true)) {
+        if (! is_string($fileId) || ! in_array(
+            $fileId,
+            SaveMenuItemRequest::pendingItemImageIds($request),
+            true
+        )) {
             return null;
         }
 

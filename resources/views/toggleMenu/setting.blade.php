@@ -1,47 +1,31 @@
 @php
+    use Illuminate\Support\Js;
+    use App\Facades\XeFrontend;
+
     /**
      * @var string $typeIdable
-     */
-    /**
      * @var string|null $instanceId
-     */
-    /**
      * @var string $type
-     */
-    /**
      * @var bool $inherit
-     */
-    /**
+     *
      * @var array<array-key, array{
      *     item: class-string<\Xpressengine\ToggleMenu\AbstractToggleMenu>|int,
      *     activated: bool
      * }> $items
-     */
-    /**
+     *
      * @var array-key $key
-     */
-    /**
+     *
      * @var array{
      *     item: class-string<\Xpressengine\ToggleMenu\AbstractToggleMenu>|int,
      *     activated: bool
      * } $data
-     */
-    /**
+     *
      * @var mixed $itemTitle
-     */
-    /**
      * @var string $toggleControlId
-     */
-    /**
      * @var string $toggleTitleId
-     */
-    /**
      * @var string $toggleDescriptionId
      */
 
-    use Illuminate\Support\Js;
-
-    use App\Facades\XeFrontend;
 @endphp
 
 {{ XeFrontend::css('https://gitcdn.github.io/bootstrap-toggle/2.2.0/css/bootstrap-toggle.min.css')->after('https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css')->load() }}
@@ -56,20 +40,20 @@
         action="{{ route('manage.toggleMenu.setting') }}"
 >
     <input
-            type="hidden"
-            name="_token"
-            value="{{ csrf_token() }}"
+        type="hidden"
+        name="_token"
+        value="{{ csrf_token() }}"
     />
     <input
-            type="hidden"
-            name="type"
-            value="{{ $type }}"
+        type="hidden"
+        name="type"
+        value="{{ $type }}"
     />
     @if ($instanceId !== null)
         <input
-                type="hidden"
-                name="instanceId"
-                value="{{ $instanceId }}"
+            type="hidden"
+            name="instanceId"
+            value="{{ $instanceId }}"
         />
 
         <div class="checkbox" style="margin-bottom: 10px;">
@@ -101,6 +85,7 @@
                             $toggleTitleId = $toggleControlId . '-label';
                             $toggleDescriptionId = $toggleControlId . '-description';
                         @endphp
+
                         <tr>
                             <td>
                                 <span class="btn handler" aria-hidden="true"><i
@@ -111,7 +96,9 @@
                                         class="btn btn-default btn-xs toggle-menu-move-up"
                                         aria-label="{{ xe_trans('xe::toggleMenuItemMoveUpLabel', ['item' => $itemTitle]) }}"
                                 >
-                                    <span aria-hidden="true">↑</span>
+                                    <span aria-hidden="true">
+                                        ↑
+                                    </span>
                                 </button>
 
                                 <button
@@ -119,27 +106,35 @@
                                         class="btn btn-default btn-xs toggle-menu-move-down"
                                         aria-label="{{ xe_trans('xe::toggleMenuItemMoveDownLabel', ['item' => $itemTitle]) }}"
                                 >
-                                    <span aria-hidden="true">↓</span>
+                                    <span aria-hidden="true">
+                                        ↓
+                                    </span>
                                 </button>
                                 <em id="{{ $toggleTitleId }}"
-                                    class="item-title">{{ $itemTitle }}</em>
+                                    class="item-title">
+                                    {{ $itemTitle }}
+                                </em>
                             </td>
                             <td>
                                 <span id="{{ $toggleDescriptionId }}"
-                                    class="item-subtext">{{ $data['item']::getDescription() }}</span>
+                                    class="item-subtext">
+                                    {{ $data['item']::getDescription() }}
+                                </span>
                             </td>
                             <td>
                                 <div class="xe-btn-toggle pull-right">
                                     <label>
                                         <span
-                                            class="sr-only">{{ xe_trans('xe::toggleMenuItemActivationLabel', ['item' => $itemTitle]) }}</span>
+                                            class="sr-only">
+                                            {{ xe_trans('xe::toggleMenuItemActivationLabel', ['item' => $itemTitle]) }}
+                                        </span>
                                         <input
-                                            id="{{ $toggleControlId }}"
-                                            aria-labelledby="{{ $toggleTitleId }}"
-                                            aria-describedby="{{ $toggleDescriptionId }}"
-                                            type="checkbox"
-                                            name="items[]"
-                                            value="{{ $key }}"
+                                                id="{{ $toggleControlId }}"
+                                                aria-labelledby="{{ $toggleTitleId }}"
+                                                aria-describedby="{{ $toggleDescriptionId }}"
+                                                type="checkbox"
+                                                name="items[]"
+                                                value="{{ $key }}"
                                             @if ($data['activated']) checked="checked" @endif
                                         />
                                         <span class="toggle"></span>
@@ -150,7 +145,9 @@
                     @endif
                 @empty
                     <tr>
-                        <td>{{ xe_trans('xe::noMenu') }}</td>
+                        <td>
+                            {{ xe_trans('xe::noMenu') }}
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
@@ -165,7 +162,8 @@
 
 </form>
 
-{{-- blade-formatter-disable --}}<script type="text/javascript">
+{{-- blade-formatter-disable --}}
+<script type="text/javascript">
     $(function() {
         var $form = $(document.getElementById({{ Js::from('__xe_toggleMenu_' . $typeIdable . '_' . $instanceId) }}));
         if ($form.data('xeToggleMenuReady')) return;
@@ -245,4 +243,5 @@
 
         updateMoveButtons();
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

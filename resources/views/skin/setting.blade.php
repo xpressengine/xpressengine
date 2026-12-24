@@ -1,11 +1,7 @@
 @php
     /**
      * @var string $skinId
-     */
-    /**
      * @var string $skinInstanceId
-     */
-    /**
      * @var mixed $view
      */
 @endphp
@@ -17,14 +13,14 @@
         enctype="multipart/form-data"
 >
     <input
-            type="hidden"
-            name="skinId"
-            value="{{ $skinId }}"
+        type="hidden"
+        name="skinId"
+        value="{{ $skinId }}"
     />
     <input
-            type="hidden"
-            name="instanceId"
-            value="{{ $skinInstanceId }}"
+        type="hidden"
+        name="instanceId"
+        value="{{ $skinInstanceId }}"
     />
     @csrf
     <div class="modal-header">

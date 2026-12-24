@@ -38,17 +38,17 @@ final class MenuItemRepositoryTest extends TestCase
     {
         $items = new class(
             Mockery::mock(IdentifierGenerator::class),
-            new Dispatcher
+            new Dispatcher(),
         ) extends MenuItemRepository
         {
             protected function fetchByUrlPath(string $urlPath, array $with = [])
             {
                 return collect([
-                    (new MenuItem)->forceFill([
+                    (new MenuItem())->forceFill([
                         'id' => 'external',
                         'url' => 'https://other.test/news',
                     ]),
-                    (new MenuItem)->forceFill([
+                    (new MenuItem())->forceFill([
                         'id' => 'local',
                         'url' => '/news',
                     ]),

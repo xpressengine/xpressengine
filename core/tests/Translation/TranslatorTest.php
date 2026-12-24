@@ -45,7 +45,7 @@ final class TranslatorTest extends TranslationTestCase
         $this->assertEquals('Welcome, :name!', $this->t->trans('test::welcome'));
         $this->assertEquals(
             'Welcome, XE3!',
-            $this->t->trans('test::welcome', ['name' => 'XE3'])
+            $this->t->trans('test::welcome', ['name' => 'XE3']),
         );
         $this->assertEquals(
             'msg! message!',
@@ -217,9 +217,11 @@ final class TranslatorTest extends TranslationTestCase
             self::assertSame('Camera', $model->title);
             self::assertSame('Camera', $model->trans('title', 'ko'));
             $this->t->save('user::name', 'ko', '카메라');
+
             self::assertSame('카메라', $model->trans('title', 'ko'));
             self::assertSame(['en' => 'Camera', 'ko' => '카메라'], $model->transAll('title'));
             $this->t->setLocale('ko');
+
             self::assertSame('카메라', $model->title);
             self::assertSame('user::name', $model->getRawOriginal('title'));
             self::assertSame(['en' => '0'], $model->transAll('origin'));
@@ -291,11 +293,11 @@ final class TranslatorTest extends TranslationTestCase
         file_put_contents($root.'/group.php', "<?php return ['welcome' => ['en' => 'Hello']];");
         file_put_contents(
             $root.'/en.json',
-            '{"json":{"name":"JSON"},"JSON label":"Laravel JSON"}'
+            '{"json":{"name":"JSON"},"JSON label":"Laravel JSON"}',
         );
         file_put_contents(
             $root.'/en/messages.php',
-            "<?php return ['welcome' => 'Laravel PHP'];"
+            "<?php return ['welcome' => 'Laravel PHP'];",
         );
 
         $translator = new Translator(
@@ -305,7 +307,7 @@ final class TranslatorTest extends TranslationTestCase
             ],
             $this->getKeyGen(),
             $this->getRepo(),
-            new LangFileLoader(new Filesystem),
+            new LangFileLoader(new Filesystem()),
             $this->getLoader(),
         );
 
@@ -322,7 +324,7 @@ final class TranslatorTest extends TranslationTestCase
             $this->assertTrue($translator->all('laravel::linked.welcome')->isEmpty());
             $this->assertSame('Laravel JSON', $translator->get('laravel::JSON label'));
         } finally {
-            (new Filesystem)->deleteDirectory($root);
+            (new Filesystem())->deleteDirectory($root);
         }
     }
 

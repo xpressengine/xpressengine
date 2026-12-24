@@ -1,8 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     cell_phone_number: mixed
      * } $data
@@ -17,5 +16,7 @@
     </label>
     <span
             class="__xe_df __xe_df_cell_phone_number __xe_df_cell_phone_number_{{ $config->get('id') }}"
-    >{{ $data['cell_phone_number'] }}</span>
+    >
+        {{ $data['cell_phone_number'] }}
+    </span>
 </div>

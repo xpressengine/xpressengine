@@ -96,7 +96,7 @@ trait ArtisanBackgroundHelper
      */
     protected function runByProcess(string $command, array $parameters): int
     {
-        $php = (new PhpExecutableFinder)->find(false);
+        $php = (new PhpExecutableFinder())->find(false);
         $artisan = defined('ARTISAN_BINARY') ? ARTISAN_BINARY : 'artisan';
 
         if (! preg_match('~^(?:[A-Za-z]:)?[/\\\\]~', $artisan)) {
@@ -249,7 +249,7 @@ trait ArtisanBackgroundHelper
 
     private function hasPhpBinary(): bool
     {
-        return (new PhpExecutableFinder)->find(false) !== false;
+        return (new PhpExecutableFinder())->find(false) !== false;
     }
 
     private function allowsConsoleUrlFopen(): bool

@@ -39,7 +39,7 @@ final class ExceptionResponseTest extends TestCase
 {
     public function test_early_json_response_keeps_http_headers_and_hides_server_errors(): void
     {
-        $handler = new Handler(new Container);
+        $handler = new Handler(new Container());
         $request = Request::create(
             '/',
             'GET',
@@ -64,7 +64,7 @@ final class ExceptionResponseTest extends TestCase
 
     public function test_prepare_events_receive_original_then_rendered_exceptions(): void
     {
-        $container = new Container;
+        $container = new Container();
         $container->instance('events', $events = new Dispatcher($container));
         $handler = new Handler($container);
         $seen = [];
@@ -110,7 +110,7 @@ final class ExceptionResponseTest extends TestCase
 
     public function test_failing_or_reentrant_listeners_preserve_original_response(): void
     {
-        $container = new Container;
+        $container = new Container();
         $container->instance('events', $events = new Dispatcher($container));
         $handler = new Handler($container);
         $request = Request::create(
@@ -156,7 +156,7 @@ final class ExceptionResponseTest extends TestCase
 
     public function test_head_suppresses_exception_response_outside_router(): void
     {
-        $handler = new Handler(new Container);
+        $handler = new Handler(new Container());
         $error = new HttpResponseException(new Response('body', 405, ['Allow' => 'POST']));
 
         $response = $handler->render(Request::create('/', 'HEAD'), $error);

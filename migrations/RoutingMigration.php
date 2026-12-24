@@ -61,6 +61,7 @@ final class RoutingMigration extends Migration
     {
         if (Schema::hasTable(self::ROUTING_TABLE)) {
             $this->ensureLookupIndexes(self::ROUTING_TABLE);
+
             return;
         }
 

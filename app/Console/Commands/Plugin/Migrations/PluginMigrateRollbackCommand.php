@@ -117,7 +117,7 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
      */
     private function getPluginId(): string
     {
-        return (string)$this->argument('plugin');
+        return (string) $this->argument('plugin');
     }
 
     /**
@@ -135,7 +135,7 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
      */
     private function getPretendOption(): bool
     {
-        return (bool)$this->option('pretend');
+        return (bool) $this->option('pretend');
     }
 
     /**
@@ -143,12 +143,11 @@ final class PluginMigrateRollbackCommand extends RollbackCommand
      */
     private function getStepOption(): int
     {
-        return (int)$this->option('step');
+        return (int) $this->option('step');
     }
 
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
-     *
      *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */

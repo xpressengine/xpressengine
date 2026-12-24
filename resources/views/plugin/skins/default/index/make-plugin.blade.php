@@ -24,10 +24,10 @@
                     {{ xe_trans('xe::plugin') }} {{ xe_trans('xe::name') }}
                 </label>
                 <input
-                        type="text"
-                        class="form-control"
-                        name="name"
-                        placeholder="ex) my_plugin"
+                    type="text"
+                    class="form-control"
+                    name="name"
+                    placeholder="ex) my_plugin"
                 />
                 <p class="help-block"></p>
             </div>
@@ -36,10 +36,10 @@
                     {{ xe_trans('xe::vendor') }} {{ xe_trans('xe::name') }}
                 </label>
                 <input
-                        type="text"
-                        class="form-control"
-                        name="vendor"
-                        placeholder="ex) my_name"
+                    type="text"
+                    class="form-control"
+                    name="vendor"
+                    placeholder="ex) my_name"
                 />
                 <p class="help-block"></p>
             </div>
@@ -49,7 +49,10 @@
                         type="button"
                         class="btn btn-link __xe_opt-btn"
                         aria-expanded="false"
-                ><i class="xi-angle-right-min"></i> {{ xe_trans('xe::option') }}</button>
+                >
+                    <i class="xi-angle-right-min"></i>
+                    {{ xe_trans('xe::option') }}
+                </button>
             </p>
             <div class="xe-lypop-plugin-check version __xe_opt-box" style="display: none;">
 
@@ -58,10 +61,10 @@
                         {{ xe_trans('xe::namespace') }}
                     </label>
                     <input
-                            type="text"
-                            class="form-control"
-                            name="namespace"
-                            placeholder="ex) MyName\XePlugin\PluginName"
+                        type="text"
+                        class="form-control"
+                        name="namespace"
+                        placeholder="ex) MyName\XePlugin\PluginName"
                     />
                     <p class="help-block"></p>
                 </div>
@@ -70,9 +73,9 @@
                         {{ xe_trans('xe::plugin') }} {{ xe_trans('xe::title') }}
                     </label>
                     <input
-                            type="text"
-                            class="form-control"
-                            name="title"
+                        type="text"
+                        class="form-control"
+                        name="title"
                     />
                     <p class="help-block"></p>
                 </div>
@@ -105,4 +108,5 @@
             $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

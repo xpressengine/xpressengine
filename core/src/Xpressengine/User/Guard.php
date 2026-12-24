@@ -56,6 +56,7 @@ class Guard extends SessionGuard implements GuardInterface
         if ($expire === 0) {
             return true;
         }
+
         $now = time();
         $timeout = $this->session->get($key, false);
 
@@ -75,6 +76,7 @@ class Guard extends SessionGuard implements GuardInterface
         if ($this->checkAdminAuth(true)) {
             return true;
         }
+
         $password = $credentials['password'];
 
         if ($password && $this->adminAuthConfig['password'] === $password) {
@@ -97,7 +99,7 @@ class Guard extends SessionGuard implements GuardInterface
             return $user;
         }
 
-        throw new AccessDeniedHttpException;
+        throw new AccessDeniedHttpException();
     }
 
     public function check()
@@ -118,6 +120,7 @@ class Guard extends SessionGuard implements GuardInterface
         if ($this->loggedOut) {
             return null;
         }
+
         $recaller = $this->recaller();
         $id = $this->session->get($this->getName(), $recaller?->id());
 
@@ -150,7 +153,7 @@ class Guard extends SessionGuard implements GuardInterface
      */
     public function makeGuest()
     {
-        return new Guest;
+        return new Guest();
     }
 
     protected function refreshAdminAuth()

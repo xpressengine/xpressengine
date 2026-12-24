@@ -95,7 +95,7 @@ final class RenderSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin render failed'
+                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin render failed',
             )
             ->andReturnNull();
 
@@ -143,7 +143,7 @@ final class RenderSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin render failed'
+                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin render failed',
             )
             ->andReturnNull();
 
@@ -194,7 +194,7 @@ final class RenderSkinActionTest extends TestCase
         $exceptions = Mockery::mock(ExceptionHandler::class);
         $exceptions->shouldReceive('report')
             ->withArgs(
-                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin render failed'
+                static fn (RuntimeException $exception): bool => $exception->getMessage() === 'skin render failed',
             )
             ->andReturnNull();
 
@@ -204,7 +204,7 @@ final class RenderSkinActionTest extends TestCase
             defaultSkins: ['module/a' => 'module/a/skin/test'],
             guard: $this->guardForRating(Rating::SUPER),
             exceptions: $exceptions,
-            viewFactory: new RenderSkinActionFailingViewFactory,
+            viewFactory: new RenderSkinActionFailingViewFactory(),
         );
 
         $this->assertSame(
@@ -275,7 +275,7 @@ final class RenderSkinActionTest extends TestCase
     {
         parent::setUp();
 
-        $container = new \Illuminate\Container\Container;
+        $container = new \Illuminate\Container\Container();
         $container->instance(
             \Xpressengine\AppConfig\Stores\DebugConfigStore::class,
             new \Xpressengine\AppConfig\Stores\DebugConfigStore(new \Illuminate\Config\Repository([
@@ -315,7 +315,7 @@ final class RenderSkinActionTest extends TestCase
         ?ViewFactory $viewFactory = null,
     ): RenderSkinAction {
         $skinComponentStore = new SkinComponentStore($pluginRegister);
-        $skinFactory = new SkinFactory(new Container);
+        $skinFactory = new SkinFactory(new Container());
         $skinEntityFactory = new SkinEntityFactory($skinFactory);
         $skinInstanceStore = new SkinInstanceStore($configStore);
         $defaultSkinStore = new DefaultSkinStore($defaultSkins, $defaultSettingsSkins);
@@ -334,7 +334,7 @@ final class RenderSkinActionTest extends TestCase
             skinErrorResponseAction: new SkinErrorResponseAction(
                 $exceptions ?? Mockery::mock(ExceptionHandler::class),
                 $viewFactory ?? Mockery::mock(ViewFactory::class),
-                new SkinErrorDisplayRatingStore(new RegisterContainer),
+                new SkinErrorDisplayRatingStore(new RegisterContainer()),
             ),
             guard: $guard ?? Mockery::mock(Guard::class),
         );

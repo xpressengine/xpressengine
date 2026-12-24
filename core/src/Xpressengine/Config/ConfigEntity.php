@@ -189,7 +189,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
      */
     public function clear()
     {
-        $this->vo = new ConfigVO;
+        $this->vo = new ConfigVO();
     }
 
     /**
@@ -205,7 +205,7 @@ class ConfigEntity extends Entity implements IteratorAggregate
             $this->parent = $ancestor;
         } else {
             if (is_null($this->parent)) {
-                throw new NoParentException;
+                throw new NoParentException();
             }
 
             $this->parent->setParent($ancestor);

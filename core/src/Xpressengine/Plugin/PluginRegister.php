@@ -19,12 +19,12 @@ use Xpressengine\Register\Container;
 
 class PluginRegister
 {
-    const string NAME_DELIMITER = '@';
+    public const string NAME_DELIMITER = '@';
 
     /**
      * key delimiter
      */
-    const string KEY_DELIMITER = '/';
+    public const string KEY_DELIMITER = '/';
 
     /**
      * register container
@@ -137,9 +137,13 @@ class PluginRegister
         if (count($parts) < 2) {
             throw new Exceptions\InvalidComponentIdException(['error' => '"name" not found.']);
         }
+
         $name = $parts[count($parts) - 1];
 
-        $parts = explode(self::KEY_DELIMITER, substr($id, 0, strrpos($id, self::NAME_DELIMITER.$name)));
+        $parts = explode(
+            self::KEY_DELIMITER,
+            substr($id, 0, strrpos($id, self::NAME_DELIMITER.$name))
+        );
         $plugin = null;
 
         if (count($parts) === 1) {
@@ -159,7 +163,10 @@ class PluginRegister
             $target = substr(
                 $id,
                 0,
-                strrpos($id, self::KEY_DELIMITER.$type.self::KEY_DELIMITER.$plugin.self::NAME_DELIMITER.$name),
+                strrpos(
+                    $id,
+                    self::KEY_DELIMITER.$type.self::KEY_DELIMITER.$plugin.self::NAME_DELIMITER.$name
+                ),
             );
         }
 

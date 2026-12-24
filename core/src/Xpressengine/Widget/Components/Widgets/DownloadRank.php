@@ -141,8 +141,11 @@ final class DownloadRank extends AbstractWidget
      */
     private function newFileQuery(): Builder
     {
-        $file = new File;
+        $file = new File();
 
-        return $file->newQuery()->where($file->qualifyColumn('site_key'), XeSite::getCurrentSiteKey());
+        return $file->newQuery()->where(
+            $file->qualifyColumn('site_key'),
+            XeSite::getCurrentSiteKey()
+        );
     }
 }

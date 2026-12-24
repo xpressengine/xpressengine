@@ -41,9 +41,12 @@ final class PurifierServiceProvider extends ServiceProvider
     private function registerHtmlPurifier(): void
     {
         // A caller's mutable rules must not leak into another purification boundary.
-        $this->app->bind(HTMLPurifier::class, function ($app) {
-            return new HTMLPurifier($this->createPurifierConfig($app[Repository::class]));
-        });
+        $this->app->bind(
+            HTMLPurifier::class,
+            function ($app) {
+                return new HTMLPurifier($this->createPurifierConfig($app[Repository::class]));
+            }
+        );
 
         $this->app->alias(HTMLPurifier::class, 'purifier');
     }

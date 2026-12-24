@@ -1,94 +1,59 @@
 @php
+    use Illuminate\Support\Js;
+    use App\Facades\XeLang;
+    use Illuminate\Support\Facades\Request;
+
     /**
      * @var \Xpressengine\User\UserInterface $user
-     */
-    /**
      * @var string $siteTitle
-     */
-    /**
      * @var string $installedVersion
-     */
-    /**
      * @var array<array-key, \Xpressengine\Settings\SettingsMenu> $menu
-     */
-    /**
      * @var \Xpressengine\Settings\SettingsMenu|null $selectedMenu
-     */
-    /**
      * @var string $locale
-     */
-    /**
      * @var array-key $topId
-     */
-    /**
      * @var \Xpressengine\Settings\SettingsMenu $top
-     */
-    /**
      * @var bool $topHasChildren
-     */
-    /**
      * @var bool $topSelected
-     */
-    /**
      * @var array-key $midId
-     */
-    /**
      * @var \Xpressengine\Settings\SettingsMenu $middle
-     */
-    /**
      * @var bool $middleHasChildren
-     */
-    /**
      * @var bool $middleSelected
-     */
-    /**
      * @var mixed $middleLink
-     */
-    /**
      * @var array-key $bottomId
-     */
-    /**
      * @var \Xpressengine\Settings\SettingsMenu $bottom
-     */
-    /**
      * @var string $description
-     */
-    /**
+     *
      * @var array<string, array{
      *     entity: \Xpressengine\Plugin\PluginEntity,
      *     exception: \Throwable
      * }>|null $errors
-     */
-    /**
+     *
      * @var string $name
-     */
-    /**
+     *
      * @var array{
      *     entity: \Xpressengine\Plugin\PluginEntity,
      *     exception: \Throwable
      * } $info
-     */
-    /**
+     *
      * @var \Illuminate\Contracts\Support\Renderable|string|null $content
      */
 
-    use Illuminate\Support\Js;
-
-    use App\Facades\XeLang;
-    use Illuminate\Support\Facades\Request;
 @endphp
-
 
 <div class="admin-wrap">
     <header>
         <button type="button" class="btn-slide">
             <i class="xi-dedent"></i>
-            <span class="sr-only">{{ xe_trans('xe::hideMenus') }}</span>
+            <span class="sr-only">
+                {{ xe_trans('xe::hideMenus') }}
+            </span>
         </button>
 
         <a href="{{ url('/') }}" class="btn-site-home">
             <i class="xi-home"></i>
-            <span class="sr-only">{{ xe_trans('xe::moveToSite') }}</span>
+            <span class="sr-only">
+                {{ xe_trans('xe::moveToSite') }}
+            </span>
         </a>
         <div class="right-menu">
             <ul>
@@ -105,11 +70,13 @@
                                     height="40"
                                     alt="{{ xe_trans('xe::profile') }}"
                             >
-                            <span class="hidden-xs">{{ $user->getDisplayName() }}</span>
+                            <span class="hidden-xs">
+                                {{ $user->getDisplayName() }}
+                            </span>
                             <i class="xi-angle-down"></i>
                         </div>
                     </a>
-                    <!--[D] a 클릭 시 하위메뉴 none/block로 처리-->
+                    {{-- [D] a 클릭 시 하위메뉴 none/block로 처리 --}}
                     <div class="transition dropdown-menu">
                         <ul>
                             <li>
@@ -182,15 +149,21 @@
                         $topHasChildren = $top->hasVisibleChild();
                         $topSelected = $top->isSelected();
                     @endphp
-                    <li @class([
-                        e($topId),
-                        'sub-depth' => $topHasChildren,
-                        'open' => $topSelected && $topHasChildren,
-                        'on' => $topSelected && !$topHasChildren,
-                    ])>
-                        <a href="{{ $top->link() ?: '#' }}" @class(['__xe_collapseMenu' => $topHasChildren])><i
-                                class="{{ data_get($top, 'icon', 'xi-bars') }}"
-                            ></i>{{ xe_trans($top->title) }}</a>
+
+                    <li
+                        @class([
+                            e($topId),
+                            'sub-depth' => $topHasChildren,
+                            'open' => $topSelected && $topHasChildren,
+                            'on' => $topSelected && !$topHasChildren,
+                        ])
+                    >
+                        <a
+                            href="{{ $top->link() ?: '#' }}"
+                            @class(['__xe_collapseMenu' => $topHasChildren])
+                        >
+                            <i class="{{ data_get($top, 'icon', 'xi-bars') }}"></i>{{ xe_trans($top->title) }}
+                        </a>
 
                         @if ($topHasChildren)
                             <button
@@ -199,7 +172,9 @@
                                     aria-label="{{ xe_trans($top->title) }} 하위 메뉴"
                                     aria-controls="settings-subnav-{{ $loop->iteration }}"
                                     aria-expanded="{{ $topSelected ? 'true' : 'false' }}"
-                            ><i class="xi-angle-right-thin"></i></button>
+                            >
+                                <i class="xi-angle-right-thin"></i>
+                            </button>
                             <ul id="settings-subnav-{{ $loop->iteration }}" class="sub-depth-list">
 
                                 {{-- loop for middle --}}
@@ -211,13 +186,17 @@
                                             $middleSelected = $middle->isSelected();
                                             $middleLink = $middle->link();
                                         @endphp
-                                        <li @class([
-                                            'sub-depth' => $middleHasChildren,
-                                            'open' => $middleSelected && $middleHasChildren,
-                                            'on' => $middleSelected && !$middleHasChildren,
-                                        ])>
-                                            <a href="{{ $middleLink ?: '#' }}"
-                                                @class(['__xe_collapseMenu' => !$middleLink])
+
+                                        <li
+                                            @class([
+                                                'sub-depth' => $middleHasChildren,
+                                                'open' => $middleSelected && $middleHasChildren,
+                                                'on' => $middleSelected && !$middleHasChildren,
+                                            ])
+                                        >
+                                            <a
+                                                    href="{{ $middleLink ?: '#' }}"
+                                                    @class(['__xe_collapseMenu' => !$middleLink])
                                             >
                                                 {{ xe_trans($middle->title) }}
                                             </a>
@@ -229,9 +208,11 @@
                                                         aria-label="{{ xe_trans($middle->title) }} 하위 메뉴"
                                                         aria-controls="settings-subnav-{{ $loop->parent->iteration }}-{{ $loop->iteration }}"
                                                         aria-expanded="{{ $middleSelected ? 'true' : 'false' }}"
-                                                ><i class="xi-angle-right-thin"></i></button>
+                                                >
+                                                    <i class="xi-angle-right-thin"></i>
+                                                </button>
                                                 <ul id="settings-subnav-{{ $loop->parent->iteration }}-{{ $loop->iteration }}"
-                                                    class="sub-depth-list"
+                                                        class="sub-depth-list"
                                                 >
                                                     {{-- loop for bottom --}}
                                                     @foreach ($middle->getChildren() as $bottomId => $bottom)
@@ -258,7 +239,8 @@
             @endforeach
         </ul>
     </aside>
-    {{-- blade-formatter-disable --}}<script>
+    {{-- blade-formatter-disable --}}
+    <script>
         $(function () {
 
             const smartSelectSideMenu = function () {
@@ -299,7 +281,8 @@
                 window.setTimeout(syncSidebarDisclosures, 0);
             });
         });
-    </script>{{-- blade-formatter-enable --}}
+    </script>
+    {{-- blade-formatter-enable --}}
 
     <div id="content" class="transition">
         <div class="ct">
@@ -336,13 +319,13 @@
         <div class="container-fluid">
             @if ($errors = session('bootfail'))
                 @foreach ($errors as $name => $info)
-                    <!--[D] notice 데이터 알림 관련해서 구조 새롭게 추가 -->
-                    <!--[D] notice 는 기본, 상황에 맞춰 앞에 바 컬러 노출, 배경색 노출, 닫기 버튼 노출 -->
+                    {{-- [D] notice 데이터 알림 관련해서 구조 새롭게 추가 --}}
+                    {{-- [D] notice 는 기본, 상황에 맞춰 앞에 바 컬러 노출, 배경색 노출, 닫기 버튼 노출 --}}
                     <!--[D] is-dissmiss (X 닫기버튼 노출 유무, 공통), 해당 클래스들은 원하는 기능만큼 중복으로 적용해주면 됩니다. -->
-                    <!-- 빨간색 : notice-danger (왼쪽바), notice-danger-bg (박스 배경색) -->
-                    <!-- 노란색 : notice-warning (왼쪽바), notice-warning-bg (박스 배경색) -->
-                    <!-- 녹색 : notice-success (왼쪽바), notice-success-bg (박스 배경색) -->
-                    <!-- [D] 메시지 하단 구조는 제목은 h4, 내용은 p 태그로 적용해주면 됩니다. -->
+                    {{-- 빨간색 : notice-danger (왼쪽바), notice-danger-bg (박스 배경색) --}}
+                    {{-- 노란색 : notice-warning (왼쪽바), notice-warning-bg (박스 배경색) --}}
+                    {{-- 녹색 : notice-success (왼쪽바), notice-success-bg (박스 배경색) --}}
+                    {{-- [D] 메시지 하단 구조는 제목은 h4, 내용은 p 태그로 적용해주면 됩니다. --}}
                     <div class="notice notice-danger is-dissmiss">
                         <h4>{{ $info['entity']->getTitle() }}
                             {{ xe_trans('xe::pluginError') }}</h4>
@@ -355,13 +338,15 @@
                         </p>
                         <button type="button" class="notice__button-close">
                             <i class="xi-close-thin"></i>
-                            <span class="sr-only">notice 닫기</span>
+                            <span class="sr-only">
+                                notice 닫기
+                            </span>
                         </button>
                     </div>
                 @endforeach
             @endif
 
-            <!--어드민 컨텐츠 영역 col-sm-"n" n:1~12에 따라 그리드 사용가능-->
+            {{-- 어드민 컨텐츠 영역 col-sm-"n" n:1~12에 따라 그리드 사용가능 --}}
             {!! $content !!}
         </div>
 

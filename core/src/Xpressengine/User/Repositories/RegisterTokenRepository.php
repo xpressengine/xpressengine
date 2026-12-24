@@ -57,7 +57,7 @@ class RegisterTokenRepository
             'id' => $id,
             'guard' => $guard,
             'data' => serialize($data),
-            'created_at' => new Carbon,
+            'created_at' => new Carbon(),
         ];
         $this->getTable()->insert($payload);
 
@@ -71,6 +71,7 @@ class RegisterTokenRepository
         if ($row === null) {
             return null;
         }
+
         $token = (array) $row;
 
         if ($this->tokenExpired($token) || ! is_string($token['data'] ?? null)) {
@@ -136,6 +137,7 @@ class RegisterTokenRepository
         if (! isset($token['created_at']) || ! is_string($token['created_at'])) {
             return true;
         }
+
         $createdAt = strtotime($token['created_at']);
 
         if ($createdAt === false) {

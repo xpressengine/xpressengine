@@ -11,20 +11,20 @@
     <div class="xe-row">
         <div class="xe-col-md-6">
             <input
-                    type="text"
-                    name="radioLabelYes"
-                    placeholder="{{ xe_trans('xe::yes') }}"
-                    class="form-control"
-                    value="{{ $config ? $config->get('radioLabelYes') : '' }}"
+                type="text"
+                name="radioLabelYes"
+                placeholder="{{ xe_trans('xe::yes') }}"
+                class="form-control"
+                value="{{ $config ? $config->get('radioLabelYes') : '' }}"
             />
         </div>
         <div class="xe-col-md-6">
             <input
-                    type="text"
-                    name="radioLabelNo"
-                    placeholder="{{ xe_trans('xe::no') }}"
-                    class="form-control"
-                    value="{{ $config ? $config->get('radioLabelNo') : '' }}"
+                type="text"
+                name="radioLabelNo"
+                placeholder="{{ xe_trans('xe::no') }}"
+                class="form-control"
+                value="{{ $config ? $config->get('radioLabelNo') : '' }}"
             />
         </div>
     </div>
@@ -35,10 +35,10 @@
         {{ xe_trans('xe::description') }}
     </label>
     <input
-            type="text"
-            name="skinDescription"
-            placeholder="skin description"
-            class="form-control"
-            value="{{ $config != null ? $config->get('skinDescription') : '' }}"
+        type="text"
+        name="skinDescription"
+        placeholder="skin description"
+        class="form-control"
+        value="{{ $config != null ? $config->get('skinDescription') : '' }}"
     />
 </div>

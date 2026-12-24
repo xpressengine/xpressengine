@@ -65,7 +65,10 @@ final readonly class CaptchaSettingsService
         $config = $this->config();
         $names = $this->selectableDriverNames($config);
 
-        return $this->baseValidationRules($names) + $this->driverValidationRules($names, $config['apis']);
+        return $this->baseValidationRules($names) + $this->driverValidationRules(
+            $names,
+            $config['apis']
+        );
     }
 
     /**
@@ -170,8 +173,10 @@ final readonly class CaptchaSettingsService
      *
      * @return array<string, list<string>>
      */
-    private function driverValidationRules(array $driverNames, #[SensitiveParameter] array $configs): array
-    {
+    private function driverValidationRules(
+        array $driverNames,
+        #[SensitiveParameter] array $configs
+    ): array {
         $rules = [];
         $builtinFields = [
             'google' => ['siteKey', 'secretKey'],
@@ -195,6 +200,7 @@ final readonly class CaptchaSettingsService
                 ];
             }
         }
+
         return $rules;
     }
 
@@ -291,8 +297,10 @@ final readonly class CaptchaSettingsService
      * @noinspection DuplicatedCode
      */
     private function mergeDriverConfig(
-        #[SensitiveParameter] array $submittedDriverConfig,
-        #[SensitiveParameter] array $existingDriverConfig,
+        #[SensitiveParameter]
+        array $submittedDriverConfig,
+        #[SensitiveParameter]
+        array $existingDriverConfig,
     ): array {
         $mergedDriverConfig = $existingDriverConfig;
 
@@ -313,8 +321,11 @@ final readonly class CaptchaSettingsService
     /**
      * 사용자가 제출한 기본 드라이버 값이 유효하면 우선하고, 아니면 현재 값을 유지한다.
      */
-    private function resolveDefaultDriverName(mixed $submittedDefaultDriver, string $currentDefaultDriver, array $driverNames): string
-    {
+    private function resolveDefaultDriverName(
+        mixed $submittedDefaultDriver,
+        string $currentDefaultDriver,
+        array $driverNames
+    ): string {
         if (
             is_string($submittedDefaultDriver)
             && $submittedDefaultDriver !== ''

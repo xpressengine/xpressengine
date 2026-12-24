@@ -1,56 +1,45 @@
 @php
+    use Xpressengine\Theme\Values\ThemeInstanceName;
+    use App\Facades\XeFrontend;
+
     /**
      * @var array<string, \Xpressengine\Theme\ThemeEntity> $themes
-     */
-    /**
      * @var \Xpressengine\Theme\ThemeEntity|null $blankTheme
-     */
-    /**
+     *
      * @var array{
      *     desktop: mixed,
      *     mobile: mixed
      * } $selectedThemeId
-     */
-    /**
+     *
      * @var string $prefix
-     */
-    /**
      * @var string $id
-     */
-    /**
      * @var \Xpressengine\Theme\ThemeEntity $theme
-     */
-    /**
      * @var array<string, \Xpressengine\Config\ConfigEntity> $configs
-     */
-    /**
      * @var string $configId
-     */
-    /**
      * @var \Xpressengine\Config\ConfigEntity $config
      */
 
-    use Xpressengine\Theme\Values\ThemeInstanceName;
-    use App\Facades\XeFrontend;
 @endphp
 
 <div class="theme-selector __xe_theme-selector">
     <input
-            type="hidden"
-            name="{{ $prefix . 'desktop' }}"
-            value="{{ $selectedThemeId['desktop'] }}"
+        type="hidden"
+        name="{{ $prefix . 'desktop' }}"
+        value="{{ $selectedThemeId['desktop'] }}"
     />
     <input
-            type="hidden"
-            name="{{ $prefix . 'mobile' }}"
-            value="{{ $selectedThemeId['mobile'] }}"
+        type="hidden"
+        name="{{ $prefix . 'mobile' }}"
+        value="{{ $selectedThemeId['mobile'] }}"
     />
 
     <ul class="theme-select-list">
         @if ($blankTheme != null)
             <li class="theme-item blank-theme-item">
                 <strong
-                    class="blank-theme-item__text ellipsis">{{ $blankTheme->getTitle() }}</strong>
+                    class="blank-theme-item__text ellipsis">
+                    {{ $blankTheme->getTitle() }}
+                </strong>
                 <div class="skin-select-btn">
                     <button
                         type="button"
@@ -59,8 +48,12 @@
                                 $selectedThemeId['mobile'] === $blankTheme->getId()) on @endif"
                         data-config-id="{{ $blankTheme->getId() }}"
                     >
-                        <span class="hidden-xs">{{ xe_trans('xe::disuse') }}</span>
-                        <span class="visible-xs">{{ xe_trans('xe::disuse') }}</span>
+                        <span class="hidden-xs">
+                            {{ xe_trans('xe::disuse') }}
+                        </span>
+                        <span class="visible-xs">
+                            {{ xe_trans('xe::disuse') }}
+                        </span>
                     </button>
                 </div>
 
@@ -68,9 +61,9 @@
                     @foreach ($configs as $configId => $config)
                         <div class="skin-select-btn">
                             <button
-                                type="button"
+                                    type="button"
                                 class="__xe_desktop-theme-btn btn btn-default btn-sm @if ($selectedThemeId['desktop'] === $configId) on @endif "
-                                data-config-id="{{ $configId }}"
+                                    data-config-id="{{ $configId }}"
                             ><i class="xi-tv visible-xs"></i><span class="hidden-xs"><i
                                         class="xi-check"
                                     ></i>Desktop</span>
@@ -78,9 +71,9 @@
                         </div>
                         <div class="skin-select-btn">
                             <button
-                                type="button"
+                                    type="button"
                                 class="__xe_mobile-theme-btn btn btn-default btn-sm @if ($selectedThemeId['mobile'] === $configId) on @endif "
-                                data-config-id="{{ $configId }}"
+                                    data-config-id="{{ $configId }}"
                             ><i class="xi-mobile visible-xs"></i><span class="hidden-xs"><i
                                         class="xi-check"
                                     ></i>Mobile</span>
@@ -102,7 +95,9 @@
                             width="98"
                             height="70"
                     >
-                    <strong class="ellipsis">{{ $theme->getTitle() }}</strong>
+                    <strong class="ellipsis">
+                        {{ $theme->getTitle() }}
+                    </strong>
                     <p>
                         {{ $theme->getDescription() }}
                     </p>
@@ -130,7 +125,9 @@
                                             ></i>Mobile</span></button>
                                 </div>
                                 <strong
-                                    class="ellipsis">{{ $config->get('_configTitle', xe_trans('xe::default')) }}</strong>
+                                    class="ellipsis">
+                                    {{ $config->get('_configTitle', xe_trans('xe::default')) }}
+                                </strong>
                                 <div class="btn-right">
                                     @if ($theme->hasSetting())
                                         <a href="{{ route('settings.theme.config', ['theme' => $configId]) }}"
@@ -141,10 +138,10 @@
                                     {{--                                    <a href="{{ route('settings.theme.set_preview', ['configId' => $configId]) }}" target="_blank" class="btn btn-link"><i class="xi-search"></i><span class="hidden-xs">{{ xe_trans('xe::preview') }}</span></a> --}}
                                     @if (!ThemeInstanceName::isDefault((string) $configId))
                                         <button
-                                                type="button"
-                                                class="btn btn-link __xe_theme_config_delete"
-                                                data-id="{{ $configId }}"
-                                                data-url="{{ route('settings.theme.config') }}"
+                                            type="button"
+                                            class="btn btn-link __xe_theme_config_delete"
+                                            data-id="{{ $configId }}"
+                                            data-url="{{ route('settings.theme.config') }}"
                                         ><i class="xi-trash"></i><span
                                                 class="hidden-xs">{{ xe_trans('xe::delete') }}</span></button>
                                     @endif
@@ -192,7 +189,8 @@
     </ul>
 </div>
 
-{{-- blade-formatter-disable --}}@php
+{{-- blade-formatter-disable --}}
+@php
     XeFrontend::html('theme.config')->content('
 <div id="addConfig" class="modal fade" tabindex="-1" role="dialog">
     <div class="modal-dialog">
@@ -252,11 +250,13 @@
 </script>
 ",
     )->load();
-@endphp{{-- blade-formatter-enable --}}
+@endphp
+{{-- blade-formatter-enable --}}
 
 {{ expose_trans('xe::confirmThemeDelete') }}
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $('.__xe_theme_config_delete').off('click.xeThemeDelete').on('click.xeThemeDelete', function (event) {
         event.preventDefault();
         if (!confirm(window.XE.Lang.trans('xe::confirmThemeDelete'))) {
@@ -273,4 +273,5 @@
             $item.remove();
         })
     })
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

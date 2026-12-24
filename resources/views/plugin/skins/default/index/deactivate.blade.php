@@ -2,11 +2,10 @@
 @php
     /**
      * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
      */
 @endphp
+
 <form
         action="{{ route('settings.plugins.manage.deactivate') }}"
         method="post"
@@ -20,7 +19,9 @@
                 class="btn-close"
                 data-dismiss="xe-modal"
                 aria-label="Close"
-        ><i class="xi-close"></i></button>
+        >
+            <i class="xi-close"></i>
+        </button>
         <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
             {{ xe_trans('xe::deactivate') }}</strong>
     </div>
@@ -31,7 +32,6 @@
                 {{ xe_trans('xe::cautionDeactivatePlugin') }}
             </p>
             <div class="xe-lypop-plugin-check version">
-
                 @foreach ($plugins as $plugin)
                     @if (!$plugin->isActivated())
                         <label class="xe-label">

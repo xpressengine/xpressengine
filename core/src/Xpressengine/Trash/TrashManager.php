@@ -31,7 +31,7 @@ use Xpressengine\Trash\Exceptions\NotFoundRecycleBinException;
  */
 class TrashManager
 {
-    const string REGISTER_KEY = 'trash';
+    public const string REGISTER_KEY = 'trash';
 
     protected $register;
 
@@ -59,7 +59,7 @@ class TrashManager
         $names = $this->bins();
 
         if (empty($names[$name])) {
-            throw new NotFoundRecycleBinException;
+            throw new NotFoundRecycleBinException();
         }
 
         return $names[$name];
@@ -84,7 +84,7 @@ class TrashManager
 
         foreach ($bins as $bin) {
             if (is_subclass_of($bin, RecycleBinInterface::class) === false) {
-                throw new InvalidRecycleBinException;
+                throw new InvalidRecycleBinException();
             }
         }
 

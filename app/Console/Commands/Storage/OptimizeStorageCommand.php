@@ -68,8 +68,6 @@ final class OptimizeStorageCommand extends Command
      */
     private const int VERBOSITY_DEBUG = OutputInterface::VERBOSITY_DEBUG;
 
-
-
     /**
      * 상세 출력 모드에서 삭제된 파일을 임시 보관한다.
      *

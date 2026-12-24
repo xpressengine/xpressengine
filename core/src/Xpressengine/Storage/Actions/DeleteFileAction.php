@@ -50,7 +50,11 @@ final readonly class DeleteFileAction
                 }
             }
 
-            $connection->table($file->getFileableTable())->where('file_id', '=', $file->id)->delete();
+            $connection->table($file->getFileableTable())->where(
+                'file_id',
+                '=',
+                $file->id
+            )->delete();
             $deleted = $this->fileRepository->delete($file);
 
             if ($deleted) {

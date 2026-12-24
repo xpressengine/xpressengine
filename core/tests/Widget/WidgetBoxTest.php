@@ -74,7 +74,7 @@ final class WidgetBoxTest extends ModelTestCase
             ],
         ]);
 
-        $migration = new WidgetboxMigration;
+        $migration = new WidgetboxMigration();
         $migration->install();
 
         $migration->update();
@@ -167,7 +167,7 @@ final class WidgetBoxTest extends ModelTestCase
             ],
         ]);
 
-        $migration = new WidgetboxMigration;
+        $migration = new WidgetboxMigration();
 
         try {
             $migration->update();
@@ -386,6 +386,6 @@ final class WidgetBoxTest extends ModelTestCase
     {
         parent::setUp();
 
-        (new WidgetboxMigration)->install();
+        (new WidgetboxMigration())->install();
     }
 }

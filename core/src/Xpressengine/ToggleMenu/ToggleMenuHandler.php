@@ -110,9 +110,16 @@ readonly class ToggleMenuHandler
      *
      * @param array<int, string> $itemKeys
      */
-    public function saveActivatedItems(string $targetType, ?string $instanceId = null, array $itemKeys = []): ConfigEntity
-    {
-        return $this->toggleMenuConfigStore->persistActivatedItemKeys($targetType, $instanceId, $itemKeys);
+    public function saveActivatedItems(
+        string $targetType,
+        ?string $instanceId = null,
+        array $itemKeys = []
+    ): ConfigEntity {
+        return $this->toggleMenuConfigStore->persistActivatedItemKeys(
+            $targetType,
+            $instanceId,
+            $itemKeys
+        );
     }
 
     /**

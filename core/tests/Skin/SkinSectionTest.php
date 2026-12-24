@@ -30,7 +30,7 @@ final class SkinSectionTest extends TestCase
         $this->assertTrue(class_exists($legacyClass));
         $this->assertSame(
             CoreSkinSection::class,
-            (new ReflectionClass($legacyClass))->getName()
+            (new ReflectionClass($legacyClass))->getName(),
         );
     }
 

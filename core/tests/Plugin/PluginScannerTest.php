@@ -41,7 +41,7 @@ final class PluginScannerTest extends TestCase
         );
         self::assertSame(
             'xe/plugin_sample',
-            $pluginsInfos['plugin_sample']['metaData']['name']
+            $pluginsInfos['plugin_sample']['metaData']['name'],
         );
         self::assertSame(
             'Xpressengine\\Tests\\Plugin\\Sample\\PluginSample2',
@@ -49,7 +49,7 @@ final class PluginScannerTest extends TestCase
         );
         self::assertSame(
             'xe/plugin_sample2',
-            $pluginsInfos['plugin_sample2']['metaData']['name']
+            $pluginsInfos['plugin_sample2']['metaData']['name'],
         );
     }
 
@@ -65,7 +65,7 @@ final class PluginScannerTest extends TestCase
         );
         self::assertSame(
             'xe/plugin_sample2',
-            $pluginsInfos['plugin_sample2']['metaData']['name']
+            $pluginsInfos['plugin_sample2']['metaData']['name'],
         );
     }
 

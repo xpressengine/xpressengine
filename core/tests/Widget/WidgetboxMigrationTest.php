@@ -33,7 +33,7 @@ final class WidgetboxMigrationTest extends TestCase
 
         self::assertSame(
             [12, 4, 4, 4],
-            array_map(static fn (array $column): int => (int) $column['grid']['md'], $columns)
+            array_map(static fn (array $column): int => (int) $column['grid']['md'], $columns),
         );
 
         $widgets = array_merge(...array_column($columns, 'widgets'));

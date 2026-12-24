@@ -104,32 +104,59 @@ final class ThemeBindServiceProvider extends ServiceProvider implements Deferrab
         foreach (self::SINGLETONS as $class) {
             $this->app->singleton($class);
         }
-        $this->app->singleton(ThemeEntityCacheStore::class, static fn ($app) => new ThemeEntityCacheStore($app->storagePath('app/theme/views'), $app['files']));
-        $this->app->singleton(ThemeErrorDisplayRatingStore::class, static function ($app) {
-            $ratings = $app['config']->get('xe.theme.error.display_ratings', []);
+        $this->app->singleton(ThemeEntityCacheStore::class, static fn ($app) => new ThemeEntityCacheStore(
+            $app->storagePath('app/theme/views'),
+            $app['files']
+        ));
+        $this->app->singleton(
+            ThemeErrorDisplayRatingStore::class,
+            static function ($app) {
+                $ratings = $app['config']->get('xe.theme.error.display_ratings', []);
 
-            return new ThemeErrorDisplayRatingStore($app[Container::class], is_array($ratings) ? $ratings : []);
-        });
-        $this->app->singleton(ThemeSelectionStore::class, static function ($app) {
-            $class = self::resolveBlankThemeComponentClass($app);
+                return new ThemeErrorDisplayRatingStore(
+                    $app[Container::class],
+                    is_array($ratings) ? $ratings : []
+                );
+            }
+        );
+        $this->app->singleton(
+            ThemeSelectionStore::class,
+            static function ($app) {
+                $class = self::resolveBlankThemeComponentClass($app);
 
-            return new ThemeSelectionStore($class::getId());
-        });
-        $this->app->singleton(ThemeErrorResponseAction::class, static fn ($app) => new ThemeErrorResponseAction($app->make(ExceptionHandler::class), $app['view'], $app->make(ThemeErrorDisplayRatingStore::class)));
-        $this->app->singleton(RenderSettingThemeAction::class, static fn ($app) => new RenderSettingThemeAction($app->make(ResolveThemeAction::class), $app->make(ThemeErrorResponseAction::class), $app->make(AuthFactory::class)->guard()));
-        $this->app->singleton(RenderThemeAction::class, static fn ($app) => new RenderThemeAction($app->make(ThemeHandler::class), $app->make(ThemeErrorResponseAction::class), $app->make(AuthFactory::class)->guard()));
+                return new ThemeSelectionStore($class::getId());
+            }
+        );
+        $this->app->singleton(ThemeErrorResponseAction::class, static fn ($app) => new ThemeErrorResponseAction(
+            $app->make(ExceptionHandler::class),
+            $app['view'],
+            $app->make(ThemeErrorDisplayRatingStore::class)
+        ));
+        $this->app->singleton(RenderSettingThemeAction::class, static fn ($app) => new RenderSettingThemeAction(
+            $app->make(ResolveThemeAction::class),
+            $app->make(ThemeErrorResponseAction::class),
+            $app->make(AuthFactory::class)->guard()
+        ));
+        $this->app->singleton(RenderThemeAction::class, static fn ($app) => new RenderThemeAction(
+            $app->make(ThemeHandler::class),
+            $app->make(ThemeErrorResponseAction::class),
+            $app->make(AuthFactory::class)->guard()
+        ));
     }
 
     private function registerThemeHandler(): void
     {
-        $this->app->singleton(ThemeHandler::class, static function ($app) {
-            $proxy = $app[InterceptionHandler::class]->proxy(
-                targetClass: ThemeHandler::class,
-                alias: self::THEME_INTERCEPTION_NAME,
-            );
+        $this->app->singleton(
+            ThemeHandler::class,
+            static function ($app) {
+                $proxy = $app[InterceptionHandler::class]->proxy(
+                    targetClass: ThemeHandler::class,
+                    alias: self::THEME_INTERCEPTION_NAME,
+                );
 
-            return $app->build($proxy);
-        });
+                return $app->build($proxy);
+            }
+        );
     }
 
     private function registerAliases(): void

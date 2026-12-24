@@ -79,7 +79,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         ));
 
         if ($this->locales === []) {
-            throw new EmptyLocaleException;
+            throw new EmptyLocaleException();
         }
 
         $this->defaultLocale = $this->locales[0];
@@ -100,6 +100,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if (! in_array($locale, $this->locales, true)) {
             return;
         }
+
         $this->locales = array_values(array_unique([
             (string) $locale,
             ...$this->locales,
@@ -161,7 +162,10 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         }
         $replace['count'] = $number;
 
-        return $this->makeReplacements($this->getSelector()->choose($line, $number, $locale), $replace);
+        return $this->makeReplacements(
+            $this->getSelector()->choose($line, $number, $locale),
+            $replace
+        );
     }
 
     public function all($key): Collection
@@ -211,7 +215,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
     public function getSelector(): MessageSelector
     {
-        return $this->selector ??= new MessageSelector;
+        return $this->selector ??= new MessageSelector();
     }
 
     public function genUserKey(): string
@@ -226,7 +230,14 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $multiLine = false,
     ): void {
         [$namespace, $item] = $this->parseKey($key);
-        $this->repo->putLine($namespace, $item, (string) $locale, (string) $value, (bool) $multiLine, true);
+        $this->repo->putLine(
+            $namespace,
+            $item,
+            (string) $locale,
+            (string) $value,
+            (bool) $multiLine,
+            true
+        );
     }
 
     /**
@@ -235,24 +246,32 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     public function saveUserLines(?string $key, array $values, bool $multiline = false): ?string
     {
         $prefix = $this->userKeyPrefix.'::';
+
         if ($key !== null && (! str_starts_with($key, $prefix) || $key === $prefix)) {
             throw new InvalidArgumentException('Expected a user translation key.');
         }
 
         $hasText = false;
+
         foreach ($values as $locale => $value) {
-            if (! in_array($locale, $this->locales, true) || ($value !== null && ! is_string($value))) {
+            if (! in_array(
+                $locale,
+                $this->locales,
+                true
+            ) || ($value !== null && ! is_string($value))) {
                 throw new InvalidArgumentException("Invalid translation for [{$locale}].");
             }
 
             if ($value === null || trim($value) === '') {
                 $values[$locale] = null;
+
                 continue;
             }
 
             if (str_starts_with(trim($value), $prefix)) {
                 throw new InvalidArgumentException('Translation keys cannot be assigned.');
             }
+
             $hasText = true;
         }
 
@@ -277,6 +296,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if (! str_starts_with((string) $key, $protocol)) {
             return null;
         }
+
         $segments = explode('/', substr((string) $key, strlen($protocol)));
         array_shift($segments);
 
@@ -294,6 +314,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             if ($segments === null || count($segments) < 3) {
                 continue;
             }
+
             [, $seq, $command] = $segments;
 
             if ($command === 'name') {
@@ -339,7 +360,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if (! is_dir($path)) {
             return;
         }
-        $langData = new LangData;
+        $langData = new LangData();
 
         foreach (scandir($path) ?: [] as $entry) {
             if (in_array($entry, [
@@ -349,6 +370,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             ], true)) {
                 continue;
             }
+
             $entryPath = $path.DIRECTORY_SEPARATOR.$entry;
 
             if (is_file($entryPath) && preg_match('#\.json$#i', $entry) === 1) {
@@ -360,6 +382,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             if (! is_file($entryPath) || preg_match('#\.php$#i', $entry) !== 1) {
                 continue;
             }
+
             $group = substr($entry, 0, -4);
             $this->fileLoader->load($entryPath)->each(function ($item, $locale, $value) use ($langData, $group) {
                 $langData->setLine($group.($item === '' ? '' : '.'.$item), $locale, $value);
@@ -373,7 +396,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if (! is_dir($path)) {
             return;
         }
-        $langData = new LaravelLangData;
+        $langData = new LaravelLangData();
 
         foreach (scandir($path) ?: [] as $entry) {
             if (in_array($entry, [
@@ -383,6 +406,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             ], true)) {
                 continue;
             }
+
             $localePath = $path.DIRECTORY_SEPARATOR.$entry;
 
             if (is_link($localePath)) {
@@ -398,20 +422,26 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             if (! is_dir($localePath)) {
                 continue;
             }
+
             $langData->setLocale((string) $entry);
             $data = [];
 
             foreach (scandir($localePath) ?: [] as $groupFile) {
                 $pathname = $localePath.DIRECTORY_SEPARATOR.$groupFile;
 
-                if (is_link($pathname) || ! is_file($pathname) || preg_match('#\.php$#i', $groupFile) !== 1) {
+                if (is_link($pathname) || ! is_file($pathname) || preg_match(
+                    '#\.php$#i',
+                    $groupFile
+                ) !== 1) {
                     continue;
                 }
+
                 $groupData = require $pathname;
 
                 if (! is_array($groupData)) {
                     throw new UnexpectedValueException('Language file must return an array.');
                 }
+
                 $data[substr($groupFile, 0, -4)] = $groupData;
             }
             $langData->setData($data);
@@ -429,11 +459,13 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if (! str_contains((string) $id, '::')) {
             return (string) $id;
         }
+
         $userKeyHead = $this->userKeyPrefix.'::';
 
         if (str_starts_with((string) $id, $userKeyHead)) {
             return '';
         }
+
         $parts = explode('::', (string) $id);
         $keyBody = (string) array_pop($parts);
         $bodyParts = explode('.', $keyBody);
@@ -469,6 +501,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
             if ($value instanceof self) {
                 continue;
             }
+
             $line = str_replace(':'.$key, (string) $value, (string) $line);
         }
 
@@ -513,11 +546,13 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if ($contents === false) {
             return;
         }
+
         $data = json_decode($contents, true);
 
         if (! is_array($data)) {
             return;
         }
+
         $locale = substr($entry, 0, -5);
 
         foreach (array_dot($data) as $key => $value) {
@@ -532,11 +567,13 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if ($contents === false) {
             return;
         }
+
         $data = json_decode($contents, true);
 
         if (! is_array($data)) {
             return;
         }
+
         $langData->setLocale(substr($entry, 0, -5));
         $langData->setData($data);
     }

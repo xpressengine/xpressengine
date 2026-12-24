@@ -3,28 +3,23 @@
 
     /**
      * @var array<string, array<string, mixed>> $menus
-     */
-    /**
      * @var string $id
-     */
-    /**
      * @var array<string, mixed> $menu
-     */
-    /**
      * @var mixed $tabContent
      */
 @endphp
 
-
 <div class="xe-container">
-    <!--[D]  setting 영역-->
+    {{-- [D]  setting 영역 --}}
     <div class="setting-wrap">
         <div class="xe-container">
             <div class="content">
                 <div class="side-menu xe-col-sm-3">
                     <div class="menu-open">
                         <button class="xe-menu-toggle" type="button">
-                            <span class="xe-sr-only">Toggle navigation</span>
+                            <span class="xe-sr-only">
+                                Toggle navigation
+                            </span>
                             <span class="icon-bar"></span>
                             <span class="icon-bar v2"></span>
                             <span class="icon-bar"></span>
@@ -50,5 +45,5 @@
             </div>
         </div>
     </div>
-    <!--//setting 영역-->
+    {{-- //setting 영역 --}}
 </div>

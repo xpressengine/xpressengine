@@ -32,8 +32,6 @@ use Xpressengine\MediaLibrary\Services\NormalizeFileTitlesService;
 #[Description('Normalize existing media-library file titles to Unicode NFC.')]
 final class NormalizeFileTitlesCommand extends Command
 {
-
-
     public function __construct(
         private readonly NormalizeFileTitlesService $normalizeFileTitlesService,
     ) {

@@ -33,7 +33,5 @@ use Illuminate\Console\Attributes\Signature;
 #[Description('List registered XpressEngine UIObject components')]
 final class UiObjectListCommand extends TypedComponentListCommand
 {
-
-
     protected string $componentType = 'uiobject';
 }

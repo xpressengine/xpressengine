@@ -87,46 +87,53 @@ class DocumentMigration extends Migration
             return;
         }
 
-        $builder->create($table, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        $builder->create(
+            $table,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('id', 36);
-            $blueprint = $this->addDocumentColumns($blueprint);
+                $blueprint->string('id', 36);
+                $blueprint = $this->addDocumentColumns($blueprint);
 
-            $blueprint->index('site_key');
-            $blueprint->index('created_at');
-            $blueprint->unique([
-                'head',
-                'reply',
-            ]);
-            $blueprint->primary(['id']);
-        });
+                $blueprint->index('site_key');
+                $blueprint->index('created_at');
+                $blueprint->unique([
+                    'head',
+                    'reply',
+                ]);
+                $blueprint->primary(['id']);
+            }
+        );
     }
 
     private function createDocuments(string $table = self::DOCUMENT_TABLE): void
     {
         if (Schema::hasTable($table)) {
             $this->ensureLookupIndexes($table);
+
             return;
         }
 
-        Schema::create($table, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            $table,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('id', 36)
-                ->comment('document ID');
+                $blueprint->string('id', 36)
+                    ->comment('document ID');
 
-            $blueprint = $this->addDocumentColumns($blueprint);
+                $blueprint = $this->addDocumentColumns($blueprint);
 
-            self::addLookupIndexes($blueprint);
-            $blueprint->index('site_key');
-            $blueprint->index('created_at');
-            $blueprint->unique([
-                'head',
-                'reply',
-            ]);
-            $blueprint->primary(['id']);
-        });
+                self::addLookupIndexes($blueprint);
+                $blueprint->index('site_key');
+                $blueprint->index('created_at');
+                $blueprint->unique([
+                    'head',
+                    'reply',
+                ]);
+                $blueprint->primary(['id']);
+            }
+        );
     }
 
     private function createRevisions(string $table = self::REVISION_TABLE): void
@@ -135,29 +142,32 @@ class DocumentMigration extends Migration
             return;
         }
 
-        Schema::create($table, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            $table,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('id', 36)
-                ->comment('document ID');
+                $blueprint->string('id', 36)
+                    ->comment('document ID');
 
-            $blueprint = $this->addDocumentColumns($blueprint);
+                $blueprint = $this->addDocumentColumns($blueprint);
 
-            $blueprint->string('revision_id', 36)
-                ->comment('revision ID');
+                $blueprint->string('revision_id', 36)
+                    ->comment('revision ID');
 
-            $blueprint->integer('revision_no')
-                ->default(0)
-                ->comment('revision version number. It starts with 0 and increases when added.');
+                $blueprint->integer('revision_no')
+                    ->default(0)
+                    ->comment('revision version number. It starts with 0 and increases when added.');
 
-            $blueprint->index('site_key');
-            $blueprint->index('created_at');
-            $blueprint->primary(['revision_id']);
-            $blueprint->index([
-                'id',
-                'revision_no',
-            ]);
-        });
+                $blueprint->index('site_key');
+                $blueprint->index('created_at');
+                $blueprint->primary(['revision_id']);
+                $blueprint->index([
+                    'id',
+                    'revision_no',
+                ]);
+            }
+        );
     }
 
     private function storeDocumentConfig(string $siteKey): void
@@ -175,14 +185,17 @@ class DocumentMigration extends Migration
             return;
         }
 
-        Schema::table($tableName, function (Blueprint $blueprint): void {
-            $blueprint->string('site_key', 50)
-                ->nullable()
-                ->default('default')
-                ->comment('site key. for multi web site support.');
+        Schema::table(
+            $tableName,
+            function (Blueprint $blueprint): void {
+                $blueprint->string('site_key', 50)
+                    ->nullable()
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->index('site_key');
-        });
+                $blueprint->index('site_key');
+            }
+        );
     }
 
     private function addDocumentColumns(Blueprint $blueprint): Blueprint

@@ -118,7 +118,6 @@ class UserGroup extends DynamicModel implements GroupInterface
     /**
      * except User
      *
-     *
      * @return static
      */
     public function exceptUser(UserInterface $user)

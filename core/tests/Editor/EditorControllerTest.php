@@ -34,7 +34,7 @@ final class EditorControllerTest extends TestCase
     public function test_file_and_attachment_limits_are_enforced_together(
         ?int $file,
         ?int $total,
-        array $invalid
+        array $invalid,
     ): void {
         $process = new Process(
             [

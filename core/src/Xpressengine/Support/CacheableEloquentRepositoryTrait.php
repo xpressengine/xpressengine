@@ -92,7 +92,6 @@ trait CacheableEloquentRepositoryTrait
     /**
      * update
      *
-     *
      * @return Model
      */
     public function update(Model $item, array $data = [])
@@ -106,7 +105,6 @@ trait CacheableEloquentRepositoryTrait
 
     /**
      * delete
-     *
      *
      * @return bool|null
      * @throws Exception

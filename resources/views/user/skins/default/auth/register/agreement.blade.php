@@ -1,17 +1,12 @@
 @php
     use Xpressengine\Config\ConfigManager;
+    use App\Facades\XeFrontend;
 
     /**
      * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\User\Models\Term> $terms
-     */
-    /**
      * @var \Xpressengine\User\Models\Term $term
-     */
-    /**
      * @var bool $required
      */
-    use App\Facades\XeFrontend;
-
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
 
     XeFrontend::js('assets/core/user/user_register.js')->load();
@@ -30,7 +25,9 @@
         @csrf
 
         <fieldset class="__xe-register-aggrements">
-            <legend>{{ xe_trans('xe::acceptTerms') }}</legend>
+            <legend>
+                {{ xe_trans('xe::acceptTerms') }}
+            </legend>
             <div class="user-terms">
                 <label class="xu-label-checkradio">
                     <input
@@ -50,16 +47,16 @@
                     <div class="terms-box xu-form-group">
                         <label class="xu-label-checkradio">
                             <input
-                                type="checkbox"
-                                name="{{ $term->id }}"
-                                value="on"
+                                    type="checkbox"
+                                    name="{{ $term->id }}"
+                                    value="on"
                                 class="__xe-register-aggrement--{{ $required ? 'require' : 'optional' }}"
-                                @checked(old($term->id) === 'on')
+                                    @checked(old($term->id) === 'on')
                                 @if ($required) data-valid="required" required @endif
                             >
                             <span class="xu-label-checkradio__helper"></span>
                             <span class="xu-label-checkradio__text"
-                                id="term-title-{{ $term->id }}"
+                                    id="term-title-{{ $term->id }}"
                             >
                                 {{ xe_trans($term->title) }}
                                 <span class="xu-label-checkradio__empase">
@@ -80,7 +77,7 @@
 
                 <div class="button-box button-box--type2">
                     <a href="{{ url('/') }}"
-                        class="xu-button xu-button--default xu-button--large user__button-default"
+                            class="xu-button xu-button--default xu-button--large user__button-default"
                     >
                         <span class="xu-button__text">
                             {{ xe_trans('xe::cancel') }}
@@ -88,7 +85,7 @@
                     </a>
 
                     <button type="submit"
-                        class="xu-button xu-button--primary xu-button--block xu-button--large"
+                            class="xu-button xu-button--primary xu-button--block xu-button--large"
                     >
                         <span class="xu-button__text">
                             {{ xe_trans('xe::confirm') }}
@@ -100,7 +97,8 @@
     </form>
 </div>
 
-{{-- blade-formatter-disable --}}<style>
+{{-- blade-formatter-disable --}}
+<style>
     .user--terms .xu-label-checkradio input[type="checkbox"] {
         opacity: 0;
         width: 16px;
@@ -119,4 +117,5 @@
         color: #505f79;
         overflow-wrap: anywhere;
     }
-</style>{{-- blade-formatter-enable --}}
+</style>
+{{-- blade-formatter-enable --}}

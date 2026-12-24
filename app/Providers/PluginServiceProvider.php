@@ -114,15 +114,18 @@ class PluginServiceProvider extends ServiceProvider
      */
     protected function registerPluginScanner()
     {
-        $this->app->singleton(PluginScanner::class, function ($app) {
-            $metaFileReader = new MetaFileReader(PluginFiles::COMPOSER_FILE);
+        $this->app->singleton(
+            PluginScanner::class,
+            function ($app) {
+                $metaFileReader = new MetaFileReader(PluginFiles::COMPOSER_FILE);
 
-            return new PluginScanner(
-                $metaFileReader,
-                $app['path.plugins'],
-                $app['path.base'],
-            );
-        });
+                return new PluginScanner(
+                    $metaFileReader,
+                    $app['path.plugins'],
+                    $app['path.base'],
+                );
+            }
+        );
     }
 
     /**
@@ -132,31 +135,34 @@ class PluginServiceProvider extends ServiceProvider
      */
     protected function registerPluginHandler()
     {
-        $this->app->singleton(PluginHandler::class, function ($app) {
-            $app['view']->addLocation($app['path.plugins']);
+        $this->app->singleton(
+            PluginHandler::class,
+            function ($app) {
+                $app['view']->addLocation($app['path.plugins']);
 
-            $repo = new PluginRepository(
-                $app['files'],
-                $app[PluginScanner::class],
-                $app->getCachedPluginsPath(),
-            );
+                $repo = new PluginRepository(
+                    $app['files'],
+                    $app[PluginScanner::class],
+                    $app->getCachedPluginsPath(),
+                );
 
-            /** @var InterceptionHandler $interception */
-            $interception = $app[InterceptionHandler::class];
-            $pluginHandler = $interception->proxy(PluginHandler::class, 'XePlugin');
+                /** @var InterceptionHandler $interception */
+                $interception = $app[InterceptionHandler::class];
+                $pluginHandler = $interception->proxy(PluginHandler::class, 'XePlugin');
 
-            $pluginHandler = new $pluginHandler(
-                $repo,
-                $app[PluginProvider::class],
-                $app['view'],
-                $app[PluginRegister::class],
-                $app,
-            );
+                $pluginHandler = new $pluginHandler(
+                    $repo,
+                    $app[PluginProvider::class],
+                    $app['view'],
+                    $app[PluginRegister::class],
+                    $app,
+                );
 
-            $pluginHandler->setConfig($app[ConfigManager::class]);
+                $pluginHandler->setConfig($app[ConfigManager::class]);
 
-            return $pluginHandler;
-        });
+                return $pluginHandler;
+            }
+        );
 
         $this->app->alias(PluginHandler::class, 'xe.plugin');
     }
@@ -168,12 +174,15 @@ class PluginServiceProvider extends ServiceProvider
      */
     protected function registerPluginProvider()
     {
-        $this->app->singleton(PluginProvider::class, function ($app) {
-            $url = $app['config']->get('xe.plugin.api.url');
-            $auth = $app['config']->get('xe.plugin.api.auth');
+        $this->app->singleton(
+            PluginProvider::class,
+            function ($app) {
+                $url = $app['config']->get('xe.plugin.api.url');
+                $auth = $app['config']->get('xe.plugin.api.auth');
 
-            return new PluginProvider($url, $auth);
-        });
+                return new PluginProvider($url, $auth);
+            }
+        );
 
         $this->app->alias(PluginProvider::class, 'xe.plugin.provider');
     }
@@ -185,9 +194,15 @@ class PluginServiceProvider extends ServiceProvider
      */
     protected function registerComposerWriter()
     {
-        $this->app->singleton(ComposerFileWriter::class, function ($app) {
-            return new ComposerFileWriter(storage_path('app/composer.plugins.json'), $app[PluginScanner::class]);
-        });
+        $this->app->singleton(
+            ComposerFileWriter::class,
+            function ($app) {
+                return new ComposerFileWriter(
+                    storage_path('app/composer.plugins.json'),
+                    $app[PluginScanner::class]
+                );
+            }
+        );
 
         $this->app->alias(ComposerFileWriter::class, 'xe.plugin.writer');
     }
@@ -199,11 +214,14 @@ class PluginServiceProvider extends ServiceProvider
      */
     protected function registerMigrator()
     {
-        $this->app->singleton(PluginMigrator::class, function ($app) {
-            $repository = $app['migration.repository'];
+        $this->app->singleton(
+            PluginMigrator::class,
+            function ($app) {
+                $repository = $app['migration.repository'];
 
-            return new PluginMigrator($repository, $app['db'], $app['files']);
-        });
+                return new PluginMigrator($repository, $app['db'], $app['files']);
+            }
+        );
     }
 
     /**

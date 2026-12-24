@@ -47,7 +47,7 @@ final class UserLoggerTest extends TestCase
     private function newLogger(): UserLogger
     {
         return new UserLogger(
-            new WriteLogAction(new LogStore),
+            new WriteLogAction(new LogStore()),
         );
     }
 }

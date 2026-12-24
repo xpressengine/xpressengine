@@ -22,6 +22,7 @@ final class TranslationRules
         $translations = $input['translations'] ?? [];
         // Laravel은 공백 문자열에 array 규칙을 실행하지 않는다.
         $rules = ['translations' => [is_array($translations) ? $localeRule : 'missing']];
+
         if (! is_array($translations)) {
             $translations = [];
         }
@@ -35,17 +36,23 @@ final class TranslationRules
 
         foreach ($fields as $field => $constraints) {
             $lines = $input[$field] ?? null;
+
             if (is_array($lines)) {
                 $rules[$field] = [$localeRule];
             }
 
             $constraints[] = 'not_regex:/^\s*user::/';
             $additional = null;
+
             foreach ($locales as $locale) {
                 $primary = $locale === $default;
                 $direct = is_array($lines) ? array_key_exists($locale, $lines)
                     : $primary && array_key_exists($field, $input);
-                $legacy = is_array($translations[$locale] ?? null) && array_key_exists($field, $translations[$locale]);
+                $legacy = is_array($translations[$locale] ?? null) && array_key_exists(
+                    $field,
+                    $translations[$locale]
+                );
+
                 if (! $primary && ! $direct && ! $legacy) {
                     continue;
                 }
@@ -55,9 +62,11 @@ final class TranslationRules
                     // 같은 값을 보내더라도 어느 쪽에도 우선권을 주지 않는다.
                     $rules[$path] = ['missing'];
                 }
+
                 if (! $legacy || $direct) {
                     $path = is_array($lines) ? "$field.$locale" : $field;
                 }
+
                 if ($primary) {
                     $rules[$path] = $constraints;
                 } else {
@@ -82,10 +91,12 @@ final class TranslationRules
     public static function normalize(array $validated, array $fields): array
     {
         $default = xe_trans()->getDefaultLocale();
+
         foreach ($fields as $field) {
             if (is_array($validated[$field] ?? null)) {
                 $lines = $validated[$field];
                 unset($validated[$field]);
+
                 foreach ($lines as $locale => $value) {
                     if ($locale === $default) {
                         $validated[$field] = $value;
@@ -94,14 +105,17 @@ final class TranslationRules
                     }
                 }
             }
+
             if (array_key_exists($field, $validated['translations'][$default] ?? [])) {
                 $validated[$field] = $validated['translations'][$default][$field];
                 unset($validated['translations'][$default][$field]);
             }
         }
+
         if (($validated['translations'][$default] ?? null) === []) {
             unset($validated['translations'][$default]);
         }
+
         if (($validated['translations'] ?? null) === []) {
             unset($validated['translations']);
         }

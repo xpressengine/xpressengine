@@ -3,23 +3,19 @@
 
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     postcode: string,
      *     address1: string,
      *     address2: string
      * } $key
-     */
-    /**
+     *
      * @var array{
      *     postcode: mixed,
      *     address1: mixed,
      *     address2: mixed
      * } $data
-     */
-
-    /**
+     *
      * @var mixed $fieldId
      */
     $fieldId = $config->get('id');
@@ -80,7 +76,9 @@
                 data-xe-postcode="close"
                 data-field-id="{{ $fieldId }}"
                 aria-label="{{ xe_trans('xe::fold') }}"
-        ><i class="xi-close" aria-hidden="true"></i></button>
+        >
+            <i class="xi-close" aria-hidden="true"></i>
+        </button>
     </div>
     <div class="xe-df-address__row">
         <input

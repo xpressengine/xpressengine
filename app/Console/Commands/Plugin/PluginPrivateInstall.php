@@ -36,8 +36,6 @@ final class PluginPrivateInstall extends PluginOperationCommand
 
     protected const bool CHECK_PLUGIN_REPOSITORY = true;
 
-
-
     /**
      * @throws Throwable
      */

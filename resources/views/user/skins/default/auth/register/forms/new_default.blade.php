@@ -1,12 +1,11 @@
 @php
     use Xpressengine\Config\ConfigManager;
+    use Xpressengine\User\UserHandler;
+    use App\Facades\XeFrontend;
 
     /**
      * @var \Xpressengine\User\PasswordValidator $passwordValidator
      */
-    use Xpressengine\User\UserHandler;
-    use App\Facades\XeFrontend;
-
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
 @endphp
 
@@ -45,6 +44,7 @@
          */
         $oldLoginId = old('login_id');
     @endphp
+
     <div class="xu-form-group xu-form-group--large">
         <label class="xu-form-group__label" for="f-login_id">
             {{ xe_trans('xe::id') }}
@@ -72,6 +72,7 @@
          */
         $oldDisplayName = old('display_name');
     @endphp
+
     <div class="xu-form-group xu-form-group--large">
         <label class="xu-form-group__label"
             for="f-name">
@@ -79,14 +80,14 @@
         </label>
         <div class="xu-form-group__box">
             <input
-                    type="text"
-                    id="f-name"
-                    class="xe-form-control xu-form-group__control"
+                type="text"
+                id="f-name"
+                class="xe-form-control xu-form-group__control"
                     placeholder="{{ xe_trans('xe::enterDisplayName', ['displayNameCaption' => xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption'))]) }}"
-                    name="display_name"
-                    value="{{ is_string($oldDisplayName) ? $oldDisplayName : '' }}"
-                    required
-                    data-valid-name="{{ xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')) }}"
+                name="display_name"
+                value="{{ is_string($oldDisplayName) ? $oldDisplayName : '' }}"
+                required
+                data-valid-name="{{ xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')) }}"
             />
         </div>
     </div>
@@ -114,7 +115,8 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function () {
         $('.__xe-toggle-password').on('click', function () {
             const $self = $(this)
@@ -128,4 +130,5 @@
             }
         })
     })
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

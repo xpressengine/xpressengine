@@ -6,8 +6,8 @@ namespace App\Http\Requests\User\Settings;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Xpressengine\Support\Exceptions\InvalidArgumentHttpException;
-use Xpressengine\User\UserInterface;
 use Xpressengine\User\UserHandler;
+use Xpressengine\User\UserInterface;
 
 final class UpdateUserRequest extends FormRequest
 {
@@ -32,10 +32,14 @@ final class UpdateUserRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $user = app(UserHandler::class)->users()->with('groups', 'emails', 'accounts')->find($this->route('id'));
+        $user = app(UserHandler::class)->users()->with(
+            'groups',
+            'emails',
+            'accounts'
+        )->find($this->route('id'));
 
         if ($user === null) {
-            $e = new InvalidArgumentHttpException;
+            $e = new InvalidArgumentHttpException();
             $e->setMessage(xe_trans('xe::userNotFound'));
 
             throw $e;
@@ -51,7 +55,7 @@ final class UpdateUserRequest extends FormRequest
 
     public function rules(UserHandler $handler): array
     {
-        return  [
+        return [
             'email' => [
                 'email',
             ],

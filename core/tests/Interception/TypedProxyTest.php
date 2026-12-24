@@ -67,8 +67,9 @@ final class TypedProxyTest extends TestCase
     public function test_provider_alias_advice_reaches_fqcn_proxy(): void
     {
         $previous = Container::getInstance();
+
         $root = sys_get_temp_dir().'/xe-configured-alias-'.bin2hex(random_bytes(8));
-        $files = new Filesystem;
+        $files = new Filesystem();
         $files->makeDirectory($root.'/storage/app/interception', 0700, true);
 
         try {
@@ -89,6 +90,7 @@ final class TypedProxyTest extends TestCase
 
             $config = new ProxyConfig(ConfiguredAliasTarget::class);
             $proxyName = $config->getProxyName();
+
             $path = (new FileLoader($app->proxiesPath()))->getProxyPath($proxyName);
 
             file_put_contents(
@@ -103,14 +105,16 @@ final class TypedProxyTest extends TestCase
             (new InterceptionServiceProvider($app))->register();
 
             $handler = $app->make(InterceptionHandler::class);
+
             $handler->addAdvisor(
                 'ConfiguredAlias@value',
                 'configured-alias',
-                static fn ($next) => 'intercepted-'.$next(),
+                static fn($next) => 'intercepted-'.$next(),
             );
+
             $class = $handler->proxy(ConfiguredAliasTarget::class);
 
-            $this->assertSame('intercepted-original', (new $class)->value());
+            $this->assertSame('intercepted-original', (new $class())->value());
         } finally {
             Container::setInstance($previous);
 
@@ -122,6 +126,7 @@ final class TypedProxyTest extends TestCase
     {
         $class = $this->handler->proxy(ConfigEntity::class);
         $config = new $class(['name' => 'site.board']);
+
         $config->setParent(new ConfigEntity([
             'name' => 'site',
             'vars' => '{"enabled":true}',
@@ -150,6 +155,7 @@ final class TypedProxyTest extends TestCase
             'name' => 'site.board',
             'grants' => '{"edit":{"rating":"manager"}}',
         ]);
+
         $child->addParent(new Permission([
             'name' => 'site',
             'grants' => '{"read":{"rating":"guest"}}',
@@ -175,7 +181,7 @@ final class TypedProxyTest extends TestCase
 
         $config = new $class([
             'enabled' => false,
-            'computed' => fn () => 'dynamic',
+            'computed' => fn() => 'dynamic',
         ]);
 
         $this->assertSame(['enabled' => false], json_decode(json_encode($config), true));
@@ -184,6 +190,7 @@ final class TypedProxyTest extends TestCase
     public function test_settings_json_preserves_child_keys_and_parent_ids(): void
     {
         $class = $this->handler->proxy(SettingsMenu::class);
+
         $menu = new $class(['id' => 'site']);
         $menu->addChild(new $class(['id' => 'site.board']));
 
@@ -205,17 +212,19 @@ final class TypedProxyTest extends TestCase
     {
         ini_set('zend.exception_ignore_args', '0');
         $secret = bin2hex(random_bytes(24));
+
         $class = $this->handler->proxy(CredentialTarget::class);
-        $proxy = new $class;
+        $proxy = new $class();
         $parameters = (new ReflectionMethod($class, 'authenticate'))->getParameters();
+
         self::assertSame([], $parameters[0]->getAttributes());
 
-        foreach ([new CredentialTarget, $proxy, $proxy] as $index => $target) {
+        foreach ([new CredentialTarget(), $proxy, $proxy] as $index => $target) {
             if ($index === 2) {
                 $this->handler->addAdvisor(
                     CredentialTarget::class.'@authenticate',
                     'forward',
-                    static fn ($next, $label, #[SensitiveParameter] $credentials) => $next($label, $credentials),
+                    static fn($next, $label, #[SensitiveParameter] $credentials) => $next($label, $credentials),
                 );
             }
 
@@ -224,7 +233,9 @@ final class TypedProxyTest extends TestCase
                 self::fail('Expected an authentication exception.');
             } catch (DomainException $e) {
                 $calls = $this->protectedCalls($e, $secret, 'authenticate');
+
                 self::assertCount($index === 0 ? 1 : 2, $calls);
+
                 foreach ($calls as $args) {
                     self::assertSame('public-label', $args[0]);
                     self::assertInstanceOf(SensitiveParameterValue::class, $args[1]);
@@ -239,11 +250,13 @@ final class TypedProxyTest extends TestCase
     public function test_admin_credentials_remain_hidden_when_a_nested_guard_call_fails(): void
     {
         ini_set('zend.exception_ignore_args', '0');
+
         $secret = bin2hex(random_bytes(24));
         $class = $this->handler->proxy(Guard::class);
+
         $guard = new $class(
             'xe',
-            new EloquentUserProvider(new BcryptHasher, User::class),
+            new EloquentUserProvider(new BcryptHasher(), User::class),
             new Store('xe', new ArraySessionHandler(10)),
             ['session' => 'auth.admin', 'expire' => 10, 'password' => $secret],
         );
@@ -251,7 +264,7 @@ final class TypedProxyTest extends TestCase
         $this->handler->addAdvisor(
             Guard::class.'@checkAdminAuth',
             'session-failure',
-            static fn () => throw new DomainException('Admin session unavailable.'),
+            static fn() => throw new DomainException('Admin session unavailable.'),
         );
 
         try {
@@ -259,7 +272,9 @@ final class TypedProxyTest extends TestCase
             self::fail('Expected the session check to fail.');
         } catch (DomainException $e) {
             $calls = $this->protectedCalls($e, $secret, 'attemptAdminAuth');
+
             self::assertCount(2, $calls);
+
             foreach ($calls as $args) {
                 self::assertInstanceOf(SensitiveParameterValue::class, $args[0]);
             }
@@ -269,11 +284,14 @@ final class TypedProxyTest extends TestCase
     private function protectedCalls(DomainException $exception, string $secret, string $method): array
     {
         $calls = [];
+
         foreach ($exception->getTrace() as $frame) {
             $args = $frame['args'] ?? [];
+
             array_walk_recursive($args, static function ($value) use ($secret): void {
                 self::assertNotSame($secret, $value);
             });
+
             if ($frame['function'] === $method) {
                 $calls[] = $args;
             }
@@ -285,14 +303,16 @@ final class TypedProxyTest extends TestCase
     public function test_sensitive_reference_variadics_and_defaults_keep_their_call_contract(): void
     {
         $class = $this->handler->proxy(CredentialTarget::class);
-        $proxy = new $class;
+        $proxy = new $class();
         $parameters = (new ReflectionMethod($class, 'rotate'))->getParameters();
+
         foreach ($parameters as $parameter) {
             self::assertCount(1, $parameter->getAttributes(SensitiveParameter::class));
         }
 
         $first = 'one';
         $second = 'two';
+
         self::assertSame('default', $proxy->rotate());
         self::assertSame('prefix', $proxy->rotate('prefix', $first, second: $second));
         self::assertSame(['prefix-one', 'prefix-two'], [$first, $second]);
@@ -301,8 +321,8 @@ final class TypedProxyTest extends TestCase
     public function test_variadics_preserve_keys_and_omitted_defaults(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
-        $original = new VariadicTarget;
-        $proxy = new $class;
+        $original = new VariadicTarget();
+        $proxy = new $class();
 
         foreach ([
             [],
@@ -323,13 +343,16 @@ final class TypedProxyTest extends TestCase
             $this->assertSame($original->collect(...$args), $proxy->collect(...$args));
         }
 
-        $this->assertSame($original->missing(
-            'one',
-            pattern: 'news/*',
-        ), $proxy->missing(
-            'one',
-            pattern: 'news/*',
-        ));
+        $this->assertSame(
+            $original->missing(
+                'one',
+                pattern: 'news/*',
+            ),
+            $proxy->missing(
+                'one',
+                pattern: 'news/*',
+            )
+        );
     }
 
     public function test_advice_forwards_mixed_keys_and_magic_calls(): void
@@ -350,8 +373,8 @@ final class TypedProxyTest extends TestCase
         );
 
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class;
-        $original = new VariadicTarget;
+        $proxy = new $class();
+        $original = new VariadicTarget();
 
         $args = [
             'news',
@@ -374,7 +397,7 @@ final class TypedProxyTest extends TestCase
         $this->handler
             ->addAdvisor(VoidMagicTarget::class.'@record', 'record', static fn ($next, $args) => $next($args));
         $class = $this->handler->proxy(VoidMagicTarget::class);
-        $proxy = new $class;
+        $proxy = new $class();
         $proxy->record(method: 'POST');
 
         $this->assertSame([
@@ -388,7 +411,7 @@ final class TypedProxyTest extends TestCase
     public function test_fixed_and_variadic_references_reach_the_caller(): void
     {
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class;
+        $proxy = new $class();
         $first = $second = $third = 0;
 
         $proxy->increment(
@@ -415,7 +438,7 @@ final class TypedProxyTest extends TestCase
         $this->expectException(DomainException::class);
         $this->expectExceptionMessage('offline');
 
-        (new $class)->fail(reason: 'offline');
+        (new $class())->fail(reason: 'offline');
     }
 
     public function test_advice_updates_references_around_target(): void
@@ -431,7 +454,7 @@ final class TypedProxyTest extends TestCase
         );
 
         $class = $this->handler->proxy(VariadicTarget::class);
-        $proxy = new $class;
+        $proxy = new $class();
         $first = $second = $third = 0;
 
         $proxy->increment(
@@ -458,7 +481,7 @@ final class TypedProxyTest extends TestCase
         $this->handler->addAdvisor(
             'ReadonlyAlias@answer',
             'first',
-            static fn ($next) => $next() + 1,
+            static fn($next) => $next() + 1,
         );
 
         $proxy = new $class(21);
@@ -468,7 +491,7 @@ final class TypedProxyTest extends TestCase
         $this->handler->addAdvisor(
             ReadonlyTarget::class.'@answer',
             'second',
-            static fn ($next) => $next() * 2,
+            static fn($next) => $next() * 2,
         );
 
         $this->assertSame(43, $proxy->read());
@@ -487,8 +510,9 @@ final class TypedProxyTest extends TestCase
         $this->handler->addAdvisor(
             ReadonlyTarget::class.'@answer',
             'double-protected-answer',
-            static fn ($next) => $next() * 2,
+            static fn($next) => $next() * 2,
         );
+
         $class = $this->handler->proxy(ReadonlyTarget::class);
         $proxy = new $class(21);
 
@@ -509,10 +533,12 @@ final class TypedProxyTest extends TestCase
         $this->assertSame('ko', $request->getLocale());
         $this->assertTrue($request->is('admin/*', 'news/*'));
         $this->assertTrue($request->is(pattern: 'news/*'));
-        $this->assertTrue($request->is(
-            'admin/*',
-            pattern: 'news/*',
-        ));
+        $this->assertTrue(
+            $request->is(
+                'admin/*',
+                pattern: 'news/*',
+            )
+        );
 
         $root = $class::create('/');
         $root->enableLocaleSegment();
@@ -526,13 +552,13 @@ final class TypedProxyTest extends TestCase
 
         $this->previousContainer = Container::getInstance();
 
-        $generator = new ProxyGenerator(new EvalLoader, [
-            new ClassPipe,
-            new MethodDefinitionPipe,
+        $generator = new ProxyGenerator(new EvalLoader(), [
+            new ClassPipe(),
+            new MethodDefinitionPipe(),
         ]);
 
-        $this->handler = new InterceptionHandler(new AdvisorRegistry, $generator);
-        $container = new Container;
+        $this->handler = new InterceptionHandler(new AdvisorRegistry(), $generator);
+        $container = new Container();
         $container->instance(InterceptionHandler::class, $this->handler);
         $container->alias(InterceptionHandler::class, 'xe.interception');
         Container::setInstance($container);
@@ -571,14 +597,18 @@ final class ProxyParameterMarker
 
 class CredentialTarget
 {
-    public function authenticate(#[ProxyParameterMarker] string $label, #[SensitiveParameter] array $credentials): never
-    {
+    public function authenticate(
+        #[ProxyParameterMarker] string $label,
+        #[SensitiveParameter] array $credentials
+    ): never {
         throw new DomainException('Authentication rejected.');
     }
 
     public function rotate(
-        #[SensitiveParameter] string $prefix = 'default',
-        #[SensitiveParameter] string &...$tokens,
+        #[SensitiveParameter]
+        string $prefix = 'default',
+        #[SensitiveParameter]
+        string &...$tokens,
     ): string {
         foreach ($tokens as &$token) {
             $token = $prefix.'-'.$token;

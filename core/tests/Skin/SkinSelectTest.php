@@ -28,7 +28,7 @@ final class SkinSelectTest extends TestCase
     {
         $select = new CoreSkinSelect(
             $this->makeSkinHandler(),
-            new SkinEntityFactory(new SkinFactory(new Container)),
+            new SkinEntityFactory(new SkinFactory(new Container())),
             [
                 'target' => 'board',
                 'name' => 'skin.select',
@@ -40,7 +40,7 @@ final class SkinSelectTest extends TestCase
         $this->assertStringContainsString('name="skin[select]"', $html);
         $this->assertStringContainsString(
             '<option value="desktop">Desktop Skin</option>',
-            $html
+            $html,
         );
         $this->assertStringContainsString('<option value="mobile">Mobile Skin</option>', $html);
     }
@@ -49,7 +49,7 @@ final class SkinSelectTest extends TestCase
     {
         $select = new CoreSkinSelect(
             $this->makeSkinHandler(),
-            new SkinEntityFactory(new SkinFactory(new Container)),
+            new SkinEntityFactory(new SkinFactory(new Container())),
             [
                 'target' => 'board',
                 'selected' => ['mobile'],
@@ -65,7 +65,7 @@ final class SkinSelectTest extends TestCase
         );
         $this->assertStringNotContainsString(
             '<option value="desktop" selected="selected">Desktop Skin</option>',
-            $html
+            $html,
         );
     }
 

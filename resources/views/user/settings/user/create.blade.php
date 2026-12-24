@@ -1,26 +1,17 @@
 @php
     use Xpressengine\Config\ConfigManager;
-
-    /**
-     * @var array<array-key, array<string, mixed>> $status
-     */
-    /**
-     * @var array<array-key, array<string, mixed>> $ratings
-     */
-    /**
-     * @var array<array-key, array<string, mixed>> $groups
-     */
-    /**
-     * @var array<string, \Xpressengine\DynamicField\AbstractType> $fieldTypes
-     */
-    /**
-     * @var \Xpressengine\DynamicField\AbstractType $fieldType
-     */
     use Xpressengine\User\UserHandler;
     use App\Facades\XeUI;
     use Illuminate\Support\Facades\Request;
-@endphp
 
+    /**
+     * @var array<array-key, array<string, mixed>> $status
+     * @var array<array-key, array<string, mixed>> $ratings
+     * @var array<array-key, array<string, mixed>> $groups
+     * @var array<string, \Xpressengine\DynamicField\AbstractType> $fieldTypes
+     * @var \Xpressengine\DynamicField\AbstractType $fieldType
+     */
+@endphp
 
 <form
         class="form"
@@ -126,7 +117,7 @@
                     <div class="panel-footer">
                         <div class="pull-right">
                             <a href="{{ route('settings.user.index') }}"
-                                class="btn btn-default btn-lg"
+                                    class="btn btn-default btn-lg"
                             >
                                 {{ xe_trans('xe::cancel') }}
                             </a>

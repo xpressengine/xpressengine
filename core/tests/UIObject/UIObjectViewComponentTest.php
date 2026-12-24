@@ -28,14 +28,14 @@ final class UIObjectViewComponentTest extends TestCase
 {
     public function test_ui_object_alias_strips_uio_prefix_from_component_name(): void
     {
-        $component = (new UIObjectViewComponent)->withName('uio::formText');
+        $component = (new UIObjectViewComponent())->withName('uio::formText');
 
         self::assertSame('formText', $component->uiObjectAlias());
     }
 
     public function test_ui_object_receives_attribute_bag_and_slot(): void
     {
-        $component = (new UIObjectViewComponent)
+        $component = (new UIObjectViewComponent())
             ->withName('uio::formText')
             ->withAttributes([
                 'required' => true,
@@ -65,7 +65,7 @@ final class UIObjectViewComponentTest extends TestCase
             {
                 $this->calls[] = [$id, $arguments];
 
-                return new class extends AbstractUIObject
+                return new class() extends AbstractUIObject
                 {
                     public function __construct()
                     {
@@ -81,7 +81,7 @@ final class UIObjectViewComponentTest extends TestCase
         Container::setInstance($app);
         Facade::setFacadeApplication($app);
 
-        $component = (new UIObjectViewComponent)
+        $component = (new UIObjectViewComponent())
             ->withName('uio::formText')
             ->withAttributes([
                 'required' => true,

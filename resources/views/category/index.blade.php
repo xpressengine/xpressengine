@@ -3,8 +3,6 @@
 
     /**
      * @var \Illuminate\Database\Eloquent\Collection<int, \Xpressengine\Category\Models\Category> $categories
-     */
-    /**
      * @var \Xpressengine\Category\Models\Category $category
      */
 
@@ -65,19 +63,26 @@
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th scope="col">{{ xe_trans('xe::categoryName') }}</th>
+                                    <th scope="col">
+                                        {{ xe_trans('xe::categoryName') }}
+                                    </th>
                                     <th style="width: 10%;" scope="col">
                                         {{ xe_trans('xe::count') }}
                                     </th>
                                     <th style="width: 10%;" scope="col">
-                                        {{ xe_trans('xe::management') }}</th>
+                                        {{ xe_trans('xe::management') }}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($categories as $category)
                                     <tr>
-                                        <td>{{ $category->name }}</td>
-                                        <td>{{ $category->count }}</td>
+                                        <td>
+                                            {{ $category->name }}
+                                        </td>
+                                        <td>
+                                            {{ $category->count }}
+                                        </td>
                                         <td><a href="{{ route('manage.category.show', $category->id) }}"
                                                 class="btn btn-default"
                                             >{{ xe_trans('xe::management') }}</a></td>

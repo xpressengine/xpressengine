@@ -110,7 +110,10 @@ class PluginUninstall extends PluginOperationCommand
 
                 if ($remainingPackageNames !== []) {
                     throw new RuntimeException(
-                        'Uninstall failed. Could not remove '.implode(', ', $remainingPackageNames).'. '.
+                        'Uninstall failed. Could not remove '.implode(
+                            ', ',
+                            $remainingPackageNames
+                        ).'. '.
                         'Check plugin dependencies and directory permissions.',
                     );
                 }
@@ -366,7 +369,10 @@ class PluginUninstall extends PluginOperationCommand
             );
         }
 
-        return array_values(array_diff(array_column($packages, 'name'), array_keys($uninstalledPlugins)));
+        return array_values(array_diff(
+            array_column($packages, 'name'),
+            array_keys($uninstalledPlugins)
+        ));
     }
 
     /**

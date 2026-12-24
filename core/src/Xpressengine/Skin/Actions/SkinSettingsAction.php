@@ -44,7 +44,10 @@ final readonly class SkinSettingsAction
         $previous = $this->skinInstanceStore->getConfigs($key, $id);
         $previous = is_array($previous) ? $previous : [];
         $payload = $skinEntity->setting();
-        $payload = $this->skinSettingFileAction->resolveFileReferences($previous, is_array($payload) ? $payload : []);
+        $payload = $this->skinSettingFileAction->resolveFileReferences(
+            $previous,
+            is_array($payload) ? $payload : []
+        );
         unset($payload['_configId']);
 
         if (array_key_exists('_configId', $previous)) {

@@ -40,11 +40,11 @@ class MenuHandler
 {
     use NodePositionTrait;
 
-    const int DUPLICATE_RETRY_CNT = 2;
+    public const int DUPLICATE_RETRY_CNT = 2;
 
-    const string ACCESS = 'access';
+    public const string ACCESS = 'access';
 
-    const string VISIBLE = 'visible';
+    public const string VISIBLE = 'visible';
 
     protected $menus;
 
@@ -85,7 +85,7 @@ class MenuHandler
     public function deleteMenu(Menu $menu)
     {
         if ($menu->items->count() > 0) {
-            throw new CanNotDeleteMenuEntityHaveChildException;
+            throw new CanNotDeleteMenuEntityHaveChildException();
         }
 
         $this->deleteMenuTheme($menu);
@@ -122,7 +122,7 @@ class MenuHandler
     public function deleteItem(MenuItem $item)
     {
         if ($item->getDescendantCount() > 0) {
-            throw new CanNotDeleteMenuItemHaveChildException;
+            throw new CanNotDeleteMenuItemHaveChildException();
         }
 
         $this->deleteMenuType($item);
@@ -226,7 +226,7 @@ class MenuHandler
 
     public function getDefaultGrant()
     {
-        $grant = new Grant;
+        $grant = new Grant();
         $grant->add(static::ACCESS, 'rating', Rating::GUEST);
         $grant->add(static::ACCESS, 'group', []);
         $grant->add(static::ACCESS, 'user', []);

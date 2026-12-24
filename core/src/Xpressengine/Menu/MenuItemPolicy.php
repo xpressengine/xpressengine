@@ -66,6 +66,9 @@ final class MenuItemPolicy
         );
 
         // Missing grants must not make a private menu public.
-        return $permission instanceof Permission && Gate::forUser($user)->allows($action, $permission);
+        return $permission instanceof Permission && Gate::forUser($user)->allows(
+            $action,
+            $permission
+        );
     }
 }

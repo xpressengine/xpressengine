@@ -45,14 +45,14 @@
                             <div class="panel-heading">
                                 <div class="pull-left">
                                     <h4 class="panel-title">
-                                        {{ xe_trans('xe::basicToolUsePermission') }}</h4>
+                                        {{ xe_trans('xe::basicToolUsePermission') }}
+                                    </h4>
                                 </div>
                             </div>
                             <div class="panel-body">
                                 {!! uio('permission', $permArgs['tool']) !!}
                             </div>
                         </div>
-
 
                         <div class="panel">
                             <div class="panel-heading">

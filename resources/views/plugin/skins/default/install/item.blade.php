@@ -1,8 +1,6 @@
 @php
     /**
      * @var object $plugin
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginHandler $handler
      */
 @endphp
@@ -29,7 +27,9 @@
                         </h4>
                         <span>
                             @if ($handler->getPlugin(data_get($plugin, 'plugin_id')))
-                                <span class="text-muted">{{ xe_trans('xe::installed') }}</span>
+                                <span class="text-muted">
+                                    {{ xe_trans('xe::installed') }}
+                                </span>
                             @else
                                 @if (data_get($plugin, 'is_purchased'))
                                     <button
@@ -68,8 +68,12 @@
         </div>
         <div class="panel-footer" style="padding:15px;font: -apple-system-body;">
             ⬇️️ {{ $plugin->downloadeds }}
-            <span class="text-muted"
-                style="margin-left:20px;">{{ implode(', ', $plugin->category_titles) }}</span>
+            <span
+                    class="text-muted"
+                    style="margin-left:20px;"
+            >
+                {{ implode(', ', $plugin->category_titles) }}
+            </span>
         </div>
     </div>
 </div>

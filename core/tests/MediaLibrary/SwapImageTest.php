@@ -26,8 +26,8 @@ use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Storage as StorageFacade;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -198,7 +198,7 @@ final class SwapImageTest extends ModelTestCase
 
         $this->assertSame(
             $latestBytes,
-            $this->disks->disk('media')->get('images/original.png')
+            $this->disks->disk('media')->get('images/original.png'),
         );
         $this->assertSame(
             $this->originalBytes,
@@ -272,11 +272,11 @@ final class SwapImageTest extends ModelTestCase
     {
         parent::setUp();
 
-        (new StorageMigration)->install();
-        (new MediaMigration)->install();
-        (new MediaLibraryMigration)->install();
+        (new StorageMigration())->install();
+        (new MediaMigration())->install();
+        (new MediaLibraryMigration())->install();
 
-        DB::connection()->setTransactionManager(new DatabaseTransactionsManager);
+        DB::connection()->setTransactionManager(new DatabaseTransactionsManager());
 
         $this->previous = Container::getInstance();
         $app = Facade::getFacadeApplication();
@@ -336,12 +336,12 @@ final class SwapImageTest extends ModelTestCase
         });
 
         $interception = new InterceptionHandler(
-            new AdvisorRegistry,
+            new AdvisorRegistry(),
             new ProxyGenerator(
-                new EvalLoader,
+                new EvalLoader(),
                 [
-                    new ClassPipe,
-                    new MethodDefinitionPipe,
+                    new ClassPipe(),
+                    new MethodDefinitionPipe(),
                 ],
             ),
         );
@@ -354,22 +354,22 @@ final class SwapImageTest extends ModelTestCase
         $app->instance(ResponseFactory::class, m::mock(ResponseFactory::class));
         $app->instance(
             FilesystemConfigStore::class,
-            new FilesystemConfigStore(new \Illuminate\Config\Repository),
+            new FilesystemConfigStore(new \Illuminate\Config\Repository()),
         );
         $storage = $app->make($storageClass);
-        $media = new MediaManager($storage, new CommandFactory, [
+        $media = new MediaManager($storage, new CommandFactory(), [
             'type' => 'fit',
             'dimensions' => [],
         ]);
-        $media->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository, $storage));
+        $media->extend(Media::TYPE_IMAGE, new ImageHandler(new ImageRepository(), $storage));
         XeMedia::swap($media);
         XeStorage::swap($storage);
 
         $app->instance(MediaManager::class, $media);
         (new MediaServiceProvider($app))->boot();
 
-        $app->instance(MediaLibraryFileRepository::class, new MediaLibraryFileRepository);
-        $app->instance(MediaLibraryFolderRepository::class, new MediaLibraryFolderRepository);
+        $app->instance(MediaLibraryFileRepository::class, new MediaLibraryFileRepository());
+        $app->instance(MediaLibraryFolderRepository::class, new MediaLibraryFolderRepository());
 
         $this->originalBytes = $this->imageBytes(21, false);
         $this->replacementBytes = $this->imageBytes(31, true);
@@ -452,7 +452,7 @@ final class SwapImageTest extends ModelTestCase
             'clientname' => $id.'.png',
             'mime' => $mime,
             'size' => strlen(
-                $bytes
+                $bytes,
             ),
             'use_count' => 1,
             'site_key' => 'default',

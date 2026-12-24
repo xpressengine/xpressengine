@@ -43,11 +43,11 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $previous = Container::getInstance();
         $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);
-        $files = new Filesystem;
+        $files = new Filesystem();
 
         try {
             $app = $this->makeApp();
-            $app->instance('config', new Repository);
+            $app->instance('config', new Repository());
             $app->instance('files', $files);
             $app->instance('path.privates', $directory.'/privates');
             $app->instance('path.plugins', $directory.'/plugins');
@@ -71,9 +71,10 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 'linked root' => $package,
                 'linked target' => $package,
             ] as $case => $entries) {
-                $zip = new ZipArchive;
+                $zip = new ZipArchive();
 
                 self::assertTrue($zip->open($archive, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+
                 foreach ($entries as $name => $contents) {
                     $zip->addFromString($name, $contents);
                 }
@@ -81,10 +82,12 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
                 if ($case === 'linked root') {
                     mkdir($directory.'/outside');
+
                     self::assertTrue(symlink($directory.'/outside', $directory.'/privates'));
                 } elseif ($case === 'linked target') {
                     unlink($directory.'/privates');
                     mkdir($directory.'/plugins');
+
                     self::assertTrue(symlink($directory.'/missing', $directory.'/plugins/example'));
                 }
 
@@ -108,25 +111,25 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $directory = sys_get_temp_dir().'/xe-plugin-test-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700);
 
-        $files = new Filesystem;
+        $files = new Filesystem();
 
         try {
             $app = $this->makeApp();
-            $app->instance('config', new Repository);
+            $app->instance('config', new Repository());
             $app->instance('files', $files);
             $app->instance('path.privates', $directory.'/privates');
             $app->instance('path.plugins', $directory.'/plugins');
 
             $handler = $this->getHandler(app: $app);
             $archive = $directory.'/upload.zip';
-            $zip = new ZipArchive;
+            $zip = new ZipArchive();
 
             self::assertTrue($zip->open($archive, ZipArchive::CREATE));
 
             $zip->addEmptyDir('package');
             $zip->addFromString(
                 'package/composer.json',
-                '{"name":"xpressengine-plugin/example","type":"xpressengine-plugin"}'
+                '{"name":"xpressengine-plugin/example","type":"xpressengine-plugin"}',
             );
             $zip->addFromString('package/plugin.php', '<?php');
             $zip->addFromString('package/vendor/example.txt', 'excluded');
@@ -180,6 +183,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 $zip->addFromString('plugin.php', 'replacement');
                 $zip->addFromString('composer.json', '{"name":"xpressengine-plugin/other","type":"xpressengine-plugin"}');
                 $zip->addFromString($blockedPath, 'unsafe');
+
                 if ($blockedPath === 'link') {
                     self::assertTrue($zip->setExternalAttributesName('link', ZipArchive::OPSYS_UNIX, 0120777 << 16));
                 }
@@ -199,8 +203,9 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             self::assertSame([
                 '.',
                 '..',
-                'example'
+                'example',
             ], scandir($directory.'/privates'));
+
             self::assertSame('<?php', file_get_contents($installed.'/plugin.php'));
         } finally {
             Container::setInstance($previous);
@@ -266,7 +271,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $handler = $this->getHandler($repo);
 
         $this->expectException(
-            \Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException::class
+            \Xpressengine\Plugin\Exceptions\PluginAlreadyActivatedException::class,
         );
 
         $handler->activatePlugin($pluginId);
@@ -280,7 +285,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $pluginId = 'plugin_sample';
         $entity = $this->makeEntity(
             PluginHandler::STATUS_DEACTIVATED,
-            new PluginHandlerTestPlugin,
+            new PluginHandlerTestPlugin(),
             ['version' => '1.0'],
             '0.9',
         );
@@ -331,7 +336,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $handler = $this->getHandler($repo);
 
         $this->expectException(
-            \Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException::class
+            \Xpressengine\Plugin\Exceptions\PluginAlreadyDeactivatedException::class,
         );
 
         $handler->deactivatePlugin($pluginId);
@@ -346,7 +351,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
 
         $entity = $this->makeEntity(
             PluginHandler::STATUS_ACTIVATED,
-            new PluginHandlerTestPlugin,
+            new PluginHandlerTestPlugin(),
             ['version' => '1.0'],
             '0.9',
         );
@@ -458,7 +463,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
         $provider = null,
         $factory = null,
         $register = null,
-        $app = null
+        $app = null,
     ) {
         if ($repo === null) {
             $repo = $this->makeRepository();

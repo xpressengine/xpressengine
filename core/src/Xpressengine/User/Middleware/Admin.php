@@ -72,7 +72,10 @@ class Admin
                 return response('Unauthorized.', 401);
             } else {
                 if ($request->isManageRequest() == true) {
-                    return redirect()->route('settings.auth.admin', ['redirectUrl' => $request->fullUrl()]);
+                    return redirect()->route(
+                        'settings.auth.admin',
+                        ['redirectUrl' => $request->fullUrl()]
+                    );
                 } else {
                     return redirect()->route('auth.admin', ['redirectUrl' => $request->fullUrl()]);
                 }

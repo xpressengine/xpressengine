@@ -1,11 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
      * @var float $uploadMaxSize
-     */
-    /**
      * @var float $postMaxSize
      */
 @endphp
@@ -57,12 +53,14 @@
                                             </div>
                                             <div class="input-group">
                                                 <input
-                                                        type="text"
-                                                        class="form-control"
-                                                        name="height"
-                                                        value="{{ $config->get('height') }}"
+                                                    type="text"
+                                                    class="form-control"
+                                                    name="height"
+                                                    value="{{ $config->get('height') }}"
                                                 />
-                                                <span class="input-group-addon">px</span>
+                                                <span class="input-group-addon">
+                                                    px
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
@@ -78,10 +76,10 @@
                                                 </label>
                                             </div>
                                             <input
-                                                    type="text"
-                                                    class="form-control"
-                                                    name="fontSize"
-                                                    value="{{ $config->get('fontSize') }}"
+                                                type="text"
+                                                class="form-control"
+                                                name="fontSize"
+                                                value="{{ $config->get('fontSize') }}"
                                             />
                                         </div>
                                     </div>
@@ -100,11 +98,11 @@
                                                 </label>
                                             </div>
                                             <input
-                                                    type="text"
-                                                    class="form-control"
-                                                    name="fontFamily"
-                                                    value="{{ $config->get('fontFamily') }}"
-                                                    placeholder="Ex) Tahoma, Geneva, sans-serif"
+                                                type="text"
+                                                class="form-control"
+                                                name="fontFamily"
+                                                value="{{ $config->get('fontFamily') }}"
+                                                placeholder="Ex) Tahoma, Geneva, sans-serif"
                                             />
                                         </div>
                                     </div>
@@ -122,11 +120,11 @@
                                                 </label>
                                             </div>
                                             <input
-                                                    type="text"
-                                                    class="form-control"
-                                                    name="stylesheet"
-                                                    value="{{ $config->get('stylesheet') }}"
-                                                    placeholder="Ex) plugin/myplugin/assets/some.css"
+                                                type="text"
+                                                class="form-control"
+                                                name="stylesheet"
+                                                value="{{ $config->get('stylesheet') }}"
+                                                placeholder="Ex) plugin/myplugin/assets/some.css"
                                             />
                                         </div>
                                     </div>
@@ -134,7 +132,6 @@
 
                             </div>
                         </div>
-
 
                         <div class="panel">
                             <div class="panel-heading">
@@ -176,10 +173,10 @@
                                                 </label>
                                             </div>
                                             <input
-                                                    type="text"
-                                                    class="form-control"
-                                                    name="extensions"
-                                                    value="{{ $config->get('extensions') }}"
+                                                type="text"
+                                                class="form-control"
+                                                name="extensions"
+                                                value="{{ $config->get('extensions') }}"
                                             />
                                         </div>
                                     </div>
@@ -198,12 +195,14 @@
                                             </div>
                                             <div class="input-group">
                                                 <input
-                                                        type="text"
-                                                        class="form-control"
-                                                        name="fileMaxSize"
-                                                        value="{{ $config->get('fileMaxSize') }}"
+                                                    type="text"
+                                                    class="form-control"
+                                                    name="fileMaxSize"
+                                                    value="{{ $config->get('fileMaxSize') }}"
                                                 />
-                                                <span class="input-group-addon">MB</span>
+                                                <span class="input-group-addon">
+                                                    MB
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
@@ -220,12 +219,14 @@
                                             </div>
                                             <div class="input-group">
                                                 <input
-                                                        type="text"
-                                                        class="form-control"
-                                                        name="attachMaxSize"
-                                                        value="{{ $config->get('attachMaxSize') }}"
+                                                    type="text"
+                                                    class="form-control"
+                                                    name="attachMaxSize"
+                                                    value="{{ $config->get('attachMaxSize') }}"
                                                 />
-                                                <span class="input-group-addon">MB</span>
+                                                <span class="input-group-addon">
+                                                    MB
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
@@ -250,7 +251,9 @@
                                                         value="{{ $uploadMaxSize }}"
                                                         disabled
                                                 />
-                                                <span class="input-group-addon">MB</span>
+                                                <span class="input-group-addon">
+                                                    MB
+                                                </span>
                                             </div>
                                         </div>
 
@@ -268,7 +271,9 @@
                                                         value="{{ $postMaxSize }}"
                                                         disabled
                                                 />
-                                                <span class="input-group-addon">MB</span>
+                                                <span class="input-group-addon">
+                                                    MB
+                                                </span>
                                             </div>
                                         </div>
                                     </div>

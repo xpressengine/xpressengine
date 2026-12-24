@@ -16,8 +16,8 @@ declare(strict_types=1);
 namespace Xpressengine\Tests\UIObject;
 
 use Illuminate\Contracts\Events\Dispatcher;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionObject;
@@ -110,7 +110,7 @@ final class UIObjectHandlerTest extends TestCase
      */
     private function handler(
         array $aliases = [],
-        ?Dispatcher $dispatcher = null
+        ?Dispatcher $dispatcher = null,
     ): UIObjectHandler {
         $uiObjectAliasStore = new UIObjectAliasStore($aliases);
         $uiObjectComponentStore = new UIObjectComponentStore($this->pluginRegister());

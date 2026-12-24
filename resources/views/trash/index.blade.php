@@ -1,8 +1,6 @@
 @php
     /**
      * @var array<array-key, class-string<\Xpressengine\Trash\RecycleBinInterface>> $wastes
-     */
-    /**
      * @var class-string<\Xpressengine\Trash\RecycleBinInterface> $waste
      */
 @endphp
@@ -11,7 +9,7 @@
 
     <div class="row">
         <div class="col-sm-12">
-            <!-- function button -->
+            {{-- function button --}}
             <div class="btn-group pull-left mg-bottom mg-right-sm __xe_function_buttons">
                 <button
                         type="button"
@@ -22,11 +20,11 @@
                     {{ xe_trans('xe::emptyTrash') }}
                 </button>
             </div>
-            <!-- /function button -->
+            {{-- /function button --}}
         </div>
     </div>
 
-    <!-- table -->
+    {{-- table --}}
     <div class="box box-primary mg-bottom">
         <form
                 class="__xe_form_list"
@@ -43,8 +41,12 @@
                                     title="Check All"
                                     class="__xe_check_all"
                                 ></th>
-                            <th scope="col">{{ xe_trans('xe::name') }}</th>
-                            <th scope="col">{{ xe_trans('xe::summary') }}</th>
+                            <th scope="col">
+                                {{ xe_trans('xe::name') }}
+                            </th>
+                            <th scope="col">
+                                {{ xe_trans('xe::summary') }}
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
@@ -56,8 +58,12 @@
                                         class="__xe_checkbox"
                                         value="{{ $waste }}"
                                     ></td>
-                                <td>{{ $waste::name() }}</td>
-                                <td>{{ $waste::summary() }}</td>
+                                <td>
+                                    {{ $waste::name() }}
+                                </td>
+                                <td>
+                                    {{ $waste::summary() }}
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -65,11 +71,12 @@
             </div>
         </form>
     </div>
-    <!-- /table -->
+    {{-- /table --}}
 </section>
 
 
-{{-- blade-formatter-disable --}}<script type="text/javascript">
+{{-- blade-formatter-disable --}}
+<script type="text/javascript">
     $(function () {
 
         $('.__xe_check_all').on('click', function () {
@@ -84,4 +91,5 @@
             $f.submit();
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

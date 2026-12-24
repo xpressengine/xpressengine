@@ -1,20 +1,10 @@
 @php
     /**
      * @var bool $available
-     */
-    /**
      * @var string $coreStatus
-     */
-    /**
      * @var string|null $installedVersion
-     */
-    /**
      * @var bool $localUpdateAvailable
-     */
-    /**
      * @var string|null $latest
-     */
-    /**
      * @var array<array-key, \Xpressengine\Plugin\PluginEntity>|null $plugins
      */
 @endphp

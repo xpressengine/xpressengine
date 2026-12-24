@@ -1,8 +1,7 @@
 @php
     /**
      * @var \Xpressengine\Config\ConfigEntity $config
-     */
-    /**
+     *
      * @var array{
      *     text: mixed
      * } $data
@@ -15,5 +14,7 @@
         {{ xe_trans($config->get('label')) }}
     </label>
     <span
-        class="__xe_df __xe_df_text __xe_df_text_{{ $config->get('id') }}">{{ $data['text'] }}</span>
+        class="__xe_df __xe_df_text __xe_df_text_{{ $config->get('id') }}">
+        {{ $data['text'] }}
+    </span>
 </div>

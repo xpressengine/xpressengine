@@ -43,7 +43,12 @@ final class ConfigMigration extends Migration
     public function checkUpdated($installedVersion = null): bool
     {
         foreach (DB::table(self::TABLE)->where('name', 'captcha')->get(['vars']) as $row) {
-            $payload = $row->vars === '' ? [] : json_decode($row->vars, true, 512, JSON_THROW_ON_ERROR);
+            $payload = $row->vars === '' ? [] : json_decode(
+                $row->vars,
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
 
             if ($payload !== $this->canonicalCaptchaConfig($payload)) {
                 return false;
@@ -64,7 +69,12 @@ final class ConfigMigration extends Migration
                 'site_key',
                 'vars',
             ]) as $row) {
-                $payload = $row->vars === '' ? [] : json_decode($row->vars, true, 512, JSON_THROW_ON_ERROR);
+                $payload = $row->vars === '' ? [] : json_decode(
+                    $row->vars,
+                    true,
+                    512,
+                    JSON_THROW_ON_ERROR
+                );
                 $canonical = $this->canonicalCaptchaConfig($payload);
 
                 if ($canonical !== $payload) {
@@ -123,24 +133,27 @@ final class ConfigMigration extends Migration
             return;
         }
 
-        Schema::create(self::TABLE, function (Blueprint $blueprint): void {
-            $blueprint->engine = 'InnoDB';
+        Schema::create(
+            self::TABLE,
+            function (Blueprint $blueprint): void {
+                $blueprint->engine = 'InnoDB';
 
-            $blueprint->string('site_key', 50)
-                ->default('default')
-                ->comment('site key. for multi web site support.');
+                $blueprint->string('site_key', 50)
+                    ->default('default')
+                    ->comment('site key. for multi web site support.');
 
-            $blueprint->string('name', 255)
-                ->comment('site name');
+                $blueprint->string('name', 255)
+                    ->comment('site name');
 
-            $blueprint->longText('vars')
-                ->default('')
-                ->comment('setting values. JSON data type.');
+                $blueprint->longText('vars')
+                    ->default('')
+                    ->comment('setting values. JSON data type.');
 
-            $blueprint->primary([
-                'site_key',
-                'name',
-            ]);
-        });
+                $blueprint->primary([
+                    'site_key',
+                    'name',
+                ]);
+            }
+        );
     }
 }

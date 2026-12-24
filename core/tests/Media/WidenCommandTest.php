@@ -13,8 +13,8 @@
 
 namespace Xpressengine\Tests\Media;
 
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Media\Commands\WidenCommand;
@@ -36,21 +36,21 @@ final class WidenCommandTest extends TestCase
 
     public function test_get_name(): void
     {
-        $instance = new WidenCommand;
+        $instance = new WidenCommand();
 
         $this->assertEquals('widen', $instance->getName());
     }
 
     public function test_get_method(): void
     {
-        $instance = new WidenCommand;
+        $instance = new WidenCommand();
 
         $this->assertEquals('widen', $instance->getMethod());
     }
 
     public function test_get_exec_args(): void
     {
-        $instance = new WidenCommand;
+        $instance = new WidenCommand();
 
         /** @var Dimension&MockInterface $dimension */
         $dimension = m::mock('Xpressengine\Media\Coordinators\Dimension');

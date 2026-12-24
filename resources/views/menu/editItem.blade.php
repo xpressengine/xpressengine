@@ -1,23 +1,11 @@
 @php
     /**
      * @var \Xpressengine\Menu\Models\Menu $menu
-     */
-    /**
      * @var \Xpressengine\Menu\Models\MenuItem $item
-     */
-    /**
      * @var string|null $homeId
-     */
-    /**
      * @var \Xpressengine\Menu\AbstractModule|null $menuType
-     */
-    /**
      * @var bool $parentThemeMode
-     */
-    /**
      * @var \Xpressengine\Config\ConfigEntity $itemConfig
-     */
-    /**
      * @var array<string, string> $oldItemImages
      */
 @endphp
@@ -36,9 +24,9 @@
         @method('put')
         @csrf
         <input
-                type="hidden"
-                name="itemOrdering"
-                value="{{ $item->ordering }}"
+            type="hidden"
+            name="itemOrdering"
+            value="{{ $item->ordering }}"
         />
 
         <div class="col-sm-12">
@@ -59,7 +47,9 @@
                             >
                                 <i class="xi-angle-down"></i>
                                 <i class="xi-angle-up"></i>
-                                <span class="sr-only">{{ xe_trans('xe::fold') }}</span>
+                                <span class="sr-only">
+                                    {{ xe_trans('xe::fold') }}
+                                </span>
                             </a>
                         </div>
                     </div>
@@ -85,9 +75,9 @@
                                                 class="sr-only">{{ xe_trans('xe::activation') }}</span></span>
                                         @if ($item->id == $homeId)
                                             <input
-                                                    type="hidden"
-                                                    name="itemActivated"
-                                                    value="1"
+                                                type="hidden"
+                                                name="itemActivated"
+                                                value="1"
                                             />
                                             <input
                                                     type="checkbox"
@@ -113,15 +103,17 @@
                                 </label>
                                 <div class="input-group">
                                     @if ($menuType !== null && $menuType::isRouteAble())
-                                        <span class="input-group-addon" id="basic-addon1">/</span>
+                                        <span class="input-group-addon" id="basic-addon1">
+                                            /
+                                        </span>
                                     @endif
                                     <input
-                                            type="text"
-                                            id="item-url"
-                                            name="itemUrl"
-                                            class="form-control"
-                                            value="{{ old('itemUrl', $item->url) }}"
-                                            aria-describedby="basic-addon1"
+                                        type="text"
+                                        id="item-url"
+                                        name="itemUrl"
+                                        class="form-control"
+                                        value="{{ old('itemUrl', $item->url) }}"
+                                        aria-describedby="basic-addon1"
                                     />
                                 </div>
                             </div>
@@ -164,18 +156,26 @@
                                     </small>
                                 </label>
                                 <select name="itemTarget" class="form-control">
-                                    {{-- blade-formatter-disable --}}<option value="_self" @selected(old('itemTarget', $item->target) === '_self')>
+                                    {{-- blade-formatter-disable --}}
+                                    <option value="_self" @selected(old('itemTarget', $item->target) === '_self')>
                                     {{ xe_trans('xe::itemTargetOption_sameFrame') }}
-                                </option>{{-- blade-formatter-enable --}}
-                                    {{-- blade-formatter-disable --}}<option value="_blank" @selected(old('itemTarget', $item->target) === '_blank')>
+                                </option>
+                                {{-- blade-formatter-enable --}}
+                                    {{-- blade-formatter-disable --}}
+                                    <option value="_blank" @selected(old('itemTarget', $item->target) === '_blank')>
                                     {{ xe_trans('xe::itemTargetOption_newWindow') }}
-                                </option>{{-- blade-formatter-enable --}}
-                                    {{-- blade-formatter-disable --}}<option value="_parent" @selected(old('itemTarget', $item->target) === '_parent')>
+                                </option>
+                                {{-- blade-formatter-enable --}}
+                                    {{-- blade-formatter-disable --}}
+                                    <option value="_parent" @selected(old('itemTarget', $item->target) === '_parent')>
                                     {{ xe_trans('xe::itemTargetOption_parentFrame') }}
-                                </option>{{-- blade-formatter-enable --}}
-                                    {{-- blade-formatter-disable --}}<option value="_top" @selected(old('itemTarget', $item->target) === '_top')>
+                                </option>
+                                {{-- blade-formatter-enable --}}
+                                    {{-- blade-formatter-disable --}}
+                                    <option value="_top" @selected(old('itemTarget', $item->target) === '_top')>
                                     {{ xe_trans('xe::itemTargetOption_topFrame') }}
-                                </option>{{-- blade-formatter-enable --}}
+                                </option>
+                                {{-- blade-formatter-enable --}}
                                 </select>
                             </div>
 
@@ -299,7 +299,9 @@
                                 >
                                     <i class="xi-angle-down"></i>
                                     <i class="xi-angle-up"></i>
-                                    <span class="sr-only">{{ xe_trans('xe::fold') }}</span>
+                                    <span class="sr-only">
+                                        {{ xe_trans('xe::fold') }}
+                                    </span>
                                 </a>
                             </div>
                         </div>
@@ -361,11 +363,13 @@
             </div>
         </div>
     </form>
-    {{-- blade-formatter-disable --}}<script>
+    {{-- blade-formatter-disable --}}
+    <script>
     jQuery(function($) {
         $('#parentTheme').on('change', function () {
             $('#themeSelect').toggle();
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}
 @endsection

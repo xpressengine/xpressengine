@@ -22,7 +22,8 @@
     @csrf
     <input type="hidden" name="pluginId[]">
 </form>
-{{-- blade-formatter-disable --}}<script>
+{{-- blade-formatter-disable --}}
+<script>
     $(function(){
         $(document).on('click','.plugin-install',function(){
             $("#xe-install-plugin").find('[name="pluginId[]"]').val($(this).data('target'));
@@ -33,4 +34,5 @@
             $(".search-group").find('.selected-type').text($(this).text());
         })
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

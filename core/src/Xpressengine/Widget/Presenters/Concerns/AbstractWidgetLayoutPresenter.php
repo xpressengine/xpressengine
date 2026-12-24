@@ -291,7 +291,11 @@ abstract class AbstractWidgetLayoutPresenter implements PresenterInterface
      *
      * grid 값 해석은 presenter별 CSS 체계가 다르므로, column wrapper 생성 책임은 하위 presenter에 남긴다.
      */
-    abstract protected function createColumnElement(string $content, array $grid = [], array $options = []): HtmlElement;
+    abstract protected function createColumnElement(
+        string $content,
+        array $grid = [],
+        array $options = []
+    ): HtmlElement;
 
     /**
      * @param array<string, mixed> $columnData

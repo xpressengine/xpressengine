@@ -10,7 +10,7 @@ final class DropMediaItemsRequest extends FormRequest
 {
     public function targetIds(): array
     {
-        return (array)$this->validated('target_ids');
+        return (array) $this->validated('target_ids');
     }
 
     public function rules(): array

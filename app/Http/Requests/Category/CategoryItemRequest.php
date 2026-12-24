@@ -23,7 +23,7 @@ abstract class CategoryItemRequest extends FormRequest
     protected function failedValidation(Validator $validator): void
     {
         if ($validator->errors()->has('id')) {
-            throw new InvalidArgumentHttpException;
+            throw new InvalidArgumentHttpException();
         }
 
         parent::failedValidation($validator);

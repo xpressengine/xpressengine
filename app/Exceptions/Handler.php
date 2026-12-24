@@ -14,13 +14,9 @@
 namespace App\Exceptions;
 
 use App\Facades\XePresenter;
-
 use App\Http\Middleware\EncryptCookies;
-
 use Illuminate\Auth\Access\AuthorizationException;
-
 use Illuminate\Auth\AuthenticationException;
-
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
@@ -90,7 +86,7 @@ final class Handler extends ExceptionHandler
     protected function convertExceptionToArray(Throwable $e): array
     {
         if ($this->debugEnabled()) {
-            return parent::convertExceptionToArray((new ProxyTraceFilter)->filter($e));
+            return parent::convertExceptionToArray((new ProxyTraceFilter())->filter($e));
         }
 
         return ['message' => $this->isHttpException($e) ? $e->getMessage() : $this->systemErrorMessage()];
@@ -143,7 +139,7 @@ final class Handler extends ExceptionHandler
             if ($this->debugEnabled()) {
                 return parent::prepareResponse(
                     $request,
-                    (new ProxyTraceFilter)->filter($e),
+                    (new ProxyTraceFilter())->filter($e),
                 );
             }
 
@@ -159,13 +155,17 @@ final class Handler extends ExceptionHandler
             || ! $this->container->bound('view')
             || ! config('session.driver')
         ) {
-            return (new Response($this->renderExceptionWithSymfony($e, false), $e->getStatusCode(), $e->getHeaders()))
+            return (new Response(
+                $this->renderExceptionWithSymfony($e, false),
+                $e->getStatusCode(),
+                $e->getHeaders()
+            ))
                 ->withException($e);
         }
 
         if ($this->debugEnabled() && $e->getStatusCode() !== 503) {
             return (new Response(
-                $this->renderExceptionContent((new ProxyTraceFilter)->filter($e)),
+                $this->renderExceptionContent((new ProxyTraceFilter())->filter($e)),
                 $e->getStatusCode(),
                 $e->getHeaders(),
             ))->withException($e);
@@ -182,7 +182,7 @@ final class Handler extends ExceptionHandler
     protected function convertExceptionToResponse(Throwable $e): SymfonyResponse
     {
         return parent::convertExceptionToResponse(
-            (new ProxyTraceFilter)->filter($e),
+            (new ProxyTraceFilter())->filter($e),
         );
     }
 
@@ -245,7 +245,12 @@ final class Handler extends ExceptionHandler
 
         $class = $http instanceof HttpXpressengineException ? $http::class : HttpXpressengineException::class;
 
-        return $class::withMessage($message, previous: $e, headers: $http->getHeaders(), statusCode: $status);
+        return $class::withMessage(
+            $message,
+            previous: $e,
+            headers: $http->getHeaders(),
+            statusCode: $status
+        );
     }
 
     private function debugEnabled(): bool

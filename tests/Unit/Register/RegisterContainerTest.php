@@ -100,6 +100,6 @@ final class RegisterContainerTest extends TestCase
     {
         parent::setUp();
 
-        $this->container = new Container;
+        $this->container = new Container();
     }
 }

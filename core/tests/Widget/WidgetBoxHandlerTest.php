@@ -52,7 +52,7 @@ final class WidgetBoxHandlerTest extends TestCase
             new WidgetBoxAction(
                 new WidgetBoxPermissionStore(
                     new PermissionHandler(Mockery::mock(PermissionRepository::class)),
-                    new WidgetBoxGrantFactory,
+                    new WidgetBoxGrantFactory(),
                 ),
             ),
             new WidgetBoxPresenterStore($container),

@@ -45,17 +45,17 @@ final class FileLoaderTest extends TestCase
                 new ProxyDefinition(
                     $config,
                     '<?php class '.$class.' extends '.FileLoaderTarget::class.' {}',
-                )
+                ),
             );
 
-            $this->assertSame(42, (new $class)->answer());
+            $this->assertSame(42, (new $class())->answer());
 
             if (PHP_OS_FAMILY !== 'Windows') {
                 $this->assertSame(0700, fileperms($directory) & 0777);
                 $this->assertSame(0600, fileperms($loader->getProxyPath($class)) & 0777);
             }
         } finally {
-            (new Filesystem)->deleteDirectory($directory);
+            (new Filesystem())->deleteDirectory($directory);
         }
     }
 
@@ -82,7 +82,7 @@ final class FileLoaderTest extends TestCase
 
             unlink($root.'/proxies');
 
-            (new Filesystem)->deleteDirectory($root);
+            (new Filesystem())->deleteDirectory($root);
         }
     }
 }

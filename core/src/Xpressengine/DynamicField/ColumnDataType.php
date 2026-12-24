@@ -25,43 +25,43 @@ namespace Xpressengine\DynamicField;
  */
 class ColumnDataType
 {
-    const string INTEGER = 'integer';
+    public const string INTEGER = 'integer';
 
-    const string BIGINTEGER = 'bigInteger';
+    public const string BIGINTEGER = 'bigInteger';
 
-    const string MEDIUMINTEGER = 'mediumInteger';
+    public const string MEDIUMINTEGER = 'mediumInteger';
 
-    const string SMALLINTEGER = 'smallInteger';
+    public const string SMALLINTEGER = 'smallInteger';
 
-    const string TINYINTEGER = 'tinyInteger';
+    public const string TINYINTEGER = 'tinyInteger';
 
-    const string FLOAT = 'float';
+    public const string FLOAT = 'float';
 
-    const string DOUBLE = 'double';
+    public const string DOUBLE = 'double';
 
-    const string DECIMAL = 'decimal';
+    public const string DECIMAL = 'decimal';
 
-    const string BOOLEAN = 'boolean';
+    public const string BOOLEAN = 'boolean';
 
-    const string ENUM = 'enum';
+    public const string ENUM = 'enum';
 
-    const string BINARY = 'binary';
+    public const string BINARY = 'binary';
 
-    const string CHAR = 'char';
+    public const string CHAR = 'char';
 
-    const string STRING = 'string';
+    public const string STRING = 'string';
 
-    const string TEXT = 'text';
+    public const string TEXT = 'text';
 
-    const string MEDIUMTEXT = 'mediumText';
+    public const string MEDIUMTEXT = 'mediumText';
 
-    const string LONGTEXT = 'longText';
+    public const string LONGTEXT = 'longText';
 
-    const string DATE = 'date';
+    public const string DATE = 'date';
 
-    const string DATETIME = 'dateTime';
+    public const string DATETIME = 'dateTime';
 
-    const string TIMESTAMP = 'timestamp';
+    public const string TIMESTAMP = 'timestamp';
 
-    const string TIME = 'time';
+    public const string TIME = 'time';
 }

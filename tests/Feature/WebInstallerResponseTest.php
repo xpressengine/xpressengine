@@ -53,7 +53,7 @@ final class WebInstallerResponseTest extends TestCase
     #[DataProvider('incompleteInstallations')]
     public function test_incomplete_installation_does_not_redirect(
         int $exitCode,
-        bool $hasMarker
+        bool $hasMarker,
     ): void {
         Artisan::shouldReceive('call')
             ->once()
@@ -127,7 +127,7 @@ final class WebInstallerResponseTest extends TestCase
 
         $this->ownedStorage = sys_get_temp_dir().'/xe-web-install-response-'.bin2hex(random_bytes(8));
 
-        (new Filesystem)->makeDirectory($this->ownedStorage.'/app', 0700, true);
+        (new Filesystem())->makeDirectory($this->ownedStorage.'/app', 0700, true);
 
         $this->app->useStoragePath($this->ownedStorage);
         Route::prefix('install')->group(base_path('routes/install.php'));
@@ -138,7 +138,7 @@ final class WebInstallerResponseTest extends TestCase
         try {
             $this->app->useStoragePath($this->originalStorage);
 
-            (new Filesystem)->deleteDirectory($this->ownedStorage);
+            (new Filesystem())->deleteDirectory($this->ownedStorage);
         } finally {
             parent::tearDown();
         }

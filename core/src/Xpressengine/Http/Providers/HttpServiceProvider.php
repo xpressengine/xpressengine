@@ -102,17 +102,27 @@ final class HttpServiceProvider extends ServiceProvider
      *
      * @throws BindingResolutionException
      */
-    private function determineRequestLocale(Application $application, Request $request, ConfigRepository $configRepository): string
-    {
+    private function determineRequestLocale(
+        Application $application,
+        Request $request,
+        ConfigRepository $configRepository
+    ): string {
         $localeSource = LocaleSource::fromConfig(
             $configRepository->get('xe.lang.locale_type'),
         );
 
         // 정규화된 locale source를 기준으로 실제 locale 해석 알고리즘을 선택한다.
         return match ($localeSource) {
-            LocaleSource::Route => $this->determineLocaleFromRouteSegment($application, $request, $configRepository),
+            LocaleSource::Route => $this->determineLocaleFromRouteSegment(
+                $application,
+                $request,
+                $configRepository
+            ),
             LocaleSource::Domain => $this->determineLocaleFromDomain($request, $configRepository),
-            LocaleSource::Input => $this->determineLocaleFromInputOrCookie($request, $configRepository),
+            LocaleSource::Input => $this->determineLocaleFromInputOrCookie(
+                $request,
+                $configRepository
+            ),
         };
     }
 
@@ -123,8 +133,11 @@ final class HttpServiceProvider extends ServiceProvider
      *
      * @throws BindingResolutionException
      */
-    private function determineLocaleFromRouteSegment(Application $application, Request $request, ConfigRepository $configRepository): string
-    {
+    private function determineLocaleFromRouteSegment(
+        Application $application,
+        Request $request,
+        ConfigRepository $configRepository
+    ): string {
         $localeFromSegment = $request->rawSegment(
             self::LOCALE_SEGMENT_INDEX,
         );

@@ -89,7 +89,7 @@ class ConfigManager
             throw new DuplicateException(['name' => $group]);
         }
 
-        $config = new ConfigEntity;
+        $config = new ConfigEntity();
         $config->site_key = $siteKey;
         $config->name = $group;
 
@@ -175,7 +175,7 @@ class ConfigManager
 
         $config = $this->repo->find($siteKey, $group);
 
-        $config = $config ?: ($create === true ? new ConfigEntity : null);
+        $config = $config ?: ($create === true ? new ConfigEntity() : null);
 
         if ($config !== null) {
             $config->site_key = $siteKey;
@@ -393,7 +393,7 @@ class ConfigManager
 
         if ($parent === null) {
             if ($config->getDepth() !== 1) {
-                throw new NoParentException;
+                throw new NoParentException();
             }
 
             $this->repo->affiliate($config, $to);

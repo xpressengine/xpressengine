@@ -80,7 +80,6 @@ final class HtmlWidget extends AbstractWidget
     /**
      * 저장된 HTML 값을 복원해 기본 스킨으로 렌더링한다.
      *
-     *
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */

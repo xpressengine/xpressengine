@@ -1,11 +1,11 @@
 @php
+    use App\Facades\XeFrontend;
+
     /**
      * @var \Illuminate\Contracts\Support\Renderable|string $errorContents
      */
 
-    use App\Facades\XeFrontend;
 @endphp
-
 
 {{-- deprecated --}}
 
@@ -17,7 +17,5 @@
 @endphp
 
 <div class="error-page-contents">
-
     {!! $errorContents !!}
-
 </div>

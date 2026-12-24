@@ -1,8 +1,6 @@
 @php
     /**
      * @var \Illuminate\Contracts\Pagination\LengthAwarePaginator $paginator
-     */
-    /**
      * @var int $i
      */
 @endphp

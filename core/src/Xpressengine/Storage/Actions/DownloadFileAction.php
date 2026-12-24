@@ -86,7 +86,7 @@ final readonly class DownloadFileAction
     private function prepareDownload(File $file, ?string $name): string
     {
         if ($this->filesystemHandler->exists($file) === false) {
-            throw new FileDoesNotExistException;
+            throw new FileDoesNotExistException();
         }
 
         $this->fileRepository->increment($file, column: 'download_count');

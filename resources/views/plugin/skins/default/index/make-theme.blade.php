@@ -1,8 +1,6 @@
 @php
     /**
      * @var array<string, \Xpressengine\Plugin\PluginEntity> $plugins
-     */
-    /**
      * @var \Xpressengine\Plugin\PluginEntity $plugin
      */
 @endphp
@@ -33,7 +31,9 @@
                 </label>
                 <select name="plugin" class="form-control">
                     @foreach ($plugins as $plugin)
-                        <option value="{{ $plugin->getId() }}">{{ $plugin->getTitle() }}</option>
+                        <option value="{{ $plugin->getId() }}">
+                            {{ $plugin->getTitle() }}
+                        </option>
                     @endforeach
                 </select>
                 <p class="help-block">
@@ -45,10 +45,10 @@
                     {{ xe_trans('xe::theme') }} {{ xe_trans('xe::name') }}
                 </label>
                 <input
-                        type="text"
-                        class="form-control"
-                        name="name"
-                        placeholder="my_theme"
+                    type="text"
+                    class="form-control"
+                    name="name"
+                    placeholder="my_theme"
                 />
                 <p class="help-block"></p>
             </div>
@@ -58,7 +58,10 @@
                         type="button"
                         class="btn btn-link __xe_opt-btn"
                         aria-expanded="false"
-                ><i class="xi-angle-right-min"></i> {{ xe_trans('xe::option') }}</button>
+                >
+                    <i class="xi-angle-right-min"></i>
+                    {{ xe_trans('xe::option') }}
+                </button>
             </p>
             <div class="xe-lypop-plugin-check version __xe_opt-box" style="display: none;">
 
@@ -68,10 +71,10 @@
                         ID
                     </label>
                     <input
-                            type="text"
-                            class="form-control"
-                            name="id"
-                            placeholder="ex) plugin@theme"
+                        type="text"
+                        class="form-control"
+                        name="id"
+                        placeholder="ex) plugin@theme"
                     />
                     <p class="help-block"></p>
                 </div>
@@ -80,10 +83,10 @@
                         {{ xe_trans('xe::path') }}
                     </label>
                     <input
-                            type="text"
-                            class="form-control"
-                            name="path"
-                            placeholder="ex) Theme/MyTheme"
+                        type="text"
+                        class="form-control"
+                        name="path"
+                        placeholder="ex) Theme/MyTheme"
                     />
                     <p class="help-block"></p>
                 </div>
@@ -92,10 +95,10 @@
                         {{ xe_trans('xe::class') }} {{ xe_trans('xe::name') }}
                     </label>
                     <input
-                            type="text"
-                            class="form-control"
-                            name="class"
-                            placeholder="ex) MyTheme"
+                        type="text"
+                        class="form-control"
+                        name="class"
+                        placeholder="ex) MyTheme"
                     />
                     <p class="help-block"></p>
                 </div>
@@ -128,4 +131,5 @@
             $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
         });
     });
-</script>{{-- blade-formatter-enable --}}
+</script>
+{{-- blade-formatter-enable --}}

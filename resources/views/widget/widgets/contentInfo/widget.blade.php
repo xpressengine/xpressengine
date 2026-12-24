@@ -15,8 +15,12 @@
     </div>
     <div class="panel-body">
         <ul>
-            <li>Total Document : {{ $viewData['totalDocument'] }}</li>
-            <li>Total User : {{ $viewData['totalUser'] }}</li>
+            <li>
+                Total Document : {{ $viewData['totalDocument'] }}
+            </li>
+            <li>
+                Total User : {{ $viewData['totalUser'] }}
+            </li>
         </ul>
     </div>
 </div>

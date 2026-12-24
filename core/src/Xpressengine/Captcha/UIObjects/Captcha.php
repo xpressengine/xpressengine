@@ -40,7 +40,10 @@ final class Captcha extends AbstractUIObject
         $uiObject = $uiObjectHandler->create(self::$id, $arguments);
 
         if (! $uiObject instanceof self) {
-            throw new UnexpectedUIObjectException(expectedClass: self::class, uiObjectId: self::$id);
+            throw new UnexpectedUIObjectException(
+                expectedClass: self::class,
+                uiObjectId: self::$id
+            );
         }
 
         return $uiObject;

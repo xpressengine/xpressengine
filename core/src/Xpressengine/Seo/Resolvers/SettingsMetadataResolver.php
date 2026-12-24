@@ -173,7 +173,11 @@ final class SettingsMetadataResolver extends BaseMetadataResolver
         $frontendTitle = $this->frontendHandler->output('title');
 
         if (is_scalar($frontendTitle) && $frontendTitle !== '') {
-            return mb_convert_case($this->translate((string) $frontendTitle), MB_CASE_TITLE, 'UTF-8');
+            return mb_convert_case(
+                $this->translate((string) $frontendTitle),
+                MB_CASE_TITLE,
+                'UTF-8'
+            );
         }
 
         $seoUsableTitle = $seoUsable?->getTitle();

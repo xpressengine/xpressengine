@@ -14,8 +14,8 @@
 namespace Xpressengine\Tests\DynamicField;
 
 use Illuminate\Events\Dispatcher;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use Xpressengine\DynamicField\AbstractSkin;
@@ -245,7 +245,7 @@ final class RegisterHandlerTest extends TestCase
         ];
 
         $pluginRegister->shouldReceive('get')->with(
-            $id.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN
+            $id.PluginRegister::KEY_DELIMITER.RegisterHandler::FIELD_SKIN,
         )
             ->andReturn($skins);
 

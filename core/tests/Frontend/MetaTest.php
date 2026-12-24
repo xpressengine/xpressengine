@@ -46,15 +46,15 @@ final class MetaTest extends TestCase
 
         $this->assertStringContainsString(
             '<meta http-equiv="httpEquiv" content="cc">',
-            $output
+            $output,
         );
         $this->assertStringContainsString(
             '<meta http-equiv="httpEquiv" content="bb">',
-            $output
+            $output,
         );
         $this->assertStringNotContainsString(
             '<meta http-equiv="httpEquiv" content="aa">',
-            $output
+            $output,
         );
     }
 
@@ -74,21 +74,21 @@ final class MetaTest extends TestCase
 
         $this->assertStringContainsString(
             '<meta http-equiv="httpEquiv" content="cc">',
-            $output
+            $output,
         );
         $this->assertStringContainsString(
             '<meta http-equiv="httpEquiv" content="bb">',
-            $output
+            $output,
         );
         $this->assertStringNotContainsString(
             '<meta http-equiv="httpEquiv" content="aa">',
-            $output
+            $output,
         );
     }
 
     public function test_output(): void
     {
-        $meta = new Meta;
+        $meta = new Meta();
         $meta->name('keyword')->content('key, word')->load();
 
         $this->assertEquals('<meta name="keyword" content="key, word">', trim(Meta::output()));
@@ -96,7 +96,7 @@ final class MetaTest extends TestCase
 
     public function test_charset(): void
     {
-        $meta = new Meta;
+        $meta = new Meta();
         $meta->charset('UTF-8')->load();
 
         $output = Meta::output();
@@ -106,7 +106,7 @@ final class MetaTest extends TestCase
 
     public function test_property(): void
     {
-        $meta = new Meta;
+        $meta = new Meta();
         $meta->property('keywords')->load();
 
         $output = Meta::output();
@@ -116,11 +116,11 @@ final class MetaTest extends TestCase
 
     public function test_output_multi(): void
     {
-        $meta = new Meta;
+        $meta = new Meta();
         $meta->name('keyword')->content('k,e,y')->load();
-        $meta = new Meta;
+        $meta = new Meta();
         $meta->name('description')->content('d,e,s,c')->load();
-        $meta = new Meta;
+        $meta = new Meta();
         $meta->httpEquiv('a')->content('b')->load();
 
         $output = Meta::output();
@@ -137,7 +137,7 @@ final class MetaTest extends TestCase
     {
         Meta::init();
 
-        $this->meta = new Meta;
+        $this->meta = new Meta();
 
         parent::setUp();
     }

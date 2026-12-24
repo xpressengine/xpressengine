@@ -67,6 +67,7 @@ final readonly class SwapImageAction
             if (! $originImage instanceof Image || ! $newImage instanceof Image) {
                 throw new NotFoundFileException(statusCode: 404);
             }
+
             $originThumbnails = $this->imageRepository->getThumbnails($originImage);
             $newThumbnails = $this->imageRepository->getThumbnails($newImage);
 
@@ -107,11 +108,13 @@ final readonly class SwapImageAction
             if ($originMeta === null) {
                 continue;
             }
+
             $newThumbnail = $this->findThumbnailByCode($newThumbnails, (string) $originMeta->code);
 
             if ($newThumbnail === null || ($newMeta = $newThumbnail->meta()->first()) === null) {
                 continue;
             }
+
             $this->swapFile($originThumbnail, $newThumbnail);
             $this->swapAttributes($originMeta, $newMeta);
         }
@@ -130,6 +133,7 @@ final readonly class SwapImageAction
         if ($originImageMeta === null || $newImageMeta === null) {
             throw new NotFoundFileException(statusCode: 404);
         }
+
         $this->swapAttributes($originImageMeta, $newImageMeta);
     }
 
@@ -229,12 +233,12 @@ final readonly class SwapImageAction
             || $newContent === null
             || $newContent === false
         ) {
-            throw new FileDoesNotExistException;
+            throw new FileDoesNotExistException();
         }
 
         try {
             if (! $originDisk->put($originPath, $newContent) || ! $newDisk->put($newPath, $originContent)) {
-                throw new WritingFailException;
+                throw new WritingFailException();
             }
         } catch (Throwable $error) {
             try {
@@ -242,7 +246,7 @@ final readonly class SwapImageAction
                 $newRestored = $newDisk->put($newPath, $newContent);
 
                 if (! $originRestored || ! $newRestored) {
-                    throw new WritingFailException;
+                    throw new WritingFailException();
                 }
             } catch (Throwable $cleanupError) {
                 report($cleanupError);
@@ -255,7 +259,7 @@ final readonly class SwapImageAction
     private function moveStoredFile($disk, string $from, string $to): void
     {
         if (! $disk->move($from, $to)) {
-            throw new WritingFailException;
+            throw new WritingFailException();
         }
     }
 

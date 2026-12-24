@@ -3,8 +3,6 @@
 @php
     /**
      * @var \Xpressengine\User\EmailInterface $mail
-     */
-    /**
      * @var mixed $token
      */
 @endphp

@@ -20,6 +20,7 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Tests\Support\RenderingTestCase;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Media\MediaManager;
 use Xpressengine\Skin\Actions\SkinSettingsAction;
@@ -29,7 +30,6 @@ use Xpressengine\Skin\Stores\SkinInstanceStore;
 use Xpressengine\Storage\Models\File;
 use Xpressengine\Storage\Repositories\FileRepository;
 use Xpressengine\Storage\Storage;
-use Tests\Support\RenderingTestCase;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -63,10 +63,10 @@ final class SkinRenderingTest extends RenderingTestCase
             'disk' => 'local',
         ]);
 
-        $old = new File;
+        $old = new File();
         $old->setRawAttributes(['id' => 'old']);
 
-        $new = new File;
+        $new = new File();
         $new->setRawAttributes([
             'id' => 'new',
             'clientname' => 'document.txt',
@@ -129,7 +129,7 @@ final class SkinRenderingTest extends RenderingTestCase
             );
         $this->app->instance(SkinInstanceStore::class, new SkinInstanceStore($store));
 
-        $skin = new SkinEntity(new class extends GenericSkin
+        $skin = new SkinEntity(new class() extends GenericSkin
         {
             protected static $id = 'test';
         });
@@ -164,7 +164,7 @@ final class SkinRenderingTest extends RenderingTestCase
         $this->app->instance(Storage::class, Mockery::mock(Storage::class));
         $this->app->instance(MediaManager::class, Mockery::mock(MediaManager::class));
 
-        $skin = new SkinEntity(new class extends GenericSkin
+        $skin = new SkinEntity(new class() extends GenericSkin
         {
             protected static $id = 'test';
         });

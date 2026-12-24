@@ -112,7 +112,10 @@ final class ReleaseProvider
     {
         if ($this->cachedCoreVersions === null) {
             $releaseVersionsUrl = self::RELEASE_BASE_URL.'/versions.txt';
-            $releaseVersionsResponse = $this->httpClient()->request(method: 'GET', uri: $releaseVersionsUrl);
+            $releaseVersionsResponse = $this->httpClient()->request(
+                method: 'GET',
+                uri: $releaseVersionsUrl
+            );
 
             if ($releaseVersionsResponse->getStatusCode() !== 200) {
                 throw new RuntimeException('fail to get released information');
@@ -120,7 +123,10 @@ final class ReleaseProvider
 
             $releaseVersions = [];
 
-            foreach (preg_split('/\r\n?|\n/', $releaseVersionsResponse->getBody()->getContents()) as $releaseVersionLine) {
+            foreach (preg_split(
+                '/\r\n?|\n/',
+                $releaseVersionsResponse->getBody()->getContents()
+            ) as $releaseVersionLine) {
                 $normalizedVersion = basename(trim($releaseVersionLine), suffix: '.zip');
 
                 if (preg_match(self::RELEASE_VERSION_PATTERN, $normalizedVersion)) {
@@ -143,6 +149,7 @@ final class ReleaseProvider
     public function getUpdatableVersions(): array
     {
         $currentCoreVersion = $this->currentVersion();
+
         return array_values(array_filter(
             $this->coreVersions(),
             static fn ($version) => version_compare($currentCoreVersion, $version) === -1,
@@ -160,7 +167,11 @@ final class ReleaseProvider
         $maxBytes = ZipExtractionPolicy::maxArchiveBytes();
 
         if (! $this->filesystem->isDirectory($downloadDirectory)
-            && ! $this->filesystem->makeDirectory($downloadDirectory, self::DOWNLOAD_DIRECTORY_PERMISSION, true)
+            && ! $this->filesystem->makeDirectory(
+                $downloadDirectory,
+                self::DOWNLOAD_DIRECTORY_PERMISSION,
+                true
+            )
             && ! $this->filesystem->isDirectory($downloadDirectory)
         ) {
             throw new RuntimeException("Cannot create release download directory [{$downloadDirectory}].");

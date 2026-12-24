@@ -84,8 +84,10 @@ class Storage
         return call_user_func_array([$this->fileRepository, $name], $arguments);
     }
 
-    public function find(string|int $id, array $columns = ['*']): ?File
-    {
+    public function find(
+        string|int $id,
+        array $columns = ['*']
+    ): ?File {
         return $this->fileRepository->find($id, $columns);
     }
 

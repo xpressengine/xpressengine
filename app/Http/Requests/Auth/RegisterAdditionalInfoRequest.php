@@ -42,7 +42,7 @@ final class RegisterAdditionalInfoRequest extends FormRequest
         );
 
         unset(
-            $rules['group_id'], $rules['profile_img_file']
+            $rules['group_id'], $rules['profile_img_file'],
         );
 
         return $rules;

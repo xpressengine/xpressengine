@@ -30,7 +30,7 @@ final class SkinEntityTest extends TestCase
 {
     public function test_getters(): void
     {
-        $entity = new SkinEntity(new TestSkin);
+        $entity = new SkinEntity(new TestSkin());
 
         $this->assertNull($entity->getTitle());
         $this->assertNull($entity->getDescription());
@@ -40,7 +40,7 @@ final class SkinEntityTest extends TestCase
 
     public function test_supports(): void
     {
-        $entity = new SkinEntity(new TestSkin);
+        $entity = new SkinEntity(new TestSkin());
 
         $this->assertTrue($entity->supportDesktop());
         $this->assertTrue($entity->supportMobile());
@@ -50,7 +50,7 @@ final class SkinEntityTest extends TestCase
 
     public function test_get_skin_preserves_runtime_state(): void
     {
-        $entity = new SkinEntity(new TestSkin);
+        $entity = new SkinEntity(new TestSkin());
 
         $entity->setting(['label' => 'Changed']);
 
@@ -59,7 +59,7 @@ final class SkinEntityTest extends TestCase
 
     public function test_to_array(): void
     {
-        $entity = new SkinEntity(new TestSkin);
+        $entity = new SkinEntity(new TestSkin());
 
         $this->assertEquals(
             [

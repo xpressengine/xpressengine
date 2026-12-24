@@ -3,14 +3,8 @@
 
     /**
      * @var string|null $name
-     */
-    /**
      * @var string|null $langKey
-     */
-    /**
      * @var bool|int|string|null $multiline
-     */
-    /**
      * @var array<int, object>|null $lines
      */
 
@@ -22,6 +16,7 @@
 
     XeFrontend::css('/assets/core/lang/langEditorBox.css')->load();
 @endphp
+
 <div
         class="lang-editor-box"
         data-name="{!! isset($name) ? htmlspecialchars($name, ENT_QUOTES, 'UTF-8') : '' !!}"

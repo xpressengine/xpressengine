@@ -8,7 +8,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class CleanTrashRequest extends FormRequest
 {
-    /** @return array<array-key, string> */
+    /**
+     * @return array<array-key, string>
+     */
     public function basketIds(): array
     {
         return $this->validated('ids');

@@ -35,7 +35,7 @@ readonly class FetchTagsAction
     public function fetchByWords(array $words, ?string $instanceId = null): EloquentCollection
     {
         if ($words === []) {
-            return new EloquentCollection;
+            return new EloquentCollection();
         }
 
         $tagBuilder = $this->query()->whereWordsIn($words);
@@ -104,8 +104,12 @@ readonly class FetchTagsAction
      *
      * @return EloquentCollection<int, Tag>
      */
-    public function fetchPopularPeriod(mixed $since, mixed $until = null, ?string $instanceId = null, int $take = 15): EloquentCollection
-    {
+    public function fetchPopularPeriod(
+        mixed $since,
+        mixed $until = null,
+        ?string $instanceId = null,
+        int $take = 15
+    ): EloquentCollection {
         $tagTableName = $this->tagTableName();
 
         $tagQuery = $this->query()->joinedTaggables(type: 'inner')
@@ -237,7 +241,7 @@ readonly class FetchTagsAction
      */
     private function tagTableName(): string
     {
-        return (new Tag)->getTable();
+        return (new Tag())->getTable();
     }
 
     /**
@@ -245,6 +249,6 @@ readonly class FetchTagsAction
      */
     private function taggablesTableName(): string
     {
-        return (new Tag)->getTaggablesTable();
+        return (new Tag())->getTaggablesTable();
     }
 }

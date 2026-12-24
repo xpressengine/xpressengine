@@ -25,7 +25,7 @@ final class UserInfoTest extends TestCase
 {
     public function test_build_dates_returns_thirty_day_window(): void
     {
-        $widget = new UserInfo;
+        $widget = new UserInfo();
         $method = new ReflectionMethod($widget, 'buildDates');
 
         /** @var array<int, string> $dates */
@@ -38,7 +38,7 @@ final class UserInfoTest extends TestCase
 
     public function test_empty_days_start_at_zero(): void
     {
-        $widget = new UserInfo;
+        $widget = new UserInfo();
 
         $datesMethod = new ReflectionMethod($widget, 'buildDates');
 
@@ -57,7 +57,7 @@ final class UserInfoTest extends TestCase
 
     public function test_apply_user_counts_increments_matching_day(): void
     {
-        $widget = new UserInfo;
+        $widget = new UserInfo();
 
         $datesMethod = new ReflectionMethod($widget, 'buildDates');
 
@@ -94,7 +94,7 @@ final class UserInfoTest extends TestCase
 
     public function test_build_chart_data_preserves_date_order(): void
     {
-        $widget = new UserInfo;
+        $widget = new UserInfo();
 
         $dates = ['2026-06-01', '2026-06-02', '2026-06-03'];
         $counts = [

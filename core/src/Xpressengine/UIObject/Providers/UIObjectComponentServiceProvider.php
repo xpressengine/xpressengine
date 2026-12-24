@@ -114,7 +114,11 @@ final class UIObjectComponentServiceProvider extends ServiceProvider
         foreach (self::BASE_UI_OBJECTS as $componentClass) {
             $normalizedComponentClass = $this->normalizeComponentClass($componentClass);
 
-            if (! $this->shouldRegisterComponent($pluginRegister, $registeredComponents, $normalizedComponentClass)) {
+            if (! $this->shouldRegisterComponent(
+                $pluginRegister,
+                $registeredComponents,
+                $normalizedComponentClass
+            )) {
                 continue;
             }
 
@@ -153,7 +157,10 @@ final class UIObjectComponentServiceProvider extends ServiceProvider
         }
 
         // PluginRegister가 이미 같은 component를 알고 있으면 중복 등록하지 않는다.
-        if ($this->pluginRegisterHasComponent($pluginRegister, $normalizedComponentClass) === true) {
+        if ($this->pluginRegisterHasComponent(
+            $pluginRegister,
+            $normalizedComponentClass
+        ) === true) {
             return false;
         }
 

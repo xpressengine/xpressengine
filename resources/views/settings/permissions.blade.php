@@ -1,17 +1,9 @@
 @php
     /**
      * @var array<string, array<array-key, array<string, mixed>>> $permissionGroups
-     */
-    /**
      * @var string $groupName
-     */
-    /**
      * @var array<array-key, array<string, mixed>> $group
-     */
-    /**
      * @var int|string $key
-     */
-    /**
      * @var array<string, mixed> $item
      */
 @endphp
@@ -25,7 +17,7 @@
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <div class="col-sm-12">
-            <!--[D] accordion 효과 제거 시 panel-group에 id="accordion" 추가 -->
+            {{-- [D] accordion 효과 제거 시 panel-group에 id="accordion" 추가 --}}
             <div
                     class="panel-group"
                     id="accordion"
@@ -50,7 +42,9 @@
                                 >
                                     <i class="xi-angle-down"></i>
                                     <i class="xi-angle-up"></i>
-                                    <span class="sr-only">{{ xe_trans('xe::closeMenu') }}</span>
+                                    <span class="sr-only">
+                                        {{ xe_trans('xe::closeMenu') }}
+                                    </span>
                                 </a>
                             </div>
                         </div>
@@ -61,7 +55,7 @@
                         >
                             @foreach ($group as $key => $item)
                                 <form method="post"
-                                    action="{{ route('settings.setting.update.permission', $item['id']) }}"
+                                        action="{{ route('settings.setting.update.permission', $item['id']) }}"
                                 >
                                     <div class="panel-body">
                                         @csrf

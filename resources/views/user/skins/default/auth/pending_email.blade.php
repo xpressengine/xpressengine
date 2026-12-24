@@ -33,7 +33,9 @@
                         class="xu-button xu-button--default xu-button--large user__button-default"
                         style="width: 150px"
                 >
-                    <span class="xu-button__text">{{ xe_trans('xe::resendEmail') }}</span>
+                    <span class="xu-button__text">
+                        {{ xe_trans('xe::resendEmail') }}
+                    </span>
                 </button>
             </div>
         </form>

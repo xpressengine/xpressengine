@@ -120,7 +120,7 @@ final class PresenterBindServiceProvider extends ServiceProvider
                     'XeFrontend',
                 );
 
-                return new $frontendHandler;
+                return new $frontendHandler();
             },
         );
 

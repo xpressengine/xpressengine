@@ -36,7 +36,6 @@ class UserRepository implements UserRepositoryInterface
     /**
      * create
      *
-     *
      * @return User
      */
     public function create(#[\SensitiveParameter] array $data)

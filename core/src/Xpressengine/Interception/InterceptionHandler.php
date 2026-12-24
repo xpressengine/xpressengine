@@ -18,7 +18,6 @@ namespace Xpressengine\Interception;
 use Closure;
 use Illuminate\Support\Facades\Log;
 use Throwable;
-
 use Xpressengine\Interception\Advisor\Advisor;
 use Xpressengine\Interception\Advisor\AdvisorRegistry;
 use Xpressengine\Interception\Exceptions\DuplicateAdvisorNameException;

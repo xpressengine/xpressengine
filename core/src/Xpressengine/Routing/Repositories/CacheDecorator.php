@@ -228,7 +228,11 @@ class CacheDecorator implements RouteRepository
      */
     protected function cachingItem(InstanceRoute $route)
     {
-        $this->cache->put($this->getCacheKey($route->site_key.'_'.$route->url), $route, $this->seconds);
+        $this->cache->put(
+            $this->getCacheKey($route->site_key.'_'.$route->url),
+            $route,
+            $this->seconds
+        );
         $this->cache->put($this->getCacheKey($route->instance_id), $route, $this->seconds);
     }
 

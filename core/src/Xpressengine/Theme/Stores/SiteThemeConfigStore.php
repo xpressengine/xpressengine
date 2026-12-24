@@ -64,7 +64,10 @@ final readonly class SiteThemeConfigStore
         $selection = $this->loadSiteThemeId();
 
         if (! is_array($selection)) {
-            $selection = is_string($selection) ? array_fill_keys(['desktop', 'mobile'], $selection) : [];
+            $selection = is_string($selection) ? array_fill_keys(
+                ['desktop', 'mobile'],
+                $selection
+            ) : [];
         }
         $selection[$mode->value] = $siteThemeSelection;
         $this->configManager->setVal(self::SITE_THEME_VALUE_KEY, $selection);

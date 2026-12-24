@@ -25,6 +25,7 @@ use Xpressengine\AppConfig\Facades\DebugConfig;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Plugin\SupportInfoTrait;
 use Xpressengine\Presenter\Html\FrontendHandler;
+
 use Xpressengine\Theme\ThemeHandler;
 
 /**
@@ -193,6 +194,7 @@ abstract class GenericTheme extends AbstractTheme
             if (DebugConfig::isDebugEnabled()) {
                 throw $error;
             }
+
             app(ExceptionHandler::class)->report($error);
 
             return new HtmlString('');

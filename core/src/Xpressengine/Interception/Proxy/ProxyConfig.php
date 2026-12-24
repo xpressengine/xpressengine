@@ -85,7 +85,7 @@ final class ProxyConfig
         $path = $reflectionClass->getFileName();
 
         if ($path === false) {
-            throw new InvalidClassCodeException;
+            throw new InvalidClassCodeException();
         }
 
         return $path;
@@ -123,7 +123,7 @@ final class ProxyConfig
                 && ! interface_exists($this->class)
                 && ! trait_exists($this->class)
             ) {
-                throw new InvalidClassCodeException;
+                throw new InvalidClassCodeException();
             }
 
             $this->reflectionClass = new ReflectionClass($this->class);

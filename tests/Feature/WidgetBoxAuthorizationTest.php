@@ -44,7 +44,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
     public function test_management_routes_require_target_grant(string $state, string $actor): void
     {
         $permissions = app(PermissionHandler::class);
-        $permissions->register('widgetbox', new Grant);
+        $permissions->register('widgetbox', new Grant());
 
         $id = (string) Str::uuid();
         $box = app(WidgetBoxHandler::class)->create([
@@ -67,10 +67,10 @@ final class WidgetBoxAuthorizationTest extends TestCase
 
         $name = 'widgetbox.'.$id;
         $grant = match ($state) {
-            'empty' => new Grant,
-            'undefined' => (new Grant)->set('visible', Grant::RATING_TYPE, Rating::GUEST),
+            'empty' => new Grant(),
+            'undefined' => (new Grant())->set('visible', Grant::RATING_TYPE, Rating::GUEST),
             'explicit-empty' => new Grant(['edit' => []]),
-            'deny' => (new Grant)->set('edit', [
+            'deny' => (new Grant())->set('edit', [
                 'user' => [
                     'editor',
                     'admin',
@@ -80,11 +80,11 @@ final class WidgetBoxAuthorizationTest extends TestCase
                     'admin',
                 ],
             ]),
-            'allow' => (new Grant)->set('edit', Grant::USER_TYPE, [
+            'allow' => (new Grant())->set('edit', Grant::USER_TYPE, [
                 'editor',
                 'admin',
             ]),
-            'guest-allow' => (new Grant)->set('edit', Grant::RATING_TYPE, Rating::GUEST),
+            'guest-allow' => (new Grant())->set('edit', Grant::RATING_TYPE, Rating::GUEST),
             default => null,
         };
 
@@ -95,7 +95,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         }
 
         if ($actor !== 'guest') {
-            $user = new User;
+            $user = new User();
             $user->id = $actor;
             $user->rating = $actor === 'admin' ? Rating::SUPER : Rating::USER;
             $this->actingAs($user);
@@ -159,7 +159,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
             $this->assertSame(BootstrapPresenter::class, $box->getPresenter());
             $this->assertSame(
                 'updated-layout',
-                $box->content[0]['options']['attributes']['id']
+                $box->content[0]['options']['attributes']['id'],
             );
         } else {
             $this->assertSame($originalContent, $box->content);
@@ -170,7 +170,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
 
     public function test_preview_and_update_reject_unregistered_presenters(): void
     {
-        $user = new User;
+        $user = new User();
         $user->id = 'editor';
         $user->rating = Rating::USER;
         $this->actingAs($user);
@@ -179,7 +179,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         app(WidgetBoxHandler::class)->create(['id' => $id]);
         app(PermissionHandler::class)->register(
             'widgetbox.'.$id,
-            (new Grant)->set('edit', Grant::USER_TYPE, ['editor'])
+            (new Grant())->set('edit', Grant::USER_TYPE, ['editor']),
         );
 
         $payload = ['data' => '[]', 'presenter' => stdClass::class];
@@ -218,18 +218,18 @@ final class WidgetBoxAuthorizationTest extends TestCase
     public function test_management_rejects_foreign_widget_or_site_grants(): void
     {
         $permissions = app(PermissionHandler::class);
-        $permissions->register('widgetbox', new Grant);
+        $permissions->register('widgetbox', new Grant());
 
         $id = (string) Str::uuid();
         $box = app(WidgetBoxHandler::class)->create(['id' => $id]);
 
         $permissions->destroy('widgetbox.'.$id);
 
-        $grant = (new Grant)->set('edit', Grant::USER_TYPE, ['editor']);
+        $grant = (new Grant())->set('edit', Grant::USER_TYPE, ['editor']);
         $permissions->register('widgetbox.other-'.$id, $grant);
         $permissions->register('widgetbox.'.$id, $grant, 'other-'.$id);
 
-        $user = new User;
+        $user = new User();
         $user->id = 'editor';
         $user->rating = Rating::USER;
         $this->actingAs($user);
@@ -276,7 +276,7 @@ final class WidgetBoxAuthorizationTest extends TestCase
         $permissions = app(PermissionHandler::class);
         $permissions->register(
             'widgetbox',
-            (new Grant)->set('edit', Grant::USER_TYPE, ['editor'])
+            (new Grant())->set('edit', Grant::USER_TYPE, ['editor']),
         );
 
         $id = (string) Str::uuid();
@@ -294,9 +294,9 @@ final class WidgetBoxAuthorizationTest extends TestCase
             ],
         ]);
 
-        $permissions->register('widgetbox.'.$id, new Grant);
+        $permissions->register('widgetbox.'.$id, new Grant());
 
-        $user = new User;
+        $user = new User();
         $user->id = 'editor';
         $user->rating = Rating::USER;
         $this->actingAs($user);

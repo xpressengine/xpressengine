@@ -38,7 +38,7 @@ final class SpotlightContainer
     public function __construct(
         private readonly ?LoggerInterface $logger = null,
     ) {
-        $this->entityCollection = new SpotlightEntityCollection;
+        $this->entityCollection = new SpotlightEntityCollection();
     }
 
     /**

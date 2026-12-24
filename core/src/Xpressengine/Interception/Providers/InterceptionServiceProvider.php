@@ -63,8 +63,8 @@ final class InterceptionServiceProvider extends ServiceProvider
                             checkFileTime: true,
                         ),
                         [
-                            new ClassPipe,
-                            new MethodDefinitionPipe,
+                            new ClassPipe(),
+                            new MethodDefinitionPipe(),
                         ],
                     ),
                 );

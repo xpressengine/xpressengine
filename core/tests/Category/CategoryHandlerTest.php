@@ -14,10 +14,11 @@
 namespace Xpressengine\Tests\Category;
 
 use Exception;
-use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
+use Throwable;
 use Xpressengine\Category\CategoryHandler;
 use Xpressengine\Category\Repositories\CategoryItemRepository;
 use Xpressengine\Category\Repositories\CategoryRepository;
@@ -298,7 +299,7 @@ final class CategoryHandlerTest extends TestCase
      *     CategoryItemRepository&MockInterface
      * }
      *
-     * @throws \Throwable
+     * @throws Throwable
      */
     protected function getMocks(): array
     {

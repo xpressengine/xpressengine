@@ -35,8 +35,6 @@ use Xpressengine\Site\SiteHandler;
 #[Description('Update site host information')]
 final class SiteHostUpdateCommand extends Command
 {
-
-
     /**
      * 사이트 host 갱신 명령에 필요한 의존성을 초기화한다.
      */
@@ -133,6 +131,6 @@ final class SiteHostUpdateCommand extends Command
             return $host;
         }
 
-        throw new InvalidArgumentException;
+        throw new InvalidArgumentException();
     }
 }

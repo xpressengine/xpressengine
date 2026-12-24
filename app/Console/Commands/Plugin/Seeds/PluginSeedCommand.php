@@ -39,8 +39,6 @@ use Xpressengine\Plugin\PluginHandler;
 #[Description('Seed the plugin\'s database with records')]
 final class PluginSeedCommand extends Command
 {
-
-
     /**
      * 플러그인 seed 명령에 필요한 의존성을 초기화한다.
      */
@@ -132,7 +130,6 @@ final class PluginSeedCommand extends Command
     /**
      * 명령 입력의 플러그인 식별자에 해당하는 플러그인 엔티티를 조회한다.
      *
-     *
      * @throws RuntimeException 플러그인을 찾을 수 없을 때 발생한다.
      */
     private function resolvePlugin(): PluginEntity
@@ -150,7 +147,6 @@ final class PluginSeedCommand extends Command
 
     /**
      * 플러그인 진입 클래스 네임스페이스를 기준으로 실행할 seeder FQCN을 조립한다.
-     *
      *
      * @throws ReflectionException 플러그인 진입 클래스가 reflection으로 해석되지 않을 때 발생한다.
      */
