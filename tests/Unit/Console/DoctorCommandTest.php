@@ -186,7 +186,7 @@ final class DoctorCommandTest extends TestCase
     public function test_doctor_distinguishes_live_failed_and_unverifiable_operations(): void
     {
         $operator = new Operator($this->storage.'/app/operations.json');
-        $operator->setPluginMode()->expiresAt(date(DATE_ATOM, time() + 3600));
+        $operator->setPluginMode()->expiresAt(date(DATE_ATOM, time() + 3_600));
         $lease = $operator->startProcess();
 
         try {

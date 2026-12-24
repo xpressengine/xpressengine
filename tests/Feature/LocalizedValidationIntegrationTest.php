@@ -82,14 +82,15 @@ final class LocalizedValidationIntegrationTest extends TestCase
         xe_trans()->setLocale('en');
         $prefix = 'xe_lang_preprocessor://form/seq/1';
         request()->merge([
-            "$prefix/name" => 'title',
-            "$prefix/locale/ko" => '제목',
-            "$prefix/locale/en" => '',
+            "{$prefix}/name" => 'title',
+            "{$prefix}/locale/ko" => '제목',
+            "{$prefix}/locale/en" => '',
         ]);
         $validate = static fn () => app('validator')->make(['title' => '제목'], ['title' => 'langRequired']);
 
         $this->assertTrue($validate()->fails());
-        request()->merge(["$prefix/locale/en" => 'Title']);
+        request()->merge(["{$prefix}/locale/en" => 'Title']);
+
         $this->assertTrue($validate()->passes());
 
         $connection = app('db')->connection();

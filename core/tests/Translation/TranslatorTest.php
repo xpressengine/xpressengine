@@ -20,6 +20,9 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Translation\ArrayLoader;
+use Illuminate\Translation\Translator as FileTranslator;
+use LogicException;
 use Xpressengine\Database\Eloquent\DynamicModel;
 use Xpressengine\Translation\Exceptions\EmptyLocaleException;
 use Xpressengine\Translation\Loaders\LangFileLoader;
@@ -229,7 +232,7 @@ final class TranslatorTest extends TranslationTestCase
             self::assertArrayNotHasKey('title_lang_key', $model->makeHidden('title_lang_key')->toArray());
             self::assertSame(['title' => '카메라'], $model->setVisible(['title', 'origin_lang_key'])->toArray());
 
-            $this->expectException(\LogicException::class);
+            $this->expectException(LogicException::class);
             $model->title_lang_key = 'user::another';
         } finally {
             Container::setInstance($previous);
@@ -283,6 +286,34 @@ final class TranslatorTest extends TranslationTestCase
             'ko' => 'fallback',
         ], $translator->all('edge::empty')->all());
         $this->assertSame('missing', $translator->get('edge::missing', ['name' => 'member']));
+    }
+
+    public function test_file_fallback_preserves_requested_locale_and_database_overrides(): void
+    {
+        $loader = new ArrayLoader();
+        $loader->addMessages('ko', 'operation', ['recover' => ':id 복구']);
+        $loader->addMessages('en', 'operation', ['recover' => 'Recover :id', 'refresh' => 'Refresh']);
+        $loader->addMessages('ko', 'other', ['label' => '기타']);
+        $fileTranslator = new FileTranslator($loader, 'en');
+        $fileTranslator->setFallback('en');
+
+        $repo = $this->getRepo();
+        $repo->putLine('laravel', 'operation.recover', 'en', 'Restore :id');
+        $repo->putLine('laravel', 'operation.refresh', 'en', 'Refresh status');
+
+        $translator = new Translator(
+            ['locales' => ['en', 'ko'], 'localeTexts' => [], 'fileFallbackGroups' => ['operation']],
+            $this->getKeyGen(),
+            $repo,
+            $this->getLoader(),
+            $this->getLoader(),
+            $fileTranslator,
+        );
+
+        $this->assertSame('42 복구', $translator->get('operation.recover', ['id' => '42'], 'ko'));
+        $this->assertSame('Restore 42', $translator->get('operation.recover', ['id' => '42'], 'en'));
+        $this->assertSame('Refresh status', $translator->get('operation.refresh', [], 'ko'));
+        $this->assertSame('other.label', $translator->get('other.label', [], 'ko'));
     }
 
     public function test_xe_and_laravel_imports_preserve_php_and_json(): void

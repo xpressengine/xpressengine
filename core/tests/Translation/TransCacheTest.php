@@ -18,6 +18,7 @@ use Illuminate\Cache\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Database\SQLiteConnection;
+use InvalidArgumentException;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
@@ -147,7 +148,7 @@ final class TransCacheTest extends TestCase
             self::assertSame(['ko' => '카메라'], $product->transAll('title'));
             self::assertSame('카메라', $product->title);
 
-            $this->expectException(\InvalidArgumentException::class);
+            $this->expectException(InvalidArgumentException::class);
             $this->database->transaction(fn () => $product->saveTranslations(['title' => 'user::forged']));
         } finally {
             Container::setInstance($previous);

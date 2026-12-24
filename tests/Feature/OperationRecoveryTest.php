@@ -77,7 +77,10 @@ final class OperationRecoveryTest extends TestCase
                 '<script>alert(1)</script>',
                 $response->json('data.log'),
             );
-            $this->assertStringNotContainsString('private-value', $response->json('data.log'));
+            self::assertStringContainsString('Proxy-Authorization: [REDACTED]', $response->json('data.log'));
+            $response
+                ->assertDontSee('private-value', false)
+                ->assertDontSee('operation-proxy-fixture', false);
 
             $this->postJson(
                 route(
@@ -97,8 +100,17 @@ final class OperationRecoveryTest extends TestCase
         }
     }
 
-    public function test_operation_states_keep_distinct_follow_up_actions(): void
-    {
+    #[DataProvider('operationLocales')]
+    public function test_operation_states_keep_distinct_follow_up_actions(
+        string $locale,
+        string $heading,
+        string $refresh,
+        string $recover,
+        string $failed,
+        string $ended,
+        string $plugin,
+        string $missingLog,
+    ): void {
         $this->admin();
         $this->operator->setPluginMode(false)->save();
 
@@ -129,9 +141,13 @@ final class OperationRecoveryTest extends TestCase
 
         fclose($lease);
 
-        $this->getJson(route('settings.operation.progress', [], false))->assertOk()
+        $this->getJson(route('settings.operation.progress', ['_l' => $locale], false))->assertOk()
             ->assertJsonPath('data.status', 'failed')
             ->assertJsonPath('data.process', 'ended')
+            ->assertJsonPath('data.status_label', $failed)
+            ->assertJsonPath('data.process_label', $ended)
+            ->assertJsonPath('data.type_label', $plugin)
+            ->assertJsonPath('data.log_error', $missingLog)
             ->assertJsonPath('data.recoverable', true)
             ->assertJsonPath('data.succeed', false)
             ->assertJsonPath('data.last_error', 'Failure: token=[REDACTED]')
@@ -155,12 +171,41 @@ final class OperationRecoveryTest extends TestCase
 
         $this->get(route(
             'settings.operation.index',
-            [],
+            ['_l' => $locale],
             false,
         ), ['Accept' => 'text/html'])->assertOk()
-            ->assertSee('Refresh status')
-            ->assertSee('Recover ended operation')
+            ->assertSee($heading)
+            ->assertSee($refresh)
+            ->assertSee($recover)
+            ->assertSee('<code>php artisan xe:operation:status</code>', escape: false)
+            ->assertSee('<code>php artisan xe:operation:log</code>', escape: false)
             ->assertDontSee('private-value');
+    }
+
+    public static function operationLocales(): array
+    {
+        return [
+            'Korean' => [
+                'ko',
+                '작업 상태',
+                '상태 새로고침',
+                '종료된 작업 복구',
+                '실패',
+                '종료됨',
+                '플러그인',
+                '작업 로그가 없거나 로그 디렉터리 밖에 있습니다.',
+            ],
+            'English' => [
+                'en',
+                'Operation status',
+                'Refresh status',
+                'Recover ended operation',
+                'Failed',
+                'Ended',
+                'Plugin',
+                'The operation log is missing or outside the log directory.',
+            ],
+        ];
     }
 
     public function test_recovery_separates_retry_and_rejects_replacement_owners(): void
@@ -174,9 +219,13 @@ final class OperationRecoveryTest extends TestCase
 
         $response = $this->postJson(route(
             'settings.operation.recover',
-            [],
+            ['_l' => 'ko'],
             false,
-        ), ['id' => $id])->assertOk();
+        ), ['id' => $id])->assertOk()
+            ->assertJsonPath(
+                'message',
+                '작업을 복구했습니다. 작업을 다시 시작하지는 않았습니다. 재시도하기 전에 실패 원인을 확인하세요.',
+            );
 
         $this->assertSame(
             $original,
@@ -197,9 +246,10 @@ final class OperationRecoveryTest extends TestCase
 
         $this->postJson(route(
             'settings.operation.recover',
-            [],
+            ['_l' => 'en'],
             false,
-        ), ['id' => $id])->assertStatus(409);
+        ), ['id' => $id])->assertStatus(409)
+            ->assertJsonPath('message', 'The operation was changed by another process. Refresh its status.');
 
         $this->assertSame(
             $replacement,
@@ -307,6 +357,8 @@ final class OperationRecoveryTest extends TestCase
         $this->assertSame(0, $log->execute([]));
         $this->assertStringContainsString('<script>alert(1)</script>', $log->getDisplay());
         $this->assertStringNotContainsString('private-value', $log->getDisplay());
+        self::assertStringContainsString('Proxy-Authorization: [REDACTED]', $log->getDisplay());
+        self::assertStringNotContainsString('operation-proxy-fixture', $log->getDisplay());
         $this->assertSame(1, $reset->execute([], ['interactive' => false]));
         $this->assertSame(
             $original,
@@ -538,7 +590,7 @@ final class OperationRecoveryTest extends TestCase
 
         file_put_contents(
             $this->directory.'/logs/current.log',
-            "token=private-value\n<script>alert(1)</script>\n",
+            "token=private-value\nProxy-Authorization: Basic operation-proxy-fixture\n<script>alert(1)</script>\n",
         );
 
         return $lease;

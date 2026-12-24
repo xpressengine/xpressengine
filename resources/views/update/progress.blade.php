@@ -6,12 +6,14 @@
 
 <li class="list-group-item">
     <div class="left-group">
-        <p>{{ $status['type'] ?? 'Unknown' }}: {{ $status['status'] }} / {{ $status['process'] }}
+        <p>
+            {{ $status['type_label'] }}: {{ $status['status_label'] }} / {{ $status['process_label'] }}
         </p>
 
         @if ($status['expired'])
-            <p>{{ xe_trans('xe::timeoutExceeded') }}. Process termination must be confirmed before
-                recovery.</p>
+            <p>
+                {{ xe_trans('operation.expiredHint') }}
+            </p>
         @endif
 
         @if ($status['last_error'])

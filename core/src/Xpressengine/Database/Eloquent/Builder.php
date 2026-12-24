@@ -53,12 +53,15 @@ class Builder extends OriginBuilder
     {
         $qualified = $this->translationColumn($column);
         $this->query->whereNested(static function (QueryBuilder $query) use ($qualified, $pattern) {
-            $query->whereRaw("substr($qualified, 1, 6) <> 'user::' and $qualified like ?", [$pattern])
+            $query->whereRaw(
+                "substr({$qualified}, 1, 6) <> 'user::' and {$qualified} like ?",
+                [$pattern]
+            )
                 ->orWhereExists(static function (QueryBuilder $lines) use ($qualified, $pattern) {
                     $lines->selectRaw('1')->from('translation')
                         ->where('namespace', 'user')
-                        ->whereRaw("substr($qualified, 1, 6) = 'user::'")
-                        ->whereRaw("item = substr($qualified, 7)")
+                        ->whereRaw("substr({$qualified}, 1, 6) = 'user::'")
+                        ->whereRaw("item = substr({$qualified}, 7)")
                         ->where('value', 'like', $pattern);
                 });
         });
@@ -122,7 +125,7 @@ class Builder extends OriginBuilder
         $lines = $this->query->newQuery()->from('translation')
             ->select('value')
             ->where('namespace', 'user')
-            ->whereRaw("item = substr($qualified, 7)")
+            ->whereRaw("item = substr({$qualified}, 7)")
             ->whereIn('locale', $locales);
 
         foreach ($locales as $locale) {
@@ -135,7 +138,7 @@ class Builder extends OriginBuilder
         $lines->limit(1);
 
         return $this->query->newQuery()->selectRaw(
-            "case when substr($qualified, 1, 6) = 'user::' then coalesce((".$lines->toSql()."), '') else $qualified end",
+            "case when substr({$qualified}, 1, 6) = 'user::' then coalesce((".$lines->toSql()."), '') else {$qualified} end",
             $lines->getBindings(),
         );
     }

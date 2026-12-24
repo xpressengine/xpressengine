@@ -25,6 +25,7 @@ use Throwable;
 use Xpressengine\Doctor\Diagnostics\Doctor;
 use Xpressengine\Foundation\Application;
 use Xpressengine\Foundation\Operations\CoreOperation;
+use Xpressengine\Foundation\Operations\OperationDiagnostic;
 use Xpressengine\Foundation\Operations\OperationErrorClassifier;
 use Xpressengine\Foundation\Operator;
 use Xpressengine\Foundation\ReleaseProvider;
@@ -173,7 +174,10 @@ final class UpdateController extends Controller
             return redirect()->to($this->resolveOperationDoneRoute($operator));
         }
 
-        return XePresenter::make('update.operation', ['status' => $status]);
+        return XePresenter::make(
+            'update.operation',
+            ['status' => $this->localizeOperationStatus($status)]
+        );
     }
 
     /**
@@ -186,11 +190,13 @@ final class UpdateController extends Controller
         try {
             $backup = $operator->recover($request->operationId());
         } catch (Throwable $e) {
-            return response()->json(['message' => LogMasker::mask($e->getMessage())], 409);
+            $message = $this->localizeOperationDiagnostic(LogMasker::mask($e->getMessage()));
+
+            return response()->json(['message' => $message], 409);
         }
 
         return response()->json([
-            'message' => 'Operation recovered; it has not been restarted. Review the failure before retrying.',
+            'message' => xe_trans('operation.recovered'),
             'backup' => basename($backup),
         ]);
     }
@@ -205,7 +211,7 @@ final class UpdateController extends Controller
         $log = $status['diagnostic']
             ? [
                 'text' => null,
-                'error' => 'Fix the state diagnostic before reading logs.',
+                'error' => xe_trans('operation.logStateInvalid'),
                 'truncated' => false,
             ]
             : $operator->readLog($status['id'], storage_path());
@@ -223,9 +229,7 @@ final class UpdateController extends Controller
             $status,
         );
 
-        $retryReason = $retry === null
-            ? 'Retry is separate from recovery. Review the cause and installed packages; core resume requires the matching local release newer than the installed version.'
-            : 'Review the core update options before resuming the matching local release.';
+        $retryReason = xe_trans($retry === null ? 'operation.retryUnavailable' : 'operation.retryAvailable');
 
         $failed = ! $inProgress && in_array($status['status'], ['failed', 'expired'], true);
 
@@ -234,6 +238,8 @@ final class UpdateController extends Controller
             $doctor,
             $log['text'] ?? $status['error_message'] ?? $status['last_error'],
         ) : null;
+
+        $status = $this->localizeOperationStatus($status);
 
         return api_render(
             'update.progress',
@@ -245,12 +251,35 @@ final class UpdateController extends Controller
                 'succeed' => $succeed,
                 'redirect' => ! $inProgress && ! $status['diagnostic'] ? $this->resolveOperationDoneRoute($operator) : null,
                 'log' => $log['text'],
-                'log_error' => $log['error'],
+                'log_error' => $this->localizeOperationDiagnostic($log['error']),
                 'log_truncated' => $log['truncated'],
                 'retry_url' => $retry,
                 'retry_reason' => $retryReason,
             ],
         );
+    }
+
+    /**
+     * @param array<string, mixed> $status
+     * @return array<string, mixed>
+     */
+    private function localizeOperationStatus(array $status): array
+    {
+        $status['recovery_reason'] = $this->localizeOperationDiagnostic($status['recovery_reason']);
+        $status['type_label'] = xe_trans(
+            $status['type'] === null ? 'operation.state.unknown' : 'operation.type.'.$status['type'],
+        );
+        $status['status_label'] = xe_trans('operation.state.'.$status['status']);
+        $status['process_label'] = xe_trans('operation.state.'.$status['process']);
+
+        return $status;
+    }
+
+    private function localizeOperationDiagnostic(?string $message): ?string
+    {
+        $diagnostic = $message === null ? null : OperationDiagnostic::tryFrom($message);
+
+        return $diagnostic === null ? $message : xe_trans('operation.diagnostic.'.$diagnostic->name);
     }
 
     private function operationRetry(Operator $operator, array $status): ?string

@@ -35,7 +35,7 @@ use Xpressengine\Translation\Translator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://www.xpressengine.com/
  */
-class TranslationServiceProvider extends ServiceProvider
+final class TranslationServiceProvider extends ServiceProvider
 {
     private const string LANG_REQUIRED_DEFAULT_MESSAGE = 'The :attribute field is required.';
 
@@ -130,14 +130,24 @@ class TranslationServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(Translator::class, function ($app) {
-            $translationDatabase = new TransCachedDatabase($app[DatabaseHandler::class]->connection());
-            $cache = new TransCache($app['cache']->driver(), $translationDatabase);
-            $fileLoader = new LangFileLoader($app['files']);
-            $urlLoader = new LangURLLoader;
-
-            return new Translator($app['config']['xe.lang'], $app[Keygen::class], $cache, $fileLoader, $urlLoader);
-        });
+        $this->app->singleton(
+            Translator::class,
+            function ($app) {
+                $translationDatabase = new TransCachedDatabase($app[DatabaseHandler::class]->connection());
+                $cache = new TransCache($app['cache']->driver(), $translationDatabase);
+                $fileLoader = new LangFileLoader($app['files']);
+                $urlLoader = new LangURLLoader();
+    
+                return new Translator(
+                    $app['config']['xe.lang'],
+                    $app[Keygen::class],
+                    $cache,
+                    $fileLoader,
+                    $urlLoader,
+                    $app['translator'],
+                );
+            }
+        );
         $this->app->alias(Translator::class, 'xe.translator');
 
         $this->app->resolving('validator', function ($instance, $app) {

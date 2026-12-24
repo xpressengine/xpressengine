@@ -18,6 +18,7 @@ namespace Xpressengine\Translation;
 use Illuminate\Contracts\Translation\Translator as TranslatorContract;
 use Illuminate\Support\Collection;
 use Illuminate\Translation\MessageSelector;
+use Illuminate\Translation\Translator as FileTranslator;
 use InvalidArgumentException;
 use LogicException;
 use UnexpectedValueException;
@@ -55,15 +56,19 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
 
     private ?MessageSelector $selector = null;
 
+    private array $fileFallbackGroups;
+
     public function __construct(
         array $config,
         private Keygen $keyGen,
         private Repository $repo,
         private LoaderInterface $fileLoader,
         private LoaderInterface $urlLoader,
+        private ?FileTranslator $fileTranslator = null,
     ) {
         $this->setLocales($config['locales']);
         $this->setLocaleTexts($config['localeTexts']);
+        $this->fileFallbackGroups = array_fill_keys($config['fileFallbackGroups'] ?? [], true);
     }
 
     public function getLocales(): array
@@ -484,11 +489,18 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         $namespace = $this->getOriginNamespace($namespace);
         $line = $this->repo->getLine($namespace, $item, $locale);
 
-        if ($line === null) {
-            return null;
+        if (
+            $line === null
+            && $this->fileTranslator !== null
+            && $namespace === $this->getLaravelNamespace()
+            && isset($this->fileFallbackGroups[strstr($item, '.', true)])
+            && in_array($locale, $this->locales, true)
+        ) {
+            $fileLine = $this->fileTranslator->get($item, [], $locale, fallback: false);
+            $line = is_string($fileLine) && $fileLine !== $item ? $fileLine : null;
         }
 
-        return $this->makeReplacements($line, $replace);
+        return $line === null ? null : $this->makeReplacements($line, $replace);
     }
 
     protected function makeReplacements($line, array $replace): mixed

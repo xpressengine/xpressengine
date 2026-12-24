@@ -30,7 +30,7 @@ final class TranslationRules
 
         foreach ($locales as $locale) {
             if (array_key_exists($locale, $translations)) {
-                $rules["translations.$locale"] = [is_array($translations[$locale]) ? $fieldRule : 'missing'];
+                $rules["translations.{$locale}"] = [is_array($translations[$locale]) ? $fieldRule : 'missing'];
             }
         }
 
@@ -57,14 +57,15 @@ final class TranslationRules
                     continue;
                 }
 
-                $path = "translations.$locale.$field";
+                $path = "translations.{$locale}.{$field}";
+
                 if ($direct && $legacy) {
                     // 같은 값을 보내더라도 어느 쪽에도 우선권을 주지 않는다.
                     $rules[$path] = ['missing'];
                 }
 
                 if (! $legacy || $direct) {
-                    $path = is_array($lines) ? "$field.$locale" : $field;
+                    $path = is_array($lines) ? "{$field}.{$locale}" : $field;
                 }
 
                 if ($primary) {

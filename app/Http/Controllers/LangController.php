@@ -243,7 +243,7 @@ final class LangController extends Controller
     }
 
     /**
-     * Search line for a searched list.
+     * 조회 결과의 각 번역 항목에 언어별 문구를 붙인다.
      *
      * @param array $searchList search list
      * @return void

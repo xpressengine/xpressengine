@@ -24,6 +24,7 @@ use Throwable;
 use UnexpectedValueException;
 use Xpressengine\Foundation\Operations\CoreOperation;
 use Xpressengine\Foundation\Operations\Operation;
+use Xpressengine\Foundation\Operations\OperationDiagnostic;
 use Xpressengine\Foundation\Operations\PluginOperation;
 use Xpressengine\Foundation\Operations\PrivateOperation;
 use Xpressengine\Support\LogMasker;
@@ -397,7 +398,7 @@ final class Operator
                 'error_code' => null,
                 'error_message' => null,
                 'recoverable' => false,
-                'recovery_reason' => 'State is unreadable or corrupt. Preserve it and check storage permissions; recovery is refused.',
+                'recovery_reason' => OperationDiagnostic::StateCorrupt->value,
                 'diagnostic' => true,
                 'recovered' => false,
             ];
@@ -413,7 +414,7 @@ final class Operator
         $this->load();
 
         if ($id !== $this->getId()) {
-            throw new RuntimeException('The operation was changed by another process. Refresh its status.');
+            throw new RuntimeException(OperationDiagnostic::OwnerChanged->value);
         }
 
         $state = $this->lockCurrentFile();
@@ -433,14 +434,14 @@ final class Operator
                 || ! @flock($lease, LOCK_EX | LOCK_NB)
                 || ! $this->matchesProcessLease($lease, $id)
             ) {
-                throw new RuntimeException('The process is running or its ownership cannot be confirmed.');
+                throw new RuntimeException(OperationDiagnostic::WorkerLeaseUnconfirmed->value);
             }
 
             // Recheck the target while holding both locks, including expiration.
             $status = $this->describe('ended');
 
             if (! $status['recoverable'] || $id !== $this->getId()) {
-                throw new RuntimeException($status['recovery_reason'] ?? 'The operation owner changed.');
+                throw new RuntimeException($status['recovery_reason'] ?? OperationDiagnostic::OwnerChanged->value);
             }
 
             $backup = $this->createRecoveryBackup();
@@ -473,7 +474,7 @@ final class Operator
     {
         try {
             if ($id !== null && $id !== $this->getId()) {
-                throw new RuntimeException('The operation changed. Refresh its status before reading the log.');
+                throw new RuntimeException(OperationDiagnostic::LogOwnerChanged->value);
             }
 
             return $this->readLogTail($this->resolveLogPath($storagePath));
@@ -549,7 +550,7 @@ final class Operator
         $archive = @fopen($backup, 'x+b');
 
         if ($archive === false) {
-            throw new RuntimeException('Cannot create the recovery backup. State was not changed.');
+            throw new RuntimeException(OperationDiagnostic::BackupCreateFailed->value);
         }
 
         $archived = false;
@@ -561,7 +562,7 @@ final class Operator
                 || ! fflush($archive)
                 || ! fsync($archive)
             ) {
-                throw new RuntimeException('Cannot write the recovery backup. State was not changed.');
+                throw new RuntimeException(OperationDiagnostic::BackupWriteFailed->value);
             }
 
             $archived = true;
@@ -585,7 +586,7 @@ final class Operator
             ? realpath($storagePath.'/'.$relative) : false;
 
         if (! $root || ! $path || dirname($path) !== $root || ! is_file($path)) {
-            throw new RuntimeException('The operation log is missing or outside the log directory.');
+            throw new RuntimeException(OperationDiagnostic::LogMissing->value);
         }
 
         return $path;
@@ -599,7 +600,7 @@ final class Operator
         $file = @fopen($path, 'rb');
 
         if ($file === false) {
-            throw new RuntimeException('The operation log is not readable. Check storage permissions.');
+            throw new RuntimeException(OperationDiagnostic::LogUnreadable->value);
         }
 
         try {
@@ -607,13 +608,13 @@ final class Operator
             $truncated = $size > 262_144;
 
             if ($truncated && fseek($file, -262_144, SEEK_END) !== 0) {
-                throw new RuntimeException('Cannot read the operation log.');
+                throw new RuntimeException(OperationDiagnostic::LogReadFailed->value);
             }
 
             $text = stream_get_contents($file);
 
             if ($text === false) {
-                throw new RuntimeException('Cannot read the operation log.');
+                throw new RuntimeException(OperationDiagnostic::LogReadFailed->value);
             }
 
             // A truncated first line may begin in the middle of a secret.
@@ -642,13 +643,16 @@ final class Operator
         string $process,
     ): ?string {
         return match (true) {
-            ! $operation => 'No operation has been recorded.',
-            isset($operationSnapshot['recovered_at']) => 'Already recovered. Review the cause before starting a new operation.',
-            $process === 'running' => 'The process is still running. A time limit is not proof of termination.',
-            $process !== 'ended' => 'Process termination cannot be confirmed. Check the worker host and preserve the state.',
-            ! in_array($status, ['failed', 'expired'], true)
-                => 'Only ended failed or expired operations can be recovered.',
-            $this->getId() === null => 'The operation has no verifiable owner.',
+            ! $operation => OperationDiagnostic::NoRecord->value,
+            isset($operationSnapshot['recovered_at']) => OperationDiagnostic::AlreadyRecovered->value,
+            $process === 'running' => OperationDiagnostic::WorkerRunning->value,
+            $process !== 'ended' => OperationDiagnostic::WorkerUnconfirmed->value,
+            ! in_array(
+                $status,
+                ['failed', 'expired'],
+                true
+            ) => OperationDiagnostic::NotRecoverable->value,
+            $this->getId() === null => OperationDiagnostic::OwnerUnverified->value,
             default => null,
         };
     }

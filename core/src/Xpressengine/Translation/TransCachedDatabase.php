@@ -13,6 +13,7 @@
 
 namespace Xpressengine\Translation;
 
+use LogicException;
 use Xpressengine\Database\VirtualConnectionInterface;
 
 /**
@@ -141,7 +142,7 @@ class TransCachedDatabase implements Repository
     public function writeUserLines(string $item, array $values, bool $multiline): void
     {
         if (! $this->inTransaction()) {
-            throw new \LogicException('Save translations inside the model transaction.');
+            throw new LogicException('Save translations inside the model transaction.');
         }
 
         $rows = [];

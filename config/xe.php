@@ -35,6 +35,8 @@ return [
             'en' => 'English',
         ],
         'autocomplete' => false,
+        // Update recovery needs its messages even before a core translation import.
+        'fileFallbackGroups' => ['operation'],
 
         'locale_type' => null, // null(cookie), route, domain
         'locale_domains' => [
@@ -59,7 +61,7 @@ return [
         'use_core_web_update' => true,
         /*
         |--------------------------------------------------------------------------
-        | Settings page accessable client CIDR
+        | Client CIDR allowed to access the settings page
         |--------------------------------------------------------------------------
         | 설정페이지에 접근할 수 있는 클라이언트 주소를 지정합니다.
         | 기본으로 설정된 0.0.0.0/0 은 모든 클라이언트를 의미합니다. 앞에 0.0.0.0 는 네트워크 주소를

@@ -293,6 +293,29 @@ final class OperatorTest extends TestCase
         }
     }
 
+    public function test_status_masks_both_saved_error_fields_without_rewriting_state(): void
+    {
+        $snapshot = json_encode([
+            'type' => 'plugin',
+            'operations' => [
+                'plugin' => [
+                    'status' => 'failed',
+                    'last_error' => 'Download failed: token=operation-fixture-token',
+                    'error_message' => 'https://worker:operation-fixture-password@example.test/package',
+                    'error_code' => 27,
+                ],
+            ],
+        ], JSON_THROW_ON_ERROR);
+        file_put_contents($this->path, $snapshot);
+
+        $status = (new Operator($this->path))->status();
+
+        self::assertSame('Download failed: token=[REDACTED]', $status['last_error']);
+        self::assertSame('https://[REDACTED]@example.test/package', $status['error_message']);
+        self::assertSame(27, $status['error_code']);
+        self::assertSame($snapshot, file_get_contents($this->path));
+    }
+
     public function test_backup_permission_failure_preserves_state_and_lock(): void
     {
         if (
@@ -395,6 +418,27 @@ final class OperatorTest extends TestCase
         $operator->save();
 
         $this->assertNotNull($operator->readLog()['error']);
+    }
+
+    public function test_log_tail_discards_first_partial_line_but_preserves_complete_output(): void
+    {
+        $logDirectory = dirname($this->path).'/logs';
+        mkdir($logDirectory);
+
+        $operator = new Operator($this->path);
+        $operator->setPluginMode()->log('logs/current.log');
+        $operator->save();
+
+        file_put_contents(
+            $logDirectory.'/current.log',
+            'token='.str_repeat('x', 262_144)."tail-fixture-secret\nbuild finished\n",
+        );
+
+        $read = $operator->readLog($operator->getId());
+
+        self::assertNull($read['error']);
+        self::assertTrue($read['truncated']);
+        self::assertSame("build finished\n", $read['text']);
     }
 
     public function test_corrupt_state_is_read_only_on_use_and_can_be_repaired(): void
