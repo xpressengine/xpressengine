@@ -279,8 +279,8 @@ final class TagPersistenceTest extends TestCase
         ]);
         $this->database
             ->unprepared(
-                "CREATE TRIGGER reject_second_tag BEFORE INSERT ON taggables "
-                ."WHEN NEW.tag_id = 2 "
+                'CREATE TRIGGER reject_second_tag BEFORE INSERT ON taggables '
+                .'WHEN NEW.tag_id = 2 '
                 ."BEGIN SELECT RAISE(ABORT, 'reject second tag'); END",
             );
 
@@ -349,25 +349,25 @@ final class TagPersistenceTest extends TestCase
 
         $this->database
             ->statement(
-                "CREATE TABLE tags ("
-                ."id INTEGER PRIMARY KEY, "
-                ."word TEXT COLLATE NOCASE, "
-                ."decomposed TEXT, "
-                ."count INTEGER DEFAULT 0, "
-                ."instance_id TEXT, "
+                'CREATE TABLE tags ('
+                .'id INTEGER PRIMARY KEY, '
+                .'word TEXT COLLATE NOCASE, '
+                .'decomposed TEXT, '
+                .'count INTEGER DEFAULT 0, '
+                .'instance_id TEXT, '
                 ."site_key TEXT DEFAULT 'default')",
             );
 
         $this->database
             ->statement(
-                "CREATE TABLE taggables ("
-                ."id INTEGER PRIMARY KEY, "
-                ."tag_id INTEGER, "
-                ."taggable_id TEXT, "
-                ."position INTEGER DEFAULT 0, "
-                ."created_at TEXT, "
+                'CREATE TABLE taggables ('
+                .'id INTEGER PRIMARY KEY, '
+                .'tag_id INTEGER, '
+                .'taggable_id TEXT, '
+                .'position INTEGER DEFAULT 0, '
+                .'created_at TEXT, '
                 ."site_key TEXT DEFAULT 'default', "
-                ."UNIQUE(tag_id, taggable_id))"
+                .'UNIQUE(tag_id, taggable_id))',
             );
 
         TagPersistenceTestTag::$database = new VirtualConnection(

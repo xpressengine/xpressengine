@@ -28,8 +28,6 @@ use Xpressengine\Routing\InstanceRoute;
 final class InstanceRouteTest extends TestCase
 {
     /**
-     *
-     *
      * @return void
      */
     public function test_instance_route()

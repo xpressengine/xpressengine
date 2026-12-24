@@ -163,7 +163,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
             self::assertSame('<?php', file_get_contents($installed.'/plugin.php'));
             self::assertDirectoryDoesNotExist($installed.'/vendor');
 
-            config(['xe.zip.max_archive_bytes' => 1024 * 1024]);
+            config(['xe.zip.max_archive_bytes' => 1_024 * 1_024]);
 
             foreach ([
                 '../outside.txt',
@@ -185,7 +185,7 @@ final class PluginHandlerTest extends \PHPUnit\Framework\TestCase
                 $zip->addFromString($blockedPath, 'unsafe');
 
                 if ($blockedPath === 'link') {
-                    self::assertTrue($zip->setExternalAttributesName('link', ZipArchive::OPSYS_UNIX, 0120777 << 16));
+                    self::assertTrue($zip->setExternalAttributesName('link', ZipArchive::OPSYS_UNIX, 0120_777 << 16));
                 }
 
                 self::assertTrue($zip->close());

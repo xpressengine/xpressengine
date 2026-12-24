@@ -13,9 +13,15 @@
 
 namespace Xpressengine\Tests\Interception;
 
+use ArrayObject;
 use Closure;
+use Countable;
+use Illuminate\Container\Container;
+use IteratorAggregate;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use Xpressengine\Interception\Advisor\AdvisorRegistry;
+use Xpressengine\Interception\InterceptionHandler;
 use Xpressengine\Interception\Proxy\Loaders\EvalLoader;
 use Xpressengine\Interception\Proxy\Pipes\ClassPipe;
 use Xpressengine\Interception\Proxy\Pipes\MethodDefinitionPipe;
@@ -50,6 +56,49 @@ final class MethodDefinitionPassTest extends TestCase
         );
         $this->assertFalse(method_exists($class, 'hidden'));
     }
+
+    public function test_inherited_relative_and_compound_types_survive_advised_calls(): void
+    {
+        $previous = Container::getInstance();
+        $container = new Container();
+
+        $handler = new InterceptionHandler(
+            new AdvisorRegistry(),
+            new ProxyGenerator(
+                new EvalLoader(),
+                [new ClassPipe(), new MethodDefinitionPipe()],
+            ),
+        );
+
+        $container->instance(InterceptionHandler::class, $handler);
+        Container::setInstance($container);
+
+        try {
+            $class = $handler->proxy(MethodPipeDerivedTarget::class);
+            $proxy = new $class();
+            $peer = new MethodPipeDeclaringTarget();
+            $fallback = new MethodPipeBase();
+
+            self::assertSame($fallback, $proxy->choose($peer, $fallback));
+            self::assertSame($peer, $proxy->choose($peer, $fallback, new ArrayObject([1])));
+            self::assertSame($proxy, $proxy->fluent());
+
+            $handler->addAdvisor(
+                MethodPipeDerivedTarget::class.'@choose',
+                'prefer-peer',
+                static fn($next, $peer, $fallback, $items = null) => $next(
+                    $peer,
+                    $fallback,
+                    $items ?? new ArrayObject([1]),
+                ),
+            );
+
+            self::assertSame($peer, $proxy->choose($peer, $fallback));
+            self::assertSame($fallback, $proxy->choose($peer, $fallback, new ArrayObject()));
+        } finally {
+            Container::setInstance($previous);
+        }
+    }
 }
 
 class MethodPipeTarget
@@ -75,4 +124,25 @@ class MethodPipeTarget
     {
         return 'hidden';
     }
+}
+
+class MethodPipeBase
+{
+}
+
+class MethodPipeDeclaringTarget extends MethodPipeBase
+{
+    public function choose(self $peer, parent $fallback, (Countable&IteratorAggregate)|null $items = null): parent
+    {
+        return $items !== null && count($items) > 0 ? $peer : $fallback;
+    }
+
+    public function fluent(): static
+    {
+        return $this;
+    }
+}
+
+class MethodPipeDerivedTarget extends MethodPipeDeclaringTarget
+{
 }

@@ -15,6 +15,7 @@ namespace Xpressengine\Tests\Interception;
 
 use PHPUnit\Framework\TestCase;
 use Xpressengine\Interception\Proxy\ProxyConfig;
+use Xpressengine\Tests\ProxyConfigTest\TestTargetClass;
 
 /**
  * Class ProxyConfigTest
@@ -30,39 +31,34 @@ final class ProxyConfigTest extends TestCase
 {
     public function test_get_target_methods(): void
     {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
-        $methods = $config->getTargetMethods();
+        $config = new ProxyConfig(TestTargetClass::class);
 
-        $methods = array_column($methods, null, 'name');
+        $methods = array_column($config->getTargetMethods(), null, 'name');
 
-        $this->assertArrayHasKey('funcA', $methods);
-        $this->assertArrayHasKey('funC', $methods);
-        $this->assertTrue($methods['funcA']->isPublic());
-        $this->assertTrue($methods['funC']->isProtected());
+        self::assertEqualsCanonicalizing(['funcA', 'funcB', 'funC'], array_keys($methods));
+        self::assertTrue($methods['funcA']->isPublic());
+        self::assertTrue($methods['funC']->isProtected());
     }
 
     public function test_get_target_name(): void
     {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
-        $name = $config->getTargetName();
+        $config = new ProxyConfig('\\'.TestTargetClass::class);
 
-        $this->assertEquals('Xpressengine\Tests\ProxyConfigTest\TestTargetClass', $name);
+        self::assertSame(TestTargetClass::class, $config->getTargetName());
     }
 
     public function test_get_proxy_name(): void
     {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
-        $name = $config->getProxyName();
+        $config = new ProxyConfig('\\'.TestTargetClass::class);
 
-        $this->assertEquals('Proxy_Xpressengine_Tests_ProxyConfigTest_TestTargetClass', $name);
+        self::assertSame('Proxy_Xpressengine_Tests_ProxyConfigTest_TestTargetClass', $config->getProxyName());
     }
 
     public function test_get_target_path(): void
     {
-        $config = new ProxyConfig('\Xpressengine\Tests\ProxyConfigTest\TestTargetClass');
-        $path = $config->getTargetPath();
+        $config = new ProxyConfig(TestTargetClass::class);
 
-        $this->assertEquals(__FILE__, $path);
+        self::assertSame(__FILE__, $config->getTargetPath());
     }
 }
 
@@ -82,17 +78,22 @@ use Closure;
  */
 class TestTargetClass
 {
-    public function funcA(array $a)
+    public function funcA(array $a): string
     {
         return 'funcA';
     }
 
-    public function funcB(Closure $b)
+    public function funcB(Closure $b): string
     {
         return 'funcB';
     }
 
-    protected function funC()
+    protected function funC(): string
+    {
+        return $this->hidden();
+    }
+
+    private function hidden(): string
     {
         return 'funcC';
     }

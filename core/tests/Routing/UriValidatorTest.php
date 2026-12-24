@@ -40,8 +40,6 @@ final class UriValidatorTest extends TestCase
     protected $request;
 
     /**
-     *
-     *
      * @return void
      */
     public function test_root_uri()
@@ -84,8 +82,6 @@ final class UriValidatorTest extends TestCase
     }
 
     /**
-     *
-     *
      * @return void
      */
     public function test_home_uri()

@@ -15,10 +15,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Exceptions;
 
+use Error;
 use Exception;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
+use Throwable;
 use Xpressengine\Interception\Debug\ProxyTraceFilter;
 
 /**
@@ -73,9 +75,39 @@ final class ProxyTraceFilterTest extends TestCase
         ], $exception->getTrace());
     }
 
-    private function replaceTrace(RuntimeException $exception, array $trace): void
+    public function test_filter_keeps_the_cause_but_removes_its_internal_frames(): void
     {
-        $traceProperty = new ReflectionProperty(Exception::class, 'trace');
+        $cause = new Error('Upload failed');
+        $exception = new RuntimeException('Could not save the file', previous: $cause);
+
+        $publicFrame = [
+            'file' => '/example/app/Upload.php',
+            'line' => 12,
+            'function' => 'upload',
+            'class' => 'App\\Upload',
+            'type' => '->',
+        ];
+
+        $this->replaceTrace($cause, [
+            [
+                'file' => '/example/storage/app/interception/Proxy_Upload.php',
+                'line' => 9,
+                'function' => '_proxyTargetCall',
+            ],
+            $publicFrame,
+        ]);
+
+        (new ProxyTraceFilter())->filter($exception);
+
+        self::assertSame($cause, $exception->getPrevious());
+        self::assertSame([$publicFrame], $cause->getTrace());
+        self::assertStringContainsString('App\\Upload->upload', $cause->getTraceAsString());
+        self::assertStringNotContainsString('_proxyTargetCall', (string) $exception);
+    }
+
+    private function replaceTrace(Throwable $exception, array $trace): void
+    {
+        $traceProperty = new ReflectionProperty($exception instanceof Error ? Error::class : Exception::class, 'trace');
         $traceProperty->setValue($exception, $trace);
     }
 }

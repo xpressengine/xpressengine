@@ -13,19 +13,19 @@ enum ZipExtractionPolicy
     case CoreRelease;
     case Plugin;
 
-    public const int MAX_ARCHIVE_BYTES = 256 * 1024 * 1024;
+    public const int MAX_ARCHIVE_BYTES = 256 * 1_024 * 1_024;
 
     public const int MAX_ENTRIES = 20_000;
 
-    public const int MAX_FILE_BYTES = 128 * 1024 * 1024;
+    public const int MAX_FILE_BYTES = 128 * 1_024 * 1_024;
 
-    public const int MAX_TOTAL_BYTES = 512 * 1024 * 1024;
+    public const int MAX_TOTAL_BYTES = 512 * 1_024 * 1_024;
 
     public const int MAX_RATIO = 200;
 
     public const int MAX_PATH_DEPTH = 64;
 
-    public const int MAX_PATH_BYTES = 4096;
+    public const int MAX_PATH_BYTES = 4_096;
 
     public const int MAX_SEGMENT_BYTES = 255;
 

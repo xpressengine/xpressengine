@@ -131,7 +131,16 @@ PHP);
                         JSON_THROW_ON_ERROR,
                     ),
                 );
-                $this->assertStringNotContainsString($token, $log);
+                self::assertStringNotContainsString($token, $log);
+
+                foreach (['composer.json', 'composer.lock'] as $artifact) {
+                    $path = $dir.'/'.$artifact;
+
+                    self::assertFileExists($path);
+                    self::assertStringNotContainsString($token, file_get_contents($path), $artifact);
+                }
+
+                self::assertFileDoesNotExist($dir.'/auth.json');
 
                 unlink($dir.'/result.json');
             }

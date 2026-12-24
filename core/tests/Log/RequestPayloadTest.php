@@ -139,6 +139,37 @@ final class RequestPayloadTest extends TestCase
         self::assertSame('https://example.test/settings', $payload['url']);
         self::assertSame('[REDACTED]', $payload['parameters']['form']['access_token']);
         self::assertSame('account', $payload['parameters']['tab']);
+        self::assertStringNotContainsString('private', json_encode($payload, JSON_THROW_ON_ERROR));
+    }
+
+    public function test_query_csrf_token_is_excluded_without_losing_public_parameters(): void
+    {
+        $request = Request::create(
+            'https://example.test/settings?_token=csrf-log-fixture&tab=account',
+        );
+
+        $payload = $this->capture($request);
+
+        self::assertSame('https://example.test/settings', $payload['url']);
+        self::assertSame(['tab' => 'account'], $payload['parameters']);
+        self::assertStringNotContainsString('csrf-log-fixture', json_encode($payload, JSON_THROW_ON_ERROR));
+    }
+
+    public function test_oversized_secret_is_masked_before_it_can_displace_public_parameters(): void
+    {
+        $secret = 'large-secret-fixture-';
+        $request = Request::create('/settings', 'POST', [
+            'token' => str_repeat($secret, 4_000),
+            'tab' => 'account',
+        ]);
+
+        $payload = $this->capture($request);
+
+        self::assertSame(
+            ['token' => '[REDACTED]', 'tab' => 'account'],
+            $payload['parameters'],
+        );
+        self::assertStringNotContainsString($secret, json_encode($payload, JSON_THROW_ON_ERROR));
     }
 
     public function test_oversized_or_unencodable_parameters_are_truncated(): void

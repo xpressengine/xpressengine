@@ -146,7 +146,6 @@ class ModuleValidator implements ValidatorInterface
     /**
      * getRouteModule
      *
-     *
      * @return mixed
      */
     private function getRouteModule(Route $route)

@@ -36,8 +36,6 @@ final class ModuleValidatorTest extends TestCase
     use MockeryPHPUnitIntegration;
 
     /**
-     *
-     *
      * @return void
      */
     public function test_home_static_route_uri()
@@ -61,8 +59,6 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     *
-     *
      * @return void
      */
     public function test_root_uri_mismatch()
@@ -88,8 +84,6 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     *
-     *
      * @return void
      */
     public function test_root_match_uri()
@@ -116,8 +110,6 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     *
-     *
      * @return void
      */
     public function test_about_us_uri_mismatch()
@@ -145,8 +137,6 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     *
-     *
      * @return void
      */
     public function test_about_us_uri_mismatch_without_module()
@@ -170,8 +160,6 @@ final class ModuleValidatorTest extends TestCase
     }
 
     /**
-     *
-     *
      * @return void
      */
     public function test_board_match_uri()

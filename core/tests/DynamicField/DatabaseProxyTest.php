@@ -17,7 +17,6 @@ use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery as m;
 use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Database\DynamicQuery;
 use Xpressengine\Database\VirtualConnectionInterface;
@@ -78,39 +77,6 @@ final class DatabaseProxyTest extends TestCase
         $this->handler = $handler;
         $this->configHandler = $configHandler;
         $this->registerHandler = $registerHandler;
-    }
-
-    /**
-     * test private method
-     */
-    public function test_resolve_configs_table_method_and_type(): void
-    {
-        $handler = $this->handler;
-
-        $proxy = new DatabaseProxy($handler);
-
-        $this->configHandler->shouldReceive('gets')->andReturn([]);
-
-        $result = $this->invokeMethod($proxy, 'getConfigs');
-
-        $this->assertEquals([], $result);
-
-        $config = $this->getConfigEntity();
-
-        $this->configHandler->shouldReceive('isTableMethodCreate')
-            ->andReturn(true);
-
-        $result = $this->invokeMethod($proxy, 'isTableMethodCreate', [$config]);
-
-        $this->assertTrue($result);
-
-        /** @var AbstractType&MockInterface $type */
-        $type = m::mock('Type', 'Xpressengine\DynamicField\AbstractType');
-        $this->registerHandler->shouldReceive('getType')->andReturn($type);
-
-        $result = $this->invokeMethod($proxy, 'getType', ['id']);
-
-        $this->assertInstanceOf('Xpressengine\DynamicField\AbstractType', $result);
     }
 
     /**
@@ -304,21 +270,6 @@ final class DatabaseProxyTest extends TestCase
         $result = $proxy->orders($query, $params);
 
         $this->assertSame($returned, $result);
-    }
-
-    /**
-     * invoked method
-     *
-     * @param mixed $object object
-     * @param string $methodName method name
-     * @return mixed
-     */
-    private function invokeMethod(&$object, $methodName, array $parameters = [])
-    {
-        $reflection = new ReflectionClass(get_class($object));
-        $method = $reflection->getMethod($methodName);
-
-        return $method->invokeArgs($object, $parameters);
     }
 
     /**

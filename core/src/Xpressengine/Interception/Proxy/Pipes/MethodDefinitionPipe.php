@@ -78,7 +78,7 @@ final readonly class MethodDefinitionPipe implements ProxyPipe
     }
 
     /**
-     * reflection modifier 집합을 PHP 선언부 문자열 순서로 직렬화한다.
+     * 메서드의 접근 제어자를 선언부에 들어갈 문자열로 반환한다.
      */
     private function formatModifier(ReflectionMethod $reflectionMethod): string
     {

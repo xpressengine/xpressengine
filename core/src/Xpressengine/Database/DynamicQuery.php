@@ -75,7 +75,7 @@ class DynamicQuery extends Builder
     protected $dynamic = false;
 
     /**
-     * schema() 메소드를 통해 가져온 스키마 데이터
+     * 테이블 스키마로 확인한 컬럼 정보
      *
      * @var array
      */
@@ -474,7 +474,7 @@ class DynamicQuery extends Builder
     }
 
     /**
-     * get table schema
+     * Get bare and table-qualified names of the table columns.
      *
      * @return array
      */

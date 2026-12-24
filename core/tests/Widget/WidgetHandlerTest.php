@@ -33,8 +33,8 @@ namespace Xpressengine\Tests\Widget {
     use Illuminate\Contracts\Support\Renderable;
     use Illuminate\Contracts\View\Factory;
     use Illuminate\Contracts\View\View;
-    use Mockery as m;
     use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+    use Mockery as m;
     use Mockery\MockInterface;
     use PHPUnit\Framework\TestCase;
     use TypeError;
@@ -43,10 +43,10 @@ namespace Xpressengine\Tests\Widget {
     use Xpressengine\Skin\SkinHandler;
     use Xpressengine\User\Rating;
     use Xpressengine\User\UserInterface;
-    use Xpressengine\Widget\Constructs\AbstractWidget;
     use Xpressengine\Widget\Actions\RenderWidgetAction;
     use Xpressengine\Widget\Actions\SerializeWidgetCodeAction;
     use Xpressengine\Widget\Actions\WidgetErrorResponseAction;
+    use Xpressengine\Widget\Constructs\AbstractWidget;
     use Xpressengine\Widget\Exceptions\NotFoundWidgetException;
     use Xpressengine\Widget\Stores\WidgetComponentStore;
     use Xpressengine\Widget\Stores\WidgetErrorDisplayRatingStore;

@@ -16,6 +16,7 @@
 namespace Xpressengine\Tests\DynamicField;
 
 use App\FieldTypes\Text;
+use Closure;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Database\Schema\Blueprint;
@@ -697,8 +698,8 @@ final class AbstractTypeTest extends TestCase
 
         $query->shouldReceive('leftJoin')->twice()
             ->with($typeInstance
-                ->getTableName().' as instance_id', m::type(\Closure::class))
-            ->andReturnUsing(function ($table, \Closure $callback) use ($query, $join) {
+                ->getTableName().' as instance_id', m::type(Closure::class))
+            ->andReturnUsing(function ($table, Closure $callback) use ($query, $join) {
                 $callback($join);
 
                 return $query;
@@ -948,8 +949,8 @@ final class AbstractTypeTest extends TestCase
         $join->shouldReceive('on')->once()->with($table.'.group', '=', 'group')
             ->ordered()->andReturnSelf();
 
-        $query->shouldReceive('leftJoin')->once()->with($table, m::type(\Closure::class))
-            ->andReturnUsing(function ($table, \Closure $callback) use ($query, $join) {
+        $query->shouldReceive('leftJoin')->once()->with($table, m::type(Closure::class))
+            ->andReturnUsing(function ($table, Closure $callback) use ($query, $join) {
                 $callback($join);
 
                 return $query;

@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReCaptcha\ReCaptcha;
 use ReCaptcha\Response;
+use RuntimeException;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
 use Xpressengine\Presenter\Html\FrontendHandler;
 
@@ -97,6 +98,30 @@ final class GoogleRecaptchaTest extends TestCase
 
         $this->assertFalse($instance->verify());
         $this->assertSame([], $instance->errors());
+    }
+
+    public function test_transport_failure_does_not_expose_exception_details_or_stale_errors(): void
+    {
+        $client = m::mock(ReCaptcha::class);
+        $client->shouldReceive('setExpectedHostname')->twice()->with('localhost')->andReturnSelf();
+        $client->shouldReceive('verify')->once()->ordered()->with('val', '0.0.0.0')
+            ->andReturn(new Response(false, ['invalid-input-response']));
+        $client->shouldReceive('verify')->once()->ordered()->with('val', '0.0.0.0')
+            ->andThrow(new RuntimeException('Transport failed: secret=recaptcha-fixture-secret'));
+
+        $driver = new GoogleRecaptcha(
+            'site',
+            'recaptcha-fixture-secret',
+            $this->makeRequest('POST', false, 'val'),
+            m::mock(FrontendHandler::class),
+            $client,
+        );
+
+        self::assertFalse($driver->verify());
+        self::assertSame(['invalid-input-response'], $driver->errors());
+
+        self::assertFalse($driver->verify());
+        self::assertSame([], $driver->errors());
     }
 
     public function test_escapes_site_key_when_rendering(): void

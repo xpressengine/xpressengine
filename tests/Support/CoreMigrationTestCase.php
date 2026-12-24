@@ -17,6 +17,7 @@ use App\Facades\XeSite;
 use Dotenv\Dotenv;
 use Illuminate\Config\Repository as Configuration;
 use Illuminate\Database\Capsule\Manager as Capsule;
+use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Foundation\Application;
@@ -104,6 +105,8 @@ abstract class CoreMigrationTestCase extends TestCase
                 'url' => 'https://example.test',
             ],
         ]));
+
+        $this->app->instance('db.transactions', new DatabaseTransactionsManager());
 
         $this->capsule = new Capsule($this->app);
         $this->capsule->addConnection([

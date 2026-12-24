@@ -46,7 +46,8 @@ use Xpressengine\Widget\WidgetLayoutNormalizer;
  */
 final class WidgetBox extends DynamicModel
 {
-    use EnrichesWidgetBoxEditorData, ResolvesWidgetPresenter;
+    use EnrichesWidgetBoxEditorData;
+    use ResolvesWidgetPresenter;
 
     public $incrementing = false;
 

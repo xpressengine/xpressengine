@@ -104,10 +104,10 @@ final class ZipArchiveValidator
 
         // 파일 유형 비트가 없는 ZIP도 허용하되, 압축 당시의 권한은 복원하지 않는다.
         $mode = $attributes >> 16;
-        $fileType = $mode & 0170000;
-        $expectedType = $isDirectory ? 0040000 : 0100000;
+        $fileType = $mode & 0170_000;
+        $expectedType = $isDirectory ? 0040_000 : 0100_000;
 
-        return ($mode & 06000) === 0
+        return ($mode & 06_000) === 0
             && ($fileType === 0 || $fileType === $expectedType);
     }
 

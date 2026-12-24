@@ -17,6 +17,7 @@ use SensitiveParameterValue;
 use Symfony\Component\Console\Exception\MissingInputException;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Throwable;
 use TypeError;
 use Xpressengine\Captcha\Drivers\GoogleRecaptcha;
 use Xpressengine\Plugin\Composer\Composer;
@@ -48,12 +49,14 @@ final class ExternalSecretTraceTest extends TestCase
             self::assertInstanceOf(SensitiveParameterValue::class, $args[1]);
             self::assertSame($secret, $args[1]->getValue());
             self::assertSame($request, $args[2]);
+            $this->assertSecretAbsent($error, $secret);
         }
     }
 
     public function test_invalid_composer_token_is_not_exposed_by_the_type_error(): void
     {
-        $token = ['trace-composer-'.bin2hex(random_bytes(8))];
+        $secret = 'trace-composer-'.bin2hex(random_bytes(8));
+        $token = [$secret];
         $arguments = [$token];
 
         try {
@@ -64,6 +67,7 @@ final class ExternalSecretTraceTest extends TestCase
 
             self::assertInstanceOf(SensitiveParameterValue::class, $argument);
             self::assertSame($token, $argument->getValue());
+            $this->assertSecretAbsent($error, $secret);
         }
     }
 
@@ -96,6 +100,8 @@ final class ExternalSecretTraceTest extends TestCase
                 self::assertInstanceOf(SensitiveParameterValue::class, $filters['site_token']);
                 self::assertSame($token, $filters['site_token']->getValue());
             }
+
+            $this->assertSecretAbsent($error, $token);
         }
     }
 
@@ -115,6 +121,8 @@ final class ExternalSecretTraceTest extends TestCase
                 self::assertInstanceOf(SensitiveParameterValue::class, $argument);
                 self::assertSame($token, $argument->getValue());
             }
+
+            $this->assertSecretAbsent($error, $token);
         }
     }
 
@@ -141,6 +149,21 @@ final class ExternalSecretTraceTest extends TestCase
                 self::assertInstanceOf(SensitiveParameterValue::class, $argument);
                 self::assertSame($password, $argument->getValue());
             }
+
+            $this->assertSecretAbsent($error, $password);
         }
+    }
+
+    private function assertSecretAbsent(Throwable $error, string $secret): void
+    {
+        self::assertStringNotContainsString($secret, $error->getTraceAsString());
+
+        $trace = $error->getTrace();
+
+        array_walk_recursive($trace, static function (mixed $value) use ($secret): void {
+            if (is_string($value)) {
+                self::assertStringNotContainsString($secret, $value);
+            }
+        });
     }
 }

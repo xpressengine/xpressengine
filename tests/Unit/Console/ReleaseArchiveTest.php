@@ -160,7 +160,7 @@ final class ReleaseArchiveTest extends TestCase
     {
         $contents = '';
 
-        for ($index = 0; $index < 2049; ++$index) {
+        for ($index = 0; $index < 2_049; ++$index) {
             $contents .= hash('sha512', (string) $index, true);
         }
 
@@ -414,12 +414,12 @@ final class ReleaseArchiveTest extends TestCase
 
     public static function unsafeModes(): iterable
     {
-        yield 'symbolic link' => [0120777];
-        yield 'FIFO' => [0010644];
-        yield 'device' => [0020600];
-        yield 'setuid file' => [0104755];
-        yield 'setgid file' => [0102755];
-        yield 'directory disguised as file' => [0040755];
+        yield 'symbolic link' => [0120_777];
+        yield 'FIFO' => [0010_644];
+        yield 'device' => [0020_600];
+        yield 'setuid file' => [0104_755];
+        yield 'setgid file' => [0102_755];
+        yield 'directory disguised as file' => [0040_755];
     }
 
     #[DataProvider('unsafeModes')]

@@ -223,7 +223,11 @@ final class CaptchaSettingsControllerTest extends TestCase
         self::assertSame('google', $captcha->getDefaultDriver());
         self::assertSame('g-recaptcha-response', $captcha->driver()->getInputName());
         self::assertTrue($captcha->available('google'));
-        self::assertStringContainsString('data-sitekey="saved-site"', $captcha->render());
+
+        $html = $captcha->render();
+
+        self::assertStringContainsString('data-sitekey="saved-site"', $html);
+        self::assertStringNotContainsString('saved-google-secret', $html);
     }
 
     public function test_canonical_settings_preserve_and_rotate_credentials(): void
