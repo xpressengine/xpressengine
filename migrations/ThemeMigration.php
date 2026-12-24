@@ -87,13 +87,6 @@ class ThemeMigration extends Migration
 
     public function initialized(): void
     {
-        if (
-            XeTheme::hasThemeInstance('theme/together@together.0')
-            && XeTheme::hasThemeInstance('theme/together@together.1')
-        ) {
-            return;
-        }
-
         foreach ([
             'desktop',
             'mobile',
@@ -105,70 +98,38 @@ class ThemeMigration extends Migration
 
         $this->setTogetherTheme();
 
-        $siteKey = XeSite::getCurrentSiteKey();
-
-        $menus = XeMenu::menus()
-            ->fetchBySiteKey($siteKey, 'items')
-            ->getDictionary();
-
+        $menu = XeMenu::menus()->findWith(XeSite::getDefaultMenuEntityId(), 'items');
+        $homeId = XeSite::getHomeInstanceId();
+        $boardIds = array_fill_keys(
+            [self::NOTICE_TYPE, self::BLOG_TYPE, self::BOARD_TYPE, self::GALLERY_TYPE],
+            ''
+        );
         $widgetpageId = '';
-        $noticeBoardId = '';
-        $blogBoardId = '';
-        $boardBoardId = '';
-        $galleryBoardId = '';
 
-        foreach ($menus as $menu) {
-            foreach ($menu->items as $menuItem) {
-                if ($menuItem->type == 'board@board') {
-                    switch ($menuItem->url) {
-                        case self::NOTICE_TYPE:
-                            $noticeBoardId = $menuItem->id;
-
-                            break;
-
-                        case self::BLOG_TYPE:
-                            $blogBoardId = $menuItem->id;
-
-                            break;
-
-                        case self::BOARD_TYPE:
-                            $boardBoardId = $menuItem->id;
-
-                            break;
-
-                        case self::GALLERY_TYPE:
-                            $galleryBoardId = $menuItem->id;
-
-                            break;
-                    }
-                } elseif ($menuItem->type == 'widgetpage@widgetpage') {
-                    $widgetpageId = $menuItem->id;
-                }
+        foreach ($menu?->items ?? [] as $menuItem) {
+            if ($menuItem->type === 'board@board' && isset($boardIds[$menuItem->url])) {
+                $boardIds[$menuItem->url] = $menuItem->id;
+            } elseif ($menuItem->type === 'widgetpage@widgetpage' && $menuItem->id === $homeId) {
+                $widgetpageId = $menuItem->id;
             }
         }
 
-        $this->storeBoardContents(self::NOTICE_TYPE, $noticeBoardId);
-        $this->storeBoardContents(self::BLOG_TYPE, $blogBoardId);
-        $this->storeBoardContents(self::BOARD_TYPE, $boardBoardId);
-        $this->storeBoardContents(self::GALLERY_TYPE, $galleryBoardId);
+        foreach ($boardIds as $type => $boardId) {
+            if ($boardId !== '') {
+                $this->storeBoardContents($type, $boardId);
+            }
+        }
 
-        $boardIds = [
-            'notice' => $noticeBoardId,
-            'blog' => $blogBoardId,
-            'board' => $boardBoardId,
-            'gallery' => $galleryBoardId,
-        ];
-
-        $this->settingWidgetpage(
-            $widgetpageId,
-            $boardIds,
-        );
+        $this->settingWidgetpage($widgetpageId, $boardIds);
     }
 
     public function setTogetherTheme(): void
     {
-        $hasDefault = XeTheme::hasThemeInstance('theme/together@together.0');
-        $hasMain = XeTheme::hasThemeInstance('theme/together@together.1');
+        // MenuMigration writes mainMenu into both instances before their defaults are seeded.
+        $defaultSettings = XeTheme::getThemeInstance('theme/together@together.0')?->getPureAll() ?? [];
+        $mainSettings = XeTheme::getThemeInstance('theme/together@together.1')?->getPureAll() ?? [];
+        $hasDefault = isset($defaultSettings['_configId']);
+        $hasMain = isset($mainSettings['_configId']);
 
         if ($hasDefault && $hasMain) {
             return;
@@ -233,9 +194,9 @@ class ThemeMigration extends Migration
         ];
 
         if (! $hasDefault) {
-            XeTheme::setThemeInstance(
+            XeTheme::setThemeInstancePayload(
                 'theme/together@together.0',
-                array_merge($default, $multiLines, $singleLines),
+                $defaultSettings + $default + $multiLines + $singleLines,
             );
         }
 
@@ -260,9 +221,9 @@ class ThemeMigration extends Migration
             ],
         ];
 
-        XeTheme::setThemeInstance(
+        XeTheme::setThemeInstancePayload(
             'theme/together@together.1',
-            array_merge($default, $main, $multiLines, $singleLines),
+            $mainSettings + $main + $default + $multiLines + $singleLines,
         );
     }
 
@@ -956,6 +917,14 @@ class ThemeMigration extends Migration
             return;
         }
 
+        $widgetBoxes = app(WidgetBoxHandler::class);
+        $widgetBox = $widgetBoxes->find('widgetpage-'.$widgetpageId)
+            ?? throw new RuntimeException('The home widget box was not created.');
+
+        if ($widgetBox->getContent() !== []) {
+            return;
+        }
+
         $group = $this->createBanner(
             '카테고리 배너',
             CategorySkin::getId(),
@@ -1042,7 +1011,7 @@ class ThemeMigration extends Migration
             ],
         ];
 
-        app(WidgetBoxHandler::class)->update('widgetpage-'.$widgetpageId, [
+        $widgetBoxes->update($widgetBox, [
             'content' => [
                 [
                     [

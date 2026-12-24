@@ -255,6 +255,10 @@ final class PluginStoreIntegrationTest extends PluginSandboxTestCase
         $this->assertSame('calendar', $query['query']);
         $this->assertSame('2', $query['page']);
         $this->assertArrayNotHasKey('site_token', $query);
+
+        $response
+            ->assertDontSee('server-store-token', false)
+            ->assertDontSee('request-store-token', false);
     }
 
     public function test_invalid_store_identifiers_cannot_start_an_operation(): void

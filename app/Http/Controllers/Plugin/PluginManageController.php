@@ -13,6 +13,7 @@
 
 namespace App\Http\Controllers\Plugin;
 
+use App\Facades\XeFrontend;
 use App\Facades\XePresenter;
 use App\Http\Controllers\ArtisanBackgroundHelper;
 use App\Http\Controllers\Controller;
@@ -110,9 +111,9 @@ final class PluginManageController extends Controller
         $storePluginItem = $pluginProvider->find($pluginId);
         $pluginEntity = $pluginHandler->getPlugin($pluginId);
 
-        app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-form.js')->load();
-        app('xe.frontend')->js('assets/core/xe-ui-component/js/xe-page.js')->load();
-        app('xe.frontend')->js('assets/core/plugin/js/plugin-index.js')->after(
+        XeFrontend::js('assets/core/xe-ui-component/js/xe-form.js')->load();
+        XeFrontend::js('assets/core/xe-ui-component/js/xe-page.js')->load();
+        XeFrontend::js('assets/core/plugin/js/plugin-index.js')->after(
             [
                 'assets/core/xe-ui-component/js/xe-page.js',
                 'assets/core/xe-ui-component/js/xe-form.js',
@@ -453,7 +454,6 @@ final class PluginManageController extends Controller
     }
 
     /**
-     *
      * @return mixed
      */
     public function getUpload(Request $request)

@@ -237,7 +237,6 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     *
      * @return RedirectResponse
      */
     public function setStartPreview(StartThemePreviewRequest $request)
@@ -257,7 +256,6 @@ final class ThemeSettingsController extends Controller
     }
 
     /**
-     *
      * @return RedirectResponse
      * @noinspection PhpUnusedParameterInspection
      */

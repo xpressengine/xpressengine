@@ -195,21 +195,26 @@
         method="POST"
         id="xe-install-plugin"
 >
-    {{ csrf_field() }}
+    @csrf
+    
     <input type="hidden" name="pluginId[]">
 </form>
 
 <script>
-    $(function(){
-        $(document).on('click', '.plugin-install', function() {
-            $("#xe-install-plugin").find('[name="pluginId[]"]').val($(this).data('target'));
-            $("#xe-install-plugin").submit();
-        })
+    $(function () {
+        $(document).on('click', '.plugin-install', function () {
+            const $form = $('#xe-install-plugin');
+            const pluginId = $(this).data('target');
 
-        $(document).on('click', '.__status_list li a', function(e) {
+            $form.find('[name="pluginId[]"]').val(pluginId);
+            $form.submit();
+        });
+
+        $(document).on('click', '.__status_list li a', function (e) {
             e.preventDefault();
-            $('input[name="status"]').val($(this).data('value') || '')
-            $(this).closest('form').submit()
-        })
+
+            $('input[name="status"]').val($(this).data('value') || '');
+            $(this).closest('form').submit();
+        });
     });
 </script>

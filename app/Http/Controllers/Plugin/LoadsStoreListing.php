@@ -13,6 +13,7 @@
 
 namespace App\Http\Controllers\Plugin;
 
+use App\Facades\XeConfig;
 use App\Http\Requests\Plugin\StoreListingRequest;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -52,7 +53,7 @@ trait LoadsStoreListing
 
         $filters = $request->only('query', 'authors', 'tags', 'category') + [
             'collection' => $collection,
-            'site_token' => new SensitiveParameterValue(app('xe.config')->get('plugin')?->get('site_token')),
+            'site_token' => new SensitiveParameterValue(XeConfig::get('plugin')?->get('site_token')),
             'sale_type' => $saleType,
         ];
 

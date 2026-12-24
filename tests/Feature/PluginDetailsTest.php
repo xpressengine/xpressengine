@@ -54,6 +54,24 @@ final class PluginDetailsTest extends TestCase
             ->assertDontSee('private-value');
     }
 
+    public function test_listing_failure_returns_public_error_without_transport_details(): void
+    {
+        $secret = 'store-listing-fixture-token';
+        $provider = $this->mock(PluginProvider::class);
+        $provider->shouldReceive('search')->once()
+            ->andThrow(new TransferException('site_token='.$secret));
+        $provider->shouldNotReceive('getPluginCategories');
+
+        $this->withoutMiddleware();
+
+        $this->getJson(route('settings.extension.install', [], false))
+            ->assertOk()
+            ->assertJsonPath('extensions.data', [])
+            ->assertJsonPath('extensionCategories', [])
+            ->assertJsonPath('storeError', xe_trans('xe::failToLoadStorePlugins'))
+            ->assertDontSee($secret, false);
+    }
+
     public function test_missing_plugin_returns_404_before_provider_sync(): void
     {
         $handler = $this->mock(PluginHandler::class);

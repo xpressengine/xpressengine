@@ -13,6 +13,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\XeConfig;
 use App\Facades\XePresenter;
 use App\Http\Requests\Plugin\PluginItemsRequest;
 use GuzzleHttp\Exception\GuzzleException;
@@ -96,7 +97,7 @@ final class PluginInstallController extends Controller
         $page = $request->page();
         $q = $request->keyword();
         $filter = $request->collectionFilter();
-        $site_token = app('xe.config')->get('plugin')?->get('site_token');
+        $site_token = XeConfig::get('plugin')?->get('site_token');
         $pagination = ['filter' => $filter];
         $filters = [];
 
