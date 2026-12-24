@@ -43,7 +43,9 @@
                             class="xe-hidden"
                             name="file"
                             multiple
-                        @if (filled($args['fileLabel'] ?? null)) aria-label="{{ $args['fileLabel'] }}" @endif
+                            @if (filled($args['fileLabel'] ?? null))
+                                aria-label="{{ $args['fileLabel'] }}"
+                            @endif
                     />
                     <i class="xi-plus"></i>
                     <span class="xeuio-ml__label">
@@ -52,12 +54,15 @@
                 </label>
             </div>
         @endif
+
         @if (!$browser)
             <div class="xeuio-ml__add-item">
                 <button
                         type="button"
                         class="xeuio-ml__button xeuio-ml__add"
-                    @if (filled($args['fileLabel'] ?? null)) aria-label="{{ $args['fileLabel'] }}" @endif
+                        @if (filled($args['fileLabel'] ?? null))
+                            aria-label="{{ $args['fileLabel'] }}"
+                        @endif
                 >
                     <i class="xi-plus"></i>
                     <span class="xeuio-ml__label">
@@ -66,11 +71,11 @@
                 </button>
             </div>
         @endif
+
         <ul class="xeuio-ml__preview"></ul>
     </section>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function () {
         var $element = $('#__xeuio-{{ $seq }}');
@@ -83,4 +88,3 @@
         $element.uioMedialibraryImage(options);
     });
 </script>
-{{-- blade-formatter-enable --}}

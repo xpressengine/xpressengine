@@ -12,11 +12,13 @@
             <p>{{ xe_trans('xe::timeoutExceeded') }}. Process termination must be confirmed before
                 recovery.</p>
         @endif
+
         @if ($status['last_error'])
             <p>
                 {{ $status['last_error'] }}
             </p>
         @endif
+
         @if ($status['recovery_reason'])
             <p>
                 {{ $status['recovery_reason'] }}

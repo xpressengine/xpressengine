@@ -13,6 +13,7 @@
     <h2><a href="{{ route('settings.menu.index') }}"><i
                 class='xi-arrow-left'></i></a>{{ xe_trans('xe::selectItemType') }}</h2>
 @endsection
+
 @section('page_description')
     <small>
         {{ xe_trans('xe::selectItemTypeDescription') }}
@@ -20,11 +21,14 @@
 @endsection
 @extends('menu.layout')
 @section('menuContent')
-    <form action="{{ route('settings.menu.create.item', [$menuId]) }}" method="get">
+    <form
+            action="{{ route('settings.menu.create.item', [$menuId]) }}"
+            method="get"
+    >
         <input
-            type="hidden"
-            name="parent"
-            value="{{ $parent }}"
+                type="hidden"
+                name="parent"
+                value="{{ $parent }}"
         />
         <div class="col-sm-12">
             <div class="panel-group">
@@ -42,8 +46,10 @@
                     </div>
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <a href="{{ route('settings.menu.index') }}"
-                                class="btn btn-default btn-lg">
+                            <a
+                                    href="{{ route('settings.menu.index') }}"
+                                    class="btn btn-default btn-lg"
+                            >
                                 {{ xe_trans('xe::cancel') }}
                             </a>
 

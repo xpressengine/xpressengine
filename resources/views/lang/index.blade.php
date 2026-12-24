@@ -48,20 +48,21 @@
                             <div class="input-group search-group">
                                 <form>
                                     <input
-                                        type="hidden"
-                                        name="namespace"
-                                        value="{{ $selected_namespace ?: '' }}"
+                                            type="hidden"
+                                            name="namespace"
+                                            value="{{ $selected_namespace ?: '' }}"
                                     />
                                     {{-- <div id="namespace" data-namespace="{{ $selected_namespace ?: '' }}"> --}}
                                     <div class="input-group-btn" id="__xe_namespace">
                                         <button
-                                            type="button"
-                                            class="btn btn-default dropdown-toggle"
-                                            data-toggle="dropdown"
-                                            aria-expanded="false"
-                                        >{{ $selected_namespace ?: xe_trans('xe::all') }} <span
-                                                class="caret"
-                                            ></span></button>
+                                                type="button"
+                                                class="btn btn-default dropdown-toggle"
+                                                data-toggle="dropdown"
+                                                aria-expanded="false"
+                                        >
+                                            {{ $selected_namespace ?: xe_trans('xe::all') }}
+                                            <span class="caret"></span>
+                                        </button>
                                         <ul class="dropdown-menu" role="menu">
                                             <li>
                                                 <a href="#" data-namespace="">
@@ -70,7 +71,8 @@
                                             </li>
                                             @foreach ($namespaces as $namespace)
                                                 <li>
-                                                    <a href="#"
+                                                    <a
+                                                            href="#"
                                                             data-namespace="{{ $namespace }}"
                                                     >
                                                         {{ $namespace }}
@@ -81,12 +83,12 @@
                                     </div>
                                     <div class="search-input-group">
                                         <input
-                                            type="text"
-                                            class="form-control"
-                                            name="keyword"
-                                            aria-label="Text input with dropdown button"
-                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                            value="{{ $selected_keyword }}"
+                                                type="text"
+                                                class="form-control"
+                                                name="keyword"
+                                                aria-label="Text input with dropdown button"
+                                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                                value="{{ $selected_keyword }}"
                                         />
                                         <button
                                                 class="btn-link"
@@ -95,7 +97,10 @@
                                         >
                                             <i class="xi-search"></i>
                                             <span
-                                                class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                                    class="sr-only"
+                                            >
+                                                {{ xe_trans('xe::search') }}
+                                            </span>
                                         </button>
                                     </div>
                                     {{-- </div> --}}
@@ -158,7 +163,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     window.jQuery(function ($) {
         // @FIXME 네가 왜 여기서 나와
@@ -190,4 +194,3 @@
       });
     });
 </script>
-{{-- blade-formatter-enable --}}

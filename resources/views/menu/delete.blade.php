@@ -9,14 +9,17 @@
 @extends('menu.layout')
 
 @section('menuContent')
-    <form action="{{ route('settings.menu.delete.menu', $menu->id) }}" method="post">
+    <form
+            action="{{ route('settings.menu.delete.menu', $menu->id) }}"
+            method="post"
+    >
         @csrf
         @method('delete')
 
         <input
-            type="hidden"
-            name="menuId"
-            value="{{ $menu->id }}"
+                type="hidden"
+                name="menuId"
+                value="{{ $menu->id }}"
         />
 
         <div class="col-sm-12">
@@ -47,7 +50,10 @@
             </div>
 
             <div class="pull-right">
-                <a href="{{ route('settings.menu.index') }}" class="btn btn-default btn-lg">
+                <a
+                        href="{{ route('settings.menu.index') }}"
+                        class="btn btn-default btn-lg"
+                >
                     {{ xe_trans('xe::cancel') }}
                 </a>
 

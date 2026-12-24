@@ -19,6 +19,7 @@
                         enctype="multipart/form-data"
                 >
                     @csrf
+
                     <div class="panel-heading">
                         <div class="pull-left">
                             <h3 class="panel-title">{{ xe_trans('xe::siteDefaultTheme') }}
@@ -28,6 +29,7 @@
                                 </small>
                             </h3>
                         </div>
+
                         <div class="pull-right">
                             <a
                                     data-toggle="collapse"
@@ -43,13 +45,14 @@
                             </a>
                         </div>
                     </div>
+
                     <div id="collapseTwo" class="panel-collapse collapse in">
                         {!! uio('themeSelect', ['selectedTheme' => $selectedTheme]) !!}
                     </div>
+
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <button type="submit"
-                                class="btn btn-primary btn-lg">
+                            <button type="submit" class="btn btn-primary btn-lg">
                                 {{ xe_trans('xe::save') }}
                             </button>
                         </div>

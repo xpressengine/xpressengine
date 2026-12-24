@@ -69,8 +69,7 @@
                 </div>
                 <div class="panel-footer">
                     <div class="pull-right">
-                        <button type="submit"
-                            class="btn btn-primary btn-lg">
+                        <button type="submit" class="btn btn-primary btn-lg">
                             {{ xe_trans('xe::save') }}
                         </button>
                     </div>

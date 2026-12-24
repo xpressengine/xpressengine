@@ -11,10 +11,17 @@
 @endphp
 
 @section('page_title')
-    <h2><a href="{{ route('settings.menu.index') }}"><i
-                class='xi-arrow-left'></i></a>{{ xe_trans('xe::editItem') }}</h2>
+    <h2>
+        <a href="{{ route('settings.menu.index') }}">
+            <i class='xi-arrow-left'></i>
+        </a>
+
+        {{ xe_trans('xe::editItem') }}
+    </h2>
 @endsection
+
 @extends('menu.layout')
+
 @section('menuContent')
     <form
             action="{{ route('settings.menu.update.item', [$menu->id, $item->id]) }}"
@@ -23,10 +30,11 @@
     >
         @method('put')
         @csrf
+
         <input
-            type="hidden"
-            name="itemOrdering"
-            value="{{ $item->ordering }}"
+                type="hidden"
+                name="itemOrdering"
+                value="{{ $item->ordering }}"
         />
 
         <div class="col-sm-12">
@@ -38,6 +46,7 @@
                                 {{ xe_trans('xe::editItemDescription') }}
                             </h3>
                         </div>
+
                         <div class="pull-right">
                             <a
                                     data-toggle="collapse"
@@ -47,6 +56,7 @@
                             >
                                 <i class="xi-angle-down"></i>
                                 <i class="xi-angle-up"></i>
+
                                 <span class="sr-only">
                                     {{ xe_trans('xe::fold') }}
                                 </span>
@@ -60,6 +70,7 @@
                                 @include('menu.partial.itemControlPanel')
                             </div>
                         </div>
+
                         <div class="panel-body">
                             <div class="form-group">
                                 <label for="item-active">{{ xe_trans('xe::menu') }}
@@ -71,13 +82,17 @@
 
                                 <div class="xe-btn-toggle pull-right">
                                     <label>
-                                        <span class="sr-only"><span
-                                                class="sr-only">{{ xe_trans('xe::activation') }}</span></span>
+                                        <span class="sr-only">
+                                            <span class="sr-only">
+                                                {{ xe_trans('xe::activation') }}
+                                            </span>
+                                        </span>
+
                                         @if ($item->id == $homeId)
                                             <input
-                                                type="hidden"
-                                                name="itemActivated"
-                                                value="1"
+                                                    type="hidden"
+                                                    name="itemActivated"
+                                                    value="1"
                                             />
                                             <input
                                                     type="checkbox"
@@ -97,30 +112,35 @@
                                     </label>
                                 </div>
                             </div>
+
                             <div class="form-group">
                                 <label for="item-url">
                                     URL
                                 </label>
+
                                 <div class="input-group">
                                     @if ($menuType !== null && $menuType::isRouteAble())
                                         <span class="input-group-addon" id="basic-addon1">
                                             /
                                         </span>
                                     @endif
+
                                     <input
-                                        type="text"
-                                        id="item-url"
-                                        name="itemUrl"
-                                        class="form-control"
-                                        value="{{ old('itemUrl', $item->url) }}"
-                                        aria-describedby="basic-addon1"
+                                            type="text"
+                                            id="item-url"
+                                            name="itemUrl"
+                                            class="form-control"
+                                            value="{{ old('itemUrl', $item->url) }}"
+                                            aria-describedby="basic-addon1"
                                     />
                                 </div>
                             </div>
+
                             <div class="form-group">
                                 <label for="item-title">
                                     {{ xe_trans('xe::menuTitle') }}
                                 </label>
+
                                 <div class="input-group">
                                     {!! uio('langText', [
                                         'id' => 'item-title',
@@ -133,9 +153,12 @@
                                     ]) !!}
                                 </div>
                             </div>
+
                             <div class="form-group">
-                                <label class="item-description">{{ xe_trans('xe::page') }}
-                                    {{ xe_trans('xe::description') }}</label>
+                                <label class="item-description">
+                                    {{ xe_trans('xe::page') }}
+                                    {{ xe_trans('xe::description') }}
+                                </label>
 
                                 {!! uio('langTextArea', [
                                     'id' => 'item-description',
@@ -151,40 +174,42 @@
                             <div class="form-group">
                                 <label for="item-target">{{ xe_trans('xe::link') }}
                                     {{ xe_trans('xe::option') }}<br>
+
                                     <small>
                                         {{ xe_trans('xe::itemTargetDescription') }}
                                     </small>
                                 </label>
+
                                 <select name="itemTarget" class="form-control">
-                                    {{-- blade-formatter-disable --}}
                                     <option value="_self" @selected(old('itemTarget', $item->target) === '_self')>
-                                    {{ xe_trans('xe::itemTargetOption_sameFrame') }}
-                                </option>
-                                {{-- blade-formatter-enable --}}
-                                    {{-- blade-formatter-disable --}}
+                                        {{ xe_trans('xe::itemTargetOption_sameFrame') }}
+                                    </option>
+
                                     <option value="_blank" @selected(old('itemTarget', $item->target) === '_blank')>
-                                    {{ xe_trans('xe::itemTargetOption_newWindow') }}
-                                </option>
-                                {{-- blade-formatter-enable --}}
-                                    {{-- blade-formatter-disable --}}
-                                    <option value="_parent" @selected(old('itemTarget', $item->target) === '_parent')>
-                                    {{ xe_trans('xe::itemTargetOption_parentFrame') }}
-                                </option>
-                                {{-- blade-formatter-enable --}}
-                                    {{-- blade-formatter-disable --}}
+                                        {{ xe_trans('xe::itemTargetOption_newWindow') }}
+                                    </option>
+
+                                    <option
+                                            value="_parent"
+                                            @selected(old('itemTarget', $item->target) === '_parent')
+                                    >
+                                        {{ xe_trans('xe::itemTargetOption_parentFrame') }}
+                                    </option>
+
                                     <option value="_top" @selected(old('itemTarget', $item->target) === '_top')>
-                                    {{ xe_trans('xe::itemTargetOption_topFrame') }}
-                                </option>
-                                {{-- blade-formatter-enable --}}
+                                        {{ xe_trans('xe::itemTargetOption_topFrame') }}
+                                    </option>
                                 </select>
                             </div>
 
                             <div class="form-group">
-                                <label>{{ xe_trans('xe::menuImage') }}<br>
+                                <label>
+                                    {{ xe_trans('xe::menuImage') }}<br>
                                     <small>
                                         {{ xe_trans('xe::menuImageSpecDescription') }}
                                     </small>
                                 </label>
+
                                 {!! uio('uiobject/xpressengine@formImage', [
                                     'name' => 'menuImage',
                                     'image' => $oldItemImages['menuImage'] ?? null ? null : $item->menuImage,
@@ -318,16 +343,16 @@
                                                     value="1"
                                                     @checked(session()->hasOldInput() ? old('parentTheme') : $parentThemeMode)
                                             />
-                                            <label for="parentTheme"
-                                                class="inpt_chk">
+                                            <label for="parentTheme" class="inpt_chk">
                                                 {{ xe_trans('xe::menuThemeInheritMode') }}
                                             </label>
                                         </label>
                                     </div>
                                 </div>
                             </div>
-                            <div id="themeSelect"
-                                @style(['display:none' => session()->hasOldInput() ? old('parentTheme') : $parentThemeMode])
+                            <div
+                                    id="themeSelect"
+                                    @style(['display:none' => session()->hasOldInput() ? old('parentTheme') : $parentThemeMode])
                             >
                                 {!! uio('themeSelect', [
                                     'selectedTheme' => [
@@ -352,8 +377,10 @@
             @endif
 
             <div class="pull-right">
-                <a href="{{ route('settings.menu.index') }}"
-                    class="btn btn-default btn-lg">
+                <a
+                        href="{{ route('settings.menu.index') }}"
+                        class="btn btn-default btn-lg"
+                >
                     {{ xe_trans('xe::cancel') }}
                 </a>
 
@@ -363,13 +390,12 @@
             </div>
         </div>
     </form>
-    {{-- blade-formatter-disable --}}
+
     <script>
-    jQuery(function($) {
-        $('#parentTheme').on('change', function () {
-            $('#themeSelect').toggle();
+        jQuery(function ($) {
+            $('#parentTheme').on('change', function () {
+                $('#themeSelect').toggle();
+            });
         });
-    });
-</script>
-{{-- blade-formatter-enable --}}
+    </script>
 @endsection

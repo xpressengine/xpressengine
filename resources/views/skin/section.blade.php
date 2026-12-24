@@ -56,12 +56,15 @@
                         alt="screenshot"
                         class="hidden-xs"
                 >
+
                 <strong class="ellipsis">
                     {{ $skin->getTitle() }}
                 </strong>
+
                 <p class="ellipsis">
                     {{ $skin->getDescription() }}
                 </p>
+
                 <div class="btn-right">
                     <button
                         type="button"

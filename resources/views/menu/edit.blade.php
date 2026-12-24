@@ -24,7 +24,10 @@
 @extends('menu.layout')
 
 @section('menuContent')
-    <form action="{{ route('settings.menu.update.menu', $menu->id) }}" method="post">
+    <form
+            action="{{ route('settings.menu.update.menu', $menu->id) }}"
+            method="post"
+    >
         @csrf
         @method('put')
 
@@ -78,11 +81,11 @@
                                 </label>
 
                                 <input
-                                    type="text"
-                                    class="form-control"
-                                    name="menuTitle"
-                                    value="{{ $menu->title }}"
-                                    placeholder="{{ xe_trans('xe::menuTitlePlaceHolder') }}"
+                                        type="text"
+                                        class="form-control"
+                                        name="menuTitle"
+                                        value="{{ $menu->title }}"
+                                        placeholder="{{ xe_trans('xe::menuTitlePlaceHolder') }}"
                                 />
                             </div>
 

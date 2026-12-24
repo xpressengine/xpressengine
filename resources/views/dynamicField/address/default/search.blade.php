@@ -13,9 +13,9 @@
 @endphp
 
 <input
-    type="text"
-    name="{{ $key['address1'] }}"
-    value="{{ Request::input($key['address1']) }}"
-    placeholder="{{ xe_trans('xe::address') }}"
-    data-valid-name="{{ xe_trans($config->get('label')) }}"
+        type="text"
+        name="{{ $key['address1'] }}"
+        value="{{ Request::input($key['address1']) }}"
+        placeholder="{{ xe_trans('xe::address') }}"
+        data-valid-name="{{ xe_trans($config->get('label')) }}"
 />

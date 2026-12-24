@@ -35,8 +35,10 @@
                     <div class="panel">
                         <div class="panel-heading">
                             <div class="pull-left">
-                                <h3 class="panel-title">{{ xe_trans('xe::editUser') }} -
-                                    {{ $user->getDisplayName() }}</h3>
+                                <h3 class="panel-title">
+                                    {{ xe_trans('xe::editUser') }} -
+                                    {{ $user->getDisplayName() }}
+                                </h3>
                             </div>
                         </div>
                         <div class="panel-body">
@@ -108,7 +110,6 @@
                                         'options' => $status,
                                     ]) !!}
 
-
                                     {{-- accounts --}}
                                     @if (count($user->accounts))
                                         <div class="form-group">
@@ -117,12 +118,15 @@
                                             </label>
                                             <ul class="list-group">
                                                 @foreach ($user->accounts as $account)
-                                                    <li class="list-group-item"><span
-                                                            @class([e($account->provider)])
-                                                            title="{{ $account->provider }}"
-                                                        ><i
-                                                                @class(['xi-'.e($account->provider)])></i></span>
-                                                        {{ $account->provider }}</li>
+                                                    <li class="list-group-item">
+                                                        <span
+                                                                @class([e($account->provider)])
+                                                                title="{{ $account->provider }}"
+                                                        >
+                                                            <i @class(['xi-'.e($account->provider)])></i>
+                                                        </span>
+                                                        {{ $account->provider }}
+                                                    </li>
                                                 @endforeach
                                             </ul>
                                         </div>
@@ -173,16 +177,17 @@
                                 </div>
                             </div>
                         </div>
+
                         <div class="panel-footer">
                             <div class="pull-right">
-                                <a href="{{ route('settings.user.index') }}"
+                                <a
+                                        href="{{ route('settings.user.index') }}"
                                         class="btn btn-default btn-lg"
                                 >
                                     {{ xe_trans('xe::cancel') }}
                                 </a>
 
-                                <button type="submit"
-                                    class="btn btn-primary btn-lg">
+                                <button type="submit" class="btn btn-primary btn-lg">
                                     {{ xe_trans('xe::save') }}
                                 </button>
                             </div>

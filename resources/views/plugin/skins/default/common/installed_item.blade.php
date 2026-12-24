@@ -21,9 +21,9 @@
     <div class="list-group-item-checkbox">
         <label class="xe-label">
             <input
-                type="checkbox"
-                value="{{ $pluginId }}"
-                class="__xe_checkbox"
+                    type="checkbox"
+                    value="{{ $pluginId }}"
+                    class="__xe_checkbox"
             />
             <span class="xe-input-helper"></span>
             <span class="xe-label-text xe-sr-only">
@@ -68,7 +68,8 @@
             </dt>
             <dd>
                 <a
-                    href="{{ route('settings.plugins.show', array_merge([$pluginId], request()->all())) }}">
+                        href="{{ route('settings.plugins.show', array_merge([$pluginId], request()->all())) }}"
+                >
                     {{ xe_trans('xe::viewDetails') }}
                 </a>
             </dd>
@@ -84,7 +85,8 @@
                     role="alert"
                     style="margin-top:10px;"
             >
-                <p><i class="xi-info-o txt_red"></i>
+                <p>
+                    <i class="xi-info-o txt_red"></i>
                     {{ xe_trans('xe::componentNotRegisteredProperly') }}
                 </p>
                 <ul class="list-unstyled">
@@ -149,18 +151,20 @@
             </button>
 
             @if ($item->getSettingsURI() !== null)
-                <a class="xe-btn xe-btn-positive-outline"
-                    href="{{ $item->getSettingsURI() }}">
+                <a
+                        class="xe-btn xe-btn-positive-outline"
+                        href="{{ $item->getSettingsURI() }}"
+                >
                     {{ xe_trans('xe::settings') }}
                 </a>
             @endif
         @else
             <button
-                type="button"
-                data-url="{{ route('settings.plugins.manage.activate') }}"
-                class="xe-btn xe-btn-positive-outline __xe_activate_plugin"
-                data-plugin-id="{{ $pluginId }}"
-                @disabled(array_key_exists($pluginId, $handler->getErrors()))
+                    type="button"
+                    data-url="{{ route('settings.plugins.manage.activate') }}"
+                    class="xe-btn xe-btn-positive-outline __xe_activate_plugin"
+                    data-plugin-id="{{ $pluginId }}"
+                    @disabled(array_key_exists($pluginId, $handler->getErrors()))
             >{{ xe_trans('xe::activation') }}
             </button>
 
@@ -173,6 +177,7 @@
                 {{ xe_trans('xe::delete') }}
             </button>
         @endif
+
         @if ($item->isPrivate())
             <form
                     id="update"

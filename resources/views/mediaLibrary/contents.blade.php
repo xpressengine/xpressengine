@@ -24,7 +24,6 @@
 
 <div id="media-library"></div>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function () {
         XE.app('MediaLibrary', function (appMediaLibrary) {
@@ -42,4 +41,3 @@
         })
     })
 </script>
-{{-- blade-formatter-enable --}}

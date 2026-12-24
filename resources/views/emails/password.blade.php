@@ -8,11 +8,12 @@
 @endphp
 
 @section('content')
-    <table
-            style="padding:0; margin:0 auto; border:0; width:100%; background:#fff; border-spacing:0; border-collapse:collapse; table-layout:fixed;"
-    >
-        <tr style="padding:0;margin:0;border:0;">
-            <td style="padding:0;margin:0;border:0;width:100%;height:52px;"></td>
+    <table style="
+        padding:0; margin:0 auto; border:0; width:100%; background:#fff;
+        border-spacing:0; border-collapse:collapse; table-layout:fixed;
+    ">
+        <tr style="padding:0; margin:0; border:0;">
+            <td style="padding:0; margin:0; border:0; width:100%; height:52px;"></td>
         </tr>
         <tr style="padding:0; margin:0; border:0;">
             {{-- blade-formatter-disable --}}<td style="padding:0; margin:0; border:0; width:100%;">
@@ -29,8 +30,8 @@
             <a href="{{ route('auth.password', ['token' => $token, 'email' => $user->getEmailForPasswordReset()]) }}" target="_blank" style="display:inline-block; padding:9px 52px; margin:0; border:0; border-radius: 3px; font-size:15px; color:#fff; text-decoration:none; text-align:center; background:#345bd9">{{ xe_trans('xe::resetPassword') }}</a>
         </td>{{-- blade-formatter-enable --}}
         </tr>
-        <tr style="padding:0;margin:0;border:0;">
-            <td style="padding:0;margin:0;border:0;width:100%;height:52px;"></td>
+        <tr style="padding:0; margin:0; border:0;">
+            <td style="padding:0; margin:0; border:0; width:100%; height:52px;"></td>
         </tr>
     </table>
 @endsection

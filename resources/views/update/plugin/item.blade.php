@@ -15,9 +15,9 @@
     <div class="list-group-item-checkbox">
         <label class="xe-label">
             <input
-                type="checkbox"
-                name="plugin[{{ $pluginId }}][update]"
-                value="1"
+                    type="checkbox"
+                    name="plugin[{{ $pluginId }}][update]"
+                    value="1"
             />
             <span class="xe-input-helper"></span>
             <span class="xe-label-text xe-sr-only">

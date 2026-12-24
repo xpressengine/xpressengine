@@ -18,6 +18,7 @@
     <h2 class="user__title">
         {{ xe_trans('xe::signUp') }}
     </h2>
+
     <p class="user__text">
         {!! nl2br(e($config->get('register_guide'))) !!}
     </p>
@@ -40,7 +41,8 @@
                 @endforeach
             </div>
 
-            <button type="submit"
+            <button
+                    type="submit"
                     class="xu-button xu-button--primary xu-button--block xu-button--large user-signup__button-signup"
             >
                 <span class="xu-button__text">

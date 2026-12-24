@@ -63,9 +63,7 @@
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th scope="col">
-                                        {{ xe_trans('xe::categoryName') }}
-                                    </th>
+                                    <th scope="col">{{ xe_trans('xe::categoryName') }}</th>
                                     <th style="width: 10%;" scope="col">
                                         {{ xe_trans('xe::count') }}
                                     </th>
@@ -74,18 +72,20 @@
                                     </th>
                                 </tr>
                             </thead>
+
                             <tbody>
                                 @foreach ($categories as $category)
                                     <tr>
+                                        <td>{{ $category->name }}</td>
+                                        <td>{{ $category->count }}</td>
                                         <td>
-                                            {{ $category->name }}
+                                            <a
+                                                    href="{{ route('manage.category.show', $category->id) }}"
+                                                    class="btn btn-default"
+                                            >
+                                                {{ xe_trans('xe::management') }}
+                                            </a>
                                         </td>
-                                        <td>
-                                            {{ $category->count }}
-                                        </td>
-                                        <td><a href="{{ route('manage.category.show', $category->id) }}"
-                                                class="btn btn-default"
-                                            >{{ xe_trans('xe::management') }}</a></td>
                                     </tr>
                                 @endforeach
                             </tbody>

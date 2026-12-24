@@ -11,6 +11,7 @@
 
 <form action="{{ route('settings.plugins.manage.make.skin') }}" method="post">
     @csrf
+
     <div class="xe-modal-header">
         <button
                 type="button"
@@ -20,9 +21,13 @@
         >
             <i class="xi-close"></i>
         </button>
-        <strong class="xe-modal-title">{{ xe_trans('xe::skin') }}
-            {{ xe_trans('xe::create') }}</strong>
+
+        <strong class="xe-modal-title">
+            {{ xe_trans('xe::skin') }}
+            {{ xe_trans('xe::create') }}
+        </strong>
     </div>
+
     <div class="xe-modal-body">
         <div class="xe-lypop-plugin">
 
@@ -30,11 +35,15 @@
                 <label>
                     {{ xe_trans('xe::plugin') }}
                 </label>
+
                 <select name="plugin" class="form-control">
                     @foreach ($plugins as $plugin)
-                        <option value="{{ $plugin->getId() }}">{{ $plugin->getTitle() }}</option>
+                        <option value="{{ $plugin->getId() }}">
+                            {{ $plugin->getTitle() }}
+                        </option>
                     @endforeach
                 </select>
+
                 <p class="help-block">
                     {{ xe_trans('xe::selectPluginWillLocated', ['name' => xe_trans('xe::skin')]) }}
                 </p>
@@ -43,6 +52,7 @@
                 <label>
                     {{ xe_trans('xe::skin') }} {{ xe_trans('xe::name') }}
                 </label>
+
                 <input
                         type="text"
                         class="form-control"
@@ -55,8 +65,12 @@
                 <label>
                     {{ xe_trans('xe::target') }} ID
                 </label>
+
                 <select name="target" class="form-control">
-                    <option value="__direct">{{ xe_trans('xe::directInput') }}</option>
+                    <option value="__direct">
+                        {{ xe_trans('xe::directInput') }}
+                    </option>
+
                     @foreach ($targets as $key => $class)
                         {{-- blade-formatter-disable --}}
                         <option value="{{ $key }}">{{ $key }}{{ ($name = $class::getComponentInfo('name')) ? '['.$name.']' : '' }}</option>
@@ -78,10 +92,15 @@
                         type="button"
                         class="btn btn-link __xe_opt-btn"
                         aria-expanded="false"
-                ><i class="xi-angle-right-min"></i> {{ xe_trans('xe::option') }}</button>
+                >
+                    <i class="xi-angle-right-min"></i>
+                    {{ xe_trans('xe::option') }}
+                </button>
             </p>
-            <div class="xe-lypop-plugin-check version __xe_opt-box" style="display: none;">
-
+            <div
+                    class="xe-lypop-plugin-check version __xe_opt-box"
+                    style="display: none;"
+            >
 
                 <div class="input-group">
                     <label>

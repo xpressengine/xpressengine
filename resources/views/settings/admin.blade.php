@@ -22,7 +22,8 @@
                             </h2>
                             <div class="section-user-auth-info">
                                 <em
-                                    class="section-user-auth-info__info-title">{{ xe_trans('xe::msgAdminAuth') }}</em><br>
+                                        class="section-user-auth-info__info-title"
+                                >{{ xe_trans('xe::msgAdminAuth') }}</em><br>
                                 <p class="section-user-auth-info__info-text">
                                     {{ xe_trans('xe::msgAdminAuthDetail') }}
                                 </p>
@@ -30,29 +31,29 @@
                             <form action="{{ route('settings.auth.admin') }}" method="post">
                                 @csrf
                                 <input
-                                    type="hidden"
-                                    name="redirectUrl"
-                                    value="{{ $redirectUrl ?? '' }}"
+                                        type="hidden"
+                                        name="redirectUrl"
+                                        value="{{ $redirectUrl ?? '' }}"
                                 >
                                 <fieldset>
                                     <legend>
                                         {{ xe_trans('xe::authenticate') }}
                                     </legend>
                                     <div class="section-user-auth-group">
-                                        <label for="pwd"
-                                            class="xe-sr-only">
+                                        <label for="pwd" class="xe-sr-only">
                                             {{ xe_trans('xe::password') }}
                                         </label>
                                         <input
-                                            name="password"
-                                            type="password"
-                                            autocomplete="current-password"
-                                            id="pwd"
-                                            class="xe-form-control"
-                                            placeholder="{{ xe_trans('xe::password') }}"
+                                                name="password"
+                                                type="password"
+                                                autocomplete="current-password"
+                                                id="pwd"
+                                                class="xe-form-control"
+                                                placeholder="{{ xe_trans('xe::password') }}"
                                         />
                                     </div>
-                                    <button type="submit"
+                                    <button
+                                            type="submit"
                                             class="xe-btn xe-btn-primary xe-btn-block"
                                     >
                                         {{ xe_trans('xe::confirm') }}

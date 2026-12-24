@@ -19,9 +19,13 @@
         ->appendTo('head')
         ->load();
 
-    XeFrontend::js('/assets/core/common/js/xe.tree.js')->appendTo('body')->load();
+    XeFrontend::js('/assets/core/common/js/xe.tree.js')
+        ->appendTo('body')
+        ->load();
 
-    XeFrontend::js('/assets/core/category/Category.js')->appendTo('body')->load();
+    XeFrontend::js('/assets/core/category/Category.js')
+        ->appendTo('body')
+        ->load();
 
     XeFrontend::translation([
         'xe::required',
@@ -53,7 +57,6 @@
 <div id="__xe_category-tree-container" class="panel board-category">
 </div>
 
-{{-- blade-formatter-disable --}}
 <script type="text/javascript">
     $(function () {
         Category.init({
@@ -67,4 +70,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

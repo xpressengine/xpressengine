@@ -33,9 +33,9 @@
         @endphp
 
         <input
-            type="hidden"
-            name="siteKey"
-            value="{{ $siteKey }}"
+                type="hidden"
+                name="siteKey"
+                value="{{ $siteKey }}"
         />
         <div class="col-sm-12">
             <div class="panel-group">
@@ -60,11 +60,11 @@
                             </label>
 
                             <input
-                                type="text"
-                                class="form-control"
-                                name="menuTitle"
-                                value="{{ is_string($oldTitle) ? $oldTitle : '' }}"
-                                placeholder="{{ xe_trans('xe::menuTitlePlaceHolder') }}"
+                                    type="text"
+                                    class="form-control"
+                                    name="menuTitle"
+                                    value="{{ is_string($oldTitle) ? $oldTitle : '' }}"
+                                    placeholder="{{ xe_trans('xe::menuTitlePlaceHolder') }}"
                             />
                         </div>
                         <div class="form-group">
@@ -113,13 +113,16 @@
 
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <a href="{{ route('settings.menu.index') }}"
-                                class="btn btn-default btn-lg">
+                            <a
+                                    href="{{ route('settings.menu.index') }}"
+                                    class="btn btn-default btn-lg"
+                            >
                                 {{ xe_trans('xe::cancel') }}
                             </a>
 
                             <button
-                                    class="btn btn-primary btn-lg">
+                                    class="btn btn-primary btn-lg"
+                            >
                                 {{ xe_trans('xe::submit') }}
                             </button>
                         </div>

@@ -7,7 +7,6 @@
      */
 
     XeFrontend::css('assets/core/xe-ui/css/xe-ui-without-base.css')->load();
-
     XeFrontend::js('assets/core/user/user_register.js')->load();
 @endphp
 
@@ -39,6 +38,7 @@
                 {{ xe_trans('xe::msgAgreeAllTerms') }}
             </span>
         </label>
+
         <ul class="terms-list xu-form-group">
             @foreach ($terms as $term)
                 @php
@@ -65,7 +65,9 @@
                                 @endif
                                 @required($required)
                         >
+
                         <span class="xu-label-checkradio__helper"></span>
+
                         <span class="xu-label-checkradio__text">
                             {{ $title }}
                             <span class="xu-label-checkradio__empase">
@@ -73,6 +75,7 @@
                             </span>
                         </span>
                     </label>
+
                     <a
                             href="{{ route('auth.terms', $term->id) }}"
                             class="terms-list__term-button __xe_terms"

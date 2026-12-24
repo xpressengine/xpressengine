@@ -13,7 +13,9 @@
 
     XeFrontend::js('assets/vendor/bootstrap/js/bootstrap.min.js')->load();
 
-    XeFrontend::js('assets/vendor/jqueryui/jquery-ui.min.js')->appendTo('head')->load();
+    XeFrontend::js('assets/vendor/jqueryui/jquery-ui.min.js')
+        ->appendTo('head')
+        ->load();
 
     XeFrontend::css('https://cdn.jsdelivr.net/npm/xeicon@2.3/xeicon.min.css')->load();
 
@@ -29,9 +31,14 @@
         <h1 class="widget-wrap__header-title">
             <a href="#">
                 <i class="xi-xpressengine"></i>
-                <span class="brand-title"><span class="xe-sr-only">xe3 widgetbox</span></span>
+                <span class="brand-title">
+                    <span class="xe-sr-only">
+                        xe3 widgetbox
+                    </span>
+                </span>
             </a>
         </h1>
+
         <div class="xe-pull-right">
             @if ($permission !== null)
                 <button
@@ -71,6 +78,7 @@
             </button>
         </div>
     </header>
+
     <div class="widget-wrap__content">
         <div class="widget-snb widget-snb--inspector">
             <div class="widget-snb__header">
@@ -88,6 +96,7 @@
                     </span>
                 </h1>
             </div>
+
             <div class="widget-snb__content">
                 <div class="snb-section">
                     <h2>
@@ -98,16 +107,25 @@
                     </p>
                 </div>
                 <div class="snb-section">
-                    <h3>Presenter <i
-                            class="xi-help-o"
-                            data-toggle="xe-tooltip"
-                            data-placement="bottom"
-                            title="{{ xe_trans('xe::descPresenter') }}"
-                        ></i></h3>
+                    <h3>
+                        Presenter
+
+                        <i
+                                class="xi-help-o"
+                                data-toggle="xe-tooltip"
+                                data-placement="bottom"
+                                title="{{ xe_trans('xe::descPresenter') }}"
+                        ></i>
+                    </h3>
+
                     <div>
-                        <select class="xe-form-control" id="presenter">
+                        <select
+                                class="xe-form-control"
+                                id="presenter"
+                        >
                             @foreach ($presenters as $presenter)
-                                <option value="{{ $presenter }}"
+                                <option
+                                        value="{{ $presenter }}"
                                         data-cols="{{ $presenter::COLS }}"
                                 >
                                     {{ $presenter::NAME }}
@@ -116,34 +134,53 @@
                         </select>
                     </div>
                 </div>
+
                 <div class="snb-section">
-                    <h3>Device mode <i
-                            class="xi-help-o"
-                            data-toggle="xe-tooltip"
-                            data-placement="bottom"
-                            title="{{ xe_trans('xe::descDeviceMode') }}"
-                        ></i></h3>
+                    <h3>
+                        Device mode
+                        <i
+                                class="xi-help-o"
+                                data-toggle="xe-tooltip"
+                                data-placement="bottom"
+                                title="{{ xe_trans('xe::descDeviceMode') }}"
+                        ></i>
+                    </h3>
+
                     <div class="xe-btn-group xe-btn-group-justified mode-btns">
                         <div class="xe-btn-group">
-                            <button class="xe-btn xe-btn-sm" data-mode="xs">
+                            <button
+                                    class="xe-btn xe-btn-sm"
+                                    data-mode="xs"
+                            >
                                 <i class="xi-mobile"></i>Mobile
                             </button>
                         </div>
+
                         <div class="xe-btn-group">
-                            <button class="xe-btn xe-btn-sm" data-mode="sm">
+                            <button
+                                    class="xe-btn xe-btn-sm"
+                                    data-mode="sm"
+                            >
                                 <i class="xi-tablet"></i>Tablet
                             </button>
                         </div>
                     </div>
+
                     <div class="xe-btn-group xe-btn-group-justified mode-btns">
                         <div class="xe-btn-group">
                             {{-- [D] 활성화 시 .xe-btn-primary 추가 --}}
-                            <button class="xe-btn xe-btn-sm xe-btn-primary" data-mode="md">
+                            <button
+                                    class="xe-btn xe-btn-sm xe-btn-primary"
+                                    data-mode="md"
+                            >
                                 <i class="xi-desktop"></i>Desktop
                             </button>
                         </div>
                         <div class="xe-btn-group">
-                            <button class="xe-btn xe-btn-sm" data-mode="lg">
+                            <button
+                                    class="xe-btn xe-btn-sm"
+                                    data-mode="lg"
+                            >
                                 <i class="xi-tv"></i>Large Screen
                             </button>
                         </div>
@@ -151,10 +188,10 @@
                 </div>
                 <div class="snb-section">
                     <h3>{{ xe_trans('xe::cellManagement') }} <i
-                            class="xi-help-o"
-                            data-toggle="xe-tooltip"
-                            data-placement="bottom"
-                            title="{{ xe_trans('xe::descCellManagement') }}"
+                                class="xi-help-o"
+                                data-toggle="xe-tooltip"
+                                data-placement="bottom"
+                                title="{{ xe_trans('xe::descCellManagement') }}"
                         ></i></h3>
                     <div class="cell-config-btn">
                         <div>
@@ -176,36 +213,55 @@
                             </button>
                         </div>
                         <div class="form-inline">
-                            <div class="form-group" id="col-controls">
-                                <select data-type="mode" class="form-control">
+                            <div
+                                    class="form-group"
+                                    id="col-controls"
+                            >
+                                <select
+                                        data-type="mode"
+                                        class="form-control"
+                                >
                                     <option value="xs">
                                         mobile
                                     </option>
+
                                     <option value="sm">
                                         tablet
                                     </option>
+
                                     <option
                                             value="md"
                                             selected
                                     >
                                         desktop
                                     </option>
+
                                     <option value="lg">
                                         large screen
                                     </option>
                                 </select>
-                                <select data-type="span" class="form-control"></select>
-                                <select data-type="container" class="form-control">
+
+                                <select
+                                        data-type="span"
+                                        class="form-control"
+                                ></select>
+
+                                <select
+                                        data-type="container"
+                                        class="form-control"
+                                >
                                     <option
                                             value="true"
                                             selected
                                     >
                                         container fluid
                                     </option>
+
                                     <option value="false">
                                         container
                                     </option>
                                 </select>
+
                                 <div class="btn-group">
                                     <button
                                             type="button"
@@ -236,13 +292,18 @@
                     </div>
                 </div>
                 <div class="snb-section">
-                    <h3>{{ xe_trans('xe::widgetManagement') }} <i
-                            class="xi-help-o"
-                            data-toggle="xe-tooltip"
-                            data-placement="bottom"
-                            title="{{ xe_trans('xe::descWidgetManagement') }}"
-                        ></i></h3>
-                    <button class="xe-btn xe-btn-primary xe-btn-sm xe-btn-block btn-widget-add"
+                    <h3>{
+                        { xe_trans('xe::widgetManagement') }}
+                        <i
+                                class="xi-help-o"
+                                data-toggle="xe-tooltip"
+                                data-placement="bottom"
+                                title="{{ xe_trans('xe::descWidgetManagement') }}"
+                        ></i>
+                    </h3>
+
+                    <button
+                            class="xe-btn xe-btn-primary xe-btn-sm xe-btn-block btn-widget-add"
                             id="btn-add-widget"
                     >
                         <i class="xi-layout-o"></i>{{ xe_trans('xe::addWidget') }}
@@ -290,7 +351,8 @@
             </div>
             <div class="widget-snb__content">
                 <div
-                    style="position: absolute; z-index:10; width: 375px; height: 812px; top:50%; margin-top: -406px; left:50%; margin-left: -191px; right:0; bottom:0; pointer-events: none; background: url('/assets/core/widgetbox/img/iphone-frame.png') center / contain no-repeat;">
+                        style="position: absolute; z-index:10; width: 375px; height: 812px; top:50%; margin-top: -406px; left:50%; margin-left: -191px; right:0; bottom:0; pointer-events: none; background: url('/assets/core/widgetbox/img/iphone-frame.png') center / contain no-repeat;"
+                >
                 </div>
                 <iframe id="preview"
                         style="width: 375px; height: 812px; padding: 100px 24px 77px 24px; box-sizing: border-box; border:none; outline: none;"
@@ -324,7 +386,10 @@
     {{-- // widget layer  --}}
 </div>
 @if ($permission !== null)
-    <div class="modal permission-modal fade" id="permission-modal">
+    <div
+            class="modal permission-modal fade"
+            id="permission-modal"
+    >
         <div class="modal-dialog modal-lg">
             <form
                     id="__xe_widgetboxPermission"
@@ -362,8 +427,10 @@
                             {{ xe_trans('xe::cancel') }}
                         </button>
 
-                        <button type="submit"
-                            class="xe-btn xe-btn-primary">
+                        <button
+                                type="submit"
+                                class="xe-btn xe-btn-primary"
+                        >
                             {{ xe_trans('xe::save') }}
                         </button>
                     </div>
@@ -375,7 +442,6 @@
 
 <div class="dimd"></div>
 
-{{-- blade-formatter-disable --}}
 @php
     $widgetBoxOptions = Js::from([
         'widgetboxId' => (string) $widgetbox->id,
@@ -383,28 +449,25 @@
     ]);
     XeFrontend::html('widgetbox')->content("
 <script>
-WidgetBox.init({$widgetBoxOptions});
-document.getElementById('btn-reset').addEventListener('click', function () {
-  window.location.reload();
-});
+    WidgetBox.init({ $widgetBoxOptions });
+    document.getElementById('btn-reset').addEventListener('click', function () {
+      window.location.reload();
+    });
 </script>")->load();
 @endphp
-{{-- blade-formatter-enable --}}
 
 @if ($permission !== null)
-    {{-- blade-formatter-disable --}}
     @php
         XeFrontend::html('widgetbox.permission')->content("<script>
-        /**
-         * @param { {
-         *     message: string
-         * } } res
-         */
-        window.callbackWidgetboxPermission = function (res) {
-            XE.toast('success', res.message);
-            $('#permission-modal').modal('hide');
-        };
-    </script>")->load();
+            /**
+             * @param { {
+             *     message: string
+             * } } res
+             */
+            window.callbackWidgetboxPermission = function (res) {
+                XE.toast('success', res.message);
+                $('#permission-modal').modal('hide');
+            };
+        </script>")->load();
     @endphp
-    {{-- blade-formatter-enable --}}
 @endif

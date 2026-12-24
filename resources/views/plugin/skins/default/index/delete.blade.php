@@ -22,8 +22,11 @@
         >
             <i class="xi-close"></i>
         </button>
-        <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
-            {{ xe_trans('xe::delete') }}</strong>
+
+        <strong class="xe-modal-title">
+            {{ xe_trans('xe::plugin') }}
+            {{ xe_trans('xe::delete') }}
+        </strong>
     </div>
 
     <div class="xe-modal-body">
@@ -34,7 +37,6 @@
             </p>
             <hr>
             <div class="xe-lypop-plugin-check version">
-
                 @foreach ($plugins as $plugin)
                     <label class="xe-label">
                         <input
@@ -51,8 +53,8 @@
                         </div>
                     </label>
                 @endforeach
-
             </div>
+
             <div>
                 <label>
                     <input
@@ -61,12 +63,15 @@
                             value="1"
                             checked
                     />
-                    <span>{{ xe_trans('xe::descDeleteActivatedPlugin') }}
-                        {{ xe_trans('xe::checkToRemove') }}</span>
+                    <span>
+                        {{ xe_trans('xe::descDeleteActivatedPlugin') }}
+                        {{ xe_trans('xe::checkToRemove') }}
+                    </span>
                 </label>
             </div>
         </div>
     </div>
+
     <div class="xe-modal-footer">
         <button
                 type="button"

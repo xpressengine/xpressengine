@@ -23,8 +23,11 @@
         >
             <i class="xi-close"></i>
         </button>
-        <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
-            {{ xe_trans('xe::updates') }}</strong>
+
+        <strong class="xe-modal-title">
+            {{ xe_trans('xe::plugin') }}
+            {{ xe_trans('xe::updates') }}
+        </strong>
     </div>
     <div class="xe-modal-body">
 
@@ -32,7 +35,8 @@
             <div class="xe-lypop-plugin">
                 @if (!$available)
                     <div class="alert alert-danger">
-                        {!! xe_trans('xe::iniOptionOff', ['option' => '<code>allow_url_fopen</code>']) !!} {!! xe_trans('xe::turnOnIniOptionForPluginUpdate', ['option' => '']) !!}
+                        {!! xe_trans('xe::iniOptionOff', ['option' => '<code>allow_url_fopen</code>']) !!}
+                        {!! xe_trans('xe::turnOnIniOptionForPluginUpdate', ['option' => '']) !!}
                     </div>
                 @else
                     <p class="xe-lypop-plugin-text">
@@ -40,6 +44,7 @@
                         {{ xe_trans('xe::confirmUpdatePlugin') }}
                     </p>
                 @endif
+
                 <div class="xe-lypop-plugin-check version">
                     @foreach ($plugins as $plugin)
                         <label class="xe-label">
@@ -51,24 +56,29 @@
                                     checked
                             />
                             <span class="xe-input-helper"></span>
+
                             <div class="xe-label-text">
-                                <span>{{ $plugin->getTitle() }}</span><b>({{ $plugin->getId() }})</b>
+                                <span>{{ $plugin->getTitle() }}</span>
+                                <b>({{ $plugin->getId() }})</b>
                                 <dl>
                                     <dt class="xe-sr-only">
                                         현재 버전
                                     </dt>
-                                    <dd>ver.{{ $plugin->getVersion() }} <i
-                                            class="xi-long-arrow-right"
-                                        ></i></dd>
+                                    <dd>
+                                        ver.{{ $plugin->getVersion() }}
+                                        <i class="xi-long-arrow-right"></i>
+                                    </dd>
+
                                     <dt class="xe-sr-only">
                                         다음 버전
                                     </dt>
+
                                     <dd>
                                         <select name="plugin[{{ $plugin->getId() }}][version]">
                                             @foreach (array_reverse($plugin->getVersions()) as $release)
-                                                {{-- blade-formatter-disable --}}
-                                                <option value="{{$release->version}}">ver.{{ $release->version }}</option>
-                                                {{-- blade-formatter-enable --}}
+                                                <option value="{{ $release->version }}">
+                                                    ver.{{ $release->version }}
+                                                </option>
                                             @endforeach
                                         </select>
                                     </dd>
@@ -84,6 +94,7 @@
             </p>
         @endif
     </div>
+
     <div class="xe-modal-footer">
         <button
                 type="button"
@@ -94,8 +105,7 @@
         </button>
 
         @if ($available && count($plugins))
-            <button type="submit"
-                class="xe-btn xe-btn-primary">
+            <button type="submit" class="xe-btn xe-btn-primary">
                 {{ xe_trans('xe::updates') }}
             </button>
         @endif

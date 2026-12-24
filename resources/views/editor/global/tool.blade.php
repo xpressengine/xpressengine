@@ -15,7 +15,9 @@
      * } $item
      */
 
-    XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')->appendTo('head')->load();
+    XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')
+        ->appendTo('head')
+        ->load();
 @endphp
 
 @include('editor.global._title')
@@ -38,9 +40,11 @@
                     </h3>
                 </div>
             </div>
+
             <div class="panel-collapse collapse in">
                 <form method="post" action="{{ route('settings.editor.global.tool') }}">
                     @csrf
+
                     <div class="panel-body">
                         <div class="panel">
                             <ul class="list-group item-setting">
@@ -93,8 +97,7 @@
                     </div>
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <button type="submit"
-                                class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary">
                                 {{ xe_trans('xe::save') }}
                             </button>
                         </div>
@@ -107,7 +110,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function () {
         $(".item-setting").sortable({
@@ -116,4 +118,3 @@
         }).disableSelection();
     });
 </script>
-{{-- blade-formatter-enable --}}

@@ -24,8 +24,10 @@
                 <h3 class="xe-userinfo-title">
                     회원가입 사용자 수
                 </h3>
-                <p class="xe-userinfo-subtitle">지난 30일 동안의 신규 가입자 추이 (총
-                    {{ number_format($viewData['totalNewUsers']) }}명)</p>
+                <p class="xe-userinfo-subtitle">
+                    지난 30일 동안의 신규 가입자 추이 (총
+                    {{ number_format($viewData['totalNewUsers']) }}명)
+                </p>
             </div>
             <div>
                 <a href="{{ route('settings.user.index') }}" class="btn btn-default">
@@ -36,7 +38,10 @@
     </div>
 
     <div class="panel-body xe-userinfo-body">
-        <div id="new-users-chart-{{ $widgetUuid }}" class="xe-userinfo-chart-container"></div>
+        <div
+                id="new-users-chart-{{ $widgetUuid }}"
+                class="xe-userinfo-chart-container"
+        ></div>
     </div>
 
     <div class="xe-userinfo-detail-section">
@@ -53,45 +58,50 @@
                 <table class="xe-userinfo-table">
                     <thead>
                         <tr>
-                        <th class="xe-col-profile">
-                            프로필
-                        </th>
-                        <th>
-                            이름
-                        </th>
-                        <th>
-                            이메일 주소
-                        </th>
-                        <th class="xe-col-date">
-                            가입일
-                        </th>
+                            <th class="xe-col-profile">
+                                프로필
+                            </th>
+                            <th>
+                                이름
+                            </th>
+                            <th>
+                                이메일 주소
+                            </th>
+                            <th class="xe-col-date">
+                                가입일
+                            </th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach ($viewData['latestUsers'] as $user)
                             @php
-                            $editUrl = route('settings.user.edit', ['id' => $user->id]);
-                        @endphp
+                                $editUrl = route('settings.user.edit', ['id' => $user->id]);
+                            @endphp
+
                             <tr>
                                 <td>
                                     <a href="{{ $editUrl }}" class="xe-userinfo-profile-link">
                                         <img
-                                            src="{{ $user->getProfileImage() }}"
-                                            alt="profile"
-                                            class="xe-userinfo-profile-img"
-                                    />
+                                                src="{{ $user->getProfileImage() }}"
+                                                alt="profile"
+                                                class="xe-userinfo-profile-img"
+                                        />
                                     </a>
                                 </td>
+
                                 <td class="xe-col-name">
                                     <a href="{{ $editUrl }}" class="xe-userinfo-name-link">
                                         {{ $user->getDisplayName() }}
                                     </a>
                                 </td>
+
                                 <td>
                                     <a href="{{ $editUrl }}" class="xe-userinfo-email-link">
                                         {{ $user->email }}
                                     </a>
                                 </td>
+
                                 <td class="xe-col-date">
                                     {{ $user->created_at ? $user->created_at->format('Y-m-d H:i') : '-' }}
                                 </td>
@@ -105,9 +115,9 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-{{-- blade-formatter-disable --}}
+
 <script>
-    jQuery(function() {
+    jQuery(function () {
         var chartDom = document.getElementById({{ Js::from('new-users-chart-' . $widgetUuid) }});
         var myChart = echarts.init(chartDom);
         var option;
@@ -122,13 +132,14 @@
                 borderColor: '#e2e8f0',
                 borderWidth: 1,
                 padding: [10, 14],
-                extraCssText: 'box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06); border-radius: 6px;',
+                extraCssText:
+                    'box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06); border-radius: 6px;',
                 textStyle: {
                     color: '#1e293b',
                     fontSize: 12,
                     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
                 },
-                formatter: function(params) {
+                formatter: function (params) {
                     var param = params[0];
                     return '<div class="xe-userinfo-tooltip-container">'
                         + '<span class="xe-userinfo-tooltip-title">' + $('<div>').text(param.name).html() + '</span>'
@@ -167,13 +178,15 @@
                 axisLabel: {
                     color: '#64748b',
                     fontSize: 11,
-                    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                    fontFamily:
+                        "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                     margin: 12,
-                    formatter: function(value) {
+                    formatter: function (value) {
                         var parts = value.split('-');
                         if (parts.length === 3) {
                             return parts[1] + '/' + parts[2];
                         }
+
                         return value;
                     }
                 }
@@ -195,7 +208,8 @@
                 axisLabel: {
                     color: '#64748b',
                     fontSize: 11,
-                    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                    fontFamily:
+                        "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                     margin: 12,
                     precision: 0
                 }
@@ -238,12 +252,11 @@
 
         myChart.setOption(option);
 
-        window.addEventListener('resize', function() {
+        window.addEventListener('resize', function () {
             myChart.resize();
         });
     });
 </script>
-{{-- blade-formatter-enable --}}
 
 {{ XeFrontend::html('user_info_widget_style')->content(
         '

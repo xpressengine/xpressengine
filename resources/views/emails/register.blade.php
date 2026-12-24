@@ -12,16 +12,26 @@
     @endphp
 
     <table
-            style="padding:0; margin:0 auto; border:0; width:100%; background:#fff; border-spacing:0; border-collapse:collapse; table-layout:fixed;"
-                >
-        <tr style="padding:0;margin:0;border:0;">
-            <td style="padding:0;margin:0;border:0;width:100%;height:52px;"></td>
+            style="
+                padding:0; margin:0 auto; border:0;
+                width:100%; background:#fff;
+                border-spacing:0; border-collapse:collapse; table-layout:fixed;
+            "
+    >
+        <tr style="padding:0; margin:0; border:0;">
+            <td style="padding:0; margin:0; border:0; width:100%; height:52px;"></td>
         </tr>
+
         <tr style="padding:0; margin:0; border:0;">
             {{-- blade-formatter-disable --}}
             <td style="padding:0; margin:0; border:0; width:100%;">
-
-            <h2 style="padding:0; margin:0 0 20px 0; border:0; font-size:28px; line-height:36px; font-weight:bold; letter-spacing:-0.01em; word-break:keep-all; color:#161616;">
+                <h2
+                        style="
+                            padding:0; margin:0 0 20px 0; border:0;
+                            font-size:28px; line-height:36px; font-weight:bold;
+                            letter-spacing:-0.01em; word-break:keep-all; color:#161616;
+                        "
+                >
                     회원가입을 축하드립니다
                 </h2>
         </td>
@@ -52,6 +62,7 @@
             <td style="padding:0 0 0 20px; border: solid 1px #e5e5e5; border-left:none;">{{ $mail->address }}</td>
             {{-- blade-formatter-enable --}}
         </tr>
+
         <tr style="padding:0; margin:0; border:0;">
             {{-- blade-formatter-disable --}}
             <td style="padding:0; margin:0; border: solid 1px #e5e5e5; width:120px; height:35px; background-color:#f4f5f7; text-align:center; font-size:14px;">{{ xe_trans('xe::display_name') }}</td>

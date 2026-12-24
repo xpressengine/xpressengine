@@ -12,6 +12,7 @@
      *
      * @var mixed $fieldId
      */
+
     $fieldId = $config->get('id');
     /**
      * @var string $postcodeId
@@ -23,8 +24,13 @@
     $fieldDisabled = !$config->get('use', false);
 @endphp
 
-<div class="xe-form-group xe-dynamicField xe-df-address" data-field-id="{{ $fieldId }}">
-    <label @class(['xu-form-group__label __xe_df __xe_df_address __xe_df_address_'.e($fieldId)])>
+<div
+        class="xe-form-group xe-dynamicField xe-df-address"
+        data-field-id="{{ $fieldId }}"
+>
+    <label
+            @class(['xu-form-group__label __xe_df __xe_df_address __xe_df_address_'.e($fieldId)])
+    >
         <span>
             {{ xe_trans($config->get('label')) }}
         </span>
@@ -39,6 +45,7 @@
             {{ $config->get('skinDescription') }}
         </small>
     @endif
+
     @php
         /**
          * @var mixed $oldPostcode
@@ -73,7 +80,10 @@
                 data-field-id="{{ $fieldId }}"
                 aria-controls="{{ $postcodeId }}"
                 @disabled($fieldDisabled)
-        >{{ xe_trans('xe::findPostCode') }}</button><br>
+        >
+            {{ xe_trans('xe::findPostCode') }}
+        </button>
+        <br>
     </div>
     <div
             id="{{ $postcodeId }}"

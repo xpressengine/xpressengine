@@ -14,16 +14,24 @@
             <div class="panel-group">
                 <form id="__xe_fList" method="post">
                     @csrf
+
                     <div class="panel">
                         <div class="panel-heading">
                             <div class="pull-left">
                                 <h3 class="panel-title">
-                                    {{ xe_trans('xe::groupManagement') }}<small>{{ xe_trans('xe::groupManagementSummary', ['count' => $groups->count()]) }}</small>
+                                    {{ xe_trans('xe::groupManagement') }}
+
+                                    <small>
+                                        {{ xe_trans('xe::groupManagementSummary', ['count' => $groups->count()]) }}
+                                    </small>
                                 </h3>
                             </div>
+
                             <div class="pull-right">
-                                <a href="{{ route('manage.group.create') }}"
-                                    class="btn btn-primary">
+                                <a
+                                        href="{{ route('manage.group.create') }}"
+                                        class="btn btn-primary"
+                                >
                                     <i class="xi-plus"></i>
                                     <span>
                                         {{ xe_trans('xe::addNewGroup') }}
@@ -35,13 +43,13 @@
                         <div class="panel-heading">
                             <div class="pull-left">
                                 <div class="btn-group" role="group">
-                                    <button type="button"
-                                        class="__xe_remove btn btn-default">
+                                    <button type="button" class="__xe_remove btn btn-default">
                                         {{ xe_trans('xe::deleteSelected') }}
                                     </button>
                                 </div>
                             </div>
                         </div>
+
                         <div class="table-responsive">
                             <table class="table">
                                 <thead>
@@ -66,10 +74,12 @@
                                         </th>
                                     </tr>
                                 </thead>
+
                                 <tbody>
                                     @foreach ($groups as $group)
                                         <tr>
-                                            <td><input
+                                            <td>
+                                                <input
                                                     type="checkbox"
                                                     name="id[]"
                                                     @disabled($joinGroup === $group->id)
@@ -94,7 +104,10 @@
                                             </td>
                                             <td><a href="{{ route('manage.group.edit', ['id' => $group->id]) }}"
                                                     class="btn btn-default"
-                                                >{{ xe_trans('xe::management') }}</a></td>
+                                                >
+                                                    {{ xe_trans('xe::management') }}
+                                                </a>
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -107,12 +120,11 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script type="text/javascript">
     $(function () {
-
         $('.__xe_check_join_group').on('change', function () {
             const join_group = $(this).val();
+
             XE.ajax({
                 type: 'post',
                 url: {{ Js::from((string) (route('manage.group.update.join'))) }},
@@ -126,10 +138,10 @@
                  * } } data
                  */
                 success: function (data) {
-
                     $('.__xe_checkbox').prop('disabled', function () {
                         return this.value === join_group;
                     });
+
                     XE.toast(data.type, data.message);
                 },
                 /**
@@ -159,4 +171,3 @@
         });
     })
 </script>
-{{-- blade-formatter-enable --}}

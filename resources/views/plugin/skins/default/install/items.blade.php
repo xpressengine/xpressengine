@@ -16,6 +16,7 @@
                     처음으로 이동
                 </span>
             </button>
+
             <ul class="admin-tab-list __xe-tab-list">
                 <li @class(['on' => $filter === 'extension', 'extension'])>
                     <a
@@ -45,12 +46,14 @@
                     </a>
                 </li>
             </ul>
+
             <button class="admin-tab-right">
                 <i class="xi-angle-right"></i>
                 <span class="xe-sr-only">
                     끝으로 이동
                 </span>
             </button>
+
             <div class="admin-tab-search desktop">
                 <div class="input-group search-group">
                     <form
@@ -58,7 +61,6 @@
                             data-submit="xe-plugin-items"
                             method="GET"
                     >
-
                         <div class="input-group-btn">
                             <button
                                     type="button"
@@ -71,26 +73,35 @@
                                 </span>
                                 <span class="caret"></span>
                             </button>
+
                             <ul class="dropdown-menu" role="menu">
                                 <li>
-                                    <a href="#" data-target="q"><span>키워드</span></a>
+                                    <a href="#" data-target="q">
+                                        <span>키워드</span>
+                                    </a>
                                 </li>
                                 <li>
-                                    <a href="#" data-target="author"><span>창작자명</span></a>
+                                    <a href="#" data-target="author">
+                                        <span>창작자명</span>
+                                    </a>
                                 </li>
                                 <li>
-                                    <a href="#" data-target="tag"><span>태그</span></a>
+                                    <a href="#" data-target="tag">
+                                        <span>태그</span>
+                                    </a>
                                 </li>
                             </ul>
                         </div>
+
                         <div class="search-input-group">
                             <input
-                                type="text"
-                                class="form-control"
-                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                name="q"
-                                value=""
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                    name="q"
+                                    value=""
                             />
+
                             <button class="btn-link">
                                 <i class="xi-close"></i>
                                 <span class="sr-only">
@@ -104,6 +115,7 @@
         </div>
     </div>
 </div>
+
 @isset($site_error)
     <div class="well">
         {!! $site_error !!}
@@ -126,6 +138,7 @@
             </div>
         </div>
     </div>
+
     <div class="row">
         <div class="col-sm-12">
             <div class="">
@@ -136,7 +149,6 @@
                                 data-submit="xe-plugin-items"
                                 method="GET"
                         >
-
                             <div class="input-group-btn">
                                 <button
                                         type="button"
@@ -151,23 +163,29 @@
                                 </button>
                                 <ul class="dropdown-menu" role="menu">
                                     <li>
-                                        <a href="#" data-target="q"><span>키워드</span></a>
+                                        <a href="#" data-target="q">
+                                            <span>키워드</span>
+                                        </a>
                                     </li>
                                     <li>
-                                        <a href="#" data-target="author"><span>창작자명</span></a>
+                                        <a href="#" data-target="author">
+                                            <span>창작자명</span>
+                                        </a>
                                     </li>
                                     <li>
-                                        <a href="#" data-target="tag"><span>태그</span></a>
+                                        <a href="#" data-target="tag">
+                                            <span>태그</span>
+                                        </a>
                                     </li>
                                 </ul>
                             </div>
                             <div class="search-input-group">
                                 <input
-                                    type="text"
-                                    class="form-control"
-                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                    name="q"
-                                    value=""
+                                        type="text"
+                                        class="form-control"
+                                        placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                        name="q"
+                                        value=""
                                 />
                                 <button class="btn-link">
                                     <i class="xi-close"></i>
@@ -185,7 +203,6 @@
     {{-- plugin list --}}
     @if ($plugins->count())
         <div class="row">
-
             @foreach ($plugins as $plugin)
                 @include($_skin::view('install.item'))
             @endforeach
@@ -196,35 +213,43 @@
         </p>
     @endif
 @endisset
-{{-- blade-formatter-disable --}}<style>
-    .panel.admin-tab{
+
+<style>
+    .panel.admin-tab {
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
-    .media-heading{
+
+    .media-heading {
         word-break: break-all;
     }
-    .admin-tab-search{
+
+    .admin-tab-search {
         margin-right: 10px;
     }
-    .admin-tab-search.mobile{
+
+    .admin-tab-search.mobile {
         display: none;
     }
-    .media-heading-box{
+
+    .media-heading-box {
         display: flex;
         justify-content: space-between;
     }
-    @media(max-width: 768px){
-        .admin-tab-search.desktop{
+
+    @media (max-width: 768px) {
+        .admin-tab-search.desktop {
             display: none;
         }
-        .admin-tab-search.mobile{
+
+        .admin-tab-search.mobile {
             display: block;
             margin: 0 0 10px -8px;
         }
-        .media-heading-box{
+
+        .media-heading-box {
             display: block;
         }
     }
-</style>{{-- blade-formatter-enable --}}
+</style>

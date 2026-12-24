@@ -64,28 +64,26 @@
 </div>
 
 @once('widgetbox-preview-script')
-    {{-- blade-formatter-disable --}}
     @php
     XeFrontend::html('widgetbox.preview')->content(
         "
 <script>
-jQuery(document)
-  .off('click.xeWidgetbox', '[data-widgetbox-editor]')
-  .on('click.xeWidgetbox', '[data-widgetbox-editor]', function () {
-    window.open(
-      this.dataset.editUrl,
-      'widgetboxEditor',
-      this.dataset.windowFeatures
-    );
-  });
-window.previewWidgetBox = function (id, html) {
-  jQuery(document.getElementById('widgetbox-' + id))
-    .find('.widgetbox-content')
-    .html(html);
-};
+    jQuery(document)
+      .off('click.xeWidgetbox', '[data-widgetbox-editor]')
+      .on('click.xeWidgetbox', '[data-widgetbox-editor]', function () {
+        window.open(
+          this.dataset.editUrl,
+          'widgetboxEditor',
+          this.dataset.windowFeatures
+        );
+      });
+    window.previewWidgetBox = function (id, html) {
+      jQuery(document.getElementById('widgetbox-' + id))
+        .find('.widgetbox-content')
+        .html(html);
+    };
 </script>
 ",
     )->load();
 @endphp
-{{-- blade-formatter-enable --}}
 @endonce

@@ -20,9 +20,15 @@
 @endsection
 
 @if (file_exists(app_storage_path('theme_preview.json')))
-    <a href="{{ route('settings.theme.stop_preview') }}" class="xe-btn xe-btn-positive">미리보기
-        종료(임시)</a>
+    <a
+            href="{{ route('settings.theme.stop_preview') }}"
+            class="xe-btn xe-btn-positive"
+    >
+        미리보기
+        종료(임시)
+    </a>
 @endif
+
 <div class="container-fluid container-fluid--part">
     <div class="row">
         <div class="col-sm-12">
@@ -41,8 +47,7 @@
                     <div class="panel">
                         <div class="panel-footer">
                             <div class="pull-right">
-                                <button type="submit"
-                                    class="btn btn-primary btn-lg">
+                                <button type="submit" class="btn btn-primary btn-lg">
                                     {{ xe_trans('xe::save') }}
                                 </button>
                             </div>

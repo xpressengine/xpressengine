@@ -18,9 +18,7 @@
 @endsection
 
 @section('page_description')
-    <small>
-        {{ xe_trans('xe::themeSettingsDescription') }}
-    </small>
+    <small>{{ xe_trans('xe::themeSettingsDescription') }}</small>
 @endsection
 
 <div class="container-fluid container-fluid--part">
@@ -107,8 +105,7 @@
                             {{ xe_trans('xe::delete') }}
                         </button>
                     @endunless
-                    <button type="submit"
-                        class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary">
                         {{ xe_trans('xe::save') }}
                     </button>
                 </div>
@@ -147,16 +144,10 @@
                     {{ uio('formText', ['label' => xe_trans('xe::themeInstanceName'), 'name' => 'title']) }}
                 </div>
                 <div class="modal-footer">
-                    <button
-                            type="button"
-                            class="btn btn-default"
-                            data-dismiss="modal"
-                    >
+                    <button type="button" class="btn btn-default" data-dismiss="modal">
                         {{ xe_trans('xe::cancel') }}
                     </button>
-
-                    <button type="submit"
-                        class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary">
                         {{ xe_trans('xe::add') }}
                     </button>
                 </div>

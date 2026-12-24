@@ -49,7 +49,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
 $(function () {
     const $card = $('.xe-menu-type-list .card')
@@ -62,4 +61,3 @@ $(function () {
     });
 });
 </script>
-{{-- blade-formatter-enable --}}

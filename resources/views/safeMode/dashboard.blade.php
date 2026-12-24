@@ -35,22 +35,36 @@
             rel="stylesheet"
             media="all"
     >
-    {{-- blade-formatter-disable --}}
-    <style>
-            .container {padding-top:10px;}
-            input, button {margin: 10px 0;}
-            section {border:1px solid #444;}
-            label {margin: 5px 30px 5px 10px;}
-            small {margin: 5px 20px; display:block;}
-        </style>
-        {{-- blade-formatter-enable --}}
-    {{-- blade-formatter-disable --}}
-    <style>
 
-            .description {margin: 30px 0;}
+    <style>
+        .container {
+            padding-top: 10px;
+        }
 
-        </style>
-        {{-- blade-formatter-enable --}}
+        input, button {
+            margin: 10px 0;
+        }
+
+        section {
+            border: 1px solid #444;
+        }
+
+        label {
+            margin: 5px 30px 5px 10px;
+        }
+
+        small {
+            margin: 5px 20px;
+            display: block;
+        }
+    </style>
+
+    <style>
+        .description {
+            margin: 30px 0;
+        }
+    </style>
+
     <script src="{{ asset('/assets/vendor/jquery/jquery.min.js') }}" type="text/javascript"></script>
 </head>
 

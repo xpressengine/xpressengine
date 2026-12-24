@@ -20,6 +20,7 @@
                             <label>
                                 회원가입 폼양식
                             </label>
+
                             <div class="list-group-item">
                                 @include('user.settings.setting.forms')
                             </div>
@@ -28,8 +29,7 @@
 
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <button type="submit"
-                                class="btn btn-primary btn-lg">
+                            <button type="submit" class="btn btn-primary btn-lg">
                                 {{ xe_trans('xe::save') }}
                             </button>
                         </div>

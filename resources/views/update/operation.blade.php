@@ -97,7 +97,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     jQuery(function ($) {
         const progressUrl = {{ Js::from((string) route('settings.operation.progress')) }};
@@ -165,6 +164,7 @@
 
         $('#__xe-operation-show-log').on('click', function () {
             const log = $('#__xe-operation-log');
+
             log.prop('hidden', !log.prop('hidden'));
         });
 
@@ -172,7 +172,11 @@
             if (busy || !current.recoverable || !window.confirm('Archive and recover operation ' + current.id + '? It will not be restarted.')) return;
             clearTimeout(timer);
             busy = true;
-            $('#__xe-operation-refresh, #__xe-operation-recover').prop('disabled', true);
+            $('#__xe-operation-refresh, #__xe-operation-recover').prop(
+                'disabled',
+                true
+            );
+
             $.ajax({
                 url: recoveryUrl, method: 'POST', dataType: 'json', timeout: 15000,
                 headers: {Accept: 'application/json'}, data: {id: current.id, _token: csrf}
@@ -189,8 +193,8 @@
                     refresh();
                 });
         });
+
         display(current);
         refresh();
     });
 </script>
-{{-- blade-formatter-enable --}}

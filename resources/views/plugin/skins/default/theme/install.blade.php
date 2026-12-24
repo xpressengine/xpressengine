@@ -40,8 +40,12 @@
                     role="alert"
                     style="margin-bottom: 20px;"
             >
-                <p><i class="xi-warning-triangle-o"></i> {{ $storeError }}</p>
-                <a href="{{ route('settings.theme.install') }}"
+                <p>
+                    <i class="xi-warning-triangle-o"></i>
+                    {{ $storeError }}
+                </p>
+                <a
+                        href="{{ route('settings.theme.install') }}"
                         class="xu-button xu-button--default admin-button--active"
                 >
                     {{ xe_trans('xe::retry') }}
@@ -57,30 +61,30 @@
                 aria-label="{{ xe_trans('xe::search') }}"
         >
             <input
-                type="hidden"
-                value="{{ Request::query('sale_type', 'free') }}"
-                name="sale_type"
+                    type="hidden"
+                    value="{{ Request::query('sale_type', 'free') }}"
+                    name="sale_type"
             />
             <input
-                type="hidden"
-                value="{{ Request::query('category', '') }}"
-                name="category"
+                    type="hidden"
+                    value="{{ Request::query('category', '') }}"
+                    name="category"
             />
             <input
-                type="hidden"
-                value="{{ Request::query('order_key', '') }}"
-                name="order_key"
+                    type="hidden"
+                    value="{{ Request::query('order_key', '') }}"
+                    name="order_key"
             />
             <input
-                type="hidden"
-                value="{{ Request::query('target', '') }}"
-                name="target"
+                    type="hidden"
+                    value="{{ Request::query('target', '') }}"
+                    name="target"
             />
 
             <div class="admin-tab-info">
                 <ul class="admin-tab-info-list" role="tablist">
                     <li
-                        @class([
+                            @class([
                                 'free',
                                 'on' => Request::query('sale_type', 'free') == 'free',
                             ])
@@ -96,7 +100,7 @@
                                 class="admin-tab-info-list__count">{{ $storeThemeCounts->free ?? 0 }}</span></a>
                     </li>
                     <li
-                        @class([
+                            @class([
                                 'charge',
                                 'on' => Request::query('sale_type') == 'charge',
                             ])
@@ -112,7 +116,7 @@
                                 class="admin-tab-info-list__count">{{ $storeThemeCounts->charge ?? 0 }}</span></a>
                     </li>
                     <li
-                        @class([
+                            @class([
                                 'my_site',
                                 'on' => Request::query('sale_type') == 'my_site',
                             ])
@@ -120,13 +124,14 @@
                             aria-selected="{{ Request::query('sale_type') == 'my_site' ? 'true' : 'false' }}"
                     >
                         <a
-                            href="#"
-                            class="__plugin-install-link admin-tab-info-list__link"
-                            data-type="sale_type"
-                            data-value="{{ 'my_site' }}"
-                        >{{ xe_trans('xe::purchased') }} {{ xe_trans('xe::theme') }} <span
-                                class="admin-tab-info-list__count"
-                            >{{ $storeThemeCounts->mySite ?? 0 }}</span></a>
+                                href="#"
+                                class="__plugin-install-link admin-tab-info-list__link"
+                                data-type="sale_type"
+                                data-value="{{ 'my_site' }}"
+                        >
+                            {{ xe_trans('xe::purchased') }} {{ xe_trans('xe::theme') }}
+                            <span class="admin-tab-info-list__count">{{ $storeThemeCounts->mySite ?? 0 }}</span>
+                        </a>
                     </li>
                 </ul>
             </div>
@@ -154,27 +159,33 @@
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu" role="menu">
-                                <li role="menuitem"><a href="#"
-                                        data-target="query"><span>{{ xe_trans('xe::keyword') }}</span></a>
+                                <li role="menuitem">
+                                    <a href="#" data-target="query">
+                                        <span>{{ xe_trans('xe::keyword') }}</span>
+                                    </a>
                                 </li>
-                                <li role="menuitem"><a href="#"
-                                        data-target="authors"><span>{{ xe_trans('xe::creatorName') }}</span></a>
+                                <li role="menuitem">
+                                    <a href="#" data-target="authors">
+                                        <span>{{ xe_trans('xe::creatorName') }}</span>
+                                    </a>
                                 </li>
-                                <li role="menuitem"><a href="#"
-                                        data-target="tags"><span>{{ xe_trans('xe::tag') }}</span></a>
+                                <li role="menuitem">
+                                    <a href="#" data-target="tags">
+                                        <span>{{ xe_trans('xe::tag') }}</span>
+                                    </a>
                                 </li>
                             </ul>
                         </div>
                         <div class="search-input-group">
                             <input
-                                type="text"
-                                class="form-control"
-                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                @if (Request::has('authors')) value="{{ Request::query('authors') }}" name="authors"
-                               @elseif (Request::has('tags'))
-                                   value="{{ Request::query('tags') }}" name="tags"
-                               @else (Request::has('query'))
-                                   value="{{ Request::query('query') }}" name="query" @endif
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                    @if (Request::has('authors')) value="{{ Request::query('authors') }}" name="authors"
+                                    @elseif (Request::has('tags'))
+                                        value="{{ Request::query('tags') }}" name="tags"
+                                    @else (Request::has('query'))
+                                        value="{{ Request::query('query') }}" name="query" @endif
                             >
                             <button
                                     type="submit"
@@ -238,8 +249,9 @@
                                  * @var int|string $value
                                  */
                             @endphp
-                                        <li role="menuitem"
-                                            @class(['active' => Request::query('category') == $value])
+                                        <li
+                                                role="menuitem"
+                                                @class(['active' => Request::query('category') == $value])
                                         ><a
                                                 href="#"
                                                 class="__plugin-install-link"
@@ -250,6 +262,7 @@
                                 </ul>
                             </div>
                         @endif
+
                         @if (!empty($orderTypes))
                             <div class="dropdown" style="display: inline-block">
                                 <button
@@ -283,8 +296,9 @@
                                  * } $value
                                  */
                             @endphp
-                                        <li role="menuitem"
-                                            @class(['active' => Request::query('order_key') == $idx])
+                                        <li
+                                                role="menuitem"
+                                                @class(['active' => Request::query('order_key') == $idx])
                                         ><a
                                                 href="#"
                                                 class="__plugin-install-link"
@@ -347,7 +361,6 @@
     <input type="hidden" name="pluginId[]">
 </form>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function(){
         $(document).on('click','.plugin-install',function(e){
@@ -374,4 +387,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

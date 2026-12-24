@@ -7,7 +7,9 @@
      * @var \Xpressengine\User\Models\Term $item
      */
 
-    XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')->appendTo('head')->load();
+    XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')
+        ->appendTo('head')
+        ->load();
 
     XeFrontend::js('//cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js')->load();
 @endphp
@@ -33,7 +35,8 @@
                             disabled
                     />
                     <div class="panel">
-                        <a href="{{ route('settings.user.setting.terms.create') }}"
+                        <a
+                                href="{{ route('settings.user.setting.terms.create') }}"
                                 class="btn btn-primary"
                         >
                             <i class="xi-plus"></i>
@@ -46,13 +49,13 @@
                             @foreach ($terms as $item)
                                 <li class="list-group-item">
                                     <input
-                                        type="hidden"
-                                        name="orders[]"
-                                        value="{{ $item->id }}"
+                                            type="hidden"
+                                            name="orders[]"
+                                            value="{{ $item->id }}"
                                     />
-                                    <button type="button" class="btn handler"><i
-                                            class="xi-drag-vertical"
-                                        ></i></button>
+                                    <button type="button" class="btn handler">
+                                        <i class="xi-drag-vertical"></i>
+                                    </button>
                                     <span><input
                                             type="checkbox"
                                             name="id[]"
@@ -60,7 +63,8 @@
                                         ></span>
                                     <em class="item-title">
                                         <a
-                                            href="{{ route('settings.user.setting.terms.edit', $item->id) }}">
+                                                href="{{ route('settings.user.setting.terms.edit', $item->id) }}"
+                                        >
                                             {{ xe_trans($item->title) }}
                                         </a>
                                     </em>
@@ -102,14 +106,12 @@
             </div>
             <div class="panel-footer">
                 <div class="pull-left">
-                    <button type="button"
-                        class="btn btn-danger btn-lg btn-destroy">
+                    <button type="button" class="btn btn-danger btn-lg btn-destroy">
                         {{ xe_trans('xe::deleteSelected') }}
                     </button>
                 </div>
                 <div class="pull-right">
-                    <button type="button"
-                        class="btn btn-primary btn-lg btn-submit">
+                    <button type="button" class="btn btn-primary btn-lg btn-submit">
                         {{ xe_trans('xe::save') }}
                     </button>
                 </div>
@@ -119,7 +121,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function() {
         $(".item-setting").sortable({
@@ -131,6 +132,7 @@
             if ($('input[name="id[]"]:checked', '#index_form').length < 1) {
                 return;
             }
+
             if (!confirm({{ Js::from((string) (xe_trans('xe::confirmDelete'))) }})) {
                 return;
             }
@@ -149,4 +151,3 @@
         window.clipboard = new window.ClipboardJS('.__clipboard-copy');
     });
 </script>
-{{-- blade-formatter-enable --}}

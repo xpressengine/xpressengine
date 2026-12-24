@@ -70,43 +70,48 @@
                                 </li>
                                 <li @class(['active' => !Request::query('status')])>
                                     <a
-                                        href="{{ route('settings.user.index', Request::except('status')) }}">
+                                            href="{{ route('settings.user.index', Request::except('status')) }}"
+                                    >
                                         {{ xe_trans('xe::all') }}
                                     </a>
                                 </li>
                                 <li
-                                    @class([
-                                        'active' => Request::query('status') === User::STATUS_ACTIVATED,
-                                    ])
+                                        @class([
+                                            'active' => Request::query('status') === User::STATUS_ACTIVATED,
+                                        ])
                                 >
                                     <a
-                                        href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_ACTIVATED])) }}">
+                                            href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_ACTIVATED])) }}"
+                                    >
                                         {{ xe_trans('xe::permitted') }}
                                     </a>
                                 </li>
                                 <li @class(['active' => Request::query('status') === User::STATUS_DENIED])>
                                     <a
-                                        href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_DENIED])) }}">
+                                            href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_DENIED])) }}"
+                                    >
                                         {{ xe_trans('xe::rejected') }}
                                     </a>
                                 </li>
                                 <li
-                                    @class([
-                                        'active' => Request::query('status') === User::STATUS_PENDING_ADMIN,
-                                    ])
+                                        @class([
+                                            'active' => Request::query('status') === User::STATUS_PENDING_ADMIN,
+                                        ])
                                 >
                                     <a
-                                        href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_PENDING_ADMIN])) }}">
+                                            href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_PENDING_ADMIN])) }}"
+                                    >
                                         {{ xe_trans('xe::pending_admin') }}
                                     </a>
                                 </li>
                                 <li
-                                    @class([
-                                        'active' => Request::query('status') === User::STATUS_PENDING_EMAIL,
-                                    ])
+                                        @class([
+                                            'active' => Request::query('status') === User::STATUS_PENDING_EMAIL,
+                                        ])
                                 >
                                     <a
-                                        href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_PENDING_EMAIL])) }}">
+                                            href="{{ route('settings.user.index', array_merge(Request::all(), ['status' => User::STATUS_PENDING_EMAIL])) }}"
+                                    >
                                         {{ xe_trans('xe::pending_email') }}
                                     </a>
                                 </li>
@@ -120,14 +125,16 @@
                                 </li>
                                 <li @class(['active' => !Request::query('group')])>
                                     <a
-                                        href="{{ route('settings.user.index', Request::except(['group'])) }}">
+                                            href="{{ route('settings.user.index', Request::except(['group'])) }}"
+                                    >
                                         <span>{{ xe_trans('xe::allGroup') }}</span>
                                     </a>
                                 </li>
                                 @foreach ($groups as $key => $group)
                                     <li @class(['active' => Request::query('group') === $group->id])>
                                         <a
-                                            href="{{ route('settings.user.index', array_merge(Request::all(), ['group' => $group->id])) }}">
+                                                href="{{ route('settings.user.index', array_merge(Request::all(), ['group' => $group->id])) }}"
+                                        >
                                             {{ $group->name }}
                                         </a>
                                     </li>
@@ -140,14 +147,16 @@
                                 </li>
                                 <li @class(['active' => !Request::query('rating')])>
                                     <a
-                                        href="{{ route('settings.user.index', Request::except(['rating'])) }}">
+                                            href="{{ route('settings.user.index', Request::except(['rating'])) }}"
+                                    >
                                         <span>{{ xe_trans('xe::allRating') }}</span>
                                     </a>
                                 </li>
                                 @foreach ($ratings as $rating)
                                     <li @class(['active' => Request::query('rating') === $rating['value']])>
                                         <a
-                                            href="{{ route('settings.user.index', array_merge(Request::all(), ['rating' => $rating['value']])) }}">
+                                                href="{{ route('settings.user.index', array_merge(Request::all(), ['rating' => $rating['value']])) }}"
+                                        >
                                             {{ $rating['text'] }}
                                         </a>
                                     </li>
@@ -155,8 +164,7 @@
                             </ul>
                         </div>
                         <div class="btn-group" role="group">
-                            <button type="button"
-                                class="btn btn-default __xe_remove">
+                            <button type="button" class="btn btn-default __xe_remove">
                                 {{ xe_trans('xe::deleteSelected') }}
                             </button>
                         </div>
@@ -224,17 +232,20 @@
                                     </div>
                                     <div class="search-input-group">
                                         <input
-                                            type="text"
-                                            name="keyword"
-                                            class="form-control"
-                                            aria-label="Text input with dropdown button"
-                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                            value="{{ Request::query('keyword') }}"
+                                                type="text"
+                                                name="keyword"
+                                                class="form-control"
+                                                aria-label="Text input with dropdown button"
+                                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                                value="{{ Request::query('keyword') }}"
                                         />
                                         <button type="submit" class="btn-link">
                                             <i class="xi-search"></i>
                                             <span
-                                                class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                                    class="sr-only"
+                                            >
+                                                {{ xe_trans('xe::search') }}
+                                            </span>
                                         </button>
                                     </div>
                                 </div>
@@ -242,37 +253,40 @@
                                 <div class="form-group input-group-btn">
                                     <div class="input-group">
                                         <span
-                                            class="input-group-addon">{{ xe_trans('xe::signUpDate') }}</span>
+                                                class="input-group-addon"
+                                        >
+                                            {{ xe_trans('xe::signUpDate') }}
+                                        </span>
                                         <input
-                                            type="text"
-                                            id="startDatePicker"
-                                            name="startDate"
-                                            class="form-control"
-                                            value="{{ Request::query('startDate') }}"
-                                            placeholder="{{ xe_trans('xe::enterStartDate') }}"
+                                                type="text"
+                                                id="startDatePicker"
+                                                name="startDate"
+                                                class="form-control"
+                                                value="{{ Request::query('startDate') }}"
+                                                placeholder="{{ xe_trans('xe::enterStartDate') }}"
                                         >
                                         <input
-                                            type="text"
-                                            id="endDatePicker"
-                                            name="endDate"
-                                            class="form-control"
-                                            value="{{ Request::query('endDate') }}"
-                                            placeholder="{{ xe_trans('xe::enterEndDate') }}"
+                                                type="text"
+                                                id="endDatePicker"
+                                                name="endDate"
+                                                class="form-control"
+                                                value="{{ Request::query('endDate') }}"
+                                                placeholder="{{ xe_trans('xe::enterEndDate') }}"
                                         />
                                     </div>
                                 </div>
                                 @foreach (Request::except(['keyfield', 'keyword', 'page', 'startDate', 'endDate']) as $name => $value)
                                     <input
-                                        type="hidden"
-                                        name="{{ $name }}"
-                                        value="{{ $value }}"
+                                            type="hidden"
+                                            name="{{ $name }}"
+                                            value="{{ $value }}"
                                     />
                                 @endforeach
                                 <input
-                                    type="hidden"
-                                    class="__xe_keyfield"
-                                    name="keyfield"
-                                    value="{{ Request::query('keyfield') }}"
+                                        type="hidden"
+                                        class="__xe_keyfield"
+                                        name="keyfield"
+                                        value="{{ Request::query('keyfield') }}"
                                 />
                             </form>
                         </div>
@@ -282,7 +296,8 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th scope="col"><input type="checkbox" class="__xe_check-all">
+                                <th scope="col">
+                                    <input type="checkbox" class="__xe_check-all">
                                 </th>
 
                                 @if ($config->get('use_display_name') === true || app(UserHandler::class)->isUseLoginId() === true)
@@ -305,36 +320,39 @@
                                 <th scope="col">{{ xe_trans('xe::management') }}</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             @foreach ($users as $user)
                                 <tr>
-                                    <td><input
-                                            name="userId[]"
-                                            class="__xe_checkbox"
-                                            type="checkbox"
-                                            value="{{ $user->getId() }}"
-                                            @disabled($user->rating === Rating::SUPER)
-                                        ></td>
+                                    <td>
+                                        <input
+                                                name="userId[]"
+                                                class="__xe_checkbox"
+                                                type="checkbox"
+                                                value="{{ $user->getId() }}"
+                                                @disabled($user->rating === Rating::SUPER)
+                                        >
+                                    </td>
 
                                     @if ($config->get('use_display_name') === true || app(UserHandler::class)->isUseLoginId() === true)
                                         <td>
                                             <img
-                                                    data-toggle="xe-page-toggle-menu"
-                                                    data-url="{{ route('toggleMenuPage') }}"
-                                                    data-data='{!! json_encode(['id' => $user->getId(), 'type' => 'user']) !!}'
-                                                    src="{{ $user->getProfileImage() }}"
-                                                    width="30"
-                                                    height="30"
-                                                    alt="{{ xe_trans('xe::profileImage') }}"
-                                                    class="user-profile"
+                                                data-toggle="xe-page-toggle-menu"
+                                                data-url="{{ route('toggleMenuPage') }}"
+                                                data-data='{!! json_encode(['id' => $user->getId(), 'type' => 'user']) !!}'
+                                                src="{{ $user->getProfileImage() }}"
+                                                width="30"
+                                                height="30"
+                                                alt="{{ xe_trans('xe::profileImage') }}"
+                                                class="user-profile"
                                             >
                                             <span>
                                                 <a
-                                                        href="#"
-                                                        data-toggle="xe-page-toggle-menu"
-                                                        data-url="{{ route('toggleMenuPage') }}"
-                                                        data-data='{!! json_encode(['id' => $user->getId(), 'type' => 'user']) !!}'
-                                                        data-text="{{ $user->getDisplayName() }}"
+                                                    href="#"
+                                                    data-toggle="xe-page-toggle-menu"
+                                                    data-url="{{ route('toggleMenuPage') }}"
+                                                    data-data='{!! json_encode(['id' => $user->getId(), 'type' => 'user']) !!}'
+                                                    data-text="{{ $user->getDisplayName() }}"
                                                 >
                                                     {{ $user->getDisplayName() }}
                                                 </a>
@@ -348,7 +366,9 @@
                                                     data-toggle="tooltip"
                                                     class="badge black"
                                                     title="{{ $account->provider }}"
-                                            >{{ $account->provider }}</span>
+                                            >
+                                                {{ $account->provider }}
+                                            </span>
                                         @empty
                                             <span
                                                     data-toggle="tooltip"
@@ -370,24 +390,32 @@
                                     <td>
                                         @if ($user->status === User::STATUS_ACTIVATED)
                                             <label
-                                                class="label label-green">
+                                                    class="label label-green"
+                                            >
                                                 {{ xe_trans('xe::permitted') }}
                                             </label>
                                         @elseif ($user->status === User::STATUS_PENDING_ADMIN || $user->status === User::STATUS_PENDING_EMAIL)
                                             <label
-                                                class="label label-blue">
+                                                    class="label label-blue"
+                                            >
                                                 {{ xe_trans('xe::pending') }}
                                             </label>
                                         @else
                                             <label
-                                                class="label label-danger">
+                                                    class="label label-danger"
+                                            >
                                                 {{ xe_trans('xe::rejected') }}
                                             </label>
                                         @endif
                                     </td>
-                                    <td><a href="{{ route('settings.user.edit', ['id' => $user->getId()]) }}"
-                                            class="btn btn-default"
-                                        >{{ xe_trans('xe::management') }}</a></td>
+                                    <td>
+                                        <a
+                                                href="{{ route('settings.user.edit', ['id' => $user->getId()]) }}"
+                                                class="btn btn-default"
+                                        >
+                                            {{ xe_trans('xe::management') }}
+                                        </a>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -407,7 +435,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script type="text/javascript">
     $(function () {
         $("#startDatePicker").datepicker({
@@ -496,18 +523,24 @@
                 self.$keyfield.val(val);
 
             },
-            checkAll: function() {
+
+            checkAll: function () {
                 $('input.__xe_checkbox:enabled').prop('checked', this.checked);
             },
-            remove: function() {
+
+            remove: function () {
                 const $checked = $('input.__xe_checkbox:checked');
+
                 if (!$checked.length) {
                     return false;
                 }
 
-                const userIds = $checked.map(function() {
-                    return this.value;
-                }).get().join();
+                const userIds = $checked
+                    .map(function () {
+                        return this.value;
+                    })
+                    .get()
+                    .join();
 
                 const options = {
                     'data' : {
@@ -520,4 +553,3 @@
         }
     })().init();
 </script>
-{{-- blade-formatter-enable --}}

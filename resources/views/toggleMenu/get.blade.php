@@ -31,30 +31,35 @@
 
     @if ($item['type'] === ToggleMenuActionType::Link->value)
         <li>
-            {{-- blade-formatter-disable --}}
             <a href="{{ $item['action'] }}">
-                @if(!empty($item['icon']))
-                    <i @class([e($item['icon']).' xe-mr-[8px] xe-inline-block xe-w-[16px] xe-text-center']) aria-hidden="true">
+                @if (!empty($item['icon']))
+                    <i
+                            @class([e($item['icon']).' xe-mr-[8px] xe-inline-block xe-w-[16px] xe-text-center'])
+                            aria-hidden="true"
+                    >
                     </i>
                 @endif
                 {{ $item['text'] }}
             </a>
-            {{-- blade-formatter-enable --}}
         </li>
-    @elseif($item['type'] === ToggleMenuActionType::Exec->value)
+    @elseif ($item['type'] === ToggleMenuActionType::Exec->value)
         <li>
-            {{-- blade-formatter-disable --}}
-            <a href="#" onclick="{{ $item['action'] }}">
-                @if(!empty($item['icon']))
-                    <i @class([e($item['icon']).' xe-mr-[8px] xe-inline-block xe-w-[16px] xe-text-center']) aria-hidden="true">
+            <a
+                    href="#"
+                    onclick="{{ $item['action'] }}"
+            >
+                @if (!empty($item['icon']))
+                    <i
+                            @class([e($item['icon']).' xe-mr-[8px] xe-inline-block xe-w-[16px] xe-text-center'])
+                            aria-hidden="true"
+                    >
                     </i>
                 @endif
 
                 {{ $item['text'] }}
             </a>
-            {{-- blade-formatter-enable --}}
         </li>
-    @elseif($item['type'] === ToggleMenuActionType::Raw->value)
+    @elseif ($item['type'] === ToggleMenuActionType::Raw->value)
         <li>
             {!! $item['action'] !!}
         </li>

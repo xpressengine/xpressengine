@@ -13,14 +13,18 @@
         <h2 class="user__title">
             {{ xe_trans('xe::sendConfirmMail') }}
         </h2>
+
         <p class="user__text">{{ xe_trans('xe::sendedRegisterConfirmMail') }}
             <br>{{ xe_trans('xe::checkYourEmail') }}
         </p>
+
         <p class="user__text-resend">
             {{ xe_trans('xe::dontReceiveEmail') }}
         </p>
+
         <form method="post" action="{{ route('auth.send_approve_email') }}">
             @csrf
+
             <input
                     type="hidden"
                     name="email"

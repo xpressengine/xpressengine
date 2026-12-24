@@ -69,8 +69,10 @@
                     </div>
 
                     <div class="pull-right">
-                        <span class="input-group-label">{{ xe_trans('xe::theme') }}
-                            {{ xe_trans('xe::select') }}</span>
+                        <span class="input-group-label">
+                            {{ xe_trans('xe::theme') }}
+                            {{ xe_trans('xe::select') }}
+                        </span>
                         <div class="input-group search-group">
                             <div class="input-group-btn">
                                 <button
@@ -87,9 +89,14 @@
                                 <ul class="dropdown-menu" role="menu">
                                     @foreach ($themes as $editableTheme)
                                         <li>
-                                            <a href="{{ route('settings.theme.edit', ['theme' => $editableTheme->getId()]) }}"
-                                                data-target="query"
-                                            ><span>{{ $editableTheme->getTitle() }}</span></a>
+                                            <a
+                                                    href="{{ route('settings.theme.edit', ['theme' => $editableTheme->getId()]) }}"
+                                                    data-target="query"
+                                            >
+                                                <span>
+                                                    {{ $editableTheme->getTitle() }}
+                                                </span>
+                                            </a>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -115,12 +122,15 @@
         <div class="col-md-2">
             <ul class="nav nav-pills nav-stacked" style="margin-bottom: 10px;">
                 @foreach ($files as $name => $file)
-                    <li role="presentation" @class(['active' => $name === $editFile['fileName']])>
+                    <li
+                            role="presentation"
+                            @class(['active' => $name === $editFile['fileName']])
+                    >
                         <a
                             href="{{ route('settings.theme.edit', ['theme' => $theme->getId(), 'file' => $name]) }}">{{ $name }}
                             @if ($file['hasCache'])
                                 <br><em class="xe-text-normal"><i
-                                        class="xi-library-books"></i>{{ xe_trans('xe::edited') }}</em>
+                                            class="xi-library-books"></i>{{ xe_trans('xe::edited') }}</em>
                             @endif
                         </a>
                     </li>
@@ -154,14 +164,14 @@
             >
                 @csrf
                 <input
-                    type="hidden"
-                    name="theme"
-                    value="{{ $theme->getId() }}"
+                        type="hidden"
+                        name="theme"
+                        value="{{ $theme->getId() }}"
                 />
                 <input
-                    type="hidden"
-                    name="file"
-                    value="{{ $editFile['fileName'] }}"
+                        type="hidden"
+                        name="file"
+                        value="{{ $editFile['fileName'] }}"
                 />
 
                 @php
@@ -172,11 +182,11 @@
                 @endphp
 
                 <textarea
-                    id="code"
-                    class="form-control"
-                    rows="30"
-                    name="content"
-                    @readonly(request('view_origin') === 'Y')
+                        id="code"
+                        class="form-control"
+                        rows="30"
+                        name="content"
+                        @readonly(request('view_origin') === 'Y')
                 >{{ is_string($oldContent) ? $oldContent : $editFile['content'] }}</textarea>
 
                 <div class="pull-right" style="margin-top:10px;">
@@ -189,8 +199,7 @@
                         {{ xe_trans('xe::addWidget') }}
                     </button>
 
-                    <button type="submit"
-                        class="btn btn-default">
+                    <button type="submit" class="btn btn-default">
                         {{ xe_trans('xe::applyModified') }}
                     </button>
                 </div>
@@ -261,14 +270,14 @@
                     >
                         @csrf
                         <input
-                            type="hidden"
-                            name="theme"
-                            value="{{ $theme->getId() }}"
+                                type="hidden"
+                                name="theme"
+                                value="{{ $theme->getId() }}"
                         />
                         <input
-                            type="hidden"
-                            name="file"
-                            value="{{ $editFile['fileName'] }}"
+                                type="hidden"
+                                name="file"
+                                value="{{ $editFile['fileName'] }}"
                         />
                         <div class="modal-header">
                             <button
@@ -293,8 +302,7 @@
                                 {{ xe_trans('xe::cancel') }}
                             </button>
 
-                            <button type="submit"
-                                class="xe-btn xe-btn-primary">
+                            <button type="submit" class="xe-btn xe-btn-primary">
                                 {{ xe_trans('xe::confirm') }}
                             </button>
                         </div>
@@ -319,7 +327,6 @@
     }
 @endphp
 
-{{-- blade-formatter-disable --}}
 @php
     XeFrontend::html('theme.insert-widget')->content(
         "
@@ -352,12 +359,9 @@
     ",
     )->load();
 @endphp
-{{-- blade-formatter-enable --}}
 
-{{-- blade-formatter-disable --}}
 <style>
-.CodeMirror {
-    height: auto;
-}
+    .CodeMirror {
+        height: auto;
+    }
 </style>
-{{-- blade-formatter-enable --}}

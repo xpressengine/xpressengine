@@ -11,6 +11,7 @@
         data-xe-plugin-selection
 >
     @csrf
+
     <div class="xe-modal-header">
         <button
                 type="button"
@@ -20,8 +21,11 @@
         >
             <i class="xi-close"></i>
         </button>
-        <strong class="xe-modal-title">{{ xe_trans('xe::plugin') }}
-            {{ xe_trans('xe::deactivate') }}</strong>
+
+        <strong class="xe-modal-title">
+            {{ xe_trans('xe::plugin') }}
+            {{ xe_trans('xe::deactivate') }}
+        </strong>
     </div>
     <div class="xe-modal-body">
         <div class="xe-lypop-plugin">
@@ -63,6 +67,7 @@
             </div>
         </div>
     </div>
+
     <div class="xe-modal-footer">
         <button
                 type="button"
@@ -72,8 +77,7 @@
             {{ xe_trans('xe::cancel') }}
         </button>
 
-        <button type="submit"
-            class="xe-btn xe-btn-primary">
+        <button type="submit" class="xe-btn xe-btn-primary">
             {{ xe_trans('xe::deactivate') }}
         </button>
     </div>

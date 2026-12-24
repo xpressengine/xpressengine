@@ -25,7 +25,6 @@
      */
 @endphp
 
-
 @section('page_title')
     <h2><a href="{{ route('settings.extension.installed', request()->all()) }}"><i
                 class="xi-arrow-left"></i>{{ xe_trans('xe::pluginDetails') }}</a></h2>
@@ -42,7 +41,8 @@
                         role="alert"
                         style="margin-top:10px;"
                 >
-                    <p><i class="xi-info-o txt_red"></i>
+                    <p>
+                        <i class="xi-info-o txt_red"></i>
                         {{ xe_trans('xe::componentNotRegisteredProperly') }}
                     </p>
                     <ul class="list-unstyled">
@@ -116,8 +116,10 @@
                                     <dt class="sr-only">
                                         Source
                                     </dt>
-                                    <a href="{{ $source }}"
-                                        target="_blank">
+                                    <a
+                                            href="{{ $source }}"
+                                            target="_blank"
+                                    >
                                         {{ $source }}
                                     </a>
                                     </dd>
@@ -138,7 +140,8 @@
                                 @csrf
                                 @method('PUT')
                                 <button
-                                    class="btn btn-danger">
+                                        class="btn btn-danger"
+                                >
                                     {{ xe_trans('xe::deactivation') }}
                                 </button>
                             </form>
@@ -154,14 +157,16 @@
                                     @csrf
                                     @method('PUT')
                                     <button
-                                        class="btn btn-default">
+                                            class="btn btn-default"
+                                    >
                                         {{ xe_trans('xe::updates') }}
                                     </button>
                                 </form>
                             @endif
 
                             @if ($plugin->getSettingsURI())
-                                <a href="{{ $plugin->getSettingsURI() }}"
+                                <a
+                                        href="{{ $plugin->getSettingsURI() }}"
                                         class="xe-btn xe-btn-default blue v2"
                                 >
                                     {{ xe_trans('xe::settings') }}
@@ -178,14 +183,18 @@
                                 @csrf
                                 @method('PUT')
                                 <button
-                                    class="btn btn-default">
+                                        class="btn btn-default"
+                                >
                                     {{ xe_trans('xe::activation') }}
                                 </button>
                             </form>
                         @endif
 
                     </div>
-                    <ul class="nav nav-pills nav-justified" role="tablist">
+                    <ul
+                            class="nav nav-pills nav-justified"
+                            role="tablist"
+                    >
                         <li class="active">
                             <a
                                     href="#details"
@@ -243,14 +252,16 @@
                                         </colgroup>
                                         <tbody>
                                             <tr>
-                                                <th scope="row">{{ xe_trans('xe::version') }}
+                                                <th scope="row">
+                                                    {{ xe_trans('xe::version') }}
                                                 </th>
                                                 <td>
                                                     {{ $plugin->getVersion() }}
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <th scope="row">{{ xe_trans('xe::author') }}
+                                                <th scope="row">
+                                                    {{ xe_trans('xe::author') }}
                                                 </th>
                                                 <td>
                                                     @if ($authors = $plugin->getAuthors())
@@ -315,10 +326,12 @@
                                         <div class="swiper-pagination swiper-pagination-white">
                                         </div>
                                         {{-- Add Arrows --}}
-                                        <div class="swiper-button-next swiper-button-white"
+                                        <div
+                                                class="swiper-button-next swiper-button-white"
                                                 style="opacity:0"
                                         ></div>
-                                        <div class="swiper-button-prev swiper-button-white"
+                                        <div
+                                                class="swiper-button-prev swiper-button-white"
                                                 style="opacity:0"
                                         ></div>
                                     </div>
@@ -346,6 +359,7 @@
                                                 </th>
                                             </tr>
                                         </thead>
+
                                         <tbody>
                                             @foreach ($componentTypes as $type => $typeText)
                                                 @foreach ($plugin->getComponentList($type) as $key => $component)
@@ -356,17 +370,20 @@
                                                                     <td>
                                                                         {{ $class::getComponentInfo('name') }}
                                                                         @if ($class::getSettingsUri() !== null)
-                                                                            <a href="{{ $class::getSettingsUri() }}"
+                                                                            <a
+                                                                                    href="{{ $class::getSettingsUri() }}"
                                                                                     class="btn_plugin_cog"
                                                                             ><i
                                                                                     class="xi-cog"></i></a>
                                                                         @endif
                                                                     </td>
-                                                                    <td><span
-                                                                            @class(['label label-'.e($color[$type])])
-                                                                        >{{ $typeText }}</span>
+                                                                    <td>
+                                                                        <span @class(['label label-'.e($color[$type])])>
+                                                                            {{ $typeText }}
+                                                                        </span>
                                                                     </td>
-                                                                    <td>{{ $class::getComponentInfo('description') }}
+                                                                    <td>
+                                                                        {{ $class::getComponentInfo('description') }}
                                                                     </td>
                                                                 </tr>
                                                             @endif
@@ -376,10 +393,11 @@
                                                             <td>
                                                                 {{ $component['name'] }}
                                                             </td>
-                                                            <td><span
-                                                                    class="label label-green">{{ $typeText }}</span>
+                                                            <td>
+                                                                <span class="label label-green">{{ $typeText }}</span>
                                                             </td>
-                                                            <td>{{ $component['description'] }}
+                                                            <td>
+                                                                {{ $component['description'] }}
                                                             </td>
                                                         </tr>
                                                     @endif

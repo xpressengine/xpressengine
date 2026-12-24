@@ -17,7 +17,8 @@
         </h1>
     </div>
     <div class="login-body">
-        <p><a href="{{ $errorBackUrl }}">{{ xe_trans($errorBackLabelKey) }}</a>
+        <p>
+            <a href="{{ $errorBackUrl }}">{{ xe_trans($errorBackLabelKey) }}</a>
         </p>
     </div>
 @endsection

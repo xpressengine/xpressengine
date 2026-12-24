@@ -33,8 +33,10 @@
                     최근 작성된 게시물 추이
                 </p>
             </div>
+
             <div>
-                <a href="{{ url(config('xe.routing.settingsPrefix') . '/module/board@board/docs') }}"
+                <a
+                        href="{{ url(config('xe.routing.settingsPrefix') . '/module/board@board/docs') }}"
                         class="btn btn-default"
                 >
                     더보기
@@ -66,12 +68,14 @@
                             </th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach ($viewData['list'] as $item)
                             @php
                                 $profileImage = $item->user
                                     ? $item->user->getProfileImage()
                                     : $defaultProfileImage;
+
                                 $writerName = $item->getDisplayWriterName();
                                 $boardConfig = app('xe.board.config')->get($item->instance_id);
                                 $url = app('xe.board.url')->getShow($item, [], $boardConfig);
@@ -86,6 +90,7 @@
                                             class="xe-profile-image"
                                     />
                                 </td>
+
                                 <td class="xe-col-title">
                                     <a
                                             href="{{ $url }}"
@@ -95,13 +100,16 @@
                                         {{ $item->title }}
                                     </a>
                                 </td>
+
                                 <td class="xe-col-views">
                                     <div class="xe-chart-wrapper">
-                                        <div id="trend-chart-{{ $widgetUuid }}-{{ $item->id }}"
+                                        <div
+                                                id="trend-chart-{{ $widgetUuid }}-{{ $item->id }}"
                                                 class="xe-chart-dom"
                                         ></div>
                                     </div>
                                 </td>
+
                                 <td class="xe-col-date">
                                     {{ $item->created_at ? $item->created_at->format('Y-m-d') : '-' }}
                                 </td>
@@ -115,14 +123,16 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-{{-- blade-formatter-disable --}}
+
 <script>
-    jQuery(function() {
+    jQuery(function () {
         var trends = {{ Js::from($viewData['trends']) }};
         var widgetUuid = {{ Js::from($widgetUuid) }};
 
-        Object.keys(trends).forEach(function(postId) {
-            var chartDom = document.getElementById('trend-chart-' + widgetUuid + '-' + postId);
+        Object.keys(trends).forEach(function (postId) {
+            var chartDom = document.getElementById(
+                'trend-chart-' + widgetUuid + '-' + postId
+            );
             if (!chartDom) return;
 
             var myChart = echarts.init(chartDom);
@@ -152,7 +162,7 @@
                 }],
                 tooltip: {
                     trigger: 'axis',
-                    formatter: function(params) {
+                    formatter: function (params) {
                         return params[0].value + ' views';
                     },
                     backgroundColor: '#1e293b',
@@ -166,11 +176,11 @@
                     extraCssText: 'box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 4px;'
                 }
             };
+
             myChart.setOption(option);
         });
     });
 </script>
-{{-- blade-formatter-enable --}}
 
 {{ XeFrontend::html('board_trend_widget_style')->content(
         '

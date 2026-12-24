@@ -28,8 +28,10 @@
                 </div>
             @endforeach
 
-            <button type="submit"
-                class="xe-btn xe-btn-primary xe-btn-block">
+            <button
+                    type="submit"
+                    class="xe-btn xe-btn-primary xe-btn-block"
+            >
                 {{ xe_trans('xe::save') }}
             </button>
         </fieldset>

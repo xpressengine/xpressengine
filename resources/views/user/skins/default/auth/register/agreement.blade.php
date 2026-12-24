@@ -44,6 +44,7 @@
 
                 @foreach ($terms as $term)
                     @php($required = $term->isRequire())
+
                     <div class="terms-box xu-form-group">
                         <label class="xu-label-checkradio">
                             <input
@@ -57,11 +58,15 @@
                                     @endif
                                     @required($required)
                             >
+
                             <span class="xu-label-checkradio__helper"></span>
-                            <span class="xu-label-checkradio__text"
+
+                            <span
+                                    class="xu-label-checkradio__text"
                                     id="term-title-{{ $term->id }}"
                             >
                                 {{ xe_trans($term->title) }}
+
                                 <span class="xu-label-checkradio__empase">
                                     ({{ xe_trans($required ? 'xe::require' : 'xe::optional') }})
                                 </span>
@@ -79,7 +84,8 @@
                 @endforeach
 
                 <div class="button-box button-box--type2">
-                    <a href="{{ url('/') }}"
+                    <a
+                            href="{{ url('/') }}"
                             class="xu-button xu-button--default xu-button--large user__button-default"
                     >
                         <span class="xu-button__text">
@@ -87,7 +93,8 @@
                         </span>
                     </a>
 
-                    <button type="submit"
+                    <button
+                            type="submit"
                             class="xu-button xu-button--primary xu-button--block xu-button--large"
                     >
                         <span class="xu-button__text">
@@ -100,7 +107,6 @@
     </form>
 </div>
 
-{{-- blade-formatter-disable --}}
 <style>
     .user--terms .xu-label-checkradio input[type="checkbox"] {
         opacity: 0;
@@ -121,4 +127,3 @@
         overflow-wrap: anywhere;
     }
 </style>
-{{-- blade-formatter-enable --}}

@@ -22,6 +22,7 @@
     <label class="xu-form-group__label" for="f-email">
         {{ xe_trans('xe::email') }}
     </label>
+
     <div class="xu-form-group__box">
         <input
                 type="text"
@@ -74,10 +75,10 @@
     @endphp
 
     <div class="xu-form-group xu-form-group--large">
-        <label class="xu-form-group__label"
-            for="f-name">
+        <label class="xu-form-group__label" for="f-name">
             {{ xe_trans(app(ConfigManager::class)->getVal('user.register.display_name_caption')) }}
         </label>
+
         <div class="xu-form-group__box">
             <input
                 type="text"
@@ -115,7 +116,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function () {
         $('.__xe-toggle-password').on('click', function () {
@@ -131,4 +131,3 @@
         })
     })
 </script>
-{{-- blade-formatter-enable --}}

@@ -13,10 +13,12 @@
     >
         <i class="xi-close"></i>
     </button>
+
     <strong class="xe-modal-title">
         {{ xe_trans('xe::siteTermsUse') }}
     </strong>
 </div>
+
 <div class="xe-modal-body">
     <p>
         {!! $agreement !!}

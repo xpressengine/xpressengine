@@ -23,14 +23,18 @@
             </div>
         </div>
         <div class="panel-collapse collapse in">
-            <form method="post" action="{{ route('settings.editor.setting.perm', $instanceId) }}">
+            <form
+                    method="post"
+                    action="{{ route('settings.editor.setting.perm', $instanceId) }}"
+            >
                 @csrf
                 <div class="panel-body">
 
                     <div class="panel">
                         <div class="panel-heading">
                             <div class="pull-left">
-                                <h4 class="panel-title">{{ xe_trans('xe::htmlEditPermission') }}
+                                <h4 class="panel-title">
+                                    {{ xe_trans('xe::htmlEditPermission') }}
                                 </h4>
                             </div>
                         </div>
@@ -42,7 +46,8 @@
                     <div class="panel">
                         <div class="panel-heading">
                             <div class="pull-left">
-                                <h4 class="panel-title">{{ xe_trans('xe::basicToolUsePermission') }}
+                                <h4 class="panel-title">
+                                    {{ xe_trans('xe::basicToolUsePermission') }}
                                 </h4>
                             </div>
                         </div>
@@ -67,7 +72,8 @@
                     <div class="panel">
                         <div class="panel-heading">
                             <div class="pull-left">
-                                <h4 class="panel-title">{{ xe_trans('xe::downloadPermission') }}
+                                <h4 class="panel-title">
+                                    {{ xe_trans('xe::downloadPermission') }}
                                 </h4>
                             </div>
                         </div>
@@ -79,8 +85,7 @@
                 </div>
                 <div class="panel-footer">
                     <div class="pull-right">
-                        <button type="submit"
-                            class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary">
                             {{ xe_trans('xe::save') }}
                         </button>
                     </div>

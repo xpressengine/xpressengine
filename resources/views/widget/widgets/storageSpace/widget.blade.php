@@ -65,7 +65,8 @@
                         </p>
                     </div>
                     <div>
-                        <a href="{{ route('settings.mediaLibrary.contents') }}"
+                        <a
+                                href="{{ route('settings.mediaLibrary.contents') }}"
                                 class="btn btn-default"
                         >
                             더보기
@@ -75,7 +76,8 @@
             </div>
 
             <div class="panel-body xe-storage-body">
-                <div id="storage-chart-{{ $widgetUuid }}-{{ $disk }}"
+                <div
+                        id="storage-chart-{{ $widgetUuid }}-{{ $disk }}"
                         class="xe-storage-chart-container"
                 ></div>
             </div>
@@ -91,7 +93,8 @@
                                 웹사이트 사용량
                             </span>
                             <strong
-                                class="xe-storage-stat-value xe-val-site">
+                                    class="xe-storage-stat-value xe-val-site"
+                            >
                                 {{ bytes($siteTotalBytes) }}
                             </strong>
                         </div>
@@ -100,7 +103,8 @@
                                 전체 사용 중
                             </span>
                             <strong
-                                class="xe-storage-stat-value xe-val-used">
+                                    class="xe-storage-stat-value xe-val-used"
+                            >
                                 {{ bytes($systemDisk['used']) }}
                             </strong>
                         </div>
@@ -109,7 +113,8 @@
                                 여유 용량
                             </span>
                             <strong
-                                class="xe-storage-stat-value xe-val-free">
+                                    class="xe-storage-stat-value xe-val-free"
+                            >
                                 {{ bytes($systemDisk['free']) }}
                             </strong>
                         </div>
@@ -118,7 +123,8 @@
                                 사용률
                             </span>
                             <strong
-                                class="xe-storage-stat-value xe-val-percentage">
+                                    class="xe-storage-stat-value xe-val-percentage"
+                            >
                                 {{ sprintf('%.2f', $systemDisk['percentage']) }}%
                             </strong>
                         </div>
@@ -141,7 +147,7 @@
 @endif
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-{{-- blade-formatter-disable --}}
+
 <script>
     jQuery(function() {
         function formatBytes(bytes, decimals) {
@@ -258,7 +264,6 @@
         @endforeach
     });
 </script>
-{{-- blade-formatter-enable --}}
 
 {{ XeFrontend::html('storage_space_widget_style')->content(
         '

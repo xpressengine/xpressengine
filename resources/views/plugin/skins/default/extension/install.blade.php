@@ -27,9 +27,7 @@
 @stop
 
 @section('page_description')
-    <small>
-        {{ xe_trans('xe::addExtensionDescription') }}
-    </small>
+    <small>{{ xe_trans('xe::addExtensionDescription') }}</small>
 @endsection
 
 <div class="row">
@@ -347,7 +345,6 @@
     <input type="hidden" name="pluginId[]">
 </form>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function(){
         $(document).on('click','.plugin-install',function(e){
@@ -374,4 +371,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

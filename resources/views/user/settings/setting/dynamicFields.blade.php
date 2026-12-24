@@ -13,7 +13,10 @@
 @expose_route('manage.dynamicField.getAdditionalConfigure')
 
 {{-- 사용자 정의 항목 --}}
-<div style="margin-top: 26px;" id="__xe_container_DF_setting_user">
+<div
+        style="margin-top: 26px;"
+        id="__xe_container_DF_setting_user"
+>
     {{-- 드래그 리스트 항목 --}}
     <ul class="sort-list sort-list--custom-item sort-list sort-list--custom-item-header">
         <li>
@@ -42,7 +45,8 @@
                     data-field-skinid="{{ $dynamicField->getConfig()->get('skinId') }}"
             >
                 <div class="sort-list__handler">
-                    <button type="button"
+                    <button
+                            type="button"
                             class="xu-button xu-button--subtle-link xu-button--icon __handler"
                     >
                         <span class="xu-button__icon">
@@ -50,10 +54,14 @@
                         </span>
                     </button>
                 </div>
-                <p class="sort-list__text">{{ xe_trans($dynamicField->getConfig()->get('label')) }}
+
+                <p class="sort-list__text">
+                    {{ xe_trans($dynamicField->getConfig()->get('label')) }}
                 </p>
+
                 <div class="sort-list__button">
-                    <button type="button"
+                    <button
+                            type="button"
                             class="xu-button xu-button--subtle xu-button--icon __udfield-btn-edit"
                     >
                         <span class="xu-button__icon">
@@ -61,8 +69,10 @@
                         </span>
                     </button>
                 </div>
+
                 <div class="sort-list__button">
-                    <button type="button"
+                    <button
+                            type="button"
                             class="xu-button xu-button--subtle xu-button--icon __udfield-btn-delete"
                     >
                         <span class="xu-button__icon">
@@ -70,6 +80,7 @@
                         </span>
                     </button>
                 </div>
+
                 <div class="sort-list__checkradio">
                     <label class="xu-label-checkradio">
                         <input
@@ -78,9 +89,11 @@
                                 name="dynamic_fields[{{ $dynamicField->getConfig()->get('id') }}]"
                                 @checked($dynamicField->getConfig()->get('use') === true)
                         />
+
                         <span class="xu-label-checkradio__helper"></span>
                     </label>
                 </div>
+
                 <div class="sort-list__checkradio">
                     <label class="xu-label-checkradio">
                         <input
@@ -89,9 +102,11 @@
                                 name="df_required[{{ $dynamicField->getConfig()->get('id') }}]"
                                 @checked($dynamicField->getConfig()->get('required') === true)
                         />
+
                         <span class="xu-label-checkradio__helper"></span>
                     </label>
                 </div>
+
                 <div class="sort-list__checkradio">
                     <label class="xu-label-checkradio">
                         <input
@@ -100,6 +115,7 @@
                                 name="df_protect[{{ $dynamicField->getConfig()->get('id') }}]"
                                 @checked($dynamicField->getConfig()->get('protect') === true)
                         />
+
                         <span class="xu-label-checkradio__helper"></span>
                     </label>
                 </div>
@@ -113,8 +129,10 @@
                 class="xu-button xu-button--link __udfield-add"
                 style="margin-top: 16px;"
         >
-            <span class="xu-button__text">{{ xe_trans('xe::customItems') }}
-                {{ xe_trans('xe::add') }}</span>
+            <span class="xu-button__text">
+                {{ xe_trans('xe::customItems') }}
+                {{ xe_trans('xe::add') }}
+            </span>
         </button>
     </div>
 </div>

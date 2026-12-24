@@ -33,20 +33,23 @@
             aria-label="{{ xe_trans('xe::installedExtension') }}"
     >
         <input
-            type="hidden"
-            name="status"
-            value="{{ GlobalRequest::query('status') }}"
+                type="hidden"
+                name="status"
+                value="{{ GlobalRequest::query('status') }}"
         />
         <input
-            type="hidden"
-            name="component"
-            value="{{ GlobalRequest::query('component') }}"
+                type="hidden"
+                name="component"
+                value="{{ GlobalRequest::query('component') }}"
         />
 
         <div class="col-sm-12">
             <div class="admin-tab-info">
                 <ul class="admin-tab-info-list __status_list" role="tablist">
-                    <li @class(['on' => Request::query('status', null) === null]) role="presentation">
+                    <li
+                            @class(['on' => Request::query('status', null) === null])
+                            role="presentation"
+                    >
                         <a
                                 href="#"
                                 class="admin-tab-info-list__link"
@@ -57,7 +60,10 @@
                             {{ xe_trans('xe::all') }}
                         </a>
                     </li>
-                    <li @class(['on' => Request::query('status') === 'activated']) role="presentation">
+                    <li
+                            @class(['on' => Request::query('status') === 'activated'])
+                            role="presentation"
+                    >
                         <a
                                 href="#"
                                 class="admin-tab-info-list__link"
@@ -69,7 +75,10 @@
                             {{ xe_trans('xe::active') }}
                         </a>
                     </li>
-                    <li @class(['on' => Request::query('status') === 'deactivated']) role="presentation">
+                    <li
+                            @class(['on' => Request::query('status') === 'deactivated'])
+                            role="presentation"
+                    >
                         <a
                                 href="#"
                                 class="admin-tab-info-list__link"
@@ -128,17 +137,20 @@
                         </div>
                         <div class="pull-right text-align--right">
                             <div class="search-btn-group">
-                                <a href="{{ route('settings.plugins.manage.make.plugin') }}"
+                                <a
+                                        href="{{ route('settings.plugins.manage.make.plugin') }}"
                                         class="xe-btn xe-btn-primary __xe_make_plugin"
                                 ><i class="xi-puzzle"></i> {{ xe_trans('xe::plugin') }}
                                     {{ xe_trans('xe::create') }}</a>
 
-                                <a href="{{ route('settings.plugins.manage.make.theme') }}"
+                                <a
+                                        href="{{ route('settings.plugins.manage.make.theme') }}"
                                         class="xe-btn __xe_make_theme"
                                 ><i class="xi-layout-snb-o"></i> {{ xe_trans('xe::theme') }}
                                     {{ xe_trans('xe::create') }}</a>
 
-                                <a href="{{ route('settings.plugins.manage.make.skin') }}"
+                                <a
+                                        href="{{ route('settings.plugins.manage.make.skin') }}"
                                         class="xe-btn __xe_make_skin"
                                 ><i class="xi-paper-o"></i> {{ xe_trans('xe::skin') }}
                                     {{ xe_trans('xe::create') }}</a>
@@ -163,13 +175,13 @@
                                         <span class="caret"></span>
                                     </button>
                                     <ul class="dropdown-menu __component_list" role="menu">
-                                        <li><a href="#"
-                                                data-value="">{{ xe_trans('xe::all') }}</a></li>
+                                        <li>
+                                            <a href="#" data-value="">{{ xe_trans('xe::all') }}</a>
+                                        </li>
                                         @foreach ($componentTypes as $key => $component)
                                             <li
-                                                @class(['active' => Request::query('component') == $key])>
-                                                <a href="#"
-                                                    data-value="{{ $key }}">
+                                                    @class(['active' => Request::query('component') == $key])>
+                                                <a href="#" data-value="{{ $key }}">
                                                     {{ $component }}
                                                 </a>
                                             </li>
@@ -178,12 +190,12 @@
                                 </div>
                                 <div class="search-input-group">
                                     <input
-                                        type="text"
-                                        class="form-control"
-                                        placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                        name="query"
-                                        value="{{ Request::query('query') }}"
-                                        aria-label="{{ xe_trans('xe::search') }}"
+                                            type="text"
+                                            class="form-control"
+                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                            name="query"
+                                            value="{{ Request::query('query') }}"
+                                            aria-label="{{ xe_trans('xe::search') }}"
                                     >
 
                                     @if (Request::query('query'))
@@ -194,7 +206,7 @@
                                                 aria-label="{{ xe_trans('xe::search') }} {{ xe_trans('xe::delete') }}"
                                         >
                                             <i class="xi-close"></i><span
-                                                class="sr-only">{{ xe_trans('xe::search') }}</span>
+                                                    class="sr-only">{{ xe_trans('xe::search') }}</span>
                                         </a>
                                     @endif
                                 </div>
@@ -238,7 +250,6 @@
     <input type="hidden" name="pluginId[]">
 </form>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function(){
         $(document).on('click', '.plugin-install', function(){
@@ -252,7 +263,7 @@
             $(this).closest('form').submit()
         })
 
-        $(document).on('click', '.__component_list li a', function(e) {
+        $(document).on('click', '.__component_list li a', function (e) {
             e.preventDefault();
             $(this).parents('.input-group-btn').find('.selected-type').text($(this).text())
             $('input[name="component"]').val($(this).data('value'))
@@ -260,4 +271,3 @@
         })
     });
 </script>
-{{-- blade-formatter-enable --}}

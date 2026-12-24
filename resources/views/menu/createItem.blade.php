@@ -11,13 +11,18 @@
 @endphp
 
 @section('page_title')
-    <h2><a href="{{ route('settings.menu.index') }}"><i
-                class='xi-arrow-left'></i></a>
+    <h2>
+        <a href="{{ route('settings.menu.index') }}">
+            <i
+                    class='xi-arrow-left'
+            ></i>
+        </a>
         {{ xe_trans('xe::newItem') }}
     </h2>
 @endsection
 
 @extends('menu.layout')
+
 @section('menuContent')
     <form
             action="{{ route('settings.menu.store.item', $menu->id) }}"
@@ -26,19 +31,19 @@
     >
         @csrf
         <input
-            type="hidden"
-            name="selectedType"
-            value="{{ $selectedType }}"
+                type="hidden"
+                name="selectedType"
+                value="{{ $selectedType }}"
         />
         <input
-            type="hidden"
-            name="siteKey"
-            value="{{ $siteKey }}"
+                type="hidden"
+                name="siteKey"
+                value="{{ $siteKey }}"
         />
         <input
-            type="hidden"
-            name="menuId"
-            value="{{ $menu->id }}"
+                type="hidden"
+                name="menuId"
+                value="{{ $menu->id }}"
         />
         <div class="col-md-12">
             <div class="panel-group">
@@ -67,9 +72,11 @@
 
                     <div class="panel-body" id="collapseOne">
                         <div class="form-group">
-                            <label for="item-active">{{ xe_trans('xe::menu') }}
-                                {{ xe_trans('xe::activation') }}<br>
-                                <small>{{ xe_trans('xe::itemActivatedDescription') }}</small></label>
+                            <label for="item-active">
+                                {{ xe_trans('xe::menu') }} {{ xe_trans('xe::activation') }}<br>
+                                <small>{{ xe_trans('xe::itemActivatedDescription') }}</small>
+                            </label>
+
                             <div class="xe-btn-toggle pull-right">
                                 <label>
                                     <span class="sr-only"><span
@@ -97,19 +104,21 @@
                             <label for="item-url">
                                 URL
                             </label>
+
                             <div class="input-group">
                                 @if ($menuType::isRouteAble())
                                     <span class="input-group-addon" id="basic-addon1">
                                         /
                                     </span>
                                 @endif
+
                                 <input
-                                    type="text"
-                                    id="item-url"
-                                    name="itemUrl"
-                                    class="form-control"
-                                    value="{{ is_string($oldUrl) ? $oldUrl : '' }}"
-                                    aria-describedby="basic-addon1"
+                                        type="text"
+                                        id="item-url"
+                                        name="itemUrl"
+                                        class="form-control"
+                                        value="{{ is_string($oldUrl) ? $oldUrl : '' }}"
+                                        aria-describedby="basic-addon1"
                                 />
                             </div>
                         </div>
@@ -146,8 +155,10 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="item-description">{{ xe_trans('xe::page') }}
-                                {{ xe_trans('xe::description') }}</label>
+                            <label for="item-description">
+                                {{ xe_trans('xe::page') }}
+                                {{ xe_trans('xe::description') }}
+                            </label>
 
                             {!! uio('langTextArea', [
                                 'id' => 'item-description',
@@ -184,7 +195,8 @@
                         </div>
 
                         <div class="form-group">
-                            <label>{{ xe_trans('xe::menuImage') }}<br>
+                            <label>
+                                {{ xe_trans('xe::menuImage') }}<br>
                                 <small>
                                     {{ xe_trans('xe::menuImageSpecDescription') }}
                                 </small>
@@ -282,7 +294,8 @@
                     <div class="panel-heading">
                         <div class="pull-left">
                             <h3 class="panel-title">
-                                {{ xe_trans('xe::theme') }}<small>{{ xe_trans('xe::menuThemeDescription') }}</small>
+                                {{ xe_trans('xe::theme') }}
+                                <small>{{ xe_trans('xe::menuThemeDescription') }}</small>
                             </h3>
                         </div>
                         <div class="pull-right">
@@ -317,8 +330,9 @@
                                 </div>
                             </div>
                         </div>
-                        <div id="themeSelect"
-                            @style(['display:none' => !session()->hasOldInput() || old('parentTheme')])
+                        <div
+                                id="themeSelect"
+                                @style(['display:none' => !session()->hasOldInput() || old('parentTheme')])
                         >
                             {!! uio('themeSelect', [
                                 'selectedTheme' => [
@@ -334,8 +348,10 @@
             {!! uio('menuType', ['menuType' => $menuType, 'action' => 'createMenuForm', 'param' => []]) !!}
 
             <div class="pull-right">
-                <a href="{{ url()->previous(route('settings.menu.index')) }}"
-                    class="btn btn-default">
+                <a
+                        href="{{ url()->previous(route('settings.menu.index')) }}"
+                        class="btn btn-default"
+                >
                     {{ xe_trans('xe::cancel') }}
                 </a>
 
@@ -344,7 +360,6 @@
                 </button>
             </div>
         </div>
-
     </form>
     {{-- blade-formatter-disable --}}
     <script>

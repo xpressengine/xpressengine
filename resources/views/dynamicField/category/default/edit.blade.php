@@ -12,6 +12,7 @@
      *
      * @var bool $fieldDisabled
      */
+
     $fieldDisabled = !$config->get('use', false);
 @endphp
 

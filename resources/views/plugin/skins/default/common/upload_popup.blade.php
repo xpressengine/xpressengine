@@ -10,6 +10,7 @@
         enctype="multipart/form-data"
 >
     @csrf
+
     <div class="xe-modal-header">
         <button
                 type="button"
@@ -19,13 +20,16 @@
         >
             <i class="xi-close"></i>
         </button>
+
         <strong class="xe-modal-title">
             {{ $typeName }} {{ xe_trans('xe::upload') }}
         </strong>
     </div>
+
     <div class="xe-modal-body">
         <input type="file" name="plugin">
     </div>
+
     <div class="xe-modal-footer">
         <button
                 type="button"

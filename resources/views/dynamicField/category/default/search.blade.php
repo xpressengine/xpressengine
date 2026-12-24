@@ -34,7 +34,10 @@
              */
         @endphp
 
-        <option value="{{ $item['value'] }}" @selected(Request::input($config->get('id') . '_item_id') == $item['value'])>
+        <option
+                value="{{ $item['value'] }}"
+                @selected(Request::input($config->get('id') . '_item_id') == $item['value'])
+        >
             {{ xe_trans($item['text']) }}
         </option>
     @endforeach

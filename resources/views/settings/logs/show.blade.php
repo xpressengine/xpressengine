@@ -5,6 +5,7 @@
      * @var mixed $value
      */
 @endphp
+
     <div class="xe-modal-header">
         <button
                 type="button"
@@ -54,6 +55,7 @@
                     </div>
                 </div>
             @endif
+
             <div class="panel panel-default">
                 <div class="panel-heading">
                     {{ xe_trans('xe::ipAddress') }}
@@ -87,9 +89,7 @@
                         <table class="table table-bordered">
                             @foreach ($log->parameters as $key => $value)
                                 <tr>
-                                    <th>
-                                        {{ $key }}
-                                    </th>
+                                    <th>{{ $key }}</th>
                                     <td>
                                         @if (is_array($value))
                                             {{ json_encode($value) }}

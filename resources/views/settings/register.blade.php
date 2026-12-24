@@ -38,12 +38,17 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="setting-area-group">
-                <form method="post" action="{{ route('settings.register.postSetting') }}">
+                <form
+                        method="post"
+                        action="{{ route('settings.register.postSetting') }}"
+                >
                     @csrf
+
                     {{-- 각 세팅 박스 --}}
                     <section class="setting-area">
                         <div class="setting-area__header">
-                            <h3 class="setting-area__header-title">{{ xe_trans('xe::joinSettings') }}
+                            <h3 class="setting-area__header-title">
+                                {{ xe_trans('xe::joinSettings') }}
                             </h3>
                         </div>
 
@@ -56,6 +61,7 @@
                                             {{ xe_trans('xe::registerSettings') }}
                                         </h4>
                                     </div>
+
                                     <div class="col-sm-9">
                                         <label class="xu-label-checkradio">
                                             <input
@@ -63,9 +69,12 @@
                                                     name="joinable"
                                                     @checked($config->get('joinable') == true)
                                             />
+
                                             <span class="xu-label-checkradio__helper"></span>
+
                                             <span
-                                                class="xu-label-checkradio__text">
+                                                    class="xu-label-checkradio__text"
+                                            >
                                                 {{ xe_trans('xe::permitSignUp') }}
                                             </span>
                                         </label>
@@ -79,6 +88,7 @@
                                     <div class="col-sm-3">
                                         <h4 class="setting-box__sub-title">
                                             {{ xe_trans('xe::registerProcess') }}
+
                                             <button
                                                     type="button"
                                                     class="setting-box__sub-title-more-info-button"
@@ -88,11 +98,16 @@
                                             >
                                                 <i class="xi-help-o"></i>
                                             </button>
-                                            <div id="popoverSignupProcess" style="display: none;">
+
+                                            <div
+                                                    id="popoverSignupProcess"
+                                                    style="display: none;"
+                                            >
                                                 <div class="popover-body">
                                                     <div class="setting-box__popover-content">
                                                         <ul
-                                                            class="setting-box__popover-content-list">
+                                                                class="setting-box__popover-content-list"
+                                                        >
                                                             <li>
                                                                 <strong
                                                                         class="setting-box__popover-title"
@@ -100,10 +115,12 @@
                                                                     {{ xe_trans('xe::authRegister') }}
                                                                 </strong>
                                                                 <p
-                                                                    class="setting-box__popover-text">
+                                                                        class="setting-box__popover-text"
+                                                                >
                                                                     {{ xe_trans('xe::autoRegisterDescription') }}
                                                                 </p>
                                                             </li>
+
                                                             <li>
                                                                 <strong
                                                                         class="setting-box__popover-title"
@@ -111,10 +128,12 @@
                                                                     {{ xe_trans('xe::pending_admin_description') }}
                                                                 </strong>
                                                                 <p
-                                                                    class="setting-box__popover-text">
+                                                                        class="setting-box__popover-text"
+                                                                >
                                                                     {{ xe_trans('xe::pendingAdminDescription') }}
                                                                 </p>
                                                             </li>
+
                                                             <li>
                                                                 <strong
                                                                         class="setting-box__popover-title"
@@ -122,7 +141,8 @@
                                                                     {{ xe_trans('xe::pending_email_description') }}
                                                                 </strong>
                                                                 <p
-                                                                    class="setting-box__popover-text">
+                                                                        class="setting-box__popover-text"
+                                                                >
                                                                     {{ xe_trans('xe::pendingEmailDescription') }}
                                                                 </p>
                                                             </li>
@@ -132,6 +152,7 @@
                                             </div>
                                         </h4>
                                     </div>
+
                                     <div class="col-sm-9">
                                         <div>
                                             <label class="xu-label-checkradio">
@@ -141,13 +162,17 @@
                                                         value="{{ User::STATUS_ACTIVATED }}"
                                                         @checked($config->get('register_process') == User::STATUS_ACTIVATED)
                                                 >
+
                                                 <span class="xu-label-checkradio__helper"></span>
+
                                                 <span
-                                                    class="xu-label-checkradio__text">
+                                                        class="xu-label-checkradio__text"
+                                                >
                                                     {{ xe_trans('xe::authRegister') }}
                                                 </span>
                                             </label>
                                         </div>
+
                                         <div>
                                             <label class="xu-label-checkradio">
                                                 <input
@@ -156,13 +181,17 @@
                                                         value="{{ User::STATUS_PENDING_ADMIN }}"
                                                         @checked($config->get('register_process') == User::STATUS_PENDING_ADMIN)
                                                 >
+
                                                 <span class="xu-label-checkradio__helper"></span>
+
                                                 <span
-                                                    class="xu-label-checkradio__text">
+                                                        class="xu-label-checkradio__text"
+                                                >
                                                     {{ xe_trans('xe::pending_admin_description') }}
                                                 </span>
                                             </label>
                                         </div>
+
                                         <div>
                                             <label class="xu-label-checkradio">
                                                 <input
@@ -171,9 +200,12 @@
                                                         value="{{ User::STATUS_PENDING_EMAIL }}"
                                                         @checked($config->get('register_process') == User::STATUS_PENDING_EMAIL)
                                                 >
+
                                                 <span class="xu-label-checkradio__helper"></span>
+
                                                 <span
-                                                    class="xu-label-checkradio__text">
+                                                        class="xu-label-checkradio__text"
+                                                >
                                                     {{ xe_trans('xe::pending_email_description') }}
                                                 </span>
                                             </label>
@@ -201,7 +233,8 @@
                                                 >
                                                 <span class="xu-label-checkradio__helper"></span>
                                                 <span
-                                                    class="xu-label-checkradio__text">
+                                                        class="xu-label-checkradio__text"
+                                                >
                                                     {{ xe_trans('xe::termAgreeTypePre') }}
                                                 </span>
                                             </label>
@@ -216,7 +249,8 @@
                                                 >
                                                 <span class="xu-label-checkradio__helper"></span>
                                                 <span
-                                                    class="xu-label-checkradio__text">
+                                                        class="xu-label-checkradio__text"
+                                                >
                                                     {{ xe_trans('xe::termAgreeTypeWith') }}
                                                 </span>
                                             </label>
@@ -231,7 +265,8 @@
                                                 >
                                                 <span class="xu-label-checkradio__helper"></span>
                                                 <span
-                                                    class="xu-label-checkradio__text">
+                                                        class="xu-label-checkradio__text"
+                                                >
                                                     {{ xe_trans('xe::disableTermAgree') }}
                                                 </span>
                                             </label>
@@ -249,8 +284,14 @@
                                         </h4>
                                     </div>
                                     <div class="col-sm-9">
-                                        <div class="xu-form-group" style="margin-bottom: 8px;">
-                                            <div class="xu-form-group__box" style="width: 100%;">
+                                        <div
+                                                class="xu-form-group"
+                                                style="margin-bottom: 8px;"
+                                        >
+                                            <div
+                                                    class="xu-form-group__box"
+                                                    style="width: 100%;"
+                                            >
                                                 <textarea
                                                         name="register_guide"
                                                         class="xu-form-group__control"
@@ -282,16 +323,14 @@
                                 {{-- 기본 필드 설정 --}}
                                 <table class="admin-table admin-table__signup">
                                     <colgroup>
-                                        <col class="col1" />
-                                        <col class="col2" />
-                                        <col class="col3" />
-                                        <col class="col4" />
+                                        <col class="col1"/>
+                                        <col class="col2"/>
+                                        <col class="col3"/>
+                                        <col class="col4"/>
                                     </colgroup>
                                     <thead>
                                         <tr>
-                                            <th>
-                                                {{ xe_trans('xe::item') }}
-                                            </th>
+                                            <th>{{ xe_trans('xe::item') }}</th>
                                             <th class="text-align--center">
                                                 {{ xe_trans('xe::use') }}
                                             </th>
@@ -300,37 +339,42 @@
                                             </th>
                                         </tr>
                                     </thead>
+
                                     <tbody>
                                         {{-- 이메일 --}}
                                         <tr>
-                                            <td>
-                                                {{ xe_trans('xe::email') }}
-                                            </td>
+                                            <td>{{ xe_trans('xe::email') }}</td>
                                             <td class="text-align--center">
                                                 <label
                                                         class="xu-label-checkradio xu-label-checkradio--disabled"
                                                 >
-                                                    <input type="checkbox" checked>
+                                                    <input
+                                                            type="checkbox"
+                                                            checked
+                                                    >
                                                     <span
-                                                        class="xu-label-checkradio__helper"></span>
+                                                            class="xu-label-checkradio__helper"
+                                                    ></span>
                                                 </label>
                                             </td>
                                             <td class="text-align--center">
                                                 <label
                                                         class="xu-label-checkradio xu-label-checkradio--disabled"
                                                 >
-                                                    <input type="checkbox" checked>
+                                                    <input
+                                                            type="checkbox"
+                                                            checked
+                                                    >
                                                     <span
-                                                        class="xu-label-checkradio__helper"></span>
+                                                            class="xu-label-checkradio__helper"
+                                                    ></span>
                                                 </label>
                                             </td>
                                         </tr>
 
                                         {{-- 아이디 (login_id) --}}
                                         <tr class="__regsetting-loginid-wrap">
-                                            <td>
-                                                {{ xe_trans('xe::id') }}
-                                            </td>
+                                            <td>{{ xe_trans('xe::id') }}</td>
                                             <td class="text-align--center">
                                                 <label class="xu-label-checkradio">
                                                     <input
@@ -339,7 +383,8 @@
                                                             @checked(app(UserHandler::class)->isUseLoginId() === true)
                                                     >
                                                     <span
-                                                        class="xu-label-checkradio__helper"></span>
+                                                            class="xu-label-checkradio__helper"
+                                                    ></span>
                                                 </label>
                                             </td>
                                             <td class="text-align--center">
@@ -352,7 +397,8 @@
                                                             @checked(app(UserHandler::class)->isUseLoginId() === true)
                                                     />
                                                     <span
-                                                        class="xu-label-checkradio__helper"></span>
+                                                            class="xu-label-checkradio__helper"
+                                                    ></span>
                                                 </label>
                                             </td>
                                         </tr>
@@ -362,10 +408,11 @@
                                             <td>
                                                 <div>
                                                     <div class="__regsetting-displayname">
-                                                        <span
-                                                            class="__regsetting-display-caption">
-                                                            {{ xe_trans($config->get('display_name_caption')) }}
-                                                        </span>
+                                                            <span
+                                                                    class="__regsetting-display-caption"
+                                                            >
+                                                                {{ xe_trans($config->get('display_name_caption')) }}
+                                                            </span>
                                                         <button
                                                                 type="button"
                                                                 class="xu-button xu-button--default __regsetting-displayname-editbtn"
@@ -375,10 +422,12 @@
                                                         </button>
                                                     </div>
 
-                                                    <div class="__regsetting-displayname-editform"
+                                                    <div
+                                                            class="__regsetting-displayname-editform"
                                                             style="display: none;"
                                                     >
-                                                        <div class="__area-setting-display-name"
+                                                        <div
+                                                                class="__area-setting-display-name"
                                                                 style="padding: 18px 0;"
                                                         >
                                                             <div style="width: 200px;">
@@ -390,12 +439,12 @@
 
                                                             <label class="xu-label-checkradio">
                                                                 <input
-                                                                    type="checkbox"
-                                                                    name="display_name_unique"
-                                                                    @checked($config->get('display_name_unique') === true)
-                                                                    @if ($config->get('display_name_unique') === true)
-                                                                        data-origin-checked="true"
-                                                                    @endif
+                                                                        type="checkbox"
+                                                                        name="display_name_unique"
+                                                                        @checked($config->get('display_name_unique') === true)
+                                                                        @if ($config->get('display_name_unique') === true)
+                                                                            data-origin-checked="true"
+                                                                        @endif
                                                                 >
                                                                 <span
                                                                         class="xu-label-checkradio__helper"
@@ -403,18 +452,20 @@
                                                                 <span
                                                                         class="xu-label-checkradio__text"
                                                                 >
-                                                                    {{ xe_trans('xe::displayNameUnique') }}
-                                                                </span>
+                                                                        {{ xe_trans('xe::displayNameUnique') }}
+                                                                    </span>
                                                             </label>
 
                                                             <div style="margin-top: 16px;">
-                                                                <button type="button"
+                                                                <button
+                                                                        type="button"
                                                                         class="xu-button xu-button--primary __regsetting-displayname-midify"
                                                                 >
                                                                     {{ xe_trans('xe::confirm') }}
                                                                 </button>
 
-                                                                <button type="button"
+                                                                <button
+                                                                        type="button"
                                                                         class="xu-button xu-button--subtle __regsetting-displayname-reset"
                                                                 >
                                                                     {{ xe_trans('xe::cancel') }}
@@ -432,7 +483,8 @@
                                                             @checked($config->get('use_display_name') === true)
                                                     />
                                                     <span
-                                                        class="xu-label-checkradio__helper"></span>
+                                                            class="xu-label-checkradio__helper"
+                                                    ></span>
                                                 </label>
                                             </td>
                                             <td class="text-align--center">
@@ -445,7 +497,8 @@
                                                             @checked($config->get('use_display_name') === true)
                                                     />
                                                     <span
-                                                        class="xu-label-checkradio__helper"></span>
+                                                            class="xu-label-checkradio__helper"
+                                                    ></span>
                                                 </label>
                                             </td>
                                         </tr>
@@ -463,21 +516,24 @@
                                                     {{ xe_trans('xe::modify') }}
                                                 </button>
 
-                                                <div class="__area-setting-password"
+                                                <div
+                                                        class="__area-setting-password"
                                                         style="display: none; padding: 18px 0;"
                                                 >
                                                     {{ xe_trans('xe::minimumPasswordLength') }}
-                                                    <div class="xu-form-group"
+                                                    <div
+                                                            class="xu-form-group"
                                                             style="display: inline-block;"
                                                     >
-                                                        <div class="xu-form-group__box"
+                                                        <div
+                                                                class="xu-form-group__box"
                                                                 style="width: 80px;"
                                                         >
                                                             <input
-                                                                type="text"
-                                                                class="xu-form-group__control"
-                                                                name="password_rules[min]"
-                                                                value="{{ $passwordMinLength }}"
+                                                                    type="text"
+                                                                    class="xu-form-group__control"
+                                                                    name="password_rules[min]"
+                                                                    value="{{ $passwordMinLength }}"
                                                             />
                                                         </div>
                                                     </div>
@@ -495,8 +551,8 @@
                                                                 <span
                                                                         class="xu-label-checkradio__text"
                                                                 >
-                                                                    {{ xe_trans('xe::passwordIncludeNumber') }}
-                                                                </span>
+                                                                        {{ xe_trans('xe::passwordIncludeNumber') }}
+                                                                    </span>
                                                             </label>
                                                         </div>
                                                         <div>
@@ -512,8 +568,8 @@
                                                                 <span
                                                                         class="xu-label-checkradio__text"
                                                                 >
-                                                                    {{ xe_trans('xe::passwordIncludeCharacter') }}
-                                                                </span>
+                                                                        {{ xe_trans('xe::passwordIncludeCharacter') }}
+                                                                    </span>
                                                             </label>
                                                         </div>
                                                         <div>
@@ -529,8 +585,8 @@
                                                                 <span
                                                                         class="xu-label-checkradio__text"
                                                                 >
-                                                                    {{ xe_trans('xe::passwordIncludeSpecialCharacter') }}
-                                                                </span>
+                                                                        {{ xe_trans('xe::passwordIncludeSpecialCharacter') }}
+                                                                    </span>
                                                             </label>
                                                         </div>
                                                     </div>
@@ -540,18 +596,26 @@
                                                 <label
                                                         class="xu-label-checkradio xu-label-checkradio--disabled"
                                                 >
-                                                    <input type="checkbox" checked>
+                                                    <input
+                                                            type="checkbox"
+                                                            checked
+                                                    >
                                                     <span
-                                                        class="xu-label-checkradio__helper"></span>
+                                                            class="xu-label-checkradio__helper"
+                                                    ></span>
                                                 </label>
                                             </td>
                                             <td class="text-align--center">
                                                 <label
                                                         class="xu-label-checkradio xu-label-checkradio--disabled"
                                                 >
-                                                    <input type="checkbox" checked>
+                                                    <input
+                                                            type="checkbox"
+                                                            checked
+                                                    >
                                                     <span
-                                                        class="xu-label-checkradio__helper"></span>
+                                                            class="xu-label-checkradio__helper"
+                                                    ></span>
                                                 </label>
                                             </td>
                                         </tr>
@@ -577,8 +641,12 @@
                     </section>
 
                     {{-- 전체 페이지 버튼 영역 --}}
-                    <div class="setting-button-box" style="text-align: right;">
-                        <button type="submit"
+                    <div
+                            class="setting-button-box"
+                            style="text-align: right;"
+                    >
+                        <button
+                                type="submit"
                                 class="xu-button xu-button--primary xu-button--large"
                         >
                             {{ xe_trans('xe::save') }}
@@ -591,7 +659,10 @@
 </div>
 
 {{-- Modal --}}
-<div class="xe-modal __xe-udfield-modal" role="dialog">
+<div
+        class="xe-modal __xe-udfield-modal"
+        role="dialog"
+>
     <div class="modal-dialog">
         {{-- Modal content --}}
         <div class="modal-content">
@@ -619,8 +690,10 @@
                     {{ xe_trans('xe::cancel') }}
                 </button>
 
-                <button type="button"
-                    class="xe-btn xe-btn-primary __xe-udfield-modal-submit">
+                <button
+                        type="button"
+                        class="xe-btn xe-btn-primary __xe-udfield-modal-submit"
+                >
                     {{ xe_trans('xe::save') }}
                 </button>
             </div>
@@ -635,16 +708,19 @@
         data-rule="dynamicFieldSection"
 >
     <input
-        type="hidden"
-        name="group"
-        value="user"
+            type="hidden"
+            name="group"
+            value="user"
     />
     <div class="step">
         <div class="form-group">
             <label for="">
                 {{ xe_trans('xe::type') }}
             </label>
-            <select name="typeId" class="form-control __xe_type_id">
+            <select
+                    name="typeId"
+                    class="form-control __xe_type_id"
+            >
                 <option value="">
                     {{ xe_trans('xe::select') }}
                 </option>
@@ -663,9 +739,9 @@
                 {{ xe_trans('xe::dynamicFieldIdDescription') }}
             </small>
             <input
-                type="text"
-                name="id"
-                class="form-control"
+                    type="text"
+                    name="id"
+                    class="form-control"
             />
         </div>
     </div>
@@ -700,32 +776,32 @@
         </div>
         <div class="form-group">
             <input
-                type="hidden"
-                name="use"
-                value="true"
+                    type="hidden"
+                    name="use"
+                    value="true"
             />
             <input
-                type="hidden"
-                name="required"
-                value="true"
+                    type="hidden"
+                    name="required"
+                    value="true"
             />
             <input
-                type="hidden"
-                name="sortable"
-                value="true"
+                    type="hidden"
+                    name="sortable"
+                    value="true"
             />
             <input
-                type="hidden"
-                name="searchable"
-                value="true"
+                    type="hidden"
+                    name="searchable"
+                    value="true"
             />
             <div class="checkbox mg-reset mg-bottom">
                 <label>
                     <input
-                        type="checkbox"
-                        class="__xe_checkbox-config"
-                        data-name="use"
-                        checked="checked"
+                            type="checkbox"
+                            class="__xe_checkbox-config"
+                            data-name="use"
+                            checked="checked"
                     />
                     {{ xe_trans('xe::use') }}
                 </label>
@@ -736,10 +812,10 @@
             <div class="checkbox mg-reset mg-bottom">
                 <label>
                     <input
-                        type="checkbox"
-                        class="__xe_checkbox-config"
-                        data-name="required"
-                        checked="checked"
+                            type="checkbox"
+                            class="__xe_checkbox-config"
+                            data-name="required"
+                            checked="checked"
                     />
                     {{ xe_trans('xe::inputRequired') }}
                 </label>
@@ -750,10 +826,10 @@
             <div class="checkbox mg-reset mg-bottom">
                 <label>
                     <input
-                        type="checkbox"
-                        class="__xe_checkbox-config"
-                        data-name="searchable"
-                        checked="checked"
+                            type="checkbox"
+                            class="__xe_checkbox-config"
+                            data-name="searchable"
+                            checked="checked"
                     />
                     {{ xe_trans('xe::searchable') }}
                 </label>
@@ -791,7 +867,6 @@
 
 {{-- blade-formatter-disable --}}
 <script>
-
     // 누적된 룰을 제거하고, 새로운 룰만 추가
     XE.Validator.$$on('setRules', function (_eventName, ruleName, _rules, additional, origin, reassign) {
         if (ruleName === 'dynamicFieldSection') {
@@ -823,7 +898,7 @@
                 const content = $(this).attr("data-popover-content");
                 return $(content).children(".popover-body").html();
             },
-            title: function() {
+            title: function () {
                 const selector = $(this).attr('data-popover-content');
                 return $(selector).children('.popover-heading').html() || '';
             }

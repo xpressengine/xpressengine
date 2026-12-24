@@ -11,7 +11,6 @@
 
 @endphp
 
-
 @extends("{$path}._frame")
 
 @section('content')
@@ -52,7 +51,9 @@
             <span class="bar">
                 |
             </span>
-            <a href="{{ route('auth.register') }}"><span>{{ xe_trans('xe::signUp') }}</span></a>
+            <a href="{{ route('auth.register') }}">
+                <span>{{ xe_trans('xe::signUp') }}</span>
+            </a>
         @endauth
     </div>
 @endsection

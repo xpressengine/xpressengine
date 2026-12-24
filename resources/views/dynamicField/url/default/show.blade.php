@@ -10,13 +10,17 @@
 
 <div class="xe-form-group xe-dynamicField">
     <label
-        @class(['__xe_df __xe_df_url __xe_df_url_'.e($config->get('id'))])>
+            @class(['__xe_df __xe_df_url __xe_df_url_'.e($config->get('id'))])
+    >
         {{ xe_trans($config->get('label')) }}
     </label>
 
     @if ($config->get('skinHrefActivate') === 'on')
-        <a href="{{ $data['url'] }}"
-            @if ($config->get('skinHrefTarget')) target="{{ $config->get('skinHrefTarget') }}" @endif
+        <a
+                href="{{ $data['url'] }}"
+                @if ($config->get('skinHrefTarget'))
+                    target="{{ $config->get('skinHrefTarget') }}"
+                @endif
         >
     @endif
 

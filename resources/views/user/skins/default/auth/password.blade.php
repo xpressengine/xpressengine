@@ -25,6 +25,7 @@
             {{ xe_trans('xe::changePassword') }}
         </h2>
         <p class="user__text">
+
             {{ xe_trans('xe::changePasswordDescription') }}
         </p>
 
@@ -34,6 +35,7 @@
                 action="{{ route('auth.password') }}"
         >
             @csrf
+
             @php
                 /**
                  * @var mixed $resetEmail
@@ -48,8 +50,10 @@
             />
 
             <div class="xu-form-group">
-                <label class="xu-form-group__label"
-                    for="reset-email">
+                <label
+                        class="xu-form-group__label"
+                        for="reset-email"
+                >
                     {{ xe_trans('xe::email') }}
                 </label>
                 <input
@@ -65,8 +69,10 @@
             </div>
 
             <div class="xu-form-group">
-                <label class="xu-form-group__label"
-                    for="reset-password">
+                <label
+                        class="xu-form-group__label"
+                        for="reset-password"
+                >
                     {{ xe_trans('xe::password') }}
                 </label>
                 <div class="xu-form-group__box xu-form-group__box--icon-right">
@@ -83,8 +89,10 @@
             </div>
 
             <div class="xu-form-group">
-                <label class="xu-form-group__label"
-                    for="reset-password_confirmation">
+                <label
+                        class="xu-form-group__label"
+                        for="reset-password_confirmation"
+                >
                     {{ xe_trans('xe::passwordConfirm') }}
                 </label>
                 <div class="xu-form-group__box xu-form-group__box--icon-right">
@@ -100,8 +108,10 @@
                 </div>
             </div>
 
-            <button type="submit"
-                class="xe-btn xe-btn-primary">
+            <button
+                    type="submit"
+                    class="xe-btn xe-btn-primary"
+            >
                 {{ xe_trans('xe::changePassword') }}
             </button>
         </form>
@@ -110,8 +120,10 @@
         <h2 class="user__title">
             {{ xe_trans('xe::passwordChangeComplete') }}
         </h2>
-        <a href="{{ route('login') }}"
-            class="xu-button xu-button--primary">
+        <a
+                href="{{ route('login') }}"
+                class="xu-button xu-button--primary"
+        >
             {{ xe_trans('xe::login') }}
         </a>
     @endif

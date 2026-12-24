@@ -16,7 +16,10 @@
             <div class="content">
                 <div class="side-menu xe-col-sm-3">
                     <div class="menu-open">
-                        <button class="xe-menu-toggle" type="button">
+                        <button
+                                class="xe-menu-toggle"
+                                type="button"
+                        >
                             <span class="xe-sr-only">
                                 Toggle navigation
                             </span>
@@ -32,7 +35,8 @@
                         @foreach ($menus as $id => $menu)
                             <li @class(['on' => Arr::get($menu, 'selected', false)])>
                                 <a
-                                    href="{{ route('user.settings', ['section' => $id]) }}">
+                                        href="{{ route('user.settings', ['section' => $id]) }}"
+                                >
                                     {{ xe_trans($menu['title']) }}
                                 </a>
                             </li>

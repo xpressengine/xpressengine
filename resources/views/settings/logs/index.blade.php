@@ -42,6 +42,7 @@
                                             {{ xe_trans('xe::all') }}
                                         </a>
                                     </li>
+
                                     @foreach ($loggers as $logger)
                                         <li
                                             @class([
@@ -49,7 +50,8 @@
                                             ])
                                         >
                                             <a
-                                                href="{{ route('settings.setting.log.index', array_merge(request()->all(), ['type' => $logger::getLoggerId()])) }}">
+                                                    href="{{ route('settings.setting.log.index', array_merge(request()->all(), ['type' => $logger::getLoggerId()])) }}"
+                                            >
                                                 {{ $logger::getLoggerTitle() }}
                                             </a>
                                         </li>
@@ -59,6 +61,7 @@
                                     @endforeach
                                 </ul>
                             @show
+
                             <button
                                     type="button"
                                     class="btn btn-default dropdown-toggle"
@@ -68,6 +71,7 @@
                                 {{ isset($selectedLogger) ? $selectedLogger::getLoggerTitle() : xe_trans('xe::types') }}
                                 <span class="caret"></span>
                             </button>
+
                             @yield('type-select')
                         </div>
 
@@ -79,10 +83,12 @@
                                             {{ xe_trans('xe::all') }}
                                         </a>
                                     </li>
+
                                     @foreach ($admins as $admin)
                                         <li @class(['active' => request()->query('user_id') === $admin->getId()])>
                                             <a
-                                                href="{{ route('settings.setting.log.index', array_merge(request()->all(), ['user_id' => $admin->getId()])) }}">
+                                                    href="{{ route('settings.setting.log.index', array_merge(request()->all(), ['user_id' => $admin->getId()])) }}"
+                                            >
                                                 {{ $admin->getDisplayName() }}
                                             </a>
                                         </li>
@@ -98,7 +104,11 @@
                                     data-toggle="dropdown"
                                     aria-expanded="false"
                             >
-                                {{ isset($selectedAdmin) ? $selectedAdmin->getDisplayName() : xe_trans('xe::userRatingManager') }}
+                                {{
+                                    isset($selectedAdmin)
+                                        ? $selectedAdmin->getDisplayName()
+                                        : xe_trans('xe::userRatingManager')
+                                }}
                                 <span class="caret"></span>
                             </button>
                             @yield('admin-select')
@@ -114,13 +124,12 @@
                             >
                                 @foreach (request()->all() as $name => $value)
                                     <input
-                                        type="hidden"
-                                        name="{{ $name }}"
-                                        value="{{ $value }}"
+                                            type="hidden"
+                                            name="{{ $name }}"
+                                            value="{{ $value }}"
                                     />
                                 @endforeach
-                                <button type="submit"
-                                    class="btn btn-default">
+                                <button type="submit" class="btn btn-default">
                                     {{ xe_trans('xe::download') }}
                                 </button>
                             </form>
@@ -219,12 +228,12 @@
                                 </div>
                                 <div class="search-input-group">
                                     <input
-                                        type="text"
-                                        name="keyword"
-                                        class="form-control"
-                                        aria-label="Text input with dropdown button"
-                                        placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                        value="{{ request()->query('keyword') }}"
+                                            type="text"
+                                            name="keyword"
+                                            class="form-control"
+                                            aria-label="Text input with dropdown button"
+                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                            value="{{ request()->query('keyword') }}"
                                     />
                                     <button type="submit" class="btn-link">
                                         <i class="xi-search"></i>
@@ -233,16 +242,16 @@
                                 </div>
                                 @foreach (request()->except(['keyfield', 'keyword', 'page', 'startDate', 'endDate']) as $name => $value)
                                     <input
-                                        type="hidden"
-                                        name="{{ $name }}"
-                                        value="{{ $value }}"
+                                            type="hidden"
+                                            name="{{ $name }}"
+                                            value="{{ $value }}"
                                     />
                                 @endforeach
                                 <input
-                                    type="hidden"
-                                    class="__xe_keyfield"
-                                    name="keyfield"
-                                    value="{{ request()->query('keyfield') }}"
+                                        type="hidden"
+                                        class="__xe_keyfield"
+                                        name="keyfield"
+                                        value="{{ request()->query('keyfield') }}"
                                 />
                             </form>
                         </div>
@@ -262,6 +271,7 @@
                                 <th scope="col">{{ xe_trans('xe::showDetails') }}</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             @foreach ($logs as $log)
                                 <tr>
@@ -291,11 +301,15 @@
                                     <td>{{ $log->summary }}</td>
                                     <td>{{ $log->target_id }}</td>
                                     <td>{{ $log->ipaddress }}</td>
-                                    <td><a
-                                            class="xe-btn xe-btn-link"
-                                            href="{{ route('settings.setting.log.show', ['id' => $log->id]) }}"
-                                            data-toggle="xe-page-modal"
-                                        >{{ xe_trans('xe::view') }}</a></td>
+                                    <td>
+                                        <a
+                                                class="xe-btn xe-btn-link"
+                                                href="{{ route('settings.setting.log.show', ['id' => $log->id]) }}"
+                                                data-toggle="xe-page-modal"
+                                        >
+                                            {{ xe_trans('xe::view') }}
+                                        </a>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -315,15 +329,13 @@
     </div>
 </div>
 
-
-{{-- blade-formatter-disable --}}
 <script type="text/javascript">
 
-    window.LogList = (function() {
+    window.LogList = (function () {
         let self;
 
         return {
-            init: function() {
+            init: function () {
                 self = this;
 
                 self.cache();
@@ -331,7 +343,8 @@
 
                 return this;
             },
-            cache: function() {
+
+            cache: function () {
                 self.$selectKeyfield = $('.__xe_selectKeyfield');
                 self.$selectedKeyfield = $('.__xe_selectedKeyfield');
                 self.$keyfield = $('.__xe_keyfield');
@@ -339,7 +352,8 @@
                 self.$tooltip = $('[data-toggle=tooltip]');
                 self.$dropdownToggle = $('.dropdown-toggle');
             },
-            bindEvents: function() {
+
+            bindEvents: function () {
                 //tooltip;
                 self.$tooltip.tooltip();
 
@@ -360,9 +374,8 @@
                 self.$keyfield.val(val);
 
             },
-            remove: function() {
+            remove: function () {
             }
         }
     })().init();
 </script>
-{{-- blade-formatter-enable --}}

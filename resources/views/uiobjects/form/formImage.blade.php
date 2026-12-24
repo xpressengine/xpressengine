@@ -53,9 +53,9 @@
     <div @class(['__xe_image_values_'.e($seq)])>
         @if (($isAjaxEnabled || $keepsValue) && $hiddenFileId !== null && $hiddenFileId !== '')
             <input
-                type="hidden"
-                name="{{ $inputName }}"
-                value="{{ $hiddenFileId }}"
+                    type="hidden"
+                    name="{{ $inputName }}"
+                    value="{{ $hiddenFileId }}"
             />
         @endif
     </div>
@@ -69,7 +69,11 @@
             @if ($imagePath)
                 <img src="{{ asset($imagePath) }}" alt="" />
             @else
-                <i class="xi-file-image-o xeuio-file__preview-icon" aria-hidden="true"></i>
+                <i
+                        class="xi-file-image-o xeuio-file__preview-icon"
+                        aria-hidden="true"
+                ></i>
+
                 <span class="sr-only">
                     {{ xe_trans('xe::attachFile') }}
                 </span>
@@ -80,15 +84,19 @@
             <div class="xeuio-file__actions">
                 <label class="xeuio-file__button xeuio-file__button--primary">
                     <i class="xi-cloud-upload-o" aria-hidden="true"></i>
+
                     <span>
                         {{ $hasExistingImage ? xe_trans('xe::changeFile') : xe_trans('xe::attachFile') }}
                     </span>
+
                     <input
-                        id="__xe_image_input_{{ $seq }}"
-                        @class(['__xe_file_'.e($seq)])
-                        type="file"
-                        @unless ($isAjaxEnabled) name="{{ $inputName }}" @endunless
-                        accept="image/gif,image/jpeg,image/png"
+                            id="__xe_image_input_{{ $seq }}"
+                            @class(['__xe_file_'.e($seq)])
+                            type="file"
+                            @unless ($isAjaxEnabled)
+                                name="{{ $inputName }}"
+                            @endunless
+                            accept="image/gif,image/jpeg,image/png"
                     />
                 </label>
 
@@ -97,9 +105,9 @@
                             @class(['xeuio-file__button xeuio-file__button--default __xe_delete_button_'.e($seq)])
                     >
                         <input
-                            type="checkbox"
-                            @class(['__xe_delete_file_'.e($seq)])
-                            value="{{ $deleteFileMarker }}"
+                                type="checkbox"
+                                @class(['__xe_delete_file_'.e($seq)])
+                                value="{{ $deleteFileMarker }}"
                         />
                         <i class="xi-trash-o" aria-hidden="true"></i>
                         <span>
@@ -116,7 +124,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     "use strict";
     jQuery(function ($) {
@@ -277,4 +284,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

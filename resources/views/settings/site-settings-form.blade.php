@@ -23,19 +23,19 @@
 
 <div class="panel-group">
     <input
-        type="hidden"
-        id="defaultSettingMainTitle"
-        value="{{ $langs['mainTitle'] }}"
+            type="hidden"
+            id="defaultSettingMainTitle"
+            value="{{ $langs['mainTitle'] }}"
     />
     <input
-        type="hidden"
-        id="defaultSettingSubTitle"
-        value="{{ $langs['subTitle'] }}"
+            type="hidden"
+            id="defaultSettingSubTitle"
+            value="{{ $langs['subTitle'] }}"
     />
     <input
-        type="hidden"
-        id="defaultSettingDescription"
-        value="{{ $langs['description'] }}"
+            type="hidden"
+            id="defaultSettingDescription"
+            value="{{ $langs['description'] }}"
     />
 
     <form
@@ -47,14 +47,16 @@
     >
         <div class="panel">
             <input
-                type="hidden"
-                name="_token"
-                value="{{ csrf_token() }}"
+                    type="hidden"
+                    name="_token"
+                    value="{{ csrf_token() }}"
             />
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h3 class="panel-title">{{ xe_trans('xe::site') }}
-                        {{ xe_trans('xe::defaultSettings') }}</h3>
+                    <h3 class="panel-title">
+                        {{ xe_trans('xe::site') }}
+                        {{ xe_trans('xe::defaultSettings') }}
+                    </h3>
                     <p>
                         {{ xe_trans('xe::siteSettingDefaultSettingDescription') }}
                     </p>
@@ -95,8 +97,10 @@
                         </div>
                         <div class="col-sm-6">
                             <div class="form-group __preview-input __preview-site-address">
-                                <label>{{ xe_trans('xe::site') }}
-                                    {{ xe_trans('xe::address') }}</label>
+                                <label>
+                                    {{ xe_trans('xe::site') }}
+                                    {{ xe_trans('xe::address') }}
+                                </label>
                                 <small>
                                     {{ xe_trans('xe::siteAddressDescription') }}
                                 </small>
@@ -128,8 +132,10 @@
                             ]) !!}
                         </div>
                         <div class="col-sm-6">
-                            <label>{{ xe_trans('xe::favicon') }}
-                                {{ xe_trans('xe::preview') }}</label>
+                            <label>
+                                {{ xe_trans('xe::favicon') }}
+                                {{ xe_trans('xe::preview') }}
+                            </label>
                             <small>
                                 {{ xe_trans('xe::siteSettingFaviconPreviewDescription') }}
                             </small>
@@ -149,8 +155,10 @@
         <div class="panel">
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h3 class="panel-title">{{ xe_trans('xe::detail') }}
-                        {{ xe_trans('xe::settings') }}</h3>
+                    <h3 class="panel-title">
+                        {{ xe_trans('xe::detail') }}
+                        {{ xe_trans('xe::settings') }}
+                    </h3>
                     <p>
                         {!! xe_trans('xe::siteSettingDetailSettingDescription') !!}
                     </p>
@@ -229,22 +237,26 @@
                         <div class="col-sm-6">
                             <div class="basic-setting-preview">
                                 <span
-                                    class="basic-setting-preview__title">
+                                        class="basic-setting-preview__title"
+                                >
                                     {{ xe_trans('xe::siteSettingSEOPreview') }}
                                 </span>
                                 <div
-                                    class="basic-setting-preview-inner basic-setting-preview-google-inner">
+                                        class="basic-setting-preview-inner basic-setting-preview-google-inner"
+                                >
                                     <div class="basic-setting-preview-google">
-                                        <p class="basic-setting-preview-google__title"><span
-                                                class="__basic-setting-preview__title--site-main"
-                                            ></span> - <span
-                                                class="__basic-setting-preview__title--site-sub"
-                                            ></span></p>
-                                        <p
-                                            class="basic-setting-preview-google__url __basic-setting-preview__url">
+                                        <p class="basic-setting-preview-google__title">
+                                            <span class="__basic-setting-preview__title--site-main"></span>
+                                            -
+                                            <span class="__basic-setting-preview__title--site-sub"></span>
                                         </p>
                                         <p
-                                            class="basic-setting-preview-google__description __basic-setting-preview__description">
+                                                class="basic-setting-preview-google__url __basic-setting-preview__url"
+                                        >
+                                        </p>
+                                        <p
+                                                class="basic-setting-preview-google__description __basic-setting-preview__description"
+                                        >
                                         </p>
                                     </div>
                                 </div>
@@ -253,7 +265,8 @@
                         <div class="col-sm-6 basic-setting-preview-box">
                             <div class="basic-setting-preview">
                                 <span
-                                    class="basic-setting-preview__title">
+                                        class="basic-setting-preview__title"
+                                >
                                     {{ xe_trans('xe::siteSettingSNSPreview') }}
                                 </span>
                                 <div class="basic-setting-preview-inner">
@@ -264,22 +277,25 @@
                                         >
                                             {{ xe_trans('xe::siteSettingBrowserNotSupport') }}
                                         </p>
-                                        <div class="basic-setting-preview-facebook__image __basic-setting-preview-facebook__image"
-                                            @style($seoSetting->getSiteImage() !== null
-                                                ? ['background-image: url( '.e($seoSetting->getSiteImage()->url()).' )']
-                                                : [])
+                                        <div
+                                                class="basic-setting-preview-facebook__image __basic-setting-preview-facebook__image"
+                                                @style($seoSetting->getSiteImage() !== null
+                                                    ? ['background-image: url( '.e($seoSetting->getSiteImage()->url()).' )']
+                                                    : [])
                                         ></div>
                                         <div class="basic-setting-preview-facebook__content">
                                             <p
-                                                class="basic-setting-preview-facebook__url __basic-setting-preview__url">
+                                                    class="basic-setting-preview-facebook__url __basic-setting-preview__url"
+                                            >
                                             </p>
-                                            <p class="basic-setting-preview-facebook__title"><span
-                                                    class="__basic-setting-preview__title--site-main"
-                                                ></span> - <span
-                                                    class="__basic-setting-preview__title--site-sub"
-                                                ></span></p>
+                                            <p class="basic-setting-preview-facebook__title">
+                                                <span class="__basic-setting-preview__title--site-main"></span>
+                                                -
+                                                <span class="__basic-setting-preview__title--site-sub"></span>
+                                            </p>
                                             <p
-                                                class="basic-setting-preview-facebook__description __basic-setting-preview__description">
+                                                    class="basic-setting-preview-facebook__description __basic-setting-preview__description"
+                                            >
                                             </p>
                                         </div>
                                     </div>
@@ -295,7 +311,8 @@
         <div class="panel">
             <div class="panel-heading">
                 <div class="pull-left">
-                    <h3 class="panel-title">{{ xe_trans('xe::siteSettingMailingDefaultSetting') }}
+                    <h3 class="panel-title">
+                        {{ xe_trans('xe::siteSettingMailingDefaultSetting') }}
                     </h3>
                 </div>
             </div>
@@ -313,10 +330,10 @@
                                         {{ xe_trans('xe::siteSettingWebmasterNameDescription') }}
                                     </small>
                                     <input
-                                        type="text"
-                                        name="webmasterName"
-                                        class="form-control"
-                                        value="{{ $userConfig->get('webmasterName') }}"
+                                            type="text"
+                                            name="webmasterName"
+                                            class="form-control"
+                                            value="{{ $userConfig->get('webmasterName') }}"
                                     >
                                 </div>
                             </div>
@@ -330,10 +347,10 @@
                                     {{ xe_trans('xe::siteSettingWebmasterEmailAddressDescription') }}
                                 </small>
                                 <input
-                                    type="email"
-                                    name="webmasterEmail"
-                                    class="form-control"
-                                    value="{{ $userConfig->get('webmasterEmail') }}"
+                                        type="email"
+                                        name="webmasterEmail"
+                                        class="form-control"
+                                        value="{{ $userConfig->get('webmasterEmail') }}"
                                 />
                             </div>
                         </div>
@@ -363,17 +380,19 @@
                                     {{ xe_trans('xe::siteSettingInputTokenDescription') }}
                                 </small>
                                 <input
-                                    type="text"
-                                    class="form-control"
-                                    name="site_token"
-                                    value="{{ $pluginConfig->get('site_token') }}"
+                                        type="text"
+                                        class="form-control"
+                                        name="site_token"
+                                        value="{{ $pluginConfig->get('site_token') }}"
                                 />
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form-group">
-                                <label>{{ xe_trans('xe::site') }}
-                                    {{ xe_trans('xe::composerHomeDir') }}</label>
+                                <label>
+                                    {{ xe_trans('xe::site') }}
+                                    {{ xe_trans('xe::composerHomeDir') }}
+                                </label>
                                 <small>
                                     {{ xe_trans('xe::descComposerHomeDir') }}
                                 </small>
@@ -381,7 +400,11 @@
                                         type="text"
                                         class="form-control"
                                         name="composer_home"
-                                        value="{{ $pluginConfig->get('composer_home') ?: (getenv('COMPOSER_HOME') ?: (getenv('HOME') ? rtrim(getenv('HOME'), '/') . '/.composer' : '')) }}"
+                                        value="{{
+                                            $pluginConfig->get('composer_home')
+                                                ?: (getenv('COMPOSER_HOME')
+                                                    ?: (getenv('HOME') ? rtrim(getenv('HOME'), '/') . '/.composer' : ''))
+                                        }}"
                                 />
                             </div>
                         </div>
@@ -406,20 +429,20 @@
                         <div class="radio">
                             <label>
                                 <input
-                                    type="radio"
-                                    name="useCaptcha"
-                                    value="true"
-                                    @checked($registerConfig->get('useCaptcha'))
-                                    @disabled($captchaManager->available() != true)
+                                        type="radio"
+                                        name="useCaptcha"
+                                        value="true"
+                                        @checked($registerConfig->get('useCaptcha'))
+                                        @disabled($captchaManager->available() != true)
                                 > {{ xe_trans('xe::use') }}
                             </label>
                             <label>
                                 <input
-                                    type="radio"
-                                    name="useCaptcha"
-                                    value="false"
-                                    @checked(!$registerConfig->get('useCaptcha'))
-                                    @disabled($captchaManager->available() != true)
+                                        type="radio"
+                                        name="useCaptcha"
+                                        value="false"
+                                        @checked(!$registerConfig->get('useCaptcha'))
+                                        @disabled($captchaManager->available() != true)
                                 > {{ xe_trans('xe::disuse') }}
                             </label>
                         </div>
@@ -440,8 +463,7 @@
         <div class="panel-heading">
             <div class="pull-right">
                 <div class="row">
-                    <button type="submit"
-                        class="xe-btn xe-btn-positive">
+                    <button type="submit" class="xe-btn xe-btn-positive">
                         {{ xe_trans('xe::save') }}
                     </button>
                 </div>

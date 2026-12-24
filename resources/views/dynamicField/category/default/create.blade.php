@@ -55,9 +55,9 @@
                  * } $item
                  */
             @endphp
-            {{-- blade-formatter-disable --}}
-            <option value="{{ $item['value'] }}" @disabled($fieldDisabled)>{{ xe_trans($item['text']) }}</option>
-            {{-- blade-formatter-enable --}}
+            <option value="{{ $item['value'] }}" @disabled($fieldDisabled)>
+                {{ xe_trans($item['text']) }}
+            </option>
         @endforeach
     </select>
 </div>

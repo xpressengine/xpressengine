@@ -14,6 +14,7 @@
                     action="{{ route('settings.user.setting.join') }}"
             >
                 @csrf
+
                 <div class="panel">
                     <div class="panel-heading">
                         <div class="pull-left">
@@ -22,6 +23,7 @@
                             </h3>
                         </div>
                     </div>
+
                     <div class="panel-body">
                         <div class="form-group">
                             <label>
@@ -62,15 +64,18 @@
                                                 name="guard_forced"
                                                 value="true"
                                                 @checked($config->get('guard_forced'))
-                                        /> {{ xe_trans('xe::use') }}
+                                        />
+                                        {{ xe_trans('xe::use') }}
                                     </label>
+
                                     <label>
                                         <input
                                                 type="radio"
                                                 name="guard_forced"
                                                 value="false"
                                                 @checked(!$config->get('guard_forced'))
-                                        /> {{ xe_trans('xe::disuse') }}
+                                        />
+                                        {{ xe_trans('xe::disuse') }}
                                     </label>
                                 </div>
                             </div>
@@ -88,8 +93,7 @@
                     </div>
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <button type="submit"
-                                class="btn btn-primary btn-lg">
+                            <button type="submit" class="btn btn-primary btn-lg">
                                 {{ xe_trans('xe::save') }}
                             </button>
                         </div>

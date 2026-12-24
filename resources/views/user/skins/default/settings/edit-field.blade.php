@@ -17,10 +17,11 @@
             >
                 @csrf
                 @method('put')
+
                 {!! $fieldType->getSkin()->edit($user->toArray()) !!}
+
                 <div class="xe-btn-group-all">
-                    <button type="submit"
-                        class="xe-btn xe-btn-primary">
+                    <button type="submit" class="xe-btn xe-btn-primary">
                         {{ xe_trans('xe::applyModified') }}
                     </button>
 

@@ -30,31 +30,33 @@
                         {{ xe_trans('xe::email') }}
                     </label>
                     <input
-                        type="text"
-                        name="email"
-                        class="xu-form-group__control"
-                        placeholder="{{ xe_trans('xe::enterEmail') }}"
+                            type="text"
+                            name="email"
+                            class="xu-form-group__control"
+                            placeholder="{{ xe_trans('xe::enterEmail') }}"
                     />
                 </div>
             </div>
 
             <div style="margin-top: 24px;">
                 <button
-                    type="submit"
-                    @class([
-                        'xu-button',
-                        'xu-button--primary',
-                        'xu-button--disabled' => !$isSmtpRegistered,
-                    ])
-                    @disabled(!$isSmtpRegistered)
+                        type="submit"
+                        @class([
+                            'xu-button',
+                            'xu-button--primary',
+                            'xu-button--disabled' => !$isSmtpRegistered,
+                        ])
+                        @disabled(!$isSmtpRegistered)
                 >
                     <span class="xu-button__text">
                         {{ xe_trans('xe::next') }}
                     </span>
                 </button>
 
-                <a href="{{ route('login') }}"
-                    class="xu-button xu-button--link">
+                <a
+                        href="{{ route('login') }}"
+                        class="xu-button xu-button--link"
+                >
                     {{ xe_trans('xe::login') }}
                 </a>
             </div>
@@ -73,8 +75,10 @@
             <em class="info-title">
                 {{ xe_trans('xe::checkSentEmail') }}
             </em>
-            <a href="{{ route('login') }}"
-                class="xu-button xu-button--link">
+            <a
+                    href="{{ route('login') }}"
+                    class="xu-button xu-button--link"
+            >
                 {{ xe_trans('xe::login') }}
             </a>
         </div>

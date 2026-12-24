@@ -31,15 +31,18 @@
                 aria-label="{{ xe_trans('xe::installedTheme') }}"
         >
             <input
-                type="hidden"
-                name="status"
-                value="{{ GlobalRequest::query('status') }}"
+                    type="hidden"
+                    name="status"
+                    value="{{ GlobalRequest::query('status') }}"
             />
 
             <div class="col-sm-12">
                 <div class="admin-tab-info">
                     <ul class="admin-tab-info-list __status_list" role="tablist">
-                        <li @class(['on' => Request::query('status', null) === null]) role="presentation">
+                        <li
+                                @class(['on' => Request::query('status', null) === null])
+                                role="presentation"
+                        >
                             <a
                                     href="#"
                                     class="admin-tab-info-list__link"
@@ -50,7 +53,10 @@
                                 {{ xe_trans('xe::all') }}
                             </a>
                         </li>
-                        <li @class(['on' => Request::query('status') === 'activated']) role="presentation">
+                        <li
+                                @class(['on' => Request::query('status') === 'activated'])
+                                role="presentation"
+                        >
                             <a
                                     href="#"
                                     class="admin-tab-info-list__link"
@@ -62,7 +68,10 @@
                                 {{ xe_trans('xe::active') }}
                             </a>
                         </li>
-                        <li @class(['on' => Request::query('status') === 'deactivated']) role="presentation">
+                        <li
+                                @class(['on' => Request::query('status') === 'deactivated'])
+                                role="presentation"
+                        >
                             <a
                                     href="#"
                                     class="admin-tab-info-list__link"
@@ -96,21 +105,33 @@
                                             data-url="{{ route('settings.plugins.manage.activate') }}"
                                             class="btn btn-default on __xe_activate_plugin"
                                             disabled
-                                    ><span>{{ xe_trans('xe::activate') }}</span></button>
+                                    >
+                                        <span>
+                                            {{ xe_trans('xe::activate') }}
+                                        </span>
+                                    </button>
 
                                     <button
                                             type="button"
                                             data-url="{{ route('settings.plugins.manage.deactivate') }}"
                                             class="btn btn-default on __xe_deactivate_plugin"
                                             disabled
-                                    ><span>{{ xe_trans('xe::deactivate') }}</span></button>
+                                    >
+                                        <span>
+                                            {{ xe_trans('xe::deactivate') }}
+                                        </span>
+                                    </button>
 
                                     <button
                                             type="button"
                                             data-url="{{ route('settings.plugins.manage.delete') }}"
                                             class="btn btn-default on __xe_remove_plugin"
                                             disabled
-                                    ><span>{{ xe_trans('xe::delete') }}</span></button>
+                                    >
+                                        <span>
+                                            {{ xe_trans('xe::delete') }}
+                                        </span>
+                                    </button>
                                 </div>
                             </div>
 
@@ -118,12 +139,12 @@
                                 <div class="input-group search-group">
                                     <div class="search-input-group">
                                         <input
-                                            type="text"
-                                            class="form-control"
-                                            placeholder="{{ xe_trans('xe::enterKeyword') }}"
-                                            name="query"
-                                            value="{{ GlobalRequest::query('query') }}"
-                                            aria-label="{{ xe_trans('xe::search') }}"
+                                                type="text"
+                                                class="form-control"
+                                                placeholder="{{ xe_trans('xe::enterKeyword') }}"
+                                                name="query"
+                                                value="{{ GlobalRequest::query('query') }}"
+                                                aria-label="{{ xe_trans('xe::search') }}"
                                         />
                                         @if (GlobalRequest::query('query'))
                                             <a
@@ -171,7 +192,6 @@
     <input type="hidden" name="pluginId[]">
 </form>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function(){
         $(document).on('click', '.plugin-install', function() {
@@ -186,4 +206,3 @@
         })
     });
 </script>
-{{-- blade-formatter-enable --}}

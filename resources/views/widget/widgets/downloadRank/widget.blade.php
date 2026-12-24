@@ -21,23 +21,16 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>
-                            {{ xe_trans('xe::filename') }}
-                        </th>
-                        <th>
-                            {{ xe_trans('xe::count') }}
-                        </th>
+                        <th>{{ xe_trans('xe::filename') }}</th>
+                        <th>{{ xe_trans('xe::count') }}</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @foreach ($files as $file)
                         <tr>
-                            <td>
-                                {{ $file['clientname'] }}
-                            </td>
-                            <td>
-                                {{ $file['download_count'] }}
-                            </td>
+                            <td>{{ $file['clientname'] }}</td>
+                            <td>{{ $file['download_count'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>

@@ -22,7 +22,7 @@
     @csrf
     <input type="hidden" name="pluginId[]">
 </form>
-{{-- blade-formatter-disable --}}
+
 <script>
     $(function(){
         $(document).on('click','.plugin-install',function(){
@@ -35,4 +35,3 @@
         })
     });
 </script>
-{{-- blade-formatter-enable --}}

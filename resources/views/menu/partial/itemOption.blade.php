@@ -10,11 +10,9 @@
 
 @foreach ($items as $item)
     @if ($item->getDepth() < $maxDepth)
-        {{-- blade-formatter-disable --}}
         <option value="{{ $item->getKey() }}" @selected($parent == $item->getKey())>
             @for($i = 0; $i <= $item->getDepth(); $i++){{ '-' }}@endfor {{ $item->title }}
         </option>
-        {{-- blade-formatter-enable --}}
         @if ($item->hasChild())
             @include('menu.partial.itemOption', [
                 'items' => $item->getChildren(),

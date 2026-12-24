@@ -44,14 +44,14 @@
                         </div>
                         <div class="panel-footer">
                             <div class="pull-right">
-                                <a href="{{ route('manage.group.index') }}"
+                                <a
+                                        href="{{ route('manage.group.index') }}"
                                         class="btn btn-default btn-lg"
                                 >
                                     {{ xe_trans('xe::cancel') }}
                                 </a>
 
-                                <button type="submit"
-                                    class="btn btn-primary btn-lg">
+                                <button type="submit" class="btn btn-primary btn-lg">
                                     {{ xe_trans('xe::save') }}
                                 </button>
                             </div>

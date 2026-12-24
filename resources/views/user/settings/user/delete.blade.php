@@ -18,8 +18,10 @@
         >
             <i class="xi-close"></i>
         </button>
-        <strong class="xe-modal-title">{{ xe_trans('xe::user') }}
-            {{ xe_trans('xe::delete') }}</strong>
+        <strong class="xe-modal-title">
+            {{ xe_trans('xe::user') }}
+            {{ xe_trans('xe::delete') }}
+        </strong>
     </div>
     <div class="xe-modal-body">
 
@@ -32,9 +34,9 @@
                 <li>
                     {{ $user->getDisplayName() }}({{ $user->email }})
                     <input
-                        type="hidden"
-                        name="userId[]"
-                        value="{{ $user->id }}"
+                            type="hidden"
+                            name="userId[]"
+                            value="{{ $user->id }}"
                     />
                 </li>
             @endforeach

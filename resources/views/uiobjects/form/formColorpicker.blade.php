@@ -16,6 +16,7 @@
             {!! $label !!}
         </label>
     @endif
+
     <div
             data-selector="{{ $selector }}"
             data-format="alias"
@@ -55,7 +56,6 @@
     }
 </style>
 
-{{-- blade-formatter-disable --}}
 <script>
     jQuery(function ($) {
         $('[data-selector]').filter(function () {
@@ -89,4 +89,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

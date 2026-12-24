@@ -16,7 +16,8 @@
                     {{ xe_trans('xe::noExtensionToUpdate') }}
                 </p>
                 <a
-                    href="{{ route('settings.extension.install') }}">
+                        href="{{ route('settings.extension.install') }}"
+                >
                     {{ xe_trans('xe::installNewExtension') }}
                 </a>
             </div>
@@ -26,7 +27,8 @@
                     {{ xe_trans('xe::noThemeToUpdate') }}
                 </p>
                 <a
-                    href="{{ route('settings.theme.install') }}">
+                        href="{{ route('settings.theme.install') }}"
+                >
                     {{ xe_trans('xe::installNewTheme') }}
                 </a>
             </div>
@@ -45,8 +47,7 @@
                 <p class="help-block">
                     {{ xe_trans('xe::selectPluginToUpdateAndClick') }}
                 </p>
-                <button type="submit"
-                    class="xe-btn xe-btn-positive-outline xe-btn-lg">
+                <button type="submit" class="xe-btn xe-btn-positive-outline xe-btn-lg">
                     {{ xe_trans('xe::updatePlugin') }}
                 </button>
             </div>

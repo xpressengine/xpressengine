@@ -18,8 +18,10 @@
         data-form=".__xe_add_form"
 >
     <div class="pull-right">
-        <button class="btn btn-primary __xe_btn_add"
-            data-toggle="xe-modal">
+        <button
+                class="btn btn-primary __xe_btn_add"
+                data-toggle="xe-modal"
+        >
             {{ xe_trans('xe::add') }}
         </button>
     </div>
@@ -48,19 +50,17 @@
                 <th>
                     삭제방지
                 </th>
-                <th>
-                    {{ xe_trans('xe::use') }}
-                </th>
-                <th>
-                    {{ xe_trans('xe::config') }}
-                </th>
-                <th>
-                    {{ xe_trans('xe::delete') }}
-                </th>
+                <th>{{ xe_trans('xe::use') }}</th>
+                <th>{{ xe_trans('xe::config') }}</th>
+                <th>{{ xe_trans('xe::delete') }}</th>
             </tr>
         </thead>
+
         <tbody class="__xe_tbody">
-            <tr class="__xe_row __dynamic-field-row" style="display:none">
+            <tr
+                    class="__xe_row __dynamic-field-row"
+                    style="display:none"
+            >
                 <td>
                     #
                 </td>
@@ -71,14 +71,18 @@
                 <td class="__xe_column_protect"></td>
                 <td class="__xe_column_use"></td>
                 <td>
-                    <a class="text-light-blue __xe_btn_edit"
-                        href="#">
+                    <a
+                            class="text-light-blue __xe_btn_edit"
+                            href="#"
+                    >
                         {{ xe_trans('xe::edit') }}
                     </a>
                 </td>
                 <td>
-                    <a class="text-red __xe_btn_delete"
-                        href="#">
+                    <a
+                            class="text-red __xe_btn_delete"
+                            href="#"
+                    >
                         {{ xe_trans('xe::delete') }}
                     </a>
                 </td>
@@ -87,7 +91,10 @@
     </table>
 
     {{-- Modal --}}
-    <div class="xe-modal __xe_df_modal" role="dialog">
+    <div
+            class="xe-modal __xe_df_modal"
+            role="dialog"
+    >
         <div class="modal-dialog">
             {{-- Modal content --}}
             <div class="modal-content">
@@ -115,8 +122,10 @@
                         {{ xe_trans('xe::cancel') }}
                     </button>
 
-                    <button type="button"
-                        class="xe-btn xe-btn-primary __xe_btn_submit">
+                    <button
+                            type="button"
+                            class="xe-btn xe-btn-primary __xe_btn_submit"
+                    >
                         {{ xe_trans('xe::submit') }}
                     </button>
                 </div>
@@ -131,23 +140,27 @@
             data-rule="dynamicFieldSection"
     >
         <input
-            type="hidden"
-            name="group"
-            value="{{ $group }}"
+                type="hidden"
+                name="group"
+                value="{{ $group }}"
         />
         @if ($revision === true)
             <input
-                type="hidden"
-                name="revision"
-                value="true"
+                    type="hidden"
+                    name="revision"
+                    value="true"
             />
         @endif
+
         <div class="step">
             <div class="form-group">
                 <label for="">
                     {{ xe_trans('xe::type') }}
                 </label>
-                <select name="typeId" class="form-control __xe_type_id">
+                <select
+                        name="typeId"
+                        class="form-control __xe_type_id"
+                >
                     <option value="">
                         {{ xe_trans('xe::select') }}
                     </option>
@@ -171,9 +184,9 @@
                     {{ xe_trans('xe::dynamicFieldIdDescription') }}
                 </small>
                 <input
-                    type="text"
-                    name="id"
-                    class="form-control"
+                        type="text"
+                        name="id"
+                        class="form-control"
                 />
             </div>
         </div>
@@ -208,38 +221,38 @@
             </div>
             <div class="form-group">
                 <input
-                    type="hidden"
-                    name="use"
-                    value="true"
+                        type="hidden"
+                        name="use"
+                        value="true"
                 />
                 <input
-                    type="hidden"
-                    name="required"
-                    value="true"
+                        type="hidden"
+                        name="required"
+                        value="true"
                 />
                 <input
-                    type="hidden"
-                    name="sortable"
-                    value="true"
+                        type="hidden"
+                        name="sortable"
+                        value="true"
                 />
                 <input
-                    type="hidden"
-                    name="searchable"
-                    value="true"
+                        type="hidden"
+                        name="searchable"
+                        value="true"
                 />
                 <input
-                    type="hidden"
-                    name="protect"
-                    value="false"
+                        type="hidden"
+                        name="protect"
+                        value="false"
                 />
 
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
-                            type="checkbox"
-                            class="__xe_checkbox-config"
-                            data-name="use"
-                            checked="checked"
+                                type="checkbox"
+                                class="__xe_checkbox-config"
+                                data-name="use"
+                                checked="checked"
                         />
                         {{ xe_trans('xe::use') }}
                     </label>
@@ -250,10 +263,10 @@
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
-                            type="checkbox"
-                            class="__xe_checkbox-config"
-                            data-name="required"
-                            checked="checked"
+                                type="checkbox"
+                                class="__xe_checkbox-config"
+                                data-name="required"
+                                checked="checked"
                         />
                         {{ xe_trans('xe::inputRequired') }}
                     </label>
@@ -264,10 +277,10 @@
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
-                            type="checkbox"
-                            class="__xe_checkbox-config"
-                            data-name="searchable"
-                            checked="checked"
+                                type="checkbox"
+                                class="__xe_checkbox-config"
+                                data-name="searchable"
+                                checked="checked"
                         />
                         {{ xe_trans('xe::searchable') }}
                     </label>
@@ -278,9 +291,9 @@
                 <div class="checkbox mg-reset mg-bottom">
                     <label>
                         <input
-                            type="checkbox"
-                            class="__xe_checkbox-config"
-                            data-name="protect"
+                                type="checkbox"
+                                class="__xe_checkbox-config"
+                                data-name="protect"
                         />
                         삭제방지
                     </label>

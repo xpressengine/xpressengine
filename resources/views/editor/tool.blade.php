@@ -21,7 +21,9 @@
      * @var string|null $uri
      */
 
-    XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')->appendTo('head')->load();
+    XeFrontend::js('/assets/vendor/jqueryui/jquery-ui.min.js')
+        ->appendTo('head')
+        ->load();
 @endphp
 
 @include('editor._title')
@@ -115,8 +117,7 @@
                 </div>
                 <div class="panel-footer">
                     <div class="pull-right">
-                        <button type="submit"
-                            class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary">
                             {{ xe_trans('xe::save') }}
                         </button>
                     </div>
@@ -128,7 +129,6 @@
 
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     $(function () {
         $(".item-setting").sortable({
@@ -147,4 +147,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

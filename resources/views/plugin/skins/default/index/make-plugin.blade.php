@@ -1,4 +1,7 @@
-<form action="{{ route('settings.plugins.manage.make.plugin') }}" method="post">
+<form
+        action="{{ route('settings.plugins.manage.make.plugin') }}"
+        method="post"
+>
     @csrf
     <div class="xe-modal-header">
         <button
@@ -24,10 +27,10 @@
                     {{ xe_trans('xe::plugin') }} {{ xe_trans('xe::name') }}
                 </label>
                 <input
-                    type="text"
-                    class="form-control"
-                    name="name"
-                    placeholder="ex) my_plugin"
+                        type="text"
+                        class="form-control"
+                        name="name"
+                        placeholder="ex) my_plugin"
                 />
                 <p class="help-block"></p>
             </div>
@@ -36,10 +39,10 @@
                     {{ xe_trans('xe::vendor') }} {{ xe_trans('xe::name') }}
                 </label>
                 <input
-                    type="text"
-                    class="form-control"
-                    name="vendor"
-                    placeholder="ex) my_name"
+                        type="text"
+                        class="form-control"
+                        name="vendor"
+                        placeholder="ex) my_name"
                 />
                 <p class="help-block"></p>
             </div>
@@ -54,17 +57,20 @@
                     {{ xe_trans('xe::option') }}
                 </button>
             </p>
-            <div class="xe-lypop-plugin-check version __xe_opt-box" style="display: none;">
+            <div
+                    class="xe-lypop-plugin-check version __xe_opt-box"
+                    style="display: none;"
+            >
 
                 <div class="input-group">
                     <label>
                         {{ xe_trans('xe::namespace') }}
                     </label>
                     <input
-                        type="text"
-                        class="form-control"
-                        name="namespace"
-                        placeholder="ex) MyName\XePlugin\PluginName"
+                            type="text"
+                            class="form-control"
+                            name="namespace"
+                            placeholder="ex) MyName\XePlugin\PluginName"
                     />
                     <p class="help-block"></p>
                 </div>
@@ -73,9 +79,9 @@
                         {{ xe_trans('xe::plugin') }} {{ xe_trans('xe::title') }}
                     </label>
                     <input
-                        type="text"
-                        class="form-control"
-                        name="title"
+                            type="text"
+                            class="form-control"
+                            name="title"
                     />
                     <p class="help-block"></p>
                 </div>
@@ -98,15 +104,16 @@
     </div>
 </form>
 
-{{-- blade-formatter-disable --}}
 <script>
     jQuery(function ($) {
-        $('.__xe_opt-btn').off('click.xeOptions').on('click.xeOptions', function () {
-            const expanded = this.getAttribute('aria-expanded') !== 'true';
-            this.setAttribute('aria-expanded', String(expanded));
-            $(this.form).find('.__xe_opt-box').toggle(expanded);
-            $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
+      $('.__xe_opt-btn')
+        .off('click.xeOptions')
+        .on('click.xeOptions', function () {
+          const expanded = this.getAttribute('aria-expanded') !== 'true';
+
+          this.setAttribute('aria-expanded', String(expanded));
+          $(this.form).find('.__xe_opt-box').toggle(expanded);
+          $(this).find('i').toggleClass('xi-angle-right-min xi-angle-down-min');
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

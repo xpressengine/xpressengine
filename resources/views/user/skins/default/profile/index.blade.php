@@ -13,7 +13,10 @@
      */
 @endphp
 
-<div class="profile-page __xe_profilePage" style="padding-top: 100px;">
+<div
+        class="profile-page __xe_profilePage"
+        style="padding-top: 100px;"
+>
     <div class="xe-container">
         {{-- content area --}}
         <div class="profile-wrap">
@@ -83,12 +86,12 @@
                         </p>
                         @if ($grant['modify'])
                             <input
-                                class="__xe_introInput"
-                                style="display: none;"
-                                type="text"
-                                name="introduction"
-                                placeholder="{{ xe_trans('xe::enterIntroduction') }}"
-                                value="{{ $user->introduction }}"
+                                    class="__xe_introInput"
+                                    style="display: none;"
+                                    type="text"
+                                    name="introduction"
+                                    placeholder="{{ xe_trans('xe::enterIntroduction') }}"
+                                    value="{{ $user->introduction }}"
                             />
                         @endif
                     </dd>
@@ -96,8 +99,10 @@
 
                 @if ($grant['modify'])
                     <div class="profile-btn-area">
-                        <button type="button"
-                            class="xe-btn __xe_profileEditBtn">
+                        <button
+                                type="button"
+                                class="xe-btn __xe_profileEditBtn"
+                        >
                             {{ xe_trans('xe::profileEdit') }}
                         </button>
 

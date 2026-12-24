@@ -54,7 +54,8 @@
                                 role="tabpanel"
                         >
                             @foreach ($group as $key => $item)
-                                <form method="post"
+                                <form
+                                        method="post"
                                         action="{{ route('settings.setting.update.permission', $item['id']) }}"
                                 >
                                     <div class="panel-body">
@@ -64,11 +65,16 @@
                                         </p>
                                         {!! uio('xpressengine@registeredPermission', ['permission' => $item]) !!}
                                     </div>
-                                    <div id="collapseOne" class="panel-collapse">
+                                    <div
+                                            id="collapseOne"
+                                            class="panel-collapse"
+                                    >
                                         <div class="panel-heading">
                                             <div class="pull-right">
-                                                <button type="submit"
-                                                    class="btn btn-primary">
+                                                <button
+                                                        type="submit"
+                                                        class="btn btn-primary"
+                                                >
                                                     {{ xe_trans('xe::save') }}
                                                 </button>
                                             </div>

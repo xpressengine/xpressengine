@@ -40,20 +40,20 @@
         action="{{ route('manage.toggleMenu.setting') }}"
 >
     <input
-        type="hidden"
-        name="_token"
-        value="{{ csrf_token() }}"
+            type="hidden"
+            name="_token"
+            value="{{ csrf_token() }}"
     />
     <input
-        type="hidden"
-        name="type"
-        value="{{ $type }}"
+            type="hidden"
+            name="type"
+            value="{{ $type }}"
     />
     @if ($instanceId !== null)
         <input
-            type="hidden"
-            name="instanceId"
-            value="{{ $instanceId }}"
+                type="hidden"
+                name="instanceId"
+                value="{{ $instanceId }}"
         />
 
         <div class="checkbox" style="margin-bottom: 10px;">
@@ -88,17 +88,17 @@
 
                         <tr>
                             <td>
-                                <span class="btn handler" aria-hidden="true"><i
-                                        class="xi-drag-vertical"
-                                    ></i></span>
+                                    <span class="btn handler" aria-hidden="true"><i
+                                                class="xi-drag-vertical"
+                                        ></i></span>
                                 <button
                                         type="button"
                                         class="btn btn-default btn-xs toggle-menu-move-up"
                                         aria-label="{{ xe_trans('xe::toggleMenuItemMoveUpLabel', ['item' => $itemTitle]) }}"
                                 >
-                                    <span aria-hidden="true">
-                                        ↑
-                                    </span>
+                                        <span aria-hidden="true">
+                                            ↑
+                                        </span>
                                 </button>
 
                                 <button
@@ -106,28 +106,33 @@
                                         class="btn btn-default btn-xs toggle-menu-move-down"
                                         aria-label="{{ xe_trans('xe::toggleMenuItemMoveDownLabel', ['item' => $itemTitle]) }}"
                                 >
-                                    <span aria-hidden="true">
-                                        ↓
-                                    </span>
+                                        <span aria-hidden="true">
+                                            ↓
+                                        </span>
                                 </button>
-                                <em id="{{ $toggleTitleId }}"
-                                    class="item-title">
+                                <em
+                                        id="{{ $toggleTitleId }}"
+                                        class="item-title"
+                                >
                                     {{ $itemTitle }}
                                 </em>
                             </td>
                             <td>
-                                <span id="{{ $toggleDescriptionId }}"
-                                    class="item-subtext">
-                                    {{ $data['item']::getDescription() }}
-                                </span>
+                                    <span
+                                            id="{{ $toggleDescriptionId }}"
+                                            class="item-subtext"
+                                    >
+                                        {{ $data['item']::getDescription() }}
+                                    </span>
                             </td>
                             <td>
                                 <div class="xe-btn-toggle pull-right">
                                     <label>
-                                        <span
-                                            class="sr-only">
-                                            {{ xe_trans('xe::toggleMenuItemActivationLabel', ['item' => $itemTitle]) }}
-                                        </span>
+                                            <span
+                                                    class="sr-only"
+                                            >
+                                                {{ xe_trans('xe::toggleMenuItemActivationLabel', ['item' => $itemTitle]) }}
+                                            </span>
                                         <input
                                                 id="{{ $toggleControlId }}"
                                                 aria-labelledby="{{ $toggleTitleId }}"
@@ -135,7 +140,7 @@
                                                 type="checkbox"
                                                 name="items[]"
                                                 value="{{ $key }}"
-                                            @checked($data['activated'])
+                                                @checked($data['activated'])
                                         />
                                         <span class="toggle"></span>
                                     </label>
@@ -145,9 +150,7 @@
                     @endif
                 @empty
                     <tr>
-                        <td>
-                            {{ xe_trans('xe::noMenu') }}
-                        </td>
+                        <td>{{ xe_trans('xe::noMenu') }}</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -162,9 +165,8 @@
 
 </form>
 
-{{-- blade-formatter-disable --}}
 <script type="text/javascript">
-    $(function() {
+    $(function () {
         var $form = $(document.getElementById({{ Js::from('__xe_toggleMenu_' . $typeIdable . '_' . $instanceId) }}));
         if ($form.data('xeToggleMenuReady')) return;
         $form.data('xeToggleMenuReady', true);
@@ -224,7 +226,11 @@
         });
 
         $form.submit(function() {
-            $('<input>').attr('type', 'hidden').attr('name', 'redirect').val(location.href).appendTo(this);
+            $('<input>')
+                .attr('type', 'hidden')
+                .attr('name', 'redirect')
+                .val(location.href)
+                .appendTo(this);
         });
 
         $form.find('input[name="inherit"]:checkbox').change(function() {
@@ -244,4 +250,3 @@
         updateMoveButtons();
     });
 </script>
-{{-- blade-formatter-enable --}}

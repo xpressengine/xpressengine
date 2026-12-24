@@ -40,10 +40,12 @@
 
                 <span class="xe-input-helper"></span>
                 <span
-                    class="xe-label-text">
+                        class="xe-label-text"
+                >
                     {{ $config->get('radioLabelYes') ?: xe_trans('xe::yes') }}
                 </span>
             </label>
+
             <label class="xe-label">
                 <input
                         type="radio"
@@ -57,12 +59,14 @@
 
                 <span class="xe-input-helper"></span>
                 <span
-                    class="xe-label-text">
+                        class="xe-label-text"
+                >
                     {{ $config->get('radioLabelNo') ?: xe_trans('xe::no') }}
                 </span>
             </label>
         </div>
     </div>
+
     @if ($config->get('skinDescription') !== '')
         <small>
             {{ $config->get('skinDescription') }}

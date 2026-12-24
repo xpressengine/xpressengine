@@ -36,9 +36,11 @@
     <p class="desc-text">
         {{ xe_trans('xe::selectWidgetDescription') }}
     </p>
+
     <div class="widget-inputs" data-url="{{ route('settings.widget.setup') }}">
         @include('widget.setup', ['widgets' => $options])
     </div>
+
     <button
             type="button"
             class="btn btn-primary __xe_generate_code"
@@ -47,23 +49,27 @@
         코드생성
     </button>
 </div>
+
 <script>
-    $(function() {
+    $(function () {
         const $list = $('#__xe_widgetList');
         const button = $list.find('.__xe_generate_code')[0];
         const form = $list.find('.widget-form')[0];
+
         new MutationObserver(() => {
             button.disabled = !form.querySelector('#widgetForm');
         }).observe(form, {
             childList: true
         });
-        $list.widgetGenerator({},
+
+        $list.widgetGenerator(
+            {},
             /**
              * @param { {
              *     code: string
              * } } data
              */
-            function(data) {
+            function (data) {
                 document.getElementById($list[0].dataset.targetId).value = data.code;
             }
         );

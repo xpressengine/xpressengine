@@ -42,14 +42,20 @@
 
 <div class="admin-wrap">
     <header>
-        <button type="button" class="btn-slide">
+        <button
+                type="button"
+                class="btn-slide"
+        >
             <i class="xi-dedent"></i>
             <span class="sr-only">
                 {{ xe_trans('xe::hideMenus') }}
             </span>
         </button>
 
-        <a href="{{ url('/') }}" class="btn-site-home">
+        <a
+                href="{{ url('/') }}"
+                class="btn-site-home"
+        >
             <i class="xi-home"></i>
             <span class="sr-only">
                 {{ xe_trans('xe::moveToSite') }}
@@ -114,10 +120,12 @@
                         <ul>
                             @foreach (XeLang::getLocales() as $locale)
                                 <li @class(['on' => XeLang::getLocale() == $locale])>
-                                    <a href="{{ locale_url($locale) }}"><i
-                                            @class([e($locale).' xe-flag'])
-                                            data-locale="{{ $locale }}"
-                                        ></i>{{ XeLang::getLocaleText($locale) }}</a>
+                                    <a href="{{ locale_url($locale) }}">
+                                        <i
+                                                @class([e($locale).' xe-flag'])
+                                                data-locale="{{ $locale }}"
+                                        ></i>{{ XeLang::getLocaleText($locale) }}
+                                    </a>
                                 </li>
                             @endforeach
                         </ul>
@@ -151,16 +159,16 @@
                     @endphp
 
                     <li
-                        @class([
-                            e($topId),
-                            'sub-depth' => $topHasChildren,
-                            'open' => $topSelected && $topHasChildren,
-                            'on' => $topSelected && !$topHasChildren,
-                        ])
+                            @class([
+                                e($topId),
+                                'sub-depth' => $topHasChildren,
+                                'open' => $topSelected && $topHasChildren,
+                                'on' => $topSelected && !$topHasChildren,
+                            ])
                     >
                         <a
-                            href="{{ $top->link() ?: '#' }}"
-                            @class(['__xe_collapseMenu' => $topHasChildren])
+                                href="{{ $top->link() ?: '#' }}"
+                                @class(['__xe_collapseMenu' => $topHasChildren])
                         >
                             <i @class([e(data_get($top, 'icon', 'xi-bars'))])></i>{{ xe_trans($top->title) }}
                         </a>
@@ -175,7 +183,10 @@
                             >
                                 <i class="xi-angle-right-thin"></i>
                             </button>
-                            <ul id="settings-subnav-{{ $loop->iteration }}" class="sub-depth-list">
+                            <ul
+                                    id="settings-subnav-{{ $loop->iteration }}"
+                                    class="sub-depth-list"
+                            >
 
                                 {{-- loop for middle --}}
                                 @foreach ($top->getChildren() as $midId => $middle)
@@ -188,11 +199,11 @@
                                         @endphp
 
                                         <li
-                                            @class([
-                                                'sub-depth' => $middleHasChildren,
-                                                'open' => $middleSelected && $middleHasChildren,
-                                                'on' => $middleSelected && !$middleHasChildren,
-                                            ])
+                                                @class([
+                                                    'sub-depth' => $middleHasChildren,
+                                                    'open' => $middleSelected && $middleHasChildren,
+                                                    'on' => $middleSelected && !$middleHasChildren,
+                                                ])
                                         >
                                             <a
                                                     href="{{ $middleLink ?: '#' }}"
@@ -211,7 +222,8 @@
                                                 >
                                                     <i class="xi-angle-right-thin"></i>
                                                 </button>
-                                                <ul id="settings-subnav-{{ $loop->parent->iteration }}-{{ $loop->iteration }}"
+                                                <ul
+                                                        id="settings-subnav-{{ $loop->parent->iteration }}-{{ $loop->iteration }}"
                                                         class="sub-depth-list"
                                                 >
                                                     {{-- loop for bottom --}}
@@ -220,7 +232,8 @@
                                                             {{-- depth 3 --}}
                                                             <li @class(['on' => $bottom->isSelected()])>
                                                                 <a
-                                                                    href="{{ $bottom->link() ?: '#' }}">
+                                                                        href="{{ $bottom->link() ?: '#' }}"
+                                                                >
                                                                     {{ xe_trans($bottom->title) }}
                                                                 </a>
                                                             </li>
@@ -239,10 +252,9 @@
             @endforeach
         </ul>
     </aside>
-    {{-- blade-formatter-disable --}}
+
     <script>
         $(function () {
-
             const smartSelectSideMenu = function () {
                 const $snb = $('.settings-nav-sidebar .snb-list');
                 if ($snb.find('li.on').length === 0) {
@@ -256,6 +268,7 @@
                             const link = $links[i];
                             if (link.href === checkUrl) {
                                 const $anchor = $(link);
+
                                 $anchor.closest('li').addClass('on');
                                 $anchor.parents('.sub-depth').addClass('open');
                                 return;
@@ -264,7 +277,6 @@
                         if (parts.pop() === settingsPrefix) {
                             break;
                         }
-
                     }
                 }
             }
@@ -272,26 +284,37 @@
 
             var syncSidebarDisclosures = function () {
                 $snb.find('li.sub-depth > button.toggle').each(function () {
-                    $(this).attr('aria-expanded', $(this).parent().hasClass('open') ? 'true' : 'false');
+                    $(this).attr(
+                        'aria-expanded',
+                        $(this).parent().hasClass('open') ? 'true' : 'false'
+                    );
                 });
             };
             var $snb = $('.settings-nav-sidebar .snb-list');
+
             syncSidebarDisclosures();
             $snb.on('click', 'li', function () {
                 window.setTimeout(syncSidebarDisclosures, 0);
             });
         });
     </script>
-    {{-- blade-formatter-enable --}}
 
-    <div id="content" class="transition">
+    <div
+            id="content"
+            class="transition"
+    >
         <div class="ct">
             <div class="title-area container-fluid">
                 @section('page_head')
                     <div class="row">
                         <div class="col-sm-12">
                         @section('page_title')
-                            <h2>{{ xe_trans(data_get($selectedMenu ? $selectedMenu->getParent() : [], 'title', 'xe::enterTitle')) }}
+                            <h2>
+                                {{ xe_trans(data_get(
+                                    $selectedMenu ? $selectedMenu->getParent() : [],
+                                    'title',
+                                    'xe::enterTitle'
+                                )) }}
                             </h2>
                         @show
                         @section('page_description')
@@ -336,7 +359,10 @@
                             {{ $info['exception']->getMessage() }}
                             ({{ str_replace(base_path(), '', $info['exception']->getFile()) }}:{{ $info['exception']->getLine() }})
                         </p>
-                        <button type="button" class="notice__button-close">
+                        <button
+                                type="button"
+                                class="notice__button-close"
+                        >
                             <i class="xi-close-thin"></i>
                             <span class="sr-only">
                                 notice 닫기

@@ -8,11 +8,11 @@
      */
 @endphp
 
-
 @section('page_title', xe_trans('xe::deleteItem'))
 @extends('menu.layout')
 @section('menuContent')
-    <form action="{{ route('settings.menu.delete.item', [$menu->getKey(), $item->getKey()]) }}"
+    <form
+            action="{{ route('settings.menu.delete.item', [$menu->getKey(), $item->getKey()]) }}"
             method="post"
     >
         @csrf
@@ -24,12 +24,14 @@
                     <div class="panel-heading">
                         <div class="pull-left">
                             <h3 class="panel-title">
-                                {{ xe_trans('xe::deleteItem') }}<small>
+                                {{ xe_trans('xe::deleteItem') }}
+                                <small>
                                     {{ xe_trans('xe::deleteItemConfirm', ['title' => $item->title]) }}
                                 </small>
                             </h3>
                         </div>
                     </div>
+
                     <div class="panel-body">
                         <div class="form-group">
                             @if ($item->getKey() === XeSite::getHomeInstanceId())
@@ -38,23 +40,22 @@
                                 {!! xe_trans('xe::menuItemDeleteCautionHaveItems', ['count' => $item->getDescendantCount()]) !!}
                             @else
                                 {{ $menuType->summary($item->getKey()) }}
-                                <br />
+                                <br/>
                                 {{ xe_trans('xe::menuItemDeleteCaution') }}
-                                <br />
+                                <br/>
                                 {{ xe_trans('xe::menuItemDeleteSiteErrorCaution') }}
                             @endif
                         </div>
                     </div>
+
                     <div class="panel-footer">
                         <div class="pull-right">
-                            <a href="{{ route('settings.menu.index') }}"
-                                class="btn btn-default">
+                            <a href="{{ route('settings.menu.index') }}" class="btn btn-default">
                                 {{ xe_trans('xe::cancel') }}
                             </a>
 
                             @if ($item->getKey() !== XeSite::getHomeInstanceId() && $item->getDescendantCount() == 0)
-                                <button type="submit"
-                                    class="btn btn-danger">
+                                <button type="submit" class="btn btn-danger">
                                     {{ xe_trans('xe::delete') }}
                                 </button>
                             @endif

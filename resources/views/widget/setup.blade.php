@@ -24,7 +24,9 @@
 <div
         class="widget-skins"
         data-url="{{ route('settings.widget.skin') }}"
-    @if (isset($code)) data-code="{{ json_enc($code) }}" @endif
+        @if (isset($code))
+            data-code="{{ json_enc($code) }}"
+        @endif
 >
     @isset($skins)
         @include('widget.skins', ['setup' => true])
@@ -38,10 +40,9 @@
     @endisset
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
-$(function () {
-    const _$selectWidget = $('.__xe_select_widget');
+    $(function () {
+        const _$selectWidget = $('.__xe_select_widget');
 
     _$selectWidget.ready(function () {
         _hideDirectStore();
@@ -59,4 +60,3 @@ $(function () {
     }
 })
 </script>
-{{-- blade-formatter-enable --}}

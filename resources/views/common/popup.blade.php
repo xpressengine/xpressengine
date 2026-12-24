@@ -73,7 +73,6 @@
     {!! XeFrontend::output('js', Location::HEAD_PREPEND) !!}
 
     {{-- XE SETUP --}}
-    {{-- blade-formatter-disable --}}
     <script>
         if (window.XE) {
             XE.setup({
@@ -107,7 +106,6 @@
             });
         }
     </script>
-    {{-- blade-formatter-enable --}}
 
     {{-- JS: head.append --}}
     {!! XeFrontend::output('js', Location::HEAD_APPEND) !!}

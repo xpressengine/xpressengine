@@ -23,7 +23,9 @@
     $emptyMessage = isset($message) ? $message : '';
 @endphp
 
-<div @class(['section-data-empty', isset($variant) ? e('section-data-empty--'.$variant) : ''])>
+<div
+        @class(['section-data-empty', isset($variant) ? e('section-data-empty--'.$variant) : ''])
+>
     <div class="section-data-empty__image">
         <i @class([e($emptyIcon)])></i>
     </div>
@@ -31,7 +33,8 @@
         {{ $emptyMessage }}
     </p>
     @if ($emptyAction !== null && $emptyActionLabel !== null)
-        <a href="{{ $emptyAction }}"
+        <a
+                href="{{ $emptyAction }}"
                 class="xu-button xu-button--primary admin-button--active section-data-empty__action"
         >
             {{ $emptyActionLabel }}

@@ -22,7 +22,10 @@
         {{ xe_trans('xe::doLogin') }}
     </h2>
 
-    <form action="{{ route('login') }}" method="post">
+    <form
+            action="{{ route('login') }}"
+            method="post"
+    >
         @csrf
         <fieldset>
             <legend>
@@ -31,44 +34,46 @@
             <div class="user-login">
                 <div class="xu-form-group xu-form-group--large">
                     <input
-                        type="text"
-                        name="email"
-                        aria-label="{{ $loginLabel }}"
-                        autocomplete="username"
-                        class="xu-form-group__control"
-                        placeholder="{{ $loginLabel }}"
+                            type="text"
+                            name="email"
+                            aria-label="{{ $loginLabel }}"
+                            autocomplete="username"
+                            class="xu-form-group__control"
+                            placeholder="{{ $loginLabel }}"
                     />
                 </div>
                 <div class="xu-form-group xu-form-group--large">
                     <input
-                        type="password"
-                        name="password"
-                        aria-label="{{ xe_trans('xe::password') }}"
-                        autocomplete="current-password"
-                        class="xu-form-group__control"
-                        id="password"
-                        placeholder="{{ xe_trans('xe::password') }}"
+                            type="password"
+                            name="password"
+                            aria-label="{{ xe_trans('xe::password') }}"
+                            autocomplete="current-password"
+                            class="xu-form-group__control"
+                            id="password"
+                            placeholder="{{ xe_trans('xe::password') }}"
                     />
                 </div>
                 <div class="float-clear">
                     <label class="xu-label-checkradio xu-label-checkradio--small">
                         <input
-                            type="checkbox"
-                            class="__xe_keep_login"
-                            name="remember"
+                                type="checkbox"
+                                class="__xe_keep_login"
+                                name="remember"
                         />
                         <span class="xu-label-checkradio__helper"></span>
-                        <span
-                            class="xu-label-checkradio__text">
+
+                        <span class="xu-label-checkradio__text">
                             {{ xe_trans('xe::keepLogin') }}
                         </span>
                     </label>
-                    <a href="{{ route('auth.reset') }}"
+                    <a
+                            href="{{ route('auth.reset') }}"
                             class="user-login-link user-login-link--right"
                     >
                         {{ xe_trans('xe::forgotPassword') }}
                     </a>
                 </div>
+
                 {{-- [D] 체크 시 하단메시지 노출 --}}
                 <p
                         class="auth-noti"
@@ -83,7 +88,8 @@
                     {!! uio('captcha') !!}
                 @endif
 
-                <button type="submit"
+                <button
+                        type="submit"
                         class="xu-button xu-button--primary xu-button--block xu-button--large user-login__button"
                 >
                     <span class="xu-button__text">
@@ -100,7 +106,6 @@
 </div>
 {{-- //로그인 폼  --}}
 
-{{-- blade-formatter-disable --}}
 @php
     XeFrontend::html('user.keep_login')->content(
         "<script>
@@ -116,4 +121,3 @@
 </script>",
     )->load();
 @endphp
-{{-- blade-formatter-enable --}}

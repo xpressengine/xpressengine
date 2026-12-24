@@ -62,11 +62,9 @@
                                 class="form-control"
                         >
                             @foreach ($drivers as $driver)
-                                {{-- blade-formatter-disable --}}
                                 <option value="{{ $driver }}" @selected($config['driver'] === $driver)>
                                     {{ ucfirst($driver) }}
                                 </option>
-                                {{-- blade-formatter-enable --}}
                             @endforeach
                         </select>
                     </div>
@@ -113,7 +111,8 @@
                                     </small>
                                 @endif
                             </h3>
-                            <p>{{ xe_trans('xe::captchaSecretDescription') }}
+                            <p>
+                                {{ xe_trans('xe::captchaSecretDescription') }}
                             </p>
                         </div>
                         <div class="pull-right">
@@ -191,7 +190,8 @@
                                     <div class="col-sm-6">
                                         <div class="form-group">
                                             <label
-                                                for="{{ $inputId }}">
+                                                    for="{{ $inputId }}"
+                                            >
                                                 {{ $fieldLabel }}
                                             </label>
                                             <input
@@ -201,7 +201,7 @@
                                                     name="apis[{{ $driver }}][{{ $fieldName }}]"
                                                     value="{{ $isSecretField ? '' : $value }}"
                                                     placeholder="{{ $inputPlaceholder }}"
-                                                {!! $inputAutocompleteAttribute !!}
+                                                    {!! $inputAutocompleteAttribute !!}
                                             >
                                         </div>
                                     </div>

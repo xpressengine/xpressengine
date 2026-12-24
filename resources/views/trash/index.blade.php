@@ -36,7 +36,8 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th scope="col"><input
+                            <th scope="col">
+                                <input
                                     type="checkbox"
                                     title="Check All"
                                     class="__xe_check_all"
@@ -49,10 +50,12 @@
                             </th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach ($wastes as $waste)
                             <tr>
-                                <td><input
+                                <td>
+                                    <input
                                         type="checkbox"
                                         name="ids[]"
                                         class="__xe_checkbox"
@@ -74,11 +77,8 @@
     {{-- /table --}}
 </section>
 
-
-{{-- blade-formatter-disable --}}
 <script type="text/javascript">
     $(function () {
-
         $('.__xe_check_all').on('click', function () {
             $('input.__xe_checkbox:enabled').prop('checked', this.checked);
         });
@@ -92,4 +92,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

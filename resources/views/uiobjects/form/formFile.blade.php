@@ -60,9 +60,9 @@
             @foreach ($hiddenFileIds as $fileId)
                 @if ($fileId !== '')
                     <input
-                        type="hidden"
-                        name="{{ $inputBaseName }}{{ $allowsMultipleFiles ? '[]' : '' }}"
-                        value="{{ $fileId }}"
+                            type="hidden"
+                            name="{{ $inputBaseName }}{{ $allowsMultipleFiles ? '[]' : '' }}"
+                            value="{{ $fileId }}"
                     />
                 @endif
             @endforeach
@@ -91,12 +91,18 @@
                     <i class="xi-cloud-upload-o" aria-hidden="true"></i>
                     <span>{{ $hasExistingFile ? xe_trans('xe::changeFile') : xe_trans('xe::attachFile') }}</span>
                     <input
-                        id="__xe_file_input_{{ $seq }}"
-                        @class(['__xe_file_'.e($seq)])
-                        type="file"
-                        @unless ($isAjaxEnabled) name="{{ $inputName }}" @endunless
-                        @if ($accept) accept="{{ $accept }}" @endif
-                        @if ($allowsMultipleFiles) multiple @endif
+                            id="__xe_file_input_{{ $seq }}"
+                            @class(['__xe_file_'.e($seq)])
+                            type="file"
+                            @unless ($isAjaxEnabled)
+                                name="{{ $inputName }}"
+                            @endunless
+                            @if ($accept)
+                                accept="{{ $accept }}"
+                            @endif
+                            @if ($allowsMultipleFiles)
+                                multiple
+                            @endif
                     />
                 </label>
 
@@ -105,9 +111,9 @@
                             @class(['xeuio-file__button xeuio-file__button--default __xe_delete_button_'.e($seq)])
                     >
                         <input
-                            type="checkbox"
-                            @class(['__xe_delete_file_'.e($seq)])
-                            value="{{ $deleteFileMarker }}"
+                                type="checkbox"
+                                @class(['__xe_delete_file_'.e($seq)])
+                                value="{{ $deleteFileMarker }}"
                         />
                         <i class="xi-trash-o" aria-hidden="true"></i>
                         <span>{{ xe_trans('xe::delete') }}</span>
@@ -123,7 +129,6 @@
     </div>
 </div>
 
-{{-- blade-formatter-disable --}}
 <script>
     jQuery(function ($) {
         var fileInput = $('.__xe_filebox_{{ $seq }}');
@@ -298,4 +303,3 @@
         });
     });
 </script>
-{{-- blade-formatter-enable --}}

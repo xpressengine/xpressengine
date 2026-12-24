@@ -18,6 +18,7 @@
      *
      * @var mixed $fieldId
      */
+
     $fieldId = $config->get('id');
     /**
      * @var string $postcodeId
@@ -43,6 +44,7 @@
             {{ $config->get('skinDescription') }}
         </small>
     @endif
+
     <div class="xe-df-address__row xe-df-address__row--postcode">
         <input
                 type="text"
@@ -62,7 +64,10 @@
                 data-field-id="{{ $fieldId }}"
                 aria-controls="{{ $postcodeId }}"
                 @disabled($fieldDisabled)
-        >{{ xe_trans('xe::findPostCode') }}</button><br>
+        >
+            {{ xe_trans('xe::findPostCode') }}
+        </button>
+        <br>
     </div>
     <div
             id="{{ $postcodeId }}"

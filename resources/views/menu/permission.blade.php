@@ -13,7 +13,10 @@
 @endsection
 @extends('menu.layout')
 @section('menuContent')
-    <form action="{{ route('settings.menu.update.permission.menu', $menu->id) }}" method="post">
+    <form
+            action="{{ route('settings.menu.update.permission.menu', $menu->id) }}"
+            method="post"
+    >
         @csrf
         @method('put')
 
@@ -44,7 +47,7 @@
                             </label>
                             {!! uio('permission', $access) !!}
                         </div>
-                        <hr />
+                        <hr/>
                         <div class="form-group">
                             <label>
                                 {{ xe_trans('xe::visiblePermission') }}
@@ -55,8 +58,7 @@
                 </div>
             </div>
             <div class="pull-right">
-                <button type="submit"
-                    class="btn btn-primary btn-lg">
+                <button type="submit" class="btn btn-primary btn-lg">
                     {{ xe_trans('xe::modify') }}
                 </button>
             </div>

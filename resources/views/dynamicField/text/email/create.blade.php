@@ -22,6 +22,7 @@
             {{ $config->get('skinDescription') }}
         </small>
     @endif
+
     <div class="xu-form-group__box">
         <input
                 type="email"

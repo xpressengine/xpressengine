@@ -13,15 +13,18 @@
     >
         <i class="xi-close"></i>
     </button>
+
     <strong class="xe-modal-title">
         {{ xe_trans('xe::sitePrivacyPolicy') }}
     </strong>
 </div>
+
 <div class="xe-modal-body">
     <p>
         {!! $privacy !!}
     </p>
 </div>
+
 <div class="xe-modal-footer">
     <button
             type="button"
