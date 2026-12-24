@@ -14,6 +14,8 @@
 namespace App\Console\Commands\Plugin\Scaffolds;
 
 use Exception;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
 use Throwable;
@@ -33,30 +35,18 @@ use Xpressengine\DynamicField\DynamicFieldHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class DynamicFieldSkinMake extends ComponentScaffoldCommand
-{
-    /**
-     * 콘솔 명령의 이름과 시그니처.
-     *
-     * @var string
-     */
-    protected $signature = 'plugin:make:field-skin
+#[Signature('plugin:make:field-skin
                         {plugin : The plugin where the skin will be located}
                         {name : The name of skin to create}
                         {dynamic_field_id : DynamicField id of this skin}
 
                         {--id= : The identifier of skin. default "<plugin>@<name>"}
                         {--path= : The path of skin. Enter the path to under the plugin. ex) SomeDir/SkinDir}
-                        {--class= : The class name of skin. default "<name>FieldSkin"}';
-
+                        {--class= : The class name of skin. default "<name>FieldSkin"}')]
+#[Description('Create a new DynamicFieldSkin of XpressEngine')]
+class DynamicFieldSkinMake extends ComponentScaffoldCommand
+{
     protected $aliases = ['make:fieldSkin'];
-
-    /**
-     * 콘솔 명령 설명.
-     *
-     * @var string
-     */
-    protected $description = 'Create a new DynamicFieldSkin of XpressEngine';
 
     /**
      * title/description 기본값과 composer component type에 사용하는 타입 이름.

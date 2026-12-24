@@ -13,6 +13,8 @@
 
 namespace App\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Xpressengine\Migrations\WidgetboxMigration;
@@ -27,12 +29,10 @@ use Xpressengine\Migrations\WidgetboxMigration;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
+#[Signature('widgetbox:repair')]
+#[Description('Repair the widget schema and restore missing site widgets')]
 class WidgetboxRepairCommand extends Command
 {
-    protected $signature = 'widgetbox:repair';
-
-    protected $description = 'Repair the widget schema and restore missing site widgets';
-
     public function handle(WidgetboxMigration $migration): int
     {
         $sites = DB::table('site')->orderBy('site_key')->pluck('site_key');

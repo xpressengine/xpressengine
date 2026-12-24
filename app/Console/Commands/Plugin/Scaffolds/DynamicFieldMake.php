@@ -14,6 +14,8 @@
 namespace App\Console\Commands\Plugin\Scaffolds;
 
 use Exception;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
 use Throwable;
@@ -33,29 +35,17 @@ use Xpressengine\DynamicField\DynamicFieldHandler;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
-class DynamicFieldMake extends ComponentScaffoldCommand
-{
-    /**
-     * 콘솔 명령의 이름과 시그니처.
-     *
-     * @var string
-     */
-    protected $signature = 'plugin:make:field
+#[Signature('plugin:make:field
                         {plugin : The plugin where the dynamic field will be located}
                         {name : The name of dynamic field to create}
 
                         {--id= : The identifier of dynamic field. default "<plugin>@<name>"}
                         {--path= : The path of dynamic field. Enter the path to under the plugin. ex) SomeDir/FieldDir}
-                        {--class= : The class name of dynamic field. default "<name>Field"}';
-
+                        {--class= : The class name of dynamic field. default "<name>Field"}')]
+#[Description('Create a new DynamicField of XpressEngine')]
+class DynamicFieldMake extends ComponentScaffoldCommand
+{
     protected $aliases = ['make:field'];
-
-    /**
-     * 콘솔 명령 설명.
-     *
-     * @var string
-     */
-    protected $description = 'Create a new DynamicField of XpressEngine';
 
     /**
      * title/description 기본값과 composer component type에 사용하는 타입 이름.

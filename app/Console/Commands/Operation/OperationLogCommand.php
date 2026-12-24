@@ -13,6 +13,8 @@
 
 namespace App\Console\Commands\Operation;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Xpressengine\Foundation\Operator;
@@ -27,12 +29,10 @@ use Xpressengine\Foundation\Operator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
+#[Signature('xe:operation:log {id? : Expected current operation ID}')]
+#[Description('Read the current operation log as masked text')]
 final class OperationLogCommand extends Command
 {
-    protected $signature = 'xe:operation:log {id? : Expected current operation ID}';
-
-    protected $description = 'Read the current operation log as masked text';
-
     public function handle(Operator $operator): int
     {
         $status = $operator->status();

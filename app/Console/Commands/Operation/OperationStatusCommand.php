@@ -13,6 +13,8 @@
 
 namespace App\Console\Commands\Operation;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Xpressengine\Foundation\Operator;
 
@@ -26,12 +28,10 @@ use Xpressengine\Foundation\Operator;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
+#[Signature('xe:operation:status')]
+#[Description('Diagnose the current operation without changing its state or lock')]
 final class OperationStatusCommand extends Command
 {
-    protected $signature = 'xe:operation:status';
-
-    protected $description = 'Diagnose the current operation without changing its state or lock';
-
     public function handle(Operator $operator): int
     {
         $status = $operator->status();

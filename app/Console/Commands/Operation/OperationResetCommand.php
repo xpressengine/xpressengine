@@ -13,6 +13,8 @@
 
 namespace App\Console\Commands\Operation;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Throwable;
 use Xpressengine\Foundation\Operator;
@@ -28,12 +30,10 @@ use Xpressengine\Support\LogMasker;
  * @license     http://www.gnu.org/licenses/lgpl-3.0-standalone.html LGPL
  * @link        https://xpressengine.io
  */
+#[Signature('xe:operation:reset {id? : Expected current operation ID} {--force : Skip confirmation only, never safety checks}')]
+#[Description('Archive and recover an ended failed or expired operation without restarting it')]
 final class OperationResetCommand extends Command
 {
-    protected $signature = 'xe:operation:reset {id? : Expected current operation ID} {--force : Skip confirmation only, never safety checks}';
-
-    protected $description = 'Archive and recover an ended failed or expired operation without restarting it';
-
     public function handle(Operator $operator): int
     {
         $status = $operator->status();
